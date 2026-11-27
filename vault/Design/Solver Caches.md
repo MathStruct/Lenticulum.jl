@@ -49,7 +49,14 @@ What is repeated in each consumer today (from the code, not measured):
 `step!` are CommonSolve's functions, extended by ImplicitSolvers, Mycelium and MyceliumLearning.
 CommonSolve has no dependencies and is what SciML's packages extend, so `using LinearSolve` beside
 ImplicitSolvers adds methods to the same functions instead of clashing. `reinit!` is ours (SciMLBase's
-is not in CommonSolve). The problem types do **not** reuse SciMLBase's names: `LinearProblem` and
+is not in CommonSolve).
+- **`init`, `solve` and `solve!` are not re-exported** (decided 2026-11-27, after Q11c). User code
+  defines its own `solve`: `lib/Lenticulum.jl/examples/regime_lines.jl`, VariationalDiffusion's
+  examples, the Literate tutorial `docs/literate/02_train.jl`, ImplicitSolvers' own tests. Julia refuses
+  such a definition when the name comes in by `using`, so a re-export would break them. Callers write
+  `using CommonSolve: init, solve!`, or `using Mycelium: init, solve!`. The wrappers (`linsolve`,
+  `infer!`, `fit_em`) remain the everyday interface. `step!` stays exported from Mycelium, as it was:
+  Mycelium's own `step!(store, g, task, ps, st)` is now a method of CommonSolve's `step!`. The problem types do **not** reuse SciMLBase's names: `LinearProblem` and
 `NonlinearProblem` are exported by SciMLBase, and two packages exporting one name make both unusable
 unqualified. Ours:
 
@@ -151,7 +158,8 @@ alone (`init` holds the problem and `U0`), and the measurement goes into this no
 are a later row, made when VariationalDiffusion's callbacks are.
 
 **C8. Inference.** `init(InferenceProblem(g, ps, st), sched; maxsweeps, tol, rtol, damping, criterion, record)`
-holds the `MessageStore` and the keywords; `solve!(cache) -> (report, st)` is today's `propagate!`;
+holds the `MessageStore` and the keywords; `solve!(cache) -> (report, st)` is today's `propagate!`,
+and the returned states replace the cache's `st`;
 `marginals(cache)` reads every variable's marginal as `infer!` does; `reinit!(cache; ps, st, reset = true)`
 clears the messages and keeps the pins (`reset!`), or with `reset = false` keeps them as a warm start,
 as `fit_em` does with its store. `infer!` becomes `solve(InferenceProblem(g, ps, st), sched; kw...)`,
@@ -159,8 +167,11 @@ with the same return value. The store's type and the allocations of a sweep are 
 `propagate!(store, g, sched, ps, st)` stays as the form on a caller's own store.
 
 **C9. EM.** `init(EMProblem(g, ps, st), EM(schedule; sweeps = 2, accelerate = false, mstep = em_step); iters, tol, store)`
-holds the store, the learnable keys (computed once, not per call), the energies as a typed vector and
-the acceleration's flat buffers. `step!(cache)` is one iteration of today's loop; `solve!(cache) -> (ps, Fs, store)`
+holds the store (of any type `fit_em` accepted) and the learnable keys (computed at `init`, and again
+when `reinit!` brings new parameters). As implemented (Q11c), two departures: the energies stay
+`fit_em`'s growing vector, since a vector typed at `init` would change the returned type under duals;
+and the acceleration's flat vectors stay locals, since `_flatten_active` allocates its result anyway
+and buffers sized at `init` would be wrong after a `reinit!` with parameters of another shape. `step!(cache)` is one iteration of today's loop; `solve!(cache) -> (ps, Fs, store)`
 runs to convergence with `fit_em`'s rule. `fit_em` becomes `solve(EMProblem(...), EM(...); kw...)`.
 Parameters stay immutable named trees, so an EM step allocates its new parameters by design.
 
