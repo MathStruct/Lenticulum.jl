@@ -16,3 +16,8 @@ dual numbers for decisions while the solver steps work with the original values.
 `NewtonDescent` and `TrustRegion` on independent columns.
 Implicit differentiation starts from a supplied Jacobian action. The caller owns
 the rules that differentiate the residual with respect to parameters.
+
+`LinearSystem(A, b)` gives the linear solvers a shared cache interface. The module
+re-exports CommonSolve's `init`, `solve!` and `solve` and defines `reinit!`
+for replacing data. The one-shot linear and adjoint entry points create a fresh
+cache. [Linear solver implementation](linsolve.md)

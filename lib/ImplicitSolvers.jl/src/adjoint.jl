@@ -21,6 +21,5 @@ Return `(λ, report)`.
 """
 function fixed_point_adjoint(vjp, g::AbstractVector, alg; tol::Tolerance=Tolerance(),
         left=nothing, right=nothing)
-    apply = _linear_operator(vjp, length(g))
-    return linsolve(v -> v .- apply(v), g, alg; tol, left, right)
+    return linsolve(FixedPointOperator(vjp), g, alg; tol, left, right)
 end

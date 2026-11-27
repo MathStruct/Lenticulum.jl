@@ -1,4 +1,5 @@
 using ImplicitSolvers, LinearAlgebra, Test, Random
+using ImplicitSolvers: init, solve!, solve   # CommonSolve's verbs, not re-exported (C1)
 using ForwardDiff, JLArrays
 include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
@@ -6,6 +7,7 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
     include("tolerance_report.jl")
     include("linsolve.jl")
     include("krylov_oracle.jl")
+    include("linear_caches.jl")
     include("roots.jl")
     include("descent.jl")
     include("adjoint_fd.jl")

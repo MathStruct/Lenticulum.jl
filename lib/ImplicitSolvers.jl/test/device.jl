@@ -127,3 +127,23 @@ end
         end
     end
 end
+
+if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
+    @testset "Q11a linear cache reuse on device arrays" begin
+        JLArrays.allowscalar(false)
+        A, b = Float32[4 1; 1 3], Float32[1, 2]
+        dA, db = DeviceArray(A), DeviceArray(b)
+        for alg in (GMRES(), MINRES(), DenseSolve(), KrylovJL()),
+                op in (dA, InPlace((y, v) -> mul!(y, dA, v)))
+            cache = init(LinearSystem(op, db), alg)
+            x, report = solve!(cache)
+            @test x isa DeviceArray && report.converged
+            @test Array(x) ≈ A \ b atol=1f-5
+            saved = copy(x)
+            reinit!(cache; b=2db)
+            y, report = solve!(cache)
+            @test y === x && report.converged
+            @test Array(y) ≈ 2Array(saved) atol=1f-5
+        end
+    end
+end

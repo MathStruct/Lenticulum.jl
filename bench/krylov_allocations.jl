@@ -1,12 +1,13 @@
 # julia --project=bench bench/krylov_allocations.jl
 #
 # Allocations and time of one GMRES solve on the same well-conditioned dense system.
-# Compare the in-house GMRES, the optional KrylovJL backend, and Krylov.jl's gmres!
+# Compare one-shot and cached GMRES, KrylovJL, and Krylov.jl's gmres!
 # with a preallocated workspace. See krylov_allocations.md for the measurements.
 @isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
 abspath(PROGRAM_FILE) == (@__FILE__) && provenance()
 
 using ImplicitSolvers, Krylov, LinearAlgebra, Random, Printf
+using ImplicitSolvers: init, solve!
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 const SIZES = SMOKE ? (50,) : (200, 2000)
@@ -47,6 +48,16 @@ for n in SIZES
     @assert report.converged && norm(x - xref) <= 1e-8 * norm(xref)
     bytes, time = measure(() -> backend(A, b))
     @printf("%6d  %-28s %6d %12d %10.3f\n", n, "KrylovJL, matrix", report.iterations, bytes, 1e3time)
+    problem = LinearSystem(A, b)
+    tol = Tolerance(atol=TOL, rtol=TOL)
+    for (name, alg) in (("shared, cached solve!", GMRES(restart=RESTART, maxiters=MAXITERS)),
+                       ("KrylovJL, cached solve!", KrylovJL(:gmres; memory=RESTART, maxiters=MAXITERS)))
+        cache = init(problem, alg; tol)
+        x, report = solve!(cache)
+        @assert report.converged && norm(x - xref) <= 1e-8 * norm(xref)
+        bytes, time = measure(() -> solve!(cache))
+        @printf("%6d  %-28s %6d %12d %10.3f\n", n, name, report.iterations, bytes, 1e3time)
+    end
     ws = GmresWorkspace(A, b; memory = RESTART)
     krylov!(ws, A, b)
     @assert ws.stats.solved && norm(ws.x - xref) <= 1e-8 * norm(xref)

@@ -23,13 +23,13 @@ const SLOW_BACKENDS = ("Zygote", "ForwardDiff", "Enzyme", "Mooncake")
         loss(v) = sum(first(linsolve(A + Diagonal(v[1:2]), v[3:4], alg; tol)))
         # Q5 baseline: Zygote ErrorException, "Mutating arrays is not supported"
         # (copyto! on DenseSolve/GMRES) or "Can't differentiate gc_preserve_end" (KrylovJL).
+        # Q11a: cached MINRES also mutates its arrays, which Zygote rejects.
         # Q5 baseline: Enzyme (both modes) EnzymeRuntimeActivityError,
         # "Detected potential need for runtime activity."
         # Q5 baseline: Mooncake KrylovJL MooncakeRuleCompilationError,
         # "Mooncake failed to differentiate the following method:" (unsupported try/catch in _attempt).
         broken = alg isa DenseSolve ? ("Zygote", "Enzyme", "Enzyme.Forward") :
-                 alg isa GMRES ? ("Zygote", "Enzyme") :
-                 alg isa MINRES ? ("Enzyme",) : ("Zygote", "Enzyme", "Mooncake")
+                 alg isa KrylovJL ? ("Zygote", "Enzyme", "Mooncake") : ("Zygote", "Enzyme")
         # KrylovJL and the column driver account for the tail of the measured
         # 5m13s all-backend run.
         slow = alg isa KrylovJL ? SLOW_BACKENDS : ()

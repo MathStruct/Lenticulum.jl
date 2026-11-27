@@ -12,6 +12,24 @@ A = [2.0 1.0; 0.0 3.0]
 x, report = linsolve(v -> A * v, [1.0, 2.0], GMRES())
 ```
 
+Use a cache for repeated solves of the same size and element type.
+
+```julia
+using CommonSolve: init, solve!   # not re-exported by ImplicitSolvers
+cache = init(LinearSystem(A, [1.0, 2.0]), GMRES())
+x, report = solve!(cache)
+saved = copy(x)
+reinit!(cache; b=[2.0, 1.0])
+x, report = solve!(cache)
+```
+
+Each `solve!` overwrites the same solution buffer and starts from the configured
+`u0` or zero. `solve(LinearSystem(A, b), alg)` returns the solution of a fresh
+cache. Use `InPlace(f!)` for an action that writes into its first argument,
+`Ldiv(P)` for a preconditioner that solves with `P`, and
+`FixedPointOperator(vjp)` for the action of `I - J'`. The `eltype` keyword
+sets the workspace precision.
+
 `Tolerance(; atol, rtol)` uses the iterate norm for roots and the right-hand-side
 norm for linear systems. `DenseSolve` uses a host factorization, including for
 device inputs. GMRES keeps the vector operations on the input array backend and
@@ -28,7 +46,8 @@ The backend accepts preconditioners as approximate inverse actions or matrices.
 With `ldiv=true`, it accepts objects that apply a preconditioner through `ldiv!`.
 MINRES and CG take a Hermitian positive definite left preconditioner.
 The report uses the true primal residual for all three methods. Krylov.jl 0.10
-requires floating-point Krylov workspaces and rejects ForwardDiff dual elements.
+requires floating-point Krylov workspaces. The extension strips ForwardDiff duals
+for the backend solve and computes their tangent corrections separately.
 
 [`solve_columns`](@ref) solves independent root equations with
 [`NewtonDescent`](@ref) or [`TrustRegion`](@ref). The caller supplies the residual

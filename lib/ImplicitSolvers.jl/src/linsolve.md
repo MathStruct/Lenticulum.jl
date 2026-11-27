@@ -4,7 +4,7 @@
 > and dense LU and Cholesky handle direct solves. Both Krylov solvers use the
 > supplied operator action and check the true residual after each cycle.
 >
-> Sources: [[Shared Solver Layer]], D2 and D4; code: `lib/ImplicitSolvers.jl/src/linsolve.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversKrylovExt.jl`, `lib/VariationalDiffusion.jl/src/krylov.jl`; tests: `lib/ImplicitSolvers.jl/test/linsolve.jl`, `lib/ImplicitSolvers.jl/test/device.jl`, `lib/ImplicitSolvers.jl/test/krylov_oracle.jl`, `lib/ImplicitSolvers.jl/test/krylovjl.jl`
+> Sources: [[Shared Solver Layer]], D2 and D4, [[Solver Caches]]; code: `lib/ImplicitSolvers.jl/src/linsolve.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversKrylovExt.jl`, `lib/VariationalDiffusion.jl/src/krylov.jl`; tests: `lib/ImplicitSolvers.jl/test/linsolve.jl`, `lib/ImplicitSolvers.jl/test/device.jl`, `lib/ImplicitSolvers.jl/test/krylov_oracle.jl`, `lib/ImplicitSolvers.jl/test/krylovjl.jl`, `lib/ImplicitSolvers.jl/test/linear_caches.jl`
 >
 > Theory (CT-ML wiki): —
 
@@ -101,9 +101,9 @@ $\lVert A\dot x_i\rVert$, the size of the tangent system's right-hand side at th
 tangent only in $A$ (plain $b$) has $\operatorname{partials}_i(Ax) = -\dot r_i$, the scale is the residual
 itself, and with `atol = 0` every solve ran a correction ([[LP-084 Findings of the review of P38|LP-084]]). A passing direction needs
 only the broadcast and reductions for the check. For each failing direction,
-a recursive `linsolve` solves $A\delta_i=\dot r_i$ with the same algorithm,
-tolerance and preconditioners, stripping the current dual tag from their
-outputs. The extension adds $\delta_i$ to the corresponding partial of $x$.
+the correction cache solves $A\delta_i=\dot r_i$ with the same algorithm,
+tolerance and preconditioners. Its actions strip the current dual tag from
+their outputs. The extension adds $\delta_i$ to the corresponding partial of $x$.
 Both extraction and reconstruction use backend broadcasts. MINRES evaluates
 one product at its zero-primal early exit for dual inputs and counts it in
 `nfe`. At complex Arnoldi breakdown the Givens norm uses the magnitude of the
@@ -148,8 +148,8 @@ an early stop by bare GMRES and convergence after a warm start.
 
 Iteration counts come from Krylov.jl. The wrapper counts operator products
 directly so internal restarts, warm starts, and true-residual checks all
-contribute to `nfe`. The workspace follows the right-hand side's storage and
-is allocated per attempt. Cross-call workspace reuse is deferred to Q11.
+contribute to `nfe`. The workspace follows the vector backend and is reused
+for each attempt and on later solves of the same cache.
 
 Two difficulties found by the review ([[LP-086 Findings of the review of P41|LP-086]]). Krylov.jl's
 `cg` calls `error` when $r^\top M r$ is negative or NaN, so a nonfinite operator product threw where
@@ -192,13 +192,14 @@ counter and compare real and complex tangents with dense LU.
 
 ## AD backend matrix (Q5)
 
-Measured 2026-11-24 with `lib/ImplicitSolvers.jl/test/ad_matrix.jl`.
+Measured with `lib/ImplicitSolvers.jl/test/ad_matrix.jl`. The Q11a cache makes
+MINRES mutate its vectors, which the Zygote row records as a broken test.
 
 | Entry point | Zygote | ForwardDiff | Enzyme | Mooncake |
 |---|---|---|---|---|
 | `linsolve/DenseSolve` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/GMRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
-| `linsolve/MINRES` | pass | pass | broken: mutation/unsupported construct | pass |
+| `linsolve/MINRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/KrylovJL` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
 | `solve_root/Picard` | pass | pass | broken: mutation/unsupported construct | pass |
 | `solve_root/Broyden` | broken: differentiates through a solver loop | pass | broken: mutation/unsupported construct | pass |
@@ -209,3 +210,47 @@ Enzyme forward mode is also broken on DenseSolve with a runtime activity error. 
 These rows use direct DI gradient checks. DifferentiationInterfaceTest 0.11 requires JLArrays at or below 0.3 when present, and the device tests require JLArrays 0.5 (Q21); no test environment of the repository uses DifferentiationInterfaceTest since Q21.
 
 The standalone matrix took 5m13s before the split. KrylovJL and the column driver run with `LENTICULUM_SLOW_TESTS=true` or `only`.
+
+## Linear caches
+
+`init(LinearSystem(A, b), alg)` fixes the vector backend and working type and
+reserves solver storage. Matrix systems promote the matrix element type with the
+floating-point right-hand-side type. Callable systems default to the latter.
+The `eltype` keyword sets the working type explicitly. `solve!(cache)` returns the cache's solution vector and a
+value report. Each call overwrites that same vector and starts from zero or the
+configured `u0`. Copy the vector to keep a solution. `reinit!` accepts new data
+with the same dimensions and element types. Replacing an operator requires the
+same concrete type. Pass `A` to `reinit!` after mutating a matrix in place so
+DenseSolve refreshes its factorization. Each cache belongs to one task.
+
+GMRES keeps its Arnoldi vectors in columns of a matrix on the vector backend.
+Its Hessenberg matrix, rotations and triangular solve stay on the host. The
+Arnoldi products, double Gram–Schmidt and iterate updates keep their previous
+order. The basis columns are viewed for the inner products. Out-of-place
+actions receive an owning vector through existing cache storage, so a prepared
+DifferentiationInterface callback sees the vector type it was prepared for
+(ImplicitLayers LP-002). A right preconditioner acts on a zero-based correction, which is added to
+the current iterate before checking the true residual. MINRES rotates its
+Lanczos and update vectors. Both methods keep the previous iterate separately
+through a cycle so a nonfinite product can return the last accepted iterate.
+
+DenseSolve factors a host copy of the matrix at operator setup. A callable
+operator is evaluated once on each coordinate vector to populate that copy.
+Changing only the right-hand side reuses the factorization. The first report
+after setting a callable operator includes the coordinate applications in its
+work count. On Julia 1.13, dense LU reuses its pivot storage when the operator
+changes. On Julia 1.12, refactorization reuses the matrix and creates new pivots.
+KrylovJL keeps a Krylov.jl workspace and checks the true residual
+in separate buffers. For dual systems it runs Krylov.jl in the stripped type and
+repairs the tangent in the dual result.
+
+Matrices use `mul!`. `InPlace(f!)` denotes an explicit in-place action, and
+`Ldiv(P)` denotes an inverse action implemented by `ldiv!`. The solver copies
+out-of-place products after checking that the working type can represent them.
+Such callbacks still allocate their own outputs. `FixedPointOperator(vjp)`
+applies the Jacobian adjoint action into a buffer and subtracts that action
+from the input. ForwardDiff uses separate stripped workspaces for correction
+solves. Nested duals repair the inner solution before computing outer corrections.
+
+The cache API covers linear systems. MINRES keeps its unpreconditioned
+recurrence. The root and column solvers still use their existing interfaces.

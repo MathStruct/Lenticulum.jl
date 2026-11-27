@@ -1,8 +1,12 @@
 module ImplicitSolvers
 
 using LinearAlgebra
+import CommonSolve: init, solve!, solve
 
 export Tolerance, primal, SolverReport
+# CommonSolve's `init`, `solve!` and `solve` are extended but not re-exported: user code defines
+# its own `solve` (`vault/Design/Solver Caches.md`, C1). Call them as `using CommonSolve: init, solve!`.
+export LinearSystem, reinit!, InPlace, Ldiv, FixedPointOperator
 export linsolve, DenseSolve, GMRES, MINRES, KrylovJL
 export solve_root, Picard, Broyden, LimitedBroyden
 export solve_columns, NewtonDescent, TrustRegion

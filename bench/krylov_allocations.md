@@ -29,3 +29,20 @@ comparison is in `vault/Design/Shared Solver Layer.md`, under “Why not Krylov.
 The full-size run is `julia --project=bench bench/krylov_allocations.jl`. With
 `LENTICULUM_SMOKE=true`, the script uses size 50 and one timed call. The P41
 measurements cover warm CPU solves on this fixture.
+
+## Q11a cache rows
+
+The same fixture also measures `solve!` after `init(LinearSystem(A, b), alg)`.
+Both caches check the true residual. The command is
+`julia --project=bench bench/krylov_allocations.jl`.
+
+| Size | Solver | Iterations | Bytes | Time (ms) |
+| ---: | --- | ---: | ---: | ---: |
+| 200 | In-house GMRES, cached | 17 | 0 | 0.078 |
+| 200 | KrylovJL GMRES, cached | 17 | 0 | 0.070 |
+| 2,000 | In-house GMRES, cached | 17 | 0 | 2.062 |
+| 2,000 | KrylovJL GMRES, cached | 17 | 0 | 1.957 |
+
+Julia 1.13.1, Krylov.jl 0.10.12, eight Julia worker threads and four BLAS threads
+on an AMD Ryzen 7 7800X3D. The cache rows measure the matrix operator on host
+arrays.
