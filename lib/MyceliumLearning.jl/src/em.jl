@@ -297,52 +297,201 @@ takes the long steps EM will not (`em.md`). `Fs` then holds one entry per cycle.
 `mstep(store, g, ps, st) -> ps′` replaces [`em_step`](@ref), for a parameterisation with
 constraints the factors' `m_step`s do not know (built on [`moment_statistics`](@ref)); it must
 return parameters of the same tree shape.
+
+`fit_em` is the wrapper of the problem/cache form: `fit_em(g, ps, st; kw...) =
+solve(EMProblem(g, ps, st), EM(schedule; sweeps, accelerate, mstep); iters, tol, store)`, with
+the same return value.
 """
 function fit_em(g::FactorGraph, ps, st; schedule, sweeps::Int = 2, iters::Int = 100, tol::Real = 1e-8,
                 store = nothing, accelerate::Bool = false, mstep = em_step)
+    return solve(EMProblem(g, ps, st),
+        EM(schedule; sweeps = sweeps, accelerate = accelerate, mstep = mstep);
+        iters = iters, tol = tol, store = store)
+end
+
+# --- The problem/cache form of EM (Q11c, C9) --------------------------------
+#
+# `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); `reinit!` is Mycelium's. `init` holds the store, the learnable keys (computed once, not
+# per call), the energy history (the same growing vector `fit_em` used: it starts at `Union{}[]`
+# and widens by promotion, so the returned `Fs` keeps its type), and the current parameters (the
+# acceleration's flat vectors stay locals, as in `fit_em`). `step!` is one iteration of `fit_em`'s loop body; `solve!` runs
+# the loop to convergence with `fit_em`'s rule, including its final E-step when the iteration
+# budget runs out unconverged — so `step!` k times on a cache with `iters = k` is
+# `fit_em(...; iters = k)`, and `solve!(init(...))` is `fit_em(...)` bitwise.
+
+"""
+    EMProblem(g, ps, st)
+
+Expectation maximisation on `g` from parameters `ps` and states `st`: the problem [`init`](@ref)
+and [`solve!`](@ref) take, with an [`EM`](@ref) algorithm. `solve(EMProblem(g, ps, st), alg;
+kw...)` is [`fit_em`](@ref).
+"""
+struct EMProblem{G,P,S}
+    g::G
+    ps::P
+    st::S
+end
+
+"""
+    EM(schedule; sweeps = 2, accelerate = false, mstep = em_step)
+
+The EM algorithm of [`fit_em`](@ref): `sweeps` sweeps of `schedule` per E-step, SQUAREM
+acceleration when `accelerate = true`, and `mstep(store, g, ps, st) -> ps′` as the M-step
+([`em_step`](@ref) by default).
+"""
+struct EM{S,M}
+    schedule::S
+    sweeps::Int
+    accelerate::Bool
+    mstep::M
+end
+EM(schedule; sweeps::Int = 2, accelerate::Bool = false, mstep = em_step) =
+    EM(schedule, sweeps, accelerate, mstep)
+
+"""
+    EMCache
+
+The cache `init(EMProblem(g, ps, st), EM(...); iters, tol, store)` builds: the message store,
+the algorithm, the learnable keys (computed once), the energy history, the current parameters,
+and the loop state. [`step!`](@ref) runs one
+iteration of the loop, [`solve!`](@ref) the whole loop, and [`reinit!`](@ref) replaces the data
+for another run.
+"""
+mutable struct EMCache{G,A}
+    g::G
+    alg::A
+    st
+    store::MessageStore
+    iters::Int
+    tol::Real
+    ps
+    Fs
+    lkeys::Tuple
+    iter::Int
+    converged::Bool
+    finalized::Bool
+end
+
+# The E-step of `fit_em`'s loop body, on the cache's store: `sweeps` sweeps, then the free energy.
+_em_estep(cache::EMCache, θ) = (for _ in 1:cache.alg.sweeps
+    sweep!(cache.store, cache.g, cache.alg.schedule, θ, cache.st)
+end; first(LenticulumCore.scalar_free_energy(cache.store, cache.g, θ, cache.st)))
+
+# The subtrees of the learnable nodes, flattened: `fit_em` extrapolates only those (flattening
+# the whole tree compiles code the size of the graph for every new tree type, I20).
+_em_learned(cache::EMCache, p) = NamedTuple{cache.lkeys}(map(k -> getfield(p, k), cache.lkeys))
+_em_flat(cache::EMCache, p) = LenticulumCore._flatten_active(_em_learned(cache, p))
+
+"""
+    init(problem::EMProblem, alg::EM; iters = 100, tol = 1e-8, store = nothing) -> EMCache
+
+Build the EM cache for `problem` run by `alg`: the store (`MessageStore(g)` when `store` is
+`nothing`, the caller's store — a warm start — otherwise), `iters` and `tol`, the current
+parameters, the learnable keys computed once, and the energy history (a fresh `Union{}[]`).
+"""
+function init(prob::EMProblem, alg::EM; iters::Int = 100, tol::Real = 1e-8, store = nothing)
+    g, ps, st = prob.g, prob.ps, prob.st
     s = store === nothing ? MessageStore(g) : store
-    estep(θ) = (for _ in 1:sweeps; sweep!(s, g, schedule, θ, st); end; first(LenticulumCore.scalar_free_energy(s, g, θ, st)))
-    # extrapolate only the subtrees of learnable nodes: flattening the whole tree (one entry per
-    # data node, say) compiles code the size of the graph for every new tree type
-    # (`haskey` on the distinct keys, not per node: on a plate's tree that is O(nodes × keys), I20)
     lkeys = Tuple(filter(k -> haskey(ps, k), unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && fn.freeze !== :all)))
-    learned(p) = NamedTuple{lkeys}(map(k -> getfield(p, k), lkeys))
-    flat(p) = LenticulumCore._flatten_active(learned(p))
-    Fs = Union{}[]
-    converged = false
-    for _ in 1:iters
-        F = estep(ps)
-        Fs = _push_energy!(Fs, F)
-        # |ΔF| < tol: with approximate beliefs F can rise, and a rise is not convergence (review of
-        # 2026-11-05, Mistral)
-        length(Fs) >= 2 && abs(Fs[end - 1] - F) < tol && (converged = true; break)
-        if !accelerate
-            ps = mstep(s, g, ps, st)
-            continue
+    return EMCache(g, alg, st, s, iters, tol, ps, Union{}[], lkeys, 0, false, false)
+end
+
+"""
+    step!(cache::EMCache) -> cache
+
+One iteration of `fit_em`'s loop: the E-step (the free energy at the current parameters, pushed
+onto the history), the convergence check (`|ΔF| < tol`; a rise is not convergence), then the
+M-step — `alg.mstep` directly, or the SQUAREM cycle when `alg.accelerate`. When the iteration
+budget `iters` is exhausted unconverged, the final E-step of `fit_em` (the one that makes the
+returned store and `Fs[end]` belong to the returned parameters) runs in the same call, once.
+After convergence `step!` does nothing.
+"""
+function step!(cache::EMCache)
+    cache.converged && return cache
+    if cache.iter >= cache.iters
+        # `fit_em`'s post-loop E-step, when the budget runs out unconverged
+        if !cache.finalized
+            cache.Fs = _push_energy!(cache.Fs, _em_estep(cache, cache.ps))
+            cache.finalized = true
         end
-        θ0 = flat(ps)
-        p1 = mstep(s, g, ps, st); estep(p1)
-        p2 = mstep(s, g, p1, st)
-        r = flat(p1) .- θ0
-        v = flat(p2) .- 2 .* flat(p1) .+ θ0
+        return cache
+    end
+    s, g, st, alg = cache.store, cache.g, cache.st, cache.alg
+    ps = cache.ps
+    F = _em_estep(cache, ps)
+    cache.Fs = _push_energy!(cache.Fs, F)
+    cache.iter += 1
+    # |ΔF| < tol: with approximate beliefs F can rise, and a rise is not convergence (review of
+    # 2026-11-05, Mistral)
+    if length(cache.Fs) >= 2 && abs(cache.Fs[end - 1] - F) < cache.tol
+        cache.converged = true
+        return cache
+    end
+    if !alg.accelerate
+        cache.ps = alg.mstep(s, g, ps, st)
+    else
+        # locals, as in `fit_em`: the flat vectors' size and type follow the parameters, which
+        # `reinit!` may change
+        θ0 = _em_flat(cache, ps)
+        p1 = alg.mstep(s, g, ps, st); _em_estep(cache, p1)
+        p2 = alg.mstep(s, g, p1, st)
+        r = _em_flat(cache, p1) .- θ0
+        v = _em_flat(cache, p2) .- 2 .* _em_flat(cache, p1) .+ θ0
         nv = LinearAlgebra.norm(v)
         if nv == 0
-            ps = p2
-            continue
+            cache.ps = p2
+        else
+            α = min(-LinearAlgebra.norm(r) / nv, -one(nv))
+            # plain arrays, not views of the flat vector: a new parameter type recompiles inference
+            pext = merge(ps, _dense(LenticulumCore._unflatten(θ0 .- 2α .* r .+ α^2 .* v, _em_learned(cache, ps))))
+            Fext = _try_estep(θ -> _em_estep(cache, θ), pext)
+            if isfinite(Fext)
+                pnew = alg.mstep(s, g, pext, st)
+                Fnew = _try_estep(θ -> _em_estep(cache, θ), pnew)
+                cache.ps = Fnew <= F ? pnew : p2
+            else
+                cache.ps = p2                           # the extrapolation went uphill: plain EM
+            end
         end
-        α = min(-LinearAlgebra.norm(r) / nv, -one(nv))
-        # plain arrays, not views of the flat vector: a new parameter type recompiles inference
-        pext = merge(ps, _dense(LenticulumCore._unflatten(θ0 .- 2α .* r .+ α^2 .* v, learned(ps))))
-        Fext = _try_estep(estep, pext)
-        if isfinite(Fext)
-            pnew = mstep(s, g, pext, st)
-            Fnew = _try_estep(estep, pnew)
-            Fnew <= F && (ps = pnew; continue)
-        end
-        ps = p2                                   # the extrapolation went uphill: plain EM
     end
-    converged || (Fs = _push_energy!(Fs, estep(ps)))             # the returned store and `Fs[end]` belong to `ps`
-    return ps, Fs, s
+    if !cache.converged && cache.iter >= cache.iters
+        cache.Fs = _push_energy!(cache.Fs, _em_estep(cache, cache.ps))
+        cache.finalized = true
+    end
+    return cache
+end
+
+"""
+    solve!(cache::EMCache) -> (ps, Fs, store)
+
+Run EM to convergence — `step!` until the free energy changes by less than `tol` or the budget
+`iters` is used, with `fit_em`'s final E-step when not converged — and return the parameters,
+the free-energy history and the store holding the messages at the returned parameters.
+"""
+function solve!(cache::EMCache)
+    while !(cache.converged || (cache.iter >= cache.iters && cache.finalized))
+        step!(cache)
+    end
+    return cache.ps, cache.Fs, cache.store
+end
+
+"""
+    reinit!(cache::EMCache; ps = cache.ps, st = cache.st, reset::Bool = true) -> cache
+
+Replace the cache's data for another EM run on the same graph: the loop state (the energy
+history, the iteration count, the flags) is reset, and with `reset = true` (the default) the
+store's messages are cleared too ([`reset!`](@ref) keeps the pins); `reset = false` keeps them
+as a warm start, as `fit_em`'s `store` keyword does.
+"""
+function reinit!(cache::EMCache; ps = cache.ps, st = cache.st, reset::Bool = true)
+    reset && reset!(cache.store)
+    cache.ps = ps
+    cache.st = st
+    cache.Fs = Union{}[]
+    cache.iter = 0
+    cache.converged = false
+    cache.finalized = false
+    return cache
 end
 
 Adapt.adapt_structure(to, s::MomentStats) = MomentStats(s.channels, s.dims,

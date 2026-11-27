@@ -1117,12 +1117,124 @@ end
     infer!(g, sched, ps, st; kwargs...) -> (marginals::NamedTuple, report, st, store)
 
 Convenience: fresh store, propagate, read out every variable's marginal. The store is returned
-for the free energy and the gradients.
+for the free energy and the gradients. It is [`solve`](@ref) on an [`InferenceProblem`](@ref):
+`infer!(g, sched, ps, st; kw...) = solve(InferenceProblem(g, ps, st), sched; kw...)`, with the
+same return value.
 """
-function infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...)
-    s = MessageStore(g)
-    report, st = propagate!(s, g, sched, ps, st; kwargs...)
+infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
+    solve(InferenceProblem(g, ps, st), sched; kwargs...)
+
+# --- The problem/cache form of inference (Q11c, C8) -------------------------
+#
+# `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); the problem
+# and cache types are ours. `init` builds the message store and holds the keywords `solve!`
+# passes to `propagate!`; `solve!` is today's `propagate!` on the cache's store, so its results
+# are bitwise the same. `reinit!` is the only way to change the cache's `ps`/`st`: it clears the
+# messages (keeping the pins) with `reset = true`, or keeps them as a warm start with
+# `reset = false`.
+
+"""
+    InferenceProblem(g, ps, st)
+
+Message passing on `g` with parameters `ps` and states `st`, run to a fixed point by a
+schedule: the problem [`init`](@ref) and [`solve!`](@ref) take, with the schedule as the
+algorithm. `solve(InferenceProblem(g, ps, st), sched; kw...)` is [`infer!`](@ref).
+"""
+struct InferenceProblem{G,P,S}
+    g::G
+    ps::P
+    st::S
+end
+
+"""
+    InferenceCache
+
+The cache `init(InferenceProblem(g, ps, st), sched; kw...)` builds: the [`MessageStore`](@ref)
+(a fresh one), the schedule, the keywords `solve!` passes to [`propagate!`](@ref), and the
+current `ps`/`st`. `solve!(cache)` runs the propagation on the cache's store — the store is
+mutated in place, so a caller that keeps its messages copies them; `marginals(cache)` reads
+every variable's marginal; `reinit!(cache; ps, st, reset)` replaces the data.
+"""
+mutable struct InferenceCache{G,SCH}
+    g::G
+    sched::SCH
+    store::MessageStore
+    ps
+    st
+    maxsweeps::Int
+    tol::Real
+    rtol::Real
+    damping::Real
+    criterion::Symbol
+    record
+end
+
+"""
+    init(problem::InferenceProblem, sched::AbstractSchedule; maxsweeps = 100, tol = 1e-8,
+         rtol = 0.0, damping = 0.0, record = nothing, criterion = _default_criterion(sched))
+        -> InferenceCache
+
+Build the cache for `problem` run by `sched`: a fresh `MessageStore(g)` and the keywords, with
+the same defaults as [`propagate!`](@ref). The keywords are checked there, at `solve!`.
+"""
+function init(prob::InferenceProblem, sched::AbstractSchedule;
+              maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
+              record = nothing, criterion::Symbol = _default_criterion(sched))
+    return InferenceCache(prob.g, sched, MessageStore(prob.g), prob.ps, prob.st,
+        maxsweeps, tol, rtol, damping, criterion, record)
+end
+
+"""
+    solve!(cache::InferenceCache) -> (ConvergenceReport, st)
+
+Run the cache's schedule to convergence, or to `maxsweeps`: today's [`propagate!`](@ref) on the
+cache's store, with the cache's `ps`/`st` and keywords. The store is mutated in place, and the
+returned states replace the cache's `st`.
+"""
+function solve!(cache::InferenceCache)
+    report, st = propagate!(cache.store, cache.g, cache.sched, cache.ps, cache.st;
+        maxsweeps = cache.maxsweeps, tol = cache.tol, rtol = cache.rtol,
+        damping = cache.damping, record = cache.record, criterion = cache.criterion)
+    cache.st = st          # the states thread through: the next solve! starts from them
+    return report, st
+end
+
+"""
+    marginals(cache::InferenceCache) -> NamedTuple
+
+Every variable's marginal, keyed by name, read off the cache's store exactly as [`infer!`](@ref)
+builds its return value.
+"""
+function marginals(cache::InferenceCache)
+    g = cache.g
     names = Tuple(v.name for v in g.variables)
-    vals = Tuple(marginal(s, g, v.id) for v in g.variables)
-    return NamedTuple{names}(vals), report, st, s
+    vals = Tuple(marginal(cache.store, g, v.id) for v in g.variables)
+    return NamedTuple{names}(vals)
+end
+
+"""
+    reinit!(cache::InferenceCache; ps = cache.ps, st = cache.st, reset::Bool = true) -> cache
+
+Replace the cache's data for another run of the same graph. `reset = true` (the default) calls
+[`reset!`](@ref) on the store — the messages are cleared, the pins ([`pin!`](@ref)) are kept;
+`reset = false` keeps the messages as a warm start, as `fit_em` does with its store.
+"""
+function reinit!(cache::InferenceCache; ps = cache.ps, st = cache.st, reset::Bool = true)
+    reset && reset!(cache.store)
+    cache.ps = ps
+    cache.st = st
+    return cache
+end
+
+"""
+    solve(problem::InferenceProblem, sched::AbstractSchedule; kwargs...)
+        -> (marginals::NamedTuple, report, st, store)
+
+`init` a fresh cache, `solve!` it and read the marginals: the problem/cache form of
+[`infer!`](@ref), with the same return value.
+"""
+function solve(prob::InferenceProblem, sched::AbstractSchedule; kwargs...)
+    cache = init(prob, sched; kwargs...)
+    report, st = solve!(cache)
+    return marginals(cache), report, st, cache.store
 end

@@ -11,6 +11,7 @@ package.
 | differentiating through a finite schedule, score estimates | the edge couplings; [`GradientEstimate`](@ref), [`StraightThroughFactor`](@ref) |
 | the implicit adjoint of a converged message fixed point | `free_energy_gradient(...; adjoint = :implicit)` |
 | expectation maximisation with closed-form M-steps | [`em_step`](@ref), [`fit_em`](@ref), [`m_step`](@ref) |
+| the problem/cache form of EM (`fit_em` as `solve(EMProblem(...), EM(...))`; the verbs are CommonSolve's: `using CommonSolve: init, solve!`) | [`EMProblem`](@ref), [`EM`](@ref), [`EMCache`](@ref) |
 | the gradient averaged over samples (Monte Carlo EM) | [`sample_gradient`](@ref) |
 
 At a fixed point of message passing on a tree whose messages are exact, the envelope gradient is
@@ -31,6 +32,10 @@ Pages = ["src/gradient_couplings.jl", "src/graph_adjoint.jl"]
 ```
 
 ## Expectation maximisation
+
+`fit_em` is the wrapper of the problem/cache form: `fit_em(g, ps, st; kw...)` is
+`solve(EMProblem(g, ps, st), EM(schedule; sweeps, accelerate, mstep); iters, tol, store)`, with
+`step!` running one EM iteration of the cache.
 
 ```@autodocs
 Modules = [MyceliumLearning]

@@ -21,6 +21,7 @@ module MyceliumLearning
 
 import Adapt
 
+import CommonSolve: init, solve, solve!
 import ImplicitSolvers
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
@@ -45,7 +46,7 @@ import Mycelium:
     excluded_marginal, factor_belief, factor_beliefs, factor_free_energies, factor_message, 
     factornode, infer!, islegal, issink, learns_unnormalised, leaves, local_free_energy, marginal, 
     marginals_into, mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, 
-    replica, replicas, resolve_polarity, rule_get, rule_put, sample_weights, step!, sweep!, tasks, 
+    reinit!, replica, replicas, resolve_polarity, rule_get, rule_put, sample_weights, step!, sweep!, tasks, 
     tied_factors, transfer, uses_cavity, variable
 
 include("gradient.jl")
@@ -56,5 +57,8 @@ include("em.jl")
 
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
 export em_step, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
+# The problem/cache form of EM (Q11c, C9). The verbs are CommonSolve's and are not re-exported
+# (see Mycelium.jl); `step!` and `reinit!` are exported by Mycelium.
+export EMProblem, EM, EMCache
 
 end # module
