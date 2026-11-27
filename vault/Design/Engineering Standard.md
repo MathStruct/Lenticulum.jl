@@ -124,7 +124,7 @@ them; until then the criterion is the standard but not a gate.
 | C3 | hardware GPU | Buildkite or a self-hosted runner, weekly | to add (Q8) |
 | C4 | thread-safety tests from several tasks; results equal at 1 and 8 threads | every suite, with `JULIA_NUM_THREADS=auto` in `CI.yml` | to add (Q9, Q10) |
 | C5 | `benchmark/benchmarks.jl` per package compared with `dev` and `master` | a pull-request job (AirspeedVelocity.jl) | to add (Q13) |
-| C5 | allocation budgets after warm-up | every suite | to add (Q12); three test files today |
+| C5 | allocation budgets after warm-up (`@allocated` behind a function barrier; AllocCheck's static check does not apply, see below) | Lenticulum's suite (`test/allocations.jl`: the message, plate and sweep kernels), ImplicitSolvers' (`linear_caches.jl`, `root_caches.jl`: the caches, zero); the benchmark gate flags any rise in a budgeted key (`benchmark/thresholds.toml`: the cached solves, the two messages, the plate and grid sweeps, first and seventh) | exists (Q12, 2026-11-27; [[LP-100 Findings of the review of Q12|LP-100]]) |
 | C5 | first-call latency (`bench/structure_compile.jl`, `jit_latency.jl`) | Q13's job | to add (Q13, Q15) |
 | C5 | every `bench/` script runs small | `Examples.yml`, weekly | exists |
 
@@ -139,6 +139,28 @@ by more than 10 %), or when first-call latency rises by more than 20 % (five tim
 flag asks for a reason in the pull request. Flags do not block the merge: whether they should (`--strict`) is the
 maintainer's decision, and one A/A run on one runner is a thin basis for it (a second run on another day would
 show the spread between runners).
+
+## Allocation budgets (Q12)
+
+Measured 2026-11-27 on Julia 1.13.1 and 1.12.7 (equal to within 32 B), host `Float64`, after warm-up; a
+budget is the measurement plus about 10 %. The reasons, with the largest allocation sites from
+`Profile.Allocs` (the tests' comments have the same):
+
+| kernel | measured | budget | reason |
+|---|---|---|---|
+| `solve!` on a GMRES, MINRES, `KrylovJL` or reused dense cache; the three root caches with `InPlace` | 0 | 0 | Q11's caches ([[Solver Caches]]) |
+| Gaussian message (`GaussianFactor`, forward), $d = 2, 8, 16$ | 2,016 / 8,928 / 30,800 B | 2,250 / 9,850 / 34,000 B | a small out-of-place kernel (item 1 above): the message's moments, the symmetrised covariance, one Cholesky factor; grows as $d^2$ |
+| hard-constraint message, $d = 2, 8$ | 37,936 / 143,080 B | 41,750 / 157,500 B | the extended Gaussian's split into proper and flat parts by a host eigendecomposition (`_host_value_eigen`, `_psd_split`; 14 kB of the 38 kB at $d = 2$) |
+| factor-analysis plate sweep (the block kernels), $N = 24, 96, 384$ | 18,224 / 26,776 / 60,024 B | 16 kB + 128 B per replica | blocks are values rebuilt each sweep; the per-edge path of the same plate costs 259 kB at $N = 24$ and 1.03 MB at $N = 96$, so losing the block path fails the budget |
+| one flooding sweep, $10 \times 10$ Gaussian grid (460 edges) | 3,224,808 B (7.0 kB per edge; 6.8 at $5 \times 5$, 7.2 at $20 \times 20$) | 3,550,000 B, and per edge at $20 \times 20$ within 10 % of $10 \times 10$ | messages are immutable values in a `Vector{Any}` (Q2); the constraint factor's `_spectral` split is 20 % of it, then the cavities, `combine` and the convergence distance |
+
+A sweep's bytes settle only from the fifth sweep on one store: the first ones take other paths while the
+messages become informative, and a path met for the first time compiles: the third sweep on the first
+$5 \times 5$ grid allocates 92 MB, on a second grid of the same size 774 kB; the first sweep on the 24-replica
+plate 377 MB, on a 96-replica plate made after it 29 kB. The budget is the seventh sweep. AllocCheck's `check_allocs` reports 22, 26 and 4 possible allocation sites on the GMRES,
+MINRES and dense caches, which allocate 0 bytes at run time (broadcast unaliasing copies, among others),
+with or without `ignore_throw`; it is not used. Measurement scripts outside the repository:
+`~/.cache/lenticulum/q12/` (this section is the record).
 
 ## Exceptions
 
@@ -165,7 +187,7 @@ note (`AGENTS.md`).
 
 - Is the size split of "How a kernel is written" at the right place? Below which dimension an
   out-of-place kernel is faster than an in-place one with a workspace is not measured here; Q14's
-  profiles and Q12's budgets will show it per kernel.
+  profiles will show it per kernel; Q12's budgets (above) give the bytes, not the times.
 - Running every suite with `JULIA_NUM_THREADS=auto` on push changes the timings of `CI.yml`; not measured.
 - Mooncake and Enzyme on the inference core (Mycelium's functional free energy) are untested (baseline);
   C2 may need more `@test_broken` there than anywhere else before Q6 lands.

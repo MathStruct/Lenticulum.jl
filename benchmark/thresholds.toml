@@ -5,8 +5,16 @@ default_noise = 0.05
 
 [allocations]
 relative = 0.10
-# Regular expressions on the full Package/group/case key. Q12 will set these.
-budgeted = []
+# Regular expressions on the full Package/group/case key: the kernels with an allocation budget
+# (Q12; the budgets are tests: lib/Lenticulum.jl/test/allocations.jl, and ImplicitSolvers'
+# linear_caches.jl for the caches). Any rise in their allocations is flagged.
+budgeted = [
+    "^ImplicitSolvers/linear/(gmres|minres|dense|krylovjl_gmres|krylovjl_minres)_cached$",
+    "^ImplicitSolvers/nonlinear/(picard|broyden|limited_broyden)_cached$",
+    "^Lenticulum/message/(gaussian|hard_constraint)$",
+    "^Mycelium/grid/flooding_sweep(_steady)?$",
+    "^Mycelium/plate/factor_analysis_estep(_steady)?$",
+]
 
 [latency]
 relative = 0.20

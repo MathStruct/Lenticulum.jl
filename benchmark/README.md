@@ -80,5 +80,7 @@ the raw JSON. Flags are advisory. A failed head suite or a tooling error
 makes the command exit nonzero. `--strict` also gives a nonzero exit for
 flags. Absent base packages and failed base cases are reported. Surviving keys are still compared.
 
-The gate covers CPU workloads. GPU timings, the Q12 allocation budgets,
+The gate covers CPU workloads. The Q12 allocation budgets themselves are tests in the package
+suites (`lib/Lenticulum.jl/test/allocations.jl`, ImplicitSolvers' `linear_caches.jl`); the gate
+flags any rise in a budgeted kernel's allocations. GPU timings
 and Q15's precompile workloads and their cost measurements are outside its scope.

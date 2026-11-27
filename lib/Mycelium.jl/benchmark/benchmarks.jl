@@ -55,6 +55,10 @@ end
 const grid = cached_fixture(() -> gaussian_grid(10))
 mycelium["grid"] = BenchmarkGroup()
 mycelium["grid"]["flooding_sweep"] = @benchmarkable sweep!(s, g, sched, ps, st) setup=((g, sched, ps, st) = $grid(); s = MessageStore(g)) evals=1
+# The seventh sweep on one store, the one Q12's budget tests (`lib/Lenticulum.jl/test/allocations.jl`):
+# the first sweeps take other paths while the messages become informative (LP-100 finding 3)
+warm_store(g, sched, ps, st) = (s = MessageStore(g); for _ in 1:6; sweep!(s, g, sched, ps, st); end; s)
+mycelium["grid"]["flooding_sweep_steady"] = @benchmarkable sweep!(s, g, sched, ps, st) setup=((g, sched, ps, st) = $grid(); s = warm_store(g, sched, ps, st)) evals=1
 
 function factor_analysis_plate()
     rng = Xoshiro(24)
@@ -79,5 +83,6 @@ end
 const plate_inputs = cached_fixture(factor_analysis_plate)
 mycelium["plate"] = BenchmarkGroup()
 mycelium["plate"]["factor_analysis_estep"] = @benchmarkable sweep!(s, g, sched, ps, st) setup=((g, sched, ps, st) = $plate_inputs(); s = MessageStore(g)) evals=1
+mycelium["plate"]["factor_analysis_estep_steady"] = @benchmarkable sweep!(s, g, sched, ps, st) setup=((g, sched, ps, st) = $plate_inputs(); s = warm_store(g, sched, ps, st)) evals=1
 mycelium["belief"] = BenchmarkGroup()
 mycelium["belief"]["gaussian_product"] = @benchmarkable Mycelium.combine(a, b) setup=((a, b) = (Gaussian([0.3, -0.4], [0.5 0.1; 0.1 0.4]), Gaussian([0.0, 1.0], [0.6 0.2; 0.2 0.7])))

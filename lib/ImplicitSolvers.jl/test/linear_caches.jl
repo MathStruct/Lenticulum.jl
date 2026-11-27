@@ -181,6 +181,11 @@ end
             @test warm_linear_bytes(cache) == 0
         end
     end
+    # Krylov.jl's workspace is made once by `init` (Q12; LP-100 finding 1: this budget was claimed
+    # in the Engineering Standard and not tested)
+    for alg in (KrylovJL(:gmres), KrylovJL(:minres), KrylovJL(:cg))
+        @test warm_linear_bytes(init(LinearSystem(A, b), alg)) == 0
+    end
 end
 
 @testset "Q11a ForwardDiff cache corrections" begin
