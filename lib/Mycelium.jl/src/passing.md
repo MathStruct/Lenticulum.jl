@@ -1039,3 +1039,9 @@ allocations are Q2's and Q12's, not this change's: the cache allocates one `Mess
 `init` and nothing per sweep beyond what `propagate!` allocated before. Tests:
 Lenticulum `test/solver_caches.jl` (bitwise against `infer!` on `gaussian_oracle.jl`'s random
 trees and a loopy grid, `reinit!` with and without reset, pins surviving both).
+
+**After Codex's review of Q11c (2026-11-27).** `init` checks the keywords as `propagate!` does
+(`_check_propagate`), so a bad `damping` fails when the cache is made. `reinit!(cache; reset = true)`
+also drops what the schedule keeps per store (`_forget!`; only `AndersonSchedule` keeps anything, its
+memory and restart count), so the next `solve!` equals one on a fresh store with the same pins.
+Tests: `test/inference_cache.jl`.

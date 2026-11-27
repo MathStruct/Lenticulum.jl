@@ -311,7 +311,7 @@ end
 
 # --- The problem/cache form of EM (Q11c, C9) --------------------------------
 #
-# `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); `reinit!` is Mycelium's. `init` holds the store, the learnable keys (computed once, not
+# `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); `reinit!` is Mycelium's. `init` holds the store, the learnable keys (computed at `init` and again when `reinit!` changes the parameters, not
 # per call), the energy history (the same growing vector `fit_em` used: it starts at `Union{}[]`
 # and widens by promotion, so the returned `Fs` keeps its type), and the current parameters (the
 # acceleration's flat vectors stay locals, as in `fit_em`). `step!` is one iteration of `fit_em`'s loop body; `solve!` runs
@@ -352,16 +352,16 @@ EM(schedule; sweeps::Int = 2, accelerate::Bool = false, mstep = em_step) =
     EMCache
 
 The cache `init(EMProblem(g, ps, st), EM(...); iters, tol, store)` builds: the message store,
-the algorithm, the learnable keys (computed once), the energy history, the current parameters,
+the algorithm, the learnable keys (recomputed by `reinit!` with new parameters), the energy history, the current parameters,
 and the loop state. [`step!`](@ref) runs one
 iteration of the loop, [`solve!`](@ref) the whole loop, and [`reinit!`](@ref) replaces the data
 for another run.
 """
-mutable struct EMCache{G,A}
+mutable struct EMCache{G,A,S}
     g::G
     alg::A
     st
-    store::MessageStore
+    store::S                 # any store `sweep!` and `scalar_free_energy` accept, as `fit_em`'s was
     iters::Int
     tol::Real
     ps
@@ -392,9 +392,12 @@ parameters, the learnable keys computed once, and the energy history (a fresh `U
 function init(prob::EMProblem, alg::EM; iters::Int = 100, tol::Real = 1e-8, store = nothing)
     g, ps, st = prob.g, prob.ps, prob.st
     s = store === nothing ? MessageStore(g) : store
-    lkeys = Tuple(filter(k -> haskey(ps, k), unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && fn.freeze !== :all)))
-    return EMCache(g, alg, st, s, iters, tol, ps, Union{}[], lkeys, 0, false, false)
+    return EMCache(g, alg, st, s, iters, tol, ps, Union{}[], _learnable_keys(g, ps), 0, false, false)
 end
+
+# `haskey` on the distinct keys, not per node: on a plate's tree that is O(nodes × keys) (I20).
+_learnable_keys(g, ps) = Tuple(filter(k -> haskey(ps, k),
+    unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && fn.freeze !== :all)))
 
 """
     step!(cache::EMCache) -> cache
@@ -481,10 +484,14 @@ end
 Replace the cache's data for another EM run on the same graph: the loop state (the energy
 history, the iteration count, the flags) is reset, and with `reset = true` (the default) the
 store's messages are cleared too ([`reset!`](@ref) keeps the pins); `reset = false` keeps them
-as a warm start, as `fit_em`'s `store` keyword does.
+as a warm start, as `fit_em`'s `store` keyword does. `reset = true` needs a store with a
+`reset!` method. After a `step!` that threw (an M-step's error, say), the cache's state is that of
+the iteration in progress: `reinit!` it before solving again.
 """
 function reinit!(cache::EMCache; ps = cache.ps, st = cache.st, reset::Bool = true)
-    reset && reset!(cache.store)
+    reset && (reset!(cache.store); Mycelium._forget!(cache.alg.schedule, cache.store))
+    # the learnable keys follow the parameter tree (Codex's review of Q11c, finding 3)
+    ps === cache.ps || (cache.lkeys = _learnable_keys(cache.g, ps))
     cache.ps = ps
     cache.st = st
     cache.Fs = Union{}[]

@@ -202,3 +202,7 @@ finite or would have made a precision indefinite).
 """
 anderson_restarts(sched::AndersonSchedule, s::MessageStore) =
     (mem = get(sched.memory, s, nothing); mem === nothing ? 0 : mem.restarts)
+
+# `reinit!(cache; reset = true)` of an inference or EM cache drops this store's memory and restart
+# count, so the next solve equals one on a fresh store (`passing.jl`, `_forget!`).
+_forget!(sched::AndersonSchedule, store) = (delete!(sched.memory, store); nothing)

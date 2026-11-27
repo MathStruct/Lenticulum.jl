@@ -19,6 +19,7 @@ else
 end
 
 include("sample_gradient.jl")
+include("em_cache.jl")          # Q11c review regression tests
 
 include("ad_matrix.jl")
 include("aqua.jl")

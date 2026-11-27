@@ -876,6 +876,7 @@ include("block_ad.jl")
 include("anderson.jl")
 include("blocks.jl")
 include("plates.jl")
+include("inference_cache.jl")   # Q11c review regression tests
 
 include("ad_matrix.jl")
 include("aqua.jl")

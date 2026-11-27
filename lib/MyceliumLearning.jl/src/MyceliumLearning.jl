@@ -46,7 +46,7 @@ import Mycelium:
     excluded_marginal, factor_belief, factor_beliefs, factor_free_energies, factor_message, 
     factornode, infer!, islegal, issink, learns_unnormalised, leaves, local_free_energy, marginal, 
     marginals_into, mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, 
-    reinit!, replica, replicas, resolve_polarity, rule_get, rule_put, sample_weights, step!, sweep!, tasks, 
+    reinit!, reset!, replica, replicas, resolve_polarity, rule_get, rule_put, sample_weights, step!, sweep!, tasks, 
     tied_factors, transfer, uses_cavity, variable
 
 include("gradient.jl")
