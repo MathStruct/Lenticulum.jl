@@ -1017,3 +1017,25 @@ sweep count in both modes.
 **Open.** `PlateSchedule` has no residual schedule for block updates. Reuse assumes message,
 parameter and state contents stay fixed while their references are unchanged. Callers that edit
 those contents in place can use `reuse = false`. The dedicated Mycelium device suites were unchecked.
+
+## The problem/cache form of inference (Q11c, C8)
+
+`init`, `solve`, `solve!` and `step!` are CommonSolve's verbs. `step!` stays exported, as it was;
+`init`, `solve` and `solve!` are not re-exported, because user code defines its own `solve`
+(`lib/Lenticulum.jl/examples/regime_lines.jl`, VariationalDiffusion's examples, the tutorials) and
+a re-export would refuse that definition; callers write `using CommonSolve: init, solve!`. The existing
+`step!(store, g, task, ps, st)` is a method of the same `step!`. `InferenceProblem(g, ps, st)` is
+the problem, a schedule the algorithm. `init(problem, sched; maxsweeps, tol, rtol, damping,
+record, criterion)` builds an `InferenceCache`: a fresh `MessageStore(g)`, the schedule, the
+keywords (defaults copied verbatim from `propagate!`'s signature) and the current `ps`/`st`.
+`solve!(cache)` is exactly `propagate!(cache.store, cache.g, cache.sched, cache.ps, cache.st;
+<keywords>)`, so `solve!(init(...))` and `marginals(cache)` reproduce `infer!` bitwise by
+construction; `infer!` and `solve(InferenceProblem(...), sched)` return the same
+`(marginals, report, st, store)`. `reinit!(cache; ps, st, reset = true)` clears the messages
+(`reset!`, pins kept) or keeps them as a warm start (`reset = false`), and is the only way to
+change the cache's `ps`; `solve!` writes the returned states back into the cache's `st`, so the
+states thread through repeated solves as they do through repeated `propagate!` calls. The store's type and a sweep's
+allocations are Q2's and Q12's, not this change's: the cache allocates one `MessageStore` per
+`init` and nothing per sweep beyond what `propagate!` allocated before. Tests:
+Lenticulum `test/solver_caches.jl` (bitwise against `infer!` on `gaussian_oracle.jl`'s random
+trees and a loopy grid, `reinit!` with and without reset, pins surviving both).

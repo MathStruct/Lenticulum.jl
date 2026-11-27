@@ -1318,6 +1318,7 @@ fast_include("lp018.jl")
 fast_include("lp018_interop.jl")
 fast_include("lp019_interop.jl")
 fast_include("gaussian_oracle.jl")
+fast_include("solver_caches.jl")          # Q11c: needs GaussianOracle (above) and em.jl's fixtures
 slow_include("p30_element_type.jl")
 slow_include("p31_element_type.jl")
 fast_include("i3_spanning_trees.jl")

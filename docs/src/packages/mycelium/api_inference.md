@@ -8,6 +8,12 @@ Schedules, the execution of a schedule (`step!`, `sweep!`, `propagate!`, `infer!
 the message rules (expectation propagation, mixture reduction, mean field), cluster nodes and structure edits. The rule types
 themselves are with the graph on the [Mycelium API](@ref mycelium-api) page.
 
+The verbs `init`, `solve`, `solve!` and `step!` are [CommonSolve.jl](https://github.com/SciML/CommonSolve.jl)'s;
+only `step!` is exported, so call the others as `using CommonSolve: init, solve!`: `init(InferenceProblem(g, ps, st), sched; kw...)` builds the cache (a fresh
+`MessageStore` and the keywords), `solve!(cache)` runs `propagate!` on the cache's store,
+`marginals(cache)` reads every variable's marginal, `reinit!(cache; ps, st, reset)` replaces the
+data for another run, and `solve(InferenceProblem(g, ps, st), sched; kw...)` is `infer!`.
+
 ## Schedules
 
 ```@autodocs

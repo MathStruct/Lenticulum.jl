@@ -40,6 +40,8 @@ module Mycelium
 
 import Adapt
 
+import CommonSolve: init, solve, solve!, step!
+
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling,
@@ -101,6 +103,11 @@ export flooding_schedule, tree_schedule, spanning_tree_schedule, AndersonSchedul
 # --- Passing ---------------------------------------------------------------
 export factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!
 export ConvergenceReport
+# The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve's
+# verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and
+# a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or
+# `using Mycelium: init, solve!`). `step!` was exported before and is now CommonSolve's function.
+export reinit!, marginals, InferenceProblem, InferenceCache
 
 # --- Sampling --------------------------------------------------------------
 export sample_belief, GibbsSampler, GibbsState, gibbs_init, gibbs_sweep!, gibbs_points

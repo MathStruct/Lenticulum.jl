@@ -165,3 +165,30 @@ Core is outside P32's allowed edit scope and is unchanged.
 MomentStats holds abstract arrays for outcome masses, mean sums and second-moment sums. Adapt
 moves all three and retains the channel order and dimensions. Device M-step fixtures construct
 these statistics directly and check the parameter updates in Lenticulum.
+
+## The problem/cache form of EM (Q11c, C9)
+
+`EMProblem(g, ps, st)` is the problem, `EM(schedule; sweeps = 2, accelerate = false, mstep =
+em_step)` the algorithm, and `fit_em(g, ps, st; kw...)` the wrapper
+`solve(EMProblem(g, ps, st), EM(...); iters, tol, store)`. `init` holds the store (the caller's
+when `store` is given — a warm start), `iters`, `tol`, the current parameters, the learnable keys
+computed once (`lkeys`, not per call), and the energy history. The acceleration's flat vectors
+(`θ0`, `r`, `v`) stay locals of each step, as in `fit_em`: buffers sized at `init` would be wrong
+after a `reinit!` with parameters of another size or type, and `_flatten_active` allocates its
+result anyway, so they would save nothing (the session's review of Q11c). The history is the same growing vector
+`fit_em` always used — it starts at `Union{}[]` and widens by promotion in `_push_energy!`, so
+the returned `Fs` keeps its type (pre-typing it at `init` would change that type under duals and
+break the bitwise rule); parameters stay immutable named trees, so an M-step still allocates its
+new parameters by design.
+
+`step!(cache)` is one iteration of `fit_em`'s loop body — E-step (the free energy pushed onto the
+history), the `|ΔF| < tol` check (a rise is not convergence), then the M-step or the SQUAREM
+cycle — plus `fit_em`'s post-loop E-step exactly when the iteration budget is exhausted
+unconverged, so `step!` k times on a cache with `iters = k` equals `fit_em(...; iters = k)` for
+every k, `iters = 0` included, and `solve!(init(...))` equals `fit_em(...)` bitwise. `solve!`
+loops `step!` until convergence or the budget and returns `(ps, Fs, store)`.
+`reinit!(cache; ps, st, reset = true)` resets the loop state always and the store's messages
+only when `reset` is true (pins kept), mirroring `fit_em`'s warm `store`. Tests: Lenticulum
+`test/solver_caches.jl` (bitwise against `fit_em` on `em.jl`'s fixtures, with and without
+`accelerate`, `step!` k times against `iters = k`, a custom `mstep`, `iters = 0`, a graph with no
+learnable factor).
