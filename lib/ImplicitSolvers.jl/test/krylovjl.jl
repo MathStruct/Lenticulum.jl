@@ -416,3 +416,18 @@ end
                            left=cholesky(Symmetric(A + t * I)))))
     end
 end
+
+# Mistral's review of Q11a, F1: a dual right-hand side with a nonfinite primal returns before any
+# product, as it did before the caches (0 operator calls, nfe = 0), with a callable operator too.
+@testset "KrylovJL: nonfinite dual right-hand side makes no product (Q11a review, F1)" begin
+    A = [4.0 1.0 0.0; 1.0 3.0 1.0; 0.0 1.0 2.0]
+    D = ForwardDiff.Dual{:q11a_f1}
+    b = fill(D(NaN, 1.0), 3)
+    for method in (:gmres, :minres, :cg)
+        calls = Ref(0)
+        x, report = linsolve(v -> (calls[] += 1; A * v), b, KrylovJL(method))
+        @test calls[] == 0
+        @test report.reason === :nonfinite && report.iterations == 0 && report.nfe == 0
+        @test all(iszero, x)
+    end
+end

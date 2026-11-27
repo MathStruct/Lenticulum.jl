@@ -219,6 +219,10 @@ end
 
 function ImplicitSolvers._solve!(work::DualWorkspace, cache)
     (; A, b, x, opts) = cache
+    # A nonfinite right-hand side returns before any product, as the plain path does and as the
+    # solver did before the caches (Mistral's review of Q11a, F1).
+    scale = _primal_norm(b)
+    isfinite(scale) || return x, _report(:nonfinite, 0, scale, 0)
     # This probe was part of wrapper type discovery for a callable capturing a dual
     # when the caller supplied a plain right-hand side.
     probes = if cache.has_start
