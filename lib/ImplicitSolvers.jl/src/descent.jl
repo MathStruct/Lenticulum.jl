@@ -72,12 +72,63 @@ root tolerance is unmet, including at a non-root Gauss–Newton minimum.
 """
 function solve_columns(problem, U0::AbstractMatrix, alg::Union{NewtonDescent,TrustRegion};
                        tol::Tolerance, maxiters::Integer)
+    return solve!(init(ColumnRoots(problem, U0), alg; tol, maxiters))
+end
+
+"""
+    ColumnRoots(problem, U0)
+
+Independent column root equations for [`solve_columns`](@ref): `problem` is its named
+tuple of callbacks and `U0` the starting matrix.
+
+`init(ColumnRoots(problem, U0), alg; tol, maxiters)` checks the options and keeps the
+problem; `solve!(cache)` returns `(U, reports, stable)` as `solve_columns` does, with fresh
+arrays on each call. The driver's own buffers are not cached: in VariationalDiffusion's
+queries it allocates under 0.2 % of a query's bytes, the callbacks the rest
+(`vault/Design/Solver Caches.md`, C7).
+"""
+struct ColumnRoots{P,U<:AbstractMatrix}
+    problem::P
+    U0::U
+end
+
+mutable struct ColumnCache{P,U,G,O}
+    problem::P
+    U0::U
+    alg::G
+    tol::O
+    maxiters::Int
+end
+
+function init(problem::ColumnRoots, alg::Union{NewtonDescent,TrustRegion};
+              tol::Tolerance, maxiters::Integer)
     maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative"))
-    U = float.(U0)
+    return ColumnCache(problem.problem, problem.U0, alg, tol, Int(maxiters))
+end
+
+"""
+    reinit!(cache::ColumnCache; problem, U0)
+
+Replace the callbacks (same type) or the starting matrix (same size and element type).
+"""
+function reinit!(cache::ColumnCache; problem=nothing, U0=nothing)
+    problem === nothing || typeof(problem) === typeof(cache.problem) ||
+        throw(ArgumentError("expected problem type $(typeof(cache.problem))"))
+    if U0 !== nothing
+        size(U0) == size(cache.U0) || throw(DimensionMismatch("expected a matrix of size $(size(cache.U0))"))
+        eltype(U0) === eltype(cache.U0) || throw(ArgumentError("expected element type $(eltype(cache.U0))"))
+        cache.U0 = U0
+    end
+    problem === nothing || (cache.problem = problem)
+    return cache
+end
+
+function solve!(cache::ColumnCache)
+    U = float.(cache.U0)
     B = size(U, 2)
     reports = Vector{SolverReport}(undef, B)
     stable = fill(false, B)
-    B > 0 && _solve_columns!(U, reports, stable, problem, alg, tol, maxiters)
+    B > 0 && _solve_columns!(U, reports, stable, cache.problem, cache.alg, cache.tol, cache.maxiters)
     return U, reports, stable
 end
 

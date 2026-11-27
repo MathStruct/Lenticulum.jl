@@ -10,6 +10,7 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
     include("linear_caches.jl")
     include("roots.jl")
     include("descent.jl")
+    include("root_caches.jl")
     include("adjoint_fd.jl")
     include("device.jl")
     include("krylovjl.jl")

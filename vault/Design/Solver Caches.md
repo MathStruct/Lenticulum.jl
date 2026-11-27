@@ -7,8 +7,8 @@
 > `solve_columns`, `adjoint_solve`, `infer!`, `fit_em`) stay, as `solve!(init(...))`, and their results
 > stay bitwise the same. Operators and preconditioners can be applied in place (`mul!`, `ldiv!`, a
 > written `f!(y, v)`). After warm-up, GMRES, MINRES, a reused dense factorisation and the root solvers
-> allocate nothing on host arrays; that is Q12's first set of budgets. Status: design, 2026-11-27;
-> nothing implemented.
+> allocate nothing on host arrays; that is Q12's first set of budgets. Status: Q11a, Q11b and Q11c
+> implemented (2026-11-27); Q11d open.
 
 > Sources: original to this vault (design). Montoison & Orban, *Krylov.jl: A Julia basket of hand-picked Krylov methods*, JOSS 8(89), 2023 (workspaces, in-place operators and `ldiv!` preconditioners; `montoison2023krylov`); Saad & Schultz, *GMRES*, SIAM J. Sci. Stat. Comput. 7(3), 1986 (`saad1986gmres`); code: `lib/ImplicitSolvers.jl/src/linsolve.jl`, `roots.jl`, `descent.jl`, `adjoint.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversKrylovExt.jl`, `lib/Mycelium.jl/src/passing.jl` (`propagate!`, `infer!`), `lib/MyceliumLearning.jl/src/em.jl` (`fit_em`), `lib/VariationalDiffusion.jl/src/implicit.jl` (`_newton_system`), `bench/krylov_allocations.jl`
 >
@@ -156,6 +156,19 @@ driver's own allocations are a noticeable part of a VariationalDiffusion query (
 `implicit.jl`'s query, the driver against its callbacks). Otherwise `ColumnRoots` gets the interface
 alone (`init` holds the problem and `U0`), and the measurement goes into this note. In-place callbacks
 are a later row, made when VariationalDiffusion's callbacks are.
+
+**Measured (Q11b, 2026-11-27; Julia 1.13.1, one thread, untrained Float64 networks, `tol = default_tolerance`,
+`maxiters = 200`).** Each callback of `implicit_infer`'s problem, and each operator its `model` returns, was
+wrapped to count its own bytes; the driver's are the rest of `@allocated solve_columns(...)` (wrapper overhead
+6 B per call). The driver allocates 0.0–0.2 % of a query's bytes: $d = 2$ with one coordinate free, Newton 437 kB
+of 2.65 GB over 200 iterations, trust region 858 kB of 501 MB; $d = 32$ with 16 free, Newton 617 kB of 46.1 GB,
+trust region 4.5 MB of 14.0 GB; an energy network at $d = 32$, trust region with `DenseSolve` 4.2 MB of 72.0 GB, with
+`KrylovSolve` 345 kB of 5.01 GB (114 Hessian-vector products, counted as the callbacks'). The MLP cases did not
+converge (untrained), so their iteration counts are not representative; the bytes per iteration are. Not measured:
+the energy network with `KrylovSolve` under Newton (its Lanczos estimate ran over ten minutes). So `ColumnRoots`
+has the interface alone. The script ran with `--project=bench` and is kept outside the repository, with its
+table, in `../Lenticulum.jl-Review-2026-11-27/` (`c7_driver_allocs.jl`, `C7-measurement-q11b.md`); this paragraph is
+the repository's record of it.
 
 **C8. Inference.** `init(InferenceProblem(g, ps, st), sched; maxsweeps, tol, rtol, damping, criterion, record)`
 holds the `MessageStore` and the keywords; `solve!(cache) -> (report, st)` is today's `propagate!`,

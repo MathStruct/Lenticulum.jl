@@ -56,3 +56,12 @@ caller owns derivatives and the choice of merit, and decides what stability
 means. Root convergence is a residual statement and can be reported at an
 unstable point. The Steihaug step searches the Krylov space generated from the
 model gradient, which can miss a negative-curvature direction orthogonal to it.
+
+## The cache interface (Q11b)
+
+`init(ColumnRoots(problem, U0), alg; tol, maxiters)` checks the options and keeps the problem;
+`solve!(cache)` is `solve_columns` and returns fresh arrays on every call; `reinit!(cache; problem, U0)`
+replaces the callbacks (same type) or the start (same size and element type). The driver's own buffers
+are not cached: measured on VariationalDiffusion's queries, the driver allocates under 0.2 % of a query's
+bytes and the callbacks the rest ([[Solver Caches]], C7, with the numbers). In-place callbacks would be the
+next step, when VariationalDiffusion's callbacks are in place. Tests: `lib/ImplicitSolvers.jl/test/root_caches.jl`, "ColumnRoots".

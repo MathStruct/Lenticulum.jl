@@ -44,7 +44,9 @@ const SLOW_BACKENDS = ("Zygote", "ForwardDiff", "Enzyme", "Mooncake")
         # supported -- called copyto!(Matrix{Float64}, ...)" in the solver loop.
         # Q5 baseline: Enzyme EnzymeRuntimeActivityError, "Detected potential
         # need for runtime activity."
-        broken = alg isa Picard ? ("Enzyme",) : ("Zygote", "Enzyme")
+        # Q11b: the cached root solvers mutate their buffers, which Zygote rejects for
+        # Picard too (Q6 is where native rules for `solve!` belong).
+        broken = ("Zygote", "Enzyme")
         gradient_row("solve_root/$(nameof(typeof(alg)))", loss, p[3:4]; broken)
     end
 

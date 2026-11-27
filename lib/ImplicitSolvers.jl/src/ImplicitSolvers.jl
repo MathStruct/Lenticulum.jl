@@ -8,8 +8,8 @@ export Tolerance, primal, SolverReport
 # its own `solve` (`vault/Design/Solver Caches.md`, C1). Call them as `using CommonSolve: init, solve!`.
 export LinearSystem, reinit!, InPlace, Ldiv, FixedPointOperator
 export linsolve, DenseSolve, GMRES, MINRES, KrylovJL
-export solve_root, Picard, Broyden, LimitedBroyden
-export solve_columns, NewtonDescent, TrustRegion
+export solve_root, RootEquation, Picard, Broyden, LimitedBroyden
+export solve_columns, ColumnRoots, NewtonDescent, TrustRegion
 export adjoint_solve, fixed_point_adjoint, fd_jacobian
 
 include("tolerance.jl")

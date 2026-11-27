@@ -201,7 +201,7 @@ MINRES mutate its vectors, which the Zygote row records as a broken test.
 | `linsolve/GMRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/MINRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/KrylovJL` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
-| `solve_root/Picard` | pass | pass | broken: mutation/unsupported construct | pass |
+| `solve_root/Picard` | broken: mutation/unsupported construct (since the Q11b cache) | pass | broken: mutation/unsupported construct | pass |
 | `solve_root/Broyden` | broken: differentiates through a solver loop | pass | broken: mutation/unsupported construct | pass |
 | `solve_columns/NewtonDescent` | broken: differentiates through a solver loop | pass | broken: mutation/unsupported construct | pass |
 
@@ -252,5 +252,5 @@ applies the Jacobian adjoint action into a buffer and subtracts that action
 from the input. ForwardDiff uses separate stripped workspaces for correction
 solves. Nested duals repair the inner solution before computing outer corrections.
 
-The cache API covers linear systems. MINRES keeps its unpreconditioned
-recurrence. The root and column solvers still use their existing interfaces.
+MINRES keeps its unpreconditioned recurrence. The root solvers have caches too
+(Q11b, `roots.md`); the column solver keeps its interface.
