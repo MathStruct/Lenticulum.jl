@@ -10,6 +10,10 @@
 using Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random
 # CommonSolve's verbs are not re-exported (C1); Mycelium imports them, so they are reachable from it.
 using Mycelium: init, solve, solve!
+# The `fit_em` loop of before Q11c, frozen (Codex's review of Q11c, finding 8).
+isdefined(@__MODULE__, :FitEMReference) ||
+    include(joinpath(@__DIR__, "..", "..", "MyceliumLearning.jl", "test", "support", "fit_em_reference.jl"))
+using .FitEMReference: fit_em_reference
 
 # Bitwise equality of belief parameters: `===` on immutable leaves, elementwise on arrays.
 sc_bitwise(a, b) = a === b
@@ -152,10 +156,11 @@ end
     @test sc_bitwise(marginals(cache)[:x2].value, fill(0.25, t.dims[2]))
     # reinit! with new parameters: solve! uses them, equals a fresh cache on them
     k = first(k for k in keys(ps) if startswith(String(k), "f"))
-    ps2 = merge(ps, NamedTuple{(k,)}((merge(getfield(ps, k), (b = getfield(ps, k).b .+ 0.1)),)))
+    ps2 = merge(ps, NamedTuple{(k,)}((merge(getfield(ps, k), (b = getfield(ps, k).b .+ 0.1,)),)))
     reinit!(cache; ps = ps2)
     rep6, _ = solve!(cache)
     fresh2 = init(InferenceProblem(g, ps2, st), sched)
+    pin!(fresh2.store, g, :x2, fill(0.25, t.dims[2]))     # the reused cache kept its pin
     rep7, _ = solve!(fresh2)
     @test sc_report_equal(rep6, rep7)
     @test sc_marginals_equal(marginals(cache), marginals(fresh2))
@@ -176,6 +181,15 @@ end
         @test typeof(F2) === typeof(F1) && length(F2) == length(F1) && all(sc_bitwise.(F2, F1))
         @test sc_bitwise(first(LenticulumCore.scalar_free_energy(s2, g, p2, st)),
                          first(LenticulumCore.scalar_free_energy(s1, g, p1, st)))
+    end
+    # against the frozen loop of before Q11c, with a cold and a warm store
+    for accelerate in (false, true), warm in (false, true)
+        sr = warm ? (s = MessageStore(g); sweep!(s, g, sched, ps0, st); s) : nothing
+        sc = warm ? deepcopy(sr) : nothing
+        pr, Fr, _ = fit_em_reference(g, ps0, st; schedule = sched, iters = 6, tol = 1e-12, accelerate, store = sr)
+        pc, Fc, _ = solve(EMProblem(g, ps0, st), EM(sched; accelerate); iters = 6, tol = 1e-12, store = sc)
+        @test sc_bitwise(pc, pr)
+        @test typeof(Fc) === typeof(Fr) && length(Fc) == length(Fr) && all(sc_bitwise.(Fc, Fr))
     end
     # step! k times equals fit_em(...; iters = k)
     for k in (1, 2, 4), accelerate in (false, true)

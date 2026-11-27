@@ -1005,15 +1005,22 @@ give the residual in units of that bound, and convergence is a residual of at mo
 then the floor for parameters near zero, and `tol = 0` makes the criterion purely relative.
 `rtol = 0`, the default, keeps the absolute criterion.
 """
-function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
-                    maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
-                    record = nothing, criterion::Symbol = _default_criterion(sched))
+# The keyword checks of `propagate!`, shared with `init(::InferenceProblem, ...)` (C3: a cache is
+# checked when it is made, not at its first solve).
+function _check_propagate(tol, rtol, damping, criterion)
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     criterion in (:messages, :marginals) || throw(ArgumentError("criterion must be :messages or :marginals"))
     # Checked only for the relative criterion: the absolute one keeps its old behaviour, where
     # `tol = 0` runs to `maxsweeps` unless a sweep changes nothing (MyceliumLearning's adjoint tests).
     rtol >= 0 || throw(ArgumentError("rtol must be non-negative; got $rtol"))
     rtol > 0 && !(tol >= 0) && throw(ArgumentError("with rtol > 0, tol must be non-negative; got $tol"))
+    return nothing
+end
+
+function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
+                    maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
+                    record = nothing, criterion::Symbol = _default_criterion(sched))
+    _check_propagate(tol, rtol, damping, criterion)
     # Undamped, one tree sweep is exact when no message reads the target's cavity. Damping keeps
     # part of each stored message, so from a warm start one sweep is not the fixed point: iterate
     # and check like any schedule.
@@ -1125,6 +1132,10 @@ infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
     solve(InferenceProblem(g, ps, st), sched; kwargs...)
 
 # --- The problem/cache form of inference (Q11c, C8) -------------------------
+
+# What a schedule keeps per store, dropped by `reinit!(cache; reset = true)` (Codex's review of
+# Q11c, finding 6). Only `AndersonSchedule` keeps anything (its method is in `anderson.jl`).
+_forget!(::AbstractSchedule, store) = nothing
 #
 # `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); the problem
 # and cache types are ours. `init` builds the message store and holds the keywords `solve!`
@@ -1175,11 +1186,12 @@ end
         -> InferenceCache
 
 Build the cache for `problem` run by `sched`: a fresh `MessageStore(g)` and the keywords, with
-the same defaults as [`propagate!`](@ref). The keywords are checked there, at `solve!`.
+the same defaults as [`propagate!`](@ref), checked here as `propagate!` checks them.
 """
 function init(prob::InferenceProblem, sched::AbstractSchedule;
               maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
               record = nothing, criterion::Symbol = _default_criterion(sched))
+    _check_propagate(tol, rtol, damping, criterion)
     return InferenceCache(prob.g, sched, MessageStore(prob.g), prob.ps, prob.st,
         maxsweeps, tol, rtol, damping, criterion, record)
 end
@@ -1216,11 +1228,13 @@ end
     reinit!(cache::InferenceCache; ps = cache.ps, st = cache.st, reset::Bool = true) -> cache
 
 Replace the cache's data for another run of the same graph. `reset = true` (the default) calls
-[`reset!`](@ref) on the store — the messages are cleared, the pins ([`pin!`](@ref)) are kept;
+[`reset!`](@ref) on the store — the messages are cleared, the pins ([`pin!`](@ref)) are kept — and
+drops what the schedule keeps for this store (an [`AndersonSchedule`](@ref)'s memory and restart
+count), so the next `solve!` equals one on a fresh cache with the same pins;
 `reset = false` keeps the messages as a warm start, as `fit_em` does with its store.
 """
 function reinit!(cache::InferenceCache; ps = cache.ps, st = cache.st, reset::Bool = true)
-    reset && reset!(cache.store)
+    reset && (reset!(cache.store); _forget!(cache.sched, cache.store))
     cache.ps = ps
     cache.st = st
     return cache

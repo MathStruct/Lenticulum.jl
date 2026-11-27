@@ -192,3 +192,11 @@ only when `reset` is true (pins kept), mirroring `fit_em`'s warm `store`. Tests:
 `test/solver_caches.jl` (bitwise against `fit_em` on `em.jl`'s fixtures, with and without
 `accelerate`, `step!` k times against `iters = k`, a custom `mstep`, `iters = 0`, a graph with no
 learnable factor).
+
+**After Codex's review of Q11c (2026-11-27).** `reinit!` with new parameters recomputes the learnable
+keys (a tree without one of the old keys made the SQUAREM flattening throw); `reset = true` also drops
+an `AndersonSchedule`'s memory for the store; the cache takes any store type, as `fit_em` did (a
+store of another type needs `sweep!` and `scalar_free_energy`, and `reset!` for `reset = true`). A
+`step!` that throws leaves the cache in the iteration it was in: `reinit!` it before solving again
+(the old `fit_em` had no state to leave). Tests: `test/em_cache.jl`, against the loop of before Q11c
+frozen in `test/support/fit_em_reference.jl`.
