@@ -44,10 +44,11 @@ function IL._deq_hvp(::DI.ADTypes.AutoForwardDiff, loss, f, x, ps, st, direction
     D = FD.jacobian(R, w)
     J, B = D[:,1:n], D[:,(n+1):end]
     tangent = -IL._ift_solve(J, B*v)
-    λ = IL._ift_solve(J', FD.gradient(loss, z))
+    Jt = IL._dense_ift_system(J, true)       # one factorisation for both adjoint solves
+    λ = IL._ift_solve(Jt, FD.gradient(loss, z))
     # Contract the residual Hessians with the adjoint before differentiating.
     curvature = FD.hessian(w -> dot(λ, R(w)), w) * vcat(tangent, v)
-    dλ = IL._ift_solve(J', FD.hessian(loss, z)*tangent - curvature[1:n])
+    dλ = IL._ift_solve(Jt, FD.hessian(loss, z)*tangent - curvature[1:n])
     hv = -B'*dλ - curvature[(n+1):end]
     return hv[inds]
 end

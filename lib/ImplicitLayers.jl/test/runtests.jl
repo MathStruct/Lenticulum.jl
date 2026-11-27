@@ -442,6 +442,7 @@ include("parameter_ad.jl")
 include("lp002_followups.jl")
 
 include("solver_numerics.jl")
+include("ift_cache.jl")
 
 include("lp002_batch_a.jl")
 

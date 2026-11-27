@@ -7,10 +7,11 @@
 > `solve_columns`, `adjoint_solve`, `infer!`, `fit_em`) stay, as `solve!(init(...))`, and their results
 > stay bitwise the same. Operators and preconditioners can be applied in place (`mul!`, `ldiv!`, a
 > written `f!(y, v)`). After warm-up, GMRES, MINRES, a reused dense factorisation and the root solvers
-> allocate nothing on host arrays; that is Q12's first set of budgets. Status: Q11a, Q11b and Q11c
-> implemented (2026-11-27); Q11d open.
+> allocate nothing on host arrays; that is Q12's first set of budgets. Status: Q11a–Q11d
+> implemented (2026-11-27). Q11d measured the consumers first: only ImplicitLayers' dense IFT system
+> solves repeatedly with one operator at a cost that shows, and it now factorises once (C10).
 
-> Sources: original to this vault (design). Montoison & Orban, *Krylov.jl: A Julia basket of hand-picked Krylov methods*, JOSS 8(89), 2023 (workspaces, in-place operators and `ldiv!` preconditioners; `montoison2023krylov`); Saad & Schultz, *GMRES*, SIAM J. Sci. Stat. Comput. 7(3), 1986 (`saad1986gmres`); code: `lib/ImplicitSolvers.jl/src/linsolve.jl`, `roots.jl`, `descent.jl`, `adjoint.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversKrylovExt.jl`, `lib/Mycelium.jl/src/passing.jl` (`propagate!`, `infer!`), `lib/MyceliumLearning.jl/src/em.jl` (`fit_em`), `lib/VariationalDiffusion.jl/src/implicit.jl` (`_newton_system`), `bench/krylov_allocations.jl`
+> Sources: original to this vault (design). Montoison & Orban, *Krylov.jl: A Julia basket of hand-picked Krylov methods*, JOSS 8(89), 2023 (workspaces, in-place operators and `ldiv!` preconditioners; `montoison2023krylov`); Saad & Schultz, *GMRES*, SIAM J. Sci. Stat. Comput. 7(3), 1986 (`saad1986gmres`); code: `lib/ImplicitSolvers.jl/src/linsolve.jl`, `roots.jl`, `descent.jl`, `adjoint.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl`, `lib/ImplicitSolvers.jl/ext/ImplicitSolversKrylovExt.jl`, `lib/Mycelium.jl/src/passing.jl` (`propagate!`, `infer!`), `lib/MyceliumLearning.jl/src/em.jl` (`fit_em`), `lib/VariationalDiffusion.jl/src/implicit.jl` (`_newton_system`), `bench/krylov_allocations.jl`, `bench/deq_ift.jl`, `lib/ImplicitLayers.jl/src/solve.jl` (`DenseIFTSystem`)
 >
 > Bibliography: [[Bibliography#^montoison2023krylov|Montoison & Orban 2023]] · [[Bibliography#^saad1986gmres|Saad & Schultz 1986]]
 
@@ -188,6 +189,30 @@ and buffers sized at `init` would be wrong after a `reinit!` with parameters of 
 runs to convergence with `fit_em`'s rule. `fit_em` becomes `solve(EMProblem(...), EM(...); kw...)`.
 Parameters stay immutable named trees, so an EM step allocates its new parameters by design.
 
+**C10. The consumers (Q11d, 2026-11-27).** Each consumer was read for repeated solves with one
+operator, and measured where it has them.
+- **ImplicitLayers' dense IFT system** (`DenseIFT()`, host arrays). The ForwardDiff rule solves one system
+  per partial with one state Jacobian, a reverse rule's saved system is solved once per pullback call (a
+  reverse-mode Jacobian calls it once per output row), `deq_hvp` solves twice with $J^\top$; each solve
+  used to factorise again. `_ift_prepare` now returns a `DenseIFTSystem`: the first solve makes a
+  `DenseSolve` cache, later ones `reinit!(cache; b)` and `solve!`, under a lock (a saved pullback may be
+  called from several tasks; C3's one-task rule is kept by the lock), each returning a copy. A right-hand
+  side of another element type gets a fresh cache. Results bitwise as before. `bench/deq_ift.md`: from
+  $n = 32$, 10–30 % faster and 10–15 % fewer bytes (at $n = 128$, ForwardDiff Jacobian 48 → 37 ms,
+  Zygote Jacobian 44 → 32 ms). The device path factorised once with `lu` already.
+- **ImplicitLayers' `KrylovIFT`**: unchanged. Its GMRES workspace is about 21 kB at $n = 128$ against about
+  7 MiB per solve in the residual products (`bench/deq_ift.md`).
+- **VariationalDiffusion's `_newton_system`** and its adjoints: unchanged. A Newton system's `solve` is
+  called once per Newton step, so a cache per system saves nothing; a cache across steps or columns (the
+  open question below) would save the linear workspace, which is at most 0.06 % of a query's bytes:
+  measured for MLP and energy predictors at $n = 16$ and 64, Newton and trust region, `KrylovSolve(:auto)`,
+  workspace 2.2–39.8 kB per solve against 16.9–3,385 MiB per query (script and table
+  `~/.cache/lenticulum/q11d/vd_share.{jl,log}`, outside the repository; this paragraph is the record).
+  `implicit_pullback` makes one adjoint solve per call.
+- **MyceliumLearning's graph adjoint**: unchanged. `_implicit_graph_gradient` makes one linear solve per
+  gradient (`graph_adjoint.jl`, `_graph_linear_solve`), with an operator that changes with the
+  parameters; the partials under ForwardDiff are already C6's correction cache.
+
 ## What it does not do
 
 - Keep GMRES's `H` and `g` on the device (Q8: one synchronisation per `dot`); P40's question.
@@ -268,4 +293,5 @@ Q12 then extends the budgets of the Tests section to the message kernels.
 - Whether `solve!` should return a solution object (SciML's `LinearSolution`) instead of the tuple.
   Chosen: the tuple, as every function of the package returns now.
 - Whether a Newton system in VariationalDiffusion should reuse one GMRES cache across Newton steps
-  (`reinit!(A = new_operator)`) or across columns: Q11d measures both.
+  (`reinit!(A = new_operator)`) or across columns. Answered by Q11d's measurement (C10): neither,
+  since the workspace is at most 0.06 % of a query's bytes.

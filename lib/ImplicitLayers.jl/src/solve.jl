@@ -200,16 +200,55 @@ _ift_prepare(::KrylovIFT, args...) = throw(ArgumentError(
     "KrylovIFT requires loading DifferentiationInterface"))
 _ift_solve(A, b) = A \ b
 
-_dense_ift_system(J, transposed) = transposed ? J' : J
+"""
+    DenseIFTSystem(J)
+
+The host dense IFT system `J x = b`, factorised once by the first solve and reused by every
+later one (Q11d, `vault/Design/Solver Caches.md`): a ForwardDiff Jacobian solves one system per
+partial, a reverse-mode Jacobian calls the saved pullback once per output row. The solves share
+one `DenseSolve` cache under a lock, since a saved pullback may be called from several tasks;
+each solve returns a fresh vector. A right-hand side of another element type gets a cache of
+its own, replacing the previous one. The matrix must not be mutated after the first solve: the
+factorisation is of the matrix as it was then (LP-099).
+"""
+mutable struct DenseIFTSystem{M<:AbstractMatrix}
+    matrix::M
+    cache::Any
+    lock::ReentrantLock
+end
+DenseIFTSystem(J::AbstractMatrix) = DenseIFTSystem(J, nothing, ReentrantLock())
+Base.size(s::DenseIFTSystem, args...) = size(s.matrix, args...)
+
+_dense_ift_system(J, transposed) = DenseIFTSystem(transposed ? J' : J)
+
+function _ift_solve(s::DenseIFTSystem, b::AbstractVector)
+    return lock(s.lock) do
+        cache = s.cache
+        if cache isa ImplicitSolvers.LinearCache && eltype(cache.b) === eltype(b) &&
+                length(cache.b) == length(b)
+            ImplicitSolvers.reinit!(cache; b)
+        else
+            cache = s.cache = ImplicitSolvers.init(ImplicitSolvers.LinearSystem(s.matrix, b), DenseSolve())
+        end
+        x, report = ImplicitSolvers.solve!(cache)
+        _check_dense_ift(report, b)
+        return copy(x)
+    end
+end
 
 function _ift_solve(J::AbstractMatrix, b::AbstractVector)
     x, report = adjoint_solve(J, b, DenseSolve())
+    _check_dense_ift(report, b)
+    return x
+end
+
+function _check_dense_ift(report, b)
     if report.iterations == 0 && !isempty(b) && report.reason !== :nonfinite
         throw(SingularException(0))
     end
     report.converged || throw(ArgumentError(
         "DEQ dense IFT did not converge: $(report.reason); residual=$(report.residual)"))
-    return x
+    return nothing
 end
 
 # Device specialisations live in the optional GPUArraysCore extension.
