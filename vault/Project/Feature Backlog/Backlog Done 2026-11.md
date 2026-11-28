@@ -8,6 +8,17 @@
 
 ## 2026-11-28
 
+Q22: beliefs in the message store without their `Message` box. `EdgeMessages` (`lib/Mycelium.jl/src/blocks.jl`) keeps
+`beliefs::Vector{Any}` beside `iterations::Vector{Int}`; the sweeps read and write through `_belief`, `_iteration` and `_put!`
+(`excluded_marginal`, `marginal`, `_emit`, `_available_mask`, `available_channels`, `_step!`, the flooding writes, the plate group
+sweeps, `messages_into`, `_hard_overlap`, the graph adjoint's `_stored_belief`). Indexing still returns a `Message`; assigning
+anything but a `Message` or `nothing` now throws. Under AD a `_belief` read is differentiated as `m[e].belief`
+(`MyceliumChainRulesCoreExt`), so the cotangents keep their form. Measured (`blocks.md`, "Beliefs without their `Message`"): a
+steady flooding sweep on the $10 \times 10$ budget grid 3,224,808 → 2,779,368 B (−13.8 %, more than the 285 kB of boxes), $20
+\times 20$ 13,761,352 → 11,847,752 B, no `Message` allocated; the budget in `lib/Lenticulum.jl/test/allocations.jl` is now
+3,060,000 B. Tests: `lib/Mycelium.jl/test/blocks.jl` (the accessors against indexing, block rows, a zero-allocation read),
+`store_ad.jl` (Zygote and ForwardDiff). Review: [[LP-102 Findings of the review of Q22|LP-102]].
+
 Q2: typed graph containers ([[Engineering Standard]] C1). `tools/type_audit.jl` now also finds fields typed by a `UnionAll`
 (`Vector{FactorNode}`, `::NamedTuple`, which it skipped before) and reads `NTuple{N,Int}` with `N` a parameter correctly; it accepts
 small unions of concrete types. `--check PKG` fails on an erased field without an entry in `tools/type_audit_exceptions.toml` and on a

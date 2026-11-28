@@ -425,30 +425,43 @@ end
     EdgeMessages
 
 The messages of one direction, one per edge: what `store.to_variable` and `store.to_factor` are.
-Indexing returns the edge's `Message` or `nothing`, as a `Vector{Any}` would. The edges of a
-plate's template position form a *block row*; a row can hold one `Message` whose belief is a
-[`BeliefBlock`](@ref), and an edge of that row then reads as a view, its column. Assigning to one
-edge of a row held as a block first writes every column back as a per-edge message.
+Indexing returns the edge's `Message` or `nothing`, as a `Vector{Any}` would; assigning takes a
+`Message` or `nothing`. The edges of a plate's template position form a *block row*; a row can
+hold one `Message` whose belief is a [`BeliefBlock`](@ref), and an edge of that row then reads as
+a view, its column. Assigning to one edge of a row held as a block first writes every column back
+as a per-edge message.
+
+Each edge's belief is kept as it is, beside its iteration, not inside a `Message` (Q22): a belief
+read from a `Message` that came out of an untyped vector is boxed again (80 B a read). The sweeps
+read and write through `_belief`, `_iteration` and `_put!`, which touch no `Message`; indexing
+builds one.
 """
 mutable struct EdgeMessages <: AbstractVector{Any}
-    msgs::Vector{Any}
+    beliefs::Vector{Any}              # per edge: the belief, or `nothing` (no message)
+    iterations::Vector{Int}           # per edge: the sweep that wrote it (0 where none)
     row::Vector{Int}                  # the block row of each edge (0: none)
     col::Vector{Int}                  # the replica of each edge in its row
     rows::Vector{Vector{Int}}         # the edges of each row, in replica order
     blocks::Vector{Any}               # per row: `nothing`, or a Message holding a BeliefBlock
 end
-EdgeMessages(msgs::AbstractVector) = EdgeMessages(Vector{Any}(msgs), zeros(Int, length(msgs)), zeros(Int, length(msgs)),
-                                                  Vector{Int}[], Any[])
+function EdgeMessages(msgs::AbstractVector)
+    n = length(msgs)
+    m = EdgeMessages(Vector{Any}(nothing, n), zeros(Int, n), zeros(Int, n), zeros(Int, n), Vector{Int}[], Any[])
+    for (e, x) in enumerate(msgs)
+        m[e] = x
+    end
+    return m
+end
 function EdgeMessages(n::Int, rows::Vector{Vector{Int}})
     row, col = zeros(Int, n), zeros(Int, n)
     for (r, es) in enumerate(rows), (i, e) in enumerate(es)
         row[e] == 0 || throw(ArgumentError("edge $e is in two block rows"))
         row[e], col[e] = r, i
     end
-    return EdgeMessages(Vector{Any}(nothing, n), row, col, rows, Any[nothing for _ in rows])
+    return EdgeMessages(Vector{Any}(nothing, n), zeros(Int, n), row, col, rows, Any[nothing for _ in rows])
 end
 
-Base.size(m::EdgeMessages) = size(m.msgs)
+Base.size(m::EdgeMessages) = size(m.beliefs)
 Base.IndexStyle(::Type{EdgeMessages}) = IndexLinear()
 function Base.getindex(m::EdgeMessages, e::Int)
     r = m.row[e]
@@ -456,31 +469,69 @@ function Base.getindex(m::EdgeMessages, e::Int)
         b = m.blocks[r]
         b === nothing || return Message(replica(b.belief, m.col[e]), b.iteration)
     end
-    return m.msgs[e]
+    b = m.beliefs[e]
+    return b === nothing ? nothing : Message(b, m.iterations[e])
 end
+# (`Message` is defined in messages.jl, after this file: the methods test for it at run time.)
 function Base.setindex!(m::EdgeMessages, v, e::Int)
-    r = m.row[e]
-    r != 0 && m.blocks[r] !== nothing && _unblock!(m, r)
-    m.msgs[e] = v
-    return m
+    v === nothing && return _put!(m, e, nothing, 0)
+    v isa Message || throw(ArgumentError("an edge holds a `Message` or `nothing`; got a $(typeof(v))"))
+    return _put!(m, e, v.belief, v.iteration)
 end
 function Base.fill!(m::EdgeMessages, v)
-    fill!(m.msgs, v)
+    v === nothing || v isa Message || throw(ArgumentError("an edge holds a `Message` or `nothing`; got a $(typeof(v))"))
+    fill!(m.beliefs, v === nothing ? nothing : v.belief)
+    fill!(m.iterations, v === nothing ? 0 : v.iteration)
     fill!(m.blocks, nothing)
     return m
 end
 
+# The belief on edge `e` (or `nothing`), and the sweep that wrote it (-1 where none), without
+# building a `Message`. Other stores (`_EdgeSlice`, plain vectors) hold `Message`s.
+function _belief(m::EdgeMessages, e::Int)
+    r = m.row[e]
+    if r != 0
+        b = m.blocks[r]
+        b === nothing || return replica(b.belief, m.col[e])
+    end
+    return m.beliefs[e]
+end
+_belief(v, e::Int) = _message_belief(v[e])
+_message_belief(::Nothing) = nothing
+_message_belief(x) = x.belief
+function _iteration(m::EdgeMessages, e::Int)
+    r = m.row[e]
+    if r != 0
+        b = m.blocks[r]
+        b === nothing || return b.iteration
+    end
+    return m.beliefs[e] === nothing ? -1 : m.iterations[e]
+end
+_iteration(v, e::Int) = (x = v[e]; x === nothing ? -1 : x.iteration)
+
+# Write `belief`, produced by sweep `iteration`, to edge `e`.
+function _put!(m::EdgeMessages, e::Int, belief, iteration::Int)
+    _unblock_edge!(m, e)
+    m.beliefs[e] = belief
+    m.iterations[e] = iteration
+    return m
+end
+_put!(v, e::Int, belief, iteration::Int) = (v[e] = Message(belief, iteration); v)
+
+_unblock_edge!(m::EdgeMessages, e::Int) = (r = m.row[e]; r != 0 && m.blocks[r] !== nothing && _unblock!(m, r); m)
+
 _isset(v::AbstractVector, e::Int) = v[e] !== nothing
 function _isset(m::EdgeMessages, e::Int)
     r = m.row[e]
-    return (r != 0 && m.blocks[r] !== nothing) || m.msgs[e] !== nothing
+    return (r != 0 && m.blocks[r] !== nothing) || m.beliefs[e] !== nothing
 end
 
 function _unblock!(m::EdgeMessages, r::Int)
     b = m.blocks[r]
     m.blocks[r] = nothing
     for (i, e) in enumerate(m.rows[r])
-        m.msgs[e] = Message(replica(b.belief, i), b.iteration)
+        m.beliefs[e] = replica(b.belief, i)
+        m.iterations[e] = b.iteration
     end
     return m
 end
@@ -491,10 +542,10 @@ function _row_block(m::EdgeMessages, r::Int)
     b = m.blocks[r]
     b === nothing || return b.belief
     es = m.rows[r]
-    k = count(e -> m.msgs[e] !== nothing, es)
+    k = count(e -> m.beliefs[e] !== nothing, es)
     k == 0 && return nothing
     k < length(es) && return missing
-    return belief_block([m.msgs[e].belief for e in es])
+    return belief_block([m.beliefs[e] for e in es])
 end
 
 function _set_block!(m::EdgeMessages, r::Int, b::BeliefBlock, iteration::Int)
@@ -510,7 +561,7 @@ Adapt.@adapt_structure MixtureBlock
 Adapt.adapt_structure(to, b::CategoricalBlock) = CategoricalBlock(Adapt.adapt(to, b.logp), b.labels)
 Adapt.adapt_structure(to, b::VectorBlock) = VectorBlock(map(x -> Adapt.adapt(to, x), b.beliefs))
 Adapt.adapt_structure(to, m::EdgeMessages) = EdgeMessages(
-    map(x -> Adapt.adapt(to, x), m.msgs), m.row, m.col, m.rows, map(x -> Adapt.adapt(to, x), m.blocks))
+    map(x -> Adapt.adapt(to, x), m.beliefs), copy(m.iterations), m.row, m.col, m.rows, map(x -> Adapt.adapt(to, x), m.blocks))
 
 Adapt.adapt_structure(to, b::GaussianBlock) = GaussianBlock(Adapt.adapt(to, b.η),
     b.Λ isa AbstractMatrix ? Adapt.adapt(to, b.Λ) : map(x -> Adapt.adapt(to, x), b.Λ), b.improper)

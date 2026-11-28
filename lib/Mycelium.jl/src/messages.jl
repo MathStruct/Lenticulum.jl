@@ -456,9 +456,9 @@ function marginal(s::AbstractMessageStore, g::FactorGraph, vid::Int)
     p === nothing || return LenticulumCore.DiracBelief(p)
     acc = LenticulumCore.TrivialBelief()
     for ei in g.edges_of_variable[vid]
-        m = s.to_variable[ei]
-        m === nothing && continue
-        acc = combine(acc, g.edges[ei].detach ? LenticulumCore.stop_gradient(m.belief) : m.belief)
+        b = _belief(s.to_variable, ei)
+        b === nothing && continue
+        acc = combine(acc, g.edges[ei].detach ? LenticulumCore.stop_gradient(b) : b)
     end
     return acc
 end
@@ -484,9 +484,9 @@ function excluded_marginal(s::AbstractMessageStore, g::FactorGraph, vid::Int, sk
     acc = LenticulumCore.TrivialBelief()
     for ei in g.edges_of_variable[vid]
         ei == skip && continue
-        m = s.to_variable[ei]
-        m === nothing && continue
-        acc = combine(acc, g.edges[ei].detach ? LenticulumCore.stop_gradient(m.belief) : m.belief)
+        b = _belief(s.to_variable, ei)
+        b === nothing && continue
+        acc = combine(acc, g.edges[ei].detach ? LenticulumCore.stop_gradient(b) : b)
     end
     return acc
 end

@@ -48,7 +48,8 @@ call of the kernel, not inside it, and its cost is measured and written in the s
 Mycelium's message store and plates are dynamic *inside* the sweep (30 abstract fields, the baseline);
 that was the gap Q2 measured. The store stays erased (an edge's message changes type during a run), with
 its barrier at the factor's kernel and its cost measured in `lib/Mycelium.jl/src/blocks.md` ("The erased
-message store": 9 % of a sweep's bytes, about 3 % of its time in dispatch); Q22 removes most of those bytes,
+message store": 9 % of a sweep's bytes, about 3 % of its time in dispatch); Q22 removed those boxes (the sweep's
+bytes fell 13.8 %, "Beliefs without their `Message`"),
 and I2 (typed execution plans) is the form the barrier takes beyond that.
 
 **Off-path packages.** ImplicitLayers, AdversarialFactors and AlgebraicFactors (not yet reviewed, tested
@@ -155,7 +156,7 @@ budget is the measurement plus about 10 %. The reasons, with the largest allocat
 | Gaussian message (`GaussianFactor`, forward), $d = 2, 8, 16$ | 2,016 / 8,928 / 30,800 B | 2,250 / 9,850 / 34,000 B | a small out-of-place kernel (item 1 above): the message's moments, the symmetrised covariance, one Cholesky factor; grows as $d^2$ |
 | hard-constraint message, $d = 2, 8$ | 37,936 / 143,080 B | 41,750 / 157,500 B | the extended Gaussian's split into proper and flat parts by a host eigendecomposition (`_host_value_eigen`, `_psd_split`; 14 kB of the 38 kB at $d = 2$) |
 | factor-analysis plate sweep (the block kernels), $N = 24, 96, 384$ | 18,224 / 26,776 / 60,024 B | 16 kB + 128 B per replica | blocks are values rebuilt each sweep; the per-edge path of the same plate costs 259 kB at $N = 24$ and 1.03 MB at $N = 96$, so losing the block path fails the budget |
-| one flooding sweep, $10 \times 10$ Gaussian grid (460 edges) | 3,224,808 B (7.0 kB per edge; 6.8 at $5 \times 5$, 7.2 at $20 \times 20$) | 3,550,000 B, and per edge at $20 \times 20$ within 10 % of $10 \times 10$ | messages are immutable values in a `Vector{Any}`, whose boxes are 9 % of it (Q22; `blocks.md`); the constraint factor's `_spectral` split is 20 % of it, then the cavities, `combine` and the convergence distance |
+| one flooding sweep, $10 \times 10$ Gaussian grid (460 edges) | 2,779,368 B (6.0 kB per edge; 6.2 at $20 \times 20$); 3,224,808 B before Q22 | 3,060,000 B, and per edge at $20 \times 20$ within 10 % of $10 \times 10$ | beliefs are immutable values in a `Vector{Any}`, no longer each inside a `Message` (Q22; `blocks.md`); the constraint factor's `_spectral` split was 20 % of it before Q22, then the cavities, `combine` and the convergence distance |
 
 A sweep's bytes settle only from the fifth sweep on one store: the first ones take other paths while the
 messages become informative, and a path met for the first time compiles: the third sweep on the first

@@ -128,15 +128,16 @@ end
         end
     end
     @testset "one flooding sweep on a fixed graph (10 × 10 Gaussian grid)" begin
-        # Measured 3,224,808 B for the 460 edges of the 10 × 10 grid (7.0 kB per edge), 709,200 B for
-        # the 105 of 5 × 5 and 13,761,352 B for the 1,920 of 20 × 20 (6.8 and 7.2 kB per edge).
-        # Reason: messages are immutable values in the store's `Vector{Any}` (`EdgeMessages`,
-        # `blocks.jl`; its boxes are 9 % of the bytes, `blocks.md`, Q22), so each edge's update allocates its message; the largest sites
-        # are the constraint factor's spectral split (`_spectral`, 20 %), the cavities
+        # Measured 2,779,368 B for the 460 edges of the 10 × 10 grid (6.0 kB per edge) and 11,847,752 B
+        # for the 1,920 of 20 × 20 (6.2 kB per edge); before Q22 3,224,808 and 13,761,352 B, when the
+        # store held each belief in a `Message` and every read boxed it again (`blocks.md`).
+        # Reason: beliefs are immutable values in the store's `Vector{Any}` (`EdgeMessages`,
+        # `blocks.jl`), so each edge's update allocates its belief; the largest sites
+        # are the constraint factor's spectral split (`_spectral`, 20 % before Q22), the cavities
         # (`excluded_marginal`), `combine`, and the convergence distance (`belief_distance`).
         g, sched, ps, st = budget_grid(10)
         bytes = steady_sweep_bytes(g, sched, ps, st)
-        @test bytes <= 3_550_000
+        @test bytes <= 3_060_000
         # linear in the edges: the per-edge cost of a 20 × 20 grid stays within 10 % of the 10 × 10's
         g20, sched20, ps20, st20 = budget_grid(20)
         per_edge(b, g) = b / length(g.edges)

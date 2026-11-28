@@ -178,3 +178,41 @@ end
     @test all(isnothing, msgs)
     @test Mycelium._row_block(msgs, 1) === nothing
 end
+
+@testset "EdgeMessages keeps beliefs without their Message (Q22)" begin
+    # The sweeps' accessors agree with indexing, on per-edge messages and on a block row.
+    msgs = Mycelium.EdgeMessages(4, [[4, 2]])
+    @test Mycelium._belief(msgs, 1) === nothing && Mycelium._iteration(msgs, 1) == -1
+    Mycelium._put!(msgs, 1, DiracBelief([1.0]), 3)
+    @test msgs[1] isa Message && msgs[1].belief.value == [1.0] && msgs[1].iteration == 3
+    @test Mycelium._belief(msgs, 1) === msgs[1].belief && Mycelium._iteration(msgs, 1) == 3
+    msgs[3] = Message(DiracBelief([2.0]), 5)
+    @test Mycelium._belief(msgs, 3).value == [2.0] && Mycelium._iteration(msgs, 3) == 5
+    Mycelium._set_block!(msgs, 1, PointBlock(reshape([6.0, 7.0], 1, 2)), 9)
+    @test Mycelium._belief(msgs, 4).value == [6.0] && Mycelium._belief(msgs, 2).value == [7.0]
+    @test Mycelium._iteration(msgs, 2) == 9 && Mycelium._isset(msgs, 4)
+    # a write to one edge of a block row writes the other columns back first
+    Mycelium._put!(msgs, 2, DiracBelief([8.0]), 10)
+    @test msgs.blocks[1] === nothing
+    @test msgs[4].belief.value == [6.0] && msgs[4].iteration == 9
+    @test Mycelium._belief(msgs, 2).value == [8.0] && Mycelium._iteration(msgs, 2) == 10
+    # clearing an edge forgets its iteration; anything but a `Message` or `nothing` is refused
+    msgs[1] = nothing
+    @test msgs[1] === nothing && Mycelium._iteration(msgs, 1) == -1 && !Mycelium._isset(msgs, 1)
+    @test_throws ArgumentError (msgs[1] = DiracBelief([1.0]))
+    @test_throws ArgumentError fill!(msgs, 1)
+    fill!(msgs, Message(DiracBelief([0.0]), 4))
+    @test all(m -> m.iteration == 4 && m.belief.value == [0.0], msgs)
+    # a store built from a vector of messages, as inside AD, reads the same
+    v = Any[Message(DiracBelief([1.0]), 2), nothing]
+    w = Mycelium.EdgeMessages(v)
+    @test w[1] == v[1] && w[2] === nothing && Mycelium._belief(w, 1) === v[1].belief
+    # other stores hold `Message`s: the accessors fall back to indexing
+    @test Mycelium._belief(v, 1) === v[1].belief && Mycelium._belief(v, 2) === nothing
+    @test Mycelium._iteration(v, 1) == 2 && Mycelium._iteration(v, 2) == -1
+    # reading a belief from the store does not allocate (a `Message`'s belief was boxed again, 80 B)
+    g = Mycelium.EdgeMessages(Any[Message(LenticulumCore.GaussianBelief([1.0], fill(2.0, 1, 1), false), 1)])
+    readb(m) = Mycelium._belief(m, 1)
+    readb(g)
+    @test (@allocated readb(g)) == 0
+end

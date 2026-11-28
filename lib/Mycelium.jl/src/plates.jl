@@ -493,9 +493,8 @@ function _step_to_factor_group!(s, g, grp)
         e = g.edges[t.edge]
         belief = excluded_marginal(s, g, e.variable, t.edge)
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        old = s.to_factor[t.edge]
-        maxres = max(maxres, _residual(old === nothing ? nothing : old.belief, belief))
-        s.to_factor[t.edge] = Message(belief, s.iteration)
+        maxres = max(maxres, _residual(_belief(s.to_factor, t.edge), belief))
+        _put!(s.to_factor, t.edge, belief, s.iteration)
     end
     return maxres
 end
@@ -579,13 +578,13 @@ function _step_group!(s, g, grp, ps, st, damping)
     maxres = 0.0
     for (t, belief) in zip(grp, beliefs)
         e = g.edges[t.edge]
-        old = s.to_variable[t.edge]
+        old = _belief(s.to_variable, t.edge)
         if old !== nothing && damping > 0
-            belief = damp(belief, old.belief, 1 - damping)
+            belief = damp(belief, old, 1 - damping)
         end
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        maxres = max(maxres, _residual(old === nothing ? nothing : old.belief, belief))
-        s.to_variable[t.edge] = Message(belief, s.iteration)
+        maxres = max(maxres, _residual(old, belief))
+        _put!(s.to_variable, t.edge, belief, s.iteration)
     end
     return maxres, _writeback(st, fn.params, stf0, stf)
 end
@@ -600,7 +599,7 @@ end
 Base.size(p::_LazyPriors) = (length(p.grp),)
 Base.getindex(p::_LazyPriors, i::Int) = excluded_marginal(p.s, p.g, p.g.edges[p.grp[i].edge].variable, p.grp[i].edge)
 
-_informative_input(s, e) = has_to_factor(s, e) && !LenticulumCore.isuninformative(s.to_factor[e].belief)
+_informative_input(s, e) = has_to_factor(s, e) && !LenticulumCore.isuninformative(_belief(s.to_factor, e))
 
 # A group with a `_GroupPlan`: availability is read through the plan's edges, the polarity is
 # resolved and checked on the first member only (the plan holds one layout of channels and
@@ -707,20 +706,20 @@ _group_writeback(st, fn, ::Nothing, stf0, stf) = _writeback(st, fn.params, stf0,
 _group_writeback(st, fn, ::Vector{Symbol}, stf0, stf) = st
 
 function _gather_inputs(::Type{NT}, tf, E, js) where {NT}
-    return [NT(Tuple(tf[E[j, i]].belief for j in js)) for i in axes(E, 2)]
+    return [NT(Tuple(_belief(tf, E[j, i]) for j in js)) for i in axes(E, 2)]
 end
 
 function _commit_group!(s, g, grp, beliefs, damping)
     maxres = 0.0
     for (t, belief) in zip(grp, beliefs)
         e = g.edges[t.edge]
-        old = s.to_variable[t.edge]
+        old = _belief(s.to_variable, t.edge)
         if old !== nothing && damping > 0
-            belief = damp(belief, old.belief, 1 - damping)
+            belief = damp(belief, old, 1 - damping)
         end
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        maxres = max(maxres, _residual(old === nothing ? nothing : old.belief, belief))
-        s.to_variable[t.edge] = Message(belief, s.iteration)
+        maxres = max(maxres, _residual(old, belief))
+        _put!(s.to_variable, t.edge, belief, s.iteration)
     end
     return maxres
 end

@@ -28,7 +28,7 @@ _restore_precision(x, Λ::LinearAlgebra.Diagonal) = LinearAlgebra.Diagonal(x)
 _restore_message(x, b::GaussianBelief) = GaussianBelief(x[1:length(b.η)], _restore_precision(x[length(b.η)+1:end], b.Λ))
 _restore_message(x, b::LenticulumCore.DiracBelief) = LenticulumCore.DiracBelief(b.value isa Number ? only(x) : reshape(x, size(b.value)))
 _restore_message(x, b::LenticulumCore.TrivialBelief) = b
-_stored_belief(s, t) = (t.kind === :to_factor ? s.to_factor[t.edge] : s.to_variable[t.edge]).belief
+_stored_belief(s, t) = Mycelium._belief(t.kind === :to_factor ? s.to_factor : s.to_variable, t.edge)
 
 _same_message_layout(a, b) = false
 _same_message_layout(::LenticulumCore.TrivialBelief, ::LenticulumCore.TrivialBelief) = true

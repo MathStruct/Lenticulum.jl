@@ -48,7 +48,11 @@ end
 
 function _store_messages(Δ, field)
     ds = _part(Δ, field)
-    return ds isa AbstractVector ? ds : _part(ds, :msgs)
+    ds isa AbstractVector && return ds
+    # a structural cotangent of `EdgeMessages`: its `beliefs`, per edge that of a message's belief (Q22)
+    db = _part(ds, :beliefs)
+    _iszero(db) && return db
+    return Any[_iszero(unthunk(x)) ? nothing : (belief = unthunk(x), iteration = nothing) for x in db]
 end
 
 function _seed_versions!(dest, versions, Δ)

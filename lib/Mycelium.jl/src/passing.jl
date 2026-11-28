@@ -225,7 +225,7 @@ function available_channels(s::AbstractMessageStore, g::FactorGraph, fid::Int; s
     out = Symbol[]
     for ei in g.edges_of_factor[fid]
         ei == skip && continue
-        if has_to_factor(s, ei) && !LenticulumCore.isuninformative(s.to_factor[ei].belief)
+        if has_to_factor(s, ei) && !LenticulumCore.isuninformative(_belief(s.to_factor, ei))
             push!(out, g.edges[ei].channel)
         end
     end
@@ -235,7 +235,7 @@ end
 function _inputs(s::AbstractMessageStore, g::FactorGraph, fid::Int, chans)
     vals = map(chans) do c
         ei = findfirst(e -> g.edges[e].channel === c, g.edges_of_factor[fid])
-        s.to_factor[g.edges_of_factor[fid][ei]].belief
+        _belief(s.to_factor, g.edges_of_factor[fid][ei])
     end
     return NamedTuple{chans}(vals)
 end
@@ -275,10 +275,9 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
             "edge is Emitting; a variable -> factor message is not legal here"))
         belief = excluded_marginal(s, g, e.variable, t.edge)
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        old = s.to_factor[t.edge]
-        res = _residual(old === nothing ? nothing : old.belief, belief)
+        res = _residual(_belief(s.to_factor, t.edge), belief)
         if commit
-            s.to_factor[t.edge] = Message(belief, s.iteration)
+            _put!(s.to_factor, t.edge, belief, s.iteration)
         end
         return belief, res, st, false
     else
@@ -309,22 +308,22 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
                 belief, stf = _emit(plan, s, g, t.edge, psf, stf)
             end
         end
-        old = s.to_variable[t.edge]
+        old = _belief(s.to_variable, t.edge)
         if belief === nothing
             # An expectation-propagation update without a proper cavity is skipped: the edge keeps
             # its message (none yet: an uninformative one, not stored).
             @warn "factor :$(fn.name) skipped an expectation-propagation update on :$(e.channel): the cavity \
                    or the tilted belief is not a proper Gaussian; the edge keeps its previous message" maxlog = 1
-            return (old === nothing ? LenticulumCore.TrivialBelief() : old.belief), (old === nothing ? Inf : 0.0),
+            return (old === nothing ? LenticulumCore.TrivialBelief() : old), (old === nothing ? Inf : 0.0),
                    _writeback(st, fn.params, stf0, stf), true
         end
         if old !== nothing && damping > 0
-            belief = damp(belief, old.belief, 1 - damping)
+            belief = damp(belief, old, 1 - damping)
         end
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        res = _residual(old === nothing ? nothing : old.belief, belief)
+        res = _residual(old, belief)
         if commit
-            s.to_variable[t.edge] = Message(belief, s.iteration)
+            _put!(s.to_variable, t.edge, belief, s.iteration)
         end
         return belief, res, _writeback(st, fn.params, stf0, stf), false
     end
@@ -360,7 +359,7 @@ function _available_mask(s::AbstractMessageStore, g::FactorGraph, fid::Int, skip
     m = UInt64(0)
     for (i, ei) in enumerate(eofs)
         ei == skip && continue
-        if has_to_factor(s, ei) && !LenticulumCore.isuninformative(s.to_factor[ei].belief)
+        if has_to_factor(s, ei) && !LenticulumCore.isuninformative(_belief(s.to_factor, ei))
             m |= UInt64(1) << (i - 1)
         end
     end
@@ -388,7 +387,7 @@ function _make_plan(g::FactorGraph, fid::Int, ei::Int, chans::Tuple{Vararg{Symbo
 end
 
 function _emit(plan::_EmitPlan{C}, s::AbstractMessageStore, g::FactorGraph, ei::Int, psf, stf) where {C}
-    inputs = NamedTuple{C}(map(i -> s.to_factor[i].belief, plan.edges))
+    inputs = NamedTuple{C}(map(i -> _belief(s.to_factor, i), plan.edges))
     prior = excluded_marginal(s, g, plan.variable, ei)
     return _rule_message(plan.rule, plan.factor, plan.target, plan.polarity, inputs, prior, psf, stf)
 end
@@ -532,17 +531,16 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::FloodingSchedule, @nospe
     for (i, t) in enumerate(ts)
         skipped[i] && continue              # a skipped update keeps the edge as it is (no message stays none)
         if t.kind === :to_factor
-            s.to_factor[t.edge] = Message(results[i], s.iteration)
+            _put!(s.to_factor, t.edge, results[i], s.iteration)
         else
-            s.to_variable[t.edge] = Message(results[i], s.iteration)
+            _put!(s.to_variable, t.edge, results[i], s.iteration)
         end
     end
     return maxres, _tree(st)
 end
 
 function _task_age(s::MessageStore, t::MessageTask)
-    m = t.kind === :to_factor ? s.to_factor[t.edge] : s.to_variable[t.edge]
-    return m === nothing ? -1 : m.iteration
+    return _iteration(t.kind === :to_factor ? s.to_factor : s.to_variable, t.edge)
 end
 
 # --- The residual schedule's priority queue (I4; `passing.md`, "The residual schedule's queue") ---
@@ -670,7 +668,7 @@ end
 # reference shared by the edges of that block until the row is replaced or materialised.
 function _message_ref(m::EdgeMessages, e::Int)
     r = m.row[e]
-    return r != 0 && m.blocks[r] !== nothing ? m.blocks[r] : m.msgs[e]
+    return r != 0 && m.blocks[r] !== nothing ? m.blocks[r] : m[e]
 end
 
 # Clear the snapshot before mutating the heap, so a throwing sweep cannot leave a stale cache.
@@ -703,11 +701,11 @@ function _residual_cavity_probes!(dirty, s, g, vid, vix)
     dim = 0
     gaussian = true
     for e in edges
-        m = s.to_variable[e]
-        (m === nothing || m.belief isa LenticulumCore.TrivialBelief) && continue
+        b = _belief(s.to_variable, e)
+        (b === nothing || b isa LenticulumCore.TrivialBelief) && continue
         count += 1
-        if m.belief isa GaussianBelief
-            d = dimension(m.belief)
+        if b isa GaussianBelief
+            d = dimension(b)
             gaussian &= count == 1 || d == dim
             dim = d
         else
@@ -953,7 +951,7 @@ function _inexact_reasons(s::MessageStore, g::FactorGraph)
             push!(why, "node :$(node.name) ($(nameof(typeof(node.factor)))) does not declare exact messages")
         for e in es
             has_to_factor(s, e) || continue
-            s.to_factor[e].belief isa LenticulumCore.MixtureBelief || continue
+            _belief(s.to_factor, e) isa LenticulumCore.MixtureBelief || continue
             any(!=(e), emitting) || continue
             push!(why, "node :$(node.name) receives a mixture on :$(g.edges[e].channel) and collapses it")
         end

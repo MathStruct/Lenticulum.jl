@@ -91,10 +91,36 @@ a `Message` that came out of the `Vector{Any}` allocates 80 B (`~/.cache/lenticu
 because a `Message{B}` holds its belief inline, so the belief is boxed again when it leaves the
 untyped `Message`. The largest sites are `excluded_marginal` (3,376 of the 5,936, one per incoming
 edge), `_step!`, `sweep!`'s writes and `_available_mask` (`~/.cache/lenticulum/q2/box_sites.jl`).
-Keeping the beliefs themselves in the store, already boxed, beside a vector of iterations would
-remove most of them; it changes the store's layout, which the ChainRulesCore extension
-differentiates (`_edge_tangent`), so it is its own row (Q22), not part of Q2. Sampling the time in
-`jl_apply_generic` counts the dispatch itself only, not the type-unstable code around it.
+Sampling the time in `jl_apply_generic` counts the dispatch itself only, not the type-unstable
+code around it.
+
+### Beliefs without their `Message` (Q22)
+
+Since Q22 the store keeps each edge's belief itself in `beliefs::Vector{Any}` (already boxed),
+beside `iterations::Vector{Int}`. The sweeps read and write through `_belief(m, e)`,
+`_iteration(m, e)` and `_put!(m, e, belief, iteration)`, which build no `Message`; indexing
+(`store.to_variable[e]`) still returns a `Message` or `nothing`, built on the read, and assigning
+takes a `Message` or `nothing` (anything else is refused, where the old `Vector{Any}` took any
+value). The accessors fall back to indexing on the other stores (`_EdgeSlice`, the coordinate
+store of the graph adjoint, plain vectors), which hold `Message`s. Block rows are unchanged: a row
+held as a block is still one `Message` of a `BeliefBlock`.
+
+Measured with the same scripts (`~/.cache/lenticulum/q22/`, 2026-11-28, Julia 1.13):
+
+| grid | one sweep | bytes | `Message` allocations | time samples in dynamic dispatch |
+|---|---|---|---|---|
+| $10 \times 10$ | 2.29 ms | 2,779,368 (−13.8 %) | 0 | 1.7 % |
+| $20 \times 20$ | 10.10 ms | 11,847,752 (−13.9 %) | 0 | 1.4 % |
+
+The bytes fell by more than the boxes' 285 kB; the rest is the dynamic dispatch on an untyped
+`Message` that each read carried (not attributed site by site). The times are single runs, not a
+benchmark comparison.
+
+Under AD, a `_belief` read of an `EdgeMessages` is differentiated as the read it replaced (the
+`rrule` in `MyceliumChainRulesCoreExt` runs `m[e]`, then `.belief`, through the AD), so the store's
+cotangent keeps the form the rules of `_local_messages`, `EdgeMessages(v)` and `_replay_run` read:
+one entry per edge, a `Message`'s cotangent. A structural cotangent of the store's `beliefs`, should
+one arise, is turned into that form (`_edge_tangent`, `_store_messages`).
 
 ## Sweeps on blocks
 

@@ -172,9 +172,22 @@ function ChainRulesCore.rrule(::Type{Mycelium.EdgeMessages}, v::AbstractVector)
     return m, pullback
 end
 _edge_tangent(Δ::AbstractArray) = Δ
-_edge_tangent(Δ::ChainRulesCore.Tangent) = Δ.msgs
-_edge_tangent(Δ::NamedTuple) = Δ.msgs
+_edge_tangent(Δ::ChainRulesCore.Tangent) = _edge_tangent(ChainRulesCore.backing(Δ))
+_edge_tangent(Δ::NamedTuple) = _message_tangents(get(Δ, :beliefs, nothing))
 _edge_tangent(Δ) = Δ
+# The store keeps beliefs beside their iterations (Q22); a structural cotangent of its `beliefs`
+# is, per edge, that of a `Message`'s belief.
+_message_tangents(d) = _iszero(d) ? ChainRulesCore.ZeroTangent() :
+    Any[_iszero(ChainRulesCore.unthunk(x)) ? nothing : (belief = ChainRulesCore.unthunk(x), iteration = nothing) for x in d]
+# A belief read from the store without its `Message` (`_belief`, the sweeps' path) is
+# differentiated as the read it replaces: the edge's `Message`, then its belief. Its cotangent is
+# then one of the store's elements, as before Q22.
+ChainRulesCore.rrule(cfg::ChainRulesCore.RuleConfig{>:ChainRulesCore.HasReverseMode},
+                     ::typeof(Mycelium._belief), m::Mycelium.EdgeMessages, e::Int) =
+    ChainRulesCore.rrule_via_ad(cfg, _indexed_belief, m, e)
+_indexed_belief(m, e) = Mycelium._message_belief(m[e])
+ChainRulesCore.@non_differentiable Mycelium._iteration(m, e)
+ChainRulesCore.@non_differentiable Mycelium._isset(m, e)
 ChainRulesCore.@non_differentiable Mycelium.resolve_polarity(g, fid, target, available)
 ChainRulesCore.@non_differentiable Mycelium.check_legal(g, fid, p)
 ChainRulesCore.@non_differentiable Mycelium.MessageStore(g::FactorGraph)

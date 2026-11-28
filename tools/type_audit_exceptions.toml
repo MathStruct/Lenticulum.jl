@@ -12,8 +12,8 @@
 "_ErasedPullback.back" = "erased on purpose: the pullback of `_Erased`, so the primitive's return type stays concrete"
 
 [Mycelium]
-"EdgeMessages.msgs" = "an edge's message changes type during a run (`nothing`, `TrivialBelief`, then a Gaussian or a mixture) and edges differ, so no element type fits; the barrier is the factor's kernel call. Measured cost: blocks.md, 'The erased message store'"
-"EdgeMessages.blocks" = "per block row `nothing` or a `Message` of any `BeliefBlock`; as `msgs`, blocks.md"
+"EdgeMessages.beliefs" = "an edge's belief changes type during a run (`nothing`, `TrivialBelief`, then a Gaussian or a mixture) and edges differ, so no element type fits; the barrier is the factor's kernel call. Kept without their `Message` since Q22; measured cost: blocks.md, 'The erased message store'"
+"EdgeMessages.blocks" = "per block row `nothing` or a `Message` of any `BeliefBlock`; as `beliefs`, blocks.md"
 "MessageStore.pins" = "a pin is the user's value of any type (a vector, a number, a label); read once per variable per sweep (`_pin`)"
 "VectorBlock.beliefs" = "the fallback block for beliefs that no typed block holds; heterogeneous by definition"
 "ClusterFactor.factors" = "a cluster holds factors of different types; each is called once per cluster message, through `cluster_form` (one dynamic call per factor)"
@@ -38,7 +38,7 @@
 "_ResidualMemory.st" = "as `ps`"
 "_ResidualMemory.damping" = "as `ps`"
 "_ResidualMemory.pins" = "a copy of `MessageStore.pins`, compared with `isequal`"
-"_ResidualMemory.to_variable" = "a copy of the store's messages, as `EdgeMessages.msgs`"
+"_ResidualMemory.to_variable" = "a copy of the store's messages (`_message_ref`), erased as `EdgeMessages.beliefs`"
 "_ResidualMemory.to_factor" = "as `to_variable`"
 "_ResidualMemory.heap" = "the residuals' element type follows the messages (duals under ForwardDiff); the memory sits in a dictionary keyed by store"
 "AndersonSchedule.memory" = "the memory's element type follows the messages (duals under ForwardDiff); a dictionary keyed by store"
@@ -60,7 +60,7 @@
 "EMCache.Fs" = "the free-energy trace, of the element type the run produces"
 "EMCache.tol" = "a keyword kept as given, as `InferenceCache.tol`"
 "EMCache.lkeys" = "the learnable parameter keys, a tuple of run-time length; read once per iteration"
-"_CoordinateStore.to_variable" = "messages, as `Mycelium.EdgeMessages.msgs`"
+"_CoordinateStore.to_variable" = "messages, erased as `Mycelium.EdgeMessages.beliefs`"
 "_CoordinateStore.to_factor" = "as `to_variable`"
 "closure _moment_stats.F" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type"
 

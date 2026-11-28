@@ -445,8 +445,8 @@ channel. `nothing` when no message is stored, including on edges that cannot car
 function messages_into(s::AbstractMessageStore, g::FactorGraph, fid::Int)
     chans = Tuple(g.edges[ei].channel for ei in g.edges_of_factor[fid])
     vals = Tuple(
-        (m = s.to_factor[ei]; m === nothing ? nothing :
-            g.edges[ei].detach ? LenticulumCore.stop_gradient(m.belief) : m.belief)
+        (b = _belief(s.to_factor, ei); b === nothing ? nothing :
+            g.edges[ei].detach ? LenticulumCore.stop_gradient(b) : b)
         for ei in g.edges_of_factor[fid]
     )
     return NamedTuple{chans}(vals)
@@ -601,9 +601,9 @@ function _hard_overlap(s, g, vid)
     Bs = ()
     for ei in g.edges_of_variable[vid]
         _cavity_rule(factornode(g, g.edges[ei].factor).rule) || continue
-        m = s.to_variable[ei]
-        m === nothing && continue
-        B = _hard_basis(m.belief)
+        b = _belief(s.to_variable, ei)
+        b === nothing && continue
+        B = _hard_basis(b)
         B === nothing && continue
         Bs = (Bs..., g.edges[ei].detach ? LenticulumCore.stop_gradient(B) : B)
     end
