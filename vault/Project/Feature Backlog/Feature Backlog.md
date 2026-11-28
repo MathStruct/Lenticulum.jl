@@ -70,7 +70,8 @@ graph LR
   P16 --> G8[G8 entropy-regularised<br/>games]
   G1 --> G10[G10 Markov games]
   G9[G9 open games] --> G10
-  T3[T3 JET on<br/>kernels] --> Q3[Q3 type stability<br/>as a gate]
+  T3[T3 JET on<br/>kernels, done] --> Q3[Q3 type stability<br/>as a gate]
+  T3 --> Q23[Q23 the dispatches<br/>JET left]
   Q5[Q5 AD backend<br/>matrix, done] --> Q6[Q6 native rules for<br/>implicit adjoints]
   Q4[Q4 element type<br/>from the input, done] --> Q7[Q7 device-generic<br/>factors, done]
   Q4 --> Q19[Q19 element types on<br/>every message path, done]

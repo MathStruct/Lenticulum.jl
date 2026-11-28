@@ -436,14 +436,19 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
                                   inputs::NamedTuple, priors::AbstractVector, ps, st) where {names}
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
+    # a function barrier: the other channels (`target` is a value) and the coefficients (`output`
+    # is a value) are known only at run time; the kernel below is compiled for both (T3, JET)
+    return _block_messages(fs, target, _other_channels(Val(names), Val(target)), _coeffs(first(fs), ps),
+                           polarity, inputs, priors, ps, st)
+end
+function _block_messages(fs, target, others, A, polarity, inputs, priors, ps, st)
     f, n = first(fs), length(fs)
-    others = _other_channels(Val(names), Val(target))
     Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
     parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
     same = all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs)
-    if same && any(p -> p[2] === nothing, parts) && _plain_batch_arrays(_coeffs(fs[1], ps), ps.c, Q, inputs)
+    if same && any(p -> p[2] === nothing, parts) && _plain_batch_arrays(A, ps.c, Q, inputs)
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
-        out = _linear_block_each(_coeffs(fs[1], ps), _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
+        out = _linear_block_each(A, _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
         out === nothing || return out, st
     end
     if !same || any(p -> p[2] === nothing, parts)
@@ -451,7 +456,7 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
     c = _offset_at(ps.c, Q)
-    A, At = _coeffs(fs[1], ps), _coeffs(fs[1], ps)[target]
+    At = A[target]
     _, R, G = _accumulate(A, Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")

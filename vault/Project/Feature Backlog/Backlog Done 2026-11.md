@@ -8,6 +8,8 @@
 
 ## 2026-11-28
 
+T3: JET's optimisation analysis on the inner kernels, `lib/Lenticulum.jl/test/jet.jl` (fast tier; JET `0.12, 0.13` in the test target, 0.12.3 resolved because Mooncake 0.5 admits no later). `report_opt` with `target_modules` = Lenticulum, LenticulumCore, Mycelium, so the error messages' printing in Base is not counted. `@test_opt` on the Gaussian message (forward, backward, flat input), the relation kernel `_linear_message`, `combine_blocks`, `block_distance`, the prior's replica messages and the Gaussian factor's `residual_statistics`; a budget with its reason on the linear-constraint message (2), the hard-constraint message (8), the plate block kernels (50, the replica method 48), the prior's and the data's blocks (16) and the linear constraint's `residual_statistics` (3); equal on Julia 1.12.7 and 1.13.1, JET 0.12.3 and 0.13.5. Fixed: `_flat_message` (fixed channel names `:i`, `:o`, and `_flat_parts_message`, which splits the parts' union): 0 reports; a barrier `_block_messages` before the linear constraint's block kernel: 85 → 50. Measured (`bench/t3_dispatch.jl`, `lib/Lenticulum.jl/src/gaussian.md`, "Type stability"): flat message 10.8 → 10.1 μs at d = 2, 39.0 → 38.5 μs at d = 8; block kernel, N = 64, 5.75 → 5.3 μs and 18.65 → 18.2 μs. The dispatches left are Q23. Review: [[LP-103 Findings of the review of T3|LP-103]].
+
 Q22: beliefs in the message store without their `Message` box. `EdgeMessages` (`lib/Mycelium.jl/src/blocks.jl`) keeps
 `beliefs::Vector{Any}` beside `iterations::Vector{Int}`; the sweeps read and write through `_belief`, `_iteration` and `_put!`
 (`excluded_marginal`, `marginal`, `_emit`, `_available_mask`, `available_channels`, `_step!`, the flooding writes, the plate group

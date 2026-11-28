@@ -766,3 +766,45 @@ findings 1 and 4.
 Backward Gaussian gradient messages use the device symmetric inverse. Frozen Gaussian prior beliefs build the identity relation and working precision on the device, including a learned diagonal precision. The plate energy copies the per-replica scalars back in one transfer to wrap them as graded energies.
 
 Found by the review and on CUDA (LP-095): the learned-noise `GaussianPrior` constructor checked `isposdef` on the host (LAPACK on a device array, refused by JLArrays 0.5 and CUDA); it uses `_precision_isproper` on a device. A frozen belief with a hard input built its lift `L` on the host; it uses `_eye` and the device of the mean now.
+
+## Type stability (T3, 2026-11-28)
+
+JET's optimisation analysis (`report_opt`) of the inner kernels, called with concrete host Float64
+types, is a test: `lib/Lenticulum.jl/test/jet.jl`. Only dynamic dispatch in a frame of Lenticulum,
+LenticulumCore or Mycelium is counted, so the error messages' printing, which dispatches dynamically
+inside Base on the way to a `throw`, is left out. A kernel with no report is checked by `@test_opt`;
+the others have a budget, the number of reports with its reason, as the allocation budgets do.
+
+The flat path of the Gaussian message was dispatched at run time, as the row T3 said: `_flat_message`
+built the relation's coefficients as a NamedTuple keyed by the factor's channel names, which are
+values (fields), not type parameters, and put the input's parts (whose flat directions are a matrix
+or `nothing`) into a vector of a non-concrete element type. It now names the two channels `:i` and
+`:o`, and passes the parts through `_flat_parts_message`, a call that splits the small union. The
+Gaussian message, forward, backward and on a flat input, has no report since. The plate block kernel
+of the linear constraint factor (`constraint.jl`) now has a function barrier, `_block_messages`, after
+the two values only known at run time: the other channels (`target` is a value) and the coefficients
+(`_merge_output`, whose `output` is a value): 85 reports at its entry before, 50 after.
+
+What it is worth (`bench/t3_dispatch.jl`, minimum over 30 batches of 2,000 calls, one machine, two
+runs before and two after, which agreed to 0.13 μs):
+
+| kernel | d | before | after |
+|---|---|---|---|
+| Gaussian message, flat input | 2 | 10.72–10.85 μs | 10.12–10.13 μs |
+| Gaussian message, flat input | 8 | 38.95–38.96 μs | 38.48–38.49 μs |
+| linear constraint on a Gaussian block, N = 64 | 2 | 5.71–5.79 μs | 5.27–5.31 μs |
+| linear constraint on a Gaussian block, N = 64 | 8 | 18.64–18.66 μs | 18.21 μs |
+
+So 6 to 8 % at d = 2, 1 to 2 % at d = 8: a dynamic dispatch costs about as much as a small
+allocation, and the kernels' time is their linear algebra. That is why the dispatches left were not
+removed in T3 but given budgets: the linear-constraint message (2: `_merge_output` and the barrier
+into `_linear_message`, which itself has none), the hard-constraint message (8), the plate block
+kernels (50, and 48 for the replica method), the prior's and the data's blocks (16 each, in
+`belief_block`, the fallback for replicas that are not tied), and the linear constraint's EM
+statistics (3). The counts are equal on Julia 1.12.7 and 1.13.1 with JET 0.12.3 and 0.13.5. What
+removing them would take is the row Q23 of the backlog
+(`vault/Project/Feature Backlog/Backlog Q Quality and Engineering.md`).
+
+Not checked: device arrays, Float32 and dual numbers (the analysis ran on host Float64 only); the
+switching, nonlinear, regime and cluster factors; `moment_statistics` (MyceliumLearning), whose
+arguments are `@nospecialize` by design.

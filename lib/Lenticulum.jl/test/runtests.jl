@@ -1320,6 +1320,7 @@ fast_include("lp019_interop.jl")
 fast_include("gaussian_oracle.jl")
 fast_include("solver_caches.jl")          # Q11c: needs GaussianOracle (above) and em.jl's fixtures
 fast_include("allocations.jl")            # Q12: allocation budgets of the inner kernels
+fast_include("jet.jl")                    # T3: JET report budgets of the inner kernels
 slow_include("p30_element_type.jl")
 slow_include("p31_element_type.jl")
 fast_include("i3_spanning_trees.jl")

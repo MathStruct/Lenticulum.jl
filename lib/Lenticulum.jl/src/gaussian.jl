@@ -374,11 +374,20 @@ _partly_flat(b::LenticulumCore.ExtendedGaussian) = size(b.D, 2) > 0
 # The message for a partly flat input, through the relation −A x + y = b + ε and the
 # flat-direction limit of the constraint factors (`constraint.md` §4.1): the flat directions are
 # integrated out under a prior that widens without bound.
+#
+# The relation is written with the fixed channel names `:i` and `:o` rather than the factor's own
+# (`_gaussian_blocks`): the factor's names are values, not type parameters, so a NamedTuple keyed
+# by them is built at run time and `_linear_message` was dispatched dynamically (T3, found by JET).
 function _flat_message(f::GaussianFactor, target, other, dim, src, ps, st)
     Q = _gaussian_covariance(f, ps, src)
-    return _linear_message(_gaussian_blocks(f, ps), _offset_at(ps.b, Q), Q, target,
-                           [(other, _split_moments(src, dim, eltype(Q)))], st)
+    A = (i = -ps.A, o = _eye(ps.A, eltype(ps.A), f.nout))
+    t, s = target === f.out_channel ? (:o, :i) : (:i, :o)
+    m, S, N = _split_moments(src, dim, eltype(Q))
+    return _flat_parts_message(A, _offset_at(ps.b, Q), Q, t, s, m, S, N, st)
 end
+# `N` is a small union (flat directions or none), which a call splits statically and a tuple
+# holding it would not
+_flat_parts_message(A, c, Q, t, s, m, S, N, st) = _linear_message(A, c, Q, t, ((s, (m, S, N)),), st)
 
 # The forward message when x carries no information (no message, `TrivialBelief()`, zero
 # precision, an everywhere-flat input): x is integrated out under a flat prior, so y is flat along

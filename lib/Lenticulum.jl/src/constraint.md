@@ -477,3 +477,14 @@ Frozen affine plate energies evaluate the column fits on the device and transfer
 The direct constructor retains device storage for its covariance and an explicitly supplied output coefficient. It checks the coefficient rank through the host spectral hook.
 
 Found on CUDA (LP-095): the mean-field product belief (`_product_belief`) copied each marginal's covariance to the host with `Matrix`; it keeps the marginal's storage now (`_matrix`).
+
+## A function barrier before the block kernel (T3, 2026-11-28)
+
+The method of `factor_messages` on blocks now checks the target and calls `_block_messages` with the
+other channels (`_other_channels(Val(names), Val(target))`) and the coefficients (`_coeffs`), both
+known only at run time because `target` and `output` are values. The body is compiled for their
+concrete types; JET counts 50 reports at the entry instead of 85, and the kernel on a Gaussian block
+of 64 replicas takes 5.3 instead of 5.75 μs at d = 2 (`lib/Lenticulum.jl/src/gaussian.md`, "Type
+stability", which also says what is left: the parts' union with `nothing`, the `Any[]` accumulators
+of `_linear_block_each`, the fallback through the replica method). The test is
+`lib/Lenticulum.jl/test/jet.jl`.
