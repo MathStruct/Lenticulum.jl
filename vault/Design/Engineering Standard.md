@@ -46,7 +46,10 @@ on it.
 time, a dictionary of plates) but hands a kernel concrete types: the dynamic lookup happens once per
 call of the kernel, not inside it, and its cost is measured and written in the source note. Today
 Mycelium's message store and plates are dynamic *inside* the sweep (30 abstract fields, the baseline);
-that is the gap Q2 closes, and I2 (typed execution plans) is the form the barrier takes there.
+that was the gap Q2 measured. The store stays erased (an edge's message changes type during a run), with
+its barrier at the factor's kernel and its cost measured in `lib/Mycelium.jl/src/blocks.md` ("The erased
+message store": 9 % of a sweep's bytes, about 3 % of its time in dispatch); Q22 removes most of those bytes,
+and I2 (typed execution plans) is the form the barrier takes beyond that.
 
 **Off-path packages.** ImplicitLayers, AdversarialFactors and AlgebraicFactors (not yet reviewed, tested
 weekly) are held to C1–C3 for code they share with the core and to nothing more until they are
@@ -114,7 +117,7 @@ them; until then the criterion is the standard but not a gate.
 
 | criterion | check | where it runs | state |
 |---|---|---|---|
-| C1 | `tools/type_audit.jl` lists only documented exceptions | CI, per package | to add (Q2) |
+| C1 | `tools/type_audit.jl --check` lists only the exceptions of `tools/type_audit_exceptions.toml`, each with its reason | CI, per package (`CI.yml`; the off-path packages in `Weekly.yml`) | exists (Q2, 2026-11-28) |
 | C1 | JET `@test_opt` on entry points and kernels with concrete types; ExplicitImports | CI, per package (a new JET test file) | to add (T3, Q3) |
 | C1 | Aqua (ambiguities, unbound parameters, piracy, stale deps, compat) | every suite, `test/aqua.jl` | exists |
 | C2 | backend matrix against finite differences (plain DifferentiationInterface checks; DifferentiationInterfaceTest dropped, it caps JLArrays at 0.3, Q21) | every suite (a new AD-matrix test file) | to add (Q5); partial today (ImplicitLayers, VariationalDiffusion: all four) |
@@ -152,7 +155,7 @@ budget is the measurement plus about 10 %. The reasons, with the largest allocat
 | Gaussian message (`GaussianFactor`, forward), $d = 2, 8, 16$ | 2,016 / 8,928 / 30,800 B | 2,250 / 9,850 / 34,000 B | a small out-of-place kernel (item 1 above): the message's moments, the symmetrised covariance, one Cholesky factor; grows as $d^2$ |
 | hard-constraint message, $d = 2, 8$ | 37,936 / 143,080 B | 41,750 / 157,500 B | the extended Gaussian's split into proper and flat parts by a host eigendecomposition (`_host_value_eigen`, `_psd_split`; 14 kB of the 38 kB at $d = 2$) |
 | factor-analysis plate sweep (the block kernels), $N = 24, 96, 384$ | 18,224 / 26,776 / 60,024 B | 16 kB + 128 B per replica | blocks are values rebuilt each sweep; the per-edge path of the same plate costs 259 kB at $N = 24$ and 1.03 MB at $N = 96$, so losing the block path fails the budget |
-| one flooding sweep, $10 \times 10$ Gaussian grid (460 edges) | 3,224,808 B (7.0 kB per edge; 6.8 at $5 \times 5$, 7.2 at $20 \times 20$) | 3,550,000 B, and per edge at $20 \times 20$ within 10 % of $10 \times 10$ | messages are immutable values in a `Vector{Any}` (Q2); the constraint factor's `_spectral` split is 20 % of it, then the cavities, `combine` and the convergence distance |
+| one flooding sweep, $10 \times 10$ Gaussian grid (460 edges) | 3,224,808 B (7.0 kB per edge; 6.8 at $5 \times 5$, 7.2 at $20 \times 20$) | 3,550,000 B, and per edge at $20 \times 20$ within 10 % of $10 \times 10$ | messages are immutable values in a `Vector{Any}`, whose boxes are 9 % of it (Q22; `blocks.md`); the constraint factor's `_spectral` split is 20 % of it, then the cavities, `combine` and the convergence distance |
 
 A sweep's bytes settle only from the fifth sweep on one store: the first ones take other paths while the
 messages become informative, and a path met for the first time compiles: the third sweep on the first

@@ -6,6 +6,21 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-11-28
+
+Q2: typed graph containers ([[Engineering Standard]] C1). `tools/type_audit.jl` now also finds fields typed by a `UnionAll`
+(`Vector{FactorNode}`, `::NamedTuple`, which it skipped before) and reads `NTuple{N,Int}` with `N` a parameter correctly; it accepts
+small unions of concrete types. `--check PKG` fails on an erased field without an entry in `tools/type_audit_exceptions.toml` and on a
+stale entry; CI runs it per package (`CI.yml`, and `Weekly.yml` for the off-path packages). Made concrete: `FactorGraph.plates`,
+`GraphBuilder.plates` (`Vector{Plate}`), `FactorGraph.energy_rows`, `_GroupPlan.ep`, `LossFactor.chans`, `OverlayFactor`'s names,
+`normalise` and switches, `ClusterForm.switch`, and the `factor` of `LinearGaussianModel`, `LinearConstraintModel` and
+`SwitchingConstraintModel` (Lenticulum: 3 → 0). Kept erased, each with its reason: 41 fields in Mycelium (the message store, pins,
+the graph's heterogeneous nodes, run-time-keyed caches, driver caches whose `reinit!` takes any tree, the `@nospecialize` parameter
+trees and the 7 closures that capture them, which `passing.md` measured at 6.93 s against 1.14 s of compilation), 8 in
+MyceliumLearning, 2 each in ImplicitSolvers, LenticulumCore and ImplicitLayers. The store's cost, measured (`blocks.md`, "The erased
+message store"): 8.8 % of a sweep's bytes in `Message` boxes, 2.7 % of its time samples in dynamic dispatch; Q22 is the fix of the
+boxes. The row's "the 9 closures are fixed" was not done: they capture `@nospecialize` trees on purpose. Review: [[LP-101 Findings of the review of Q2|LP-101]].
+
 ## 2026-11-27
 
 Q12: allocation budgets as tests ([[Engineering Standard]] C5, "Allocation budgets (Q12)"). `lib/Lenticulum.jl/test/allocations.jl` (fast tier) budgets, after warm-up and behind a function barrier, the Gaussian message ($d = 2, 8, 16$), the hard-constraint message ($d = 2, 8$), the factor-analysis plate sweep through the block kernels (16 kB + 128 B per replica; the per-edge path of the same plate is 13–36 times that) and the seventh flooding sweep on a $10 \times 10$ Gaussian grid (3.55 MB, and linear in the edges); each budget is the measurement plus about 10 %, with its reason from `Profile.Allocs`. Julia 1.13.1 and 1.12.7 give the same bytes to within 32 B. The solver caches' zero budgets were Q11's, plus `KrylovJL` now. The benchmark gate flags any rise in the budgeted keys (`benchmark/thresholds.toml`), with new cached-solve and steady-sweep cases. AllocCheck's static check reports 22, 26 and 4 possible sites on caches that allocate nothing, so it is not used. Mistral's review: two findings and an observation, all fixed ([[LP-100 Findings of the review of Q12|LP-100]]).

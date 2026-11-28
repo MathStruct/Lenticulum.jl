@@ -131,7 +131,7 @@ end
         # Measured 3,224,808 B for the 460 edges of the 10 × 10 grid (7.0 kB per edge), 709,200 B for
         # the 105 of 5 × 5 and 13,761,352 B for the 1,920 of 20 × 20 (6.8 and 7.2 kB per edge).
         # Reason: messages are immutable values in the store's `Vector{Any}` (`EdgeMessages`,
-        # `blocks.jl`; Q2's matter), so each edge's update allocates its message; the largest sites
+        # `blocks.jl`; its boxes are 9 % of the bytes, `blocks.md`, Q22), so each edge's update allocates its message; the largest sites
         # are the constraint factor's spectral split (`_spectral`, 20 %), the cavities
         # (`excluded_marginal`), `combine`, and the convergence distance (`belief_distance`).
         g, sched, ps, st = budget_grid(10)

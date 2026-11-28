@@ -218,6 +218,33 @@ function Edge(factor, channel, variable, direction::D, coupling::C, detach = fal
 end
 
 """
+    Plate
+
+The record of one plate in a [`FactorGraph`](@ref): its `name`, its size `n`, and the node and
+edge ids of each replica, as matrices with one column per replica and one row per template
+position (`variables`, `factors`, `edges`). Row `k` of `edges` is the same template edge in
+every replica. Read it with [`plates`](@ref).
+"""
+struct Plate
+    name::Symbol
+    n::Int
+    variables::Matrix{Int}
+    factors::Matrix{Int}
+    edges::Matrix{Int}
+end
+
+# A plate factor row the energies can take in one call: belief-propagation nodes on one parameter
+# key, each with its edges in the same block rows in the same channel order, replica i in column
+# i, no edge detached. Nodes that are not learnable may each have their own key (`keys`, else
+# `nothing`); such a row is taken in one call when all their parameters and states are empty.
+struct _EnergyRow
+    fids::Vector{Int}
+    channels::Tuple
+    rows::Vector{Int}
+    keys::Union{Nothing,Vector{Symbol}}
+end
+
+"""
     FactorGraph
 
 A bipartite graph of variables and factors with named, directed channel attachments.
@@ -233,7 +260,7 @@ struct FactorGraph
     edges_of_variable::Vector{Vector{Int}}
     variable_index::Dict{Symbol,Int}
     factor_index::Dict{Symbol,Int}
-    plates::Vector{Any}
+    plates::Vector{Plate}
     # The polarities `resolve_polarity` built, per factor, by (target, available channels): a new
     # polarity's type is built at run time, which cost a quarter of a sweep (`polarity_resolution.md`).
     polarities::Vector{Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}}
@@ -245,14 +272,15 @@ struct FactorGraph
     # The plate factor rows the free energy takes in one call (`_energy_rows`, `free_energy.jl`),
     # with the store layout they were found for: `nothing` or `(rows of the layout, rows)`; guarded
     # by `polarity_lock` (I21).
-    energy_rows::Base.RefValue{Any}
+    energy_rows::Base.RefValue{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}
     # Whether residual probes can be reused (`repeatable_messages`), guarded by `polarity_lock`.
     repeatable::Base.RefValue{Union{Nothing,Bool}}
 end
 FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates) =
     FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates,
         [Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}() for _ in factors], ReentrantLock(),
-        Dict{Tuple{Int,UInt64},Any}(), Ref{Any}(nothing), Ref{Union{Nothing,Bool}}(nothing))
+        Dict{Tuple{Int,UInt64},Any}(), Ref{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}(nothing),
+        Ref{Union{Nothing,Bool}}(nothing))
 
 # --- Construction ----------------------------------------------------------
 
@@ -268,11 +296,11 @@ mutable struct GraphBuilder
     edges::Vector{Edge}
     variable_index::Dict{Symbol,Int}
     factor_index::Dict{Symbol,Int}
-    plates::Vector{Any}
+    plates::Vector{Plate}
     ports::Set{Tuple{Int,Symbol}}     # connected (factor, channel) pairs, for the duplicate check
 end
 GraphBuilder() = GraphBuilder(
-    VariableNode[], FactorNode[], Edge[], Dict{Symbol,Int}(), Dict{Symbol,Int}(), Any[],
+    VariableNode[], FactorNode[], Edge[], Dict{Symbol,Int}(), Dict{Symbol,Int}(), Plate[],
     Set{Tuple{Int,Symbol}}()
 )
 

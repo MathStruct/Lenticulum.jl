@@ -70,6 +70,32 @@ belief is a block, or its edges hold their own messages:
   store built from vectors (`MessageStore(tv, tf, iteration)`, as the coupled drivers do) has no
   rows, so every block path is skipped for it.
 
+### The erased message store (Q2)
+
+`EdgeMessages.msgs` and `blocks` stay `Vector{Any}` on purpose (`tools/type_audit_exceptions.toml`):
+one edge's message changes type during a run (`nothing`, then `TrivialBelief()`, then a Gaussian, an
+extended Gaussian or a mixture), and edges of one graph differ, so no element type fits short of an
+open union. The barrier is the factor's kernel: the emit plan (`_EmitPlan`, typed by its factor)
+hands the kernel the beliefs it read, and the kernel runs on concrete types.
+
+What it costs, measured on the Q12 budget grid (unit priors and linear constraints, flooding, the
+seventh sweep; `~/.cache/lenticulum/q2/store_cost.jl`, 2026-11-28, Julia 1.13):
+
+| grid | edges | one sweep | bytes | `Message` allocations | their bytes | time samples in dynamic dispatch |
+|---|---|---|---|---|---|---|
+| $10 \times 10$ | 460 | 2.52 ms | 3,224,808 | 5,936 | 284,928 (8.8 %) | 2.7 % |
+| $20 \times 20$ | 1,920 | 11.08 ms | 13,761,352 | 25,456 | 1,221,888 (8.9 %) | 2.9 % |
+
+The `Message` allocations are not the store's writes alone (two per edge): reading `m.belief` from
+a `Message` that came out of the `Vector{Any}` allocates 80 B (`~/.cache/lenticulum/q2/read_cost.jl`),
+because a `Message{B}` holds its belief inline, so the belief is boxed again when it leaves the
+untyped `Message`. The largest sites are `excluded_marginal` (3,376 of the 5,936, one per incoming
+edge), `_step!`, `sweep!`'s writes and `_available_mask` (`~/.cache/lenticulum/q2/box_sites.jl`).
+Keeping the beliefs themselves in the store, already boxed, beside a vector of iterations would
+remove most of them; it changes the store's layout, which the ChainRulesCore extension
+differentiates (`_edge_tangent`), so it is its own row (Q22), not part of Q2. Sampling the time in
+`jl_apply_generic` counts the dispatch itself only, not the type-unstable code around it.
+
 ## Sweeps on blocks
 
 `plate_schedule` records, per lifted group, the block row of each channel's edges

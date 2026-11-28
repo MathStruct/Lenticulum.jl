@@ -269,8 +269,8 @@ _channel_values(x, y) = throw(ArgumentError(
 The open model the polarity selects: "solve this equation for the unobserved channel". Pure
 — a linear relation with additive Gaussian noise hides nothing.
 """
-struct LinearConstraintModel{P} <: LenticulumCore.AbstractOpenModel
-    factor::LinearConstraintFactor
+struct LinearConstraintModel{P,F<:LinearConstraintFactor} <: LenticulumCore.AbstractOpenModel
+    factor::F
     polarity::P
 end
 LenticulumCore.ispure(::LinearConstraintModel) = true

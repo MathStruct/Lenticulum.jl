@@ -1,0 +1,69 @@
+# The fields `tools/type_audit.jl --check` accepts as erased: one table per package, one entry per
+# field (`Type.field`, or `closure function.variable`), its value the reason and the function
+# barrier. A new erased field fails the check until it is fixed or listed here; an entry whose
+# field became concrete fails it too. Q2; the measured costs are in the source notes named.
+
+[ImplicitSolvers]
+"LinearCache.start_type" = "read only by `reinit!`'s check of a replacement start (`_check_replacement`), never in `solve!`"
+"RootCache.start_type" = "read only by `reinit!`'s check of a replacement start (`_check_replacement`), never in `solve!`"
+
+[LenticulumCore]
+"_Erased.tree" = "erased on purpose: the wrapper hides a parameter tree's type from the AD primitive that carries it (the name says so)"
+"_ErasedPullback.back" = "erased on purpose: the pullback of `_Erased`, so the primitive's return type stays concrete"
+
+[Mycelium]
+"EdgeMessages.msgs" = "an edge's message changes type during a run (`nothing`, `TrivialBelief`, then a Gaussian or a mixture) and edges differ, so no element type fits; the barrier is the factor's kernel call. Measured cost: blocks.md, 'The erased message store'"
+"EdgeMessages.blocks" = "per block row `nothing` or a `Message` of any `BeliefBlock`; as `msgs`, blocks.md"
+"MessageStore.pins" = "a pin is the user's value of any type (a vector, a number, a label); read once per variable per sweep (`_pin`)"
+"VectorBlock.beliefs" = "the fallback block for beliefs that no typed block holds; heterogeneous by definition"
+"ClusterFactor.factors" = "a cluster holds factors of different types; each is called once per cluster message, through `cluster_form` (one dynamic call per factor)"
+"FactorGraph.factors" = "a graph holds factors of different types; the emit plans (`_EmitPlan`, typed by the factor) are the barrier, compiled execution plans are I2"
+"GraphBuilder.factors" = "construction (Engineering Standard: may be dynamic); as `FactorGraph.factors`"
+"FactorGraph.edges" = "an `Edge`'s parameters are its direction and gradient coupling, which differ between edges; read per message, fields of concrete type (Int, Symbol)"
+"GraphBuilder.edges" = "construction; as `FactorGraph.edges`"
+"FactorGraph.variables" = "a `VariableNode`'s parameter is its space (a dimension, a label set), which differs between variables"
+"GraphBuilder.variables" = "construction; as `FactorGraph.variables`"
+"FactorGraph.polarities" = "polarity types are built at run time from the available channels; cached so they are built once (polarity_resolution.md)"
+"FactorGraph.emit_plans" = "a cache keyed at run time by (edge, input mask), whose plans are typed by their factor; the plan is the barrier (passing.md, I18)"
+"PlateSchedule.plans" = "per group `nothing` or a `_GroupPlan{F}` typed by the group's factor type; one dynamic call per group per sweep"
+"PlateBuilder.signature" = "construction: the template record a replica is checked against"
+"SampleBuffer.entries" = "a sampler's record of named tuples whose types come from the first sample's energies; read by the queries, not by a sweep"
+"InferenceCache.ps" = "`reinit!` replaces the parameters with any tree; `solve!` passes them to `propagate!`, one dynamic call per solve"
+"InferenceCache.st" = "as `ps`"
+"InferenceCache.record" = "a user callback or `nothing`; passed to `propagate!`, as `ps`"
+"InferenceCache.tol" = "a keyword kept as given (its type steers the sweep's arithmetic); passed to `propagate!`, as `ps`"
+"InferenceCache.rtol" = "as `tol`"
+"InferenceCache.damping" = "as `tol`: a `Float64` damping would promote a `BigFloat` or `Float32` sweep"
+"_ResidualMemory.ps" = "kept between calls only to compare by `===` (`_residual_memory`)"
+"_ResidualMemory.st" = "as `ps`"
+"_ResidualMemory.damping" = "as `ps`"
+"_ResidualMemory.pins" = "a copy of `MessageStore.pins`, compared with `isequal`"
+"_ResidualMemory.to_variable" = "a copy of the store's messages, as `EdgeMessages.msgs`"
+"_ResidualMemory.to_factor" = "as `to_variable`"
+"_ResidualMemory.heap" = "the residuals' element type follows the messages (duals under ForwardDiff); the memory sits in a dictionary keyed by store"
+"AndersonSchedule.memory" = "the memory's element type follows the messages (duals under ForwardDiff); a dictionary keyed by store"
+"_EnergyRow.channels" = "the names of a `NamedTuple` built per row (`NamedTuple{row.channels}`); the beliefs it holds are heterogeneous anyway"
+"_IndexedTree.tree" = "the parameter tree, erased on purpose: specialising on it compiled a sweep for 6.93 s against 1.14 s (passing.md, `@nospecialize`)"
+"_StateBuffer.tree" = "the state tree, as `_IndexedTree.tree`"
+"_StateBuffer.vals" = "the state's values, one per key, of different types"
+"closure _batch_forms.ps" = "captures a `@nospecialize` parameter tree (passing.md); the factor's own methods specialise on its subtree"
+"closure _cluster_joint.ps" = "as `_batch_forms.ps`"
+"closure _subtrees.ps" = "as `_batch_forms.ps`"
+"closure _states.st" = "captures a `@nospecialize` state tree, as `_batch_forms.ps`"
+"closure factor_beliefs.ps" = "as `_batch_forms.ps` (cluster_batch.jl)"
+"closure factor_beliefs.st" = "as `_states.st`"
+"closure probe.ps" = "the residual schedule's probe captures the `@nospecialize` tree of `_residual_sweep!`; it calls `_step!`, itself `@nospecialize` in it"
+
+[MyceliumLearning]
+"EMCache.ps" = "`reinit!` replaces the parameters with any tree; read once per EM iteration, as `InferenceCache.ps`"
+"EMCache.st" = "as `ps`"
+"EMCache.Fs" = "the free-energy trace, of the element type the run produces"
+"EMCache.tol" = "a keyword kept as given, as `InferenceCache.tol`"
+"EMCache.lkeys" = "the learnable parameter keys, a tuple of run-time length; read once per iteration"
+"_CoordinateStore.to_variable" = "messages, as `Mycelium.EdgeMessages.msgs`"
+"_CoordinateStore.to_factor" = "as `to_variable`"
+"closure _moment_stats.F" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type"
+
+[ImplicitLayers]
+"DenseIFTSystem.cache" = "the linear cache is built at the first right-hand side, whose element type it takes; an `isa` check is the barrier (solve.jl, Q11d)"
+"_HistoryReport.history" = "erased on purpose so the AD primitive's return type stays concrete (comment at solve.jl)"

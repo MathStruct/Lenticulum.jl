@@ -17,21 +17,7 @@
 # See `plates.md`.
 # ---------------------------------------------------------------------------
 
-"""
-    Plate
-
-The record of one plate in a [`FactorGraph`](@ref): its `name`, its size `n`, and the node and
-edge ids of each replica, as matrices with one column per replica and one row per template
-position (`variables`, `factors`, `edges`). Row `k` of `edges` is the same template edge in
-every replica. Read it with [`plates`](@ref).
-"""
-struct Plate
-    name::Symbol
-    n::Int
-    variables::Matrix{Int}
-    factors::Matrix{Int}
-    edges::Matrix{Int}
-end
+# `Plate` is defined in `graph.jl`, before the `FactorGraph` that holds it.
 
 """
     PlateBuilder
@@ -296,6 +282,11 @@ PlateSchedule(groups, plans) = PlateSchedule(groups, plans, false)
 # `keys` is `nothing` when the members are tied (one parameter key); otherwise each member's own
 # key, allowed only for factors that are not learnable (data factors): such a group runs as one
 # when every key's parameters and state are empty, checked each sweep (`_untied_empty`).
+struct _CavityPlan
+    target::Int
+    others::Vector{Int}
+end
+
 struct _GroupPlan{F}
     factors::Vector{F}
     channels::Vector{Symbol}
@@ -303,17 +294,13 @@ struct _GroupPlan{F}
     target::Int
     rows::Vector{Int}
     detach::Bool              # a target edge is detached: commit per edge (`stop_gradient`)
-    ep::Any                   # expectation-propagation nodes: the targets' cavity rows (a `_CavityPlan`); else `nothing`
+    ep::Union{Nothing,_CavityPlan}   # expectation-propagation nodes: the targets' cavity rows; else `nothing`
     keys::Union{Nothing,Vector{Symbol}}
 end
 
 # A lifted group of variable -> factor messages whose members' variables have their edges in the
 # same block rows, member i in column i: the messages are the combine of the rows `others`,
 # written to the row `target`. No edge involved is detached.
-struct _CavityPlan
-    target::Int
-    others::Vector{Int}
-end
 
 # The block row holding the edges `es` as its columns 1:n in this order, or 0.
 function _row_of(index::EdgeMessages, es)

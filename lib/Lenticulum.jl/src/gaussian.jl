@@ -203,8 +203,8 @@ The open model ``c : X \\nrightarrow Y`` of AutoBayes Definition 1, in the direc
 polarity selects. Pure (``\\llbracket c \\rrbracket \\cong 1``): a linear-Gaussian conditional
 hides nothing.
 """
-struct LinearGaussianModel{P} <: LenticulumCore.AbstractOpenModel
-    factor::GaussianFactor
+struct LinearGaussianModel{P,F<:GaussianFactor} <: LenticulumCore.AbstractOpenModel
+    factor::F
     polarity::P
 end
 LenticulumCore.ispure(::LinearGaussianModel) = true

@@ -228,16 +228,7 @@ belief_free_energies(factors::AbstractVector, beliefs::AbstractVector, ps, st) =
 
 _column(msgs::NamedTuple, i) = NamedTuple{keys(msgs)}(map(b -> b === nothing ? nothing : replica(b, i), values(msgs)))
 
-# A plate factor row the energies can take in one call: belief-propagation nodes on one parameter
-# key, each with its edges in the same block rows in the same channel order, replica i in column
-# i, no edge detached. Nodes that are not learnable may each have their own key (`keys`, else
-# `nothing`); such a row is taken in one call when all their parameters and states are empty.
-struct _EnergyRow
-    fids::Vector{Int}
-    channels::Tuple
-    rows::Vector{Int}
-    keys::Union{Nothing,Vector{Symbol}}
-end
+# `_EnergyRow` is defined in `graph.jl`, before the `FactorGraph` that caches the rows.
 
 # The rows depend on the graph and on the store's block layout only, not on its messages, so they
 # are found once per layout and kept in the graph (I21: rebuilding them was 14% of `fit_em` on a

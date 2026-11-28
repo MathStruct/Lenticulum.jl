@@ -35,12 +35,12 @@ cancel in the normalisation.
 Inside a [`cluster`](@ref) node the overlay is its `cluster_form`; outside one, its messages and free
 energy are those of a one-factor cluster ([`as_cluster`](@ref)). See `overlay.md`.
 """
-struct OverlayFactor{F<:Tuple} <: LenticulumCore.AbstractLenticulumFactor
-    names::Tuple{Vararg{Symbol}}
+struct OverlayFactor{F<:Tuple,N<:Tuple{Vararg{Symbol}}} <: LenticulumCore.AbstractLenticulumFactor
+    names::N
     members::F
-    normalise::Union{Nothing,Tuple{Vararg{Symbol}}}
+    normalise::Union{Nothing,Vector{Symbol}}
     channels::Vector{Pair{Symbol,Int}}       # channel => dimension (continuous) or states (discrete), in order
-    switches::Vector{Tuple{Vararg{Symbol}}}  # per member: its switch channels
+    switches::Vector{Vector{Symbol}}         # per member: its switch channels
 end
 
 function OverlayFactor(members::Pair{Symbol}...; normalise = nothing)
@@ -66,7 +66,7 @@ function OverlayFactor(members::Pair{Symbol}...; normalise = nothing)
             y in allsw && throw(ArgumentError("overlay: normalise channel :$y is discrete"))
         end
     end
-    return OverlayFactor(names, fs, nz, chans, Tuple{Vararg{Symbol}}[s for s in sws])
+    return OverlayFactor(names, fs, nz === nothing ? nothing : collect(Symbol, nz), chans, Vector{Symbol}[collect(Symbol, s) for s in sws])
 end
 
 LenticulumCore.channels(o::OverlayFactor) = Tuple(LenticulumCore.Channel(n, d) for (n, d) in o.channels)
@@ -159,7 +159,7 @@ function cluster_form(o::OverlayFactor, ps)
         P = LinearAlgebra.Symmetric(AY' * (CQ \ AY))
         CP = LinearAlgebra.cholesky(P; check = false)
         LinearAlgebra.issuccess(CP) || throw(ArgumentError(
-            "overlay: the members do not determine $(ys) (A_yᵀQ⁻¹A_y is singular), so the overlay cannot be normalised in it"))
+            "overlay: the members do not determine $(Tuple(ys)) (A_yᵀQ⁻¹A_y is singular), so the overlay cannot be normalised in it"))
         G = CP \ (AY' * (CQ \ Matrix(1.0LinearAlgebra.I, size(Q, 1), size(Q, 1))))   # P⁻¹ A_yᵀ Q⁻¹
         dy = size(AY, 2)
         offs = cumsum([0; [size(getfield(A, y), 2) for y in ys]])

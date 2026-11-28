@@ -259,9 +259,9 @@ Note that Cruttwell et al.'s Definition 3.3 makes the *label* the loss map's par
 the label is simply another absorbed channel, which is the same statement with the graph
 doing the bookkeeping.
 """
-struct LossFactor{L,S<:LenticulumCore.AbstractScalarisation,E} <:
+struct LossFactor{L,S<:LenticulumCore.AbstractScalarisation,E,C<:Tuple{Vararg{Symbol}}} <:
        LenticulumCore.AbstractLenticulumFactor
-    chans::Tuple{Vararg{Symbol}}
+    chans::C
     loss::L
     scalarisation::S
     energyspace::E

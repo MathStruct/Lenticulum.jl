@@ -32,12 +32,12 @@ of columns of `C`. The cluster then has one precision per combination of such ou
 (`cluster.md`, "Per-outcome coefficients and noise").
 Returned by [`cluster_form`](@ref).
 """
-struct ClusterForm{A<:NamedTuple,C<:AbstractMatrix,Q<:AbstractArray,W<:AbstractVector}
+struct ClusterForm{A<:NamedTuple,C<:AbstractMatrix,Q<:AbstractArray,W<:AbstractVector,S<:Union{Symbol,Nothing,Tuple{Vararg{Symbol}}}}
     A::A
     C::C
     Q::Q
     logw::W
-    switch::Union{Symbol,Nothing,Tuple{Vararg{Symbol}}}
+    switch::S
     function ClusterForm(A::NamedTuple, C::AbstractMatrix, Q::AbstractArray, logw::AbstractVector,
                          switch::Union{Symbol,Nothing,Tuple{Vararg{Symbol}}})
         m, K = size(C)
@@ -48,7 +48,7 @@ struct ClusterForm{A<:NamedTuple,C<:AbstractMatrix,Q<:AbstractArray,W<:AbstractV
                 throw(DimensionMismatch("ClusterForm: A.$ch has size $(size(a)); needs ($m, d) or ($m, d, $K)"))
         end
         length(logw) == K || throw(DimensionMismatch("ClusterForm: $(length(logw)) log-weights for $K outcomes"))
-        return new{typeof(A),typeof(C),typeof(Q),typeof(logw)}(A, C, Q, logw, switch)
+        return new{typeof(A),typeof(C),typeof(Q),typeof(logw),typeof(switch)}(A, C, Q, logw, switch)
     end
 end
 

@@ -200,8 +200,8 @@ LenticulumCore.pointwise_scalarisation(::SwitchingConstraintFactor) = Lenticulum
 The open model the polarity selects: "infer this channel, the outcome or a continuous one,
 given the others". Pure, as for [`LinearConstraintModel`](@ref).
 """
-struct SwitchingConstraintModel{P} <: LenticulumCore.AbstractOpenModel
-    factor::SwitchingConstraintFactor
+struct SwitchingConstraintModel{P,F<:SwitchingConstraintFactor} <: LenticulumCore.AbstractOpenModel
+    factor::F
     polarity::P
 end
 LenticulumCore.ispure(::SwitchingConstraintModel) = true
