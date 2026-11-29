@@ -92,6 +92,46 @@ version differentiated through the inference instead: one inference per sample a
 reference differences, per parameter coordinate too. It stays as `through_inference = true`,
 needs no factor hook, and is what the default is checked against.
 
+## Where a Gibbs sweep spends its time (2026-11-29)
+
+`bench/gibbs_profile.jl`: a switching chain with $d = 2$ ($x_{t+1} = x_t + u_t + \varepsilon$, $u_t$ a
+binary `SwitchingConstraintFactor`, $x_t$ observed through a `LinearConstraintFactor`), all $T - 1$
+switches sampled and the states integrated out. Julia 1.13.1, one thread, Ryzen 7 7800X3D; one
+`gibbs_sweep!`, best of 3:
+
+| T | factors | tasks per update | sweep (ms) | allocated (MiB) |
+|---|---|---|---|---|
+| 25 | 99 | 342 | 22.0 | 28.3 |
+| 50 | 199 | 692 | 92.3 | 118.3 |
+| 100 | 399 | 1 392 | 408.3 | 477.2 |
+| 200 | 799 | 2 792 | 1 607.7 | 1 949.3 |
+
+**A sweep is quadratic in the chain's length** (×4.2, ×4.4, ×3.9 per doubling): each of the $T - 1$
+updates clears the store and reruns the whole tree schedule, and `propagate!` is 100 % of an update
+(`reset!`, `marginal` and the draw are under 0.1 %). An incremental rerun would recompute only the
+messages that a changed pin made stale, lazily, when the next update needs them. In a forward scan
+those are the 8 messages on the path from $k_{t-1}$ to $k_t$, plus the messages from the right, which
+are stale only once per sweep: $O(T)$ per sweep, as in the samplers for dynamic mixture models that
+integrate the states out (Gerlach, Carter & Kohn 2000; metadata to check). That is an expectation
+from the structure, not a measurement (backlog I38).
+
+Inside the messages, a profile of 5 sweeps at $T = 200$ (58 548 samples inside `gibbs_sweep!`; share
+of samples with the frame on the stack, so the rows overlap):
+
+| frame | share |
+|---|---|
+| `grow_to!`: collecting the input parts in `_message` (`constraint.jl`) and `_switch_message` (`switching.jl`), whose element type `Tuple{Symbol,Tuple{Vector,Matrix,Any}}` is widened at run time; includes `_split_moments` | 32.7 % |
+| `jl_f__compute_sparams`: static parameters computed at run time, inside that collection | 14.8 % |
+| `svdvals`: `_projected_rank(At, At)`, a rank check of the coefficient on every message, though it depends only on the parameters | 18.0 % |
+| `_split_moments`: the inputs' moments, the real work of the collection | 11.4 % |
+| `ijl_apply_generic`: every dynamic dispatch, the erased store's among them | 11.3 % |
+| garbage collection | 7.0 % |
+| `cholesky` | 5.3 % |
+
+So a typed message store would remove at most part of 11 %, while the input collection (about 21 %
+beyond its real work) and the rank check (18 %) are per-message costs of the factors (Q27), and the
+reruns are a factor of order $T$ (I38). Profiles: `~/.cache/lenticulum/gibbs_profile/`.
+
 ## Tested
 
 - Mycelium's `test/sampling.jl`: pins (marginal, free energy, `reset!` keeps them, `unpin!`);
@@ -106,7 +146,7 @@ needs no factor hook, and is what the default is checked against.
 ## Not done
 
 - The cost of one full inference per update. A sampler should rerun only the part of the schedule
-  that a pin change affects.
+  that a pin change affects (I38; measured above: a sweep is quadratic in a chain's length).
 - No convergence diagnostics (effective sample size, several chains) and no tempering.
 - Sampling of continuous variables works through `sample_belief`, but a pinned continuous
   variable makes its neighbours' messages Dirac-driven, and nothing here checks that this mixes.
