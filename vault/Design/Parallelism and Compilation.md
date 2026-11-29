@@ -8,6 +8,13 @@
 > checking, and the compile-versus-dynamic tension has a clean resolution that nobody has to
 > choose between. Compiling while running stalls the running loop only through the garbage
 > collector (§5). Benchmarks in `bench/scaling.jl` and `bench/jit_latency.jl`.
+>
+> **State on 2026-11-29.** The complexity bug is fixed (I5; §2, re-measured). The untyped store is
+> kept on purpose and costs about 3 % of a sweep on the CPU (Q2). Plates now batch their replicas as
+> message blocks, and every factor runs on device arrays (Q7, Q8, Q20, Q21). On a GPU, though, one
+> message at a time is slower than the CPU (§4). Still open: typed execution plans (I2), threads
+> (Q10), the chain's parallel scan, grouped kernels outside plates, and batches of graphs. §8 maps
+> each step to its backlog row.
 
 > Sources: Särkkä & García-Fernández, *Temporal Parallelization of Bayesian Smoothers*, IEEE TAC **66**(1):299–306, 2021 — [arXiv:1905.13002](https://arxiv.org/abs/1905.13002); Kaess et al., *iSAM2: Incremental smoothing and mapping using the Bayes tree*, IJRR 2012; [IncrementalInference.jl](https://github.com/JuliaRobotics/IncrementalInference.jl); [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl); code: `schedules.jl`
 >
@@ -26,7 +33,9 @@ which are orders over the *existing* edges.
 **There is no parallelism.** `sweep!` is `for t in tasks(sched)`. `FloodingSchedule`'s own
 docstring calls it *"the classical parallel BP update"* — and it is, semantically: all messages
 at iteration $k$ depend only on iteration $k-1$, double-buffered. It is simply executed
-sequentially. **The parallel structure is already declared and unexploited.**
+sequentially. **The parallel structure is already declared and unexploited.** Still true on
+2026-11-29: nothing in `lib/*/src` uses `Threads`, and `sweep!` on a `FloodingSchedule`
+(`passing.jl`) computes its tasks in a plain loop before it commits them (Q10).
 
 ## 2. What the measurements say
 
@@ -44,9 +53,24 @@ pattern with and without concrete types:
 **130× slower, and allocation-free becomes 19 MB.** Every message access is a dynamic dispatch
 and a heap-boxed load.
 
-### And a sweep is quadratic in the number of factors
+Still the case: `EdgeMessages.beliefs` and `.blocks` are `Vector{Any}` (`blocks.jl`), and
+`FactorGraph.factors` is a `Vector{FactorNode}` of a `UnionAll` (`graph.jl`), so each message is a
+dynamic dispatch (I2). `bench/scaling.jl` measured the same access pattern again on 2026-11-29
+(Julia 1.13.1, one thread, Ryzen 7 7800X3D): 339 ms and 28.8 MB against 2.57 ms and 0 bytes,
+132×.
 
-This was not previously recorded anywhere. Chain of $n$ poses, `tree_schedule`:
+That ratio is for store access alone, and it overstates what a sweep pays. Q2 kept the store
+erased on purpose: one edge's message changes type during a run. Each factor's typed emit plan
+(`_EmitPlan`) is the function barrier, so the kernels run on concrete types. Measured in real
+sweeps on grids of 460 and 1 920 edges, the erasure is 2.7–2.9 % of the time samples (dynamic
+dispatch) and about 9 % of the bytes. Q22 has since removed the `Message` boxes behind those bytes
+(`lib/Mycelium.jl/src/blocks.md`, "The erased message store"). **On the CPU the untyped store is
+not where the time goes.** It matters for a GPU because a heterogeneous vector cannot be one
+device array; the plate blocks below are the answer to that.
+
+### And a sweep was quadratic in the number of factors (fixed: I5)
+
+This was not previously recorded anywhere. Chain of $n$ poses, `tree_schedule` (measured before I5):
 
 | n | edges | messages | time (ms) | alloc/msg (B) |
 |---|---|---|---|---|
@@ -73,16 +97,29 @@ wrong asymptotic, and it is invisible at test scale.
 > travelling that way. It is a small change, it commits to no design, and it removes an
 > asymptotic.
 
+**Done as I5** ([[Backlog Done 2026-11]]): each sweep builds the trees' key positions once
+(`_indexed` in `passing.jl`) and reads parameters and state by position. Re-measured with
+`bench/scaling.jl` on 2026-11-29 (the setup above), the cost per message no longer grows:
+
+| n | edges | messages | time (ms) | alloc/msg (B) |
+|---|---|---|---|---|
+| 10 | 19 | 38 | 0.060 | 839 |
+| 50 | 99 | 198 | 0.144 | 830 |
+| 100 | 199 | 398 | 0.287 | 794 |
+| 200 | 399 | 798 | 0.584 | 819 |
+| 400 | 799 | 1 598 | 1.172 | 789 |
+
 ## 3. Where the parallelism actually is
 
 Four independent levels, in increasing order of what they would cost to obtain:
 
-| level | granularity | available today? |
-|---|---|---|
-| **within a flooding sweep** | every message at iteration $k$ is independent | semantics yes, execution no |
-| **across sibling subtrees** | in `tree_schedule`, independent branches | no — the schedule is a flat list |
-| **across junction-tree cliques** | independent cliques of a triangulated graph | no junction tree exists |
-| **across a batch of graphs** | same topology, different data | the GPU-friendly one; no batching |
+| level | granularity | available today? (2026-11-29) | row |
+|---|---|---|---|
+| **within a flooding sweep** | every message at iteration $k$ is independent | semantics yes, execution no | Q10, I35 |
+| **across sibling subtrees** | in `tree_schedule`, independent branches | no: the schedule is two flat lists (`TreeSchedule.inward`, `.outward`) | I35 |
+| **across junction-tree cliques** | independent cliques of a triangulated graph | no junction tree exists | I10 |
+| **across the replicas of a plate** | one template, $n$ copies | yes, as message blocks, one template task for all replicas (`blocks.md`); on the CPU only, never timed on a GPU | I32 |
+| **across a batch of graphs** | same topology, different data | not as such; a plate whose template is the whole model may already give it (unchecked) | I36 |
 
 The first is free: `FloodingSchedule` is already double-buffered, so `sweep!`'s loop over
 independent tasks is a `Threads.@threads` away once §2's store is typed. Nothing conceptual is
@@ -127,6 +164,25 @@ worth saying that a **factor graph is a GNN with hand-written message functions*
 
 That single representational change unlocks levels 1 and 4 of §3, GPU execution, and §5's
 compilation story simultaneously. It is the load-bearing refactor.
+
+### Since then: the factors run on devices, one message at a time
+
+Q7, Q8, Q20 and Q21 made every message path generic in the array type: the factor code calls
+storage hooks that dispatch on the array type (`lib/LenticulumCore.jl/src/device_arrays.md`); a CUDA
+extension factorises with cuSOLVER; the device tests of every package pass on an RTX 3080. That
+settles correctness, not speed. On the Kalman chain, inference on the device is 160× slower than on
+the CPU at dimension 2, 46× at 16, 9.5× at 64 and 2.9× at 256 (Float64; `gpu/device_benchmarks.md`),
+because each message is a handful of small kernels and synchronisations of about 20 µs each. Point 3
+above is thus measured. Point 2 is solved inside plates: a template edge's messages form one block
+($d \times n$ means, a shared precision), which is the struct-of-arrays layout this section asks
+for, but only for replicas of one template. What remains for a GPU:
+
+- **grouped kernels outside plates**: the factors of one type and shape anywhere in the graph,
+  gathered into blocks by index arrays (I2, then I35);
+- **batched factorisations** for blocks whose precisions differ per replica (I33);
+- **no host round trips inside a sweep**: `_entry` reads used as control flow, `DenseSolve`'s host
+  factorisation, GMRES's host Hessenberg matrix (Q26). They cost little per message (5–15 µs) but
+  once messages are batched they are what remains, and they stop Reactant from tracing a sweep (Q16).
 
 ## 5. The compile-versus-dynamic tension, and why it is not real
 
@@ -259,6 +315,18 @@ Roughly by value per unit of work, and each step is useful on its own:
 Nothing above (1)–(3) requires a GPU to be worth doing, and (1) and (2) are the two that make
 the current numbers embarrassing rather than merely modest.
 
+Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
+
+| step | state | row |
+|---|---|---|
+| 1. integer-indexed lookup | done | I5 |
+| 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
+| 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
+| 4. associative scan of the chain | open | I34 |
+| 5. index-array topology, batched kernels | inside plates only; measuring them on a GPU comes first | I32, I33, I35, I36 |
+| 6. Reactant and Enzyme | open; the solvers' IFT rules exist, a traceable sweep does not | Q16, Q26 |
+| 7. junction tree | open | I10 |
+
 ## 9. What was not measured, and why
 
 **Reactant compiles while running.** XLA compiles in C++, outside Julia's heap, but tracing
@@ -267,10 +335,11 @@ not marked GC-safe could hold up a collection on every other thread. Many small 
 architecture are better compiled once, as one batched kernel over stacked parameters, than once
 each. Not measured yet.
 
-No CUDA benchmark was run, despite a GPU being available. Measuring kernel throughput on
-type-unstable scalar code would say nothing useful: the obstruction is at the representation
-level (§4), several layers above where a kernel would sit. A GPU number would be a
-well-measured answer to the wrong question.
+When this note was written no CUDA benchmark had been run: measuring kernel throughput on
+type-unstable scalar code would say nothing useful, since the obstruction is at the
+representation level (§4). Q8 has since measured the device paths one message at a time
+(`gpu/device_benchmarks.md`, §4 above). It confirmed this: the per-message overhead dominates.
+Plate blocks, the one batched path, have not been timed on a GPU (I32).
 
 ## Sources
 

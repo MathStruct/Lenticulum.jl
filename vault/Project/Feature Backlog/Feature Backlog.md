@@ -86,6 +86,8 @@ graph LR
   Q11 --> Q12[Q12 allocation<br/>budgets, done]
   I2[I2 typed execution<br/>plans] --> Q16[Q16 graph compiled<br/>with Sophia]
   Q7 --> Q16
+  I2 --> I35[I35 grouped kernels<br/>outside plates]
+  I32[I32 plate blocks<br/>on a GPU] --> I33[I33 batched small<br/>factorisations]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4 and L15.
