@@ -144,10 +144,10 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # (proxdm.jl:232–250).
         @test length(JET.get_reports((@report_opt target_modules = OWN prox_infer(prox, x, ρ, t, ps, st; λ, tol)))) <= 13
         if T === Float32
-            # The Float32 sample's loop can widen through the Float64 step coefficients. The state
-            # becomes abstract at the random draw, proximal calls and predictor/corrector broadcasts
-            # (proxdm.jl:185–198). Float64, Julia 1.13.1: 0, Julia 1.12.7: 0. Float32, Julia 1.13.1:
-            # 27, Julia 1.12.7: 24.
+            # A Float32 x with this Float64 schedule: x starts Float32 and becomes Float64 at the first
+            # proximal step (the schedule's γ and the Float64 time grid, proxdm.jl:179–198), so x and
+            # score are not inferred in the loop. Under Q4's rule the working type is Float64 here;
+            # promoting x to it before the loop is Q24's open part. Julia 1.13.1: 27, 1.12.7: 24.
             @test length(JET.get_reports((@report_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)))) <= 27
         else
             @test_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)

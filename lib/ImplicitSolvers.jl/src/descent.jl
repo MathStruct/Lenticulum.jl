@@ -191,10 +191,10 @@ function _newton_columns!(U, R, nr, active, stable, solves, nfe, problem, alg)
     round_steps = get(problem, :round_steps, false)
     D = map(eachindex(active)) do b
         r = R[:, b]
-        d = stable[b] ? -solves[b](r) : -alg.step .* r
+        d = stable[b] ? -solves[b](r) : -convert(real(eltype(U)), alg.step) .* r   # in the iterate's type (Q24)
         return round_steps ? (r .= d) : d
     end
-    damping = ones(length(active))
+    damping = ones(real(eltype(U)), length(active))
     pending = findall(stable)
     trial_residual = get(problem, :trial_residual, problem.residual)
     while !isempty(pending)

@@ -70,17 +70,9 @@ opt_reports(f, args...) = JET.get_reports(report_opt(f, Base.typesof(args...); t
         for alg in (NewtonDescent(), TrustRegion())
             cache = init(columns, alg; tol, maxiters=20)
             @test_opt target_modules = OWN init(columns, alg; tol, maxiters=20)
-            if T === Float32 && alg isa NewtonDescent
-                # Julia 1.13 reports six broadcasts in descent.jl:204 and :215.
-                # The direction branches return Float32 and Float64 vectors, so JET
-                # sees D[a] as Vector. Julia 1.12 reports zero on both entry points.
-                reports = @report_opt target_modules = OWN solve_columns(quadratic, U, alg; tol, maxiters=20)
-                @test length(JET.get_reports(reports)) <= 6
-                @test length(opt_reports(solve!, cache)) <= 6
-            else
-                @test_opt target_modules = OWN solve_columns(quadratic, U, alg; tol, maxiters=20)
-                @test_opt target_modules = OWN solve!(cache)
-            end
+            # Float32 NewtonDescent had 6 reports on 1.13.1 while its fallback step was Float64 (Q24)
+            @test_opt target_modules = OWN solve_columns(quadratic, U, alg; tol, maxiters=20)
+            @test_opt target_modules = OWN solve!(cache)
             @test_opt target_modules = OWN reinit!(cache; U0=U)
         end
         @test_opt target_modules = OWN _tr_step(TrustRegion(), b, H, one(T))
