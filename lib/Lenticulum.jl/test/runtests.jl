@@ -1285,6 +1285,7 @@ slow_include("structure_compile.jl")   # I1
 slow_include("erased_trees.jl")        # I30 (needs `_i1_chain` from the line above)
 
 fast_include("switching_constraint.jl")
+fast_include("gibbs_incremental.jl")    # I38
 
 fast_include("mixture_rules.jl")
 

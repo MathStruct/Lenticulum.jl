@@ -55,6 +55,6 @@ as a gate rather than a record.
 3. Q9 → Q10.
 4. Q15 measures the compile problem; Q16 follows with I2.
 5. GPU execution ([[Parallelism and Compilation]] §8): I32 and I36 measure first, then I34; I35 after I2; I33 and Q26 where those measurements point.
-6. Gibbs sampling: I38 first (a factor of order $T$), then Q27; I37 after I2.
+6. Gibbs sampling: I38 is done (2026-11-29: a sweep linear in $T$, 218× at $T = 200$); Q27 next, since the per-message costs are now most of a sweep; I37 after I2.
 
 Q14 and Q17 can run at any time, Q17 with P40 first.

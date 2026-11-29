@@ -44,13 +44,23 @@ sample_belief(rng, b) = throw(ArgumentError("no sampler for a $(typeof(b)); a sa
 # --- the sampler -------------------------------------------------------------------------------
 
 """
-    GibbsSampler(g, sampled; schedule = tree_schedule(g))
+    GibbsSampler(g, sampled; schedule = tree_schedule(g), incremental = nothing)
 
 A Gibbs sampler over the variables named in `sampled`. Each update draws one of them from its
-conditional given the others: the others are pinned, belief propagation runs `schedule` over the
-graph, and the variable's marginal is that conditional. Variables not in `sampled` are integrated
-out (Rao-Blackwellisation), which is exact when the graph without the pinned variables is a tree
-with closed-form messages, e.g. a conditional-Gaussian graph with its discrete variables sampled.
+conditional given the others: the others are pinned, belief propagation runs over the graph, and
+the variable's marginal is that conditional. Variables not in `sampled` are integrated out
+(Rao-Blackwellisation), which is exact when the graph without the pinned variables is a tree with
+closed-form messages, e.g. a conditional-Gaussian graph with its discrete variables sampled.
+
+**Incremental updates (I38).** On a tree whose one sweep is the fixed point, an update needs only the
+messages towards the variable drawn, and of those only the ones a changed pin made stale. With
+`incremental = true` the sampler computes just these, on demand, and keeps every other message of
+the sweep; a sweep over a chain then costs ``O(T)`` messages instead of ``O(T^2)``. Each message is
+the same function of the same inputs as in a full rerun, so the conditionals, and the draws from
+one random stream, are those of a full rerun. It requires a [`TreeSchedule`](@ref) over every legal
+message of a tree, belief-propagation or mixture-reduction nodes whose messages do not read the
+target's cavity, and factors that declare [`repeatable_messages`](@ref). `nothing` (the default)
+uses it when these hold; `false` reruns `schedule` in full for every update.
 
 Blocks of variables are sampled jointly by making them one variable: in a graph of switching
 factors, one factor with ``2^B`` outcomes for a block of ``B`` switches. Use [`gibbs_init`](@ref), then
@@ -60,11 +70,55 @@ struct GibbsSampler{G<:FactorGraph,S<:AbstractSchedule}
     graph::G
     sampled::Vector{Int}
     schedule::S
+    incremental::Bool
 end
-function GibbsSampler(g::FactorGraph, sampled; schedule::AbstractSchedule = tree_schedule(g))
+GibbsSampler(g::FactorGraph, sampled::Vector{Int}, schedule::AbstractSchedule) =
+    GibbsSampler(g, sampled, schedule, _incremental_refusal(g, schedule) === nothing)
+function GibbsSampler(g::FactorGraph, sampled; schedule::AbstractSchedule = tree_schedule(g),
+                      incremental::Union{Nothing,Bool} = nothing)
     ids = Int[g.variable_index[v] for v in sampled]
     allunique(ids) || throw(ArgumentError("a variable is listed twice in `sampled`"))
-    return GibbsSampler(g, ids, schedule)
+    why = _incremental_refusal(g, schedule)
+    incremental === true && why !== nothing &&
+        throw(ArgumentError("incremental Gibbs updates need a tree whose one sweep is exact: $why"))
+    return GibbsSampler(g, ids, schedule, incremental === nothing ? why === nothing : incremental)
+end
+
+# Why the incremental updates would not be the full rerun's; `nothing` when they are.
+function _incremental_refusal(g::FactorGraph, sched::AbstractSchedule)
+    sched isa TreeSchedule || return "the schedule is a $(nameof(typeof(sched))), not a TreeSchedule"
+    istree(g) || return "the graph is not a tree"
+    _tree_exact(g) ||
+        return "a node's rule is not BeliefPropagation or MixtureReduction, or its messages read the target's cavity"
+    _repeatable_graph_messages(g) || return "a factor does not declare `repeatable_messages`"
+    _tree_order(g, tasks(sched)) || return "the schedule does not compute every legal message once, each after its inputs"
+    return nothing
+end
+
+# Whether `ts` holds every legal message of the tree exactly once, each after the legal messages it
+# is computed from (a variable's other incoming messages, a factor's other inputs), as
+# `tree_schedule` orders them: then one in-place sweep is what `_demand!` computes (LP-107).
+function _tree_order(g::FactorGraph, ts::AbstractVector{MessageTask})
+    legal = all_tasks(g)
+    length(ts) == length(legal) || return false
+    pos = Dict{MessageTask,Int}()
+    for (i, t) in enumerate(ts)
+        islegal(g, t) && !haskey(pos, t) || return false
+        pos[t] = i
+    end
+    for (i, t) in enumerate(ts)
+        e = g.edges[t.edge]
+        if t.kind === :to_factor
+            for e2 in g.edges_of_variable[e.variable]
+                e2 != t.edge && can_emit(g, e2) && pos[to_variable_task(e2)] > i && return false
+            end
+        else
+            for e2 in g.edges_of_factor[e.factor]
+                e2 != t.edge && can_absorb(g, e2) && pos[to_factor_task(e2)] > i && return false
+            end
+        end
+    end
+    return true
 end
 
 """
@@ -72,6 +126,9 @@ end
 
 The sampler's state: a `MessageStore` whose pins are the current points of the sampled variables,
 and the number of sweeps so far. [`gibbs_points`](@ref) reads the points by name.
+
+After an incremental sweep the store holds only messages that are current for the pins (the others
+are cleared), not a complete run; [`record!`](@ref) reruns inference before it reads the store.
 """
 mutable struct GibbsState
     store::MessageStore
@@ -83,12 +140,127 @@ gibbs_points(state::GibbsState, sampler::GibbsSampler) =
     NamedTuple{Tuple(sampler.graph.variables[v].name for v in sampler.sampled)}(
         Tuple(state.store.pins[v] for v in sampler.sampled))
 
-# The conditional of one sampled variable given the pins of the others.
+# The conditional of one sampled variable given the pins of the others, by a full rerun.
 function _conditional!(s::MessageStore, sampler::GibbsSampler, vid::Int, ps, st)
     delete!(s.pins, vid)
     reset!(s)
     _, st = propagate!(s, sampler.graph, sampler.schedule, ps, st)
     return marginal(s, sampler.graph, vid), st
+end
+
+# --- incremental updates (I38; `sampling.md`, "Incremental updates") -----------------------------
+#
+# On a tree, the directed message on an edge depends only on the messages behind it: a variable's
+# message to a factor on the pin of the variable, or else on the messages into the variable from its
+# other factors; a factor's message to a variable on the messages into the factor on its other edges.
+# The store is kept so that a message is present exactly when it is current for the pins: a pin that
+# changes clears the messages the variable sent and everything downstream of them, and the messages
+# an update needs are computed on demand, behind-first. A cleared message's dependents are cleared
+# too, so the clearing stops at the first message already cleared. Stack entries: `+e` the message to
+# the variable on edge `e`, `-e` the message to the factor.
+
+# Clear what depends on the pin of `vid`.
+function _invalidate_from!(s::MessageStore, g::FactorGraph, vid::Int, stack::Vector{Int})
+    for e in g.edges_of_variable[vid]
+        has_to_factor(s, e) && push!(stack, -e)
+    end
+    while !isempty(stack)
+        k = pop!(stack)
+        if k < 0
+            e = -k
+            has_to_factor(s, e) || continue
+            _put!(s.to_factor, e, nothing, 0)
+            for e2 in g.edges_of_factor[g.edges[e].factor]
+                e2 != e && has_to_variable(s, e2) && push!(stack, e2)
+            end
+        else
+            e = k
+            has_to_variable(s, e) || continue
+            _put!(s.to_variable, e, nothing, 0)
+            v = g.edges[e].variable
+            _pin(s, v) === nothing || continue          # a pinned variable sends its point, whatever it receives
+            for e2 in g.edges_of_variable[v]
+                e2 != e && has_to_factor(s, e2) && push!(stack, -e2)
+            end
+        end
+    end
+    return s
+end
+
+# Compute the missing messages into `vid`, and the missing ones behind them. Each message is
+# computed by `_step!` from inputs that are all present, as a full tree sweep computes it.
+function _demand!(s::MessageStore, g::FactorGraph, vid::Int, ps, st, stack::Vector{Int})
+    for e in g.edges_of_variable[vid]
+        can_emit(g, e) && !has_to_variable(s, e) && push!(stack, e)
+    end
+    while !isempty(stack)
+        k = stack[end]
+        ready = true
+        if k > 0
+            e = k
+            if has_to_variable(s, e)
+                pop!(stack); continue
+            end
+            for e2 in g.edges_of_factor[g.edges[e].factor]
+                if e2 != e && can_absorb(g, e2) && !has_to_factor(s, e2)
+                    push!(stack, -e2); ready = false
+                end
+            end
+            ready || continue
+            pop!(stack)
+            _, _, st, _ = _step!(s, g, to_variable_task(e), ps, st)
+            has_to_variable(s, e) || _unset_message(g, e)
+        else
+            e = -k
+            if has_to_factor(s, e)
+                pop!(stack); continue
+            end
+            v = g.edges[e].variable
+            if _pin(s, v) === nothing
+                for e2 in g.edges_of_variable[v]
+                    if e2 != e && can_emit(g, e2) && !has_to_variable(s, e2)
+                        push!(stack, e2); ready = false
+                    end
+                end
+            end
+            ready || continue
+            pop!(stack)
+            _, _, st, _ = _step!(s, g, to_factor_task(e), ps, st)
+        end
+    end
+    return st
+end
+# A step that stores nothing (only an expectation-propagation skip does, which the sampler's check
+# excludes) would leave the message missing and the loop above waiting for it.
+_unset_message(g, e) = throw(ErrorException(
+    "incremental Gibbs update: the message of :$(factornode(g, g.edges[e].factor).name) on edge $e was not stored"))
+
+# One pass over the sampled variables, each drawn from its conditional given the current points of
+# the others (the later ones still free in `gibbs_init`). The incremental pass starts from an empty
+# store, since `ps` and `st` may have changed since the last call, and stamps its messages as the
+# one sweep of a full rerun does.
+function _gibbs_pass!(s::MessageStore, sampler::GibbsSampler, ps, st, rng::AbstractRNG)
+    if !sampler.incremental
+        for vid in sampler.sampled
+            b, st = _conditional!(s, sampler, vid, ps, st)
+            s.pins[vid] = sample_belief(rng, b)
+        end
+        return st
+    end
+    g = sampler.graph
+    reset!(s)
+    s.iteration = 1
+    psi, stb = _indexed(ps), _statebuffer(st)
+    stack = Int[]
+    for vid in sampler.sampled
+        # The messages into `vid` do not depend on its own pin, so it is released without clearing.
+        old = pop!(s.pins, vid, nothing)
+        stb = _demand!(s, g, vid, psi, stb, stack)
+        new = sample_belief(rng, marginal(s, g, vid))
+        s.pins[vid] = new
+        old !== nothing && isequal(old, new) || _invalidate_from!(s, g, vid, stack)
+    end
+    return _tree(stb)
 end
 
 """
@@ -100,10 +272,7 @@ one belief propagation gives on a graph with mixtures; it only starts the chain.
 """
 function gibbs_init(sampler::GibbsSampler, ps, st; rng::AbstractRNG = Random.default_rng())
     s = MessageStore(sampler.graph)
-    for vid in sampler.sampled
-        b, st = _conditional!(s, sampler, vid, ps, st)
-        s.pins[vid] = sample_belief(rng, b)
-    end
+    st = _gibbs_pass!(s, sampler, ps, st, rng)
     return GibbsState(s, 0), st
 end
 
@@ -114,10 +283,7 @@ One sweep: every sampled variable in turn, drawn from its exact conditional give
 points of the others.
 """
 function gibbs_sweep!(state::GibbsState, sampler::GibbsSampler, ps, st; rng::AbstractRNG = Random.default_rng())
-    for vid in sampler.sampled
-        b, st = _conditional!(state.store, sampler, vid, ps, st)
-        state.store.pins[vid] = sample_belief(rng, b)
-    end
+    st = _gibbs_pass!(state.store, sampler, ps, st, rng)
     state.sweeps += 1
     return st
 end

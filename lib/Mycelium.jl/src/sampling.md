@@ -6,7 +6,7 @@
 > filter, forgets old ones, and averages energies, residual moments and Monte Carlo EM gradients
 > without losing the structure of a multivariate energy.
 
-> Sources: Wei & Tanner, *A Monte Carlo Implementation of the EM Algorithm and the Poor Man's Data Augmentation Algorithms*, JASA 85(411), 1990 (Monte Carlo EM); Delyon, Lavielle & Moulines, *Convergence of a Stochastic Approximation Version of the EM Algorithm*, Ann. Statist. 27(1), 1999 (the decaying filter). code: `sampling.jl`, `messages.jl` (pins), `free_energy.jl`; tests: `test/sampling.jl`, Lenticulum's `test/switching_constraint.jl` and `test/lp020.jl`
+> Sources: Wei & Tanner, *A Monte Carlo Implementation of the EM Algorithm and the Poor Man's Data Augmentation Algorithms*, JASA 85(411), 1990 (Monte Carlo EM); Delyon, Lavielle & Moulines, *Convergence of a Stochastic Approximation Version of the EM Algorithm*, Ann. Statist. 27(1), 1999 (the decaying filter). code: `sampling.jl`, `messages.jl` (pins), `free_energy.jl`; tests: `test/sampling.jl`, Lenticulum's `test/switching_constraint.jl`, `test/gibbs_incremental.jl` and `test/lp020.jl`; benchmark: `bench/gibbs_profile.jl`
 >
 > Bibliography: [[Bibliography#^wei1990montecarlo|Wei & Tanner 1990]] · [[Bibliography#^delyon1999saem|Delyon et al. 1999]]
 >
@@ -40,8 +40,45 @@ switches that explain each other away, the same block structure that fixes the p
 of factorised beliefs.
 
 `gibbs_init` draws the first points in order, each from its marginal with the earlier ones pinned.
-For the later ones that marginal is only approximate; it starts the chain and nothing more. Each
-update reruns the whole schedule, which is simple and costs one inference per variable.
+For the later ones that marginal is only approximate; it starts the chain and nothing more.
+
+## Incremental updates (I38)
+
+A full rerun per update costs one inference per sampled variable, so a sweep over a chain of $T$
+switches is $O(T^2)$ messages. On a tree most of that is waste. The directed message on an edge depends
+only on what lies behind it: a variable's message to a factor on the variable's pin, or, if it is free,
+on the messages into it from its other factors; a factor's message to a variable on the messages into
+the factor on its other edges. The conditional of $v$ reads only the messages towards $v$, and none of
+those depends on $v$'s own pin. So an update of $v$
+
+1. releases $v$ without clearing anything;
+2. computes the messages towards $v$ that are missing, and the missing ones behind them, on demand and
+   behind-first (`_demand!`, an explicit stack, since the depth is the tree's);
+3. draws $v$ and pins it; if the point changed, clears the messages $v$ sends and everything
+   downstream of them (`_invalidate_from!`).
+
+The store is kept so that a message is present exactly when it is current for the pins. A cleared
+message's dependents are always cleared too, so the clearing stops at the first message that is
+already missing, and each message is cleared at most once per time it is computed. A draw that
+repeats the old point (a switch that keeps its value) clears nothing. In a forward scan over a chain,
+an update recomputes the few messages between the previous switch and this one, and the messages
+from the other end once per sweep: $O(T)$ per sweep. Each message is computed by `_step!` from the
+same inputs as in a full tree sweep, and the conditional combines the same messages in the same
+order, so the conditionals are the full rerun's bit for bit, and one random stream gives the same
+chain (both tested). A missing message also keeps a factor's cavity (the `prior` its rule ignores on
+these graphs) a product of current messages only, so a stale point mass cannot contradict a fresh one.
+
+`GibbsSampler(g, sampled; incremental = nothing)` takes this path when it equals the full rerun:
+a `TreeSchedule` that computes every legal message once, on a tree, with `BeliefPropagation` or
+`MixtureReduction` nodes whose messages do not read the target's cavity (`_tree_exact`), all of
+whose factors declare `repeatable_messages` (a reused message is the one a rerun would compute).
+`incremental = true` throws where these do not hold, `false` always reruns.
+
+Each pass (`gibbs_init`, `gibbs_sweep!`) starts from an empty store: `ps` and `st` may have changed
+since the last call (a Monte Carlo EM step), and a parameter changed in place could not be detected.
+That costs one inference's worth of messages per sweep, the right-hand messages of a scan. After the
+pass the store holds only messages current for the pins, not a complete run; `record!` reruns
+inference anyway.
 
 ## The buffer: kept, filtered, forgotten
 
@@ -97,42 +134,50 @@ needs no factor hook, and is what the default is checked against.
 `bench/gibbs_profile.jl`: a switching chain with $d = 2$ ($x_{t+1} = x_t + u_t + \varepsilon$, $u_t$ a
 binary `SwitchingConstraintFactor`, $x_t$ observed through a `LinearConstraintFactor`), all $T - 1$
 switches sampled and the states integrated out. Julia 1.13.1, one thread, Ryzen 7 7800X3D; one
-`gibbs_sweep!`, best of 3:
+`gibbs_sweep!`, best of 3, with the incremental updates (the default) and with a full rerun per
+update (`incremental = false`):
 
-| T | factors | tasks per update | sweep (ms) | allocated (MiB) |
-|---|---|---|---|---|
-| 25 | 99 | 342 | 22.0 | 28.3 |
-| 50 | 199 | 692 | 92.3 | 118.3 |
-| 100 | 399 | 1 392 | 408.3 | 477.2 |
-| 200 | 799 | 2 792 | 1 607.7 | 1 949.3 |
+| T | factors | tasks of a full rerun | incremental (ms) | (MiB) | full rerun (ms) | (MiB) | ratio |
+|---|---|---|---|---|---|---|---|
+| 25 | 99 | 342 | 0.90 | 1.1 | 21.9 | 28.3 | 24 |
+| 50 | 199 | 692 | 1.77 | 2.3 | 90.5 | 118.3 | 51 |
+| 100 | 399 | 1 392 | 3.63 | 4.7 | 397.2 | 477.2 | 109 |
+| 200 | 799 | 2 792 | 7.29 | 9.6 | 1 589.8 | 1 949.3 | 218 |
 
-**A sweep is quadratic in the chain's length** (×4.2, ×4.4, ×3.9 per doubling): each of the $T - 1$
-updates clears the store and reruns the whole tree schedule, and `propagate!` is 100 % of an update
-(`reset!`, `marginal` and the draw are under 0.1 %). An incremental rerun would recompute only the
-messages that a changed pin made stale, lazily, when the next update needs them. In a forward scan
-those are the 8 messages on the path from $k_{t-1}$ to $k_t$, plus the messages from the right, which
-are stale only once per sweep: $O(T)$ per sweep, as in the samplers for dynamic mixture models that
-integrate the states out (Gerlach, Carter & Kohn 2000; metadata to check). That is an expectation
-from the structure, not a measurement (backlog I38).
+**The incremental sweep is linear in the chain's length** (×2.0 per doubling); the full rerun is
+quadratic (×4.1, ×4.4, ×4.0), since each of its $T - 1$ updates clears the store and reruns the whole
+tree schedule (`propagate!` is 100 % of an update; `reset!`, `marginal` and the draw under 0.1 %).
+Before I38 the full rerun was the only path (22.0, 92.3, 408.3, 1 607.7 ms, the same within noise).
 
-Inside the messages, a profile of 5 sweeps at $T = 200$ (58 548 samples inside `gibbs_sweep!`; share
-of samples with the frame on the stack, so the rows overlap):
+Inside the messages, profiles at $T = 200$ (100 incremental sweeps, 6 549 samples; 5 full sweeps,
+60 463 samples; share of samples with the frame on the stack, so the rows overlap):
 
-| frame | share |
-|---|---|
-| `grow_to!`: collecting the input parts in `_message` (`constraint.jl`) and `_switch_message` (`switching.jl`), whose element type `Tuple{Symbol,Tuple{Vector,Matrix,Any}}` is widened at run time; includes `_split_moments` | 32.7 % |
-| `jl_f__compute_sparams`: static parameters computed at run time, inside that collection | 14.8 % |
-| `svdvals`: `_projected_rank(At, At)`, a rank check of the coefficient on every message, though it depends only on the parameters | 18.0 % |
-| `_split_moments`: the inputs' moments, the real work of the collection | 11.4 % |
-| `ijl_apply_generic`: every dynamic dispatch, the erased store's among them | 11.3 % |
-| garbage collection | 7.0 % |
-| `cholesky` | 5.3 % |
+| frame | incremental | full rerun |
+|---|---|---|
+| `grow_to!`: collecting the input parts in `_message` (`constraint.jl`) and `_switch_message` (`switching.jl`), whose element type `Tuple{Symbol,Tuple{Vector,Matrix,Any}}` is widened at run time; includes `_split_moments` | 36.9 % | 32.4 % |
+| `jl_f__compute_sparams`: static parameters computed at run time, inside that collection | 15.2 % | 14.7 % |
+| `svdvals`: `_projected_rank(At, At)`, a rank check of the coefficient on every message, though it depends only on the parameters | 17.8 % | 20.1 % |
+| `_split_moments`: the inputs' moments, the real work of the collection | 16.0 % | 11.6 % |
+| `ijl_apply_generic`: every dynamic dispatch, the erased store's among them | 8.4 % | 10.5 % |
+| garbage collection | 11.0 % | 7.2 % |
+| `cholesky` | 5.6 % | 5.3 % |
+| `_invalidate_from!` (clearing) | 0.2 % | — |
 
-So a typed message store would remove at most part of 11 %, while the input collection (about 21 %
-beyond its real work) and the rank check (18 %) are per-message costs of the factors (Q27), and the
-reruns are a factor of order $T$ (I38). Profiles: `~/.cache/lenticulum/gibbs_profile/`.
+With the reruns gone, what is left is the cost per message: the input collection (about 21 % beyond
+its real work) and the rank check (18 %) are the factors' (Q27); a typed message store would remove at
+most part of the 8 % of dispatch. Profiles: `~/.cache/lenticulum/gibbs_profile/` (`flat-*.txt`,
+`tree-*.txt`).
 
 ## Tested
+
+- Incremental updates (I38): Mycelium's `test/sampling.jl` on 40 random trees of `TableFactor`s (pairs
+  and triples, categorical priors, a random subset sampled): at every update of three sweeps the
+  conditional, and every message left in the store, equal a full rerun's bit for bit; one random
+  stream gives the same chain in both modes; the frequencies on an all-sampled chain match
+  enumeration; the refusals. Lenticulum's `test/gibbs_incremental.jl` on 12 random
+  conditional-Gaussian trees (switching and linear-constraint factors, data on one-way edges): the
+  conditionals within $10^{-12}$ of the full rerun's (they are equal), the same chain, and `record!`
+  after an incremental sweep equal to one from a fresh store.
 
 - Mycelium's `test/sampling.jl`: pins (marginal, free energy, `reset!` keeps them, `unpin!`);
   `sample_belief` against its distributions; the sampler on a categorical prior; window and decay
@@ -145,8 +190,10 @@ reruns are a factor of order $T$ (I38). Profiles: `~/.cache/lenticulum/gibbs_pro
 
 ## Not done
 
-- The cost of one full inference per update. A sampler should rerun only the part of the schedule
-  that a pin change affects (I38; measured above: a sweep is quadratic in a chain's length).
+- Incremental updates on loopy graphs, other schedules, or nodes whose messages read the cavity
+  (expectation propagation, mean field): those rerun in full. Keeping the store between sweeps when
+  `ps` is unchanged would save the one inference per sweep; it needs a way to tell that `ps` and `st`
+  did not change, in place included.
 - No convergence diagnostics (effective sample size, several chains) and no tempering.
 - Sampling of continuous variables works through `sample_belief`, but a pinned continuous
   variable makes its neighbours' messages Dirac-driven, and nothing here checks that this mixes.

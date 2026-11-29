@@ -461,7 +461,8 @@ _statebuffer(x) = x
 function _stored(b::_StateBuffer, name::Symbol)
     i = get(b.pos, name, 0)
     i == 0 && return nothing
-    return b.vals === nothing ? getfield(b.tree, i) : b.vals[i]
+    vals = b.vals                    # read once, so the check narrows it (JET, I38)
+    return vals === nothing ? getfield(b.tree, i) : vals[i]
 end
 _subtree(b::_StateBuffer, name::Symbol) = (i = get(b.pos, name, 0); i == 0 ? NamedTuple() : _stored(b, name))
 function _writeback(b::_StateBuffer, name::Symbol, old, new)
