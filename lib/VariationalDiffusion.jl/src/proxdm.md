@@ -356,3 +356,34 @@ Evidence: `test/p35_mixture_prox.jl` (the example's case, which threw before; th
 definite and indefinite matrices; 200 random mixtures, each answer a local minimiser below the
 starting objective).
 
+
+## Q24 element type of the sampler (2026-11-29)
+
+`proxdm_sample` used to build its time grid as `range(0.0, float(T))`, so a Float32 `x` became
+Float64 at the first proximal step, whatever the types of the schedule and the model (27 JET
+reports on Julia 1.13.1, the budget of `test/jet.jl`). The rule now, set by the maintainer: the sampler
+works in a floating type `F` that the caller requests (`proxdm_sample(Float32, p, s, x, ps, st)`),
+by default the input's, `float(eltype(x))`. The grid, `γ_k`, the noise and `x` are in `F`; a
+Float64 schedule's `γ_k` is computed in Float64 and rounded once. The reason is the device: a
+batch on a GPU is sampled in Float32, and Float64 is not the repository's default type.
+
+The prox is the model's and keeps Q4's rule, the promotion of its arguments and the model's
+types, and its iterate starts in that type, so it does not change type in the loop when `v` is
+narrower than the model; the sampler converts its result to `F` (`_sample_proximal`). A Float32 sample of a
+Float64 model is therefore Float32, but its arithmetic is Float64. To compute in Float32
+throughout, build the schedule and the model in Float32: `VPSDE`'s default `tmin` now takes the
+type of `βmin`, `βmax`, and `GaussianMixtureEps`'s default weights the type of the means.
+`MixtureProx`'s constants (the line search's `η`, its `1e-4` and `1e-10`, the curvature) are in
+the residual's type. Its residual test is floored at `64 eps` of that type, because the default
+`tol = 1e-10` is below what a Float32 residual can reach; for Float64 the floor (1.4e-14) is
+below the default and changes nothing.
+
+Evidence: `test/runtests.jl`, "ProxDM" testset (a Float32 model on a Float32 schedule recovers the
+moments in all three schemes with Float32 samples; the requested type; `Float64` requested equals
+the default bit for bit); `test/jet.jl` (`proxdm_sample` under `@test_opt` in Float32 and
+Float64, with and without a requested type). Float64 results are bitwise unchanged on 60 samples
+and 60 prox calls against the code before (random mixtures, the three schemes; a scratch script,
+not in the repository).
+
+Not done: the noise `randn(rng, F, size(x))` is drawn on the host, so the sampler does not run
+on a device array; `MixtureProx` itself is host code (`Matrix`, `eigen`).

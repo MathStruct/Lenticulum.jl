@@ -73,6 +73,10 @@ returns the local minimiser it reaches from ``v``, taking a modified Newton step
 magnitudes) where ``I - \\lambda\\nabla^2\\log p_t`` is indefinite and escaping negative curvature at
 stationary points. Throws if the iteration or line search fails; no global minimum is promised.
 """
+# The residual test is floored at a multiple of eps of the working type: the default tol = 1e-10 is
+# below Float32 rounding, which the residual of a Float32 prox cannot reach (Q24).
+const _ROUNDING_TOL = 64
+
 struct MixtureProx{G<:GaussianMixtureEps,T<:Real} <: AbstractProximalPredictor
     mixture::G
     tol::T
@@ -111,13 +115,18 @@ function proximal(p::MixtureProx, v, t, λ, ps, st)
         m = _mixture_parts(l, u, t, ps.μ)
         return sum(abs2, u .- v) / 2 + abs(λ) * (abs(maximum(m.ℓ)) + abs(sum(log.(2π .* _vec(m.v, length(u))))) / 2)
     end
-    u = float.(copy(v))
+    # the iterate in the promotion of the arguments and the model's types from the start (Q4), so it
+    # does not change type in the loop when v is narrower than the model (Q24)
+    R₀ = float(promote_type(eltype(v), eltype(ps.μ), eltype(t), typeof(λ), eltype(l.logw), typeof(l.s),
+                            typeof(alpha(l.schedule, first(t)))))
+    u = R₀.(v)
     for _ in 1:(p.maxiters)
         g, H = _mixture_grad_hess(l, u, t, ps.μ)
         r = u .- v .- λ .* g                                  # optimality residual
         K = Symmetric(Matrix{eltype(u)}(I, length(u), length(u)) .- λ .* H)
-        curvature = 0.0
-        if norm(r) ≤ p.tol * (1 + norm(u))
+        R = eltype(r)                                         # the constants below in r's type (Q24)
+        curvature = zero(R)
+        if norm(r) ≤ max(p.tol, _ROUNDING_TOL * eps(R)) * (1 + norm(u))
             E = LinearAlgebra.eigen(K)
             minimum(E.values) > 0 && return (u, st)
             iszero(minimum(E.values)) && error("MixtureProx cannot certify a flat stationary point")
@@ -131,8 +140,8 @@ function proximal(p::MixtureProx, v, t, λ, ps, st)
         else
             d = _modified_newton_direction(K, r)
         end
-        η, f0 = 1.0, obj(u)
-        while obj(u .+ η .* d) > f0 - 1e-4 * (η * abs(dot(r, d)) + η^2 * abs(curvature))
+        η, f0 = one(R), obj(u)
+        while obj(u .+ η .* d) > f0 - R(1e-4) * (η * abs(dot(r, d)) + η^2 * abs(curvature))
             # Near a minimum, objective differences can round flat before the
             # residual reaches tolerance. Accept a Newton step within roundoff
             # only if an independently recomputed optimality residual decreases.
@@ -142,7 +151,7 @@ function proximal(p::MixtureProx, v, t, λ, ps, st)
                 norm(candidate .- v .- λ .* gc) < norm(r) && break
             end
             η /= 2
-            η > 1e-10 || error("MixtureProx line search failed to find a local minimiser")
+            η > R(1e-10) || error("MixtureProx line search failed to find a local minimiser")
         end
         u = u .+ η .* d
     end
@@ -152,7 +161,7 @@ end
 # --- 2. the sampler: Algorithm 1 -------------------------------------------------
 
 """
-    proxdm_sample(p, schedule, x, ps, st; steps = 50, scheme = :pda, rng = Random.default_rng(),
+    proxdm_sample([F,] p, schedule, x, ps, st; steps = 50, scheme = :pda, rng = Random.default_rng(),
                   T = 1.0) -> (x₀, st)
 
 ProxDM's sampler (Fang et al., Algorithm 1), started from `x` (pure noise for the full reverse
@@ -173,32 +182,49 @@ PDA and hybrid follow from discretising the drift of the reverse VP-SDE at the *
 in the step (the spread converges like ``1/N``), the trapezoidal scheme second order. Unlike
 score-based samplers the last step denoises *after* adding noise, so no final denoising step is
 needed. `hybrid = true` is the old spelling of `scheme = :hybrid`.
+
+The sampler works in the floating type `F`, by default the input's (`float(eltype(x))`): `x`, the
+time grid, the step sizes and the noise are in `F`, whatever the schedule's type, and each prox's
+result is converted to `F`. The prox itself computes in the promotion of its arguments and the
+model's parameters, so a Float32 sample of a Float64 model is Float32 but its arithmetic is not;
+build the schedule and the model in Float32 for Float32 throughout.
 """
-function proxdm_sample(p, s::AbstractNoiseSchedule, x, ps, st; steps::Integer = 50, hybrid::Bool = false,
-                       scheme::Symbol = hybrid ? :hybrid : :pda, rng::AbstractRNG = Random.default_rng(), T = 1.0)
+proxdm_sample(p, s::AbstractNoiseSchedule, x, ps, st; kwargs...) =
+    proxdm_sample(float(eltype(x)), p, s, x, ps, st; kwargs...)
+
+function proxdm_sample(::Type{F}, p, s::AbstractNoiseSchedule, x₀, ps, st; steps::Integer = 50, hybrid::Bool = false,
+                       scheme::Symbol = hybrid ? :hybrid : :pda, rng::AbstractRNG = Random.default_rng(),
+                       T = 1.0) where {F<:Real}
     scheme in (:pda, :hybrid, :trapezoidal) || throw(ArgumentError("scheme must be :pda, :hybrid or :trapezoidal, got :$scheme"))
-    ts = range(0.0, float(T); length = steps + 1)
-    x = float.(copy(x))
+    ts = range(zero(F), F(T); length = steps + 1)     # the grid, the step sizes and x in F (Q24)
+    x = F.(x₀)                                        # a new binding, so x is inferred as F's array
     score = nothing                                   # ∇log p_t at x, once a prox has returned it
     for k in steps:-1:1
-        γ = integrated_beta(s, ts[k + 1]) - integrated_beta(s, ts[k])
-        z = randn(rng, eltype(x), size(x))
+        γ = F(integrated_beta(s, ts[k + 1]) - integrated_beta(s, ts[k]))
+        z = randn(rng, F, size(x))
         if scheme === :trapezoidal && score !== nothing
             γ < 4 || throw(ArgumentError("the trapezoidal scheme needs γ_k < 4 (got $γ at step $k); use more steps"))
             λ = (γ / 2) / (1 - γ / 4)
             v = ((1 + γ / 4) .* x .+ (γ / 2) .* score .+ sqrt(γ) .* z) ./ (1 - γ / 4)
-            x, st = proximal(p, v, ts[k], λ, ps, st)
+            x, st = _sample_proximal(F, p, v, ts[k], λ, ps, st)
             score = (x .- v) ./ λ                     # the prox's optimality condition
         elseif scheme !== :pda                        # hybrid, and the trapezoidal scheme's first step
             v = (1 + γ / 2) .* x .+ sqrt(γ) .* z
-            x, st = proximal(p, v, ts[k], γ, ps, st)
+            x, st = _sample_proximal(F, p, v, ts[k], γ, ps, st)
             score = (x .- v) ./ γ
         else
             γ < 2 || throw(ArgumentError("PDA needs γ_k < 2 (got $γ at step $k); use more steps or hybrid = true"))
-            x, st = proximal(p, (2 / (2 - γ)) .* (x .+ sqrt(γ) .* z), ts[k], 2γ / (2 - γ), ps, st)
+            x, st = _sample_proximal(F, p, (2 / (2 - γ)) .* (x .+ sqrt(γ) .* z), ts[k], 2γ / (2 - γ), ps, st)
         end
     end
     return (x, st)
+end
+
+# The prox computes in the promotion of its inputs and the model's types (Q4); the sampler keeps
+# its state in F, so a Float64 model under a Float32 sampler is rounded once per step.
+function _sample_proximal(::Type{F}, p, v, t, λ, ps, st) where {F}
+    u, st = proximal(p, v, t, λ, ps, st)
+    return (eltype(u) === F ? u : F.(u), st)
 end
 
 # --- 3. proximal inference for the implicit learner, and training -----------------

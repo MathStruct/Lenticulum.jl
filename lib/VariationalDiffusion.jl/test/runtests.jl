@@ -2119,6 +2119,25 @@ end
     @test first(proxdm_sample(P, SCHED, [0.1, 0.2], ps1, NamedTuple(); steps = 10, hybrid = true, rng = Xoshiro(6))) ==
           first(proxdm_sample(P, SCHED, [0.1, 0.2], ps1, NamedTuple(); steps = 10, scheme = :hybrid, rng = Xoshiro(6)))
     @test_throws ArgumentError proxdm_sample(P, SCHED, randn(2), ps1, NamedTuple(); scheme = :heun)
+    # Q24: the sampler keeps its state in the requested type, by default the input's; a Float32
+    # model on a Float32 schedule (default tmin and weights) computes in Float32 throughout
+    S32 = VPSDE(βmin = 0.1f0, βmax = 20.0f0)
+    G32 = GaussianMixtureEps(S32, Float32.(reshape(m, 2, 1)); s = Float32(s))
+    @test S32 isa VPSDE{Float32} && eltype(G32.logw) === Float32
+    P32, ps32 = MixtureProx(G32), (μ = Float32.(reshape(m, 2, 1)),)
+    @test eltype(first(proximal(P32, Float32[1, 2], 0.3f0, 0.5f0, ps32, NamedTuple()))) === Float32
+    for scheme in (:pda, :hybrid, :trapezoidal)
+        rng = Xoshiro(7)
+        X = reduce(hcat, [first(proxdm_sample(P32, S32, randn(rng, Float32, 2), ps32, NamedTuple(); steps = 100, scheme, rng))
+                          for _ in 1:1500])
+        @test eltype(X) === Float32
+        @test vec(mean(X; dims = 2)) ≈ m atol = 0.03
+        @test mean(std(X; dims = 2)) ≈ s atol = 0.03
+    end
+    @test eltype(first(proxdm_sample(P, SCHED, randn(Float32, 2), ps1, NamedTuple(); steps = 10, rng = Xoshiro(8)))) === Float32
+    @test eltype(first(proxdm_sample(Float32, P, SCHED, randn(2), ps1, NamedTuple(); steps = 10, rng = Xoshiro(8)))) === Float32
+    @test proxdm_sample(Float64, P, SCHED, [0.1, 0.2], ps1, NamedTuple(); steps = 10, rng = Xoshiro(6)) ==
+          proxdm_sample(P, SCHED, [0.1, 0.2], ps1, NamedTuple(); steps = 10, rng = Xoshiro(6))
     # proximal inference with a hard clamp finds both branches of the circle, exactly symmetric
     Pc = MixtureProx(RING.model)
     up, _ = prox_infer(Pc, [0.6, 0.5], HARDX, 0.005, RPS, RST; λ = 0.01)

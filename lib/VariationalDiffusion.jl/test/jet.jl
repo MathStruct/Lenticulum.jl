@@ -141,17 +141,11 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN prox_vjp_params(prox, x, t, λ, ps, st, dx)
         # The fixed-point closure captures reassigned st and u. The abstract proximal result
         # dispatches in the free-coordinate update, residual norm and solution construction
-        # (proxdm.jl:232–250).
+        # (proxdm.jl:258–276).
         @test length(JET.get_reports((@report_opt target_modules = OWN prox_infer(prox, x, ρ, t, ps, st; λ, tol)))) <= 13
-        if T === Float32
-            # A Float32 x with this Float64 schedule: x starts Float32 and becomes Float64 at the first
-            # proximal step (the schedule's γ and the Float64 time grid, proxdm.jl:179–198), so x and
-            # score are not inferred in the loop. Under Q4's rule the working type is Float64 here;
-            # promoting x to it before the loop is Q24's open part. Julia 1.13.1: 27, 1.12.7: 24.
-            @test length(JET.get_reports((@report_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)))) <= 27
-        else
-            @test_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)
-        end
+        # Float32 had 27 reports on 1.13.1 while the time grid was Float64 (Q24)
+        @test_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)
+        @test_opt target_modules = OWN proxdm_sample(Float32, prox, s, x, ps, st; steps=20, rng)
 
         f = DiffusionFactor((x=1, y=1), p; prox=ImplicitProx(nodes; λ))
         pol = Polarity((x=Observed(), y=Unobserved()), (x=T(Inf), y=zero(T)))
@@ -222,7 +216,7 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         psol, _ = prox_infer(prox, x, ρ, t, ps, st; λ, tol)
         # The linear solver's working type is inferred as DataType, and the resulting abstract
         # solve vector reaches the pullback's coordinate and parameter updates
-        # (ImplicitSolvers/linsolve.jl:223, proxdm.jl:390–400). Julia 1.13.1: 7, Julia 1.12.7: 1.
+        # (ImplicitSolvers/linsolve.jl:223, proxdm.jl:416–426). Julia 1.13.1: 7, Julia 1.12.7: 1.
         @test length(JET.get_reports((@report_opt target_modules = OWN prox_pullback(prox, psol, x, ρ, t, dx, ps, st; λ)))) <= 7
         net = ProxNetwork(LinearProx(), s)
         @test_opt target_modules = OWN proximal(net, x, t, λ, (;), (;))

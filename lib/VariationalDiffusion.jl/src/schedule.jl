@@ -30,7 +30,8 @@ abstract type AbstractNoiseSchedule end
 """
     VPSDE(; βmin = 0.1, βmax = 20.0, tmin = 1e-3)
 
-The variance-preserving SDE. Defaults are Song et al.'s, which are in turn DDPM's
+The variance-preserving SDE, in the floating promotion of the given values (the default `tmin`
+takes the type of `βmin` and `βmax`). Defaults are Song et al.'s, which are in turn DDPM's
 discretisation in the continuous limit.
 
 `tmin` is a **sampling floor**, not part of the mathematics: at `t = 0` we have `σ_t = 0`,
@@ -44,8 +45,10 @@ struct VPSDE{T<:Real} <: AbstractNoiseSchedule
     tmin::T
 end
 
-function VPSDE(; βmin = 0.1, βmax = 20.0, tmin = 1e-3)
-    βmin, βmax, tmin = promote(float(βmin), float(βmax), float(tmin))
+function VPSDE(; βmin = 0.1, βmax = 20.0, tmin = nothing)
+    βmin, βmax = promote(float(βmin), float(βmax))
+    # the default floor in the type of βmin, βmax, so a Float32 schedule stays Float32 (Q24)
+    βmin, βmax, tmin = promote(βmin, βmax, tmin === nothing ? oftype(βmin, 1e-3) : float(tmin))
     0 < βmin <= βmax || throw(ArgumentError("need 0 < βmin ≤ βmax; got $βmin, $βmax"))
     0 <= tmin < 1 || throw(ArgumentError("need 0 ≤ tmin < 1; got $tmin"))
     return VPSDE(βmin, βmax, tmin)

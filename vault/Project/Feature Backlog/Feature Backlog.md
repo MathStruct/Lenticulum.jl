@@ -72,7 +72,7 @@ graph LR
   G9[G9 open games] --> G10
   T3[T3 JET on<br/>kernels, done] --> Q3[Q3 type stability<br/>as a gate, done]
   T3 --> Q23[Q23 the dispatches<br/>JET left]
-  Q3 --> Q24[Q24 Float64 constants<br/>in Float32 paths]
+  Q3 --> Q24[Q24 Float64 constants<br/>in Float32 paths, done]
   Q3 --> Q25[Q25 boxes behind<br/>the JET budgets]
   Q5[Q5 AD backend<br/>matrix, done] --> Q6[Q6 native rules for<br/>implicit adjoints]
   Q4[Q4 element type<br/>from the input, done] --> Q7[Q7 device-generic<br/>factors, done]

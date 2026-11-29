@@ -35,7 +35,7 @@ struct GaussianMixtureEps{S<:AbstractNoiseSchedule,M<:AbstractMatrix,T<:Real,V<:
 end
 function GaussianMixtureEps(schedule::AbstractNoiseSchedule, μ₀::AbstractMatrix; s = 0.05, weights = nothing)
     J = size(μ₀, 2)
-    w = weights === nothing ? fill(1.0, J) : float.(collect(weights))
+    w = weights === nothing ? fill(one(float(eltype(μ₀))), J) : float.(collect(weights))   # in μ₀'s type (Q24)
     length(w) == J || throw(ArgumentError("need one weight per component: $(length(w)) for $J"))
     all(isfinite, w) && all(≥(0), w) && maximum(w) > 0 || throw(ArgumentError("weights must be finite, non-negative and not all zero"))
     w ./= maximum(w)
