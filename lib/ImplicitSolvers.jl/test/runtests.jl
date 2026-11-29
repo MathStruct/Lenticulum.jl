@@ -16,5 +16,6 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
     include("krylovjl.jl")
     include("ad_matrix.jl")
     include("aqua.jl")
+    include("jet.jl")
     include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
 end

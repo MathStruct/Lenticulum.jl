@@ -120,7 +120,7 @@ them; until then the criterion is the standard but not a gate.
 |---|---|---|---|
 | C1 | `tools/type_audit.jl --check` lists only the exceptions of `tools/type_audit_exceptions.toml`, each with its reason | CI, per package (`CI.yml`; the off-path packages in `Weekly.yml`) | exists (Q2, 2026-11-28) |
 | C1 | ExplicitImports (no implicit or stale imports, names through their owners, only public names from outside the repository; `test/explicit_imports.jl`) | every suite, beside Aqua | exists (Q3a, 2026-11-29; [[LP-104 Findings of the review of Q3a|LP-104]]) |
-| C1 | JET `@test_opt` on entry points and kernels with concrete types | every suite (`test/jet.jl`) | Lenticulum's kernels exist (T3); the other packages and the entry points to add (Q3) |
+| C1 | JET `@test_opt` on entry points and kernels with concrete types, `@test_call` on the dynamic ones | every suite (`test/jet.jl`) | exists in the six core packages (T3, Q3b, 2026-11-29; [[LP-105 Findings of the review of Q3b|LP-105]]); budgets with causes, defects behind them Q23–Q25 |
 | C1 | Aqua (ambiguities, unbound parameters, piracy, stale deps, compat) | every suite, `test/aqua.jl` | exists |
 | C2 | backend matrix against finite differences (plain DifferentiationInterface checks; DifferentiationInterfaceTest dropped, it caps JLArrays at 0.3, Q21) | every suite (a new AD-matrix test file) | to add (Q5); partial today (ImplicitLayers, VariationalDiffusion: all four) |
 | C2 | no differentiation through solver loops (operator calls counted) | every suite | to add (Q6) |
