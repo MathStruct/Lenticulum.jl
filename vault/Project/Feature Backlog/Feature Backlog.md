@@ -87,6 +87,8 @@ graph LR
   I2[I2 typed execution<br/>plans] --> Q16[Q16 graph compiled<br/>with Sophia]
   Q7 --> Q16
   I2 --> I35[I35 grouped kernels<br/>outside plates]
+  U6[U6 data at<br/>call time] --> U1[U1 minibatches<br/>from a DataLoader]
+  L20[L20 minibatch<br/>scaling] --> U1
   I32[I32 plate blocks<br/>on a GPU] --> I33[I33 batched small<br/>factorisations]
 ```
 
