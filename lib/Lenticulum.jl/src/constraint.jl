@@ -344,7 +344,7 @@ function _message(f::LinearConstraintFactor{names}, target::Symbol, inputs, ps, 
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     Q = _covariance_at(f.Q, ps, inputs)
-    parts = [(n, _split_moments(_get(inputs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    parts = _input_parts(_split_moments, Val(names), target, inputs, f.dims, eltype(Q))
     return _linear_message(_coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, st)
 end
 
@@ -355,7 +355,7 @@ function _linear_message(A, c, Q, target, parts, st)
     At = A[target]
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
-        improper = _projected_rank(At, At) < size(At, 2)          # rank(L⁻¹Aₜ) = rank(Aₜ)
+        improper = _column_deficient(At)          # rank(L⁻¹Aₜ) = rank(Aₜ)
         return (_likelihood_message(At' * (Ri * d), At' * Ri * At, improper), st)
     end
     T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
@@ -403,7 +403,7 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
     _, R, G = _accumulate(A, Q, p1)
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
-        improper = _projected_rank(At, At) < size(At, 2)
+        improper = _column_deficient(At)
         K, Λ = At' * Ri, At' * Ri * At
     else
         T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
@@ -460,7 +460,7 @@ function _block_messages(fs, target, others, A, polarity, inputs, priors, ps, st
     _, R, G = _accumulate(A, Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
-        improper = _projected_rank(At, At) < size(At, 2)
+        improper = _column_deficient(At)
         K, Λ = At' * Ri, At' * Ri * At
     else
         T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
@@ -508,8 +508,8 @@ function _linear_block_each(A, c, Q, target, others, inputs, dims, n)
             return nothing
         end
     end
-    At = Matrix(A[target])
-    improper = _projected_rank(At, At) < size(At, 2)
+    At = convert(Matrix, A[target])     # the parameter itself when it is a Matrix, so `_column_deficient` finds its memo
+    improper = _column_deficient(At)
     D = c .- (isempty(others) ? _zeros_like(c, eltype(c), length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
     gauss = [(Matrix(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
     return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n, improper)
@@ -591,15 +591,26 @@ _block_parts(b, d, n, T = Float64) = nothing
 @generated _other_channels(::Val{names}, ::Val{target}) where {names,target} =
     Tuple(n for n in names if n !== target)
 
+# The non-target channels' parts, `(n, split(input, dim, T))` for each, as a tuple over all the
+# channels in which the target's entry is `(target, nothing)`, skipped by `_accumulate` (Q27). A
+# comprehension filtered by the run-time `target` was collected into a vector whose element type
+# Julia widened at run time (`grow_to!`, static parameters computed at run time): a third of a Gibbs
+# sweep. The tuple's length does not depend on `target`, so no call dispatches on it (a tuple over
+# `_other_channels(Val(names), Val(target))` would, and JET counted that on typed inputs).
+_input_parts(split::F, ::Val{names}, target::Symbol, inputs, dims, T) where {F,names} =
+    map(n -> n === target ? (n, nothing) : (n, split(_get(inputs, n), dims[n], T)), names)
+
 # The non-target channels, each as (n, (m, S, N)): a Gaussian part with mean m and covariance S
-# (`nothing`: a point), flat along the columns of N (`nothing`: nowhere). Returns Σ Aₙmₙ,
+# (`nothing`: a point), flat along the columns of N (`nothing`: nowhere). A part `nothing` is skipped. Returns Σ Aₙmₙ,
 # R = Q + Σ AₙSₙAₙᵀ, and the coefficients AₙNₙ of the flat directions.
 function _accumulate(A, Q, parts)
     device = _device_leaf(Q)
     s = _zeros_like(Q, float(eltype(Q)), size(Q, 1))
     R = float.(Q)
     G = ()                      # a tuple, rebound rather than pushed to: Zygote (P4, as P23)
-    for (n, (m, S, N)) in parts
+    for (n, p) in parts
+        p === nothing && continue           # the target's entry (`_input_parts`)
+        m, S, N = p
         An = _on_device(device, A[n])
         s = s .+ An * _on_device(device, m)
         S === nothing || (R = R .+ An * _on_device(device, S) * An')
@@ -662,15 +673,24 @@ end
 # The rank of the projected coefficient T Aₜ. Rounding in the projection leaves singular values
 # of order eps·‖L⁻¹Aₜ‖ in the directions it removed, so those count as zero. A rank has no
 # derivative, so it is computed on values (`stop_gradient` strips ForwardDiff duals).
+# `LiAt === Ta` (no flat directions, `T === Li`) reuses the one SVD (Q27).
 function _projected_rank(Ta, LiAt)
     s = _value_svdvals(Ta)
     isempty(s) && return 0
-    scale = maximum(_value_svdvals(LiAt))
+    scale = LiAt === Ta ? maximum(s) : maximum(_value_svdvals(LiAt))
     # the projection `Li * At` promotes to the wider of the two element types, so its rounding is
     # at that type's eps (GH-17)
     T = promote_type(eltype(s), eltype(LiAt))
     return count(>(maximum(size(LiAt)) * _eps_eltype(T) * scale), s)
 end
+
+# Whether Aₜ is not of full column rank, as `_projected_rank(At, At) < size(At, 2)` decides it (Q27):
+# with one SVD instead of two, and none when Aₜ has fewer rows than columns. A plain host matrix
+# takes `_rank_deficient`'s memo (`gaussian.jl`, I18), whose threshold is the same for it: Aₜ is a
+# parameter, the same array on every message of a run. Other element types (duals, whose threshold
+# here is at the promoted type's eps) and device arrays are tested every time.
+_column_deficient(At) = size(At, 1) < size(At, 2) || _projected_rank(At, At) < size(At, 2)
+_column_deficient(At::Matrix{<:Union{Float32,Float64}}) = _rank_deficient(At)
 
 """
     Mycelium.mean_field_message(f::LinearConstraintFactor, target, polarity, beliefs, ps, st)
@@ -687,7 +707,7 @@ function Mycelium.mean_field_message(f::LinearConstraintFactor{names}, target::S
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     Q = _covariance_at(f.Q, ps, beliefs)
-    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    parts = _input_parts(_mf_split, Val(names), target, beliefs, f.dims, eltype(Q))
     return _linear_message(_coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, st)
 end
 

@@ -261,7 +261,7 @@ function _switch_message(f::SwitchingConstraintFactor{names}, target::Symbol, in
     device = _device_leaf(Q)
     lw = _on_device(device, _logweights(ps, inputs))
     lpk = target === f.switch ? nothing : _switch_logp(_get(inputs, f.switch), f.K, eltype(Q))
-    parts = [(n, _split_moments(_get(inputs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    parts = _input_parts(_split_moments, Val(names), target, inputs, f.dims, eltype(Q))
     s, R, G = _accumulate(_coeffs(f, ps), Q, parts)
     T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
     Z = T * (_on_device(device, ps.b) .- s)                                        # column k is T d_k
@@ -275,7 +275,7 @@ function _switch_message(f::SwitchingConstraintFactor{names}, target::Symbol, in
     isempty(ks) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
     At = _on_device(device, _coeffs(f, ps)[target])
     Ta = T * At
-    rt = _projected_rank(Ta, Li * At)
+    rt = _projected_rank(Ta, T === Li ? Ta : Li * At)
     rt == 0 && return (LenticulumCore.TrivialBelief(), st)
     # Properness is decided by the rank, not by rounding, and declared on the components, so that
     # Mycelium's mixture product weights them as likelihoods (switching.md §6).
@@ -313,7 +313,7 @@ function Mycelium.mean_field_message(f::SwitchingConstraintFactor{names}, target
         "channel :$target is not a channel of this SwitchingConstraintFactor (has $(_allnames(f)))"))
     Q = _covariance_at(f.Q, ps, beliefs)
     lw = _logweights(ps, beliefs)
-    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    parts = _input_parts(_mf_split, Val(names), target, beliefs, f.dims, eltype(Q))
     sbar, _, G = _accumulate(_coeffs(f, ps), Q, parts)
     T, Li = _residual_metric(Q, G, "Q")
     if target === f.switch
@@ -324,7 +324,7 @@ function Mycelium.mean_field_message(f::SwitchingConstraintFactor{names}, target
     q = kb === nothing || kb isa LenticulumCore.TrivialBelief ? exp.(lw) : exp.(_switch_logp(kb, f.K, eltype(Q)))
     At = _coeffs(f, ps)[target]
     Ta = T * At
-    rt = _projected_rank(Ta, Li * At)
+    rt = _projected_rank(Ta, T === Li ? Ta : Li * At)
     rt == 0 && return (LenticulumCore.TrivialBelief(), st)
     return (GaussianBelief(Ta' * (T * (ps.b * q .- sbar)), Ta' * Ta, rt < size(At, 2)), st)
 end
@@ -557,7 +557,7 @@ function _expanded_message(A, Q, B, lw, lpk, dims, others, target, inputs, to_sw
         end
         At = A[target]
         Ta = T * At
-        rt = _projected_rank(Ta, Li * At)
+        rt = _projected_rank(Ta, T === Li ? Ta : Li * At)
         if rt == 0                              # flat in the target: one flat component, the outcomes summed
             any(>(-Inf), l) || continue         # no possible outcome: as `factor_message`, refused below
             lf = _logsumexp(l)
@@ -780,7 +780,7 @@ function _switch_mixture_block(f::SwitchingConstraintFactor{names}, target, inpu
     T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
     At = _coeffs(f, ps)[target]
     Ta = T * At
-    rt = _projected_rank(Ta, Li * At)
+    rt = _projected_rank(Ta, T === Li ? Ta : Li * At)
     rt == 0 && return Mycelium.TrivialBlock(n)
     S = isempty(parts) ? _zeros_like(ps.b, eltype(ps.b), f.m, n) : reduce(+, [_coeffs(f, ps)[ch] * M for (ch, (M, _, _)) in parts])
     TB, TS = T * _offset_at(ps.b, Q), T * S

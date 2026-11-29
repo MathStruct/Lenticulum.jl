@@ -488,3 +488,36 @@ of 64 replicas takes 5.3 instead of 5.75 μs at d = 2 (`lib/Lenticulum.jl/src/ga
 stability", which also says what is left: the parts' union with `nothing`, the `Any[]` accumulators
 of `_linear_block_each`, the fallback through the replica method). The test is
 `lib/Lenticulum.jl/test/jet.jl`.
+
+## The input parts and the rank check per message (Q27, 2026-11-29)
+
+A Gibbs sweep on the switching chain of `bench/gibbs_profile.jl` (I38) spent most of its time in two
+costs of every message of `LinearConstraintFactor` and `SwitchingConstraintFactor`, neither of which
+is work:
+
+- **The input parts** were a comprehension over `names` filtered by the run-time `target`. Julia
+  collected it into a vector whose element type it widened at run time (`grow_to!`, with static
+  parameters computed at run time inside): 31.5 % of the samples of an incremental sweep at
+  $T = 200$. `_input_parts(split, Val(names), target, inputs, dims, T)` builds a tuple over all the
+  channels instead, the target's entry `(target, nothing)`, which `_accumulate` skips; the BP and the
+  mean-field rules of both factors use it (`_split_moments`, `_mf_split`). A first version took the
+  tuple over `_other_channels(Val(names), Val(target))`: its length depends on `target`, so it needed
+  a dynamic call, which JET counted on typed inputs (4 reports against the budget of 2 in
+  `test/jet.jl`, "linear-constraint message") and which cost a Gibbs sweep 5.02 against 4.54 ms.
+- **The rank check** `_projected_rank(At, At)` of the coefficient, on every message without flat
+  inputs, took two SVDs of a parameter. `_column_deficient(At)` makes the same decision: none when
+  $A_t$ has fewer rows than columns, and for a plain host `Float32` or `Float64` matrix
+  `_rank_deficient`'s memo per array (`gaussian.md`, "What the checks cost", I18), whose threshold
+  is the same for such a matrix. Duals and device arrays keep `_projected_rank(At, At)`: for a
+  Float32 dual its threshold is at the promoted type's eps, not Float32's, and changing that would
+  change decisions. `_projected_rank(Ta, LiAt)` reuses the one SVD when `LiAt === Ta`, which the
+  switching factor's four call sites pass when there are no flat directions (`T === Li`).
+
+Both are bitwise-neutral: a probe of the session, kept outside the repository with the review
+([[LP-108 Findings of the review of Q27|LP-108]], `session/bitwise.jl` in its folder), compared 3 052 records before and after, every target, BP and mean-field rule, of
+300 random factors of 1 to 3 channels with points, proper, improper and mixture Gaussian, trivial and
+missing inputs and rank-one coefficients, and the draws of Gibbs chains at $T = 5$ and 30 in both
+update modes; `lib/Lenticulum.jl/test/q27_message_costs.jl` keeps the rank decisions and the
+parts against the old forms. The effect on a sweep is in `lib/Mycelium.jl/src/sampling.md`, "Where a Gibbs sweep
+spends its time"; on the Kalman chain of `bench/sweep_profile.jl` (`GaussianFactor`, which does not
+take these paths) the sweep stays at 7.6–7.8 ms.

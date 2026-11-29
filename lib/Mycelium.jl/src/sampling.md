@@ -168,6 +168,25 @@ its real work) and the rank check (18 %) are the factors' (Q27); a typed message
 most part of the 8 % of dispatch. Profiles: `~/.cache/lenticulum/gibbs_profile/` (`flat-*.txt`,
 `tree-*.txt`).
 
+**After Q27 (2026-11-29).** The input parts are a tuple over the other channels and the coefficient's
+rank check goes through `_rank_deficient`'s memo (`lib/Lenticulum.jl/src/constraint.md`, "The input
+parts and the rank check per message"); the messages and the chains are bit for bit what they were.
+Same machine, best of 3, before → after:
+
+| T | incremental (ms) | (MiB) | full rerun (ms) | (MiB) |
+|---|---|---|---|---|
+| 25 | 0.89 → 0.56 | 1.12 → 0.71 | 22.1 → 13.2 | 28.3 → 18.2 |
+| 50 | 1.81 → 1.07 | 2.33 → 1.48 | 92.6 → 54.9 | 118.3 → 76.3 |
+| 100 | 3.72 → 2.23 | 4.66 → 2.94 | 397.3 → 248.6 | 477.2 → 306.2 |
+| 200 | 7.50 → 4.54 | 9.57 → 6.10 | 1 614 → 1 004 | 1 949 → 1 259 |
+
+(The "before" run, beside the table above, gives the spread between runs: 7.50 against 7.29 ms.) In
+the incremental profile at $T = 200$ (3 612 samples against 6 108): `grow_to!` 31.5 → 0.3 %, static
+parameters at run time 13.9 → 0 %, `svdvals` 20.0 → 4.4 % (what is left is the switching factor's
+`_projected_rank(Ta, Ta)`, whose `Ta` depends on the inputs in general); `_split_moments` is now
+20.1 %, dynamic dispatch 12.2 %, `cholesky` 8.4 % (the same dispatches, a larger share of a shorter
+sweep; I37, Q23). Logs: `~/.cache/lenticulum/q27/`.
+
 ## Tested
 
 - Incremental updates (I38): Mycelium's `test/sampling.jl` on 40 random trees of `TableFactor`s (pairs
