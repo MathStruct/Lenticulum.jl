@@ -81,9 +81,7 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN field_nodes(rng, 2; levels=(t,), samples=2)
         @test_opt target_modules = OWN noisefree_nodes(2, t)
         @test_opt target_modules = OWN conditional_levels(p, ρ)
-        # Parameter-tree precision selection builds an abstract vector of candidates, then
-        # dispatches on the resulting type for eps and tolerance arithmetic (implicit.jl:377–389).
-        @test length(JET.get_reports((@report_opt target_modules = OWN default_tolerance(m, x, ps)))) <= 6
+        @test_opt target_modules = OWN default_tolerance(m, x, ps)        # 6 before Q25's fold over the parameter tree
         @test_opt target_modules = OWN prior_field(m, x, ps, st)
         @test_opt target_modules = OWN prior_jacobian(m, x, ps, st)
         @test_opt target_modules = OWN prior_vjp(m, x, dx, ps, st)
@@ -91,19 +89,17 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN implicit_residual(m, x, x, ρ, ps, st)
         @test_opt target_modules = OWN implicit_energy(m, x, ps, st)
         k = KrylovSolve(; restart=2, lanczos=2, probes=2)
-        # Precision selection erases the type used for eps. The single-column closures capture
-        # reassigned st and z, which erases the free coordinates, column solve arguments and result
-        # (implicit.jl:380–389,446–492).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol)))) <= 19
-        # The tolerance and boxed st/z affect the column solve and result as in the dense path. The
-        # Krylov Lanczos call also receives an abstract operator closure
-        # (implicit.jl:380–389,446–492, krylov.jl:173).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol, linsolve=k)))) <= 20
-        # Precision selection loses the tolerance type. The batched callbacks capture reassigned J
-        # and produce abstract model and stability vectors for the column driver
-        # (implicit.jl:380–389, many.jl:129,155–188, ImplicitSolvers/descent.jl:177–186). Float64,
-        # Julia 1.13.1: 16, Julia 1.12.7: 14. Float32, Julia 1.13.1: 22, Julia 1.12.7: 14.
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer_many(m, X, ρ, ps, st; tol)))) <= (T === Float64 ? 16 : 22)
+        # The column driver returns `Vector{SolverReport}` (an abstract element type), so building the
+        # solution from its residual dispatches (implicit.jl:498). 19 before Q25 (the boxed st and z, the tolerance's type).
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol)))) <= 1
+        # The result as in the dense path (implicit.jl:498). Without the boxes (Q25; 20 before) JET
+        # reaches the column driver: the Krylov model is inferred abstractly, so the trust-region
+        # steps on it dispatch, and the Newton column update on an abstract solve vector
+        # (ImplicitSolvers/descent.jl:184–186,271–293). Float64 21, Float32 29, on Julia 1.13.1 and 1.12.7.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol, linsolve=k)))) <= (T === Float64 ? 21 : 29)
+        # The solutions built from the abstract reports (many.jl:188). 16 (Float32 22) before Q25,
+        # when the Newton system's `J` was the trust region's boxed `J`.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer_many(m, X, ρ, ps, st; tol)))) <= 1
         sol, _ = implicit_infer(m, x, ρ, ps, st; tol)
         # The Krylov linear init passes an abstract eltype to _init_linear. Abstract adjoint vector
         # types carry into the pullback's signed and masked broadcasts
@@ -112,18 +108,14 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN implicit_laplace(m, sol, ρ, ps, st)
         @test_opt target_modules = OWN laplace_belief(m, sol, ρ, ps, st)
         @test_opt target_modules = OWN ridge_residual(m, x, ps, st; codim=1)
-        # The tolerance path loses the element type and st is captured and reassigned across
-        # starts. Abstract solutions carry to root ordering (implicit.jl:380–389,
-        # answers.jl:33–50).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_roots(m, x, ρ, ps, st; nstarts=2, tol)))) <= 9
-        # The multi-start driver boxes st and loses the tolerance and solution types, propagating
-        # to covariance and weight collection and mixture construction (implicit.jl:380–389,
-        # answers.jl:33–50,308–318).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_mixture(m, x, ρ, ps, st; nstarts=2, tol)))) <= 19
-        # The query driver retains the default-tolerance and boxed-state inference path. Captured
-        # sol and abstract root/conditioning values propagate to the report's stability flags and
-        # constructor (implicit.jl:377–492, report.jl:95–118).
-        @test length(JET.get_reports((@report_opt target_modules = OWN query_report(m, x, ρ, ps, st; solution=sol, nstarts=2)))) <= 40
+        # The abstract solution (implicit.jl:498) carries to the roots' collection and ordering
+        # (answers.jl:43–44). 9 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_roots(m, x, ρ, ps, st; nstarts=2, tol)))) <= 3
+        # As implicit_roots, and the mixture built from the abstract roots (answers.jl:313). 19 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_mixture(m, x, ρ, ps, st; nstarts=2, tol)))) <= 4
+        # As implicit_roots (3). The report captures the reassigned `sol`, and the abstract roots and
+        # conditioning values reach its stability flags and constructor (report.jl:95–118). 40 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN query_report(m, x, ρ, ps, st; solution=sol, nstarts=2)))) <= 20
 
         @test_opt target_modules = OWN _shared_solver(k)
         @test_opt target_modules = OWN _linear_tolerance(k)
@@ -151,29 +143,21 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         pol = Polarity((x=Observed(), y=Unobserved()), (x=T(Inf), y=zero(T)))
         inputs, prior = (x=DiracBelief(x[1:1]),), DiracBelief(x[2:2])
         @test_opt target_modules = OWN statedim(f)
-        # The range-building closure captures and mutates the running offset o, making its
-        # additions and range construction dynamic (factor.jl:79–82).
-        @test length(JET.get_reports((@report_opt target_modules = OWN blockranges(f)))) <= 5
-        # The captured offset o erases the range type, so assigning the per-channel precision
-        # dispatches (factor.jl:79–82,190).
-        @test length(JET.get_reports((@report_opt target_modules = OWN precision_vector(f, pol)))) <= 6
-        # The range closure and prior-range closure capture o and offset. This erases range and
-        # gathered prior types at the dimension check and assignment (factor.jl:79–82,226–242).
-        @test length(JET.get_reports((@report_opt target_modules = OWN assemble_state(f, inputs, prior, pol)))) <= 10
+        # 5, 6 and 10 reports before Q25, from the running offsets the range closures captured
+        @test_opt target_modules = OWN blockranges(f)
+        @test_opt target_modules = OWN precision_vector(f, pol)
+        @test_opt target_modules = OWN assemble_state(f, inputs, prior, pol)
         @test_opt target_modules = OWN assemble(f, pol, ps, st)
-        # The initial coordinates use boxed block and prior offsets. Abstract tolerance selection
-        # and the st/z captures in the single-query driver reach the solve and solution constructor
-        # (factor.jl:79–82,226–242, implicit.jl:380–492).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_solution(f, pol, inputs, prior, ps, st)))) <= 30
-        # Boxed block and prior offsets and the implicit driver erase coordinates and solution
-        # types. JET also sees all implicit message branches, including the captured D and abstract
-        # mixtures and Gaussian precision algebra (factor.jl:79–82,226–242,386,
-        # implicit.jl:377–492, implicit_factor.jl:130–154).
-        @test length(JET.get_reports((@report_opt target_modules = OWN factor_message(f, :y, pol, inputs, prior, ps, st)))) <= 60
-        # Erased block/prior offsets and the captured state in the root solve propagate to the
-        # adjoint's mask assignment and cotangent extraction (factor.jl:79–82,190,226–242,
-        # implicit.jl:380–492, implicit_factor.jl:100–113).
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_factor_pullback(f, pol, inputs, prior, (y=dx[2:2],), ps, st)))) <= 38
+        # The column driver returns `Vector{SolverReport}` (an abstract element type), so building the
+        # solution from its residual dispatches (implicit.jl:498). 30 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_solution(f, pol, inputs, prior, ps, st)))) <= 1
+        # The abstract solution and roots as in implicit_mixture (4). JET also sees every branch of the
+        # implicit message: the captured D and the abstract mixtures and Gaussian precision algebra
+        # (implicit_factor.jl:130–154). 60 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN factor_message(f, :y, pol, inputs, prior, ps, st)))) <= 21
+        # The abstract solution (implicit.jl:498), the linear init's keyword path
+        # (ImplicitSolvers/linsolve.jl:213) and the adjoint's blocks (implicit_factor.jl:102). 38 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_factor_pullback(f, pol, inputs, prior, (y=dx[2:2],), ps, st)))) <= 3
 
         @test_opt target_modules = OWN denoising_gradient(p, x, t, dx, ps, st)
         @test_opt target_modules = OWN block_times(rng, p, 2)
@@ -181,10 +165,8 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # resulting abstract vector to pick and index the best bandwidth (kernel.jl:46–51).
         @test length(JET.get_reports((@report_opt target_modules = OWN kde_bandwidth(centers; candidates=T[0.1, 0.2], rng)))) <= 3
         @test_opt target_modules = OWN density_lambda(s, nodes)
-        # The reverse query passes through the same precision-selection and boxed state path as
-        # implicit_infer. JET loses the returned solution type when computing the error norm
-        # (implicit.jl:380–492, answers.jl:86–87).
-        @test length(JET.get_reports((@report_opt target_modules = OWN round_trip(m, sol, x, ρ, ps, st; tol)))) <= 24
+        # The abstract solution of the reverse query, as implicit_infer. 24 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN round_trip(m, sol, x, ρ, ps, st; tol)))) <= 1
         @test_opt target_modules = OWN implicit_sample(m, x, ρ, ps, st; n=1, steps=2, rng)
 
         units = (epsilon=T(0.1), energy=T(0.1), derivative=T(0.2))
@@ -200,15 +182,11 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # The two scalar search objectives capture and reassign lτ and lκ and JET sees abstract
         # objective/search results at the bounds checks and return (answers.jl:410–430).
         @test length(JET.get_reports((@report_opt target_modules = OWN calibrate_temperature([mixture], centers, [1]; rounds=1)))) <= 9
-        # Multi-start inference erases tolerance and solution types and boxes st, then the abstract
-        # mixture reaches categorical_answer. Runtime slice arithmetic also dispatches
-        # (implicit.jl:377–389, answers.jl:33–50,308–318,467–468). Julia 1.13.1: 23, Julia 1.12.7:
-        # 22.
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_classify(m, x, ρ, ps, st; label=2:2, classes=centers[2:2,:], nstarts=2)))) <= 23
+        # The abstract mixture as in implicit_mixture (4) reaches categorical_answer
+        # (answers.jl:478–479). Julia 1.13.1: 6, Julia 1.12.7: 5; 23 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_classify(m, x, ρ, ps, st; label=2:2, classes=centers[2:2,:], nstarts=2)))) <= 6
         reference = coverage_reference(m, centers, ps, st; t, draws=1, ncal=2, rng)
-        # The calibration comprehensions capture reassigned C and idx, erasing the estimate's type
-        # in the batched/noise, distance and score loop (coverage.jl:61,75–83).
-        @test length(JET.get_reports((@report_opt target_modules = OWN coverage_reference(m, centers, ps, st; t, draws=1, ncal=2, rng)))) <= 15
+        @test_opt target_modules = OWN coverage_reference(m, centers, ps, st; t, draws=1, ncal=2, rng)   # 15 before Q25 (the boxed C and idx)
         @test_opt target_modules = OWN coverage(reference, x)
         report = first(query_report(m, x, ρ, ps, st; solution=sol, nstarts=2))
         @test_opt target_modules = OWN trusted(report)

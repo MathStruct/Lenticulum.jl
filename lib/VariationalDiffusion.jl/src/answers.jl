@@ -37,20 +37,26 @@ function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::
     else
         collect(starts)
     end
+    found, st = _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol; kwargs...)
+    roots = [r for r in found]                                   # concrete element type
+    _has_energy(m) && length(roots) > 1 || return (roots, st)
+    energies = _root_energies(m, roots, z₀, ρ, ps, st)
+    return (roots[sortperm(energies)], st)
+end
+
+# barriers, so that the state reassigned across starts is not captured (Q25)
+function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol; kwargs...)
     roots = ImplicitSolution[]
     for z_init in inits
         sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, kwargs...)
         (sol.converged && sol.stable) || continue
-        any(r -> norm(r.z .- sol.z) ≤ unique_tol * (1 + norm(sol.z)), roots) && continue
+        _near_any(roots, sol.z, unique_tol) && continue
         push!(roots, sol)
-    end
-    roots = [r for r in roots]                                   # concrete element type
-    if _has_energy(m) && length(roots) > 1
-        energies = [_query_energy(m, r.z, z₀, ρ, ps, st) for r in roots]
-        roots = roots[sortperm(energies)]
     end
     return (roots, st)
 end
+_near_any(roots, z, unique_tol) = any(r -> norm(r.z .- z) ≤ unique_tol * (1 + norm(z)), roots)
+_root_energies(m, roots, z₀, ρ, ps, st) = [_query_energy(m, r.z, z₀, ρ, ps, st) for r in roots]
 
 """
     round_trip(m, sol::ImplicitSolution, z₀, ρ, ps, st; kwargs...) -> (NamedTuple, st)
@@ -304,6 +310,11 @@ function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords 
                           linsolve::AbstractLinearSolve = DenseSolve(), kwargs...)
     roots, st = implicit_roots(m, z₀, ρ, ps, st; linsolve, kwargs...)
     isempty(roots) && throw(ArgumentError("no stable answer found; try more starts or a larger spread"))
+    return (_roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve), st)
+end
+
+# a barrier: `st` is assigned once here, so the closures do not box it (Q25)
+function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
     idx = _indices(coords)
     comps = map(roots) do r
         Σ, hld = _laplace_marginal(linsolve, m, r, ρ, ps, st, idx; logdet = _has_energy(m))
@@ -315,7 +326,7 @@ function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords 
         zeros(length(roots))
     end
     w = exp.(logw .- maximum(logw))
-    return (LenticulumCore.MixtureBelief([c[1] for c in comps], w), st)
+    return LenticulumCore.MixtureBelief([c[1] for c in comps], w)
 end
 
 # --- Categorical answers ---------------------------------------------------------------------

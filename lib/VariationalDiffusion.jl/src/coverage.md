@@ -122,3 +122,11 @@ rather than read as a class ([[implicit]] §10).
   than only flag it.
 
 Related: [[implicit]], [[energy_network]], [[sampler]], [[krylov]]
+
+## No calibration points (LP-109, 2026-11-29)
+
+`coverage_reference` throws an `ArgumentError` when there is no calibration point (`ncal = 0`, an
+empty `data`, an empty `calibration`). Before Q25 it threw a `MethodError` there, by accident: the
+boxed `idx` and `C` made the empty distance vector a `Vector{Any}`, which `CoverageReference` does
+not accept. Without the box it would have returned an empty reference, which no score can be
+compared against. Test: the coverage testset of `test/runtests.jl`.

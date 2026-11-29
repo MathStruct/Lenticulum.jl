@@ -653,3 +653,12 @@ throws the fallback's error extended by "load GenericLinearAlgebra.jl for BigFlo
 ## Q20 device message paths
 
 The single-node joint reads discrete support and component selection from bulk copies of the small vectors it enumerates. Continuous arrays and the stored posterior retain the joint storage. See `cluster_batch.md` for the stacked path.
+
+## The free size `n` (Q25, 2026-11-29)
+
+`_cluster_joint` counted the free coordinates in a loop (`n += …`) and then captured `n` in the
+comprehension that allocates the precision classes, so `n` was boxed. The offsets and `n` now come
+from `_free_offsets`, and `n` is assigned once. Lenticulum's JET budgets on the regime factor's
+message and free energy, which go through this assembler, fell by 7 (115 → 108 and 116 → 109 on
+Julia 1.13.1, alone; `lib/Lenticulum.jl/test/jet.jl`). The same operations in the same order;
+Mycelium's and Lenticulum's suites pass.

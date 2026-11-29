@@ -9,6 +9,9 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
 
 @testset "ExplicitImports" begin
     test_package_imports(VariationalDiffusion;
+        public_ignore = (
+            :promote_op,   # `Base.promote_op` in `_state_cell` (implicit.jl): chooses a typed or an `Any` state cell; only speed depends on it (LP-109). Not public in Base, used as LinearAlgebra uses it
+        ),
         owner_ignore = (
             :ADTypes,   # `DI.ADTypes` in the DifferentiationInterface extension: DI is its only trigger, so it cannot load ADTypes itself
         ))

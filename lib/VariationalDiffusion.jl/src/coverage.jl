@@ -62,14 +62,14 @@ function coverage_reference(m::ImplicitDiffusion, data::AbstractMatrix, ps, st; 
     T = float(eltype(data))
     sc = scale isa Real ? fill(T(scale), n) : T.(collect(scale))
     length(sc) == n && all(>(0), sc) || throw(ArgumentError("scale must be positive, a scalar or one value per coordinate"))
-    if calibration === nothing
-        idx = Random.randperm(rng, N)[1:min(ncal, N)]
-        C = data[:, idx]
+    idx, C = if calibration === nothing      # one assignment each, so the comprehension below does not box them (Q25)
+        sel = Random.randperm(rng, N)[1:min(ncal, N)]
+        (sel, data[:, sel])
     else
         size(calibration, 1) == n || throw(DimensionMismatch("calibration has $(size(calibration, 1)) rows, data $n"))
-        idx = fill(0, size(calibration, 2))          # 0: no column of `data` to leave out
-        C = calibration
+        (fill(0, size(calibration, 2)), calibration)          # 0: no column of `data` to leave out
     end
+    isempty(idx) && throw(ArgumentError("no calibration points: `ncal`, the columns of `data` and of `calibration` must be positive"))
     ξ = randn(rng, T, n, draws)
     X = T.(data)
     dist = [_nearest(X, sc, view(C, :, j), idx[j]) for j in axes(C, 2)]

@@ -964,6 +964,9 @@ end
     @test length(ref2.distance) == 300 && all(>(0), ref2.distance)
     @test coverage(ref2, ok).p > 0.1 && coverage(ref2, off).p < 0.01
     @test_throws ArgumentError coverage_reference(m, data, RPS, RST; scale = [1.0, -1.0])
+    # no calibration points: an ArgumentError (before Q25, a MethodError from an empty Vector{Any}; LP-109)
+    @test_throws ArgumentError coverage_reference(m, data, RPS, RST; ncal = 0)
+    @test_throws ArgumentError coverage_reference(m, data, RPS, RST; calibration = zeros(size(data, 1), 0))
     @test coverage_reference(m, data, RPS, RST; calibration = cal[:, 1:5], scale = [1.0, 2.0]).distance ≈
           [minimum(norm(([1.0, 0.5]) .* (cal[:, j] .- data[:, k])) for k in axes(data, 2)) for j in 1:5]
     # an energy network's energy score is its own E: here the mixture's -log p_t
@@ -2377,6 +2380,7 @@ include("review_singular.jl")
 include("p12_default_lambda.jl")
 
 include("p35_mixture_prox.jl")
+include("q25_state_type.jl")
 
 include("aqua.jl")
 include("jet.jl")

@@ -269,20 +269,17 @@ end
 
         rf = RegimeFactor((x=2, y=2), 2, 2; noise=T(0.7), output=:y)
         rp = (A=(x=cat(-T(0.8)*unit, T(0.4)*unit; dims=3),), b=swp.b, logw=swp.logw)
-        # as_cluster builds wiring from runtime channels and switch labels. The cluster assembler
-        # captures the reassigned discrete size n and its erased offsets/forms propagate to
-        # covariance assembly and the final message (Mycelium/cluster.jl:244–248,605–686,841). The
-        # suite reports additional dimension, covariance and normalization dispatch inside that
-        # same assembly (Mycelium/cluster.jl:612,641,667–681). Julia 1.13.1: 115, Julia 1.12.7:
-        # 116, 1.13.1 suite: 122.
-        @test length(JET.get_reports((@report_opt target_modules = OWN factor_message(rf, :k, all_observed, points, nothing, rp, nt)))) <= 122
-        # as_cluster constructs runtime wiring, then the assembler captures the reassigned discrete
-        # size n and uses erased offsets and forms. The resulting abstract belief reaches the
-        # scalar terms (Mycelium/cluster.jl:244–248,605–686,963,1015). The suite reports additional
-        # dimension, covariance and normalization dispatch inside that same assembly
-        # (Mycelium/cluster.jl:612,641,667–681). Julia 1.13.1: 116, Julia 1.12.7: 117, 1.13.1
-        # suite: 123.
-        @test length(JET.get_reports((@report_opt target_modules = OWN local_free_energy(rf, points, rp, nt)))) <= 123
+        # as_cluster builds wiring from runtime channels and switch labels. The cluster assembler's
+        # erased forms propagate to covariance assembly and the final message
+        # (Mycelium/cluster.jl:244–248,605–696,841). The suite reports additional dimension,
+        # covariance and normalization dispatch inside that same assembly. Julia 1.13.1: 108, Julia
+        # 1.12.7: 109; 115 and 116 before Q25, which stopped the assembler boxing the free size `n`.
+        @test length(JET.get_reports((@report_opt target_modules = OWN factor_message(rf, :k, all_observed, points, nothing, rp, nt)))) <= 116
+        # as_cluster constructs runtime wiring, then the assembler uses erased forms. The resulting
+        # abstract belief reaches the scalar terms (Mycelium/cluster.jl:244–248,605–696,963,1015).
+        # The suite reports additional dispatch inside that same assembly. Julia 1.13.1: 109, Julia
+        # 1.12.7: 110; 116 and 117 before Q25.
+        @test length(JET.get_reports((@report_opt target_modules = OWN local_free_energy(rf, points, rp, nt)))) <= 117
         # JET reaches its recursion limit on the nested parameter eltype and reports dispatch in
         # covariance type conversion (gaussian_belief.jl:300,310, gaussian.jl:91–96). Julia 1.13.1:
         # 5, Julia 1.12.7: 5, 1.13.1 suite: 7.

@@ -384,10 +384,9 @@ function _arith_eps(m, z, ps)
 end
 _coarsest_type(x::AbstractArray{T}) where {T<:AbstractFloat} = T
 _coarsest_type(x::AbstractFloat) = typeof(x)
-function _coarsest_type(x::Union{NamedTuple,Tuple})
-    ts = filter(!isnothing, map(_coarsest_type, collect(values(x))))
-    return isempty(ts) ? nothing : ts[argmax(map(eps, ts))]
-end
+# the first of the types with the largest eps, folded over the tuple so that it infers (Q25)
+_coarsest_type(x::Union{NamedTuple,Tuple}) = foldl(_coarser, map(_coarsest_type, Tuple(values(x))); init = nothing)
+_coarser(a, b) = a === nothing ? b : b === nothing ? a : eps(b) > eps(a) ? b : a
 _coarsest_type(x) = nothing
 _ondevice(m::ImplicitDiffusion) = _ondevice(m.predictor)
 _ondevice(m::AbstractImplicitRelation) = false
@@ -447,18 +446,24 @@ function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
         throw(ArgumentError("method must be :auto, :newton or :trust_region, got :$method"))
     method === :auto && (method = _has_energy(m) ? :trust_region : :newton)
     tol === nothing && (tol = default_tolerance(m, z₀, ps))
-    if !isempty(continuation)
-        z, its = z_init, 0
-        for c in continuation
-            sc, st = implicit_infer(_rescaled(m, c), z₀, ρ, ps, st; z_init = z, tol, maxiters, step, linsolve, method, radius)
-            z, its = sc.z, its + sc.iters
-        end
-        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init = z, tol, maxiters, step, linsolve, method, radius)
-        return (ImplicitSolution(sol.z, sol.residual, sol.iters + its, sol.converged, sol.stable), st)
+    isempty(continuation) &&
+        return _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius)
+    z, its = z_init, 0
+    for c in continuation
+        sc, st = _implicit_solve(_rescaled(m, c), z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius)
+        z, its = sc.z, its + sc.iters
     end
+    sol, st = _implicit_solve(m, z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius)
+    return (ImplicitSolution(sol.z, sol.residual, sol.iters + its, sol.converged, sol.stable), st)
+end
+
+# One stage of `implicit_infer`. A barrier: every variable the closures capture is assigned once,
+# so none is boxed (Q25). The Newton residual updates the state, so it lives in a `Ref`.
+function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius)
     free = .!isinf.(ρ)
     z = float.(copy(z_init))
     z[.!free] .= z₀[.!free]
+    stref = _state_cell(m, z, z₀, ρ, ps, st)
     function state(U)
         zz = copy(z)
         zz[free] .= view(U, :, 1)
@@ -466,30 +471,38 @@ function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
     end
     U0 = reshape(z[free], :, 1)
     scale(U, cols) = [norm(state(U))]
-    trial_residual(U, cols) = reshape(first(implicit_residual(m, state(U), z₀, ρ, ps, st))[free], :, 1)
+    trial_residual(U, cols) = reshape(first(implicit_residual(m, state(U), z₀, ρ, ps, stref[]))[free], :, 1)
     if method === :newton
         function residual(U, cols)
-            r, st = implicit_residual(m, state(U), z₀, ρ, ps, st)
+            r, stref[] = implicit_residual(m, state(U), z₀, ρ, ps, stref[])
             return reshape(r[free], :, 1)
         end
         function system(U, cols)
-            sys = _newton_system(linsolve, m, state(U), ρ, ps, st)
+            sys = _newton_system(linsolve, m, state(U), ρ, ps, stref[])
             return ([sys.stable], (sys.solve,))
         end
         problem = (; residual, scale, system, trial_residual)
         alg = ImplicitSolvers.NewtonDescent(; step)
     else
         energetic = _has_energy(m)
-        merit(U, R, cols) = [energetic ? _query_energy(m, state(U), z₀, ρ, ps, st) : sum(abs2, R[:, 1]) / 2]
-        model(U, R, cols) = (_tr_model(linsolve, m, state(U), ρ, ps, st, R[:, 1], energetic),)
-        stable(U, cols) = [_newton_system(linsolve, m, state(U), ρ, ps, st).stable]
+        merit(U, R, cols) = [energetic ? _query_energy(m, state(U), z₀, ρ, ps, stref[]) : sum(abs2, R[:, 1]) / 2]
+        model(U, R, cols) = (_tr_model(linsolve, m, state(U), ρ, ps, stref[], R[:, 1], energetic),)
+        stable(U, cols) = [_newton_system(linsolve, m, state(U), ρ, ps, stref[]).stable]
         problem = (; residual = trial_residual, scale, merit, model, stable)
         alg = _trust_region(linsolve, radius, _arith_eps(m, z₀, ps))
     end
     U, reports, flags = ImplicitSolvers.solve_columns(problem, U0, alg;
         tol = ImplicitSolvers.Tolerance(atol = tol, rtol = tol), maxiters)
     report = only(reports)
-    return (ImplicitSolution(state(U), report.residual, report.iterations, report.converged, only(flags)), st)
+    return (ImplicitSolution(state(U), report.residual, report.iterations, report.converged, only(flags)), stref[])
+end
+
+# A `Ref` of the state's type when the residual is inferred to return the state in that type, so
+# that the closures reading it infer; otherwise a `Ref{Any}`, which keeps whatever state the
+# relation returns, as the box it replaces did (LP-109). Only the speed depends on inference.
+function _state_cell(m, z, z₀, ρ, ps, st)
+    R = Base.promote_op(implicit_residual, typeof(m), typeof(z), typeof(z₀), typeof(ρ), typeof(ps), typeof(st))
+    return R <: Tuple{Any,typeof(st)} ? Ref(st) : Ref{Any}(st)
 end
 
 _trust_region(::DenseSolve, radius, precision) = ImplicitSolvers.TrustRegion(; radius, precision)

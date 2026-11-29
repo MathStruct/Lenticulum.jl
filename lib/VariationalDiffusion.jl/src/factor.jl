@@ -76,12 +76,8 @@ The index range of each channel inside ``\\mathbb{R}^n``. These *are* the select
 0/1 matrix is a wasteful way to write a range.
 """
 function blockranges(f::DiffusionFactor{names}) where {names}
-    o = 0
-    rs = map(values(f.blocks)) do d
-        r = (o + 1):(o + d)
-        o += d
-        r
-    end
+    ds = values(f.blocks)
+    rs = map((e, d) -> (e - d + 1):e, cumsum(ds), ds)        # no captured running offset (Q25)
     return NamedTuple{names}(rs)
 end
 
@@ -235,13 +231,8 @@ end
 function _prior_ranges(f, unobs, point)
     joint = point !== nothing && length(unobs) > 1 &&
             length(point) == sum(n -> getfield(f.blocks, n), unobs; init = 0)
-    offset = 0
-    return NamedTuple{unobs}(map(unobs) do n
-        d = joint ? getfield(f.blocks, n) : (point === nothing ? 0 : length(point))
-        r = joint ? ((offset + 1):(offset + d)) : (1:d)
-        offset += d
-        r
-    end)
+    ds = map(n -> joint ? getfield(f.blocks, n) : (point === nothing ? 0 : length(point)), unobs)
+    return NamedTuple{unobs}(map((e, d) -> joint ? ((e - d + 1):e) : (1:d), cumsum(ds), ds))
 end
 
 # Keep a single channel as a Symbol, so its original range and belief path are preserved.

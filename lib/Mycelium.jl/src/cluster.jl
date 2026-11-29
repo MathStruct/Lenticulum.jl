@@ -601,6 +601,17 @@ function _joint_numtype(c::ClusterFactor, forms, msgs, skip)
     return typeof(float(zero(T)))
 end
 
+# The range of each free variable in the joint, and their total size. Its own function, so that
+# `n` is assigned once in `_cluster_joint` and the closures there do not box it (Q25).
+function _free_offsets(c::ClusterFactor, free)
+    offset = Dict{Symbol,UnitRange{Int}}()
+    n = 0
+    for v in free
+        offset[v] = (n + 1):(n + c.dims[v]); n += c.dims[v]
+    end
+    return (offset, n)
+end
+
 function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
     forms = [cluster_form(f, _subtree(ps, c.keys[i])) for (i, f) in enumerate(c.factors)]
     T = _joint_numtype(c, forms, msgs, skip)
@@ -612,11 +623,7 @@ function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
         b isa LenticulumCore.DiracBelief && (points[v] = _vector(T, _on_device(device, b.value isa Real ? [b.value] : b.value)))
     end
     free = [v for v in c.continuous if !haskey(points, v)]
-    offset = Dict{Symbol,UnitRange{Int}}()
-    n = 0
-    for v in free
-        offset[v] = (n + 1):(n + c.dims[v]); n += c.dims[v]
-    end
+    offset, n = _free_offsets(c, free)
     # the discrete states allowed and their incoming log-probabilities
     states, lps = Vector{Vector{Int}}(), Vector{Vector{T}}()
     for v in c.discrete

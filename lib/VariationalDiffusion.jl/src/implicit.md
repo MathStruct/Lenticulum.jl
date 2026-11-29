@@ -450,3 +450,47 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
   $\lVert J - J^\top \rVert > 2 \cdot 10^{-6} \lVert J \rVert$.
 
 Tests: `test/review_singular.jl` (a stub relation supplies the Jacobian).
+
+## Boxed variables in the query drivers (Q25, 2026-11-29)
+
+A closure that captures a variable assigned more than once gets it in a `Core.Box`: every read is
+a dynamic dispatch and an allocation, and JET stops inferring there. `implicit_infer` had three:
+`st` (reassigned by the continuation loop and by the Newton residual), `z` (assigned in the
+continuation branch and again below it) and, through them, everything the column driver returned.
+Now `implicit_infer` only checks its arguments and runs the continuation; each stage is
+`_implicit_solve`, where every captured variable is assigned once. The Newton residual updates the
+state, so the state lives in a `Ref` (`_state_cell`): of the state's type when
+`Base.promote_op(implicit_residual, …)` says the residual returns it in that type, otherwise a
+`Ref{Any}`, which keeps whatever state the relation returns, as the box did. A typed `Ref` alone
+was wrong: a relation whose state changes type between calls (a Float32 cache after a Float64 one)
+had its state converted or got an `InexactError` (Mistral's review, LP-109;
+`test/q25_state_type.jl`). The same kind of box was removed in `implicit_roots` and
+`implicit_mixture` (`answers.jl`: `_distinct_roots`, `_root_energies`, `_roots_mixture`), in
+`coverage_reference` (`idx` and `C` assigned once), in `implicit_infer_many` (the Newton system's
+local Jacobian was the trust region's captured `J`, so both were boxed), and in `blockranges` and
+`_prior_ranges` (`factor.jl`: the ranges from `cumsum` of the block sizes, no running offset).
+`_coarsest_type` folds over the parameter tree instead of collecting it into a vector.
+
+All of it is bit for bit the old code: 42 results (dense and Krylov, Newton and trust region, with
+and without continuation, many queries, roots, mixtures, classification, coverage references, the
+ranges; Float64 and Float32) compared before and after, and Mistral's probes (`blockranges`,
+`_prior_ranges`, `_coarsest_type`, `implicit_infer`, the answers) found no difference; the
+session's script is kept with the review. One difference on purpose: `coverage_reference` with no
+calibration points (`ncal = 0`, or an empty `data` or `calibration`) threw a `MethodError` from an
+empty `Vector{Any}`, and would now have returned an empty reference; it throws an `ArgumentError`.
+
+JET reports (`test/jet.jl`, Julia 1.13.1 and 1.12.7): `default_tolerance` 6 → 0, `implicit_infer`
+19 → 1, `implicit_infer_many` 16 (Float32 22) → 1, `implicit_roots` 9 → 3, `implicit_mixture` 19 →
+4, `query_report` 40 → 20, `blockranges`, `precision_vector`, `assemble_state` and
+`coverage_reference` 5, 6, 10 and 15 → 0, `implicit_solution` 30 → 1, `factor_message` 60 → 21,
+`implicit_factor_pullback` 38 → 3, `round_trip` 24 → 1, `implicit_classify` 23 → 6. With the boxes
+gone, JET sees into the column driver on the Krylov path, which went 20 → 21 (Float32 29): the
+Krylov trust-region model is inferred abstractly (`ImplicitSolvers/descent.jl` 184–293). The one
+report left on nearly every query is the solution built from the driver's reports, which are a
+`Vector{SolverReport}` (an abstract element type; making it concrete changes ImplicitSolvers'
+interface and is not done).
+
+Run time (Q13's benchmarks, `benchmark/compare.jl --base HEAD --packages VariationalDiffusion
+--interleave`, 2026-11-29, one machine, the faster of two runs): `relation/implicit_infer` 611 →
+579 µs and 11 483 → 11 255 allocations, `relation/implicit_infer_many` 654 → 619 µs,
+`relation/zygote_gradient` 1 259 → 1 216 µs; about 5 %, from a query of a few dozen iterations.

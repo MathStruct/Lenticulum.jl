@@ -208,3 +208,11 @@ remain zero there. Evidence: `test/lp018.jl`, “LP-018.5 hard clamp pointwise e
 The conformance check's finite point now agrees with hard observations; its separate
 violated-point check expects `Inf`. Previously that fixture asserted the discarded clamp
 cost and therefore codified the defect.
+
+## Block ranges without a running offset (Q25, 2026-11-29)
+
+`blockranges` and `_prior_ranges` built their ranges in a closure that added to a running offset,
+which boxed it; JET counted 5, 6 and 10 reports on `blockranges`, `precision_vector` and
+`assemble_state`. The ranges now come from `cumsum` of the block sizes (`cumsum(())` is `()`, so no
+channel and no target still work), and the three calls are `@test_opt`. Bit for bit the old ranges
+(the session's script and Mistral's probe, [[implicit]] "Boxed variables in the query drivers").

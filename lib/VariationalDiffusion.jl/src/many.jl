@@ -150,8 +150,8 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
     if method === :newton
         scale(U, cols) = map(norm, eachcol(states(U, cols)))
         function system(U, cols)
-            J = _jacobian_many(m, states(U, cols), free, ps, st)
-            blocks = [J[:, :, b] .+ P for b in eachindex(cols)]
+            Jb = _jacobian_many(m, states(U, cols), free, ps, st)   # not `J`: that is the trust region's Ref, and would be boxed (Q25)
+            blocks = [Jb[:, :, b] .+ P for b in eachindex(cols)]
             return (map(_stable, blocks), map(A -> r -> A \ r, blocks))
         end
         problem = (; residual, scale, system, residual_norms, round_steps = true)
