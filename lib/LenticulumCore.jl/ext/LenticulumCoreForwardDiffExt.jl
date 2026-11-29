@@ -1,6 +1,6 @@
 module LenticulumCoreForwardDiffExt
-using LenticulumCore
-using ForwardDiff
+using LenticulumCore: LenticulumCore, DiracBelief, GaussianBelief, stop_gradient
+using ForwardDiff: ForwardDiff
 LenticulumCore.stop_gradient(x::ForwardDiff.Dual) = ForwardDiff.value(x)
 LenticulumCore.stop_gradient(x::AbstractArray{<:ForwardDiff.Dual}) = ForwardDiff.value.(x)
 LenticulumCore.stop_gradient(x::NamedTuple) = map(stop_gradient, x)

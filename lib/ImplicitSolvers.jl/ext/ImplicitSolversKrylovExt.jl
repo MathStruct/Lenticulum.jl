@@ -1,9 +1,10 @@
 module ImplicitSolversKrylovExt
 
-using LinearAlgebra
+using LinearAlgebra: LinearAlgebra, I, UniformScaling, mul!
+using CommonSolve: init, solve!   # the verbs are CommonSolve's (C1)
 using ImplicitSolvers: ImplicitSolvers, KrylovJL, Ldiv, _apply!, _bound, _krylov_result!,
     _primal_norm, _primal_type, _report, _residual!, _status, _strip_dual_level, _unchanged!,
-    init, reinit!, solve!, LinearSystem
+    reinit!, LinearSystem
 import Krylov
 
 struct MulAction{T,F}

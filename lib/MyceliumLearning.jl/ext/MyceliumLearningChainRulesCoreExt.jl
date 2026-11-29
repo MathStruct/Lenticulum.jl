@@ -1,5 +1,10 @@
 module MyceliumLearningChainRulesCoreExt
-using MyceliumLearning, Mycelium, LenticulumCore, ChainRulesCore
+using MyceliumLearning: MyceliumLearning
+using Mycelium: Mycelium
+using LenticulumCore: LenticulumCore, GaussianBelief
+using ChainRulesCore: ChainRulesCore, AbstractZero, HasReverseMode, NoTangent, RuleConfig, Tangent,
+    ZeroTangent, rrule_via_ad, unthunk
+using LinearAlgebra: LinearAlgebra
 using Mycelium: FactorGraph, MessageTask, ResidualSchedule, infer!
 using LenticulumCore: DiracBelief, TrivialBelief
 using ChainRulesCore: backing
@@ -7,7 +12,7 @@ ChainRulesCore.@non_differentiable MyceliumLearning._frozen_beliefs(s, g, ps, st
 ChainRulesCore.@non_differentiable MyceliumLearning._check_unnormalised(g)
 
 const ML = MyceliumLearning
-const LA = ML.LinearAlgebra
+const LA = LinearAlgebra
 _mycelium_rules() = Base.get_extension(Mycelium, :MyceliumChainRulesCoreExt)
 
 function ChainRulesCore.rrule(::typeof(Mycelium._local_messages), s::ML._CoordinateStore, reads)

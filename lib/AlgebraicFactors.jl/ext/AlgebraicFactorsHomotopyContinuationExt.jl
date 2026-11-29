@@ -1,5 +1,9 @@
 module AlgebraicFactorsHomotopyContinuationExt
-using AlgebraicFactors, HomotopyContinuation, LenticulumCore, Mycelium, LinearAlgebra
+using AlgebraicFactors: AlgebraicFactors, HomotopyBranches, PolynomialFactor, veronese_jacobian
+using HomotopyContinuation: HomotopyContinuation
+using LenticulumCore: LenticulumCore, GaussianBelief, MixtureBelief, TrivialBelief, isproper, mixture_weights
+using Mycelium: Mycelium
+using LinearAlgebra: LinearAlgebra, det, logabsdet, svdvals
 const AF = AlgebraicFactors
 const HC = HomotopyContinuation
 

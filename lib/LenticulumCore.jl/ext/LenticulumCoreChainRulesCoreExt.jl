@@ -1,6 +1,7 @@
 module LenticulumCoreChainRulesCoreExt
-using LenticulumCore
-using ChainRulesCore
+using LenticulumCore: LenticulumCore, GaussianBelief, belief_cov, belief_mean, stop_gradient
+using ChainRulesCore: ChainRulesCore, AbstractZero, HasReverseMode, NoTangent, RuleConfig, Tangent, ZeroTangent,
+    rrule_via_ad, unthunk
 ChainRulesCore.@non_differentiable LenticulumCore._trainable_indices(ps, freeze)
 ChainRulesCore.@non_differentiable LenticulumCore.offset_tree(ps)
 ChainRulesCore.@non_differentiable LenticulumCore._flatlen(ps)

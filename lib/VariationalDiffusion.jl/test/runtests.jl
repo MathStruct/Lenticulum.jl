@@ -2360,3 +2360,4 @@ include("p12_default_lambda.jl")
 include("p35_mixture_prox.jl")
 
 include("aqua.jl")
+include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

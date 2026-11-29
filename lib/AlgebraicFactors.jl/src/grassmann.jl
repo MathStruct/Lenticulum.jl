@@ -88,9 +88,9 @@ Draw a Haar-random Grassmann point, represented by orthonormal rows, using
 thin QR of an `m × k` standard Gaussian matrix with positive-diagonal R.
 Returns a dense Float64 matrix.
 """
-Random.rand(rng::AbstractRNG, M::Grassmann) =
-    _grassmann_qrows(M, Random.randn(rng, M.m, M.k))
-Random.rand(M::Grassmann) = Random.rand(Random.default_rng(), M)
+Base.rand(rng::AbstractRNG, M::Grassmann) =
+    _grassmann_qrows(M, randn(rng, M.m, M.k))
+Base.rand(M::Grassmann) = rand(Random.default_rng(), M)
 
 """
     Retracted(rule, M::Grassmann) <: Mycelium.AbstractUpdateRule

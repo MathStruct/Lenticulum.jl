@@ -45,10 +45,10 @@ import CommonSolve: init, solve, solve!, step!
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling,
-    GaussianBelief, dimension, isproper, logpartition
-using LinearAlgebra: LinearAlgebra, logdet, tr
+    GaussianBelief, dimension, isproper
+using LinearAlgebra: LinearAlgebra, logdet
 
-using LenticulumCore: _first_device, _device_leaf, _on_device, _matrix, _vector, _eye, _entry, _only_entry,
+using LenticulumCore: _first_device, _device_leaf, _on_device, _matrix, _vector, _entry, _only_entry,
     _host_spectral, _symmetric_cholesky, _cholesky_pivots, _device_diag, _zeros_like
 
 include("graph.jl")

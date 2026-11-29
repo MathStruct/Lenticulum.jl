@@ -3,7 +3,6 @@ using MyceliumLearning: MyceliumLearning as ML
 using Mycelium: Mycelium as M
 using LenticulumCore: GaussianBelief, isproper, belief_mean
 using LinearAlgebra: Diagonal
-using Random: randn
 using GPUArraysCore: AbstractGPUArray
 
 function ML._replace_coordinates(θ::AbstractGPUArray, indices, active)

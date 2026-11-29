@@ -1,7 +1,7 @@
 module LenticulumChainRulesCoreExt
 using Lenticulum: Lenticulum as LT
-using ChainRulesCore
-using LinearAlgebra
+using ChainRulesCore: ChainRulesCore, AbstractZero, NoTangent, ProjectTo, ZeroTangent, unthunk
+using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, eigen
 
 # A mean-field node's product belief is built from the marginals, which the graph gradient holds
 # fixed; only the parameters move.

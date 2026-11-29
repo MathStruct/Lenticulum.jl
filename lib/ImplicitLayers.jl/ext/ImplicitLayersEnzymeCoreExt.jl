@@ -1,7 +1,7 @@
 module ImplicitLayersEnzymeCoreExt
 using ImplicitLayers: ImplicitLayers as IL
 using DifferentiationInterface: DifferentiationInterface as DI
-using ForwardDiff
+using ForwardDiff: ForwardDiff
 using EnzymeCore: EnzymeCore as EC
 using EnzymeCore: EnzymeRules as ER
 

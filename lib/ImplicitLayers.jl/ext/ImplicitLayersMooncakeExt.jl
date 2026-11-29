@@ -1,7 +1,7 @@
 module ImplicitLayersMooncakeExt
 using ImplicitLayers: ImplicitLayers as IL
 using DifferentiationInterface: DifferentiationInterface as DI
-using ForwardDiff
+using ForwardDiff: ForwardDiff
 using Mooncake: Mooncake as MC
 
 IL._implicit_backend(::DI.ADTypes.AutoMooncake) = DI.ADTypes.AutoForwardDiff()

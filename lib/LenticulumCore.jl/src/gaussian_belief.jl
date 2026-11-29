@@ -39,7 +39,7 @@ with an uninformative belief, since a sum of improper sites can be proper.
 
 Use [`Gaussian`](@ref) to build one from a mean and covariance.
 """
-struct GaussianBelief{V<:AbstractVector,M<:AbstractMatrix} <: LenticulumCore.AbstractBelief
+struct GaussianBelief{V<:AbstractVector,M<:AbstractMatrix} <: AbstractBelief
     η::V
     Λ::M
     improper::Bool

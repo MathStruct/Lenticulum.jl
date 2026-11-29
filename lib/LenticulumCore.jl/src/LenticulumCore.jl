@@ -29,7 +29,7 @@ import Adapt
 
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
-using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, dot, eigen, eigvals, I, isposdef, issymmetric, issuccess, logdet, norm, svd
+using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, dot, eigen, eigvals, I, isposdef, issuccess, logdet, norm, svd
 
 include("abstract_types.jl")
 include("channels.jl")

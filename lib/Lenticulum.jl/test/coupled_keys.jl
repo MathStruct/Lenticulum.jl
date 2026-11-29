@@ -27,7 +27,7 @@ end
 const _task = ML._task
 const _gradient_message = ML._gradient_message
 const _subtree = ML._subtree
-const _setsubtree = ML._setsubtree
+const _setsubtree = Mycelium._setsubtree   # Mycelium owns it (Q3: MyceliumLearning no longer imports it)
 const _variable_nodes = ML._variable_nodes
 const _factor_nodes = ML._factor_nodes
 const _local_scalar = ML._local_scalar

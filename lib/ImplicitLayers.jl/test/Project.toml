@@ -1,5 +1,6 @@
 [deps]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+ExplicitImports = "7d51a73a-1435-4ff3-83d9-f097790105c7"
 JLArrays = "27aeb0d3-9eb9-45fb-866b-73c2ecf80fcb"
 OrdinaryDiffEqVerner = "79d7bb75-1356-48c1-b8c0-6832512096c2"
 SciMLSensitivity = "1ed8b502-d754-442c-8d5d-10ac956f44a1"
@@ -30,5 +31,6 @@ Lenticulum = {path = "../../Lenticulum.jl"}
 
 [compat]
 # 0.5 needs KernelAbstractions 0.10; LinearSolve (through SciMLSensitivity) caps it at 0.9 (Q21, 2026-11-26)
+ExplicitImports = "1.15"
 JLArrays = "0.4, 0.5"
 Enzyme = "0.13.221"

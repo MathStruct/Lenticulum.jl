@@ -1,4 +1,5 @@
 [deps]
+ExplicitImports = "7d51a73a-1435-4ff3-83d9-f097790105c7"
 GenericLinearAlgebra = "14197337-ba66-59df-a3e3-ca00e7dcff7a"
 JLArrays = "27aeb0d3-9eb9-45fb-866b-73c2ecf80fcb"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
@@ -25,6 +26,7 @@ Lenticulum = {path = "../../Lenticulum.jl"}
 MyceliumLearning = {path = "../../MyceliumLearning.jl"}
 
 [compat]
+ExplicitImports = "1.15"
 GenericLinearAlgebra = "0.4.2"
 JLArrays = "0.5"
 StaticArrays = "1"

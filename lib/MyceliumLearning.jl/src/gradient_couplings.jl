@@ -295,7 +295,7 @@ function _draw(rng, b::LenticulumCore.GaussianBelief)
     LenticulumCore.isproper(b) || throw(ArgumentError("score sampling requires a proper Gaussian message"))
     Σ = LenticulumCore.belief_cov(b)
     C = LenticulumCore._symmetric_cholesky(Σ)
-    z = Random.randn(rng, LenticulumCore.dimension(b))
+    z = randn(rng, LenticulumCore.dimension(b))
     device = LenticulumCore._device_leaf(Σ)
     L = device === nothing ? C.L : LenticulumCore._lower_matrix(C)
     return LenticulumCore.belief_mean(b) + L * LenticulumCore._on_device(device, z)
@@ -304,7 +304,7 @@ function _draw(rng, b::LenticulumCore.CategoricalBelief)
     all(isfinite,b.logp) || throw(ArgumentError(
         "categorical score gradients require strictly positive probabilities; changing support at a boundary has no supplied derivative rule"))
     p = LenticulumCore.probabilities(b)
-    u = Random.rand(rng)
+    u = rand(rng)
     k = min(searchsortedfirst(cumsum(LenticulumCore._host_values(p)), u), length(p))
     return b.labels === nothing ? k : b.labels[k]
 end

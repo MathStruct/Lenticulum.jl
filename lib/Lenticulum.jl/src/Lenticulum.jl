@@ -52,7 +52,7 @@ using SpecialFunctions: SpecialFunctions
 using LenticulumCore: GaussianBelief, Gaussian, uninformative, belief_mean, belief_cov, isproper,
     logpartition, dimension, _chol, _spd_inv, _improper_check, ExtendedGaussian
 
-using LenticulumCore: _first_device, _device_leaf, _on_device, _eye, _matrix, _vector,
+using LenticulumCore: _first_device, _device_leaf, _on_device, _eye, _matrix,
     _host_spectral, _eigen, _eigvals, _entry, _only_entry, _triangular_inverse, _symmetric_cholesky,
     _symmetric_solve, _symmetric_inv, _symmetric_logdet, _dense_inv, _device_diag
 

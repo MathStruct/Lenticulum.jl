@@ -11,7 +11,7 @@
 # ---------------------------------------------------------------------------
 module VariationalDiffusionChainRulesCoreExt
 
-using VariationalDiffusion: VariationalDiffusion, AbstractImplicitRelation, ImplicitSolution, DenseSolve,
+using VariationalDiffusion: VariationalDiffusion, AbstractImplicitRelation, DenseSolve,
                             implicit_infer, implicit_pullback, prox_infer, prox_pullback
 using ChainRulesCore: ChainRulesCore, NoTangent, ZeroTangent, AbstractZero, Tangent, unthunk
 

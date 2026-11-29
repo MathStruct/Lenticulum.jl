@@ -2,7 +2,6 @@ module MyceliumGPUArraysCoreExt
 using Mycelium: Mycelium as M
 using LenticulumCore: stop_gradient, GaussianBelief, DiracBelief, isproper, belief_mean
 using LinearAlgebra: Diagonal
-using Random: randn
 using LenticulumCore: dimension
 using GPUArraysCore: AbstractGPUArray
 # Upload host integer metadata so the indexing pullback uses the device

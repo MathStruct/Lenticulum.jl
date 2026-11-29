@@ -1361,3 +1361,4 @@ fast_include("p34_output_coeff.jl")
 
 include("ad_matrix.jl")
 include("aqua.jl")
+include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

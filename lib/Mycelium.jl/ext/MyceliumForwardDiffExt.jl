@@ -9,7 +9,10 @@
 # cheap. The messages get no tangent: inside AD they would come from the cluster's messages, which
 # Zygote cannot take either (`cluster.md`, "Derivatives").
 module MyceliumForwardDiffExt
-using Mycelium, LenticulumCore, ChainRulesCore, ForwardDiff
+using Mycelium: Mycelium
+using LenticulumCore: LenticulumCore
+using ChainRulesCore: ChainRulesCore
+using ForwardDiff: ForwardDiff
 
 _weight(x::Number) = x
 _weight(_) = false                                  # a zero tangent (`nothing`, `ZeroTangent`)

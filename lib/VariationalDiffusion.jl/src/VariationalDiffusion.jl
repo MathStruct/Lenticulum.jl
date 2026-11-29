@@ -44,7 +44,7 @@ module VariationalDiffusion
 
 import ImplicitSolvers
 using LinearAlgebra: LinearAlgebra, I, norm, dot, Diagonal, Symmetric, isposdef, eigen
-using Random: Random, AbstractRNG, randn, rand
+using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore
 using Mycelium: Mycelium

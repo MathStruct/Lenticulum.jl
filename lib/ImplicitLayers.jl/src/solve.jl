@@ -228,9 +228,9 @@ function _ift_solve(s::DenseIFTSystem, b::AbstractVector)
                 length(cache.b) == length(b)
             ImplicitSolvers.reinit!(cache; b)
         else
-            cache = s.cache = ImplicitSolvers.init(ImplicitSolvers.LinearSystem(s.matrix, b), DenseSolve())
+            cache = s.cache = CommonSolve.init(ImplicitSolvers.LinearSystem(s.matrix, b), DenseSolve())
         end
-        x, report = ImplicitSolvers.solve!(cache)
+        x, report = CommonSolve.solve!(cache)
         _check_dense_ift(report, b)
         return copy(x)
     end

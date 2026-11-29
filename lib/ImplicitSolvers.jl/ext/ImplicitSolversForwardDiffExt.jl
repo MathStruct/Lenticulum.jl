@@ -1,6 +1,7 @@
 module ImplicitSolversForwardDiffExt
 
 using ImplicitSolvers: ImplicitSolvers
+using CommonSolve: CommonSolve   # init, solve! (C1)
 using LinearAlgebra: UniformScaling
 using ForwardDiff: Dual, partials, tagtype, value
 
@@ -170,7 +171,7 @@ function ImplicitSolvers._correction_cache(A, b, x, opts, ::Type{D}) where {D<:D
     S = ImplicitSolvers._stripped_type(D)
     rhs = fill!(similar(x, S), zero(S))
     problem = ImplicitSolvers.LinearSystem(op, rhs)
-    return CorrectionCache(ImplicitSolvers.init(problem, opts.alg; opts.tol, opts.maxiters, left, right))
+    return CorrectionCache(CommonSolve.init(problem, opts.alg; opts.tol, opts.maxiters, left, right))
 end
 
 function ImplicitSolvers._replace_correction!(cache::CorrectionCache, A, x)
@@ -217,7 +218,7 @@ function _refine(apply, b, x, ax, r, report, tol, cache,
         dr = part.(r)
         _meets_tolerance(dr, part.(b), part.(ax), part.(x), gain, tol) && continue
         ImplicitSolvers.reinit!(cache.solve; b=dr)
-        dx, correction = ImplicitSolvers.solve!(cache.solve)
+        dx, correction = CommonSolve.solve!(cache.solve)
         x .= _AddPartial(i).(x, dx)
         steps += correction.iterations
         nfe += correction.nfe

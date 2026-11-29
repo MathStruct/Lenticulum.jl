@@ -54,7 +54,7 @@ Concept notes: [[Implicit Generative Models]], [[GANs as Two Factors]],
 module AdversarialFactors
 
 using LinearAlgebra: LinearAlgebra
-using Random: Random, AbstractRNG, randn
+using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore
 using Mycelium: Mycelium

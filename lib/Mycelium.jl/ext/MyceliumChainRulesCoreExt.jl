@@ -1,5 +1,7 @@
 module MyceliumChainRulesCoreExt
-using Mycelium, LenticulumCore, ChainRulesCore
+using Mycelium: Mycelium, FactorGraph, available_channels
+using LenticulumCore: LenticulumCore
+using ChainRulesCore: ChainRulesCore, NoTangent, unthunk
 ChainRulesCore.@non_differentiable Mycelium._index_metadata(θ, indices)
 ChainRulesCore.@non_differentiable Mycelium._active_indices(f, ps)
 ChainRulesCore.@non_differentiable Mycelium._active_mask(n, indices)

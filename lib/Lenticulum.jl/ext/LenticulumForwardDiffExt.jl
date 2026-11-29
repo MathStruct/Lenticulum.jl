@@ -2,7 +2,7 @@ module LenticulumForwardDiffExt
 using Lenticulum: Lenticulum as LT
 using LenticulumCore: LenticulumCore as LC
 using ForwardDiff: ForwardDiff as FD
-using LinearAlgebra
+using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, cholesky, eigen
 
 function LT._clip_precision(P::AbstractMatrix{FD.Dual{Tag,V,N}}, cap) where {Tag,V,N}
     primal = FD.value.(P)

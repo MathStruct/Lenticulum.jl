@@ -1,7 +1,7 @@
 module LenticulumCoreGPUArraysCoreChainRulesExt
 using LenticulumCore: LenticulumCore as LC
 using GPUArraysCore: AbstractGPUArray
-using ChainRulesCore
+using ChainRulesCore: ChainRulesCore, AbstractZero, NoTangent, Tangent, ZeroTangent, unthunk
 using LinearAlgebra: Diagonal, diag
 
 # Device diagonal moments must return a structural diagonal cotangent, consistent

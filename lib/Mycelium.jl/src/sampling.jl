@@ -25,17 +25,17 @@ by its weight, then a draw from it.
 sample_belief(rng, b::LenticulumCore.DiracBelief) = b.value
 function sample_belief(rng, b::LenticulumCore.CategoricalBelief)
     p = LenticulumCore.probabilities(b)
-    k = min(searchsortedfirst(cumsum(p), Random.rand(rng) * sum(p)), length(p))
+    k = min(searchsortedfirst(cumsum(p), rand(rng) * sum(p)), length(p))
     return b.labels === nothing ? k : b.labels[k]
 end
 function sample_belief(rng, b::GaussianBelief)
     isproper(b) || throw(ArgumentError("cannot sample an improper Gaussian belief"))
     μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
-    return μ + LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Σ)).L * Random.randn(rng, length(μ))
+    return μ + LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Σ)).L * randn(rng, length(μ))
 end
 function sample_belief(rng, m::LenticulumCore.MixtureBelief)
     w = LenticulumCore.mixture_weights(m)
-    k = min(searchsortedfirst(cumsum(w), Random.rand(rng) * sum(w)), length(w))
+    k = min(searchsortedfirst(cumsum(w), rand(rng) * sum(w)), length(w))
     return sample_belief(rng, m.components[k])
 end
 sample_belief(rng, b) = throw(ArgumentError("no sampler for a $(typeof(b)); a sampled variable needs a \

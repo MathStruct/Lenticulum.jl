@@ -57,7 +57,7 @@ function _sizes(names, alphabets)
         throw(ArgumentError("alphabet sizes must be positive integers"))
     try
         sizes = map(Int, alphabets)
-        return sizes, foldl(Base.checked_mul, sizes; init = 1)
+        return sizes, foldl(Base.Checked.checked_mul, sizes; init = 1)
     catch err
         err isa Union{InexactError,OverflowError} || rethrow()
         throw(ArgumentError("joint alphabet size does not fit in Int"))

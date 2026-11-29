@@ -15,7 +15,9 @@
 # NᵀDN ≠ 0 changes the rank, where the diffuse limit drops a different constant and has no
 # derivative: refused (`cluster.md`, "Flat directions under a derivative").
 module MyceliumForwardDiffFlatExt
-using Mycelium, ForwardDiff, LinearAlgebra
+using Mycelium: Mycelium
+using ForwardDiff: ForwardDiff
+using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, cholesky
 
 # The primal value of a residual (`_ratio`, P9).
 Mycelium._primal(x::ForwardDiff.Dual) = Mycelium._primal(ForwardDiff.value(x))

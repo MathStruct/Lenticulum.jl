@@ -71,6 +71,7 @@ using LinearAlgebra: LinearAlgebra, I, dot, lu, SingularException
 using ImplicitSolvers: ImplicitSolvers, AbstractRootSolver, Picard, Broyden, LimitedBroyden,
     Tolerance, DenseSolve, adjoint_solve, fd_jacobian
 import ImplicitSolvers: solve_root
+using CommonSolve: CommonSolve   # init, solve! (ImplicitSolvers does not re-export them, C1)
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore
