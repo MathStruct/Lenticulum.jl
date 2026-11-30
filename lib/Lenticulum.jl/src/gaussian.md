@@ -297,9 +297,8 @@ so a hard relation could not share a variable with them. Four methods do it:
 - `_partly_flat(b::ExtendedGaussian)` is true for **any** flat direction, also when it is flat
   everywhere, so `GaussianFactor` computes that message exactly. With $n_{\text{in}} < n_{\text{out}}$
   an everywhere-flat input on $x$ still fixes $y$ off $\operatorname{range}(A)$, up to the noise.
-  The `TrivialBelief()` input (no message) keeps the old shortcut, which returns `TrivialBelief()`
-  and drops that information. Whether it should also take the exact path is a row of the
-  [[Feature Backlog]]: it changes the first sweep of every schedule.
+  The `TrivialBelief()` input (no message) kept the old shortcut, which returned `TrivialBelief()`
+  and dropped that information, until P3 ("No input on x" below).
 - `_canon(b::ExtendedGaussian, n)`, for the free energy, goes through `GaussianBelief(b)`: zero
   precision along flat directions, and an `ArgumentError` for hard ones, which have no canonical
   form (the entropy row of the backlog). `_mf_split` takes it for mean-field nodes.
@@ -333,9 +332,10 @@ Two limits found on the way, `@test_broken` in that file:
 
 - a `SwitchingConstraintFactor` on a variable that a hard relation also reaches: its mixture
   message (or, with `ExpectationPropagationRule`, the EP projection of the cavity) meets the
-  extended message in Mycelium's mixture product, which has no rule for an extended component
+  extended message in Mycelium's mixture product, which had no rule for an extended component
   (`ArgumentError: no product rule for mixture components`), in a plate and in a single graph
-  alike ([[Feature Backlog]] P27);
+  alike. Done in P27 (2026-11-17): Mycelium `gaussian.md`, "Mixtures meeting extended Gaussians";
+  `test/mixture_extended.jl` checks it against enumeration of the outcome;
 - the coupled replay (`free_energy_gradient` with `schedule`, `ExactCoupling` edges) through a
   `HardConstraintFactor` under ForwardDiff and Zygote: the hard factor's inputs carry dual numbers
   (a derivative by an upstream $A$), and `ExtendedGaussian` holds only `AbstractFloat`s; under
@@ -345,6 +345,60 @@ Two limits found on the way, `@test_broken` in that file:
 
 Not checked: extended inputs to `NonlinearFactor` with a partly flat cavity, which `_expansion`
 refuses through `_moments`.
+
+## No input on x (P3, 2026-11-17)
+
+**Theory.** With nothing known about $x$, the relation $y = Ax + b + \varepsilon$ still says
+something about $y$: $x$ integrated out under a flat prior (the limit $\tau \to \infty$ of
+$\mathcal N(0, \tau I)$) leaves $y$ flat along $\operatorname{range}(A)$ and Gaussian off it. With
+$U$ an orthonormal basis of $\operatorname{null}(A^\top)$ the message is
+
+$$
+\Lambda = U (U^\top Q U)^{-1} U^\top, \qquad \eta = \Lambda b,
+$$
+
+of rank $n_{\text{out}} - \operatorname{rank}(A)$: informative whenever $A$ is short of full row
+rank, as for every $A$ with $n_{\text{in}} < n_{\text{out}}$. The message backwards with no input
+on $y$ is `TrivialBelief()` exactly, since every column of $A$ is reachable.
+
+**Implementation.** Two changes.
+
+- `_message` and `_gradient_message` send a forward message whose input carries no information (no
+  message, `TrivialBelief()`, a zero precision, a mixture whose every component carries no
+  information, which `_moments` now reports as no input instead of passing it to `moment_match`) through
+  `_no_input_forward`, which takes the flat path of the relation factors (`_flat_message`,
+  `constraint.md` §4.1; `_split_moments` already made such an input `_flat_part(n)`). A square $A$ of
+  full rank is answered `TrivialBelief()` by the memoised rank test, without the flat path. Before,
+  these inputs returned `TrivialBelief()`; an everywhere-flat `ExtendedGaussian` already took the flat
+  path, so the two forms of "no information" now agree.
+- In a graph, Mycelium does not call the factor when no input is informative unless the factor
+  supports the resulting polarity (`_make_plan`, `passing.jl`): $x$ `Latent()`, $y$ the target. So
+  `GaussianFactor` now supports that polarity (and lists it in `supported_polarities`), as
+  `LinearConstraintFactor` supports every polarity with one target. The mirror, $y$ latent and $x$
+  the target, stays unsupported: its message is `TrivialBelief()`, which Mycelium sends for it anyway.
+
+**Measured** (`test/p3_no_input.jl`): 80 random factors with $n_{\text{in}}, n_{\text{out}} \in 1{:}4$
+and random rank (deficient ones included), seven forms of the empty input (two of them mixtures,
+which threw in `moment_match` until the review, [[LP-048 Findings of the review of P3]]),
+`factor_message` and `_gradient_message`: 1120 messages, all equal to the closed form above (through `GaussianBelief` of
+the extended message) to $10^{-8}$ relative, `TrivialBelief()` exactly when $U$ is empty. A graph
+of $x$ with no other factor, a `GaussianFactor` and a prior on $y$ (20 instances,
+$n_{\text{in}} < n_{\text{out}}$): the marginal of $y$ under `infer!` with a tree schedule matches the
+dense posterior with $x \sim \mathcal N(0, \tau I)$, $\tau = 10^{30}$ in `BigFloat`, to $10^{-8}$
+relative. Before the change every one of those 20 marginals was the prior alone.
+
+**What changes for existing schedules.** In the first sweep of a schedule a `GaussianFactor` whose
+input has no message yet now sends an informative message to $y$ when $A$ is not of full row rank,
+where it sent `TrivialBelief()`. The fixed point of a tree is unchanged (the later message replaces
+it); a loopy schedule may take a different path to its fixed point (an expectation, not measured).
+Measured on the existing tests: the whole Lenticulum suite passes with the change, and the only
+assertion that had to change was the count of `GaussianFactor`'s polarities (2 → 3, `runtests.jl`).
+
+**Does not do.** A `NonlinearFactor` with no input sends this message for its linearisation at
+`x0`, and `TrivialBelief()` without `x0` (P28, [[lib/Lenticulum.jl/src/nonlinear|nonlinear]] "No input on x"). A plate of
+`GaussianFactor`s with an empty input is not tested (it has no block method, so the replicas go one
+by one). The free energy of a `GaussianFactor` whose $x$ has no
+information is not covered (no entropy for a flat marginal; the entropy row of the backlog).
 
 ## Improper messages as extended Gaussians (2026-11-11)
 
@@ -550,9 +604,35 @@ variables (`lib/LenticulumCore.jl/src/extended_gaussian.md`, "Entropy").
 and anything else enters with $U = I$. `GaussianFactor` and `GaussianPrior` keep their own code and
 call it only when a message is hard (`_is_hard`). With a learned noise or covariance they refuse a
 hard message in the free energy. Checked by the tree oracle of `test/hard_free_energy.jl`, where
-hard messages reach both (`hard_constraint.md`, "Measured"). Not handled: `SwitchingConstraintFactor`
-(its `_canon` refuses hard directions), the plate paths, the frozen beliefs of the gradient
-(`factor_belief`), and the exposed-parameter rules.
+hard messages reach both (`hard_constraint.md`, "Measured").
+
+**The rest (P2, 2026-11-17).** `SwitchingConstraintFactor`'s `switch_statistics` is built on
+`_reduced_relation` too, so its term takes hard inputs (`switching.md`). The frozen factor belief
+of the gradient, `_affine_gaussian_belief` (`GaussianFactor`, `GaussianPrior`,
+`LinearConstraintFactor`, `SwitchingConstraintFactor`), substitutes hard directions the same way:
+it solves the belief in $s$, takes the entropy there, and lifts the mean and covariance back to
+$x$ ($x_0 + U m_s$, $U \Sigma_s U^\top$, singular along the hard directions), so that
+`_frozen_residual` reads it unchanged; a channel hard in every direction is held as the point
+$x_0$. With a learned noise or covariance `factor_belief` refuses a hard message, as
+`local_free_energy` does. The plate paths needed no code: block messages holding extended
+Gaussians (`VectorBlock`s) make the batched `factor_beliefs` return `nothing`, and the free energy
+and the gradient go replica by replica through the methods above.
+
+Tests (`test/hard_inputs.jl`; every testset fails or errors against the code before this change):
+the envelope gradient and the replay with `DiagonalCoupling` on every edge against d$(-\log Z)$ of
+the dense model (12 random trees, to $10^{-7}$); a switching factor with an observed outcome beside
+a hard relation, $F = -\log Z$ and its gradient by `(A, b, logw)` (15 trees); the switching term
+against its softened limit and, with $K = 1$, against `LinearConstraintFactor`'s (60 random
+factors); `belief_free_energy ∘ factor_belief` against `local_free_energy` for the four factors;
+a plate's free energy and gradient against the sums over its replicas (6 plates of 4); Zygote
+against ForwardDiff through the switching term with hard inputs (28 checks, added after the review,
+LP-045).
+
+Not handled: the exposed-parameter rules and a learned noise with hard messages. A switching
+factor with a latent outcome on a variable a hard relation reaches runs since P27 (2026-11-17):
+inference and the parameter gradient; the scalar free energy only under `ExpectationPropagationRule()`
+(a mixture marginal has no `variable_entropy`). The free energy and gradient were run on one probe
+graph, not checked against an oracle.
 
 ## Batched factor beliefs (2026-11-03)
 
@@ -574,3 +654,115 @@ covariance to canonical form once when the replicas share them, and gives every 
 message; otherwise each replica is converted on its own. The covariance is read through
 `noise_covariance(f, ps)`, so a learned covariance is handled; caching the belief in the factor
 would not be. Checked by `test/plates.jl` (the grouped sweep against the sequential one).
+
+## Rank tolerance follows the element type (GH-17, 2026-11-17)
+
+`_rank_deficient_svd` used `eps(Float64)` for singular values computed in Float32, so a Float32
+map that is singular up to Float32 rounding (e.g. `Float32[1 2; 2 4]`, second singular value
+`6.6e-8`) was called full rank and the no-input forward message dropped the constraint the output
+still carries orthogonal to `range(A)`. The threshold now uses `_eps_eltype(eltype(s))`:
+`eps(Float32)` for Float32 decompositions, `eps(Float64)` otherwise (duals included). The same
+audit fixed `_range_svd` and `_projected_rank` in `constraint.jl` (the projection `Li * At`
+promotes to the wider element type, so its tolerance is that type's) and the rank test of
+`HardConstraintFactor`'s free energy; `exposure.jl` already promotes to Float64 explicitly and
+`LenticulumCore._eig_tol` already uses the element type, so they were left as they are. Tests:
+Lenticulum `test/p29_rank_tolerance.jl`, "GH-17" — Float32 deficient against a Float64 oracle that
+keeps the same rounding-level singular value, full-rank Float32 maps, and the no-input forward
+message's precision along `[-2, 1]/sqrt(5)`.
+
+## Element type (P30, 2026-11-18)
+
+Messages, marginals and free-energy terms are in the type that Julia's promotion gives the values a
+computation reads (`A`, `b`, the noise, the prior's `μ` and `Σ`, the incoming messages, the data);
+nothing is converted. Float32 parameters, noise and data give a Float32 graph end to end; Float32
+parameters with Float64 data give Float64. Before P30 the zero buffers (`zeros(n)`), identities
+(`Matrix{Float64}(I, …)`, `Matrix(1.0I, …)`), `log(2π)`, `2π .* Q`, the `0.0` energies and the
+`Vector{Float64}` copies in `FrozenGaussianBelief(s)` put Float64 into every message. They now take
+the element type of their inputs; `log(2π)` is `LenticulumCore._log2π(T)`; an identically zero energy
+or entropy is `false`, as in Mycelium (`free_energy.md`, "Element type in, element type out"), and
+its negation stays `false` (`_negentropy`; `-false` is the Int `0`). The default
+`eigenvalue_floor` of learnable noise is `one(T) / 1000000` in the noise's float type (the same value
+as before for Float64). The rank memo (`_RANK_MEMO`) holds `Matrix{Float32}` as well as
+`Matrix{Float64}`, with the same weak-reference and copy checks.
+
+Three Float64 sources sat in LenticulumCore's extended-Gaussian algebra, which every partly flat or
+hard message goes through, and were fixed with it: the product `_conjoin` took `sqrt` of its Int
+default weights, `preimage` floated its Int default offset, and `extended(::TrivialBelief, n)` had no
+element type to take (it now has an optional third argument, used by `HardConstraintFactor`); also
+`_logsum`, `_scale` and `marginalise` (`extended_gaussian.md`, "Element type").
+
+Struct changes: `FrozenGaussianBelief{P,M,S,H,Q}` and `FrozenGaussianBeliefs{P,M,S,H}` take their
+points' and entropy's types; `LinearConstraintFactor` its fixed output coefficient's (`C`);
+`HardConstraintFactor` its noise matrix's (`Q`).
+
+Test: `test/p30_element_type.jl`. Random trees of `GaussianPrior` and `GaussianFactor`s (square and
+rectangular `A`, so that extended messages occur; fixed and learnable noise; an observed leaf), built
+from one draw in Float32 and in Float64: every message and marginal of the Float32 graph is Float32,
+its marginals and free energy agree with the Float64 graph's to `rtol = 1e-3`, and the Float64 graph
+agrees with a dense joint solve to `1e-9`; every part of `factor_free_energies` and
+`variable_corrections` is Float32 or `false`. The same for two priors joined by a
+`GaussianFactor`, a `LinearConstraintFactor` and a `HardConstraintFactor`, node by node and as a
+plate of three replicas, against the closed-form conditioning; frozen beliefs, mean-field messages
+and energies, the per-replica batched constraint kernel against the per-node message, both noise
+hyperpriors, Int inputs, ForwardDiff and Zygote derivatives in Float32, the promotion case, and the
+memo (a hit, and a matrix changed in place recomputed).
+
+P31 extends this rule to the remaining Lenticulum factors and the shared hard-constraint plate
+kernel; see their implementation notes and `test/p31_element_type.jl`. Upstream cluster inference,
+mixture overlap weights, and EM statistics still inject Float64; those limits are recorded there.
+Device arrays were not tested with Float32 parameters beyond the existing device tests.
+
+## Element types (Q4)
+
+Covariances and normalisers are evaluated in the type promoted from the parameters and
+incoming beliefs. A source prior's outgoing message has only its stored data and any learned
+noise parameters to determine its type. Residual and block-diagonal buffers use the arrays
+that supply their element type. Scalar and one-row or one-column rank checks can use a
+generic norm when LAPACK is unavailable. A general SVD still uses LAPACK. The rank memo is
+specialised for CPU Float32 and Float64, and the default Lux bias initializer remains
+Float64 because it runs before data are available.
+A nested-dual offset leaves a fixed covariance in its stored type. This keeps static flat
+subspaces on the existing value path and preserves the circuit Hessian in
+`test/p9_relative_tol.jl`.
+
+For first-order duals a precision with zero partials still has the promoted type.
+`test/forms_crossing.jl` checks those zero partials and exercises both primal and dual
+storage for a constant incoming precision.
+
+## Device arrays (Q7)
+
+The fixed and learned covariances follow the numeric inputs, including in the prior and
+collapsed affine games. Dense Cholesky solves, inverses and normalisers use the core kernels.
+Rank tests of the affine coefficient use the host spectral helper for their singular values. The
+chain test compares inference and scalar free energy with the CPU graph.
+
+A frozen Gaussian prior constructs the identity relation and stored mean in the
+working covariance type (`_prior_relation`). Single and batched free energies take that type from
+the frozen belief and current parameters before forming the residual. A stored mean that carries a derivative promotes that type
+(LP-094 findings 1 and 4, below). The learned-prior fixtures in `test/eltypes.jl` keep a
+Float64 configured mean and exercise Float32, BigFloat, Dual and mixed calls.
+
+For a Gaussian factor with integer coefficients, the joint residual matrix uses
+the working covariance type for its identity block. This keeps the integer
+coefficient fixture's Float32 local free energy in Float32.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Finding 4.** A stored number of a factor enters the working type of a call only when it carries a
+derivative (`_derivative_carrier`: a dual built into the factor); plain configuration, float or
+integer, is converted to the type the inputs give, as Q4 decided for stored covariances. Before,
+`_prior_relation` promoted with `float(eltype(f.μ))`, so an integer mean widened a Float32 frozen
+belief to Float64 (4a), and `energy` and `local_free_energy` converted a dual mean to Float64 and
+threw (4b). Now `_prior_relation` and the `_covariance_at` calls of `energy` and
+`local_free_energy` take the mean only through `_derivative_carrier`, with or without learned
+noise. A first version of this fix added the mean itself to those calls, which widened a Float32
+prior with a Float64 mean to Float64 on Float32 data (the session's probe; `dev-danielb` gave
+Float32). The fixed-covariance message keeps the stored types (`_prior_mean`, LP-091), so in that
+mixed case it still returns a Float64 mean beside a Float32 covariance. Tests: `test/lp094.jl`,
+findings 1 and 4.
+
+## Q20 device message paths
+
+Backward Gaussian gradient messages use the device symmetric inverse. Frozen Gaussian prior beliefs build the identity relation and working precision on the device, including a learned diagonal precision. The plate energy copies the per-replica scalars back in one transfer to wrap them as graded energies.
+
+Found by the review and on CUDA (LP-095): the learned-noise `GaussianPrior` constructor checked `isposdef` on the host (LAPACK on a device array, refused by JLArrays 0.5 and CUDA); it uses `_precision_isproper` on a device. A frozen belief with a hard input built its lift `L` on the host; it uses `_eye` and the device of the mean now.

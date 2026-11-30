@@ -32,8 +32,7 @@ next to the other five belief types, in October 2026. The split is now:
 | `Mycelium` (`gaussian.jl`) | the message rules: `combine`, densities, entropy, distance, damping, `combine_with_overlap`; mixture reduction (`reduce_mixture`, since P17) |
 | `Lenticulum` (`beliefs.jl`) | projections: `moment_match`, and `kl_divergence` |
 
-`Lenticulum` re-exports every name, so user code did not change. The cost is one dependency,
-the `LinearAlgebra` standard library.
+`Lenticulum` re-exports every name, so user code did not change. The move added the `LinearAlgebra` standard library to the core dependencies.
 
 ## 3. A fix that came with the move
 
@@ -46,26 +45,32 @@ documented. This is tested in VariationalDiffusion's "answers as beliefs" test s
 Related: [[open_model]], [[lib/Mycelium.jl/src/gaussian|gaussian]], [[messages]]
 
 
-## Device diagonal beliefs (2026-10-27)
+## Device arrays (Q7)
 
-For device `Diagonal` precision/covariance, properness is an all-positive finite
-check, mean is elementwise division, covariance is reciprocal diagonal and logdet
-is the sum of logarithms. The diagonal log-partition uses typed constants and an
-elementwise quadratic form, preserving Float32 in values and both tested derivatives.
-No dense factorisation or host array copy is needed.
-Dense device Gaussian precision/covariance gives an ArgumentError rather than
-silently entering the legacy CPU `Matrix` path. CPU factorisation behavior is
-unchanged. Hardware dense Gaussian algebra is not claimed.
+Device diagonal precisions and covariances (since 2026-10-27) use finite positive checks,
+elementwise division and reciprocals, and sums of logarithms; the diagonal log-partition uses typed
+constants and an elementwise quadratic form, preserving Float32 in values and derivatives. The
+covariance reverse rule returns a structural `diag` cotangent: a dense precision cotangent conflicted
+with direct diagonal reads in Zygote when the same belief contributed moments and variance terms. The
+analytic rules are $\bar\eta=\bar\mu/\lambda$, $\bar\lambda=-\bar\eta\,\mu$ and
+$\bar\lambda=-\operatorname{diag}(\bar\Sigma)/\lambda^2$, elementwise. Tests in
+`lib/ImplicitLayers.jl/test/device_arrays.jl` compare Gaussian graph expectation derivatives with closed
+forms and CPU references. Singular diagonal beliefs still act as likelihoods, and moment and density
+requests reject them.
 
-Device mean/solve paths use elementwise operations; the covariance reverse rule
-returns structural `diag` cotangents. A dense precision cotangent conflicted with direct diagonal reads in
-Zygote when the same belief contributed moments and variance terms. The analytic
-rules are $\bar\eta=\bar\mu/\lambda$, $\bar\lambda=-\bar\eta\,\mu$ and
-$\bar\lambda=-\operatorname{diag}(\bar\Sigma)/\lambda^2$, elementwise.
-Tests in `lib/ImplicitLayers.jl/test/device_arrays.jl` compare Gaussian graph
-expectation derivatives with closed forms and CPU references. Singular diagonal
-beliefs are still valid likelihood messages, but moment/density requests reject them.
+Dense device beliefs use a right-looking Cholesky with broadcasts over slices.
+A pivot reduction reads the value needed to report the first nonpositive pivot.
+Forward and backward substitution update row slices and trailing blocks. The
+inverse solves against an identity on the same backend, and log determinant
+reduces the logarithms of the Cholesky pivots. Backend-specific implementations
+can specialise the internal Cholesky entry point. Dense Gaussian factorisation
+uses no host matrix transfer.
 
+The default tests in `test/device_arrays.jl` compare small random Gaussian
+systems and indefinite error paths on JLArrays with scalar indexing disabled.
+See `extended_gaussian.md` for the host spectral boundary for rank decisions.
+Hardware factorisation and dense-device AD coverage are separate from these
+value tests.
 
 ## Batch C graph polarity check (2026-10-28)
 
@@ -170,3 +175,26 @@ Lenticulum uses it wherever it inverted a Cholesky factor. The same extension ma
 (a basis of the complement of an extended Gaussian's hard directions) non-differentiable.
 Test: Lenticulum `test/zygote_cavity.jl`, against ForwardDiff with a non-symmetric cotangent.
 
+
+## Sample moments (GH-21, 2026-11-17)
+
+`belief_mean`/`belief_cov` of a `SampleBelief` were host-Float64 accumulators with in-place `+=`,
+so even the mean was not differentiable (a `Float64(::Dual)` MethodError under ForwardDiff, a
+mutation error under Zygote) and Float32 samples were widened. They are now pure reductions: the
+samples as one matrix (`hcat` for a vector of vectors or scalars), the mean `S * w` and the
+covariance `(X .* w') * X'` with `X = S .- m`, with the weights typed by the samples' float type
+when unweighted. Both backends differentiate through cat, matmul and broadcast; unweighted
+Float32 samples give Float32 moments, integer samples are floated. GPU particle moments were not
+validated (the repro was CPU); nothing here infers device support from the `AbstractArray`
+signatures. Tests: `test/sample_moments.jl`, "GH-21" — gradients against the closed-form weighted
+sums for matrix columns, vectors of vectors and scalars, weighted and unweighted, and the scalar
+types.
+
+## Element types (Q4)
+
+Numeric input types are taken from the leaves of parameter tuples and the numerical
+fields of beliefs. Uniform sample weights take the scalar type of the samples, including
+first-order ForwardDiff duals. Numerical zero buffers retain the input's array family where
+there is an anchor. The dense symmetry validation still accumulates its maxima in Float64
+to keep the original acceptance test, including at the subnormal limit. The no-input
+`uninformative(n)` convenience method still defaults to Float64.

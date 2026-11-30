@@ -198,12 +198,15 @@ struct SquaredNorm{M} <: AbstractScalarisation
             asym = maximum(abs, M .- M'; init = real(zero(eltype(M))))
             asym <= 1e-10 * (1 + scale) ||
                 throw(ArgumentError("SquaredNorm metric M must be symmetric; max |M - Mᵀ| = $asym"))
-            S = eltype(M) <: Real ? Symmetric(Matrix(float.(M))) : Hermitian(Matrix(float.(M)))
-            if !isposdef(cholesky(S; check = false))
-                evs = eigvals(S)
-                minimum(evs; init = 0.0) >= -1e-10 * (1 + scale) ||
-                    throw(ArgumentError(
-                        "SquaredNorm metric M must be positive semidefinite; min eigenvalue = $(minimum(evs))"))
+            _host_spectral(M) do A
+                S = eltype(A) <: Real ? Symmetric(Matrix(float.(A))) : Hermitian(Matrix(float.(A)))
+                if !isposdef(cholesky(S; check = false))
+                    evs = eigvals(S)
+                    minimum(evs; init = 0.0) >= -1e-10 * (1 + scale) ||
+                        throw(ArgumentError(
+                            "SquaredNorm metric M must be positive semidefinite; min eigenvalue = $(minimum(evs))"))
+                end
+                nothing
             end
         end
         return new{typeof(M)}(M)
@@ -231,6 +234,7 @@ struct SampsonNorm{C,L<:Real} <: AbstractPointScalarisation
     wrt::Symbol
     Σ::C
     λ::L
+    SampsonNorm(::Val{:checked}, wrt, Σ::C, λ::L) where {C,L<:Real} = new{C,L}(wrt, Σ, λ)
     function SampsonNorm(; wrt::Symbol = :y, Σ = nothing, λ::Real = 0)
         wrt in (:x, :y) || throw(ArgumentError("wrt must be :x or :y; got :$wrt"))
         isfinite(λ) && λ >= 0 || throw(ArgumentError("SampsonNorm λ must be finite and nonnegative"))
@@ -253,7 +257,7 @@ of size `size(energy_jacobian(f, x, a, y, ps, st), 1)`. A factor with a residual
 """
 function sampson_damping(f, x, a, y, ps, st)
     r = first(energy(f, x, a, y, ps, st))
-    return Matrix{float(eltype(r))}(LinearAlgebra.I, length(r), length(r))
+    return _eye(r, float(eltype(r)), length(r))
 end
 
 function localise(σ::SampsonNorm, f, x, a, y, ps, st)
@@ -262,9 +266,10 @@ function localise(σ::SampsonNorm, f, x, a, y, ps, st)
         size(σ.Σ, 1) == size(J, 2) || throw(DimensionMismatch(
             "SampsonNorm Σ must match the differentiated data dimension $(size(J, 2))"))
     end
-    A = σ.Σ === nothing ? J * J' : J * σ.Σ * J'
+    device = _device_leaf(J)
+    A = σ.Σ === nothing ? J * J' : J * _on_device(device, σ.Σ) * J'
     if !iszero(σ.λ)
-        R = sampson_damping(f, x, a, y, ps, st)
+        R = _on_device(device, sampson_damping(f, x, a, y, ps, st))
         size(R) == size(A) || throw(DimensionMismatch("sampson_damping must have size $(size(A))"))
         all(isfinite, R) || throw(ArgumentError("sampson_damping must be finite"))
         SquaredNorm(R)  # reject asymmetric/indefinite damping, even if A would be SPD
@@ -272,13 +277,13 @@ function localise(σ::SampsonNorm, f, x, a, y, ps, st)
     end
     all(isfinite, A) || throw(ArgumentError("Sampson covariance must be finite"))
     S = Symmetric(A)
-    evs = eigvals(S)
+    evs = _eigvals(S)
     T = eltype(evs)
     threshold = size(S, 1) * eps(T) * maximum(evs; init = zero(T))
     !isempty(evs) && minimum(evs) > threshold || throw(ArgumentError(
         "Sampson covariance must be numerically positive definite: λmin must exceed n*eps(T)*λmax = $threshold; use positive gauge-compatible damping"))
     # Inversion only after the covariance has passed the numerical SPD check.
-    M = inv(S)
+    M = _symmetric_inv(A)
     all(isfinite, M) || throw(ArgumentError("Sampson precision is not finite after inversion"))
     return SquaredNorm(M; check = false)
 end
@@ -321,9 +326,15 @@ function scalarise(::IdentityScalarisation, e::AbstractVector{<:Real})
         "IdentityScalarisation requires a scalar or 1-element vector; got length $(length(e))"))
     return only(e)
 end
-scalarise(σ::WeightedSum, e) = sum(σ.λ .* e)
+function scalarise(σ::WeightedSum, e)
+    d = _first_device((σ.λ, e))
+    return sum(_on_device(d, σ.λ) .* _on_device(d, e))
+end
 scalarise(σ::SquaredNorm{Nothing}, e) = sum(abs2, e) / 2
-scalarise(σ::SquaredNorm, e) = dot_quadratic(σ.M, e) / 2
+function scalarise(σ::SquaredNorm, e)
+    d = _first_device((σ.M, e))
+    return dot_quadratic(_on_device(d, σ.M), _on_device(d, e)) / 2
+end
 function scalarise(σ::GradedScalarisation{names}, e::GradedEnergy{names}) where {names}
     # Avoid sum(::Tuple; init), which has no working Zygote rule in the tested stack.
     parts = map(scalarise, values(σ.parts), values(e.parts))
@@ -494,6 +505,9 @@ function energy_jacobian(
     u = wrt === :ps ? _flatten(ps) : wrt === :x ? x : wrt === :y ? y :
         throw(ArgumentError("wrt must be :x, :y or :ps; got :$wrt"))
     offs = wrt === :ps ? offset_tree(ps) : nothing
+    if ad === nothing && wrt !== :ps && _device_leaf(u) !== nothing
+        return _device_point_jacobian(_energy_at, u, f, x, a, y, ps, offs, st, Val(wrt); ε)
+    end
     return _jacobian(ad, _energy_at, u, f, x, a, y, ps, offs, st, Val(wrt); ε)
 end
 
@@ -512,6 +526,26 @@ _energy_at(u, f, x, a, y, ps, offs, st, ::Val{:x}) =
     _energy_vector(first(energy(f, u, a, y, ps, st)))
 _energy_at(u, f, x, a, y, ps, offs, st, ::Val{:y}) =
     _energy_vector(first(energy(f, x, a, u, ps, st)))
+
+# Reference point derivatives keep the evaluation context on the device. One download of
+# the input selects the finite-difference steps. Each evaluation receives a device vector.
+function _device_point_jacobian(fun, u, args...; ε)
+    r0 = fun(u, args...)
+    T = float(promote_type(eltype(r0), eltype(u)))
+    J = _zeros_like(u, T, length(r0), length(u))
+    host = _host_values(u)
+    up, um = collect(T, host), collect(T, host)
+    device = _device_leaf(u)
+    for j in eachindex(host)
+        h = T(ε) * (one(T) + abs(host[j]))
+        up[j], um[j] = host[j] + h, host[j] - h
+        rp = _on_device(device, fun(_on_device(device, up), args...))
+        rm = _on_device(device, fun(_on_device(device, um), args...))
+        J[:, j] .= (rp .- rm) ./ (2h)
+        up[j] = um[j] = host[j]
+    end
+    return J
+end
 
 # Also used by implicit layers and graph training. Context arguments are DI Constants.
 function _jacobian(::Nothing, fun, u, args...; ε = 1e-6)
@@ -554,6 +588,32 @@ function _parameter_gradient(ad, fun, ps, args...; ε = 1e-6)
     θ, offs = _flatten(ps), offset_tree(ps)
     isempty(θ) && return _unflatten(θ, offs, ps)
     g = _gradient(ad, _parameter_loss, θ, fun, ps, offs, args...; ε)
+    return _unflatten(g === nothing ? zero(θ) : g, offs, ps)
+end
+
+# The graph drivers' AD calls (I1, `Mycelium/src/passing.md`, "Compilation per structure"). Their
+# contexts hold the graph-wide trees, whose types change with every structure, and ForwardDiff's
+# default tag holds the type of the differentiated closure, so every structure gave a new dual type
+# and compiled the factors' code again. `_graph_ad` gives a backend whose dual type does not
+# depend on the structure (the ForwardDiff extension; the identity otherwise).
+# The guard looks at `fun` as well as `args`: a closure may capture a caller's dual (LP-076).
+_graph_ad(ad, u, args) = ad
+_graph_gradient(ad, fun, u, args...; ε = 1e-6) = _gradient(_graph_ad(ad, u, (fun, args)), fun, u, args...; ε)
+_graph_jacobian(ad, fun, u, args...; ε = 1e-6) = _jacobian(_graph_ad(ad, u, (fun, args)), fun, u, args...; ε)
+# I30, step 2: the graph drivers' boundary. The loss receives a boxed tree
+# (`_Erased`), and the offset tree and the reference tree travel boxed too, so no argument of the
+# differentiated closure has a type that depends on the structure. The callers box their own
+# contexts (`_Erased(st)`); `pin` (I30, step 3) maps the flat coordinates θ before the rebuild, in
+# flat coordinates, with the active positions built once outside AD.
+function _graph_parameter_gradient(ad, fun, ps, args...; ε = 1e-6, pin = nothing)
+    θ, offs = _flatten(ps), offset_tree(ps)
+    isempty(θ) && return _unflatten(θ, offs, ps)
+    offs_box, like_box = _Erased(offs), _Erased(ps)
+    g = if pin === nothing
+        _graph_gradient(ad, θ -> fun(_unflatten_erased(θ, offs_box, like_box), args...), θ; ε)
+    else
+        _graph_gradient(ad, θ -> fun(_unflatten_erased(pin(θ), offs_box, like_box), args...), θ; ε)
+    end
     return _unflatten(g === nothing ? zero(θ) : g, offs, ps)
 end
 
@@ -614,3 +674,9 @@ function gauss_newton_metric(
                          energy_jacobian(f, x, a, y, ps, st; wrt, ε, ad)
     return gauss_newton_metric(σ, J)
 end
+
+Adapt.@adapt_structure GradedEnergy
+Adapt.@adapt_structure WeightedSum
+Adapt.adapt_structure(to, x::SquaredNorm) = SquaredNorm(Adapt.adapt(to, x.M); check = false)
+Adapt.adapt_structure(to, x::SampsonNorm) = SampsonNorm(Val(:checked), x.wrt, Adapt.adapt(to, x.Σ), x.λ)
+Adapt.@adapt_structure GradedScalarisation

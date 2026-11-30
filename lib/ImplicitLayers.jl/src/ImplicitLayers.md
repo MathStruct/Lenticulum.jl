@@ -46,7 +46,8 @@ See [[flow]] for loading, reversibility conditions, CNF augmentation and tests.
 
 Optional AD now uses DifferentiationInterface with a user-supplied ADTypes backend.
 Both DEQ solve polarities have first-order IFT rules for ForwardDiff, Zygote,
-Enzyme and Mooncake, using dense LU by default or opt-in preconditioned Krylov.
+Enzyme and Mooncake, using dense LU by default or opt-in matrix-free GMRES with shared preconditioning
+and true-residual checks through `KrylovIFT`.
 `LimitedBroydenSolver` bounds primal storage. `deq_hvp` and `solve_input_hvp` provide dedicated dense
 second-order adjoints using ForwardDiff residual and loss derivatives.
 Euler/RK4 endpoint AD also supports runtime-activity Enzyme; SciMLSensitivity
@@ -92,6 +93,6 @@ scope and unsupported combinations; `test/lp002_batch_a.jl` supplies the oracles
 
 `test/device_arrays.jl` checks the device subset with scalar indexing disabled:
 both DEQ polarities with three primal solvers and opt-in KrylovIFT, and Euler/RK4
-flows/gradients. CPU defaults are retained. DenseIFT requires backend device LU,
+flows/gradients. Default DEQ guesses follow the observed precision. Device DenseIFT requires backend LU,
 which JLArrays lacks. Hardware GPUs, SciML device sensitivities, device second order
 and Enzyme/Mooncake device rules are untested/unsupported; see [[solve]] and [[flow]].

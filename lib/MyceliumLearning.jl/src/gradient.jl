@@ -77,7 +77,9 @@ point of the hybrid message passing; non-diagonal couplings, `adjoint = :implici
 sampling refuse such nodes. Bethe variable corrections are
 constant with respect to parameters at fixed beliefs. Exact for the default linear
 scalarisations, as the envelope argument is about the summed free energy. Nonlearnable subtrees receive
-zeros. Frozen coordinates receive zeros too. The result has `ps`'s structure.
+zeros. Frozen coordinates receive zeros too. The result has `ps`'s structure. The free energy itself is evaluated
+once at the store's beliefs and must be finite (I27): a model whose free energy is infinite (two
+exact observations of one direction) is refused, as `scalar_free_energy` refuses it.
 **Couplings (LP-021).** At a fixed point the free-energy gradient does not depend on the edges'
 couplings, so without `schedule` a graph whose couplings are diagonal, exact or pathwise gets this
 gradient at the store's beliefs too. A coupling changes the result only in a replay: with
@@ -93,8 +95,11 @@ and outgoing damping. `adjoint=:implicit` instead differentiates a converged syn
 BP fixed point, found from empty messages using `schedule`, `maxsweeps` and `tol`.
 It requires CPU Gaussian/Dirac messages, empty message state and an invertible
 `I-DT`; diagonal/detach rows are constant cuts, and a factor whose edges are all cut is held at
-its fixed belief, as in the diagonal driver (LP-021). Dense is the reference linear solve;
-`:krylov` needs Krylov.jl. Both check their original linear residual. Reference
+its fixed belief, as in the diagonal driver (LP-021). Choose `linear_solver=:dense` (default) for
+the assembled Jacobian or `:gmres` for matrix-free GMRES. The `:krylov` alias for `:gmres` is
+kept for existing callers. Every solver checks the original adjoint
+residual against `linear_tol * max(1, norm(rhs))`. The iterative solvers use `linear_maxiter`
+as their iteration budget. Reference
 differences, ForwardDiff and Zygote are supported. See `graph_adjoint.md` and
 `gradient_couplings.md` for equations, estimator domains, costs and mixed rules.
 """
@@ -113,8 +118,25 @@ function LenticulumCore.free_energy_gradient(s::MessageStore, g::FactorGraph, ps
         return _coupled_gradient(s, g, ps, st; ad, ε, schedule, nsweeps, rng, nsamples,
             damping, adjoint, maxsweeps, tol, linear_solver, linear_tol, linear_maxiter)
     end
-    return _envelope_gradient(s, g, ps, st; ad, ε)
+    gradient = _envelope_gradient(s, g, ps, st; ad, ε)
+    _check_finite_free_energy(s, g, ps, st)            # after the driver's own refusals (I27)
+    return gradient
 end
+
+# I27: at fixed beliefs the gradient reads neither the variable terms (the overlap of exact
+# messages, LP-071) nor a factor's own check of its energy (a `HardConstraintFactor`'s rank on
+# its cavity's support), so a free energy that is infinite would still get a finite gradient.
+# The total is evaluated once at the store, after the gradient, so that the driver's own
+# refusals (an AD backend a factor does not support, before any evaluation) come first; the free
+# energy's own refusals stand, and a value that is not finite is refused here. It costs one
+# forward pass of the free energy. The coupled drivers check what they differentiate instead: the
+# replay its loss, the implicit adjoint the free energy at its converged fixed point (neither reads
+# the beliefs of the store passed in).
+function _check_finite_free_energy(s, g, ps, st)
+    _check_finite(first(LenticulumCore.scalar_free_energy(s, g, ps, st)))
+end
+_check_finite(F) = isfinite(F) ? nothing : throw(ArgumentError(
+    "the free energy at the beliefs the gradient is taken at is $F, so it has no parameter gradient"))
 
 # Which driver a gradient request takes; one rule for `free_energy_gradient` and `parameter_step`.
 # LP-021, option 3: without a replay (no `schedule`) the couplings do not change the free-energy
@@ -167,6 +189,8 @@ to zero if omitted. Pass the returned state on the next step (Momentum/Nesterov)
 Lux state advances once, by evaluating local energies at the look-ahead parameters.
 Frozen coordinates are excluded from state vectors; fully frozen factors have no entry.
 Non-diagonal drivers forward `schedule`, `nsweeps`, `rng`, `nsamples` to the gradient API.
+With `adjoint=:implicit`, the step forwards `linear_solver` (`:dense` or `:gmres`, also accepted as `:krylov`),
+`linear_tol`, and `linear_maxiter` to the same driver as `free_energy_gradient`.
 Score steps return `(ps_new, st_new, optimiser_state_new, estimate)` so uncertainty
 is available to the caller; deterministic steps retain the three-tuple return.
 Coupled steps commit inference and one local-energy state advance from the first
@@ -220,7 +244,21 @@ end
 
 function _replace_coordinates(θ, indices, active)
     positions = Dict(i => k for (k, i) in enumerate(indices))
-    return [haskey(positions, i) ? active[positions[i]] : θ[i] for i in eachindex(θ)]
+    # One element type for both: frozen coordinates are Float64 while the active ones are
+    # ForwardDiff duals, and the comprehension alone gives a `Vector{Real}` (I29).
+    T = promote_type(eltype(θ), eltype(active))
+    return [convert(T, haskey(positions, i) ? active[positions[i]] : θ[i]) for i in eachindex(θ)]
+end
+
+# I30, step 3: the graph-wide pinning in flat coordinates, `θ -> _pin_coordinates_wide(θref, mask, θ)`
+# applied at the boundary of `_graph_parameter_gradient`. The mask is precomputed outside AD, so no
+# `Dict` per evaluation. One element type for the whole vector, `promote_type(eltype(θref), eltype(θ))`,
+# so a frozen coordinate under ForwardDiff is a dual with zero partials, as the per-key pinning
+# gave, and the vector is never a `Vector{Real}` (a plain `ifelse.(mask, θ, θref)` gave `Float64`
+# frozen leaves and a `Vector{Real}`; `scratch/i30/flat-mask-probe.jl`).
+function _pin_coordinates_wide(θref, mask, θ)
+    T = promote_type(eltype(θref), eltype(θ))
+    return ifelse.(mask, convert.(T, θ), convert.(T, θref))
 end
 
 # The nodes that warrant the warning, by name: unfrozen, learnable `learns_unnormalised` factors

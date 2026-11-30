@@ -48,7 +48,7 @@ parameters, so that the factor is a normalised conditional density of `y`, as fo
 
 See `switching.md` for the messages, the free energy and what is not done.
 """
-struct SwitchingConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B} <:
+struct SwitchingConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B,C} <:
        LenticulumCore.AbstractLenticulumFactor
     dims::NamedTuple{names,D}
     K::Int
@@ -58,7 +58,7 @@ struct SwitchingConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B} <:
     init_coeff::W
     init_offsets::B
     output::Union{Symbol,Nothing}
-    output_coeff::Union{Matrix{Float64},Nothing}
+    output_coeff::C
 end
 
 function SwitchingConstraintFactor(
@@ -81,15 +81,16 @@ function SwitchingConstraintFactor(
     Q = _as_cov(noise, m)
     size(Q) == (m, m) || throw(ArgumentError("noise covariance must have size ($m, $m), matching the residual dimension"))
     LenticulumCore._nearly_symmetric(Q) || throw(ArgumentError("noise covariance must be symmetric"))
-    Q = Matrix(LenticulumCore._symmetric_part(Q))
-    isposdef(Symmetric(Q)) || throw(ArgumentError("noise covariance Q must be positive definite"))
-    return SwitchingConstraintFactor(dims, K, m, switch, Q, init_coeff, init_offsets, output, _output_coeff(dims, m, output, output_coeff))
+    Q = _matrix(LenticulumCore._symmetric_part(Q))
+    (_device_leaf(Q) === nothing ? isposdef(Symmetric(Q)) : LenticulumCore._precision_isproper(Q)) || throw(ArgumentError("noise covariance Q must be positive definite"))
+    C = output === nothing ? nothing : _output_coeff(dims, m, output, output_coeff, _output_eltype(output_coeff, Q))
+    return SwitchingConstraintFactor(dims, K, m, switch, Q, init_coeff, init_offsets, output, C)
 end
 
 LuxCore.initialparameters(rng::AbstractRNG, f::SwitchingConstraintFactor) = (
     A = NamedTuple{_learned(f)}(map(n -> f.init_coeff(rng, f.m, f.dims[n]), _learned(f))),
     b = f.init_offsets(rng, f.m, f.K),
-    logw = zeros(f.K),
+    logw = zeros(eltype(f.Q), f.K),
 )
 LuxCore.initialstates(::AbstractRNG, ::SwitchingConstraintFactor) = NamedTuple()
 LuxCore.parameterlength(f::SwitchingConstraintFactor) = f.m * sum(f.dims[n] for n in _learned(f); init = 0) + f.m * f.K + f.K
@@ -137,24 +138,28 @@ LenticulumCore.scalarisation(::SwitchingConstraintFactor) = LenticulumCore.Grade
     negentropy = LenticulumCore.IdentityScalarisation(),
 ))
 
-_logweights(ps) = (l = float.(ps.logw); l .- _logsumexp(l))
+# The normalised log-weights in the working type of the call: the floating promotion of the
+# parameters and the given inputs, so an integer `logw` does not widen a Float32 call to Float64
+# (LP-094 finding 5). Float64 when nothing numeric is given.
+_logweights(ps, inputs::Vararg{Any,N}) where {N} =
+    (l = _at_eltype(_compute_eltype(Float64, ps, inputs...), ps.logw); l .- _logsumexp(l))
 
 function _outcome(f::SwitchingConstraintFactor, v)
-    k = only(_vec(v))
+    k = _only_entry(_vec(v))
     isinteger(k) && 1 <= k <= f.K || throw(ArgumentError("an observed outcome must be an index in 1:$(f.K); got $v"))
     return Int(k)
 end
 
 # log P(k) carried by an incoming outcome belief; `nothing` (latent, or no message) is flat.
-_switch_logp(::Nothing, K) = zeros(K)
-_switch_logp(::LenticulumCore.TrivialBelief, K) = zeros(K)
-_switch_logp(b::LenticulumCore.CategoricalBelief, K) =
+_switch_logp(::Nothing, K, T = nothing) = zeros(Bool, K)
+_switch_logp(::LenticulumCore.TrivialBelief, K, T = nothing) = zeros(Bool, K)
+_switch_logp(b::LenticulumCore.CategoricalBelief, K, T = nothing) =
     (length(b.logp) == K || throw(DimensionMismatch("outcome belief has $(length(b.logp)) states, the factor $K"));
      copy(Mycelium._check_positional(b, K, "SwitchingConstraintFactor").logp))
-function _switch_logp(b::LenticulumCore.DiracBelief, K)
+function _switch_logp(b::LenticulumCore.DiracBelief, K, ::Type{T}) where {T}
     k = b.value
     k isa Integer && 1 <= k <= K || throw(ArgumentError("an observed outcome must be an index in 1:$K; got $k"))
-    return [i == k ? 0.0 : -Inf for i in 1:K]
+    return [i == k ? zero(T) : T(-Inf) for i in 1:K]
 end
 
 """
@@ -165,7 +170,7 @@ end
 function residual(f::SwitchingConstraintFactor{names}, vals::NamedTuple, ps) where {names}
     haskey(vals, f.switch) || throw(ArgumentError("residual needs the outcome :$(f.switch)"))
     k = _outcome(f, vals[f.switch])
-    r = -float.(ps.b[:, k])
+    r = -convert.(_compute_eltype(float(eltype(ps.b)), ps, vals), ps.b[:, k])
     for n in names
         haskey(vals, n) || throw(ArgumentError(
             "residual needs a value for every channel; :$n is missing (have $(keys(vals)))"))
@@ -179,8 +184,9 @@ function LenticulumCore.energy(f::SwitchingConstraintFactor, x, a, y, ps, st)
     vals = _channel_values(x, y)
     r = residual(f, vals, ps)
     k = _outcome(f, vals[f.switch])
-    C = _chol(f.Q, "Q")
-    e = LinearAlgebra.dot(r, C \ r) / 2 + logdet(C) / 2 + f.m * log(2π) / 2 - _logweights(ps)[k]
+    Q = _covariance_at(f.Q, ps, r)
+    C = _chol(Q, "Q")
+    e = LinearAlgebra.dot(r, C \ r) / 2 + logdet(C) / 2 + f.m * LenticulumCore._log2π(eltype(Q)) / 2 - _entry(_logweights(ps, r), k)
     return e, st
 end
 LenticulumCore.pointwise_energyspace(::SwitchingConstraintFactor) = LenticulumCore.ScalarEnergySpace()
@@ -251,21 +257,23 @@ Mycelium.factor_message(f::SwitchingConstraintFactor, target::Symbol, polarity, 
 function _switch_message(f::SwitchingConstraintFactor{names}, target::Symbol, inputs, ps, st) where {names}
     target in _allnames(f) || throw(ArgumentError(
         "channel :$target is not a channel of this SwitchingConstraintFactor (has $(_allnames(f)))"))
-    lw = _logweights(ps)
-    lpk = target === f.switch ? nothing : _switch_logp(_get(inputs, f.switch), f.K)
-    parts = [(n, _split_moments(_get(inputs, n), f.dims[n])) for n in names if n !== target]
-    s, R, G = _accumulate(_coeffs(f, ps), f.Q, parts)
+    Q = _covariance_at(f.Q, ps, inputs)
+    device = _device_leaf(Q)
+    lw = _on_device(device, _logweights(ps, inputs))
+    lpk = target === f.switch ? nothing : _switch_logp(_get(inputs, f.switch), f.K, eltype(Q))
+    parts = [(n, _split_moments(_get(inputs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    s, R, G = _accumulate(_coeffs(f, ps), Q, parts)
     T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
-    Z = T * (ps.b .- s)                                        # column k is T d_k
+    Z = T * (_on_device(device, ps.b) .- s)                                        # column k is T d_k
     quad = vec(sum(abs2, Z; dims = 1))
     if target === f.switch
         l = lw .- quad ./ 2
         return (LenticulumCore.CategoricalBelief(Val(:log), l .- _logsumexp(l), nothing), st)
     end
-    l = lpk .+ lw .- quad ./ 2
-    ks = [k for k in 1:f.K if l[k] > -Inf]
+    l = _on_device(device, lpk) .+ lw .- quad ./ 2
+    ks = [k for k in 1:f.K if _entry(l, k) > -Inf]
     isempty(ks) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
-    At = _coeffs(f, ps)[target]
+    At = _on_device(device, _coeffs(f, ps)[target])
     Ta = T * At
     rt = _projected_rank(Ta, Li * At)
     rt == 0 && return (LenticulumCore.TrivialBelief(), st)
@@ -278,7 +286,7 @@ function _switch_message(f::SwitchingConstraintFactor{names}, target::Symbol, in
     lk = l[ks]
     if proper                                                  # normalised components: move ½ηᵀΛ⁻¹η into the weight
         CΛ = _chol(Λ, "AₜᵀR⁻¹Aₜ")
-        lk = lk .+ [LinearAlgebra.dot(c.η, CΛ \ c.η) / 2 for c in comps]
+        lk = lk .+ _on_device(device, [LinearAlgebra.dot(c.η, CΛ \ c.η) / 2 for c in comps])
     end
     return (LenticulumCore.MixtureBelief(Val(:log), comps, lk .- _logsumexp(lk)), st)
 end
@@ -303,16 +311,17 @@ A rank-deficient precision is declared improper, as in `factor_message`.
 function Mycelium.mean_field_message(f::SwitchingConstraintFactor{names}, target::Symbol, polarity, beliefs, ps, st) where {names}
     target in _allnames(f) || throw(ArgumentError(
         "channel :$target is not a channel of this SwitchingConstraintFactor (has $(_allnames(f)))"))
-    lw = _logweights(ps)
-    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n])) for n in names if n !== target]
-    sbar, _, G = _accumulate(_coeffs(f, ps), f.Q, parts)
-    T, Li = _residual_metric(f.Q, G, "Q")
+    Q = _covariance_at(f.Q, ps, beliefs)
+    lw = _logweights(ps, beliefs)
+    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    sbar, _, G = _accumulate(_coeffs(f, ps), Q, parts)
+    T, Li = _residual_metric(Q, G, "Q")
     if target === f.switch
         l = lw .- vec(sum(abs2, T * (ps.b .- sbar); dims = 1)) ./ 2
         return (LenticulumCore.CategoricalBelief(Val(:log), l .- _logsumexp(l), nothing), st)
     end
     kb = _get(beliefs, f.switch)
-    q = kb === nothing || kb isa LenticulumCore.TrivialBelief ? exp.(lw) : exp.(_switch_logp(kb, f.K))
+    q = kb === nothing || kb isa LenticulumCore.TrivialBelief ? exp.(lw) : exp.(_switch_logp(kb, f.K, eltype(Q)))
     At = _coeffs(f, ps)[target]
     Ta = T * At
     rt = _projected_rank(Ta, Li * At)
@@ -329,46 +338,40 @@ end
 The factor's own belief ``b_c(x, k) \\propto f(x, k)\\, \\mu_k(k) \\prod_i \\mu_i(x_i)``, summarised:
 the outcome posterior `q`, the per-outcome residual means ``\\bar r_k`` (columns), the residual
 covariance (one for all outcomes) and the entropy ``H(x \\mid k)`` (also one for all outcomes).
-Dirac channels are substituted out, as in [`residual_statistics`](@ref). A Gaussian-mixture
-message is collapsed to its moments first.
+Dirac channels, and the hard directions of extended-Gaussian messages, are substituted out, as in
+[`residual_statistics`](@ref); ``H(x \\mid k)`` is then relative to Lebesgue measure on the belief's
+support. A Gaussian-mixture message is collapsed to its moments first.
 """
 function switch_statistics(f::SwitchingConstraintFactor{names}, msgs, ps) where {names}
-    shift = zeros(f.m)
-    free = _free_channels(names, msgs)
-    for n in names
-        b = _get(msgs, n)
-        b isa LenticulumCore.DiracBelief && (shift = shift .+ _coeffs(f, ps)[n] * _vec(b.value))
-    end
-    Ceff = ps.b .- shift                                       # column k: c_k = b_k − Σ_Dirac A_j v_j
-    CQ = _chol(f.Q, "Q")
+    # Points and hard directions substituted out (`_reduced_relation`, P2): the residual is
+    # G s − c_k over the coordinates s left, c_k = b_k − Σ_Dirac A_j v_j − Σ_hard A_j x0_j.
+    G, shift, canon = _reduced_relation(_coeffs(f, ps), _zeros_like(ps.b, eltype(ps.b), f.m), msgs, f.dims, names)
+    Ceff = ps.b .+ shift                                       # shift = −Σ A_j x0_j
+    Q = _covariance_at(f.Q, ps, msgs)
+    CQ = _chol(Q, "Q")
     QiC = CQ \ Ceff
-    logZ = [-LinearAlgebra.dot(Ceff[:, k], QiC[:, k]) / 2 for k in 1:f.K]
-    if isempty(free)
-        rbar, Cr, Hx = -Ceff, zeros(f.m, f.m), 0.0
+    device = _device_leaf(Q)
+    logZ = _on_device(device, [-LinearAlgebra.dot(Ceff[:, k], QiC[:, k]) / 2 for k in 1:f.K])
+    if size(G, 2) == 0
+        rbar, Cr, Hx = -Ceff, _zeros_like(Ceff, eltype(Ceff), f.m, f.m), false
     else
-        G = reduce(hcat, (_coeffs(f, ps)[n] for n in free))
-        canon = [_canon(_collapse(_get(msgs, n)), f.dims[n]) for n in free]
         Λ = G' * (CQ \ G) + _blockdiag(map(last, canon))
         CΛ = _chol(Λ, "factor belief precision")
         etas = G' * QiC .+ reduce(vcat, map(first, canon))    # column k: η_k
         M = CΛ \ etas
-        logZ = logZ .+ [LinearAlgebra.dot(etas[:, k], M[:, k]) / 2 for k in 1:f.K]
+        logZ = logZ .+ _on_device(device, [LinearAlgebra.dot(etas[:, k], M[:, k]) / 2 for k in 1:f.K])
         rbar = G * M .- Ceff
         Cr = G * (CΛ \ G')
-        Hx = Mycelium.variable_entropy(GaussianBelief(zeros(size(Λ, 1)), Λ))
+        Hx = Mycelium.variable_entropy(GaussianBelief(_zeros_like(Λ, eltype(Λ), size(Λ, 1)), Λ))
     end
-    lp = _switch_logp(_get(msgs, f.switch), f.K)
+    lp = _switch_logp(_get(msgs, f.switch), f.K, eltype(Q))
     all(==(-Inf), lp) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
-    l = lp .+ _logweights(ps) .+ logZ
+    l = _on_device(device, lp) .+ _on_device(device, _logweights(ps, msgs)) .+ logZ
     q = exp.(l .- _logsumexp(l))
     return q, rbar, Cr, Hx
 end
 
-# The channels whose message is not a point: structure, not values (non-differentiable, so that
-# Zygote does not meet a `push!`, P23).
-_free_channels(names, msgs) = Symbol[n for n in names if !(_get(msgs, n) isa LenticulumCore.DiracBelief)]
-
-_collapse(b::LenticulumCore.MixtureBelief{<:GaussianBelief}) = moment_match(b)
+_collapse(b::LenticulumCore.MixtureBelief{<:Union{GaussianBelief,LenticulumCore.ExtendedGaussian}}) = moment_match(b)
 _collapse(b) = b
 
 Mycelium.uses_cavity(::SwitchingConstraintFactor) = true
@@ -406,13 +409,14 @@ end
 # 0·log w_k = 0 when w_k = 0). Σ q_k = 1, so the trace term is outside the sum.
 function _switch_free_energy(f::SwitchingConstraintFactor, q, rbar, Cr, Hx, ps)
     all(isfinite, q) || throw(ArgumentError("the outcome posterior is not finite: $q"))
-    CQ = _chol(f.Q, "Q")
-    lw = _logweights(ps)
+    Q = _covariance_at(f.Q, ps, q, rbar, Cr, Hx)
+    CQ = _chol(Q, "Q")
+    lw = _logweights(ps, q, rbar, Cr, Hx)
     Qr = CQ \ rbar
-    ks = [k for k in 1:f.K if q[k] > 0]
-    fit = (tr(CQ \ Cr) + sum(q[k] * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
-    complexity = (f.m * log(2π) + logdet(CQ)) / 2 - sum(q[k] * lw[k] for k in ks)
-    Hq = -sum(q[k] * log(q[k]) for k in ks)
+    ks = [k for k in 1:f.K if _entry(q, k) > 0]
+    fit = (tr(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
+    complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 - sum(_entry(q, k) * _entry(lw, k) for k in ks)
+    Hq = -sum(_entry(q, k) * log(_entry(q, k)) for k in ks)
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -Hq - Hx))
 end
 
@@ -427,7 +431,8 @@ does not. Agrees with `local_free_energy` at the belief it was evaluated at (LP-
 """
 function Mycelium.factor_belief(f::SwitchingConstraintFactor, msgs, ps, st)
     q, _, _, _ = switch_statistics(f, msgs, ps)
-    return _affine_gaussian_belief(_coeffs(f, ps), -float.(ps.b), _spd_inv(f.Q, "Q"), msgs, f.dims; q)
+    Q = _covariance_at(f.Q, ps, msgs)
+    return _affine_gaussian_belief(_coeffs(f, ps), -_offset_at(ps.b, Q), _spd_inv(Q, "Q"), msgs, f.dims; q)
 end
 function Mycelium.belief_free_energy(f::SwitchingConstraintFactor, b::FrozenGaussianBelief, ps, st)
     rbar, Cr = _frozen_residual(_coeffs(f, ps), -ps.b, b)
@@ -452,7 +457,8 @@ function _switch_product_belief(f::SwitchingConstraintFactor{names}, marginals) 
     kb isa Union{LenticulumCore.CategoricalBelief,LenticulumCore.DiracBelief} || throw(ArgumentError(
         "a MeanField() switching node's energy needs a categorical or point marginal on the outcome \
          :$(f.switch), got $(nameof(typeof(kb)))"))
-    lp = _switch_logp(kb, f.K)
+    T = _compute_eltype(eltype(f.Q), marginals)
+    lp = _switch_logp(kb, f.K, T)
     q = exp.(lp .- _logsumexp(lp))
     return _product_belief(names, f.dims, marginals; K = f.K, q)
 end
@@ -465,7 +471,7 @@ end
 
 function LenticulumCore.entropy(f::SwitchingConstraintFactor, π, y::NamedTuple, ps, st)
     F, st = LenticulumCore.free_energy(f, π, y, ps, st)
-    return LenticulumCore.GradedEnergy((fit = 0.0, complexity = 0.0, negentropy = -F[:negentropy])), st
+    return LenticulumCore.GradedEnergy((fit = false, complexity = false, negentropy = _negentropy(F[:negentropy]))), st
 end
 
 # --- Mixture inputs expanded (MixtureReduction nodes, Extending Mycelium §4) -------------------
@@ -493,28 +499,31 @@ inputs the message is `factor_message`'s.
 function Mycelium.mixture_message(f::SwitchingConstraintFactor{names}, target::Symbol, polarity, inputs, prior, ps, st) where {names}
     target in _allnames(f) || throw(ArgumentError(
         "channel :$target is not a channel of this SwitchingConstraintFactor (has $(_allnames(f)))"))
-    lw = _logweights(ps)
+    lw = _logweights(ps, inputs)
     to_switch = target === f.switch
-    lpk = to_switch ? zeros(f.K) : _switch_logp(_get(inputs, f.switch), f.K)
+    Q = _covariance_at(f.Q, ps, inputs)                    # not f.Q: LP-091, the session's finding
+    lpk = to_switch ? zeros(eltype(ps.logw), f.K) : _switch_logp(_get(inputs, f.switch), f.K, eltype(Q))
     others = [n for n in names if n !== target]
-    return _expanded_message(_coeffs(f, ps), f.Q, float.(ps.b), lw, lpk, f.dims, others, target, inputs, to_switch), st
+    return _expanded_message(_coeffs(f, ps), Q, _offset_at(ps.b, Q), lw, lpk, f.dims, others, target, inputs, to_switch), st
 end
 
 function Mycelium.mixture_message(f::LinearConstraintFactor{names}, target::Symbol, polarity, inputs, prior, ps, st) where {names}
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     others = [n for n in names if n !== target]
-    c = float.(ps.c)
-    return _expanded_message(_coeffs(f, ps), f.Q, reshape(c, length(c), 1), [0.0], [0.0], f.dims, others, target, inputs, false), st
+    Q = _covariance_at(f.Q, ps, inputs)
+    c = _offset_at(ps.c, Q)
+    return _expanded_message(_coeffs(f, ps), Q, reshape(c, length(c), 1), zeros(Bool, 1), zeros(Bool, 1), f.dims, others, target, inputs, false), st
 end
 
 # An input as the expansion reads it: a list of (log weight, (mean, cov, flat basis)).
-function _expansion_options(b, n, dim)
-    b isa LenticulumCore.MixtureBelief || return [(0.0, _split_moments(b, dim))]
+function _expansion_options(b, n, dim, T)
+    b isa LenticulumCore.MixtureBelief || return [(false, _split_moments(b, dim, T))]
     all(c -> c isa GaussianBelief && isproper(c), b.components) || throw(ArgumentError(
         "a MixtureReduction() node expands mixture inputs into proper Gaussian components; the input on :$n \
          has a component that is not one"))
-    return [(b.logw[j], (belief_mean(c), belief_cov(c), nothing)) for (j, c) in enumerate(b.components)]
+    logw = LenticulumCore._host_values(b.logw)
+    return [(logw[j], (belief_mean(c), belief_cov(c), nothing)) for (j, c) in enumerate(b.components)]
 end
 
 # The residual metric of `_residual_metric` and the log normaliser it implies, up to a constant
@@ -522,7 +531,7 @@ end
 # of GᵀR⁻¹G (the finite part of log det(R + τGΣ₀Gᵀ) as τ → ∞; `switching.md` §9).
 function _residual_metric_logdet(R, G, what)
     C = _chol(R, what)
-    Li = inv(C.L)
+    Li = _triangular_inverse(C)
     ld = logdet(C)
     isempty(G) && return Li, Li, ld
     W, lpd = _range_complement(Li * reduce(hcat, G))
@@ -531,12 +540,14 @@ end
 
 function _expanded_message(A, Q, B, lw, lpk, dims, others, target, inputs, to_switch::Bool)
     K = size(B, 2)
-    options = [_expansion_options(_get(inputs, n), n, dims[n]) for n in others]
-    lks = Vector{Float64}[]                    # to the outcome: one vector over k per combination
-    comps, logws = GaussianBelief[], Float64[]
+    device = _device_leaf(Q)
+    lw, lpk = _on_device(device, lw), _on_device(device, lpk)
+    options = [_expansion_options(_get(inputs, n), n, dims[n], eltype(Q)) for n in others]
+    lks = device === nothing ? Vector[] : AbstractVector[]  # to the outcome: one vector over k per combination
+    comps, logws = GaussianBelief[], Real[]
     nt = to_switch ? 0 : dims[target]
     for combo in Iterators.product(options...)
-        lc = sum(first, combo; init = 0.0)
+        lc = sum(first, combo; init = false)
         s, R, G = _accumulate(A, Q, [(n, last(o)) for (n, o) in zip(others, combo)])
         T, Li, ld = _residual_metric_logdet(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
         Z = T * (B .- s)
@@ -550,30 +561,32 @@ function _expanded_message(A, Q, B, lw, lpk, dims, others, target, inputs, to_sw
         if rt == 0                              # flat in the target: one flat component, the outcomes summed
             any(>(-Inf), l) || continue         # no possible outcome: as `factor_message`, refused below
             lf = _logsumexp(l)
-            push!(comps, GaussianBelief(zeros(nt), zeros(nt, nt), true)); push!(logws, lf)
+            push!(comps, GaussianBelief(_zeros_like(At, eltype(At), nt), _zeros_like(At, eltype(At), nt, nt), true)); push!(logws, lf)
             continue
         end
         proper = rt == nt
         Λ = Ta' * Ta
         CΛ = proper ? _chol(Λ, "AₜᵀR⁻¹Aₜ") : nothing
+        logweights = LenticulumCore._host_values(l)
         for k in 1:K
-            l[k] == -Inf && continue
+            logweights[k] == -Inf && continue
             η = Ta' * Z[:, k]
             # A proper component is normalised: its mass ∫exp(ηᵀx − xᵀΛx/2) moves into the weight.
-            lk = proper ? l[k] + LinearAlgebra.dot(η, CΛ \ η) / 2 - logdet(CΛ) / 2 + nt * log(2π) / 2 : l[k]
+            lk = proper ? logweights[k] + LinearAlgebra.dot(η, CΛ \ η) / 2 - logdet(CΛ) / 2 + nt * LenticulumCore._log2π(eltype(Q)) / 2 : logweights[k]
             push!(comps, GaussianBelief(η, Λ, !proper)); push!(logws, lk)
         end
     end
     if to_switch
         L = reduce(hcat, lks)
-        lk = [any(>(-Inf), view(L, k, :)) ? _logsumexp(L[k, :]) : -Inf for k in 1:K]   # an outcome of weight 0: −Inf, not NaN
+        lk = _on_device(device, [any(>(-Inf), L[k, :]) ? _logsumexp(L[k, :]) : eltype(L)(-Inf) for k in 1:K])   # an outcome of weight 0: −Inf, not NaN
         all(==(-Inf), lk) && throw(ArgumentError("every outcome has zero probability"))
         return LenticulumCore.CategoricalBelief(Val(:log), lk .- _logsumexp(lk), nothing)
     end
     isempty(comps) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
     all(c -> all(iszero, c.Λ), comps) && return LenticulumCore.TrivialBelief()
     length(comps) == 1 && return only(comps)
-    return LenticulumCore.MixtureBelief(Val(:log), comps, logws .- _logsumexp(logws))
+    weights = mapreduce(typeof, promote_type, logws).(logws)
+    return LenticulumCore.MixtureBelief(Val(:log), comps, _on_device(device, weights .- _logsumexp(weights)))
 end
 
 # --- Message blocks (a plate of tied switching factors, L-ADR-0010) ---------------------
@@ -595,20 +608,22 @@ function Mycelium.factor_messages(fs::AbstractVector{<:SwitchingConstraintFactor
         out = _switch_mixture_block(f, target, inputs, n, ps)
         out === nothing || return out, st
     end
-    parts = target === f.switch ? map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n)), names) : nothing
+    Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
+    parts = target === f.switch ? _parts_on_device(_device_leaf(Q), map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), names)) : nothing
     if parts === nothing || any(p -> p[2] === nothing, parts) || !_same_switching(fs)
         cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
-    _, R, G = _accumulate(_coeffs(fs[1], ps), f.Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
+    _, R, G = _accumulate(_coeffs(fs[1], ps), Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
     T, _ = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
     # s_i = Σₙ Aₙ mₙ,ᵢ as columns, then ‖T b_k − T s_i‖² for every (k, i)
-    S = foldl((acc, (ch, (M, _, _))) -> acc .+ _coeffs(fs[1], ps)[ch] * M, parts; init = zeros(f.m, n))
-    TB, TS = T * float.(ps.b), T * S
-    lw = _logweights(ps)
-    L = zeros(f.K, n)
+    S = foldl((acc, (ch, (M, _, _))) -> acc .+ _coeffs(fs[1], ps)[ch] * M, parts; init = _zeros_like(ps.b, eltype(ps.b), f.m, n))
+    TB, TS = T * _offset_at(ps.b, Q), T * S
+    lw = _logweights(ps, Q)
+    L = _zeros_like(TB, promote_type(eltype(TB), eltype(TS), eltype(lw)), f.K, n)
+    lwh = LenticulumCore._host_values(lw)
     for k in 1:f.K                          # the difference first: no cancellation of ‖Tb‖² against ‖Ts‖²
-        L[k, :] .= lw[k] .- vec(sum(abs2, TS .- TB[:, k]; dims = 1)) ./ 2
+        L[k, :] .= lwh[k] .- vec(sum(abs2, TS .- TB[:, k]; dims = 1)) ./ 2
     end
     m = maximum(L; dims = 1)
     L = L .- m
@@ -624,8 +639,8 @@ matrices, the free channels' joint means per outcome and replica (`M[:, k, i]`),
 the columns of `q`. Built from message blocks whose Gaussian inputs share one precision; the
 batched counterpart of the `FrozenGaussianBelief` that `factor_belief` returns.
 """
-struct FrozenSwitchingBeliefs{A<:AbstractArray,S<:AbstractMatrix,H<:Real,Q<:AbstractMatrix}
-    points::Vector{Pair{Symbol,Matrix{Float64}}}
+struct FrozenSwitchingBeliefs{P,A<:AbstractArray,S<:AbstractMatrix,H<:Real,Q<:AbstractMatrix}
+    points::P
     free::Vector{Symbol}
     M::A
     Σ::S
@@ -635,15 +650,22 @@ end
 
 _same_switching(fs) = (f = first(fs); all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims && h.K == f.K && h.switch === f.switch), fs))
 
+# Absent channels give host placeholders (`_block_parts` of a trivial block); on a device they move
+# to the factor's storage, so a broadcast never mixes host and device arrays (Q20, found on CUDA).
+_parts_on_device(::Nothing, parts) = parts
+_parts_on_device(device, parts) = map(parts) do (c, p)
+    (c, p === nothing ? nothing : map(x -> x === nothing ? nothing : _on_device(device, x), p))
+end
+
 # log P(k) of every replica from the outcome's block: flat without a message, or a categorical block.
-_switch_logp_block(::Union{Nothing,Mycelium.TrivialBlock}, K, n) = zeros(K, n)
-_switch_logp_block(b::Mycelium.CategoricalBlock, K, n) = size(b.logp, 1) == K ? Matrix{Float64}(b.logp) : nothing
+_switch_logp_block(::Union{Nothing,Mycelium.TrivialBlock}, K, n) = zeros(Bool, K, n)
+_switch_logp_block(b::Mycelium.CategoricalBlock, K, n) = size(b.logp, 1) == K ? _matrix(b.logp) : nothing
 _switch_logp_block(b, K, n) = nothing
 
 # R0[:, k, i] = Σ_points Aₙ xₙ,ᵢ − b_k, the residual with the free channels at zero.
 function _switch_offsets(A, B, points, n)
     # no `foldl` with `init`: Zygote's pullback fails on an empty list of point channels
-    S = isempty(points) ? zeros(eltype(B), size(B, 1), n) : reduce(+, [A[c] * X for (c, X) in points])
+    S = isempty(points) ? _zeros_like(B, eltype(B), size(B, 1), n) : reduce(+, [A[c] * X for (c, X) in points])
     return reshape(S, size(S, 1), 1, n) .- reshape(B, size(B, 1), size(B, 2), 1)
 end
 
@@ -664,29 +686,31 @@ function Mycelium.factor_beliefs(fs::AbstractVector{<:SwitchingConstraintFactor{
     _same_switching(fs) || return nothing
     lp = _switch_logp_block(_get(msgs, f.switch), f.K, n)
     lp === nothing && return nothing
-    points, free = Pair{Symbol,Matrix{Float64}}[], Symbol[]
+    Q = _covariance_at(f.Q, ps, map(_block_numbers, msgs))
+    points = _device_leaf(Q) === nothing ? Pair{Symbol,Matrix}[] : Pair{Symbol,AbstractMatrix}[]
+    free = Symbol[]
     for c in names
         b = _get(msgs, c)
         if b isa Mycelium.PointBlock
-            push!(points, c => Matrix{Float64}(b.X))
+            push!(points, c => _matrix(b.X))
         elseif b === nothing || b isa Mycelium.TrivialBlock || (b isa Mycelium.GaussianBlock && b.Λ isa AbstractMatrix)
             push!(free, c)
         else
             return nothing
         end
     end
-    CQ = _chol(f.Q, "Q")
-    R0 = _switch_offsets(_coeffs(fs[1], ps), float.(ps.b), points, n)           # m × K × n
+    CQ = _chol(Q, "Q")
+    R0 = _switch_offsets(_coeffs(fs[1], ps), _offset_at(ps.b, Q), points, n)           # m × K × n
     C = reshape(-R0, f.m, f.K * n)                                 # c_{k,i} = b_k − Σ_points Aₙxₙ,ᵢ
     QiC = CQ \ C
     logZ = -vec(sum(C .* QiC; dims = 1)) ./ 2
     if isempty(free)
-        M, Σ, H = zeros(0, f.K, n), zeros(0, 0), 0.0
+        M, Σ, H = _zeros_like(C, eltype(C), 0, f.K, n), _zeros_like(C, eltype(C), 0, 0), false
     else
         G = reduce(hcat, (_coeffs(fs[1], ps)[c] for c in free))
         canon = map(free) do c
             b = _get(msgs, c)
-            b isa Mycelium.GaussianBlock ? (Matrix{Float64}(b.η), b.Λ) : (zeros(f.dims[c], n), zeros(f.dims[c], f.dims[c]))
+            b isa Mycelium.GaussianBlock ? (_matrix(b.η), b.Λ) : (_zeros_like(C, eltype(C), f.dims[c], n), _zeros_like(C, eltype(C), f.dims[c], f.dims[c]))
         end
         Λ = G' * (CQ \ G) + _blockdiag(map(last, canon))
         CΛ = _chol(Λ, "factor belief precision")
@@ -694,10 +718,10 @@ function Mycelium.factor_beliefs(fs::AbstractVector{<:SwitchingConstraintFactor{
         η = G' * QiC .+ repeat(Ecanon; inner = (1, f.K))           # column (k, i): η_{k,i}
         Mf = CΛ \ η
         logZ = logZ .+ vec(sum(η .* Mf; dims = 1)) ./ 2
-        M, Σ = reshape(Mf, size(Λ, 1), f.K, n), Matrix(inv(CΛ))
-        H = Mycelium.variable_entropy(GaussianBelief(zeros(size(Λ, 1)), Λ))
+        M, Σ = reshape(Mf, size(Λ, 1), f.K, n), _matrix(inv(CΛ))
+        H = Mycelium.variable_entropy(GaussianBelief(_zeros_like(Λ, eltype(Λ), size(Λ, 1)), Λ))
     end
-    L = lp .+ _logweights(ps) .+ reshape(logZ, f.K, n)
+    L = _on_device(_device_leaf(Q), lp) .+ _on_device(_device_leaf(Q), _logweights(ps, Q)) .+ reshape(logZ, f.K, n)
     all(i -> any(>(-Inf), view(L, :, i)), 1:n) ||
         throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
     L = L .- maximum(L; dims = 1)
@@ -709,19 +733,23 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:SwitchingConstraintF
     f, n = first(fs), size(b.q, 2)
     R = _switch_offsets(_coeffs(fs[1], ps), ps.b, b.points, n)                   # m × K × n at the current parameters
     if isempty(b.free)
-        Cr = zeros(eltype(R), f.m, f.m)
+        Cr = _zeros_like(R, eltype(R), f.m, f.m)
     else
         G = reduce(hcat, (_coeffs(fs[1], ps)[c] for c in b.free))
         R = R .+ reshape(G * reshape(b.M, size(b.M, 1), :), f.m, f.K, n)
         Cr = G * b.Σ * G'
     end
-    CQ = _chol(f.Q, "Q")
+    Q = _covariance_at(f.Q, ps, R, Cr, b.q, b.H)
+    CQ = _chol(Q, "Q")
     Rf = reshape(R, f.m, :)
     quad = reshape(vec(sum(Rf .* (CQ \ Rf); dims = 1)), f.K, n)     # rₖᵢᵀQ⁻¹rₖᵢ
-    lw = _logweights(ps)
+    lw = _logweights(ps, Q)
     fit = (tr(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
-    complexity = (f.m * log(2π) + logdet(CQ)) / 2 .- vec(sum(b.q .* ifelse.(b.q .> 0, lw, 0.0); dims = 1))
-    Hq = -vec(sum(ifelse.(b.q .> 0, b.q .* log.(max.(b.q, floatmin(Float64))), 0.0); dims = 1))
+    complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 .- vec(sum(b.q .* ifelse.(b.q .> 0, lw, zero(eltype(lw))); dims = 1))
+    T = eltype(b.q)
+    floor = convert(T, floatmin(typeof(LenticulumCore.stop_gradient(zero(T)))))
+    Hq = -vec(sum(ifelse.(b.q .> 0, b.q .* log.(max.(b.q, floor)), zero(T)); dims = 1))
+    fit, complexity, Hq = map(LenticulumCore._host_values, (fit, complexity, Hq))
     return [LenticulumCore.GradedEnergy((fit = fit[i], complexity = complexity[i], negentropy = -Hq[i] - b.H)) for i in 1:n], st
 end
 
@@ -743,18 +771,21 @@ function _switch_mixture_block(f::SwitchingConstraintFactor{names}, target, inpu
     lpk = _switch_logp_block(_get(inputs, f.switch), f.K, n)
     lpk === nothing && return nothing
     others = [c for c in names if c !== target]
-    parts = [(c, _block_parts(_get(inputs, c), f.dims[c], n)) for c in others]
+    Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
+    parts = [(c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))) for c in others]
     any(p -> p[2] === nothing, parts) && return nothing
-    _, R, G = _accumulate(_coeffs(f, ps), f.Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
+    device = _device_leaf(Q)
+    parts, lpk = _parts_on_device(device, parts), _on_device(device, lpk)
+    _, R, G = _accumulate(_coeffs(f, ps), Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
     T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
     At = _coeffs(f, ps)[target]
     Ta = T * At
     rt = _projected_rank(Ta, Li * At)
     rt == 0 && return Mycelium.TrivialBlock(n)
-    S = isempty(parts) ? zeros(f.m, n) : reduce(+, [_coeffs(f, ps)[ch] * M for (ch, (M, _, _)) in parts])
-    TB, TS = T * float.(ps.b), T * S
+    S = isempty(parts) ? _zeros_like(ps.b, eltype(ps.b), f.m, n) : reduce(+, [_coeffs(f, ps)[ch] * M for (ch, (M, _, _)) in parts])
+    TB, TS = T * _offset_at(ps.b, Q), T * S
     Z = reshape(TB, size(TB, 1), f.K, 1) .- reshape(TS, size(TS, 1), 1, n)        # T(b_k − s_i)
-    L = lpk .+ _logweights(ps) .- dropdims(sum(abs2, Z; dims = 1); dims = 1) ./ 2   # K × n
+    L = lpk .+ _logweights(ps, Q) .- dropdims(sum(abs2, Z; dims = 1); dims = 1) ./ 2   # K × n
     all(isfinite, L) || return nothing
     η = reshape(Ta' * reshape(Z, size(Z, 1), :), size(At, 2), f.K, n)
     proper = rt == size(At, 2)
@@ -772,8 +803,9 @@ end
 # --- Cluster nodes (Extending Mycelium §5, L-SPEC-009) ---------------------------
 
 Mycelium.cluster_switch(f::SwitchingConstraintFactor) = f.switch
-Mycelium.cluster_form(f::SwitchingConstraintFactor, ps) = Mycelium.ClusterForm(_coeffs(f, ps), ps.b, f.Q, _logweights(ps), f.switch)
-Mycelium.cluster_form(f::LinearConstraintFactor, ps) = Mycelium.ClusterForm(_coeffs(f, ps), reshape(ps.c, :, 1), f.Q, [0.0], nothing)
+Mycelium.cluster_form(f::SwitchingConstraintFactor, ps) =
+    (Q = _covariance_at(f.Q, ps); Mycelium.ClusterForm(_coeffs(f, ps), ps.b, Q, _logweights(ps, Q), f.switch))
+Mycelium.cluster_form(f::LinearConstraintFactor, ps) = Mycelium.ClusterForm(_coeffs(f, ps), reshape(ps.c, :, 1), _covariance_at(f.Q, ps), zeros(Bool, 1), nothing)
 # Learned noise enters through its current covariance (`noise_covariance`, the eigenvalue floor
 # included). A noise prior's density is not part of a cluster's free energy, so it is refused.
 function _cluster_noise_check(f)
@@ -783,14 +815,14 @@ end
 function Mycelium.cluster_form(f::GaussianPrior, ps)
     _cluster_noise_check(f)
     n = length(f.μ)
-    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((Matrix(1.0I, n, n),)), reshape(float.(f.μ), n, 1),
-                                Matrix(noise_covariance(f, ps)), [0.0], nothing)
+    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((Matrix{eltype(f.Σ)}(I, n, n),)), reshape(float.(f.μ), n, 1),
+                                Matrix(noise_covariance(f, ps)), zeros(Bool, 1), nothing)
 end
 # y = Ax + b + ε as the residual y − Ax − b, the coefficient of y fixed at the identity
 function Mycelium.cluster_form(f::GaussianFactor, ps)
     _cluster_noise_check(f)
-    return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, Matrix(1.0I, f.nout, f.nout))),
-                                reshape(ps.b, :, 1), Matrix(noise_covariance(f, ps)), [0.0], nothing)
+    return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, Matrix{eltype(ps.A)}(I, f.nout, f.nout))),
+                                reshape(ps.b, :, 1), Matrix(noise_covariance(f, ps)), zeros(Bool, 1), nothing)
 end
 
 """
@@ -809,8 +841,8 @@ function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
     snode = Mycelium.factornode(g, g.factor_index[sum])
     snode.factor isa LinearConstraintFactor || throw(ArgumentError("switch_overlaps: :$sum is not a LinearConstraintFactor"))
     psum = Mycelium._subtree(ps, snode.params)
-    R = Matrix{Float64}(snode.factor.Q)
-    Vs = Matrix{Float64}[]
+    R = Matrix(snode.factor.Q)
+    Vs = Matrix[]
     for name in switches
         node = Mycelium.factornode(g, g.factor_index[name])
         f = node.factor
@@ -834,9 +866,9 @@ function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
     C = cholesky(Symmetric(R))
     Ws = [C.L \ V for V in Vs]                            # directions whitened by R
     L = length(Ws)
-    O = Matrix{Float64}(I, L, L)
+    O = Matrix{eltype(R)}(I, L, L)
     for l in 1:L, m in (l + 1):L
-        o = 0.0
+        o = zero(eltype(R))
         for a in eachcol(Ws[l]), b in eachcol(Ws[m])
             na, nb = LinearAlgebra.norm(a), LinearAlgebra.norm(b)
             na > 0 && nb > 0 && (o = max(o, abs(LinearAlgebra.dot(a, b)) / (na * nb)))
@@ -847,7 +879,7 @@ function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
 end
 
 """
-    partial_sums(g, ps, sum::Symbol, switches, groups; noise = 1e-6, prefix = :part)
+    partial_sums(g, ps, sum::Symbol, switches, groups; noise = nothing, prefix = :part)
         -> (g′, ps′, clusters)
 
 E7's block wiring as an edit of `g`. `sum` is a `LinearConstraintFactor` (residual
@@ -858,12 +890,15 @@ returns them. For each group of two or more switches, their channels of `sum` ar
 `noise·I` (the coefficients ``A_l`` copied from `ps`), and `sum` reads the partial sum ``s_j``
 (variable `:<prefix>j_sum`) with coefficient ``I`` instead. As `noise → 0` the model is unchanged.
 
+With `noise = nothing`, the default variance is `1e-6` in the element type of `sum`'s noise.
+An explicit `noise` keeps its supplied type.
+
 Returns the edited graph, its parameters (the new factors' entries added, `sum`'s replaced), and
 the groups `:<prefix>j_block => [:<prefix>j, switches...]` to pass to `Mycelium.cluster`.
 Singleton groups are left as they are. A `sum` whose parameters are tied to another node is
 refused: its coefficients would change for both.
 """
-function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups; noise = 1e-6, prefix::Symbol = :part)
+function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups; noise = nothing, prefix::Symbol = :part)
     haskey(g.factor_index, sum) || throw(ArgumentError("partial_sums: no factor :$sum"))
     snode = Mycelium.factornode(g, g.factor_index[sum])
     f = snode.factor
@@ -874,6 +909,7 @@ function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups
     psum = Mycelium._subtree(ps, snode.params)
     Asum = _coeffs(f, psum)
     m = f.m
+    part_noise = noise === nothing ? oftype(first(f.Q), 1e-6) : noise
     sum_edges = Dict(g.edges[ei].channel => g.edges[ei] for ei in g.edges_of_factor[snode.id])
     # the channel of `sum` each switch feeds
     chan = map(switches) do name
@@ -900,7 +936,7 @@ function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups
         chs = chan[collect(gr)]
         pd = NamedTuple{(:s, chs...)}((m, (f.dims[c] for c in chs)...))
         Mycelium.variable!(b, s, m)
-        Mycelium.factor!(b, p, LinearConstraintFactor(pd, m; noise = noise))
+        Mycelium.factor!(b, p, LinearConstraintFactor(pd, m; noise = part_noise))
         Mycelium.connect!(b, p, :s, s)
         for c in chs
             e = sum_edges[c]
@@ -909,7 +945,7 @@ function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups
             push!(moved, c)
         end
         f.output in chs && throw(ArgumentError("partial_sums: the output channel :$(f.output) of :$sum cannot move into a partial sum"))
-        push!(added, p => (A = NamedTuple{keys(pd)}((-Matrix{Float64}(I, m, m), (Asum[c] for c in chs)...)), c = zeros(m)))
+        push!(added, p => (A = NamedTuple{keys(pd)}((-Matrix{eltype(f.Q)}(I, m, m), (Asum[c] for c in chs)...)), c = zeros(eltype(f.Q), m)))
         push!(snew, p)
         push!(clusters, Symbol(prefix, j, :_block) => [p; collect(switches[collect(gr)])])
     end
@@ -921,7 +957,12 @@ function partial_sums(g::Mycelium.FactorGraph, ps, sum::Symbol, switches, groups
         Mycelium.connect!(b, sum, p, Symbol(p, :_sum))
     end
     lk = Tuple(c for c in kept if c !== f.output)
-    A = NamedTuple{(lk..., snew...)}(((Asum[c] for c in lk)..., (Matrix{Float64}(I, m, m) for _ in snew)...))
+    A = NamedTuple{(lk..., snew...)}(((Asum[c] for c in lk)..., (Matrix{eltype(f.Q)}(I, m, m) for _ in snew)...))
     ps′ = merge(ps, NamedTuple{(snode.params,)}((merge(psum, (A = A,)),)), NamedTuple(added))
     return Mycelium.build(b), ps′, clusters
 end
+
+Adapt.@adapt_structure SwitchingConstraintFactor
+Adapt.@adapt_structure SwitchingConstraintModel
+Adapt.adapt_structure(to, b::FrozenSwitchingBeliefs) = FrozenSwitchingBeliefs(
+    Adapt.adapt(to, b.points), b.free, Adapt.adapt(to, b.M), Adapt.adapt(to, b.Σ), b.H, Adapt.adapt(to, b.q))

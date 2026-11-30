@@ -1,7 +1,7 @@
 {
   "title": "Lenticulum.jl: learning relations on factor graphs",
   "upload_type": "software",
-  "version": "20261015.1-proto",
+  "version": "20261123-proto",
   "description": "<p>Lenticulum.jl is a Julia library for learning relations instead of functions. A neural network learns a map from inputs to outputs and runs in one direction. Lenticulum learns a relation on a joint space and decides at query time which variables are observed and which are inferred, so one trained model answers \"y given x\", \"x given y\" and \"complete what is missing\", including queries with several answers.</p><p>The main learner is an implicit diffusion model. A denoising diffusion model, trained in the standard way, defines a field whose stable roots are the relation, and a query is answered by root finding. Gradients for training through a query come from the implicit function theorem, as in deep equilibrium models. Answers come with Laplace uncertainty: a Gaussian per answer, or a mixture over all answers. Several learned relations combine as a product of experts, so their intersection is found without retraining.</p><p>For statisticians, learned relations are factors in a factor graph. They exchange Gaussian, categorical, mixture and particle beliefs by message passing, alongside linear-Gaussian and constraint factors, with a Bethe free energy, and they convert to RxInfer.jl's distribution types.</p><p>For category theorists, the design follows compositional accounts of Bayesian inference. Each factor is a parameterised statistical game built from a Bayesian lens, and which channels are observed (the polarity) is part of its type.</p><p>The repository includes executable tutorials, a documentation site and a linked notes vault on the theory, references and open problems. Lenticulum is a research prototype under active development, with features added and improved continuously. Each archived version is a snapshot of that work, and the concept DOI always resolves to the latest version.</p>",
   "creators": [
     {
@@ -124,6 +124,7 @@
     "Song, Yang; Kingma, Diederik P. (2021). How to Train Your Energy-Based Models. https://arxiv.org/abs/2101.03288",
     "St Clere Smithe, Toby (2020). Bayesian Updates Compose Optically. https://arxiv.org/abs/2006.01631",
     "St Clere Smithe, Toby; Perin, Marco (2025). AutoBayes: A Compositional Framework for Generalized Variational Inference. https://arxiv.org/abs/2503.18608",
+    "Moré, Jorge J.; Sorensen, D. C. (1983). Computing a Trust Region Step. SIAM Journal on Scientific and Statistical Computing. https://doi.org/10.1137/0904038",
     "Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis. https://doi.org/10.1137/0720042",
     "Stein, Dario; Samuelson, Richard (2023). A Category for unifying Gaussian Probability and Nondeterminism. Conference on Algebra and Coalgebra in Computer Science (CALCO). https://arxiv.org/abs/2204.14024",
     "Stein, Dario; Zanasi, Fabio; Piedeleu, Robin; Samuelson, Richard (2024). Graphical Quadratic Algebra. https://arxiv.org/abs/2403.02284",
@@ -214,6 +215,7 @@
     "Skreta, Marta; Akhound-Sadegh, Tara; Ohanesian, Viktor; Bondesan, Roberto; Aspuru-Guzik, Alán; Doucet, Arnaud; Brekelmans, Rob; Tong, Alexander; Neklyudov, Kirill (2025). Feynman-Kac Correctors in Diffusion: Annealing, Guidance, and Product of Experts. International Conference on Machine Learning (ICML). https://arxiv.org/abs/2503.02819",
     "Pinkus, Allan (1999). Approximation Theory of the MLP Model in Neural Networks. Acta Numerica. https://doi.org/10.1017/S0962492900002919",
     "Hornik, Kurt (1991). Approximation Capabilities of Multilayer Feedforward Networks. Neural Networks. https://doi.org/10.1016/0893-6080(91)90009-T",
+    "Kingma, Diederik P.; Dhariwal, Prafulla (2018). Glow: Generative Flow with Invertible 1x1 Convolutions. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/1807.03039",
     "Yedidia, Jonathan S.; Freeman, William T.; Weiss, Yair (2005). Constructing Free-Energy Approximations and Generalized Belief Propagation Algorithms. IEEE Transactions on Information Theory. https://doi.org/10.1109/TIT.2005.850085",
     "Sünderhauf, Niko; Protzel, Peter (2012). Switchable Constraints for Robust Pose Graph SLAM. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS). https://doi.org/10.1109/IROS.2012.6385590",
     "Agarwal, Pratik; Tipaldi, Gian Diego; Spinello, Luciano; Stachniss, Cyrill; Burgard, Wolfram (2013). Robust Map Optimization Using Dynamic Covariance Scaling. IEEE International Conference on Robotics and Automation (ICRA). https://doi.org/10.1109/ICRA.2013.6630557",

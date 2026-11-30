@@ -1,4 +1,3 @@
-using Krylov
 
 @testset "LP-002 limited-memory Broyden" begin
     cases = (
@@ -48,7 +47,7 @@ using Krylov
     _, r = solve_root(u -> ones(2),zeros(2),LimitedBroydenSolver(memory=1,maxiters=3))
     @test !r.converged && r.iterations == 3 && r.nfe == 4 # degenerate secant
     _, r = solve_root(u -> fill(Inf,2),zeros(2),LimitedBroydenSolver())
-    @test !r.converged && r.iterations == 1 && r.nfe == 2
+    @test !r.converged && r.reason === :nonfinite && r.iterations == 0 && r.nfe == 1
     _, r = solve_root(identity,ones(2),LimitedBroydenSolver(maxiters=0))
     @test !r.converged && r.nfe == 1
 end
@@ -122,7 +121,10 @@ end
             ("none",nothing,false), ("Jacobi",JacobiIFT(),false),
             ("left",Diagonal(1 ./d),false),
             ("right",ctx -> (;right=Diagonal(1 ./d)),false),
-            ("left solve",ctx -> (;left=Diagonal(d)),true))
+            ("left solve",ctx -> (;left=Diagonal(d)),true),
+            # The factory forms Gemini found untested (LP-082): one operator, and both sides.
+            ("factory left",ctx -> Diagonal(1 ./d),false),
+            ("both",ctx -> (;left=Diagonal(1 ./sqrt.(d)),right=Diagonal(1 ./sqrt.(d))),false))
             reports = []
             ift = KrylovIFT(;rtol=1e-12,atol=1e-13,itmax=200,memory=n,precond,ldiv,
                 on_solve=r -> push!(reports,r))

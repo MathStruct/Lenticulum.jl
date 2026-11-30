@@ -33,7 +33,9 @@ asked, once the task's gates pass (see Commits); it does not push or merge unles
 **Helper agents and worktrees.** An agent that implements a work package for the maintainer
 (another model, a subagent) works in its own worktree beside this one,
 `../Lenticulum.jl-<agent>`, on a branch `<agent>/<topic>` made from `dev-danielb`
-(`git worktree add ../Lenticulum.jl-mistral -b mistral/<topic> dev-danielb`). The Manifests are
+(`git worktree add ../Lenticulum.jl-mistral -b mistral/<topic> dev-danielb`). Codex (GPT)
+implements in `../Lenticulum.jl-codex`, on branches `codex/<topic>`
+(`git worktree add ../Lenticulum.jl-codex -b codex/<topic> dev-danielb`). The Manifests are
 not tracked, so instantiate each environment there before testing. It does not commit unless the
 brief says so, and never pushes; the maintainer's session reads the branch and merges it. A
 reviewer that runs tests uses the same worktree (`../Lenticulum.jl-mistral`, branch
@@ -53,6 +55,7 @@ not yet reviewed.
 
 | where | what |
 |---|---|
+| `lib/ImplicitSolvers.jl/` | shared numerical solvers: tolerance, linear systems, roots, implicit adjoints and reference differences |
 | `lib/LenticulumCore.jl/` | what a factor is: channels, polarities, energies, the belief types |
 | `lib/Mycelium.jl/` | inference: graphs, messages, schedules, plates, cluster nodes, the free energy |
 | `lib/MyceliumLearning.jl/` | learning: free-energy gradients, couplings, the graph adjoint, EM, the optimiser step |
@@ -62,9 +65,11 @@ not yet reviewed.
 | `vault/` | the Obsidian vault: `Foundations/`, one folder per path, `Design/`, `Project/`, `Research Questions/`, `Parked/` |
 | `lib/*/src/*.md` | implementation notes, one beside each source file |
 | `docs/` | Documenter pages, Literate tutorials (`docs/literate/`), the shared bibliography `docs/src/refs.bib`, and the Quartz build of the vault (`docs/site/`) |
-| `bench/` | benchmarks, each recorded in a note; `julia --project=bench bench/<name>.jl` (its Manifest is not tracked: `julia --project=bench -e 'using Pkg; Pkg.instantiate()'` once) |
+| `bench/` | benchmarks, each recorded in a note; `julia --project=bench bench/<name>.jl` (its Manifest is not tracked: `julia --project=bench -e 'using Pkg; Pkg.instantiate()'` once). The examples of Lenticulum and VariationalDiffusion run in the same environment. `julia --project=bench bench/smoke.jl` runs every benchmark and example at small size (`LENTICULUM_SMOKE=true`; weekly in CI, `.github/workflows/Examples.yml`): a new benchmark or example must honour that switch |
+| `tools/` | `julia --project=tools tools/coverage.jl --run [lib/<Pkg>.jl …]`: line coverage of each package's own suite (summary per file, uncovered ranges, `lcov.info`, to `~/.cache/lenticulum/coverage/`); weekly in CI (`Weekly.yml`, job `coverage`) |
 
 Each package has its own `Project.toml` and `test/`. Dependencies go one way:
+`ImplicitSolvers` has no project dependencies and is intended for `ImplicitLayers`, `VariationalDiffusion` and `MyceliumLearning`.
 `LenticulumCore` ← `Mycelium` ← `MyceliumLearning` ← `Lenticulum`; `VariationalDiffusion`,
 `AdversarialFactors` and `AlgebraicFactors` depend on the first two, `ImplicitLayers` on the first three. `vault/Start Here.md` gives the conventions; read it before writing a note.
 
@@ -80,7 +85,13 @@ julia -t auto --project=lib/VariationalDiffusion.jl -e 'using Pkg; Pkg.test()'
 ```
 
 Run times (2026-11-10, one machine, thread count not recorded): LenticulumCore 1 min, Mycelium
-1 min, MyceliumLearning 6 min, VariationalDiffusion 6 min, Lenticulum 14 min. The suites are
+1 min, MyceliumLearning 6 min, VariationalDiffusion 6 min. Lenticulum's suite has two tiers
+(2026-11-21, 8 threads): the fast tier, the default, about 26–29 min; the slow tier, the tests that differentiate
+through replays, plates and element types, about 22 min more (28 min alone, with its own compilation). `LENTICULUM_SLOW_TESTS=true` runs both,
+`=only` the slow tier alone (`lib/Lenticulum.jl/test/runtests.jl` says which files and testsets are
+slow; a new test that compiles for minutes goes there). CI runs the fast tier on every push and the slow
+tier beside it in `Slow.yml`: weekly, on pull requests, and on pushes that touch the AD code (the
+workflow's `paths`). Locally, run the slow tier too before a commit that touches those paths. The suites are
 independent; run up to three at once, each with its output sent to a file, and read the tail of
 a file only when its suite failed. While working, run the narrowest gate that covers the change:
 to iterate on one testset, run the file's header (everything before the outer `@testset`) plus
@@ -155,7 +166,15 @@ KaTeX, the TikZ diagrams); Obsidian's rendering differs in places. Both builds m
 - Indexing a device array with an index vector inside AD scalar-indexes; use broadcasting.
 - Device code is tested with JLArrays and `JLArrays.allowscalar(false)`. The device tests of
   Mycelium, MyceliumLearning and ImplicitLayers run only with `LENTICULUM_DEVICE_TESTS=true`;
-  run them before committing device-facing changes.
+  run them before committing device-facing changes. On a machine with an NVIDIA GPU, also run
+  them on CUDA: `julia --project=gpu gpu/runtests.jl [Package ...]` (instantiate `gpu/` once; its
+  Manifest is not tracked). The test environments require JLArrays 0.5 (ImplicitLayers admits 0.4
+  until LinearSolve allows KernelAbstractions 0.10), which refuses BLAS on a device array, and each
+  runtests.jl includes `lib/LenticulumCore.jl/test/support/strict_jlarrays.jl`, which makes JLArrays
+  refuse a host array in a broadcast as CUDA does. JLArrays still accepts a host vector in a
+  matrix-vector product and `dot` of a device and a host vector (`gpu/jlarrays_vs_cuda.jl`). These
+  run locally only; no CI job has a GPU. Do not add DifferentiationInterfaceTest to a test
+  environment: it caps JLArrays at 0.3.
 - Since Julia 1.12 the main thread is in the `:interactive` pool; a busy task spawned there can
   starve it (`bench/jit_latency.jl`).
 
@@ -171,3 +190,14 @@ that produced them.
 
 Contributors are credited as described in CONTRIBUTING.md. Do not add anyone to
 `CITATION.cff` or `contributors.toml` without their consent.
+
+<!-- graphicle:start (added by graphicle setup; graphicle disconnect removes it) -->
+## Graphicle
+Graphicle indexes the code, the notes and their history into a graph that answers questions with
+file and line citations. It is optional: `.mcp.json` registers its MCP server, which starts only where
+`graphicle` is installed; `graphicle setup` in a checkout indexes it and connects the agents
+(`graphicle status` shows the index, `graphicle sync` updates it).
+Use the `graphicle` MCP server for where or how something works, for questions across files or history, and before changing unfamiliar code: `recall_project` or `query_graph` with the question, then `get_node` and `get_neighbors` for one symbol; answers cite file and lines. For an exact identifier you already know, grep is enough.
+Without the server, run `graphicle context "<question>"` in a terminal. A helper's brief can start from
+its output instead of hand-listed starting points.
+<!-- graphicle:end -->

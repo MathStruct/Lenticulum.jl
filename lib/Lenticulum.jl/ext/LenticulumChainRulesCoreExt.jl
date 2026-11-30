@@ -9,10 +9,24 @@ ChainRulesCore.@non_differentiable LT._product_belief(names, dims, marginals)
 ChainRulesCore.@non_differentiable LT._switch_product_belief(f, marginals)
 # rank tests: structure, not values
 ChainRulesCore.@non_differentiable LT._rank_deficient(A)
+# the fixed output coefficient is a constant, not a parameter; only its number type follows the parameters (P34)
+ChainRulesCore.@non_differentiable LT._fixed_at(C, f, ps)
 # the SVD of the flat path is of values; `_range_complement` carries the derivative (P4)
 ChainRulesCore.@non_differentiable LT._range_svd(B)
 ChainRulesCore.@non_differentiable LT._partly_flat(b)
-ChainRulesCore.@non_differentiable LT._free_channels(names, msgs)
+# true inside a reverse pass (Zygote): the batched plate path of HardConstraintFactor (P6) takes
+# its decompositions on values only and steps aside for the per-replica path, which carries them
+ChainRulesCore.rrule(::typeof(LT._within_gradient)) = true, _ -> (NoTangent(),)
+
+# A stored covariance in the call's working type (Q4): the further arguments only choose the type, so
+# they get no tangent, and the covariance's is the cotangent projected back. Without this rule Zygote
+# traced the type selection on every message and free energy: +16 % on MyceliumLearning's
+# `kalman/zygote_gradient` benchmark (LP-091).
+function ChainRulesCore.rrule(::typeof(LT._covariance_at), Q, inputs...)
+    project = ProjectTo(Q)
+    covariance_at_pullback(dy) = (NoTangent(), project(unthunk(dy)), map(_ -> ZeroTangent(), inputs)...)
+    return LT._covariance_at(Q, inputs...), covariance_at_pullback
+end
 
 function ChainRulesCore.rrule(::typeof(LT._clip_precision), P, cap)
     E = eigen(Symmetric(P))

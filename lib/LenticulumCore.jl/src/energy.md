@@ -331,3 +331,58 @@ constitute an AD implementation. An opt-in functional Jacobian/metric path or
 an analytic factor-specific localisation still needs its own checked derivative
 contract, including rank/acceptance boundaries. No metric or SPD default changes
 in this batch.
+
+## One dual type for the graph drivers (I1, 2026-11-22)
+
+`_graph_gradient`, `_graph_jacobian` and `_graph_parameter_gradient` are `_gradient`, `_jacobian` and
+`_parameter_gradient` with the backend passed through `_graph_ad(ad, u, contexts)`, the identity
+except in `ext/LenticulumCoreForwardDiffDIExt.jl`: for `AutoForwardDiff()` without a tag of the
+caller's and coordinates of `Float32` or `Float64`, the tag `Tag{_GraphTag, eltype(u)}` and a chunk of
+12 (the length when shorter; a chunk the caller gave is kept). DifferentiationInterface's default tag
+holds the type of the differentiated closure, whose contexts hold the graph-wide trees, so every
+structure gave a new dual type and recompiled every factor's code (11 s per structure on a 31-factor
+chain, `Mycelium/src/passing.md`, "Compilation per structure"). The fixed tag is created once, and
+ForwardDiff orders nested tags by creation, so it is used only when no dual is reachable from the
+differentiated function or the contexts (`_has_dual`, a walk that reads types where they say it, and
+skips locks, tasks, IO, modules and types); otherwise the default tag. The function is walked too
+since LP-076: a closure that captured a caller's dual made ForwardDiff refuse the call. Only MyceliumLearning's graph drivers call these;
+the per-factor gradients keep the default, whose closures are small. Tests: `test/i1.jl`; at the
+graph, `lib/Lenticulum.jl/test/structure_compile.jl`.
+
+**A loss free of the coordinates under a caller's ForwardDiff (LP-076, finding 2).** ForwardDiff's
+`extract_gradient!` loops over the partials of the value it is given. When the loss carries a
+caller's dual but none of this call's (it does not depend on the coordinates), that is the caller's
+dual, and only as many coordinates as it has partials were written; the rest of the buffer stayed
+uninitialised. For `AutoForwardDiff`, `_gradient` wraps the loss (`_LiftToInner`, in
+`ext/LenticulumCoreForwardDiffDIExt.jl`) so that such a value gets this call's zero added: its inner
+partials are then zero, and the gradient is zero, as it should be. A value with this call's tag, or a
+plain number, is returned unchanged. Device coordinates take their own method
+(`LenticulumCoreGPUArraysCoreDIExt`), which this does not change and which is not tested under a
+caller's ForwardDiff. Test: `test/i1.jl`, "LP-076 finding 2".
+
+## AD backend matrix (Q5)
+
+Measured 2026-11-24 with `lib/LenticulumCore.jl/test/ad_matrix.jl`.
+
+| Entry point | Zygote | ForwardDiff | Enzyme | Mooncake |
+|---|---|---|---|---|
+| `energy/ParameterResidual` | pass | pass | pass | pass |
+| `energy_gradient` | pass | pass | pass | pass |
+| `energy_jacobian` | pass | pass | pass | pass |
+| `parameter_gradient` | pass | pass | pass | pass |
+| `energy/ComposedFactor` | skip | skip | skip | skip |
+| `energy/TensorFactor` | skip | skip | skip | skip |
+
+The pointwise loss uses the parameter residual from the test fixtures. The Core containers have no pointwise `energy` method. The three public derivative methods use their `ad=nothing` references.
+
+Enzyme forward mode also agreed on the pointwise parameter residual loss.
+
+## Device arrays (Q7)
+
+Adapting scalarisations moves their metrics, weights and component scalarisations. Validated
+metrics keep their validation state. Weighted sums and quadratic metrics place their operands on
+one backend before reducing them to a scalar.
+
+## Q20 device message paths
+
+Sampson localisation accepts device point inputs, covariance and damping. Its reference point Jacobian selects its steps from one host copy of the input, evaluates the perturbations on the device and returns a device Jacobian. The definiteness check uses host spectral arithmetic and the precision is formed on the device. Default finite differences in device parameter coordinates still require an AD backend.

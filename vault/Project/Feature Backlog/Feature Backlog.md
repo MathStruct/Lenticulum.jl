@@ -13,7 +13,7 @@ specification), *partial*, *done*. Priority: **high** (it limits something measu
 **medium**, **low**.
 
 **Ids and dependencies.** Every open row has an id: P (the three paths), I (inference), O
-(out-of-core), S (structure), L (learning), U (utility factors), G (decisions and games), F (families), T (tooling). The
+(out-of-core), S (structure), L (learning), U (utility factors), G (decisions and games), F (families), T (tooling), Q (quality and engineering). The
 column *needs* names the rows that must be done first, because the row builds on them; a row that
 only goes better after another says so in its text, not there. Ids are stable: a row that is done
 moves to the done note with its id, and a new row takes the next free number of its section. A row with
@@ -29,9 +29,10 @@ moves to the done note with its id, and a new row takes the next free number of 
 | S | [[Backlog S Structure Search and Editing]] | edits, moves, gates, scores and a search driver |
 | L | [[Backlog L Learning]] | M-steps, gradient semantics, `train!`, hyperparameters, and losses for energy factors |
 | U | [[Backlog U Utility Factors and Data]] | data loading and the small exact factors written by hand today (asked for 2026-11-05) |
-| G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games (asked for 2026-11-16) |
+| G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games, beliefs over hypotheses (asked for 2026-11-16) |
 | F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; likelihoods, polynomial and algebraic factors |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
+| Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 
 Done rows: [[Backlog Done 2026-11]] (newest first, one note per month).
 
@@ -47,7 +48,6 @@ The open rows that need another open row (every row not drawn here needs nothing
 ```mermaid
 graph LR
   F2[F2 calibration<br/>benchmark] --> F3[F3 calibration<br/>remedies]
-  F2 --> P10[P10 noisefree vs<br/>field nodes]
   F2 --> F4[F4 posterior samplers]
   F2 --> L15[L15 time-independent<br/>energy]
   I15[I15 belief-space<br/>interface] --> I12[I12 Langevin on F]
@@ -58,12 +58,10 @@ graph LR
   O3 --> O1
   O1 --> O5[O5 parameters on demand]
   I5[I5 integer-slot<br/>store, done] --> O5
-  I5 --> I16[I16 linear Zygote<br/>backward]
   S2[S2 moves and<br/>warm starts] --> S7[S7 structure-search<br/>driver]
   S6[S6 scores<br/>beyond BIC] --> S7
   L7[L7 train!] --> L12[L12 learned optimisers]
   L9[L9 hypergradients] --> L12
-  P15[P15 coverage and<br/>examples job] --> T2[T2 benchmark<br/>regression tracking]
   G1[G1 reward and<br/>policy factors] --> G2[G2 posterior that<br/>keeps the dynamics]
   L3[L3 stop gradient] --> G4[G4 Bellman residual<br/>as a loss]
   P16[P16 owned<br/>scalarisations] --> G5[G5 payoff gradient<br/>through beliefs]
@@ -72,9 +70,22 @@ graph LR
   P16 --> G8[G8 entropy-regularised<br/>games]
   G1 --> G10[G10 Markov games]
   G9[G9 open games] --> G10
+  T3[T3 JET on<br/>kernels] --> Q3[Q3 type stability<br/>as a gate]
+  Q5[Q5 AD backend<br/>matrix, done] --> Q6[Q6 native rules for<br/>implicit adjoints]
+  Q4[Q4 element type<br/>from the input, done] --> Q7[Q7 device-generic<br/>factors, done]
+  Q4 --> Q19[Q19 element types on<br/>every message path, done]
+  Q7 --> Q20[Q20 devices on<br/>every message path, done]
+  Q19 --> Q20
+  Q20 --> Q21[Q21 device tests<br/>on JLArrays 0.5, done]
+  Q7 --> Q8[Q8 hardware<br/>GPU job, done]
+  Q9[Q9 thread safety] --> Q10[Q10 parallel<br/>execution]
+  Q1[Q1 the standard] --> Q11[Q11 init/solve!<br/>caches]
+  Q11 --> Q12[Q12 allocation<br/>budgets]
+  I2[I2 typed execution<br/>plans] --> Q16[Q16 graph compiled<br/>with Sophia]
+  Q7 --> Q16
 ```
 
-F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for P10, F3, F4 and L15.
+F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4 and L15.
 
 **Proposed order (2026-11-11, until Daniel sets one):** of that list one thing is open, the energy
 threshold of F3 (off-relation detection), which needs an energy network. The rest is done (I5, P1,

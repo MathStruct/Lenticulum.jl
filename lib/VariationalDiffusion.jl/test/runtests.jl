@@ -12,6 +12,7 @@ using DifferentiationInterface: DifferentiationInterface
 using ADTypes: AutoZygote, AutoForwardDiff, AutoEnzyme
 using JLArrays: JLArrays, JLArray
 import Zygote, ForwardDiff, Enzyme
+include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
 # ---------------------------------------------------------------------------
 # The oracle.
@@ -454,6 +455,36 @@ end
     @test sol.z[2] ≈ 1 - (0.05^2 + (sigma(SCHED, t) / alpha(SCHED, t))^2) / 2 atol = 2e-3
 end
 
+@testset "noise-free nodes over several levels (P10)" begin
+    lv = [0.01, 0.02, 0.04]
+    n = noisefree_nodes(3; levels = lv)
+    @test n.t == lv && n.ε == zeros(3, 3) && n.w ≈ fill(1 / 3, 3)
+    @test noisefree_nodes(2).t == collect(range(0.002, 0.05; length = 8))   # field_nodes' levels
+    @test_throws ArgumentError noisefree_nodes(2; levels = Float64[])
+    for bad in ([0.0], [-0.001], [NaN], [Inf], [0.01, 1.5])
+        @test_throws ArgumentError noisefree_nodes(2; levels = bad)
+    end
+    @test_throws ArgumentError noisefree_nodes(0)
+    z = [0.3, 0.8]
+    one_level = first(prior_field(ImplicitDiffusion(RING, noisefree_nodes(2; levels = [0.03])), z, RPS, RST))
+    @test one_level == first(prior_field(ImplicitDiffusion(RING, noisefree_nodes(2, 0.03)), z, RPS, RST))
+    # the field is the gradient of Σ_k w_k λ_k (σ_k/α_k)(−log p_{t_k}(α_k z)), the closed-form mixture
+    m = ImplicitDiffusion(RING, noisefree_nodes(2; levels = lv))
+    Φ(z) = -sum(m.nodes.w[k] * (sigma(SCHED, t) / alpha(SCHED, t))^2 *       # λ_t σ_t/α_t with λ = 1
+                mixture_logdensity(RING.model, alpha(SCHED, t) .* z, t, RPS) for (k, t) in enumerate(m.nodes.t))
+    @test first(prior_field(m, z, RPS, RST)) ≈ [_fd(Φ, z, i) for i in 1:2] rtol = 1e-6
+    # at the same levels the radial bias is about half that of nodes with noise (Implicit Diffusion
+    # Learners §5), with 200 antithetic pairs per level: measured 0.52 and 0.46 for these two ranges
+    for levels in (range(0.002, 0.05; length = 8), range(0.004, 0.1; length = 8))
+        a, _ = implicit_infer(ImplicitDiffusion(RING, noisefree_nodes(2; levels)), [0.0, 0.9], HARDX, RPS, RST)
+        b, _ = implicit_infer(ImplicitDiffusion(RING, field_nodes(Xoshiro(1), 2; levels, samples = 200)),
+                              [0.0, 0.9], HARDX, RPS, RST)
+        @test a.converged && a.stable && b.converged && b.stable
+        @test a.z[2] < 1 && b.z[2] < 1                      # both inward
+        @test 0.4 < (1 - a.z[2]) / (1 - b.z[2]) < 0.6
+    end
+end
+
 @testset "deterministic relaxation: a fixed point of the Tweedie denoiser (a DEQ)" begin
     for t in (0.005, 0.03)
         m = ImplicitDiffusion(RING, noisefree_nodes(2, t))
@@ -742,8 +773,10 @@ end
     rng = Xoshiro(3)
     A = randn(rng, 30, 30) + 8I
     b = randn(rng, 30)
-    x, ok, _ = VD._gmres(v -> A * v, b; rtol = 1e-12, restart = 7)          # restarts several times
-    @test ok
+    gmres = KrylovSolve(rtol = 1e-12, restart = 7)                           # restarts several times
+    x, report = VD.ImplicitSolvers.linsolve(v -> A * v, b, VD._shared_solver(gmres);
+                                           tol = VD._linear_tolerance(gmres))
+    @test report.converged
     @test x ≈ A \ b rtol = 1e-9
     Ssym = Symmetric(A + A') / 2
     x, ok = VD._cg(v -> Ssym * v, b; rtol = 1e-12)
@@ -824,7 +857,9 @@ end
     @test b2.ps.layer_2.weight ≈ b1.ps.layer_2.weight rtol = 1e-8 atol = 1e-12
 
     # a factor configured with batched nodes and Krylov solves gives the same inversion
-    fd = DiffusionFactor((x = 1, y = 1), RING; prox = ImplicitProx(field_nodes(Xoshiro(1), 2; samples = 8)))
+    # (same message, so the same default λ: P12 gives :gaussian density_lambda, :point 1)
+    fd = DiffusionFactor((x = 1, y = 1), RING; prox = ImplicitProx(field_nodes(Xoshiro(1), 2; samples = 8);
+                                                                    message = :gaussian))
     fk = DiffusionFactor((x = 1, y = 1), RING; prox = ImplicitProx(field_nodes(Xoshiro(1), 2; samples = 8);
                                                                     linsolve = K, message = :gaussian))
     p = Polarity((x = Observed(), y = Unobserved()), (x = Inf, y = 0.3))
@@ -835,6 +870,13 @@ end
     gk = implicit_factor_pullback(fk, p, (x = DiracBelief([0.6]),), DiracBelief([0.5]), (y = [1.0],), RPS, RST)
     @test gk.inputs.x ≈ gd.inputs.x atol = 1e-8
     @test ImplicitProx(nodes; batched = true).batched
+end
+
+@testset "ImplicitSolution keeps a primal residual" begin
+    z = [ForwardDiff.Dual(0.5, 2.0)]
+    sol = ImplicitSolution(z, ForwardDiff.Dual(0.25, 3.0), 1, true, true)
+    @test sol.z === z
+    @test sol.residual === 0.25
 end
 
 @testset "Zygote differentiates through implicit_infer (the rrule)" begin
@@ -1864,7 +1906,7 @@ end
 end
 
 @testset "trust region: the exact step, robust convergence, both merits" begin
-    VD = VariationalDiffusion
+    IS = VariationalDiffusion.ImplicitSolvers
     # the dense step minimises the model within the ball: against a brute-force search on a grid
     model(g, H, p) = dot(g, p) + dot(p, H * p) / 2
     function brute(g, H, Δ)
@@ -1880,13 +1922,13 @@ end
                       ([1.0, 0.5], [2.0 0.3; 0.3 1.0], 0.2),          # on the boundary
                       ([0.3, -1.0], [-1.0 0.2; 0.2 0.5], 0.7),        # indefinite
                       ([0.0, 1.0], [-1.0 0.0; 0.0 2.0], 0.9))         # hard case: g ⊥ lowest eigenvector
-        p = VD._tr_step(DenseSolve(), g, Symmetric(H), Δ)
+        p = IS._tr_step(IS.TrustRegion(), g, Symmetric(H), Δ)
         @test norm(p) ≤ Δ * (1 + 1e-8)
         @test model(g, H, p) ≤ brute(g, H, Δ) + 1e-4
-        q = VD._tr_step(KrylovSolve(), g, v -> H * v, Δ)         # Steihaug: within the ball, a decrease
+        q = IS._tr_step(IS.TrustRegion(), g, v -> H * v, Δ)       # Steihaug: within the ball, a decrease
         @test norm(q) ≤ Δ * (1 + 1e-8) && model(g, H, q) < 0
     end
-    @test VD._tr_step(DenseSolve(), [1.0, 0.5], Symmetric([2.0 0.3; 0.3 1.0]), 5.0) ≈ -([2.0 0.3; 0.3 1.0] \ [1.0, 0.5])
+    @test IS._tr_step(IS.TrustRegion(), [1.0, 0.5], Symmetric([2.0 0.3; 0.3 1.0]), 5.0) ≈ -([2.0 0.3; 0.3 1.0] \ [1.0, 0.5])
 
     # on the circle every start reaches a branch, where Newton-or-descent stalls in a quarter
     m = ImplicitDiffusion(RING, field_nodes(Xoshiro(1), 2; samples = 2))
@@ -1910,7 +1952,7 @@ end
     pg = NoisePredictor(AnalyticEps(SCHED, [1.0 0.8; 0.8 1.0]), SCHED)
     gps, gst = LuxCore.setup(Random.default_rng(), pg)
     mg = ImplicitDiffusion(pg, field_nodes(Xoshiro(1), 2; samples = 2))
-    @test !VD._has_energy(mg)
+    @test !VariationalDiffusion._has_energy(mg)
     a, _ = implicit_infer(mg, [0.7, 20.0], HARDX, gps, gst; method = :trust_region)
     b, _ = implicit_infer(mg, [0.7, 0.0], HARDX, gps, gst)
     @test a.converged && a.stable
@@ -2085,6 +2127,9 @@ end
     @test up.z[1] == 0.6
     @test up.z[2] ≈ 0.8 atol = 0.03
     @test dn.z[2] ≈ -up.z[2] atol = 1e-8
+    # The initial state already solves the splitting when every coordinate is hard-clamped.
+    clamped, _ = prox_infer(Pc, [0.6, 0.5], [Inf, Inf], 0.005, RPS, RST; z_init = zeros(2), maxiters = 0)
+    @test clamped.converged && clamped.iters == 0 && clamped.z == [0.6, 0.5]
     # the proximal-matching loss is in [0, 1) and zero exactly when the residual is predicted
     pn = ProxNetwork(MLP, SCHED; input = (v, t, λ) -> vcat(v, _emb(t) .* λ))
     pps, pst = Lux.setup(Xoshiro(0), MLP)
@@ -2104,8 +2149,8 @@ end
         z₀ = [0.6, 0.5]
         sol, _ = prox_infer(P, z₀, ρ, t, RPS, RST; λ, tol = 1e-12, maxiters = 5000)
         @test sol.converged
-        # the reference runs a fixed 1000 sweeps (tol = 0): where the splitting contracts slowly, a
-        # stopping rule leaves an error of tol/(1-κ), which a difference quotient amplifies by 1/h
+        # Allow up to 1000 sweeps and require an exact fixed point to stop early. A nonzero tol
+        # leaves an error of order tol/(1-κ) that the difference quotient amplifies by 1/h.
         L(z0, r, ps) = dot(c, first(prox_infer(P, z0, r, t, ps, RST; λ, z_init = sol.z, tol = 0.0, maxiters = 1000)).z)
         b = prox_pullback(P, sol, z₀, ρ, t, c, RPS, RST; λ)
         h = 1e-4
@@ -2306,7 +2351,12 @@ include("conformance.jl")
 include("bound.jl")
 
 include("lp018.jl")
+include("p37_minres.jl")
 
 include("review_singular.jl")
+
+include("p12_default_lambda.jl")
+
+include("p35_mixture_prox.jl")
 
 include("aqua.jl")

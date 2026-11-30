@@ -348,9 +348,86 @@ M-steps are in `m_steps.md` §3.
 `switch_statistics` collected its free channels with `push!` and built the joint precision with
 the in-place `_blockdiag`, and a mixture message is collapsed through `inv(::Cholesky)`, so Zygote could not take `local_free_energy` in `ps`, which
 blocked Zygote through the free energy of a plate with latent inputs (EP sites). The free channels
-come from `_free_channels`, non-differentiable (which channels are points is structure), and the
+came from `_free_channels`, non-differentiable (which channels are points is structure); since P2
+they come from `_reduced_relation`, which builds tuples rather than pushing, and the
 shared fixes are those of `constraint.md` ("Zygote through the cavity free energy"). Tests:
 `test/zygote_cavity.jl` (random factors, proper, point and mixture messages, a categorical or no
 message on the switch; Zygote against ForwardDiff to $10^{-8}$) and the latent switching plate of
 `test/plates.jl` (on blocks and per edge, to $10^{-10}$; it was `@test_broken`).
 
+
+## Hard inputs in the free energy (P2, 2026-11-17)
+
+A message from a `HardConstraintFactor` can fix a channel exactly along some directions (an
+extended Gaussian with hard directions). `switch_statistics` used to substitute only points and
+sent everything else through `_canon`, which refuses hard directions ("no canonical form"). It is
+now built on `_reduced_relation` (`constraint.md`), as `LinearConstraintFactor`'s
+`residual_statistics` is: points move into the constants, a hard input becomes $x = x_0 + U s$ with
+$U$ orthonormal along its other directions, so $c_k = b_k - \sum_j A_j x_{0,j}$ and the coordinates
+left are $s$. The outcome posterior, the per-outcome residual means and the shared covariance follow
+as before; $H(x \mid k)$ is taken in $s$, relative to Lebesgue measure on the belief's support, the
+convention of `hard_constraint.md` ("Free energy"). With $h$ hard directions the term is the limit
+of the term with variance $\varepsilon$ along them, plus $\tfrac h2 \log 2\pi e\varepsilon$; with
+$K = 1$ it is `LinearConstraintFactor`'s. The frozen belief of §7 takes hard inputs through
+`_affine_gaussian_belief` (`gaussian.md`, "Free energy with hard inputs"). Tests:
+`test/hard_inputs.jl`.
+
+An unobserved outcome on a variable that a hard relation reaches: the factor's message to that
+variable is a mixture, and Mycelium's product had no rule for a mixture times an extended Gaussian
+until P27 (2026-11-17, Mycelium `gaussian.md`, "Mixtures meeting extended Gaussians"). Inference
+runs under `BeliefPropagation()` and `ExpectationPropagationRule()`, checked against enumeration of
+the outcome in `test/mixture_extended.jl`. The messages leaving the variable collapse the mixture
+(assumed-density filtering), so on a graph where the switching factor is not a leaf the marginals
+are approximate. The factor's free energy with that latent outcome and a hard input is not checked
+against an oracle; the Bethe total refuses the mixture marginal under `BeliefPropagation()` (no
+`variable_entropy`). The plate method `factor_beliefs` returns `nothing` for extended blocks, so a plate takes
+the per-replica path.
+
+
+## Element type
+
+Computation follows Julia promotion of the parameters, noise, incoming messages and data it reads;
+data and parameters are not converted to force a result type. Constants and numerical
+hyperparameters are cast at use.
+
+The fixed output coefficient, frozen plate points, mixture expansion storage, and plate workspaces
+preserve their scalar types. Gaussian normalisers use `LenticulumCore._log2π`; absent outcome
+messages use exact neutral zeros, while an observed outcome uses the noise type for its log
+indicator. Cluster forms and the overlap/partial-sum utilities preserve matrix element types.
+Mycelium cluster inference promoted its joint with Float64 (`cluster.jl`, `_numtype` and
+`_joint_numtype`), and Gaussian mixture products widened their weights (`gaussian.jl`, `_overlap`);
+P32 removed both (Mycelium `cluster.md`, `gaussian.md`), so a regime graph is Float32 end to end.
+
+Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
+for every mixed precision, derivative, or device configuration.
+
+## Element types (Q4)
+
+The single and plate paths convert fixed noise using the continuous and categorical
+numerical inputs and the parameter tree. The empty-data and no-switch arrays with Bool
+elements are exact structural zero weights. Continuous flat directions still use the
+LAPACK residual metric and the BigFloat limit is recorded in `test/eltypes.jl`.
+
+## Device arrays (Q7)
+
+Adapt moves the stored noise and coefficients, while channel and outcome indices remain on the
+host. The affine computations run with the input backend and the diffuse residual metric uses
+the shared spectral helper. Outcome support and component weights are read through reductions in
+the host-side structural loop.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Finding 5.** `_logweights(ps)` computed `float.(ps.logw)`, so an integer `logw` widened every
+call to Float64. It is now `_logweights(ps, inputs...)`: the normalised log-weights in
+`_compute_eltype(Float64, ps, inputs...)`, and every call site passes what already carries the
+call's working type (the messages, the beliefs, or the covariance `Q`; `cluster_form` passes
+`_covariance_at(f.Q, ps)`). An integer `logw` in a Float32 call now gives Float32. Tests:
+`test/lp094.jl`, finding 5.
+
+## Q20 device message paths
+
+Expanded mixture messages keep the component information and covariances on the device, and obtain the weights used for host enumeration in one transfer per vector. Frozen switching plate beliefs keep their stacked means, covariance, point values and posterior probabilities on the device. Their per-replica graded energies are assembled on the host.
+
+The direct constructor preserves device noise storage and validates positive definiteness through the storage hook.
+
+Found on CUDA (LP-095): the plate message to the outcome and the mixture block took host placeholders from `_block_parts` of an absent channel, and the mixture block a host `zeros(Bool, K, n)` outcome block; `_parts_on_device` and `_on_device` move them to the device of `Q` first. On the host both are the identity.

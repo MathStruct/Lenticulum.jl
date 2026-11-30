@@ -58,8 +58,9 @@ A Gaussian from its **moments**. Converts to canonical form immediately; `Σ` mu
 definite.
 """
 function Gaussian(μ::AbstractVector, Σ::AbstractMatrix)
-    Λ = _spd_inv(Σ, "Σ")
-    return GaussianBelief(Λ * μ, Λ)
+    prototype = _first_device((μ, Σ))
+    Λ = _spd_inv(_on_device(prototype, Σ), "Σ")
+    return GaussianBelief(Λ * _on_device(prototype, μ), Λ)
 end
 Gaussian(μ::Real, σ²::Real) = Gaussian([float(μ)], fill(float(σ²), 1, 1))
 
@@ -176,35 +177,50 @@ AdversarialFactors, `ratio.jl`, and existed only with it loaded). See `open_mode
 """
 function belief_mean(b::SampleBelief)
     w = _moment_weights(b)
-    pts = _sample_points(b)
-    acc = zeros(Float64, length(first(pts)))
-    for i in eachindex(pts)
-        acc .+= w[i] .* float.(pts[i])
-    end
-    return acc
+    return vec(_samples_matrix(b) * w)
 end
 
 function belief_cov(b::SampleBelief)
     w = _moment_weights(b)
-    m = belief_mean(b)
-    d = length(m)
-    acc = zeros(Float64, d, d)
-    pts = _sample_points(b)
-    for i in eachindex(pts)
-        r = float.(pts[i]) .- m
-        acc .+= w[i] .* (r * r')
-    end
-    return acc
+    S = _samples_matrix(b)
+    m = vec(S * w)
+    X = S .- m
+    return (X .* w') * X'
 end
+
+# the samples as a matrix, columns one sample: a matrix already is, a vector of scalars is one
+# row (a reshape), a vector of vectors one `reduce(hcat, …)` (ChainRules pulls it back; a splatted
+# `hcat` compiles a method per sample count)
+_samples_matrix(b::SampleBelief) = _samples_matrix(b.samples)
+_samples_matrix(S::AbstractMatrix) = S
+_samples_matrix(v::AbstractVector{<:Number}) = reshape(v, 1, :)
+_samples_matrix(v::AbstractVector) = reduce(hcat, v)
 
 _sample_points(b::SampleBelief) = b.samples isa AbstractMatrix ? eachcol(b.samples) : b.samples
 # divided by the largest weight first, so that weights near floatmax do not overflow the sum.
 # Not Mycelium's `_sample_weights` (messages.jl), which returns uniform weights for all-zero ones;
 # the constructor refuses those, so the difference is not reached (LP-029, F4).
+# The moments are pure reductions (a matrix-vector product and a centred cross-product), so they
+# differentiate under ForwardDiff and Zygote and keep the samples' scalar type: unweighted
+# Float32 samples give Float32 moments, integer samples are floated (GH-21).
 function _moment_weights(b::SampleBelief)
-    n = length(_sample_points(b))
-    b.weights === nothing && return fill(1 / n, n)
-    w = float.(b.weights)
+    pts = _sample_points(b)
+    device = _device_leaf(b)
+    if device !== nothing
+        S = _samples_matrix(b)
+        T = float(eltype(S))
+        n = size(S, 2)
+        b.weights === nothing && return fill!(similar(S, T, n), one(T) / n)
+        w = _on_device(device, b.weights isa AbstractVector ? float.(b.weights) : collect(float.(b.weights)))
+        w = w ./ maximum(w)
+        return w ./ sum(w)
+    end
+    n = length(pts)
+    p0 = first(pts)
+    T = p0 isa AbstractArray ? eltype(p0) : typeof(p0)
+    F = float(T)
+    b.weights === nothing && return fill(one(F) / n, n)
+    w = float.(collect(b.weights))   # weights may be a tuple (AdversarialFactors' particle weights)
     m = maximum(w)
     m > 0 || throw(ArgumentError("all sample weights are zero"))
     w = w ./ m
@@ -244,7 +260,8 @@ end
 function logpartition(b::GaussianBelief)
     C = _improper_check(b, "logpartition")
     n = dimension(b)
-    return (b.η' * _precision_solve(C, b.η)) / 2 - _precision_logdet(C) / 2 + n * log(2π) / 2
+    ld = _precision_logdet(C)
+    return (b.η' * _precision_solve(C, b.η)) / 2 - ld / 2 + n * _log2π(typeof(ld)) / 2
 end
 
 function Base.show(io::IO, b::GaussianBelief)
@@ -267,4 +284,36 @@ end
 
 _precision_logdet(C) = logdet(C)
 
+# log(2π) in the number type `T` of the value it is added to: the Float64 constant `log(2π)` widens
+# a Float32 energy (P8). `T` is a type, not a value, so reverse-mode AD sees a constant.
+_log2π(::Type{T}) where {T<:Real} = log(2 * convert(T, π))     # floats and duals
+_log2π(::Type{<:Integer}) = log(2π)
+
 _precision_solve(C, η) = C \ η
+
+
+# Numeric input leaves, with discrete labels and empty structural containers neutral.
+_numeric_eltype(x) = Union{}
+_numeric_eltype(x::Real) = typeof(x)
+_numeric_eltype(x::Integer) = Union{}
+_numeric_eltype(x::AbstractArray{<:Real}) = eltype(x) <: Integer ? Union{} : eltype(x)
+_numeric_eltype(x::Union{Tuple,NamedTuple,AbstractArray}) =
+    mapreduce(_numeric_eltype, promote_type, x; init = Union{})
+_numeric_eltype(b::DiracBelief) = _numeric_eltype(b.value)
+_numeric_eltype(b::GaussianBelief) = promote_type(_numeric_eltype(b.η), _numeric_eltype(b.Λ))
+_numeric_eltype(b::CategoricalBelief) = eltype(b.logp)
+_numeric_eltype(b::MixtureBelief) = promote_type(eltype(b.logw), _numeric_eltype(b.components))
+_numeric_eltype(b::SampleBelief) = promote_type(_numeric_eltype(b.samples), _numeric_eltype(b.weights))
+
+function _compute_eltype(default::Type{D}, inputs::Vararg{Any,N}) where {D,N}   # specialised (LP-092)
+    T = _numeric_eltype(inputs)
+    return T === Union{} ? default : float(T)
+end
+
+_at_eltype(::Type{T}, x::AbstractArray{T}) where {T} = x
+_at_eltype(::Type{T}, x::AbstractArray) where {T} = T.(x)
+_zeros_like(x::Array, ::Type{T}, dims::Int...) where {T} = zeros(T, dims)
+_zeros_like(x, ::Type{T}, dims::Int...) where {T} = fill!(similar(x, T, dims), zero(T))
+
+Adapt.@adapt_structure GaussianBelief
+_device_leaf(b::GaussianBelief) = _first_device((b.η, b.Λ))

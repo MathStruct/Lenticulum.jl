@@ -201,3 +201,63 @@ intervals and both tails” (256-bit normal interval probabilities and derivativ
 including the reported category and $[8,9]$, $[-9,-8]$, with zero and shifted predictors).
 The 2026-10-29 full top-level run measured maximum absolute Poisson entropy error
 `8.881784197001252e-16` over the 32 rates, and `H(500) = 4.526075748658402`.
+
+
+## Element type
+
+Computation follows Julia promotion of the parameters, noise, incoming messages and data it reads;
+data and parameters are not converted to force a result type. Constants and numerical
+hyperparameters are cast at use.
+
+The factor matrices, ordinal cutpoints/scale, and tilted moments are generic. Defaults are neutral
+identities/zeros or follow the supplied cutpoints; supplied floating parameters are retained.
+Factorial constants, Gaussian constants, Newton damping, and quadrature nodes/weights enter
+arithmetic in its scalar type. Q4 changes the construction precision as described below.
+Exact energy zeros are `false`. For Float32, predictor rank detection uses the larger of the
+existing relative threshold and an epsilon-scaled dimension threshold (Float64 keeps its existing
+threshold), so a Float32 rank-deficient covariance does not retain rounding eigenvalues. This does
+not add new AD support for the eigen/Newton/quadrature algorithms.
+
+Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
+for every mixed precision, derivative, or device configuration.
+
+## Element types (Q4)
+
+Laplace and quadrature scratch arrays take the type from the tilted problem. Gauss–Hermite
+nodes and weights are generated in the primal precision, with zero tangent when used
+with duals. The tridiagonal solver still requires LAPACK for order greater than one.
+A scalar predictor can use its variance directly as the eigenvalue. Infinite ordinal endpoints
+are constant in standardised coordinates and carry zero tangent. Probability-tail and
+line-search thresholds keep their absolute meaning and are converted before use. The
+rank cutoff keeps its existing relative floor of `1e-12` and grows with dimension times
+primal epsilon when rounding requires it. Discrete count labels retain their existing
+Float64 representation.
+
+A derivative of the predictor mean alone leaves the covariance eigensystem in the covariance's
+type. This preserves the fixed repeated spectrum in the two-dimensional Poisson Laplace
+case in `test/ad_matrix.jl`. The exact default identity and zero offset keep their Boolean
+storage.
+
+## Device arrays (Q7)
+
+The predictor and tilt use adapted buffers. The predictor covariance’s eigendecomposition goes
+through the host spectral helper. The data-independent Gauss–Hermite grid is generated on the
+host and placed on the predictor backend. Counts, category decisions and scalar special-function
+evaluations use scalar reductions. Predictor, site, predictive weights and residual energy
+retain the array backend.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Finding 9.** The stored `A`/`b` were converted to the input's element type
+(`_predictor_parameter(eltype(v), f.A)`), which throws `Float64(::Dual)` when a dual is stored in
+the factor. `_predictor`, `_tilted`, `_site_message` and `_expansion_message` now convert to
+`_predictor_eltype(eltype(x), f)`: the input's type, widened only when `f.A`/`f.b` have a
+dual-like eltype (`stop_gradient(zero(E)) isa E` tells a plain float from a dual). A plain
+Float64 `A` with a Float32 input still converts to Float32, as a stored constant does. Test:
+`test/lp094.jl`, finding 9 (the dual case against a central difference).
+
+## Q20 device message paths
+
+The direct ordinal-probit constructor checks increasing cutpoints on a host copy and stores the validated floating-point cutpoints on the input device.
+
+The affine likelihood constructor retains its device predictor matrix and uses that storage for an omitted bias.

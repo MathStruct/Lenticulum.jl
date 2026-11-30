@@ -46,7 +46,7 @@ whose regimes give improper components only if they share their precision.
 
 See `regime.md`.
 """
-struct RegimeFactor{names,D<:Tuple,Q<:AbstractArray,W,B} <: LenticulumCore.AbstractLenticulumFactor
+struct RegimeFactor{names,D<:Tuple,Q<:AbstractArray,W,B,C} <: LenticulumCore.AbstractLenticulumFactor
     dims::NamedTuple{names,D}
     K::Int
     m::Int
@@ -56,7 +56,7 @@ struct RegimeFactor{names,D<:Tuple,Q<:AbstractArray,W,B} <: LenticulumCore.Abstr
     init_coeff::W
     init_offsets::B
     output::Union{Symbol,Nothing}
-    output_coeff::Union{Matrix{Float64},Nothing}
+    output_coeff::C
 end
 
 function RegimeFactor(dims::NamedTuple, K::Int, m::Int; switch::Symbol = :k, noise = 0.1, learn_noise::Bool = false,
@@ -71,23 +71,26 @@ function RegimeFactor(dims::NamedTuple, K::Int, m::Int; switch::Symbol = :k, noi
     per = noise isa AbstractArray{<:Real,3} ? [noise[:, :, k] for k in axes(noise, 3)] :
           noise isa AbstractVector && !(eltype(noise) <: Real) ? noise : fill(noise, K)
     length(per) == K || throw(ArgumentError("noise: $(length(per)) covariances for $K regimes"))
-    Q = zeros(m, m, K)
+    T = promote_type(map(q -> eltype(_as_cov(q, m)), per)...)
+    device = _first_device(per)
+    Q = device === nothing ? zeros(T, m, m, K) : _zeros_like(device, T, m, m, K)
     for k in 1:K
         Qk = _as_cov(per[k], m)
         size(Qk) == (m, m) || throw(ArgumentError("noise covariance $k must have size ($m, $m)"))
         LenticulumCore._nearly_symmetric(Qk) || throw(ArgumentError("noise covariance $k must be symmetric"))
-        Qk = Matrix(LenticulumCore._symmetric_part(Qk))
-        isposdef(Symmetric(Qk)) || throw(ArgumentError("noise covariance $k must be positive definite"))
-        Q[:, :, k] = Qk
+        Qk = _matrix(LenticulumCore._symmetric_part(Qk))
+        (_device_leaf(Qk) === nothing ? isposdef(Symmetric(Qk)) : LenticulumCore._precision_isproper(Qk)) || throw(ArgumentError("noise covariance $k must be positive definite"))
+        Q[:, :, k] = _on_device(device, Qk)
     end
-    return RegimeFactor(dims, K, m, switch, Q, learn_noise, init_coeff, init_offsets, output, _output_coeff(dims, m, output, output_coeff))
+    C = output === nothing ? nothing : _output_coeff(dims, m, output, output_coeff, _output_eltype(output_coeff, Q))
+    return RegimeFactor(dims, K, m, switch, Q, learn_noise, init_coeff, init_offsets, output, C)
 end
 
 function LuxCore.initialparameters(rng::AbstractRNG, f::RegimeFactor)
     A = NamedTuple{_learned(f)}(map(n -> cat((f.init_coeff(rng, f.m, f.dims[n]) for _ in 1:f.K)...; dims = 3), _learned(f)))
-    base = (A = A, b = f.init_offsets(rng, f.m, f.K), logw = zeros(f.K))
+    base = (A = A, b = f.init_offsets(rng, f.m, f.K), logw = zeros(eltype(f.Q), f.K))
     f.learn_noise || return base
-    L = zeros(f.m, f.m, f.K)
+    L = zeros(eltype(f.Q), f.m, f.m, f.K)
     for k in 1:f.K
         C = cholesky(Symmetric(f.Q[:, :, k])).L
         L[:, :, k] = LinearAlgebra.tril(Matrix(C), -1) + Diagonal(log.(diag(C)))
@@ -98,7 +101,7 @@ LuxCore.initialstates(::AbstractRNG, ::RegimeFactor) = NamedTuple()
 LuxCore.parameterlength(f::RegimeFactor) =
     f.K * (f.m * sum(f.dims[n] for n in _learned(f); init = 0) + f.m + 1) + (f.learn_noise ? f.K * f.m * (f.m + 1) ÷ 2 : 0)
 # the output's fixed coefficient, the same in every regime
-_fixed_output(f::RegimeFactor) = f.output_coeff === nothing ? nothing : repeat(f.output_coeff, 1, 1, f.K)
+_fixed_output(f::RegimeFactor, ps) = f.output_coeff === nothing ? nothing : repeat(_fixed_at(f.output_coeff, f, ps), 1, 1, f.K)
 
 _allnames(f::RegimeFactor{names}) where {names} = (names..., f.switch)
 LenticulumCore.channels(f::RegimeFactor{names}) where {names} =
@@ -119,8 +122,9 @@ LenticulumCore.scalarisation(::RegimeFactor) = LenticulumCore.GradedScalarisatio
 # L_k with the exponential of its diagonal; the strictly lower part masked (no mutation, for AD)
 function _regime_cholesky(R::AbstractMatrix)
     m = size(R, 1)
-    mask = [i > j ? 1.0 : 0.0 for i in 1:m, j in 1:m]
-    return R .* mask .+ Diagonal(exp.(diag(R)))
+    device = _device_leaf(R)
+    mask = _on_device(device, [i > j for i in 1:m, j in 1:m])
+    return R .* mask .+ Diagonal(exp.(_device_diag(R)))
 end
 
 """
@@ -130,13 +134,13 @@ The noise covariances ``Q_k`` as an `m × m × K` array: the fixed ones, or ``L_
 parameter `L` with `learn_noise = true`.
 """
 function regime_covariances(f::RegimeFactor, ps)
-    f.learn_noise || return f.Q
+    f.learn_noise || return _covariance_at(f.Q, ps)
     return cat(map(k -> (L = _regime_cholesky(ps.L[:, :, k]); L * L'), 1:f.K)...; dims = 3)
 end
 
 Mycelium.cluster_switch(f::RegimeFactor) = f.switch
 Mycelium.cluster_form(f::RegimeFactor, ps) =
-    Mycelium.ClusterForm(_coeffs(f, ps), ps.b, regime_covariances(f, ps), _logweights(ps), f.switch)
+    (Q = regime_covariances(f, ps); Mycelium.ClusterForm(_coeffs(f, ps), ps.b, Q, _logweights(ps, Q), f.switch))
 
 # Outside a cluster: a one-factor cluster over the factor's channels.
 Mycelium.uses_cavity(::RegimeFactor) = true
@@ -167,3 +171,5 @@ Mycelium.local_free_energies(fs::AbstractVector{<:RegimeFactor}, msgs::NamedTupl
 # `free_energy_gradient` warns when one learns its coefficients on data.
 Mycelium.learns_unnormalised(f::Union{LinearConstraintFactor,SwitchingConstraintFactor,RegimeFactor}) = f.output === nothing
 
+
+Adapt.@adapt_structure RegimeFactor

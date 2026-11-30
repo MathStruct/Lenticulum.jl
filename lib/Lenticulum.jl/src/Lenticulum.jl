@@ -35,18 +35,26 @@ turned out to be wrong; see `The Gaussian Factor.md` §"What this caught".
   predictive over discrete outcomes; see `likelihood.md`.
 - `switching.jl` — [`SwitchingConstraintFactor`](@ref): a linear constraint whose right-hand
   side is chosen by a discrete outcome, closed form in every direction; see `switching.md`.
+- `coupling.jl` — [`coupling_weights`](@ref): each factor's coupling strength, as default weights
+  for `spanning_tree_schedule`; see `coupling.md`.
 """
 module Lenticulum
+
+import Adapt
 
 using LinearAlgebra: LinearAlgebra, Diagonal, I, Symmetric, cholesky, isposdef, logdet, tr, diag, isdiag, issymmetric, eigen, eigmin
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
-using LenticulumCore: LenticulumCore
+using LenticulumCore: LenticulumCore, _compute_eltype, _at_eltype, _zeros_like
 using Mycelium: Mycelium, reduce_mixture          # re-exported (moved to Mycelium, P17)
 using MyceliumLearning: MyceliumLearning
 using SpecialFunctions: SpecialFunctions
 using LenticulumCore: GaussianBelief, Gaussian, uninformative, belief_mean, belief_cov, isproper,
     logpartition, dimension, _chol, _spd_inv, _improper_check, ExtendedGaussian
+
+using LenticulumCore: _first_device, _device_leaf, _on_device, _eye, _matrix, _vector,
+    _host_spectral, _eigen, _eigvals, _entry, _only_entry, _triangular_inverse, _symmetric_cholesky,
+    _symmetric_solve, _symmetric_inv, _symmetric_logdet, _dense_inv, _device_diag
 
 include("beliefs.jl")
 include("noise.jl")
@@ -60,6 +68,9 @@ include("likelihood.jl")
 include("switching.jl")
 include("regime.jl")
 include("m_steps.jl")
+include("coupling.jl")
+include("split.jl")
+include("scale_shift.jl")
 
 # The factors whose belief-propagation messages are exact for point, categorical and Gaussian
 # inputs (also flat ones), each tested against a closed form (`test/gaussian_oracle.jl`,
@@ -69,7 +80,14 @@ include("m_steps.jl")
 # (exact only inside a cluster node), and the exposed and overlay wrappers.
 for T in (GaussianFactor, GaussianPrior, LinearConstraintFactor, HardConstraintFactor, SwitchingConstraintFactor)
     @eval Mycelium.exact_messages(::$T) = true
+    @eval Mycelium.repeatable_messages(::$T) = true
 end
+
+for T in (NonlinearFactor, LikelihoodFactor, RegimeFactor, GaussianComposite)
+    @eval Mycelium.repeatable_messages(::$T) = true
+end
+# The exposed Gaussian messages use deterministic parameter substitution and marginalisation.
+Mycelium.repeatable_messages(::Mycelium.ExposedFactor{<:GaussianFactor}) = true
 
 export GaussianBelief, Gaussian, uninformative
 export belief_mean, belief_cov, isproper, logpartition, kl_divergence
@@ -79,12 +97,15 @@ export WishartPrecisionPrior, LogNormalVariancePrior, noise_covariance
 export NonlinearFactor, NonlinearGaussianModel, Linearization, Unscented, linearize
 export LinearConstraintFactor, LinearConstraintModel
 export HardConstraintFactor, ExtendedGaussian
+export SplitFactor
+export ScaleShiftFactor, scale_shift_parameters
 export residual, residual_statistics
 export SwitchingConstraintFactor, SwitchingConstraintModel, switch_statistics, switch_overlaps, partial_sums
 export RegimeFactor, regime_covariances
 export FrozenGaussianBelief, FrozenSwitchingBeliefs
 export LikelihoodFactor, LikelihoodModel, Laplace, ExpectationPropagation, predictive, log_evidence
 export AbstractLikelihood, PoissonLikelihood, BivariatePoissonLikelihood, OrdinalProbitLikelihood
+export coupling_precision, coupling_weights
 export npredictors, obsdim, loglikelihood, loglikelihood_derivatives, outcomes, outcome_logprobs
 
 end # module

@@ -195,6 +195,14 @@ needing its own branch — `gaussian.jl` has three hand-written branches for wha
 here. The cost is that the code path depends on the *runtime type* of each incoming message,
 so it is not type-stable across belief types.
 
+A factor belief that is flat in some direction (inputs that leave a coordinate free and an $A$
+that does not reach it) has no free energy, and `residual_statistics` throws. It decides flatness
+by the relative tolerance `_eig_tol` on the belief's precision, as `HardConstraintFactor` does
+(2026-11-17, [[LP-047 Findings of the review of P5]]): before, it relied on `GaussianBelief`, which
+took an eigenvalue of $10^{-16}$ (a rank-deficient precision after rounding) for a proper one, and
+the entropy was then a finite number made of rounding; with two uninformative inputs that happened
+in 25 of 400 random draws (`test/hard_free_energy.jl`, "Review of P5, F1").
+
 ### 4.5 `Q` is a hyperparameter, and the hard relation is unreachable
 
 $Q \to 0$ recovers the hard relation $\{x : \sum_i A_i x_i = c\}$, which is what
@@ -271,8 +279,13 @@ A `MeanField()` node's term in the graph free energy ([[L-SPEC-005 The Hybrid Fr
 entropy left out. `_product_belief` builds that product as a `FrozenGaussianBelief` (points
 substituted, means stacked, covariances block diagonal, entropy zero), so the method is
 `belief_free_energy` again, and the gradient at fixed marginals reuses the LP-020 code. A
-Gaussian-mixture marginal enters by its moments, which is exact for the quadratic energy. Improper
-or trivial marginals are refused. Checked against Monte Carlo and a closed-form naive mean field
+Gaussian-mixture marginal enters by its moments, which is exact for the quadratic energy. An
+extended Gaussian without flat directions, a marginal with hard directions next to exact messages,
+enters by its mean and its covariance, singular along the hard directions (I28): the energy reads
+$A\Sigma A^\top$ and never inverts $\Sigma$, as the frozen factor belief of `_affine_gaussian_belief`
+already holds it. Improper, trivial or flat marginals are refused: along a flat direction there is no
+mean. Test: `test/hard_overlap.jl`, "I27, I28: review of I26" (a unary mean-field likelihood next to
+two exact projections gives the dense $-\log Z$ and its gradient under every backend). Checked against Monte Carlo and a closed-form naive mean field
 in `test/mean_field_free_energy.jl`.
 
 ## Batched messages for plates (2026-11-02)
@@ -359,3 +372,108 @@ the factor-analysis plate, on blocks and per edge, to $10^{-10}$ (it was `@test_
 Not covered: extended Gaussians with flat directions in this test (they make the factor belief
 improper unless the other messages fix those directions).
 
+
+## Rank tolerances and the batched per-replica kernel (GH-17, GH-20, 2026-11-17)
+
+`_range_svd` and `_projected_rank` hard-coded `eps(Float64)`; both now use the element type of the
+decomposition (`_eps_eltype`), with the projection's tolerance at the promoted type of `Ta` and
+`LiAt` (GH-17). The batched per-replica kernel `_linear_block_each`/`_block_moments_each`/
+`_linear_block_loop` materialises `Matrix{Float64}` coefficients and accumulators, which threw
+`Float64(::Dual)` as soon as an active coefficient carried a derivative; the batch is now taken
+only when every array it touches is a plain host float array (`_plain_batch_arrays`), and dual or
+device inputs go through the per-replica path, which preserves their scalar types (GH-20). Tests:
+Lenticulum `test/plate_block_duals.jl` — ForwardDiff through the batched call against the finite
+difference, batched against per-replica messages term for term, the shared-precision batched path
+under duals, and Float32 blocks.
+
+## Element type (P30)
+
+Messages and energies are in the promoted type of the coefficients, constant, noise and inputs; the
+flat and point buffers and the per-replica batch workspaces take that type, and the fixed output
+coefficient is a type parameter of `LinearConstraintFactor` (its default identity in the noise's
+float type). P31 extends the same selection rule to `SwitchingConstraintFactor` and `RegimeFactor`
+and removes the four-argument helper. Details and the P30 test: `gaussian.md`, "Element type".
+
+**The fixed output coefficient (P34).** Taking the default identity in the noise's float type had a
+cost found by `bench/float32_cluster_plates.jl`: with the default `noise = 0.1` the identity was a
+Float64 matrix, so Float32 parameters and data gave a Float64 graph, also for a `RegimeFactor` with
+`learn_noise = true`, whose noise is the parameter `L`. Now the constructor stores a Boolean
+coefficient as it is (`I` as a `Matrix{Bool}`; `_output_eltype`), and `_coeffs(f, ps)` converts it at
+use to the floating promotion of the parameters' coefficients and offsets (`_fixed_at`,
+`_param_eltype`: `ps.A`, then `ps.b` or `ps.c`; Float64 when there are none). Only Booleans: 0 and 1
+are exact in every number type, so two coefficients that are equal when stored, which is what the
+M-step signature of tied factors compares, are equal at use. A first version kept every integer
+exact, and an integer coefficient of 16777217 became 16777216 in Float32 while a tied factor with
+16777217.0 kept its value (review of P34, [[LP-064 Findings of the review of P34]]). Other integers
+keep the rule from before (`2I` in the noise's float type, an integer matrix in Float64). A floating
+coefficient (`fill(2.0, 1, 1)`, `0.5f0 * I`) keeps its own type, and promotion decides as
+everywhere else: with Float32 parameters a Float64 coefficient still widens the result. The fixed
+coefficient is a constant, so `_fixed_at` is `@non_differentiable`; with ForwardDiff parameters it
+becomes a matrix of duals with zero partials. Float64 results are unchanged bit for bit (the
+converted identity is the matrix the constructor stored before). The three constructors share
+this rule (`regime.jl`, `switching.jl`). What it does not do: a fixed noise `Q` still has the
+constructor's type, so `LinearConstraintFactor` and `SwitchingConstraintFactor` with the default
+noise (and `RegimeFactor` with `learn_noise = false`) still widen Float32 parameters to Float64;
+that is the promotion rule, the noise being a constant the caller chose. Test:
+`lib/Lenticulum.jl/test/p34_output_coeff.jl`.
+
+
+## Element type
+
+Computation follows Julia promotion of the parameters, noise, incoming messages and data it reads;
+data and parameters are not converted to force a result type. Constants and numerical
+hyperparameters are cast at use.
+
+The declared-output helper now always receives an explicit scalar type; switching and regime
+constructors use the same selection rule as `LinearConstraintFactor`. The legacy helper that
+selected Float64 has been removed.
+
+Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
+for every mixed precision, derivative, or device configuration.
+
+## Element types (Q4)
+
+Fixed noise is converted to the promoted input type for single messages, shared and
+per-replica messages, and free-energy evaluation. Residual buffers use the current
+covariance or residual as their array anchor. Boolean zero arrays represent empty coordinates
+or absent blocks. The default constant initializer constructs Float64 parameters before any
+numeric inputs exist. BigFloat works on the scalar rank path, while the full flat-metric SVD
+and joint precision rank test still require LAPACK in the matrix fixture.
+
+## Device arrays (Q7)
+
+The residual covariance and accumulated contributions use the input backend. The flat residual
+metric computes its full SVD through the core host spectral helper and uses the resulting basis
+and singular values on the device. The joint precision check uses the same transfer boundary for
+its eigenvalues.
+
+The flat residual metric accepts BigFloat matrices when a generic full SVD is
+available. The same rank threshold and range-complement calculation apply.
+The BigFloat message fixtures in `test/eltypes.jl` load GenericLinearAlgebra.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+- **Finding 2.** `_range_complement`'s widened `Union{BlasFloat,BigFloat}` signature skipped the
+  `ArgumentError` fallback, so BigFloat without GenericLinearAlgebra surfaced a bare `MethodError`
+  from `svd!`. The widened method now checks `hasmethod(LinearAlgebra.svd!, Tuple{Matrix{T}})` for
+  a non-BLAS `T` first and throws the fallback's error extended by "load GenericLinearAlgebra.jl
+  for BigFloat". Test: `test/lp094.jl`, finding 2 (run in a process where GenericLinearAlgebra is
+  not loaded).
+- **Finding 3.** In the plate method `Mycelium.factor_messages`, the per-replica branch used one
+  offset `c = _offset_at(ps.c, Q)` computed from replica 1's covariance, so a replica with a wider
+  element type got its offset rounded (2^24 + 1 became 2^24 in Float32). Each replica now takes
+  `_offset_at(ps.c, covariances[i])`, and each replica's message equals its own `factor_message`.
+- **Finding 6.** `_param_eltype` widened an all-integer parameter set to Float64
+  (`float(promote_type(Bool, Int…))`), so a stored Boolean `output_coeff` converted to Float64 and
+  widened a Float32 call. `_param_eltype(f, ps)` is now
+  `_compute_eltype(float(eltype(f.Q)), ps)`: the parameters' floating promotion, defaulting to
+  the stored noise's float type when the parameters hold no float. `_fixed_at` takes the factor
+  (`regime.jl` and the ChainRules extension follow).
+
+## Q20 device message paths
+
+Frozen affine plate energies evaluate the column fits on the device and transfer their scalar values in one batch to the host collection of graded energies.
+
+The direct constructor retains device storage for its covariance and an explicitly supplied output coefficient. It checks the coefficient rank through the host spectral hook.
+
+Found on CUDA (LP-095): the mean-field product belief (`_product_belief`) copied each marginal's covariance to the host with `Matrix`; it keeps the marginal's storage now (`_matrix`).

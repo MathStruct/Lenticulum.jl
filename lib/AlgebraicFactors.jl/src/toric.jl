@@ -27,6 +27,8 @@ struct ToricFactor{N,S,M,L} <: LenticulumCore.AbstractLenticulumFactor
     labels::L
     customlabels::Bool
     normalised::Bool
+    ToricFactor(::Val{:checked}, names::N, alphabets::S, A::M, labels::L, custom, normalised) where {N,S,M,L} =
+        new{N,S,M,L}(names, alphabets, A, labels, custom, normalised)
     function ToricFactor(names::Tuple, alphabets::Tuple, A::AbstractMatrix{<:Integer};
                          normalised::Bool = false, labels = nothing)
         sizes, nstates = _sizes(names, alphabets)
@@ -134,11 +136,13 @@ function LenticulumCore.supports_polarity(f::ToricFactor, p::LenticulumCore.Pola
                                LenticulumCore.Latent}, f.names)
 end
 
-function _logits(f, ps)
+function _logits(f, ps, T = float(eltype(ps.η)), inputs = ())
     ps.η isa AbstractVector{<:Real} && length(ps.η) == size(f.A, 1) ||
         throw(ArgumentError("ps.η must be a real vector with one entry per row of A"))
     all(isfinite, ps.η) || throw(ArgumentError("ps.η must be finite"))
-    l = float.(transpose(f.A) * ps.η)
+    device = _first_device((ps, f.A, inputs))
+    A = device === nothing ? f.A : _on_device(device, T.(f.A))
+    l = float.(transpose(A) * _on_device(device, LenticulumCore._at_eltype(T, ps.η)))
     all(isfinite, l) || throw(ArgumentError("logits must be finite"))
     return l
 end
@@ -168,16 +172,17 @@ function LenticulumCore.energy(f::ToricFactor, x::Tuple, a, y, ps, st)
     inds = map(i -> _labelindex(f, i, x[i]), eachindex(f.names))
     col = LinearIndices(f.alphabets)[inds...]
     l = _logits(f, ps)
-    return (f.normalised ? -_lognormalise(l)[col] : -l[col], st)
+    return (f.normalised ? -_entry(_lognormalise(l), col) : -_entry(l, col), st)
 end
 LenticulumCore.energy(f::ToricFactor, x::Tuple, ps, st) =
     LenticulumCore.energy(f, x, nothing, nothing, ps, st)
 
 _incoming(msgs::NamedTuple, n) = get(msgs, n, nothing)
 _incoming(::Nothing, n) = nothing
-function _weights(f, i, b, T)
+function _weights(f, i, b, l)
+    T = eltype(l)
     if b === nothing || b === missing || b isa Union{LenticulumCore.TrivialBelief,LenticulumCore.Latent}
-        return zeros(T, f.alphabets[i])
+        return LenticulumCore._zeros_like(l, T, f.alphabets[i])
     elseif b isa LenticulumCore.DiracBelief
         k = _labelindex(f, i, b.value)
         return [j == k ? zero(T) : T(-Inf) for j in 1:f.alphabets[i]]
@@ -193,12 +198,22 @@ end
 
 function _joint_logweights(f, msgs, l; skip = 0)
     weights = map(eachindex(f.names)) do i
-        i == skip ? zeros(eltype(l), f.alphabets[i]) :
-        _weights(f, i, _incoming(msgs, f.names[i]), eltype(l))
+        i == skip ? LenticulumCore._zeros_like(l, eltype(l), f.alphabets[i]) :
+        _weights(f, i, _incoming(msgs, f.names[i]), l)
     end
     # Remove a common logit before adding evidence: even a huge constant potential
     # must not round away finite log-probabilities supplied by incoming messages.
     m = maximum(l)
+    device = _device_leaf(l)
+    if device !== nothing
+        joint = l .- m
+        grid = CartesianIndices(f.alphabets)
+        for i in eachindex(weights)
+            inds = [x[i] for x in grid]
+            joint .+= _on_device(device, weights[i])[vec(inds)]
+        end
+        return joint
+    end
     return [(l[k] - m) + sum(i -> weights[i][x[i]], eachindex(f.names))
             for (k, x) in enumerate(CartesianIndices(f.alphabets))]
 end
@@ -215,11 +230,17 @@ function Mycelium.factor_message(f::ToricFactor, target::Symbol, polarity, input
         LenticulumCore.unobserved_channels(polarity) == (target,) ||
         throw(ArgumentError("unsupported target/polarity"))
     t = findfirst(isequal(target), f.names)
-    l = _logits(f, ps)
+    l = _logits(f, ps, LenticulumCore._compute_eltype(Float64, ps, inputs), inputs)
     joint = _joint_logweights(f, inputs, l; skip = t)
     # Shift once before marginalising so a large common logit never overflows.
     joint = _lognormalise(joint)
-    out = fill(eltype(joint)(-Inf), f.alphabets[t])
+    device = _device_leaf(joint)
+    if device !== nothing
+        grid = vec(collect(CartesianIndices(f.alphabets)))
+        out = _on_device(device, [Mycelium._lse(joint[findall(x -> x[t] == k, grid)]) for k in 1:f.alphabets[t]])
+        return LenticulumCore.CategoricalBelief(Val(:log), _lognormalise(out), _outlabels(f, t)), st
+    end
+    out = fill!(similar(joint, f.alphabets[t]), eltype(joint)(-Inf))
     for (k, x) in enumerate(CartesianIndices(f.alphabets))
         a, b = out[x[t]], joint[k]
         m = max(a, b)
@@ -230,11 +251,14 @@ end
 
 _energies(f, l) = f.normalised ? -_lognormalise(l) : -l
 _expected_energy(logq, energies) =
+    _device_leaf(logq) !== nothing ? sum(ifelse.(logq .== -Inf, zero(eltype(energies)), exp.(logq) .* energies)) :
     sum(logq[k] == -Inf ? zero(eltype(energies)) : exp(logq[k]) * energies[k] for k in eachindex(energies))
-_shannon(logq) = -sum(v == -Inf ? zero(v) : exp(v) * v for v in logq)
+_shannon(logq) = _device_leaf(logq) === nothing ?
+    -sum(v == -Inf ? zero(v) : exp(v) * v for v in logq) :
+    -sum(v -> v == -Inf ? zero(v) : exp(v) * v, logq)
 
 function _factor_statistics(f, msgs, ps)
-    l = _logits(f, ps)
+    l = _logits(f, ps, LenticulumCore._compute_eltype(Float64, ps, msgs), msgs)
     logq = _lognormalise(_joint_logweights(f, msgs, l))
     return _expected_energy(logq, _energies(f, l)), _shannon(logq)
 end
@@ -278,11 +302,21 @@ gradient of the Bethe free energy (LP-020): `E_q[-a_x]` plus, when `normalised`,
 that gradient once the messages are not points.
 """
 Mycelium.factor_belief(f::ToricFactor, msgs, ps, st) =
-    ToricBelief(vec(_lognormalise(_joint_logweights(f, msgs, _logits(f, ps)))))
+    ToricBelief(vec(_lognormalise(_joint_logweights(f, msgs,
+        # the messages' type, as `factor_message` and `local_free_energy` do: an integer η must not
+        # widen a Float32 call (LP-094 finding 8)
+        _logits(f, ps, LenticulumCore._compute_eltype(Float64, ps, msgs), msgs)))))
 function Mycelium.belief_free_energy(f::ToricFactor, b::ToricBelief, ps, st)
     length(b.logq) == size(f.A, 2) ||
         throw(DimensionMismatch("a ToricBelief needs one entry per joint state ($(size(f.A, 2)))"))
-    return (_expected_energy(b.logq, _energies(f, _logits(f, ps))) - _shannon(b.logq), st)
+    return (_expected_energy(b.logq, _energies(f, _logits(f, ps,
+            LenticulumCore._compute_eltype(Float64, ps, b.logq), (b.logq,)))) - _shannon(b.logq), st)
+end
+
+function Mycelium.belief_free_energies(fs::AbstractVector{<:ToricFactor}, bs::AbstractVector{<:ToricBelief}, ps, st)
+    energies = map((f, b) -> first(Mycelium.belief_free_energy(f, b, ps, st)), fs, bs)
+    device = isempty(bs) ? nothing : _first_device((ps, first(bs).logq))
+    return _on_device(device, energies), st
 end
 
 function _game_messages(f, π, y)
@@ -322,3 +356,8 @@ function LenticulumCore.entropy(f::ToricFactor, π, y, ps, st)
     _, H = _factor_statistics(f, _game_messages(f, π, y), ps)
     return (H, st)
 end
+
+Adapt.@adapt_structure ToricBelief
+
+Adapt.adapt_structure(to, f::ToricFactor) = ToricFactor(Val(:checked),
+    f.names, f.alphabets, Adapt.adapt(to, f.A), f.labels, f.customlabels, f.normalised)

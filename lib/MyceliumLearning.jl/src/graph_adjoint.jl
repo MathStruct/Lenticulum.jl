@@ -38,68 +38,110 @@ _same_message_layout(a::GaussianBelief, b::GaussianBelief) =
 _same_message_layout(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief) =
     a.value isa Union{Real,AbstractArray{<:Real}} && size(a.value) == size(b.value)
 
+# Coordinate stores are immutable so independent reads under AD have independent cotangents.
+struct _CoordinateStore <: AbstractMessageStore
+    to_variable::Vector{Any}
+    to_factor::Vector{Any}
+    iteration::Int
+end
+Mycelium._has_pins(::_CoordinateStore) = false
+Mycelium._local_messages(s::_CoordinateStore, reads) = Mycelium._message_slices(s, reads)
+
 function _coordinate_store(x, ctx)
-    return foldl(eachindex(ctx.ts); init=_ReplayStore(ctx.g)) do s, i
-        _with_message(s, ctx.ts[i], _restore_message(x[ctx.ranges[i]], ctx.beliefs[i]))
+    tv = Vector{Any}(nothing, nedges(ctx.g))
+    tf = similar(tv)
+    fill!(tf, nothing)
+    for (i, t) in enumerate(ctx.ts)
+        slots = t.kind === :to_factor ? tf : tv
+        slots[t.edge] = Message(_restore_message(x[ctx.ranges[i]], ctx.beliefs[i]), i)
     end
+    return _CoordinateStore(tv, tf, length(ctx.ts))
+end
+
+_task_reads_of(g, ts) = map(t -> _task_reads(g, t), ts)
+_task_nodes(g, ts) = [g.factors[g.edges[t.edge].factor] for t in ts]
+# A cut row's coordinates, constant (`nothing` for a row that is updated).
+_fixed_parts(ctx) = Any[(e = ctx.g.edges[t.edge]; e.detach || e.coupling isa DiagonalCoupling ? ctx.x[ctx.ranges[i]] : nothing)
+    for (i, t) in enumerate(ctx.ts)]
+
+function _update_part(g, t, ref, sl, p, state, fixed, damping, ad)
+    fixed === nothing || return fixed
+    e = g.edges[t.edge]
+    b, _ = _damped_candidate(sl, g, t, p, state, damping, ad)
+    e.coupling isa LenticulumCore.PathwiseCoupling && _check_pathwise(b)
+    _same_message_layout(b, ref) || throw(ArgumentError(
+        "implicit BP update must preserve message family, shape and precision structure"))
+    return _pack_message(b)
 end
 
 # Synchronous BP defines the fixed-point equation even when another schedule was
 # used to find its root. Damping follows step!: only factor -> variable messages.
-function _graph_update(x, ps, ctx)
+# I30, step 6: `ps` arrives boxed (`_Erased`) and already pinned — the pinning is applied in flat
+# coordinates at the boundary of `_graph_parameter_gradient` (`_graph_pin`), not here.
+function _graph_update(x, ps::LenticulumCore._Erased, ctx)
     s = _coordinate_store(x, ctx)
-    pinned = _pinned_parameters(ps, ctx.ps, ctx.g)
-    parts = map(eachindex(ctx.ts)) do i
-        t = ctx.ts[i]
-        e = ctx.g.edges[t.edge]
-        if e.detach || e.coupling isa DiagonalCoupling
-            return ctx.x[ctx.ranges[i]]
-        end
-        b, _ = _damped_candidate(s, ctx.g, t, pinned, ctx.st, ctx.damping, ctx.ad)
-        e.coupling isa LenticulumCore.PathwiseCoupling && _check_pathwise(b)
-        _same_message_layout(b, ctx.beliefs[i]) || throw(ArgumentError(
-            "implicit BP update must preserve message family, shape and precision structure"))
-        return _pack_message(b)
-    end
+    g = ctx.g
+    nodes = _task_nodes(g, ctx.ts)
+    params = Mycelium._subtrees(ps, nodes)
+    states = Mycelium._states(ctx.st, nodes, NamedTuple())
+    locals = Mycelium._local_stores(s, _task_reads_of(g, ctx.ts))
+    # The closure captures `g`, the damping and the backend only, not `ctx`: its type holds the type of
+    # `ps` (a field per factor), and each task's dynamically dispatched call cost O(keys) with it, so the
+    # Krylov product's forward pass was O(tasks × keys) (I17, `bench/coupled_scaling.jl`).
+    damping, ad = ctx.damping, ctx.ad
+    parts = map((t, ref, sl, p, state, fixed) -> _update_part(g, t, ref, sl, p, state, fixed, damping, ad),
+        ctx.ts, ctx.beliefs, locals, params, states, _fixed_parts(ctx))
     return reduce(vcat, parts)
 end
 _graph_state_map(x, ps, ctx) = _graph_update(x, ps, ctx)
-_graph_loss(x, ps, ctx) = _graph_scalar(_coordinate_store(x, ctx), ctx.g,
-    _pinned_parameters(ps, ctx.ps, ctx.g), ctx.st, ctx.frozen)
-_graph_map_dot(x, ps, ctx, v) = LinearAlgebra.dot(v, _graph_update(x, ps, ctx))
-_graph_adjoint_loss(ps, ctx, λ) = _graph_loss(ctx.x, ps, ctx) +
+_graph_loss(x, ps::LenticulumCore._Erased, ctx) = _graph_scalar(_coordinate_store(x, ctx), ctx.g,
+    ps, ctx.st, ctx.frozen)
+_graph_map_dot(x, ps::LenticulumCore._Erased, ctx, v) = LinearAlgebra.dot(v, _graph_update(x, ps, ctx))
+_graph_adjoint_loss(ps::LenticulumCore._Erased, ctx, λ) = _graph_loss(ctx.x, ps, ctx) +
     LinearAlgebra.dot(λ, _graph_update(ctx.x, ps, ctx))
+# Unboxed parameters are boxed for the call (callers outside the differentiated region keep passing
+# trees; the pinning is applied at the boundary of `_graph_parameter_gradient`, not here).
+_graph_update(x, ps, ctx) = _graph_update(x, LenticulumCore._Erased(ps), ctx)
+_graph_loss(x, ps, ctx) = _graph_loss(x, LenticulumCore._Erased(ps), ctx)
+_graph_map_dot(x, ps, ctx, v) = _graph_map_dot(x, LenticulumCore._Erased(ps), ctx, v)
+_graph_adjoint_loss(ps, ctx, λ) = _graph_adjoint_loss(LenticulumCore._Erased(ps), ctx, λ)
 
 struct _GraphAdjointOperator{T,C} <: AbstractMatrix{T}
     ctx::C
 end
 Base.size(A::_GraphAdjointOperator) = (length(A.ctx.x), length(A.ctx.x))
 Base.size(A::_GraphAdjointOperator, d::Int) = d <= 2 ? length(A.ctx.x) : 1
+_graph_adjoint_product(ctx, v) =
+    LenticulumCore._graph_gradient(ctx.ad, _graph_map_dot, ctx.x, ctx.ps, ctx, v; ε=ctx.ε)
+
 function Base.:*(A::_GraphAdjointOperator, v::AbstractVector)
-    c = A.ctx
-    product = LenticulumCore._gradient(c.ad, _graph_map_dot, c.x, c.ps, c, v; ε=c.ε)
+    product = _graph_adjoint_product(A.ctx, v)
     return product === nothing ? copy(v) : v - product
 end
-function LinearAlgebra.mul!(y::AbstractVector, A::_GraphAdjointOperator, v::AbstractVector)
-    copyto!(y, A * v)
-    return y
-end
+
+_graph_solver_tolerance(tol) = ImplicitSolvers.Tolerance(; atol=tol/2, rtol=tol/2)
 
 function _graph_linear_solve(::Val{:dense}, A, rhs, ctx, tol, maxiter)
-    J = LenticulumCore._jacobian(ctx.ad, _graph_state_map, ctx.x, ctx.ps, ctx; ε=ctx.ε)
+    J = LenticulumCore._graph_jacobian(ctx.ad, _graph_state_map, ctx.x, ctx.ps, ctx; ε=ctx.ε)
     J === nothing && return copy(rhs)
     M = Matrix{eltype(J)}(LinearAlgebra.I, size(J)...) - J'
-    λ = try
-        M \ rhs
-    catch e
-        e isa LinearAlgebra.SingularException || rethrow()
-        throw(ArgumentError("implicit graph adjoint: I-DT is singular"))
-    end
-    all(isfinite, λ) || throw(ArgumentError("implicit graph adjoint produced nonfinite values"))
+    λ, report = ImplicitSolvers.linsolve(M, rhs, ImplicitSolvers.DenseSolve(); tol=_graph_solver_tolerance(tol))
+    (report.reason === :nonfinite || !all(isfinite, λ)) &&
+        throw(ArgumentError("implicit graph adjoint produced nonfinite values"))
+    # For a nonempty system, a finite dense report with zero iterations means LU failed,
+    # even if the zero vector meets the residual tolerance. The graph checks the residual
+    # separately after a successful factorization.
+    report.iterations > 0 || throw(ArgumentError("implicit graph adjoint: I-DT is singular"))
     return λ
 end
-_graph_linear_solve(::Val{:krylov}, A, rhs, ctx, tol, maxiter) = throw(ArgumentError(
-    "linear_solver=:krylov requires loading Krylov.jl"))
+
+function _graph_linear_solve(::Union{Val{:gmres},Val{:krylov}}, A, rhs, ctx, tol, maxiter)
+    vjp(v) = @something _graph_adjoint_product(ctx, v) zero(v)
+    alg = ImplicitSolvers.GMRES(; restart=min(length(rhs), 30), maxiters=maxiter)
+    λ, report = ImplicitSolvers.fixed_point_adjoint(vjp, rhs, alg; tol=_graph_solver_tolerance(tol))
+    report.converged || throw(ArgumentError("implicit graph GMRES did not converge: $(report.reason)"))
+    return λ
+end
 
 function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweeps, tol,
         linear_solver, linear_tol, linear_maxiter, rng, nsamples, return_state)
@@ -112,12 +154,14 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     all(e -> e.detach || e.coupling isa Union{DiagonalCoupling,LenticulumCore.ExactCoupling,LenticulumCore.PathwiseCoupling}, g.edges) ||
         throw(ArgumentError("implicit graph adjoints support Exact/Pathwise couplings and diagonal/detach cuts; score estimators are unsupported"))
     rng === nothing && nsamples === nothing || throw(ArgumentError("implicit graph adjoints do not sample; omit rng/nsamples"))
-    linear_solver in (:dense, :krylov) || throw(ArgumentError("linear_solver must be :dense or :krylov"))
+    linear_solver in (:dense, :gmres, :krylov) ||
+        throw(ArgumentError("linear_solver must be :dense, :gmres, or :krylov"))
     maxsweeps isa Int && maxsweeps > 0 && isfinite(tol) && tol > 0 || throw(ArgumentError("maxsweeps and tol must be positive"))
     isfinite(linear_tol) && linear_tol > 0 && linear_maxiter isa Int && linear_maxiter > 0 || throw(ArgumentError("linear_tol and linear_maxiter must be positive"))
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1)"))
+    psi, sti = _indexed(ps), _indexed(st)
     for f in g.factors
-        LenticulumCore._check_factor_ad(ad, f.factor, _subtree(st, f.params))
+        LenticulumCore._check_factor_ad(ad, f.factor, _subtree(sti, f.params))
     end
     ts = all_tasks(g)
     isempty(ts) && throw(ArgumentError("implicit graph adjoints need message tasks"))
@@ -146,6 +190,7 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     converged || throw(ArgumentError("implicit graph reference inference did not converge within maxsweeps"))
     all(t -> (t.kind === :to_factor ? store.to_factor[t.edge] : store.to_variable[t.edge]) !== nothing, ts) ||
         throw(ArgumentError("implicit graph reference did not populate every legal message"))
+    _check_finite_free_energy(store, g, ps, st)          # I27, at the converged fixed point
     beliefs = map(t -> _stored_belief(store,t), ts)
     parts = map(_message_coordinates, beliefs)
     lengths = length.(parts)
@@ -160,15 +205,18 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
         return return_state ? (gradient, last(factor_free_energies(store, g, ps, st))) : gradient
     end
     frozen = _frozen_beliefs(store, g, ps, st)          # LP-021: fully cut factors at fixed beliefs
-    ctx = (; g, ps, st, ts, beliefs, ranges, x, ad, damping, ε, frozen)
+    # I30, step 6: the trees in the context are boxed, so no type Zygote transforms depends on the
+    # structure; the pinning of `ps` is applied in flat coordinates at the boundary below.
+    ctx = (; g, ps = LenticulumCore._Erased(ps), st = LenticulumCore._Erased(st), ts, beliefs, ranges, x, ad, damping, ε, frozen)
     # Check the full, uncut update too: a detached row must still be at a BP root.
     s = _coordinate_store(x, ctx)
     residual = maximum(ts) do t
-        b, _ = _damped_candidate(s, g, t, ps, st, damping)
+        f = g.factors[g.edges[t.edge].factor]
+        b, _ = _damped_candidate(s, g, t, _subtree(psi, f.params), _subtree(sti, f.params), damping)
         belief_distance(_stored_belief(s,t), b)
     end
     isfinite(residual) && residual <= 10tol || throw(ArgumentError("implicit graph reference fails the full BP fixed-point check (residual=$residual)"))
-    rhs = LenticulumCore._gradient(ad, _graph_loss, x, ps, ctx; ε)
+    rhs = LenticulumCore._graph_gradient(ad, _graph_loss, x, ctx.ps, ctx; ε)
     rhs = rhs === nothing ? zero(x) : rhs
     # The scalar objective can promote its message cotangent (e.g. CPU Gaussian
     # entropy constants with Float32 messages). GMRES vectors follow that RHS.
@@ -177,7 +225,8 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     residual_linear = LinearAlgebra.norm(A * λ - rhs)
     residual_linear <= linear_tol * max(one(residual_linear), LinearAlgebra.norm(rhs)) ||
         throw(ArgumentError("implicit graph adjoint linear solve failed residual check ($residual_linear)"))
-    gradient = LenticulumCore._parameter_gradient(ad, _graph_adjoint_loss, ps, ctx, λ; ε)
+    pin = _graph_pin(g, ps)                             # I30, step 3: outside AD, in flat coordinates
+    gradient = LenticulumCore._graph_parameter_gradient(ad, _graph_adjoint_loss, ps, ctx, λ; ε, pin)
     state = return_state ? last(factor_free_energies(store,g,ps,st)) : nothing
     return return_state ? (gradient, state) : gradient
 end

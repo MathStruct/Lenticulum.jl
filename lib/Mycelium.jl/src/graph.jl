@@ -246,11 +246,13 @@ struct FactorGraph
     # with the store layout they were found for: `nothing` or `(rows of the layout, rows)`; guarded
     # by `polarity_lock` (I21).
     energy_rows::Base.RefValue{Any}
+    # Whether residual probes can be reused (`repeatable_messages`), guarded by `polarity_lock`.
+    repeatable::Base.RefValue{Union{Nothing,Bool}}
 end
 FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates) =
     FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates,
         [Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}() for _ in factors], ReentrantLock(),
-        Dict{Tuple{Int,UInt64},Any}(), Ref{Any}(nothing))
+        Dict{Tuple{Int,UInt64},Any}(), Ref{Any}(nothing), Ref{Union{Nothing,Bool}}(nothing))
 
 # --- Construction ----------------------------------------------------------
 
@@ -700,3 +702,12 @@ end
 # Whether a state tree holds nothing: tied factors and the implicit graph adjoint require it.
 _empty_graph_state(x::Union{Tuple,NamedTuple}) = all(_empty_graph_state, x)
 _empty_graph_state(x) = false
+
+Adapt.@adapt_structure VariableNode
+Adapt.@adapt_structure FactorNode
+Adapt.@adapt_structure Edge
+# Compiled plans close over the original factors and must be rebuilt.
+Adapt.adapt_structure(to, g::FactorGraph) = FactorGraph(
+    map(x -> Adapt.adapt(to, x), g.variables), map(x -> Adapt.adapt(to, x), g.factors),
+    map(x -> Adapt.adapt(to, x), g.edges), g.edges_of_factor, g.edges_of_variable,
+    g.variable_index, g.factor_index, map(x -> Adapt.adapt(to, x), g.plates))

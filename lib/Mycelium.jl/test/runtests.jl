@@ -2,6 +2,7 @@ using Mycelium
 using LenticulumCore
 using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent, Polarity
 using Test
+include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
 
 struct UnsupportedGraphCoupling <: AbstractGradientCoupling end
@@ -250,6 +251,74 @@ end
     bt = build(b)
     @test tasks(spanning_tree_schedule(bt)) == tasks(tree_schedule(bt))
     @test tasks(spanning_tree_schedule(bt; root = :y)) == tasks(tree_schedule(bt; root = :y))
+end
+
+@testset "weighted and alternating spanning forests" begin
+    for disconnected in (false, true)
+        b = GraphBuilder()
+        for v in (:a, :c); variable!(b, v); end
+        for f in (:f, :g)
+            factor!(b, f, RelayFactor(:p, :q))
+            connect!(b, f, :p, :a); connect!(b, f, :q, :c)
+        end
+        if disconnected
+            variable!(b, :z1); variable!(b, :z2)
+            factor!(b, :h, RelayFactor(:p, :q))
+            connect!(b, :h, :p, :z1); connect!(b, :h, :q, :z2)
+        end
+        g = build(b)
+        weights = Dict(name => 1 for name in keys(g.factor_index))
+        @test tasks(spanning_tree_schedule(g)) == tasks(spanning_tree_schedule(g; ntrees = 1))
+        for strong in (:f, :g)
+            w = merge(weights, Dict(strong => 2))
+            for wt in (w, fi -> w[g.factors[fi].name])
+                forest = only(Mycelium._spanning_forests(g; weights = wt))
+                @test all(forest[ei] for ei in g.edges_of_factor[g.factor_index[strong]])
+                @test g.edges[only(findall(!, forest))].factor != g.factor_index[strong]
+            end
+        end
+        @test tasks(spanning_tree_schedule(g; weights)) == tasks(spanning_tree_schedule(g; weights))
+        @test_throws ArgumentError spanning_tree_schedule(g; weights = Dict(:f => 1))
+        for bad in (1.0, [1, 2], "w")   # neither a Dict nor callable on a factor index
+            @test_throws ArgumentError spanning_tree_schedule(g; weights = bad)
+        end
+        for bad in (NaN, Inf)
+            @test_throws ArgumentError spanning_tree_schedule(g; weights = fi -> bad)
+        end
+        for bad in (0, -1, :foo, 1.5)
+            @test_throws ArgumentError spanning_tree_schedule(g; ntrees = bad)
+        end
+        for w in (nothing, weights), k in (1, 2, 3, :cover), root in (nothing, :c, :f)
+            forests = Mycelium._spanning_forests(g; weights = w, ntrees = k, root)
+            sc = spanning_tree_schedule(g; weights = w, ntrees = k, root)
+            legal = Mycelium.all_tasks(g)
+            @test Set(tasks(sc)) == Set(legal)
+            @test all(count(tree) == nvariables(g) + nfactors(g) - (disconnected ? 2 : 1) for tree in forests)
+            covered = reduce(.|, forests)
+            @test length(tasks(sc)) == count(t -> !covered[t.edge], legal) +
+                  sum(count(t -> tree[t.edge], legal) for tree in forests)
+            k == 1 && @test length(tasks(sc)) == length(legal)
+            if k === :cover
+                @test length(forests) == 2
+                @test all(covered)
+                offset = 0
+                for tree in forests
+                    segment = tasks(sc)[offset + 1:offset + 2count(tree)]
+                    @test Set(t.edge for t in segment) == Set(findall(tree))
+                    offset += 2count(tree)
+                end
+            end
+        end
+    end
+    b = GraphBuilder()
+    variable!(b, :a); variable!(b, :c)
+    factor!(b, :f, RelayFactor(:p, :q))
+    connect!(b, :f, :p, :a); connect!(b, :f, :q, :c)
+    g = build(b)
+    for k in (1, :cover), root in (nothing, :a, :f)
+        @test tasks(spanning_tree_schedule(g; weights = fi -> -3, ntrees = k, root)) == tasks(tree_schedule(g; root))
+        @test length(Mycelium._spanning_forests(g; ntrees = k)) == 1
+    end
 end
 
 @testset "Anderson schedule: messages it cannot mix pass through unchanged" begin
@@ -690,10 +759,13 @@ end
 
 include("lp018.jl")
 include("lp019.jl")
+include("device_improper.jl")
 include("state_tree.jl")
 include("emit_plan.jl")
 include("forms_crossing.jl")
 include("mixture_reduction.jl")
+include("element_type.jl")
+include("hard_overlap_term.jl")
 # review of 2026-11-09
 @testset "damping keeps a message's improper declaration" begin
     a = GaussianBelief([1.0, 0.0], [1.0 0.0; 0.0 0.0], true); b = GaussianBelief([2.0, 0.0], [1.0 0.0; 0.0 0.0], true)
@@ -701,6 +773,40 @@ include("mixture_reduction.jl")
     a1 = GaussianBelief([1.0], fill(1.0, 1, 1), true); b1 = GaussianBelief([2.0], fill(1.0, 1, 1), true)
     @test !LenticulumCore.isproper(damp(a1, b1, 0.5))
     @test !damp(a1, GaussianBelief([2.0], fill(1.0, 1, 1)), 0.5).improper      # one proper side decides
+end
+
+# GH-18: two declared-improper sites with complementary nullspaces damp to a proper belief (the sum
+# is positive definite); coincident nullspaces, a flag contradicted by a full-rank side and the
+# damping endpoints keep the declaration. Oracles: the precisions written out, and belief_cov.
+@testset "GH-18: damping decides properness from the combined support" begin
+    a = GaussianBelief(zeros(2), Diagonal([1.0, 0.0]), true)      # flat along e₂
+    b = GaussianBelief(zeros(2), Diagonal([0.0, 1.0]), true)      # flat along e₁
+    c = damp(a, b, 0.5)
+    @test !c.improper && isproper(c)
+    @test c.Λ ≈ Diagonal([0.5, 0.5]) && belief_cov(c) ≈ 2.0 * Matrix(1.0I, 2, 2)
+    # coincident nullspaces stay improper
+    d = damp(a, GaussianBelief(zeros(2), Diagonal([2.0, 0.0]), true), 0.5)
+    @test d.improper && !isproper(d)
+    @test_throws ArgumentError belief_cov(d)
+    # a flag the spectrum contradicts (full-rank precision, declared improper) is kept: the
+    # nullspace it claims is not visible, so complementarity cannot be verified
+    e = damp(GaussianBelief([1.0], fill(1.0, 1, 1), true), GaussianBelief([2.0], fill(1.0, 1, 1), true), 0.5)
+    @test e.improper && !isproper(e)
+    # endpoints: the damped belief is the flagged side itself, and is improper there
+    @test damp(a, b, 1.0).improper && damp(a, b, 0.0).improper
+    # one proper side: proper, as before
+    @test !damp(a, GaussianBelief(zeros(2), Diagonal([1.0, 1.0])), 0.5).improper
+    # dense (non-diagonal) precisions with complementary nullspaces
+    a2 = GaussianBelief(zeros(2), Diagonal([1.0, 0.0]), true)
+    b2 = GaussianBelief(zeros(2), [0.0 0.0; 0.0 1.0], true)
+    @test !damp(a2, b2, 0.5).improper
+    # Float32 precisions: the rank tolerance is eps(Float32), so a 1e-7 entry counts as zero
+    a32 = GaussianBelief(zeros(Float32, 2), Diagonal(Float32[1, 0]), true)
+    b32 = GaussianBelief(zeros(Float32, 2), Diagonal(Float32[0, 1]), true)
+    @test !damp(a32, b32, 0.5f0).improper
+    a32c = GaussianBelief(zeros(Float32, 2), Diagonal(Float32[1, 1f-8]), true)   # roundoff-level entry
+    b32c = GaussianBelief(zeros(Float32, 2), Diagonal(Float32[2, 1f-8]), true)   # coincident null direction
+    @test damp(a32c, b32c, 0.5f0).improper
 end
 
 @testset "clamps that differ by rounding are one clamp" begin
@@ -763,4 +869,13 @@ end
     @test Mycelium.damp(a, a2, 0.25).μ[2] ≈ 0.25 * 2.0 + 0.75 * 4.0
 end
 
+include("p36_exposure.jl")
+include("p36_overlay_ad.jl")
+include("block_ad.jl")
+
+include("anderson.jl")
+include("blocks.jl")
+include("plates.jl")
+
+include("ad_matrix.jl")
 include("aqua.jl")

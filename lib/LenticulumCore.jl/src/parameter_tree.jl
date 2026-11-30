@@ -13,6 +13,8 @@ function _flatfill!(v, i, x::Union{NamedTuple,Tuple})
 end
 _eltype(x::AbstractArray{<:Number}) = eltype(x)
 _eltype(x::Number) = typeof(x)
+# A splat, not a loop: inferred to a constant, which Enzyme needs where it differentiates `_flatten`
+# (a loop under `@nospecialize` broke ImplicitLayers' Enzyme tests, I1).
 _eltype(x::Union{NamedTuple,Tuple}) = isempty(x) ? Union{} : promote_type(map(_eltype, values(x))...)
 
 # the vector lives where the parameters do (a GPU array for parameters on a GPU)
@@ -39,6 +41,12 @@ end
 # depend on θ); rebuilding then only slices and reshapes θ, which every backend differentiates.
 _offsets(x::AbstractArray{<:Number}, i) = (i, i + length(x))
 _offsets(x::Number, i) = (i, i + 1)
+# Two forms (I1). The recursion on the tuple's tail is inferred to a constant type, which Enzyme
+# needs where it differentiates through `offset_tree` (ImplicitLayers' solves); but it infers one
+# tuple type per step, O(keys²) of compilation for a graph-wide tree on every new structure (2.4 s
+# of a Zygote replay's first call on a 61-factor chain). A tree wider than `_WIDE` fields takes a
+# loop compiled once instead.
+const _WIDE = 32
 _offset_sequence(::Tuple{}, i) = ((), i)
 function _offset_sequence(xs::Tuple, i)
     o, j = _offsets(first(xs), i)
@@ -46,8 +54,17 @@ function _offset_sequence(xs::Tuple, i)
     return (o, rest...), k
 end
 function _offsets(x::Union{NamedTuple,Tuple}, i)
+    length(x) > _WIDE && return _wide_offsets(x, i)
     r, j = _offset_sequence(values(x), i)
     return (x isa NamedTuple ? NamedTuple{keys(x)}(r) : r), j
+end
+function _wide_offsets(@nospecialize(x::Union{NamedTuple,Tuple}), i)
+    r = Vector{Any}(undef, length(x))
+    for (k, y) in enumerate(values(x))
+        r[k], i = _offsets(y, i)
+    end
+    t = Tuple(r)
+    return (x isa NamedTuple ? NamedTuple{keys(x)}(t) : t), i
 end
 offset_tree(ps) = first(_offsets(ps, 1))
 
@@ -58,6 +75,30 @@ _rebuild(θ, o::Tuple, x::Tuple) = map((oi, xi) -> _rebuild(θ, oi, xi), o, x)
 _unflatten(θ, offs, like) = _rebuild(θ, offs, like)
 _unflatten(θ, like) = _rebuild(θ, offset_tree(like), like)
 
+# I30: a box for the graph-wide trees inside a differentiated region. Its type does not depend on
+# the structure of the tree it holds, so Zygote's `Pullback` types (which hold the types of every
+# argument of every function it transforms) are the same for every graph structure, and the glue
+# is compiled once. Every use of the tree is explicit: `_flatten`, `offset_tree`, `_unflatten`,
+# `keys` and `isempty` are deliberately not defined for `_Erased`, so a path that forgets to unbox
+# fails loudly instead of silently differentiating through `getfield`.
+struct _Erased
+    tree::Any
+end
+
+# A rule's pullback, boxed the same way. Zygote's `Pullback` types hold the run-time types of the
+# pullbacks they store, and a closure's type holds the types of what it captures: a rule whose
+# pullback captures the unboxed tree made the enclosing `Pullback` type, and so the backward pass,
+# depend on the structure again (a SnoopCompile profile, I30). The rules on boxed trees return
+# their pullback in this box.
+struct _ErasedPullback
+    back::Any
+end
+(p::_ErasedPullback)(Δ) = p.back(Δ)
+
+# θ rebuilt into a boxed tree (I30, step 2): the rule of `_unflatten` (the ChainRulesCore
+# extension) does the work on the unboxed trees; this rule only unboxes the cotangent.
+_unflatten_erased(θ, offs::_Erased, like::_Erased) = _Erased(_unflatten(θ, offs.tree, like.tree))
+
 
 # Materialise views so concatenation does not merge array/view union activities.
 _flatten_active(x::AbstractArray{<:Number}) = vec(copy(x))
@@ -66,7 +107,7 @@ function _flatten_active(x::Union{NamedTuple,Tuple})
     return _flatten_active_tree(_firstleaf(x), x)
 end
 function _flatten_active_tree(leaf, x)
-    parts = map(_flatten_active, values(x))
+    parts = filter(!isempty, map(_flatten_active, values(x)))
     return isempty(parts) ? Float64[] : reduce(vcat, parts)
 end
 

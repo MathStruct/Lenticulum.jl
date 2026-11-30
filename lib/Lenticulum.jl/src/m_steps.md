@@ -78,3 +78,41 @@ the eigenvalue floor included). Learned noise is allowed in a cluster node, a no
   updated.
 - No MAP M-step for noise priors (Wishart, log-normal); no M-step for `NonlinearFactor`,
   `LikelihoodFactor` (not learnable) or the other families.
+
+## Tied factors and the fixed noise (GH-16, 2026-11-17)
+
+`m_step_signature` listed only the output channel and its fixed coefficient, so tied factors with
+different fixed noise pooled their `MomentStats` and one unweighted regression served both — a
+common noise precision cancels within one factor's M-step, but not across tied factors, where the
+pooled objective is a different weighted least squares (the repro moved the optimum from `10/101`
+to `5` and raised the free energy). The fixed noise is now part of the signature of the constraint
+factors and of a `GaussianFactor` whose noise is not learned (a learned noise is a parameter, tied
+through `ps` already), and an incompatible tie is refused with the existing "differ in fixed
+structure" error before pooling. Tests: Lenticulum `test/em.jl`, "GH-16" — the heterogeneous-noise
+tie throws, and a same-noise tie pools to the joint optimum.
+
+
+## Element type
+
+Computation follows Julia promotion of the parameters, noise, incoming messages and data it reads;
+data and parameters are not converted to force a result type. Constants and numerical
+hyperparameters are cast at use.
+
+Regression workspaces and parameter copies follow promotion of parameters and statistics, and the
+outcome-mass floor is cast at use. The solve itself preserves Float32, as checked against an
+independent regression oracle in `p31_element_type.jl`. End-to-end EM was Float64 until P32 made
+`MyceliumLearning.MomentStats{T}` generic; an EM step on Float32 inputs now returns Float32 parameters
+(`p31_element_type.jl`). Accelerated EM (`accelerate = true`) still widens through
+`LenticulumCore/src/parameter_tree.jl` (an empty flattened subtree is `Float64[]`; MyceliumLearning
+`element_type.jl`, `@test_broken`).
+
+Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
+for every mixed precision, derivative, or device configuration.
+
+## Device arrays (Q7)
+
+The regressions assemble moment Gram matrices and solve the learned blocks on the statistics and
+parameter backend. Rank-deficient least squares uses the core spectral helper for the small
+pseudoinverse. Learned full covariance flooring also uses the host spectral helper.
+Positive-mass regime decisions read a scalar reduction for each outcome. The Q7 fixtures include
+the fixed-output regressions and learned noise updates.

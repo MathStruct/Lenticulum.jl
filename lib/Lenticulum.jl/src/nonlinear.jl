@@ -66,10 +66,12 @@ in one graph.
 - `jacobian(x)` is ``\\partial f/\\partial x`` (an `nout × nin` matrix); without it, central
   differences. The package depends on no AD backend; pass e.g.
   `x -> ForwardDiff.jacobian(f, x)` for an exact one.
-- `x0` is the expansion point used when a backward message is asked for before anything is
-  known about `x` (no cavity belief). Without it such a message is uninformative.
+- `x0` is the expansion point used when nothing is known about `x`: for a backward message with
+  no cavity belief, and for a forward message with no input on `x` (the linear model at `x0` with
+  `x` flat, which fixes `y` off the tangent plane of `f`'s image). Without it such messages are
+  uninformative.
 
-Both polarities are supported, like `GaussianFactor`. It has no parameters (`f` is fixed).
+Both polarities are supported, like `GaussianFactor`; with `x0` also `x` `Latent()`, `y` the target. It has no parameters (`f` is fixed).
 Messages are approximate (`SolverInversion` marks that), exact when `f` is affine.
 """
 struct NonlinearFactor{F,J,Qm<:AbstractMatrix,M,X} <: LenticulumCore.AbstractLenticulumFactor
@@ -91,8 +93,8 @@ function NonlinearFactor(f, dims::Pair{Int,Int}; noise = 0.1, channels::Tuple{Sy
     size(Q) == (nout, nout) || throw(ArgumentError("noise covariance must have size ($nout, $nout), matching the residual dimension"))
     # Exact `issymmetric` rejects J S Jᵀ, which rounds asymmetrically (LP-019 follow-up).
     LenticulumCore._nearly_symmetric(Q) || throw(ArgumentError("noise covariance must be symmetric"))
-    Q = Matrix(LenticulumCore._symmetric_part(Q))   # one consistent matrix from here on
-    isposdef(Symmetric(Q)) || throw(ArgumentError("noise covariance Q must be positive definite"))
+    Q = _matrix(LenticulumCore._symmetric_part(Q))   # one consistent matrix from here on
+    (_device_leaf(Q) === nothing ? isposdef(Symmetric(Q)) : LenticulumCore._precision_isproper(Q)) || throw(ArgumentError("noise covariance Q must be positive definite"))
     method isa Union{Linearization,Unscented} ||
         throw(ArgumentError("method must be Linearization() or Unscented(), got $(typeof(method))"))
     x0 === nothing || length(x0) == nin || throw(DimensionMismatch("x0 must have length $nin"))
@@ -108,17 +110,22 @@ LenticulumCore.channels(f::NonlinearFactor) = (
     LenticulumCore.Channel(f.in_channel, f.nin),
     LenticulumCore.Channel(f.out_channel, f.nout),
 )
+# With an expansion point `x0`, also x `Latent()` and y the target: the forward message with no
+# input on x, that of the linearisation at x0 (P28; nonlinear.md, "No input on x"). Without x0 that
+# message is `TrivialBelief()`, which Mycelium sends for an unsupported polarity anyway.
 function LenticulumCore.supported_polarities(f::NonlinearFactor)
-    O, U = LenticulumCore.Observed(), LenticulumCore.Unobserved()
+    O, U, L = LenticulumCore.Observed(), LenticulumCore.Unobserved(), LenticulumCore.Latent()
     ks = (f.in_channel, f.out_channel)
-    return (LenticulumCore.Polarity(NamedTuple{ks}((O, U))),
-            LenticulumCore.Polarity(NamedTuple{ks}((U, O))))
+    two = (LenticulumCore.Polarity(NamedTuple{ks}((O, U))),
+           LenticulumCore.Polarity(NamedTuple{ks}((U, O))))
+    return f.x0 === nothing ? two : (two..., LenticulumCore.Polarity(NamedTuple{ks}((L, U))))
 end
 function LenticulumCore.supports_polarity(f::NonlinearFactor, p::LenticulumCore.Polarity)
     keys(p) == (f.in_channel, f.out_channel) || return false
     pi_, po = p[f.in_channel], p[f.out_channel]
     return (pi_ isa LenticulumCore.Observed && po isa LenticulumCore.Unobserved) ||
-           (pi_ isa LenticulumCore.Unobserved && po isa LenticulumCore.Observed)
+           (pi_ isa LenticulumCore.Unobserved && po isa LenticulumCore.Observed) ||
+           (f.x0 !== nothing && pi_ isa LenticulumCore.Latent && po isa LenticulumCore.Unobserved)
 end
 LenticulumCore.islearnable(::NonlinearFactor) = false
 LenticulumCore.energyspace(::NonlinearFactor) = LenticulumCore.energyspace(GaussianFactor(1 => 1))
@@ -135,7 +142,7 @@ LenticulumCore.energy(f::NonlinearFactor, x, a, y, ps, st) = (residual(f, x, y),
 # are those of the free energy
 LenticulumCore.pointwise_energyspace(f::NonlinearFactor) = LenticulumCore.EuclideanEnergySpace(f.nout)
 LenticulumCore.pointwise_scalarisation(f::NonlinearFactor) =
-    LenticulumCore.SquaredNorm(inv(Symmetric(f.Q)); check = false)
+    LenticulumCore.SquaredNorm(_symmetric_inv(f.Q); check = false)
 
 # --- The local linear model --------------------------------------------------------
 
@@ -145,15 +152,99 @@ LenticulumCore.pointwise_scalarisation(f::NonlinearFactor) =
 function _jacobian(f::NonlinearFactor, x)
     if f.jacobian !== nothing
         J = f.jacobian(x)
-        return Matrix{promote_type(Float64, eltype(x), eltype(J))}(J)
+        return _at_eltype(promote_type(eltype(x), eltype(J)), J)
     end
-    J = zeros(promote_type(Float64, eltype(x)), f.nout, f.nin)
+    J, R = _difference_jacobian(f, x, 1)
+    return _rank_clean(f, x, J, R)
+end
+
+# Central differences with the step `scale · 1e-6 (1 + |xᵢ|)`, and a bound on the rounding error of
+# each entry: the rounding of f's values over the step, eps (|f⁺ⱼ| + |f⁻ⱼ|) / 2hᵢ, and of the shifted
+# point, eps |xᵢ| / hᵢ · |Jⱼᵢ|.
+function _difference_jacobian(f::NonlinearFactor, x, scale)
+    T = eltype(x)
+    V = eltype(LenticulumCore.stop_gradient(x))
+    J = _zeros_like(x, T, f.nout, f.nin)
+    R = _zeros_like(x, V, f.nout, f.nin)
+    # On a device the steps are chosen on the host (one copy of x) and each step vector is moved
+    # to the device; the CPU path is unchanged (LP-092).
+    dev = _device_leaf(x)
+    xh = dev === nothing ? nothing : Array(LenticulumCore.stop_gradient(x))
     for i in 1:f.nin
-        h = 1e-6 * (1 + abs(LenticulumCore.stop_gradient(x[i])))
-        e = zeros(f.nin); e[i] = h
-        J[:, i] = (_vec(f.f(x .+ e)) .- _vec(f.f(x .- e))) ./ (2h)
+        xi = dev === nothing ? abs(LenticulumCore.stop_gradient(x[i])) : abs(xh[i])
+        h = scale * (V === Float64 ? V(1e-6) : cbrt(eps(V))) * (1 + xi)
+        e = dev === nothing ? (e = _zeros_like(x, V, f.nin); e[i] = h; e) :
+            _on_device(dev, setindex!(zeros(V, f.nin), h, i))
+        fp, fm = _vec(f.f(x .+ e)), _vec(f.f(x .- e))
+        if i == 1
+            # Learn the function's output type from the first difference pair: no extra f call.
+            JT = promote_type(T, eltype(fp), eltype(fm))
+            RT = promote_type(V, eltype(LenticulumCore.stop_gradient(fp)), eltype(LenticulumCore.stop_gradient(fm)))
+            JT === T || (J = _zeros_like(x, JT, f.nout, f.nin))
+            RT === V || (R = _zeros_like(x, RT, f.nout, f.nin))
+        end
+        J[:, i] = (fp .- fm) ./ (2h)
+        R[:, i] = eps(V) .* ((abs.(LenticulumCore.stop_gradient(fp)) .+ abs.(LenticulumCore.stop_gradient(fm))) ./ (2h) .+
+                                   xi / h .* abs.(LenticulumCore.stop_gradient(J[:, i])))
     end
-    return J
+    return J, R
+end
+
+# P29 (nonlinear.md, "The rank of a difference Jacobian"): central differences are accurate to
+# about 1e-10 relative, so a Jacobian of rank r below min(nout, nin) comes out with full numerical
+# rank, and the rank tests of the messages (eps-relative) lose what f does not depend on. So the
+# singular values below the difference error are cut. The error is bounded per entry, B = R + |J(h)
+# − J(2h)|/3 (rounding, and truncation by Richardson), and the rank is decided in the coordinates
+# where every entry's bound is at most 1: J̃ = D_r⁻¹ J D_c⁻¹, D_r and D_c diagonal powers of two with
+# B ≤ r cᵀ, so ‖error(J̃)‖₂ ≤ √(mn), and the singular values of J̃ below κ√(mn) are cut. Rows of very
+# different size, or steps of very different size, then do not hide a small singular value that
+# its own entries resolve (review of P29). The cut is the oblique projection P = D_c⁻¹ Ṽ Ṽᵀ D_c on the
+# right: D_r⁻¹ (J P) D_c⁻¹ is J̃'s truncated SVD, and J P has exactly rank r for the tests
+# downstream. With dual numbers P is a constant and (J − value(J))(I − P), whose value is exactly
+# zero, gives back the derivative of J in the cut directions, which matters where the rank changes
+# at the point (f = x.^2 at 0). J(2h) is computed only in a gray zone (a singular value of J below
+# 1e-3 σ₁, or of the rounding-scaled J̃ below 10³√(mn)); a well-conditioned J costs no extra
+# evaluation of f. A non-finite J is returned as it is. κ = 10, measured in
+# bench/p29_difference_rank.jl.
+const _FD_RANK_KAPPA = 10.0
+
+# powers of two r, c with B ≤ r cᵀ (each column, then each row, at its largest bound); a zero bound
+# is floored at eps times the largest
+function _error_scales(B)
+    pow2(v) = exp2(ceil(log2(v)))
+    m = maximum(B)
+    c = [pow2(max(maximum(view(B, :, i)), eps(eltype(B)) * m)) for i in axes(B, 2)]
+    Bc = B ./ c'
+    r = [pow2(max(maximum(view(Bc, j, :)), eps(eltype(B)))) for j in axes(B, 1)]
+    return r, c
+end
+
+function _rank_clean(f::NonlinearFactor, x, J, R)
+    isempty(J) && return J
+    # The rank decision is made on the host (values only; R carries none); the projector goes back
+    # to J's array type. Broadcasting the host Jv against a device R or J fails on CUDA (Q8).
+    Jv = Matrix(LenticulumCore.stop_gradient(J))
+    R = Matrix(R)
+    all(isfinite, Jv) && all(isfinite, R) || return J
+    maximum(R) == 0 && return J                        # f's values exactly zero: nothing rounded
+    s = LinearAlgebra.svdvals(Jv)
+    lim = sqrt(eltype(Jv)(length(J)))
+    r0, c0 = _error_scales(R)
+    if !(s[end] <= oftype(s[1], 1e-3) * s[1])
+        last(LinearAlgebra.svdvals(Jv ./ (r0 * c0'))) > oftype(lim, 1e3) * lim && return J
+    end
+    J2, _ = _difference_jacobian(f, x, 2)
+    B = R .+ abs.(Jv .- Matrix(LenticulumCore.stop_gradient(J2))) ./ 3
+    all(isfinite, B) || return J
+    rs, cs = _error_scales(B)
+    F = _host_spectral(A -> (G = LinearAlgebra.svd(A); (U = G.U, S = G.S, V = G.V)), Jv ./ (rs * cs'))
+    k = count(>(eltype(Jv)(_FD_RANK_KAPPA) * lim), F.S)
+    k == length(F.S) && return J
+    V = F.V[:, 1:k]
+    device = _device_leaf(J)
+    P = _on_device(device, Diagonal(1 ./ cs) * (V * V') * Diagonal(cs))
+    eltype(J) === eltype(Jv) && return J * P
+    return J * P .+ (J .- _on_device(device, Jv)) * (I - P)
 end
 
 """
@@ -169,36 +260,45 @@ linearize(f::NonlinearFactor, m, S) = _linearize(f.method, f, _vec(m), S)
 
 function _linearize(::Linearization, f, m, S)
     A = _jacobian(f, m)
-    return (A, _vec(f.f(m)) .- A * m, zeros(f.nout, f.nout))
+    return (A, _vec(f.f(m)) .- A * m, _zeros_like(A, eltype(A), f.nout, f.nout))
 end
 
 function _linearize(u::Unscented, f, m, S)
     all(iszero, S) && return _linearize(Linearization(), f, m, S)
     n = length(m)
-    λ = u.α^2 * (n + u.κ) - n
-    E = LinearAlgebra.eigen(Symmetric(Matrix{Float64}(S)))
-    vals = max.(E.values, 0.0)
+    T = promote_type(eltype(m), eltype(S))
+    α, β, κ = T(u.α), T(u.β), T(u.κ)
+    λ = α^2 * (n + κ) - n
+    E = _scalar_or_eigen(Symmetric(_matrix(S)))
+    vals = max.(E.values, false)
     L = E.vectors * Diagonal(sqrt.(vals))                          # S = L Lᵀ, also when singular
     c = sqrt(n + λ)
     X = hcat(m, m .+ c .* L, m .- c .* L)                          # 2n + 1 sigma points
-    wm = vcat(λ / (n + λ), fill(1 / (2(n + λ)), 2n))
-    wc = copy(wm); wc[1] += 1 - u.α^2 + u.β
+    if _device_leaf(m) === nothing
+        wm = vcat(λ / (n + λ), fill!(similar(m, T, 2n), one(T) / (2(n + λ))))
+        wc = copy(wm); wc[1] += 1 - α^2 + β
+    else
+        tail = fill!(similar(m, T, 2n), one(T) / (2(n + λ)))
+        wm = vcat(fill!(similar(m, T, 1), λ / (n + λ)), tail)
+        wc = vcat(fill!(similar(m, T, 1), λ / (n + λ) + (1 - α^2 + β)), tail)
+    end
     Y = reduce(hcat, (_vec(f.f(x)) for x in eachcol(X)))
     ȳ = Y * wm
     Dx, Dy = X .- m, Y .- ȳ
     Cxy = (Dx .* wc') * Dy'                                        # n × nout
     Syy = (Dy .* wc') * Dy'
-    tol = n * eps(Float64) * maximum(vals; init = 0.0)
-    inv_vals = [v > tol ? 1.0 / v : 0.0 for v in vals]
+    tol = n * eps(eltype(LenticulumCore.stop_gradient(E.values))) * maximum(vals; init = zero(eltype(vals)))
+    inv_vals = _device_leaf(vals) === nothing ? [v > tol ? one(v) / v : false for v in vals] :
+               map(v -> v > tol ? inv(v) : zero(v), vals)
     Sinv_Cxy = E.vectors * (inv_vals .* (E.vectors' * Cxy))        # reuse E instead of rank + pinv
-    A = Matrix(Sinv_Cxy')
+    A = _matrix(Sinv_Cxy')
     Ω = Syy .- A * S * A'
-    EΩ = LinearAlgebra.eigen(Symmetric((Ω .+ Ω') ./ 2))
-    if minimum(EΩ.values; init = 0.0) < -1e-10 * (1 + maximum(abs, EΩ.values; init = 0.0))
+    EΩ = _scalar_or_eigen(Symmetric((Ω .+ Ω') ./ 2))
+    if minimum(EΩ.values; init = zero(eltype(EΩ.values))) < -eltype(EΩ.values)(1e-10) * (1 + maximum(abs, EΩ.values; init = zero(eltype(EΩ.values))))
         @warn "Unscented linearize: residual covariance Ω = Syy - ASAᵀ has negative eigenvalue $(minimum(EΩ.values)) (due to negative centre weight wc[1] at α = $(u.α)); clamping to positive semidefinite. Consider α = 1.0 (cubature weights) if exact PSD residuals are required." maxlog = 1
     end
-    Ω_psd = EΩ.vectors * Diagonal(max.(EΩ.values, 0.0)) * EΩ.vectors'
-    return (A, ȳ .- A * m, Matrix(Symmetric(Ω_psd)))
+    Ω_psd = EΩ.vectors * Diagonal(max.(EΩ.values, false)) * EΩ.vectors'
+    return (A, ȳ .- A * m, _matrix(Symmetric(Ω_psd)))
 end
 
 # the expansion belief on x: an incoming belief's moments, or the factor's x0, or nothing
@@ -206,7 +306,7 @@ function _expansion(f::NonlinearFactor, b)
     m, S = _moments(b, f.nin)
     m === nothing || return (m, S)
     f.x0 === nothing && return (nothing, nothing)
-    return (f.x0, zeros(f.nin, f.nin))
+    return (f.x0, _zeros_like(f.x0, eltype(f.x0), f.nin, f.nin))
 end
 
 # --- Messages -----------------------------------------------------------------------
@@ -234,10 +334,11 @@ Mycelium.factor_message(f::NonlinearFactor, target::Symbol, polarity, inputs, pr
 
 function _nl_message(f::NonlinearFactor, target::Symbol, inputs, prior)
     if target === f.out_channel
-        m, S = _moments(_get(inputs, f.in_channel), f.nin)
-        m === nothing && return LenticulumCore.TrivialBelief()
+        src = _get(inputs, f.in_channel)
+        m, S = _moments(src, f.nin)
+        m === nothing && return _nl_no_input_forward(f, src)
         A, b, Ω = linearize(f, m, S)
-        Λ = _spd_inv(A * S * A' + Ω + f.Q, "ASAᵀ + Ω + Q")
+        Λ = _spd_inv(A * S * A' + Ω + _covariance_at(f.Q, A, b, m, S), "ASAᵀ + Ω + Q")
         return GaussianBelief(Λ * (A * m .+ b), Λ)
     elseif target === f.in_channel
         src = _get(inputs, f.out_channel)
@@ -245,8 +346,8 @@ function _nl_message(f::NonlinearFactor, target::Symbol, inputs, prior)
         x̄ === nothing && return LenticulumCore.TrivialBelief()
         if _partly_flat(src)                      # the linear model's relation, flat directions integrated out
             A, b, Ω = linearize(f, x̄, P)
-            blocks = NamedTuple{(f.in_channel, f.out_channel)}((-A, Matrix{eltype(A)}(I, f.nout, f.nout)))
-            return first(_linear_message(blocks, b, f.Q .+ Ω, target, [(f.out_channel, _split_moments(src, f.nout))], nothing))
+            blocks = NamedTuple{(f.in_channel, f.out_channel)}((-A, _eye(A, eltype(A), f.nout)))
+            return first(_linear_message(blocks, b, _covariance_at(f.Q, A, b, src) .+ Ω, target, [(f.out_channel, _split_moments(src, f.nout))], nothing))
         end
         my, Sy = _moments(src, f.nout)
         my === nothing && return LenticulumCore.TrivialBelief()
@@ -255,9 +356,24 @@ function _nl_message(f::NonlinearFactor, target::Symbol, inputs, prior)
     throw(ArgumentError("channel :$target is not a channel of this NonlinearFactor"))
 end
 
+# The forward message when x carries no information (P28; nonlinear.md, "No input on x"): a flat x
+# gives no point to linearise at, so the factor's `x0` is used, and the message is `GaussianFactor`'s
+# exact one for the linear model there (P3): y flat along range(A), fixed off it up to the noise.
+# The unscented transform of a point is the Jacobian (`_linearize` with S = 0), so both methods
+# agree. Without x0 nothing is known about where f is evaluated: `TrivialBelief()`, as before.
+# A square A of full rank is answered without the flat path; the rank test is the unmemoised one,
+# because A is a fresh array on every call and would only fill the memo of `_rank_deficient`.
+function _nl_no_input_forward(f::NonlinearFactor, src)
+    f.x0 === nothing && return LenticulumCore.TrivialBelief()
+    A, b, Ω = linearize(f, f.x0, _zeros_like(f.x0, eltype(f.x0), f.nin, f.nin))
+    size(A, 1) == size(A, 2) && !_rank_deficient_svd(A) && return LenticulumCore.TrivialBelief()
+    g = GaussianFactor(f.nin, f.nout, f.in_channel, f.out_channel, _covariance_at(f.Q, A, b, src) .+ Ω, nothing, nothing)
+    return first(_flat_message(g, f.out_channel, f.in_channel, f.nin, src, (A = A, b = b), nothing))
+end
+
 function _likelihood(f, my, Sy, x̄, P)
     A, b, Ω = linearize(f, x̄, P)
-    Ri = _spd_inv(f.Q + Ω + Sy, "Q + Ω + Sᵧ")
+    Ri = _spd_inv(_covariance_at(f.Q, A, b, my, Sy) + Ω + Sy, "Q + Ω + Sᵧ")
     return _likelihood_message(A' * (Ri * (my .- b)), A' * Ri * A, _rank_deficient(A))
 end
 
@@ -322,6 +438,9 @@ end
 # --- The Bethe contribution: the linear model's, around the factor's incoming beliefs ----
 
 Mycelium.uses_cavity(::NonlinearFactor) = true
+# its backward message linearises at the target's cavity, so one tree sweep need not be a fixed
+# point: such trees are iterated and their residual checked (GH-15)
+Mycelium.message_uses_cavity(::NonlinearFactor) = true
 
 """
     Mycelium.local_free_energy(f::NonlinearFactor, msgs, ps, st)
@@ -335,7 +454,7 @@ function Mycelium.local_free_energy(f::NonlinearFactor, msgs, ps, st)
     x̄, P = _expansion(f, mx)
     x̄ === nothing && throw(ArgumentError("local_free_energy: no belief on :$(f.in_channel) to linearise at"))
     A, b, Ω = linearize(f, x̄, P)
-    g = GaussianFactor(f.nin, f.nout, f.in_channel, f.out_channel, f.Q .+ Ω, nothing, nothing)
+    g = GaussianFactor(f.nin, f.nout, f.in_channel, f.out_channel, _covariance_at(f.Q, A, b, msgs) .+ Ω, nothing, nothing)
     return Mycelium.local_free_energy(g, msgs, (A = A, b = b), st)
 end
 
@@ -345,5 +464,8 @@ end
 
 function LenticulumCore.entropy(f::NonlinearFactor, π, y, ps, st)
     F, st = LenticulumCore.free_energy(f, π, y, ps, st)
-    return LenticulumCore.GradedEnergy((fit = 0.0, complexity = 0.0, negentropy = -F[:negentropy])), st
+    return LenticulumCore.GradedEnergy((fit = false, complexity = false, negentropy = _negentropy(F[:negentropy]))), st
 end
+
+Adapt.@adapt_structure NonlinearFactor
+Adapt.@adapt_structure NonlinearGaussianModel

@@ -55,6 +55,10 @@ The levels matter more than anything else here. A relation is only recovered at 
 below its own curvature scale: the default stops at ``t = 0.05`` (``\\sigma_t\\approx0.16``).
 RED-Diff's training-time range ``t\\in[t_{\\min},1]`` smooths a unit circle into a blob whose
 density peaks at the centre (`Implicit Diffusion Learners.md` §5).
+
+For root queries, [`noisefree_nodes`](@ref)`(n; levels)` is the recommended choice: one network
+evaluation per level, no draw, and on the calibration benchmark recall as high or higher in eight of nine
+settings, with less bias on the circle (`examples/nodes_calibration.md`).
 """
 function field_nodes(rng::AbstractRNG, n::Integer; levels = range(0.002, 0.05; length = 8),
                      samples::Integer = 4, antithetic::Bool = true, orthogonal::Bool = false)
@@ -96,6 +100,28 @@ coordinates — a fixed point of the Tweedie denoiser, i.e. a deep equilibrium m
 is the denoiser (`Deterministic Relaxation.md`).
 """
 noisefree_nodes(n::Integer, t::Real) = FieldNodes([float(t)], zeros(n, 1), [1.0])
+
+"""
+    noisefree_nodes(n; levels = range(0.002, 0.05; length = 8))
+
+No noise at each level in `levels`, equally weighted:
+``g(z) = \\frac1L\\sum_k \\lambda_{t_k}\\,\\varepsilon_\\theta(\\alpha_{t_k} z, t_k)``. For an exact noise
+predictor this is the gradient of ``\\frac1L\\sum_k \\lambda_{t_k}(\\sigma_k/\\alpha_k)\\,(-\\log p_{t_k}(\\alpha_k z))``:
+each level's potential is the density smoothed once, where `field_nodes` also averages that potential
+over shifts of size ``\\sigma_k/\\alpha_k`` (to second order a Laplacian term). The levels default to
+those of [`field_nodes`](@ref), with one network evaluation per level (unbatched) instead of
+`2·samples` with antithetic pairs. On a thin ring, where ``\\sigma_t^2/\\alpha_t^2`` is large against the
+ring's width squared, the radial bias is about half that of `field_nodes` at equal levels
+(`Implicit Diffusion Learners.md` §5); the two are compared on the calibration benchmark in
+`examples/nodes_calibration.md`. Levels must lie in ``(0, 1]``.
+"""
+function noisefree_nodes(n::Integer; levels = range(0.002, 0.05; length = 8))
+    n ≥ 1 || throw(ArgumentError("n must be positive, got $n"))
+    ts = collect(Float64, levels)
+    isempty(ts) && throw(ArgumentError("levels must not be empty"))
+    all(t -> 0 < t ≤ 1, ts) || throw(ArgumentError("every level must lie in (0, 1], got $ts"))
+    return FieldNodes(ts, zeros(n, length(ts)), fill(1 / length(ts), length(ts)))
+end
 
 """
     AbstractImplicitRelation
@@ -309,8 +335,9 @@ end
 """
     ImplicitSolution
 
-What inference returns: the state `z`, the residual norm on the free coordinates, the number
-of iterations, and two flags.
+What inference returns: the state `z`, a primal residual diagnostic, the number of iterations,
+and two flags. The diagnostic is the free-coordinate residual norm for `implicit_infer` and
+the splitting gap for `prox_infer`.
 
 - `converged` — the residual is below tolerance. If not, `z` is still returned (an *anytime*
   answer) but the implicit function theorem does not apply at it.
@@ -324,6 +351,11 @@ struct ImplicitSolution{V<:AbstractVector,T<:Real}
     iters::Int
     converged::Bool
     stable::Bool
+
+    function ImplicitSolution(z::V, residual::Real, iters, converged, stable) where {V<:AbstractVector}
+        r = ImplicitSolvers.primal(residual)
+        return new{V,typeof(r)}(z, r, iters, converged, stable)
+    end
 end
 
 function _stable(Jff)
@@ -376,8 +408,8 @@ is only trusted in locally convex regions so that it is not drawn to saddles and
 precision vector, `Inf` for a hard clamp (cf. [`precision_vector`](@ref)).
 
 `linsolve` chooses the linear algebra: [`DenseSolve`](@ref) forms ``J_{FF}``;
-[`KrylovSolve`](@ref) takes the Newton step by GMRES on Jacobian-vector products and tests
-stability by Lanczos, without forming it (for many free coordinates).
+[`KrylovSolve`](@ref) takes the Newton step by GMRES or MINRES and tests stability
+by Lanczos using matrix-free products.
 
 `continuation = (c₁, c₂, …)` solves first with every node's noise level multiplied by `c₁`
 (capped at 1), then by `c₂`, …, each solve started from the previous answer, and last with
@@ -393,8 +425,8 @@ it when the relation has an energy and Newton-or-descent otherwise; `:newton` fo
 
 - with an energy ([`EnergyNetwork`](@ref), [`GaussianMixtureEps`](@ref), products of them) the merit
   is the query's energy ``Q(z) = U(z) + \\tfrac12\\lVert\\rho_F(z_F - z_{0,F})\\rVert^2``, whose gradient is the
-  residual and whose Hessian is ``\\operatorname{sym}J_{FF}``: every accepted step lowers ``Q``, so the
-  iteration is not drawn to saddles or maxima;
+  residual and whose Hessian is ``\\operatorname{sym}J_{FF}``. The model can step along negative
+  curvature. Near the rounding floor of the merit, a decrease in the residual decides acceptance.
 - without one it is ``\\tfrac12\\lVert r_F\\rVert^2`` with the Gauss–Newton model (Levenberg–Marquardt),
   which can stop at a minimum of the residual that is not a root (then `converged` is false).
 
@@ -424,88 +456,53 @@ function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
         sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init = z, tol, maxiters, step, linsolve, method, radius)
         return (ImplicitSolution(sol.z, sol.residual, sol.iters + its, sol.converged, sol.stable), st)
     end
-    method === :trust_region && return _infer_trust_region(m, z₀, ρ, ps, st; z_init, tol, maxiters, linsolve, radius)
     free = .!isinf.(ρ)
     z = float.(copy(z_init))
     z[.!free] .= z₀[.!free]
-    rnorm(zz) = norm(first(implicit_residual(m, zz, z₀, ρ, ps, st))[free])
-    for it in 1:maxiters
-        r, st = implicit_residual(m, z, z₀, ρ, ps, st)
-        rF = r[free]
-        nr = norm(rF)
-        sys = _newton_system(linsolve, m, z, ρ, ps, st)
-        if nr ≤ tol * (1 + norm(z))
-            return (ImplicitSolution(z, nr, it - 1, true, sys.stable), st)
-        end
-        if sys.stable
-            d = -sys.solve(rF)
-            η = 1.0
-            while η > 1e-8
-                zn = copy(z); zn[free] .+= η .* d
-                rnorm(zn) < (1 - 1e-4 * η) * nr && break
-                η /= 2
-            end
-            z[free] .+= η .* d
-        else
-            z[free] .-= step .* rF
-        end
+    function state(U)
+        zz = copy(z)
+        zz[free] .= view(U, :, 1)
+        return zz
     end
-    r, st = implicit_residual(m, z, z₀, ρ, ps, st)
-    nr = norm(r[free])
-    stable = _newton_system(linsolve, m, z, ρ, ps, st).stable
-    return (ImplicitSolution(z, nr, maxiters, nr ≤ tol * (1 + norm(z)), stable), st)
+    U0 = reshape(z[free], :, 1)
+    scale(U, cols) = [norm(state(U))]
+    trial_residual(U, cols) = reshape(first(implicit_residual(m, state(U), z₀, ρ, ps, st))[free], :, 1)
+    if method === :newton
+        function residual(U, cols)
+            r, st = implicit_residual(m, state(U), z₀, ρ, ps, st)
+            return reshape(r[free], :, 1)
+        end
+        function system(U, cols)
+            sys = _newton_system(linsolve, m, state(U), ρ, ps, st)
+            return ([sys.stable], (sys.solve,))
+        end
+        problem = (; residual, scale, system, trial_residual)
+        alg = ImplicitSolvers.NewtonDescent(; step)
+    else
+        energetic = _has_energy(m)
+        merit(U, R, cols) = [energetic ? _query_energy(m, state(U), z₀, ρ, ps, st) : sum(abs2, R[:, 1]) / 2]
+        model(U, R, cols) = (_tr_model(linsolve, m, state(U), ρ, ps, st, R[:, 1], energetic),)
+        stable(U, cols) = [_newton_system(linsolve, m, state(U), ρ, ps, st).stable]
+        problem = (; residual = trial_residual, scale, merit, model, stable)
+        alg = _trust_region(linsolve, radius, _arith_eps(m, z₀, ps))
+    end
+    U, reports, flags = ImplicitSolvers.solve_columns(problem, U0, alg;
+        tol = ImplicitSolvers.Tolerance(atol = tol, rtol = tol), maxiters)
+    report = only(reports)
+    return (ImplicitSolution(state(U), report.residual, report.iterations, report.converged, only(flags)), st)
 end
 
-# --- the trust-region method ---------------------------------------------------------
-# A merit f on the free coordinates with gradient g and model Hessian H at z: the query energy
-# (g = r_F, H = sym J_FF) when the relation has one, else ½‖r_F‖² (g = J_FFᵀ r_F, H = J_FFᵀ J_FF).
-# Each step minimises gᵀp + ½pᵀHp over ‖p‖ ≤ Δ; Δ follows the ratio of actual to predicted
-# decrease (Nocedal & Wright, Algorithm 4.1).
-function _infer_trust_region(m, z₀, ρ, ps, st; z_init, tol, maxiters, linsolve, radius)
-    free = .!isinf.(ρ)
-    nF = count(free)
-    z = float.(copy(z_init))
-    z[.!free] .= z₀[.!free]
-    T = eltype(z)
-    energetic = _has_energy(m)
-    resid(zz) = first(implicit_residual(m, zz, z₀, ρ, ps, st))[free]
-    merit(zz, rF) = energetic ? _query_energy(m, zz, z₀, ρ, ps, st) : sum(abs2, rF) / 2
-    Δ = T(radius === nothing ? 0.1 * sqrt(max(nF, 1)) : radius)
-    εa = _arith_eps(m, z₀, ps)                         # the arithmetic's precision (Float32 on a device)
-    rF = resid(z)
-    f = merit(z, rF)
-    for it in 0:maxiters
-        nr = norm(rF)
-        if nr ≤ tol * (1 + norm(z)) || it == maxiters || Δ < 10εa * (1 + norm(z))
-            stable = _newton_system(linsolve, m, z, ρ, ps, st).stable
-            return (ImplicitSolution(z, nr, it, nr ≤ tol * (1 + norm(z)), stable), st)
-        end
-        g, H = _tr_model(linsolve, m, z, ρ, ps, st, rF, energetic)
-        p = _tr_step(linsolve, g, H, Δ)
-        pred = -(dot(g, p) + dot(p, _apply_H(H, p)) / 2)
-        zn = copy(z); zn[free] .+= p
-        rn = resid(zn)
-        fn = merit(zn, rn)
-        # near a root the decrease drowns in the rounding of the merit (computed in the network's
-        # precision, Float32 on a GPU): then a smaller residual decides
-        noisy = pred ≤ 100 * εa * max(abs(f), one(T))
-        ratio = noisy ? (norm(rn) < nr ? one(T) : zero(T)) : (f - fn) / pred
-        np = norm(p)
-        if ratio < 0.25
-            Δ = np / 4
-        elseif ratio > 0.75 && np ≥ 0.99Δ
-            Δ = 2Δ
-        end
-        if ratio > 1e-4
-            z, rF, f = zn, rn, fn
-        end
-    end
-end
+_trust_region(::DenseSolve, radius, precision) = ImplicitSolvers.TrustRegion(; radius, precision)
+_trust_region(ls::KrylovSolve, radius, precision) =
+    ImplicitSolvers.TrustRegion(; radius, precision, cg_maxiters = ls.maxiters, cg_rtol = ls.rtol)
 
 # the model's gradient and Hessian: a dense matrix, or an operator v ↦ Hv
 function _tr_model(::DenseSolve, m, z, ρ, ps, st, rF, energetic)
     free = .!isinf.(ρ)
     J = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+    return _tr_model(J, rF, energetic)
+end
+function _tr_model(J::AbstractMatrix, rF, energetic)
     energetic && return (rF, Symmetric((J .+ J') ./ 2))
     return (J' * rF, Symmetric(J' * J))
 end
@@ -513,67 +510,6 @@ function _tr_model(::KrylovSolve, m, z, ρ, ps, st, rF, energetic)
     op = _free_operators(m, z, ρ, ps, st)
     energetic && return (rF, op.S)
     return (op.Jt(rF), v -> op.Jt(op.J(v)))
-end
-_apply_H(H::AbstractMatrix, p) = H * p
-_apply_H(H, p) = H(p)
-
-# the exact step: p(λ) = -(H + λI)⁻¹g with λ ≥ max(0, -λ_min) and ‖p‖ ≤ Δ (Moré–Sorensen, from
-# the eigendecomposition; in the hard case a move along the lowest eigenvector to the boundary)
-function _tr_step(::DenseSolve, g, H::AbstractMatrix, Δ)
-    E = LinearAlgebra.eigen(H)
-    λs, V = E.values, E.vectors
-    gt = V' * g
-    pof(λ) = -(V * (gt ./ (λs .+ λ)))
-    λmin = first(λs)
-    if λmin > 0
-        p = pof(zero(λmin))
-        norm(p) ≤ Δ && return p
-    end
-    lo = max(zero(λmin), -λmin)
-    hi = lo + norm(g) / Δ + abs(lo) + one(λmin)
-    while norm(pof(hi)) > Δ
-        hi *= 2
-    end
-    if !(norm(pof(lo + sqrt(eps(λmin)) * (1 + abs(lo)))) > Δ)    # hard case: g ⊥ lowest eigenvector
-        p = pof(lo + sqrt(eps(λmin)) * (1 + abs(lo)))
-        v = V[:, 1]
-        τ = _to_boundary(p, v, Δ)
-        return p .+ τ .* v
-    end
-    for _ in 1:100                                     # ‖p(λ)‖ decreases in λ: bisection
-        mid = (lo + hi) / 2
-        norm(pof(mid)) > Δ ? (lo = mid) : (hi = mid)
-    end
-    return pof(hi)
-end
-
-# Steihaug's truncated conjugate gradients: CG on Hp = -g until it leaves the ball, meets
-# negative curvature (then to the boundary along that direction) or converges
-function _tr_step(ls::KrylovSolve, g, H, Δ)
-    p = zero(g)
-    r = copy(g)
-    d = -r
-    gn = norm(g)
-    gn == 0 && return p
-    for _ in 1:ls.maxiters
-        Hd = _apply_H(H, d)
-        κ = dot(d, Hd)
-        κ ≤ 0 && return p .+ _to_boundary(p, d, Δ) .* d
-        α = dot(r, r) / κ
-        pn = p .+ α .* d
-        norm(pn) ≥ Δ && return p .+ _to_boundary(p, d, Δ) .* d
-        rn = r .+ α .* Hd
-        norm(rn) ≤ ls.rtol * gn && return pn
-        d = -rn .+ (dot(rn, rn) / dot(r, r)) .* d
-        p, r = pn, rn
-    end
-    return p
-end
-
-# τ ≥ 0 with ‖p + τd‖ = Δ
-function _to_boundary(p, d, Δ)
-    a, b, c = dot(d, d), 2dot(p, d), dot(p, p) - Δ^2
-    return (-b + sqrt(max(b^2 - 4a * c, zero(a)))) / (2a)
 end
 
 # the relation with every node's level multiplied by c (at most 1): a smoother field
@@ -592,32 +528,37 @@ function _newton_system(::DenseSolve, m, z, ρ, ps, st)
 end
 
 function _newton_system(ls::KrylovSolve, m, z, ρ, ps, st)
+    alg = _krylov_solver(ls, m, ρ)
     op = _free_operators(m, z, ρ, ps, st)
-    solve(r) = first(_gmres(op.J, r; rtol = ls.rtol, maxiters = ls.maxiters, restart = ls.restart))
+    apply = alg isa ImplicitSolvers.MINRES ? op.Jt : op.J
+    solve(r) = first(ImplicitSolvers.linsolve(apply, r, alg; tol = _linear_tolerance(ls)))
     return (stable = _lambda_min(op.S, op.n, ls) > 0, solve = solve)
 end
 
 # λ_F from J_FFᵀ λ_F = b
-function _adjoint_solve(::DenseSolve, m, z, ρ, b, ps, st)
+function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st)
     free = .!isinf.(ρ)
     Jff = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
     # At a fold or a branch point J_FF is singular and the implicit function theorem does not
     # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
-    # The check runs on a host copy (device arrays keep their own solve); for AD number types
-    # (duals) it is skipped.
+    # The check runs on a host copy and is skipped for AD number types (duals).
     if eltype(Jff) <: AbstractFloat
         κ = LinearAlgebra.cond(Matrix(Jff), 1)
         _near_singular(κ, eltype(Jff)) && throw(ArgumentError(
             "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ; " *
             "a fold or branch point), where the implicit function theorem does not apply"))
     end
-    return Jff' \ b
+    return _dense_adjoint_solve(ls, Jff', b)
 end
 
 function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st)
+    alg = _krylov_solver(ls, m, ρ)
     op = _free_operators(m, z, ρ, ps, st)
-    λ, ok, k = _gmres(op.Jt, b; rtol = ls.rtol, maxiters = ls.maxiters, restart = ls.restart)
-    ok || @warn "implicit_pullback: GMRES stopped after $k products without reaching rtol = $(ls.rtol); the gradient is approximate"
+    λ, report = ImplicitSolvers.adjoint_solve(op.Jt, b, alg; tol = _linear_tolerance(ls))
+    if !report.converged
+        method, steps = alg isa ImplicitSolvers.MINRES ? ("MINRES", "Lanczos") : ("GMRES", "Arnoldi")
+        @warn "implicit_pullback: $method stopped after $(report.iterations) $steps steps without reaching rtol = $(ls.rtol); the gradient is approximate"
+    end
     return λ
 end
 
@@ -654,8 +595,8 @@ the Jacobians are evaluated at ``z^\\star`` afresh. Throws if `sol` did not conv
 implicit function theorem says nothing about a point that is not a root
 (`Backpropagation through Implicit Inference.md` §6).
 
-With `linsolve = KrylovSolve()` the adjoint system is solved by GMRES on vector-Jacobian
-products, so ``J_{FF}`` is never formed; it then warns if GMRES stops short of its tolerance.
+With `linsolve = KrylovSolve()` the adjoint uses GMRES or MINRES on
+vector-Jacobian products and warns if the solver stops short of its tolerance.
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
                            linsolve::AbstractLinearSolve = DenseSolve())
@@ -701,7 +642,7 @@ end
 # --- As a factor's inversion ----------------------------------------------------
 
 """
-    ImplicitProx(nodes; λ = 1.0, tol = 1e-9, maxiters = 200, step = 0.05, message = :point,
+    ImplicitProx(nodes; λ = nothing, tol = 1e-9, maxiters = 200, step = 0.05, message = :point,
                  batched = false, linsolve = DenseSolve())
 
 The deterministic implicit solver as a [`DiffusionFactor`](@ref)'s inversion, in place of
@@ -722,7 +663,15 @@ dimension.
 - `:gaussian` — a `GaussianBelief` from the Laplace approximation at the answer
   ([`laplace_belief`](@ref)): the posterior marginal from `invert`, and from `factor_message`
   the same with the target's own anchor divided out, so that a variable does not count its
-  incoming belief twice. Use `λ = density_lambda(schedule, nodes)` for calibrated covariances.
+  incoming belief twice;
+- `:mixture` — a `MixtureBelief`, one Laplace component per basin ([`implicit_mixture`](@ref)).
+
+`λ` weights the prior term ([`ImplicitDiffusion`](@ref)). Left at `nothing`, the
+[`DiffusionFactor`](@ref) that receives the inversion chooses it from its predictor's schedule:
+[`density_lambda`](@ref)`(schedule, nodes)` for `:gaussian` and `:mixture` messages, whose
+covariances are then calibrated in data units, and `1` for `:point` messages. A `λ` given
+explicitly is kept; a non-point message whose `λ` is more than a factor 2 from `density_lambda`
+warns once that its covariances are off by that ratio.
 
 `batched` and `linsolve` are passed on to [`ImplicitDiffusion`](@ref) and to the solver: one
 network call per noise level, and the matrix-free [`KrylovSolve`](@ref) for factors with many
@@ -730,24 +679,35 @@ free coordinates.
 """
 struct ImplicitProx{T<:Real,L<:AbstractLinearSolve}
     nodes::FieldNodes{T}
-    λ::T
+    λ::Union{T,Nothing}          # nothing: chosen by the DiffusionFactor (`_resolve_lambda`)
     tol::T
     maxiters::Int
     step::T
     message::Symbol
     batched::Bool
     linsolve::L
-    function ImplicitProx(nodes::FieldNodes{T}, λ::T, tol::T, maxiters::Int, step::T, message::Symbol,
+    function ImplicitProx(nodes::FieldNodes{T}, λ::Union{T,Nothing}, tol::T, maxiters::Int, step::T, message::Symbol,
                           batched::Bool, linsolve::L) where {T<:Real,L<:AbstractLinearSolve}
         message in (:point, :gaussian, :mixture) ||
             throw(ArgumentError("message must be :point, :gaussian, or :mixture, got :$message"))
         return new{T,L}(nodes, λ, tol, maxiters, step, message, batched, linsolve)
     end
 end
-ImplicitProx(nodes::FieldNodes{T}; λ = 1.0, tol = 1e-9, maxiters::Integer = 200, step = 0.05,
+ImplicitProx(nodes::FieldNodes{T}; λ = nothing, tol = 1e-9, maxiters::Integer = 200, step = 0.05,
              message::Symbol = :point, batched::Bool = false,
              linsolve::AbstractLinearSolve = DenseSolve()) where {T} =
-    ImplicitProx(nodes, T(λ), T(tol), Int(maxiters), T(step), message, batched, linsolve)
+    ImplicitProx(nodes, λ === nothing ? nothing : T(λ), T(tol), Int(maxiters), T(step), message, batched, linsolve)
+
+# The default λ, chosen once the schedule is known (P12): density_lambda for Gaussian and mixture
+# messages, so that their covariances are calibrated, and 1 for point messages, whose answers it
+# would otherwise change. An explicit λ is returned as it is.
+function _resolve_lambda(prox::ImplicitProx{T}, schedule) where {T}
+    λ = prox.λ                                   # one read, so that the test narrows it
+    λ === nothing || return λ
+    return prox.message === :point ? one(T) : T(density_lambda(schedule, prox.nodes))
+end
+_with_lambda(prox::ImplicitProx, λ) =
+    ImplicitProx(prox.nodes, λ, prox.tol, prox.maxiters, prox.step, prox.message, prox.batched, prox.linsolve)
 
 # the solver's keyword arguments, as the factor configures them
 _solver_kwargs(p::ImplicitProx) = (tol = p.tol, maxiters = p.maxiters, step = p.step, linsolve = p.linsolve)

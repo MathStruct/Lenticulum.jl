@@ -98,3 +98,45 @@ $2 \cdot 10^{-8}$ in $-\log p$; one shared noise level is 53.5 worse.
    `cat`, which Zygote has no adjoint for; a `map` works.
 3. **An ambiguous `noise`.** A real vector is a diagonal (as for the other factors), so
    per-regime noise is a vector of matrices or an $m \times m \times K$ array, not a vector of scalars.
+
+
+## Element type
+
+Computation follows Julia promotion of the parameters, noise, incoming messages and data it reads;
+data and parameters are not converted to force a result type. Constants and numerical
+hyperparameters are cast at use.
+
+The output coefficient is stored exact when given exact (`I`) and takes the parameters' floating type at
+use (P34: `constraint.md`, "The fixed output coefficient"), so with `learn_noise = true` the default
+`noise = 0.1` no longer widens a Float32 factor. The noise tensor follows promotion of its regime
+covariances, and initial noise coordinates/log weights use the noise type. The lower-triangular mask
+is Boolean. Messages and energies delegate to Mycelium cluster inference, which keeps the element type
+of its forms and messages since P32. Initial coefficient/offset callbacks continue to decide their
+own output types.
+
+Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
+for every mixed precision, derivative, or device configuration.
+
+## Element types (Q4)
+
+Fixed regime covariances are converted to the type of the parameter tree before
+building the cluster form. The cluster uses the incoming beliefs when promoting that form.
+The BigFloat case with every continuous channel latent still needs Mycelium's diffuse
+cluster eigendecomposition, as recorded in `test/eltypes.jl`.
+
+## Device arrays (Q7)
+
+Adapt moves per-outcome covariances and any fixed coefficient. Regime messages and local free
+energy use Mycelium’s continuous device buffers and diffuse host spectral helper.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Findings 5 and 6.** The regime factor shares `_logweights` and `_coeffs`/`_fixed_at` with the
+constraint factors: `cluster_form` now passes `regime_covariances(f, ps)` to `_logweights` (an
+integer `logw` no longer widens), and `_fixed_output` follows the new `_fixed_at(C, f, ps)`
+signature, so an integer parameter set with a declared `output` takes the stored noise's float
+type instead of Float64. Tests: `lib/Lenticulum.jl/test/lp094.jl`, findings 5 and 6.
+
+## Q20 device constructors
+
+The direct constructor packs per-regime covariances on the device of its numeric input. It validates each covariance before writing its slice.

@@ -57,7 +57,7 @@ normalised conditional density of `y` given the other channels, up to the consta
 
 See `constraint.md` for the message algebra and the honest list of what is missing.
 """
-struct LinearConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B} <:
+struct LinearConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B,C} <:
        LenticulumCore.AbstractLenticulumFactor
     dims::NamedTuple{names,D}
     m::Int
@@ -65,7 +65,7 @@ struct LinearConstraintFactor{names,D<:Tuple,Q<:AbstractMatrix,W,B} <:
     init_coeff::W
     init_constant::B
     output::Union{Symbol,Nothing}
-    output_coeff::Union{Matrix{Float64},Nothing}
+    output_coeff::C
 end
 
 function LinearConstraintFactor(
@@ -85,30 +85,53 @@ function LinearConstraintFactor(
     size(Q) == (m, m) || throw(ArgumentError("noise covariance must have size ($m, $m), matching the residual dimension"))
     # Exact `issymmetric` rejects J S Jᵀ, which rounds asymmetrically (LP-019 follow-up).
     LenticulumCore._nearly_symmetric(Q) || throw(ArgumentError("noise covariance must be symmetric"))
-    Q = Matrix(LenticulumCore._symmetric_part(Q))   # one consistent matrix from here on
-    isposdef(Symmetric(Q)) ||
+    Q = _matrix(LenticulumCore._symmetric_part(Q))   # one consistent matrix from here on
+    (_device_leaf(Q) === nothing ? isposdef(Symmetric(Q)) : LenticulumCore._precision_isproper(Q)) ||
         throw(ArgumentError("noise covariance Q must be positive definite"))
-    return LinearConstraintFactor(dims, m, Q, init_coeff, init_constant, output, _output_coeff(dims, m, output, output_coeff))
+    C = output === nothing ? nothing : _output_coeff(dims, m, output, output_coeff, _output_eltype(output_coeff, Q))
+    return LinearConstraintFactor(dims, m, Q, init_coeff, init_constant, output, C)
 end
 
 # --- A declared output channel (LP-022) ---------------------------------------------
 
 # The fixed coefficient of the output channel, checked: an invertible m × m matrix.
-function _output_coeff(dims, m, output, C)
+function _output_coeff(dims, m, output, C, ::Type{T}) where {T}
     output === nothing && return nothing
     output in keys(dims) || throw(ArgumentError("output :$output is not a continuous channel (has $(keys(dims)))"))
     dims[output] == m || throw(ArgumentError(
         "output :$output has dimension $(dims[output]); a fixed output coefficient needs the residual dimension $m"))
-    A = C isa LinearAlgebra.UniformScaling ? Matrix{Float64}(C(m)) : Matrix{Float64}(C)
+    A = C isa LinearAlgebra.UniformScaling ? Matrix{T}(C, m, m) : _matrix(T, C)
     size(A) == (m, m) || throw(DimensionMismatch("output_coeff must be $m × $m; got $(size(A))"))
-    LinearAlgebra.rank(A) == m || throw(ArgumentError("output_coeff must be invertible"))
+    _host_spectral(LinearAlgebra.rank, A) == m || throw(ArgumentError("output_coeff must be invertible"))
     return A
 end
 
+# The number type in which the fixed coefficient is stored. A Boolean one (`I`, the default) stays Boolean
+# and takes the parameters' working type at use (`_fixed_at`, `_param_eltype`: the parameters' floating
+# promotion, the stored noise's float type when they hold no float), so neither the constructor's `noise`
+# nor a Float64 default decides it, and an integer parameter does not widen a Float32 call (P34, LP-094
+# finding 6); 0 and 1 are exact in every number type, so two coefficients equal when stored
+# (the M-step signature) stay equal at use. Other integers would round in Float32 (16777217), so they keep
+# the rule before P34 (the noise's type for `2I`, Float64 for an integer matrix); a floating coefficient
+# keeps its own type, and promotion decides.
+_output_eltype(C::LinearAlgebra.UniformScaling{Bool}, Q) = Bool
+_output_eltype(C::LinearAlgebra.UniformScaling{<:Integer}, Q) = float(promote_type(eltype(Q), typeof(C.λ)))
+_output_eltype(C::LinearAlgebra.UniformScaling, Q) = float(typeof(C.λ))
+_output_eltype(C, Q) = eltype(C) === Bool ? Bool : float(eltype(C))
+
+# the fixed coefficient at use: a Boolean one in the floating type of the parameters, any other as stored
+_fixed_at(::Nothing, f, ps) = nothing
+_fixed_at(C::AbstractArray{Bool}, f, ps) = _matrix(_param_eltype(f, ps), C)
+_fixed_at(C, f, ps) = C
+# the working type of the parameters: their floating promotion, defaulting to the stored noise's
+# float type when the parameters hold no float of their own — an integer parameter does not widen
+# a Float32 call to Float64 (LP-094 finding 6)
+_param_eltype(f, ps) = _compute_eltype(float(eltype(f.Q)), ps)
+
 # The coefficients of every channel: the parameters `_coeffs(f, ps)` with a declared output channel's fixed
 # coefficient merged in. Every method of the constraint factors reads `A` through this.
-_coeffs(f, ps) = _merge_output(f.output, _fixed_output(f), ps.A)
-_fixed_output(f) = f.output_coeff
+_coeffs(f, ps) = _merge_output(f.output, _fixed_output(f, ps), ps.A)
+_fixed_output(f, ps) = _fixed_at(f.output_coeff, f, ps)
 _merge_output(::Nothing, _, A) = A
 function _merge_output(out::Symbol, C, A)
     haskey(A, out) && throw(ArgumentError(
@@ -210,7 +233,7 @@ because the factor has none. See `constraint.md` §3 for why `LenticulumCore.ene
 `(x, a, y)` signature cannot express this directly.
 """
 function residual(f::LinearConstraintFactor{names}, vals::NamedTuple, ps) where {names}
-    r = -float.(ps.c)
+    r = -convert.(_compute_eltype(float(eltype(ps.c)), ps, vals), ps.c)
     for n in names
         haskey(vals, n) || throw(ArgumentError(
             "residual needs a value for every channel; :$n is missing (have $(keys(vals)))"))
@@ -228,7 +251,7 @@ LenticulumCore.energy(f::LinearConstraintFactor, x, a, y, ps, st) =
 LenticulumCore.pointwise_energyspace(f::LinearConstraintFactor) =
     LenticulumCore.EuclideanEnergySpace(size(f.Q, 1))
 LenticulumCore.pointwise_scalarisation(f::LinearConstraintFactor) =
-    LenticulumCore.SquaredNorm(inv(Symmetric(f.Q)); check = false)
+    LenticulumCore.SquaredNorm(_symmetric_inv(f.Q); check = false)
 
 _channel_values(x::NamedTuple, y::NamedTuple) = merge(x, y)
 _channel_values(x::NamedTuple, ::Nothing) = x
@@ -320,8 +343,9 @@ Mycelium.factor_message(
 function _message(f::LinearConstraintFactor{names}, target::Symbol, inputs, ps, st) where {names}
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
-    parts = [(n, _split_moments(_get(inputs, n), f.dims[n])) for n in names if n !== target]
-    return _linear_message(_coeffs(f, ps), float.(ps.c), f.Q, target, parts, st)
+    Q = _covariance_at(f.Q, ps, inputs)
+    parts = [(n, _split_moments(_get(inputs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    return _linear_message(_coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, st)
 end
 
 # The message to `target` from Σᵢ Aᵢxᵢ = c + ε, the other channels given as `parts`.
@@ -357,20 +381,26 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     f = first(fs)
     others = _other_channels(Val(names), Val(target))
-    partss = [map(n -> (n, _split_moments(_get(inp, n), h.dims[n])), others) for (h, inp) in zip(fs, inputs)]
+    covariances = [_covariance_at(h.Q, ps, inp) for (h, inp) in zip(fs, inputs)]
+    Q = first(covariances)
+    partss = [map(n -> (n, _split_moments(_get(inp, n), h.dims[n], eltype(Qi))), others)
+              for (h, inp, Qi) in zip(fs, inputs, covariances)]
     p1 = first(partss)
     same(a, b) = isequal(a[2][2], b[2][2]) && isequal(a[2][3], b[2][3])
-    c = float.(ps.c)
+    c = _offset_at(ps.c, Q)
     if !all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs) ||
+       !all(Qi -> eltype(Qi) === eltype(Q), covariances) ||
        !all(p -> all(splat(same), zip(p, p1)), partss)
         beliefs = Vector{Any}(undef, length(partss))
         for (i, p) in enumerate(partss)
-            beliefs[i], st = _linear_message(_coeffs(fs[1], ps), c, fs[i].Q, target, p, st)
+            # each replica's offset in its own covariance's type: the replicas may differ in
+            # element type, and rounding the offset to replica 1's type would move it (LP-094 finding 3)
+            beliefs[i], st = _linear_message(_coeffs(fs[1], ps), _offset_at(ps.c, covariances[i]), covariances[i], target, p, st)
         end
         return beliefs, st
     end
     A, At = _coeffs(fs[1], ps), _coeffs(fs[1], ps)[target]
-    _, R, G = _accumulate(A, f.Q, p1)
+    _, R, G = _accumulate(A, Q, p1)
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
         improper = _projected_rank(At, At) < size(At, 2)
@@ -408,20 +438,21 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     f, n = first(fs), length(fs)
     others = _other_channels(Val(names), Val(target))
-    parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n)), others)
+    Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
+    parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
     same = all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs)
-    if same && any(p -> p[2] === nothing, parts)
+    if same && any(p -> p[2] === nothing, parts) && _plain_batch_arrays(_coeffs(fs[1], ps), ps.c, Q, inputs)
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
-        out = _linear_block_each(_coeffs(fs[1], ps), float.(ps.c), f.Q, target, others, inputs, f.dims, n)
+        out = _linear_block_each(_coeffs(fs[1], ps), _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
         out === nothing || return out, st
     end
     if !same || any(p -> p[2] === nothing, parts)
         cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
-    c = float.(ps.c)
+    c = _offset_at(ps.c, Q)
     A, At = _coeffs(fs[1], ps), _coeffs(fs[1], ps)[target]
-    _, R, G = _accumulate(A, f.Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
+    _, R, G = _accumulate(A, Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
         improper = _projected_rank(At, At) < size(At, 2)
@@ -434,10 +465,25 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         K, Λ, improper = Ta' * T, Ta' * Ta, rt < size(At, 2)
     end
     # H = K(c 1ᵀ − Σₙ Aₙ Mₙ), as Kc − Σₙ (K Aₙ) Mₙ: small products first, one n-column temporary
-    H = foldl((acc, (ch, (M, _, _))) -> acc .+ (K * A[ch]) * M, parts; init = zeros(eltype(K), size(K, 1), n))
+    H = foldl((acc, (ch, (M, _, _))) -> acc .+ (K * A[ch]) * M, parts; init = _zeros_like(K, eltype(K), size(K, 1), n))
     H = (K * c) .- H
     return Mycelium.GaussianBlock(H, Λ, fill(improper, n)), st
 end
+
+# The batched per-replica kernel uses dense host coefficients, constants and accumulators
+# (`_linear_block_each` and friends), so it runs only when every array it touches is a plain host
+# float array (GH-20). Dual coefficients — an AD parameter — or device arrays take the per-replica
+# path below instead, which preserves their scalar types.
+_plain_batch_arrays(A, c, Q, inputs) =
+    _plain_floats(A) && _plain_floats(c) && _plain_floats(Q) && all(_plain_block, values(inputs))
+_plain_floats(x::AbstractArray) = x isa Array && eltype(x) <: AbstractFloat
+_plain_floats(x::AbstractArray{<:AbstractArray}) = x isa Array && all(_plain_floats, x)   # per-replica precisions
+_plain_floats(x::NamedTuple) = all(_plain_floats, values(x))
+_plain_floats(x::Tuple) = all(_plain_floats, x)
+_plain_floats(x) = false
+_plain_block(b::Mycelium.PointBlock) = _plain_floats(b.X)
+_plain_block(b::Mycelium.GaussianBlock) = _plain_floats(b.η) && _plain_floats(b.Λ)
+_plain_block(b) = true                    # TrivialBlock and friends: no array to convert
 
 # The messages of tied replicas whose inputs have a precision per replica: points, and proper
 # Gaussian blocks with a shared or a per-replica precision; no flat directions (those take the
@@ -457,18 +503,19 @@ function _linear_block_each(A, c, Q, target, others, inputs, dims, n)
             return nothing
         end
     end
-    At = Matrix{Float64}(A[target])
+    At = Matrix(A[target])
     improper = _projected_rank(At, At) < size(At, 2)
-    D = c .- (isempty(others) ? zeros(length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
-    gauss = [(Matrix{Float64}(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
-    return _linear_block_loop(At, Matrix{Float64}(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n, improper)
+    D = c .- (isempty(others) ? _zeros_like(c, eltype(c), length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
+    gauss = [(Matrix(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
+    return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n, improper)
 end
 
 # Means and covariances of a proper Gaussian block, one per replica; `nothing` if one is not proper.
 function _block_moments_each(b, n)
     d = size(b.η, 1)
-    M = Matrix{Float64}(undef, d, n); S = Vector{Matrix{Float64}}(undef, n)
-    W = Matrix{Float64}(undef, d, d)
+    T = float(promote_type(eltype(b.η), b.Λ isa AbstractMatrix ? eltype(b.Λ) : mapreduce(eltype, promote_type, b.Λ)))
+    M = Matrix{T}(undef, d, n); S = Vector{Matrix{T}}(undef, n)
+    W = Matrix{T}(undef, d, d)
     for i in 1:n
         copyto!(W, b.Λ isa AbstractMatrix ? b.Λ : b.Λ[i])
         C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(W); check = false)
@@ -482,15 +529,18 @@ end
 # Rᵢ = Q + Σ AₙSₙ,ᵢAₙᵀ, then Aₜᵀ Rᵢ⁻¹ dᵢ and Aₜᵀ Rᵢ⁻¹ Aₜ, with buffers: d and n are small and large.
 function _linear_block_loop(At, Q, gauss, D, n, improper)
     m, dt = size(At)
-    η = zeros(dt, n)
-    Λs = Vector{Matrix{Float64}}(undef, n)
-    R = similar(Q); T = similar(Q); AS = [zeros(m, size(An, 2)) for (An, _) in gauss]
-    Rd = zeros(m); RA = zeros(m, dt)
+    # the covariances' type from their container (one per channel), not by splatting every replica
+    TS = isempty(gauss) ? Bool : mapreduce(g -> eltype(eltype(last(g))), promote_type, gauss)
+    Tval = float(promote_type(eltype(At), eltype(Q), eltype(D), TS))
+    η = _zeros_like(Q, Tval, dt, n)
+    Λs = Vector{Matrix{Tval}}(undef, n)
+    R = similar(Q, Tval); T = similar(Q, Tval); AS = [_zeros_like(An, Tval, m, size(An, 2)) for (An, _) in gauss]
+    Rd = _zeros_like(Q, Tval, m); RA = _zeros_like(Q, Tval, m, dt)
     for i in 1:n
         copyto!(R, Q)
         for (k, (An, S)) in enumerate(gauss)
             LinearAlgebra.mul!(AS[k], An, S[i])
-            LinearAlgebra.mul!(R, AS[k], An', 1.0, 1.0)
+            LinearAlgebra.mul!(R, AS[k], An', true, true)
         end
         copyto!(T, R)
         C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(T); check = false)
@@ -506,18 +556,31 @@ end
 # A channel's block as (M, S, N): the means as columns, one covariance S and one flat basis N
 # for every replica (as `_split_moments`), or `nothing` when the replicas differ in S or N, or a
 # precision is improper but not zero.
-_block_parts(::Mycelium.TrivialBlock, d, n) = (fp = _flat_part(d); (zeros(d, n), fp[2], fp[3]))
-_block_parts(::Nothing, d, n) = _block_parts(Mycelium.TrivialBlock(n), d, n)
-_block_parts(b::Mycelium.PointBlock, d, n) = size(b.X, 1) == d ? (b.X, zeros(d, d), nothing) : nothing
-function _block_parts(b::Mycelium.GaussianBlock, d, n)
+# An offset in the working type of a call whose covariance is `Q`: `float.` widened an integer
+# offset to Float64 in a Float32 call (LP-091 finding 3). A copy, as `float.` made one.
+_offset_at(c, Q) = _on_device(_device_leaf(Q), convert.(float(promote_type(eltype(c), eltype(Q))), c))
+
+# Numeric storage of a plate input, for the same promotion as a single message.
+_block_numbers(b) = b
+_block_numbers(b::Mycelium.PointBlock) = b.X
+_block_numbers(b::Mycelium.GaussianBlock) = (b.η, b.Λ)
+_block_numbers(b::Mycelium.CategoricalBlock) = b.logp
+_block_numbers(b::Mycelium.MixtureBlock) = (b.η, b.Λ, b.logw)
+_block_numbers(b::Mycelium.ComponentMixtureBlock) = (b.η, b.Λs, b.logw)
+_block_numbers(b::Mycelium.VectorBlock) = b.beliefs
+
+_block_parts(::Mycelium.TrivialBlock, d, n, T = Float64) = (fp = _flat_part(d, T); (zeros(T, d, n), fp[2], fp[3]))
+_block_parts(::Nothing, d, n, T = Float64) = _block_parts(Mycelium.TrivialBlock(n), d, n, T)
+_block_parts(b::Mycelium.PointBlock, d, n, T = Float64) = size(b.X, 1) == d ? (b.X, _zeros_like(b.X, float(eltype(b.X)), d, d), nothing) : nothing
+function _block_parts(b::Mycelium.GaussianBlock, d, n, T = float(eltype(b.η)))
     b.Λ isa AbstractMatrix && size(b.Λ, 1) == d || return nothing
-    all(iszero, b.Λ) && return all(iszero, b.η) ? _block_parts(Mycelium.TrivialBlock(n), d, n) : nothing
+    all(iszero, b.Λ) && return all(iszero, b.η) ? _block_parts(Mycelium.TrivialBlock(n), d, n, float(promote_type(T, eltype(b.η), eltype(b.Λ)))) : nothing
     b1 = Mycelium.replica(b, 1)
     all(==(b.improper[1]), b.improper) && isproper(b1) || return nothing
     C = LenticulumCore._improper_check(b1, "a block input")      # the factorisation of `belief_mean`
     return (LenticulumCore._precision_solve(C, b.η), belief_cov(b1), nothing)
 end
-_block_parts(b, d, n) = nothing
+_block_parts(b, d, n, T = Float64) = nothing
 
 # The channels other than the target, as a tuple known to the compiler.
 @generated _other_channels(::Val{names}, ::Val{target}) where {names,target} =
@@ -527,13 +590,15 @@ _block_parts(b, d, n) = nothing
 # (`nothing`: a point), flat along the columns of N (`nothing`: nowhere). Returns Σ Aₙmₙ,
 # R = Q + Σ AₙSₙAₙᵀ, and the coefficients AₙNₙ of the flat directions.
 function _accumulate(A, Q, parts)
-    s = zeros(size(Q, 1))
+    device = _device_leaf(Q)
+    s = _zeros_like(Q, float(eltype(Q)), size(Q, 1))
     R = float.(Q)
     G = ()                      # a tuple, rebound rather than pushed to: Zygote (P4, as P23)
     for (n, (m, S, N)) in parts
-        s = s .+ A[n] * m
-        S === nothing || (R = R .+ A[n] * S * A[n]')
-        N === nothing || (G = (G..., A[n] * N))
+        An = _on_device(device, A[n])
+        s = s .+ An * _on_device(device, m)
+        S === nothing || (R = R .+ An * _on_device(device, S) * An')
+        N === nothing || (G = (G..., An * _on_device(device, N)))
     end
     return s, R, G
 end
@@ -546,7 +611,7 @@ end
 # diverges with τ is the same for every value of the target, and for every outcome of a
 # switching factor. Also returns L⁻¹, the scale for `_projected_rank`.
 function _residual_metric(R, G, what)
-    Li = inv(_chol(R, what).L)
+    Li = _triangular_inverse(_chol(R, what))
     isempty(G) && return Li, Li
     W, _ = _range_complement(Li * reduce(hcat, G))
     return W' * Li, Li
@@ -560,7 +625,16 @@ end
 # derivative comes from the tangent Δ = B − stop_gradient(B), zero in value (P4; the SVD is of
 # values, `_range_svd` not differentiated): W = W₀ − (B⁺)ᵀΔᵀW₀, d log pdet(BᵀB) = 2 tr(B⁺Δ). With
 # floats outside Zygote Δ is exactly zero. A rank change at first order is not detected there.
-function _range_complement(B::AbstractMatrix{<:LinearAlgebra.BlasFloat})
+function _range_complement(B::AbstractMatrix{<:Union{LinearAlgebra.BlasFloat,BigFloat}})
+    T = eltype(B)
+    # BigFloat's SVD lives in GenericLinearAlgebra; without it the widened signature would surface
+    # a bare MethodError from `svd!`, so check first and give the fallback's error with the remedy
+    # (LP-094 finding 2).
+    if !(T <: LinearAlgebra.BlasFloat) && !hasmethod(LinearAlgebra.svd!, Tuple{Matrix{T}})
+        throw(ArgumentError(
+            "the flat path's residual metric needs floats, or first-order ForwardDiff duals of floats \
+             (P25); it has $T; load GenericLinearAlgebra.jl for BigFloat"))
+    end
     F, r = _range_svd(B)
     S, W0 = F.S[1:r], F.U[:, (r + 1):end]
     Δ = LenticulumCore._tangent(B)
@@ -571,8 +645,12 @@ _range_complement(B) = throw(ArgumentError(
     "the flat path's residual metric needs floats, or first-order ForwardDiff duals of floats \
      (P25); it has $(eltype(B))"))
 function _range_svd(B)
-    F = LinearAlgebra.svd(B; full = true)
-    tol = maximum(size(B)) * eps(Float64) * maximum(F.S; init = 0.0)
+    F = _host_spectral(B) do X
+        G = LinearAlgebra.svd(X; full = true)   # not `F`: that would box the outer `F` (LP-092)
+        (G.U, G.S, G.V)
+    end
+    F = (U = F[1], S = F[2], V = F[3])
+    tol = maximum(size(B)) * _eps_eltype(eltype(F.S)) * maximum(F.S; init = zero(eltype(F.S)))
     return F, count(>(tol), F.S)
 end
 
@@ -580,10 +658,13 @@ end
 # of order eps·‖L⁻¹Aₜ‖ in the directions it removed, so those count as zero. A rank has no
 # derivative, so it is computed on values (`stop_gradient` strips ForwardDiff duals).
 function _projected_rank(Ta, LiAt)
-    s = LinearAlgebra.svdvals(LenticulumCore.stop_gradient(Ta))
+    s = _value_svdvals(Ta)
     isempty(s) && return 0
-    scale = maximum(LinearAlgebra.svdvals(LenticulumCore.stop_gradient(LiAt)))
-    return count(>(maximum(size(LiAt)) * eps(Float64) * scale), s)
+    scale = maximum(_value_svdvals(LiAt))
+    # the projection `Li * At` promotes to the wider of the two element types, so its rounding is
+    # at that type's eps (GH-17)
+    T = promote_type(eltype(s), eltype(LiAt))
+    return count(>(maximum(size(LiAt)) * _eps_eltype(T) * scale), s)
 end
 
 """
@@ -600,17 +681,20 @@ flat; its mean elsewhere enters as usual.
 function Mycelium.mean_field_message(f::LinearConstraintFactor{names}, target::Symbol, polarity, beliefs, ps, st) where {names}
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
-    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n])) for n in names if n !== target]
-    return _linear_message(_coeffs(f, ps), float.(ps.c), f.Q, target, parts, st)
+    Q = _covariance_at(f.Q, ps, beliefs)
+    parts = [(n, _mf_split(_get(beliefs, n), f.dims[n], eltype(Q))) for n in names if n !== target]
+    return _linear_message(_coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, st)
 end
 
 # A marginal as the mean-field rule reads it: (mean, nothing, N), flat along the columns of N.
-_mf_split(b, n) = (zeros(n), nothing, Matrix(1.0LinearAlgebra.I, n, n))
-_mf_split(b::LenticulumCore.DiracBelief, n) = (_vec(b.value), nothing, nothing)
-_mf_split(b::GaussianBelief, n) = ((m, _, N) = _split_moments(b, n); (m, nothing, N))
-_mf_split(b::LenticulumCore.ExtendedGaussian, n) = ((m, _, N) = _split_moments(b, n); (m, nothing, N))
-_mf_split(b::LenticulumCore.MixtureBelief{<:GaussianBelief}, n) =
-    all(isproper, b.components) ? (belief_mean(moment_match(b)), nothing, nothing) : _mf_split(nothing, n)
+_mf_split(b, n, T = Float64) = (zeros(T, n), nothing, Matrix{T}(I, n, n))
+_mf_split(b::LenticulumCore.DiracBelief, n, T = Float64) = (_vec(b.value), nothing, nothing)
+_mf_split(b::GaussianBelief, n, T = Float64) = ((m, _, N) = _split_moments(b, n, T); (m, nothing, N))
+_mf_split(b::LenticulumCore.ExtendedGaussian, n, T = Float64) = ((m, _, N) = _split_moments(b, n, T); (m, nothing, N))
+_mf_split(b::LenticulumCore.MixtureBelief{<:Union{GaussianBelief,LenticulumCore.ExtendedGaussian}}, n, T = Float64) =
+    all(_has_moments, b.components) ? (belief_mean(moment_match(b)), nothing, nothing) : _mf_split(nothing, n, T)
+_has_moments(c::GaussianBelief) = isproper(c)
+_has_moments(c::LenticulumCore.ExtendedGaussian) = size(c.D, 2) == 0
 
 # --- The Bethe contribution ------------------------------------------------
 
@@ -632,7 +716,7 @@ not the exact mixture belief.
 """
 function residual_statistics(f::LinearConstraintFactor{names}, msgs, ps) where {names}
     G, c_eff, canon = _reduced_relation(_coeffs(f, ps), ps.c, msgs, f.dims, names)
-    return _reduced_residual_statistics(G, c_eff, canon, f.Q)
+    return _reduced_residual_statistics(G, c_eff, canon, _covariance_at(f.Q, ps, msgs))
 end
 
 # The relation Σᵢ Aᵢxᵢ = c over the channels `names`, its incoming messages substituted where they
@@ -642,11 +726,13 @@ end
 # blocks G (over the coordinates left), the constant, and each block's message in canonical form.
 # A mixture is collapsed to its moments (gaussian.md, "Mixture inputs").
 function _reduced_relation(A, c, msgs, dims, names)
-    c_eff = float.(c)
+    T = _compute_eltype(float(eltype(c)), A, c, msgs)
+    device = _first_device((A, c, msgs))
+    c_eff = _on_device(device, _at_eltype(T, c))
     Gs, canon = (), ()                  # tuples, rebound rather than pushed to: Zygote (P23)
     for n in names
         b = _collapse(_get(msgs, n))
-        An = getfield(A, n)
+        An = _on_device(device, _at_eltype(T, getfield(A, n)))
         if b isa LenticulumCore.DiracBelief
             c_eff = c_eff .- An * _vec(b.value)
         elseif _is_hard(b)
@@ -656,10 +742,10 @@ function _reduced_relation(A, c, msgs, dims, names)
             size(U, 2) == 0 && continue
             Gs, canon = (Gs..., An * U), (canon..., (ηs, Λs))
         else
-            Gs, canon = (Gs..., An), (canon..., _canon(b, dims[n]))
+            Gs, canon = (Gs..., An), (canon..., _on_device(device, _canon(b, dims[n], float(promote_type(eltype(An), eltype(c_eff))))))
         end
     end
-    G = isempty(Gs) ? zeros(eltype(c_eff), length(c_eff), 0) : reduce(hcat, Gs)
+    G = isempty(Gs) ? _zeros_like(c_eff, eltype(c_eff), length(c_eff), 0) : reduce(hcat, Gs)
     return G, c_eff, isempty(canon) ? Any[] : collect(canon)
 end
 _is_hard(b) = false
@@ -671,10 +757,18 @@ _is_hard(b::LenticulumCore.ExtendedGaussian) = size(LenticulumCore.hard_directio
 # residual is deterministic and the entropy zero.
 function _reduced_residual_statistics(G, c_eff, canon, Q)
     m = length(c_eff)
-    size(G, 2) == 0 && return (-c_eff, zeros(m, m), 0.0)
+    size(G, 2) == 0 && return (-c_eff, _zeros_like(c_eff, eltype(c_eff), m, m), false)
     Qi = _spd_inv(Q, "Q")
     Λ = G' * Qi * G + _blockdiag(map(last, canon))
     η = G' * (Qi * c_eff) + reduce(vcat, map(first, canon))
+    # A flat factor belief (an improper posterior) has no free energy. Decided by the relative
+    # tolerance `_eig_tol`, as the hard relation decides it: a rank-deficient Λ often comes out with
+    # an eigenvalue of 1e-16 rather than 0, which `GaussianBelief` took for proper, and its
+    # entropy was then a finite number made of rounding (review of P5, F1).
+    λ = _eigvals(Symmetric(LenticulumCore.stop_gradient((Λ + Λ') / 2)))
+    minimum(λ) > LenticulumCore._eig_tol(λ) || throw(ArgumentError(
+        "the factor belief is flat in some direction (its precision has the eigenvalue \
+         $(minimum(λ)) of $(maximum(λ))): an improper posterior has no free energy"))
     bel = GaussianBelief(η, Λ)
     mb, Σ = belief_mean(bel), belief_cov(bel)
     return (G * mb .- c_eff, G * Σ * G', Mycelium.variable_entropy(bel))
@@ -684,8 +778,8 @@ end
 # Built by `cat`, not by writing into a zero matrix: Zygote cannot differentiate the writes (P23),
 # and the element type follows the blocks (a dual block under ForwardDiff).
 function _blockdiag(blocks::AbstractVector{<:AbstractMatrix})
-    isempty(blocks) && return zeros(0, 0)
-    return Matrix(cat(blocks...; dims = (1, 2)))
+    isempty(blocks) && return zeros(Bool, 0, 0)
+    return _matrix(cat(blocks...; dims = (1, 2)))
 end
 
 Mycelium.uses_cavity(::LinearConstraintFactor) = true
@@ -710,10 +804,11 @@ as [`GaussianFactor`](@ref), computed from [`residual_statistics`](@ref).
 """
 function Mycelium.local_free_energy(f::LinearConstraintFactor, msgs, ps, st)
     r̄, Cr, H = residual_statistics(f, msgs, ps)
-    Qi = _spd_inv(f.Q, "Q")
+    Q = _covariance_at(f.Q, ps, msgs)
+    Qi = _spd_inv(Q, "Q")
     fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
-    complexity = logdet(_chol(2π .* f.Q, "2πQ")) / 2
-    return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -H)), st
+    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+    return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end
 
 """
@@ -725,13 +820,14 @@ averaged under `b`; it agrees with `local_free_energy` at the belief it was eval
 parameter derivative is the graph gradient's (LP-020). See [`FrozenGaussianBelief`](@ref).
 """
 Mycelium.factor_belief(f::LinearConstraintFactor, msgs, ps, st) =
-    _affine_gaussian_belief(_coeffs(f, ps), -ps.c, _spd_inv(f.Q, "Q"), msgs, f.dims)
+    _affine_gaussian_belief(_coeffs(f, ps), -ps.c, _spd_inv(_covariance_at(f.Q, ps, msgs), "Q"), msgs, f.dims)
 function Mycelium.belief_free_energy(f::LinearConstraintFactor, b::FrozenGaussianBelief, ps, st)
     r̄, Cr = _frozen_residual(_coeffs(f, ps), -ps.c, b)
-    Qi = inv(Symmetric(f.Q))                                   # not inv(::Cholesky): Zygote has no rule
+    Q = _covariance_at(f.Q, ps, r̄, Cr, b.H)
+    Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
     fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
-    complexity = logdet(_chol(2π .* f.Q, "2πQ")) / 2
-    return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -b.H)), st
+    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+    return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(b.H))), st
 end
 
 # Tied replicas with one noise covariance, from message blocks (a plate).
@@ -739,15 +835,16 @@ function Mycelium.factor_beliefs(fs::AbstractVector{<:LinearConstraintFactor}, m
     f = first(fs)
     all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs) ||
         return invoke(Mycelium.factor_beliefs, Tuple{AbstractVector,NamedTuple,Any,Any}, fs, msgs, ps, st)
-    return _affine_gaussian_beliefs(_coeffs(fs[1], ps), -ps.c, _spd_inv(f.Q, "Q"), msgs, f.dims, length(fs))
+    return _affine_gaussian_beliefs(_coeffs(fs[1], ps), -ps.c, _spd_inv(_covariance_at(f.Q, ps, map(_block_numbers, msgs)), "Q"), msgs, f.dims, length(fs))
 end
 function Mycelium.belief_free_energies(fs::AbstractVector{<:LinearConstraintFactor}, b::FrozenGaussianBeliefs, ps, st)
     f = first(fs)
     R, Cr = _frozen_residuals(_coeffs(fs[1], ps), -ps.c, b)
-    Qi = inv(Symmetric(f.Q))                                   # not inv(::Cholesky): Zygote has no rule
-    complexity = logdet(_chol(2π .* f.Q, "2πQ")) / 2
+    Q = _covariance_at(f.Q, ps, R, Cr, b.H)
+    Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
+    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
     fit = _column_fits(R, Qi, Cr)
-    return [LenticulumCore.GradedEnergy((fit = fi, complexity = complexity, negentropy = -b.H)) for fi in fit], st
+    return [LenticulumCore.GradedEnergy((fit = fi, complexity = complexity, negentropy = _negentropy(b.H))) for fi in LenticulumCore._host_values(fit)], st
 end
 function Mycelium.local_free_energies(fs::AbstractVector{<:LinearConstraintFactor}, msgs::NamedTuple, ps, st)
     b = Mycelium.factor_beliefs(fs, msgs, ps, st)
@@ -765,31 +862,36 @@ end
 # Built from the marginals alone, so it is held fixed under differentiation (the ChainRulesCore
 # extension marks it non-differentiable).
 function _product_belief(names, dims, marginals; K = nothing, q = nothing)
-    points = Pair{Symbol,Vector{Float64}}[]
+    points = Pair{Symbol,AbstractVector}[]
     free = Symbol[]
-    means = Vector{Float64}[]
-    covs = Matrix{Float64}[]
+    means = AbstractVector[]
+    covs = AbstractMatrix[]
     for n in names
         b = _collapse(_get(marginals, n))
         if b isa LenticulumCore.DiracBelief
             push!(points, n => _vec(b.value))
-        elseif b isa GaussianBelief && isproper(b)
-            length(b.η) == dims[n] || throw(DimensionMismatch(
-                "the marginal on :$n has dimension $(length(b.η)), the channel $(dims[n])"))
+        elseif (b isa GaussianBelief && isproper(b)) ||
+               (b isa LenticulumCore.ExtendedGaussian && isempty(LenticulumCore.flat_directions(b)))
+            # An extended Gaussian flat nowhere (hard directions only, I28) has a mean and a
+            # covariance singular along its hard directions, which is all this quadratic energy
+            # reads: the residual's covariance A Σ Aᵀ, no inverse of Σ.
+            LenticulumCore.dimension(b) == dims[n] || throw(DimensionMismatch(
+                "the marginal on :$n has dimension $(LenticulumCore.dimension(b)), the channel $(dims[n])"))
             push!(free, n)
             push!(means, LenticulumCore.belief_mean(b))
-            push!(covs, Matrix(LenticulumCore.belief_cov(b)))
+            push!(covs, _matrix(LenticulumCore.belief_cov(b)))
         else
             throw(ArgumentError(
-                "a MeanField() node's energy needs a point or a proper Gaussian marginal on :$n, got \
-                 $(nameof(typeof(b))); run inference until every variable has one"))
+                "a MeanField() node's energy needs a point, a proper Gaussian or an extended Gaussian \
+                 flat nowhere as the marginal on :$n, got $(nameof(typeof(b))); run inference until \
+                 every variable has one"))
         end
     end
     cols = K === nothing ? 1 : K
-    m = isempty(free) ? zeros(0) : reduce(vcat, means)
+    m = isempty(free) ? zeros(Bool, 0) : reduce(vcat, means)
     M = K === nothing ? m : repeat(m, 1, cols)
-    Σ = isempty(free) ? zeros(0, 0) : _blockdiag(covs)
-    return FrozenGaussianBelief(points, free, isempty(free) && K !== nothing ? zeros(0, cols) : M, Σ, 0.0, q)
+    Σ = isempty(free) ? zeros(Bool, 0, 0) : _blockdiag(covs)
+    return FrozenGaussianBelief(points, free, isempty(free) && K !== nothing ? zeros(Bool, 0, cols) : M, Σ, false, q)
 end
 
 # A mean-field node contributes an average energy and no entropy of its own.
@@ -803,8 +905,9 @@ The average energy of a `MeanField()` node, ``\\mathbb E_{\\prod_i q_i}[-\\log f
 ``r = \\sum_i A_i x_i - c`` under independent marginals: `fit` is
 ``\\tfrac12(\\bar r^\\top Q^{-1}\\bar r + \\operatorname{tr}(Q^{-1}\\sum_i A_i \\Sigma_i A_i^\\top))``,
 `complexity` the normaliser, and `negentropy` zero, since the variables' entropies are counted
-at the variables. Marginals must be points or proper Gaussians (mixtures by their moments, which
-is exact for this quadratic energy).
+at the variables. Marginals must be points, proper Gaussians or extended Gaussians without flat
+directions (hard directions have variance zero; I28), mixtures by their moments, which is exact
+for this quadratic energy.
 """
 function Mycelium.mean_field_energy(f::LinearConstraintFactor{names}, marginals, ps, st) where {names}
     b = _product_belief(names, f.dims, marginals)
@@ -820,5 +923,8 @@ end
 
 function LenticulumCore.entropy(f::LinearConstraintFactor, π, y::NamedTuple, ps, st)
     F, st = LenticulumCore.free_energy(f, π, y, ps, st)
-    return LenticulumCore.GradedEnergy((fit = 0.0, complexity = 0.0, negentropy = -F[:negentropy])), st
+    return LenticulumCore.GradedEnergy((fit = false, complexity = false, negentropy = _negentropy(F[:negentropy]))), st
 end
+
+Adapt.@adapt_structure LinearConstraintFactor
+Adapt.@adapt_structure LinearConstraintModel

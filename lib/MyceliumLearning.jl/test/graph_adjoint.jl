@@ -1,65 +1,7 @@
-using Test, Mycelium, LenticulumCore, LinearAlgebra, ADTypes
-using DifferentiationInterface, ForwardDiff, Zygote, Krylov
+using Test, Mycelium, LenticulumCore, LinearAlgebra, ADTypes, Random
+using DifferentiationInterface, ForwardDiff, Zygote
 
-# Unnormalised Gaussian potentials, independent of top-level GaussianFactor.
-# Unary exp(-q*x²/2+h*x), pair exp(-k*(x-y)²/2).
-struct AdjointUnary <: AbstractLenticulumFactor end
-struct AdjointPair <: AbstractLenticulumFactor end
-LenticulumCore.channels(::AdjointUnary) = (LenticulumCore.Channel(:x,nothing),)
-LenticulumCore.channels(::AdjointPair) = (LenticulumCore.Channel(:x,nothing),LenticulumCore.Channel(:y,nothing))
-LenticulumCore.supported_polarities(::AdjointUnary) = (Polarity(x=Unobserved()),)
-LenticulumCore.supported_polarities(::AdjointPair) = (Polarity(x=Unobserved(),y=Observed()),Polarity(x=Observed(),y=Unobserved()))
-LenticulumCore.supports_polarity(f::Union{AdjointUnary,AdjointPair},p::Polarity) = p in supported_polarities(f)
-LenticulumCore.islearnable(::Union{AdjointUnary,AdjointPair}) = true
-Mycelium.uses_cavity(::Union{AdjointUnary,AdjointPair}) = true
-Mycelium.factor_message(::AdjointUnary,target::Symbol,pol,inputs,prior,ps,st) = (GaussianBelief([ps.h],fill(ps.q,1,1)), st)
-function Mycelium.factor_message(::AdjointPair,target::Symbol,pol,inputs,prior,ps,st)
-    b = inputs[target === :x ? :y : :x]
-    q,h = only(b.Λ),only(b.η)
-    return GaussianBelief([ps.k*h/(ps.k+q)],fill(ps.k*q/(ps.k+q),1,1)),st
-end
-
-adjoint_qh(::Union{Nothing,TrivialBelief}) = (0.0,0.0)
-adjoint_qh(b::GaussianBelief) = (only(b.Λ),only(b.η))
-function Mycelium.local_free_energy(::AdjointUnary,beliefs,ps,st)
-    q,h = adjoint_qh(beliefs.x)
-    C = inv(ps.q+q); m = C*(ps.h+h)
-    return ps.q*(m*m+C)/2-ps.h*m-log(2π*exp(1)*C)/2,st
-end
-function Mycelium.local_free_energy(::AdjointPair,beliefs,ps,st)
-    qx,hx = adjoint_qh(beliefs.x); qy,hy = adjoint_qh(beliefs.y)
-    qx+qy == 0 && return 0.0,st # no normalisable joint yet during startup
-    Λ = [ps.k+qx -ps.k; -ps.k ps.k+qy]
-    C = inv(Λ); m = C*[hx,hy]
-    H = (2*(1+log(2π))-logdet(Λ))/2
-    return ps.k*((m[1]-m[2])^2+C[1,1]+C[2,2]-2C[1,2])/2-H,st
-end
-
-function adjoint_gaussian_graph(;loopy=false,coupling=ExactCoupling(),cut=false,diagonal=false,freeze=())
-    b=GraphBuilder()
-    for v in (:x,:y,:z); variable!(b,v); end
-    for (f,v) in ((:u,:x),(:v,:y),(:w,:z))
-        factor!(b,f,AdjointUnary();freeze=f===:u ? freeze : ())
-        connect!(b,f,:x,v;coupling)
-    end
-    pairs=loopy ? ((:a,:x,:y),(:b,:y,:z),(:c,:z,:x)) : ((:a,:x,:y),(:b,:y,:z))
-    for (f,x,y) in pairs
-        factor!(b,f,AdjointPair())
-        connect!(b,f,:x,x;coupling=f===:a && diagonal ? DiagonalCoupling() : coupling,detach=f===:a && cut)
-        connect!(b,f,:y,y;coupling)
-    end
-    g=build(b)
-    p=(u=(q=0.7,h=0.4),v=(q=0.9,h=-0.3),w=(q=0.6,h=0.1),a=(k=2.0,),b=(k=1.3,))
-    loopy && (p=merge(p,(c=(k=1.7,),)))
-    st=NamedTuple{keys(p)}(map(_ -> (;),values(p)))
-    return g,p,st
-end
-adjoint_flat(p) = LenticulumCore._flatten(p)
-function adjoint_reference_loss(p,g,st,sched,n,damping)
-    s=MessageStore(g)
-    for _ in 1:n; _,st=sweep!(s,g,sched,p,st;damping); end
-    return first(scalar_free_energy(s,g,p,st))
-end
+include("support/adjoint_gaussian.jl")
 
 @testset "LP-002 C realised flooding/residual/damped replay" begin
     for loopy in (false,true), coupling in (ExactCoupling(),PathwiseCoupling())
@@ -115,7 +57,7 @@ end
         if !loopy
             @test first(scalar_free_energy(s,g,p,st)) ≈ closed(p) atol=1e-12
         end
-        for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:krylov)
+        for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:gmres,:krylov)
             grad=free_energy_gradient(s,g,p,st;ad,adjoint=:implicit,schedule=sched,
                 linear_solver=solver,tol=1e-12,linear_tol=ad===nothing ? 2e-7 : 1e-10)
             @test adjoint_flat(grad) ≈ adjoint_flat(reference) atol=5e-7 rtol=5e-7
@@ -164,13 +106,17 @@ end
     for ad in (nothing,AutoForwardDiff(),AutoZygote())
         fixed=free_energy_gradient(ds,gd,pd,sd;ad)
         @test any(!iszero,adjoint_flat(fixed))
-        for solver in (:dense,:krylov)
+        for solver in (:dense,:gmres,:krylov)
             d=free_energy_gradient(ds,gd,pd,sd;ad,schedule=dsched,adjoint=:implicit,
                 linear_solver=solver,tol=1e-12,linear_tol=ad===nothing ? 2e-7 : 1e-10)
             @test adjoint_flat(d) ≈ adjoint_flat(fixed) atol=2e-8 rtol=2e-8
         end
     end
     g,p,st=adjoint_gaussian_graph(;loopy=true)
+    alias_gradient(solver) = free_energy_gradient(MessageStore(g),g,p,st;
+        ad=AutoZygote(),schedule=flooding_schedule(g),adjoint=:implicit,linear_solver=solver)
+    @test reinterpret(UInt64, adjoint_flat(alias_gradient(:krylov))) ==
+          reinterpret(UInt64, adjoint_flat(alias_gradient(:gmres)))
     for kw in ((maxsweeps=1,), (linear_solver=:bad,), (tol=0.0,), (linear_maxiter=0,),
             (schedule=SequentialSchedule(all_tasks(g)[1:1]),), (adjoint=:bad,), (damping=1.0,))
         args=merge((schedule=flooding_schedule(g),adjoint=:implicit),kw)
@@ -178,6 +124,9 @@ end
     end
     @test_throws ArgumentError free_energy_gradient(MessageStore(g),g,p,merge(st,(u=(counter=1,),));schedule=flooding_schedule(g),adjoint=:implicit)
     @test_throws ArgumentError free_energy_gradient(MessageStore(g),g,p,st;ad=AutoZygote(),schedule=flooding_schedule(g),adjoint=:implicit,linear_solver=:krylov,linear_maxiter=1)
+    @test_throws ArgumentError("implicit graph GMRES did not converge: maxiters") free_energy_gradient(
+        MessageStore(g),g,p,st;ad=AutoZygote(),schedule=flooding_schedule(g),adjoint=:implicit,
+        linear_solver=:gmres,linear_maxiter=1)
     # A zero-budget ResidualSchedule is now refused at construction (LP-019 item 9).
     @test_throws ArgumentError ResidualSchedule(maxtasks=0)
     for sched in (SequentialSchedule([MessageTask(0,:to_factor)]),
@@ -211,13 +160,15 @@ LenticulumCore.supports_polarity(::AdjointIntroducesState,p::Polarity) = p in su
 Mycelium.factor_message(::AdjointIntroducesState,t::Symbol,pol,inputs,prior,p,st) = (DiracBelief(0.7),(counter=1,))
 Mycelium.local_free_energy(::AdjointIntroducesState,bs,p,st) = (0.0,st)
 
-struct SingularGraphContext{A}
+struct AdjointSolveTestContext{A,F}
     x::Vector{Float64}
     ps::NamedTuple{(),Tuple{}}
     ad::A
     ε::Float64
+    map::F
 end
-MyceliumLearning._graph_state_map(x,p,c::SingularGraphContext) = x
+MyceliumLearning._graph_state_map(x,p,c::AdjointSolveTestContext) = c.map(x)
+MyceliumLearning._graph_map_dot(x,p,c::AdjointSolveTestContext,v) = dot(v,c.map(x))
 
 @testset "LP-002 C Dirac fixed point, parameter step and singular system" begin
     b=GraphBuilder(); variable!(b,:x)
@@ -225,7 +176,7 @@ MyceliumLearning._graph_state_map(x,p,c::SingularGraphContext) = x
     connect!(b,:source,:x,:x;direction=Emitting(),coupling=ExactCoupling())
     connect!(b,:loss,:x,:x;direction=Absorbing(),coupling=ExactCoupling())
     g=build(b); p=(source=(a=0.7,),loss=(;)); st=(source=(;),loss=(;))
-    for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:krylov)
+    for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:gmres,:krylov)
         kw=(;ad,schedule=flooding_schedule(g),adjoint=:implicit,linear_solver=solver)
         d=free_energy_gradient(MessageStore(g),g,p,st;kw...)
         @test d.source.a ≈ p.source.a atol=1e-8
@@ -239,20 +190,42 @@ MyceliumLearning._graph_state_map(x,p,c::SingularGraphContext) = x
             g.edges[i]=Edge(e.factor,e.channel,e.variable,e.direction,coupling,detach)
         end
         _,_,_,store=infer!(g,flooding_schedule(g),p,st)
-        for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:krylov)
+        for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:gmres,:krylov)
             d=free_energy_gradient(store,g,p,st;ad,schedule=flooding_schedule(g),
                 adjoint=:implicit,linear_solver=solver)
             @test d.source.a == 0.0
             @test d == free_energy_gradient(store,g,p,st;ad,schedule=flooding_schedule(g),nsweeps=3)
         end
     end
-    ctx=SingularGraphContext([0.0],(;),AutoForwardDiff(),1e-6)
-    @test_throws ArgumentError MyceliumLearning._graph_linear_solve(Val(:dense),nothing,[1.0],ctx,1e-10,100)
+    ctx=AdjointSolveTestContext([0.0],(;),AutoForwardDiff(),1e-6,identity)
+    for rhs in ([1.0], [0.0])
+        @test_throws ArgumentError("implicit graph adjoint: I-DT is singular") MyceliumLearning._graph_linear_solve(
+            Val(:dense),nothing,rhs,ctx,1e-10,100)
+    end
+    ctx=AdjointSolveTestContext([0.0],(;),AutoForwardDiff(),1e-6,-)
+    @test_throws ArgumentError("implicit graph adjoint produced nonfinite values") MyceliumLearning._graph_linear_solve(
+        Val(:dense),nothing,[NaN],ctx,1e-10,100)
     b2=GraphBuilder(); variable!(b2,:x); factor!(b2,:source,AdjointIntroducesState())
     connect!(b2,:source,:x,:x;direction=Emitting(),coupling=ExactCoupling())
     g2=build(b2)
     @test_throws (msg -> occursin("preserve empty factor state",msg)) free_energy_gradient(
         MessageStore(g2),g2,(source=(;),),(source=(;),);schedule=flooding_schedule(g2),adjoint=:implicit)
+end
+
+# LP-081 (review of W4, M1 and M2): the matrix-free :gmres solves (I - Dᵀ)λ = r on a nonsymmetric system that needs
+# more Arnoldi steps than one restart cycle (30), and :dense solves the same system.
+@testset "P14 W4: graph adjoint solvers on a nonsymmetric system across GMRES restarts" begin
+    n=50; rng=Random.Xoshiro(81)
+    D=Matrix(Diagonal(range(0.05,0.95,length=n)))+triu(0.2randn(rng,n,n)/sqrt(n),1)
+    rhs=randn(rng,n); expected=(I-D')\rhs
+    @test norm(expected-(I-D)\rhs) > 0.1norm(expected)    # the transposed system differs
+    ctx=AdjointSolveTestContext(zeros(n),(;),AutoForwardDiff(),1e-6,x->D*x)
+    for solver in (:dense,:gmres)
+        λ=MyceliumLearning._graph_linear_solve(Val(solver),nothing,rhs,ctx,1e-10,200)
+        @test λ ≈ expected rtol=1e-8
+    end
+    @test_throws ArgumentError("implicit graph GMRES did not converge: maxiters") MyceliumLearning._graph_linear_solve(
+        Val(:gmres),nothing,rhs,ctx,1e-10,30)
 end
 
 # Correlated two-dimensional messages exercise full precision coordinates,
@@ -292,7 +265,7 @@ end
     _,_,_,store=infer!(g,sched,p,st)
     @test first(scalar_free_energy(store,g,p,st)) ≈ closed(p) atol=1e-12
     reference=parameter_gradient(closed,p;ad=AutoForwardDiff())
-    for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:krylov)
+    for ad in (nothing,AutoForwardDiff(),AutoZygote()), solver in (:dense,:gmres,:krylov)
         d=free_energy_gradient(store,g,p,st;ad,schedule=sched,adjoint=:implicit,
             linear_solver=solver,linear_tol=ad===nothing ? 2e-7 : 1e-10)
         u=free_energy_gradient(store,g,p,st;ad,schedule=sched,nsweeps=2)

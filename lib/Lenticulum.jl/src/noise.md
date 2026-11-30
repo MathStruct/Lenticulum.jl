@@ -111,3 +111,26 @@ calculations use the current guarded covariance. The prior mean remains fixed.
 Device execution, higher-order AD and AD backends beyond these two are not established.
 Finite trainable entries and numerically representable SPD matrices are assumed;
 arbitrarily large optimiser steps can still overflow exponentials.
+
+## Element type (P30)
+
+The Wishart and log-normal normalisers form `π`, `2` and `log(2π)` in their inputs' types, and the
+default eigenvalue floor is `one(T) / 1000000` in the initial covariance's float type; an explicit
+floor keeps its own. Test: `gaussian.md`, "Element type".
+
+## Element types (Q4)
+
+The full and diagonal noise calculations take their type from the covariance in use and
+the parameter leaves. The clipping threshold is a fixed value in the primal scalar type.
+Wishart and log-normal hyperparameters are converted when evaluating their penalties, so
+stored defaults do not widen the loss.
+
+## Device arrays (Q7)
+
+Adapt traverses learned-noise priors and their array fields. Full precision assembly and
+diagonal extraction follow the parameter backend. Spectral clipping uses the core host
+eigendecomposition boundary, then reconstructs the precision on the device.
+
+## Q20 device message paths
+
+The learned-noise constructor validates diagonal structure and the initial eigenvalue floor through the host spectral hook. The actual covariance stays in the input storage.

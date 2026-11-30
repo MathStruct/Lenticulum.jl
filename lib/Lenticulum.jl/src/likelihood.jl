@@ -67,18 +67,18 @@ function loglikelihood_derivatives(L::AbstractLikelihood, y, z)
     k = length(z)
     ℓ0 = loglikelihood(L, y, z)
     grad(z) = begin
-        g = zeros(k)
+        g = _zeros_like(z, typeof(ℓ0), k)
         for i in 1:k
-            h = 1e-5 * (1 + abs(z[i]))
-            e = zeros(k); e[i] = h
+            h = oftype(z[i], 1e-5) * (1 + abs(z[i]))
+            e = _zeros_like(z, eltype(z), k); e[i] = h
             g[i] = (loglikelihood(L, y, z .+ e) - loglikelihood(L, y, z .- e)) / (2h)
         end
         g
     end
-    H = zeros(k, k)
+    H = _zeros_like(z, typeof(ℓ0), k, k)
     for i in 1:k
-        h = 1e-4 * (1 + abs(z[i]))
-        e = zeros(k); e[i] = h
+        h = oftype(z[i], 1e-4) * (1 + abs(z[i]))
+        e = _zeros_like(z, eltype(z), k); e[i] = h
         H[:, i] = (grad(z .+ e) .- grad(z .- e)) ./ (2h)
     end
     return ℓ0, grad(z), (H .+ H') ./ 2
@@ -101,17 +101,31 @@ function outcomes end
 outcome_logprobs(L::AbstractLikelihood, z) = [loglikelihood(L, o, z) for o in outcomes(L)]
 
 _logfact(n) = SpecialFunctions.logfactorial(n)
+_logfact(n, z) = oftype(z, _logfact(n))
 _count(y) = (isinteger(y) && y ≥ 0) ? Int(y) :
     throw(ArgumentError("a count must be a non-negative integer, got $y"))
 _mul_count(k::Integer, z::Real) = k == 0 ? zero(float(z)) : k * z
 
 # log P(Y = j) for j = 0 … N-1 and log P(Y ≥ N), Y ~ Poisson(e^z)
+function _poisson_upper_tail(λ::T, λ0::T, N) where {T}
+    return SpecialFunctions.gamma_inc(oftype(λ0, N), λ0)[1]
+end
+function _poisson_upper_tail(λ, λ0, N)
+    p = SpecialFunctions.gamma_inc(oftype(λ0, N), λ0)[1]
+    # For a fixed integer shape, the derivative of the lower regularised
+    # gamma function with respect to its argument is the Poisson mass at N−1.
+    slope = iszero(λ0) ? oftype(λ0, N == 1) :
+        exp((N - 1) * log(λ0) - λ0 - _logfact(N - 1, λ0))
+    return p + slope * (λ - λ0)
+end
+
 function _poisson_lumped(z, N)
     λ = exp(z)
-    lp = [j * z - λ - _logfact(j) for j in 0:(N - 1)]
-    tail = 1 - sum(exp, lp; init = 0.0)
+    lp = [j * z - λ - _logfact(j, z) for j in 0:(N - 1)]
+    tail = 1 - sum(exp, lp; init = false)
     # the upper tail directly when it is small, so it is not lost to cancellation
-    t = tail > 1e-3 ? log(tail) : log(max(SpecialFunctions.gamma_inc(float(N), λ)[1], floatmin()))
+    λ0 = LenticulumCore.stop_gradient(λ)
+    t = tail > oftype(tail, 1e-3) ? log(tail) : log(max(_poisson_upper_tail(λ, λ0, N), oftype(λ, floatmin(typeof(λ0)))))
     return vcat(lp, t)
 end
 
@@ -134,17 +148,28 @@ function PoissonLikelihood(k::Integer = 1; maxcount::Integer = 20)
 end
 npredictors(L::PoissonLikelihood) = L.k
 obsdim(L::PoissonLikelihood) = L.k
-loglikelihood(L::PoissonLikelihood, y, z) =
-    sum(_mul_count(_count(y[j]), z[j]) - exp(z[j]) - _logfact(_count(y[j])) for j in 1:L.k)
+function loglikelihood(L::PoissonLikelihood, y, z)
+    return sum(1:L.k) do j
+        n, x = _count(_entry(y, j)), _entry(z, j)
+        _mul_count(n, x) - exp(x) - _logfact(n, x)
+    end
+end
+# The counts are observed data: they are validated and their log-factorials taken on the
+# host (one transfer of y for a device array), then moved to z's array type. `_count`'s
+# error message cannot compile into a device kernel (LP-092). `_logfact(n, z)` depends on
+# z only through its type, so the CPU values are those of the former `_logfact.(n, z)`.
 function loglikelihood_derivatives(L::PoissonLikelihood, y, z)
     λ = exp.(z)
-    n = _count.(y)
-    return sum(_mul_count.(n, z) .- λ .- _logfact.(n)), n .- λ, Matrix(Diagonal(-λ))
+    nh = _count.(_device_leaf(y) === nothing ? y : Array(y))
+    lf = _logfact.(nh, zero(eltype(z)))
+    dev = _device_leaf(z)
+    n = _on_device(dev, nh)
+    return sum(_mul_count.(n, z) .- λ .- _on_device(dev, lf)), n .- λ, _matrix(Diagonal(-λ))
 end
 outcomes(L::PoissonLikelihood) =
     vec([collect(float.(Tuple(c)) .- 1) for c in CartesianIndices(ntuple(_ -> L.maxcount + 1, L.k))])
 function outcome_logprobs(L::PoissonLikelihood, z)
-    per = [_poisson_lumped(z[j], L.maxcount) for j in 1:L.k]
+    per = [_poisson_lumped(_entry(z, j), L.maxcount) for j in 1:L.k]
     return vec([sum(per[j][c[j]] for j in 1:L.k) for c in CartesianIndices(ntuple(_ -> L.maxcount + 1, L.k))])
 end
 
@@ -169,8 +194,11 @@ npredictors(::BivariatePoissonLikelihood) = 3
 obsdim(::BivariatePoissonLikelihood) = 2
 
 # log-weights of w₃ = j given y, without the common factor e^{-(λ₁+λ₂+λ₃)}
-_bp_terms(n1, n2, z) = [_mul_count(n1 - j, z[1]) + _mul_count(n2 - j, z[2]) + _mul_count(j, z[3]) -
-                        _logfact(n1 - j) - _logfact(n2 - j) - _logfact(j) for j in 0:min(n1, n2)]
+function _bp_terms(n1, n2, z)
+    z1, z2, z3 = _entry(z, 1), _entry(z, 2), _entry(z, 3)
+    return [_mul_count(n1 - j, z1) + _mul_count(n2 - j, z2) + _mul_count(j, z3) -
+            _logfact(n1 - j, z1) - _logfact(n2 - j, z2) - _logfact(j, z3) for j in 0:min(n1, n2)]
+end
 
 function _logsumexp(v)
     m = maximum(v)
@@ -178,9 +206,9 @@ function _logsumexp(v)
 end
 
 loglikelihood(::BivariatePoissonLikelihood, y, z) =
-    _logsumexp(_bp_terms(_count(y[1]), _count(y[2]), z)) - sum(exp, z)
+    _logsumexp(_bp_terms(_count(_entry(y, 1)), _count(_entry(y, 2)), z)) - sum(exp, z)
 function loglikelihood_derivatives(::BivariatePoissonLikelihood, y, z)
-    n1, n2 = _count(y[1]), _count(y[2])
+    n1, n2 = _count(_entry(y, 1)), _count(_entry(y, 2))
     t = _bp_terms(n1, n2, z)
     lse = _logsumexp(t)
     p = exp.(t .- lse)                          # posterior of w₃ = 0 … min(y)
@@ -189,21 +217,22 @@ function loglikelihood_derivatives(::BivariatePoissonLikelihood, y, z)
     v = sum(p .* (j .- e3) .^ 2)
     λ = exp.(z)
     Ew = [n1 - e3, n2 - e3, e3]                 # E[w | y]; ∂ℓ/∂zᵢ = E[wᵢ | y] - λᵢ
-    s = [-1.0, -1.0, 1.0]                       # w = (n1, n2, 0) + s·w₃, so Cov(w | y) = v s sᵀ
-    return lse - sum(λ), Ew .- λ, v .* (s * s') .- Diagonal(λ)
+    s = [-1, -1, 1]                       # w = (n1, n2, 0) + s·w₃, so Cov(w | y) = v s sᵀ
+    return lse - sum(λ), _on_device(_device_leaf(z), Ew) .- λ, _on_device(_device_leaf(z), v .* (s * s')) .- Diagonal(λ)
 end
 outcomes(L::BivariatePoissonLikelihood) =
     vec([[float(c[1] - 1), float(c[2] - 1)] for c in CartesianIndices((L.maxcount + 1, L.maxcount + 1))])
 function outcome_logprobs(L::BivariatePoissonLikelihood, z)
     N = L.maxcount
     P = [exp(loglikelihood(L, (i, j), z)) for i in 0:(N - 1), j in 0:(N - 1)]
-    m1 = exp.(_poisson_lumped(log(exp(z[1]) + exp(z[3])), N))   # y₁ ~ Poisson(λ₁ + λ₃)
-    m2 = exp.(_poisson_lumped(log(exp(z[2]) + exp(z[3])), N))
-    Q = zeros(N + 1, N + 1)
+    λ3 = exp(_entry(z, 3))
+    m1 = exp.(_poisson_lumped(log(exp(_entry(z, 1)) + λ3), N))   # y₁ ~ Poisson(λ₁ + λ₃)
+    m2 = exp.(_poisson_lumped(log(exp(_entry(z, 2)) + λ3), N))
+    Q = _zeros_like(P, eltype(P), N + 1, N + 1)
     Q[1:N, 1:N] .= P
-    Q[1:N, N + 1] .= max.(m1[1:N] .- vec(sum(P; dims = 2)), 0.0)   # y₁ = i, y₂ ≥ N
-    Q[N + 1, 1:N] .= max.(m2[1:N] .- vec(sum(P; dims = 1)), 0.0)   # y₁ ≥ N, y₂ = j
-    Q[N + 1, N + 1] = max(1 - sum(Q), 0.0)
+    Q[1:N, N + 1] .= max.(m1[1:N] .- vec(sum(P; dims = 2)), false)   # y₁ = i, y₂ ≥ N
+    Q[N + 1, 1:N] .= max.(m2[1:N] .- vec(sum(P; dims = 1)), false)   # y₁ ≥ N, y₂ = j
+    Q[N + 1, N + 1] = max(1 - sum(Q), false)
     return vec(log.(Q))
 end
 
@@ -221,37 +250,42 @@ P(y = k \\mid z) = \\Phi\\Bigl(\\frac{c_k - z}{\\sigma}\\Bigr) - \\Phi\\Bigl(\\f
 `cutpoints` are ``c_1 < \\dots < c_{K-1}``; one cutpoint is binary probit. Log-concave. The EP moments
 and the predictive are in closed form.
 """
-struct OrdinalProbitLikelihood <: AbstractLikelihood
-    cutpoints::Vector{Float64}
-    scale::Float64
+struct OrdinalProbitLikelihood{C<:AbstractVector,S<:Real} <: AbstractLikelihood
+    cutpoints::C
+    scale::S
 end
-function OrdinalProbitLikelihood(cutpoints::AbstractVector{<:Real}; scale::Real = 1.0)
+function OrdinalProbitLikelihood(cutpoints::AbstractVector{<:Real}; scale::Real = one(float(eltype(cutpoints))))
     isempty(cutpoints) && throw(ArgumentError("need at least one cutpoint"))
-    issorted(cutpoints; lt = ≤) || throw(ArgumentError("cutpoints must be strictly increasing"))
+    issorted(LenticulumCore._host_values(cutpoints); lt = ≤) || throw(ArgumentError("cutpoints must be strictly increasing"))
     scale > 0 || throw(ArgumentError("scale must be positive"))
-    return OrdinalProbitLikelihood(collect(float.(cutpoints)), float(scale))
+    return OrdinalProbitLikelihood(_on_device(_device_leaf(cutpoints), collect(float.(LenticulumCore._host_values(cutpoints)))), float(scale))
 end
 npredictors(::OrdinalProbitLikelihood) = 1
 obsdim(::OrdinalProbitLikelihood) = 1
 outcomes(L::OrdinalProbitLikelihood) = [[float(k)] for k in 1:(length(L.cutpoints) + 1)]
 
 function _category(L::OrdinalProbitLikelihood, y)
-    k = y[1]
+    k = _entry(y, 1)
     K = length(L.cutpoints) + 1
     (isinteger(k) && 1 ≤ k ≤ K) || throw(ArgumentError("an ordinal observation must be one of 1, …, $K, got $k"))
     return Int(k)
 end
-_upper(L::OrdinalProbitLikelihood, k) = k > length(L.cutpoints) ? Inf : L.cutpoints[k]
-_lower(L::OrdinalProbitLikelihood, k) = k == 1 ? -Inf : L.cutpoints[k - 1]
+_upper(L::OrdinalProbitLikelihood, k, z) =
+    k > length(L.cutpoints) ? oftype(z, Inf) : oftype(z, _entry(L.cutpoints, k))
+_lower(L::OrdinalProbitLikelihood, k, z) =
+    k == 1 ? oftype(z, -Inf) : oftype(z, _entry(L.cutpoints, k - 1))
+
+# Infinite category endpoints are fixed, so their standardised value has no tangent.
+_standardise(c, μ, σ) = isfinite(c) ? (c - μ) / σ : oftype(μ, c)
 
 const _SQRT2 = sqrt(2.0)
-_logϕ(u) = isinf(u) ? -Inf : -u^2 / 2 - log(2π) / 2
+_logϕ(u) = isinf(u) ? oftype(u, -Inf) : -u^2 / 2 - LenticulumCore._log2π(typeof(u)) / 2
 # log Φ(u), stable far into the lower tail
-_logΦ(u) = u == Inf ? 0.0 : u == -Inf ? -Inf :
-    u < -5 ? log(SpecialFunctions.erfcx(-u / _SQRT2) / 2) - u^2 / 2 : log(SpecialFunctions.erfc(-u / _SQRT2) / 2)
+_logΦ(u) = u == Inf ? zero(u) : u == -Inf ? oftype(u, -Inf) :
+    u < -5 ? log(SpecialFunctions.erfcx(-u / oftype(u, _SQRT2)) / 2) - u^2 / 2 : log(SpecialFunctions.erfc(-u / oftype(u, _SQRT2)) / 2)
 # Narrow intervals: integrate exp(-m*u-u²/2) on [-h,h]. The omitted terms
 # are O((h*(1+abs(m)))^6); the branch keeps them below double precision.
-_narrow_interval(a, b) = isfinite(a) && isfinite(b) && (a-b) * (1 + abs(a/2+b/2)) < 1e-3
+_narrow_interval(a, b) = isfinite(a) && isfinite(b) && (a-b) * (1 + abs(a/2+b/2)) < oftype(a-b, 1e-3)
 _narrow_normal(a, b) = _narrow_normal_midpoint(a/2+b/2, a-b)
 function _narrow_normal_midpoint(m, width)
     h = width/2
@@ -270,16 +304,17 @@ function _logΦdiff(a, b)
     _narrow_interval(a, b) && return first(_narrow_normal(a, b))
     a ≤ 0 && return _logΦ(a) + log(-expm1(_logΦ(b) - _logΦ(a)))
     b ≥ 0 && return _logΦ(-b) + log(-expm1(_logΦ(-a) - _logΦ(-b)))
-    return log((SpecialFunctions.erf(a / _SQRT2) - SpecialFunctions.erf(b / _SQRT2)) / 2)
+    return log((SpecialFunctions.erf(a / oftype(a, _SQRT2)) - SpecialFunctions.erf(b / oftype(b, _SQRT2))) / 2)
 end
-_uϕ(u, logZ) = isinf(u) ? 0.0 : u * exp(_logϕ(u) - logZ)   # u φ(u) / Z, 0 at ±∞
+_uϕ(u, logZ) = isinf(u) ? zero(logZ) : u * exp(_logϕ(u) - logZ)   # u φ(u) / Z, 0 at ±∞
 
 # Compute a narrow category's width before subtracting the predictor: a tiny
 # interval about zero otherwise rounds to equal endpoints after a nonzero shift.
 function _ordinal_narrow(L, k, μ, σ)
-    lo, hi = _lower(L, k), _upper(L, k)
+    lo, hi = _lower(L, k, μ), _upper(L, k, μ)
+    (isfinite(lo) && isfinite(hi)) || return nothing
     width, m = (hi-lo)/σ, (lo/2+hi/2-μ)/σ
-    if isfinite(width) && isfinite(m) && width*(1+abs(m)) < 1e-3
+    if isfinite(width) && isfinite(m) && width*(1+abs(m)) < oftype(width, 1e-3)
         return _narrow_normal_midpoint(m, width)
     end
     return nothing
@@ -287,19 +322,20 @@ end
 function _ordinal_logprob(L, k, μ, σ)
     narrow = _ordinal_narrow(L, k, μ, σ)
     narrow === nothing || return first(narrow)
-    return _logΦdiff((_upper(L,k)-μ)/σ, (_lower(L,k)-μ)/σ)
+    return _logΦdiff(_standardise(_upper(L,k,μ), μ, σ), _standardise(_lower(L,k,μ), μ, σ))
 end
 
 function loglikelihood(L::OrdinalProbitLikelihood, y, z)
     k = _category(L, y)
-    σ = L.scale
-    return _ordinal_logprob(L, k, z[1], σ)
+    x = _entry(z, 1)
+    return _ordinal_logprob(L, k, x, oftype(x, L.scale))
 end
 function loglikelihood_derivatives(L::OrdinalProbitLikelihood, y, z)
     k = _category(L, y)
-    σ = L.scale
-    a, b = (_upper(L, k) - z[1]) / σ, (_lower(L, k) - z[1]) / σ
-    narrow = _ordinal_narrow(L, k, z[1], σ)
+    x = _entry(z, 1)
+    σ = oftype(x, L.scale)
+    a, b = _standardise(_upper(L, k, x), x, σ), _standardise(_lower(L, k, x), x, σ)
+    narrow = _ordinal_narrow(L, k, x, σ)
     if narrow !== nothing
         lZ, g, h = narrow
         return lZ, [g / σ], fill(h / σ^2, 1, 1)
@@ -310,7 +346,7 @@ function loglikelihood_derivatives(L::OrdinalProbitLikelihood, y, z)
     h = -(_uϕ(a, lZ) - _uϕ(b, lZ)) / σ^2 - g^2
     return lZ, [g], fill(h, 1, 1)
 end
-outcome_logprobs(L::OrdinalProbitLikelihood, z) = _ordinal_logprobs(L, z[1], L.scale)
+outcome_logprobs(L::OrdinalProbitLikelihood, z) = (x = _entry(z, 1); _ordinal_logprobs(L, x, oftype(x, L.scale)))
 _ordinal_logprobs(L, μ, t) =
     [_ordinal_logprob(L, k, μ, t) for k in 1:(length(L.cutpoints) + 1)]
 
@@ -346,21 +382,23 @@ Base.@kwdef struct ExpectationPropagation
 end
 
 # probabilists' Gauss–Hermite: nodes and weights for E f(ξ), ξ ~ N(0, 1) (Golub–Welsch)
-function _gauss_hermite(n::Integer)
-    n == 1 && return [0.0], [1.0]
-    J = LinearAlgebra.SymTridiagonal(zeros(n), sqrt.(1.0:(n - 1)))
+function _gauss_hermite(n::Integer, ::Type{T} = Float64) where {T}
+    n == 1 && return [zero(T)], [one(T)]
+    J = LinearAlgebra.SymTridiagonal(zeros(T, n), sqrt.(T(1):T(n - 1)))
     E = LinearAlgebra.eigen(J)
     return E.values, E.vectors[1, :] .^ 2
 end
 
 # tensor grid in r dimensions: (r × N nodes, N weights)
-function _gh_grid(order, r)
+function _gh_grid(order, r, ::Type{T} = Float64) where {T}
     order^r ≤ 10^6 || throw(ArgumentError("a Gauss–Hermite grid of $order^$r points is too large; " *
                                          "use Laplace(), or a smaller order"))
-    ξ, w = _gauss_hermite(order)
-    idx = CartesianIndices(ntuple(_ -> order, r))
-    X = reduce(hcat, ([ξ[c[i]] for i in 1:r] for c in vec(collect(idx))); init = zeros(r, 0))
-    W = [prod((w[c[i]] for i in 1:r); init = 1.0) for c in vec(collect(idx))]
+    # The nodes and weights do not depend on the differentiable inputs.
+    V = typeof(LenticulumCore.stop_gradient(zero(T)))
+    ξ, w = _gauss_hermite(order, V)
+    idx = vec(collect(CartesianIndices(ntuple(_ -> order, r))))
+    X = T[ξ[c[i]] for i in 1:r, c in idx]
+    W = T[prod((w[c[i]] for i in 1:r); init = one(V)) for c in idx]
     return X, W
 end
 
@@ -392,11 +430,11 @@ the identity when the sizes agree) and `b` the offset (default zero); both fixed
 
 No parameters (`A`, `b` are fixed). See `likelihood.md`.
 """
-struct LikelihoodFactor{L<:AbstractLikelihood,M,X} <: LenticulumCore.AbstractLenticulumFactor
+struct LikelihoodFactor{L<:AbstractLikelihood,M,X,A<:AbstractMatrix,B<:AbstractVector} <: LenticulumCore.AbstractLenticulumFactor
     lik::L
     nin::Int
-    A::Matrix{Float64}
-    b::Vector{Float64}
+    A::A
+    b::B
     in_channel::Symbol
     out_channel::Symbol
     method::M
@@ -408,12 +446,12 @@ function LikelihoodFactor(lik::AbstractLikelihood, nin::Integer; A = nothing, b 
     k = npredictors(lik)
     if A === nothing
         nin == k || throw(ArgumentError("give A ($k × $nin): the likelihood reads $k predictors from $nin latents"))
-        Am = Matrix{Float64}(I, k, k)
+        Am = _eye(b, b === nothing ? Bool : float(eltype(_vec(b))), k)
     else
-        Am = A isa Real ? fill(float(A), 1, 1) : Matrix{Float64}(A)
+        Am = A isa Real ? fill(float(A), 1, 1) : float.(_matrix(A))
     end
     size(Am) == (k, nin) || throw(DimensionMismatch("A must be $k × $nin, got $(size(Am))"))
-    bv = b === nothing ? zeros(k) : _vec(b)
+    bv = b === nothing ? _zeros_like(Am, eltype(Am), k) : _vec(b)
     length(bv) == k || throw(DimensionMismatch("b must have length $k"))
     method isa Union{Laplace,ExpectationPropagation} ||
         throw(ArgumentError("method must be Laplace() or ExpectationPropagation(), got $(typeof(method))"))
@@ -446,19 +484,47 @@ LenticulumCore.islearnable(::LikelihoodFactor) = false
 LenticulumCore.energyspace(::LikelihoodFactor) = LenticulumCore.energyspace(GaussianFactor(1 => 1))
 LenticulumCore.scalarisation(::LikelihoodFactor) = LenticulumCore.scalarisation(GaussianFactor(1 => 1))
 
-_predictor(f::LikelihoodFactor, x) = f.A * _vec(x) .+ f.b
+_predictor_parameter(T, value::AbstractArray{Bool}) = value
+_predictor_parameter(T, value) = _at_eltype(T, value)
+
+# The working type of the predictor: the input's type, widened when a stored A or b carries a
+# derivative — a dual must propagate, and `Float64(::Dual)` would throw (LP-094 finding 9).
+# `stop_gradient(zero(E)) isa E` tells a plain float from a dual-like type. A plain float or
+# integer A still converts to the input's type, as a stored constant does (Q4).
+function _predictor_eltype(::Type{T}, f::LikelihoodFactor) where {T}
+    for x in (f.A, f.b)
+        E = eltype(x)
+        LenticulumCore.stop_gradient(zero(E)) isa E || return promote_type(T, E)
+    end
+    return T
+end
+
+function _predictor(f::LikelihoodFactor, x)
+    v = _vec(x)
+    T = _predictor_eltype(eltype(v), f)
+    device = _first_device((v, f.A, f.b))
+    return _on_device(device, _predictor_parameter(T, f.A)) * _on_device(device, v) .+
+           _on_device(device, _predictor_parameter(T, f.b))
+end
 
 """
     LenticulumCore.energy(f::LikelihoodFactor, x, a, y, ps, st)
 
 The negative log-likelihood ``-\\log L(y \\mid Ax + b)``, as a one-element vector.
 """
-LenticulumCore.energy(f::LikelihoodFactor, x, a, y, ps, st) =
-    ([-loglikelihood(f.lik, _vec(y), _predictor(f, x))], st)
+function LenticulumCore.energy(f::LikelihoodFactor, x, a, y, ps, st)
+    z = _predictor(f, x)
+    return _on_device(_device_leaf(z), [-loglikelihood(f.lik, _vec(y), z)]), st
+end
 # pointwise: that one-element vector, summed as it is (the likelihood is normalised in y, so there
 # is no separate complexity); its expectation is the `fit` summand of the free energy
 LenticulumCore.pointwise_energyspace(::LikelihoodFactor) = LenticulumCore.EuclideanEnergySpace(1)
-LenticulumCore.pointwise_scalarisation(::LikelihoodFactor) = LenticulumCore.WeightedSum([1.0])
+LenticulumCore.pointwise_scalarisation(::LikelihoodFactor) = LenticulumCore.WeightedSum([true])
+
+# The quadrature rule is data independent. Build it on the host, and place
+# the nodes and weights on the predictor backend before use.
+_quadrature(order, rank, prototype) =
+    _on_device(_device_leaf(prototype), _gh_grid(order, rank, eltype(prototype)))
 
 # --- The tilted distribution in the predictor's coordinates -------------------------------
 #
@@ -468,119 +534,139 @@ LenticulumCore.pointwise_scalarisation(::LikelihoodFactor) = LenticulumCore.Weig
 # and a Gaussian approximation of the latter, written as a site s(ζ) with cavity × s = q, is
 # the Gaussian approximation of the whole. The message on x is s(Uᵀ(Ax + b - μz)).
 
-struct _Tilted
-    μz::Vector{Float64}
-    U::Matrix{Float64}
-    D::Vector{Float64}
+struct _Tilted{M<:AbstractVector,U<:AbstractMatrix,D<:AbstractVector}
+    μz::M
+    U::U
+    D::D
 end
 
 function _tilted(f::LikelihoodFactor, m, S)
     μz = _predictor(f, m)
-    Σz = Symmetric(f.A * S * f.A')
-    E = LinearAlgebra.eigen(Σz)
-    keep = E.values .> 1e-12 * max(maximum(E.values; init = 0.0), floatmin())
+    # The predictor mean can be active while its covariance is fixed. In
+    # particular a repeated, constant spectrum has no eigenvector tangent.
+    device = _device_leaf(μz)
+    A = _on_device(device, _predictor_parameter(_predictor_eltype(eltype(S), f), f.A))
+    Σz = Symmetric(A * _on_device(device, S) * A')
+    E = _scalar_or_eigen(Σz)
+    values = LenticulumCore.stop_gradient(E.values)
+    V = eltype(values)
+    rank_tol = V === Float64 ? 1e-12 : max(V(1e-12), length(values)*eps(V))
+    threshold = rank_tol * max(maximum(values; init = zero(V)), floatmin(V))
+    # Eigenvalues are sorted. The rank reduction gives a host range for the
+    # gather, including backends without device boolean-indexing support.
+    r = count(>(threshold), values)
+    keep = (length(values) - r + 1):length(values)
     return _Tilted(μz, E.vectors[:, keep], E.values[keep])
 end
 
 # log N(ζ; 0, D) + ℓ(y, z(ζ)), with its gradient and Hessian in ζ
 function _tilted_derivatives(f, t::_Tilted, y, ζ)
     ℓ, g, H = loglikelihood_derivatives(f.lik, y, t.μz .+ t.U * ζ)
-    lp = -sum(ζ .^ 2 ./ t.D) / 2 - sum(log, 2π .* t.D) / 2
+    device = _device_leaf(ζ)
+    g, H = _on_device(device, g), _on_device(device, H)
+    lp = -sum(ζ .^ 2 ./ t.D) / 2 - sum(log, (2 * eltype(t.D)(π)) .* t.D) / 2
     return lp + ℓ, t.U' * g .- ζ ./ t.D, t.U' * H * t.U .- Diagonal(1 ./ t.D)
 end
 
+_lik_posdef(C) = _device_leaf(C) === nothing ? isposdef(C) : LenticulumCore._precision_isproper(_matrix(C))
+
 # Newton's method with backtracking for the mode of the tilted density in ζ
 function _tilted_mode(f, t::_Tilted, y, iterations, tol)
-    ζ = zeros(length(t.D))
+    ζ = _zeros_like(t.μz, promote_type(eltype(t.D), eltype(t.μz)), length(t.D))
     φ, g, H = _tilted_derivatives(f, t, y, ζ)
     for _ in 1:iterations
         C = -Symmetric(H)
         all(isfinite, C) || break
-        δ = 0.0
-        cmax = maximum(abs, C; init = 0.0)
-        while !isposdef(C + δ * I)                 # Levenberg damping where the density is not log-concave
-            δ = max(2δ, 1e-8 * (1 + cmax))
+        δ = zero(eltype(ζ))
+        cmax = maximum(abs, C; init = zero(eltype(C)))
+        while !_lik_posdef(C + δ * I)                 # Levenberg damping where the density is not log-concave
+            δ = max(2δ, oftype(δ, 1e-8) * (1 + cmax))
             isfinite(δ) || break
         end
         isfinite(δ) || break
-        Δ = (C + δ * I) \ g
-        s = 1.0
+        Δ = _symmetric_solve(C + δ * I, g)
+        s = one(eltype(ζ))
         φn, gn, Hn = _tilted_derivatives(f, t, y, ζ .+ Δ)
-        while !(isfinite(φn) && all(isfinite, gn) && all(isfinite, Hn) && φn ≥ φ - 1e-12 * abs(φ)) && s > 1e-10
+        while !(isfinite(φn) && all(isfinite, gn) && all(isfinite, Hn) && φn ≥ φ - oftype(φ, 1e-12) * abs(φ)) && s > oftype(s, 1e-10)
             s /= 2
             φn, gn, Hn = _tilted_derivatives(f, t, y, ζ .+ s .* Δ)
         end
         (isfinite(φn) && all(isfinite, gn) && all(isfinite, Hn)) || break
         ζ = ζ .+ s .* Δ
         φ, g, H = φn, gn, Hn
-        maximum(abs, s .* Δ; init = 0.0) < tol && break
+        maximum(abs, s .* Δ; init = zero(eltype(Δ))) < oftype(s, tol) && break
     end
-    isposdef(-Symmetric(H)) || throw(ArgumentError(
+    _lik_posdef(-Symmetric(H)) || throw(ArgumentError(
         "Laplace: the cavity × likelihood has no strict local maximum (its Hessian is not negative definite)"))
-    return ζ, φ, Matrix(-Symmetric(H))
+    return ζ, φ, _matrix(-Symmetric(H))
 end
 
 # the Gaussian approximation of the tilted ζ-distribution: (mean, covariance, log normaliser)
 function _approximate(::Laplace, f, t, y)
     ζ̂, φ, C = _tilted_mode(f, t, y, f.method.iterations, f.method.tol)
     r = length(ζ̂)
-    return ζ̂, _spd_inv(C, "the Laplace curvature"), φ + r * log(2π) / 2 - logdet(_chol(C, "C")) / 2
+    return ζ̂, _spd_inv(C, "the Laplace curvature"), φ + r * LenticulumCore._log2π(eltype(t.D)) / 2 - logdet(_chol(C, "C")) / 2
 end
 
 function _approximate(ep::ExpectationPropagation, f, t, y)
     f.lik isa OrdinalProbitLikelihood && length(t.D) == 1 && return _ordinal_moments(f.lik, t, y)
     ζ̂, _, C = _tilted_mode(f, t, y, ep.iterations, ep.tol)
     r = length(ζ̂)
-    Lc = cholesky(Symmetric(_spd_inv(C, "the Laplace curvature"))).L
-    X, W = _gh_grid(ep.order, r)
+    F = _symmetric_cholesky(_spd_inv(C, "the Laplace curvature"))
+    Lc = F.L
+    X, W = _quadrature(ep.order, r, t.D)
     Z = ζ̂ .+ Lc * X
-    logv = [_tilted_derivatives(f, t, y, Z[:, i])[1] + sum(abs2, X[:, i]) / 2 + log(W[i]) for i in axes(Z, 2)]
+    logv = _on_device(_device_leaf(Z), [_tilted_derivatives(f, t, y, Z[:, i])[1] + sum(abs2, X[:, i]) / 2 + log(_entry(W, i)) for i in axes(Z, 2)])
     lse = _logsumexp(logv)
     w = exp.(logv .- lse)
     μ = Z * w
     D = Z .- μ
     Σ = (D .* w') * D'
-    logZ = lse + logdet(Lc) + r * log(2π) / 2
-    return μ, Matrix(Symmetric(Σ)), logZ
+    logZ = lse + (_device_leaf(Z) === nothing ? logdet(Lc) : logdet(F) / 2) + r * LenticulumCore._log2π(eltype(t.D)) / 2
+    return μ, _matrix(Symmetric(Σ)), logZ
 end
 
 # closed-form tilted moments of N(z; μ, s²) × [Φ((c_k - z)/σ) - Φ((c_{k-1} - z)/σ)]
 function _ordinal_moments(L::OrdinalProbitLikelihood, t::_Tilted, y)
     k = _category(L, y)
-    μ, s², u = t.μz[1], t.D[1], t.U[1, 1]          # z = μ + u ζ, u = ±1
-    τ = sqrt(L.scale^2 + s²)
+    device = _device_leaf(t.D)
+    μ, s², u = _entry(t.μz, 1), _entry(t.D, 1), _entry(t.U, 1)          # z = μ + u ζ, u = ±1
+    τ = sqrt(oftype(s², L.scale)^2 + s²)
     narrow = _ordinal_narrow(L, k, μ, τ)
     if narrow !== nothing
         lZ, g, h = narrow
         mz, vz = μ+s²/τ*g, s²+s²^2/τ^2*h
-        return [(mz-μ)/u], fill(vz, 1, 1), lZ
+        return _on_device(device, [(mz-μ)/u]), _on_device(device, fill(vz, 1, 1)), lZ
     end
-    a, b = (_upper(L, k) - μ) / τ, (_lower(L, k) - μ) / τ
+    a, b = _standardise(_upper(L, k, μ), μ, τ), _standardise(_lower(L, k, μ), μ, τ)
     lZ = _logΦdiff(a, b)
     ra, rb = exp(_logϕ(a) - lZ), exp(_logϕ(b) - lZ)
     mz = μ - s² / τ * (ra - rb)
     vz = s² - s²^2 / τ^2 * ((_uϕ(a, lZ) - _uϕ(b, lZ)) + (ra - rb)^2)
-    return [(mz - μ) / u], fill(vz, 1, 1), lZ
+    return _on_device(device, [(mz - μ) / u]), _on_device(device, fill(vz, 1, 1)), lZ
 end
 
 # the site s(ζ) = q(ζ) / N(ζ; 0, D), mapped to x through ζ = Uᵀ(Ax + b - μz)
 function _site_message(f, t::_Tilted, μζ, Σζ)
-    Λq = _spd_inv(Matrix(Symmetric(Σζ)), "the approximate posterior covariance")
+    Λq = _spd_inv(_matrix(Symmetric(Σζ)), "the approximate posterior covariance")
     Λs = Λq .- Diagonal(1 ./ t.D)
     ηs = Λq * μζ
-    B = t.U' * f.A
-    c = t.U' * (f.b .- t.μz)
+    device = _device_leaf(t.μz)
+    B = t.U' * _on_device(device, _predictor_parameter(_predictor_eltype(eltype(t.μz), f), f.A))
+    c = t.U' * (_on_device(device, _predictor_parameter(_predictor_eltype(eltype(t.μz), f), f.b)) .- t.μz)
     Λ = B' * Λs * B
-    return GaussianBelief(B' * (ηs .- Λs * c), Matrix(Symmetric(Λ)))
+    return GaussianBelief(B' * (ηs .- Λs * c), _matrix(Symmetric(Λ)))
 end
 
 # with no cavity: the second-order expansion of ℓ at z₀ = A x₀ + b
 function _expansion_message(f, y, x0)
     z0 = _predictor(f, x0)
     _, g, H = loglikelihood_derivatives(f.lik, y, z0)
-    Λz = -H
-    ηz = g .+ Λz * z0
-    return GaussianBelief(f.A' * (ηz .- Λz * f.b), Matrix(Symmetric(f.A' * Λz * f.A)))
+    device = _device_leaf(z0)
+    Λz = -_on_device(device, H)
+    ηz = _on_device(device, g) .+ Λz * z0
+    A, b = map(x -> _on_device(device, _predictor_parameter(_predictor_eltype(eltype(z0), f), x)), (f.A, f.b))
+    return GaussianBelief(A' * (ηz .- Λz * b), _matrix(Symmetric(A' * Λz * A)))
 end
 
 _observation(::Nothing, f) = nothing
@@ -611,7 +697,7 @@ function _lik_message(f::LikelihoodFactor, target::Symbol, inputs, prior)
             return _expansion_message(f, y, f.x0)
         end
         t = _tilted(f, m, S)
-        isempty(t.D) && return uninformative(f.nin)   # the cavity fixes z: y says nothing more about x
+        isempty(t.D) && return _uninformative_like(t.μz, f.nin)     # the cavity fixes z: y says nothing more about x
         μζ, Σζ, _ = _approximate(f.method, f, t, y)
         return _site_message(f, t, μζ, Σζ)
     elseif target === f.out_channel
@@ -645,15 +731,15 @@ function predictive(f::LikelihoodFactor, belief)
     if isempty(t.D)
         lp = outcome_logprobs(f.lik, t.μz)
     elseif f.lik isa OrdinalProbitLikelihood
-        lp = _ordinal_logprobs(f.lik, t.μz[1], sqrt(f.lik.scale^2 + t.D[1]))
+        lp = _ordinal_logprobs(f.lik, _entry(t.μz, 1), sqrt(oftype(_entry(t.D, 1), f.lik.scale)^2 + _entry(t.D, 1)))
     else
         order = f.method isa ExpectationPropagation ? f.method.order : 20
-        X, W = _gh_grid(order, length(t.D))
+        X, W = _quadrature(order, length(t.D), t.D)
         Zs = t.μz .+ t.U * (sqrt.(t.D) .* X)
-        LP = reduce(hcat, (outcome_logprobs(f.lik, Zs[:, i]) for i in axes(Zs, 2)))
+        LP = reduce(hcat, (_on_device(_device_leaf(Zs), outcome_logprobs(f.lik, Zs[:, i])) for i in axes(Zs, 2)))
         lp = [_logsumexp(LP[j, :] .+ log.(W)) for j in axes(LP, 1)]
     end
-    return LenticulumCore.CategoricalBelief(Val(:log), lp .- _logsumexp(lp), labels)
+    return LenticulumCore.CategoricalBelief(Val(:log), _on_device(_device_leaf(t.μz), lp .- _logsumexp(lp)), labels)
 end
 
 """
@@ -724,8 +810,8 @@ const _ENTROPY_TAIL = 1e-14
 # -p log p is increasing, so the geometric series bounds its entropy too.
 function _poisson_tail_bounds(p, λ, n)
     r = λ / (n + 1)
-    r < 1 && p < exp(-1) || return (Inf, Inf)
-    iszero(p) && return (0.0, 0.0)
+    r < 1 && p < oftype(p, exp(-1)) || return (oftype(p, Inf), oftype(p, Inf))
+    iszero(p) && return (zero(p), zero(p))
     mass = p / (1 - r)
     entropy = -mass * log(p) - p * log(r) * r / (1 - r)^2
     return mass, entropy
@@ -735,28 +821,28 @@ end
 # Normalise only after summing; termination never uses the rounded accumulated mass.
 function _poisson_entropy(z; maxterms::Int = 1_000_000)
     λ = exp(z)
-    iszero(λ) && return 0.0
+    iszero(λ) && return zero(λ)
     isfinite(λ) && λ < maxterms || error("Poisson entropy exceeded maxterms=$maxterms")
     mode = floor(Int, λ)
-    terms = [1.0]
-    q = 1.0
+    terms = [one(λ)]
+    q = one(λ)
     for n in mode:-1:1
         q *= n / λ
         push!(terms, q)
     end
-    q = 1.0
+    q = one(λ)
     for n in (mode + 1):(maxterms - 1)
         q *= λ / n
         push!(terms, q)
         mass, entropy = _poisson_tail_bounds(q, λ, n)
-        if mass < _ENTROPY_TAIL / 10 && entropy < _ENTROPY_TAIL / 10
+        if mass < oftype(λ, _ENTROPY_TAIL / 10) && entropy < oftype(λ, _ENTROPY_TAIL / 10)
             Z = sum(terms)
-            return log(Z) - sum(x -> iszero(x) ? 0.0 : x * log(x), terms) / Z
+            return log(Z) - sum(x -> iszero(x) ? zero(x) : x * log(x), terms) / Z
         end
     end
     error("Poisson entropy exceeded maxterms=$maxterms")
 end
-_conditional_entropy(L::PoissonLikelihood, z) = sum(_poisson_entropy(z[j]) for j in 1:L.k)
+_conditional_entropy(L::PoissonLikelihood, z) = sum(_poisson_entropy(_entry(z, j)) for j in 1:L.k)
 
 # Choose each marginal support by a geometric tail bound, never 1 - rounded mass.
 # Also bound the joint grid's size before allocating or evaluating it.
@@ -764,21 +850,28 @@ function _poisson_support(λ; maxterms::Int)
     isfinite(λ) && λ < maxterms || error("Poisson support exceeded maxterms=$maxterms")
     iszero(λ) && return 1
     for n in (floor(Int, λ) + 1):(maxterms - 1)
-        p = exp(n * log(λ) - λ - _logfact(n))
+        p = exp(n * log(λ) - λ - _logfact(n, λ))
         mass, entropy = _poisson_tail_bounds(p, λ, n)
-        mass < _ENTROPY_TAIL / 100 && entropy < _ENTROPY_TAIL / 100 && return n + 1
+        mass < oftype(λ, _ENTROPY_TAIL / 100) && entropy < oftype(λ, _ENTROPY_TAIL / 100) && return n + 1
     end
     error("Poisson support exceeded maxterms=$maxterms")
 end
+# An uninformative Gaussian on the array type of `x` (LP-092: `uninformative` allocates on the host).
+function _uninformative_like(x, n)
+    b = uninformative(eltype(x), n)
+    dev = _device_leaf(x)
+    return dev === nothing ? b : GaussianBelief(_on_device(dev, b.η), _on_device(dev, b.Λ), b.improper)
+end
+
 function _conditional_entropy(L::BivariatePoissonLikelihood, z;
                               maxterms::Int = 1_000_000, maxcells::Int = 4_000_000)
-    λ = exp.(z)
+    λ = exp.(_device_leaf(z) === nothing ? z : Array(z))   # the support sizes are control: read on the host (LP-092)
     N1 = _poisson_support(λ[1] + λ[3]; maxterms)
     N2 = _poisson_support(λ[2] + λ[3]; maxterms)
     N1 ≤ maxcells ÷ N2 || error("Bivariate Poisson entropy exceeded maxcells=$maxcells")
     return -sum(begin
         l = loglikelihood(L, (i, j), z)
-        l == -Inf ? 0.0 : exp(l) * l
+        l == -Inf ? zero(l) : exp(l) * l
     end for i in 0:(N1 - 1), j in 0:(N2 - 1))
 end
 function _conditional_entropy(L::OrdinalProbitLikelihood, z)
@@ -816,16 +909,16 @@ function Mycelium.local_free_energy(f::LikelihoodFactor, msgs, ps, st)
             fit = _conditional_entropy(f.lik, t.μz)
         else
             order = f.method isa ExpectationPropagation ? f.method.order : 20
-            X, W = _gh_grid(order, length(t.D))
-            fit = sum(W[i] * _conditional_entropy(f.lik,
+            X, W = _quadrature(order, length(t.D), t.D)
+            fit = sum(_entry(W, i) * _conditional_entropy(f.lik,
                       t.μz .+ t.U * (sqrt.(t.D) .* X[:, i])) for i in eachindex(W))
         end
         Hx = Mycelium.variable_entropy(mx)
-        return LenticulumCore.GradedEnergy((fit = fit, complexity = 0.0, negentropy = -fit - Hx)), st
+        return LenticulumCore.GradedEnergy((fit = fit, complexity = false, negentropy = -fit - Hx)), st
     end
     if mx isa LenticulumCore.DiracBelief
         fit = -loglikelihood(f.lik, y, _predictor(f, mx.value))
-        return LenticulumCore.GradedEnergy((fit = fit, complexity = 0.0, negentropy = 0.0)), st
+        return LenticulumCore.GradedEnergy((fit = fit, complexity = false, negentropy = false)), st
     end
     q = Mycelium.combine(mx, _lik_message(f, f.in_channel, msgs, mx))
     q isa GaussianBelief && isproper(q) ||
@@ -833,10 +926,10 @@ function Mycelium.local_free_energy(f::LikelihoodFactor, msgs, ps, st)
     m, S = belief_mean(q), belief_cov(q)
     t = _tilted(f, m, S)
     order = f.method isa ExpectationPropagation ? f.method.order : 20
-    X, W = _gh_grid(order, length(t.D))
-    fit = -sum(W[i] * loglikelihood(f.lik, y, t.μz .+ t.U * (sqrt.(t.D) .* X[:, i])) for i in eachindex(W))
+    X, W = _quadrature(order, length(t.D), t.D)
+    fit = -sum(_entry(W, i) * loglikelihood(f.lik, y, t.μz .+ t.U * (sqrt.(t.D) .* X[:, i])) for i in eachindex(W))
     H = Mycelium.variable_entropy(q)
-    return LenticulumCore.GradedEnergy((fit = fit, complexity = 0.0, negentropy = -H)), st
+    return LenticulumCore.GradedEnergy((fit = fit, complexity = false, negentropy = -H)), st
 end
 
 function LenticulumCore.free_energy(f::LikelihoodFactor, π, y, ps, st)
@@ -845,5 +938,10 @@ end
 
 function LenticulumCore.entropy(f::LikelihoodFactor, π, y, ps, st)
     F, st = LenticulumCore.free_energy(f, π, y, ps, st)
-    return LenticulumCore.GradedEnergy((fit = 0.0, complexity = 0.0, negentropy = -F[:negentropy])), st
+    return LenticulumCore.GradedEnergy((fit = false, complexity = false, negentropy = _negentropy(F[:negentropy]))), st
 end
+
+Adapt.@adapt_structure OrdinalProbitLikelihood
+Adapt.@adapt_structure LikelihoodFactor
+Adapt.@adapt_structure _Tilted
+Adapt.@adapt_structure LikelihoodModel

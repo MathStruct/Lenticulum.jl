@@ -15,26 +15,34 @@
 # ---------------------------------------------------------------------------
 
 """
-    MomentStats
+    MomentStats{T}
 
 The moment statistics of one factor's continuous channels under a belief, per outcome `k` of the
 factor (one outcome without a switch): `n[k]` the mass, `m[:, k]` the sum of the means, `S[:, :, k]`
 the sum of the second moments ``\\mathbb E[x x^\\top]``, with `x` the channels `channels` (dimensions
 `dims`) stacked in that order. Sums over the assignments of a cluster node's belief, the tied
-nodes and the replicas of a plate. Read by [`m_step`](@ref).
+nodes and the replicas of a plate. The three-argument constructor defaults to Float64;
+`MomentStats{T}(channels, dims, K)` allocates in `T`. Read by [`m_step`](@ref).
 """
-struct MomentStats
+struct MomentStats{T,N<:AbstractVector{T},M<:AbstractMatrix{T},S3<:AbstractArray{T,3}}
     channels::Vector{Symbol}
     dims::Vector{Int}
-    n::Vector{Float64}
-    m::Matrix{Float64}
-    S::Array{Float64,3}
+    n::N
+    m::M
+    S::S3
 end
-MomentStats(chs, dims, K) = (d = sum(dims; init = 0); MomentStats(chs, dims, zeros(K), zeros(d, K), zeros(d, d, K)))
+MomentStats(chs, dims, K) = MomentStats{Float64}(chs, dims, K)
+MomentStats{T}(chs, dims, n, m, S) where {T} =
+    MomentStats(convert(Vector{Symbol}, chs), convert(Vector{Int}, dims), T.(n), T.(m), T.(S))
+MomentStats{T}(chs, dims, K) where {T} = (d = sum(dims; init = 0); MomentStats(chs, dims, zeros(T, K), zeros(T, d, K), zeros(T, d, d, K)))
 
 function _add!(a::MomentStats, b::MomentStats)
     (a.channels == b.channels && a.dims == b.dims && length(a.n) == length(b.n)) || throw(ArgumentError(
         "em_step: tied factors with different channels or outcomes cannot pool their statistics"))
+    T = promote_type(eltype(a.n), eltype(b.n))
+    if eltype(a.n) !== T
+        a = MomentStats(a.channels, a.dims, T.(a.n), T.(a.m), T.(a.S))
+    end
     a.n .+= b.n; a.m .+= b.m; a.S .+= b.S
     return a
 end
@@ -48,7 +56,11 @@ their values in `ps`. `nothing` (the default) means no closed form: [`em_step`](
 Lenticulum implements it for its constraint factors.
 """
 m_step(factor, stats, ps, frozen) = nothing
-_has_m_step(f) = which(m_step, Tuple{typeof(f),MomentStats,Any,Any}) !== which(m_step, Tuple{Any,Any,Any,Any})
+# Whether `factor` has an `m_step` for the arguments the call site will pass. Asking `which` with
+# `Any` for the parameter and freeze arguments hides methods specialised on their type (GH-22), so
+# the query is made with the concrete parameter tree and freeze list of the call.
+_has_m_step(f, ps, frozen) =
+    which(m_step, Tuple{typeof(f), MomentStats, typeof(ps), typeof(frozen)}) !== which(m_step, Tuple{Any, Any, Any, Any})
 
 # The statistics of factor i of cluster node c under its belief b.
 function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), b::FrozenClusterBelief)
@@ -56,12 +68,13 @@ function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), 
     K = size(F.C, 2)
     chs = collect(keys(F.A))
     dims = [size(getfield(F.A, ch), 2) for ch in chs]
-    st = MomentStats(chs, dims, K)
+    T = typeof(float(zero(promote_type(eltype(b.q), eltype(b.M)))))
+    st = MomentStats{T}(chs, dims, K)
     kcol = _switch_columns(c, F, w, b.assignments)
     offs = cumsum([0; dims])
     # per class: the covariance of x (free channels only; points have none)
     Σx = map(b.Σ) do Σ
-        X = zeros(sum(dims; init = 0), sum(dims; init = 0))
+        X = zeros(T, sum(dims; init = 0), sum(dims; init = 0))
         for (p, cp) in enumerate(chs), (r, cr) in enumerate(chs)
             vp, vr = w[cp], w[cr]
             (haskey(b.offset, vp) && haskey(b.offset, vr)) || continue
@@ -72,7 +85,7 @@ function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), 
     for a in eachindex(b.q)
         qa = b.q[a]
         qa > 0 || continue
-        μ = isempty(chs) ? Float64[] : reduce(vcat, [haskey(b.points, w[ch]) ? b.points[w[ch]] : b.M[b.offset[w[ch]], a] for ch in chs])
+        μ = isempty(chs) ? T[] : reduce(vcat, [haskey(b.points, w[ch]) ? b.points[w[ch]] : b.M[b.offset[w[ch]], a] for ch in chs])
         k = kcol[a]
         st.n[k] += qa
         st.m[:, k] .+= qa .* μ
@@ -89,20 +102,21 @@ function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), 
     K = size(F.C, 2)
     chs = collect(keys(F.A))
     dims = [size(getfield(F.A, ch), 2) for ch in chs]
-    st = MomentStats(chs, dims, K)
+    T = typeof(float(zero(promote_type(eltype(B.q), eltype(B.M)))))
+    st = MomentStats{T}(chs, dims, K)
     nA, N = size(B.q)
     kk = repeat(_switch_columns(c, F, w, B.assignments), N)          # column (r - 1)·nA + a
     q = vec(B.q)
     if isempty(chs)
         for k in 1:K
-            st.n[k] = sum(q[kk .== k]; init = 0.0)
+            st.n[k] = sum(q[kk .== k]; init = zero(T))
         end
         return st
     end
     X = reduce(vcat, [haskey(B.points, w[ch]) ? repeat(B.points[w[ch]]; inner = (1, nA)) : B.M[B.offset[w[ch]], :] for ch in chs])
     offs = cumsum([0; dims])
     Σx = map(B.Σ) do Σ
-        S = zeros(sum(dims), sum(dims))
+        S = zeros(T, sum(dims), sum(dims))
         for (p, cp) in enumerate(chs), (r, cr) in enumerate(chs)
             (haskey(B.offset, w[cp]) && haskey(B.offset, w[cr])) || continue
             S[(offs[p] + 1):offs[p + 1], (offs[r] + 1):offs[r + 1]] .= Σ[B.offset[w[cp]], B.offset[w[cr]]]
@@ -114,11 +128,11 @@ function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), 
         idx = findall(==(k), kk)
         wq = q[idx]
         Xk = X[:, idx]
-        st.n[k] = sum(wq; init = 0.0)
+        st.n[k] = sum(wq; init = zero(T))
         st.m[:, k] .= Xk * wq
         st.S[:, :, k] .= (Xk .* wq') * Xk'
         for κ in eachindex(Σx)
-            st.S[:, :, k] .+= sum(wq[cls[idx] .== κ]; init = 0.0) .* Σx[κ]
+            st.S[:, :, k] .+= sum(wq[cls[idx] .== κ]; init = zero(T)) .* Σx[κ]
         end
     end
     return st
@@ -173,11 +187,12 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
     for row in (batched ? _energy_rows(s, g) : _EnergyRow[])
         f1 = g.factors[first(row.fids)]
         alone = !(f1.factor isa ClusterFactor)
-        (LenticulumCore.islearnable(f1.factor) && f1.freeze !== :all && (!alone || _has_m_step(f1.factor))) || continue
+        psn = _subtree(ps, f1.params)
+        (LenticulumCore.islearnable(f1.factor) && f1.freeze !== :all &&
+            (!alone || _has_m_step(f1.factor, psn, LenticulumCore._freeze_paths(f1.freeze)))) || continue
         msgs = _row_messages(s, row)
         msgs === nothing && continue
         cs = [g.factors[i].factor for i in row.fids]
-        psn = _subtree(ps, f1.params)
         B = factor_beliefs(cs, msgs, psn, _subtree(st, f1.params))
         B isa FrozenClusterBeliefs || continue
         if alone
@@ -188,8 +203,8 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
         end
         c = cs[1]
         for (i, f) in enumerate(c.factors)
-            LenticulumCore.islearnable(f) && _has_m_step(f) || continue
             k = c.keys[i]
+            LenticulumCore.islearnable(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(f1.freeze, k)) || continue
             _push_stats!(acc, (f1.params, k), f, _moment_stats(c, i, cluster_form(f, _subtree(psn, k)), B), _inner_freeze(f1.freeze, k))
         end
         union!(covered, row.fids)
@@ -203,12 +218,12 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
             c = fn.factor
             b = factor_belief(c, messages_into(s, g, fn.id), psn, stn)
             for (i, f) in enumerate(c.factors)
-                LenticulumCore.islearnable(f) && _has_m_step(f) || continue
                 k = c.keys[i]
+                LenticulumCore.islearnable(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(fn.freeze, k)) || continue
                 F = cluster_form(f, _subtree(psn, k))
                 _push_stats!(acc, (fn.params, k), f, _moment_stats(c, i, F, b), _inner_freeze(fn.freeze, k))
             end
-        elseif _has_m_step(fn.factor)
+        elseif _has_m_step(fn.factor, psn, LenticulumCore._freeze_paths(fn.freeze))
             b = factor_belief(fn.factor, messages_into(s, g, fn.id), psn, stn)
             b isa FrozenClusterBelief || continue
             c = as_cluster(fn.factor)
@@ -237,7 +252,7 @@ function _push_stats!(acc, key, f, stats, frozen)
         isequal(m_step_signature(acc[key][1]), m_step_signature(f)) || throw(ArgumentError(
             "em_step: tied factors under :$(key[end] === nothing ? key[1] : key[end]) differ in fixed structure " *
             "($(m_step_signature(acc[key][1])) against $(m_step_signature(f))); one M-step cannot serve both"))
-        _add!(acc[key][2], stats)
+        acc[key] = (acc[key][1], _add!(acc[key][2], stats), acc[key][3])
     else
         acc[key] = (f, stats, frozen)
     end
@@ -252,6 +267,14 @@ function _try_estep(estep, p)
         err isa Union{ArgumentError,DomainError,LinearAlgebra.PosDefException,LinearAlgebra.SingularException} || rethrow()
         return Inf
     end
+end
+
+# A history starts at its first energy's type and widens if a later E-step is wider.
+function _push_energy!(Fs, F)
+    T = promote_type(eltype(Fs), typeof(F))
+    out = T === eltype(Fs) ? Fs : T[Fs...]
+    push!(out, F)
+    return out
 end
 
 """
@@ -285,11 +308,11 @@ function fit_em(g::FactorGraph, ps, st; schedule, sweeps::Int = 2, iters::Int = 
     lkeys = Tuple(filter(k -> haskey(ps, k), unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && fn.freeze !== :all)))
     learned(p) = NamedTuple{lkeys}(map(k -> getfield(p, k), lkeys))
     flat(p) = LenticulumCore._flatten_active(learned(p))
-    Fs = Float64[]
+    Fs = Union{}[]
     converged = false
     for _ in 1:iters
         F = estep(ps)
-        push!(Fs, F)
+        Fs = _push_energy!(Fs, F)
         # |ΔF| < tol: with approximate beliefs F can rise, and a rise is not convergence (review of
         # 2026-11-05, Mistral)
         length(Fs) >= 2 && abs(Fs[end - 1] - F) < tol && (converged = true; break)
@@ -307,7 +330,7 @@ function fit_em(g::FactorGraph, ps, st; schedule, sweeps::Int = 2, iters::Int = 
             ps = p2
             continue
         end
-        α = min(-LinearAlgebra.norm(r) / nv, -1.0)
+        α = min(-LinearAlgebra.norm(r) / nv, -one(nv))
         # plain arrays, not views of the flat vector: a new parameter type recompiles inference
         pext = merge(ps, _dense(LenticulumCore._unflatten(θ0 .- 2α .* r .+ α^2 .* v, learned(ps))))
         Fext = _try_estep(estep, pext)
@@ -318,6 +341,9 @@ function fit_em(g::FactorGraph, ps, st; schedule, sweeps::Int = 2, iters::Int = 
         end
         ps = p2                                   # the extrapolation went uphill: plain EM
     end
-    converged || push!(Fs, estep(ps))             # the returned store and `Fs[end]` belong to `ps`
+    converged || (Fs = _push_energy!(Fs, estep(ps)))             # the returned store and `Fs[end]` belong to `ps`
     return ps, Fs, s
 end
+
+Adapt.adapt_structure(to, s::MomentStats) = MomentStats(s.channels, s.dims,
+    Adapt.adapt(to, s.n), Adapt.adapt(to, s.m), Adapt.adapt(to, s.S))

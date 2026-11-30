@@ -314,7 +314,7 @@ See [[gradient_couplings]] for the supported device subset and its limits.
 ## Batch C graph parameter adjoints (2026-10-28)
 
 `free_energy_gradient` and `parameter_step` forward `damping` and support
-`adjoint=:implicit`, `maxsweeps`, `tol`, `linear_solver=:dense/:krylov`,
+`adjoint=:implicit`, `maxsweeps`, `tol`, `linear_solver=:dense` or `:gmres` (`:krylov` is a GMRES alias),
 `linear_tol` and `linear_maxiter`. Defaults retain local all-diagonal
 training (fixed-belief since LP-020) and finite replay for non-diagonal graphs. The implicit opt-in starts
 reference inference from empty messages and includes both local losses and
@@ -448,3 +448,146 @@ Since 2026-11-05 the hook also has a form by channel, `learns_unnormalised(facto
 channels a `DataFactor` observes), which by default is the one-argument form when any channel is
 observed; `DEQFactor` overrides it to fire only with its state observed.
 
+## Element type in, element type out (P8, 2026-11-18)
+
+The graph free energy is in the number type of its terms: a graph whose messages are all Float32
+gives a Float32 `scalar_free_energy`, and each part of `factor_free_energies` and
+`variable_corrections` is Float32 or an exact zero. Before, every total started at `0.0`, and four
+Float64 constants entered the sum: the zero energy of `DataFactor`, `OptimiserFactor` and an empty
+`RelayFactor`; the zero entropy of a point or trivial marginal (and the counting term of a variable
+of degree 1); the `0 log 0` of a categorical entropy; and `log(2π)` in the Gaussian entropy
+(`variable_entropy`, LenticulumCore's `support_entropy` and `logpartition`).
+
+The rule now: a term that is identically zero is `false`, Julia's strong additive zero
+(`false + x === x` for every number type, dual numbers included), so it contributes no type; a sum
+starts from `false`; a zero inside a sum over real terms is `zero` of those terms; and `log(2π)` is
+`LenticulumCore._log2π(T)` in the type `T` of the log-determinant it is added to. A computation on
+a type is constant to reverse-mode AD. Consequence for callers: such a zero is a `Bool`, and a sum
+of them an `Int`; it compares `==` to `0.0` but not `===`. `scalar_free_energy` returns `float` of
+its total, so a graph of exact zeros only gives `0.0` (review, [[LP-058 Findings of the review of P8]]).
+The entropy of a mixture of categoricals is accumulated in the type promoted over all its components.
+
+Test: `test/element_type.jl`, a graph with Gaussian, categorical and point marginals of degree 2,
+built in Float32 and in Float64, node by node and as a plate of three replicas (every factor in a
+batched row, every variable in a row term); the Float32 total agrees with the Float64 one to
+`rtol = 1e-5`; also the review's cases (a zero-only graph, a mixed-type mixture) and the derivatives
+of the Gaussian entropy and log-partition in the precision under ForwardDiff and Zygote.
+
+Cluster nodes computed in Float64 until P32 (`cluster.md`, "Element type"). Not covered: overlay and
+mixture energies, the gradient drivers of `MyceliumLearning`. And Lenticulum's linear-Gaussian
+factors sent Float64 messages for Float32 parameters; P30 fixed that (Lenticulum `gaussian.md`,
+"Element type"). P30 also found that `variable_free_energy` negated a point's entropy `false` to the
+Int `0`, and `c * false` with an Int counting number is the Int `0` too: both now return `false`
+(`_negate`, `_variable_term`).
+
+## Exact messages that meet at a variable (I26, 2026-11-20)
+
+With exact relations (`HardConstraintFactor` without noise, `SplitFactor`, `ScaleShiftFactor`) the
+messages are extended Gaussians with hard directions, and each term of the Bethe free energy is the
+finite part of the term of the graph with noise $\varepsilon$ on its exact relations, as
+$\varepsilon \to 0$: entropy relative to Lebesgue measure on the belief's own support
+(`variable_entropy` is `support_entropy`; a factor substitutes the hard directions of its cavity
+inputs out, `lib/Lenticulum.jl/src/hard_constraint.md`, "Free energy"). That sum of finite parts
+is the limit of the noisy free energy only if the divergent parts it drops cancel. They do when at
+most one message into each variable is hard, and not otherwise: LP-070, finding 1, found
+$z \in \mathbb R^3$ observed exactly through two oblique projections giving 6.005 for $-\log Z = 6.983$.
+
+**The divergent parts.** At $\varepsilon > 0$ a hard message $i$ into variable $v$ has precision
+$B_i P_i B_i^\top/\varepsilon + O(1)$, $B_i$ an orthonormal basis of its hard directions and $P_i \succ 0$.
+A Gaussian whose precision is $M/\varepsilon$ on a $w$-dimensional subspace has entropy
+$H_{\text{supp}} + D$ with $D = \tfrac w2 \log 2\pi e\varepsilon - \tfrac12\log\det M$ (the determinant on that subspace).
+
+- The variable term $(d_v - 1)\,H(b_v)$ drops $(d_v - 1)\,D_v$, with $M = \sum_i B_i P_i B_i^\top$ on
+  $W = \operatorname{span}[B_1 \dots B_p]$. With $B = [B_1 \dots B_p]$ of full column rank and $P = \operatorname{diag}(P_i)$,
+  $\det_W(BPB^\top) = \det P \cdot \det(B^\top B)$.
+- A factor's term drops exactly the divergent entropy of its **cavity** inputs' hard parts,
+  $\sum_{v \in f} D^{\text{cav}}_{f,v}$, whatever the factor: for a `HardConstraintFactor` the
+  noisy term is $\tfrac m2 + \tfrac m2\log 2\pi\varepsilon - H(b_f^\varepsilon)$, and the determinant of
+  $b_f^\varepsilon$'s precision on its degenerate subspace factors (Schur complement) as
+  $\det(\tilde G\tilde G^\top)\prod_v \det P^{\text{cav}}_{v}$, so its own $\tfrac12\log\det\tilde G\tilde G^\top$
+  is what remains; a soft factor's belief is degenerate only along its cavity.
+
+The cavity of the factor that sent message $i$ holds the other hard messages, so
+$D^{\text{cav}}_i$ has $\det P_{-i}\cdot\det G_{-i}$, $G_{-i}$ the Gram matrix of $B$ without $B_i$ (a soft
+neighbour's cavity holds all $p$). Summing over the $d_v$ neighbours, the $\varepsilon$ and $\det P$ parts
+cancel against $(d_v - 1)D_v$, and the Gram parts leave
+
+$$
+F_{\text{true}} - F_{\text{finite parts}} \;=\; -\tfrac12\Bigl[(p - 1)\log\det G \;-\; \sum_{i=1}^{p} \log\det G_{-i}\Bigr],
+\qquad G = B^\top B,
+$$
+
+at every variable with $p \ge 2$ hard messages ($G_{-i} = 1$ for $p = 2$, so two scalar projections at
+an angle $\theta$ give $-\log\sin\theta$; orthogonal hard messages give 0; $p \le 1$ gives 0). The
+correction depends only on the subspaces, not on the $P_i$, so it is computed from the messages
+into $v$ alone: `_hard_overlap`, added to the variable's term in `_variable_term` (so
+`scalar_free_energy`, `variable_corrections` and the gradient couplings all have it). The derivation
+is per variable and uses no tree structure: on a loopy graph it is the limit of the noisy graph's
+Bethe free energy too.
+
+**What is counted.** Only messages from belief-propagation and expectation-propagation nodes (the
+nodes `bp_degree` counts). A point message (`DiracBelief`, a `DataFactor` clamp) is a clamp, not a
+limit: it carries no divergent part (a clamped variable has entropy 0 and its factors substitute the
+point), and is not counted. A pinned variable is skipped. A singular $G$ (two exact messages along a
+common direction) is an infinite free energy, $\delta(0)$, and throws `ArgumentError`; the factor
+terms usually throw first, on their rank check. The singularity is decided on values with
+LenticulumCore's `_eig_tol`, and $\log\det G$ is plain arithmetic on the bases, which carry
+`hard_directions`' constant-rank tangents (P4): a learnable `ScaleShiftFactor` whose message meets
+another exact one moves the angle, and the gradient follows it (checked against the dense evidence
+with `ad = nothing`, ForwardDiff and Zygote; probe of 2026-11-20, then `test/hard_overlap.jl`).
+
+**The contract for a factor that sends exact messages.** The derivation assumes that every factor's
+term is the finite part of its noisy version in the same way: it substitutes the hard directions of its
+cavity out, and a factor that is itself exact along some directions adds their Jacobian on what the
+cavity leaves free, $\tfrac12\log\det(\tilde G\tilde G^\top)$ with $\tilde G$ its exact equations restricted to the
+cavity's support (`HardConstraintFactor`, and through it `SplitFactor` with hard inputs and
+`ScaleShiftFactor`; these are the library's only sources of hard messages). A factor that sends hard
+messages and leaves that Jacobian out is off by it whenever its cavity is hard along an oblique direction.
+The test fixture `LinePrior` (`lib/Lenticulum.jl/test/split.jl`, LP-069 F8), a prior exact along
+$(1, -1)/\sqrt2$, did leave it out; with the overlap term its tree gave $-\log Z + \tfrac12\log 2$, and it now
+adds $\log\lVert U^\top u\rVert$ (2026-11-20).
+
+**Plates.** `_variable_row_term` combines a row's messages as blocks and has no hard bases; a row
+with two or more blocks holding hard extended Gaussians (`VectorBlock`s) returns `nothing`, and the
+per-variable path computes those variables.
+
+**Not done.** Mixtures with hard components are not counted (`_hard_basis` of a mixture is `nothing`);
+the cost (an eigendecomposition per hard message, already paid by the factors) is not measured.
+
+## AD backend matrix (Q5)
+
+Measured 2026-11-24 with `lib/Mycelium.jl/test/ad_matrix.jl`.
+
+| Entry point | Zygote | ForwardDiff | Enzyme | Mooncake |
+|---|---|---|---|---|
+| `factor_message/P36Affine` | pass | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
+| `local_free_energy/P36Affine` | pass | pass | pass | pass |
+| `factor_message/ExposedFactor` | pass | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
+| `local_free_energy/ExposedFactor` | pass | pass | right value, but writes into its fixture (broken, LP-090) | pass |
+| `factor_message/RelayFactor` | pass | pass | pass | pass |
+| `local_free_energy/RelayFactor` | broken: other | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
+| `local_free_energy/LossFactor` | pass | pass | pass | pass |
+| `local_free_energy/PriorFactor` | pass | pass | pass | pass |
+| `factor_message/PriorFactor` | pass | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
+| `factor_message/DataFactor` | pass | pass | pass | pass |
+| `factor_message/OptimiserFactor` | pass | pass | pass | pass |
+| `factor_message/TableFactor` | pass | pass | pass | pass |
+| `factor_message/ClusterFactor` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
+| `local_free_energy/ClusterFactor` | pass | pass | broken: mutation/unsupported construct | pass |
+| `factor_message/OverlayFactor` | broken: other | pass | broken: mutation/unsupported construct | pass |
+| `local_free_energy/OverlayFactor` | broken: other | pass | broken: mutation/unsupported construct | pass |
+| `free_energy` | pass | pass | broken: mutation/unsupported construct | pass |
+| `infer!` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
+| `factor_message/LossFactor` | skip | skip | skip | skip |
+| `local_free_energy/DataFactor` | skip | skip | skip | skip |
+| `local_free_energy/OptimiserFactor` | skip | skip | skip | skip |
+| `local_free_energy/TableFactor` | skip | skip | skip | skip |
+
+The relay, prior, data, optimiser and table rows use continuous belief, observation, or state inputs where applicable. LossFactor only absorbs. DataFactor and OptimiserFactor contribute constant local energies, and TableFactor has no standalone local energy.
+
+In the exposed-factor row, Enzyme threw `UndefVarError: vaEltypes` after changing captured
+data. The primal loss at the same argument changed from 0.9808867755210209 to
+4.893179545200324. The test helper isolates the fixture for each backend.
+The isolated slow-tier rerun passed the Mooncake check against the original finite-difference reference.
+
+The default matrix took 3m46s after the split. The slow matrix took 10m09s.

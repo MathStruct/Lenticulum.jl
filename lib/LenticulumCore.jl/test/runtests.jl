@@ -3,6 +3,7 @@ using LenticulumCore: Channel
 using Statistics: mean, cov
 using Test
 using LinearAlgebra
+include(joinpath(@__DIR__, "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
 struct UnsupportedCoreCoupling <: AbstractGradientCoupling end
 struct CouplingGuardFactor <: AbstractLenticulumFactor
@@ -390,6 +391,7 @@ end
 include("parameter_ad.jl")
 include("lp019.jl")
 include("i18.jl")
+include("i1.jl")
 
 # review of 2026-11-09
 @testset "freeze paths against a brute-force mask" begin
@@ -435,5 +437,12 @@ end
 include("extended_gaussian.jl")
 include("extended_gaussian_ad.jl")
 include("sample_moments.jl")
+
+include("statistical_game.jl")
+include("interop.jl")
+
+include("ad_matrix.jl")
+include("eltypes.jl")
+include("device_arrays.jl")
 
 include("aqua.jl")

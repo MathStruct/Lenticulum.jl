@@ -276,7 +276,7 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
         belief = excluded_marginal(s, g, e.variable, t.edge)
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
         old = s.to_factor[t.edge]
-        res = belief_distance(old === nothing ? nothing : old.belief, belief)
+        res = _residual(old === nothing ? nothing : old.belief, belief)
         if commit
             s.to_factor[t.edge] = Message(belief, s.iteration)
         end
@@ -322,7 +322,7 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
             belief = damp(belief, old.belief, 1 - damping)
         end
         belief = e.detach ? LenticulumCore.stop_gradient(belief) : belief
-        res = belief_distance(old === nothing ? nothing : old.belief, belief)
+        res = _residual(old === nothing ? nothing : old.belief, belief)
         if commit
             s.to_variable[t.edge] = Message(belief, s.iteration)
         end
@@ -429,6 +429,25 @@ _slot(t::_IndexedTree, name::Symbol) = get(t.pos, name, 0)
 _subtree(t::_IndexedTree, name::Symbol) = (i = _slot(t, name); i == 0 ? NamedTuple() : getfield(t.tree, i))
 _stored(t::_IndexedTree, name::Symbol) = (i = _slot(t, name); i == 0 ? nothing : getfield(t.tree, i))
 
+# Each node's parameter subtree, `nodes[j]`'s at `j`, read in one pass (I16). What reverse-mode AD
+# differentiates instead of one `_subtree` per node: Zygote's pullback of a read from a `NamedTuple`
+# builds a cotangent with an entry for every key, and the reads' cotangents are added up, so one read
+# per node made the backward pass O(nodes × keys). The `rrule` (`MyceliumChainRulesCoreExt`) adds the
+# nodes' cotangents per key and builds the tree's cotangent once: O(nodes + keys).
+_subtrees(@nospecialize(ps::NamedTuple), nodes) = (psi = _indexed(ps); Any[_subtree(psi, f.params) for f in nodes])
+_subtrees(@nospecialize(ps), nodes) = map(f -> _subtree(ps, f.params), nodes)   # no rule: `map` (`free_energy.jl`, `_local_messages`)
+# I30, step 4: the same reads on a boxed tree (`LenticulumCore._Erased`), whose type does not
+# depend on the structure. The ChainRulesCore extension has the rules; under ForwardDiff and
+# reference differences the box is a plain struct and the body below is the primal.
+_subtrees(ps::LenticulumCore._Erased, nodes) = _subtrees(ps.tree, nodes)
+# The same for the state: each node's stored state, `nothing` for a missing key (`_stored`).
+_states(@nospecialize(st::NamedTuple), nodes, absent = nothing) =
+    (sti = _indexed(st); Any[(i = _slot(sti, f.params); i == 0 ? absent : getfield(st, i)) for f in nodes])
+_states(@nospecialize(st), nodes) = map(f -> _stored(st, f.params), nodes)
+_states(::Nothing, nodes, absent) = map(Returns(absent), nodes)
+_states(st::LenticulumCore._Erased, nodes) = _states(st.tree, nodes)
+_states(st::LenticulumCore._Erased, nodes, absent) = _states(st.tree, nodes, absent)
+
 # The state a sweep threads, written in place. The values are copied out of the tree at the first
 # write only, so a stateless sweep returns the tree it was given (`===`); a missing key is
 # appended, as `merge` appended it. Not for code differentiated by Zygote (it mutates).
@@ -526,8 +545,289 @@ function _task_age(s::MessageStore, t::MessageTask)
     return m === nothing ? -1 : m.iteration
 end
 
+# --- The residual schedule's priority queue (I4; `passing.md`, "The residual schedule's queue") ---
+#
+# A fresh queue probes every task once, then commits the task of largest residual, the oldest message
+# among equal residuals, the first task in `all_tasks` order among equal ages (the order the full
+# scan chose by), and re-probes only the tasks whose message reads the committed one. The residuals
+# are then those a full scan would compute, so the commits are the same, at O(degree) evaluations
+# per commit instead of O(tasks).
+
+# An indexed binary max-heap over task indices. A skipped update has key -1 and a NaN sorts with
+# the skipped updates, so neither can be chosen. Retain NaNs for `_max_pending`. The keys are `Float64`,
+# or `Real` when a residual of another type appears (a `BigFloat`, say): converting it would merge
+# residuals the scan tells apart, or round one to 0 (LP-072 F2).
+function _TaskHeap(res::AbstractVector, age::Vector{Int})
+    n = length(res)
+    keys = all(r -> r isa Float64, res) ? Vector{Float64}(res) : Vector{Real}(res)
+    h = _TaskHeap(keys, age, collect(1:n), collect(1:n), count(isnan, keys))
+    for i in n ÷ 2:-1:1; _sift_down!(h, i); end
+    return h
+end
+@inline _queue_rank(r) = ifelse(isnan(r), -1.0, r)
+@inline function _before(h::_TaskHeap, i::Int, j::Int)
+    a, b = _queue_rank(h.res[i]), _queue_rank(h.res[j])
+    return a > b || (a == b && (h.age[i] < h.age[j] || (h.age[i] == h.age[j] && i < j)))
+end
+@inline function _swap!(h::_TaskHeap, a::Int, b::Int)
+    i, j = h.heap[a], h.heap[b]
+    h.heap[a], h.heap[b] = j, i
+    h.pos[i], h.pos[j] = b, a
+    return nothing
+end
+function _sift_up!(h::_TaskHeap, k::Int)
+    while k > 1 && _before(h, h.heap[k], h.heap[k ÷ 2])
+        _swap!(h, k, k ÷ 2); k ÷= 2
+    end
+    return k
+end
+function _sift_down!(h::_TaskHeap, k::Int)
+    n = length(h.heap)
+    while true
+        l = 2k; l > n && return
+        c = (l < n && _before(h, h.heap[l+1], h.heap[l])) ? l + 1 : l
+        _before(h, h.heap[c], h.heap[k]) || return
+        _swap!(h, k, c); k = c
+    end
+end
+# Sets task i's key and age; returns the heap, widened to `Real` keys if the key is no `Float64`.
+function _update!(h::_TaskHeap, i::Int, res::Real, age::Int)
+    h isa _TaskHeap{Float64} && !(res isa Float64) &&
+        (h = _TaskHeap{Real}(Vector{Real}(h.res), h.age, h.heap, h.pos, h.nans))
+    h.nans += isnan(res) - isnan(h.res[i])
+    h.res[i] = res; h.age[i] = age
+    _sift_down!(h, _sift_up!(h, h.pos[i]))
+    return h
+end
+
+# The key of a probe: its primal residual (a dual breaks ties by its partials, and the tangents must
+# not choose the order of the updates, LP-053 F1), or -1 for a skipped update.
+_queue_key(res, skip::Bool) = skip ? -1.0 : _primal(res)
+
+# Whether a factor's messages may read the target's cavity (the `prior` of `factor_message`): every
+# rule but belief propagation and mixture reduction does, and under those a factor's messages are
+# taken not to only where it declares `exact_messages` (an exact sum-product message does not depend
+# on the target's cavity) and not `message_uses_cavity`. `message_uses_cavity` alone is no guarantee:
+# it defaults to `false`, and factors that read `prior` without declaring it exist (`DEQFactor`,
+# `DiffusionFactor`, `passing.md`, GH-15). A wrong `true` costs probes; a wrong `false` would change
+# the commits.
+_reads_cavity(fn) = !(fn.rule isa BeliefPropagation || fn.rule isa MixtureReduction) ||
+                    message_uses_cavity(fn.factor) || !exact_messages(fn.factor)
+
+# The tasks whose message reads the message of `t` (indices into `all_tasks(g)`, by `vix`/`fix`, the
+# index of each edge's `:to_variable`/`:to_factor` task or 0), pushed onto `out`:
+# - a message to factor f on edge e is an input of f's messages on its other edges;
+# - a message to variable v on edge e is in v's cavity on its other edges, which the messages to
+#   their factors read, and the messages from those factors that read the target's cavity; and it
+#   is in v's marginal, which a mean-field node next to v reads for its messages on its edges other
+#   than one to v.
+function _dependents!(out::Vector{Int}, s::MessageStore, g::FactorGraph, t::MessageTask, vix::Vector{Int}, fix::Vector{Int})
+    e = g.edges[t.edge]
+    if t.kind === :to_factor
+        g.factors[e.factor].rule isa MeanField && return out     # reads marginals, not these messages
+        for ej in g.edges_of_factor[e.factor]
+            ej == t.edge || vix[ej] == 0 || push!(out, vix[ej])
+        end
+    else
+        v = e.variable
+        _pin(s, v) === nothing || return out       # a pinned variable's cavity and marginal are the pin
+        for ej in g.edges_of_variable[v]
+            ej == t.edge && continue
+            fix[ej] == 0 || push!(out, fix[ej])
+            fn = g.factors[g.edges[ej].factor]
+            vix[ej] != 0 && _reads_cavity(fn) && push!(out, vix[ej])
+        end
+        for ej in g.edges_of_variable[v]
+            fid = g.edges[ej].factor
+            g.factors[fid].rule isa MeanField || continue
+            for ek in g.edges_of_factor[fid]
+                vix[ek] == 0 && continue
+                any(el -> el != ek && g.edges[el].variable == v, g.edges_of_factor[fid]) && push!(out, vix[ek])
+            end
+        end
+    end
+    return out
+end
+
+function _residual_task_indices(g, ts)
+    vix, fix = zeros(Int, nedges(g)), zeros(Int, nedges(g))
+    for (i, t) in enumerate(ts)
+        t.kind === :to_factor ? (fix[t.edge] = i) : (vix[t.edge] = i)
+    end
+    return vix, fix
+end
+
+function _repeatable_graph_messages(g::FactorGraph)
+    return lock(g.polarity_lock) do
+        if g.repeatable[] === nothing
+            g.repeatable[] = all(fn -> repeatable_messages(fn.factor), g.factors)
+        end
+        g.repeatable[]::Bool
+    end
+end
+
+# Reading a block-backed edge constructs a new message. Its stored row message is the
+# reference shared by the edges of that block until the row is replaced or materialised.
+function _message_ref(m::EdgeMessages, e::Int)
+    r = m.row[e]
+    return r != 0 && m.blocks[r] !== nothing ? m.blocks[r] : m.msgs[e]
+end
+
+# Clear the snapshot before mutating the heap, so a throwing sweep cannot leave a stale cache.
+# Keep the weak key to avoid registering a new finalizer for the store on every sweep.
+function _take_residual_memory!(sched, s, g, @nospecialize(ps), @nospecialize(st), damping)
+    mem = get(sched.memory, s, nothing)
+    mem === nothing && return nothing
+    sched.memory[s] = nothing
+    return mem.graph === g && mem.ps === ps && mem.st === st && mem.damping === damping &&
+           mem.relative_tol === _RELATIVE_TOL[] && mem.maxtasks == sched.maxtasks &&
+           isequal(mem.pins, s.pins) ? mem : nothing
+end
+
+function _save_residual_memory!(sched, s, g, @nospecialize(ps), @nospecialize(st), damping, h, dirty)
+    tv = Any[_message_ref(s.to_variable, e) for e in eachindex(s.to_variable)]
+    tf = Any[_message_ref(s.to_factor, e) for e in eachindex(s.to_factor)]
+    sched.memory[s] = _ResidualMemory(g, ps, st, damping, _RELATIVE_TOL[], sched.maxtasks,
+                                    deepcopy(s.pins), tv, tf, h, dirty)
+    return nothing
+end
+
+# Even an exact message builds its target cavity. A product of compatible ordinary Gaussians
+# is total, while other combinations can throw (for example contradictory hard clamps, LP-072
+# F4). At a sweep boundary, re-probe affected exact tasks where the old initial scan could throw.
+# Within a sweep use I4's original dependencies and probe order.
+function _residual_cavity_probes!(dirty, s, g, vid, vix)
+    edges = g.edges_of_variable[vid]
+    length(edges) >= 3 && _pin(s, vid) === nothing || return
+    count = 0
+    dim = 0
+    gaussian = true
+    for e in edges
+        m = s.to_variable[e]
+        (m === nothing || m.belief isa LenticulumCore.TrivialBelief) && continue
+        count += 1
+        if m.belief isa GaussianBelief
+            d = dimension(m.belief)
+            gaussian &= count == 1 || d == dim
+            dim = d
+        else
+            gaussian = false
+        end
+    end
+    count >= 2 && !gaussian || return
+    for e in edges
+        i = vix[e]
+        i == 0 || _reads_cavity(g.factors[g.edges[e].factor]) || push!(dirty, i)
+    end
+    return nothing
+end
+
+function _external_residual_writes!(dirty, mem, s, g, vix, fix)
+    changed_variables = BitSet()
+    for e in eachindex(g.edges)
+        if _message_ref(s.to_variable, e) !== mem.to_variable[e]
+            vix[e] == 0 || push!(dirty, vix[e])
+            _dependents!(dirty, s, g, to_variable_task(e), vix, fix)
+            push!(changed_variables, g.edges[e].variable)
+        end
+        if _message_ref(s.to_factor, e) !== mem.to_factor[e]
+            fix[e] == 0 || push!(dirty, fix[e])
+            _dependents!(dirty, s, g, to_factor_task(e), vix, fix)
+        end
+    end
+    for vid in changed_variables
+        _residual_cavity_probes!(dirty, s, g, vid, vix)
+    end
+    return dirty
+end
+
+function _repair_residual_heap(h, dirty, s, ts, probe)
+    # These probes replace a fresh sweep's initial scan, so visit them in task order.
+    for i in sort!(unique!(dirty))
+        h = _update!(h, i, probe(ts[i]), _task_age(s, ts[i]))
+    end
+    empty!(dirty)
+    return h
+end
+
 function sweep!(s::MessageStore, g::FactorGraph, sched::ResidualSchedule, @nospecialize(ps), @nospecialize(st);
                 damping::Real = 0.0, record = nothing)
+    s.iteration += 1
+    mem = sched.reuse ? _take_residual_memory!(sched, s, g, ps, st, damping) : nothing
+    ts = all_tasks(g)
+    isempty(ts) && return 0.0, st
+    nsteps = min(sched.maxtasks, length(ts))
+    reuse = sched.reuse && _repeatable_graph_messages(g)
+    parameters = ps
+    ps, st = _indexed(ps), _statebuffer(st)
+    vix, fix = _residual_task_indices(g, ts)
+    probe(t) = (r = _step!(s, g, t, ps, _readonly(st); damping, commit = false); _queue_key(r[2], r[4]))
+    deps = mem === nothing ? Int[] : mem.dirty
+    h = if mem === nothing
+        _TaskHeap([probe(t) for t in ts], [_task_age(s, t) for t in ts])
+    else
+        _external_residual_writes!(deps, mem, s, g, vix, fix)
+        _repair_residual_heap(mem.heap, deps, s, ts, probe)
+    end
+    maxres = 0.0
+    changed_variables = reuse ? BitSet() : nothing
+    bykey = nothing                       # factors by parameter key, built at the first state change
+    for step in 1:nsteps
+        i = h.heap[1]
+        _queue_rank(h.res[i]) < 0 && break # nothing can be committed
+        best_res = h.res[i]
+        t = ts[i]
+        record === nothing || push!(record, t)
+        key = t.kind === :to_variable ? g.factors[g.edges[t.edge].factor].params : nothing
+        before = key === nothing ? nothing : _stored(st, key)
+        b, res, st = step!(s, g, t, ps, st; damping, commit = true)
+        if changed_variables !== nothing && t.kind === :to_variable
+            push!(changed_variables, g.edges[t.edge].variable)
+        end
+        maxres = max(maxres, res)
+        last_commit = best_res == 0.0 || step == nsteps
+        last_commit && !reuse && break
+        empty!(deps)
+        _dependents!(deps, s, g, t, vix, fix)
+        # A damped message reads its own previous value, so it is probed again after its commit.
+        damping > 0 && t.kind === :to_variable && push!(deps, i)
+        # A changed state can change every message of the factors that share the key.
+        if key !== nothing && _stored(st, key) !== before
+            bykey === nothing && (bykey = Dict{Symbol,Vector{Int}}();
+                for (fid, fn) in enumerate(g.factors); push!(get!(bykey, fn.params, Int[]), fid); end)
+            for fid in bykey[key], ej in g.edges_of_factor[fid]
+                vix[ej] == 0 || push!(deps, vix[ej])
+            end
+        end
+        if last_commit
+            # LP-072 F3: a post-budget probe can throw. Refresh these keys only when the
+            # next sweep or the pending-residual check needs them.
+            push!(deps, i)
+            break
+        end
+        # Without either, the message is a function of messages it does not read: probed again, it
+        # would equal the committed one `b`, at the distance of `b` to itself (not always 0: `Inf`
+        # for a belief without a distance, NaN for one with a NaN; LP-072 F1).
+        i in deps || (h = _update!(h, i, _queue_key(_residual(b, b), false), _task_age(s, t)))
+        for j in unique!(deps)
+            h = _update!(h, j, probe(ts[j]), _task_age(s, ts[j]))
+        end
+        empty!(deps)
+    end
+    result = _tree(st)
+    if changed_variables !== nothing
+        for vid in changed_variables
+            _residual_cavity_probes!(deps, s, g, vid, vix)
+        end
+        _save_residual_memory!(sched, s, g, parameters, result, damping, h, deps)
+    end
+    return maxres, result
+end
+
+# The full scan the queue replaced: every task probed before each commit, O(tasks²) evaluations per
+# sweep. Kept as the reference the queue's order is tested against (`test/residual_queue.jl`).
+function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualSchedule, @nospecialize(ps), @nospecialize(st);
+                               damping::Real = 0.0, record = nothing)
     s.iteration += 1
     ts = all_tasks(g)
     isempty(ts) && return 0.0, st
@@ -541,6 +841,9 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::ResidualSchedule, @nospe
         for (i, t) in enumerate(ts)
             _, res, _, skip = _step!(s, g, t, ps, _readonly(st); damping, commit = false)
             skip && continue                # cannot be committed: never the best task
+            # chosen on the primal value: a dual breaks ties by its partials, and the
+            # tangents must not choose the order of the updates (LP-053 F1)
+            res = _primal(res)
             age = _task_age(s, t)
             if res > best_res || (res == best_res && age < best_age)
                 best_idx = i
@@ -567,6 +870,9 @@ is the expected outcome, and callers must decide whether to trust the marginals.
 tree schedule's single sweep claims it, and only when nothing on the way approximated (P13,
 [`exact_messages`](@ref)); `reason` then says "one sweep is exact", and otherwise names what
 approximated. An iterated schedule never claims it.
+
+`residual` is a `Float64`. Under ForwardDiff the sweeps' residuals are dual numbers; the report
+holds their primal value, and convergence is decided on it (I23).
 """
 struct ConvergenceReport
     converged::Bool
@@ -574,17 +880,36 @@ struct ConvergenceReport
     residual::Float64
     reason::String
     exact::Bool
+    # The residual is a diagnostic, not a value to differentiate: under ForwardDiff the sweeps'
+    # residuals are dual numbers, and the report keeps their primal value (I23).
+    ConvergenceReport(converged, sweeps, residual, reason, exact = false) =
+        new(converged, sweeps, Float64(_primal(residual)), reason, exact)
 end
-ConvergenceReport(converged, sweeps, residual, reason) = ConvergenceReport(converged, sweeps, residual, reason, false)
 Base.show(io::IO, r::ConvergenceReport) = print(io,
     "ConvergenceReport(", r.converged ? "converged" : "NOT converged",
     " after ", r.sweeps, " sweep(s), residual ", r.residual, "; ", r.reason, ")")
 
 # One tree sweep is a fixed point when every message depends on upstream messages only: belief
-# propagation and MixtureReduction() nodes. Expectation-propagation and mean-field messages also read the
-# target side (the cavity, the marginals), so those graphs are iterated like any other.
-# (A fixed point, not exactness: `_inexact_reasons` decides that.)
-_tree_exact(g::FactorGraph) = all(f -> f.rule isa BeliefPropagation || f.rule isa MixtureReduction, g.factors)
+# propagation and MixtureReduction() nodes whose messages do not read the target's cavity.
+# Expectation-propagation and mean-field messages also read the target side (the cavity, the
+# marginals), so those graphs are iterated like any other. (A fixed point, not exactness:
+# `_inexact_reasons` decides that.)
+"""
+    message_uses_cavity(factor) -> Bool
+
+Whether the factor's variable-bound messages read the target's cavity — the `prior` argument of
+[`factor_message`](@ref), the other messages into the target channel. `false` by default; a
+belief-propagation message that linearises at the cavity (a `NonlinearFactor` going backwards,
+say) declares `true`.
+
+A message independent of the target cavity makes one tree sweep a fixed point
+([`propagate!`](@ref)); a message that reads the cavity need not be, and such a tree is iterated
+and checked like any other graph.
+"""
+message_uses_cavity(factor) = false
+
+_tree_exact(g::FactorGraph) =
+    all(f -> (f.rule isa BeliefPropagation || f.rule isa MixtureReduction) && !message_uses_cavity(f.factor), g.factors)
 
 """
     exact_messages(f) -> Bool
@@ -596,6 +921,18 @@ closed form); a mixture input is checked separately, at run time. [`propagate!`]
 decide whether a tree sweep is exact (P13, `Bethe Free Energy.md`, "What exact requires").
 """
 exact_messages(f) = false
+
+"""
+    repeatable_messages(f) -> Bool
+
+Whether probing `factor_message` and the factor's other variable-bound message methods with
+the same inputs, parameters and state returns the same value bit for bit and mutates nothing
+a later probe reads. A method returning updated state without mutating its inputs can qualify.
+Any user functions called during a probe must be pure. This excludes consuming RNG draws and
+mutating parameters, state or a cache that affects a later probe. `false` by default.
+[`ResidualSchedule`](@ref) can keep its queue between sweeps only when every factor opts in.
+"""
+repeatable_messages(f) = false
 
 # Why one tree sweep, a fixed point, does not give the exact marginals; empty when it does. Read
 # from the store after the sweep: a factor counts if it sends a message (an edge that emits), and a
@@ -632,7 +969,8 @@ end
 Run the schedule to convergence, or to `maxsweeps`.
 
 For a [`TreeSchedule`](@ref) without damping, on a graph of [`BeliefPropagation`](@ref) and
-[`MixtureReduction`](@ref) nodes, one sweep is enough: it is the fixed point, and the loop stops
+[`MixtureReduction`](@ref) nodes whose messages do not read the target's cavity
+([`message_uses_cavity`](@ref)), one sweep is enough: it is the fixed point, and the loop stops
 after one. The report calls it **exact** (`report.exact`) only when nothing approximated: every
 node that sends a message declares [`exact_messages`](@ref), none is a `MixtureReduction` node, and
 no factor received a mixture on one edge and sent on another (it collapses the mixture to its
@@ -648,17 +986,37 @@ applies where [`can_damp`](@ref) is true; elsewhere it is a no-op. Callers can i
 `criterion` is what must change by at most `tol` between sweeps: `:messages` (the largest
 [`belief_distance`](@ref) of a sweep's messages to the ones they replace) or `:marginals` (the
 largest change of a variable's marginal, compared by moments: means and covariances, and the
-weights of a mixture or a categorical). Messages of mixtures with very narrow components have a
-rounding floor in natural parameters that their moments do not, so hybrid graphs default to
+weights of a mixture or a categorical). `:marginals` needs two sweeps in a row within the bound:
+a marginal reads only the messages to its variable, and a sweep can change messages to factors
+alone (flooding from an empty store does on its second sweep), which reach the marginals one sweep
+later (I22). A `ResidualSchedule` that covers only part of the tasks per sweep (`maxtasks`) also
+needs, under `:marginals`, every pending message residual within the bound when it stops (I24).
+Messages of mixtures with very narrow components have a rounding floor in natural parameters that their moments do not, so hybrid graphs default to
 `:marginals` ([`hybrid_schedule`](@ref)).
+
+`rtol > 0` makes the criterion relative (P9): a message, or a marginal, has converged when each
+group of its parameters changed by at most `tol + rtol·s`, with `s` the size of that group
+([`relative_residual`](@ref): ``\\eta`` and ``\\Lambda`` of a Gaussian message, means and
+covariances of a marginal, each against its own largest entry). The absolute bound alone is not
+scale-free: a precision of ``10^8`` carries rounding of about ``10^{-8}`` and never meets the
+default `tol`, and beliefs whose parameters are all about ``10^{-6}`` meet it while still moving
+by a percent. With `rtol > 0` the sweeps (the residual schedule's priorities too) and the report
+give the residual in units of that bound, and convergence is a residual of at most 1; `tol` is
+then the floor for parameters near zero, and `tol = 0` makes the criterion purely relative.
+`rtol = 0`, the default, keeps the absolute criterion.
 """
 function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
-                    maxsweeps::Int = 100, tol::Real = 1e-8, damping::Real = 0.0,
+                    maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
                     record = nothing, criterion::Symbol = _default_criterion(sched))
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     criterion in (:messages, :marginals) || throw(ArgumentError("criterion must be :messages or :marginals"))
-    # Undamped, one tree sweep is exact. Damping keeps part of each stored message, so from a
-    # warm start one sweep is not the fixed point: iterate and check like any schedule.
+    # Checked only for the relative criterion: the absolute one keeps its old behaviour, where
+    # `tol = 0` runs to `maxsweeps` unless a sweep changes nothing (MyceliumLearning's adjoint tests).
+    rtol >= 0 || throw(ArgumentError("rtol must be non-negative; got $rtol"))
+    rtol > 0 && !(tol >= 0) && throw(ArgumentError("with rtol > 0, tol must be non-negative; got $tol"))
+    # Undamped, one tree sweep is exact when no message reads the target's cavity. Damping keeps
+    # part of each stored message, so from a warm start one sweep is not the fixed point: iterate
+    # and check like any schedule.
     if sched isa TreeSchedule && iszero(damping) && _tree_exact(g)
         _, st = sweep!(s, g, sched, ps, st; damping)
         why = _inexact_reasons(s, g)
@@ -666,25 +1024,93 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
         return ConvergenceReport(true, 1, 0.0,
             "tree schedule: one sweep is the fixed point, not exact: " * join(why, "; "), false), st
     end
+    rtol > 0 || return _iterate!(s, g, sched, ps, st, maxsweeps, tol, nothing, damping, record, criterion)
+    t = (Float64(tol), Float64(rtol))
+    return Base.ScopedValues.with(_RELATIVE_TOL => t) do
+        _iterate!(s, g, sched, ps, st, maxsweeps, tol, t, damping, record, criterion)
+    end
+end
+
+# The sweeps of `propagate!` until the residual meets the bound: `tol` (absolute), or 1 when `rel`
+# is `(tol, rtol)` and the sweeps report residuals in units of their bounds (`_RELATIVE_TOL`).
+function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, criterion)
     res = Inf
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
+    quiet = 0           # consecutive sweeps whose residual met the bound (I22)
+    bound = rel === nothing ? tol : 1
+    # A residual sweep with `maxtasks` below the number of tasks commits only part of the
+    # messages, possibly only messages to factors, so quiet marginals say nothing about the rest
+    # (I24, LP-052). Under `:marginals` it must also leave every pending message residual within
+    # the bound, which makes the stop a fixed point of the messages as well. The sweep's residual
+    # is at least its first update, the largest pending residual at its start: a cheap filter.
+    # The sweep's own updates can raise residuals after that (LP-054 F1), so the stop is checked
+    # against the queue's current top or with one scan of every task.
+    partial = criterion === :marginals && sched isa ResidualSchedule && sched.maxtasks < length(all_tasks(g))
     for i in 1:maxsweeps
         res, st = sched isa ResidualSchedule ?
             sweep!(s, g, sched, ps, st; damping, record) : sweep!(s, g, sched, ps, st; damping)
+        pending = _primal(res)
         if criterion === :marginals
             new = _all_marginals(s, g)
-            res = maximum(v -> _moment_distance(margs[v], new[v]), eachindex(new); init = 0.0)
+            res = rel === nothing ?
+                maximum(v -> _moment_distance(margs[v], new[v]), eachindex(new); init = 0.0) :
+                maximum(v -> _moment_residual(margs[v], new[v], rel[1], rel[2]), eachindex(new); init = 0.0)
             margs = new
         end
-        if res <= tol
-            return ConvergenceReport(true, i, float(res),
-                criterion === :marginals ? "marginals changed by less than tol" : "residual below tol"), st
+        # Convergence is decided on the primal value: a dual's comparisons break ties by its
+        # partials, and the report holds a Float64 (I23).
+        res = _primal(res)
+        partial && (res = max(res, pending))
+        quiet = res <= bound ? quiet + 1 : 0
+        # A marginal reads only the messages to its variable. A sweep can change messages to
+        # factors and leave every marginal as it was (flooding's second sweep from an empty store:
+        # the priors have reached the variables, but not yet the factors that pass them on); the
+        # change reaches the marginals one sweep later. So `:marginals` needs two quiet sweeps in
+        # a row (I22); `:messages` sees every message and needs one.
+        if quiet >= (criterion === :marginals ? 2 : 1)
+            if partial
+                p = _max_pending(s, g, ps, st, damping, sched)
+                res = max(res, p)
+                p <= bound || continue
+            end
+            what = !partial ? (criterion === :marginals ? "marginals changed, in two sweeps in a row, by less than " : "residual below ") :
+                "marginals changed, in two sweeps in a row, and every pending message residual (partial residual sweeps), by less than "
+            return ConvergenceReport(true, i, res,
+                what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")), st
         end
     end
     reason = isfinite(res) ? "hit maxsweeps" :
         "residual is Inf: no `belief_distance` method for these belief types, so convergence \
          cannot be verified (see messages.md). Ran to maxsweeps rather than claim success."
-    return ConvergenceReport(false, maxsweeps, float(res), reason), st
+    return ConvergenceReport(false, maxsweeps, res, reason), st
+end
+
+# The largest residual of a task that could be committed now, without committing it (I24).
+function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st), damping,
+                      sched::ResidualSchedule)
+    mem = sched.reuse ? _take_residual_memory!(sched, s, g, ps, st, damping) : nothing
+    if mem !== nothing
+        ts = all_tasks(g)
+        vix, fix = _residual_task_indices(g, ts)
+        ips, ist = _indexed(ps), _readonly(_statebuffer(st))
+        probe(t) = (r = _step!(s, g, t, ips, ist; damping, commit = false); _queue_key(r[2], r[4]))
+        dirty = _external_residual_writes!(mem.dirty, mem, s, g, vix, fix)
+        h = _repair_residual_heap(mem.heap, dirty, s, ts, probe)
+        _save_residual_memory!(sched, s, g, ps, st, damping, h, dirty)
+        # The old pending scan propagates NaNs even though the queue cannot select them.
+        h.nans == 0 && return max(0.0, h.res[first(h.heap)])
+    end
+    return _max_pending(s, g, ps, st, damping)
+end
+
+function _max_pending(s::MessageStore, g::FactorGraph, ps, st, damping)
+    m = 0.0
+    ps, st = _indexed(ps), _statebuffer(st)
+    for t in all_tasks(g)
+        _, res, _, skip = _step!(s, g, t, ps, _readonly(st); damping, commit = false)
+        skip || (m = max(m, _primal(res)))
+    end
+    return m
 end
 
 """

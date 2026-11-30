@@ -144,3 +144,27 @@ $t = 1, 10, 100$; normalised, $F = -\log p(x_{\text{obs}}) = 0.0$. `Mycelium.lea
 `free_energy_gradient` warns once for an unnormalised toric factor on `DataFactor` variables. See
 [[Why Learned Relations Do Not Collapse]].
 
+## Element types (Q4)
+
+Logits, numeric evidence buffers and messages use the promoted type of `ps.η` and the
+incoming categorical log weights. Pointwise energy only has `ps.η` as a numeric input.
+The design table is exact integer data, and the initial parameters default to Float64
+when no numeric parameter or evidence has been supplied.
+
+## Device arrays (Q7)
+
+Adapt moves the sufficient-statistic table and keeps label metadata on the host. Joint logits
+and marginal weights use device gathers and reductions, with the outcome grid supplying
+structural indices.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Finding 8.** `factor_belief` and `belief_free_energy` called `_logits(f, ps)` with the default
+`T = float(eltype(ps.η))`, so an integer `η` widened a Float32 call to Float64 (its
+`local_free_energy` was already in the messages' type). Both now pass the messages (resp. the
+frozen `b.logq`) to `_logits` as `factor_message` and `local_free_energy` do. Test:
+`lib/AlgebraicFactors.jl/test/lp094.jl`, finding 8.
+
+## Q20 device message paths
+
+The frozen toric plate free-energy method keeps the vector of replica energies on the parameter or belief device. Each replica still uses the scalar frozen-belief energy method.

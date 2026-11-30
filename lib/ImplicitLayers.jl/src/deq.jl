@@ -22,7 +22,7 @@ A deep equilibrium model as a **relation**: the fixed-point condition
 `cell` is any `LuxCore.AbstractLuxLayer` computing ``g_\\theta(z,x)`` — including a
 `DeepEquilibriumNetworks.jl` cell, which is exactly such a layer. `dims` gives the two
 channel dimensions. Parameters and state are the cell's, untouched. `ift=KrylovIFT()` opts into
-matrix-free GMRES in solved-state AD rules (load Krylov and DI); dense LU is the default.
+matrix-free GMRES (ImplicitSolvers') in solved-state AD rules (load DI); dense LU is the default.
 
 ```julia
 f = DEQFactor(my_cell, (x = 4, z = 4); solver = BroydenSolver(maxiters = 200))
@@ -292,7 +292,7 @@ CPU real arrays only; loss may depend on x/parameters only through z★.
 Arbitrary nesting of the first-order solve rules is unsupported: use this API.
 """
 function deq_hvp(loss, f::DEQFactor, x, ps, st, direction;
-                 wrt=:ps, ad=nothing, z₀=zeros(Float64, statedim(f)))
+                 wrt=:ps, ad=nothing, z₀=_initial_guess(x, statedim(f)))
     wrt in (:ps, :x, :joint) || throw(ArgumentError("deq_hvp wrt must be :ps, :x or :joint"))
     f.ift isa DenseIFT || throw(ArgumentError("deq_hvp supports DenseIFT only"))
     return _deq_hvp(ad, loss, f, x, ps, st, direction, wrt, z₀)
@@ -309,7 +309,7 @@ state followed by parameters. Holds incoming Lux state fixed and advances it onc
 at the root, as `solve_input(...; ad)`. The restrictions of `deq_hvp` apply.
 """
 function solve_input_hvp(loss, f::DEQFactor, z, ps, st, direction;
-                         wrt=:ps, ad=nothing, x₀=zeros(Float64, indim(f)))
+                         wrt=:ps, ad=nothing, x₀=_initial_guess(z, indim(f)))
     indim(f) == statedim(f) || throw(ArgumentError("solve_input_hvp requires a square residual"))
     wrt in (:ps, :z, :joint) || throw(ArgumentError("solve_input_hvp wrt must be :ps, :z or :joint"))
     f.ift isa DenseIFT || throw(ArgumentError("solve_input_hvp supports DenseIFT only"))

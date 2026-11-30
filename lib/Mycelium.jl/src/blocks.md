@@ -31,6 +31,12 @@ shared when every belief holds the same precision object. That sharing is the po
 of tied factors with data as points, every replica's message has the same precision (the prior's,
 or $K A_t$ of a tied linear factor), so the block is one $d \times n$ matrix and one $d \times d$ one.
 
+`GaussianBlock` (shared or per-replica precision), `ComponentMixtureBlock`, and `belief_block`
+can be built inside a Zygote gradient. The vector constructors copy the flags and the fallback
+belief list through the array constructor's differentiation rule.
+The losses on natural parameters agree with ForwardDiff at `rtol = 1e-10`, with proper and
+improper entries (`lib/Mycelium.jl/test/block_ad.jl`, LP-044).
+
 The operations a sweep needs work column for column, just as the per-belief rules do:
 
 - `combine_blocks`: Gaussian blocks add canonical parameters (shared plus shared stays shared),
@@ -262,3 +268,13 @@ which now also returns this block (improper components included).
    sweep at $N = 1000$, most of it in the per-replica moment loop; rewriting the loop without
    temporaries made it 4.4 ms. The block returned by `combine_blocks` is not concretely inferred, so
    every access in the loop was dynamic. A function barrier (`_ep_sites`) brought it to 0.85 ms.
+
+## Device arrays (Q7)
+
+Adapt moves points, natural parameters, weights and recursively stored beliefs. Replica indices
+and the improper flags remain host data. Block columns and per-edge messages keep the adapted
+payload backend.
+
+## Q20 device message paths
+
+Point, categorical and Gaussian-mixture block residuals use device reductions for device-backed messages. The scalar maximum returns to the scheduler on the host.

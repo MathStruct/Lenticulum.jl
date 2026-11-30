@@ -69,6 +69,10 @@ extended Gaussians is therefore always one, or a contradiction.
 - **Normalised representative.** The constructor orthonormalises $D$ (an SVD, dependent columns
   dropped) and projects $\mu$ and $\Sigma$ onto $D^\perp$, since nothing along $D$ is observable.
   Two representatives of one law then agree up to the basis of $D$; the tests compare $P_D$.
+  An internal constructor, `ExtendedGaussian(Val(:normalised), μ, Σ, D)`, stores parts that are
+  already normalised without checking them: Lenticulum's plate method of `HardConstraintFactor`
+  (P6) builds each replica's message from replica 1's $\Sigma$ and $D$ and a mean it projects onto
+  $D^\perp$ itself (`hard_constraint.md`, "Plates"). Nothing else uses it.
 - **Tolerances.** An eigenvalue or singular value below $16\,n\,\epsilon\,\lambda_{\max}$ counts as zero, the
   rule `_split_moments` used before. So a direction with variance below about $10^{-14}$ of the
   largest is hard: a deliberate choice, since a covariance that small is a constraint in all but
@@ -206,6 +210,16 @@ relation (some fixing $u$ and $v$ entirely) against the ForwardDiff gradient of 
 A belief with no Gaussian direction (only hard or flat ones) is tested on its own: the loop above
 draws at least one, and the review (LP-043) found Zygote failing there.
 
+## Element type (P30, 2026-11-18)
+
+The algebra keeps the element type of its beliefs: `_conjoin` converts Int weights (the default 1) to
+the beliefs' float type before `sqrt`, `preimage` its Int offset (default 0), `marginalise` builds
+its selection matrix in the belief's type, and `_logsum` and `_scale` start from a zero of the
+spectrum's type. Before, each put a Float64 into Float32 messages. `extended(::TrivialBelief, n, T =
+Float64)` and `extended(nothing, n, T)` take the type of a belief that carries no information, which
+has none of its own. Float weights (damping) are not converted: a Float64 damping weight on Float32
+beliefs widens the product, by promotion. Test: Lenticulum `test/p30_element_type.jl`.
+
 ## What it does not do
 
 - **Density and log-partition.** A belief with a flat or hard direction has no density with
@@ -213,8 +227,9 @@ draws at least one, and the review (LP-043) found Zygote failing there.
   relative to its support (above); with flat directions there is none.
 - **Factors.** `HardConstraintFactor` emits it; the message store's distance and damping take it
   (Mycelium `gaussian.jl`); every relation factor takes it as input, and `GaussianFactor`,
-  `GaussianPrior`, `LinearConstraintFactor` and `HardConstraintFactor` take hard inputs in their
-  free energies. `GaussianFactor`, `NonlinearFactor` and `LinearConstraintFactor` emit it for
+  `GaussianPrior`, `LinearConstraintFactor`, `SwitchingConstraintFactor` and `HardConstraintFactor`
+  take hard inputs in their free energies, the first four also in the frozen beliefs of the
+  gradient (P2). `GaussianFactor`, `NonlinearFactor` and `LinearConstraintFactor` emit it for
   improper messages; the `improper` flag of `GaussianBelief` remains, by decision, for AD, plates and mixtures
   ([[Backlog Done 2026-11]], 2026-11-11).
 - **Gradients where a rank changes.** A tangent that changes the number of flat, hard or Gaussian
@@ -243,3 +258,20 @@ variance of $10^4$ in directions that are not flat. The reference now uses $\tau
 and forms $P_D$ in `BigFloat`. A test of flatness by $D^\top\Lambda D \approx 0$ failed for the same
 reason in a different place (the hard directions have precision $1/\varepsilon$); flatness is tested
 by the reference variance along $D$ instead.
+
+## Element types (Q4)
+
+The two-argument constructor takes the empty flat-basis buffer from the mean array.
+An empty eigenvalue tolerance has the type of its spectrum. The representation stores dense
+CPU vectors and matrices and uses LAPACK for its general spectral factorizations. The
+BigFloat limits are exercised by the hard, split and scale-shift cases in Lenticulum's
+`test/eltypes.jl`. The convenience conversion of an untyped trivial belief uses Float64
+unless the caller supplies a type.
+
+## Device arrays (Q7)
+
+Adapt copies the stored normalised representative without reprojecting it. Covariance and
+flat-direction algebra use the representative’s backend and materialise any constant bases
+there. The host spectral helper decomposes the small value matrix and returns the selected bases
+and eigenvalues or singular values. Products, projections and inverses then use those arrays on
+the device.

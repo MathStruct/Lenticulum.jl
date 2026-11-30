@@ -82,9 +82,10 @@ is in Lenticulum's `test/switching_constraint.jl`.
 - **`FloodingSchedule`**: **double buffered**. Every task is computed with `commit = false`
   against the previous sweep's messages, and all results are written afterwards. Information
   crosses one edge per sweep.
-- **`ResidualSchedule`**: probes every legal task, commits the largest residual,
-  then repeats up to its task budget. Probe state updates are discarded; committed
-  updates advance state. Ties prefer the oldest message, then task order.
+- **`ResidualSchedule`**: commits the task of largest residual, then repeats up to its task
+  budget; a priority queue re-probes only the tasks that read the committed message (I4, "The
+  residual schedule's queue" below). Probe state updates are discarded; committed
+  updates advance state. Ties prefer the oldest message, then task order. Repeatable graphs can carry the queue into the next sweep (I31 below).
 
 The trade is not just speed. On a loopy graph the sequential order *is* a modelling choice made
 without noticing. Flooding removes message-order dependence for stateless factors;
@@ -206,6 +207,42 @@ is measured in natural parameters, whose entries are of order $10^8$; the moment
 so `test/switching_constraint.jl` converges its hybrid at `tol = 1e-10`. It is the default for a
 `HybridSchedule` and for plate schedules lifted from one; it costs one marginal per variable per
 sweep.
+
+**Two quiet sweeps (I22, 2026-11-17).** A marginal reads only the messages to its variable, so one
+sweep within the bound does not show that the messages to factors are settled. Under flooding from
+an empty store the second sweep is such a sweep: the priors have reached their variables, but the
+factors that pass them on have not yet seen them, so every marginal stays at its prior. With one
+quiet sweep, `:marginals` stopped there on the loopy divider of `test/p9_relative_tol.jl` (relative
+error 1, absolute and relative tolerance alike). `_iterate!` now counts consecutive sweeps within
+the bound and stops `:marginals` at two; `:messages` still stops at one.
+
+Why two suffice under flooding: write $V_t$ and $F_t$ for the messages to variables and to factors
+after sweep $t$; flooding computes $V_t = f(F_{t-1})$ and $F_t = g(V_{t-1})$. If sweeps $t$ and
+$t+1$ leave $V$ unchanged ($V_{t-1} = V_t = V_{t+1}$), then $F_{t+1} = g(V_t) = g(V_{t-1}) = F_t$,
+and from there $V_{t+2} = f(F_{t+1}) = f(F_t) = V_{t+1}$: a fixed point. The argument assumes that
+an unchanged marginal means unchanged messages to it, which a change that cancels in the product
+would break; that is not excluded, only unlikely. In-place schedules can lag the same way (a message
+to a factor computed after the one it feeds in a sweep), and the same count covers one sweep of lag
+there. The cost is one more sweep for every `:marginals` run, including the hybrid schedules.
+**Partial residual sweeps (I24, 2026-11-17).** A `ResidualSchedule` whose `maxtasks` is below the
+number of tasks (also the default `maxtasks = 10_000` on a larger graph) commits only part of a sweep,
+possibly only messages to factors, so two quiet partial sweeps say nothing: on the divider it stopped
+after 2 sweeps with every marginal trivial (LP-052 F1). Such a run now also needs every pending
+message residual within the bound when it stops, which makes the stop a fixed point of the messages
+too, in the units of the criterion (absolute or relative). The sweep's residual is a cheap filter: it
+is at least the sweep's first update, which is the largest pending residual at the start of the
+sweep. It is not enough on its own: the sweep's later updates can raise other residuals, and the
+review measured up to 2.7 times the bound at the report when only that was checked (LP-054 F1). So
+when the marginals have been quiet twice and the filter passes, the largest pending residual
+decides. I31 reads it from the refreshed heap when available and scans all tasks otherwise.
+If a residual is above the bound the run goes on. The report gives the
+largest of the residuals and says "every pending message residual" in its `reason`. A sweep that
+covers every task is unchanged, and so is `:messages`. A partial run whose messages have no
+`belief_distance` (residual `Inf`) now never reports convergence under `:marginals` (by the code;
+not run). Measured on the divider (`maxtasks` 1 and 3, damping 0 and 0.3, `tol` from 1e-11 to 1e-9):
+every pending residual within the bound after the report; a warm start stops after 4–15 sweeps
+against 515–1106 cold. Test: `test/p9_relative_tol.jl`, the I24 lines (also the relative criterion,
+against the dense solve and a scan of the pending residuals).
 
 ## `factor_messages` on blocks (2026-11-03)
 
@@ -336,6 +373,59 @@ stay specialised (their dual-number types change per structure anyway). Measured
 script on `examples/structure_edits.jl`'s graphs: the free energy, `em_step` and a five-step
 `fit_em` on a new structure took 1.8 s, now 1.14 s (0.31 s warm); the warm per-call times are
 unchanged. The structure search with EM went from 34.9 s to 31.3 s, the same path and scores.
+
+**The AD paths (I1, 2026-11-22).** Measured first, on `bench/kalman_chain.jl`'s chain with every
+edge `ExactCoupling()` and the tree schedule, the first call of `free_energy_gradient` on a new
+structure after one of 16 factors had compiled (a scratch script; `~/.cache/lenticulum/i1/`). The
+envelope driver differentiates per key and compiled 0.1 s, EM 0.01 s; the graph drivers compiled
+per structure:
+
+| factors | replay, ForwardDiff | replay, Zygote | implicit, Zygote (first − warm) | Zygote of `scalar_free_energy` |
+|---|---|---|---|---|
+| 31 | 10.7 s | 7.1 s | 15 s | 0.9 s |
+| 61 | 11.2 s | 13.7 s | 26 s | 1.3 s |
+
+SnoopCompile put ForwardDiff's 11.5 s of inference in the factors' own code (Gaussian messages,
+`LinearAlgebra` on duals), compiled again because the dual type was new: DifferentiationInterface
+tags duals with the type of the differentiated closure, which holds `ps` and `st`. The graph
+drivers now call `_graph_gradient`, `_graph_jacobian` and `_graph_parameter_gradient`
+(`LenticulumCore/src/energy.jl`), whose backend comes from `_graph_ad`: for `AutoForwardDiff()`
+without a tag of the caller's, the tag `Tag{_GraphTag, V}` ($V$ the coordinates' element type)
+and a chunk of 12, or the length when shorter (`LenticulumCoreForwardDiffDIExt`). The number of
+chunks is ForwardDiff's own; only the last one may be padded. ForwardDiff orders nested tags by
+their creation, and a fixed tag is created once, so a caller's tag created later would be taken
+for the inner one: the fixed tag is used only when no dual is reachable from the contexts (a walk
+over the arguments, `FactorGraph` included, 0.7 ms at 61 factors and 3 ms at 241, 1–3 % of a
+gradient), and the default otherwise. Forcing the fixed tag under a caller's dual makes ForwardDiff
+refuse the call ("Cannot determine ordering of Dual tags"), it does not give a wrong value (a
+scratch check); `test/structure_compile.jl` in Lenticulum and `test/i1.jl` in LenticulumCore check
+the guard, the nesting through a factor's constant and the equal backend types.
+
+Zygote's 7.4 s at 31 factors went mostly to its generic adjoints over the trees' tuples (`∇map`,
+`indexed_iterate`, `_pullback`): `_rebuild` (θ back into `ps`) mapped over them. A profile at 61
+factors after the rule below put 2.4 s more in `offset_tree`, which recursed on the tuple's tail,
+inferring one tuple type per step, O(keys²). `_unflatten` has a rule (`LenticulumCoreChainRulesCoreExt`) that adds each leaf's
+cotangent into its slice of one vector, on the top-level call only (a rule on `_rebuild` would apply
+at every level and give a cotangent as long as θ per subtree), and `offset_tree` is a loop compiled
+once for a tree wider than 32 fields (narrower ones keep the recursion, which Enzyme needs:
+`parameter_tree.md`). The rule's buffer takes θ's element type promoted with the cotangents' (LP-076:
+ForwardDiff over a Zygote gradient gives dual cotangents). After both:
+
+| factors | replay, ForwardDiff | replay, Zygote |
+|---|---|---|
+| 31 | 0.81 s | 2.5 s |
+| 61 | 1.5 s | 5.3 s |
+| 121 | 3.6 s | 13.4 s |
+
+Warm times are unchanged (best of five at 61 factors: 23 ms for ForwardDiff with the fixed tag or a
+fixed chunk alone). **Left:** what remains grows with the structure. For Zygote it is the
+inference of its `Pullback` types, whose parameters hold `ps` and `st` in every argument of every
+function it transforms (`indexed_iterate` on them was 1.5 s of 5.7 s at 61 factors); ForwardDiff's
+remainder was not profiled. Removing it needed the graph-wide trees kept out of every
+differentiated signature: done in I30 (`MyceliumLearning/src/gradient_couplings.md`, "The graph-wide
+trees out of Zygote's signatures (I30)"; at 121 factors Zygote 13.75 → 1.61 s, ForwardDiff 5.81 → 0.98 s). The implicit adjoint was not measured after the change; its dense solve dominates its
+first call. Zygote of `scalar_free_energy` itself (`bench/zygote_scaling.jl`) is unchanged: 2.5,
+7.4, 25.8 s at 121, 241, 481 factors.
 
 ## The state tree (2026-11-11)
 
@@ -549,12 +639,12 @@ The gradient columns were not measured "before" at 4 801 factors.
 
 **What it does not do.**
 - The coupled gradient drivers (`gradient_couplings.jl`: `_setsubtree` per task, `ps[name]` and
-  `_key_node` per key) and the graph adjoint still read by name.
+  `_key_node` per key) and the graph adjoint still read by name. Done in I17 ([[gradient_couplings]],
+  "Reverse mode by message versions").
 - The cold paths (`cluster`, `cluster_batch`, `sampling`, `em`, Lenticulum's `switching.jl`)
   still read by name too.
-- Zygote's backward pass through the free energy is expected to stay quadratic, since a read from
-  a `NamedTuple` gives a cotangent with an entry for every key. This is not measured
-  ([[Feature Backlog]], I16).
+- Zygote's backward pass through the free energy stayed quadratic; measured and fixed in I16
+  ("The backward pass by key" below).
 
 **Difficulties.**
 - The timing test is slow to compile: a graph with 4 000 keys gives `NamedTuple` types of 4 000
@@ -566,6 +656,96 @@ The gradient columns were not measured "before" at 4 801 factors.
 checks of the semantics, of plates with state and of AD all passed when run again. It found one
 defect: `parameter_step` refused an optimiser state given as a `Dict`, which the old code accepted.
 That is fixed, with a test. Its suspicion of a per-key scan of the energy rows was not reproduced.
+
+## The backward pass by key (I16, 2026-11-20)
+
+**The cost.** Zygote's pullback of a read from a container builds a cotangent with the container's
+shape: reading one subtree of `ps` (by name or by position) gives a `NamedTuple` with an entry for
+every key, and reading one message of the store gives a vector as long as the store. The free energy
+read `ps` once per factor, and the store once per factor and once per variable, so the cotangents
+were added up as O(factors × keys) and O(nodes × edges). The I5 positions did not help: they make the
+forward read cheap, not its cotangent. A profile at 481 factors put half the backward time in the
+pullback of `messages_into`, not of `ps`; the fix of the `ps` reads alone (the first version)
+was 1.3× faster at 121 factors and still grew 3.4–3.9× per doubling.
+
+**What is done.** Every container is read once, for all nodes, and each node's term is computed in
+a `map` over the per-node pieces, so Zygote's map pullback hands each node's cotangent back without
+widening it:
+
+- `_subtrees(ps, nodes)` (`passing.jl`) gives each node's parameter subtree. Its `rrule`
+  (`MyceliumChainRulesCoreExt`) adds the nodes' cotangents per key (tied nodes share one) and builds
+  the tree's cotangent once, as a `Tangent` of the caller's `NamedTuple` (its key order); a key no
+  node read gets `ZeroTangent`.
+- `_states(st, nodes)` does the same for the state, with the same rule.
+- `_local_stores(s, reads)` (`free_energy.jl`) gives each node a `_LocalStore`: the messages it reads
+  (`_EdgeSlice`, the edges' global numbers and their messages) and the pins of its variables. A
+  belief-propagation node reads its incoming messages, a mean-field node the to-variable messages of
+  its variables, a variable its own (none for a variable of degree 1, whose term is zero). The per-node
+  code is unchanged (`messages_into`, `marginals_into`, `marginal`, `_hard_overlap` read
+  `s.to_variable[ei]` and `_pin` on either store). The `rrule` scatters each node's cotangent of its
+  messages back to their edges and returns one cotangent of the store, so the gradient through the
+  messages of a store built inside AD is kept (scratch check against ForwardDiff, scaled messages of a
+  4-step chain). Only the messages go through the rule (`_local_messages`); the pins are read by plain
+  code (`_local_pins`), since Zygote keeps a `Dict`'s cotangent in its own context, out of an `rrule`'s
+  reach: a pin set inside AD lost its gradient when the rule read them ([[LP-073 Findings of the review of I16]]).
+- `scalar_free_energy` adds the factor terms and the variable terms with `_sum_onto(total, map(...))`,
+  from the left as the loops did (a pairwise `sum` changed Float32 values, LP-073), with a rule that
+  hands every term the sum's cotangent: a loop that indexes the vector of terms gave a cotangent as long
+  as the vector per index.
+
+Moving `_hard_overlap`'s reads of `g` outside AD did not help (more allocation, not less); it was
+reverted.
+
+**Measured.** `bench/zygote_scaling.jl` (Zygote's gradient of the free energy at fixed messages on
+the chain of `state_scaling.jl`; best of 3; the first call is the compilation of the pullback for a
+new type of `ps`, one field per factor). Before and after, the same script on the same machine, the
+final code after the review's fixes (`~/.cache/lenticulum/i16/bench-{old,final}.log`):
+
+| factors | F before (ms) | F (ms) | gradient before (ms) | gradient (ms) | allocated before (MB) | allocated (MB) | first call before (s) | first call (s) |
+|---|---|---|---|---|---|---|---|---|
+| 61 | 0.37 | 0.36 | 34.1 | 17.9 | 15.3 | 8.4 | 36.2 | 25.8 |
+| 121 | 0.63 | 0.63 | 87.2 | 35.1 | 40.8 | 17.2 | 23.0 | 2.5 |
+| 241 | 1.27 | 1.18 | 252.9 | 68.3 | 124.3 | 36.6 | 75.7 | 7.2 |
+| 481 | 2.33 | 2.22 | 851.0 | 135.4 | 417.8 | 82.2 | 388.6 | 25.1 |
+| 961 | 4.63 | 4.26 | 3110.6 | 286.4 | 1561.6 | 202.1 | 2725.0 | 66.2 |
+
+The gradient's time now grows 1.9–2.1× per doubling, against 2.6–3.7× before; at 961 factors it is 10.9
+times faster, and its compilation 41 times. The free energy without AD is not slower: 3.72 against 3.66 ms at 961 factors and 19.1
+against 19.1 ms at 4 801 (a scratch script, best of 20, `../Lenticulum.jl-Review-2026-11-20/i16/ftime.jl`).
+Three things had made it slower on the way: a pin vector built per node (25%; a store without pins now
+gives every node one empty vector), `map` in place of typed comprehensions (1.8×: vectors of varying
+element types; `map` is kept only where no rule applies, since Zygote cannot go through a typed
+comprehension), and `_subtrees` specialised on the type of `ps`, a `NamedTuple` of one field per factor
+(2×; it is `@nospecialize` again). The first row's first
+call includes loading Zygote. A scratch run before the review's fixes, at 1 921 factors, took 651 ms and
+557 MB against 10.1 s and 4.7 GB for the first version, which fixed only `ps`. The allocations still
+grow 2.0–2.5× per doubling (2.7× to 1 921 factors): an allocation profile at 481 and 961 factors put the
+rest in Zygote's conversions of the cotangent of `ps` at each function boundary (`unbuffer`,
+`wrap_chainrules_output`, a `map` over a tuple with one entry per key), once per call, not per node; not
+examined further.
+
+**Tests.** `lib/Lenticulum.jl/test/zygote_keys.jl`, written by Codex from a specification without the
+implementation, and the regression tests of the review (LP-073: a pin set inside AD, summation order in
+Float32 and under ForwardDiff, a state with one field per factor, the cotangent forms the rule takes): Zygote against ForwardDiff and a finite difference on 20 random chains and trees,
+tied keys as the sum of the untied ones, extra, empty and frozen keys, shuffled key order, a missing
+key, one factor, plate block rows, and the allocations of one gradient at 32 and 128 steps of the chain
+(less than 8× at 4× the steps). On the code before, the last failed (9.5×); now 4.6×.
+
+**What it does not do.**
+- At a variable of high degree $d$ a node's reads of its own $d$ messages give cotangents of length $d$
+  each, O(d²) (it was O(d × edges)); mean-field factors at a hub each compute the hub's marginal, O(d²)
+  already in the forward pass (LP-073, finding 4: 11.2 → 40.7 MB backward for a hub of degree 512 → 1 024).
+- The store with plate block rows (`_factor_terms_rows`) still reads `ps` per node for the nodes outside
+  its rows, through a buffer; its rows go through the `rrule` of `_row_scalar_energy`. Not measured.
+- The compilation of the pullback still grows with the number of keys (66 s at 961 factors): every new
+  type of `ps` compiles anew ([[Feature Backlog]], I1).
+- The coupled gradient drivers and the graph adjoint (I17) still read by name; done in I17
+  ([[gradient_couplings]], "Reverse mode by message versions"). `factor_free_energies`
+  shares `_factor_terms` and so its factor reads; its graded result was not measured under Zygote.
+- Found in I17: the `rrule` of `_subtrees` read `getfield(ps, i)` in code specialised on the type of `ps`,
+  O(keys) per read, so its forward pass was O(nodes × keys) (10.7 MB at 241 keys and 722 nodes). It
+  reads through a `@noinline @nospecialize` helper (`_read_slots`) now. The table above was measured
+  before; the free energy's gradient at 961 factors was not measured again.
 
 ## Exactness checked at run time (P13, 2026-11-16)
 
@@ -611,3 +791,229 @@ switching factor's mixture, exact and equal to the closed-form mixture moments a
 `NonlinearFactor`, not declared; sequential and damped schedules, never exact. The 40 random
 Gaussian trees of `test/gaussian_oracle.jl` and Mycelium's chain (data, relay, absorbing loss)
 assert `rep.exact`.
+
+## A relative convergence criterion (P9, 2026-11-17)
+
+**Why.** The default criterion, a sweep's largest `belief_distance` at most `tol`, is absolute in
+the natural parameters, so it depends on the units of the model. The loopy voltage divider of
+Lenticulum's `runtests.jl`, written in units $c$ (every value times $c$, every variance times $c^2$,
+so every precision over $c^2$), was run under flooding (Lenticulum `test/p9_relative_tol.jl`, measured
+2026-11-17). At $c = 10^{-4}$ (precisions about $10^8$) `tol = 1e-11` is below the rounding of the
+messages and is never met in 3000 sweeps. At $c = 10^4$ `tol = 1e-8` is met after 205 sweeps with the
+means still $3.4\cdot10^{-7}$ off, relative to the dense joint solve. At $c = 1$ the same `tol` gives
+$9\cdot10^{-12}$.
+
+**What.** `propagate!(...; rtol)` with `rtol > 0`: a message has converged when each group of its
+parameters changed by at most `tol + rtol·s`, with `s` the larger $\|\cdot\|_\infty$ of that group on
+the two sides. The groups are $\eta$ and $\Lambda$ of a `GaussianBelief`; $\mu$, $\Sigma$ and the
+flat-direction projector (scale 1) of an `ExtendedGaussian`; the point of a `DiracBelief` (Euclidean
+norms); the weights (scale 1) and the components of a mixture. Every other pair gets its
+`belief_distance` at scale 1 (`relative_residual` in `messages.jl`). Under `criterion = :marginals`
+the groups are the means and the covariances (`_moment_residual`). The residual is reported in units
+of the bound and convergence means at most 1. On the divider with `tol = 0, rtol = 1e-10`, flooding
+takes 337 sweeps at every $c$ from $10^{-4}$ to $10^4$, with relative error $4.6\cdot10^{-11}$. The
+spanning-tree, Anderson and residual schedules and `:marginals` also take the same number of sweeps
+at every scale, within two. `rtol = 0`, the default, keeps the absolute criterion unchanged; `tol` is
+the floor for groups near zero.
+
+**How it reaches the sweeps.** The tolerance is a `ScopedValue` (`_RELATIVE_TOL`) that
+`propagate!` sets around its loop. `_step!`, the plate sweeps (`_block_residual`, with column-wise
+reductions for Gaussian and point blocks in `blocks.jl`) and through them the residual and Anderson
+schedules read it. So no keyword is threaded through every `sweep!` method, and a `sweep!` called
+outside `propagate!` still reports absolute distances. The residual schedule's priorities are then
+relative too, which is the point: an edge with large precisions no longer outranks every other edge
+because of its units.
+
+**What it does not do.** A group's scale is its own largest entry, so a Gaussian whose mean is near
+zero has $\eta \approx 0$ while its rounding is of order $\epsilon\|\Lambda\|\|\mu\|$; there `tol` is
+the floor, and `tol = 0` may not be met. The scale of $\eta$ is not $\|\Lambda\|\|\mu\|$, because
+improper messages have no mean. Sample and potential beliefs have no scale (scale 1). The default stays
+absolute: making `rtol` the default would change every schedule's stopping point. Dual numbers: the
+residual math and the tree schedule differentiate under `rtol > 0`. Whether a change is zero is
+decided on the primal value (`_primal`), since a dual's comparisons break ties by the partials
+(LP-051). An iterated `infer!` with dual parameters used to throw in `ConvergenceReport` whatever
+`rtol` was; since I23 the report holds the primal residual, `_iterate!` decides convergence on it,
+and the derivative of the fixed point's means matches the dense solve on flooding, spanning-tree and
+residual schedules, under both criteria (`test/p9_relative_tol.jl`, "I23"). With duals the sweep
+count can differ by one from the float run, since dual matrices take the generic linear algebra and
+round differently. The residual schedule chooses its next task on the primal residual too, so the
+tangents do not change the order of the updates (LP-053). `AndersonSchedule` fits its coefficients
+to the primal residuals and mixes the dual messages. In "I23" its means' Jacobian matches the dense
+solve, and it takes one fewer sweep under the relative criterion and the same number under the
+absolute and marginal criteria. Around flooding the counts can differ by hundreds of sweeps ([[anderson]], "ForwardDiff"). The derivative comes from the iterates at the stopping sweep.
+At convergence it can approximate the implicit derivative of the fixed point. Not tested:
+device blocks under the relative path (the block methods use reductions and
+no scalar indexing, but were not run on JLArrays).
+
+**Found on the way.** Under flooding, `criterion = :marginals` can stop too early: flooding moves
+information one hop per sweep, so on the divider its second sweep changes messages but no marginal,
+and `propagate!` reports convergence after 2 sweeps with every mean still at the prior (relative
+error 1), under the absolute criterion as well. The spanning-tree, Anderson and residual schedules
+are not affected. Fixed by I22 (two quiet sweeps, "Convergence on marginals" above); the
+`@test_broken` in `test/p9_relative_tol.jl` is now its regression test.
+
+## The tree shortcut and cavity-reading messages (GH-15, 2026-11-17)
+
+The one-sweep shortcut of `propagate!` on a `TreeSchedule` checked only the inference rule. A BP
+`NonlinearFactor` linearises its backward message at the target's cavity, so one collect/distribute
+pass need not be a fixed point, yet the report claimed `converged` after one sweep. The shortcut is
+now restricted to messages guaranteed independent of the target cavity: the new trait
+`message_uses_cavity(factor)` (default `false`, declared `true` by `NonlinearFactor`) is part of
+`_tree_exact`, and a tree with a cavity-reading message is iterated with its residual checked like
+any other graph, so the report distinguishes actual convergence from the shortcut. Follow-ups, not
+done: `DEQFactor` and `DiffusionFactor` (ImplicitLayers, VariationalDiffusion — off the reviewed
+paths) also read the `prior` in their messages and should declare the trait when those packages are
+reviewed. Tests: Lenticulum `test/gh15_nonlinear_tree.jl` — rooted at `:prior` another sweep moves the
+marginal, rooted at `:data` one sweep is the fixed point and the second changes nothing; the report no longer claims a one-sweep fixed point, and a linear-Gaussian tree
+keeps the one-sweep exact report.
+
+## The residual schedule's queue (I4, 2026-11-20)
+
+A `ResidualSchedule` sweep used to probe every legal task (`_step!` with `commit = false`) before each
+of its commits: $T^2$ message evaluations for a sweep of $T$ commits, 2.1 times flooding's on the
+divider to convergence and out of reach on a grid of a few thousand tasks. It now keeps the residuals
+in an indexed binary heap (`_TaskHeap`). A fresh heap probes every task once. The sweep then selects the task of largest
+residual, commits it, and probes again only the tasks whose message can read the committed one
+(`_dependents!`):
+
+- a message to factor $f$ on edge $e$ is an input of $f$'s messages on its other edges (not of a
+  `MeanField` node's, which read marginals);
+- a message to variable $v$ on edge $e$ (unless $v$ is pinned: its cavity and marginal are the pin) is
+  in $v$'s cavity on its other edges: the messages to their
+  factors read it, and so do the messages *from* those factors if they read the target's cavity
+  (`_reads_cavity`);
+- it is also in $v$'s marginal, which a `MeanField` node next to $v$ reads for its messages on edges
+  other than one to $v$;
+- a damped message reads its own previous value, so it is probed again after its commit;
+- a commit that changed a factor's state can change every message of the factors sharing its
+  parameter key, which are all probed again.
+
+A committed message $b$ that is in none of these sets would equal itself if probed again, so its key is
+the distance of $b$ to itself, computed without calling the factor: 0, but `Inf` for a belief without a
+distance and NaN for one with a NaN (LP-072 F1). Nothing is probed after the budget's last commit. The keys
+are the residuals' primal values as `Float64`, or as `Real` once a residual of another type appears
+(`BigFloat` residuals rounded to `Float64` tied or became 0, LP-072 F2). The heap orders by residual, then the older message, then the position in
+`all_tasks(g)`, which is the order the scan chose by; a skipped update or a NaN residual sorts at
+$-1$ and is never selected (the scan never chose them either). This equivalence assumes that a repeated
+probe on unchanged inputs produces the same residual. Under that assumption the heap and scan
+**make the same commits in the same order, bit for bit**. The
+scan is kept as `_residual_sweep_scan!`, the reference of `test/residual_queue.jl` (Lenticulum): 40
+random loopy graphs × damping 0 and 0.3 × `maxtasks` all and 3, eight sweeps each, with mean-field,
+expectation-propagation, nonlinear, cavity-reading and stateful tied nodes; record, store and state
+compared with `==`. Each dependency rule was removed in turn and the test failed each time
+(5 to 79 of its comparisons). The review (Codex, [[LP-072 Findings of the review of I4]]) found three
+differences, now fixed with regression tests in the same file, and one accepted: on a graph that throws
+(contradictory hard clamps) both throw, at different commits, since an exact message builds its cavity
+without reading it and the queue does not probe it again.
+
+**Which messages read the cavity.** Every rule but `BeliefPropagation` and `MixtureReduction` reads it.
+Under those two, `message_uses_cavity` is not a guarantee: it defaults to `false`, and `DEQFactor` and
+`DiffusionFactor` read `prior` without declaring it (GH-15 above). So a factor counts as not reading the
+cavity only when it declares `exact_messages` (an exact sum-product message does not depend on the
+target's cavity) and not `message_uses_cavity`. A wrong `true` costs probes; a wrong `false` would change
+the commits silently. The factors that declare `exact_messages` were read for a use of `prior` in their
+messages (none found).
+
+**I4 baseline** (`bench/residual_queue.jl`, Gaussian $n \times n$ grids of `bp_grid.jl`, one machine (8 cores),
+Julia on one thread, 2026-11-20, after the review's fixes). One sweep from an empty store, the scan against the queue, the commits checked
+equal:
+
+| grid | tasks $T$ | scan | queue | faster | evaluations, scan ($T^2$) | queue |
+|---|---|---|---|---|---|---|
+| 3 × 3 | 66 | 0.0081 s | 0.0004 s | 19× | 4 356 | 180 |
+| 6 × 6 | 312 | 0.197 s | 0.0022 s | 89× | 97 344 | 966 |
+| 10 × 10 | 920 | 1.74 s | 0.0067 s | 261× | 846 400 | 2 966 |
+| 32 × 32 | 9 984 | not run | 0.078 s | | | 33 414 |
+
+The I4 tables count the queue's probes, with about $3.3\,T$ per sweep: $T$ for the initial scan and about
+2.3 per commit. To a message residual of $10^{-10}$, against flooding:
+
+| grid | prior variance | flooding: sweeps, evaluations, time | residual: sweeps, evaluations, time |
+|---|---|---|---|
+| 4 × 4 | 1 | 87, 11 136, 0.029 s | 30, 8 803, 0.048 s |
+| 4 × 4 | 100 | 4 289, 548 992, 1.50 s | 862, 251 463, 0.95 s |
+| 8 × 8 | 100 | 6 305, 3 631 680, 10.5 s | 1 500, 2 034 646, 8.1 s |
+| 16 × 16 | 1 | 113, 274 816, 0.85 s | 37, 216 156, 0.87 s |
+| 16 × 16 | 100 | 7 063, 17 177 216, 52.2 s | 1 583, 9 165 915, 37.7 s |
+
+The residual schedule now needs 0.46–0.89 of flooding's evaluations and 0.64–1.66 of its time (the heap
+and the probes' bookkeeping; the 1.66 is the 4 × 4 grid's 0.05 s run, 1.07 in the run before the
+review's fixes, so timing noise at that size; the large runs 0.72–0.77); before, the same commits cost $T$ times flooding's evaluations per sweep
+(on the 16 × 16 grid at prior variance 100, about $9\cdot10^{9}$). Its means are further from the dense
+solve at the same message tolerance ($4\cdot10^{-9}$ against $10^{-10}$ at prior variance 100): the stop
+is decided on the sweep's committed residuals, and the schedule leaves smaller residuals pending in
+the slow modes. That is the schedule's, not the queue's (the commits are the scan's); not examined further.
+
+### Keeping the heap between sweeps (I31, 2026-11-23)
+
+`ResidualSchedule` now retains a heap per store in a `WeakKeyDict`. Mycelium decides
+eligibility once per graph with `repeatable_messages(f)`. The trait defaults to `false` and
+requires bitwise-repeatable variable-bound messages for the same inputs, parameter and state
+trees. A probe may return updated state. It must leave every input and cache read by later
+probes untouched, and any user functions it calls must be pure. Cluster and overlay factors
+check their members. `reuse = false` runs the fresh queue on every sweep.
+
+`DiffusionFactor` uses RED-Diff by default (`lib/VariationalDiffusion.jl/src/factor.jl:45`).
+Its message solve (`factor.jl:347–352,372–386`) reaches `regulariser_gradient`, which draws
+from the RNG in the prox configuration (`lib/VariationalDiffusion.jl/src/reddiff.jl:44–53,90–101,123–142`).
+A probe script (Codex's, not in the repository; LP-080) reported residuals
+`0.002518506159659007` and `0.0027546060218798796` on consecutive unchanged probes. The test
+`lib/Lenticulum.jl/test/residual_queue.jl` ("I31: an RNG factor keeps fresh probes") keeps the refusal.
+The default trait keeps diffusion graphs on fresh queues.
+
+After a sweep, the schedule saves the graph, returned state, parameters, damping, relative
+tolerance, task budget, pin values and a reference to each stored message in both directions.
+A block-backed edge uses its stored row reference. A changed graph, tree identity, settings or
+pins triggers a full probe. Otherwise each replaced message marks its own task and the tasks
+returned by `_dependents!` for a new probe. The final commit also marks those tasks, plus any
+tasks affected by a change to shared state. Probing waits until the next sweep or
+`_max_pending`, since probing after the budget can throw (LP-072 F3). If the refreshed heap
+contains a NaN, `_max_pending` uses the scan to preserve the previous NaN behaviour.
+
+An exact output can build a cavity that its value does not use. If a changed variable has a
+potentially incompatible product, the next initial probe also refreshes its exact outputs.
+For example, two contradictory clamps can make another output's cavity throw before any
+commit in the next sweep. The refresh preserves that ordering (LP-072 F4). Ordinary Gaussian
+products with compatible sizes require no extra probes.
+
+The oracle in `lib/Lenticulum.jl/test/residual_queue.jl` compares commits, stores, state and
+reports with reuse on and off for the eight-sweep I4 cases. Its second pass writes messages in
+both directions, changes a parameter coordinate and a tied state, pins a variable and copies
+an independently swept store over the cached store. Separate cases exercise relative tolerance,
+damping, a different graph, a newly copied store, the partial-sweep stopping criterion and a
+factor with an RNG.
+
+**Measured** with Julia 1.13.1 and one BLAS thread while package suites ran.
+
+```bash
+OPENBLAS_NUM_THREADS=1 julia -t auto --project=bench bench/residual_queue.jl
+```
+
+One sweep from an empty store, best of three. The probes and total evaluations per grid
+are identical with reuse on and off. `julia --project=bench bench/residual_queue.jl` prints all grid sizes and the second sweep on the same store.
+
+| Grid | Reuse off | Reuse on | Probes / total evaluations |
+| --- | ---: | ---: | ---: |
+| 3 × 3 | 0.000464 s | 0.000465 s | 180 / 246 |
+| 6 × 6 | 0.004945 s | 0.002382 s | 966 / 1,278 |
+| 10 × 10 | 0.012801 s | 0.014005 s | 2,966 / 3,886 |
+| 32 × 32 | 0.084616 s | 0.086149 s | 33,414 / 43,398 |
+
+To a message residual of $10^{-10}$. Total evaluations include the commits.
+
+| Grid | Prior variance | Sweeps | Reuse off, probes / total, seconds | Reuse on, probes / total, seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 4 × 4 | 1 | 30 | 8,803 / 12,643, 0.036 s | 5,155 / 8,995, 0.028 s |
+| 4 × 4 | 100 | 862 | 251,463 / 361,799, 1.114 s | 143,261 / 253,597, 0.971 s |
+| 8 × 8 | 1 | 40 | 54,611 / 77,651, 0.232 s | 32,244 / 55,284, 0.225 s |
+| 8 × 8 | 100 | 1,500 | 2,034,646 / 2,898,646, 9.642 s | 1,174,811 / 2,038,811, 6.353 s |
+| 16 × 16 | 1 | 37 | 216,156 / 306,140, 1.262 s | 128,695 / 218,679, 0.848 s |
+| 16 × 16 | 100 | 1,583 | 9,165,915 / 13,015,771, 49.315 s | 5,322,298 / 9,172,154, 38.273 s |
+
+Reuse saves 40.5%–43.0% of probes and 28.6%–29.9%
+of total evaluations to convergence. The benchmark checks the same commit sequence and
+sweep count in both modes.
+
+**Open.** `PlateSchedule` has no residual schedule for block updates. Reuse assumes message,
+parameter and state contents stay fixed while their references are unchanged. Callers that edit
+those contents in place can use `reuse = false`. The dedicated Mycelium device suites were unchecked.

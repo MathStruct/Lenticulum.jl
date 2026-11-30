@@ -47,7 +47,7 @@ struct GaussianBlock{E<:AbstractMatrix,L} <: BeliefBlock
         length(improper) == size(η, 2) || throw(DimensionMismatch("$(size(η, 2)) replicas but $(length(improper)) flags"))
         Λ isa AbstractMatrix || length(Λ) == size(η, 2) ||
             throw(DimensionMismatch("$(size(η, 2)) replicas but $(length(Λ)) precisions"))
-        return new{E,L}(η, Λ, collect(Bool, improper))
+        return new{E,L}(η, Λ, Vector{Bool}(improper))
     end
 end
 """
@@ -102,7 +102,7 @@ struct ComponentMixtureBlock{E<:AbstractArray,L<:AbstractMatrix,W<:AbstractMatri
         size(logw) == (K, size(η, 3)) || throw(DimensionMismatch("logw must be K × n"))
         length(Λs) == length(improper) == K || throw(DimensionMismatch("need one precision and one flag per component"))
         all(Λ -> size(Λ) == (d, d), Λs) || throw(DimensionMismatch("each precision must be d × d"))
-        return new{E,L,W}(η, collect(Λs), logw, collect(Bool, improper))
+        return new{E,L,W}(η, collect(Λs), logw, Vector{Bool}(improper))
     end
 end
 struct VectorBlock <: BeliefBlock
@@ -181,7 +181,7 @@ function belief_block(bs::AbstractVector)
         all(b -> b isa LenticulumCore.CategoricalBelief && length(b.logp) == K && isequal(b.labels, b1.labels), bs) &&
             return CategoricalBlock(reduce(hcat, [b.logp for b in bs]), b1.labels)
     end
-    return VectorBlock(Any[b for b in bs])
+    return VectorBlock(Vector{Any}(bs))
 end
 
 # --- Block operations, column for column as the per-belief rules ------------------
@@ -285,6 +285,8 @@ end
 function block_distance(a::PointBlock, b::PointBlock)
     size(a.X) == size(b.X) || return Inf
     a.X === b.X && return 0.0
+    _device_leaf(a.X) === nothing ||
+        return maximum(sqrt.(sum(abs2, a.X .- b.X; dims = 1)); init = 0.0)
     d = 0.0
     for i in axes(a.X, 2)
         s = 0.0
@@ -300,6 +302,7 @@ end
 function block_distance(a::MixtureBlock, b::MixtureBlock)
     size(a.η) == size(b.η) || return Inf
     dΛ = _maxabsdiff(a.Λ, b.Λ)
+    _device_leaf(a.η) === nothing || return max(dΛ, _maxabsdiff(a.η, b.η), _block_weight_distance(a.logw, b.logw))
     d = 0.0
     for i in axes(a.η, 3)
         w = 0.0
@@ -319,6 +322,7 @@ end
 function block_distance(a::ComponentMixtureBlock, b::ComponentMixtureBlock)
     size(a.η) == size(b.η) || return Inf
     dΛ = maximum(k -> _maxabsdiff(a.Λs[k], b.Λs[k]), eachindex(a.Λs); init = 0.0)
+    _device_leaf(a.η) === nothing || return max(dΛ, _maxabsdiff(a.η, b.η), _block_weight_distance(a.logw, b.logw))
     d = 0.0
     for i in axes(a.η, 3)
         w = 0.0
@@ -337,6 +341,7 @@ end
 # Total variation per column, as `belief_distance` of two categoricals.
 function block_distance(a::CategoricalBlock, b::CategoricalBlock)
     size(a.logp) == size(b.logp) && isequal(a.labels, b.labels) || return Inf
+    _device_leaf(a.logp) === nothing || return _block_weight_distance(a.logp, b.logp)
     d = 0.0
     for i in axes(a.logp, 2)
         s = 0.0
@@ -347,9 +352,13 @@ function block_distance(a::CategoricalBlock, b::CategoricalBlock)
     end
     return d
 end
+_block_weight_distance(a, b) =
+    maximum(sum(abs.(exp.(a) .- exp.(b)); dims = 1); init = 0.0) / 2
+
 function _maxabsdiff(x::AbstractArray, y::AbstractArray)
     x === y && return 0.0
     size(x) == size(y) || return Inf
+    _device_leaf(x) === nothing || return maximum(abs, x .- y; init = 0.0)
     d = 0.0
     for (u, v) in zip(x, y)
         d = max(d, abs(u - v))
@@ -359,6 +368,39 @@ end
 function block_distance(a::BeliefBlock, b::BeliefBlock)
     nreplicas(a) == nreplicas(b) || return Inf
     return maximum(i -> belief_distance(replica(a, i), replica(b, i)), 1:nreplicas(a); init = 0.0)
+end
+
+# Under a relative tolerance (P9): the largest `relative_residual` over the columns. Gaussian and
+# point blocks per column with reductions (no scalar indexing of a device array); categoricals at
+# scale 1 as their beliefs are; any other pair replica by replica.
+block_relative_residual(::Nothing, ::BeliefBlock, atol, rtol) = Inf
+block_relative_residual(::TrivialBlock, ::TrivialBlock, atol, rtol) = 0.0
+block_relative_residual(a::CategoricalBlock, b::CategoricalBlock, atol, rtol) = _ratio(block_distance(a, b), 1, atol, rtol)
+function block_relative_residual(a::GaussianBlock, b::GaussianBlock, atol, rtol)
+    size(a.η) == size(b.η) || return Inf
+    dη = Array(vec(maximum(abs, a.η .- b.η; dims = 1)))
+    sη = Array(vec(max.(maximum(abs, a.η; dims = 1), maximum(abs, b.η; dims = 1))))
+    r = maximum(i -> _ratio(dη[i], sη[i], atol, rtol), eachindex(dη); init = 0.0)
+    rΛ = _shared(a) && _shared(b) ? _group_ratio(a.Λ, b.Λ, atol, rtol) :
+         maximum(i -> _group_ratio(_precision(a, i), _precision(b, i), atol, rtol), 1:nreplicas(a); init = 0.0)
+    return max(r, rΛ)
+end
+function block_relative_residual(a::PointBlock, b::PointBlock, atol, rtol)
+    size(a.X) == size(b.X) || return Inf
+    a.X === b.X && return 0.0
+    d = Array(vec(sqrt.(sum(abs2, a.X .- b.X; dims = 1))))
+    s = Array(vec(max.(sqrt.(sum(abs2, a.X; dims = 1)), sqrt.(sum(abs2, b.X; dims = 1)))))
+    return maximum(i -> _ratio(d[i], s[i], atol, rtol), eachindex(d); init = 0.0)
+end
+function block_relative_residual(a::BeliefBlock, b::BeliefBlock, atol, rtol)
+    nreplicas(a) == nreplicas(b) || return Inf
+    return maximum(i -> relative_residual(replica(a, i), replica(b, i), atol, rtol), 1:nreplicas(a); init = 0.0)
+end
+
+# The residual a plate sweep reports for one block (`_residual` in messages.jl).
+function _block_residual(a, b)
+    t = _RELATIVE_TOL[]
+    return t === nothing ? block_distance(a, b) : block_relative_residual(a, b, t[1], t[2])
 end
 
 # Whether every column is uninformative (`true`), none is (`false`), or some are (`missing`).
@@ -462,3 +504,15 @@ end
 
 # The block rows of a graph: one per template edge of each plate, the edges in replica order.
 _block_rows(g) = Vector{Int}[collect(pl.edges[k, :]) for pl in g.plates for k in axes(pl.edges, 1)]
+
+Adapt.@adapt_structure PointBlock
+Adapt.@adapt_structure MixtureBlock
+Adapt.adapt_structure(to, b::CategoricalBlock) = CategoricalBlock(Adapt.adapt(to, b.logp), b.labels)
+Adapt.adapt_structure(to, b::VectorBlock) = VectorBlock(map(x -> Adapt.adapt(to, x), b.beliefs))
+Adapt.adapt_structure(to, m::EdgeMessages) = EdgeMessages(
+    map(x -> Adapt.adapt(to, x), m.msgs), m.row, m.col, m.rows, map(x -> Adapt.adapt(to, x), m.blocks))
+
+Adapt.adapt_structure(to, b::GaussianBlock) = GaussianBlock(Adapt.adapt(to, b.η),
+    b.Λ isa AbstractMatrix ? Adapt.adapt(to, b.Λ) : map(x -> Adapt.adapt(to, x), b.Λ), b.improper)
+Adapt.adapt_structure(to, b::ComponentMixtureBlock) = ComponentMixtureBlock(
+    Adapt.adapt(to, b.η), map(x -> Adapt.adapt(to, x), b.Λs), Adapt.adapt(to, b.logw), b.improper)

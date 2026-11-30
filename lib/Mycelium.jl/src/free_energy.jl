@@ -81,22 +81,25 @@ entropy of a point mass is ``-\\infty``, but the *correction term* it contribute
 because a clamped variable carries no free bits — this is the convention BP uses for
 observed nodes). Anything else throws rather than guess.
 """
-variable_entropy(::LenticulumCore.DiracBelief) = 0.0
-variable_entropy(::LenticulumCore.TrivialBelief) = 0.0
-variable_entropy(b::LenticulumCore.CategoricalBelief) =
-    -sum(l == -Inf ? 0.0 : exp(l) * l for l in b.logp)   # Shannon entropy, 0 log 0 = 0
+# `false` is Julia's strong additive zero: `false + x === x` for every number type, so an entropy
+# that is identically zero does not widen a Float32 or dual total (P8).
+variable_entropy(::LenticulumCore.DiracBelief) = false
+variable_entropy(::LenticulumCore.TrivialBelief) = false
+variable_entropy(b::LenticulumCore.CategoricalBelief) =                  # Shannon entropy, 0 log 0 = 0
+    _device_leaf(b.logp) === nothing ? -sum(l == -Inf ? zero(l) : exp(l) * l for l in b.logp) :
+    -sum(l -> l == -Inf ? zero(l) : exp(l) * l, b.logp)   # a reduction on the device (LP-092)
 function variable_entropy(m::LenticulumCore.MixtureBelief{<:LenticulumCore.CategoricalBelief})
     # Exact Shannon entropy of the marginalized categorical distribution
-    isempty(m.components) && return 0.0
+    isempty(m.components) && return false
     c1 = first(m.components)
     n = length(c1.logp)
     w = LenticulumCore.mixture_weights(m)
-    p = zeros(Float64, n)
+    p = zeros(float(promote_type(eltype(w), map(c -> eltype(c.logp), m.components)...)), n)
     for (wk, ck) in zip(w, m.components)
         _same_support(c1, ck) || throw(ArgumentError("mixture components must share support"))
         p .+= wk .* LenticulumCore.probabilities(ck)
     end
-    return -sum(pk <= 0 ? 0.0 : pk * log(pk) for pk in p)
+    return -sum(pk <= 0 ? zero(pk) : pk * log(pk) for pk in p)
 end
 variable_entropy(b) = throw(ArgumentError(
     "no `variable_entropy` for $(typeof(b)). The Bethe counting correction needs the \
@@ -138,12 +141,16 @@ function _factor_terms(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps
     # reads the original tree, so for a key that may be shared (`params` other than the factor's
     # name) the last factor writes, changed or not, as before. The trees are read by position
     # (`passing.md`, "The trees by position").
-    psi, sti = _indexed(ps), _indexed(st)
-    results = map(_factor_nodes(g)) do f
-        psf = _factor_parameters(f, _subtree(psi, f.params))
-        stf0 = _stored(sti, f.params); stf = something(stf0, NamedTuple())
-        Ff, stnew = f.rule isa MeanField ? mean_field_energy(f.factor, marginals_into(s, g, f.id), psf, stf) :
-                    local_free_energy(f.factor, messages_into(s, g, f.id), psf, stf)
+    # `ps` is read once for all nodes (`_subtrees`), so that Zygote's backward pass stays linear (I16).
+    nodes = _factor_nodes(g)
+    # So are the state (`_states`; one field per stateful node was quadratic, review of I16, Codex
+    # finding 3) and the store (`_local_stores`).
+    locals = _local_stores(s, _node_reads(g, nodes))
+    results = map(nodes, _subtrees(ps, nodes), _states(st, nodes), locals) do f, pst, stf0, sl
+        psf = _factor_parameters(f, pst)
+        stf = something(stf0, NamedTuple())
+        Ff, stnew = f.rule isa MeanField ? mean_field_energy(f.factor, marginals_into(sl, g, f.id), psf, stf) :
+                    local_free_energy(f.factor, messages_into(sl, g, f.id), psf, stf)
         (Ff, stnew, stf0)
     end
     return map(first, results), _written_states(g, st, results)
@@ -295,7 +302,7 @@ function _factor_terms_rows(s, g, @nospecialize(ps), @nospecialize(st), rows; sc
     ps, st = _indexed(ps), _statebuffer(st)      # mutates, like the rest of this path: not for Zygote
     results = scalar ? nothing : Vector{Any}(nothing, nfactors(g))
     covered = falses(nfactors(g))
-    total = 0.0
+    total = false                                 # the strong zero: the sum keeps the terms' type (P8)
     for row in rows
         msgs = _row_messages(s, row)
         msgs === nothing && continue
@@ -366,7 +373,7 @@ _row_scalar(factors::AbstractVector, E::AbstractVector) =
 # variables it covered; a row with a pinned variable, a partly filled row, or edges outside
 # block rows is left to the per-variable path.
 function _variable_terms_rows(s, g)
-    total, done = 0.0, falses(nvariables(g))
+    total, done = false, falses(nvariables(g))
     _has_rows(s, g) || return total, done
     bp = BitVector([_cavity_rule(f.rule) for f in g.factors])
     for pl in g.plates
@@ -398,26 +405,28 @@ function _variable_row_term(s, g::FactorGraph, idx::EdgeMessages, bp::BitVector,
         end
     end
     c = counting_number(g, first(vids))
-    c == 0 && return 0.0
-    acc = TrivialBlock(length(vids))
+    c == 0 && return false
+    acc, nhard = TrivialBlock(length(vids)), 0
     for r in rows
         b = _row_block(idx, r)
         b === nothing && continue
         b === missing && return nothing
+        # two rows with exact directions need the overlap term (I26): the per-variable path
+        b isa VectorBlock && any(x -> _hard_basis(x) !== nothing, b.beliefs) && (nhard += 1) >= 2 && return nothing
         acc = combine_blocks(acc, b)
     end
     return c * sum(-, _block_entropies(acc))
 end
 
 # The entropy of each column, `variable_entropy` of its belief; one evaluation for a shared precision.
-_block_entropies(b::PointBlock) = zeros(nreplicas(b))
-_block_entropies(b::TrivialBlock) = zeros(nreplicas(b))
+_block_entropies(b::PointBlock) = falses(nreplicas(b))
+_block_entropies(b::TrivialBlock) = falses(nreplicas(b))
 function _block_entropies(b::GaussianBlock)
     _shared(b) && all(==(b.improper[1]), b.improper) && return fill(variable_entropy(replica(b, 1)), nreplicas(b))
     return [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 end
 _block_entropies(b::CategoricalBlock) =
-    [-sum(k -> b.logp[k, i] == -Inf ? 0.0 : exp(b.logp[k, i]) * b.logp[k, i], axes(b.logp, 1)) for i in axes(b.logp, 2)]
+    [-sum(k -> b.logp[k, i] == -Inf ? zero(b.logp[k, i]) : exp(b.logp[k, i]) * b.logp[k, i], axes(b.logp, 1)) for i in axes(b.logp, 2)]
 _block_entropies(b::BeliefBlock) = [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 
 # The gradient's scalar for a plate row on batched beliefs: the replicas' scalarised free energies.
@@ -464,6 +473,85 @@ function marginals_into(s::AbstractMessageStore, g::FactorGraph, fid::Int)
     return NamedTuple{chans}(Tuple(marginal(s, g, g.edges[ei].variable) for ei in g.edges_of_factor[fid]))
 end
 
+# --- The store read once per node (I16; `passing.md`, "The backward pass by key") ---------------
+#
+# Under Zygote, a read of one message from the store gives a cotangent as long as the store, and
+# the reads of all nodes are added up: O(nodes × edges). The free energy therefore reads the store
+# once, into a small store per node holding only the messages that node reads (`_local_stores`),
+# and each node's term is computed from its own; the `rrule` (`MyceliumChainRulesCoreExt`) writes
+# the nodes' cotangents back into one cotangent of the store, O(edges). The per-node code
+# (`messages_into`, `marginals_into`, `marginal`, `_hard_overlap`) is the same code on either store.
+
+# Some messages of one direction, `msgs[j]` the message of edge `edges[j]` (or `nothing`).
+struct _EdgeSlice{V<:AbstractVector}
+    edges::Vector{Int}
+    msgs::V
+end
+Base.getindex(sl::_EdgeSlice, ei::Int) = sl.msgs[_slice_slot(sl.edges, ei)]
+_isset(sl::_EdgeSlice, ei::Int) = sl[ei] !== nothing
+function _slice_slot(edges::Vector{Int}, ei::Int)
+    j = findfirst(==(ei), edges)
+    j === nothing && throw(ArgumentError("edge $ei is not in this node's local store"))
+    return j
+end
+
+# The messages one node reads, and the pins of its variables (`pins[k]` that of `vids[k]`, or `nothing`).
+struct _LocalStore{A<:_EdgeSlice,B<:_EdgeSlice,P<:AbstractVector} <: AbstractMessageStore
+    to_variable::A
+    to_factor::B
+    vids::Vector{Int}
+    pins::P
+end
+_pin(s::_LocalStore, vid::Int) = (k = isempty(s.pins) ? 0 : _slot_of(s.vids, vid); k == 0 ? nothing : s.pins[k])
+_slot_of(v::Vector{Int}, x::Int) = something(findfirst(==(x), v), 0)
+
+# What each node reads: (edges read to the factor, edges read to the variable, variables whose pin is
+# read). A belief-propagation node reads its incoming messages; a mean-field node the marginals of
+# its variables; a variable its marginal and its incoming messages.
+function _factor_reads(g, f)
+    f.rule isa MeanField || return (g.edges_of_factor[f.id], Int[], Int[])
+    vids = unique!([g.edges[ei].variable for ei in g.edges_of_factor[f.id]])
+    return (Int[], reduce(vcat, (g.edges_of_variable[v] for v in vids); init = Int[]), vids)
+end
+# A variable of degree 1 counts 0 and reads nothing (`_variable_term`).
+_variable_reads(g, v) = counting_number(g, v.id) == 0 ? (Int[], Int[], Int[]) : (Int[], g.edges_of_variable[v.id], [v.id])
+_node_reads(g, nodes) = [_factor_reads(g, f) for f in nodes]
+_variable_reads_of(g, vs) = [_variable_reads(g, v) for v in vs]
+_remaining_variables(g, done) = [v for v in g.variables if !done[v.id]]
+
+# One local store per read, `reads[j] = (to_factor edges, to_variable edges, vids)`. The messages go
+# through `_local_messages`, whose `rrule` scatters their cotangents back; the pins are read here, by
+# code Zygote differentiates itself: it keeps a `Dict`'s cotangent in its own context, out of reach of
+# an `rrule` (a pin set inside AD lost its gradient otherwise; review of I16, Codex finding 1).
+_local_stores(s::AbstractMessageStore, reads) =
+    map((m, p, r) -> _LocalStore(m[1], m[2], r[3], p), _local_messages(s, reads), _local_pins(s, reads), reads)
+_local_messages(s::MessageStore, reads) = _message_slices(s, reads)
+_message_slices(s, reads) =
+    Any[(_EdgeSlice(tv, Any[s.to_variable[e] for e in tv]), _EdgeSlice(tf, Any[s.to_factor[e] for e in tf]))
+        for (tf, tv, _) in reads]
+# Where no rule applies (another store here, a tree other than a `NamedTuple` in `_subtrees` and
+# `_states`), Zygote differentiates the code itself, which it can through `map` but not through a typed
+# comprehension (it writes). The typed forms are kept where a rule applies: `map` gives vectors of
+# varying element types, and the free energy without AD took 1.8 times as long.
+_local_messages(s::AbstractMessageStore, reads) =
+    map(r -> (_EdgeSlice(r[2], map(e -> s.to_variable[e], r[2])), _EdgeSlice(r[1], map(e -> s.to_factor[e], r[1]))), reads)
+# `map`: a typed comprehension writes, which Zygote refuses. A store without pins (the usual case) gives
+# every node the same empty vector, which `_pin` reads as no pin.
+_local_pins(s::AbstractMessageStore, reads) = _has_pins(s) ? map(r -> map(v -> _pin(s, v), r[3]), reads) : _no_pins(reads)
+_has_pins(s::MessageStore) = !isempty(s.pins)
+_has_pins(s::AbstractMessageStore) = true
+_no_pins(reads) = (none = Any[]; Any[none for _ in reads])
+
+# `acc + terms[1] + terms[2] + …` from the left, as the loops it replaces added them (`sum` is
+# pairwise and changed Float32 values; review of I16, Codex finding 2). Its `rrule` hands each term
+# the cotangent of the sum: a loop that indexes `terms` gave a cotangent as long as `terms` per index.
+function _sum_onto(acc, terms)
+    for t in terms
+        acc += t
+    end
+    return acc
+end
+
 """
     variable_free_energy(belief) -> Real
 
@@ -476,7 +564,10 @@ The Bethe free energy is ``F_\\beta = \\sum_\\alpha c_\\alpha F_\\alpha`` over f
 subtracted ``d_v`` times. (The sign matters only once a belief has non-zero entropy; see
 `free_energy.md` §6.)
 """
-variable_free_energy(b) = -variable_entropy(b)
+variable_free_energy(b) = _negate(variable_entropy(b))
+# `-false` is the Int 0, which would lose the strong zero of a point's entropy (P8, P30)
+_negate(h) = -h
+_negate(h::Bool) = h ? -1 : false
 
 """
     variable_corrections(store, g) -> GradedEnergy
@@ -494,7 +585,73 @@ end
 # marginal may be one with no entropy in closed form, such as a Gaussian mixture.
 function _variable_term(s, g, vid)
     c = counting_number(g, vid)
-    return c == 0 ? 0.0 : c * variable_free_energy(marginal(s, g, vid))
+    c == 0 && return false
+    h = variable_free_energy(marginal(s, g, vid))
+    t = h === false ? false : c * h   # an Int count times a strong zero is an Int 0 (P30)
+    _pin(s, vid) === nothing || return t
+    o = _hard_overlap(s, g, vid)
+    return o === false ? t : t + o
+end
+
+# I26: the finite part of the Bethe free energy where exact messages meet. Every term of the
+# graph measures entropy relative to Lebesgue measure on its own support (`variable_entropy` is
+# `support_entropy`; a factor substitutes its cavity's hard directions out). That is the
+# ε → 0 limit of the graph with noise ε on its exact relations only if the dropped divergent
+# parts cancel, and at a variable where p ≥ 2 messages are hard (orthonormal bases Bᵢ of their
+# hard directions) they leave
+#
+#     −½ [ (p − 1) log det G − Σᵢ log det G₋ᵢ ],     G = BᵀB,  B = [B₁ … B_p],
+#
+# G₋ᵢ the Gram matrix without Bᵢ (for two scalar projections at an angle θ: −log sin θ). Points
+# are clamps, not limits, and carry no divergent part: they are not counted. Only the messages
+# of belief-propagation nodes, the nodes the counting numbers count. `false` when p < 2.
+# Derivation: `free_energy.md`, "Exact messages that meet at a variable".
+function _hard_overlap(s, g, vid)
+    Bs = ()
+    for ei in g.edges_of_variable[vid]
+        _cavity_rule(factornode(g, g.edges[ei].factor).rule) || continue
+        m = s.to_variable[ei]
+        m === nothing && continue
+        B = _hard_basis(m.belief)
+        B === nothing && continue
+        Bs = (Bs..., g.edges[ei].detach ? LenticulumCore.stop_gradient(B) : B)
+    end
+    length(Bs) < 2 && return false
+    return _overlap_of_bases(Bs, g.variables[vid].name)
+end
+
+# A function of its own: `Bs` is rebound in the loop above, and a closure over it there is boxed,
+# which Zygote cannot accumulate a cotangent for (review of I26, Codex finding 3).
+function _overlap_of_bases(Bs::Tuple, name)
+    p = length(Bs)
+    G = _gram_logdet(reduce(hcat, Bs), name)
+    Gi = sum(i -> _gram_logdet(reduce(hcat, Bs[[j for j in 1:p if j != i]]), name), 1:p)
+    return -((p - 1) * G - Gi) / 2
+end
+
+_hard_basis(b) = nothing
+function _hard_basis(b::LenticulumCore.ExtendedGaussian)
+    H = LenticulumCore.hard_directions(b)
+    return size(H, 2) == 0 ? nothing : H
+end
+
+# log det BᵀB = 2 Σ log σᵢ(B) for B with orthonormal blocks, from the singular values of B rather
+# than the eigenvalues of BᵀB, which square them: two independent directions at an angle t have
+# σ_min ≈ t/√2, and BᵀB's eigenvalue t²/2 fell below the rank tolerance at t = 1e-7 (review of I26,
+# Codex finding 1). Singular, two messages exact along a common direction, the free energy is
+# infinite (δ(0)). B may carry derivatives (P4): the SVD is of the values, and full column rank, an
+# open condition, moves Σ log σᵢ by tr(B⁺Δ), Δ the tangent of B (as `HardConstraintFactor`'s
+# ½ log det(G̃G̃ᵀ)).
+function _gram_logdet(B, name)
+    U0, S0, V0, _ = LenticulumCore._value_svd(B)
+    w = size(B, 2)
+    tol = maximum(size(B)) * eps(float(eltype(S0))) * LenticulumCore._scale(S0)
+    (length(S0) == w && minimum(S0) > tol) || throw(ArgumentError(
+        "variable $name: its incoming messages are exact along a common direction (the smallest \
+         singular value of their stacked hard directions is $(length(S0) == w ? minimum(S0) : 0)); \
+         the free energy is infinite"))
+    Bp = V0 * (U0[:, 1:w]' ./ S0)                            # B⁺ at the value
+    return 2 * (LenticulumCore._logsum(S0) + sum(Bp' .* LenticulumCore._tangent(B)))
 end
 
 """
@@ -578,12 +735,13 @@ Uses [`factor_free_energies`](@ref), including its cavity edge-direction check.
 """
 function LenticulumCore.scalar_free_energy(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
     rows = _energy_rows(s, g)
-    total = 0.0
+    total = false                                 # the strong zero: the sum keeps the terms' type (P8)
     if isempty(rows)
         F, st = _factor_terms(s, g, ps, st)
-        for (f, Ff) in zip(g.factors, F)
-            total += LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff)
-        end
+        # `map` and `_sum_onto`, not a loop indexing `F`: under Zygote each index gave a cotangent as
+        # long as `F` (I16).
+        total = _sum_onto(total, map((f, Ff) -> LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff),
+                                     _factor_nodes(g), F))
     else
         _check_energy_edges(g)
         _check_tied_state(g, st)
@@ -591,11 +749,10 @@ function LenticulumCore.scalar_free_energy(s::MessageStore, g::FactorGraph, @nos
     end
     vtotal, done = _variable_terms_rows(s, g)
     total += vtotal
-    for v in g.variables
-        done[v.id] && continue
-        total += _variable_term(s, g, v.id)
-    end
-    return total, st
+    # Each variable reads its own local store, and the terms are summed by `map` (I16).
+    vs = _remaining_variables(g, done)
+    total = _sum_onto(total, map((v, sl) -> _variable_term(sl, g, v.id), vs, _local_stores(s, _variable_reads_of(g, vs))))
+    return float(total), st                       # a graph of exact zeros only gives 0.0, not `false`
 end
 
 # --- Checks shared with the gradient drivers (`MyceliumLearning`) ------------------------

@@ -415,10 +415,9 @@ $10^{-4}$, with Gaussian messages).
 
 - **ForwardDiff.** The joint (`_cluster_joint`, `_enumerate_assignments`, `_log_integrals`,
   `_belief_parts`, `_continuous_parts`) is generic in its number type: `_ClusterJoint{T}` with `T`
-  the promotion of `Float64`, the forms' and the incoming messages' number types
+  the floating promotion of the forms' and the incoming messages' number types
   (`_joint_numtype`). The Cholesky factorisations are LinearAlgebra's generic ones. The stacked
-  joint of a plate (`cluster_batch.jl`) stays in `Float64`: parameters of another number type
-  (`_plain(ps)` false) go replica by replica.
+  joint of a plate (`cluster_batch.jl`) accepts plain floating types; duals go replica by replica.
 - **Zygote.** The joint is built by enumeration with `push!` and in-place writes. Instead of
   rewriting it without mutation, `_cluster_local_energy` (which `local_free_energy` of a
   `ClusterFactor` and of a `RegimeFactor` call) has an rrule in `ext/MyceliumForwardDiffExt.jl`
@@ -542,3 +541,115 @@ cluster nodes with an observed switch that differs between replicas"): a batched
 54.76 against the exact 71.59, and the statistics' masses [6, 0] against [3, 3]. The observed state
 is now part of the shape, so such replicas go replica by replica. The defect dates from the batched
 path (2026-11-04); the examples observe no discrete variable, so their results are unaffected.
+
+## Element type
+
+P32 selects a joint's floating type by promoting its forms and incoming messages, starting
+from the neutral type `Bool`, then taking `typeof(float(zero(T)))` (also valid for ForwardDiff
+duals). No data or parameters are narrowed. Integer-only and empty inputs retain the Float64
+fallback. Prior and table forms allocate their empty buffers and constants in their inputs'
+types. Standalone tables select neutral-message constants from the promotion of the table
+and all incoming messages before doing arithmetic, without converting the table. This keeps
+an integer table with Float32 categorical inputs in Float32, even with an earlier missing
+channel; integer-only inputs still float to Float64. An all-impossible table slice returns its typed negative-infinite maximum from
+`_lse`, so other possible states do not acquire Float64 weights. Normalisers use `LenticulumCore._log2π(T)`; entropy floors use the primal floating type
+and exact energy zeros are `false`. Moment and residual buffers follow their inputs.
+
+`test/element_type.jl` checks paired Float32/Float64 clusters against discrete enumeration,
+mixed incoming precision, dual joints and messages, marginals and energies.
+P33 extends the shared stacked path in `cluster_batch.jl` to a plain floating type
+`T <: AbstractFloat`. Every replica must have the same promoted joint type as well as
+matching factors and input shape. For vector inputs every replica is checked; for block inputs
+(a plate sweep) only the first column, since `_block_batchable` admits only blocks (one array per
+variable, so one element type for all columns). ForwardDiff duals
+and replicas with different joint types use the per-replica path. `FrozenClusterBeliefs{T}`
+holds typed probabilities, moments, covariances, entropies and point matrices; work buffers
+and normalising constants follow the joint or the arithmetic that reads the forms.
+Block points retain their floating input type before stacking; eligibility includes their
+type, so a wider observation widens the joint rather than being narrowed.
+
+`test/element_type.jl`, "P33 cluster plate element types", compares a plate with observed
+points and a discrete switch against per-replica calculations and explicit enumeration,
+and compares the stacked Zygote parameter gradient with ForwardDiff and Float64.
+This does not add differentiation through incoming messages or device batching; the
+existing storage/shape restrictions still apply. It does not change the flat thresholds.
+
+**Float32 plates, measured** (2026-11-19, `bench/float32_cluster_plates.jl`, one machine, 8 threads,
+Julia 1.13.1; logs `~/.cache/lenticulum/p33-bench/run1.log` and `run2.log`, the table from `run2`).
+`fit_em`, 10 iterations at `tol = 0`, best of three, on two regime plates: `reg1`, the mixture of two
+scalar regressions of `regime_plate_profile.jl` (one-factor clusters), and `reg3`, the plate of
+`p31_element_type.jl` (z ∈ R³, x ∈ R² with a prior, three regimes, a two-factor cluster). "Per replica"
+forces `_cluster_batchable` to `false`, which is the path a Float32 plate took before P33.
+
+| plate | $N$ | stacked F64 | stacked F32 | per replica F64 | per replica F32 (before P33) | allocated, stacked F64 / F32 |
+|---|---|---|---|---|---|---|
+| reg1 | 300 | 0.053 s | 0.054 s | 0.78 s | 0.77 s | 50.8 / 45.4 MiB |
+| reg1 | 3000 | 0.482 s | 0.488 s | 9.33 s | 9.21 s | 480 / 426 MiB |
+| reg3 | 300 | 0.036 s | 0.036 s | 0.90 s | 0.89 s | 44.7 / 34.7 MiB |
+| reg3 | 3000 | 0.321 s | 0.300 s | 10.1 s | 9.78 s | 416 / 320 MiB |
+
+So P33 makes a Float32 plate 14–33 times faster than before (it now takes the stacked path), and
+Float32 is as fast as Float64 on either path (ratios 0.94–1.01), with 11–23 % less allocated on the
+stacked path. Float32 does not pay off in speed here; an expectation, not measured: with joints of
+dimension 2–5 the time goes to per-call work and small allocations, not to arithmetic whose cost
+falls with the width. The final free energies agree: Float32 against Float64 on the stacked path to
+2e-8–5e-7 relative; per replica against stacked bit for bit or to 5e-11 in Float64, and to
+7e-7 relative in Float32 (rounding of a different order of operations). The per-replica Float64 time
+of reg3 at 3000 varied between runs (12.6 s in `run1`, 10.1 s in `run2`); the stacked times agreed to
+7 %.
+
+The `reg1` plate passes `noise = T(0.1)` to `RegimeFactor`: before P34, with the default
+`noise = 0.1` the fixed output coefficient (`output = :y`, `output_coeff = I`) was built as a
+Float64 array, so the whole Float32 plate was computed and returned its free energy in Float64,
+although with `learn_noise = true` the noise is the Float32 parameter `L`. P34 stores `I` as Booleans
+and converts it to the parameters' type at use (Lenticulum `constraint.md`, "The fixed output
+coefficient"). Measured after P34 (2026-11-19, stacked path only, same machine and settings, log
+`~/.cache/lenticulum/p34-bench/run1.log`): `reg1d`, the plate with the default noise, is Float32 end
+to end and gives the free energy of `reg1` bit for bit (253.38934f0 at 300, 2603.6838f0 at 3000);
+`reg1w`, which passes the Float64 identity the constructor stored before P34, still returns Float64.
+Widening costs no time here (Float32 against widened: 0.054 s against 0.055 s at 300, 0.498 s
+against 0.488 s at 3000), only memory: 45.4 against 50.8 MiB and 426 against 479 MiB. In Float64 the
+three plates give the same free energy bit for bit.
+
+**Thresholds** (review of P32, [[LP-061 Findings of the review of P32]]). Codex's version kept the
+Float64 values of the flat and range tolerances (`_FLAT_RTOL = 1e-10`, `sqrt(eps())`). In Float32 a
+singular joint keeps rounding eigenvalues of a few `eps(Float32)·λmax` (5e-7·λmax in the review's
+rank-2 regime joint), so the flat direction was missed: the message to the switch was off by 2e-2,
+a tilt along the null space was accepted, and a flat graph was refused as divergent. The thresholds
+now follow the precision of the joint's numbers (`_primal_eps(T)`, a dual's value type):
+`_flat_rtol(T) = 1e-10·(eps(T)/eps(Float64))^(5/8)`, exactly `1e-10` for Float64 (Float64 results
+unchanged bit for bit) and ≈ 2.9e-5 for Float32; the indefinite and range tests use `sqrt(eps(T))`.
+The power 5/8 is a choice (1e-10 ≈ eps(Float64)^(5/8)), not derived. Consequence: in Float32 a joint
+direction whose eigenvalue is below ≈ 2.9e-5 of the largest is flat. A Float32 cluster of a variable
+with prior variances 1 and 1e-6 (condition ≈ 1e6, about 8·eps(Float32)) is refused as divergent,
+where before P32 the joint was computed in Float64 and ran
+(`~/.cache/lenticulum/p32/nearsing.jl`; variances 1 and 1e-4 give the closed form to 5e-8). Such a
+model needs Float64. Tests: `lib/Lenticulum.jl/test/cluster_flat.jl`, "Flat directions in Float32".
+Differentiation through mutated cluster messages remains outside the
+existing Zygote rule's coverage. Device coverage is limited to the existing device suite.
+
+## Device arrays (Q7)
+
+The one-factor and general cluster joint use device buffers for their continuous precision
+classes and information vectors when their inputs carry device arrays. The diffuse integral
+calls the core host spectral helper to choose range and null bases, then solves on the original
+backend. Assignment enumeration and class indices are host metadata, with reductions to read
+discrete weights and decide which states survive. The RegimeFactor fixtures exercise both the
+definite and diffuse branches.
+
+The diffuse joint precision accepts BigFloat matrices when a generic symmetric
+eigensolver is available. The BigFloat regime fixture in Lenticulum's
+`test/eltypes.jl` loads GenericLinearAlgebra and checks the result against Float64.
+
+## LP-094 part 2 (2026-11-27, element types from the review of Q19)
+
+**Finding 2.** `_flat_factor`'s widened `Union{BlasFloat,BigFloat}` signature skipped the
+`ArgumentError` fallback, so a BigFloat joint precision without GenericLinearAlgebra surfaced a
+bare `MethodError` from `eigen!`. The widened method now checks
+`hasmethod(LinearAlgebra.eigen!, Tuple{Symmetric{T,Matrix{T}}})` for a non-BLAS `T` first and
+throws the fallback's error extended by "load GenericLinearAlgebra.jl for BigFloat". Test:
+`lib/Lenticulum.jl/test/lp094.jl`, finding 2.
+
+## Q20 device message paths
+
+The single-node joint reads discrete support and component selection from bulk copies of the small vectors it enumerates. Continuous arrays and the stored posterior retain the joint storage. See `cluster_batch.md` for the stacked path.

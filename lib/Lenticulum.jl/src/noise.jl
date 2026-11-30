@@ -11,13 +11,16 @@ to density in precision coordinates. Requires `df > dimension - 1`.
 struct WishartPrecisionPrior{T,M}
     df::T
     scale::M
+    WishartPrecisionPrior(::Val{:checked}, df::T, scale::M) where {T,M} = new{T,M}(df, scale)
     function WishartPrecisionPrior(df::Real, scale::AbstractMatrix)
         V = Matrix(float.(scale))
         d = size(V, 1)
         size(V, 2) == d && issymmetric(V) && isposdef(Symmetric(V)) ||
             throw(ArgumentError("Wishart scale must be symmetric positive definite"))
         isfinite(df) && df > d - 1 || throw(ArgumentError("Wishart df must exceed dimension - 1"))
-        new{typeof(float(df)),typeof(V)}(float(df), V)
+        # an Int df takes the scale's float type, so it does not widen a Float32 prior (P30 review)
+        dfv = df isa Integer ? convert(eltype(V), df) : float(df)
+        new{typeof(dfv),typeof(V)}(dfv, V)
     end
 end
 
@@ -55,7 +58,7 @@ function _noise_learning(Q, mode, prior, floor)
     isfinite(floor) && floor > 0 || throw(ArgumentError("eigenvalue_floor must be finite and positive"))
     diagonal = mode === :diagonal
     d = size(Q, 1)
-    diagonal && !isdiag(Q) && throw(ArgumentError("diagonal learning requires a diagonal initial covariance"))
+    diagonal && !_host_spectral(isdiag, Q) && throw(ArgumentError("diagonal learning requires a diagonal initial covariance"))
     if prior isa WishartPrecisionPrior
         size(prior.scale) == size(Q) || throw(DimensionMismatch("Wishart scale and covariance"))
         diagonal && throw(ArgumentError("use LogNormalVariancePrior for diagonal noise"))
@@ -67,7 +70,7 @@ function _noise_learning(Q, mode, prior, floor)
     elseif prior !== nothing
         throw(ArgumentError("noise_prior must be WishartPrecisionPrior or LogNormalVariancePrior"))
     end
-    prior === nothing && eigmin(Symmetric(Q)) < floor &&
+    prior === nothing && _host_spectral(eigmin, Symmetric(Q)) < floor &&
         throw(ArgumentError("initial covariance must respect eigenvalue_floor"))
     return NoiseLearning(diagonal, prior, float(floor))
 end
@@ -75,12 +78,17 @@ end
 _noise_parameters(::Nothing, Q) = (;)
 function _noise_parameters(c::NoiseLearning, Q)
     if c.diagonal
-        return (noise = (log_precision = -log.(diag(Q)),),)
+        return (noise = (log_precision = -log.(_device_diag(Q)),),)
     end
-    L = cholesky(Symmetric(inv(Symmetric(Q)))).L
+    C = _symmetric_cholesky(_symmetric_inv(Q))
+    L = C.L
     d = size(Q, 1)
-    return (noise = (log_diagonal = log.(diag(L)),
-                     lower = [L[i, j] for j in 1:d for i in (j + 1):d]),)
+    if _device_leaf(Q) === nothing
+        return (noise = (log_diagonal = log.(diag(L)),
+                         lower = [L[i, j] for j in 1:d for i in (j + 1):d]),)
+    end
+    indices = [(j-1)*d+i for j in 1:d for i in (j+1):d]
+    return (noise = (log_diagonal = log.(_device_diag(L)), lower = vec(L)[indices]),)
 end
 _noise_parameterlength(::Nothing, d) = 0
 _noise_parameterlength(c::NoiseLearning, d) = c.diagonal ? d : d * (d + 1) ÷ 2
@@ -88,7 +96,7 @@ _noise_parameterlength(c::NoiseLearning, d) = c.diagonal ? d : d * (d + 1) ÷ 2
 # Spectral clipping acts on precision: covariance eigenvalues are at least floor.
 # The optional AD extensions apply its divided-difference Frechet derivative.
 function _clip_precision(P, cap)
-    E = eigen(Symmetric(P))
+    E = _eigen(Symmetric(P))
     maximum(E.values) < cap && return P
     return E.vectors * Diagonal(min.(E.values, cap)) * E.vectors'
 end
@@ -101,42 +109,64 @@ end
 
 # Fixed-noise callers keep their original normaliser calculation; the second
 # component is an unused placeholder on this branch.
-_noise_metrics(::Nothing, Q, ps) = (inv(Symmetric(Q)), zero(eltype(Q)))
+_noise_metrics(::Nothing, Q, ps) = (_symmetric_inv(Q), zero(eltype(Q)))
 function _noise_metrics(c::NoiseLearning, Q, ps)
     p = ps.noise
+    T = _compute_eltype(eltype(Q), Q, p)
+    V = typeof(LenticulumCore.stop_gradient(zero(T)))
+    floor = V(LenticulumCore.stop_gradient(c.floor))
     if c.diagonal
-        logs = c.prior === nothing ? min.(p.log_precision, -log(c.floor)) : p.log_precision
+        raw = _at_eltype(T, p.log_precision)
+        logs = c.prior === nothing ? min.(raw, -log(floor)) : raw
         return Diagonal(exp.(logs)), -sum(logs)
     end
-    d = length(p.log_diagonal)
+    log_diagonal = _at_eltype(T, p.log_diagonal)
+    lower = _at_eltype(T, p.lower)
+    d = length(log_diagonal)
     # Packed strict lower triangle, column-major. No mutation: both AD paths see it.
-    L = [i == j ? exp(p.log_diagonal[i]) : i > j ?
-         p.lower[(j - 1) * d - j * (j - 1) ÷ 2 + i - j] : zero(eltype(p.log_diagonal))
-         for i in 1:d, j in 1:d]
+    if _device_leaf(log_diagonal) === nothing
+        L = [i == j ? exp(log_diagonal[i]) : i > j ?
+             lower[(j - 1) * d - j * (j - 1) ÷ 2 + i - j] : zero(T)
+             for i in 1:d, j in 1:d]
+    else
+        L = _matrix(Diagonal(exp.(log_diagonal)))
+        indices = [(j-1)*d+i for j in 1:d for i in (j+1):d]
+        vec(L)[indices] .= lower
+    end
     raw = L * L'
     if c.prior === nothing
-        P = _clip_precision(raw, inv(c.floor))
-        return P, P === raw ? -2sum(p.log_diagonal) : -logdet(Matrix(P))
+        P = _clip_precision(raw, inv(floor))
+        return P, P === raw ? -2sum(log_diagonal) : -_symmetric_logdet(_matrix(P))
     end
-    return raw, -2sum(p.log_diagonal)
+    return raw, -2sum(log_diagonal)
 end
 
 _noise_penalty(::Nothing, P, logdetQ) = zero(logdetQ)
 function _noise_penalty(p::WishartPrecisionPrior, P, logdetQ)
-    d, ν = size(P, 1), p.df
-    loggamma_d = d * (d - 1) / 4 * log(π) +
+    T = typeof(logdetQ)
+    d, ν = size(P, 1), T(p.df)
+    scale = _on_device(_device_leaf(P), _at_eltype(T, p.scale))
+    loggamma_d = d * (d - 1) * log(oftype(ν, π)) / 4 +
                  sum(SpecialFunctions.loggamma((ν + 1 - j) / 2) for j in 1:d)
-    return (tr(p.scale \ P) + (ν - d - 1) * logdetQ + ν * d * log(2) +
-            ν * logdet(p.scale)) / 2 + loggamma_d
+    return (tr(_symmetric_solve(scale, P)) + (ν - d - 1) * logdetQ + ν * d * log(oftype(ν, 2)) +
+            ν * _symmetric_logdet(scale)) / 2 + loggamma_d
 end
 function _noise_penalty(p::LogNormalVariancePrior, P, logdetQ)
+    T = typeof(logdetQ)
+    logmean = p.logmean isa Real ? T(p.logmean) : T.(p.logmean)
+    logstd = p.logstd isa Real ? T(p.logstd) : T.(p.logstd)
     logvar = -log.(diag(P))
-    return sum(logvar .+ ((logvar .- p.logmean) ./ p.logstd).^2 ./ 2 .+
-               log.(p.logstd) .+ log(2π) / 2)
+    return sum(logvar .+ ((logvar .- logmean) ./ logstd).^2 ./ 2 .+
+               log.(logstd) .+ LenticulumCore._log2π(T) / 2)
 end
 
 struct LearnedPrecisionNorm <: LenticulumCore.AbstractPointScalarisation end
 function LenticulumCore.localise(::LearnedPrecisionNorm, f, x, a, y, ps, st)
-    P, _ = _noise_metrics(f.noise_learning, f.Q, ps)
+    P, _ = _noise_metrics(f.noise_learning, _covariance_at(f.Q, ps, x, y), ps)
     return LenticulumCore.SquaredNorm(P; check = false)
 end
+
+Adapt.@adapt_structure LogNormalVariancePrior
+Adapt.@adapt_structure NoiseLearning
+
+Adapt.adapt_structure(to, p::WishartPrecisionPrior) = WishartPrecisionPrior(Val(:checked), p.df, Adapt.adapt(to, p.scale))

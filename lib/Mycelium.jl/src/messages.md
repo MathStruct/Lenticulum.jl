@@ -269,3 +269,40 @@ that `combine(site, mix)` no longer throws keeps passing.
 `combine(DiracBelief(k), b::CategoricalBelief)` returned the point whatever `b` said. A point of
 probability zero under `b` is a contradiction (zero mass), so it now throws, as two different
 points do. Test: Mycelium `test/runtests.jl`.
+
+## Element type
+
+P32 makes mixture-product weights follow promotion of the component weights and overlaps.
+A single belief contributes the neutral exact log-weight `false`, replacing `0.0`.
+The weight buffer starts without a fixed numeric type and widens by promotion as each pair's
+overlap is read. No weights or parameters are narrowed; Float64 arithmetic order is unchanged.
+Lenticulum's `test/p31_element_type.jl` covers a Float32 switching likelihood combined with a
+Float32 Gaussian prior. This does not change sample reweighting, residual comparisons or the
+rules for disjoint supports.
+
+## Element type (P33)
+
+Sample reweighting starts unweighted log-weights with zeros of the evaluated log-density
+type. Given weights combine with those densities by Julia promotion; samples and parameters
+are not converted. Normalisation is functional so the same arithmetic is differentiable
+under Zygote and ForwardDiff. `_sample_weights` uses the floating promotion of the samples'
+numeric elements when no weights are supplied, and the given weights' floating type otherwise.
+Damping promotes those normalised weights with its coefficient; a Float64 coefficient can
+therefore widen Float32 weights. Sample distance uses a neutral zero for its point reduction.
+
+Evidence: `test/element_type.jl`, "P33 sample reweighting and damping", checks weighted and
+unweighted Float32 samples, mixed Gaussian precision, vector and matrix samples, damping,
+and matching ForwardDiff/Zygote reweighting gradients. Sample moments remain covered by
+`../../LenticulumCore.jl/test/sample_moments.jl` (GH-21). Arbitrary densities choose their own
+return type; this change does not force them into the samples' type. Other belief distances,
+residual tolerances and importance-weight warning thresholds are outside P33.
+
+## Device arrays (Q7)
+
+Adapt traverses both message directions and pinned values. The edge and replica indices stay on
+the host. Mixture products read scalar weights for their host-side component loop and place the
+normalised output weights on the same backend as the component arrays.
+
+## Q20 device message paths
+
+Mixture log density collects the scalar component evaluations and moves them to the backend of the log weights before adding and reducing. The returned log density is a scalar.
