@@ -158,27 +158,27 @@ function belief_block(bs::AbstractVector)
     all(b -> b isa LenticulumCore.TrivialBelief, bs) && return TrivialBlock(n)
     b1 = first(bs)
     if b1 isa LenticulumCore.DiracBelief && b1.value isa AbstractVector{<:Real}
-        d = length(b1.value)
-        all(b -> b isa LenticulumCore.DiracBelief && b.value isa AbstractVector{<:Real} && length(b.value) == d, bs) &&
+        point_dim = length(b1.value)
+        all(b -> b isa LenticulumCore.DiracBelief && b.value isa AbstractVector{<:Real} && length(b.value) == point_dim, bs) &&
             return PointBlock(reduce(hcat, [b.value for b in bs]))
     elseif b1 isa GaussianBelief
-        d = dimension(b1)
-        if all(b -> b isa GaussianBelief && dimension(b) == d, bs)
+        gaussian_dim = dimension(b1)
+        if all(b -> b isa GaussianBelief && dimension(b) == gaussian_dim, bs)
             η = reduce(hcat, [b.η for b in bs])
             Λ = all(b -> b.Λ === b1.Λ, bs) ? b1.Λ : [b.Λ for b in bs]
             return GaussianBlock(η, Λ, [b.improper for b in bs])
         end
     elseif b1 isa LenticulumCore.MixtureBelief && !isempty(b1.components) && first(b1.components) isa GaussianBelief
         c1 = first(b1.components)
-        K, d = length(b1.components), dimension(c1)
-        if all(b -> b isa LenticulumCore.MixtureBelief && length(b.components) == K &&
-                    all(c -> c isa GaussianBelief && c.Λ === c1.Λ && c.improper == c1.improper && dimension(c) == d, b.components), bs)
-            η = reshape(reduce(hcat, [c.η for b in bs for c in b.components]), d, K, n)
+        components, mixture_dim = length(b1.components), dimension(c1)
+        if all(b -> b isa LenticulumCore.MixtureBelief && length(b.components) == components &&
+                    all(c -> c isa GaussianBelief && c.Λ === c1.Λ && c.improper == c1.improper && dimension(c) == mixture_dim, b.components), bs)
+            η = reshape(reduce(hcat, [c.η for b in bs for c in b.components]), mixture_dim, components, n)
             return MixtureBlock(η, c1.Λ, reduce(hcat, [b.logw for b in bs]), c1.improper)
         end
     elseif b1 isa LenticulumCore.CategoricalBelief
-        K = length(b1.logp)
-        all(b -> b isa LenticulumCore.CategoricalBelief && length(b.logp) == K && isequal(b.labels, b1.labels), bs) &&
+        categories = length(b1.logp)
+        all(b -> b isa LenticulumCore.CategoricalBelief && length(b.logp) == categories && isequal(b.labels, b1.labels), bs) &&
             return CategoricalBlock(reduce(hcat, [b.logp for b in bs]), b1.labels)
     end
     return VectorBlock(Vector{Any}(bs))

@@ -139,7 +139,7 @@ local_free_energies(fs::AbstractVector{<:DataFactor}, ::NamedTuple, ps, st) = (f
 function factor_messages(fs::AbstractVector{<:DataFactor}, ::Symbol, _, ::NamedTuple, ::AbstractVector, ps, st)
     v1 = first(fs).value
     v1 isa AbstractVector{<:Real} && all(f -> f.value isa AbstractVector{<:Real} && length(f.value) == length(v1), fs) ||
-        return belief_block(Any[LenticulumCore.DiracBelief(f.value) for f in fs]), st
+        return belief_block([LenticulumCore.DiracBelief(f.value) for f in fs]), st
     return PointBlock(reduce(hcat, [f.value for f in fs])), st
 end
 

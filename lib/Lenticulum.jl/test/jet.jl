@@ -70,26 +70,19 @@ const gprior = GaussianPrior(:x, zeros(d), Matrix(1.0I, d, d))
         @test length(opt_reports(factor_message, lout, :y, nothing, (x = bx,), nothing, lops, (;))) <= 2
     end
     @testset "hard-constraint message" begin
-        # 8: the other channels are collected from a runtime `target` (`hard_constraint.jl` 126–130):
-        # generators over a `Tuple{Vararg{Symbol}}`, then `_independent_join`, `pushforward` and
-        # `preimage` called on what they collect
-        @test length(opt_reports(factor_message, hard, :y, nothing, (x = bx,), nothing, lps, (;))) <= 8
+        # The runtime target dispatches once into _hard_message (hard_constraint.jl:119).
+        @test length(opt_reports(factor_message, hard, :y, nothing, (x = bx,), nothing, lps, (;))) <= 1
     end
     @testset "plate block kernels" begin
-        # 50 on both input forms: the barrier into `_block_messages` (the other channels from a runtime
-        # `target`, the coefficients from `_merge_output`), then, inside it, the input parts' union
-        # (`_block_parts` may return `nothing`, which the check before does not narrow), the per-replica
-        # kernel's `Any[]` accumulators (`_linear_block_each`) and the fallback through the replica method
-        @test length(opt_reports(factor_messages, fs, :x, nothing, (y = gblock,), priors, lps, (;))) <= 50
-        @test length(opt_reports(factor_messages, fs, :x, nothing, (y = pblock,), priors, lps, (;))) <= 50
-        # 48: the replica method, inputs as a vector of NamedTuples: the same runtime channels and
-        # coefficients, and a `Vector{Any}` of beliefs (the store's element type)
-        @test length(opt_reports(factor_messages, fs, :x, nothing, fill((y = bx,), N), priors, lps, (;))) <= 48
-        # the prior's and the data's blocks: 16 each, all in `belief_block`, the fallback for replicas
-        # that are not tied, which builds a block from a `Vector{Any}` of messages
+        # Four reports on both inputs: _merge_output and the block barrier (constraint.jl:139,452),
+        # plus the replica fallback and its separate-message branch (constraint.jl:382,409,469).
+        @test length(opt_reports(factor_messages, fs, :x, nothing, (y = gblock,), priors, lps, (;))) <= 4
+        @test length(opt_reports(factor_messages, fs, :x, nothing, (y = pblock,), priors, lps, (;))) <= 4
+        # The runtime target at the replica barrier and the coefficient merge (constraint.jl:382,139).
+        @test length(opt_reports(factor_messages, fs, :x, nothing, fill((y = bx,), N), priors, lps, (;))) <= 2
         @test_opt target_modules = OWN factor_messages(fill(gprior, N), :x, nothing, priors, priors, (;), (;))
-        @test length(opt_reports(factor_messages, fill(gprior, N), :x, nothing, (;), priors, (;), (;))) <= 16
-        @test length(opt_reports(factor_messages, fill(DataFactor(:x, randn(rng, d)), N), :x, nothing, (;), priors, (;), (;))) <= 16
+        @test_opt target_modules = OWN factor_messages(fill(gprior, N), :x, nothing, (;), priors, (;), (;))
+        @test_opt target_modules = OWN factor_messages(fill(DataFactor(:x, randn(rng, d)), N), :x, nothing, (;), priors, (;), (;))
     end
     @testset "combine_blocks and block_distance" begin
         g2 = GaussianBlock(randn(rng, d, N), spd(rng, d), fill(false, N))
@@ -100,13 +93,11 @@ const gprior = GaussianPrior(:x, zeros(d), Matrix(1.0I, d, d))
     @testset "EM statistics" begin
         @test_opt target_modules = OWN residual_statistics(gauss, (x = bx, y = bx), gps)
         @test_opt target_modules = OWN residual_statistics(gauss, (x = bx, y = DiracBelief(randn(rng, d))), gps)
-        # The output key is determined at runtime. _reduced_relation and
-        # _reduced_residual_statistics dispatch on the erased coefficients
-        # (constraint.jl:139,723–724).
-        # Standalone Julia 1.13.1 and 1.12.7 see 3. Julia 1.13.1 with the suite imports and JET
-        # 0.12.3 also sees the properness predicate dispatch on an abstract precision
-        # (LenticulumCore/gaussian_belief.jl:144), for 4.
-        @test length(opt_reports(residual_statistics, lin, (x = bx, y = bx), lps)) <= 4
+        # The output key dispatches in _merge_output and at the statistics barrier
+        # (constraint.jl:139,767). Julia 1.13.1 with the suite imports and JET 0.12.3
+        # also sees the properness predicate on an abstract GPU precision
+        # (LenticulumCore/gaussian_belief.jl:144).
+        @test length(opt_reports(residual_statistics, lin, (x = bx, y = bx), lps)) <= 3
     end
 end
 

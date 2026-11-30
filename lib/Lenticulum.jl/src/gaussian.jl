@@ -798,7 +798,7 @@ function Mycelium.factor_messages(fs::AbstractVector{<:GaussianPrior}, target::S
     f, n = first(fs), length(fs)
     Σ = noise_covariance(f, ps)
     all(h -> h === f || (isequal(h.μ, f.μ) && isequal(noise_covariance(h, ps), Σ)), fs) ||
-        return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, Any[nothing for _ in fs], priors, ps, st))), st
+        return Mycelium.belief_block([first(Mycelium.factor_message(h, target, polarity, nothing, nothing, ps, st)) for h in fs]), st
     b = Gaussian(_prior_mean(f, Σ), Σ)
     η = similar(b.η, length(b.η), n)
     η .= b.η

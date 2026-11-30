@@ -47,10 +47,7 @@ end
             @test_opt target_modules = OWN factor_message(data, :x, nothing, nt, nothing, nt, nt)
             @test_opt target_modules = OWN factor_message(p, :x, nothing, nt, nothing, nt, nt)
             @test_opt target_modules = OWN factor_message(relay, :out, nothing, (in=b,), nothing, nt, nt)
-            # The fallback gathers replicas in Vector{Any} (factors.jl:141). In belief_block this
-            # erases data dimensions and block construction types and boxes the reassigned
-            # dimensions d and K (blocks.jl:160–182).
-            @test length(JET.get_reports((@report_opt target_modules = OWN factor_messages([data, data], :x, nothing, nt, [nothing, nothing], nt, nt)))) <= 16
+            @test_opt target_modules = OWN factor_messages([data, data], :x, nothing, nt, [nothing, nothing], nt, nt)
             @test_opt target_modules = OWN local_free_energy(data, (x=d,), nt, nt)
             @test_opt target_modules = OWN local_free_energy(p, (x=b,), nt, nt)
             @test_opt target_modules = OWN local_free_energy(relay, (in=b, out=c), nt, nt)
@@ -69,21 +66,15 @@ end
             gb = GaussianBlock(hcat(x, y), P, falses(2))
             cb = CategoricalBlock(hcat(cats[1].logp, cats[2].logp), nothing)
             pb = PointBlock(hcat(x, y))
-            # The shared block classifier captures d and K in several branches and the boxed
-            # dimension makes a comparison dynamic (blocks.jl:155–181).
-            @test length(JET.get_reports((@report_opt target_modules = OWN belief_block([b, c])))) <= 3
-            # The shared block classifier captures d and K and the categorical guard compares a
-            # boxed dimension (blocks.jl:155–181).
-            @test length(JET.get_reports((@report_opt target_modules = OWN belief_block(cats)))) <= 3
+            @test_opt target_modules = OWN belief_block([b, c])
+            @test_opt target_modules = OWN belief_block(cats)
             @test_opt target_modules = OWN replica(gb, 1)
             @test_opt target_modules = OWN replica(cb, 1)
             @test_opt target_modules = OWN replicas(pb)
             @test_opt target_modules = OWN nreplicas(gb)
-            # The per-column fallback constructs an erased belief vector and reaches the boxed
-            # dimensions and comparisons in belief_block (blocks.jl:218–221, 274–278, 155–181).
+            # The per-column fallback reaches the block classifier (blocks.jl:218–221, 274–278, 155–181).
             @test length(JET.get_reports((@report_opt target_modules = OWN combine_blocks(cb, cb)))) <= 3
-            # The per-column fallback constructs an erased belief vector and reaches the boxed
-            # dimensions and comparisons in belief_block (blocks.jl:197–199,274–278,155–181).
+            # The per-column fallback reaches the block classifier (blocks.jl:197–199, 274–278, 155–181).
             @test length(JET.get_reports((@report_opt target_modules = OWN combine_blocks(pb, pb)))) <= 3
             @test_opt target_modules = OWN block_distance(cb, cb)
             @test_opt target_modules = OWN block_distance(pb, pb)

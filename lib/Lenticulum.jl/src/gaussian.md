@@ -801,9 +801,36 @@ removed in T3 but given budgets: the linear-constraint message (2: `_merge_outpu
 into `_linear_message`, which itself has none), the hard-constraint message (8), the plate block
 kernels (50, and 48 for the replica method), the prior's and the data's blocks (16 each, in
 `belief_block`, the fallback for replicas that are not tied), and the linear constraint's EM
-statistics (3). The counts are equal on Julia 1.12.7 and 1.13.1 with JET 0.12.3 and 0.13.5. What
-removing them would take is the row Q23 of the backlog
-(`vault/Project/Feature Backlog/Backlog Q Quality and Engineering.md`).
+statistics (3 in the standalone run).
+
+Q23 measures the current entry points with the same T3 inputs. The Gaussian and point block
+entries go from 48 reports each to 4. The shared path narrows the optional parts and carries
+them as a tuple. The per-precision path collects a tuple of means and covariances, with the
+same early exits. The shared metric has one binding before the fold, and a failed
+per-precision moment computation returns `nothing` for the whole pair. The block entry
+still reports the coefficient merge, the target and
+coefficient barrier, and dispatch through the replica fallback. The replica entry itself
+goes from 46 to 2 by specializing the covariance and parts comprehensions on the target and
+using the merged coefficients in the message loop.
+
+The hard constraint's message goes from 8 reports to 1, the target barrier. It maps over the
+other channels as a tuple. The final coefficient concatenation uses the vector reduction to
+promote all columns together when their element types differ. The Gaussian prior and data
+block fallbacks keep typed belief vectors, and the block classifier uses a separate dimension
+binding in each branch. Both block entries go from 16 reports to zero.
+
+The scalar linear-constraint messages retain their two reports from the runtime output key
+and its kernel call. Linear residual statistics reduce and evaluate the relation across one
+coefficient barrier. The relation reduction folds over the channel tuple in channel order.
+The statistics kernel with concrete coefficients has no reports in the Julia 1.13.1
+standalone probe. The entry count goes from 3 to 2 in the standalone run. The
+Julia 1.13.1 suite with JET 0.12.3 goes from 4 to 3, including the properness check that JET
+reaches on an abstract GPU precision.
+
+In the Q23 runs of `bench/t3_dispatch.jl` on Julia 1.13.1, the Gaussian plate block
+at N = 64 went from 3.96–4.01 μs to 2.86–2.98 μs at d = 2 and from 8.94–8.99 μs
+to 7.67–7.87 μs at d = 8. These are ranges across three runs pinned to one CPU with
+one BLAS thread. Each run takes the minimum over 30 batches of 2,000 calls.
 
 Not checked: device arrays, Float32 and dual numbers (the analysis ran on host Float64 only); the
 switching, nonlinear, regime and cluster factors; `moment_statistics` (MyceliumLearning), whose

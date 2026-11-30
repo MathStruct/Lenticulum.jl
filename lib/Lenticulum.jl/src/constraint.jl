@@ -379,15 +379,25 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
                                   inputs::AbstractVector, priors::AbstractVector, ps, st) where {names}
     target in names || throw(ArgumentError(
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
+    return _replica_messages(fs, Val(names), Val(target), inputs, ps, st)
+end
+
+function _replica_messages(fs, names, target, inputs, ps, st)
     f = first(fs)
-    others = _other_channels(Val(names), Val(target))
+    others = _other_channels(names, target)
     covariances = [_covariance_at(h.Q, ps, inp) for (h, inp) in zip(fs, inputs)]
     Q = first(covariances)
     partss = [map(n -> (n, _split_moments(_get(inp, n), h.dims[n], eltype(Qi))), others)
               for (h, inp, Qi) in zip(fs, inputs, covariances)]
+    A = _coeffs(fs[1], ps)
+    return _replica_messages(A, f, fs, target, Q, covariances, partss, ps.c, st)
+end
+
+# Specialize the message loop on the merged coefficients and the collected parts.
+function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, offset, st) where {target}
     p1 = first(partss)
     same(a, b) = isequal(a[2][2], b[2][2]) && isequal(a[2][3], b[2][3])
-    c = _offset_at(ps.c, Q)
+    c = _offset_at(offset, Q)
     if !all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs) ||
        !all(Qi -> eltype(Qi) === eltype(Q), covariances) ||
        !all(p -> all(splat(same), zip(p, p1)), partss)
@@ -395,11 +405,12 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         for (i, p) in enumerate(partss)
             # each replica's offset in its own covariance's type: the replicas may differ in
             # element type, and rounding the offset to replica 1's type would move it (LP-094 finding 3)
-            beliefs[i], st = _linear_message(_coeffs(fs[1], ps), _offset_at(ps.c, covariances[i]), covariances[i], target, p, st)
+            Qi = covariances[i]
+            beliefs[i], st = _linear_message(A, _offset_at(offset, Qi), Qi, target, p, st)
         end
         return beliefs, st
     end
-    A, At = _coeffs(fs[1], ps), _coeffs(fs[1], ps)[target]
+    At = A[target]
     _, R, G = _accumulate(A, Q, p1)
     if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
@@ -438,36 +449,42 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     # a function barrier: the other channels (`target` is a value) and the coefficients (`output`
     # is a value) are known only at run time; the kernel below is compiled for both (T3, JET)
-    return _block_messages(fs, target, _other_channels(Val(names), Val(target)), _coeffs(first(fs), ps),
+    return _block_messages(fs, Val(names), Val(target), _coeffs(first(fs), ps),
                            polarity, inputs, priors, ps, st)
 end
-function _block_messages(fs, target, others, A, polarity, inputs, priors, ps, st)
+function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, priors, ps, st) where {target}
     f, n = first(fs), length(fs)
+    others = _other_channels(names, key)
     Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
     parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
     same = all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs)
-    if same && any(p -> p[2] === nothing, parts) && _plain_batch_arrays(A, ps.c, Q, inputs)
+    shared = !any(p -> p[2] === nothing, parts)
+    if same && !shared && _plain_batch_arrays(A, ps.c, Q, inputs)
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
         out = _linear_block_each(A, _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
         out === nothing || return out, st
     end
-    if !same || any(p -> p[2] === nothing, parts)
+    if !same || !shared
         cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
-    c = _offset_at(ps.c, Q)
+    return _shared_block_message(A, _offset_at(ps.c, Q), Q, key,
+                                 map(p -> (p[1], something(p[2])), parts), n, st)
+end
+
+function _shared_block_message(A, c, Q, ::Val{target}, parts, n, st) where {target}
     At = A[target]
-    _, R, G = _accumulate(A, Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
-    if isempty(G)
+    _, R, G = _accumulate(A, Q, map(((ch, (M, S, N)),) -> (ch, (M[:, 1], S, N)), parts))
+    K, Λ, improper = if isempty(G)
         Ri = _spd_inv(R, "Q + Σ AᵢSᵢAᵢᵀ")
-        improper = _column_deficient(At)
-        K, Λ = At' * Ri, At' * Ri * At
+        deficient = _column_deficient(At)
+        At' * Ri, At' * Ri * At, deficient
     else
         T, Li = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
         Ta = T * At
         rt = _projected_rank(Ta, Li * At)
         rt == 0 && return Mycelium.TrivialBlock(n), st
-        K, Λ, improper = Ta' * T, Ta' * Ta, rt < size(At, 2)
+        Ta' * T, Ta' * Ta, rt < size(At, 2)
     end
     # H = K(c 1ᵀ − Σₙ Aₙ Mₙ), as Kc − Σₙ (K Aₙ) Mₙ: small products first, one n-column temporary
     H = foldl((acc, (ch, (M, _, _))) -> acc .+ (K * A[ch]) * M, parts; init = _zeros_like(K, eltype(K), size(K, 1), n))
@@ -495,24 +512,31 @@ _plain_block(b) = true                    # TrivialBlock and friends: no array t
 # per-replica path). Replica i: Rᵢ = Q + Σₙ Aₙ Sₙ,ᵢ Aₙᵀ, the message N⁻¹(Aₜᵀ Rᵢ⁻¹ dᵢ, Aₜᵀ Rᵢ⁻¹ Aₜ) with
 # dᵢ = c − Σₙ Aₙ mₙ,ᵢ, as `_linear_message` without flat inputs, term for term. `nothing` otherwise.
 function _linear_block_each(A, c, Q, target, others, inputs, dims, n)
-    means, covs = Any[], Any[]
-    for ch in others
-        b = _get(inputs, ch)
-        if b isa Mycelium.PointBlock && size(b.X, 1) == dims[ch]
-            push!(means, b.X); push!(covs, nothing)
-        elseif b isa Mycelium.GaussianBlock && size(b.η, 1) == dims[ch] && !any(b.improper)
-            M, S = _block_moments_each(b, n)
-            M === nothing && return nothing
-            push!(means, M); push!(covs, S)
-        else
-            return nothing
-        end
-    end
+    parts = _linear_block_parts(others, inputs, dims, n)
+    parts === nothing && return nothing
+    means, covs = map(first, parts), map(last, parts)
     At = convert(Matrix, A[target])     # the parameter itself when it is a Matrix, so `_column_deficient` finds its memo
     improper = _column_deficient(At)
     D = c .- (isempty(others) ? _zeros_like(c, eltype(c), length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
     gauss = [(Matrix(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
     return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n, improper)
+end
+
+_linear_block_parts(::Tuple{}, inputs, dims, n) = ()
+function _linear_block_parts(others, inputs, dims, n)
+    ch = first(others)
+    b = _get(inputs, ch)
+    if b isa Mycelium.PointBlock && size(b.X, 1) == dims[ch]
+        part = (b.X, nothing)
+    elseif b isa Mycelium.GaussianBlock && size(b.η, 1) == dims[ch] && !any(b.improper)
+        part = _block_moments_each(b, n)
+        part === nothing && return nothing
+    else
+        return nothing
+    end
+    rest = _linear_block_parts(Base.tail(others), inputs, dims, n)
+    rest === nothing && return nothing
+    return (part, rest...)
 end
 
 # Means and covariances of a proper Gaussian block, one per replica; `nothing` if one is not proper.
@@ -524,7 +548,7 @@ function _block_moments_each(b, n)
     for i in 1:n
         copyto!(W, b.Λ isa AbstractMatrix ? b.Λ : b.Λ[i])
         C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(W); check = false)
-        LinearAlgebra.issuccess(C) || return nothing, nothing
+        LinearAlgebra.issuccess(C) || return nothing
         M[:, i] .= C \ view(b.η, :, i)
         S[i] = inv(C)
     end
@@ -739,8 +763,12 @@ A Gaussian-mixture message is collapsed to its moments first, as `factor_message
 so the belief is the one the outgoing messages were computed from (assumed-density filtering),
 not the exact mixture belief.
 """
-function residual_statistics(f::LinearConstraintFactor{names}, msgs, ps) where {names}
-    G, c_eff, canon = _reduced_relation(_coeffs(f, ps), ps.c, msgs, f.dims, names)
+function residual_statistics(f::LinearConstraintFactor, msgs, ps)
+    return _linear_residual_statistics(f, msgs, ps, _coeffs(f, ps))
+end
+
+function _linear_residual_statistics(f::LinearConstraintFactor{names}, msgs, ps, A) where {names}
+    G, c_eff, canon = _reduced_relation(A, ps.c, msgs, f.dims, names)
     return _reduced_residual_statistics(G, c_eff, canon, _covariance_at(f.Q, ps, msgs))
 end
 
@@ -753,21 +781,22 @@ end
 function _reduced_relation(A, c, msgs, dims, names)
     T = _compute_eltype(float(eltype(c)), A, c, msgs)
     device = _first_device((A, c, msgs))
-    c_eff = _on_device(device, _at_eltype(T, c))
-    Gs, canon = (), ()                  # tuples, rebound rather than pushed to: Zygote (P23)
-    for n in names
+    c0 = _on_device(device, _at_eltype(T, c))
+    # Fold the channel tuple in order, keeping the reduction differentiable (P23).
+    c_eff, Gs, canon = foldl(names; init = (c0, (), ())) do (c_shift, G_parts, potentials), n
         b = _collapse(_get(msgs, n))
         An = _on_device(device, _at_eltype(T, getfield(A, n)))
         if b isa LenticulumCore.DiracBelief
-            c_eff = c_eff .- An * _vec(b.value)
+            return c_shift .- An * _vec(b.value), G_parts, potentials
         elseif _is_hard(b)
             _check_dim(b, dims[n])
             x0, U, ηs, Λs = LenticulumCore._hard_reduction(b)
-            c_eff = c_eff .- An * x0
-            size(U, 2) == 0 && continue
-            Gs, canon = (Gs..., An * U), (canon..., (ηs, Λs))
+            c_next = c_shift .- An * x0
+            size(U, 2) == 0 && return c_next, G_parts, potentials
+            return c_next, (G_parts..., An * U), (potentials..., (ηs, Λs))
         else
-            Gs, canon = (Gs..., An), (canon..., _on_device(device, _canon(b, dims[n], float(promote_type(eltype(An), eltype(c_eff))))))
+            part = _on_device(device, _canon(b, dims[n], float(promote_type(eltype(An), eltype(c_shift)))))
+            return c_shift, (G_parts..., An), (potentials..., part)
         end
     end
     G = isempty(Gs) ? _zeros_like(c_eff, eltype(c_eff), length(c_eff), 0) : reduce(hcat, Gs)

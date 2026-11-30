@@ -131,10 +131,7 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN prox_jacobian(prox, x, t, λ, ps, st)
         @test_opt target_modules = OWN prox_vjp_input(prox, x, t, λ, ps, st, dx)
         @test_opt target_modules = OWN prox_vjp_params(prox, x, t, λ, ps, st, dx)
-        # The fixed-point closure captures reassigned st and u. The abstract proximal result
-        # dispatches in the free-coordinate update, residual norm and solution construction
-        # (proxdm.jl:258–276).
-        @test length(JET.get_reports((@report_opt target_modules = OWN prox_infer(prox, x, ρ, t, ps, st; λ, tol)))) <= 13
+        @test_opt target_modules = OWN prox_infer(prox, x, ρ, t, ps, st; λ, tol)
         # Float32 had 27 reports on 1.13.1 while the time grid was Float64 (Q24)
         @test_opt target_modules = OWN proxdm_sample(prox, s, x, ps, st; steps=20, rng)
         @test_opt target_modules = OWN proxdm_sample(Float32, prox, s, x, ps, st; steps=20, rng)

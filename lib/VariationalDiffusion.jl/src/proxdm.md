@@ -387,3 +387,16 @@ not in the repository).
 
 Not done: the noise `randn(rng, F, size(x))` is drawn on the host, so the sampler does not run
 on a device array; `MixtureProx` itself is host code (`Matrix`, `eigen`).
+
+## Q23 Picard closure
+
+`prox_infer` stores the last proximal iterate and predictor state in cells shared with the
+Picard residual. For dense host Float32 and Float64 iterates, the residual keeps the solver's
+iterate type. Inference can select a typed cell when the corresponding proximal result keeps
+the cell's initial type. A `Ref{Any}` preserves state or iterate values that can change type.
+The two mixture cases in `test/jet.jl` go from 13 JET reports each to zero on Julia 1.12.7 and
+1.13.1. The Float32 and Float64 query results and a predictor that changes state type matched
+the previous implementation bit for bit in the Q23 comparison. The optimisation analysis
+covered the mixture predictor on host arrays.
+The Q23 timing probe with the same cases, Julia 1.13.1 and one BLAS thread, measured a
+median of 43.08 → 39.86 μs for Float64 and 42.75 → 39.59 μs for Float32 across three runs.

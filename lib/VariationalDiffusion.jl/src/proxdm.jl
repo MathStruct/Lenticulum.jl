@@ -258,12 +258,14 @@ function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::
     hard = isinf.(ρ)
     free = .!hard
     w₀ = float.(copy(z_init)); w₀[hard] .= z₀[hard]
-    u = w₀
+    uref, stref = _prox_cells(p, w₀, t, λ, ps, st)
     ρ² = ρ[free] .^ 2
     targets = ρ² .* z₀[free]
     weights = 1 / λ .+ ρ²
     function residual(w)
-        u, st = proximal(p, w, t, λ, ps, st)
+        u, next_state = proximal(p, w, t, λ, ps, stref[])
+        uref[] = u
+        stref[] = next_state
         next = similar(w)
         next[hard] .= z₀[hard]
         next[free] .= (u[free] ./ λ .+ targets) ./ weights
@@ -272,8 +274,20 @@ function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::
     tolerance = ImplicitSolvers.Tolerance(; atol = tol, rtol = tol)
     w, report = ImplicitSolvers.solve_root(residual, w₀, ImplicitSolvers.Picard(; damping = 1);
                                           tol = tolerance, maxiters = Int(maxiters))
-    gap = norm(ImplicitSolvers.primal.(u .- w))
-    return (ImplicitSolution(w, gap, report.iterations, report.converged, report.converged), st)
+    gap = norm(ImplicitSolvers.primal.(uref[] .- w))
+    return (ImplicitSolution(w, gap, report.iterations, report.converged, report.converged), stref[])
+end
+
+_prox_cells(p, w, t, λ, ps, st) = (Ref{Any}(w), Ref{Any}(st))
+
+# These dense host iterates keep their type throughout Picard: each residual subtracts
+# two vectors of that type. Other arrays can change type when copied or when the solver
+# allocates its buffers. Keep an untyped cell whenever a proximal result can change type
+# (LP-109). The type of u can depend on the state, so check the state first.
+function _prox_cells(p, w::Vector{<:Union{Float32,Float64}}, t, λ, ps, st)
+    R = Base.promote_op(proximal, typeof(p), typeof(w), typeof(t), typeof(λ), typeof(ps), typeof(st))
+    R <: Tuple{Any,typeof(st)} || return Ref{Any}(w), Ref{Any}(st)
+    return (R <: Tuple{typeof(w),Any} ? Ref(w) : Ref{Any}(w)), Ref(st)
 end
 
 """

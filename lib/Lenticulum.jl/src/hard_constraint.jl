@@ -116,15 +116,21 @@ An [`ExtendedGaussian`](@ref): hard where the equation and the inputs fix ``x_t`
 """
 function Mycelium.factor_message(f::HardConstraintFactor{names}, target::Symbol, polarity, inputs, prior, ps, st) where {names}
     target in names || throw(ArgumentError("channel :$target is not a channel of this factor ($(names))"))
-    others = Tuple(n for n in names if n !== target)
+    return _hard_message(f, Val(names), Val(target), inputs, prior, ps, st)
+end
+
+function _hard_message(f, names, key::Val{target}, inputs, prior, ps, st) where {target}
+    others = _other_channels(names, key)
     A = ps.A
     Q = _covariance_at(f.Q, ps, inputs, prior)
     if isempty(others)
         r = LenticulumCore.ExtendedGaussian(_at_eltype(eltype(Q), ps.c), Q)
     else
         input(n) = haskey(inputs, n) ? getfield(inputs, n) : nothing
-        joint = LenticulumCore._independent_join([_as_extended(input(n), f.dims[n], eltype(Q)) for n in others])
-        M = reduce(hcat, [-_matrix(getfield(A, n)) for n in others])
+        joint = LenticulumCore._independent_join(map(n -> _as_extended(input(n), f.dims[n], eltype(Q)), others))
+        # The vector reduction promotes all columns together. Pairwise concatenation
+        # of a tuple can round a mixed-precision coefficient before reaching a wider one.
+        M = reduce(hcat, collect(map(n -> -_matrix(getfield(A, n)), others)))
         r = LenticulumCore.pushforward(joint, M, _at_eltype(eltype(Q), ps.c), Q)
     end
     return LenticulumCore.preimage(r, _matrix(getfield(A, target))), st
