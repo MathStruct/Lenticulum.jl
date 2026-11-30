@@ -9,6 +9,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
+    env:
+      JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · Julia ${{ matrix.julia }}
     runs-on: ubuntu-latest
     strategy:
@@ -37,6 +39,8 @@ jobs:
         run: julia --project=${{ matrix.package }} tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
   # The device (JLArrays) coverage of Mycelium and MyceliumLearning, which `test` skips. A separate job, so it runs beside the matrix rather than after it.
   device:
+    env:
+      JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · device tests (JLArrays)
     runs-on: ubuntu-latest
     strategy:

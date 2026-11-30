@@ -48,6 +48,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   slow:
+    env:
+      JULIA_NUM_THREADS: auto
     name: lib/Lenticulum.jl · slow tier · Julia 1
     runs-on: ubuntu-latest
     steps:
@@ -61,6 +63,8 @@ jobs:
           LENTICULUM_SLOW_TESTS: 'only'
         run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
   ad-matrix:
+    env:
+      JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · AD matrix slow rows · Julia 1
     runs-on: ubuntu-latest
     strategy:

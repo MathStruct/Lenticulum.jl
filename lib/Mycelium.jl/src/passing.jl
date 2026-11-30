@@ -1164,6 +1164,8 @@ The cache `init(InferenceProblem(g, ps, st), sched; kw...)` builds: the [`Messag
 current `ps`/`st`. `solve!(cache)` runs the propagation on the cache's store — the store is
 mutated in place, so a caller that keeps its messages copies them; `marginals(cache)` reads
 every variable's marginal; `reinit!(cache; ps, st, reset)` replaces the data.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct InferenceCache{G,SCH}
     g::G

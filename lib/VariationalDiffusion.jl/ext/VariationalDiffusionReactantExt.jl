@@ -21,6 +21,7 @@ using Reactant: Reactant
 const Enzyme = Reactant.Enzyme
 
 const COMPILED = Dict{Any,Any}()
+const COMPILED_LOCK = ReentrantLock()
 
 _dev(a) = Reactant.to_rarray(a)
 _host(a::AbstractArray) = Array(a)
@@ -45,8 +46,11 @@ end
 # compile `f(pred, args...)` once per (function, predictor, argument shapes)
 function _run(f, pred, args...)
     dargs = map(_dev, args)
-    g = get!(COMPILED, (f, pred, map(_shape, dargs))) do
-        Reactant.@compile f(pred, dargs...)
+    key = (f, pred, map(_shape, dargs))
+    g = lock(COMPILED_LOCK) do
+        get!(COMPILED, key) do
+            Reactant.@compile f(pred, dargs...)
+        end
     end
     return g(pred, dargs...)
 end

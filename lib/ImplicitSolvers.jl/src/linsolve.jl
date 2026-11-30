@@ -175,6 +175,13 @@ struct LinearOptions{G,L,R,T}
     maxiters::Int
 end
 
+"""
+    LinearCache
+
+Reusable linear solve data, solution and scratch buffers.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
 mutable struct LinearCache{A,B,X,W,O,C}
     A::A
     b::B
@@ -335,6 +342,13 @@ _tangent_refine!(cache, ax, r, report) = (cache.x, report)
 _krylov_result!(cache, ax, r, report) =
     report.converged ? _tangent_refine!(cache, ax, r, report) : (cache.x, report)
 
+"""
+    DenseWorkspace
+
+Dense factorization and scratch buffers used by a linear cache.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
 mutable struct DenseWorkspace{S,B,T,V}
     matrix::Matrix{S}
     factor_matrix::Matrix{S}

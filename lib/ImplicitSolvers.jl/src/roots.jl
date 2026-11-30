@@ -62,6 +62,13 @@ struct BroydenState{M,S,XR,X}
 end
 
 # The retained secant pairs are a ring of preallocated vectors, read oldest first.
+"""
+    LimitedBroydenState
+
+Preallocated secant pairs and scratch buffers for a limited-memory Broyden solve.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
 mutable struct LimitedBroydenState{S,XR,X}
     a::Vector{X}
     b::Vector{X}
@@ -79,6 +86,13 @@ end
 # The start and a step-zero result stay in `float(eltype(u0))`, and the residuals in the type
 # `F` returns, as in the out-of-place code before the cache: the first step adds to the start in
 # its own type, and the stopping bound is taken in the residual's precision.
+"""
+    RootCache
+
+Reusable root solve data and scratch buffers.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
 mutable struct RootCache{F,G,X0,X,XR,S,O}
     F::F
     alg::G

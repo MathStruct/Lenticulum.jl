@@ -36,6 +36,10 @@ Bayesian inversion.
 | `samples` | Monte-Carlo draws of ``(t,\\varepsilon)`` per step (the paper uses 1) |
 | `adam` | Adam vs plain gradient descent; the paper uses Adam |
 
+A configured RNG other than `Random.default_rng()` is owned by this configuration. Calls
+using that stream serialize each pair of draws. Pass `rng` at the call site for independent,
+reproducible streams across tasks.
+
 `λ = 0.25` is the value Mardani et al. tuned across their experiments. **It is not a
 universal constant**, and for a Gaussian data distribution there is exactly one λ that makes
 the implied prior correct — see [`calibrate_lambda`](@ref) and `reddiff.md` §4, which is the
@@ -51,7 +55,13 @@ struct REDDiff{T<:Real,R<:AbstractRNG}
     β₂::T
     ϵ::T
     rng::R
+    rng_lock::ReentrantLock
 end
+
+REDDiff{T,R}(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng) where {T<:Real,R<:AbstractRNG} =
+    REDDiff{T,R}(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng, ReentrantLock())
+REDDiff(λ::T, steps::Int, lr::T, samples::Int, adam::Bool, β₁::T, β₂::T, ϵ::T, rng::R) where {T<:Real,R<:AbstractRNG} =
+    REDDiff{T,R}(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng)
 
 function REDDiff(;
     λ = 0.25, steps = 200, lr = 0.1, samples = 1, adam = true,
@@ -77,7 +87,7 @@ in the continuous ELBO; see `schedule.md` §3 and `reddiff.md` §3.
 reddiff_weight(cfg::REDDiff, s::AbstractNoiseSchedule, t) = cfg.λ * sigma(s, t) / alpha(s, t)
 
 """
-    regulariser_gradient(pred, x, cfg, ps, st) -> (g, st)
+    regulariser_gradient(pred, x, cfg, ps, st; rng = nothing) -> (g, st)
 
 ``\\nabla_x \\mathrm{reg}(x) = \\mathbb{E}_{t,\\varepsilon}[\\lambda_t(\\varepsilon_\\theta(x_t,t) - \\varepsilon)]``
 — Proposition 2, by Monte Carlo with `cfg.samples` draws.
@@ -87,13 +97,16 @@ Jacobian, no backward pass. The estimator is unbiased in ``(t,\\varepsilon)`` **
 underlying gradient is not the true gradient of the regulariser** — the denoiser Jacobian has
 been dropped. `reddiff.md` §2 is about what that costs.
 """
-function regulariser_gradient(pred::NoisePredictor, x, cfg::REDDiff, ps, st)
+function regulariser_gradient(pred::NoisePredictor, x, cfg::REDDiff, ps, st; rng = nothing)
     s = pred.schedule
     g = zero(x)
     ε = similar(x)
     for _ in 1:(cfg.samples)
-        t = sample_time(cfg.rng, s)
-        Random.randn!(cfg.rng, ε)
+        t = _reddiff_draw(cfg, rng) do r
+            time = sample_time(r, s)
+            Random.randn!(r, ε)
+            time
+        end
         x_t = perturb(s, x, t, ε)
         ε̂, st = epsilon(pred, x_t, t, ps, st)
         g = g .+ reddiff_weight(cfg, s, t) .* (ε̂ .- ε)
@@ -101,8 +114,16 @@ function regulariser_gradient(pred::NoisePredictor, x, cfg::REDDiff, ps, st)
     return (g ./ cfg.samples, st)
 end
 
+# An explicit call-site RNG belongs to the calling task. The configured stream is
+# shared by calls using this configuration, except for Julia's task-local default.
+_reddiff_draw(f, cfg, rng::AbstractRNG) = f(rng)
+function _reddiff_draw(f, cfg::REDDiff, ::Nothing)
+    cfg.rng isa Random.TaskLocalRNG && return f(cfg.rng)
+    return lock(() -> f(cfg.rng), cfg.rng_lock)
+end
+
 """
-    reddiff_solve(pred, cfg, x_init, datagrad, hard, ps, st) -> (x, st)
+    reddiff_solve(pred, cfg, x_init, datagrad, hard, ps, st; rng = nothing) -> (x, st)
 
 Algorithm 1: `steps` iterations of
 
@@ -120,13 +141,13 @@ precision is not a number you can put in a gradient. That projection is the cate
 *cup* of `Copiers Cups and Caps.md`, and it is the one place the ``\\rho \\to \\infty`` limit
 is taken literally rather than numerically.
 """
-function reddiff_solve(pred::NoisePredictor, cfg::REDDiff, x_init, datagrad, hard, ps, st)
+function reddiff_solve(pred::NoisePredictor, cfg::REDDiff, x_init, datagrad, hard, ps, st; rng = nothing)
     x = copy(x_init)
     _project!(x, hard)
     m = zero(x)
     v = zero(x)
     for k in 1:(cfg.steps)
-        gr, st = regulariser_gradient(pred, x, cfg, ps, st)
+        gr, st = regulariser_gradient(pred, x, cfg, ps, st; rng)
         g = datagrad(x) .+ gr
         if cfg.adam
             m = cfg.β₁ .* m .+ (1 - cfg.β₁) .* g

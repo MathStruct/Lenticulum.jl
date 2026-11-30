@@ -33,7 +33,8 @@ f = DiffusionFactor((obs = 4, hidden = 4), NoisePredictor(unet, VPSDE());
 
 This is the diffusion family of implicit learners. The `prox` selects RED-Diff's stochastic
 solve, deterministic implicit inference, or ProxDM. All use the
-[`LenticulumCore.ProximalInversion`](@ref) interface.
+[`LenticulumCore.ProximalInversion`](@ref) interface. For a RED-Diff factor,
+pass `rng` to a direct inversion, message or energy call for a task-owned stream.
 """
 struct DiffusionFactor{names,D<:Tuple,P<:NoisePredictor,C<:Union{REDDiff,ImplicitProx,ProxDM}} <:
        LenticulumCore.AbstractLenticulumFactor
@@ -291,12 +292,12 @@ throws because normalized weights would be undefined; improper Gaussians are all
 """
 function LenticulumCore.likelihood_message(
     lens::LenticulumCore.BayesianLens{<:DiffusionModel,<:LenticulumCore.ProximalInversion},
-    π, inputs, ps, st,
+    π, inputs, ps, st; rng = nothing,
 )
     f = lens.model.factor
     p = lens.model.polarity
     target = _inversion_target(p)
-    return _target_belief(f.prox, f, p, inputs, π, ps, st, target; likelihood = true)
+    return _target_belief(f.prox, f, p, inputs, π, ps, st, target; likelihood = true, rng)
 end
 
 """
@@ -318,29 +319,29 @@ overrides its neighbours rather than negotiating with them.
 """
 function LenticulumCore.invert(
     lens::LenticulumCore.BayesianLens{<:DiffusionModel,<:LenticulumCore.ProximalInversion},
-    π, inputs, ps, st,
+    π, inputs, ps, st; rng = nothing,
 )
     f = lens.model.factor
     p = lens.model.polarity
     target = _inversion_target(p)
-    return _target_belief(f.prox, f, p, inputs, π, ps, st, target; likelihood = false)
+    return _target_belief(f.prox, f, p, inputs, π, ps, st, target; likelihood = false, rng)
 end
 
 # the inversion is chosen by the type of `f.prox`: RED-Diff, or the deterministic implicit solver
-_run_prox(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st) =
-    _run_prox(f.prox, f, p, inputs, π, ps, st)
+_run_prox(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing) =
+    _run_prox(f.prox, f, p, inputs, π, ps, st; rng)
 
-function _run_prox(::ImplicitProx, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st)
+function _run_prox(::ImplicitProx, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing)
     sol, st = implicit_solution(f, p, inputs, π, ps, st)
     return (sol.z, st)
 end
 
-function _run_prox(::REDDiff, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st)
+function _run_prox(::REDDiff, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing)
     x₀ = assemble_state(f, inputs, π, p)
     ρ, hard = precision_vector(f, p)
     ρ² = ρ .^ 2
     datagrad(x) = ρ² .* (x .- x₀)
-    return reddiff_solve(f.predictor, f.prox, x₀, datagrad, (hard, x₀), ps, st)
+    return reddiff_solve(f.predictor, f.prox, x₀, datagrad, (hard, x₀), ps, st; rng)
 end
 
 """
@@ -361,18 +362,18 @@ own anchor divided out (see [`ImplicitProx`](@ref)).
 > measurement) and approximate otherwise. `factor.md` §5.
 """
 function Mycelium.factor_message(
-    f::DiffusionFactor, target::Symbol, polarity, inputs, prior, ps, st
+    f::DiffusionFactor, target::Symbol, polarity, inputs, prior, ps, st; rng = nothing
 )
     haskey(f.blocks, target) || throw(ArgumentError(
         "channel :$target is not a channel of this DiffusionFactor (has $(keys(f.blocks)))"))
     p = polarity isa LenticulumCore.Polarity ? polarity : _default_polarity(f, target, inputs)
-    return _target_belief(f.prox, f, p, inputs, prior, ps, st, target; likelihood = true)
+    return _target_belief(f.prox, f, p, inputs, prior, ps, st, target; likelihood = true, rng)
 end
 
 # The belief on selected target blocks: a point, unless the implicit solver is asked for
 # Gaussians (`ImplicitProx(…; message = :gaussian)`, in `implicit_factor.jl`).
-function _target_belief(prox, f::DiffusionFactor, p, inputs, π, ps, st, target; likelihood::Bool)
-    x, st = _run_prox(f, p, inputs, π, ps, st)
+function _target_belief(prox, f::DiffusionFactor, p, inputs, π, ps, st, target; likelihood::Bool, rng = nothing)
+    x, st = _run_prox(f, p, inputs, π, ps, st; rng)
     r = _target_ranges(f, target)
     return (LenticulumCore.DiracBelief(x[r]), st)
 end
@@ -389,18 +390,19 @@ end
 
 # the score summand: one Monte-Carlo sample for RED-Diff, the fixed-node quadrature for the
 # implicit solver (so that the free energy of an ImplicitProx factor is deterministic)
-function _score_term(prox::REDDiff, pred, x, ps, st)
-    t = sample_time(prox.rng, pred.schedule)
-    ε = randn(prox.rng, eltype(x), size(x))
+function _score_term(prox::REDDiff, pred, x, ps, st; rng = nothing)
+    t, ε = _reddiff_draw(prox, rng) do r
+        (sample_time(r, pred.schedule), randn(r, eltype(x), size(x)))
+    end
     sc, st = denoising_loss(pred, x, t, ε, ps, st)
     return (reddiff_weight(prox, pred.schedule, t) * sc, st)
 end
-function _score_term(prox::ImplicitProx, pred, x, ps, st)
+function _score_term(prox::ImplicitProx, pred, x, ps, st; rng = nothing)
     return _node_score(prox.nodes, _resolve_lambda(prox, pred.schedule), pred, x, ps, st)
 end
 # ProxDM: the same quadrature at weight λ = 1 (its λ is the splitting's coupling), on the prior's
 # own parameter tree
-function _score_term(prox::ProxDM, pred, x, ps, st)
+function _score_term(prox::ProxDM, pred, x, ps, st; rng = nothing)
     sc, stp = _node_score(prox.nodes, one(prox.λ), pred, x, ps.predictor, st.predictor)
     return (sc, merge(st, (predictor = stp,)))
 end
@@ -425,11 +427,11 @@ its reference value, and `Inf` otherwise.
 AutoBayes reserves for ``\\llbracket c \\rrbracket``, used here to carry the thing that
 determines ``P``). That reuse is ugly and is discussed in `factor.md` §4.
 """
-function LenticulumCore.energy(f::DiffusionFactor, x, a::LenticulumCore.Polarity, y, ps, st)
+function LenticulumCore.energy(f::DiffusionFactor, x, a::LenticulumCore.Polarity, y, ps, st; rng = nothing)
     ρ, hard = precision_vector(f, a)
     d = ρ .* (y .- x)
     clamp_term = any(i -> hard[i] && x[i] != y[i], eachindex(hard)) ? Inf : sum(abs2, d) / 2
-    sc, st = _score_term(f.prox, f.predictor, x, ps, st)
+    sc, st = _score_term(f.prox, f.predictor, x, ps, st; rng)
     return (LenticulumCore.GradedEnergy((clamp = clamp_term, score = sc)), st)
 end
 
@@ -446,7 +448,7 @@ posterior has no finite Lebesgue differential entropy, and `score` does not supp
 REDDiff samples the score term; fixed-node solvers evaluate a deterministic quadrature.
 The separately typed finite-chain ELBO bound is available through `free_energy_upper_bound`.
 """
-function Mycelium.local_free_energy(f::DiffusionFactor{names}, msgs, ps, st) where {names}
+function Mycelium.local_free_energy(f::DiffusionFactor{names}, msgs, ps, st; rng = nothing) where {names}
     target = first(names)
     for n in names
         if _get(msgs, n) === nothing
@@ -455,7 +457,7 @@ function Mycelium.local_free_energy(f::DiffusionFactor{names}, msgs, ps, st) whe
         end
     end
     p = _default_polarity(f, target, msgs)
-    x, st = _run_prox(f, p, msgs, LenticulumCore.TrivialBelief(), ps, st)
+    x, st = _run_prox(f, p, msgs, LenticulumCore.TrivialBelief(), ps, st; rng)
     x₀ = assemble_state(f, msgs, LenticulumCore.TrivialBelief(), p)
-    return LenticulumCore.energy(f, x, p, x₀, ps, st)
+    return LenticulumCore.energy(f, x, p, x₀, ps, st; rng)
 end

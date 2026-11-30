@@ -356,6 +356,8 @@ the algorithm, the learnable keys (recomputed by `reinit!` with new parameters),
 and the loop state. [`step!`](@ref) runs one
 iteration of the loop, [`solve!`](@ref) the whole loop, and [`reinit!`](@ref) replaces the data
 for another run.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct EMCache{G,A,S}
     g::G

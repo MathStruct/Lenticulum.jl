@@ -2382,6 +2382,7 @@ include("p12_default_lambda.jl")
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")
 
+include("thread_safety.jl")
 include("aqua.jl")
 include("jet.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

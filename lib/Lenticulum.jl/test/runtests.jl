@@ -1360,6 +1360,7 @@ fast_include("residual_queue.jl")
 slow_include("zygote_keys.jl")
 
 fast_include("p34_output_coeff.jl")
+fast_include("thread_safety.jl")
 
 include("ad_matrix.jl")
 include("aqua.jl")

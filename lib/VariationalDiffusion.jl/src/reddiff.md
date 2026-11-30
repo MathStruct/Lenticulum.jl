@@ -188,3 +188,9 @@ At clamp precisions 1 and 2, the maximum relative errors are 2.1833% and 1.4030%
 the errors of the six-seed means are 0.9147% and 0.5028%. Settings match the existing
 Gaussian posterior regression: 1,500 steps, 64 samples, learning rate 0.1, no Adam.
 The corresponding terminal weight at unit lambda is `152.16697028394637`.
+
+### Random streams across tasks
+
+Direct RED-Diff calls accept a task-owned `rng`. A configured explicit stream belongs
+to the `REDDiff` instance and advances under its lock for each time/noise pair, with
+model evaluation outside the lock. The default is Julia's task-local RNG. See [[Thread Safety]].

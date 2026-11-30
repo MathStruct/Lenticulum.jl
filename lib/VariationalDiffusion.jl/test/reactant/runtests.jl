@@ -147,3 +147,5 @@ _f64(ps) = Lux.Functors.fmap(a -> a isa AbstractArray ? Float64.(a) : a, ps)
         end
     end
 end
+
+include("thread_safety.jl")

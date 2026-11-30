@@ -129,6 +129,8 @@ and the number of sweeps so far. [`gibbs_points`](@ref) reads the points by name
 
 After an incremental sweep the store holds only messages that are current for the pins (the others
 are cleared), not a complete run; [`record!`](@ref) reruns inference before it reads the store.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct GibbsState
     store::MessageStore
@@ -350,6 +352,8 @@ samples drawn more than `horizon` parameter steps ago are forgotten ([`advance!`
 
 Queries: [`sample_weights`](@ref), [`energy_moments`](@ref), [`residual_moments`](@ref),
 [`free_energy_mean`](@ref), `MyceliumLearning.sample_gradient`.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct SampleBuffer{F<:AbstractSampleFilter}
     filter::F

@@ -289,6 +289,8 @@ FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates) =
 
 Mutable builder. Use [`variable!`](@ref), [`factor!`](@ref), [`connect!`](@ref), then
 [`build`](@ref).
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct GraphBuilder
     variables::Vector{VariableNode}

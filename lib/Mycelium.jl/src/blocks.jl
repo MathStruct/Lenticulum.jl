@@ -435,6 +435,8 @@ Each edge's belief is kept as it is, beside its iteration, not inside a `Message
 read from a `Message` that came out of an untyped vector is boxed again (80 B a read). The sweeps
 read and write through `_belief`, `_iteration` and `_put!`, which touch no `Message`; indexing
 builds one.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct EdgeMessages <: AbstractVector{Any}
     beliefs::Vector{Any}              # per edge: the belief, or `nothing` (no message)

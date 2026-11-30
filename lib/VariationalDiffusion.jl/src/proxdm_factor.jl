@@ -14,7 +14,7 @@ function _factor_solve(prox::ProxDM, f::DiffusionFactor, z₀, ρ, ps, st)
     return (sol, merge(st, (prox = stp,)))
 end
 
-function _run_prox(::ProxDM, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st)
+function _run_prox(::ProxDM, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing)
     sol, st = implicit_solution(f, p, inputs, π, ps, st)
     return (sol.z, st)
 end

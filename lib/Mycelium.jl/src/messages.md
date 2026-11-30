@@ -13,6 +13,8 @@ Theory: [[Messages are Inversions]].
 
 ## The store keeps both directions per edge
 
+One task owns each message store during use, as described in [[Thread Safety]].
+
 `to_variable[e]` and `to_factor[e]`, plus `nothing` for "not yet computed" — which is distinct
 from "computed and uninformative" (`TrivialBelief()`). Keeping both directions separately is the
 alternative to *dividing out*, which a density representation would do and which is not

@@ -24,6 +24,8 @@
 
 ## 1. Two things that are not there
 
+The [[Thread Safety]] audit specifies what independent tasks can share today and what Q10 must coordinate.
+
 **There is no junction tree.** `istree(g)` *checks* whether the factor graph happens to be a
 tree; nothing *builds* one from a loopy graph. There is no triangulation, no clique
 construction, no elimination ordering — `schedules.jl` offers `SequentialSchedule`,

@@ -158,3 +158,6 @@ which is why the adjoint uses $J^\top$ and not $J$.
 Related: [[predictor]], [[analytic]], [[implicit]], [[proxdm]],
 [[Backpropagation through Implicit Inference]], [[Parallelism and Compilation]],
 [[Lux as a Parametric Lens]]
+
+The Reactant compilation memo serializes cache lookups and compilation. Invocation uses
+the returned executable with the current call's arguments outside the cache lock.

@@ -73,6 +73,8 @@ Per observed sample:
 Merging keeps the cost of a query bounded by the budget instead of growing with the stream;
 it changes the density by at most about `merge_radius` in each centre's position. The
 bandwidth is fixed; choose it on a first batch with [`kde_bandwidth`](@ref).
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct OnlineKDE{T<:Real}
     centres::Matrix{T}

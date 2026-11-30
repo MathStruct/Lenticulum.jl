@@ -25,6 +25,8 @@
 What the template function of [`plate!`](@ref) receives: [`variable!`](@ref),
 [`factor!`](@ref) and [`connect!`](@ref) on it add one replica's nodes and edges to the
 enclosing [`GraphBuilder`](@ref). Its `index` field is the replica number.
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct PlateBuilder
     builder::GraphBuilder

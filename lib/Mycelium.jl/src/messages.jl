@@ -30,6 +30,8 @@ abstract type AbstractMessageStore end
 
 Per-edge storage for both message directions. `nothing` means "not yet computed", which is
 distinct from "computed and uninformative" (the latter is `TrivialBelief()`).
+
+Not safe to use from several tasks at once; give each task its own.
 """
 mutable struct MessageStore <: AbstractMessageStore
     to_variable::EdgeMessages

@@ -92,6 +92,13 @@ struct ColumnRoots{P,U<:AbstractMatrix}
     U0::U
 end
 
+"""
+    ColumnCache
+
+Problem, initial iterate and options for a column solve.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
 mutable struct ColumnCache{P,U,G,O}
     problem::P
     U0::U

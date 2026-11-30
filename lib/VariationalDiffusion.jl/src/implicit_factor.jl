@@ -126,7 +126,7 @@ _factor_pullback(prox::ImplicitProx, f::DiffusionFactor, sol, z₀, ρ, z̄, ps,
 # that is a subtraction, Λ - diag(ρ²) and η - ρ²z₀, exact for the Laplace approximation, and the
 # result may be improper (a likelihood that constrains only some directions). The diffusion
 # model's own prior cannot be divided out (`implicit_factor.md` §5).
-function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, ps, st, target; likelihood::Bool)
+function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, ps, st, target; likelihood::Bool, rng = nothing)
     prox.message === :point && return invoke(_target_belief, Tuple{Any,DiffusionFactor,Any,Any,Any,Any,Any,Any},
                                              prox, f, p, inputs, π, ps, st, target; likelihood)
     z₀, ρ = _implicit_problem(f, p, inputs, π)
