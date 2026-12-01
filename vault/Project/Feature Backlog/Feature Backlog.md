@@ -34,7 +34,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 
-Done rows: [[Backlog Done 2026-11]] (newest first, one note per month).
+Done rows: [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
 
 **Keeping it current.** A new row goes into its section's note with the next free number of that
 section. A row that is done is removed from its section's note and written, with its id, at the top

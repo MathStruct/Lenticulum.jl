@@ -74,3 +74,16 @@ end
     @test isequal(q9_concurrent(i -> seeded_query(shared, i); count), expected)
     @test ps.μ == reshape([-1.0, 0.5], 2, 1)
 end
+
+# The lock added for the configured stream is not part of a configuration's value: two equal
+# configurations compare and hash equal, as they did before it (LP-111).
+@testset "Q9 REDDiff equality ignores its lock" begin
+    @test REDDiff() == REDDiff()
+    @test isequal(REDDiff(λ = 0.5), REDDiff(λ = 0.5))
+    @test hash(REDDiff(steps = 3)) == hash(REDDiff(steps = 3))
+    r = Xoshiro(1)
+    @test REDDiff(rng = r) == REDDiff(rng = r)
+    @test REDDiff(rng = r) != REDDiff(rng = Xoshiro(1))   # a stream is compared by identity, as before
+    @test REDDiff(λ = 0.5) != REDDiff(λ = 0.25)
+    @test REDDiff(steps = 3) != REDDiff(steps = 4)
+end

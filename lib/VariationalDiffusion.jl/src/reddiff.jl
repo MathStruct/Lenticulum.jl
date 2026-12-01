@@ -63,6 +63,17 @@ REDDiff{T,R}(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng) where {T<:Real
 REDDiff(λ::T, steps::Int, lr::T, samples::Int, adam::Bool, β₁::T, β₂::T, ϵ::T, rng::R) where {T<:Real,R<:AbstractRNG} =
     REDDiff{T,R}(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng)
 
+# The lock guards the configured stream; it is not part of the configuration's value. Without
+# these, two equal configurations would differ by their locks (LP-111). The stream is compared
+# by identity, as the default `==` did before the lock.
+const _REDDIFF_VALUE_FIELDS = (:λ, :steps, :lr, :samples, :adam, :β₁, :β₂, :ϵ)
+Base.:(==)(a::REDDiff, b::REDDiff) =
+    a.rng === b.rng && all(n -> getfield(a, n) == getfield(b, n), _REDDIFF_VALUE_FIELDS)
+Base.isequal(a::REDDiff, b::REDDiff) =
+    a.rng === b.rng && all(n -> isequal(getfield(a, n), getfield(b, n)), _REDDIFF_VALUE_FIELDS)
+Base.hash(a::REDDiff, h::UInt) =
+    hash(objectid(a.rng), foldr((n, k) -> hash(getfield(a, n), k), _REDDIFF_VALUE_FIELDS; init = hash(REDDiff, h)))
+
 function REDDiff(;
     λ = 0.25, steps = 200, lr = 0.1, samples = 1, adam = true,
     β₁ = 0.9, β₂ = 0.999, ϵ = 1e-8, rng = Random.default_rng(),

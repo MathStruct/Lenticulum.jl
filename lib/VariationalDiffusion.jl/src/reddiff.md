@@ -194,3 +194,5 @@ The corresponding terminal weight at unit lambda is `152.16697028394637`.
 Direct RED-Diff calls accept a task-owned `rng`. A configured explicit stream belongs
 to the `REDDiff` instance and advances under its lock for each time/noise pair, with
 model evaluation outside the lock. The default is Julia's task-local RNG. See [[Thread Safety]].
+The lock is not part of the configuration's value: `==`, `isequal` and `hash` compare the
+eight numeric and flag fields and the stream by identity (LP-111).
