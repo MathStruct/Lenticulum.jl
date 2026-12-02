@@ -6,6 +6,18 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-02
+
+Q10a (part of Q10): the flooding sweep's compute phase in parallel. `FloodingSchedule(tasks; scheduler)`
+and `flooding_schedule(g; scheduler)` take an OhMyThreads scheduler (default `SerialScheduler()`); with
+another one, and when every factor opts into `repeatable_messages`, the messages are computed on the
+default pool against the previous sweep's messages and a read-only state snapshot, the residuals reduced
+and the messages committed serially in task order; a probe that changes state or throws makes the sweep
+redo the compute serially. Results bit for bit equal to serial (`lib/Mycelium.jl/test/parallel_flooding.jl`,
+902 tests at 1 and 8 threads). Measured (`bench/parallel_flooding.jl`, `passing.md`): 1.86× at 4 threads on
+a 100 × 100 scalar grid, 2.1× at 8 threads on a 30 × 30 grid of d = 8; the ceiling is OpenBLAS
+(`bench/lapack_contention.jl`, Q28). Review: [[LP-112 Findings of the review of Q10a|LP-112]].
+
 ## 2026-12-01
 
 Q9: thread safety, audited. [[Thread Safety]] lists the shared and the task-owned state with its guard, file and test, the contract (built graphs, factors, schedules, module memos and a `DenseIFTSystem` are shared; stores, inference and EM caches, solver workspaces, builders and random streams are owned by one task), what Q10 may rely on, and the interactive-pool pitfall. "Not safe to use from several tasks at once" in the docstrings of the task-owned types. `test/thread_safety.jl` in Mycelium, MyceliumLearning, Lenticulum, VariationalDiffusion (and `test/reactant/`) and ImplicitLayers, with the helper `lib/LenticulumCore.jl/test/support/thread_safety.jl`: `max(4, 2·nthreads)` tasks behind a barrier on cold graphs and memos, compared bit for bit with a sequential run. Two races fixed: RED-Diff's configured RNG drawn from several tasks (12 of 16 overlapped; the time and noise draws now a pair under a lock per configuration, and every direct RED-Diff call accepts a task-owned `rng`), and the Reactant extension's compilation memo (an unguarded `get!` on a global `Dict`). CI and `Slow.yml` run with `JULIA_NUM_THREADS: auto`. Codex's measurement: a 201-factor flooding sweep 0.512–0.528 ms before, 0.516–0.518 ms after. Codex implemented, Mistral reviewed; the lock had changed `REDDiff`'s `==` and `hash` (fixed): [[LP-111 Findings of the review of Q9|LP-111]]. All nine suites pass on 8 threads, Lenticulum with both tiers. Not run: the GPU, the Reactant file.

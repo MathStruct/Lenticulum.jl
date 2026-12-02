@@ -516,19 +516,77 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, @nospe
     return maxres, _tree(st)
 end
 
+# Capture factor state writes from a sweep-start snapshot without changing the state tree.
+struct _FloodingState{S}
+    read::S
+end
+_stored(st::_FloodingState, name::Symbol) = _stored(st.read, name)
+_writeback(::_FloodingState, name::Symbol, old, new) = (name, new)
+
+_empty_flooding_state(st) = st === nothing ? NamedTuple() : st
+
+function _flooding_serial!(results, skipped, s, g, ts, @nospecialize(ps), @nospecialize(st), damping)
+    maxres = 0.0
+    for (i, t) in enumerate(ts)
+        results[i], res, st, skipped[i] = _step!(s, g, t, ps, st; damping, commit = false)
+        maxres = max(maxres, res)
+    end
+    return maxres, st
+end
+
+function _flooding_threaded!(results, skipped, s, g, ts, @nospecialize(ps), @nospecialize(st), damping, scheduler)
+    snapshot = _FloodingState(_readonly(st))
+    residuals = Vector{Any}(undef, length(ts))
+    updates = Vector{Union{Nothing,Tuple{Symbol,Any}}}(undef, length(ts))
+    tforeach(eachindex(ts); scheduler) do i
+        t = ts[i]
+        try
+            results[i], residuals[i], update, skipped[i] = _step!(s, g, t, ps, snapshot; damping, commit = false)
+            updates[i] = t.kind === :to_factor ? nothing : update
+        catch err
+            # A probe can throw on the snapshot if an earlier state update would have made it legal.
+            # Join all workers before replaying or propagating an interrupt.
+            residuals[i] = Some(err)
+        end
+        return nothing
+    end
+
+    for res in residuals
+        res isa Some && something(res) isa InterruptException && throw(something(res))
+    end
+    maxres = 0.0
+    for i in eachindex(ts)
+        res = residuals[i]
+        res isa Some && return nothing
+        update = updates[i]
+        if update !== nothing
+            key, new = update
+            old = _stored(snapshot, key)
+            _empty_flooding_state(new) === _empty_flooding_state(old) || return nothing
+        end
+        maxres = max(maxres, res)
+    end
+
+    # Empty states can still add keys. Apply writebacks against the current tree in task order.
+    for update in updates
+        if update !== nothing
+            key, new = update
+            st = _writeback(st, key, _stored(st, key), new)
+        end
+    end
+    return maxres, st
+end
+
 function sweep!(s::MessageStore, g::FactorGraph, sched::FloodingSchedule, @nospecialize(ps), @nospecialize(st);
                 damping::Real = 0.0)
     s.iteration += 1
     ts = tasks(sched)
     results = Vector{Any}(undef, length(ts))
-    skipped = falses(length(ts))
-    maxres = 0.0
     ps, st = _indexed(ps), _statebuffer(st)
-    for (i, t) in enumerate(ts)
-        b, res, st, skipped[i] = _step!(s, g, t, ps, st; damping, commit = false)
-        results[i] = b
-        maxres = max(maxres, res)
-    end
+    threaded = !(sched.scheduler isa SerialScheduler) && !isempty(ts) && _repeatable_graph_messages(g)
+    skipped = threaded ? Vector{Bool}(undef, length(ts)) : falses(length(ts))
+    computed = threaded ? _flooding_threaded!(results, skipped, s, g, ts, ps, st, damping, sched.scheduler) : nothing
+    maxres, st = computed === nothing ? _flooding_serial!(results, skipped, s, g, ts, ps, st, damping) : computed
     for (i, t) in enumerate(ts)
         skipped[i] && continue              # a skipped update keeps the edge as it is (no message stays none)
         if t.kind === :to_factor
@@ -929,7 +987,9 @@ the same inputs, parameters and state returns the same value bit for bit and mut
 a later probe reads. A method returning updated state without mutating its inputs can qualify.
 Any user functions called during a probe must be pure. This excludes consuming RNG draws and
 mutating parameters, state or a cache that affects a later probe. `false` by default.
-[`ResidualSchedule`](@ref) can keep its queue between sweeps only when every factor opts in.
+[`ResidualSchedule`](@ref) can keep its queue between sweeps and [`FloodingSchedule`](@ref)
+can compute messages in parallel only when every factor opts in. Opted-in methods must be
+safe to call concurrently with the same factor data, parameters and state.
 """
 repeatable_messages(f) = false
 

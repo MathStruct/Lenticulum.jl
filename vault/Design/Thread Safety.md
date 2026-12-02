@@ -63,6 +63,12 @@ object was found.
 
 ## What Q10 can rely on
 
+Q10a uses the sweep barrier in Mycelium flooding. An OhMyThreads scheduler can run repeatable
+message probes on the default pool against stable edge messages and a read-only state snapshot.
+The workers write separate result slots and byte-addressed skip flags. The owner reduces
+residuals and commits in task order, including any block-row materialisation. When a probe changes
+factor state, the owner recomputes the sweep serially to preserve tied-state reads.
+
 - **Distinct unblocked edges of one `EdgeMessages`.** A write assigns one slot of
   `Vector{Any}` and one slot of `Vector{Int}`. The vectors are allocated at construction and
   `_put!` does not replace, resize or widen either one. Disjoint slots can be written concurrently
@@ -80,9 +86,8 @@ object was found.
   after publication and coordinate any reuse of the underlying buffers.
 - **The sweep is still task-owned.** Fix the iteration before workers run, keep pins read only and
   keep the old messages stable until all reads complete. Give workers private state and EM
-  accumulators, then reduce in a fixed order. The flooding sweep's `skipped` is a `BitVector`
-  (`falses`), so writes to different bits can share one word. Use byte-addressed flags or
-  chunk-local flags. A shared `_StateBuffer` is mutable and tied factors can read a prior
+  accumulators, then reduce in a fixed order. Use byte-addressed flags or chunk-local flags when workers write
+  skip flags; a `BitVector` packs several flags into one word. A shared `_StateBuffer` is mutable and tied factors can read a prior
   contribution's state within a sweep. Preserve that order or restrict parallel updates to work
   with independent states. Residual heaps and Anderson histories remain specific to their stores.
 - **Independent chains and stochastic restarts.** Keep stores and streams task owned. Assign

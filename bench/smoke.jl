@@ -32,7 +32,8 @@ const FOLDERS = [
 ]
 
 # Julia flags per script; the default is `-t auto`.
-const FLAGS = Dict("jit_latency" => `-t 2,1 --gcthreads=2,1`)
+const FLAGS = Dict("jit_latency" => `-t 2,1 --gcthreads=2,1`, "parallel_flooding" => `-t 1`,
+                    "lapack_contention" => `-t 2`)
 
 function scripts()
     found = [(name = splitext(f)[1], path = joinpath(F.dir, f), project = F.project) for F in FOLDERS

@@ -42,6 +42,7 @@ import Adapt
 
 import CommonSolve: init, solve, solve!, step!
 
+using OhMyThreads: DynamicScheduler, Scheduler, SerialScheduler, tforeach
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling,

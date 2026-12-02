@@ -82,6 +82,7 @@ graph LR
   Q20 --> Q21[Q21 device tests<br/>on JLArrays 0.5, done]
   Q7 --> Q8[Q8 hardware<br/>GPU job, done]
   Q9[Q9 thread safety] --> Q10[Q10 parallel<br/>execution]
+  Q28[Q28 small kernels<br/>without LAPACK] --> Q10
   Q1[Q1 the standard] --> Q11[Q11 init/solve!<br/>caches, done]
   Q11 --> Q12[Q12 allocation<br/>budgets, done]
   I2[I2 typed execution<br/>plans] --> Q16[Q16 graph compiled<br/>with Sophia]

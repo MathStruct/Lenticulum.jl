@@ -4,6 +4,7 @@ authors = ["Daniel Boigk <dn.boigk@gmail.com>"]
 version = "0.0.3-dev"
 
 [deps]
+OhMyThreads = "67456a42-1dca-4109-a031-0a68de7e3ad5"
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
 CommonSolve = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
@@ -29,6 +30,7 @@ MyceliumForwardDiffExt = ["ChainRulesCore", "ForwardDiff"]
 MyceliumForwardDiffFlatExt = "ForwardDiff"
 
 [compat]
+OhMyThreads = "0.8"
 Adapt = "4"
 CommonSolve = "0.2"
 LinearAlgebra = "1"

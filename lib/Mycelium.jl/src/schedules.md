@@ -26,6 +26,11 @@ emits). `islegal(g, task)` is the predicate; every generator filters on it.
 | `spanning_tree_schedule` | nothing | off-forest messages, then one or more forests’ inward/outward sweeps in place (BFS or weighted Kruskal) |
 | `AndersonSchedule(inner; m)` | a static `inner` | `inner`'s sweep with Anderson mixing of the last $m + 1$ sweeps (`anderson.md`) |
 
+`flooding_schedule(g; scheduler)` and `FloodingSchedule(tasks; scheduler)` default to
+`OhMyThreads.SerialScheduler()`. The threaded schedulers select how the same task list is
+probed on the default pool. See "Threaded flooding (Q10a)" in `passing.md` for the state fallback
+and ordered commit.
+
 `tree_schedule` roots at a leaf, BFS to record which endpoint of each edge is the *child*, then
 emits child→parent messages in reverse BFS order and parent→child in BFS order. That ordering is
 what makes each message computable exactly once from already-final inputs.

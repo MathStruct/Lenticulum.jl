@@ -45,17 +45,28 @@ struct SequentialSchedule <: AbstractSchedule
 end
 
 """
-    FloodingSchedule(tasks)
+    FloodingSchedule(tasks; scheduler = SerialScheduler())
 
 All tasks computed from the *previous* sweep's messages and committed together
 (double-buffered). The classical parallel BP update.
 
 Slower to propagate information than a sequential sweep (one edge per sweep rather than a
 whole path), but message-order-independent for stateless factors. Lux state still
-threads in task order, so stateful factors can retain order dependence.
+threads in task order, so stateful factors can retain order dependence. Pass
+`OhMyThreads.DynamicScheduler()` or `OhMyThreads.StaticScheduler()` to compute messages
+on the default thread pool. Parallel computation requires a graph of
+[`repeatable_messages`](@ref) factors. If a probe changes factor state, the sweep recomputes
+the messages serially in task order.
 """
-struct FloodingSchedule <: AbstractSchedule
+struct FloodingSchedule{S<:Scheduler} <: AbstractSchedule
     tasks::Vector{MessageTask}
+    scheduler::S
+
+    function FloodingSchedule(tasks; scheduler::S = SerialScheduler()) where {S<:Scheduler}
+        scheduler isa DynamicScheduler{<:Any,<:Any,:interactive} &&
+            throw(ArgumentError("flooding compute requires the default thread pool"))
+        return new{S}(tasks, scheduler)
+    end
 end
 
 """
@@ -198,7 +209,7 @@ function all_tasks(g::FactorGraph)
     return out
 end
 
-flooding_schedule(g::FactorGraph) = FloodingSchedule(all_tasks(g))
+flooding_schedule(g::FactorGraph; scheduler = SerialScheduler()) = FloodingSchedule(all_tasks(g); scheduler)
 
 function _resolve_tree_root(g::FactorGraph, root)
     if root === nothing

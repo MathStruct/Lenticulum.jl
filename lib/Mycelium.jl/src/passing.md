@@ -91,6 +91,115 @@ The trade is not just speed. On a loopy graph the sequential order *is* a modell
 without noticing. Flooding removes message-order dependence for stateless factors;
 Lux state still threads in task order, so stateful evaluations can depend on that order.
 
+## Threaded flooding (Q10a)
+
+`FloodingSchedule` stores an OhMyThreads `scheduler` alongside its tasks. Both
+`flooding_schedule(g; scheduler)` and the direct constructor default to `SerialScheduler()`.
+`DynamicScheduler()` and `StaticScheduler()` opt into compute on the default thread pool.
+For a nonempty schedule, the threaded path requires every graph factor to opt into
+`repeatable_messages`. A probe must be safe to repeat and safe to call concurrently with the
+same factor data, parameters and state. Graphs with stochastic messages or other factors
+without that guarantee use serial compute.
+
+Workers compute both message directions with `commit = false` against the previous sweep's
+messages and a read-only view of the sweep-start state. Each task writes its own candidate,
+residual, proposed state writeback and byte-addressed skip flag. After the worker barrier,
+the caller checks the proposals against their snapshot entries. If a probe returns changed
+state or throws, the caller recomputes serially from the original messages and state so tied
+factors can see preceding state updates in task order. A worker `InterruptException` is
+re-thrown after the join. State comparison uses `===` and treats absent and empty state as
+equivalent for this check.
+
+The caller reduces residuals in task order and applies accepted state writebacks in task
+order, including any new empty state keys. It then commits messages serially in the same
+order, preserving skipped edges. The serial commit also covers block-backed stores because
+writing one edge can materialise a whole block row. The ChainRules reverse pass for `infer!`
+in MyceliumLearning differentiates its serial functional replay of the realised sweeps. The
+primal can use the configured scheduler, while the replay preserves the same buffered
+message reads and ordered state updates for AD.
+
+### Gaussian grid benchmark
+
+`bench/parallel_flooding.jl` compares `SerialScheduler()` and `DynamicScheduler()` on
+seeded nearest-neighbour Gaussian grids. The machine is an AMD Ryzen 7 7800X3D with eight
+visible CPU cores, running Julia 1.13.1 with one BLAS thread. Each row uses warmed message
+stores and reports throughput from the median of three fixed-length `propagate!` runs per
+scheduler, including commit. Each thread count runs in a fresh process.
+
+```sh
+for n in 1 2 4 8; do
+    JULIA_DEPOT_PATH=$PWD/scratch/q10a/depot:$HOME/.julia \
+        julia -t "$n" --project=bench bench/parallel_flooding.jl
+done > scratch/q10a/bench-full.log 2>&1
+```
+
+Each thread column gives serial / dynamic throughput in sweeps/s, with the speedup
+relative to serial in the same process in parentheses.
+
+| Grid | Variable dimension | Tasks | Sweeps per sample | 1 thread | 2 threads | 4 threads | 8 threads |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 × 2 | 1 | 20 | 320 | 38149.69 / 31928.90 (0.837×) | 36320.72 / 35566.26 (0.979×) | 34581.61 / 32493.55 (0.940×) | 37920.06 / 6633.78 (0.175×) |
+| 4 × 4 | 1 | 112 | 320 | 5164.84 / 5443.13 (1.054×) | 6217.34 / 5680.74 (0.914×) | 6218.91 / 8111.70 (1.304×) | 6409.76 / 3604.54 (0.562×) |
+| 8 × 8 | 1 | 512 | 320 | 1185.65 / 1046.11 (0.882×) | 1221.08 / 1694.83 (1.388×) | 1219.72 / 2012.47 (1.650×) | 1243.69 / 1397.59 (1.124×) |
+| 16 × 16 | 1 | 2176 | 97 | 275.15 / 238.88 (0.868×) | 278.61 / 395.26 (1.419×) | 276.77 / 480.98 (1.738×) | 280.02 / 392.33 (1.401×) |
+| 30 × 30 | 1 | 7860 | 27 | 70.30 / 61.56 (0.876×) | 71.79 / 98.99 (1.379×) | 72.29 / 121.68 (1.683×) | 70.19 / 105.56 (1.504×) |
+| 100 × 100 | 1 | 89200 | 8 | 4.60 / 4.14 (0.902×) | 4.76 / 6.33 (1.331×) | 4.86 / 9.05 (1.860×) | 4.88 / 8.82 (1.805×) |
+| 2 × 2 | 8 | 20 | 320 | 4981.27 / 13517.54 (2.714×) | 11024.49 / 15296.81 (1.388×) | 11918.61 / 6740.39 (0.566×) | 14714.21 / 4784.43 (0.325×) |
+| 4 × 4 | 8 | 112 | 320 | 3273.81 / 2984.01 (0.911×) | 2964.34 / 4592.74 (1.549×) | 2827.20 / 5666.20 (2.004×) | 2778.19 / 2797.35 (1.007×) |
+| 8 × 8 | 8 | 512 | 320 | 680.12 / 512.93 (0.754×) | 616.51 / 902.22 (1.463×) | 619.06 / 1189.06 (1.921×) | 552.69 / 1015.30 (1.837×) |
+| 16 × 16 | 8 | 2176 | 97 | 122.07 / 116.14 (0.951×) | 123.09 / 173.86 (1.412×) | 121.97 / 252.80 (2.073×) | 123.40 / 243.49 (1.973×) |
+| 30 × 30 | 8 | 7860 | 27 | 29.85 / 26.97 (0.903×) | 29.43 / 42.77 (1.453×) | 30.48 / 57.47 (1.886×) | 31.42 / 65.84 (2.095×) |
+
+On the scalar grids, `SerialScheduler()` is faster below the first measured dynamic win at
+8 × 8 (512 tasks) with two or eight threads and at 4 × 4 (112 tasks) with four threads.
+Dynamic scheduling also leads at every larger sampled scalar size in those processes.
+On the dimension-eight grids, dynamic scheduling leads from the smallest sampled size,
+2 × 2, with two threads. With four threads it first leads at 4 × 4. With eight threads,
+serial wins at 2 × 2, the rates are nearly tied at 4 × 4 (1.007×), and dynamic leads from
+8 × 8. At one thread, the isolated dynamic wins at 4 × 4 scalar and 2 × 2 dimension eight
+do not establish a crossover. The measured crossovers apply to these grids and this
+machine. Intermediate sizes and run-to-run variability were not measured.
+
+The four-thread process had the highest dynamic throughput on the 30 × 30 and 100 × 100
+scalar grids (1.683× and 1.860× their serial rates). The eight-thread process had the
+highest dynamic throughput on the 30 × 30 dimension-eight grid (2.095× its serial rate).
+`StaticScheduler()`, changing-state fallbacks, AD and device execution were outside
+this benchmark. One run per thread count; the 2 × 2 rows (20 tasks, tens of microseconds a sweep)
+are noise, not a trend.
+
+### Why it stops near 2×: small LAPACK calls serialise
+
+Measured by the maintainer's session on the 100 × 100 scalar grid, 8 threads (probes in
+`../Lenticulum.jl-Review-2026-12-02/q10a/probe/`, LP-112 in the vault):
+the compute phase takes 165 ms serially and 88 ms threaded, while the serial commit takes 0.2 ms and
+the repeatability check is too short to measure. Neither lock is the limit. Reading the plan cache
+without `polarity_lock` after warm-up gave 0.953 → 0.927 s for eight sweeps, and the rank memo's lock
+made no difference. About 15 % of the threaded time is garbage collection. The profile puts the work in
+LAPACK (`potrf`, `potri`, `potrs`) on 1 × 1 to 8 × 8 matrices, with about 30 % of the samples in idle
+workers.
+
+`bench/lapack_contention.jl` (`julia -t 8 --project=bench bench/lapack_contention.jl`, same machine)
+times the same number of small Cholesky factorisations on one thread and spread over eight:
+
+| BLAS threads | d | kernel | ns a call, 1 thread | speedup on 8 threads |
+|---:|---:|---|---:|---:|
+| 1 | 1 | `cholesky` | 53.5 | 0.34 |
+| 1 | 1 | `LAPACK.potrf!` | 36.3 | 0.28 |
+| 1 | 1 | Julia loop | 15.9 | 3.61 |
+| 1 | 8 | `cholesky` | 185.1 | 0.80 |
+| 1 | 8 | `LAPACK.potrf!` | 159.1 | 0.72 |
+| 1 | 8 | Julia loop | 92.3 | 5.36 |
+| 8 | 8 | `cholesky` | 184.7 | 0.80 |
+| 8 | 8 | Julia loop | 91.7 | 5.12 |
+
+Through OpenBLAS (`libopenblas64_`, as shipped with Julia 1.13.1) the calls run *slower* when spread
+over threads, whatever the BLAS thread count; the plain loop scales and is also faster on one thread.
+Q28 (the backlog) replaces the small factorisations; until then the threaded flooding sweep is worth it
+only on graphs of a few hundred tasks or more, and gains about 1.5–2×.
+
+A factor whose `@warn` has no `maxlog` prints twice in a sweep that falls back to serial (once in
+the parallel probe, once in the redo); with `maxlog` it is counted once (reviewer's probe, LP-112).
+
 ## Implementation difficulties
 
 ### 1. `_inputs` is $O(d_f)$ per channel, so `step!` is $O(d_f^2)$
