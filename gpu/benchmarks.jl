@@ -15,6 +15,7 @@
 using CUDA, BenchmarkTools, LinearAlgebra, Printf, Random, Dates, Statistics
 using Adapt, GPUArraysCore
 using LenticulumCore, Mycelium, Lenticulum, ImplicitSolvers, Krylov
+using ImplicitSolvers: DenseSolve
 const LC = LenticulumCore
 
 CUDA.functional() || error("gpu/benchmarks.jl needs a working CUDA device")

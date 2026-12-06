@@ -1,7 +1,7 @@
 module ImplicitSolversJET
 
 using Test, JET, ImplicitSolvers, Krylov, ForwardDiff
-using ImplicitSolvers: init, solve, solve!, _bound, _status, _tr_step
+using ImplicitSolvers: DenseSolve, reinit!, init, solve, solve!, _bound, _status, _tr_step
 using LinearAlgebra: Symmetric, dot, mul!
 
 const OWN = (ImplicitSolvers, Base.get_extension(ImplicitSolvers, :ImplicitSolversKrylovExt),

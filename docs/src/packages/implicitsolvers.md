@@ -16,6 +16,7 @@ Use a cache for repeated solves of the same size and element type.
 
 ```julia
 using CommonSolve: init, solve!   # not re-exported by ImplicitSolvers
+using ImplicitSolvers: reinit!    # not exported: Mycelium exports its own
 cache = init(LinearSystem(A, [1.0, 2.0]), GMRES())
 x, report = solve!(cache)
 saved = copy(x)

@@ -1,6 +1,7 @@
 module SolverADMatrix
 
 using ImplicitSolvers, LinearAlgebra, Test
+using ImplicitSolvers: DenseSolve
 import Krylov
 
 include("../../LenticulumCore.jl/test/support/ad_matrix.jl")

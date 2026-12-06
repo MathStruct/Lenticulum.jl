@@ -14,4 +14,11 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
         ))
 end
 
+# Q34 (LP-113, INF-H3): Mycelium exports its own `reinit!` and VariationalDiffusion its own `DenseSolve`;
+# a name exported by two loaded packages is usable by neither, so ImplicitSolvers exports neither.
+@testset "Q34: reinit! and DenseSolve are not exported" begin
+    @test !Base.isexported(ImplicitSolvers, :reinit!)
+    @test !Base.isexported(ImplicitSolvers, :DenseSolve)
+end
+
 end

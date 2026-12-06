@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-06
+
+Q34: ImplicitSolvers no longer exports `reinit!` and `DenseSolve` (Daniel's decision, 2026-12-06). Mycelium exports its own `reinit!` (inference and EM caches) and VariationalDiffusion its own `DenseSolve` (a strategy of its implicit solver, not a linear solver), and a name exported by two loaded packages is usable by neither (LP-113, INF-H3, issue #43). The sibling packages already called both qualified; ImplicitSolvers' tests, the GPU runner and benchmarks, and the package page import them explicitly. Test: `lib/ImplicitSolvers.jl/test/explicit_imports.jl`, "Q34: reinit! and DenseSolve are not exported". Breaking for code that used either name unqualified after `using ImplicitSolvers`.
+
 ## 2026-12-02
 
 Q10a (part of Q10): the flooding sweep's compute phase in parallel. `FloodingSchedule(tasks; scheduler)`

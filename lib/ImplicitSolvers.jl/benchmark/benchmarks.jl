@@ -1,5 +1,6 @@
 using BenchmarkTools
 using ForwardDiff, ImplicitSolvers, LinearAlgebra
+using ImplicitSolvers: DenseSolve
 import Krylov # activates ImplicitSolvers' weak-dependency extension
 using Random: Xoshiro
 

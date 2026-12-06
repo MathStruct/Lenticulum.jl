@@ -27,7 +27,7 @@ const LIB = normpath(joinpath(@__DIR__, "..", "lib"))
 # the device files defines helpers they use (and runs its own CPU tests on the way).
 const SUITES = [
     :ImplicitSolvers => (:(using ImplicitSolvers, LinearAlgebra, Test, Random, ForwardDiff, JLArrays, Krylov;
-                           using ImplicitSolvers: init, solve!, solve),   # not re-exported (Q11, C1)
+                           using ImplicitSolvers: init, solve!, solve, DenseSolve, reinit!),   # not re-exported (Q11, C1)
                          ["tolerance_report.jl", "krylov_oracle.jl", "device.jl", "krylovjl.jl"]),
     :LenticulumCore => (:(using LenticulumCore, LinearAlgebra, Test),
                         ["device_arrays.jl", "cuda_ext.jl"]),
