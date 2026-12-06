@@ -95,6 +95,11 @@ def cited(line, ms):
     return [(k, l) for _, k, l in sorted(found)]
 
 
+# A quoted line that starts another field of the header, not a continuation of the Sources.
+def _is_field(line, generated=True):
+    return (generated and line.startswith(GENERATED)) or re.match(r"> (Theory|Related|Status)\b", line) is not None
+
+
 def notes():
     yield from (ROOT / "vault").rglob("*.md")
     yield from (ROOT / "lib").glob("*/src/*.md")
@@ -111,16 +116,26 @@ def main(check=False):
         i = next((k for k, l in enumerate(lines) if l.startswith("> Sources:")), None)
         if i is None:
             continue
-        # remove a previously generated line (and the blank quote line before it), keeping valid existing keys (LP-004)
-        j = i + 1
+        # remove a previously generated line (and the blank quote line before it), keeping valid
+        # existing keys (LP-004); it may sit inside the Sources paragraph, where an older version
+        # of this script put it when the paragraph ran over several lines (INF-H5, LP-113)
         existing = []
-        if j + 1 < len(lines) and lines[j].strip() == ">" and lines[j + 1].startswith(GENERATED):
-            for m_key in re.finditer(r"\[\[Bibliography#\^([^|\]]+)\|([^\]]+)\]\]", lines[j + 1]):
-                k = m_key.group(1)
-                if k in valid_labels:
-                    existing.append((k, valid_labels[k]))
-            del lines[j:j + 2]
-        refs = cited(lines[i], ms)
+        j = i + 1
+        while j < len(lines) and lines[j].startswith(">") and not _is_field(lines[j], generated=False):
+            if lines[j].startswith(GENERATED):
+                for m_key in re.finditer(r"\[\[Bibliography#\^([^|\]]+)\|([^\]]+)\]\]", lines[j]):
+                    k = m_key.group(1)
+                    if k in valid_labels:
+                        existing.append((k, valid_labels[k]))
+                start = j - 1 if lines[j - 1].strip() == ">" else j
+                del lines[start:j + 1]
+                break
+            j += 1
+        # the Sources paragraph: its first line and the quoted lines that continue it
+        e = i
+        while e + 1 < len(lines) and lines[e + 1].startswith("> ") and not _is_field(lines[e + 1]):
+            e += 1
+        refs = cited(" ".join(l[1:].strip() if k else l for k, l in enumerate(lines[i:e + 1])), ms)
         seen = {k for k, _ in refs}
         for k, lab in existing:
             if k not in seen:
@@ -128,8 +143,8 @@ def main(check=False):
                 seen.add(k)
         if refs:
             linked += 1
-            lines[i + 1:i + 1] = [">", GENERATED + " " + " · ".join(f"[[Bibliography#^{k}|{l}]]" for k, l in refs)]
-        elif re.search(r"\*[^*]+\*|arXiv", lines[i]):           # cites a work, none recognised
+            lines[e + 1:e + 1] = [">", GENERATED + " " + " · ".join(f"[[Bibliography#^{k}|{l}]]" for k, l in refs)]
+        elif re.search(r"\*[^*]+\*|arXiv", " ".join(lines[i:e + 1])):           # cites a work, none recognised
             unmatched.append(path.relative_to(ROOT))
         new = "\n".join(lines)
         if new != path.read_text(encoding="utf-8"):

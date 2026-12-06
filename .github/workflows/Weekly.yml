@@ -45,6 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         package:
+          - lib/ImplicitSolvers.jl
           - lib/LenticulumCore.jl
           - lib/Mycelium.jl
           - lib/MyceliumLearning.jl
@@ -70,6 +71,7 @@ jobs:
       fail-fast: false
       matrix:
         package:
+          - ImplicitSolvers.jl
           - LenticulumCore.jl
           - Mycelium.jl
           - MyceliumLearning.jl

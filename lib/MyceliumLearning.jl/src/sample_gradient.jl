@@ -47,7 +47,9 @@ function _pinned_gradient(ps, sampler::GibbsSampler, pins, st; ad, ε)
     s = MessageStore(g)
     merge!(s.pins, pins)
     _, st = propagate!(s, g, sampler.schedule, ps, st)
-    return LenticulumCore.free_energy_gradient(s, g, ps, st; ad, ε, schedule = sampler.schedule)
+    # No `schedule`: the gradient at the converged pinned beliefs (LP-020). With one, a graph with
+    # non-diagonal couplings took the replay, which starts without the pins (ML-C2, LP-113).
+    return LenticulumCore.free_energy_gradient(s, g, ps, st; ad, ε)
 end
 
 # −log p(data, pins): inference with the pins at `ps`, then the scalar free energy.

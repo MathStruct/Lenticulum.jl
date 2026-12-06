@@ -43,6 +43,39 @@ const OV_SW = (A = (y = ones(1, 1),), b = [-1.0 1.0], logw = log.([0.3, 0.7]))  
     @test exp.(mk.logp) ≈ exp.(lk .- ov_lse(lk)) atol = 1e-12
 end
 
+# ML-C1 (LP-113, not reproduced): two members sharing a switch channel. `cluster_switch` lists the
+# channel twice, but the cluster's enumeration keeps only consistent outcomes: the overlay equals
+# the members as separate nodes, and its message is the closed form.
+@testset "OverlayFactor: two members sharing a switch channel" begin
+    sw1 = SwitchingConstraintFactor((y = 1,), 2, 1; noise = 0.2)
+    sw2 = SwitchingConstraintFactor((y = 1,), 2, 1; noise = 0.5)
+    P1 = (A = (y = ones(1, 1),), b = [-1.0 1.0], logw = log.([0.3, 0.7]))
+    P2 = (A = (y = ones(1, 1),), b = [0.5 2.0], logw = log.([0.6, 0.4]))
+    function graph(overlaid)
+        b = GraphBuilder()
+        variable!(b, :y, 1); variable!(b, :k, 2)
+        factor!(b, :d, DataFactor(:y, [0.9])); connect!(b, :d, :y, :y; direction = Emitting())
+        if overlaid
+            factor!(b, :ov, OverlayFactor(:a => sw1, :b => sw2)); connect!(b, :ov, :y, :y); connect!(b, :ov, :k, :k)
+            return cluster(build(b), :c, [:ov])
+        end
+        factor!(b, :a, sw1); connect!(b, :a, :y, :y); connect!(b, :a, :k, :k)
+        factor!(b, :b, sw2); connect!(b, :b, :y, :y); connect!(b, :b, :k, :k)
+        return cluster(build(b), :c, [:a, :b])
+    end
+    go, gs = graph(true), graph(false)
+    pso = cluster_parameters(go, :c, (d = NamedTuple(), ov = (a = P1, b = P2)))
+    pss = cluster_parameters(gs, :c, (d = NamedTuple(), a = P1, b = P2))
+    _, _, _, so = infer!(go, tree_schedule(go), pso, NamedTuple())
+    _, _, _, ss = infer!(gs, tree_schedule(gs), pss, NamedTuple())
+    @test first(scalar_free_energy(so, go, pso, NamedTuple())) ≈ first(scalar_free_energy(ss, gs, pss, NamedTuple())) rtol = 1e-12
+    @test exp.(cluster_marginal(so, go, :c, :k, pso).logp) ≈ exp.(cluster_marginal(ss, gs, :c, :k, pss).logp) atol = 1e-12
+    o = OverlayFactor(:a => sw1, :b => sw2)
+    mk, _ = factor_message(o, :k, nothing, (y = DiracBelief([0.9]),), nothing, (a = P1, b = P2), NamedTuple())
+    lk = [P1.logw[k] + P2.logw[k] + ov_logN(0.9, P1.b[k], 0.2) + ov_logN(0.9, P2.b[k], 0.5) for k in 1:2]
+    @test exp.(mk.logp) ≈ exp.(lk .- ov_lse(lk)) atol = 1e-12
+end
+
 @testset "OverlayFactor normalised: products and mixtures of experts" begin
     # two linear experts on y given x: N(y; (m₁/q₁ + m₂/q₂)/P, 1/P), P = 1/q₁ + 1/q₂
     e1 = LinearConstraintFactor((y = 1, x = 1), 1; noise = 0.3)

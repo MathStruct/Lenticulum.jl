@@ -69,7 +69,11 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         cfg = REDDiff(; λ=T(0.2), steps=2, samples=2, rng)
         @test_opt target_modules = OWN reddiff_weight(cfg, s, t)
         @test_opt target_modules = OWN regulariser_gradient(p, x, cfg, ps, st)
-        @test_opt target_modules = OWN reddiff_solve(p, cfg, x, zero, Bool[true, false], ps, st)
+        # VD-M14 (LP-113): this call passed `hard` as a mask alone and inferred Union{}, so JET checked
+        # nothing. With (mask, values) it reports the iterate's type changing in the loop (a step in the
+        # configuration's or the gradient's type); forcing the type back with `oftype` broke ForwardDiff
+        # through the solver, so the reports are a budget. Julia 1.13.1: 27.
+        @test length(JET.get_reports((@report_opt target_modules = OWN reddiff_solve(p, cfg, x, zero, (Bool[true, false], x), ps, st)))) <= 27
         @test_opt target_modules = OWN calibrate_lambda(s, T(0.5); nodes=8)
         kde = OnlineKDE(2; bandwidth=T(0.2))
         @test_opt target_modules = OWN observe!(kde, x)
@@ -195,7 +199,7 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test length(JET.get_reports((@report_opt target_modules = OWN prox_pullback(prox, psol, x, ρ, t, dx, ps, st; λ)))) <= 7
         net = ProxNetwork(LinearProx(), s)
         @test_opt target_modules = OWN proximal(net, x, t, λ, (;), (;))
-        @test_opt target_modules = OWN proximal_matching_loss(net, x, t, λ, dx, dx, (;), (;))
+        @test_opt target_modules = OWN proximal_matching_loss(net, x, t, λ, dx, T(0.1), (;), (;))   # VD-M14: ζ is a scalar
         product = ProductRelation(m, m; weights=T[1, 2])
         @test_opt target_modules = OWN prior_field(product, x, (ps, ps), (st, st))
         # The component map captures and accumulates U, boxing both the running energy and its

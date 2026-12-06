@@ -34,6 +34,18 @@ fine(t) = (isconcretetype(t) && !abstract_parameter(t)) || small_union(t)
 abstract_parameter(t) = t isa DataType && !(t <: Type) && !(t <: Function) &&
     any(p -> p isa Type && !fine(p), t.parameters)
 
+# A field type that mentions the struct's type variables `vs` is fine when it is concrete once they
+# are: each part is one of `vs`, a concrete type, or a concrete container of such parts. Mentioning
+# one of `vs` is not enough: `Dict{T,Any}`, `Tuple{T,Any}` and `Vector{<:T}` are listed (INF-H2,
+# LP-113); a union of such parts is fine up to four members, as `small_union` is.
+typed_by(t, vs) = t isa TypeVar ? any(v -> v === t, vs) :
+    t isa Core.TypeofVararg ? (isdefined(t, :T) && typed_by(t.T, vs)) :
+    t isa UnionAll ? false :
+    t isa Union ? (length(Base.uniontypes(t)) <= 4 && all(u -> typed_by(u, vs), Base.uniontypes(t))) :
+    t isa DataType ? (mentions(t, vs) ? (!isabstracttype(t) &&
+        ((t <: Type || t <: Function) || all(p -> !(p isa Type || p isa TypeVar || p isa Core.TypeofVararg) || typed_by(p, vs), t.parameters))) :
+        fine(t)) : false
+
 # A closure's name carries a counter that changes when its file changes (`#probe#215`); it is
 # listed by the function it is in: `closure probe.ps`.
 function rowname(n::Symbol, f::Symbol)
@@ -54,7 +66,7 @@ function audit(mod)
         (parentmodule(D) === mod && !isabstracttype(D) && isstructtype(D) && D.name.name === n) || continue
         vs = Any[D.parameters...]
         for (f, ft) in zip(fieldnames(D), fieldtypes(D))
-            mentions(ft, vs) || fine(ft) || (out[rowname(n, f)] = ft)
+            (mentions(ft, vs) ? typed_by(ft, vs) : fine(ft)) || (out[rowname(n, f)] = ft)
         end
     end
     return out

@@ -189,6 +189,18 @@ end
     @test l isa Real
 end
 
+# LP-113 (review of the VD-M14 fix): forcing the iterate's type with `oftype` broke ForwardDiff
+# through the solver; the derivative must exist and match a central difference.
+@testset "RED-Diff: reddiff_solve under ForwardDiff" begin
+    s = VPSDE(); mix = GaussianMixtureEps(s, [0.0 0.5; -0.5 1.0]; s = 0.2); p = NoisePredictor(mix, s)
+    ps, st = LuxCore.setup(Xoshiro(1), p)
+    for adam in (false, true)
+        f(θ) = sum(first(reddiff_solve(p, REDDiff(; λ = 0.2, steps = 3, samples = 2, rng = Xoshiro(2), adam),
+                                       [0.3, 1.0], z -> θ .* z, nothing, ps, st)))
+        @test ForwardDiff.derivative(f, 0.5) ≈ (f(0.5 + 1e-6) - f(0.5 - 1e-6)) / 2e-6 rtol = 1e-5
+    end
+end
+
 @testset "RED-Diff: the regulariser gradient is Proposition 2" begin
     cfg = REDDiff(λ = 0.25)
     @test cfg.λ == 0.25 && cfg.adam                       # the paper's tuned λ, and Adam

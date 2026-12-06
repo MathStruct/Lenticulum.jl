@@ -12,6 +12,8 @@
 "_ErasedPullback.back" = "erased on purpose: the pullback of `_Erased`, so the primitive's return type stays concrete"
 
 [Mycelium]
+"TableFactor.dims" = "the channel dimensions, Ints named by the type parameter `names`; read at construction and by `channels`, never in a message (listed since the audit checks every part of a type that mentions a parameter, INF-H2, LP-113)"
+"closure _flooding_threaded!.ps" = "`ps` is `@nospecialize` in `_flooding_threaded!` (Q10a) and the task closure passes it on; each message call specialises on its factor through `_EmitPlan`"
 "EdgeMessages.beliefs" = "an edge's belief changes type during a run (`nothing`, `TrivialBelief`, then a Gaussian or a mixture) and edges differ, so no element type fits; the barrier is the factor's kernel call. Kept without their `Message` since Q22; measured cost: blocks.md, 'The erased message store'"
 "EdgeMessages.blocks" = "per block row `nothing` or a `Message` of any `BeliefBlock`; as `beliefs`, blocks.md"
 "MessageStore.pins" = "a pin is the user's value of any type (a vector, a number, a label); read once per variable per sweep (`_pin`)"
@@ -65,5 +67,6 @@
 "closure _moment_stats.F" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type"
 
 [ImplicitLayers]
+"NeuralODEFactor.channelnames" = "the channel names and dimensions, named by the type parameter `names`; read by `channels` and at construction, never in the solve (listed since INF-H2, LP-113)"
 "DenseIFTSystem.cache" = "the linear cache is built at the first right-hand side, whose element type it takes; an `isa` check is the barrier (solve.jl, Q11d)"
 "_HistoryReport.history" = "erased on purpose so the AD primitive's return type stays concrete (comment at solve.jl)"

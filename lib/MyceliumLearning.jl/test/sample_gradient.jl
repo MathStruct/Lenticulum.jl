@@ -34,3 +34,22 @@ Mycelium.belief_free_energy(::P36Normal,b::DiracBelief,ps,st) = ((only(b.value)-
         @test sample_gradient(buf,sampler,ps,st;through_inference=true).p.mu ≈ [ref] atol=1e-8
     end
 end
+
+@testset "ML-C2 (LP-113): pins survive a graph with non-diagonal couplings" begin
+    ref = (0.3-(0.25*(-0.4)+0.75*1.2))/0.7
+    for c in (ExactCoupling(), PathwiseCoupling())
+        b=GraphBuilder();variable!(b,:x,1);variable!(b,:pin,1)
+        factor!(b,:p,P36Normal{true}());connect!(b,:p,:x,:x;coupling=c)
+        factor!(b,:relay,RelayFactor(:x,:pin));connect!(b,:relay,:x,:x);connect!(b,:relay,:pin,:pin)
+        g=build(b);ps,st=LuxCore.setup(Xoshiro(36),g)
+        sampler=GibbsSampler(g,(:pin,));buf=SampleBuffer(WindowFilter(4))
+        for (x,w) in ((-0.4,1.),(1.2,3.)); record!(buf,sampler,(pin=[x],),ps,st;weight=w); end
+        @test only(sample_gradient(buf,sampler,ps,st).p.mu) ≈ ref atol=1e-8
+        @test only(sample_gradient(buf,sampler,ps,st;through_inference=true).p.mu) ≈ ref atol=1e-8
+        # the replay and the implicit adjoint start without pins: a pinned store is refused
+        s=MessageStore(g);merge!(s.pins,buf.entries[1].pins)
+        _,st2=propagate!(s,g,sampler.schedule,ps,st)
+        @test_throws ArgumentError free_energy_gradient(s,g,ps,st2;schedule=sampler.schedule)
+        @test_throws ArgumentError free_energy_gradient(s,g,ps,st2;adjoint=:implicit,schedule=sampler.schedule)
+    end
+end

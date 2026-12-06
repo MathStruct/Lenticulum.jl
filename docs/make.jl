@@ -2,6 +2,7 @@ using Documenter
 using DocumenterCitations
 using Literate
 using SHA: sha1
+using TOML
 
 # --- Tutorials: docs/literate/*.jl → a page and a Jupyter notebook each --------------------
 # Each tutorial is executed once by Literate (outputs and plots written into plain Markdown),
@@ -36,6 +37,15 @@ function tutorial_key(script)
     used = Set(["LenticulumCore", "Mycelium"])
     for m in eachmatch(r"^(?:using|import)\s+([^\n]+)"m, src), w in eachmatch(r"\w+", m[1])
         haskey(PKGDIRS, w.match) && push!(used, w.match)
+    end
+    # and the packages those load, through their `[sources]` (INF-H4, LP-113): a change to
+    # MyceliumLearning or ImplicitSolvers changes every tutorial that loads Lenticulum
+    todo = collect(used)
+    while !isempty(todo)
+        deps = get(TOML.parsefile(joinpath(PKGDIRS[pop!(todo)], "Project.toml")), "sources", Dict())
+        for d in keys(deps)
+            haskey(PKGDIRS, d) && !(d in used) && (push!(used, d); push!(todo, d))
+        end
     end
     io = IOBuffer()
     write(io, src, read(joinpath(@__DIR__, "Project.toml")))

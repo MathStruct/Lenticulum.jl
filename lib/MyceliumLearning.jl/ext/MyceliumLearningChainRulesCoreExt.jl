@@ -195,7 +195,14 @@ end
 
 # Reverse mode through `infer!`: the realised schedule is replayed functionally and that replay is
 # differentiated (`gradient_couplings.jl`).
+# The replay emits belief-propagation messages only (`_candidate`), so a node on another rule
+# would be differentiated as if it were on belief propagation (ML-C3, LP-113): refused instead.
 function ChainRulesCore.rrule(config::RuleConfig{>:HasReverseMode}, ::typeof(infer!), g::FactorGraph, schedule, ps, st; kwargs...)
+    for f in g.factors
+        f.rule isa Mycelium.BeliefPropagation || throw(ArgumentError(
+            "factor :$(f.name) uses $(nameof(typeof(f.rule)))() messages; reverse mode through infer! " *
+            "replays belief-propagation messages only, so it is refused rather than differentiated wrongly"))
+    end
     chosen = MessageTask[]
     result = schedule isa ResidualSchedule ?
         infer!(g, schedule, ps, st; kwargs..., record=chosen) : infer!(g, schedule, ps, st; kwargs...)

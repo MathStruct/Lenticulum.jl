@@ -35,9 +35,10 @@ which are orders over the *existing* edges.
 **There is no parallelism.** `sweep!` is `for t in tasks(sched)`. `FloodingSchedule`'s own
 docstring calls it *"the classical parallel BP update"* — and it is, semantically: all messages
 at iteration $k$ depend only on iteration $k-1$, double-buffered. It is simply executed
-sequentially. **The parallel structure is already declared and unexploited.** Still true on
-2026-11-29: nothing in `lib/*/src` uses `Threads`, and `sweep!` on a `FloodingSchedule`
-(`passing.jl`) computes its tasks in a plain loop before it commits them (Q10).
+sequentially. **The parallel structure was declared and unexploited** until 2026-12-02: since Q10a
+a `FloodingSchedule` given an OhMyThreads scheduler computes its tasks in parallel before it
+commits them (`_flooding_threaded!` in `passing.jl`, [[LP-112 Findings of the review of Q10a|LP-112]]);
+without one it still runs the plain loop.
 
 ## 2. What the measurements say
 
@@ -262,7 +263,8 @@ No package has an AD **dependency** — deliberately. `VariationalDiffusion` avo
 RED-Diff's stop-gradient, and where it does need network derivatives (the implicit learner) the
 backend is a user choice supplied by a package extension: any DifferentiationInterface backend,
 or `AutoReactant()` for XLA-compiled forward and Enzyme VJPs ([[backends]]). `ImplicitLayers`
-still substitutes finite differences, honestly labelled a test-scale tool.
+differentiates through package extensions (ChainRulesCore, ForwardDiff, DifferentiationInterface,
+EnzymeCore, Mooncake, SciMLSensitivity), not finite differences (corrected 2026-12-06, LP-113).
 
 The path to keeping AD under XLA/MLIR is Reactant tracing plus Enzyme, and it imposes the same
 requirement §4 already imposes: no type instability, no `Vector{Any}`, no dynamic dispatch in

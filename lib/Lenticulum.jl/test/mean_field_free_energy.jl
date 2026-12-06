@@ -208,3 +208,38 @@ end
     end
 end
 
+
+# ML-C3 (LP-113): reverse mode through `infer!` replays belief-propagation messages only. On a graph
+# with a mean-field node Zygote returned `nothing` where the difference quotient is -0.904; it is
+# refused now, and the belief-propagation graph still agrees with the difference quotient.
+@testset "ML-C3: reverse mode through infer! refuses nodes not on belief propagation" begin
+    function c3_graph(rule)
+        b = GraphBuilder()
+        variable!(b, :u, 1); variable!(b, :v, 1); variable!(b, :y, 1)
+        factor!(b, :pu, GaussianPrior(:u, 0.3, 1.5)); factor!(b, :pv, GaussianPrior(:v, -0.4, 0.8))
+        factor!(b, :lc, LinearConstraintFactor((y = 1, u = 1, v = 1), 1; noise = 0.5); rule)
+        factor!(b, :data, DataFactor(:y, [1.2]))
+        connect!(b, :pu, :u, :u); connect!(b, :pv, :v, :v)
+        connect!(b, :lc, :u, :u); connect!(b, :lc, :v, :v); connect!(b, :lc, :y, :y; direction = Absorbing())
+        connect!(b, :data, :y, :y; direction = Emitting())
+        g = build(b)
+        T = MessageTask
+        ts = [T(mf_edge(g, :data, :y), :to_variable), T(mf_edge(g, :pu, :u), :to_variable), T(mf_edge(g, :pv, :v), :to_variable),
+              T(mf_edge(g, :lc, :u), :to_variable), T(mf_edge(g, :pu, :u), :to_factor),
+              T(mf_edge(g, :lc, :v), :to_variable), T(mf_edge(g, :pv, :v), :to_factor)]
+        return g, rule isa BeliefPropagation ? tree_schedule(g) : SequentialSchedule(ts)
+    end
+    for rule in (BeliefPropagation(), MeanField())
+        g, sch = c3_graph(rule)
+        ps0 = merge(LuxCore.initialparameters(Xoshiro(0), g),
+            (lc = (A = (y = fill(1.0, 1, 1), u = fill(-1.0, 1, 1), v = fill(-1.0, 1, 1)), c = [0.1]),))
+        L(c) = (ps = merge(ps0, (lc = merge(ps0.lc, (c = [c],)),));
+                m = first(infer!(g, sch, ps, NamedTuple(); maxsweeps = 1, tol = 0.0));
+                only(LenticulumCore.belief_mean(m.u)) + only(LenticulumCore.belief_mean(m.v)))
+        if rule isa BeliefPropagation
+            @test only(Zygote.gradient(L, 0.1)) ≈ (L(0.1 + 1e-6) - L(0.1 - 1e-6)) / 2e-6 atol = 1e-7
+        else
+            @test_throws ArgumentError Zygote.gradient(L, 0.1)
+        end
+    end
+end

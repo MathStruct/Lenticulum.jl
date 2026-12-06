@@ -21,7 +21,7 @@
 using CoverageTools, Dates, Logging, Printf
 
 const ROOT = dirname(@__DIR__)
-const CORE = ["lib/LenticulumCore.jl", "lib/Mycelium.jl", "lib/MyceliumLearning.jl",
+const CORE = ["lib/ImplicitSolvers.jl", "lib/LenticulumCore.jl", "lib/Mycelium.jl", "lib/MyceliumLearning.jl",
               "lib/Lenticulum.jl", "lib/VariationalDiffusion.jl"]
 
 function run_suite(pkg, out)

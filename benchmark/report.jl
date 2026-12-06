@@ -91,7 +91,8 @@ function warm_table(io, pkg, base, head, thresholds, noise, budgeted)
         end
         m = any(re -> occursin(re, key), budgeted) ? 0.0 : thresholds["allocations"]["relative"]
         allocs(h) > allocs(b) * (1 + m) && push!(flags, "Allocation increase")
-        flagged |= !isempty(flags)
+        # an improvement is reported, not flagged: `--strict` fails on regressions only (INF-C1, LP-113)
+        flagged |= any(!=("Time improvement"), flags)
         case = split(key, '/'; limit=2)[2]
         @printf(io, "| `%s` | %.3f | %.3f | %.3f | %d → %d | %d → %d | %s |\n",
                 case, time(b) / 1e3, time(h) / 1e3, time(h) / time(b),

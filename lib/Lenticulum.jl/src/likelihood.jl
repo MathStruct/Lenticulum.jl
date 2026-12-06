@@ -121,7 +121,7 @@ end
 
 function _poisson_lumped(z, N)
     λ = exp(z)
-    lp = [j * z - λ - _logfact(j, z) for j in 0:(N - 1)]
+    lp = [_mul_count(j, z) - λ - _logfact(j, z) for j in 0:(N - 1)]
     tail = 1 - sum(exp, lp; init = false)
     # the upper tail directly when it is small, so it is not lost to cancellation
     λ0 = LenticulumCore.stop_gradient(λ)
@@ -200,6 +200,8 @@ function _bp_terms(n1, n2, z)
             _logfact(n1 - j, z1) - _logfact(n2 - j, z2) - _logfact(j, z3) for j in 0:min(n1, n2)]
 end
 
+_logaddexp(a, b) = (m = max(a, b); m == -Inf ? m : m + log1p(exp(min(a, b) - m)))
+
 function _logsumexp(v)
     m = maximum(v)
     return m + log(sum(x -> exp(x - m), v))
@@ -225,9 +227,10 @@ outcomes(L::BivariatePoissonLikelihood) =
 function outcome_logprobs(L::BivariatePoissonLikelihood, z)
     N = L.maxcount
     P = [exp(loglikelihood(L, (i, j), z)) for i in 0:(N - 1), j in 0:(N - 1)]
-    λ3 = exp(_entry(z, 3))
-    m1 = exp.(_poisson_lumped(log(exp(_entry(z, 1)) + λ3), N))   # y₁ ~ Poisson(λ₁ + λ₃)
-    m2 = exp.(_poisson_lumped(log(exp(_entry(z, 2)) + λ3), N))
+    # y₁ ~ Poisson(λ₁ + λ₃): its log-rate without forming e^{z₁} + e^{z₃}, which overflows to
+    # Inf (and then NaN) in Float32 at z₁ ≈ 89 (LT-C2, LP-113)
+    m1 = exp.(_poisson_lumped(_logaddexp(_entry(z, 1), _entry(z, 3)), N))
+    m2 = exp.(_poisson_lumped(_logaddexp(_entry(z, 2), _entry(z, 3)), N))
     Q = _zeros_like(P, eltype(P), N + 1, N + 1)
     Q[1:N, 1:N] .= P
     Q[1:N, N + 1] .= max.(m1[1:N] .- vec(sum(P; dims = 2)), false)   # y₁ = i, y₂ ≥ N

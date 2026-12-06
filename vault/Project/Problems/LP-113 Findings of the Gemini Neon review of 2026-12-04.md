@@ -1,0 +1,115 @@
+#problem
+
+> **Status: open (2026-12-06).** Gemini 4 Neon reviewed the whole repository at `667211be5` (2026-12-03 to
+> 12-04): 6 critical and 47 high findings, plus medium and low ones, posted as GitHub issues #26–#45.
+> Triage: the six critical findings, VD-M14, TH-H1 and the tooling findings INF-H1 to INF-H6 by the
+> session; the high findings by four Claude Sonnet subagents, each writing a probe per finding against
+> the reviewed commit. Of the critical six, four reproduced and are fixed with regression tests (ML-C2,
+> ML-C3, LT-C2, INF-C1), two did not (ML-C1, LT-C1). Of the 48 high findings of the packages, 30
+> reproduced, 11 in part, 4 did not, 3 were not probed (2 the reviewer retracted); the reproduced ones are open, grouped into Q29–Q35. The medium and low
+> findings are not triaged.
+> Related: [[Backlog Q Quality and Engineering]] (Q29–Q35), [[LP-112 Findings of the review of Q10a|LP-112]].
+
+> Sources: Gemini 4 Neon, `../Lenticulum.jl-Review-Gemini-4-Neon-2026-12-04/` (README and documents
+> 01–07); GitHub issues #26–#45; the subagents' briefs, answers and probes in
+> `../Lenticulum.jl-Review-2026-12-06/` (`A-core-offpath.md`, `B-mycelium.md`, `C-lenticulum.md`,
+> `D-vd-layers.md`, `probes/`; the session's own probes in `probes/session/`); code: the files named below
+
+The subagents' verdicts rest on their probes; the session reran three of them (LT-H6, ML-C1's and
+LT-C2's own) and read the rest of their evidence, not every script. Each reproduced finding still
+gets its failing test when its row is implemented.
+
+## Critical findings and the session's own
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| ML-C1 (#27) | `OverlayFactor` repeats a shared switch channel, `K = 4` instead of 2, and corrupts the cluster | not reproduced: `cluster_switch` does list `(:k, :k)`, but the overlay of two switching members on one switch gives the same free energy and `k` marginal as the members as separate nodes (rtol 1e-12), and its message is the closed form | no code change; the case is now a test | `lib/Lenticulum.jl/test/overlay.jl`, "two members sharing a switch channel" |
+| ML-C2 (#28) | `sample_gradient` and the coupled/implicit `free_energy_gradient` drop `store.pins` | right: with `ExactCoupling` or `PathwiseCoupling` on an edge, `sample_gradient` took the replay, which starts without the pins, and failed (`TrivialBelief` has no field `value`) where the reference is −0.714 | `_pinned_gradient` passes no `schedule` (the gradient at the converged pinned beliefs, LP-020); `_coupled_gradient` refuses a store with pins | `lib/MyceliumLearning.jl/test/sample_gradient.jl`, "ML-C2" |
+| ML-C3 (#29) | reverse mode through `infer!` replays belief propagation on mean-field, EP and mixture-reduction nodes | right: on a mean-field node Zygote returned `nothing` where the difference quotient is −0.904 | the `infer!` rrule refuses any node not on `BeliefPropagation` | `lib/Lenticulum.jl/test/mean_field_free_energy.jl`, "ML-C3" |
+| LT-C1 (#30) | `predictive` of `BivariatePoissonLikelihood` is all NaN when the corner probability underflows | not reproduced: the review's example gives 441 finite log-probabilities. `_logsumexp` of all `-Inf` is NaN, but no path reached it | none | — |
+| LT-C2 (#31) | `outcome_logprobs` of `BivariatePoissonLikelihood` NaN at extreme `z`, and breaks Zygote | right for the NaN: `log(exp(z₁) + λ₃)` overflows in Float32 at `z₁ = 100` (6 NaN). Zygote fails, first at `sum(…; init)`; it is not a documented path | `_logaddexp` for the lumped rates, `_mul_count` in `_poisson_lumped`. Zygote not addressed (Q33). `z` with `-Inf` entries still gives NaN (older, not the finding) | `lib/Lenticulum.jl/test/runtests.jl`, after "z = -Inf" |
+| INF-C1 (#26) | `benchmark/report.jl --strict` fails on a time improvement, ignores bytes | right for the improvement (a synthetic trial pair: improvement flagged `true`); bytes are not part of the documented gate (`benchmark/README.md`) | an improvement is reported, not flagged | probe `probes/session/inf.jl` (the benchmark harness has no test suite) |
+| VD-M14 | two `@test_opt` calls in VariationalDiffusion's `jet.jl` pass wrong arguments and infer `Union{}` | right: with `hard = (mask, x)` JET found 27 runtime dispatches in `reddiff_solve`, from the iterate changing type in the loop | the calls corrected; the `reddiff_solve` call is a JET budget (27): keeping the iterate's type with `oftype` broke ForwardDiff (review below) | `lib/VariationalDiffusion.jl/test/jet.jl`; "RED-Diff: reddiff_solve under ForwardDiff" in `runtests.jl` |
+| TH-H1 | RQ-001: a coordinate slice of dimension $m < k$ cannot meet $M$ transversally | right ($\dim M + m = n - k + m < n$) | RQ-001's questions 1 and 2 restated ($m = k$, $m < k$, transversality for $m > k$, $\alpha_t \to 1$) | — (a note) |
+| INF-H1 | ImplicitSolvers missing from CI's device job, the weekly Julia 1.12 and coverage jobs, `tools/coverage.jl` | right (its device testset needs `LENTICULUM_DEVICE_TESTS`) | added to all four | ImplicitSolvers' suite with the device tests, run locally |
+| INF-H2 | `tools/type_audit.jl` passes any field that mentions a type parameter | right for `Dict{T,Any}`, `Tuple{T,Any}`; wrong for `Vector{<:T}`, already listed (`probes/session/audit_probe.jl`) | `typed_by`: every part must be a parameter or concrete. It lists `TableFactor.dims` and `NeuralODEFactor.channelnames` (`NamedTuple{names}`), now exceptions with reasons | `--check` of all nine packages |
+| INF-H2, found on the way | Mycelium's `--check` failed already at `667211be5`: `closure _flooding_threaded!.ps::Any` (Q10a) had no exception | right | exception with its reason | as above |
+| INF-H3 (#43) | `reinit!` (ImplicitSolvers, Mycelium) and `DenseSolve` (ImplicitSolvers, VariationalDiffusion) exported twice | right: unqualified use is an `UndefVarError` when both are loaded (`probes/session/inf3.jl`) | a public-interface decision: Q34 | — |
+| INF-H4 | `docs/make.jl`'s tutorial cache key misses transitive packages | right | the key follows `[sources]`; an edit of ImplicitSolvers now changes a Lenticulum tutorial's key (`probes/session/tk.jl`) | — |
+| INF-H5 | `docs/site/link_sources.py` reads only the first line of a Sources paragraph and can insert into it | right: `anderson.md` had its Bibliography line inside the paragraph; 97 notes have multi-line Sources | the paragraph is read whole and the line goes after it; `anderson.md` repaired; a second run changes nothing | — |
+| INF-H6 | design notes behind the code | right for `Parallelism and Compilation.md` (no threads, ImplicitLayers on finite differences), corrected; `Engineering Standard.md`'s enforcement table not checked row by row | Q35 | — |
+
+## Review of the session's fixes
+
+A fresh Claude Sonnet context reviewed the diff against the findings' requirements
+(`../Lenticulum.jl-Review-2026-12-06/REVIEW-from-sonnet.md`, probes in `probes/review/`).
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| R1 | `oftype` in `reddiff_solve` breaks ForwardDiff through the solver (`Float64(::Dual)`; the old loop differentiated) | right (`probes/review/p5.jl`, rerun by the session) | `oftype` removed, the JET call budgeted instead | "RED-Diff: reddiff_solve under ForwardDiff" |
+| R2 | the `infer!` rrule now refuses EP nodes, whose replay was right on a Gaussian graph | right that it worked there; kept: on a non-Gaussian EP site the replay differentiates the BP message, not the moment-matched one, and nothing tells the two apart at the rrule. Gaussian EP graphs differentiate with `free_energy_gradient` | none | — |
+| R3 | `outcome_logprobs` still NaN at Float32 `z = 1e38`, Float64 `1e308` (`n z` overflows) | right, far outside any rate a model gives ($e^{100}$ already overflows Float32) | not fixed, recorded | — |
+| R4 | `z₁ = -Inf` with $y_1 > y_2$ gives NaN | right, older than this change | not fixed, recorded | — |
+| R5 | the refusal message for a pinned store says "omit `schedule`" also where it is omitted (score coupling) | right | message names both ways out | — |
+| R6 | `link_sources.py` leaves a stale generated line that sits after a `> Theory` line | right in principle; the vault has none (a second run changes nothing) | not fixed | — |
+| R7 | no regression tests for `report.jl`, `typed_by`, `tutorial_key`, `link_sources.py` | right: the tooling has no test suite; the probes are in the review folder | — | — |
+
+## High findings (subagents' probes)
+
+| # | verdict | evidence, in short | row |
+|---|---|---|---|
+| IS-H1 | reproduced | complex GMRES under ForwardDiff: `[NaN, NaN]`, reference `[-1, 0]` | Q29 |
+| IS-H2 | partly | uphill sign not reproduced; zero step on `norm(g)/Δ` overflow, `BoundsError` on empty `g`, jump to the boundary at a stationary PSD point reproduced | Q29 |
+| IS-H3 | reproduced | `DenseSolve(spd = true)` on a complex HPD matrix: `:stalled`, `x = 0` | Q29 |
+| LC-H1 | reproduced | `extended(Gaussian(η ≠ 0, Λ = 0))` returns a flat belief | Q29 |
+| LC-H2 | reproduced | `stop_gradient` leaks under ForwardDiff for `CategoricalBelief`, `ExtendedGaussian`, nested duals (other types not probed) | Q29 |
+| LC-H3 | partly | JLArrays: items 1, 2, 3 (diagonal `ExtendedGaussian`), 4 (integer diagonal) reproduced; 7, 8 not; 5, 6, 9 not probed | Q29 |
+| ML-H1 | reproduced | `_ep_sites`: Dual → `MethodError`; Float32/BigFloat sites come back Float64 | Q30 |
+| ML-H2 | reproduced | the block path ignores `edge.detach` (−2.095 against −1.429 per variable); `_block_entropies(CategoricalBlock)` scalar-indexes | Q30 |
+| ML-H3 | reproduced | `fit_em` overwrites a factor with `isfrozen(f)`; no shipped factor sets it (the probe adds one) | Q30 |
+| ML-H4 | partly | an M-step throwing at the extrapolated point aborts `fit_em` (injected); `_dense(JLArray)` is a host `Matrix`; the stale store not reproduced | Q30 |
+| ML-H5 | reproduced | `_restore_message` turns `improper = true` into `false` | Q30 |
+| ML-H6 | partly | `transfer` copies messages into a direction the new edge does not have; the claimed `PolarityError` did not follow | Q30 |
+| ML-H7 | partly | Dual tangent loss not reproduced ("contradictory clamps" first); `combine(Dirac(Dual), Categorical)` `InexactError` and NaN `PointBlock`s accepted reproduced | Q30 |
+| ML-H8 | reproduced, conditional | Zygote "Mutating arrays" when an uncovered factor has no entry in `st` (`st = (;)`); fine with `st` from `propagate!` | Q30 |
+| ML-H9 | partly | replica 1 an outlier (1e8): replica 2's log-probability off by 8.2 against per replica; device parts not probed | Q30 |
+| ML-H10 | not probed | a device `FrozenClusterBelief` could not be built: `Lenticulum._affine_gaussian_belief` (`gaussian.jl:927`) adds a host `Matrix` to a JLArray first, a defect of its own | Q31 |
+| LT-H2 | reproduced (cost) | EP with a finite-difference likelihood: 43 `loglikelihood` calls per node, only the value read | Q31 |
+| LT-H4 | reproduced | `SplitFactor._split_marginal`: ForwardDiff derivative 0.0, `marginalise` alone 1.0 | Q31 |
+| LT-H5 | reproduced (minor) | zero-mass outcomes `-Inf` at large total weight; arguably right for zero mass | Q31 |
+| LT-H6 | reproduced (session reran) | `RegimeFactor` `parameterlength` 20 vs 22 at m = 2, 32 vs 38 at m = 3 | Q31 |
+| LT-H7 | reproduced | `LikelihoodFactor`: a partly flat `ExtendedGaussian` cavity throws; `local_free_energy` rejects a proper full-rank one | Q31 |
+| LT-H8 | reproduced | `switch_statistics` gives a finite entropy (~40) for a rank-deficient precision in 148 of 3000 cases; `LinearConstraintFactor` refuses the same | Q31 |
+| LT-H9 | reproduced | `LinearConstraintFactor.factor_messages` (shared plate path) returns `GaussianBelief` where `factor_message` returns `ExtendedGaussian` | Q31 |
+| LT-H10 | reproduced (function) | `_error_scales` NaN for subnormal bounds (Float32 1e-40, Float64 1e-310); the review's 1e-35 is fine | Q31 |
+| LT-H11 | partly | on JLArrays `GaussianPrior`/`GaussianFactor` `cluster_form` puts `Q` on the host; no Float32 widening | Q31 |
+| LT-H1, LT-H3 | retracted by the reviewer | — | — |
+| VD-H1 | reproduced | `GaussianMixtureEps` on a batch: `DimensionMismatch` for B ≠ J, a wrong result for B = J | Q32 |
+| VD-H2 | reproduced | a `TrivialBelief` channel is clamped to 0; `local_free_energy` depends on channel order | Q32 |
+| VD-H3 | reproduced (errors) | `tmin = 0`, `T ≤ tmin`, `steps = 0` throw from `range`/`sqrt`; no NaN output | Q32 |
+| VD-H4 | reproduced | `ProxDM(prox; t = 0.005f0)` `MethodError` | Q32 |
+| VD-H5 | not probed | Reactant in no environment | — |
+| VD-H6 | reproduced | `epsilon_jacobian` on a device predictor: a host `Matrix` in a JLArray broadcast | Q32 |
+| VD-H7 | not reproduced | device predictor with noise blocks fine (only the `device = (to, back)` route) | — |
+| VD-H8 | partly | Float32 host gradient comes back Float64; device path stays Float32 | Q32 |
+| VD-H9 | partly | empty `ps`: `epsilon_vjp_params` fails on the host already (`zero(nothing)`) | Q32 |
+| VD-H10 | partly | the same cotangent in `inputs.y` and `prior`, but `inputs.y` belongs to no input and nothing sums them | Q32 |
+| IL-H1 | reproduced | `solve_state` with `ad` and `x` longer than `indim`: parameters shifted, a wrong converged `z` | Q33 |
+| IL-H2 | reproduced | `KrylovIFT` with ForwardDiff from 8 threads: wrong results and exceptions in a few percent of 1280 calls; `DenseIFT` clean | Q33 |
+| IL-H3 | not reproduced | no Enzyme call found that reaches `_shadows` with a NoNeed activity | — |
+| IL-H4 | not reproduced | Mooncake correct with a constant or Int `x` | — |
+| IL-H5 | not probed | needs CUDA | — |
+| IL-H6 | not reproduced | host and JLArray losses with `sum(z)` and unused outputs fine | — |
+| IL-H7 | reproduced | empty `ps`: a Float32 JLArray `x` comes back Float64 | Q33 |
+| IL-H8 | reproduced | `flow_logdet` with stateful dynamics: Δ = 5.6e6, exact −0.9 | Q33 |
+| AF-H1 | reproduced | a rank-deficient `PolynomialFactor` site is not marked improper; `isproper` depends on roundoff | Q33 |
+| AF-H2 | reproduced | JLArray, Dual Θ: `svdvals!` `MethodError` | Q33 |
+| AF-H3 | partly | exact symmetry/PSD checks reject roundoff-level inputs on the CPU; no scalar-indexing crash on JLArrays | Q33 |
+| ADV-H1 | reproduced | `RatioFactor`: ForwardDiff `MethodError`, Zygote mutation, Float32 weights widened | Q33 |
+| ADV-H2 | reproduced | `NoiseSource.local_free_energy(TrivialBelief)` 0.0 instead of −H = −2.838 | Q33 |
+
+## Not done
+
+The medium and low findings (documents 01–06) are not triaged. The GPU-only claims were checked
+with JLArrays, not CUDA. The probes of the high findings ran against `667211be5`, before this
+note's fixes.

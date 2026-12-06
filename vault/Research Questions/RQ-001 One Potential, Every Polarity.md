@@ -27,13 +27,20 @@ with $J = \partial_y r = (\nabla^2 U)_{FF} + \operatorname{diag}(\rho_F^2)$ posi
 $M \subset \mathbb R^n$ of dimension $n - k$ with a smooth positive density $q$ on $M$, and let
 $p_t$ be the density of $\alpha_t X + \sigma_t \varepsilon$, $X \sim q$, $\varepsilon \sim \mathcal N(0, I)$.
 
-**Question.** For $U = -\log p_t$, $\rho_F = 0$, small $t > 0$ and a family $\mathcal F$ of polarities:
+**Question.** For $U = -\log p_t$, $\rho_F = 0$, small $t > 0$ (with $\alpha_t \to 1$ and
+$\sigma_t \to 0$, so that $p_t$ concentrates near $M$) and a family $\mathcal F$ of polarities. The
+slice $\{z_C = c\}$ has dimension $m = |F|$ and $M$ dimension $n - k$, so they can meet
+transversally ($T_z M + \mathbb R^F = \mathbb R^n$) only if $m \ge k$ (LP-113, TH-H1):
 
-1. If $m = |F| \le k$ and the coordinate slice meets $M$ transversally, are the answers near
+1. If $m = k$ and the slice meets $M$ transversally (isolated points), are the answers near
    $M \cap \{z_C = c\}$ regular, with $\lambda_{\min}(J)$ bounded below like $\sigma_t^{-2}$?
-2. If $m > k$, the slice meets $M$ in an $(m - k)$-dimensional set. Are the answers exactly the
-   nondegenerate local modes of $q$ restricted to that set, and is $\lambda_{\min}(J)$ then of order
-   the curvature of $\log q$, independent of $t$?
+   If $m < k$ (over-clamped), a generic $c$ misses $M$ and the answers are near the nearest points
+   of $\alpha_t M$; where the slice does meet $M$, regularity needs $T_z M \cap \mathbb R^F = \{0\}$
+   rather than transversality. What are the answers and their conditioning in this case?
+2. If $m > k$ and the slice meets $M$ transversally, it does so in an $(m - k)$-dimensional set.
+   Are the answers exactly the nondegenerate local modes of $q$ restricted to that set, and is
+   $\lambda_{\min}(J)$ then of order the curvature of $\log q$, independent of $t$ (up to
+   $O(\sigma_t^2)$ corrections from the curvature of $M$)?
 3. What can be said when $q$ is uniform on part of $M$ (no in-manifold curvature)? Is a positive
    $\rho_F$ necessary, and how large?
 

@@ -1134,6 +1134,11 @@ FAST_TIER && @testset "LikelihoodFactor: Laplace and EP messages, the predictive
 
     # BivariatePoissonLikelihood handles z = -Inf without 0 * (-Inf) == NaN
     @test isfinite(loglikelihood(bp, [2, 1], [0.0, 0.0, -Inf]))
+    # LT-C2 (LP-113): e^{z₁} + e^{z₃} overflowed in Float32 and the outcome table had NaNs
+    for z in (Float32[100, 0, 0], Float32[-100, -100, -100], [100.0, 0, 0], [-100.0, -100, -100])
+        lpz = outcome_logprobs(small, z)
+        @test !any(isnan, lpz) && sum(exp, lpz) ≈ 1
+    end
 end
 
 FAST_TIER && @testset "Factor interface conformance (L-SPEC-001 §1–§5)" begin

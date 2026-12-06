@@ -429,6 +429,12 @@ function _coupled_gradient(s, g, ps, st; ad=nothing, ε=1e-6, schedule=nothing,
     _check_energy_edges(g; mean_field = false,
         what = "differentiating through inference (non-diagonal couplings, adjoint = :implicit)")
     adjoint in (:unrolled, :implicit) || throw(ArgumentError("adjoint must be :unrolled or :implicit"))
+    # Both drivers run inference again from empty messages and do not carry pins (ML-C2, LP-113):
+    # a pinned store would silently get the gradient of the unpinned graph.
+    s isa MessageStore && !isempty(s.pins) && throw(ArgumentError(
+        "the replay and the implicit adjoint start from empty messages without the store's pins; for a " *
+        "pinned store take the gradient at fixed beliefs (no `schedule`, `adjoint = :unrolled`, deterministic " *
+        "couplings) or differentiate the pinned total (`sample_gradient(…; through_inference = true)`)"))
     if adjoint === :implicit
         return _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweeps, tol,
             linear_solver, linear_tol, linear_maxiter, rng, nsamples, return_state)
