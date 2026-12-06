@@ -7,14 +7,15 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-06, the Gemini 4 Neon review of the whole repository (2026-12-04, issues #26–#45) triaged in [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]: four critical findings fixed with tests (ML-C2 pins in `sample_gradient`, ML-C3 the `infer!` rrule on non-BP nodes, LT-C2 bivariate Poisson overflow, INF-C1 `--strict` on improvements), VD-M14, RQ-001, and the tooling (ImplicitSolvers in the device/weekly/coverage jobs, a stricter type audit, the tutorial cache key, `link_sources.py`). The reproduced high findings are open as Q29–Q35.
+**Last updated:** 2026-12-06: Q30 done, the Mycelium and MyceliumLearning findings of the Gemini Neon review (LP-113, ML-H1–H9), implemented by Codex and Gemini Hydrogen, reviewed by Sonnet and Codex; Q37 holds the limits left. Earlier the same day: the review triaged in [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], four critical findings fixed, Q31 and Q34 done.
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q10-flooding` (from `a9c349fd3`, uncommitted: Q10a as Codex left it plus the session's tests and notes, merged into `dev-danielb`; report, logs and probes in `scratch/q10a/`, copied to `../Lenticulum.jl-Review-2026-12-02/q10a/`). Reset before the next package: commit the working tree there as an archive (`git add -A -- . ':!scratch'`), then `git switch -c codex/<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q30a-mycelium` (from `668d3a376`, uncommitted: Q30a, merged by patch into `dev-danielb`; the Q10a tree is archived as a commit on `codex/q10-flooding`). Reset before the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/q30b-learning` (from `668d3a376`, uncommitted: Q30b, merged by patch into `dev-danielb`). Gemini 4 Hydrogen's implementation worktree (`agy`, run from inside it). Reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
 | `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q10a` (Q10a applied, uncommitted; `scratch/q10a-review/` holds the Sonnet reviewer's probes and env, copied to `../Lenticulum.jl-Review-2026-12-02/q10a/review/`). Older review copies are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
 
@@ -130,16 +131,18 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Next
 
-**Next (2026-12-06).** Work through Q29–Q33, the reproduced high findings of the Neon review
-([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]), one package per task: each finding gets
-its failing test first from the subagents' probe (`../Lenticulum.jl-Review-2026-12-06/probes/<A–D>/`, run
-against `667211be5`; their answers `A-core-offpath.md` … `D-vd-layers.md` say what each shows). Q31 is done
-(2026-12-06, LP-113 §"Q31": eleven fixes, `lib/Lenticulum.jl/test/lp113.jl`, reviewed by Codex and a fresh
-Sonnet context); Q30 (Mycelium and MyceliumLearning, probes in `probes/B/`) is next, then Q29, Q32, Q33. Q34 is done: ImplicitSolvers exports neither `reinit!` nor `DenseSolve` (2026-12-06).
-#27 and #30 are closed as not reproduced (2026-12-06); #26, #28, #29, #31 and #43 are closed as fixed (pushed 2026-12-06); #32–#42, #44 and #45 stay open with Q29–Q33 and Q35. The Chinese translations (PR #24) are merged into `dev-danielb`; Q36 records the language switch Daniel wanted. The
-helper worktree `../Lenticulum.jl-claude` (`claude/neon-review`, at `667211be5`) holds the probes under
-`scratch/neon/`. Mistral and GLM (`vibe`) are not to be used for now (Daniel, 2026-12-06): reviews go to
-Codex or a fresh Sonnet context.
+**Next (2026-12-06, later).** Q30 is done (LP-113 §"Q30"): Codex implemented Q30a (Mycelium) and
+Gemini 4 Hydrogen Q30b (MyceliumLearning), each in its own worktree from written briefs
+(`../Lenticulum.jl-Review-2026-12-06/q30/`); reviewed by a fresh Sonnet context and by Codex; the limits the
+review left are Q37 (low). Next: Q29, then Q32 and Q33, one package per task, probes in
+`../Lenticulum.jl-Review-2026-12-06/probes/<A,C,D>/` (run against `667211be5`). Q31 and Q34 are done; #27
+and #30 closed as not reproduced; #32–#42, #44 and #45 stay open with Q29, Q32, Q33 and Q35. Gemini
+(`agy`, `gemini-4-hydrogen-high`) may implement too (Daniel, 2026-12-06), told not to use swarms;
+`--mode auto` is not available to this account, and the default mode edits and runs Julia. Mistral and GLM
+(`vibe`) are not to be used for now. Helper worktrees: `../Lenticulum.jl-codex` (`codex/q30a-mycelium`),
+`../Lenticulum.jl-gemini` (`gemini/q30b-learning`), both uncommitted and merged by patch into
+`dev-danielb`: reset them before the next package (`git checkout -- . && git clean -fd lib` there, then
+`git switch -c <agent>/<topic> dev-danielb`).
 
 **Next (2026-12-02).** Q10a is done ([[LP-112 Findings of the review of Q10a|LP-112]]): the flooding
 sweep's compute phase runs on an OhMyThreads scheduler (`flooding_schedule(g; scheduler = DynamicScheduler())`),

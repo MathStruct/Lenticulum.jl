@@ -148,9 +148,10 @@ combine(::LenticulumCore.TrivialBelief, b::LenticulumCore.DiracBelief) = b
 function combine(a::LenticulumCore.DiracBelief, b::LenticulumCore.CategoricalBelief)
     # a labelled belief is looked up by the value as it is (labels may be vectors), else unwrapped;
     # an unlabelled one by the state index
-    u = a.value isa AbstractArray && length(a.value) == 1 ? only(a.value) : a.value
+    u = a.value isa AbstractArray && length(a.value) == 1 ? _only_entry(a.value) : a.value
     lp = if b.labels === nothing
-        u isa Real && isinteger(u) ? belief_logdensity(b, Int(u)) : -Inf
+        k = _primal(u)
+        k isa Real && isinteger(k) ? belief_logdensity(b, Int(k)) : -Inf
     else
         max(something(findfirst(isequal(a.value), b.labels), 0) > 0 ? belief_logdensity(b, a.value) : -Inf,
             something(findfirst(isequal(u), b.labels), 0) > 0 ? belief_logdensity(b, u) : -Inf)

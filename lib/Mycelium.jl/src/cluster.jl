@@ -612,7 +612,9 @@ function _free_offsets(c::ClusterFactor, free)
     return (offset, n)
 end
 
-function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
+# A batch shares the precision and discrete log-weights. Its continuous terms are assembled
+# from each replica's data by `_batch_joint`.
+function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip, structure_only::Bool = false)
     forms = [cluster_form(f, _subtree(ps, c.keys[i])) for (i, f) in enumerate(c.factors)]
     T = _joint_numtype(c, forms, msgs, skip)
     device = _first_device((map(F -> (F.A, F.C, F.Q, F.logw), forms), msgs))
@@ -657,7 +659,7 @@ function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
         b isa GaussianBelief || continue
         o = offset[v]
         J[o, o] .+= _on_device(device, b.Λ)
-        H[o, :] .+= _on_device(device, b.η)
+        structure_only || (H[o, :] .+= _on_device(device, b.η))
     end
     vf = 0
     for (F, w, kcol) in zip(forms, wirings, kcols)
@@ -672,11 +674,13 @@ function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
             for (ch, Ach) in pairs(F.A)
                 v = w[ch]
                 Ak = _on_device(device, _at(Ach, k))
-                haskey(points, v) ? (shift .+= Ak * points[v]) : (G[:, offset[v]] .+= Ak)
+                if haskey(points, v)
+                    structure_only || (shift .+= Ak * points[v])
+                else
+                    G[:, offset[v]] .+= Ak
+                end
             end
             CQ = _symmetric_cholesky(_on_device(device, _matrix(_at(F.Q, k))))
-            Cc = _on_device(device, F.C[:, kcol[idx]]) .- shift                 # r = G x − c_a
-            QiC = CQ \ Cc
             GQG = G' * (CQ \ G)
             if varies                                       # into the classes with this outcome
                 for (κ, key) in enumerate(keys_)
@@ -685,8 +689,12 @@ function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip)
             else
                 J .+= GQG
             end
-            H[:, idx] .+= G' * QiC
-            cst[idx] .+= -vec(sum(Cc .* QiC; dims = 1)) ./ 2 .- (logdet(CQ) + m * LenticulumCore._log2π(T)) / 2
+            if !structure_only
+                Cc = _on_device(device, F.C[:, kcol[idx]]) .- shift             # r = G x − c_a
+                QiC = CQ \ Cc
+                H[:, idx] .+= G' * QiC
+                cst[idx] .+= -vec(sum(Cc .* QiC; dims = 1)) ./ 2 .- (logdet(CQ) + m * LenticulumCore._log2π(T)) / 2
+            end
         end
     end
     Js = [(Jκ + J + (Jκ + J)') / 2 for Jκ in Js]

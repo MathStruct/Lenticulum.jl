@@ -54,3 +54,7 @@ Valid and fixed: `transfer` matched edges by names only, so a variable removed a
 its name with another dimension received its old messages and pins; the variable's space is now
 part of the key (tested). Not bugs: `replace_factor!`'s defaults (`freeze`, `rule` and `params` of a
 node are never `nothing`), and the shared message objects (messages are not mutated in place).
+
+LP-113 ML-H6. When an edit made an edge one-way, transfer could copy an old message into the
+forbidden direction. The new polarity now gates each copy independently so that slot keeps its
+fresh-store value. `LP-113 ML-H6` compares both directions after each polarity change.

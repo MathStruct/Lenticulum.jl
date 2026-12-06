@@ -233,3 +233,9 @@ shared, and an edge joining two replicas is refused. Structure edits (`GraphBuil
 plates, so a graph edited replica by replica gets its plate back this way, and with it plate
 schedules and batched messages; `cluster(g, plate, name, factors)` uses it to keep the plate
 around cluster nodes (`cluster.md`).
+
+LP-113 ML-H1. The mixture EP site loop used Float64 for moment scratch space and precisions,
+which narrowed BigFloat and Float32 sites and rejected ForwardDiff tangents. The function
+barrier now allocates these buffers in the promoted site type. Device blocks use the
+per-column projection so the host loop never indexes their arrays. The type and derivative
+regression is `LP-113 ML-H1` in `test/lp113.jl`.

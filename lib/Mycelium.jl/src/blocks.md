@@ -330,3 +330,10 @@ payload backend.
 ## Q20 device message paths
 
 Point, categorical and Gaussian-mixture block residuals use device reductions for device-backed messages. The scalar maximum returns to the scheduler on the host.
+
+LP-113 ML-H7. The fast equality check accepted matching NaNs in point blocks. It now uses
+ordinary equality, then lets the per-replica Dirac product apply its rounding tolerance and
+reject contradictions. `LP-113 ML-H7` covers NaNs, rounded values and contradictory clamps.
+
+LP-113 ML-H1. The mixture–Gaussian overlap now evaluates its Gaussian normalisation in the
+overlap's element type, which keeps Float32 tilted weights and EP sites in Float32.

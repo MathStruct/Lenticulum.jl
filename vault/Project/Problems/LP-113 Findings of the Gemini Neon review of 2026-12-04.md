@@ -151,6 +151,47 @@ Not checked: CUDA (JLArrays only); ForwardDiff through the new `cluster_form`; t
 `factor_beliefs` flat check by a test. `_posterior_statistics` (`gaussian.jl`, learned noise)
 calls `_chol` without the flat check; not examined.
 
+## Q30: the Mycelium and MyceliumLearning findings fixed (2026-12-06)
+
+Implemented by helpers from written requirements, each finding with its failing test first: Q30a
+(Mycelium) by Codex (`gpt-6.2-sol`, medium) on `codex/q30a-mycelium`, Q30b (MyceliumLearning) by Gemini
+4 Hydrogen (`agy`, default mode) on `gemini/q30b-learning`. Briefs, diffs and reviews:
+`../Lenticulum.jl-Review-2026-12-06/q30/`. Tests: `lib/Mycelium.jl/test/lp113.jl`,
+`lib/MyceliumLearning.jl/test/lp113.jl`; each failed on the code before the fix.
+
+| # | what was done | test |
+|---|---|---|
+| ML-H1 | `_ep_sites` works in the promoted element type of mixture and cavity (Dual, Float32, BigFloat); device blocks take the column path | "LP-113 ML-H1" (Jacobian against column-wise `ep_message`) |
+| ML-H2 | a block row with a detached edge falls back to the per-variable path; the categorical block entropy is a broadcast and a reduction | "LP-113 ML-H2" (−1.4286, was −2.0952; JLArrays) |
+| ML-H3 | `moment_statistics` and `_learnable_keys` skip `isfrozen` factors; a key a frozen factor shares is pinned for all its nodes | "LP-113 ML-H3", "… a key shared with a frozen factor is pinned" |
+| ML-H4 | SQUAREM: a `DomainError`/`PosDefException`/`SingularException` of the M-step at the extrapolated point falls back to the plain step; `_dense` copies on the array's own backend | "LP-113 ML-H4" (injected throw; JLArray SQUAREM end to end) |
+| ML-H5 | `_restore_message` keeps `improper` | "LP-113 ML-H5" |
+| ML-H6 | `transfer` copies a message only into a direction the new edge's polarity uses | "LP-113 ML-H6" |
+| ML-H7 | `combine(Dirac(Dual), Categorical)` indexes by the primal; `combine_blocks` of point blocks refuses what `combine` of the Dirac beliefs refuses (NaN) | "LP-113 ML-H7" |
+| ML-H8 | the scalar plate free energy writes the state back functionally (`_IndexedTree`), so Zygote runs with `st = (;)` | "LP-113 ML-H8" |
+| ML-H9 | the batched cluster joint builds every replica's data terms and constants from its own residual (`_cluster_joint(…, structure_only = true)` gives the shared structure), not as replica 1 plus a difference | "LP-113 ML-H9" (outliers to 1e8, Float32), "… batched free energy and gradient" |
+
+Not reproduced, so not changed: ML-H4's stale `cache.store` (but see Codex 3 below), ML-H7's lost Dual
+tangent (equal primals with different partials throw "contradictory clamps"; by Codex's reading that is
+reachable when two factors clamp a variable at one value with different parameter slopes), ML-H9's device
+sub-claims (the `Dict` of device matrices and the host index vector work under strict JLArrays).
+
+**Reviews.** Q30a (Codex's change) by a fresh Claude Sonnet context, with probes; Q30b (Gemini's) by
+Codex, with probes, and read by the maintainer's session.
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| Sonnet 1 | the ML-H1 device test passes through the column fallback only | right; the fallback is deliberate | none |
+| Sonnet 2 | the ML-H9 test covers point inputs only, not Gaussian inputs, the free energy or its gradient | right | its probe kept as "LP-113 ML-H9: batched free energy and gradient" (ForwardDiff and Zygote against per replica) |
+| Sonnet 3 | `_writeback(::_IndexedTree)` rebuilds the tree per new key: quadratic in uncovered stateful factors | right (by reading); speed only | none |
+| Codex 1 | SQUAREM returns a frozen Float32 leaf of a mixed cluster as Float64 (`-0.0` as `0.0`) | right (reproduced); the value is kept; the flattening widens every mixed-precision leaf, frozen or not | `em.md` says so |
+| Codex 2 | a learnable factor sharing a key with a frozen one updates it | right (reproduced) | `_frozen_keys`; test above |
+| Codex 3 | after a rejected extrapolation the next E-step starts from the rejected point's messages; with one sweep the next M-step sees its cavity | right (reproduced), also on the old `Fnew > F` path; only E-steps that do not converge | `em.md` says so; Q37 |
+| Codex 4 | `copy` keeps a `SparseVector` parameter sparse (was `Vector`) | right; intended (the parameters keep their type) | none |
+| Codex 5 | SQUAREM scalar-indexes when one graph mixes host and device leaves | right (reproduced); before this change too | `em.md` says so; Q37 |
+
+Not checked: CUDA (JLArrays only); Lenticulum's suite with these changes is in the commit message.
+
 ## Not done
 
 The medium and low findings (documents 01–06) are not triaged. The GPU-only claims were checked

@@ -290,7 +290,9 @@ end
 # result is the sum of the scalarised terms instead of the vector. A row's key is stateless when
 # tied (`_check_tied_state`), and its state is set once.
 function _factor_terms_rows(s, g, @nospecialize(ps), @nospecialize(st), rows; scalar::Bool = false)
-    ps, st = _indexed(ps), _statebuffer(st)      # mutates, like the rest of this path: not for Zygote
+    ps = _indexed(ps)
+    # Keep scalar write-backs functional for Zygote, including when a factor adds a missing key.
+    st = scalar ? _indexed(st) : _statebuffer(st)
     results = scalar ? nothing : Vector{Any}(nothing, nfactors(g))
     covered = falses(nfactors(g))
     total = false                                 # the strong zero: the sum keeps the terms' type (P8)
@@ -361,8 +363,8 @@ _row_scalar(factors::AbstractVector, E::AbstractVector) =
 
 # The variable terms of a plate's variable rows in one block operation each: the marginal block
 # (the combine of the rows of to-variable messages) and its entropies. Returns the total and the
-# variables it covered; a row with a pinned variable, a partly filled row, or edges outside
-# block rows is left to the per-variable path.
+# variables it covered; a row with a pinned variable, a detached edge, a partly filled row,
+# or edges outside block rows is left to the per-variable path.
 function _variable_terms_rows(s, g)
     total, done = false, falses(nvariables(g))
     _has_rows(s, g) || return total, done
@@ -391,7 +393,8 @@ function _variable_row_term(s, g::FactorGraph, idx::EdgeMessages, bp::BitVector,
         Ei = g.edges_of_variable[v]
         length(Ei) == length(E1) || return nothing
         for j in eachindex(Ei)
-            idx.row[Ei[j]] == rows[j] && idx.col[Ei[j]] == i && bp[g.edges[Ei[j]].factor] == bp[g.edges[E1[j]].factor] ||
+            e = g.edges[Ei[j]]
+            idx.row[Ei[j]] == rows[j] && idx.col[Ei[j]] == i && !e.detach && bp[e.factor] == bp[g.edges[E1[j]].factor] ||
                 return nothing
         end
     end
@@ -416,8 +419,8 @@ function _block_entropies(b::GaussianBlock)
     _shared(b) && all(==(b.improper[1]), b.improper) && return fill(variable_entropy(replica(b, 1)), nreplicas(b))
     return [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 end
-_block_entropies(b::CategoricalBlock) =
-    [-sum(k -> b.logp[k, i] == -Inf ? zero(b.logp[k, i]) : exp(b.logp[k, i]) * b.logp[k, i], axes(b.logp, 1)) for i in axes(b.logp, 2)]
+_categorical_plogp(l) = l == -Inf ? zero(l) : exp(l) * l
+_block_entropies(b::CategoricalBlock) = vec(-sum(_categorical_plogp.(b.logp); dims = 1))
 _block_entropies(b::BeliefBlock) = [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 
 # The gradient's scalar for a plate row on batched beliefs: the replicas' scalarised free energies.

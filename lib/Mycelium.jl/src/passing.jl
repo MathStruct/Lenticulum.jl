@@ -416,7 +416,7 @@ _writeback(st, name::Symbol, old, new) = new === old ? st : _setsubtree(st, name
 
 _keypositions(tree::NamedTuple) = (d = Dict{Symbol,Int}(); for (i, k) in enumerate(keys(tree)); d[k] = i; end; d)
 
-# A tree to read from (parameters; state that is not written back).
+# Indexed parameters or state. A functional write returns a new tree.
 struct _IndexedTree
     tree::NamedTuple
     pos::Dict{Symbol,Int}
@@ -427,6 +427,14 @@ _stored(d::AbstractDict, name::Symbol) = get(d, name, nothing)   # an optimiser 
 _slot(t::_IndexedTree, name::Symbol) = get(t.pos, name, 0)
 _subtree(t::_IndexedTree, name::Symbol) = (i = _slot(t, name); i == 0 ? NamedTuple() : getfield(t.tree, i))
 _stored(t::_IndexedTree, name::Symbol) = (i = _slot(t, name); i == 0 ? nothing : getfield(t.tree, i))
+
+# Functional state write-back for the scalar plate energy. Existing keys keep their positions.
+function _writeback(t::_IndexedTree, name::Symbol, old, new)
+    new === old && return t
+    tree = _setsubtree(t.tree, name, new)
+    return _IndexedTree(tree, _slot(t, name) == 0 ? _keypositions(tree) : t.pos)
+end
+_tree(t::_IndexedTree) = t.tree
 
 # Each node's parameter subtree, `nodes[j]`'s at `j`, read in one pass (I16). What reverse-mode AD
 # differentiates instead of one `_subtree` per node: Zygote's pullback of a read from a `NamedTuple`

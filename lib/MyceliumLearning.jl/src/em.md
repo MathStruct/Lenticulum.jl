@@ -207,3 +207,32 @@ store of another type needs `sweep!` and `scalar_free_energy`, and `reset!` for 
 `step!` that throws leaves the cache in the iteration it was in: `reinit!` it before solving again
 (the old `fit_em` had no state to leave). Tests: `test/em_cache.jl`, against the loop of before Q11c
 frozen in `test/support/fit_em_reference.jl`.
+
+## LP-113 fixes (Q30b)
+
+- **Trait-frozen factors in EM (`ML-H3`).** `moment_statistics` and `_learnable_keys` checked
+  `islearnable` and `freeze === :all` on nodes, but did not check `LenticulumCore.isfrozen`, so a
+  factor with `isfrozen(f) == true` and `freeze = ()` still had its parameters updated (and flattened
+  by SQUAREM). Both `moment_statistics` (batched and unbatched, standalone and clustered) and
+  `_learnable_keys` now skip `isfrozen` factors. Test: `LP-113 ML-H3` in `test/lp113.jl`.
+- **SQUAREM extrapolation guards and device arrays (`ML-H4`).** At the extrapolated point `pext`,
+  `_em_estep` was guarded by `_try_estep` while `alg.mstep` was unguarded, so a domain failure in
+  the M-step aborted `fit_em`. `_try_mstep` now catches `DomainError`, `PosDefException` and
+  `SingularException` at `pext` and falls back to the plain EM step `p2` (plain EM steps and all
+  other exceptions still propagate). In addition, `_dense(::AbstractArray)` called `Array(x)`,
+  moving device arrays to the host; it now calls `copy(x)` so views from `_unflatten` materialise
+  on the input array's own backend (`Array` on host, `JLArray`/`CuArray` on device). Test:
+  `LP-113 ML-H4` in `test/lp113.jl`.
+- **A key tied to a frozen factor (review of Q30b, Codex).** Tied nodes share one parameter
+  subtree, so a key that any frozen factor uses is pinned for all of them (`_frozen_keys`), also when
+  a learnable factor shares it. Test: `LP-113 ML-H3: a key shared with a frozen factor is pinned`.
+
+What these fixes do not do (review of Q30b, Codex, reproduced by its probes, not fixed):
+- SQUAREM flattens the learned subtrees into one vector of the promoted type, so a Float32 leaf next
+  to a Float64 leaf comes back Float64, including the leaf of a frozen factor inside a mixed cluster
+  node (its value is kept: the extrapolation of a zero difference; `-0.0` becomes `0.0`).
+- SQUAREM's flattening scalar-indexes when a graph mixes host and device leaves; plain EM works.
+- When the extrapolation is rejected (the M-step throws, or `Fnew > F`), the store holds the
+  messages of the rejected point, and the next E-step starts from them. With E-steps that converge
+  this changes nothing; with `sweeps` too few to converge the next M-step sees cavities from the
+  rejected point (one sweep on two unary factors: cavity mean 1.0 where plain EM has -0.5).

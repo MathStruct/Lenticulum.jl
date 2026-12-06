@@ -194,13 +194,14 @@ structure is read from its stacked beliefs at once (`batched = false` takes ever
 function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); batched::Bool = true)
     acc = Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}()      # (node key, factor key) => (factor, stats, frozen)
     covered = Set{Int}()
+    pinned = _frozen_keys(g)                  # a key tied to a frozen factor is pinned for every node
     # plate rows of cluster nodes, or of factors whose batched beliefs are a one-factor cluster's
     # (`RegimeFactor`): their stacked beliefs, when the replicas share their structure
     for row in (batched ? _energy_rows(s, g) : _EnergyRow[])
         f1 = g.factors[first(row.fids)]
         alone = !(f1.factor isa ClusterFactor)
         psn = _subtree(ps, f1.params)
-        (LenticulumCore.islearnable(f1.factor) && f1.freeze !== :all &&
+        (LenticulumCore.islearnable(f1.factor) && !(f1.params in pinned) && f1.freeze !== :all &&
             (!alone || _has_m_step(f1.factor, psn, LenticulumCore._freeze_paths(f1.freeze)))) || continue
         msgs = _row_messages(s, row)
         msgs === nothing && continue
@@ -216,7 +217,7 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
         c = cs[1]
         for (i, f) in enumerate(c.factors)
             k = c.keys[i]
-            LenticulumCore.islearnable(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(f1.freeze, k)) || continue
+            LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(f1.freeze, k)) || continue
             _push_stats!(acc, (f1.params, k), f, _moment_stats(c, i, cluster_form(f, _subtree(psn, k)), B), _inner_freeze(f1.freeze, k))
         end
         union!(covered, row.fids)
@@ -224,6 +225,7 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
     for fn in g.factors
         fn.id in covered && continue
         LenticulumCore.islearnable(fn.factor) || continue
+        fn.params in pinned && continue
         fn.freeze === :all && continue
         psn, stn = _subtree(ps, fn.params), _subtree(st, fn.params)
         if fn.factor isa ClusterFactor
@@ -231,7 +233,7 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
             b = factor_belief(c, messages_into(s, g, fn.id), psn, stn)
             for (i, f) in enumerate(c.factors)
                 k = c.keys[i]
-                LenticulumCore.islearnable(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(fn.freeze, k)) || continue
+                LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(fn.freeze, k)) || continue
                 F = cluster_form(f, _subtree(psn, k))
                 _push_stats!(acc, (fn.params, k), f, _moment_stats(c, i, F, b), _inner_freeze(fn.freeze, k))
             end
@@ -248,7 +250,8 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
 end
 _dense(x::NamedTuple) = map(_dense, x)
 _dense(x::Tuple) = map(_dense, x)
-_dense(x::AbstractArray) = Array(x)
+# Materialise views on the array's own backend (`Array` on host, `JLArray`/`CuArray` on device).
+_dense(x::AbstractArray) = copy(x)
 _dense(x) = x
 """
     m_step_signature(factor)
@@ -278,6 +281,14 @@ function _try_estep(estep, p)
     catch err
         err isa Union{ArgumentError,DomainError,LinearAlgebra.PosDefException,LinearAlgebra.SingularException} || rethrow()
         return Inf
+    end
+end
+function _try_mstep(mstep, s, g, p, st)
+    try
+        return mstep(s, g, p, st)
+    catch err
+        err isa Union{DomainError,LinearAlgebra.PosDefException,LinearAlgebra.SingularException} || rethrow()
+        return nothing
     end
 end
 
@@ -410,8 +421,19 @@ function init(prob::EMProblem, alg::EM; iters::Int = 100, tol::Real = 1e-8, stor
 end
 
 # `haskey` on the distinct keys, not per node: on a plate's tree that is O(nodes × keys) (I20).
-_learnable_keys(g, ps) = Tuple(filter(k -> haskey(ps, k),
-    unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && fn.freeze !== :all)))
+_node_frozen(fn) = fn.freeze === :all || LenticulumCore.isfrozen(fn.factor) ||
+    (fn.factor isa ClusterFactor && all(i -> !LenticulumCore.islearnable(fn.factor.factors[i]) ||
+        LenticulumCore.isfrozen(fn.factor.factors[i]) ||
+        _inner_freeze(fn.freeze, fn.factor.keys[i]) === :all, eachindex(fn.factor.factors)))
+
+# A parameter key shared by a frozen factor and a learnable one stays as it is: `isfrozen` pins
+# the factor's parameters, and tied nodes share them (review of Q30b, Codex).
+_frozen_keys(g) = Set{Symbol}(fn.params for fn in g.factors if LenticulumCore.isfrozen(fn.factor))
+function _learnable_keys(g, ps)
+    pinned = _frozen_keys(g)
+    return Tuple(filter(k -> haskey(ps, k) && !(k in pinned),
+        unique(fn.params for fn in g.factors if LenticulumCore.islearnable(fn.factor) && !_node_frozen(fn))))
+end
 
 """
     step!(cache::EMCache) -> cache
@@ -463,9 +485,13 @@ function step!(cache::EMCache)
             pext = merge(ps, _dense(LenticulumCore._unflatten(θ0 .- 2α .* r .+ α^2 .* v, _em_learned(cache, ps))))
             Fext = _try_estep(θ -> _em_estep(cache, θ), pext)
             if isfinite(Fext)
-                pnew = alg.mstep(s, g, pext, st)
-                Fnew = _try_estep(θ -> _em_estep(cache, θ), pnew)
-                cache.ps = Fnew <= F ? pnew : p2
+                pnew = _try_mstep(alg.mstep, s, g, pext, st)
+                if pnew === nothing
+                    cache.ps = p2
+                else
+                    Fnew = _try_estep(θ -> _em_estep(cache, θ), pnew)
+                    cache.ps = isfinite(Fnew) && Fnew <= F ? pnew : p2
+                end
             else
                 cache.ps = p2                           # the extrapolation went uphill: plain EM
             end

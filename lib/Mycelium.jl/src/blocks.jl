@@ -195,8 +195,9 @@ combine_blocks(a::TrivialBlock, ::TrivialBlock) = a
 combine_blocks(a::PointBlock, ::GaussianBlock) = a
 combine_blocks(::GaussianBlock, b::PointBlock) = b
 function combine_blocks(a::PointBlock, b::PointBlock)
-    isequal(a.X, b.X) && return a
-    return _combine_columns(a, b)                      # throws: contradictory clamps
+    _same_replicas(a, b)
+    size(a.X) == size(b.X) && _same_array(a.X, b.X, ==) && return a
+    return _combine_columns(a, b)                      # per-replica rounding tolerance and errors
 end
 function combine_blocks(a::GaussianBlock, b::GaussianBlock)
     size(a.η, 1) == size(b.η, 1) || throw(DimensionMismatch(
@@ -246,7 +247,7 @@ function _mixture_gaussian(m::MixtureBlock, gb::GaussianBlock, fallback)
         C = LenticulumCore._precision_factor(_scaled_sum(Σc, Σd, sc))
         δh = ((LenticulumCore._precision_solve(Cc, E) .- repeat(μg; inner = (1, K))) ./ sc) ./ 2
         logZ = -2 .* vec(sum(δh .* LenticulumCore._precision_solve(C, δh); dims = 1)) .-
-               (LenticulumCore._precision_logdet(C) + 2 * sum(log, sc) + d * log(2π)) / 2
+               (LenticulumCore._precision_logdet(C) + 2 * sum(log, sc) + d * LenticulumCore._log2π(eltype(δh))) / 2
     elseif m.improper || !LenticulumCore._precision_isproper(m.Λ)
         # ∫ N(x; μg, Σg) exp(ηᵀx − xᵀΛₘx/2) dx, expanded about μg (`_overlap` with an improper d)
         Λd = _sym(m.Λ)

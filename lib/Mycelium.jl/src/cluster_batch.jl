@@ -5,9 +5,8 @@
 # replica's messages bring: points (data) and the means of Gaussian inputs. When every replica has
 # the same factors and its inputs the same shape (which channels are points, the input precisions,
 # the discrete inputs), the joints share their precisions J_κ (one per precision class), the
-# assignments that survive and the factors' forms; replica i's joint is replica 1's with H shifted
-# by one column per assignment (one vector for all of them unless a factor's coefficients depend
-# on its outcome) and the constants by one vector over the assignments. All replicas' joints are
+# assignments that survive and the factors' forms. Each replica supplies the data terms in H and
+# the constants from its own incoming messages. All replicas' joints are
 # then one stacked joint (`_batch_joint`), whose messages and beliefs take one set of solves for
 # every replica, and the free energy of all replicas is evaluated as a few stacked matrix
 # products, which is what the parameter gradient differentiates. Otherwise every method falls back to replica by replica.
@@ -104,14 +103,12 @@ _point_vector(b) = _vector(float(eltype(b.value)), b.value isa Real ? [b.value] 
 
 # All replicas' joints as one stacked joint: replica 1's structure (free variables, assignments
 # held once, precisions J_κ), and H (n × nA·N) and the constants (nA·N) replica-major, each
-# replica's columns being replica 1's shifted by the difference of their data terms. The data
-# terms of all replicas are computed together: the points of a channel are the columns of one
-# matrix, and per factor and outcome group one solve with Q serves every replica. With
-# per-outcome coefficients a point's shift A_k x differs per outcome, so the data term has one
-# column per assignment. Returns the stacked joint, replica 1's precision classes (nA), the points
-# of each substituted variable as columns, and nA.
+# replica's columns assembled from its own residuals. The points of a channel are columns of one
+# matrix, and one solve with Q per factor and outcome group serves every replica. Returns the
+# stacked joint, the shared precision classes, the points of each substituted variable as
+# columns, and nA.
 function _batch_joint(cs, msgs, @nospecialize(ps), skip)
-    jt1 = _cluster_joint(cs[1], _batch_first(msgs), ps, skip)
+    jt1 = _cluster_joint(cs[1], _batch_first(msgs), ps, skip, true)
     return _batch_joint(cs, msgs, ps, skip, jt1)
 end
 # A function barrier: `ps` is not specialised on, so `jt1`'s type is not inferred above, and since
@@ -127,31 +124,28 @@ function _batch_joint(cs, msgs, @nospecialize(ps), skip, jt1::_ClusterJoint)
     pts = device === nothing ?
         Dict{Symbol,Matrix{T}}(v => _batch_points(msgs, v, skip) for v in keys(jt1.points)) :
         Dict{Symbol,AbstractMatrix{T}}(v => _on_device(device, _batch_points(msgs, v, skip)) for v in keys(jt1.points))
-    Hd = _zeros_like(jt1.H, T, n, nA, N)
-    δ = _zeros_like(jt1.H, T, nA, N)
+    H = _zeros_like(jt1.H, T, n, nA, N)
+    cst = repeat(jt1.c, 1, N)
     for v in jt1.free
-        _batch_eta!(Hd, jt1.offset[v], msgs, v, skip)
+        _batch_eta!(H, jt1.offset[v], msgs, v, skip)
     end
     for (F, w, groups) in plan, (k, idx, G, CQ, Ck) in groups
         chs = [ch for ch in keys(F.A) if haskey(pts, w[ch])]
-        isempty(chs) && continue
-        S = reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) * pts[w[ch]] for ch in chs])     # m × N
-        QS = CQ \ S
-        GQ = G' * QS                                                             # n × N
-        for a in idx
-            @views Hd[:, a, :] .-= GQ
+        m, na = size(Ck)
+        S = isempty(chs) ? _zeros_like(Ck, T, m, N) :
+            reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) * pts[w[ch]] for ch in chs])
+        R = reshape(reshape(Ck, m, na, 1) .- reshape(S, m, 1, N), m, na * N)
+        QR = CQ \ R
+        normalizer = (logdet(CQ) + m * LenticulumCore._log2π(T)) / 2
+        constants = reshape(-sum(R .* QR; dims = 1) ./ 2 .- normalizer, na, N)
+        info = reshape(G' * QR, n, na, N)
+        for (j, a) in enumerate(idx)
+            @views H[:, a, :] .+= info[:, j, :]
+            @views cst[a, :] .+= constants[j, :]
         end
-        δ[idx, :] .+= Ck' * QS .- sum(S .* QS; dims = 1) ./ 2
-    end
-    H = similar(jt1.H, T, n, nA * N)
-    cst = similar(jt1.c, T, nA * N)
-    for r in 1:N
-        cols = ((r - 1) * nA + 1):(r * nA)
-        @views H[:, cols] .= jt1.H .+ (Hd[:, :, r] .- Hd[:, :, 1])
-        @views cst[cols] .= jt1.c .+ (δ[:, r] .- δ[:, 1])
     end
     jt = _ClusterJoint(jt1.free, jt1.offset, Dict{Symbol,Vector{T}}(), jt1.assignments, jt1.J,
-                       repeat(jt1.class, N), H, cst)
+                       repeat(jt1.class, N), reshape(H, n, nA * N), vec(cst))
     return jt, jt1.class, pts, nA
 end
 

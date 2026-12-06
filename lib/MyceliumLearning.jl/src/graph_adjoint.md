@@ -176,3 +176,9 @@ Measured 2026-11-24 with `lib/MyceliumLearning.jl/test/ad_matrix.jl`.
 Both graph adjoints use `ad=nothing` as the reference. The direct differentiation of inference followed by free energy uses the scheduled reference gradient. The EM row varies a latent normal’s mean at a fixed store.
 
 The standalone matrix took 6m50s before the split. The EM statistics row runs with `LENTICULUM_SLOW_TESTS=true` or `only`.
+
+## LP-113 fixes (Q30b)
+
+`_restore_message(x, b::GaussianBelief)` called the two-argument `GaussianBelief` constructor,
+dropping `b.improper = true` to `false`. It now passes `b.improper` as the third argument while
+preserving the coordinate vector's element type. Test: `LP-113 ML-H5` in `test/lp113.jl`.

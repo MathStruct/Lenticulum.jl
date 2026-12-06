@@ -1154,3 +1154,8 @@ trees and a loopy grid, `reinit!` with and without reset, pins surviving both).
 also drops what the schedule keeps per store (`_forget!`; only `AndersonSchedule` keeps anything, its
 memory and restart count), so the next `solve!` equals one on a fresh store with the same pins.
 Tests: `test/inference_cache.jl`.
+
+LP-113 ML-H8. The scalar plate energy used the mutable sweep buffer for state writes, so
+adding a missing key failed under Zygote. The scalar path now writes functionally through the
+indexed tree, sharing its position map when a write changes an existing key. The sweep still
+uses its in-place buffer. `LP-113 ML-H8` exercises both missing and existing state entries.

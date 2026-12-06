@@ -308,3 +308,7 @@ normalised output weights on the same backend as the component arrays.
 ## Q20 device message paths
 
 Mixture log density collects the scalar component evaluations and moves them to the backend of the log weights before adding and reducing. The returned log density is a scalar.
+
+LP-113 ML-H7. A positional categorical support used to convert a dual clamp directly to an
+integer. The lookup now takes the primal value and the product returns the original clamp.
+`LP-113 ML-H7` exercises both argument orders with scalar and one-element dual clamps.

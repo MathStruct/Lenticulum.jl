@@ -773,6 +773,7 @@ ep_block(m::Union{TrivialBlock,PointBlock,GaussianBlock,CategoricalBlock}, ::Bel
 # scatter of the component means differs. `nothing` falls back to the columns.
 function _ep_mixture_block(m::MixtureBlock, cav::GaussianBlock)
     n = nreplicas(m)
+    _first_device((m.η, m.Λ, m.logw, cav.η, cav.Λ)) === nothing || return nothing
     _shared(cav) && !any(cav.improper) && LenticulumCore._precision_isproper(cav.Λ) || return nothing
     t = combine_blocks(cav, m)
     t isa MixtureBlock && !t.improper && LenticulumCore._precision_isproper(t.Λ) || return nothing
@@ -785,13 +786,14 @@ function _ep_sites(t::MixtureBlock, cav::GaussianBlock, n)
     Σt = inv(Ct)
     μ = reshape(LenticulumCore._precision_solve(Ct, reshape(t.η, d, K * n)), d, K, n)
     W = exp.(t.logw); W = W ./ sum(W; dims = 1)
-    η = similar(cav.η, promote_type(eltype(cav.η), eltype(μ)), d, n)   # the site in the wider type (a Float32 cavity, a Float64 mixture)
-    Λs = Vector{Matrix{Float64}}(undef, n)
+    T = promote_type(eltype(cav.η), eltype(cav.Λ), eltype(μ), eltype(W), eltype(Σt))
+    η = similar(cav.η, T, d, n)
+    Λs = Vector{Matrix{T}}(undef, n)
     flags = Vector{Bool}(undef, n)
-    Σt = Matrix(LinearAlgebra.Symmetric(Σt))
-    S, μi, δ = similar(Σt), zeros(d), zeros(d)
+    Σt = Matrix{T}(LinearAlgebra.Symmetric(Σt))
+    S, μi, δ = similar(Σt), zeros(T, d), zeros(T, d)
     for i in 1:n                                   # loops, not broadcasts: d and K are small, n is not
-        fill!(μi, 0.0)
+        fill!(μi, zero(T))
         for k in 1:K, j in 1:d
             μi[j] += W[k, i] * μ[j, k, i]
         end

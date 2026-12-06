@@ -113,9 +113,9 @@ end
     transfer(s::MessageStore, g_old, g_new) -> MessageStore
 
 A store for `g_new` holding `s`'s messages on every edge both graphs have: the same factor name,
-channel, variable name and variable space, in either direction, and the pins of the variables both
-have (with the same space). The
-other edges start empty. A warm start: a message kept next to an edit (into a node whose
+channel, variable name and variable space, in the directions allowed by the new edge's polarity.
+It also keeps the pins of the variables both have (with the same space). Other slots keep their
+initial messages. A warm start: a message kept next to an edit (into a node whose
 neighbourhood changed) is a starting point, and the schedule replaces it.
 """
 function transfer(s::MessageStore, g_old::FactorGraph, g_new::FactorGraph)
@@ -127,8 +127,14 @@ function transfer(s::MessageStore, g_old::FactorGraph, g_new::FactorGraph)
     for (i, e) in enumerate(g_new.edges)
         j = get(old, key(g_new, e), 0)
         j == 0 && continue
-        m = s.to_variable[j]; m === nothing || (t.to_variable[i] = m)
-        m = s.to_factor[j]; m === nothing || (t.to_factor[i] = m)
+        if emits(e.direction)
+            m = s.to_variable[j]
+            m === nothing || (t.to_variable[i] = m)
+        end
+        if absorbs(e.direction)
+            m = s.to_factor[j]
+            m === nothing || (t.to_factor[i] = m)
+        end
     end
     for (vid, value) in s.pins
         name = g_old.variables[vid].name

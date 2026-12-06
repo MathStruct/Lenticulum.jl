@@ -591,3 +591,13 @@ data. The primal loss at the same argument changed from 0.9808867755210209 to
 The isolated slow-tier rerun passed the Mooncake check against the original finite-difference reference.
 
 The default matrix took 3m46s after the split. The slow matrix took 10m09s.
+
+LP-113 ML-H2. Variable rows with a detached edge used to combine the raw message block,
+which let tangents through. They now use the per-variable path and its stop-gradient.
+Categorical entropy maps the zero-mass convention over the log-probabilities and reduces
+each column on its backing array. Both paths are covered by `LP-113 ML-H2`.
+
+LP-113 ML-H8. The scalar plate path used the mutable sweep buffer for state. Zygote failed when
+an uncovered factor wrote a missing key. The scalar path now writes with the functional state
+tree and retains the returned keys and values. `LP-113 ML-H8` compares gradients with empty
+initial state and state returned by propagation.

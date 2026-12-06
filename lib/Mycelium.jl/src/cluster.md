@@ -154,9 +154,8 @@ this way.
 
 Tied clusters differ only in what their replica's messages bring. When every replica has the
 same factors (compared field by field) and its inputs the same shape (which channels are points,
-the input precisions, the discrete inputs), replica $i$'s joint is replica 1's with
-$H_i = H_1 + (h_i - h_1)\mathbf 1^\top$ and $c_i = c_1 + (\delta_i - \delta_1)$: $h$ collects the Gaussian inputs'
-$\eta$ and the points' shifts $-G_f^\top Q_f^{-1} s_f$, $\delta$ the terms $s_f^\top Q_f^{-1} C_{f,a} - \tfrac12 s_f^\top Q_f^{-1} s_f$. So
+the input precisions, the discrete inputs), their joint precisions and the surviving assignments
+are shared. Each replica supplies the continuous part of its natural means and log-weights.
 `factor_messages` builds one joint, its precision's factorisations and the surviving assignments
 once (`cluster_batch.jl`), and `factor_beliefs` returns `FrozenClusterBeliefs`, whose
 `belief_free_energies` evaluates all replicas as a few stacked matrix products: what the parameter
@@ -308,11 +307,12 @@ of points, its data terms from loops over untyped plan entries) and its message 
 
 Now the replicas' joints are one stacked joint (`_batch_joint`): replica 1's structure (free
 variables, assignments, the class precisions $J_\kappa$), and $H$ ($n \times n_A N$) and the constants
-($n_A N$) replica-major. Replica $r$'s columns are replica 1's plus the difference of their data
-terms, which are computed for all replicas at once: the points of a channel are the columns of one
-matrix $P$, so per factor and outcome group $S = \sum_c A_{c,k} P_c$, one solve $Q_k^{-1} S$, and $G_k^\top Q_k^{-1} S$
-and $C_{:,k}^\top Q_k^{-1} S - \tfrac12 \operatorname{colsum}(S \odot Q_k^{-1} S)$ as matrix products (the formulas of
-"Per-outcome coefficients and noise" above, one column per replica). `_joint_message` is split into
+($n_A N$) replica-major. For each factor and outcome group, the points of a channel are columns
+of one matrix $P_c$. With $S = \sum_c A_{c,k} P_c$, the residual columns $R$ hold each outcome's
+offset minus each replica's shift. One stacked solve gives $Q_k^{-1}R$. The batch adds
+$G_k^\top Q_k^{-1}R$ to the natural means and $-\tfrac12 \operatorname{colsum}(R \odot Q_k^{-1}R)$
+to the log-weights, along with the Gaussian normalisation.
+`_joint_message` is split into
 the parts that work on all columns of a joint (`_continuous_parts`: the target's natural means and
 the log-weights, one set of solves per class; `_discrete_parts`: the log-weights) and the
 assembly of one message from one replica's columns (`_continuous_message`, `_discrete_message`);
@@ -662,3 +662,8 @@ from `_free_offsets`, and `n` is assigned once. Lenticulum's JET budgets on the 
 message and free energy, which go through this assembler, fell by 7 (115 → 108 and 116 → 109 on
 Julia 1.13.1, alone; `lib/Lenticulum.jl/test/jet.jl`). The same operations in the same order;
 Mycelium's and Lenticulum's suites pass.
+
+LP-113 ML-H9. Referencing the first replica's complete joint made the other replicas' log-weights
+sensitive to its point values through cancellation. The batch asks the shared joint builder for
+the precision classes and discrete weights only, then assembles continuous terms from each
+replica's data. `LP-113 ML-H9` compares the batched and individual messages with an outlier.
