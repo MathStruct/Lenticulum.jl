@@ -129,7 +129,8 @@ end
     f = RegimeFactor((z = 2, x = 1), 3, 2; noise = [Matrix(s * I, 2, 2) for s in (0.1, 0.2, 0.3)], learn_noise = true)
     p = LuxCore.initialparameters(Xoshiro(2), f)
     @test size(p.A.z) == (2, 2, 3) && size(p.A.x) == (2, 1, 3) && size(p.b) == (2, 3) && size(p.L) == (2, 2, 3)
-    @test LuxCore.parameterlength(f) == 3 * (2 * 3 + 2 + 1) + 3 * 3
+    # L is stored 2 × 2 per regime (LP-113, LT-H6: the count was the triangle, 3 per regime)
+    @test LuxCore.parameterlength(f) == 3 * (2 * 3 + 2 + 1) + 3 * 4 == LuxCore.parameterlength(p)
     @test regime_covariances(f, p)[:, :, 2] ≈ Matrix(0.2I, 2, 2)
     @test_throws ArgumentError RegimeFactor((z = 2,), 2, 2; noise = [0.1, 0.2, 0.3])          # a diagonal of the wrong size
     @test_throws ArgumentError RegimeFactor((z = 2,), 2, 2; noise = [Matrix(0.1I, 2, 2)])      # one covariance for two regimes

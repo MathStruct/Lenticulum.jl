@@ -73,7 +73,10 @@ The two methods differ in $q(\zeta)$:
 The adaptive rule matters. A large count under a wide cavity has a likelihood much narrower
 than the cavity, and a rule placed on the cavity would put almost no nodes where the mass is.
 Centred at the mode, it does: for $y = 50$ under $\mathcal N(0, 4)$ in log-rate, the moments match brute
-force to $10^{-7}$ (test suite).
+force to $10^{-7}$ (test suite). At the nodes only the value of the tilted log-density is read, one
+`loglikelihood` call per node (`_tilted_logdensity`); it used to evaluate the gradient and Hessian
+there as well, $4k^2 + 2k + 1$ calls per node for a likelihood with finite-difference derivatives
+(LP-113, LT-H2; `test/lp113.jl` counts the calls).
 
 **How good each is** on one Poisson observation, $x \sim \mathcal N(0.5, 0.3)$, $y = 3$, against
 brute-force quadrature on 400 001 points (`test/runtests.jl`):
@@ -88,7 +91,7 @@ is the variational one, because the Bethe free energy evaluates the Gaussian $q$
 true posterior, and it is positive, as a bound must be.
 
 **No cavity.** With an absent or improper cavity there is nothing to place the approximation
-at. Like `NonlinearFactor`, the factor then sends the second-order expansion of $\log L$ at `x0`
+at. A partly flat `ExtendedGaussian` cavity counts as improper (LP-113, LT-H7: it threw before). Like `NonlinearFactor`, the factor then sends the second-order expansion of $\log L$ at `x0`
 if one was given (one Newton step from there), and an uninformative message otherwise. In a
 graph, use `SequentialSchedule(tasks(tree_schedule(g)))` so the message is recomputed once the
 cavity has arrived (three sweeps for prior, observation and data).

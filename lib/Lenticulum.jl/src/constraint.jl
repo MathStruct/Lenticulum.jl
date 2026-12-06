@@ -430,7 +430,25 @@ function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, offs
         Mc = Mc .- A[n] * reduce(hcat, [p[k][2][1] for p in partss])
     end
     H = K * Mc
+    improper && return _shared_improper_messages(H, Λ), st
     return Any[GaussianBelief(H[:, i], Λ, improper) for i in axes(H, 2)], st
+end
+
+# The improper messages of replicas that share Λ, each the `_likelihood_message` that
+# `factor_message` returns (an `ExtendedGaussian` for floats; a `GaussianBelief` declared improper
+# was returned here before, LP-113, LT-H9). Λ is split once (Σ = Λ⁺, N its null space), with a zero
+# information vector: every ηᵢ = K dᵢ lies in the range of Λ = K Aₜ by construction, and checking it
+# again per replica refused rounding of the stacked product that the single message does not make
+# (review of Q31). Replica i's mean is Σηᵢ, projected off N.
+function _shared_improper_messages(H, Λ)
+    T = eltype(H)
+    T <: AbstractFloat && eltype(Λ) <: AbstractFloat ||
+        return Any[_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
+    split = LenticulumCore.extended(GaussianBelief(_zeros_like(H, T, size(H, 1)), Λ, true))
+    S, N = split.Σ, split.D
+    eltype(S) === T || return Any[_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
+    return Any[(μ = S * H[:, i]; LenticulumCore.ExtendedGaussian(Val(:normalised), μ .- N * (N' * μ), S, N))
+               for i in axes(H, 2)]
 end
 
 """
@@ -809,20 +827,26 @@ _is_hard(b::LenticulumCore.ExtendedGaussian) = size(LenticulumCore.hard_directio
 # and that belief's entropy (in the reduced coordinates, which are orthonormal, so the entropy is
 # relative to Lebesgue measure on the belief's support). With every coordinate substituted the
 # residual is deterministic and the entropy zero.
+# A flat factor belief (an improper posterior) has no free energy. Decided by the relative
+# tolerance `_eig_tol`, as the hard relation decides it: a rank-deficient Λ often comes out with
+# an eigenvalue of 1e-16 rather than 0, which `GaussianBelief` and `_chol` took for proper, and its
+# entropy was then a finite number made of rounding (review of P5, F1; the switching and frozen
+# beliefs, LP-113, LT-H8). On values; Λ may be on a device.
+function _check_not_flat(Λ)
+    λ = _eigvals(Symmetric(LenticulumCore.stop_gradient((Λ + Λ') / 2)))
+    minimum(λ) > LenticulumCore._eig_tol(λ) || throw(ArgumentError(
+        "the factor belief is flat in some direction (its precision has the eigenvalue \
+         $(minimum(λ)) of $(maximum(λ))): an improper posterior has no free energy"))
+    return nothing
+end
+
 function _reduced_residual_statistics(G, c_eff, canon, Q)
     m = length(c_eff)
     size(G, 2) == 0 && return (-c_eff, _zeros_like(c_eff, eltype(c_eff), m, m), false)
     Qi = _spd_inv(Q, "Q")
     Λ = G' * Qi * G + _blockdiag(map(last, canon))
     η = G' * (Qi * c_eff) + reduce(vcat, map(first, canon))
-    # A flat factor belief (an improper posterior) has no free energy. Decided by the relative
-    # tolerance `_eig_tol`, as the hard relation decides it: a rank-deficient Λ often comes out with
-    # an eigenvalue of 1e-16 rather than 0, which `GaussianBelief` took for proper, and its
-    # entropy was then a finite number made of rounding (review of P5, F1).
-    λ = _eigvals(Symmetric(LenticulumCore.stop_gradient((Λ + Λ') / 2)))
-    minimum(λ) > LenticulumCore._eig_tol(λ) || throw(ArgumentError(
-        "the factor belief is flat in some direction (its precision has the eigenvalue \
-         $(minimum(λ)) of $(maximum(λ))): an improper posterior has no free energy"))
+    _check_not_flat(Λ)
     bel = GaussianBelief(η, Λ)
     mb, Σ = belief_mean(bel), belief_cov(bel)
     return (G * mb .- c_eff, G * Σ * G', Mycelium.variable_entropy(bel))

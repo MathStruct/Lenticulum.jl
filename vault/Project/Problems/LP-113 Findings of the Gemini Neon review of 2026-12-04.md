@@ -6,7 +6,7 @@
 > session; the high findings by four Claude Sonnet subagents, each writing a probe per finding against
 > the reviewed commit. Of the critical six, four reproduced and are fixed with regression tests (ML-C2,
 > ML-C3, LT-C2, INF-C1), two did not (ML-C1, LT-C1). Of the 48 high findings of the packages, 30
-> reproduced, 11 in part, 4 did not, 3 were not probed (2 the reviewer retracted); the reproduced ones are open, grouped into Q29–Q35. The medium and low
+> reproduced, 11 in part, 4 did not, 3 were not probed (2 the reviewer retracted); the reproduced ones are grouped into Q29–Q35; Q31 (the Lenticulum findings and ML-H10) is done (2026-12-06, below), the rest open. The medium and low
 > findings are not triaged.
 > Related: [[Backlog Q Quality and Engineering]] (Q29–Q35), [[LP-112 Findings of the review of Q10a|LP-112]].
 
@@ -107,6 +107,49 @@ A fresh Claude Sonnet context reviewed the diff against the findings' requiremen
 | AF-H3 | partly | exact symmetry/PSD checks reject roundoff-level inputs on the CPU; no scalar-indexing crash on JLArrays | Q33 |
 | ADV-H1 | reproduced | `RatioFactor`: ForwardDiff `MethodError`, Zygote mutation, Float32 weights widened | Q33 |
 | ADV-H2 | reproduced | `NoiseSource.local_free_energy(TrivialBelief)` 0.0 instead of −H = −2.838 | Q33 |
+
+## Q31: the Lenticulum findings fixed (2026-12-06)
+
+Each finding got its failing test first, from the subagent's probe; all are in
+`lib/Lenticulum.jl/test/lp113.jl` (fast tier), and each failed on the code before the fix.
+
+| # | what was done | test |
+|---|---|---|
+| LT-H2 | `_tilted_logdensity`: EP's quadrature calls `loglikelihood` once per node, not 43 times | "LT-H2" (counts the calls; value equal to `_tilted_derivatives`) |
+| LT-H4 | `_split_marginal` counts hard and flat directions before cutting; the kept part is the marginal's own Σ projected | "LT-H4" (ForwardDiff 1.0, was 0.0) |
+| LT-H5 | `_normalised_logw`: log of the quotient where it is normal, a difference of logs where it underflows | "LT-H5" |
+| LT-H6 | `RegimeFactor` `parameterlength` counts `K m²` noise entries, as stored | "LT-H6"; `test/regime.jl` "construction" had asserted the triangular count and now checks against `initialparameters` |
+| LT-H7 | a partly flat extended cavity counts as none; `local_free_energy` takes an extended Gaussian with no flat and no hard direction as a Gaussian | "LT-H7" (against the `GaussianBelief` input) |
+| LT-H8 | `_check_not_flat` (the P5 F1 rule) in `switch_statistics`, the block `factor_beliefs` and both frozen-belief builders | "LT-H8" (the probe's three seeds; `factor_belief` too) |
+| LT-H9 | the shared plate path splits Λ once and returns `ExtendedGaussian`s, as `factor_message` | "LT-H9" |
+| LT-H10 | `_error_scales` floors at `floatmin` | "LT-H10" |
+| LT-H11 | `cluster_form` of `GaussianPrior`/`GaussianFactor`: `_covariance_at`, `_eye`, the mean on the device | "LT-H11" (JLArrays) |
+| `_affine_gaussian_belief` | the zero canonical parts of an uninformed channel on the device of the blocks | "ML-H10" |
+| ML-H10 | `_moment_stats` copies a device cluster belief to the host first (one transfer per array) | "ML-H10" (JLArrays cluster plate: statistics batched and per replica, `em_step`, against the host) |
+
+LT-H5 was "arguably right for zero mass"; fixed anyway, since the value at a moderate total was
+already `log(floatmin) − log t`, not `-Inf`.
+
+**Review of the fixes.** Codex (`gpt-6.2-sol`, medium) and a fresh Claude Sonnet context, given the diff and
+the requirements (`../Lenticulum.jl-Review-2026-12-06/q31/`):
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| Codex 1 | the shared plate threw where each replica alone passed: the stacked product rounded an information vector out of the per-replica range check | right (reproduced) | Λ is split once with a zero information vector; every ηᵢ lies in its range by construction, so no per-replica check; test "LT-H9" |
+| Codex 2 | `hard_directions(m)` in `_split_marginal` throws for a dual covariance whose tiny eigenvalue has a derivative of $10^{16}$ | not from this change: the call was there before; a contrived input | none |
+| Codex 3 | `cluster_form` of a device factor with host parameters mixes devices; noise $10^{40}$ in Float32 is `Inf`; Float32 noise with Float64 parameters gives Float64 `Q` | the reference `LinearConstraintFactor` form does the same in all three; the last is the parameters' type by design | none |
+| Codex 4 | the block plate path (`_shared_block_message`) still gives improper `GaussianBelief` replicas | right, but by design: a `GaussianBlock` has no extended form; its replica is the flagged Gaussian | none; recorded |
+| Codex 5 | after a cut, a tangent that rotates the retained subspace is dropped | right ($10^{-20}$ scale) | `split.md` says so |
+| Codex 6 | predictive `local_free_energy` accepts a hard direction | not from this change (the predictive branch, untouched); support entropy is the convention elsewhere | none |
+| Codex 7 | device blocks with host `r0` and `W` leave the zeros on the host | right for that mix (not met in practice) | the lookup includes the blocks |
+| Codex 8 | `exp2(ceil(log2(v)))` rounds down just above a power of two: B > r cᵀ | right (reproduced, before this change too) | `ldexp`/`exponent`, exact; test "LT-H10" |
+| Codex 9 | the difference of logs loses the weights near 1 (0 instead of −9.5e-7) | right (reproduced) | the quotient where it is normal; test "LT-H5" |
+| Sonnet 1 | Float32 precisions with condition above about $2.6\cdot10^5$ now count as flat | right (by probe); the rule of the linear relation | kept; `constraint.md` says so |
+| Sonnet 2 | the LT-H8 test covered only `switch_statistics` | right | `factor_belief` added; the block `factor_beliefs` path is not tested |
+
+Not checked: CUDA (JLArrays only); ForwardDiff through the new `cluster_form`; the block
+`factor_beliefs` flat check by a test. `_posterior_statistics` (`gaussian.jl`, learned noise)
+calls `_chol` without the flat check; not examined.
 
 ## Not done
 

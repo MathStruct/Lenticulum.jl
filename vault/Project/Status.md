@@ -133,8 +133,9 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 **Next (2026-12-06).** Work through Q29–Q33, the reproduced high findings of the Neon review
 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]), one package per task: each finding gets
 its failing test first from the subagents' probe (`../Lenticulum.jl-Review-2026-12-06/probes/<A–D>/`, run
-against `667211be5`; their answers `A-core-offpath.md` … `D-vd-layers.md` say what each shows). Q31 and Q30
-are on the three paths and come first. Q34 is done: ImplicitSolvers exports neither `reinit!` nor `DenseSolve` (2026-12-06).
+against `667211be5`; their answers `A-core-offpath.md` … `D-vd-layers.md` say what each shows). Q31 is done
+(2026-12-06, LP-113 §"Q31": eleven fixes, `lib/Lenticulum.jl/test/lp113.jl`, reviewed by Codex and a fresh
+Sonnet context); Q30 (Mycelium and MyceliumLearning, probes in `probes/B/`) is next, then Q29, Q32, Q33. Q34 is done: ImplicitSolvers exports neither `reinit!` nor `DenseSolve` (2026-12-06).
 #27 and #30 are closed as not reproduced (2026-12-06); #26, #28, #29, #31 and #43 are closed as fixed (pushed 2026-12-06); #32–#42, #44 and #45 stay open with Q29–Q33 and Q35. The Chinese translations (PR #24) are merged into `dev-danielb`; Q36 records the language switch Daniel wanted. The
 helper worktree `../Lenticulum.jl-claude` (`claude/neon-review`, at `667211be5`) holds the probes under
 `scratch/neon/`. Mistral and GLM (`vibe`) are not to be used for now (Daniel, 2026-12-06): reviews go to

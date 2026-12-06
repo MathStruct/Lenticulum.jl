@@ -571,6 +571,12 @@ function _tilted_derivatives(f, t::_Tilted, y, ζ)
     return lp + ℓ, t.U' * g .- ζ ./ t.D, t.U' * H * t.U .- Diagonal(1 ./ t.D)
 end
 
+# its value alone: one `loglikelihood` call (EP's quadrature reads only this, LP-113, LT-H2)
+function _tilted_logdensity(f, t::_Tilted, y, ζ)
+    lp = -sum(ζ .^ 2 ./ t.D) / 2 - sum(log, (2 * eltype(t.D)(π)) .* t.D) / 2
+    return lp + loglikelihood(f.lik, y, t.μz .+ t.U * ζ)
+end
+
 _lik_posdef(C) = _device_leaf(C) === nothing ? isposdef(C) : LenticulumCore._precision_isproper(_matrix(C))
 
 # Newton's method with backtracking for the mode of the tilted density in ζ
@@ -619,7 +625,7 @@ function _approximate(ep::ExpectationPropagation, f, t, y)
     Lc = F.L
     X, W = _quadrature(ep.order, r, t.D)
     Z = ζ̂ .+ Lc * X
-    logv = _on_device(_device_leaf(Z), [_tilted_derivatives(f, t, y, Z[:, i])[1] + sum(abs2, X[:, i]) / 2 + log(_entry(W, i)) for i in axes(Z, 2)])
+    logv = _on_device(_device_leaf(Z), [_tilted_logdensity(f, t, y, Z[:, i]) + sum(abs2, X[:, i]) / 2 + log(_entry(W, i)) for i in axes(Z, 2)])
     lse = _logsumexp(logv)
     w = exp.(logv .- lse)
     μ = Z * w
@@ -713,9 +719,11 @@ end
 
 _gaussian_or_point(m, S) = all(iszero, S) ? LenticulumCore.DiracBelief(m) : Gaussian(m, S)
 
-# a cavity is usable when it is proper; an improper or absent one counts as none
+# a cavity is usable when it is proper; an improper or absent one counts as none, a partly flat
+# extended Gaussian too (LP-113, LT-H7)
 function _cavity_moments(b, n)
     b isa GaussianBelief && !isproper(b) && return (nothing, nothing)
+    b isa LenticulumCore.ExtendedGaussian && size(b.D, 2) > 0 && return (nothing, nothing)
     return _moments(b, n)
 end
 
@@ -924,6 +932,9 @@ function Mycelium.local_free_energy(f::LikelihoodFactor, msgs, ps, st)
         return LenticulumCore.GradedEnergy((fit = fit, complexity = false, negentropy = false)), st
     end
     q = Mycelium.combine(mx, _lik_message(f, f.in_channel, msgs, mx))
+    # a proper extended Gaussian (no flat, no hard direction) is a Gaussian (LP-113, LT-H7)
+    q isa LenticulumCore.ExtendedGaussian && size(q.D, 2) == 0 &&
+        size(LenticulumCore.hard_directions(q), 2) == 0 && (q = GaussianBelief(q))
     q isa GaussianBelief && isproper(q) ||
         throw(ArgumentError("local_free_energy: no proper belief on :$(f.in_channel) to evaluate at"))
     m, S = belief_mean(q), belief_cov(q)

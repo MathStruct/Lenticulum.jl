@@ -99,7 +99,7 @@ function LuxCore.initialparameters(rng::AbstractRNG, f::RegimeFactor)
 end
 LuxCore.initialstates(::AbstractRNG, ::RegimeFactor) = NamedTuple()
 LuxCore.parameterlength(f::RegimeFactor) =
-    f.K * (f.m * sum(f.dims[n] for n in _learned(f); init = 0) + f.m + 1) + (f.learn_noise ? f.K * f.m * (f.m + 1) ÷ 2 : 0)
+    f.K * (f.m * sum(f.dims[n] for n in _learned(f); init = 0) + f.m + 1) + (f.learn_noise ? f.K * f.m * f.m : 0)   # ps.L is stored m × m × K (LP-113, LT-H6)
 # the output's fixed coefficient, the same in every regime
 _fixed_output(f::RegimeFactor, ps) = f.output_coeff === nothing ? nothing : repeat(_fixed_at(f.output_coeff, f, ps), 1, 1, f.K)
 

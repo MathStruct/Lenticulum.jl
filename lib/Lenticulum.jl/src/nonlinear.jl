@@ -209,13 +209,17 @@ end
 const _FD_RANK_KAPPA = 10.0
 
 # powers of two r, c with B ≤ r cᵀ (each column, then each row, at its largest bound); a zero bound
-# is floored at eps times the largest
+# is floored at eps times the largest, and at floatmin: eps times a subnormal largest bound
+# underflows to 0, and a zero column then divides 0 by 0 (LP-113, LT-H10)
 function _error_scales(B)
-    pow2(v) = exp2(ceil(log2(v)))
+    # the least power of two ≥ v, exactly: `exp2(ceil(log2(v)))` rounded log2 down for a v just
+    # above a power of two and gave a bound below v (review of Q31)
+    pow2(v) = (p = ldexp(one(v), exponent(v)); p < v ? 2p : p)
+    T = eltype(B)
     m = maximum(B)
-    c = [pow2(max(maximum(view(B, :, i)), eps(eltype(B)) * m)) for i in axes(B, 2)]
+    c = [pow2(max(maximum(view(B, :, i)), eps(T) * m, floatmin(T))) for i in axes(B, 2)]
     Bc = B ./ c'
-    r = [pow2(max(maximum(view(Bc, j, :)), eps(eltype(B)))) for j in axes(B, 1)]
+    r = [pow2(max(maximum(view(Bc, j, :)), eps(T), floatmin(T))) for j in axes(B, 1)]
     return r, c
 end
 

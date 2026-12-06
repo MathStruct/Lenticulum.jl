@@ -148,7 +148,8 @@ end
 # eigenvalues a relative tolerance takes for variances. That rounding is second order in the
 # precision (a basis of q's free directions off by ε leaves ε² on its hard coordinates), so the cut
 # is at the square of q's tolerance over its scale: a true variance of 1e-16 against 1 is kept
-# (review of U2, finding 2). On values only; a derivative through the cut is not defined.
+# (review of U2, finding 2). The cut is decided on values; the kept part is m.Σ projected onto the
+# retained eigenvectors, so a derivative along them passes (LP-113, LT-H4).
 function _split_marginal(q::LenticulumCore.ExtendedGaussian, idx)
     m = LenticulumCore.marginalise(q, idx)
     isempty(m.Σ) && return m
@@ -159,10 +160,12 @@ function _split_marginal(q::LenticulumCore.ExtendedGaussian, idx)
     E = _eigen(Symmetric(LenticulumCore.stop_gradient(m.Σ)))
     # The spectrum is sorted, so one rank reduction picks the retained range.
     nsmall = count(<=(tol), E.values)
-    nsmall > size(LenticulumCore.hard_directions(m), 2) || return m
+    # m.Σ is zero along its hard and its flat directions; only an excess of small eigenvalues is
+    # rounding to cut (counting the hard ones alone cut every m with a flat direction, LT-H4)
+    nsmall > size(LenticulumCore.hard_directions(m), 2) + size(m.D, 2) || return m
     keep = (nsmall + 1):length(E.values)
     V = E.vectors[:, keep]
-    Σ = V * Diagonal(E.values[keep]) * V'
+    Σ = V * ((V' * m.Σ * V) * V')
     return LenticulumCore.ExtendedGaussian(m.μ, (Σ + Σ') / 2, m.D)
 end
 

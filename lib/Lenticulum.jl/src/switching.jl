@@ -356,6 +356,7 @@ function switch_statistics(f::SwitchingConstraintFactor{names}, msgs, ps) where 
         rbar, Cr, Hx = -Ceff, _zeros_like(Ceff, eltype(Ceff), f.m, f.m), false
     else
         Λ = G' * (CQ \ G) + _blockdiag(map(last, canon))
+        _check_not_flat(Λ)
         CΛ = _chol(Λ, "factor belief precision")
         etas = G' * QiC .+ reduce(vcat, map(first, canon))    # column k: η_k
         M = CΛ \ etas
@@ -713,6 +714,7 @@ function Mycelium.factor_beliefs(fs::AbstractVector{<:SwitchingConstraintFactor{
             b isa Mycelium.GaussianBlock ? (_matrix(b.η), b.Λ) : (_zeros_like(C, eltype(C), f.dims[c], n), _zeros_like(C, eltype(C), f.dims[c], f.dims[c]))
         end
         Λ = G' * (CQ \ G) + _blockdiag(map(last, canon))
+        _check_not_flat(Λ)
         CΛ = _chol(Λ, "factor belief precision")
         Ecanon = reduce(vcat, map(first, canon))                   # p × n
         η = G' * QiC .+ repeat(Ecanon; inner = (1, f.K))           # column (k, i): η_{k,i}
@@ -815,14 +817,17 @@ end
 function Mycelium.cluster_form(f::GaussianPrior, ps)
     _cluster_noise_check(f)
     n = length(f.μ)
-    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((Matrix{eltype(f.Σ)}(I, n, n),)), reshape(float.(f.μ), n, 1),
-                                Matrix(noise_covariance(f, ps)), zeros(Bool, 1), nothing)
+    # on the device and in the type of the parameters, as the relation factors' forms (LP-113, LT-H11)
+    Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
+    μ = _on_device(_device_leaf(Q), reshape(float.(_prior_mean(f, Q)), n, 1))
+    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), n),)), μ, Q, zeros(Bool, 1), nothing)
 end
 # y = Ax + b + ε as the residual y − Ax − b, the coefficient of y fixed at the identity
 function Mycelium.cluster_form(f::GaussianFactor, ps)
     _cluster_noise_check(f)
-    return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, Matrix{eltype(ps.A)}(I, f.nout, f.nout))),
-                                reshape(ps.b, :, 1), Matrix(noise_covariance(f, ps)), zeros(Bool, 1), nothing)
+    Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
+    return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, _eye(ps.A, eltype(ps.A), f.nout))),
+                                reshape(ps.b, :, 1), Q, zeros(Bool, 1), nothing)
 end
 
 """

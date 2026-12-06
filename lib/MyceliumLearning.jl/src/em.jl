@@ -62,8 +62,19 @@ m_step(factor, stats, ps, frozen) = nothing
 _has_m_step(f, ps, frozen) =
     which(m_step, Tuple{typeof(f), MomentStats, typeof(ps), typeof(frozen)}) !== which(m_step, Tuple{Any, Any, Any, Any})
 
+# The statistics are a few numbers per outcome, accumulated on the host: a belief on a device is
+# copied there first, in one transfer per array (the loops below index it per assignment and per
+# class; on a device that was scalar indexing, LP-113, ML-H10).
+_host_belief(b::FrozenClusterBelief) = FrozenClusterBelief(_host(b.q), _host(b.M), map(_host, b.Σ), _host(b.H),
+    b.class, b.free, b.offset, _host_points(b.points), b.assignments)
+_host_belief(B::FrozenClusterBeliefs) = FrozenClusterBeliefs(_host(B.q), _host(B.M), map(_host, B.Σ), _host(B.H),
+    B.class, B.free, B.offset, _host_points(B.points), B.assignments)
+_host(x) = LenticulumCore._host_values(x)
+_host_points(P) = LenticulumCore._first_device(values(P)) === nothing ? P : Dict(k => _host(v) for (k, v) in P)
+
 # The statistics of factor i of cluster node c under its belief b.
 function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), b::FrozenClusterBelief)
+    b = _host_belief(b)
     w = Dict(c.wiring[i])
     K = size(F.C, 2)
     chs = collect(keys(F.A))
@@ -98,6 +109,7 @@ end
 # precision class, the means replica-major, the points as columns): a few matrix products instead
 # of a loop over replicas and assignments.
 function _moment_stats(c::ClusterFactor, i::Int, @nospecialize(F::ClusterForm), B::FrozenClusterBeliefs)
+    B = _host_belief(B)
     w = Dict(c.wiring[i])
     K = size(F.C, 2)
     chs = collect(keys(F.A))

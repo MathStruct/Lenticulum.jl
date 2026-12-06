@@ -84,6 +84,12 @@ The rounding is second order (a basis of $q$'s free directions off by $\varepsil
 $\varepsilon^2$ on its hard coordinates), so eigenvalues of the marginal below the square of $q$'s
 tolerance over its scale are set to zero, on values only. A first version cut at $q$'s tolerance
 itself, which also removed a true variance of $10^{-16}$ against 1 (LP-069, finding 2).
+The marginal is zero along its hard and its flat directions, so only small eigenvalues beyond that
+count are cut; counting the hard ones alone cut every marginal with a flat direction and dropped its
+ForwardDiff tangent (LP-113, LT-H4). The kept part is $V V^\top \Sigma V V^\top$ of the marginal's own
+$\Sigma$ (V the retained eigenvectors, on values), so a tangent within the retained subspace passes
+(`test/lp113.jl`); a tangent that rotates the subspace itself is dropped where a cut happens (V is
+held fixed; the review of Q31 showed it at a scale of $10^{-20}$).
 
 The tests found one defect outside the factor: `LenticulumCore.pushforward` made its default
 integer offset a `Float64` vector, so `marginalise` of a `Float32` belief returned `Float64`. An
@@ -106,7 +112,8 @@ The factor has no parameters, is not learnable, declares `exact_messages` (P13) 
 - **Derivatives.** Not tested under ForwardDiff. Not differentiable with Zygote: the message path
   mutates (the `combine` fold, `marginalise`'s selection matrix), and the reviewer's probe failed in
   the pullback (LP-069, finding 12). Where `_split_marginal` cuts rounding eigenvalues, the tangent
-  of the cut part is dropped.
+  of the cut part is dropped; ForwardDiff through the marginal is tested only at the function level
+  (`test/lp113.jl`, LT-H4).
 - **`RelayFactor` equivalence** holds for proper, non-mixture inputs. `RelayFactor` passes a mixture
   through unchanged where this factor collapses it, and gives 0 where every input is uninformative,
   where this factor throws (an improper factor belief).

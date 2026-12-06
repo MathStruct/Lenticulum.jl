@@ -201,7 +201,14 @@ by the relative tolerance `_eig_tol` on the belief's precision, as `HardConstrai
 (2026-11-17, [[LP-047 Findings of the review of P5]]): before, it relied on `GaussianBelief`, which
 took an eigenvalue of $10^{-16}$ (a rank-deficient precision after rounding) for a proper one, and
 the entropy was then a finite number made of rounding; with two uninformative inputs that happened
-in 25 of 400 random draws (`test/hard_free_energy.jl`, "Review of P5, F1").
+in 25 of 400 random draws (`test/hard_free_energy.jl`, "Review of P5, F1"). The check is
+`_check_not_flat`, and since LP-113 (LT-H8) the switching factor's `switch_statistics`, its block
+`factor_beliefs` and the frozen beliefs of `gaussian.jl` make it too: `switch_statistics` had returned
+an entropy of about 40 for a rank-deficient precision in 148 of 3000 random draws
+(`test/lp113.jl`). The tolerance is relative ($16\,n\,\varepsilon\,\lambda_{\max}$), so in Float32 a proper
+precision with a condition number above about $2.6\cdot10^5$ ($n = 2$) counts as flat too: a
+`switch_statistics` with noise $10^{-7}$ against unit inputs throws in Float32 and passes in Float64
+(review of Q31, by probe; kept, it is the rule of the linear relation).
 
 ### 4.5 `Q` is a hyperparameter, and the hard relation is unreachable
 
@@ -307,6 +314,10 @@ $K$ and precision. That is the case for data (points) and a shared prior. The in
 replicas are stacked, so the messages come from one product $K(c\,\mathbf 1^\top - \sum_n A_n M_n)$,
 and they share one precision matrix (messages are never mutated in place). Otherwise each replica
 goes through `_linear_message`. `test/plates.jl` checks both paths against `factor_message`.
+An improper message (a target the observations do not fix) is an `ExtendedGaussian` on both paths;
+the shared path splits the precision once (its pseudo-inverse and null space) and checks each
+replica's information vector against it (LP-113, LT-H9: the shared path returned a `GaussianBelief`
+declared improper; `test/lp113.jl`).
 
 ## Mixture inputs (2026-11-03)
 

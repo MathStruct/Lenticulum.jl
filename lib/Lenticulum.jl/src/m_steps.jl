@@ -40,7 +40,13 @@ end
 function _normalised_logw(n)
     t = sum(n)
     floor = oftype(float(t), floatmin(typeof(float(LenticulumCore.stop_gradient(t)))))
-    return log.(max.(n, floor) ./ max(t, floor))
+    # log of the quotient where it is a normal number (accurate near log 1 = 0); a difference of logs
+    # where it underflows, as floor / t does at large t (LP-113, LT-H5; the difference alone lost
+    # the weights near 1, review of Q31)
+    tf = max(t, floor)
+    lt = log(tf)
+    logw(ni) = (r = max(ni, floor) / tf; r >= floor ? log(r) : log(max(ni, floor)) - lt)
+    return logw.(n)
 end
 
 # the column ranges of each channel in x

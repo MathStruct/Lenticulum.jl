@@ -166,6 +166,13 @@ MomentStats holds abstract arrays for outcome masses, mean sums and second-momen
 moves all three and retains the channel order and dimensions. Device M-step fixtures construct
 these statistics directly and check the parameter updates in Lenticulum.
 
+The statistics are accumulated on the host. `_moment_stats` copies a frozen cluster belief on a
+device (`FrozenClusterBelief`, `FrozenClusterBeliefs`) to the host first, one transfer per array;
+its loops index the belief per assignment and per class, which on a device was scalar indexing
+(LP-113, ML-H10). The M-step then returns parameters on the device of `ps`. Lenticulum's
+`test/lp113.jl` runs `moment_statistics` (batched and per replica) and `em_step` on a JLArrays
+cluster plate against the host run; CUDA is not tested.
+
 ## The problem/cache form of EM (Q11c, C9)
 
 `EMProblem(g, ps, st)` is the problem, `EM(schedule; sweeps = 2, accelerate = false, mstep =

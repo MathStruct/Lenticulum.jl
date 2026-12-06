@@ -919,13 +919,18 @@ function _affine_gaussian_belief(blocks, r0, W, msgs, dims; q = nothing)
                 push!(free, n); push!(Gs, blocks[n] * U); push!(canon, (ηs, Λs)); push!(lifts, (x0, U))
             end
         else
-            push!(free, n); push!(Gs, blocks[n]); push!(canon, _canon(b, dims[n], float(promote_type(eltype(blocks[n]), eltype(r0), eltype(W))))); push!(lifts, nothing)
+            # a message without information gives host zeros; on the device of the blocks (LP-113,
+            # found while probing ML-H10: a device `FrozenGaussianBelief` failed here)
+            cn = _canon(b, dims[n], float(promote_type(eltype(blocks[n]), eltype(r0), eltype(W))))
+            device = _first_device((r0, W, blocks))
+            push!(free, n); push!(Gs, blocks[n]); push!(canon, map(x -> _on_device(device, x), cn)); push!(lifts, nothing)
         end
     end
     isempty(free) && return FrozenGaussianBelief(points, free, _zeros_like(r0, eltype(r0), 0, size(r0, 2)), _zeros_like(r0, eltype(r0), 0, 0), false, q)
     G = reduce(hcat, Gs)
     Λ = G' * W * G + _blockdiag(map(last, canon))
     η = reduce(vcat, map(first, canon)) .- G' * (W * r0)
+    _check_not_flat(Λ)
     CΛ = _chol(Λ, "factor belief precision")
     Σ = inv(CΛ)
     H = Mycelium.variable_entropy(GaussianBelief(_zeros_like(Λ, eltype(Λ), size(Λ, 1)), Λ))
@@ -992,6 +997,7 @@ function _affine_gaussian_beliefs(blocks, r0::AbstractVector, W, msgs::NamedTupl
     end
     Λ = G' * W * G + _blockdiag(map(last, canon))
     η = reduce(vcat, map(first, canon)) .- G' * (W * R0)
+    _check_not_flat(Λ)
     CΛ = _chol(Λ, "factor belief precision")
     H = Mycelium.variable_entropy(GaussianBelief(_zeros_like(Λ, eltype(Λ), size(Λ, 1)), Λ))
     return FrozenGaussianBeliefs(points, free, CΛ \ η, inv(CΛ), H)

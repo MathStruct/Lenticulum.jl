@@ -1346,6 +1346,7 @@ fast_include("device_arrays.jl")
 slow_include("device_graphs.jl")
 fast_include("lp092.jl")
 fast_include("lp094.jl")
+fast_include("lp113.jl")   # Q31: the Lenticulum findings of the Gemini Neon review, and ML-H10
 slow_include("device_wide.jl")
 slow_include("device_inference.jl")
 slow_include("device_paths.jl")
