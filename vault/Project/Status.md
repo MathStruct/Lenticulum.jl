@@ -7,17 +7,17 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-07: Q32 done, the VariationalDiffusion findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], VD-H1–H4, H6, H8–H10), implemented by Codex, reviewed by Gemini Hydrogen and GLM-5.3; before it Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
+**Last updated:** 2026-12-07 (later): Q33 done, the off-path findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], IL-H1, H2, H7, H8, AF-H1–H3, ADV-H1, H2), implemented by Codex, reviewed by Gemini Hydrogen and GLM-5.3; before it Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q32-vd` (uncommitted: Q32 as Codex left it, merged by patch into `dev-danielb` with the review fixes on top; saved as `../Lenticulum.jl-Review-2026-12-06/q32/q32.diff`). Reset before the next package |
-| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q32` (Q32 applied, uncommitted, for agy's read-only review). Reset before the next package or review |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q33-offpath` (uncommitted: Q33 with the review fixes, merged by patch into `dev-danielb`; saved as `../Lenticulum.jl-Review-2026-12-06/q33/q33-final.diff`). Reset before the next package (`git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb`) |
+| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` (Q33 before the review fixes applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
-| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q32` (Q32 applied, uncommitted; GLM's probes in `scratch/q32-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q32/review-glm/`; its VariationalDiffusion test environment instantiated). Older review states are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q33` (Q33 before the review fixes applied, uncommitted; GLM's probes in `scratch/q33-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q33/review-glm/`; the test environments of ImplicitLayers, AlgebraicFactors, AdversarialFactors instantiated). Reset before the next review: `git checkout -- . && git clean -fd lib`, then `git switch -c mistral/review-<topic> dev-danielb` |
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -130,6 +130,16 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-07, last).** Q33 is done (LP-113 §"Q33"; brief, diffs, reviews and probes in
+`../Lenticulum.jl-Review-2026-12-06/q33/`). Decided there: a `KrylovSystem` serialises its Krylov solves
+with a lock (IL-H2), and `flow_logdet` advances the Lux state only at base evaluations (IL-H8). The high
+findings of LP-113 are now all fixed or recorded as not reproduced; open from it: Q35, Q37, Q38 (Zygote for
+`outcome_logprobs`, split from Q33), and the untriaged medium and low findings. vibe 3.2 ignores the tool
+allowlists in `~/.vibe/agents/*.toml` (only the approval policy and `~/.vibe/config.toml`'s `[tools.*]`
+count): headless GLM runs Julia and reads files, but its `grep` tool is refused unless `[tools.grep]
+permission = "always"` is set there (Daniel's call; the Claude session may not change it). Tell GLM to use
+the file reader instead of grep.
 
 **Next (2026-12-07, later).** Q32 is done (LP-113 §"Q32"; brief, diff, reviews and probes in
 `../Lenticulum.jl-Review-2026-12-06/q32/`). Two design decisions taken there: `local_free_energy` of a

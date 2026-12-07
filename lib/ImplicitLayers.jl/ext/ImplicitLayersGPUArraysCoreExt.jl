@@ -15,7 +15,8 @@ function IL._dense_ift_system(J::AbstractGPUArray, transposed)
         throw(ArgumentError("DenseIFT requires a device LU factorisation, unavailable for $(typeof(J)); use KrylovIFT(). Underlying error: $(sprint(showerror, err))"))
     end
 end
-IL._divergence(vf, u::AbstractGPUArray, t; ε=1e-7) = throw(ArgumentError("Device finite-difference flow divergence is unsupported"))
+IL._divergence(vf, u::AbstractGPUArray, t; ε=nothing, f0=nothing) =
+    throw(ArgumentError("Device finite-difference flow divergence is unsupported"))
 IL._check_hvp_device(x::AbstractGPUArray) = throw(ArgumentError("DEQ second-order adjoints require CPU arrays; device HVPs are unsupported"))
 function IL._check_solve_device(ad, u::AbstractGPUArray)
     nameof(typeof(ad)) in (:AutoForwardDiff, :AutoZygote) || throw(ArgumentError(

@@ -121,15 +121,16 @@ exponentiating), because raw ratios overflow for any interesting `p`/`q` pair.
 > it is the diagnostic that says whether the answer means anything.
 """
 function reweight(f::RatioFactor, b::LenticulumCore.SampleBelief, ps, st)
-    pts = _points(b)
-    n = length(pts)
-    logw = Vector{Float64}(undef, n)
-    for i in 1:n
-        ℓ, st = logratio(f, pts[i], ps, st)
-        logw[i] = ℓ
+    logits, st = _particle_logits(f, b, ps, st)
+    logw = b.weights === nothing ? logits : logits .+ log.(float.(b.weights))
+    return (LenticulumCore.SampleBelief(b.samples, _normalise_logweights(logw)), st)
+end
+
+function _particle_logits(f, b, ps, st)
+    scores = accumulate(_points(b); init = (nothing, st)) do (_, state), point
+        logratio(f, point, ps, state)
     end
-    prior = b.weights === nothing ? zeros(n) : log.(float.(b.weights))
-    return (LenticulumCore.SampleBelief(b.samples, _normalise_logweights(logw .+ prior)), st)
+    return [first(score) for score in scores], last(last(scores))
 end
 
 function _normalise_logweights(logw::AbstractVector)
@@ -278,15 +279,11 @@ function Mycelium.local_free_energy(f::RatioFactor, msgs, ps, st)
     (b === nothing || b isa LenticulumCore.TrivialBelief) && return (0.0, st)
     b isa LenticulumCore.SampleBelief || throw(ArgumentError(
         "RatioFactor local energy requires a DiracBelief or SampleBelief cavity; got $(typeof(b))"))
-    pts = _points(b)
     # Reuse the same logits for normalisation and energy; do not score a second time
     # with a changed network state. Zero posterior mass contributes zero, even at log r=-Inf.
-    logits = Vector{Float64}(undef, length(pts))
-    for i in eachindex(pts)
-        logits[i], st = logratio(f, pts[i], ps, st)
-    end
+    logits, st = _particle_logits(f, b, ps, st)
     w = _normalise_logweights(log.(_weights(b)) .+ logits)
-    acc = sum(w[i] == 0 ? 0.0 : -w[i] * logits[i] for i in eachindex(pts))
+    acc = sum(iszero(wi) ? zero(wi) : -wi * ℓ for (wi, ℓ) in zip(w, logits))
     return (acc, st)
 end
 

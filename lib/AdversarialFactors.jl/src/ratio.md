@@ -168,3 +168,9 @@ Log-weight normalisation already subtracts the maximum and needed no change.
 Scaling uses non-mutating division so tuple weights remain supported as well.
 Evidence: `test/lp018.jl`, “LP-018.9 finite overflowing particle weights”, including an
 independent constant log-ratio energy of -2.
+
+LP-113 ADV-H1 replaces the Float64 logits buffer with a state-threaded scan.
+Each particle is scored once in order, and the final Lux state comes from the
+last particle. The logits keep the network's scalar type. Unweighted reweighting
+needs no added log prior. `test/lp113.jl` compares ForwardDiff and Zygote with
+central differences and checks Float32 energy and weights.

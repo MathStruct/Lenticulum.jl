@@ -24,6 +24,7 @@ function LC._check_factor_ad(ad::DI.ADTypes.AbstractADType, f::IL.NeuralODEFacto
     return nothing
 end
 function IL._solve_state(ad::DI.ADTypes.AbstractADType, f, x, ps, st, z0)
+    IL._check_deq_input(f, x)
     ad isa Union{DI.ADTypes.AutoForwardDiff,DI.ADTypes.AutoZygote,
                     DI.ADTypes.AutoEnzyme,DI.ADTypes.AutoMooncake} || throw(ArgumentError(
         "DEQ solve IFT rules currently support AutoForwardDiff, AutoZygote, AutoEnzyme and AutoMooncake. " *
@@ -71,6 +72,7 @@ struct KrylovSystem{A,K,M,N}
     options::K
     left::M
     right::N
+    lock::ReentrantLock
 end
 _preconditioners(::Nothing, ctx, k) = (nothing, nothing)
 function _preconditioners(::IL.BroydenIFT, ctx, k)
@@ -120,7 +122,7 @@ function IL._ift_prepare(k::IL.KrylovIFT, ad, f, u, z, like, offs, st, transpose
     solved = f isa IL._InputProblem ? IL.inchannel(factor) : IL.statechannel(factor)
     problem = (; operator=A, transposed, factor, solved, joint=u, root=z, template=like, offsets=offs, state=st, history)
     M, N = _preconditioners(k.precond, problem, k)
-    return KrylovSystem(A, k, M, N)
+    return KrylovSystem(A, k, M, N, ReentrantLock())
 end
 function _preconditioner_action(M, b, ldiv)
     (M === nothing || M === I) && return nothing
@@ -161,10 +163,14 @@ function IL._ift_solve(s::KrylovSystem, b)
     alg = GMRES(restart=k.memory; maxiters)
     tol = Tolerance(atol=k.atol, rtol=k.rtol)
     apply = s.operator.product
-    left, right = _preconditioner_action(s.left, b, k.ldiv), _preconditioner_action(s.right, b, k.ldiv)
-    x, report = adjoint_solve(apply, b, alg; tol, left, right)
-    if k.precond isa IL.BroydenIFT && report.reason === :stalled
-        x, report = _refine_broyden(apply, x, b, report, alg, tol, left, right)
+    # A saved pullback can share the mutable DI preparation across tasks.
+    x, report = lock(s.lock) do
+        left, right = _preconditioner_action(s.left, b, k.ldiv), _preconditioner_action(s.right, b, k.ldiv)
+        x, report = adjoint_solve(apply, b, alg; tol, left, right)
+        if k.precond isa IL.BroydenIFT && report.reason === :stalled
+            x, report = _refine_broyden(apply, x, b, report, alg, tol, left, right)
+        end
+        return x, report
     end
     solved = report.converged
     k.on_solve === nothing || k.on_solve((; report.iterations, report.residual, solved))

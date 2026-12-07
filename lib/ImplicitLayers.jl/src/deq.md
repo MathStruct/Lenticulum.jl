@@ -301,3 +301,21 @@ Options: a residual $z - h(x)$ with $z$ outside $h$, a loss on the solved state,
 $\log\lvert\det(I - \partial_z g)\rvert$ that would make the factor a density of $z$ (not implemented). See
 [[Why Learned Relations Do Not Collapse]].
 
+
+## LP-113 regression checks
+
+The primal solve, DI solve and ForwardDiff HVP validate the observed input
+length before using it. This prevents a bad input length from shifting the
+input/parameter split in the IFT rules, including under ChainRules and
+ForwardDiff. The same check applies in the reverse polarity. With empty
+parameters, the joint vector is the input as a float vector (`vec(float.(x))`
+for an array, `float(eltype(x))` for a tuple or a scalar), so it keeps the
+input's element type and array backend; a matrix input still gives a vector.
+The checks are in `test/lp113.jl` (IL-H1 and IL-H7, with the cases of the Q33
+review).
+
+Each prepared Krylov system has a lock around the solves that use its mutable
+DI preparation. This reuses the work of preparing the residual product while
+preventing concurrent pullbacks from sharing its buffers at the same time.
+The solve observer runs after releasing the lock. `test/lp113.jl` (IL-H2)
+compares concurrent calls of one saved pullback with serial calls.

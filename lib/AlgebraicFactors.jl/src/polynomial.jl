@@ -207,7 +207,7 @@ function _polynomial_site(f, target, inputs, x0, ps)
     numerical_rank = _host_spectral(LinearAlgebra.rank, LenticulumCore.stop_gradient(Ju))
     Λ = _matrix(LinearAlgebra.Symmetric(Ju'*(chol\Ju)))
     h = Λ*x0-Ju'*(chol\r)
-    return LenticulumCore.GaussianBelief(h,Λ), numerical_rank
+    return LenticulumCore.GaussianBelief(h, Λ, numerical_rank < size(Ju, 2)), numerical_rank
 end
 
 function _polynomial_message(f, target, polarity, inputs, prior, ps, st)
@@ -303,11 +303,7 @@ function _polynomial_affine(f, ps; basis = _polynomial_basis(f, ps.Θ), check::B
     q = last(values(f.dims))
     q == f.k || throw(ArgumentError("normalised degree-one game needs a square last-channel coefficient block"))
     Jout = J[:, N-q+1:N]
-    ld, sign = if _device_leaf(Jout) === nothing
-        LinearAlgebra.logabsdet(Jout)
-    else
-        (sum(log, _host_spectral(LinearAlgebra.svdvals, Jout)), true)
-    end
+    ld, sign = _host_spectral(LinearAlgebra.logabsdet, Jout)
     sign != 0 && isfinite(ld) || throw(ArgumentError("normalised degree-one game needs a nonsingular last-channel coefficient block"))
     Q = f.Σ === nothing ? J*J' : J*LenticulumCore._at_eltype(eltype(J), f.Σ)*J'
     Q += eltype(Q)(f.λ)*(ps.Θ*ps.Θ')
@@ -337,6 +333,17 @@ struct PolynomialBelief{V,I,M,T,B}
     basis::B
 end
 
+function _is_likelihood_precision(A)
+    scale = maximum(abs, A)
+    isfinite(scale) || return false
+    iszero(scale) && return true
+    # Scale before taking norms and eigenvalues so the check works across magnitudes.
+    M = A ./ scale
+    tol = sqrt(eps(float(eltype(A)))) * LinearAlgebra.norm(M)
+    LinearAlgebra.norm(M - M') <= tol || return false
+    return minimum(LinearAlgebra.eigvals(LenticulumCore._symmetric_part(M))) >= -tol
+end
+
 # The joint belief of the free coordinates: residual likelihood times the incoming messages.
 function _polynomial_belief(f, msgs, c, J, C, basis)
     N = size(J, 2)
@@ -354,12 +361,13 @@ function _polynomial_belief(f, msgs, c, J, C, basis)
         elseif b isa LenticulumCore.GaussianBelief
             length(b.η) == n || throw(DimensionMismatch("degree-one Gaussian channel dimension"))
             # Improper PSD likelihoods are allowed; the joint posterior is checked below.
-            all(isfinite,b.η) && all(isfinite,b.Λ) && LinearAlgebra.issymmetric(b.Λ) &&
-                minimum(_eigvals(LinearAlgebra.Symmetric(LenticulumCore.stop_gradient(b.Λ)))) >= 0 ||
+            incoming = _matrix(b.Λ)
+            all(isfinite, b.η) &&
+                _host_spectral(_is_likelihood_precision, LenticulumCore.stop_gradient(incoming)) ||
                 throw(ArgumentError("Gaussian likelihood must have finite information and symmetric PSD precision"))
             append!(free,idx)
             η[idx] .= b.η
-            Λ[idx,idx] .= b.Λ
+            Λ[idx,idx] .= _matrix(LinearAlgebra.Symmetric(LenticulumCore._symmetric_part(incoming)))
         elseif b === nothing || b isa LenticulumCore.TrivialBelief
             append!(free,idx)
         else

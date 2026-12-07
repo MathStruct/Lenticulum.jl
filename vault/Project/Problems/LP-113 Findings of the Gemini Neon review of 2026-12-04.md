@@ -260,6 +260,41 @@ outside VariationalDiffusion depends on it.
 GLM stopped at its turn limit twice (many `grep` and `bash` calls refused in headless mode) and
 did not reach VD-H10; the session checked H10 by reading the code and its test only.
 
+## Q33 · ImplicitLayers, AlgebraicFactors, AdversarialFactors (2026-12-07)
+
+The tests in each package's `test/lp113.jl` reproduced each defect on `68581afbf` before the repair
+(Codex's report, `../Lenticulum.jl-Review-2026-12-06/q33/`, records the values before and after); GLM
+re-ran each against the old code and saw it fail.
+
+| ID | Repair | Regression test |
+|---|---|---|
+| IL-H1 | `_check_deq_input` throws a `DimensionMismatch` naming both lengths before any work, in every entry that builds the joint vector (both `_solve_state` methods, `solve_input`, the DI solve, the ForwardDiff HVP). | `LP-113 IL-H1`: too long and too short, with `AutoForwardDiff`, `AutoZygote` and `nothing`. |
+| IL-H2 | Decided here: a `ReentrantLock` in each `KrylovSystem` around the use of its DI preparation and preconditioners (a saved pullback called from several tasks serialises its Krylov solves; per-call preparation would cost a fresh preparation per cotangent). `deq.md` says so. | `LP-113 IL-H2`: 64 cotangents × 8 rounds on 8 threads equal to the serial ones; `@test_skip` on one thread. |
+| IL-H7 | Without parameters `_joint_vector` takes the input's element type and device (`vec(float.(x))` for arrays; `float(eltype(x))` for tuples and scalars). | `LP-113 IL-H7` (strict JLArrays), with the review's cases. |
+| IL-H8 | `flow_logdet` evaluates every finite-difference probe at the state of its base evaluation (`_LogdetField`), and only the base evaluation advances the state; the SciML divergence path likewise. `test/sciml_state.jl` now counts one state update per base-and-probe pair. | `LP-113 IL-H8`: Δ = tr(A)(t₁ − t₀) to 1e-8, as the c = 0 control (before: 5.6e6 against −0.9). |
+| AF-H1 | A polynomial site whose input Jacobian lacks full column rank is marked improper (`GaussianBelief(h, Λ, true)`). | `LP-113 AF-H1`: five seeds of a rank-deficient Θ; a full-rank case against its closed form. |
+| AF-H2 | The degree-one game's log-determinant is `logabsdet` through `_host_spectral` on every array type (no `svdvals`, which has no Dual method). | `LP-113 AF-H2`: ForwardDiff through the JLArray path equals the CPU gradient; Float32 stays Float32. |
+| AF-H3 | An incoming Gaussian precision is checked for symmetry and PSD on the host up to √eps(T)·‖Λ‖ (after scaling by its largest entry) and symmetrised before use; clearly asymmetric or indefinite ones are still refused. | `LP-113 AF-H3`: the two roundoff cases accepted, two clear ones refused, the JLArray case. |
+| ADV-H1 | `RatioFactor`'s logits come from an `accumulate` that threads the Lux state, without mutation, in the network's element type. | `LP-113 ADV-H1`: ForwardDiff and Zygote gradients of `local_free_energy` and `reweight` against central differences; Float32 weights. |
+| ADV-H2 | `NoiseSource.local_free_energy` treats a `TrivialBelief` message as absent. | `LP-113 ADV-H2`: the three absent forms equal −H(N(0, I₂)). |
+
+IL-H3, IL-H4, IL-H6 (not reproduced) and IL-H5 (needs CUDA) were left out, and so was the Zygote path of
+`outcome_logprobs` (LT-C2), now Q38. Implemented by Codex (gpt-6.2-sol) in `../Lenticulum.jl-codex` from
+the brief in `../Lenticulum.jl-Review-2026-12-06/q33/`. AdversarialFactors' test environment gained
+ForwardDiff and Zygote. No package on the three paths depends on these three.
+
+### Review of Q33
+
+| reviewer | finding | right? | done |
+|---|---|---|---|
+| Gemini Hydrogen (agy, read-only), 1 | IL-H7: with empty parameters a Tuple or scalar Float32 `x` still widens to Float64 | yes (the new `LP-113 IL-H7` assertions failed: `Vector{Float64}`, `eltype(z) == Float64`) | `float(eltype(x))` when θ is empty |
+| agy 2 | IL-H7: a matrix `x` with empty parameters gives a matrix joint variable, where it gave a vector before | yes for the shape (`Matrix` against `Vector`); the outer ForwardDiff derivative it predicted to break came out right | `vec`; both in `LP-113 IL-H7` |
+| GLM-5.3 (vibe, probes), 1 | the same as agy 1 (Tuple) | yes | as agy 1 |
+
+GLM verified the nine repairs with probes that fail without them, and stopped at its turn limit (100)
+with its answer file complete; four tool calls were refused (the file reader once, the shell three
+times), Julia ran.
+
 ## Not done
 
 The medium and low findings (documents 01–06) are not triaged. The GPU-only claims were checked

@@ -27,6 +27,7 @@ function IL._implicit_state(ad, f, u::AbstractVector{FD.Dual{Tag,V,N}}, like, of
 end
 
 function IL._deq_hvp(::DI.ADTypes.AutoForwardDiff, loss, f, x, ps, st, direction, wrt, z0)
+    IL._check_deq_input(f, x)
     IL._check_hvp_device(x)
     θ, offs = LC._flatten_active(ps), LC.offset_tree(ps)
     u = IL._joint_vector(x, θ)

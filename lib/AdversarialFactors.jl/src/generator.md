@@ -137,3 +137,8 @@ The default standard-normal NoiseSource has exact unconditional entropy, indepen
 meaning. Graph-local Gaussian/unconditional-source games use the exact new laws; legacy
 particle zero contributions are still only forward accounting, not particle differential
 entropy. See `../test/transport.jl` for closed-form checks and [[transport]] for limitations.
+
+LP-113 ADV-H2 treats a `TrivialBelief` on a standard-normal `NoiseSource` as an
+absent message. The local free energy then includes the unconditional negative
+entropy. `test/lp113.jl` compares the result for an empty message tuple, an
+explicit `nothing` and a `TrivialBelief`.

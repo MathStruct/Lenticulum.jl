@@ -84,9 +84,8 @@ For a stateless dynamics layer that is correct. For one with running statistics 
 arbitrary — and worse here than in [[deq]] §4.1, because RK4 evaluates the field four times
 per step at *intermediate* points that are not on the trajectory. A `BatchNorm` inside a
 NeuralODE would accumulate statistics from points the solution never visits. Adaptive solves
-also thread state through rejected trials; implicit solves and divergence probes add more
-evaluations. This preserves existing threading, but state-dependent dynamics need not define
-a deterministic ODE or a reversible map.
+also thread state through rejected trials and implicit solver evaluations. State-dependent
+dynamics need not define a deterministic ODE or a reversible map.
 
 ### 4.2 `flow_logdet` exists and nothing can use it
 
@@ -94,6 +93,13 @@ It computes the divergence correction for transporting a density, but inversion 
 returns a `DiracBelief`. `GaussianBelief` is available in `LenticulumCore`; a general
 non-Gaussian pushforward belief is not implemented, so the correction does not yet transport
 beliefs through this factor.
+
+LP-113 IL-H8 fixes the divergence of threaded stateful dynamics. Each perturbation
+receives the state passed to its base evaluation. For layers with functional Lux
+updates, the probe states are discarded. The returned state follows the stages
+and base evaluations only. With SciML, the augmented RHS shares a single base
+evaluation for both the velocity and the trace. `test/lp113.jl` checks the trace
+and return state against counter-dependent affine dynamics.
 
 ### 4.3 Truncation error and inverse conditioning are separate
 

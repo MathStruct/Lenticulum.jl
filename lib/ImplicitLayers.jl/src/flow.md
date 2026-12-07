@@ -125,7 +125,7 @@ accuracy. Built-in logdet quadrature is second-order even when the state uses RK
 Under the default `:threaded` policy with nonempty Lux state, the `vectorfield`
 closure updates its `Ref` on every RHS call,
 including when SciMLSensitivity is loaded. Rejected adaptive
-trials, nonlinear stage iterations, Jacobian evaluations and divergence probes all update it.
+trials, nonlinear stage iterations and Jacobian evaluations can update it.
 Tests count the calls independently and verify the returned state. If these updates change
 the vector field, the result need not represent a deterministic ODE or a reversible flow;
 `assemble` conservatively gives nonempty state a nonexact inversion label.
@@ -259,11 +259,15 @@ probes do not establish general CNF sensitivity support.
 
 Functional forward-difference probes or an analytic/backend trace would need a
 separate opt-in contract, validation of mixed derivatives, and a state policy.
-With default nonempty state, every base/probe/stage evaluation advances the Lux
-state; the result is an evaluation-history computation, not a fixed vector field.
+With the default threaded policy, the stages and the base evaluations of a
+stateful `flow_logdet` call advance Lux state. LP-113 IL-H8 freezes the incoming
+state for all finite-difference probes of each base evaluation. The built-in
+integrators return the state from the last base evaluation of the trace.
+SciML advances state once per augmented RHS evaluation and returns the state
+from its final evaluation. `test/lp113.jl` checks the trace of affine dynamics
+with an evolving state counter and the number of retained state updates.
 `state_policy=:fixed` still rejects `flow_logdet`. Stateful, adaptive-SciML,
-device and general native-backend divergence sensitivities remain open. No default
-trace, quadrature, sensitivity or state-threading algorithm is changed here.
+device and general native-backend divergence sensitivities remain open.
 
 `_divergence` keeps its forward probe and uses the actual rounded increment
 (LP-019 item 4, `solve.md`). Before that fix, the Float32 RK4 log-determinant of

@@ -80,7 +80,8 @@ Mycelium.factor_message(f::NoiseSource, ::Symbol, _, _, _, ps, st) =
 # Keep the known unconditional entropy constant; point/particle contributions retain
 # their conditional forward-accounting convention.
 function Mycelium.local_free_energy(f::NoiseSource, msgs, ps, st)
-    _get(msgs,f.channel) === nothing && f.dist === _std_normal &&
+    b = _get(msgs,f.channel)
+    (b === nothing || b isa LenticulumCore.TrivialBelief) && f.dist === _std_normal &&
         return LenticulumCore.free_energy(f,LenticulumCore.TrivialBelief(),nothing,ps,st)
     return 0.0, st
 end

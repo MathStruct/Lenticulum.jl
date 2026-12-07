@@ -187,13 +187,13 @@ function integrate_with_divergence(vf, u₀, t₀, t₁, itg::AbstractIntegrator
     dt = (t₁ - t₀) / n
     u = copy(u₀)
     t = t₀
-    acc = 0.0
-    tr0 = _divergence(vf, u, t)
+    tr0 = _flow_trace(vf, u, t)
+    acc = zero(dt * tr0)
     for k in 1:n
         # trapezoidal in the divergence, Euler/RK4 in the state
         unew = integrate(vf, u, t, t + dt, _one_step(itg))
         t_next = t₀ + k * dt
-        tr1 = _divergence(vf, unew, t_next)
+        tr1 = _flow_trace(vf, unew, t_next)
         acc += dt * (tr0 + tr1) / 2
         u = unew
         t = t_next
@@ -205,14 +205,16 @@ end
 _one_step(::EulerIntegrator) = EulerIntegrator(1)
 _one_step(::RK4Integrator) = RK4Integrator(1)
 
+_flow_trace(vf, u, t) = _divergence(vf, u, t)
+_value_and_divergence(vf, u, t) = (vf(u, t), _flow_trace(vf, u, t))
+
 """
     _divergence(vf, u, t) -> Real
 
 ``\\operatorname{tr}(\\partial \\mathrm{vf}/\\partial u)`` by forward differences.
 """
-function _divergence(vf, u, t; ε = nothing)
-    f0 = vf(u, t)
-    acc = 0.0
+function _divergence(vf, u, t; ε = nothing, f0 = vf(u, t))
+    acc = zero(eltype(f0))
     for j in eachindex(u)
         up = copy(u)
         up[j], h = _fd_step(u[j], ε)

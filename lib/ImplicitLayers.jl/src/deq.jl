@@ -181,6 +181,7 @@ function solve_state(f::DEQFactor, x, ps, st; z₀ = _initial_guess(x, statedim(
     return z, _public_report(rep), state
 end
 function _solve_state(::Nothing, f, x, ps, st, z₀)
+    _check_deq_input(f, x)
     # A root must be a root of one fixed function. Threading state across iterations
     # would change the equation with the solver trajectory.
     F(z) = first(residual(f, x, z, ps, st))
@@ -190,9 +191,18 @@ function _solve_state(::Nothing, f, x, ps, st, z₀)
 end
 _solve_state(ad, f, x, ps, st, z₀) = LenticulumCore._ad_error(ad)
 
+function _check_deq_input(f, x)
+    expected, actual = indim(f), length(x)
+    actual == expected || throw(DimensionMismatch("DEQ expected input length $expected, got $actual"))
+    return nothing
+end
+
 Base.@noinline _solve_metadata(x) = x
 function _joint_vector(x, θ)
-    u = similar(θ, promote_type(eltype(x), eltype(θ)), length(x) + length(θ))
+    # Without parameters the input alone decides the element type and the device.
+    isempty(θ) && x isa AbstractArray && return vec(float.(x))
+    T = isempty(θ) ? float(eltype(x)) : promote_type(eltype(x), eltype(θ))
+    u = similar(θ, T, length(x) + length(θ))
     copyto!(u, 1, x, 1, length(x))
     copyto!(u, length(x) + 1, θ, 1, length(θ))
     return u
@@ -240,12 +250,13 @@ function solve_input(f::DEQFactor, z, ps, st; x₀ = _initial_guess(z, indim(f))
         "solve_input needs dim($(inchannel(f))) == dim($(statechannel(f))); got \
          $(indim(f)) and $(statedim(f)). The residual is not square, so solving for \
          :$(inchannel(f)) is not a well-posed root-find."))
+    p = _InputProblem(f, f.solver, f.ift)
     if ad !== nothing
         # Reuse every backend's solved-state primitive with the other residual
         # coordinate active. The AD equation holds incoming state fixed.
-        p = _InputProblem(f, f.solver, f.ift)
         return _solve_state(ad, p, z, ps, st, x₀)
     end
+    _check_deq_input(p, z)
     stref = Ref(st)
     F = function (x)
         r, s = residual(f, x, z, ps, stref[])
@@ -264,6 +275,7 @@ struct _InputProblem{F,S,K}
 end
 indim(p::_InputProblem) = statedim(p.factor)
 function _solve_state(::Nothing, p::_InputProblem, z, ps, st, x0)
+    _check_deq_input(p, z)
     F(x) = first(residual(p.factor, x, z, ps, st))
     x, rep = _solve_root_ift(F, x0, p)
     _, stnew = residual(p.factor, x, z, ps, st)

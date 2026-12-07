@@ -211,6 +211,25 @@ function _flow(f, u, ps, st, t0, t1, itg::AbstractIntegrator)
     return z, stref[]
 end
 
+struct _LogdetField{F,P,S}
+    factor::F
+    params::P
+    state::S
+end
+function (vf::_LogdetField)(u, t)
+    du, vf.state[] = _rhs(vf.factor, u, t, vf.params, vf.state[])
+    return du
+end
+function _value_and_divergence(vf::_LogdetField, u, t)
+    state = vf.state[]
+    du, next_state = _rhs(vf.factor, u, t, vf.params, state)
+    probe(v, t) = first(_rhs(vf.factor, v, t, vf.params, state))
+    div = _divergence(probe, u, t; f0 = du)
+    vf.state[] = next_state
+    return du, div
+end
+_flow_trace(vf::_LogdetField, u, t) = last(_value_and_divergence(vf, u, t))
+
 """
     flow_logdet(f, z₀, ps, st) -> (z₁, Δlogdet, st)
 
@@ -227,7 +246,8 @@ does not exist. See `neuralode.md` §4.2.
 """
 function flow_logdet(f::NeuralODEFactor, z₀, ps, st)
     f.state_policy === :fixed && throw(ArgumentError("flow_logdet does not support state_policy=:fixed"))
-    vf, stref = vectorfield(f, ps, st)
+    stref = Ref(st)
+    vf = _LogdetField(f, ps, stref)
     z₁, Δ = integrate_with_divergence(vf, z₀, f.tspan[1], f.tspan[2], f.integrator)
     return (z₁, Δ, stref[])
 end

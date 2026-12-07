@@ -291,5 +291,15 @@ and degree-one free energy still require the LAPACK rank checks marked in `test/
 
 The polynomial basis and Gauss–Newton site keep device parameters and messages on their backend.
 Rank and residual covariance checks use the shared host spectral helper. The degree-one log
-absolute determinant uses singular values on this path. Homotopy branch enumeration remains a
+absolute determinant uses the same `logabsdet` as the CPU through that helper. Homotopy branch enumeration remains a
 host solver.
+
+LP-113 AF-H1 records numerical rank deficiency in the Gaussian site's improper
+flag, so roundoff in its precision cannot create a proper belief. AF-H2 uses
+`logabsdet` for the degree-one output block, including its sign and a
+determinant derivative for Dual coefficients. AF-H3 validates the primal
+precision against `sqrt(eps(T)) * norm(Λ)`, using the Frobenius norm.
+It allows that much asymmetry or negative eigenvalue roundoff and uses the
+symmetric part in the joint posterior. Validation of device precisions uses the
+host spectral helper, and the symmetrized precision stays on the device.
+`test/lp113.jl` covers all three cases.

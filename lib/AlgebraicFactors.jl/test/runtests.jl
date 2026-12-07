@@ -1046,5 +1046,6 @@ include("eltypes.jl")
 include("lp094.jl")
 include("device_arrays.jl")
 
+include("lp113.jl")
 include("aqua.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

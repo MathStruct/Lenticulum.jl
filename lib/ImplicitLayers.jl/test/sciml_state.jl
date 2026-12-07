@@ -32,12 +32,13 @@
             @test nextst.calls > st.calls
         end
     end
-    # Count every evaluation independently, including rejected stages and FD probes.
+    # Each RHS call evaluates the one-dimensional field twice. Only its base
+    # evaluation advances Lux state, including in rejected stages.
     counter = Ref(0)
     f = NeuralODEFactor(CountingDynamics(), 1; integrator=itg,
         input=(u,t) -> (counter[] += 1; (u,t)))
     ps, st = LuxCore.setup(Xoshiro(42), f)
     _, _, finalst = flow_logdet(f, [1.0], ps, st)
-    @test finalst.calls == counter[] > 0
+    @test counter[] == 2 * finalst.calls > 0
 end
 

@@ -24,8 +24,7 @@ function ImplicitLayers._sciml_divergence(vf, u₀, t₀, t₁, itg::SciMLIntegr
     augmented = vcat(u₀, zero(eltype(u₀)))
     rhs = function (v, t)
         u = v[1:n]
-        du = vf(u, t)
-        div = ImplicitLayers._divergence(vf, u, t)
+        du, div = ImplicitLayers._value_and_divergence(vf, u, t)
         return vcat(du, div)
     end
     final = ImplicitLayers.integrate(rhs, augmented, t₀, t₁, itg)

@@ -458,5 +458,6 @@ else
     @info "Skipping device tests; set LENTICULUM_DEVICE_TESTS=true to run them."
 end
 
+include("lp113.jl")
 include("aqua.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
