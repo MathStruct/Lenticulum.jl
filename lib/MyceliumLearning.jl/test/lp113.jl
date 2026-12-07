@@ -283,19 +283,10 @@ end
         iters = 1, tol = -Inf, accelerate = true, mstep = slow_mstep)
     end
 
-    @testset "ML-H4(b): _dense and JLArray EM" begin
-    # (b) _dense and device-preserving fit_em on JLArrays with allowscalar(false)
+    @testset "ML-H4(b): JLArray EM" begin
+    # (b) device-preserving fit_em on JLArrays with allowscalar(false); `_dense`, which materialised
+    # views of the flat vector, went with the flat vector (Q37)
     JLArrays.allowscalar(false)
-    jl_view = reshape(view(JLArray(Float32[1, 2, 3, 4]), 1:4), 2, 2)
-    d_jl = MyceliumLearning._dense((a = jl_view, b = 1.0f0))
-    @test d_jl.a isa JLArray{Float32, 2}
-    @test Array(d_jl.a) == Float32[1 3; 2 4]
-    @test d_jl.b === 1.0f0
-
-    cpu_view = reshape(view(Float32[1, 2, 3, 4], 1:4), 2, 2)
-    d_cpu = MyceliumLearning._dense((a = cpu_view,))
-    @test d_cpu.a isa Matrix{Float32}
-    @test d_cpu.a == Float32[1 3; 2 4]
 
     # End-to-end accelerated EM on JLArray cluster plate
     function dev_em_graph(on_device::Bool)
@@ -353,4 +344,129 @@ end
     @test r_dual.improper === true
     @test eltype(r_dual.η) === eltype(x_dual)
     @test eltype(r_dual.Λ) === eltype(x_dual)
+end
+
+# ---------------------------------------------------------------------------
+# Q37: the limits the review of Q30b left in SQUAREM (LP-113)
+# ---------------------------------------------------------------------------
+struct LP113Quadratic <: LenticulumCore.AbstractLenticulumFactor end
+LenticulumCore.channels(::LP113Quadratic) = ()
+LenticulumCore.islearnable(::LP113Quadratic) = true
+Mycelium.local_free_energy(::LP113Quadratic, b, ps, st) = (sum(abs2, Array(ps.x)), st)
+
+@testset "LP-113 Q37" begin
+    # (1) each leaf keeps its type: a frozen Float32 leaf (and its -0.0) and a learnable Float32 leaf
+    # next to a Float64 one, in one cluster
+    function mixed_cluster(held)
+        b = GraphBuilder()
+        variable!(b, :x, 1)
+        variable!(b, :y, 1)
+        factor!(b, :held, held)
+        connect!(b, :held, :x, :x)
+        factor!(b, :free, LP113FreeNormal())
+        connect!(b, :free, :x, :y)
+        factor!(b, :obs, PriorFactor(:y, Gaussian([1.0], fill(1.0, 1, 1)), _ -> false))
+        connect!(b, :obs, :y, :y)
+        # an observation of :x too, so a learnable `held` moves (review of Q37, Codex 6)
+        factor!(b, :obsx, PriorFactor(:x, Gaussian([0.5], fill(1.0, 1, 1)), _ -> false))
+        connect!(b, :obsx, :x, :x)
+        return cluster(build(b), :c, [:held, :free])
+    end
+    g = mixed_cluster(LP113FrozenNormal())
+    p0 = cluster_parameters(g, (held = (μ = Float32[-0.0],), free = (μ = [-2.0],), obs = (;), obsx = (;)))
+    for accelerate in (false, true)
+        p, _ = fit_em(g, p0, (;); schedule = SequentialSchedule(all_tasks(g)), iters = 2, tol = -Inf, accelerate)
+        @test p.c.held.μ isa Vector{Float32}
+        @test isequal(p.c.held.μ, Float32[-0.0])
+        @test p.c.free.μ isa Vector{Float64}
+    end
+    g = mixed_cluster(LP113FreeNormal())
+    p0 = cluster_parameters(g, (held = (μ = Float32[-1.0],), free = (μ = [-2.0],), obs = (;), obsx = (;)))
+    for accelerate in (false, true)
+        p, _ = fit_em(g, p0, (;); schedule = SequentialSchedule(all_tasks(g)), iters = 2, tol = -Inf, accelerate)
+        @test p.c.held.μ isa Vector{Float32}
+        @test p.c.held.μ != p0.c.held.μ
+        @test p.c.free.μ isa Vector{Float64}
+    end
+
+    # the norms do not underflow or overflow where ‖r‖/‖v‖ is representable, and an unchanged leaf at
+    # floatmax stays finite (review of Q37, Codex 1 and 2)
+    b = GraphBuilder()
+    factor!(b, :f, LP113Quadratic())
+    g1 = build(b)
+    for x in (Float32[1f-30], Float32[1f20])
+        halve1(s, g, p, st) = (f = (x = p.f.x .* 0.5f0, held = p.f.held),)
+        p, _ = fit_em(g1, (f = (x = x, held = Float32[floatmax(Float32)]),), (;);
+            schedule = SequentialSchedule(all_tasks(g1)), iters = 1, accelerate = true, mstep = halve1)
+        @test p.f.x == Float32[0]                     # α = −2 lands on the minimum
+        @test p.f.held == Float32[floatmax(Float32)]
+    end
+
+    # (2) a host leaf and a device leaf in one graph: SQUAREM does not scalar-index
+    JLArrays.allowscalar(false)
+    b = GraphBuilder()
+    factor!(b, :host, LP113Quadratic())
+    factor!(b, :dev, LP113Quadratic())
+    g = build(b)
+    halve(s, g, p, st) = (host = (x = p.host.x .* 0.5f0,), dev = (x = p.dev.x .* 0.5f0,))
+    ps = (host = (x = Float32[-2],), dev = (x = JLArray(Float32[-3]),))
+    p, F = fit_em(g, ps, (;); schedule = SequentialSchedule(all_tasks(g)), iters = 1, accelerate = true, mstep = halve)
+    @test p.host.x isa Vector{Float32}
+    @test p.dev.x isa JLArray{Float32,1}
+    # θ₀ = (-2, -3), θ₁ = θ₀/2, θ₂ = θ₀/4: α = -2 and the extrapolation lands on the minimum
+    @test p.host.x == Float32[0] && Array(p.dev.x) == Float32[0]
+    @test eltype(F) === Float32 && F[end] == 0
+
+    # (3) after a rejected extrapolation the next E-step starts from the plain step's messages:
+    # one sweep per E-step, the extrapolated M-step throws
+    b = GraphBuilder()
+    variable!(b, :x, 1)
+    factor!(b, :obs, PriorFactor(:x, Gaussian([1.0], fill(1.0, 1, 1)), _ -> false))
+    connect!(b, :obs, :x, :x)
+    factor!(b, :p, LP113FreeNormal())
+    connect!(b, :p, :x, :x)
+    g = build(b)
+    sched = SequentialSchedule(all_tasks(g))
+    p0 = (obs = (;), p = (μ = [-2.0],))
+    function cavity_at_next_plain_step(accelerate)
+        calls, seen = Ref(0), Ref{Any}(nothing)
+        store = MessageStore(g)
+        for _ in 1:3
+            sweep!(store, g, sched, p0, (;))
+        end
+        function mstep(s, g, p, st)
+            calls[] += 1
+            accelerate && calls[] == 3 && throw(DomainError(only(p.p.μ)))
+            calls[] == (accelerate ? 4 : 3) && (seen[] = belief_mean(Mycelium.messages_into(s, g, 1).x))
+            return merge(p, (p = (μ = (p.p.μ .+ 1.0) ./ 2,),))
+        end
+        fit_em(g, p0, (;); schedule = sched, store, sweeps = 1, iters = accelerate ? 2 : 3, tol = -Inf,
+            accelerate, mstep)
+        return seen[]
+    end
+    @test cavity_at_next_plain_step(true) == cavity_at_next_plain_step(false)
+
+    # ... and an AndersonSchedule's memory is put back with the messages, so the next sweep after a
+    # rejection equals plain EM's (review of Q37, Codex 5)
+    function after_rejection(accelerate)
+        store = MessageStore(g)
+        asched = AndersonSchedule(sched)
+        for _ in 1:3
+            sweep!(store, g, asched, p0, (;))
+        end
+        calls = Ref(0)
+        function mstep(s, g, p, st)
+            calls[] += 1
+            accelerate && calls[] == 3 && throw(DomainError(only(p.p.μ)))
+            return merge(p, (p = (μ = (p.p.μ .+ 1.0) ./ 2,),))
+        end
+        cache = MyceliumLearning.init(EMProblem(g, p0, (;)), EM(asched; sweeps = 1, accelerate, mstep);
+            store, iters = 5, tol = -Inf)
+        MyceliumLearning.step!(cache)
+        accelerate || MyceliumLearning.step!(cache)
+        hist = length(asched.memory[store].X)
+        sweep!(store, g, asched, cache.ps, (;))
+        return hist, belief_mean(Mycelium.messages_into(store, g, 1).x), cache.ps.p.μ
+    end
+    @test after_rejection(true) == after_rejection(false)
 end

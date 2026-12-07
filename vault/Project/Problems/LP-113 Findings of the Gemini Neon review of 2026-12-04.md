@@ -295,6 +295,34 @@ GLM verified the nine repairs with probes that fail without them, and stopped at
 with its answer file complete; four tool calls were refused (the file reader once, the shell three
 times), Julia ran.
 
+## Q37 · SQUAREM's limits left by the review of Q30b (2026-12-07)
+
+Codex's review of Q30b (`../Lenticulum.jl-Review-2026-12-06/q30/REVIEW-q30b-from-codex.md`, findings 1,
+3 and 5, with its probes in `review-q30b/`) left three limits of the accelerated EM. Each was
+reproduced by a test in MyceliumLearning's `test/lp113.jl`, testset `LP-113 Q37`, before the repair
+(3 failed and 1 errored on `731bcc84d`; the error, scalar indexing, stopped the testset before the
+third case).
+
+| limit | Repair | Regression test |
+|---|---|---|
+| Float32 leaf next to a Float64 leaf comes back Float64; a frozen leaf in a mixed cluster too (`-0.0` → `0.0`) | The extrapolation works leaf by leaf: `r`, `v` broadcast on each leaf, the norms combined over the leaves, α converted to each leaf's element type; a leaf with `r` and `v` zero is returned as it was. The flat vector and `_dense` are gone. | `LP-113 Q37` (1): plain and accelerated, the frozen `Float32[-0.0]` and a learnable Float32 leaf beside a Float64 one keep their types and the `-0.0` |
+| host and device leaves in one graph: SQUAREM scalar-indexes | the same (no concatenation) | `LP-113 Q37` (2): a `Vector{Float32}` and a `JLArray` leaf under `allowscalar(false)`; the cycle lands on the minimum (α = −2) on both |
+| after a rejected extrapolation the next E-step starts from the rejected point's messages | Decided here: copy the store's message vectors (`_em_snapshot`, beliefs are replaced and never changed in place, so pointers suffice) before the extrapolated E-step, and put them back on the fallback to θ₂, with an `AndersonSchedule`'s memory for the store; a copy of two pointer vectors per cycle, against an E-step per rejection for a rerun. Only a `MessageStore` is restored. | `LP-113 Q37` (3): one sweep per E-step, the extrapolated M-step throws; the cavity the next plain M-step sees equals plain EM's (before: 1.0 against −0.5) |
+
+### Review of Q37
+
+Codex (`gpt-6.2-sol`, medium, with probes; `../Lenticulum.jl-Review-2026-12-06/q37/REVIEW-from-codex.md`,
+`probes/`), given the diff and the requirement:
+
+| finding | right? | done |
+|---|---|---|
+| 1. the summed squares underflow (Float32 1e-30) or overflow (1e20) where ‖r‖/‖v‖ = 2 is representable; the cycle falls back to θ₂ | yes, a regression against `LinearAlgebra.norm` of the flat vector | leaf norms scaled by their largest entry, combined with `hypot`; `LP-113 Q37` (failed on the first version: 1.25f-31 and 2.5f19 against 0) |
+| 2. `2θ₁` overflows for an unchanged leaf at `floatmax`, which becomes `-Inf` | yes | `v = (θ₂ − θ₁) − r`; same testset (failed: `-Inf`) |
+| 3. a changing `SubArray` leaf comes back as a `Vector` | right, not a defect: the flat vector's `_dense` did the same, and a new point cannot stay a view | recorded in `em.md` |
+| 4. a caller's wrapping store is not restored | right, as documented | recorded in `em.md` |
+| 5. dropping Anderson's memory makes the next sweep differ from plain EM's (0.25 against −2.0) | yes | the memory is copied and put back; `LP-113 Q37` (failed on the first version: `KeyError`, no memory) |
+| 6. the mixed-cluster test's Float32 leaf never moves (its variable had no observation) | yes | an observation of `:x` added; the test checks the leaf moved |
+
 ## Not done
 
 The medium and low findings (documents 01–06) are not triaged. The GPU-only claims were checked

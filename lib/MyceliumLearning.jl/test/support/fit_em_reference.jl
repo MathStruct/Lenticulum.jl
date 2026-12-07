@@ -9,7 +9,11 @@ using MyceliumLearning: MyceliumLearning, em_step
 using MyceliumLearning.Mycelium: MessageStore, FactorGraph, sweep!
 const LenticulumCore = MyceliumLearning.LenticulumCore
 const _push_energy! = MyceliumLearning._push_energy!
-const _dense = MyceliumLearning._dense
+# `_dense` as it was (Q37 removed it from MyceliumLearning with the flat vector), so the loop stays as frozen
+_dense(x::NamedTuple) = map(_dense, x)
+_dense(x::Tuple) = map(_dense, x)
+_dense(x::AbstractArray) = copy(x)
+_dense(x) = x
 const _try_estep = MyceliumLearning._try_estep
 
 function fit_em_reference(g::FactorGraph, ps, st; schedule, sweeps::Int = 2, iters::Int = 100, tol::Real = 1e-8,

@@ -104,7 +104,8 @@ search with EM from 58.0 s to 34.9 s, the same path and scores.
    tiny switch noise, §2. Hence SQUAREM.
 3. **The first accelerated fit took 12 s.** The extrapolation rebuilt the parameters from a flat
    vector as views (`ReshapedArray`), a new parameter type that recompiled inference; they are
-   materialised as plain arrays now (1.6 s for the first fit, 1.0 s after).
+   materialised as plain arrays then (1.6 s for the first fit, 1.0 s after); since Q37 there is no
+   flat vector, and the extrapolation broadcasts on each leaf.
 
 ## 6. Review of 2026-11-05 (Mistral via `vibe`)
 
@@ -152,13 +153,9 @@ Float32 EM update and history against a weighted-regression oracle.
 The shared stacked cluster beliefs remain Float64; Float32 uses per-replica collection.
 These changes do not extend the supported differentiation or device paths of EM.
 
-A remaining limit belongs to LenticulumCore: `_flatten_active_tree`
-(`LenticulumCore.jl/src/parameter_tree.jl:70`) returns `Float64[]` for an empty subtree.
-When a learnable cluster also holds a fixed factor with empty parameters, SQUAREM's flattened
-vector therefore widens to Float64, and so can its extrapolated parameters and history.
-`test/element_type.jl` reproduces this with an observed normal and a fixed prior; the parameter
-and history checks are `@test_broken`. Plain EM does not flatten parameters.
-Core is outside P32's allowed edit scope and is unchanged.
+A limit recorded here before, that SQUAREM's flat vector widened to Float64 when a learnable cluster
+also held a fixed factor with empty parameters, is gone with the flat vector (Q37);
+`test/element_type.jl`'s P33 testsets check the Float32 parameters and history.
 
 ## Device arrays (Q7)
 
@@ -179,10 +176,9 @@ cluster plate against the host run; CUDA is not tested.
 em_step)` the algorithm, and `fit_em(g, ps, st; kw...)` the wrapper
 `solve(EMProblem(g, ps, st), EM(...); iters, tol, store)`. `init` holds the store (the caller's
 when `store` is given — a warm start), `iters`, `tol`, the current parameters, the learnable keys
-computed once (`lkeys`, not per call), and the energy history. The acceleration's flat vectors
+computed once (`lkeys`, not per call), and the energy history. The acceleration's trees
 (`θ0`, `r`, `v`) stay locals of each step, as in `fit_em`: buffers sized at `init` would be wrong
-after a `reinit!` with parameters of another size or type, and `_flatten_active` allocates its
-result anyway, so they would save nothing (the session's review of Q11c). The history is the same growing vector
+after a `reinit!` with parameters of another size or type (the session's review of Q11c). The history is the same growing vector
 `fit_em` always used — it starts at `Union{}[]` and widens by promotion in `_push_energy!`, so
 the returned `Fs` keeps its type (pre-typing it at `init` would change that type under duals and
 break the bitwise rule); parameters stay immutable named trees, so an M-step still allocates its
@@ -221,18 +217,53 @@ frozen in `test/support/fit_em_reference.jl`.
   `SingularException` at `pext` and falls back to the plain EM step `p2` (plain EM steps and all
   other exceptions still propagate). In addition, `_dense(::AbstractArray)` called `Array(x)`,
   moving device arrays to the host; it now calls `copy(x)` so views from `_unflatten` materialise
-  on the input array's own backend (`Array` on host, `JLArray`/`CuArray` on device). Test:
-  `LP-113 ML-H4` in `test/lp113.jl`.
+  on the input array's own backend (`Array` on host, `JLArray`/`CuArray` on device); Q37 removed
+  `_dense` with the flat vector. Test: `LP-113 ML-H4` in `test/lp113.jl`.
 - **A key tied to a frozen factor (review of Q30b, Codex).** Tied nodes share one parameter
   subtree, so a key that any frozen factor uses is pinned for all of them (`_frozen_keys`), also when
   a learnable factor shares it. Test: `LP-113 ML-H3: a key shared with a frozen factor is pinned`.
 
-What these fixes do not do (review of Q30b, Codex, reproduced by its probes, not fixed):
-- SQUAREM flattens the learned subtrees into one vector of the promoted type, so a Float32 leaf next
-  to a Float64 leaf comes back Float64, including the leaf of a frozen factor inside a mixed cluster
-  node (its value is kept: the extrapolation of a zero difference; `-0.0` becomes `0.0`).
-- SQUAREM's flattening scalar-indexes when a graph mixes host and device leaves; plain EM works.
-- When the extrapolation is rejected (the M-step throws, or `Fnew > F`), the store holds the
-  messages of the rejected point, and the next E-step starts from them. With E-steps that converge
-  this changes nothing; with `sweeps` too few to converge the next M-step sees cavities from the
-  rejected point (one sweep on two unary factors: cavity mean 1.0 where plain EM has -0.5).
+## SQUAREM leaf by leaf, and the store after a rejection (Q37)
+
+The review of Q30b (Codex, its probes in `../Lenticulum.jl-Review-2026-12-06/q30/review-q30b/`) left
+three limits, all from SQUAREM's flat vector or its fallback:
+
+- The flattening promoted the learned subtrees to one element type, so a Float32 leaf next to a
+  Float64 leaf came back Float64, the leaf of a frozen factor inside a mixed cluster too (`-0.0`
+  became `0.0`).
+- Concatenating a host leaf and a device leaf scalar-indexed; plain EM worked.
+- After a rejected extrapolation (the M-step throws, or `Fnew > F`) the store held the messages of
+  the rejected point, and the next E-step started from them: with too few `sweeps` to converge, the
+  next M-step saw the rejected point's cavities (one sweep on two unary factors: cavity mean 1.0
+  where plain EM has -0.5).
+
+Now the extrapolation works on the trees: `r = θ₁ − θ₀` and `v = (θ₂ − θ₁) − r` are broadcast leaf
+by leaf, `‖r‖` and `‖v‖` are combined from the leaves' norms with `hypot`, each leaf's norm scaled by
+its largest entry and reduced on its own device, and each leaf is extrapolated by broadcasting with
+α converted to its own element type (a Float64 α would widen a Float32 leaf). A leaf with `r` and
+`v` both zero, which neither M-step changed, is returned as it was. The scaling and the form of `v`
+came from the review (below): plain sums of squares underflowed at 1e-30 and overflowed at 1e20 in
+Float32, where `LinearAlgebra.norm` of the flat vector did not, and `2θ₁` overflowed for a leaf at
+`floatmax`. Lenticulum's `test/solver_caches.jl` still finds the accelerated EM bitwise equal to the
+frozen loop of before Q11c on its mixture-of-regressions fixture; in general the last bits may
+differ.
+
+Before the extrapolated E-step, the store's messages are copied (`_em_snapshot`: the vectors of
+beliefs, iteration tags and blocks of both directions, not the beliefs, which sweeps replace and
+never change in place); when the cycle falls back to θ₂ they are put back, and so is an
+`AndersonSchedule`'s memory for the store (its history vectors copied; their entries are replaced,
+never changed). The next E-step then starts where plain EM's would, with the same Anderson history. The copy costs two pointer vectors per cycle, against the
+E-step a rerun would cost. Only a `MessageStore` is restored; another store type (the caller's own)
+keeps the rejected point's messages as before.
+
+Tests: `LP-113 Q37` in `test/lp113.jl` (the three cases, each failing before; the norms, the leaf at
+`floatmax` and the Anderson memory, each failing on the first version of this change).
+
+What it does not do (review of Q37, Codex, both reproduced and left):
+- A leaf that is an array view (a `SubArray`) comes back from the extrapolation as a plain array, as
+  it did through `_dense` before; the extrapolated point is a new array, so it cannot stay a view of
+  the caller's parent.
+- A store other than `MessageStore` (a wrapper with its own `sweep!`) is not restored after a
+  rejection: its messages are those of the rejected point, as before Q37. A store type that wants it
+  adds methods of `_em_snapshot` and `_em_restore!`; only Anderson's memory is restored among the
+  schedules' states.

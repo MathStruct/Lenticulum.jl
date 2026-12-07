@@ -248,11 +248,6 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
     end
     return acc
 end
-_dense(x::NamedTuple) = map(_dense, x)
-_dense(x::Tuple) = map(_dense, x)
-# Materialise views on the array's own backend (`Array` on host, `JLArray`/`CuArray` on device).
-_dense(x::AbstractArray) = copy(x)
-_dense(x) = x
 """
     m_step_signature(factor)
 
@@ -405,7 +400,64 @@ end; first(LenticulumCore.scalar_free_energy(cache.store, cache.g, θ, cache.st)
 # The subtrees of the learnable nodes, flattened: `fit_em` extrapolates only those (flattening
 # the whole tree compiles code the size of the graph for every new tree type, I20).
 _em_learned(cache::EMCache, p) = NamedTuple{cache.lkeys}(map(k -> getfield(p, k), cache.lkeys))
-_em_flat(cache::EMCache, p) = LenticulumCore._flatten_active(_em_learned(cache, p))
+
+# The SQUAREM extrapolation leaf by leaf, not on one flat vector (Q37): a flat vector widens a
+# Float32 leaf next to a Float64 one, and concatenating a host leaf and a device leaf
+# scalar-indexes. The step length α comes from norms summed over the leaves; each leaf is then
+# extrapolated by broadcasting, on its own device, with α in its own element type. A leaf neither
+# M-step changed (a frozen factor in a learnable cluster) is returned as it was. The norms are
+# scaled by each leaf's largest entry, as `LinearAlgebra.norm` does, and `v` is taken as
+# (θ₂ − θ₁) − r, not θ₂ − 2θ₁ + θ₀: squares of tiny or huge parameters, and 2θ₁, would underflow or
+# overflow where the norms do not (review of Q37, Codex 1 and 2).
+_sq_map(f, x::Union{NamedTuple,Tuple}, ys...) = map((a, bs...) -> _sq_map(f, a, bs...), x, ys...)
+_sq_map(f, x, ys...) = f(x, ys...)
+_sq_norm(x::Union{NamedTuple,Tuple}) = foldl(hypot, map(_sq_norm, values(x)); init = false)
+_sq_norm(x::Number) = abs(x)
+function _sq_norm(x::AbstractArray{<:Number})
+    isempty(x) && return false
+    m = maximum(abs, x)                       # reduced on the leaf's device
+    (iszero(m) || !isfinite(m)) && return m
+    return m * sqrt(sum(abs2, x ./ m))
+end
+_sq_norm(x) = false
+_sq_r(x0, x1) = x0 isa Union{Number,AbstractArray{<:Number}} ? x1 .- x0 : nothing
+_sq_v(x0, x1, x2) = x0 isa Union{Number,AbstractArray{<:Number}} ? (x2 .- x1) .- (x1 .- x0) : nothing
+function _sq_leaf(x0, r, v, α)
+    x0 isa Union{Number,AbstractArray{<:Number}} || return x0
+    iszero(r) && iszero(v) && return x0
+    a = convert(float(real(eltype(x0))), α)
+    return x0 .- 2a .* r .+ a^2 .* v
+end
+
+# The messages of a `MessageStore`, kept to put back after a rejected extrapolation (Q37). The
+# sweeps replace stored beliefs and never change one in place, so copying the vectors that hold
+# them is enough. Another store type is not restored. An `AndersonSchedule`'s memory for the store
+# is put back with it (its entries are replaced, never changed in place), so the next sweep mixes
+# with the plain steps' history, as plain EM's would (review of Q37, Codex 5).
+_em_snapshot(s::MessageStore) =
+    (map(m -> (copy(m.beliefs), copy(m.iterations), copy(m.blocks)), (s.to_variable, s.to_factor)), s.iteration)
+_em_snapshot(s) = nothing
+function _em_restore!(s::MessageStore, snap::Tuple)
+    for (m, (b, it, bl)) in zip((s.to_variable, s.to_factor), snap[1])
+        copyto!(m.beliefs, b); copyto!(m.iterations, it); copyto!(m.blocks, bl)
+    end
+    s.iteration = snap[2]
+    return s
+end
+_em_restore!(s, snap) = s
+_em_schedule_snapshot(sched, s) = nothing
+_em_schedule_snapshot(sched::Mycelium.AndersonSchedule, s::MessageStore) =
+    (mem = get(sched.memory, s, nothing); mem === nothing ? nothing :
+        (mem.layout, mem.w, copy(mem.X), copy(mem.G), mem.restarts))
+_em_schedule_restore!(sched, s, snap) = sched
+function _em_schedule_restore!(sched::Mycelium.AndersonSchedule, s::MessageStore, snap)
+    if snap === nothing
+        delete!(sched.memory, s)
+    else
+        sched.memory[s] = Mycelium._AndersonMemory(snap...)
+    end
+    return sched
+end
 
 """
     init(problem::EMProblem, alg::EM; iters = 100, tol = 1e-8, store = nothing) -> EMCache
@@ -469,31 +521,30 @@ function step!(cache::EMCache)
     if !alg.accelerate
         cache.ps = alg.mstep(s, g, ps, st)
     else
-        # locals, as in `fit_em`: the flat vectors' size and type follow the parameters, which
-        # `reinit!` may change
-        θ0 = _em_flat(cache, ps)
         p1 = alg.mstep(s, g, ps, st); _em_estep(cache, p1)
         p2 = alg.mstep(s, g, p1, st)
-        r = _em_flat(cache, p1) .- θ0
-        v = _em_flat(cache, p2) .- 2 .* _em_flat(cache, p1) .+ θ0
-        nv = LinearAlgebra.norm(v)
-        if nv == 0
+        θ0, θ1, θ2 = _em_learned(cache, ps), _em_learned(cache, p1), _em_learned(cache, p2)
+        r = _sq_map(_sq_r, θ0, θ1)
+        v = _sq_map(_sq_v, θ0, θ1, θ2)
+        nv = _sq_norm(v)
+        if iszero(nv)
             cache.ps = p2
         else
-            α = min(-LinearAlgebra.norm(r) / nv, -one(nv))
-            # plain arrays, not views of the flat vector: a new parameter type recompiles inference
-            pext = merge(ps, _dense(LenticulumCore._unflatten(θ0 .- 2α .* r .+ α^2 .* v, _em_learned(cache, ps))))
+            α = min(-_sq_norm(r) / nv, -one(nv))
+            # the plain step's messages, put back when the cycle falls back to θ₂: with E-steps
+            # that do not converge, the next M-step would otherwise see the extrapolated point's
+            # cavities (Q37)
+            snap, ssnap = _em_snapshot(s), _em_schedule_snapshot(alg.schedule, s)
+            pext = merge(ps, _sq_map((x0, ri, vi) -> _sq_leaf(x0, ri, vi, α), θ0, r, v))
             Fext = _try_estep(θ -> _em_estep(cache, θ), pext)
-            if isfinite(Fext)
-                pnew = _try_mstep(alg.mstep, s, g, pext, st)
-                if pnew === nothing
-                    cache.ps = p2
-                else
-                    Fnew = _try_estep(θ -> _em_estep(cache, θ), pnew)
-                    cache.ps = isfinite(Fnew) && Fnew <= F ? pnew : p2
-                end
-            else
-                cache.ps = p2                           # the extrapolation went uphill: plain EM
+            pnew = isfinite(Fext) ? _try_mstep(alg.mstep, s, g, pext, st) : nothing
+            Fnew = pnew === nothing ? Fext : _try_estep(θ -> _em_estep(cache, θ), pnew)
+            if pnew !== nothing && isfinite(Fnew) && Fnew <= F
+                cache.ps = pnew
+            else                                        # the extrapolation went uphill: plain EM
+                cache.ps = p2
+                _em_restore!(s, snap)
+                _em_schedule_restore!(alg.schedule, s, ssnap)
             end
         end
     end

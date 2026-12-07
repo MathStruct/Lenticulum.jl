@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-07 (later): Q33 done, the off-path findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], IL-H1, H2, H7, H8, AF-H1–H3, ADV-H1, H2), implemented by Codex, reviewed by Gemini Hydrogen and GLM-5.3; before it Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
+**Last updated:** 2026-12-07 (evening): Q37 done, EM's SQUAREM leaf by leaf and the store restored after a rejected extrapolation ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]] §"Q37"), reviewed by Codex; before it Q33, Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
@@ -30,6 +30,7 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Done last
 
+- **Q37** (2026-12-07, Daniel: "Please implement the next item!", Q37 chosen over Q35 (notes and triage) and Q38 ("only if wanted"); done by the session, reviewed by Codex). `lib/MyceliumLearning.jl/src/em.jl`: SQUAREM extrapolates leaf by leaf (`_sq_map`, `_sq_norm`, `_sq_leaf`; no flat vector, `_dense` removed), and `_em_snapshot`/`_em_restore!` put back a `MessageStore`'s messages and an `AndersonSchedule`'s memory when a cycle falls back to θ₂. Tests `LP-113 Q37` (22, failing before). Codex's review: 6 findings, all reproduced; 4 fixed, 2 recorded as limits in `em.md`.
 - **Q25** (2026-11-29, Daniel: "Please implement the next item!"; done by the session, reviewed by Mistral). VariationalDiffusion: `_implicit_solve` and `_state_cell` (`implicit.jl`), barriers in `answers.jl`, `coverage.jl`, `many.jl`, ranges from `cumsum` in `factor.jl`, `_coarsest_type` a fold; Mycelium: `_free_offsets` (`cluster.jl`). JET budgets lowered in `lib/VariationalDiffusion.jl/test/jet.jl` (five calls now `@test_opt`) and `lib/Lenticulum.jl/test/jet.jl` (cluster budgets −7, set to the old suite margin: 116, 117). `Base.promote_op` is a listed ExplicitImports exception. New test `test/q25_state_type.jl`. Gates: the suites of VariationalDiffusion, Mycelium, MyceliumLearning, Lenticulum (fast and slow tiers) pass; after the last source change VariationalDiffusion's suite failed only ExplicitImports, fixed by the exception and rerun alone. Notes: `implicit.md`, `factor.md`, `coverage.md`, `cluster.md`. The review worktree's environment is stale (CommonSolve, Adapt not found): instantiate it before the next review.
 - **I38** (2026-11-29, Daniel: "Please implement the next item!", I38 chosen over Q25; done by the session, reviewed by Mistral). `lib/Mycelium.jl/src/sampling.jl`: `_demand!` computes the missing messages towards the variable drawn, `_invalidate_from!` clears what a changed pin makes stale, `_gibbs_pass!` starts each pass from an empty store (`ps`, `st` may have changed). `GibbsSampler(…; incremental = nothing)` takes it where it equals the full rerun (`_incremental_refusal`: a `TreeSchedule` in tree order, `_tree_order`, over a tree, `_tree_exact`, `repeatable_messages`). Tests: Mycelium `test/sampling.jl` (40 random discrete trees, conditionals and kept messages bit for bit, same chains), Lenticulum `test/gibbs_incremental.jl` (new, fast tier; 12 conditional-Gaussian trees, difference 0.0). `bench/gibbs_profile.jl` times both modes: 0.90 to 7.29 ms at T = 25 to 200 against 21.9 to 1 590 ms; Q27's per-message costs are now what is left. `passing.jl`: `_stored(::_StateBuffer)` reads `vals` once (a JET report the sampler reached). Mistral (\$0, 100 turns, finished answer): a hand-made `TreeSchedule` accepted by task count; right, fixed with `_tree_order` ([[LP-107 Findings of the review of I38|LP-107]]). Gates: the suites of Mycelium, MyceliumLearning and Lenticulum (fast tier) pass on the final code (`~/.cache/lenticulum/i38/*-2.log`); the benchmark smoke passes. Not run: Lenticulum's slow tier (no AD path), device tests, docs builds, VariationalDiffusion, ImplicitLayers, AlgebraicFactors, AdversarialFactors (none uses the sampler).
 - **Minibatch loop in the backlog** (2026-11-29, Daniel: "yes add that to the backlog"; notes only). U1 now describes the loop (load, infer on blocks, gradient, step), a masked last batch and what carries over between batches, and needs U6 (data at call time: `DataFactor` holds its value, and `GraphBuilder(g)` refuses graphs with plates, `edits.jl` 21) and L20 (the N/B scaling of plate terms, stochastic EM). Not checked: the SVI reference's metadata.
@@ -130,6 +131,11 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-07, evening).** Q37 is done (LP-113 §"Q37"; diff, brief, Codex's review and probes in
+`../Lenticulum.jl-Review-2026-12-06/q37/`). Open from LP-113: Q35 (notes behind the code, triage of the
+medium and low findings), Q38 (Zygote for `outcome_logprobs`, only if wanted). No helper worktree was used
+for Q37 (Codex reviewed read-only in the main checkout, probes in the review folder).
 
 **Next (2026-12-07, last).** Q33 is done (LP-113 §"Q33"; brief, diffs, reviews and probes in
 `../Lenticulum.jl-Review-2026-12-06/q33/`). Decided there: a `KrylovSystem` serialises its Krylov solves
