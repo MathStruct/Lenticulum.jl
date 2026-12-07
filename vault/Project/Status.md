@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-07 (evening): Q37 done, EM's SQUAREM leaf by leaf and the store restored after a rejected extrapolation ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]] §"Q37"), reviewed by Codex; before it Q33, Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
+**Last updated:** 2026-12-07 (night): Q35 done: [[Engineering Standard]]'s enforcement table and [[Thread Safety]]'s references brought to the code, the Neon review's medium and low findings triaged ([[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]; fixes Q39–Q46); before it Q37, Q33, Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q33-offpath` (uncommitted: Q33 with the review fixes, merged by patch into `dev-danielb`; saved as `../Lenticulum.jl-Review-2026-12-06/q33/q33-final.diff`). Reset before the next package (`git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb`) |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q35-triage` at `fc7799793`, no tracked change; untracked `scratch/q35/` (Q35's probes, copied to `../Lenticulum.jl-Review-2026-12-06/q35/`). Branch `codex/<topic>` from `dev-danielb` for the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` (Q33 before the review fixes applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
 | `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q33` (Q33 before the review fixes applied, uncommitted; GLM's probes in `scratch/q33-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q33/review-glm/`; the test environments of ImplicitLayers, AlgebraicFactors, AdversarialFactors instantiated). Reset before the next review: `git checkout -- . && git clean -fd lib`, then `git switch -c mistral/review-<topic> dev-danielb` |
@@ -132,10 +132,12 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Next
 
-**Next (2026-12-07, evening).** Q37 is done (LP-113 §"Q37"; diff, brief, Codex's review and probes in
-`../Lenticulum.jl-Review-2026-12-06/q37/`). Open from LP-113: Q35 (notes behind the code, triage of the
-medium and low findings), Q38 (Zygote for `outcome_logprobs`, only if wanted). No helper worktree was used
-for Q37 (Codex reviewed read-only in the main checkout, probes in the review folder).
+**Next (2026-12-07, night).** Q35 is done ([[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]; briefs, answers, probes and the session's reruns in
+`../Lenticulum.jl-Review-2026-12-06/q35/`). Next: **Q39** (LT-M10: batched replicas with different fixed output
+coefficients get the first replica's message; a wrong answer on path A), then Q40–Q44 one package group per task
+as Q29–Q33 were (Codex implementing from LP-114's evidence, each finding's failing test first; wrong values
+first in each row), Q45 (tooling), Q46 (theory notes). Q38 stays "only if wanted". Codex worktree:
+`../Lenticulum.jl-codex` on `codex/q35-triage` = `fc7799793`, clean except the untracked `scratch/q35/`.
 
 **Next (2026-12-07, last).** Q33 is done (LP-113 §"Q33"; brief, diffs, reviews and probes in
 `../Lenticulum.jl-Review-2026-12-06/q33/`). Decided there: a `KrylovSystem` serialises its Krylov solves

@@ -1,0 +1,332 @@
+#problem
+
+> **Status: open (2026-12-07).** Triage of the medium and low findings of Gemini 4 Neon's review of
+> `667211be5` (documents 01–06; the critical and high findings are in
+> [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]). Three Codex runs probed every
+> finding at `fc7799793`, one per group of documents, split into 256 items. Of these, 157 were reproduced
+> by a probe, 77 confirmed by reading, 14 not reproduced, 5 not a defect, 1 already fixed (by Q30) and 2
+> not probed. Nearly every right item is a small fix, and most are not wrong answers: types widened to
+> Float64, host arrays meeting device arrays, inputs not checked, AD backends that fail with an error.
+> The findings that return a **wrong value without an error** are listed apart below. The worst is LT-M10:
+> batched replicas that differ in a fixed output coefficient all get the first replica's message.
+> Fixes go to Q39–Q46, one row per package group, as LP-113's went to Q29–Q33.
+> Related: [[Backlog Q Quality and Engineering]] (Q35, Q39–Q46).
+
+> Sources: Gemini 4 Neon, `../Lenticulum.jl-Review-Gemini-4-Neon-2026-12-04/` (documents 01–06);
+> Codex (`gpt-6.2-sol`, medium effort) in `../Lenticulum.jl-codex` (branch `codex/q35-triage` at
+> `fc7799793`, no tracked file changed). Briefs, answers and probes are in
+> `../Lenticulum.jl-Review-2026-12-06/q35/` (`brief-*.md`; `A/`, `B/`, `C/`, each with `ANSWER.md` and the
+> probe scripts and outputs). code: the files named in each answer
+
+## How far the evidence goes
+
+The verdicts rest on Codex's probes and readings, one probe script per package and group. The session
+read every summary line and the sections of the wrong-value findings. It reran three probe files at
+`fc7799793`: `B/replicas.jl`, `A/learning.jl` and `C/il.jl` (outputs `rerun-*.out` in the review folder).
+All three gave the outputs Codex recorded (LT-M10 in full; the other two files line for line).
+For LT-M10 the session also checked that the input is reachable from a graph: a plate template is called
+once per replica (`plate!`, `lib/Mycelium.jl/src/plates.jl`), so replicas can differ in `output_coeff` while
+sharing parameters. `_group_plan` then batches them, because the rule, the layout and the parameters agree.
+Device claims were probed with JLArrays (`allowscalar(false)`), not CUDA. The Reactant runtime part of
+VD-M4 was not probed, because Reactant is not in the local environments. Each right finding still gets its
+failing test when its row is implemented, and a finding whose test cannot be made to fail is recorded
+there as not reproduced.
+
+## Wrong values without an error
+
+| finding | what comes back | row |
+|---|---|---|
+| LT-M10a–c | `LinearConstraintFactor` batch (shared, fallback, block, frozen beliefs): means (−2, −2) where the replicas' own messages give (−2, −1) | Q39 |
+| LT-M10b | `SwitchingConstraintFactor` block: log odds −40, −40 where the replicas give −40, −100 | Q39 |
+| IS-M2 | trust region: a NaN Hessian action stores the radius NaN; a NaN trial merit spins to `maxiters`; Steihaug CG continues through NaN curvature | Q40 |
+| IS-M3 | a nested-dual refinement drops the inner `:nonfinite` report | Q40 |
+| IS-L1, IS-L3 | a failed singular factorisation returns `u0` where `zeros` is documented; near the boundary the step loses about 72 % relative accuracy | Q40 |
+| LC-M1, LC-M2 | a rank-changing tangent is accepted (Float32); negative identities pass `SquaredNorm`'s check for ComplexF64, `Rational` and device duals | Q40 |
+| LC-M5 | the device dense inverse drops the lower triangle of a nonsymmetric matrix (whether one can reach it is to be checked) | Q40 |
+| ML-M1, ML-M3, ML-M4, ML-M5, ML-M6 | `reset!` keeps the residual memory; negative precision accepted with `improper = false`; a `PointBlock` of the wrong size accepted; `can_damp` true for mismatched axes; an empty graph returns a nonexistent tree root | Q41 |
+| ML-M10, ML-M15, ML-L10 | one recorded sample advances the factor state twice and records energy 10 against a total of 11; EM's E-steps all see the initial factor state; incremental and full Gibbs initialisation differ for a repeatable factor | Q41 |
+| LT-M1, LT-M2, LT-M3a, LT-M4a, LT-M8b | the backward EP iteration combines `nothing`; Float32 binary probit at $a \approx -5000$ gives a positive Hessian of order $10^6$; a downhill step accepted at the backtracking floor; the default Float32 Hessian of a curvature −1 quadratic is +0.334; `diag(−1, 2)` accepted as flat in its negative direction | Q42 |
+| LT-M13, LT-L3, LT-L4, LT-L5 | a singleton switching factor throws in overlap construction; a finite prior covariance overflows in the normalisation; device and CPU M-steps differ for an asymmetric block; an antisymmetric dual tangent moves a symmetric projection | Q42 |
+| VD-M5, VD-M8, VD-M13, VD-L7, VD-L10 | adjacent Float32 levels lose 10.6 % of the transition SD; the scalar trust region and the batched solve return the input; repeated negative eigenvalues give nonfinite partials; all-negative precisions get a zero gradient; invalid log weights give NaN ESS and duplicate particle 1 | Q43 |
+| IL-M3, IL-M5, IL-M7 | a stateful exact discrete endpoint gives energy 0.5 where 0 is right; a rejectable GMRES correction overwrites a finite iterate with `Inf`; the finite-difference increment carries a derivative | Q44 |
+| AF-M3, AF-M5, AF-M7 | two factors and one belief give one energy (`map` truncates); the homotopy keeps an ill-conditioned branch; an improper target cavity is called observed | Q44 |
+| ADV-M1, ADV-M2 | a shared `Xoshiro` drawn from four threads gave 10,917 distinct draws of 32,768; the `NoiseSource` message ignores its target | Q44 |
+
+## Every item
+
+### Group A: ImplicitSolvers, LenticulumCore, Mycelium, MyceliumLearning (document 01, 02)
+
+| finding | verdict | evidence (Codex's probe, `A/`) | row |
+|---|---|---|---|
+| IS-M1 | reproduced | Dual matrix and UniformScaling preconditioners both throw Float64 conversion MethodError. | Q40 |
+| IS-M2 norms | right (reading) | Trial norm bypasses the documented residual_norms callback. | Q40 |
+| IS-M2 merit | reproduced | The same NaN-merit trial repeats three times and exhausts maxiters. | Q40 |
+| IS-M2 step/radius update | reproduced | A NaN Hessian action produces step [NaN] and stores radius [NaN]. | Q40 |
+| IS-M2 radius validation | right (reading) | The constructor forwards radius without a finite-positive check. | Q40 |
+| IS-M2 CG curvature | reproduced | Steihaug CG continues through NaN curvature and returns [NaN]. | Q40 |
+| IS-M3 | reproduced | With equal nfe the nested refinement drops an inner nonfinite report. | Q40 |
+| IS-M4 | reproduced | First InPlace callback receives a Float32 iterate with a Float64 output buffer. | Q40 |
+| IS-L1 | reproduced | Failed singular factorization returns u0 instead of the documented zeros. | Q40 |
+| IS-L2 | reproduced | Complex identity input throws from an ordering comparison in the step calculation. | Q40 |
+| IS-L3 | reproduced | Boundary intersection loses about 72% relative accuracy in a near-boundary case. | Q40 |
+| IS-L4 iteration guard | not a defect | Krylov documents and enforces the passed maximum iteration count. | — |
+| IS-L4 residual guard | right (reading) | The retry target trusts the backend's last reported residual. | Q40 |
+| IS-L5 | not reproduced | The closure captures Type{Float64} and infers Vector{Float64}. | — |
+| LC-M1 | reproduced | A unit rank-changing tangent is accepted with a Float32 primal spectrum of 5000. | Q40 |
+| LC-M2 complex/rational | reproduced | Dense negative identities pass validation for ComplexF64 and Rational{Int}. | Q40 |
+| LC-M2 Float32 Gram | reproduced | The PSD check rejects a rank-one Float32 outer product after roundoff. | Q40 |
+| LC-M2 device dual crash | not reproduced | Positive-definite and singular PSD Dual JLArrays both reach the constructor successfully. | — |
+| LC-M2 device dual validation gap | reproduced | An indefinite Dual JLArray bypasses the check and is accepted. | Q40 |
+| LC-M3 | not reproduced | ForwardDiff Sampson localisation matches analytic and finite-difference derivatives. | — |
+| LC-M4 | not reproduced | Zygote differentiates all three rank-zero helper paths and both public Gaussian maps. | — |
+| LC-M5 | reproduced | The device dense inverse drops the lower triangle of a nonsymmetric matrix. | Q40 |
+| LC-L1 | reproduced | Scalar input with vector outputs fails in ForwardDiff's straight-through rule. | Q40 |
+| LC-L2 flatten | reproduced | A mixed tree flattens to host or device depending on leaf order. | Q40 |
+| LC-L2 flatten_active | reproduced | Putting the host leaf first causes scalar indexing under JLArrays. | Q40 |
+| LC-L3 | right (reading) | The unboxing rule ambiguously accepts both raw and boxed one-field tree cotangents. | Q40 |
+| LC-L4 scalar Jacobian | reproduced | A scalar callback receives an Array{Float64,0} during central differences. | Q40 |
+| LC-L4 composed AD check | right (reading) | The generic ComposedFactor rule bypasses the factor AD hook. | Q40 |
+| LC-L4 polarity validation | right (reading) | The explicit-precision constructor constrains field names but leaves field values unchecked. | Q40 |
+| ML-M1 | reproduced | A reset clears the messages and keeps the same residual memory object. | Q41 |
+| ML-M2 product tolerance | reproduced | A mathematically supported Float32 tilt is rejected as exponential growth on a flat direction. | Q41 |
+| ML-M2 EP projector tolerance | reproduced | Proportional Float32 covariances yield hard projectors outside the Float64 cutoff. | Q41 |
+| ML-M2 mixed extended residual | reproduced | Strict JLArrays rejects a host vector passed to the device residual kernel. | Q41 |
+| ML-M2 EP hard-value tolerance | reproduced | Exactly equal Float32 covariances still fail the clamp-value test for a supported shift. | Q41 |
+| ML-M2 indefinite tolerance | reproduced | Rank-one Float32 Gram roundoff is classified as a negative direction beyond rounding. | Q41 |
+| ML-M3 admissibility | reproduced | The admissibility check accepts negative precision and writes it with improper=false. | Q41 |
+| ML-M3 downstream exception | not reproduced | Moment access rejects the candidate with ArgumentError rather than PosDefException. | — |
+| ML-M4 PointBlock mismatch | reproduced | The fast path accepts incompatible replica counts and dimensions. | Q41 |
+| ML-M4 GaussianBlock replicas | reproduced | Replica mismatch causes BoundsError on both shared and per-replica paths. | Q41 |
+| ML-M4 mixture widening | already fixed | Q30 commit 874ca676b replaced log(2π) with typed _log2π. | — |
+| ML-M5 | reproduced | can_damp reports true for mismatched axes and incompatible strings. | Q41 |
+| ML-M6 | reproduced | An empty graph resolves a nonexistent factor as the default spanning-tree root. | Q41 |
+| ML-M7 coordinates | reproduced | The mixed-cut implicit path rejects categorical messages before calling the working envelope gradient. | Q41 |
+| ML-M7 full BP check | right (reading) | The mixed branch returns ahead of the explicit all-message fixed-point verification. | Q41 |
+| ML-M8 plate/hybrid replay | reproduced | Primal inference accepts the schedules while its Zygote rule rejects them. | Q41 |
+| ML-M8 record | reproduced | The reverse-mode primal silently sends seven events to a replacement recorder. | Q41 |
+| ML-M8 zero sweeps | reproduced | The static-schedule rule rejects the successful zero-sweep primal. | Q41 |
+| ML-M9 | reproduced | Both the empty graph and an isolated variable fail while summing untyped empty terms. | Q41 |
+| ML-M10 Gaussian sampling | reproduced | Float32 sampling widens on host and fails for a diagonal JLArray belief. | Q41 |
+| ML-M10 record state | reproduced | One sample records energy 10, total 11, and advances the factor state twice. | Q41 |
+| ML-M11 | reproduced | A JLArray Dirac payload is exposed as a host Matrix. | Q41 |
+| ML-M12 | reproduced | Categorical mixture entropy fails under both Zygote and JLArrays. | Q41 |
+| ML-M13 | reproduced | The device flat precision ForwardDiff helper errors before it can return a factor. | Q41 |
+| ML-M14 reverse mode | reproduced | AutoZygote fails inside pinned propagation even though ForwardDiff gives the analytic derivative. | Q41 |
+| ML-M14 weight widening | reproduced | Weight accumulation turns a Float32 sample gradient into Float64. | Q41 |
+| ML-M15 budget checks | right (reading) | Both constructors save the iteration budgets without validation. | Q41 |
+| ML-M15 state | reproduced | Two EM sweeps and the subsequent energy all see the initial factor state. | Q41 |
+| ML-L1 | right (reading) | Residual reuse reconstructs edge Message values during save and comparison. | Q41 |
+| ML-L2 | right (reading) | A row block shadows previous per-edge beliefs while their references remain live. | Q41 |
+| ML-L3 | not reproduced | Valid mixtures with two zero weights reduce to the surviving component, even at prune=0. | — |
+| ML-L4 | not reproduced | The low-ESS warning successfully rounds a Float64 Dual and returns a derivative. | — |
+| ML-L5 discrete bounds | right (reading) | The Dirac path adds an unchecked integer state to the assignment list. | Q41 |
+| ML-L5 frozen cluster device alignment | reproduced | A mixed host-form/device Gaussian fails at the free-variable matrix product. | Q41 |
+| ML-L6 Float32 | reproduced | Float32 log weights widen unconditionally and normalized coefficients also widen. | Q41 |
+| ML-L6 BigFloat | reproduced | The normalized identity coefficient is Float64 even when the member form uses BigFloat. | Q41 |
+| ML-L7 | reproduced | Mixed Float32/Float64 damping rounds the coefficient through Float32 first. | Q41 |
+| ML-L8 draw | reproduced | The score-function draw returns Float64 for an entirely Float32 Gaussian. | Q41 |
+| ML-L8 unused key | reproduced | The flat pin map rejects a surplus parameter key while envelope evaluation tolerates it. | Q41 |
+| ML-L9 | right (reading) | The lock protects an unbounded cache keyed by freeze spec and parameter shapes. | Q41 |
+| ML-L10 | reproduced | Incremental and full Gibbs initialization give different state updates for a repeatable factor. | Q41 |
+| ML-L11 | right (reading) | Replacement skips the same freeze syntax check applied when adding a factor. | Q41 |
+| LT-L1 lock and equality scan | right (reading) | Each CPU Float32/64 memo lookup takes a global lock and each hit scans the matrix. | Q42 |
+| LT-L1 ephemeral Jacobians | right (reading) | Nonlinear likelihood uses the memo even though its separate no-input helper avoids it. | Q42 |
+| LT-L1 NaN key | reproduced | The same NaN-containing wide matrix replaces its memo entry every call. | Q42 |
+| LT-L1 post-Q28 scaling | not probed | The throughput prediction requires the proposed Q28 kernel change. | — |
+
+### Group B: Lenticulum, tooling, theory (documents 03, 06)
+
+| finding | verdict | evidence (Codex's probe, `B/`) | row |
+|---|---|---|---|
+| LT-M1a | reproduced | Backward second iteration with no prior calls combine(nothing, site). | Q42 |
+| LT-M1b | reproduced | A rank-one affine site in two dimensions has no ordinary posterior moments. | Q42 |
+| LT-M2 | reproduced | Float32 binary probit at a ≈ −5000 gives positive million-scale Hessian and wrong tilted variance. | Q42 |
+| LT-M3a | reproduced | Finite downhill candidate is accepted at the backtracking floor. | Q42 |
+| LT-M3b | reproduced | Float32 Poisson fixtures can run all 100 iterations at an unchanged solution. | Q42 |
+| LT-M4a | reproduced | Default Float32 Hessian is +0.33378604 for a quadratic with curvature −1. | Q42 |
+| LT-M4b | reproduced | Default finite differences fail with device scalar indexing disabled. | Q42 |
+| LT-M5 | not reproduced | ForwardDiff supports floor(Int, Dual) and both entropy paths differentiate. | — |
+| LT-M6a | reproduced | Device full-noise forward pass works; Zygote fails in the device triangle packing. | Q42 |
+| LT-M6b | reproduced | Vector log-normal prior constants reach a device broadcast as host arrays. | Q42 |
+| LT-M6c | reproduced | Device clipping rrule fails before its pullback can run. | Q42 |
+| LT-M6d | reproduced | ForwardDiff device clipping and moving-flat split both fail on scalar indexing. | Q42 |
+| LT-M7a | reproduced | Device SampleBelief moment matching tries pointer-based factorisation. | Q42 |
+| LT-M7b | right (reading) | All three moment-match methods explicitly materialise host Matrix covariances. | Q42 |
+| LT-M8a | reproduced | Exposed Gaussian parameter free energy widens Float32 and fails with device inputs. | Q42 |
+| LT-M8b | reproduced | Indefinite canonical precision diag(−1, 2) is accepted as flat in its negative direction. | Q42 |
+| LT-M8c | reproduced | Flat projected moments mix a host scaling vector into JLArray arithmetic. | Q42 |
+| LT-M8d | not reproduced | ForwardDiff works on stationary and rotating rank-one projected-moment fixtures. | — |
+| LT-M9a | reproduced | Partly hard GaussianPrior input gives Float64 fit/entropy with Float32 complexity. | Q42 |
+| LT-M9b | reproduced | Gaussian gradient message with device cavity and host parameters fails. | Q42 |
+| LT-M9c | reproduced | Frozen affine belief still fails for mixed point and coefficient storage. | Q42 |
+| LT-M10a | reproduced | Linear batch paths use the first fixed output coefficient even on the fallback. | Q39 |
+| LT-M10b | reproduced | Switching block scores the second replica with the first output coefficient. | Q39 |
+| LT-M10c | reproduced | Linear batch frozen beliefs also inherit the first fixed output coefficient. | Q39 |
+| LT-M11a | reproduced | Linear block messaging leaves a TrivialBlock mean on the host. | Q42 |
+| LT-M11b | reproduced | Hard block passes with colocated parameters but fails with host parameters and a device point. | Q42 |
+| LT-M11c | not reproduced | Switching device block with TrivialBlock and device parameters returns expected log odds. | — |
+| LT-M11d | reproduced | Switching block score writes into L and Zygote rejects it. | Q42 |
+| LT-M11e | reproduced | ScaleShiftFactor mixes host parameters and device beliefs. | Q42 |
+| LT-M11f | right (reading) | Float32 ScaleShiftFactor free-energy helper replaces device f.hard with a new host hard factor. | Q42 |
+| LT-M11g | reproduced | Nonlinear backward message adds a host linearization covariance to device noise. | Q42 |
+| LT-M11h | reproduced | Gaussian composite gradient and pushforward discard device context; ordinary message preserves it. | Q42 |
+| LT-M11i | reproduced | Switching block fails when host parameters meet a device input. | Q42 |
+| LT-M12 | reproduced | Both diagonal and full M-step noise coordinates widen to Float64. | Q42 |
+| LT-M13 | reproduced | A graph with one singleton switching factor throws during overlap construction. | Q42 |
+| LT-M14 | reproduced | Hard-constraint conversion of an all-flat Gaussian mixture attempts moments. | Q42 |
+| LT-M15 | right (reading) | SplitFactor computes extended moments just to identify their element type. | Q42 |
+| LT-M16a | reproduced | Default RegimeFactor initializers return Float64 A and b with Float32 Q. | Q42 |
+| LT-M16b | reproduced | Device covariance with learn_noise=true reaches host Cholesky during initialization. | Q42 |
+| LT-M17a | right (reading) | Unscented accepts invalid scaling parameters and checks no dimension-dependent domain. | Q42 |
+| LT-M17b | reproduced | Zero spread errors downstream while a negative spread argument reaches sqrt. | Q42 |
+| LT-L1a | right (reading) | Global mutex on memo lookup, followed by linear array equality outside the lock. | Q42 |
+| LT-L1b | reproduced | Wide NaN matrix has a memo entry but misses the equality guard on its second call. | Q42 |
+| LT-L1c | right (reading) | Backward nonlinear likelihood memoizes ephemeral Jacobians. | Q42 |
+| LT-L2 | right (reading) | Fixed GaussianPrior constructor accepts a covariance of incompatible dimension. | Q42 |
+| LT-L3 | reproduced | Finite GaussianPrior covariance overflows only in the scaled normalization. | Q42 |
+| LT-L4 | reproduced | Device and CPU M-step solves differ for an asymmetric learned block. | Q42 |
+| LT-L5 | reproduced | Antisymmetric dual tangent creates a nonzero covariance/flat derivative despite symmetric primal projection. | Q42 |
+| LT-L6 | not a defect | Coupling analysis documents host-only scheduling precision. | — |
+| LT-L7 | right (reading) | Linear and switching point residuals merge the same coefficients per channel. | Q42 |
+| INF-H2 medium a | reproduced | Function subtype exemption suppresses Fix1 with Any bound argument. | Q45 |
+| INF-H2 medium b | reproduced | Row keys collide across like-named captures; numeric-only anonymous names throw. | Q45 |
+| INF-H2 medium c | right (reading) | Root audit skips nested modules and has no extension loading or traversal. | Q45 |
+| INF-M1 | right (reading) | Slow push filters miss ImplicitSolvers and most Mycelium sources. | Q45 |
+| INF-M2a | right (reading) | Push runs replace pending runs; they do not cancel the running one. | Q45 |
+| INF-M2b | right (reading) | Docs workflow requests write permissions for the single job on PRs too. | Q45 |
+| INF-M3 | right (reading) | Both CUDA timed expressions build the schedule; CPU prebuilds it. | Q45 |
+| INF-M4 | right (reading) | Eight cached and two steady keys fall back to 0.05. | Q45 |
+| INF-M5a | right (reading) | Quartz defaults to floating main and can fall back to any local checkout. | Q45 |
+| INF-M5b | right (reading) | Build invokes three generators against tracked output paths. | Q45 |
+| INF-M5c | right (reading) | Staging copies src notes only, omitting all three ext notes. | Q45 |
+| INF-M5d | right (reading) | README rewrite skips every percent-space replacement on a line containing a Markdown HTTPS link. | Q45 |
+| INF-M5e | right (reading) | Display-math lint has no fenced-code state or blockquote handling. | Q45 |
+| INF-M5f | right (reading) | KaTeX summary can exit before the filenames if no title matches. | Q45 |
+| INF-M6a | reproduced | Nine real escaped alias targets are misparsed, plus one escaped example placeholder. | Q45 |
+| INF-M6b | reproduced | Missing ImplicitSolvers root causes three false missing file reports. | Q45 |
+| INF-M6c | right (reading) | The path regex does not recognise benchmark/, gpu/, or tools/. | Q45 |
+| INF-M6d | not a defect | The checker is documented as a diagnostics listing with ordinary success exit. | — |
+| INF-M7a | right (reading) | Rebase conflict terminates immediately; shallow depth alone does not imply failure. | Q45 |
+| INF-M7b | right (reading) | Default authenticated clone URL is retained as origin in the temporary repo. | Q45 |
+| INF-M8 | right (reading) | Re-enabled GPU benchmark step would use the default shell without pipefail. | Q45 |
+| INF-L1a | right (reading) | Weekly and oldest omit a Julia thread setting. | Q45 |
+| INF-L1b | right (reading) | One workflow-level push filter cross-triggers off-path and Reactant jobs. | Q45 |
+| INF-L2a | right (reading) | CUDA harness omits VariationalDiffusion; inline tests construct JLArray directly. | Q45 |
+| INF-L2b | right (reading) | Workflow assumes origin/master, while Julia already peels actual benchmark revisions. | Q45 |
+| INF-L3a | reproduced | Unclosed BibTeX field raises IndexError. | Q45 |
+| INF-L3b | reproduced | Triple LaTeX dash becomes en dash followed by hyphen. | Q45 |
+| INF-L3c | reproduced | BibTeX given-first name is placed wholly in family-names. | Q45 |
+| INF-L3d | right (reading) | Zenodo generator docstring says it carries CRediT roles, while those remain local. | Q45 |
+| INF-L3e | right (reading) | Abstract text is inserted verbatim into HTML paragraphs. | Q45 |
+| INF-L3f | reproduced | A family-name-only person triggers KeyError. | Q45 |
+| TH-M1a | right (reading) | Theory note credits the package with sinusoidal features it does not supply. | Q46 |
+| TH-M1b | right (reading) | The proof silently assumes nonzero scaling and a bound on its absolute value. | Q46 |
+| TH-M1c | right (reading) | Theorem 4 leaves C² norm convention implicit when applying Lemma 1. | Q46 |
+| TH-M1d | right (reading) | Zero-free regular window leaves the lemma's μ and d₀ undefined. | Q46 |
+| TH-M1e | right (reading) | RQ-002 asks for the norm on K while the equation samples translated K. | Q46 |
+| TH-M1f | not a defect | The notes already call exponential growth a crude bound and leave attained growth open. | — |
+| TH-M1g | right (reading) | Both commensurate examples sharpen the documented general slab bound. | Q46 |
+
+### Group C: VariationalDiffusion and the off-path packages (documents 04, 05)
+
+| finding | verdict | evidence (Codex's probe, `C/`) | row |
+|---|---|---|---|
+| VD-M1 | reproduced | Float32 means and weights yield Float64 epsilon and proximal result | Q43 |
+| VD-M2 | reproduced | Both time samplers yield Float64 for VPSDE{Float32} | Q43 |
+| VD-M3 | right (reading) | Process-global strong cache compiles under one lock | Q43 |
+| VD-M4-normalization | right (reading) | Reactant apply and parameter VJP pass raw array inputs | Q43 |
+| VD-M4-runtime | not probed | Reactant runtime is absent from the local test manifests | — |
+| VD-M4-state | right (reading) | Reactant forward drops Lux's returned state | Q43 |
+| VD-M5 | reproduced | Adjacent Float32 levels lose 10.6% of transition SD | Q43 |
+| VD-M6-bound | reproduced | Float32 data and times yield a Float64 Monte Carlo estimate | Q43 |
+| VD-M6-precision | reproduced | Float32 polarity precisions become Float64 | Q43 |
+| VD-M6-pullback | reproduced | Factor pullback widens Float32 and rejects a Dual cotangent | Q43 |
+| VD-M6-sample | reproduced | Float32 sampler inputs and endpoint give Float64 samples | Q43 |
+| VD-M6-state | reproduced | Float32 points widen and Dual point assignment fails | Q43 |
+| VD-M7 | reproduced | Float64 perturbation is lost inside the field and Dual directions error | Q43 |
+| VD-M8 | reproduced | Scalar trust-region and batched solve return the input state | Q43 |
+| VD-M9 | right (reading) | Batched Jacobian requests VJPs for any non-nothing AD backend | Q43 |
+| VD-M10 | right (reading) | Derivative and energy work is scheduled before root filtering | Q43 |
+| VD-M11-device | reproduced | Hard clamping fails with scalar indexing disabled | Q43 |
+| VD-M11-int | reproduced | Integer initial point reaches randn with an integer buffer | Q43 |
+| VD-M12-enzyme | not reproduced | Matching, view and mixed-type Enzyme cotangents agree | — |
+| VD-M12-mooncake | reproduced | Mooncake rejects both a cotangent view and a wider cotangent | Q43 |
+| VD-M12-preparation | right (reading) | Parameter VJP supplies raw vec(w) to DI | Q43 |
+| VD-M13 | reproduced | Repeated negative eigenvalues produce nonfinite escape-direction partials | Q43 |
+| VD-M15 | reproduced | Generic JVP widens Float32 and Float32-only model loses accuracy | Q43 |
+| VD-L1 | reproduced | One point reports nonpositive variance and default floor widens Float32 | Q43 |
+| VD-L2 | reproduced | Early round-trip distance is a Float64 literal | Q43 |
+| VD-L3 | right (reading) | NaN is missed when the respective tolerance is unset | Q43 |
+| VD-L4 | reproduced | Wide cotangent loses a bit and Dual cotangent errors | Q43 |
+| VD-L5-held | right (reading) | Held sampler accepts an unchecked clamp level | Q43 |
+| VD-L5-kde | reproduced | One point reaches an empty held-out density reduction | Q43 |
+| VD-L5-krylov | right (reading) | KrylovSolve constructor validates method only | Q43 |
+| VD-L5-online | right (reading) | OnlineKDE accepts a zero budget | Q43 |
+| VD-L5-product | reproduced | Empty coordinates produce a generic empty maximum error | Q43 |
+| VD-L5-prox-iters | not a defect | Zero iterations returns an unconverged report | — |
+| VD-L5-prox-lambda | reproduced | Zero λ reaches the inner solver and returns an unconverged solution | Q43 |
+| VD-L6-calibration | right (reading) | Held-out calibration enters model at its original element type | Q43 |
+| VD-L6-nearest | reproduced | Nearest distance ignores extra dimensions and returns Inf for an empty comparison set | Q43 |
+| VD-L7-conditioning | right (reading) | Dense proximal adjoint omits the near-singular check | Q43 |
+| VD-L7-negative | reproduced | All-negative finite precisions get zero gradient | Q43 |
+| VD-L8 | right (reading) | Rules stop the proximal time and the implicit relation's gradients | Q43 |
+| VD-L9 | right (reading) | Internal Hessian-block method has no caller | Q43 |
+| VD-L10 | reproduced | Invalid log weights give NaN ESS and duplicate particle 1 | Q43 |
+| IL-M1-cpu | reproduced | Default Float64 times widen Float16/32 flows | Q44 |
+| IL-M1-sciml | right (reading) | Both SciML extensions pass original times straight to ODEProblem | Q44 |
+| IL-M2 | reproduced | Nested empty Lux state loses ExactInversion | Q44 |
+| IL-M3 | reproduced | Stateful exact discrete endpoint gives energy 0.5 in place of 0 | Q44 |
+| IL-M4-device-checks | right (reading) | HVP guards the input device only | Q44 |
+| IL-M4-integer-direction | reproduced | An integer basis vector receives a nesting error | Q44 |
+| IL-M4-zero-partials | reproduced | Zero-partial Dual crashes while rebuilding the solved state | Q44 |
+| IL-M5-nonfinite | reproduced | Rejectable GMRES correction overwrites a finite iterate with Inf | Q44 |
+| IL-M5-preconditioner | reproduced | Raw matrix ldiv fails and mixed multiply narrows | Q44 |
+| IL-M6 | reproduced | Nonfinite endpoints and three-element spans are accepted | Q44 |
+| IL-M7-primal-step | reproduced | Finite difference increment carries a derivative | Q44 |
+| IL-M7-widening | not reproduced | Both returned Duals retain Float32 values and partials | — |
+| IL-L1-anchor | reproduced | Impossible Float32 anchor returns Float64 Inf | Q44 |
+| IL-L1-catch | right (reading) | Canonical-mean fallback suppresses all exceptions | Q44 |
+| IL-L1-enzyme | right (reading) | EnzymeCore rules have no explicit nested-AD guard | Q44 |
+| IL-L1-flow-time | right (reading) | Step and quadrature endpoint use differently rounded arithmetic | Q44 |
+| IL-L1-lux-message | right (reading) | LuxFactor errors use two different descriptions of the Dirac requirement | Q44 |
+| IL-L1-size | reproduced | ResidualOperator accepts dimension zero | Q44 |
+| IL-L1-solvers | right (reading) | Root-solver wrappers pass scalar settings through without validation | Q44 |
+| AF-M1 | reproduced | Mixed scalar/device polynomial message fails, though vcat itself succeeds | Q44 |
+| AF-M2-ties | not reproduced | Uniform-logit ForwardDiff gradient matches enumeration | — |
+| AF-M2-zygote | reproduced | CPU ToricFactor message differentiates through an array write | Q44 |
+| AF-M3 | reproduced | Two factors and one belief return just one energy | Q44 |
+| AF-M4-device | reproduced | Mixture label entropy scalar-indexes device weights | Q44 |
+| AF-M4-precision | reproduced | Float32 entropy bounds widen at the Gaussian component entropy | Q44 |
+| AF-M5-conditioning | reproduced | Homotopy retains an ill-conditioned branch with unusable Gaussian precision | Q44 |
+| AF-M5-device | reproduced | Symbolic construction scalar-indexes device coefficients | Q44 |
+| AF-M6 | reproduced | Equivalent Float32 weights fail comparison | Q44 |
+| AF-M7-dirac | right (reading) | Relinearization repeats an unchanged hard target | Q44 |
+| AF-M7-improper | reproduced | Improper target cavity is called observed | Q44 |
+| AF-L1-big | reproduced | BigFloat entropy contains Float64 rounding of e | Q44 |
+| AF-L1-grassmann | reproduced | Bool is accepted as a Grassmann dimension | Q44 |
+| AF-L1-lognormalise | reproduced | Invalid log weights normalize to two NaNs | Q44 |
+| AF-L1-plucker-device | reproduced | only on a 1×1 Float16 JLArray scalar-indexes | Q44 |
+| AF-L1-residual-type | right (reading) | Empty Plücker residuals use Any[] | Q44 |
+| AF-L1-sampson | reproduced | UniformScaling I materializes Float64 basis metric | Q44 |
+| ADV-M1 | reproduced | Shared Xoshiro produced duplicates under four threads | Q44 |
+| ADV-M2 | right (reading) | NoiseSource message ignores target | Q44 |
+| ADV-M3 | reproduced | Documented explicit randn has no entropy law | Q44 |
+| ADV-M4-generator-scalar | reproduced | Generator passes an unwrapped scalar sample to a vector-only layer | Q44 |
+| ADV-M4-inference | reproduced | Compiler cannot infer the particle array element type | Q44 |
+| ADV-M4-ratio-scalar | reproduced | Ratio scoring passes an unwrapped scalar sample to a vector-only layer | Q44 |
+| ADV-M4-zygote | reproduced | Generator particle pushforward mutates an Any buffer | Q44 |
+| ADV-M5-device | reproduced | JLArray entropy fails after direct symmetry check succeeds | Q44 |
+| ADV-M5-typed | reproduced | CPU entropy widens and rejects one-ulp asymmetry | Q44 |
+| ADV-M6 | reproduced | A single-element JLArray logit errors with scalar indexing off | Q44 |
+| ADV-L1-ess-fallback | reproduced | Fallback for an existing belief with mutated zero weights returns Float64 | Q44 |
+| ADV-L1-ess-valid | not reproduced | Valid Float32 weights return Float32 ESS | — |
+| ADV-L1-logweights | reproduced | NaN and positive infinity are both reported as underflow | Q44 |
+| ADV-L1-point-y | right (reading) | RatioFactor's Dirac game methods ignore y | Q44 |
+| ADV-L1-randn | reproduced | Entropy estimator gives Float64 draws to a Float32 source callback | Q44 |
+| ADV-L1-unused-fields | right (reading) | GeneratorFactor stores nsamples and rng without using them | Q44 |
+
+## Not done
+
+The fixes (Q39–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
+throughput after Q28 were not probed. Nothing was run on CUDA.

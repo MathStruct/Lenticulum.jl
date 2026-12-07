@@ -7,8 +7,8 @@
 > the reviewed commit. Of the critical six, four reproduced and are fixed with regression tests (ML-C2,
 > ML-C3, LT-C2, INF-C1), two did not (ML-C1, LT-C1). Of the 48 high findings of the packages, 30
 > reproduced, 11 in part, 4 did not, and 3 were not probed (2 the reviewer retracted). The reproduced
-> findings are grouped into Q29–Q35. Q29, Q30, Q31 and Q32 are done.
-> The medium and low findings are not triaged.
+> findings are grouped into Q29–Q35. Q29–Q34 and Q37 are done.
+> The medium and low findings are triaged in [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] (Q35, 2026-12-07; fixes Q39–Q46).
 > Related: [[Backlog Q Quality and Engineering]] (Q29–Q35), [[LP-112 Findings of the review of Q10a|LP-112]].
 
 > Sources: Gemini 4 Neon, `../Lenticulum.jl-Review-Gemini-4-Neon-2026-12-04/` (README and documents
@@ -325,6 +325,6 @@ Codex (`gpt-6.2-sol`, medium, with probes; `../Lenticulum.jl-Review-2026-12-06/q
 
 ## Not done
 
-The medium and low findings (documents 01–06) are not triaged. The GPU-only claims were checked
+The medium and low findings (documents 01–06) are triaged in [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] (Q35). The GPU-only claims were checked
 with JLArrays, not CUDA. The probes of the high findings ran against `667211be5`, before this
 note's fixes.

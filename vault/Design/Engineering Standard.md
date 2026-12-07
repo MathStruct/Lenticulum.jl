@@ -122,15 +122,15 @@ them; until then the criterion is the standard but not a gate.
 | C1 | ExplicitImports (no implicit or stale imports, names through their owners, only public names from outside the repository; `test/explicit_imports.jl`) | every suite, beside Aqua | exists (Q3a, 2026-11-29; [[LP-104 Findings of the review of Q3a|LP-104]]) |
 | C1 | JET `@test_opt` on entry points and kernels with concrete types, `@test_call` on the dynamic ones | every suite (`test/jet.jl`) | exists in the six core packages (T3, Q3b, 2026-11-29; [[LP-105 Findings of the review of Q3b|LP-105]]); budgets with causes, defects behind them Q23–Q25 |
 | C1 | Aqua (ambiguities, unbound parameters, piracy, stale deps, compat) | every suite, `test/aqua.jl` | exists |
-| C2 | backend matrix against finite differences (plain DifferentiationInterface checks; DifferentiationInterfaceTest dropped, it caps JLArrays at 0.3, Q21) | every suite (a new AD-matrix test file) | to add (Q5); partial today (ImplicitLayers, VariationalDiffusion: all four) |
-| C2 | no differentiation through solver loops (operator calls counted) | every suite | to add (Q6) |
-| C3 | element-type tests (`Float32`, `BigFloat`, `Dual`) per factor type | every suite | to add (Q4) |
-| C3 | JLArrays 0.5 with `allowscalar(false)`, refusing host arrays in kernels (`test/support/strict_jlarrays.jl`, Q21) | `CI.yml` `device` (Mycelium, MyceliumLearning); the other packages' in their suites | exists; factors to add (Q7) |
-| C3 | hardware GPU | Buildkite or a self-hosted runner, weekly | to add (Q8) |
-| C4 | thread-safety tests from several tasks; results equal at 1 and 8 threads | every suite, with `JULIA_NUM_THREADS=auto` in `CI.yml` | to add (Q9, Q10) |
-| C5 | `benchmark/benchmarks.jl` per package compared with `dev` and `master` | a pull-request job (AirspeedVelocity.jl) | to add (Q13) |
+| C2 | backend matrix against finite differences (plain DifferentiationInterface checks; DifferentiationInterfaceTest dropped, it caps JLArrays at 0.3, Q21) | `test/ad_matrix.jl` in ImplicitSolvers, LenticulumCore, Mycelium, MyceliumLearning, Lenticulum (slow rows in `Slow.yml`); ImplicitLayers and VariationalDiffusion test all four backends in their own files | exists (Q5, 2026-11; [[LP-089 Findings of the review of Q5|LP-089]]): every failing backend is a `@test_broken` with its exception; AdversarialFactors and AlgebraicFactors have no backend matrix (single-backend tests only) |
+| C2 | no differentiation through solver loops (operator calls counted) | every suite | to add (Q6, open) |
+| C3 | element-type tests (`Float32`, `BigFloat`, `Dual`) per factor type, found by reflection (`lib/LenticulumCore.jl/test/support/eltype_matrix.jl`) | `test/eltypes.jl` in LenticulumCore, Lenticulum, AlgebraicFactors (BigFloat rows in Lenticulum's slow tier) | exists (Q4, 2026-11; [[LP-091 Findings of the review of Q4|LP-091]]); the other message paths Q19 |
+| C3 | JLArrays 0.5 with `allowscalar(false)`, refusing host arrays in kernels (`test/support/strict_jlarrays.jl`, Q21) | `CI.yml` `device` (ImplicitSolvers, Mycelium, MyceliumLearning, whose suites skip them); LenticulumCore, Lenticulum, AlgebraicFactors, ImplicitLayers in their suites (`test/device_arrays.jl`, `device_graphs.jl`; `lib/LenticulumCore.jl/test/support/device_matrix.jl`) | exists, factors included (Q7, 2026-11; [[LP-092 Findings of the reviews of Q7|LP-092]]) |
+| C3 | hardware GPU | locally only, `julia --project=gpu gpu/runtests.jl` on CUDA (Daniel, 2026-11-25: no GPU tests on GitHub; a self-hosted-runner job is kept commented out in `gpu/GPU.yml`) | exists as a local gate (Q8, 2026-11); not in CI |
+| C4 | thread-safety tests from several tasks, compared bit for bit with a sequential run (`test/thread_safety.jl`; helper `lib/LenticulumCore.jl/test/support/thread_safety.jl`); the threaded flooding sweep equal to the serial one (`lib/Mycelium.jl/test/parallel_flooding.jl`) | Mycelium, MyceliumLearning, Lenticulum, VariationalDiffusion, ImplicitLayers suites, with `JULIA_NUM_THREADS: auto` in `CI.yml` and `Slow.yml` | exists (Q9, 2026-12-01, [[Thread Safety]]; Q10a, 2026-12-02); the other parallel kernels with Q10. Results are compared serial against threaded in one process, not across thread counts |
+| C5 | `benchmark/benchmarks.jl` per package compared with `dev` and `master` | `.github/workflows/Benchmarks.yml`, every pull request to `dev` or `master`, with `benchmark/compare.jl` (BenchmarkTools, thresholds in `benchmark/thresholds.toml`; not AirspeedVelocity.jl) | exists (Q13, 2026-11; [[LP-088 Findings of the review of Q13|LP-088]]), advisory: it fails only when the head's suite fails; thresholds calibrated by Q18 |
 | C5 | allocation budgets after warm-up (`@allocated` behind a function barrier; AllocCheck's static check does not apply, see below) | Lenticulum's suite (`test/allocations.jl`: the message, plate and sweep kernels), ImplicitSolvers' (`linear_caches.jl`, `root_caches.jl`: the caches, zero); the benchmark gate flags any rise in a budgeted key (`benchmark/thresholds.toml`: the cached solves, the two messages, the plate and grid sweeps, first and seventh) | exists (Q12, 2026-11-27; [[LP-100 Findings of the review of Q12|LP-100]]) |
-| C5 | first-call latency (`bench/structure_compile.jl`, `jit_latency.jl`) | Q13's job | to add (Q13, Q15) |
+| C5 | first-call latency: every package's `using` and the first gradient, query and `fit_em`, in fresh processes (`benchmark/latency.jl`) | Q13's job | exists (Q13); `bench/structure_compile.jl` and `jit_latency.jl` join it with Q15 (open) |
 | C5 | every `bench/` script runs small | `Examples.yml`, weekly | exists |
 
 **Regression thresholds** (calibrated 2026-11-24 from one A/A run on the GitHub runner, Q18:
@@ -193,6 +193,7 @@ note (`AGENTS.md`).
 - Is the size split of "How a kernel is written" at the right place? Below which dimension an
   out-of-place kernel is faster than an in-place one with a workspace is not measured here; Q14's
   profiles will show it per kernel; Q12's budgets (above) give the bytes, not the times.
-- Running every suite with `JULIA_NUM_THREADS=auto` on push changes the timings of `CI.yml`; not measured.
-- Mooncake and Enzyme on the inference core (Mycelium's functional free energy) are untested (baseline);
-  C2 may need more `@test_broken` there than anywhere else before Q6 lands.
+- `CI.yml` and `Slow.yml` run with `JULIA_NUM_THREADS: auto` since Q9; what that did to their timings is not measured.
+- Mooncake and Enzyme on the inference core: Q5 measured them (`lib/Mycelium.jl/test/ad_matrix.jl`, the
+  table in `lib/Mycelium.jl/src/free_energy.md`, 2026-11-24). `free_energy` passes on Mooncake and is
+  broken on Enzyme; `infer!` is broken on both. Whether Q6's native rules close these rows is open.
