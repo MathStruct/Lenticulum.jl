@@ -61,14 +61,42 @@ end
 
 function (l::GaussianMixtureEps)(inp, ps, st)
     x, t = inp
-    p = _mixture_parts(l, x, t, ps.μ)
-    return (p.sg .* (p.U * p.γ), st)
+    return (_mixture_epsilon(l, x, t, ps.μ), st)
+end
+
+_mixture_column_time(t, b) = t
+_mixture_column_time(t::AbstractMatrix, b) = view(t, :, size(t, 2) == 1 ? firstindex(t, 2) : b)
+
+function _mixture_epsilon(l, x, t, μ)
+    p = _mixture_parts(l, x, _mixture_column_time(t, 1), μ)
+    return p.sg .* (p.U * p.γ)
+end
+
+# a time matrix has one column, shared by every point, or one column per point
+function _check_time_columns(t, B)
+    t isa AbstractMatrix && size(t, 2) ∉ (1, B) && throw(DimensionMismatch(
+        "a time matrix needs 1 or $B columns for $B points; got $(size(t, 2))"))
+    return nothing
+end
+
+function _mixture_epsilon(l, X::AbstractMatrix, t, μ)
+    _check_time_columns(t, size(X, 2))
+    size(X, 2) == 0 && return similar(X, float(promote_type(eltype(X), eltype(μ), eltype(t))))
+    return stack(axes(X, 2), eachcol(X)) do b, x
+        _mixture_epsilon(l, x, _mixture_column_time(t, b), μ)
+    end
 end
 
 # a mixture's time per coordinate for column b: the predictor's blocks spread over coordinates
-_ctimes(pred::NoisePredictor, t, b = 1) = pred.blocks === nothing ? t : t[pred.blocks.owner, b]
+_ctimes(pred::NoisePredictor, t, b = 1) =
+    pred.blocks === nothing ? _mixture_column_time(t, b) : t[pred.blocks.owner, b]
 _apply(ad, p::NoisePredictor{<:GaussianMixtureEps}, x, t, ps, st) =
-    LuxCore.apply(p.model, p.input(x, _ctimes(p, t)), ps, st)
+    LuxCore.apply(p.model, p.input(x, p.blocks === nothing ? t : _ctimes(p, t)), ps, st)
+
+function _apply(ad, p::NoisePredictor{<:GaussianMixtureEps}, X::AbstractMatrix, t, ps, st)
+    times = p.blocks === nothing ? t : t[p.blocks.owner, :]
+    return LuxCore.apply(p.model, p.input(X, times), ps, st)
+end
 _vec(a, n) = a isa Number ? fill(a, n) : a
 
 """
@@ -284,10 +312,24 @@ _ad_jacobian(ad, pred, x, t, ps, st) = throw(ArgumentError(
 
 # exact:  (∂ε/∂μ_j)ᵀ w = α ⊙ γ_j [ -(σ ⊙ w)/v + u_j (u_j - ū)ᵀ (σ ⊙ w) ]
 function epsilon_vjp_params(pred::NoisePredictor{<:GaussianMixtureEps}, x, t, ps, st, w)
-    p = _mixture_parts(pred.model, x, _ctimes(pred, _times(pred, x, t)), ps.μ)
-    ū = p.U * p.γ
-    sw = p.sg .* vec(w)
-    c = (p.U .- ū)' * sw                              # (u_j - ū)ᵀ (σ ⊙ w), one per component
-    G = p.a .* ((.-sw ./ p.v) .* p.γ' .+ p.U .* (p.γ .* c)')
+    return (μ = _mixture_vjp(pred.model, x, _ctimes(pred, _times(pred, x, t)), ps.μ, vec(w)),)
+end
+
+function epsilon_vjp_params(pred::NoisePredictor{<:GaussianMixtureEps}, X::AbstractMatrix, t, ps, st, W)
+    t = _times(pred, X, t)
+    _check_time_columns(t, size(X, 2))
+    size(X, 2) == 0 && return (μ = fill!(similar(ps.μ, float(promote_type(eltype(X), eltype(ps.μ), eltype(t), eltype(W)))), 0),)
+    ws = eachcol(reshape(W, size(X)))
+    G = sum(zip(axes(X, 2), eachcol(X), ws)) do (b, x, w)
+        _mixture_vjp(pred.model, x, _ctimes(pred, t, b), ps.μ, w)
+    end
     return (μ = G,)
+end
+
+function _mixture_vjp(l, x, t, μ, w)
+    p = _mixture_parts(l, x, t, μ)
+    ū = p.U * p.γ
+    sw = p.sg .* w
+    c = (p.U .- ū)' * sw                              # (u_j - ū)ᵀ (σ ⊙ w), one per component
+    return p.a .* ((.-sw ./ p.v) .* p.γ' .+ p.U .* (p.γ .* c)')
 end

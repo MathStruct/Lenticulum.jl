@@ -76,7 +76,7 @@ have zero cotangent).
 
 Returns the cotangents with respect to
 - each channel's incoming point (`inputs`): the clamped value for an observed channel, the
-  anchor for a soft one;
+  anchor for a soft one. A channel without an incoming point has cotangent `nothing`;
 - the prior's point (`prior`): fills the corresponding ranges for a joint prior point,
   sums the blocks for a shared-block point, zero when incoming points override it, and
   `nothing` if `π` carries no point;
@@ -100,7 +100,9 @@ function implicit_factor_pullback(f::DiffusionFactor{names}, p::LenticulumCore.P
         zbar[getfield(rs, k)] .= _vec(v)
     end
     b = _factor_pullback(f.prox, f, sol, z₀, ρ, zbar, ps, st)
-    blocks_in = NamedTuple{names}(map(nm -> b.z₀[getfield(rs, nm)], names))
+    blocks_in = NamedTuple{names}(map(names) do nm
+        _point(_get(inputs, nm)) === nothing ? nothing : b.z₀[getfield(rs, nm)]
+    end)
     blocks_ρ = NamedTuple{names}(map(nm -> sum(b.ρ[getfield(rs, nm)]), names))   # one precision per channel
     unobs = LenticulumCore.unobserved_channels(p)
     prior_point = _point(π)
@@ -109,7 +111,7 @@ function implicit_factor_pullback(f::DiffusionFactor{names}, p::LenticulumCore.P
         prior_ranges = _prior_ranges(f, unobs, prior_point)
         for nm in unobs
             # assemble_state reads π only when this channel has no incoming point.
-            _point(_get(inputs, nm)) === nothing || continue
+            getfield(blocks_in, nm) === nothing || continue
             prior_cot[getfield(prior_ranges, nm)] .+= b.z₀[getfield(rs, nm)]
         end
     end

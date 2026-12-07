@@ -124,3 +124,11 @@ only confining anchor is rejected by "Joint mixture rejects undefined anchor div
 dependencies" (against finite differences).
 
 Related: [[implicit]], [[factor]], [[The Diffusion Factor]], [[Inference Signatures]]
+
+## LP-113 review fix
+
+The pullback used to return the same reference cotangent in both `inputs` and `prior`
+when a prior supplied a missing channel's point. An absent input or a belief without a point
+now gets `nothing` in `inputs`, and the point supplier still gets the prior cotangent.
+`LP-113 VD-H10` checks the same anchor supplied through each entry, with and without a
+pointless belief present.

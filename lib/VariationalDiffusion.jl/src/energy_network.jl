@@ -148,7 +148,7 @@ function epsilon_jacobian(p::NoisePredictor{<:EnergyNetwork}, x, t, ps, st)
     p.ad === nothing && _need_ad()
     H = _energy_hessian(p.ad, p, x, t, ps, st)
     _hasref(p) && (H = _plus_diagonal(H, vec(1 ./ last(_ref_moments(p, x, t)))))
-    return vec(_sigmas(p, t, x) .+ zero(x)) .* Array(H)
+    return Array(vec(_sigmas(p, t, x) .+ zero(x))) .* Array(H)
 end
 
 # Each column has its own row scales: Σ_b w_b diag(σ_b) H_b. Scale the
@@ -189,6 +189,7 @@ _hvp(p, X, t, ps, st, V) = (H = _energy_hvp(p.ad, p, X, t, ps, st, V); _hasref(p
 # ∂_θ⟨σ ⊙ ∇ₓE, w⟩ = ∂_θ⟨∇ₓE, σ ⊙ w⟩, with σ per column (and per coordinate with noise blocks);
 # a reference has no parameters and adds nothing
 function epsilon_vjp_params(p::NoisePredictor{<:EnergyNetwork}, x, t, ps, st, w)
+    _hasparams(ps) || return ps
     t = _times(p, x, t)
     _ondevice(p) && return epsilon_vjp_params(_local(p), _to(p, x), _to(p, t), ps, st, _to(p, w))
     p.ad === nothing && _need_ad()
@@ -278,7 +279,7 @@ function denoising_gradient(p::NoisePredictor, x₀, t, ε, ps, st; weights = no
     B = _ncols(x₀)
     r = ε̂ .- ε
     wr = weights === nothing ? r : weights .* r
-    return (sum(wr .* r) / B, epsilon_vjp_params(p, xt, t, ps, st, (2 / B) .* wr), st)
+    return (sum(wr .* r) / B, epsilon_vjp_params(p, xt, t, ps, st, (eltype(wr)(2) / B) .* wr), st)
 end
 
 """

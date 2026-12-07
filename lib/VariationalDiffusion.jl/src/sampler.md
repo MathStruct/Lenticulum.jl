@@ -89,3 +89,9 @@ weak (MNIST, [[MNIST in Both Directions]] §6). Held clamps do not combine with 
 SMC.
 
 Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]
+
+## LP-113 review fix
+
+The log-SNR grid used to fail inside range construction or the reverse step for invalid
+times or step counts. `implicit_sample` checks `steps`, `schedule.tmin` and `T` at entry.
+`LP-113 VD-H3` covers the named errors and checks the VP schedule's clean endpoint at zero.

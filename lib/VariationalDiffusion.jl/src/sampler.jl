@@ -70,12 +70,17 @@ with the held blocks at level 1, where they are noise (classifier-free guidance,
 2022): it sharpens the conditional towards the clamp. Not combined with correctors or `smc`.
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
-per chain.
+per chain. The log-SNR grid requires `steps >= 1` and
+`0 < schedule.tmin < T`.
 """
 function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integer = 1, steps::Integer = 100,
                          resample::Integer = 0, corrector::Symbol = :none, corrector_steps::Integer = 1,
                          corrector_step::Real = 0.1, smc::Bool = false, T = 1.0, clamp_level = nothing,
                          guidance::Real = 0.0, rng::AbstractRNG = Random.default_rng())
+    steps >= 1 || throw(ArgumentError("implicit_sample needs steps ≥ 1; got $steps"))
+    s = _schedule(m)
+    s.tmin > 0 || throw(ArgumentError("implicit_sample needs tmin > 0; got $(s.tmin)"))
+    T > s.tmin || throw(ArgumentError("implicit_sample needs T > tmin ($(s.tmin)); got T = $T"))
     all(r -> r == 0 || isinf(r), ρ) || throw(ArgumentError(
         "implicit_sample takes hard clamps (ρ = Inf) and free coordinates (ρ = 0); soft evidence needs guidance"))
     if clamp_level !== nothing
@@ -92,7 +97,6 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
     smc && resample > 0 && throw(ArgumentError("smc = true does not combine with resample"))
     smc && corrector === :langevin && throw(ArgumentError(
         "smc = true needs moves that leave each level's density invariant: corrector = :mala or :none"))
-    s = _schedule(m)
     C = isinf.(ρ)
     F = .!C
     d = length(z₀)

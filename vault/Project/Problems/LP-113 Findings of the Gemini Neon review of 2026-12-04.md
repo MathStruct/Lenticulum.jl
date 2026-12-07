@@ -7,7 +7,7 @@
 > the reviewed commit. Of the critical six, four reproduced and are fixed with regression tests (ML-C2,
 > ML-C3, LT-C2, INF-C1), two did not (ML-C1, LT-C1). Of the 48 high findings of the packages, 30
 > reproduced, 11 in part, 4 did not, and 3 were not probed (2 the reviewer retracted). The reproduced
-> findings are grouped into Q29–Q35. Q29, Q30 and Q31 are done.
+> findings are grouped into Q29–Q35. Q29, Q30, Q31 and Q32 are done.
 > The medium and low findings are not triaged.
 > Related: [[Backlog Q Quality and Engineering]] (Q29–Q35), [[LP-112 Findings of the review of Q10a|LP-112]].
 
@@ -226,6 +226,39 @@ Two reviews of the diff and the requirement, each finding probed by a script bef
 | Gemini Hydrogen (agy, read-only), 1 | GMRES still gives NaN partials through `norm(r)` of a complex dual vector | no: on its input the change gives the dense derivative (zeros); the code before Q29 gave NaN, so IS-H1's fix covers it (`agy1.jl`) | none |
 | agy 2 | trust-region step zero when `hi` overflows with a finite `norm(g)/Δ` | no: `[-1, 0]`, length Δ (`agy2.jl`) | none |
 | agy 3 | `scalarise` on a one-entry device view scalar-indexes | no: returns 3.0 under `allowscalar(false)` (`agy3.jl`) | none |
+
+## Q32 · VariationalDiffusion (2026-12-07)
+
+The tests in `lib/VariationalDiffusion.jl/test/lp113.jl` reproduced each defect on `49f6f82c7`
+before the repair (Codex's report, `../Lenticulum.jl-Review-2026-12-06/q32/`, records the values
+before and after); GLM re-ran H1–H8 against the old code and saw them fail.
+
+| ID | Repair | Regression test |
+|---|---|---|
+| VD-H1 | `GaussianMixtureEps` evaluates a batch column by column (each at its own time column) and sums the parameter VJPs. | `LP-113 VD-H1`: batch against stacked columns, B ≠ J and B = J, with and without noise blocks, `prior_field` batched against unbatched. |
+| VD-H2 | A channel whose input has no point (absent or `TrivialBelief`) is `Latent`. Decided here: `local_free_energy` with every channel carrying a point makes each a soft anchor at the default `Unobserved` precision (no channel singled out); a channel without a point is `Latent` with zero precision, never anchored at 0. | `LP-113 VD-H2`: F unchanged when two points swap channels; `TrivialBelief` gives the absent channel's message and energy. |
+| VD-H3 | `implicit_sample` throws an `ArgumentError` naming `steps`, `tmin` or `T` before any work; `VPSDE(tmin = 0)` stays valid elsewhere. | `LP-113 VD-H3`. |
+| VD-H4 | `ProxDM`'s keywords promote to one float type; the defaults keep Float64 when nothing is given. | `LP-113 VD-H4`. |
+| VD-H6 | `epsilon_jacobian` moves the row scales to the host before multiplying the host Hessian. | `LP-113 VD-H6` (strict JLArrays). |
+| VD-H8 | The batch factor of `denoising_gradient` is in the residual's element type. | `LP-113 VD-H8`. |
+| VD-H9 | A parameter tree without a non-empty leaf returns its own (empty) cotangent before AD. | `LP-113 VD-H9`, `LP-113 Q32 review`. |
+| VD-H10 | Decided here: `inputs.<ch>` of `implicit_factor_pullback` is `nothing` for a channel without an incoming point; its part of z₀'s cotangent is in `prior` alone, so `inputs` and `prior` partition it. | `LP-113 VD-H10`. |
+
+VD-H5 (Reactant) and VD-H7 (not reproduced) were left out. Implemented by Codex (gpt-6.2-sol) in
+`../Lenticulum.jl-codex` from the brief in `../Lenticulum.jl-Review-2026-12-06/q32/`. No package
+outside VariationalDiffusion depends on it.
+
+### Review of Q32
+
+| reviewer | finding | right? | done |
+|---|---|---|---|
+| Gemini Hydrogen (agy, read-only), 1 | VD-H9's guard misses a tree of empty leaves, `(layer_1 = NamedTuple(),)` from a `Lux.Chain` of a parameter-free layer: `zero(nothing)` in DI | yes (`probes-opus/agy123.jl`, also for 2 and 3) | `_hasparams` recursive (`implicit.jl`); it also guards `implicit_pullback` and `ProxDM`'s pullback; `LP-113 Q32 review` (failed before) |
+| agy 2 | a time matrix of width ≠ 1 and ≠ B is cut silently (wider) or throws `BoundsError` (narrower) | yes | `DimensionMismatch` (`_check_time_columns`, `analytic.jl`); `LP-113 Q32 review` |
+| agy 3 | an empty batch returns the input's element type, a full one the promoted type | yes (Float32 against Float64) | `LP-113 Q32 review` |
+| GLM-5.3 (vibe, probes), 1 | the same as agy 1, also through `denoising_gradient` and `implicit_pullback` (the brief of its second run named the nested case, so not independent) | yes (`p8-h9.jl`, passes after the fix) | as agy 1; `implicit_pullback` added to the test |
+
+GLM stopped at its turn limit twice (many `grep` and `bash` calls refused in headless mode) and
+did not reach VD-H10; the session checked H10 by reading the code and its test only.
 
 ## Not done
 

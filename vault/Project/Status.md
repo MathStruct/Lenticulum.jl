@@ -7,17 +7,17 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-07: Q29 done, the ImplicitSolvers and LenticulumCore findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], IS-H1–H3, LC-H1–H3 items 1–4), implemented by Codex, reviewed by GLM-5.3 and Gemini Hydrogen. Before: Q30, Q31 and Q34 (2026-12-06).
+**Last updated:** 2026-12-07: Q32 done, the VariationalDiffusion findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], VD-H1–H4, H6, H8–H10), implemented by Codex, reviewed by Gemini Hydrogen and GLM-5.3; before it Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q29-solvers-core` (uncommitted: Q29 as Codex left it, merged by patch into `dev-danielb` with two review fixes on top; saved as `../Lenticulum.jl-Review-2026-12-06/q29/q29.diff`). Reset before the next package |
-| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q29` (Q29 applied, uncommitted, for agy's read-only review). Reset before the next package or review |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q32-vd` (uncommitted: Q32 as Codex left it, merged by patch into `dev-danielb` with the review fixes on top; saved as `../Lenticulum.jl-Review-2026-12-06/q32/q32.diff`). Reset before the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q32` (Q32 applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
-| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q29` (Q29 applied, uncommitted; GLM's probes in `scratch/q29-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q29/review-glm/`). Older review states are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q32` (Q32 applied, uncommitted; GLM's probes in `scratch/q32-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q32/review-glm/`; its VariationalDiffusion test environment instantiated). Older review states are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -130,6 +130,16 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-07, later).** Q32 is done (LP-113 §"Q32"; brief, diff, reviews and probes in
+`../Lenticulum.jl-Review-2026-12-06/q32/`). Two design decisions taken there: `local_free_energy` of a
+`DiffusionFactor` with every channel pointed anchors each softly (no channel singled out), and
+`implicit_factor_pullback` returns `nothing` in `inputs` for a channel without an incoming point.
+Next: Q33 (off-path packages), Codex implementing, agy and GLM reviewing. Headless `vibe --agent review`
+refuses `grep` and `bash` and spent most of two 100/50-turn runs on refusals: tell it to use the file
+reader only, or fix its agent config. Helper worktrees: `../Lenticulum.jl-codex` (`codex/q32-vd`),
+`../Lenticulum.jl-mistral` (`mistral/review-q32`), `../Lenticulum.jl-gemini` (`gemini/review-q32`),
+all uncommitted: reset before the next package.
 
 **Next (2026-12-07).** Q29 is done (LP-113 §"Q29"): Codex implemented it in `../Lenticulum.jl-codex`
 (brief, diff and reviews in `../Lenticulum.jl-Review-2026-12-06/q29/`); GLM-5.3 reviewed it with

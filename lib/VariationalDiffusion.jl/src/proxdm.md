@@ -400,3 +400,10 @@ the previous implementation bit for bit in the Q23 comparison. The optimisation 
 covered the mixture predictor on host arrays.
 The Q23 timing probe with the same cases, Julia 1.13.1 and one BLAS thread, measured a
 median of 43.08 → 39.86 μs for Float64 and 42.75 → 39.59 μs for Float32 across three runs.
+
+## LP-113 review fix
+
+The `ProxDM` keyword constructor used to pass the floating settings through separately,
+which failed when their types differed. It now promotes the supplied settings and converts
+omitted defaults to that type. `LP-113 VD-H4` covers individual Float32 keywords, mixed
+precision and the default settings.

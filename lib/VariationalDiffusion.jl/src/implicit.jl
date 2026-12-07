@@ -582,7 +582,12 @@ _axpy(a, x::Real, y::Real) = y + a * x
 _zero(x::NamedTuple) = map(_zero, x)
 _zero(x::AbstractArray) = zero(x)
 _zero(x::Real) = zero(x)
-_hasparams(ps) = !(ps isa NamedTuple && isempty(ps))
+# whether a parameter tree has a leaf to differentiate: `NamedTuple()`, `(layer_1 = NamedTuple(),)`
+# (a Lux container of parameter-free layers) and empty arrays have none
+_hasparams(ps) = true
+_hasparams(::Nothing) = false
+_hasparams(ps::Union{NamedTuple,Tuple}) = any(_hasparams, ps)
+_hasparams(a::AbstractArray{<:Number}) = !isempty(a)
 
 """
     implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve()) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)

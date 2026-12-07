@@ -381,7 +381,7 @@ end
 function _default_polarity(f::DiffusionFactor{names}, target::Symbol, inputs) where {names}
     O, U, L = LenticulumCore.Observed(), LenticulumCore.Unobserved(), LenticulumCore.Latent()
     vals = map(names) do n
-        n === target ? U : (_get(inputs, n) === nothing ? L : O)
+        n === target ? U : (_point(_get(inputs, n)) === nothing ? L : O)
     end
     return LenticulumCore.Polarity(NamedTuple{names}(vals))
 end
@@ -443,20 +443,22 @@ Mycelium.uses_cavity(::DiffusionFactor) = true
 The factor's Bethe contribution, evaluated at the prox's own solution — i.e. at the point the
 inversion actually returned, which is the only point where the two summands are comparable.
 
+When all channels carry points, each point is a soft anchor at the default `Unobserved`
+precision. Otherwise, channels with points are hard-clamped. Channels without points are
+`Latent` with zero precision.
+
 This is a denoising surrogate, not a normalised Bethe/game free energy: a continuous Dirac
 posterior has no finite Lebesgue differential entropy, and `score` does not supply it.
 REDDiff samples the score term; fixed-node solvers evaluate a deterministic quadrature.
 The separately typed finite-chain ELBO bound is available through `free_energy_upper_bound`.
 """
 function Mycelium.local_free_energy(f::DiffusionFactor{names}, msgs, ps, st; rng = nothing) where {names}
-    target = first(names)
-    for n in names
-        if _get(msgs, n) === nothing
-            target = n
-            break
-        end
-    end
-    p = _default_polarity(f, target, msgs)
+    has_point = map(n -> _point(_get(msgs, n)) !== nothing, names)
+    O, U, L = LenticulumCore.Observed(), LenticulumCore.Unobserved(), LenticulumCore.Latent()
+    anchored = all(has_point) ? U : O
+    vals = map(present -> present ? anchored : L, has_point)
+    ρ = map(present -> present ? LenticulumCore.default_precision(anchored) : 0.0, has_point)
+    p = LenticulumCore.Polarity(NamedTuple{names}(vals), NamedTuple{names}(ρ))
     x, st = _run_prox(f, p, msgs, LenticulumCore.TrivialBelief(), ps, st; rng)
     x₀ = assemble_state(f, msgs, LenticulumCore.TrivialBelief(), p)
     return LenticulumCore.energy(f, x, p, x₀, ps, st; rng)

@@ -124,14 +124,12 @@ finite precision. RED-Diff's Section 3 derives it; the experiments drop it. Doin
 would need a variance update in the inner loop and is the most valuable missing piece in this
 file.
 
-### 5.3 The free energy is Monte-Carlo noisy and its entropy term is not an entropy
+### 5.3 The free-energy surrogate
 
-`local_free_energy` re-runs the prox and evaluates `(clamp, score)` at the solution. Two
-consequences:
+`local_free_energy` re-runs the prox and evaluates `(clamp, score)` at the solution.
 
-- it is **stochastic** — calling it twice gives different numbers. Every other factor's free
-  energy is a closed form. Anything in `Mycelium` that compares free energies across
-  iterations (a convergence check, a line search) will see noise.
+- With RED-Diff the result is **stochastic**, so comparisons across iterations in
+  `Mycelium` will see noise. The fixed-node solvers evaluate a deterministic quadrature.
 - the `score` summand plays the role of $-H(b_c)$ in the Bethe sum, but it is *not* the
   entropy of $b_c$: $b_c$ is a Dirac and its differential entropy is $-\infty$. The
   substitution follows the vault's first reading of the score-matching term as the entropy,
@@ -216,3 +214,11 @@ which boxed it; JET counted 5, 6 and 10 reports on `blockranges`, `precision_vec
 `assemble_state`. The ranges now come from `cumsum` of the block sizes (`cumsum(())` is `()`, so no
 channel and no target still work), and the three calls are `@test_opt`. Bit for bit the old ranges
 (the session's script and Mistral's probe, [[implicit]] "Boxed variables in the query drivers").
+
+## LP-113 review fix
+
+Default message polarity now treats beliefs without a point as absent. The free-energy
+prox gives every channel a soft anchor when all have points. With incomplete inputs it
+hard-clamps the available points and assigns zero precision to the latent channels, which
+previously could be anchored to zero. `LP-113 VD-H2` checks the swap symmetry and compares
+trivial beliefs with omitted inputs for messages and free energy.

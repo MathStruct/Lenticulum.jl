@@ -248,3 +248,22 @@ the mixture methods already use each column's times. With different row scales, 
 Jacobian need not be symmetric even for an energy. Evidence: `test/lp018.jl`,
 “LP-018.3 energy block Jacobians weight each column”, against explicit quadratic Hessians,
 with cross terms, reference energies and reordered/subset coordinates.
+
+## LP-113 review fixes
+
+The point Jacobian now transfers both the Hessian and its row scales to the host before
+multiplication. Previously a host Hessian reached a device broadcast. `LP-113 VD-H6` checks
+the Jacobian against a quadratic energy with strict JLArrays and scalar indexing disabled.
+
+The denoising gradient now computes its batch factor in the residual's element type, which
+keeps the parameter gradient in Float32 for Float32 data and parameters. `LP-113 VD-H8`
+checks both the type and the values against a quadratic energy.
+
+A parameter-free energy layer now returns its empty parameter cotangent before entering
+AD, avoiding the mixed derivative's attempt to differentiate `nothing`. `LP-113 VD-H9`
+checks the direct VJP and the batch training step.
+
+"Parameter-free" means a tree with no non-empty array or number leaf (`_hasparams` in
+`implicit.jl`), so a Lux container of parameter-free layers, `(layer_1 = NamedTuple(),)`, takes
+the same early return (found by the review of Q32; `LP-113 Q32 review`). Before, only a bare
+`NamedTuple()` did, and the nested tree reached DI and failed as VD-H9 did.

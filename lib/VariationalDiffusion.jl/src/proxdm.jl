@@ -501,9 +501,15 @@ struct ProxDM{P,T<:Real,L<:AbstractLinearSolve,N}
     linsolve::L
     nodes::N
 end
-ProxDM(prox; t = 0.005, λ = 0.01, tol = 1e-9, maxiters::Integer = 500,
-       linsolve::AbstractLinearSolve = DenseSolve(), nodes::Union{Nothing,FieldNodes} = nothing) =
-    ProxDM(prox, float(t), float(λ), float(tol), Int(maxiters), linsolve, nodes)
+function ProxDM(prox; t = nothing, λ = nothing, tol = nothing, maxiters::Integer = 500,
+                linsolve::AbstractLinearSolve = DenseSolve(), nodes::Union{Nothing,FieldNodes} = nothing)
+    T = promote_type(map(x -> x === nothing ? Union{} : typeof(float(x)), (t, λ, tol))...)
+    T === Union{} && (T = Float64)
+    t = T(t === nothing ? 0.005 : t)
+    λ = T(λ === nothing ? 0.01 : λ)
+    tol = T(tol === nothing ? 1e-9 : tol)
+    return ProxDM(prox, t, λ, tol, Int(maxiters), linsolve, nodes)
+end
 
 # MixtureProx is not a Lux layer, but a factor has to set it up: its parameters are the means
 LuxCore.initialparameters(::AbstractRNG, p::MixtureProx) = (μ = copy(p.mixture.μ₀),)

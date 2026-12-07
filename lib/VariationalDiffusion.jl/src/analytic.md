@@ -57,3 +57,16 @@ maximum before summation, and nonfinite weights are refused. Evidence: `test/lp0
 “LP-018.4 generic batched VJP column times” (`epsilon = X .* T`, matrix and scalar times)
 and “LP-018.9 mixture weights avoid finite overflow”. The mixture-specific Jacobian block,
 VJP and JVP already select per-column coordinate times.
+
+## LP-113 review fix
+
+The mixture forward pass used to broadcast observations against component means as if
+the whole batch were one point. It now evaluates each column at its own noise levels and
+adds the corresponding parameter VJPs. `LP-113 VD-H1` compares the batched predictor,
+prior field and denoising gradient with separate column evaluations.
+
+The review of the fix (Gemini Hydrogen) found two gaps, both shown by `LP-113 Q32 review`: a
+time matrix whose width was neither 1 nor the batch size was silently cut to the batch (or
+threw a `BoundsError`); it now throws a `DimensionMismatch`. An empty batch returned the input's
+element type where a full batch returns the type promoted with the means and the time; both now
+agree.
