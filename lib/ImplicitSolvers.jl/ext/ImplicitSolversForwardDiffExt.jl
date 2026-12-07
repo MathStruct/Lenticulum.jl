@@ -9,11 +9,12 @@ ImplicitSolvers.primal(x::Dual) = ImplicitSolvers.primal(value(x))
 
 const DualScalar = Union{Dual,Complex{<:Dual}}
 
-# At Arnoldi breakdown the second entry is an exact zero, including its
-# partials. Differentiating abs(0 + 0im) would contaminate the rotation with NaNs.
+# Form one norm without differentiating either complex magnitude at zero.
 function ImplicitSolvers._gmres_hypot(a::Complex{D}, b::Complex{D}) where {D<:Dual}
-    iszero(b) && return iszero(a) ? zero(real(a)) : abs(a)
-    return hypot(abs(a), abs(b))
+    scale = max(abs(ImplicitSolvers.primal(real(a))), abs(ImplicitSolvers.primal(imag(a))),
+                abs(ImplicitSolvers.primal(real(b))), abs(ImplicitSolvers.primal(imag(b))))
+    iszero(scale) && return zero(real(a))
+    return scale * sqrt(abs2(a / scale) + abs2(b / scale))
 end
 
 _dual_type(::Type{D}) where {D<:Dual} = D

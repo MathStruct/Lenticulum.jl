@@ -91,11 +91,11 @@ _eig_tol(λ) = isempty(λ) ? zero(float(eltype(λ))) : 16 * length(λ) * eps(flo
 
 _tangent(X) = X .- stop_gradient(X)
 
-# The values of X as a matrix of floats. Nested duals (a Hessian) are refused: their values are
-# duals, which the decompositions below take no derivative of.
+# The rank formulas below are first-order only, even though stop_gradient strips every dual layer.
+_has_nested_duals(::Type) = false
 function _values(X)
     X0 = stop_gradient(X)
-    eltype(X0) <: AbstractFloat || throw(ArgumentError(
+    (!_has_nested_duals(eltype(X)) && eltype(X0) <: AbstractFloat) || throw(ArgumentError(
         "extended Gaussians take floats and first-order ForwardDiff duals of floats; got $(eltype(X))"))
     return X0 isa AbstractMatrix ? _matrix(X0) : X0
 end
@@ -280,13 +280,22 @@ value and moves at constant rank (`extended_gaussian.md`, "Derivatives").
 function extended(b::GaussianBelief)
     n = dimension(b)
     T = float(promote_type(eltype(b.η), eltype(b.Λ)))
-    if all(iszero, _values(b.Λ))
+    Λv = _values(b.Λ)
+    if all(iszero, Λv)
+        all(iszero, stop_gradient(b.η)) || throw(_information_outside_range())
         Δ = _tangent(b.Λ)
-        _check_constant_rank(Δ, Δ, 0.0, "a zero precision")
+        scale = zero(eltype(Λv))
+        _check_constant_rank(Δ, Δ, scale, "a zero precision")
+        Δη = _tangent(b.η)
+        _check_constant_rank(Δη, Δη, scale, "information at zero precision")
         return ExtendedGaussian(_zeros_like(b.η, T, n), _zeros_like(b.η, T, n, n), _eye(b.η, T, n))
     end
     return ExtendedGaussian(_flat_split(b.η, b.Λ)...)
 end
+
+_information_outside_range() = ArgumentError(
+    "an improper Gaussian has an information vector outside the range of its precision; it is \
+     not a limit of Gaussians")
 
 # The parts of an improper Gaussian (η, Λ) as an extended Gaussian: the mean Λ⁺η, the covariance
 # Λ⁺ and an orthonormal basis N of null(Λ), with the tolerances and refusals of `extended`. η and
@@ -298,9 +307,7 @@ function _flat_split(η::AbstractVector, Λ::AbstractMatrix)
     # 0), which a component N'η that rounds to 0 reached (P21)
     ηv, Nv = stop_gradient(η), stop_gradient(N)
     Tv = eltype(_values(Λ))
-    norm(Nv' * ηv) <= sqrt(eps(float(Tv))) * norm(ηv) || throw(ArgumentError(
-        "an improper Gaussian has an information vector outside the range of its precision; it is \
-         not a limit of Gaussians"))
+    norm(Nv' * ηv) <= sqrt(eps(float(Tv))) * norm(ηv) || throw(_information_outside_range())
     S = _split_pinv(V, K)
     return (S * η, S, N)
 end

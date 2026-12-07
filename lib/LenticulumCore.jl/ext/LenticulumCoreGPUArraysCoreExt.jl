@@ -32,9 +32,10 @@ function LC.belief_mean(b::LC.GaussianBelief{<:AbstractGPUArray,<:Diagonal{T,<:A
     return b.η ./ b.Λ.diag
 end
 function LC.logpartition(b::LC.GaussianBelief{<:AbstractGPUArray,<:Diagonal{T,<:AbstractGPUArray}}) where {T}
-    LC._improper_check(b, "logpartition")
-    return sum(b.η .* (b.η ./ b.Λ.diag))/2 - sum(log, b.Λ.diag)/2 +
-           T(LC.dimension(b))*log(T(2)*T(π))/2
+    C = LC._improper_check(b, "logpartition")
+    ld = LC._precision_logdet(C)
+    return sum(b.η .* LC._precision_solve(C, b.η)) / 2 - ld / 2 +
+           LC.dimension(b) * LC._log2π(typeof(ld)) / 2
 end
 LC._chol(M::Diagonal{T,<:AbstractGPUArray}, name) where {T} = LC._precision_factor(M)
 LC._device_leaf(x::AbstractGPUArray{<:Number}) = x
@@ -55,6 +56,8 @@ function LC._matrix(x::Symmetric{T,<:AbstractGPUArray}) where {T}
     return ifelse.(triangle.(row, col), A, transpose(A))
 end
 LC._matrix(x::Diagonal{T,<:AbstractGPUArray}) where {T} = LC._eye(x.diag, T, length(x.diag)) .* x.diag
+LC._matrix(::Type{T}, x::Diagonal{S,<:AbstractGPUArray}) where {T,S} = LC._at_eltype(T, LC._matrix(x))
+LC._nearly_symmetric(x::Diagonal{T,<:AbstractGPUArray}) where {T<:Real} = all(isfinite, x.diag)
 LC._matrix(x::LinearAlgebra.Adjoint{T,<:AbstractGPUArray}) where {T} = copy(x)
 LC._matrix(x::LinearAlgebra.Transpose{T,<:AbstractGPUArray}) where {T} = copy(x)
 
@@ -115,12 +118,18 @@ LC._symmetric_cholesky(A::Symmetric{T,<:AbstractGPUArray}; check = true) where {
 LC._symmetric_solve(A::Symmetric{T,<:AbstractGPUArray}, B) where {T} =
     LC._symmetric_cholesky(A) \ B
 
-function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,<:AbstractGPUArray})
+function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,<:Union{AbstractGPUArray,Diagonal{<:Any,<:AbstractGPUArray}}})
     print(io, "GaussianBelief(")
     show(io, b.η)
     print(io, ", ")
-    show(io, b.Λ)
+    _show_precision(io, b.Λ)
     print(io, ", ", b.improper, ")")
+end
+_show_precision(io, A) = show(io, A)
+function _show_precision(io, A::Diagonal)
+    print(io, "Diagonal(")
+    show(io, A.diag)
+    print(io, ")")
 end
 
 # Right-looking Cholesky, one kernel per column (the CUDA extension uses cuSOLVER's potrf for

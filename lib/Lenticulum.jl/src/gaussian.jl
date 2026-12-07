@@ -88,11 +88,10 @@ _as_cov(q::Real, n) = Matrix(float(q) * I, n, n)
 
 function _covariance_at(Q, inputs::Vararg{Any,N}) where {N}   # N forces specialisation (LP-092)
     T = _compute_eltype(float(eltype(Q)), inputs...)
-    V = typeof(LenticulumCore.stop_gradient(zero(T)))
     # A constant covariance must stay constant for a Hessian of an offset.
     # Tagging it with nested duals would send a static flat subspace through
     # the first-order-only moving-subspace rule.
-    typeof(LenticulumCore.stop_gradient(zero(V))) === V || return Q
+    LenticulumCore._has_nested_duals(T) && return Q
     return _on_device(_first_device(inputs), _at_eltype(T, Q))
 end
 _gaussian_covariance(f, ps, inputs...) = _covariance_at(noise_covariance(f, ps), ps, inputs...)
@@ -499,7 +498,8 @@ function _improper_split(b::GaussianBelief)
 end
 function _improper_split_dual(b::GaussianBelief)
     Λv = LenticulumCore.stop_gradient(b.Λ)
-    eltype(Λv) <: AbstractFloat || throw(ArgumentError(
+    # stop_gradient strips every dual layer (LP-113 LC-H2), so nested duals are refused by name
+    (eltype(Λv) <: AbstractFloat && !LenticulumCore._has_nested_duals(eltype(b.Λ))) || throw(ArgumentError(
         "a flat input's precision has a flat-path message for floats and first-order ForwardDiff \
          duals of floats (P25); it has $(eltype(b.Λ))"))
     μ, Σ, N = Λv === b.Λ || all(iszero, b.Λ .- Λv) ? LenticulumCore._flat_split(b.η, Λv) :

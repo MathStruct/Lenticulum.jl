@@ -6,8 +6,9 @@
 > session; the high findings by four Claude Sonnet subagents, each writing a probe per finding against
 > the reviewed commit. Of the critical six, four reproduced and are fixed with regression tests (ML-C2,
 > ML-C3, LT-C2, INF-C1), two did not (ML-C1, LT-C1). Of the 48 high findings of the packages, 30
-> reproduced, 11 in part, 4 did not, 3 were not probed (2 the reviewer retracted); the reproduced ones are grouped into Q29–Q35; Q31 (the Lenticulum findings and ML-H10) is done (2026-12-06, below), the rest open. The medium and low
-> findings are not triaged.
+> reproduced, 11 in part, 4 did not, and 3 were not probed (2 the reviewer retracted). The reproduced
+> findings are grouped into Q29–Q35. Q29, Q30 and Q31 are done.
+> The medium and low findings are not triaged.
 > Related: [[Backlog Q Quality and Engineering]] (Q29–Q35), [[LP-112 Findings of the review of Q10a|LP-112]].
 
 > Sources: Gemini 4 Neon, `../Lenticulum.jl-Review-Gemini-4-Neon-2026-12-04/` (README and documents
@@ -191,6 +192,40 @@ Codex, with probes, and read by the maintainer's session.
 | Codex 5 | SQUAREM scalar-indexes when one graph mixes host and device leaves | right (reproduced); before this change too | `em.md` says so; Q37 |
 
 Not checked: CUDA (JLArrays only); Lenticulum's suite with these changes is in the commit message.
+
+## Q29 · ImplicitSolvers and LenticulumCore (2026-12-06)
+
+The tests in `lib/ImplicitSolvers.jl/test/lp113.jl` and `lib/LenticulumCore.jl/test/lp113.jl`
+reproduced the defects on `874ca676b` before the repairs. The Q29 worktree report
+(`scratch/q29/REPORT.md`) records the test runs and downstream callers.
+
+| ID | Repair | Regression test |
+|---|---|---|
+| IS-H1 | Complex rotations under ForwardDiff use a scaled squared norm. | `LP-113 IS-H1` compares the real and imaginary partials to the dense solve. |
+| IS-H2 | Empty gradients produce empty steps. The stationary PSD model returns zero. An overflowing gradient-to-radius ratio uses a normalised descent direction on the boundary. | `LP-113 IS-H2` checks the radius, model decrease and stationary cases. The earlier uphill-sign claims remain unreproduced. |
+| IS-H3 | Complex dense Cholesky reads the input through a Hermitian wrapper. | `LP-113 IS-H3` compares complex and real solves with the dense reference. |
+| LC-H1 | Zero precision requires zero information. Conversion also rejects an information tangent that leaves this range at first order. | `LP-113 LC-H1` tests both invalid inputs and the flat-belief control. |
+| LC-H2 | ForwardDiff detachment descends into stored belief and energy fields and removes all dual layers. The first-order decompositions check dual nesting explicitly. | `LP-113 LC-H2` checks the leaks and the Gaussian and spectral controls. Lenticulum's I23 circuit Hessian checks the compatibility change in `_covariance_at`. |
+| LC-H3 (1–4) | Identity scalarisation uses a one-entry reduction. Gaussian display and extended covariance construction handle a device diagonal. The diagonal normaliser derives its constant from the floating log determinant. | `LP-113 LC-H3` uses strict JLArrays with scalar indexing disabled. |
+
+Implemented by Codex (gpt-6.2-sol) in `../Lenticulum.jl-codex` from the brief in
+`../Lenticulum.jl-Review-2026-12-06/q29/`; LC-H3 items 5–9 were out of scope.
+
+### Review of Q29
+
+Two reviews of the diff and the requirement, each finding probed by a script before any change
+(`../Lenticulum.jl-Review-2026-12-06/q29/`: GLM's probes in `review-glm/`, the session's in
+`probes-opus/`).
+
+| reviewer | finding | right? | done |
+|---|---|---|---|
+| GLM-5.3 (vibe), 1 | IS-H3: a complex symmetric, non-Hermitian matrix with `spd = true` factorises as the Hermitian reading of one triangle; the report still says `:stalled`, but `x` solves another matrix (the old code refused it with `x = 0`) | yes (probe `p3_is_h3.jl`; the session's `ish3.jl`) | guard restored in `_refactor_cholesky!`; `LP-113 IS-H3` asserts the refusal (failed before) |
+| GLM 2 | `repr` of a host η with a device `Diagonal` Λ still scalar-indexes | yes, but it did before Q29 and is outside LC-H3 item 2 (both on the device) | not fixed; a mixed belief is unusable elsewhere under strict JLArrays |
+| GLM 3 | `_improper_split_dual` (Lenticulum) lost its nested-dual refusal with the full strip: a nested-dual Λ with zero partials takes the value path | yes (`p10_improper_split.jl`) | checks `_has_nested_duals`; `lp113.jl` "Q29 (LC-H2 follow-up)" (failed before) |
+| GLM 4 | LC-H1: a moving η at zero precision is refused by the constant-rank message, not the range error; the note did not say which | yes (documentation only) | `extended_gaussian.md` says which |
+| Gemini Hydrogen (agy, read-only), 1 | GMRES still gives NaN partials through `norm(r)` of a complex dual vector | no: on its input the change gives the dense derivative (zeros); the code before Q29 gave NaN, so IS-H1's fix covers it (`agy1.jl`) | none |
+| agy 2 | trust-region step zero when `hi` overflows with a finite `norm(g)/Δ` | no: `[-1, 0]`, length Δ (`agy2.jl`) | none |
+| agy 3 | `scalarise` on a one-entry device view scalar-indexes | no: returns 3.0 under `allowscalar(false)` (`agy3.jl`) | none |
 
 ## Not done
 

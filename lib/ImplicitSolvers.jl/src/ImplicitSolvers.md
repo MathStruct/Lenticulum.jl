@@ -22,3 +22,6 @@ extends CommonSolve's `init`, `solve!` and `solve` without re-exporting them (C1
 `vault/Design/Solver Caches.md`), and defines `reinit!` for replacing data, also unexported, since
 Mycelium exports its own; so is `DenseSolve`, since VariationalDiffusion exports its own (Q34). The one-shot linear and adjoint entry points create a fresh
 cache. [Linear solver implementation](linsolve.md)
+
+LP-113 removes the unused `ishermitian` import after the dense solver switched to a Hermitian
+wrapper for complex Cholesky. `LP-113 IS-H3` exercises both complex and real factorizations.

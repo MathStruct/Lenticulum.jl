@@ -65,3 +65,13 @@ replaces the callbacks (same type) or the start (same size and element type). Th
 are not cached: measured on VariationalDiffusion's queries, the driver allocates under 0.2 % of a query's
 bytes and the callbacks the rest ([[Solver Caches]], C7, with the numbers). In-place callbacks would be the
 next step, when VariationalDiffusion's callbacks are in place. Tests: `lib/ImplicitSolvers.jl/test/root_caches.jl`, "ColumnRoots".
+
+## Degenerate dense trust-region models (LP-113)
+
+An empty model returns an empty step. A zero gradient with positive semidefinite curvature
+returns zero, matching Steihaug CG. A null-space displacement has zero predicted reduction.
+The caller switches to a residual-improvement test when the predicted reduction is negligible,
+so an arbitrary displacement could be accepted even though the model provides no reason to
+move. Negative curvature still allows a boundary step. When the upper shift bound overflows,
+the solver takes a boundary step in the direction of the negative gradient, scaling before
+normalisation. `LP-113 IS-H2` checks these cases.

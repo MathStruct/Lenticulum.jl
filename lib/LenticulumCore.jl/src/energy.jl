@@ -324,7 +324,7 @@ scalarise(::IdentityScalarisation, e::Real) = e
 function scalarise(::IdentityScalarisation, e::AbstractVector{<:Real})
     length(e) == 1 || throw(ArgumentError(
         "IdentityScalarisation requires a scalar or 1-element vector; got length $(length(e))"))
-    return only(e)
+    return _only_entry(e)
 end
 function scalarise(σ::WeightedSum, e)
     d = _first_device((σ.λ, e))

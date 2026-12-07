@@ -85,3 +85,10 @@ subtree. Same values and types as before: `test/i1.jl` compares `offset_tree` wi
 recursion on random trees and the rule with ForwardDiff, with cotangents that leave fields out,
 zeros and thunks. The graph drivers' ForwardDiff calls take a fixed dual type (`energy.md`, §6).
 The rule is not exercised on device arrays by a test (`view(dθ, r) .+= Δ` is written for them).
+
+## ForwardDiff detachment (LP-113)
+
+`stop_gradient` used to strip just the outer ForwardDiff dual and miss several belief
+containers. It now strips every layer, recurses into complex components and structured arrays,
+and detaches the stored numeric fields of the supported beliefs and graded energies.
+`LP-113 LC-H2` checks the resulting gradients and the existing Gaussian method.

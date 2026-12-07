@@ -275,3 +275,13 @@ flat-direction algebra use the representative’s backend and materialise any co
 there. The host spectral helper decomposes the small value matrix and returns the selected bases
 and eigenvalues or singular values. Products, projections and inverses then use those arrays on
 the device.
+
+## Zero precision and device diagonal covariance (LP-113)
+
+Conversion at zero precision rejects nonzero information with the same error as the singular
+split. A first-order information tangent at zero precision must also vanish for the flat
+belief to remain defined; one that does not is refused by the constant-rank check ("information at
+zero precision: a derivative that changes its rank at first order"), not by the range error. The spectral code checks for nested dual types explicitly because
+`stop_gradient` now removes all dual layers. Device diagonals are checked on their stored
+entries and materialised on the device when projecting onto the complement of the flat
+subspace. These cases are covered by `LP-113 LC-H1`, `LP-113 LC-H2` and `LP-113 LC-H3`.

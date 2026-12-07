@@ -225,4 +225,17 @@ _lp113_polarity(f, target, observed) =
         @test Array(dpn.cluster.transition.b) ≈ hp.cluster.transition.b
         @test Array(dpn.cluster.transition.logw) ≈ hp.cluster.transition.logw
     end
+    @testset "Q29 (LC-H2 follow-up): _improper_split_dual refuses a nested-dual precision" begin
+        # stop_gradient now strips every dual layer, so the float check alone let a nested-dual
+        # precision with zero partials through; P25's flat path is first-order only.
+        D1 = ForwardDiff.Dual{Nothing}
+        nested(x) = ForwardDiff.Dual{Nothing}(D1(x, (0f0,)), (D1(0f0, (0f0,)),))
+        Λ = nested.(Float32[2 0; 0 0])
+        b = GaussianBelief(nested.(Float32[1, 0]), Λ, true)
+        @test_throws ArgumentError Lenticulum._improper_split_dual(b)
+        # first-order duals keep working
+        b1 = GaussianBelief([D1(1f0, (1f0,)), D1(0f0, (0f0,))], D1.(Float32[2 0; 0 0], Ref((0f0,))), true)
+        μ, Σ, N = Lenticulum._improper_split_dual(b1)
+        @test ForwardDiff.value(μ[1]) ≈ 0.5f0
+    end
 end

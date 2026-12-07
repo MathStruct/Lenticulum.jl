@@ -1,12 +1,36 @@
 module LenticulumCoreForwardDiffExt
-using LenticulumCore: LenticulumCore, DiracBelief, GaussianBelief, stop_gradient
+using LenticulumCore: LenticulumCore, AbstractBelief, CategoricalBelief, DiracBelief, ExtendedGaussian,
+    GaussianBelief, GradedEnergy, MixtureBelief, SampleBelief, stop_gradient
 using ForwardDiff: ForwardDiff
-LenticulumCore.stop_gradient(x::ForwardDiff.Dual) = ForwardDiff.value(x)
-LenticulumCore.stop_gradient(x::AbstractArray{<:ForwardDiff.Dual}) = ForwardDiff.value.(x)
+using LinearAlgebra: Diagonal
+
+LenticulumCore.stop_gradient(x::ForwardDiff.Dual) = stop_gradient(ForwardDiff.value(x))
+LenticulumCore.stop_gradient(x::Complex{<:ForwardDiff.Dual}) =
+    complex(stop_gradient(real(x)), stop_gradient(imag(x)))
+function LenticulumCore.stop_gradient(x::AbstractArray{T}) where {T}
+    T <: Union{ForwardDiff.Dual,Complex{<:ForwardDiff.Dual}} && return stop_gradient.(x)
+    if !isconcretetype(T) || T <: Union{AbstractArray,Tuple,NamedTuple,AbstractBelief,GradedEnergy}
+        return map(stop_gradient, x)
+    end
+    return x
+end
+LenticulumCore.stop_gradient(x::Diagonal) = Diagonal(stop_gradient(x.diag))
 LenticulumCore.stop_gradient(x::NamedTuple) = map(stop_gradient, x)
 LenticulumCore.stop_gradient(x::Tuple) = map(stop_gradient, x)
 LenticulumCore.stop_gradient(b::DiracBelief) = DiracBelief(stop_gradient(b.value))
 LenticulumCore.stop_gradient(b::GaussianBelief) = GaussianBelief(stop_gradient(b.η), stop_gradient(b.Λ), b.improper)
+LenticulumCore.stop_gradient(b::CategoricalBelief) =
+    CategoricalBelief(Val(:log), stop_gradient(b.logp), b.labels)
+LenticulumCore.stop_gradient(b::ExtendedGaussian) =
+    ExtendedGaussian(Val(:normalised), stop_gradient(b.μ), stop_gradient(b.Σ), stop_gradient(b.D))
+LenticulumCore.stop_gradient(b::MixtureBelief) =
+    MixtureBelief(Val(:log), stop_gradient(b.components), stop_gradient(b.logw))
+LenticulumCore.stop_gradient(b::SampleBelief) =
+    SampleBelief(stop_gradient(b.samples), stop_gradient(b.weights))
+LenticulumCore.stop_gradient(e::GradedEnergy) = GradedEnergy(stop_gradient(e.parts))
+
+LenticulumCore._has_nested_duals(::Type{<:ForwardDiff.Dual{Tag,<:ForwardDiff.Dual}}) where {Tag} = true
+
 _replace(x::ForwardDiff.Dual{T}, y) where {T} = ForwardDiff.Dual{T}(y, ForwardDiff.partials(x))
 _replace(x::Number, y) = y
 function LenticulumCore.straight_through(f, s, x::ForwardDiff.Dual)

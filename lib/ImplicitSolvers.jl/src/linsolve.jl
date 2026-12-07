@@ -3,8 +3,9 @@ abstract type AbstractLinearSolver end
 """
     DenseSolve(; spd=false)
 
-Solve by LU, or by Cholesky when `spd=true` asserts a symmetric positive definite
-matrix. Factorization uses host arrays. A callable operator is materialized by
+Solve by LU, or by Cholesky when `spd=true` asserts a positive definite matrix
+that is symmetric for real inputs or Hermitian for complex inputs. Factorization
+uses host arrays. A callable operator is materialized by
 applying it to the coordinate basis.
 
 The report's `iterations` is `1` after a successful factorization and `0` when the
@@ -405,11 +406,12 @@ function _prepare_dense!(work, A, alg)
 end
 
 function _refactor_cholesky!(storage, A)
-    symmetric = Symmetric(copyto!(storage, A))
-    # A complex symmetric matrix need not be Hermitian. Keep a host matrix in
-    # the failed factor just as in a successful factor.
-    ishermitian(symmetric) || return Cholesky(storage, 'U', LinearAlgebra.BlasInt(-1))
-    return cholesky!(symmetric; check=false)
+    copyto!(storage, A)
+    eltype(storage) <: Real && return cholesky!(Symmetric(storage); check=false)
+    # A complex symmetric matrix need not be Hermitian (LP-113 IS-H3): refuse it with a failed
+    # factor, as before, instead of solving the Hermitian matrix read from one triangle.
+    LinearAlgebra.ishermitian(storage) || return Cholesky(storage, 'U', LinearAlgebra.BlasInt(-1))
+    return cholesky!(LinearAlgebra.Hermitian(storage); check=false)
 end
 
 function _refactor_lu!(factor, storage, A)

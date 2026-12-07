@@ -723,7 +723,11 @@ specialised for CPU Float32 and Float64, and the default Lux bias initializer re
 Float64 because it runs before data are available.
 A nested-dual offset leaves a fixed covariance in its stored type. This keeps static flat
 subspaces on the existing value path and preserves the circuit Hessian in
-`test/p9_relative_tol.jl`.
+`test/p9_relative_tol.jl`, “I23: iterated inference with dual parameters”. LP-113 checks the
+input type for nested ForwardDiff duals directly. The previous check depended on the one layer
+removed by `stop_gradient`. `_improper_split_dual` depended on it the same way and checks
+`_has_nested_duals` too (GLM's review of Q29: a nested-dual precision with zero partials took the
+value path instead of the P25 refusal); `test/lp113.jl`, "Q29 (LC-H2 follow-up)".
 
 For first-order duals a precision with zero partials still has the promoted type.
 `test/forms_crossing.jl` checks those zero partials and exercises both primal and dual

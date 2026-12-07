@@ -254,3 +254,15 @@ solves. Nested duals repair the inner solution before computing outer correction
 
 MINRES keeps its unpreconditioned recurrence. The root solvers have caches too
 (Q11b, `roots.md`); the column solver keeps its interface.
+
+## Complex solves (LP-113)
+
+ForwardDiff's complex GMRES rotation forms a scaled norm from the squared magnitudes of both
+entries, so an entry with zero primal value cannot introduce a NaN derivative. `LP-113 IS-H1`
+compares the real and imaginary partials against a dense solve. Dense Cholesky uses a Hermitian
+wrapper for complex inputs so the stored triangle is conjugated correctly. A complex matrix that
+is not Hermitian (complex symmetric, say) is still refused with a failed factor, `x = 0` and a
+report that is not `:converged`; without that guard the Hermitian reading of one triangle
+factorises and the solve returns the solution of a matrix the caller never passed (GLM's review
+of Q29). `LP-113 IS-H3` checks complex HPD and real SPD solves against the dense reference, and
+the refusal of `[2 im; im 2]`.

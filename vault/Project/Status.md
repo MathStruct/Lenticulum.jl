@@ -7,17 +7,17 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-06: Q30 done, the Mycelium and MyceliumLearning findings of the Gemini Neon review (LP-113, ML-H1–H9), implemented by Codex and Gemini Hydrogen, reviewed by Sonnet and Codex; Q37 holds the limits left. Earlier the same day: the review triaged in [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], four critical findings fixed, Q31 and Q34 done.
+**Last updated:** 2026-12-07: Q29 done, the ImplicitSolvers and LenticulumCore findings of the Gemini Neon review ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], IS-H1–H3, LC-H1–H3 items 1–4), implemented by Codex, reviewed by GLM-5.3 and Gemini Hydrogen. Before: Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q30a-mycelium` (from `668d3a376`, uncommitted: Q30a, merged by patch into `dev-danielb`; the Q10a tree is archived as a commit on `codex/q10-flooding`). Reset before the next package |
-| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/q30b-learning` (from `668d3a376`, uncommitted: Q30b, merged by patch into `dev-danielb`). Gemini 4 Hydrogen's implementation worktree (`agy`, run from inside it). Reset before the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q29-solvers-core` (uncommitted: Q29 as Codex left it, merged by patch into `dev-danielb` with two review fixes on top; saved as `../Lenticulum.jl-Review-2026-12-06/q29/q29.diff`). Reset before the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q29` (Q29 applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
-| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q10a` (Q10a applied, uncommitted; `scratch/q10a-review/` holds the Sonnet reviewer's probes and env, copied to `../Lenticulum.jl-Review-2026-12-02/q10a/review/`). Older review copies are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q29` (Q29 applied, uncommitted; GLM's probes in `scratch/q29-review/`, copied to `../Lenticulum.jl-Review-2026-12-06/q29/review-glm/`). Older review states are in `git stash` there. Reset before the next review: stash, then `git switch -c mistral/review-<topic> dev-danielb` |
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -131,6 +131,14 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Next
 
+**Next (2026-12-07).** Q29 is done (LP-113 §"Q29"): Codex implemented it in `../Lenticulum.jl-codex`
+(brief, diff and reviews in `../Lenticulum.jl-Review-2026-12-06/q29/`); GLM-5.3 reviewed it with
+probes (4 findings, all right; two fixed here with tests), Gemini Hydrogen read-only (3, none
+reproduced). Next: Q32 (VariationalDiffusion), then Q33, one package per task, Codex implementing,
+GLM and agy reviewing; every helper run gets a row in `~/.claude/model-scorecard.md`. vibe's catalog
+prices every model at 0, so its `cost_usd` and `--max-price` do not work: estimate from `usage`.
+agy in headless `--mode plan` is denied every shell command; give it a read-only brief.
+
 **Next (2026-12-06, later).** Q30 is done (LP-113 §"Q30"): Codex implemented Q30a (Mycelium) and
 Gemini 4 Hydrogen Q30b (MyceliumLearning), each in its own worktree from written briefs
 (`../Lenticulum.jl-Review-2026-12-06/q30/`); reviewed by a fresh Sonnet context and by Codex; the limits the
@@ -138,8 +146,8 @@ review left are Q37 (low). Next: Q29, then Q32 and Q33, one package per task, pr
 `../Lenticulum.jl-Review-2026-12-06/probes/<A,C,D>/` (run against `667211be5`). Q31 and Q34 are done; #27
 and #30 closed as not reproduced; #32–#42, #44 and #45 stay open with Q29, Q32, Q33 and Q35. Gemini
 (`agy`, `gemini-4-hydrogen-high`) may implement too (Daniel, 2026-12-06), told not to use swarms;
-`--mode auto` is not available to this account, and the default mode edits and runs Julia. Mistral and GLM
-(`vibe`) are not to be used for now. Helper worktrees: `../Lenticulum.jl-codex` (`codex/q30a-mycelium`),
+`--mode auto` is not available to this account, and the default mode edits and runs Julia. GLM (`vibe --model glm-5-3`) is
+back in use since 2026-12-06 (later), for reviews and tests; Mistral Large is not free either. Helper worktrees: `../Lenticulum.jl-codex` (`codex/q30a-mycelium`),
 `../Lenticulum.jl-gemini` (`gemini/q30b-learning`), both uncommitted and merged by patch into
 `dev-danielb`: reset them before the next package (`git checkout -- . && git clean -fd lib` there, then
 `git switch -c <agent>/<topic> dev-danielb`).

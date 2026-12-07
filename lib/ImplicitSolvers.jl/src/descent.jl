@@ -321,17 +321,25 @@ _host_hessian(H::AbstractMatrix) = Symmetric(_host_array(H))
 # Moré–Sorensen optimality conditions in an eigenbasis. In the hard case,
 # augment the shifted solution along a lowest eigenvector.
 function _exact_tr_step(g, H, Δ)
+    isempty(g) && return zero(g)
     E = eigen(H)
     λs, V = E.values, E.vectors
     gt = V' * g
     pof(λ) = -(V * (gt ./ (λs .+ λ)))
     λmin = first(λs)
+    λmin >= 0 && all(iszero, g) && return zero(g)
     if λmin > 0
         p = pof(zero(λmin))
         norm(p) ≤ Δ && return p
     end
     lo = max(zero(λmin), -λmin)
-    hi = lo + norm(g) / Δ + abs(lo) + one(λmin)
+    gradient_shift = norm(g) / Δ
+    if isinf(gradient_shift) && all(isfinite, g) && !all(iszero, g)
+        # The gradient term of the shift overflows. Normalise before applying the radius.
+        direction = g ./ maximum(abs, g)
+        return (-Δ / norm(direction)) .* direction
+    end
+    hi = lo + gradient_shift + abs(lo) + one(λmin)
     while norm(pof(hi)) > Δ
         hi *= 2
     end

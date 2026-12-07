@@ -198,3 +198,11 @@ first-order ForwardDiff duals. Numerical zero buffers retain the input's array f
 there is an anchor. The dense symmetry validation still accumulates its maxima in Float64
 to keep the original acceptance test, including at the subnormal limit. The no-input
 `uninformative(n)` convenience method still defaults to Float64.
+
+## Device diagonal Gaussian display and normaliser (LP-113)
+
+Device-backed diagonal precisions display their stored diagonal vector. This avoids
+scalar indexing from the CPU display path while retaining the diagonal representation.
+The device normaliser uses the floating-point log determinant's type for the log of
+2π, as the CPU path does. `LP-113 LC-H3` covers display, integer diagonal input and
+Float32 output.

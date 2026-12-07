@@ -169,3 +169,10 @@ numeric type. An entirely untyped mixture retains the Float64 default for its we
 Categorical log probabilities and mixture log weights accept abstract vector storage. Adapt
 traverses component beliefs and leaves labels on the host. Sample arrays and optional weights
 move with their belief, including the individual vectors in a host collection of sample points.
+
+## Detaching belief values (LP-113)
+
+The ForwardDiff extension detaches categorical log probabilities, mixture components and
+log weights, and sample values and weights. It preserves categorical labels and passes
+the stored log probabilities and weights directly to the trusted constructors.
+`LP-113 LC-H2` checks that the detached values give zero gradients.

@@ -1,7 +1,7 @@
 module ImplicitSolvers
 
 using LinearAlgebra: LinearAlgebra, Cholesky, LU, Symmetric, UniformScaling, UpperTriangular, cholesky!, dot,
-    eigen, ishermitian, issuccess, ldiv!, lu!, mul!, norm
+    eigen, issuccess, ldiv!, lu!, mul!, norm
 import CommonSolve: init, solve!, solve
 
 export Tolerance, primal, SolverReport
