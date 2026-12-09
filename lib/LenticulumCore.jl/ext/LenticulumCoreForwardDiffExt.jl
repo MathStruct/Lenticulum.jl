@@ -33,22 +33,24 @@ LenticulumCore._has_nested_duals(::Type{<:ForwardDiff.Dual{Tag,<:ForwardDiff.Dua
 
 _replace(x::ForwardDiff.Dual{T}, y) where {T} = ForwardDiff.Dual{T}(y, ForwardDiff.partials(x))
 _replace(x::Number, y) = y
+# Broadcast the replacement so a scalar input with an array output works too (LC-L1).
 function LenticulumCore.straight_through(f, s, x::ForwardDiff.Dual)
-    return _replace(s(x), f(ForwardDiff.value(x)))
+    return _replace.(s(x), f(ForwardDiff.value(x)))
 end
 function LenticulumCore.straight_through(f, s, x::AbstractArray{<:ForwardDiff.Dual})
     return _replace.(s(x), f(ForwardDiff.value.(x)))
 end
 
 # A tangent that changes a rank to first order (X = LᵀΔR ≠ 0, L and R the null spaces at the value)
-# has no derivative in the extended Gaussian's decompositions (`extended_gaussian.jl`, P4). `scale`
-# is the size of the nonzero spectrum; the tolerance is relative to it and to the tangent.
+# has no derivative in the extended Gaussian's decompositions (`extended_gaussian.jl`, P4). The
+# tolerance is relative to the tangent's own size and the element type's precision: a large primal
+# spectrum must not widen it, or a genuine rank change at a large scale would pass (LC-M1).
 function LenticulumCore._check_constant_rank(X::AbstractArray{ForwardDiff.Dual{Tg,V,P}}, Δ, scale, what) where {Tg,V,P}
     isempty(X) && return nothing
     for k in 1:P
         Xk = map(x -> ForwardDiff.partials(x, k), X)
         Dk = map(x -> ForwardDiff.partials(x, k), Δ)
-        tol = sqrt(eps(float(V))) * max(maximum(abs, Dk; init = zero(V)), scale)
+        tol = sqrt(eps(float(V))) * maximum(abs, Dk; init = zero(V))
         maximum(abs, Xk; init = zero(V)) <= tol || throw(ArgumentError(
             "$what: a derivative that changes its rank at first order has no derivative there \
              (the value jumps; extended_gaussian.md, \"Derivatives\")"))

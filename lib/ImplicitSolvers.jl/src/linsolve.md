@@ -38,7 +38,9 @@ images are copied to the host. The returned solution follows the right-hand
 side's backend. Cholesky takes positive definiteness and symmetry as a caller
 assertion. Dense solves reject preconditioners and use host direct factorization.
 A dense report has `iterations = 1` after a successful factorization and `0` when the matrix
-has nonfinite entries or the factorization fails; MyceliumLearning's graph adjoint tells a singular
+has nonfinite entries or the factorization fails; the zero vector is then returned — also in
+place of a supplied warm start — and the report's residual is measured against it (LP-114
+IS-L1; before, the failed branch kept the start). MyceliumLearning's graph adjoint tells a singular
 $I - D^\top$ from an unmet tolerance by it (LP-081).
 
 Complex GMRES uses the conjugating inner product and unitary Givens rotations.
@@ -216,7 +218,13 @@ The standalone matrix took 5m13s before the split. KrylovJL and the column drive
 `init(LinearSystem(A, b), alg)` fixes the vector backend and working type and
 reserves solver storage. Matrix systems promote the matrix element type with the
 floating-point right-hand-side type. Callable systems default to the latter.
-The `eltype` keyword sets the working type explicitly. `solve!(cache)` returns the cache's solution vector and a
+Explicit preconditioners contribute their element types to the same promotion —
+a matrix, `UniformScaling` or `Ldiv` factorisation carrying a dual widens the
+arithmetic so its products run (LP-114 IS-M1; the house GMRES then reports the
+solution's derivative, which a preconditioner cannot change, to roundoff —
+`krylovjl.jl` records the case that used to throw). Callable and in-place
+preconditioners have no declared element type and are discovered by the
+ForwardDiff extension. The `eltype` keyword sets the working type explicitly. `solve!(cache)` returns the cache's solution vector and a
 value report. Each call overwrites that same vector and starts from zero or the
 configured `u0`. Copy the vector to keep a solution. `reinit!` accepts new data
 with the same dimensions and element types. Replacing an operator requires the

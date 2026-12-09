@@ -89,6 +89,9 @@ with a precision ``\\rho`` per channel.
 Because the assignment is a `NamedTuple`, the channel names live in the *type*, so an
 assembled lens specialises at compile time rather than dispatching through a `Dict`.
 
+Construction validates that every assignment value is a polarity and every precision
+is a real number (what [`default_precision`](@ref) produces).
+
 ```julia
 Polarity(; x = Observed(), y = Unobserved())
 ```
@@ -96,9 +99,21 @@ Polarity(; x = Observed(), y = Unobserved())
 struct Polarity{names,T<:Tuple,R<:Tuple}
     assignment::NamedTuple{names,T}
     precisions::NamedTuple{names,R}
+    # The shared construction boundary: every assignment value is a polarity, every
+    # precision a real number (what `default_precision` produces), so a named tuple of
+    # unrelated values cannot be stored (LC-L4).
+    function Polarity(assignment::NamedTuple{names,T}, precisions::NamedTuple{names,R}) where {names,T<:Tuple,R<:Tuple}
+        all(a -> a isa AbstractChannelPolarity, values(assignment)) || throw(ArgumentError(
+            "Polarity assignments must be AbstractChannelPolarity values (Observed, Unobserved, Latent); got $(values(assignment))"))
+        all(p -> p isa Real, values(precisions)) || throw(ArgumentError(
+            "Polarity precisions must be real numbers, as default_precision produces; got $(values(precisions))"))
+        return new{names,T,R}(assignment, precisions)
+    end
 end
 
 function Polarity(assignment::NamedTuple{names}) where {names}
+    all(a -> a isa AbstractChannelPolarity, values(assignment)) || throw(ArgumentError(
+        "Polarity assignments must be AbstractChannelPolarity values (Observed, Unobserved, Latent); got $(values(assignment))"))
     return Polarity(assignment, NamedTuple{names}(map(default_precision, values(assignment))))
 end
 Polarity(; kwargs...) = Polarity(NamedTuple(kwargs))

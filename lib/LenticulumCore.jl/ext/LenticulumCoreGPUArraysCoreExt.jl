@@ -212,7 +212,10 @@ LC._triangular_inverse(C::DeviceCholesky) =
     LC._device_triangular_solve(C.L, LC._eye(C.L, eltype(C), size(C, 1)), false)
 LC._symmetric_inv(A::Diagonal{T,<:AbstractGPUArray}) where {T} = LC._matrix(Diagonal(inv.(A.diag)))
 LC._symmetric_inv(A::AbstractGPUArray{T,2}) where {T} = inv(LC._symmetric_cholesky(A))
-LC._dense_inv(A::AbstractGPUArray{T,2}) where {T} = LC._symmetric_inv(A)
+# The general dense inverse is general (LU), as on the CPU: Cholesky would read one triangle
+# and silently drop the other of a nonsymmetric matrix (LC-M5). Like the spectral decisions,
+# it takes an explicit host round trip.
+LC._dense_inv(A::AbstractGPUArray{T,2}) where {T} = LC._on_device(A, inv(_host_matrix(A)))
 LC._symmetric_solve(A::AbstractGPUArray{T,2}, B) where {T} =
     LC._symmetric_cholesky(A) \ B
 LC._symmetric_logdet(A::AbstractGPUArray{T,2}) where {T} =
@@ -222,9 +225,11 @@ LC._rebuild(θ::AbstractGPUArray, o::Int, x::Number) = throw(ArgumentError(
     "Device parameter vectors require array leaves; use a one-element device array for scalar parameters"))
 
 # Empty tuple branches otherwise contribute host Float64[] vectors to vcat,
-# selecting host concatenation and scalar-indexing the active device leaves.
+# selecting host concatenation and scalar-indexing the active device leaves. Every part is
+# moved onto the leaf's device first, in leaf order, so a host leaf before a device leaf
+# concatenates on the device too (LC-L2).
 function LC._flatten_active_tree(leaf::AnyGPUArray, x)
-    parts = filter(!isempty, map(LC._flatten_active, values(x)))
+    parts = filter(!isempty, map(y -> LC._on_device(leaf, LC._flatten_active(y)), values(x)))
     return isempty(parts) ? vec(copy(leaf)) : reduce(vcat, parts)
 end
 

@@ -464,8 +464,8 @@ end # module SplitReviewProbes
     @test_throws ArgumentError SplitFactor(:z, (x = [true],))
     @test_throws ArgumentError SplitFactor(:z, (x = [1],); dim = true)
     @test_throws ArgumentError SplitFactor(:z, (x = [big(typemax(Int)) + 1],); dim = 2)
-    p = LenticulumCore.Polarity((z = Unobserved(), x = nothing), (z = 1.0, x = 1.0))
-    @test !LenticulumCore.supports_polarity(SplitFactor(:z, (x = [1],)), p)
+    # A polarity with a role other than the three cannot be built since LP-114 LC-L4.
+    @test_throws ArgumentError LenticulumCore.Polarity((z = Unobserved(), x = nothing), (z = 1.0, x = 1.0))
 
     # F8: a prior on the line z = (T, T), x = z[1] clamped at 0: −log Z = −log N(0; 0, 1). The term
     # −H(q) gave log √2 more; the relation's term (HardConstraintFactor's) has the Jacobian

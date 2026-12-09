@@ -168,6 +168,22 @@ _working_type(A, b) = float(eltype(b))
 _working_type(A::AbstractMatrix, b) = promote_type(eltype(A), float(eltype(b)))
 _working_type(A::FixedPointOperator, b) = _working_type(A.vjp, b)
 
+# The element types of explicit preconditioners widen the working type: a dual carried by a
+# preconditioner alone still flows through the products (IS-M1). Callable and in-place
+# preconditioners have no declared element type and are discovered by the AD extension.
+_preconditioner_eltype(::Nothing) = nothing
+_preconditioner_eltype(P::AbstractMatrix) = eltype(P)
+_preconditioner_eltype(P::UniformScaling) = typeof(P.λ)
+_preconditioner_eltype(P::Ldiv) = _preconditioner_eltype(P.P)
+_preconditioner_eltype(P::LinearAlgebra.Factorization) = eltype(P)
+_preconditioner_eltype(P) = nothing
+# Without a loop over `(left, right)`: their eltypes differ in type, and a loop dispatches at
+# run time (VariationalDiffusion's JET budget for `implicit_infer` caught it).
+_widen(T, ::Nothing) = T
+_widen(T, S::Type) = promote_type(T, S)
+_working_type(A, b, left, right) =
+    _widen(_widen(_working_type(A, b), _preconditioner_eltype(left)), _preconditioner_eltype(right))
+
 struct LinearOptions{G,L,R,T}
     alg::G
     left::L
@@ -220,7 +236,7 @@ a wider type than the default working type.
 """
 function init(problem::LinearSystem, alg::AbstractLinearSolver;
         tol::Tolerance=Tolerance(), maxiters::Int=_maxiters(alg),
-        left=nothing, right=nothing, u0=nothing, eltype::Type=_working_type(problem.A, problem.b))
+        left=nothing, right=nothing, u0=nothing, eltype::Type=_working_type(problem.A, problem.b, left, right))
     A, b = problem.A, problem.b
     _check_preconditioners(alg, left, right)
     maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative"))
@@ -316,7 +332,7 @@ function linsolve(A, b::AbstractVector, alg::AbstractLinearSolver;
     return solve(LinearSystem(A, b), alg; left, right, u0, eltype=T, kw...)
 end
 
-_legacy_setup(A, b, alg, left, right, u0) = A, _working_type(A, b)
+_legacy_setup(A, b, alg, left, right, u0) = A, _working_type(A, b, left, right)
 
 # Implemented by the AD extension for its dual working types.
 function _strip_dual_level end
@@ -448,6 +464,7 @@ function _solve!(work::DenseWorkspace, cache)
     isfinite(scale) || return x, _report(:nonfinite, 0, scale, 0)
     nfe = work.pending_nfe
     work.pending_nfe = 0
+    work.finite || fill!(x, zero(eltype(x)))   # a nonfinite matrix has no solution (IS-L1)
     if cache.has_start || iszero(cache.opts.maxiters)
         residual = _residual!(work.r, work.ax, A, x, b)
         nfe += 1
@@ -460,6 +477,8 @@ function _solve!(work::DenseWorkspace, cache)
     if successful
         copyto!(work.host_b, b)
         _dense_solution!(x, work, factor)
+    else
+        fill!(x, zero(eltype(x)))   # the documented failure vector (IS-L1)
     end
     residual = _residual!(work.r, work.ax, A, x, b)
     status = !work.finite ? :nonfinite : _status(residual, scale, tol)

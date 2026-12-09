@@ -83,9 +83,10 @@ mutable struct LimitedBroydenState{S,XR,X}
     right::X
 end
 
-# The start and a step-zero result stay in `float(eltype(u0))`, and the residuals in the type
-# `F` returns, as in the out-of-place code before the cache: the first step adds to the start in
-# its own type, and the stopping bound is taken in the residual's precision.
+# The start and a step-zero result stay in `float(eltype(u0))`, or in the requested element
+# type when `eltype` is supplied, and the residuals in the type `F` returns, as in the
+# out-of-place code before the cache: the first step adds to the start in its own type, and
+# the stopping bound is taken in the residual's precision.
 """
     RootCache
 
@@ -121,7 +122,9 @@ evaluation is the first `solve!`'s initial one. With an [`InPlace`](@ref) residu
 default to `float(eltype(u0))`; `eltype` sets both. An out-of-place `F` is passed a copy
 of the iterate, so it may keep its argument, and its result is copied into the cache;
 a later result of a wider type throws an `ArgumentError` naming `eltype`. An `InPlace`
-residual must not keep its arguments, which are the cache's buffers. The solver's
+residual must not keep its arguments, which are the cache's buffers. With an explicit
+`eltype` the start and every buffer are allocated in that type, so an `InPlace` residual
+sees its output buffer and its iterates in it. The solver's
 coefficients (`damping`, `init_scale`) are checked here, even if no step is taken.
 """
 function init(problem::RootEquation, alg::AbstractRootSolver;
@@ -140,7 +143,9 @@ function init(problem::RootEquation, alg::AbstractRootSolver;
         TR = Base.eltype(r0)
         T = promote_type(Base.eltype(uf), TR)
     end
-    start = copyto!(similar(u0, float(Base.eltype(u0)), n), u0)
+    # The start keeps `float(eltype(u0))` unless an element type was requested: an InPlace
+    # residual's first callback then sees its buffers in that type (IS-M4).
+    start = copyto!(similar(u0, eltype === nothing ? float(Base.eltype(u0)) : T, n), u0)
     u = similar(u0, T, n)
     r = similar(u0, TR, n)
     r0 === nothing || _copy_product!(r, r0)
@@ -195,7 +200,8 @@ _root_residual!(y, F, u) = _copy_product!(y, F(copy(u)))
 Return `(u, report)`. `u` is one of the cache's buffers, and the next `solve!`
 overwrites it: copy it to keep this solution. Each solve starts from the cache's
 `u0`. The report counts the initial evaluation and one per completed step. A solve
-that takes no step returns `u` in the start's type, `float(eltype(u0))`.
+that takes no step returns `u` in the start's type: `float(eltype(u0))`, or the
+element type requested at `init` when one was supplied.
 """
 function solve!(cache::RootCache)
     start, maxiters = cache.start, cache.maxiters

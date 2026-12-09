@@ -17,7 +17,9 @@ _eltype(x::Number) = typeof(x)
 # (a loop under `@nospecialize` broke ImplicitLayers' Enzyme tests, I1).
 _eltype(x::Union{NamedTuple,Tuple}) = isempty(x) ? Union{} : promote_type(map(_eltype, values(x))...)
 
-# the vector lives where the parameters do (a GPU array for parameters on a GPU)
+# the vector lives where the parameters do (a GPU array for parameters on a GPU); a mixed
+# tree with any device leaf lives on the first device leaf's device, whatever the leaf
+# order, with host leaves copied there in leaf order (LC-L2)
 _firstleaf(x::AbstractArray{<:Number}) = x
 _firstleaf(x::Number) = nothing
 function _firstleaf(x::Union{NamedTuple,Tuple})
@@ -28,10 +30,16 @@ function _firstleaf(x::Union{NamedTuple,Tuple})
     return nothing
 end
 
+# The first device leaf if there is one, else the first leaf (host).
+function _placement_leaf(ps)
+    leaf = _device_leaf(ps)
+    return leaf === nothing ? _firstleaf(ps) : leaf
+end
+
 function _flatten(ps)
     leaf_type, n = _eltype(ps), _flatlen(ps)
     T = leaf_type === Union{} ? Float64 : leaf_type
-    leaf = _firstleaf(ps)
+    leaf = _placement_leaf(ps)
     v = leaf === nothing ? Vector{T}(undef, n) : similar(leaf, T, n)
     _flatfill!(v, 1, ps)
     return v
@@ -104,7 +112,7 @@ _unflatten_erased(θ, offs::_Erased, like::_Erased) = _Erased(_unflatten(θ, off
 _flatten_active(x::AbstractArray{<:Number}) = vec(copy(x))
 _flatten_active(x::Number) = [x]
 function _flatten_active(x::Union{NamedTuple,Tuple})
-    return _flatten_active_tree(_firstleaf(x), x)
+    return _flatten_active_tree(_placement_leaf(x), x)
 end
 function _flatten_active_tree(leaf, x)
     parts = filter(!isempty, map(_flatten_active, values(x)))

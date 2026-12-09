@@ -84,7 +84,7 @@ function ChainRulesCore.rrule(::typeof(LenticulumCore._unflatten_erased), θ, of
     function unflatten_erased_pullback(Δ)
         Δ = unthunk(Δ)
         Δ isa AbstractZero && return NoTangent(), ZeroTangent(), NoTangent(), NoTangent()
-        d = _erased_cotangent(Δ)
+        d = _erased_cotangent(Δ, like)
         return NoTangent(), back(d)[2], NoTangent(), NoTangent()
     end
     return LenticulumCore._Erased(y), LenticulumCore._ErasedPullback(unflatten_erased_pullback)
@@ -93,16 +93,26 @@ end
     return ChainRulesCore.rrule(LenticulumCore._unflatten, θ, offs, like)
 end
 # The cotangent of a box: `Tangent{_Erased}`, a `NamedTuple` `(tree = Δ,)`, or the tree's own
-# cotangent when the caller handed it over directly.
-function _erased_cotangent(@nospecialize(Δ))
+# cotangent when the caller handed it over directly. A direct cotangent of a primal that is
+# itself a one-field NamedTuple named `tree` has the same shape as the box: unwrap only
+# when the primal is not of that shape, or when the cotangent nests one `tree` level deeper
+# than the primal (LC-L3).
+function _erased_cotangent(@nospecialize(Δ), @nospecialize(like))
     Δ = unthunk(Δ)
     Δ isa AbstractZero && return Δ
     Δ isa Tangent && (Δ = ChainRulesCore.backing(Δ))
+    primal = like isa LenticulumCore._Erased ? like.tree : like
     if Δ isa NamedTuple && length(Δ) == 1 && haskey(Δ, :tree)
-        return unthunk(Δ.tree)
+        (!_is_tree_field(primal) || _tree_levels(Δ) > _tree_levels(primal)) && return unthunk(Δ.tree)
     end
     return Δ
 end
+_is_tree_field(@nospecialize(x)) = x isa NamedTuple && length(x) == 1 && haskey(x, :tree)
+function _tree_levels(@nospecialize(x))
+    x = _tree_backing(unthunk(x))
+    return _is_tree_field(x) ? 1 + _tree_levels(x.tree) : 0
+end
+_tree_backing(@nospecialize(x)) = x isa Tangent ? ChainRulesCore.backing(x) : x
 # `@nospecialize`: the walks are compiled once, not per tree type.
 function _cotangent_type(T, @nospecialize(o), @nospecialize(Δ))
     Δ = unthunk(Δ)

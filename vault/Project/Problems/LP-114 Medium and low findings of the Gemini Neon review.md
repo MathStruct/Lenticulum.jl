@@ -349,6 +349,65 @@ Codex (`gpt-6.2-sol`, high effort) reviewed the change read-only with probes
 | 7 | a rank-deficient linear block message is an improper `GaussianBelief` where `factor_message` gives an `ExtendedGaussian` | right (session reran the probe), before Q39 too; LT-H9's block counterpart | Q47 |
 | 8 | the test missed the mixture kernel and compared means only | right (by reading) | mixture block, covariances and the frozen `Σ` added |
 
+## Q40 (2026-12-09): ImplicitSolvers and LenticulumCore
+
+GLM-5.3 (`vibe`, from a written brief, `../Lenticulum.jl-Review-2026-12-06/q40/brief.md`) implemented the
+fixes in `../Lenticulum.jl-mistral` (branch `mistral/q40`); Codex's five-hour window was used up. It stopped
+at its 200-turn limit with every fix and test written but without its report (vibe refuses writes outside its
+working directory). The session read the diff, made two changes (below), and checked the tests itself: run
+against the old source, `lib/ImplicitSolvers.jl/test/lp114.jl` gave 18 failures and 2 errors and
+`lib/LenticulumCore.jl/test/lp114.jl` 13 failures and 74 errors; every testset had at least one; all pass after.
+
+| finding | done | test (`test/lp114.jl`) |
+|---|---|---|
+| IS-M2 radius | an explicit `radius` must be finite and positive | "IS-M2 radius validation" |
+| IS-M2 step, merit | a nonfinite step, prediction or trial merit rejects the trial and shrinks the *previous* radius; such a column ends `:nonfinite` | "nonfinite merit", "nonfinite steps report :nonfinite" |
+| IS-M2 CG | Steihaug CG stops at a nonfinite curvature: the truncated step if one iteration completed, else a NaN step the driver rejects | "nonfinite curvature" |
+| IS-M2 norms | trial norms through `_column_norms`, so `residual_norms` is honoured | "trial column norms" |
+| IS-M3 | an inner failure of the nested-dual refinement propagates although `nfe` did not grow | "IS-M3 nested-dual nonfinite report" |
+| IS-M4 | with an explicit `eltype`, the start and buffers take it | "IS-M4 …" |
+| IS-M1 | explicit preconditioners (matrix, `UniformScaling`, `Ldiv`, factorisation) widen the working type; `krylovjl.jl`'s `@test_broken` (LP-087) is now a test | "IS-M1 …", `krylovjl.jl` |
+| IS-L1 | a failed dense factorisation returns zeros, the residual measured against them | "IS-L1 …" |
+| IS-L2 | `fd_jacobian` refuses complex input (`ArgumentError`) | "IS-L2 …" |
+| IS-L3 | stable root for the boundary intersection; random cases against BigFloat | "IS-L3 boundary intersection" |
+| IS-L4 residual guard | a nonfinite last Krylov history entry falls back to the recomputed residual | **untested** (no input found that gives a nonfinite history with a finite true residual) |
+| LC-M1 | the constant-rank tolerance is $\sqrt\epsilon\,\lVert\Delta_k\rVert_\infty$, no longer scaled by the spectrum | "LC-M1 …" |
+| LC-M2 | complex (Hermitian), `Rational` and dual metrics are checked (duals on primal values); PSD tolerance $-n\,\epsilon(T)\max\lvert\lambda\rvert$; other element types refused | "LC-M2 …" |
+| LC-M5 | the device `_dense_inv` is a host `inv` round trip, not Cholesky | "LC-M5 …" |
+| LC-L1 | the straight-through replacement broadcasts for a scalar input | "LC-L1 …" |
+| LC-L2 | both flattens go to the first device leaf's device whatever the leaf order | "LC-L2 …" (two) |
+| LC-L3 | a `(tree = Δ,)` cotangent is unwrapped by comparing its `tree` nesting with the primal's | "LC-L3 …" (two) |
+| LC-L4 Jacobian | a scalar input is perturbed as a scalar | "LC-L4 scalar central-difference Jacobian" |
+| LC-L4 composed | `free_energy_gradient` of a `ComposedFactor` checks both members with their state parts; the composite's own rule runs only from a graph gradient (the three-argument `_check_factor_ad`) | "LC-L4 composed gradient checks its members" |
+| LC-L4 polarity | `Polarity`'s constructors refuse non-polarity assignments and non-real precisions | "LC-L4 polarity value validation" |
+
+The session's changes to GLM's diff: LC-M1's tolerance had a floor of 1 (`max(‖Δ‖, 1)`), which makes it depend
+on units: removed. `_to_boundary` divided 0/0 for a point on the boundary with a tangent direction: guarded.
+
+The full gate found two defects of GLM's diff that its tests missed. The composed gradient ran the composite's
+own rule, which refuses a score coupling *inside a graph gradient* and names `free_energy_gradient` as the entry
+point to use: Lenticulum's LP-011 test (`gradient_couplings.jl`) threw. And `_working_type(A, b, left, right)`
+looped over the two preconditioners. VariationalDiffusion's JET budget for `implicit_infer` with a Krylov model
+rose from 21 to 28 (Float64) and 29 to 35 (Float32); unrolling that loop changed nothing: the reports were the new
+checks in `_trust_columns!`, which run on a step inferred abstractly. A function barrier (`_judge_trial!`, the
+per-column judgement) brought them to 12 and 13 on Julia 1.13.1, now the budget (`test/jet.jl`; not counted on
+1.12). And `lib/Lenticulum.jl/test/split.jl` built a `Polarity` with `nothing` as a role to test
+`supports_polarity`; LC-L4 refuses it at construction, so that test now expects the `ArgumentError`. The suites
+are the tests of these three.
+
+Gemini 4 Hydrogen (`agy`, read-only, `REVIEW-from-gemini.md` in the folder above; its first run gave no
+answer because headless plan mode refuses shell commands, so the second had the diff in its prompt) reported six:
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | a NaN step gives a NaN trial residual, so the column ends `:maxiters`/`:stalled`, not `:nonfinite` | right (test) | the nonfinite-residual branch marks a nonfinite step; test |
+| 2 | a scalar leaf in a device tree gives a host part to `vcat` in `_flatten_active` | right (test; older than Q40) | flatten each part, then move it; test |
+| 3a | CG failing after its first iteration returns a finite step the driver may accept | not a defect: a truncated Steihaug step with a finite model is a valid trial | — |
+| 3b | CG failing at its first iteration returns the zero step, which stalls as `:stalled` | right (test) | a NaN step is returned instead; test |
+| 4 | a thunk inside the box stops the `tree` level count | right (test) | `unthunk` in the count; test |
+| 5 | `SquaredNorm(Symmetric(JLArray{Dual}))` scalar-indexes in `stop_gradient` | not reproduced: the test passed before the fix, under `allowscalar(false)` | code unchanged; the test kept as coverage |
+| 6 | the second assertion of "trial column norms" passed before the fix | right (by reading) | removed; the first assertion is the test |
+
 ## Not done
 
 The fixes (Q39–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,

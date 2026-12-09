@@ -35,6 +35,8 @@ end
 function TrustRegion(; radius=nothing, cg_maxiters=200, cg_rtol=1e-8, precision=nothing)
     precision === nothing || (isfinite(precision) && precision > 0) ||
         throw(ArgumentError("precision must be finite and positive"))
+    radius === nothing || (isfinite(primal(radius)) && primal(radius) > 0) ||
+        throw(ArgumentError("radius must be finite and positive"))
     cg_maxiters >= 0 || throw(ArgumentError("cg_maxiters must be nonnegative"))
     return TrustRegion(radius, Int(cg_maxiters), cg_rtol, precision)
 end
@@ -67,7 +69,12 @@ By default each direction and prediction retains its computed precision.
 State, residuals and steps use the input array backend. Callback
 collections of functions or models are host collections, as are the reports.
 A trust-region radius below the arithmetic floor reports `:stalled` when the
-root tolerance is unmet, including at a non-root Gauss–Newton minimum.
+root tolerance is unmet, including at a non-root Gauss–Newton minimum. A trial
+point whose residual is not finite counts as ratio 0 and rejects the step (LP-085).
+A step, predicted decrease or trial merit that is not finite at a finite trial
+residual also rejects the trial, shrinking the radius so the next trial differs;
+a column that cannot leave such trials reports `:nonfinite` when its radius
+reaches the floor or its iterations run out.
 `nfe` counts all residual evaluations, including trials, for each column.
 """
 function solve_columns(problem, U0::AbstractMatrix, alg::Union{NewtonDescent,TrustRegion};
@@ -151,11 +158,11 @@ function _column_residual(eval, U, cols, nfe)
     return R
 end
 
-function _column_status(nr, scale, tol, last, stalled=false)
+function _column_status(nr, scale, tol, last, stalled=false, nonfinite=false)
     reason = _status(nr, scale, tol)
     reason !== :continue && return reason
-    last && return :maxiters
-    return stalled ? :stalled : :continue
+    (last || stalled) && return nonfinite ? :nonfinite : (last ? :maxiters : :stalled)
+    return :continue
 end
 
 function _record_columns!(reports, flags, cols, reasons, stable, nr, it, nfe)
@@ -230,6 +237,7 @@ function _solve_columns!(U, reports, flags, problem, alg::TrustRegion, tol, maxi
     T = _primal_type(eltype(U))
     radius = T(alg.radius === nothing ? 0.1 * sqrt(max(size(U, 1), 1)) : primal(alg.radius))
     Δ = fill(radius, length(active))
+    nf = fill(false, length(active))
     εa = alg.precision === nothing ? eps(T) : primal(alg.precision)
     R = copy(_column_residual(problem.residual, U, active, nfe))
     # Preserve the merit's type and its initial batch of finite columns.
@@ -242,7 +250,7 @@ function _solve_columns!(U, reports, flags, problem, alg::TrustRegion, tol, maxi
         nr = _column_norms(problem, Ra)
         scale = primal.(_host_array(problem.scale(Ua, active)))
         reasons = [_column_status(nr[b], scale[b], tol, it == maxiters,
-                        Δ[q] < 10εa * (1 + scale[b])) for (b, q) in enumerate(active)]
+                        Δ[q] < 10εa * (1 + scale[b]), nf[q]) for (b, q) in enumerate(active)]
         ending = findall(r -> r !== :continue && r !== :nonfinite, reasons)
         stable = fill(false, length(active))
         if !isempty(ending)
@@ -252,11 +260,11 @@ function _solve_columns!(U, reports, flags, problem, alg::TrustRegion, tol, maxi
         keep = findall(==(:continue), reasons)
         isempty(keep) && break
         active = active[keep]
-        _trust_columns!(U, R, f, Δ, nr[keep], active, nfe, problem, alg, εa, T)
+        _trust_columns!(U, R, f, Δ, nf, nr[keep], active, nfe, problem, alg, εa, T)
     end
 end
 
-function _trust_columns!(U, R, f, Δ, nr, active, nfe, problem, alg, εa, T)
+function _trust_columns!(U, R, f, Δ, nf, nr, active, nfe, problem, alg, εa, T)
     Ua, Ra = U[:, active], R[:, active]
     models = problem.model(Ua, Ra, active)
     round_steps = get(problem, :round_steps, false)
@@ -280,29 +288,48 @@ function _trust_columns!(U, R, f, Δ, nr, active, nfe, problem, alg, εa, T)
     end
     Rt = _column_residual(problem.residual, Ut, active, nfe)
     ft = _host_array(problem.merit(Ut, Rt, active))
+    nt = _column_norms(problem, Rt)
     for (b, q) in enumerate(active)
         p, pred = steps[b]
-        nt = _primal_norm(Rt[:, b])
-        noisy = primal(pred) <= 100 * εa * max(abs(primal(f[q])), one(T))
-        ratio = if !isfinite(nt)
-            zero(T)
-        elseif noisy
-            nt < nr[b] ? one(T) : zero(T)
-        else
-            primal((f[q] - ft[b]) / pred)
-        end
-        np = _primal_norm(p)
-        if ratio < 0.25
-            Δ[q] = np / 4
-        elseif ratio > 0.75 && np >= 0.99Δ[q]
-            Δ[q] = 2Δ[q]
-        end
-        if ratio > 1e-4
-            U[:, q] .= Ut[:, b]
-            R[:, q] .= Rt[:, b]
-            f[q] = ft[b]
-        end
+        # A function barrier: `p` and `pred` are inferred abstractly when the model is (a Krylov
+        # model in VariationalDiffusion), and one dynamic call here replaces one per operation.
+        _judge_trial!(U, R, f, Δ, nf, Ut, Rt, ft, nt, nr, b, q, p, pred, εa, T)
     end
+end
+
+# Accept or reject column `q`'s trial and update its radius.
+function _judge_trial!(U, R, f, Δ, nf, Ut, Rt, ft, nt, nr, b, q, p, pred, εa, ::Type{T}) where {T}
+    np = _primal_norm(p)
+    if !isfinite(nt[b])
+        # A trial point whose residual is not finite counts as ratio 0 (LP-085): a rejected
+        # step with the radius at a quarter of the step norm — of the previous radius when
+        # the step is itself not finite, so no nonfinite radius is ever stored (IS-M2).
+        Δ[q] = isfinite(np) ? np / 4 : Δ[q] / 4
+        nf[q] = !isfinite(np)   # a nonfinite step, not an undefined region (review of Q40)
+        return nothing
+    end
+    # A nonfinite step, predicted decrease or trial merit at a finite trial residual is a
+    # rejected step: shrink the previous radius so the next trial differs, and mark the
+    # column so a stall on such trials reports :nonfinite instead of :stalled (IS-M2).
+    if !(isfinite(np) && isfinite(primal(pred)) && isfinite(primal(ft[b])))
+        Δ[q] = Δ[q] / 4
+        nf[q] = true
+        return nothing
+    end
+    nf[q] = false
+    noisy = primal(pred) <= 100 * εa * max(abs(primal(f[q])), one(T))
+    ratio = noisy ? (nt[b] < nr[b] ? one(T) : zero(T)) : primal((f[q] - ft[b]) / pred)
+    if ratio < 0.25
+        Δ[q] = np / 4
+    elseif ratio > 0.75 && np >= 0.99Δ[q]
+        Δ[q] = 2Δ[q]
+    end
+    if ratio > 1e-4
+        U[:, q] .= Ut[:, b]
+        R[:, q] .= Rt[:, b]
+        f[q] = ft[b]
+    end
+    return nothing
 end
 
 _apply_H(H::AbstractMatrix, p) = H * p
@@ -367,6 +394,10 @@ function _tr_step(alg::TrustRegion, g, H, Δ)
     for _ in 1:alg.cg_maxiters
         Hd = _apply_H(H, d)
         κ = dot(d, Hd)
+        # A nonfinite curvature is a model failure, not a direction: stop. A truncated step
+        # from earlier iterations is a finite Steihaug step the driver can judge; with none,
+        # return a NaN step so the driver rejects it and reports :nonfinite (review of Q40).
+        isfinite(primal(κ)) || return iszero(p) ? p .* κ : p
         primal(κ) ≤ 0 && return p .+ _to_boundary(p, d, Δ) .* d
         α = dot(r, r) / κ
         pn = p .+ α .* d
@@ -379,8 +410,15 @@ function _tr_step(alg::TrustRegion, g, H, Δ)
     return p
 end
 
-# τ ≥ 0 with ‖p + τd‖ = Δ
+# τ ≥ 0 with ‖p + τd‖ = Δ: the positive root of aτ² + bτ + c = 0, a = ‖d‖², b = 2pᵀd,
+# c = ‖p‖² − Δ². Computed without cancellation (IS-L3): with q = −(b + sign(b)·√disc)/2 the
+# positive root is c/q for b ≥ 0 (q < 0) and q/a for b < 0 (q > 0). A zero d has no direction
+# to extend, so τ = 0 (the step is p itself).
 function _to_boundary(p, d, Δ)
     a, b, c = dot(d, d), 2dot(p, d), dot(p, p) - Δ^2
-    return (-b + sqrt(max(b^2 - 4a * c, zero(a)))) / (2a)
+    iszero(a) && return zero(a)
+    s = sqrt(max(b^2 - 4a * c, zero(a)))
+    primal(b) < 0 && return (s - b) / (2a)
+    iszero(b + s) && return zero(a)   # b = 0, disc = 0: p on the boundary, d tangent to it
+    return -2c / (b + s)
 end

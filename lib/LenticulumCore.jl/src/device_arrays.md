@@ -39,7 +39,10 @@ these kernels (LP-092; before that the CPU fallback's `Matrix(M)` copied it to t
 - Spectral decisions (eigen, SVD: hard constraints, `ExtendedGaussian`, the flat residual metric, the
   diffuse cluster integral) go through `_host_spectral`: one copy of the small matrix to the host, the
   decomposition there, the results back on the input's array type. A wrapped device matrix (`Diagonal`,
-  `Adjoint`) is copied by its stored array (LP-092).
+  `Adjoint`) is copied by its stored array (LP-092). The general dense inverse `_dense_inv` takes the same
+  host round trip (LP-114, LC-M5): it is `inv` of the host copy, as on the CPU, where the device method
+  used the Cholesky inverse and so read one triangle of a nonsymmetric matrix; the SPD helper stays
+  `_symmetric_inv` (a call site that knows its matrix is SPD keeps the factorisation path).
 - `_entry(A, i)` reads one element through a one-element reduction. It is used where a scalar is control
   flow or metadata (a branch on a count, the set of active regimes, a mixture weight multiplying a
   component), 57 call sites in `lib/*/src`. Each read is a device synchronisation: correct on every

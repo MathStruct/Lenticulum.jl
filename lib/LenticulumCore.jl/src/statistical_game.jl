@@ -150,8 +150,27 @@ compose(a::AbstractLenticulumFactor, b::AbstractLenticulumFactor; kwargs...) =
     ComposedFactor(a, b; kwargs...)
 
 function free_energy_gradient(f::ComposedFactor, π, y, ps, st; ad=nothing, ε=1e-6, kwargs...)
+    _check_composed_members(ad, f, st)
     return _composed_parameter_gradient(f.coupling, f, π, y, ps, st; ad, ε, kwargs...)
 end
+# The composite is checked by its own rule (Lenticulum's collapsed Gaussian pair refuses a
+# score coupling inside a graph gradient), then each member with its part of the state
+# (`AbstractLenticulumContainerFactor` states are `(first = ..., second = ...)`).
+# A graph gradient checks the composite's own rule, then its members. `free_energy_gradient`
+# above is the composite's own estimator entry point and checks the members only: the
+# composite's rule (Lenticulum's collapsed Gaussian refuses a score coupling) is about
+# nesting the composite inside a graph gradient.
+function _check_factor_ad(ad, f::ComposedFactor, st)
+    _check_factor_ad(ad, f)
+    return _check_composed_members(ad, f, st)
+end
+function _check_composed_members(ad, f::ComposedFactor, st)
+    _check_factor_ad(ad, f.first, _member_state(st, :first))
+    _check_factor_ad(ad, f.second, _member_state(st, :second))
+    return nothing
+end
+_member_state(st::NamedTuple, name) = haskey(st, name) ? getfield(st, name) : st
+_member_state(st, name) = st
 function _composed_parameter_gradient(coupling, f, π, y, ps, st; ad, ε, kwargs...)
     coupling isa DiagonalCoupling || throw(ArgumentError(
         "$(typeof(f)) has no compositional gradient rule for $(typeof(coupling)); only the implemented Gaussian pair supplies non-diagonal gradients"))

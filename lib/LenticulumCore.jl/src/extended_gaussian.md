@@ -186,7 +186,10 @@ a zero pullback. With floats $\Delta$ is exactly zero and every result is the de
 **Refusals.** A tangent with $L^\top\Delta R \ne 0$, $L$ and $R$ the left and right null spaces at
 the value, changes the rank at first order: the value jumps there and has no derivative.
 `_check_constant_rank` (`LenticulumCoreForwardDiffExt`) refuses it under ForwardDiff, with the
-tolerance $\sqrt\epsilon\max(\|\Delta_k\|_\infty, \text{spectrum})$ per partial. A Zygote cotangent cannot see
+tolerance $\sqrt\epsilon\,\|\Delta_k\|_\infty$ per partial — relative to the tangent's own
+size and its element type's precision, not to the primal's largest eigenvalue (LP-114, LC-M1:
+the spectrum scale let a genuine rank change of a $\operatorname{diag}(5000, t)$ tangent pass in
+Float32; a constant-rank tangent at the same scale is still accepted). A Zygote cotangent cannot see
 the tangent, so under Zygote the constant-rank derivative is returned without a check.
 
 **Where it is used.** Mycelium's `combine`, `damp` and `belief_distance` of a `GaussianBelief` of

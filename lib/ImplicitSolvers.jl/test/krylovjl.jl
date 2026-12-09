@@ -399,17 +399,14 @@ end
         sum(first(linsolve(A, b, KrylovJL(:gmres); tol, right=Diagonal([1 + t, 1.0]))))
     end
     @test derivative == 0
-    # Found beside F1, older than P42: the in-house GMRES with a dual matrix preconditioner and plain
-    # A and b raises a MethodError (a function preconditioner works). No row; LP-087.
-    @test_broken try
-        ForwardDiff.derivative(0.0) do t
-            sum(first(linsolve(A, b, GMRES(); tol, left=Matrix(Diagonal([1 / 4 + t, 1 / 3])))))
-        end
-        true
-    catch err
-        err isa MethodError || rethrow()
-        false
+    # Found beside F1, older than P42: the in-house GMRES with a dual matrix preconditioner and
+    # plain A and b raised a MethodError (a function preconditioner worked). LP-114 IS-M1 widens
+    # the working type with the preconditioner's element type, so the solve runs; the duals ride
+    # through the products, so the derivative is zero to roundoff, not exactly as with KrylovJL.
+    derivative = ForwardDiff.derivative(0.0) do t
+        sum(first(linsolve(A, b, GMRES(); tol, left=Matrix(Diagonal([1 / 4 + t, 1 / 3])))))
     end
+    @test abs(derivative) < 1e-12
     # With ldiv = true a dual factorisation cannot be stripped: the documented ArgumentError.
     @test_throws ArgumentError ForwardDiff.derivative(0.0) do t
         sum(first(linsolve(A, b, KrylovJL(:cg; ldiv=true); tol,

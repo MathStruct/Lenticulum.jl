@@ -41,8 +41,12 @@ results and reports equal the old code's bitwise, which is frozen in
 
 The iterates take `float(eltype(u0))` promoted with the residual's element type, and the
 residuals keep the type `F` returns, so the stopping bound is taken in the residual's
-precision as before. The start, and a result after zero steps, stay in `float(eltype(u0))`,
-and the first step adds to the start in that type: with a residual that closes over dual
+precision as before. The start, and a result after zero steps, stay in `float(eltype(u0))`
+unless an explicit `eltype` is supplied at `init`, when they take that type: an `InPlace`
+residual's first callback then sees its output buffer and its iterate both in it (LP-114
+IS-M4; before, the start kept `float(eltype(u0))` and the first callback saw mismatched
+buffer types). The
+first step adds to the start in that type: with a residual that closes over dual
 parameters while `u0` is `Float64`, this keeps the signed zeros of the old code's partials
 (Codex's review of Q11b found both differences in a first version). For an out-of-place `F`
 the types take one evaluation at `init`; it is kept and used as the first `solve!`'s initial

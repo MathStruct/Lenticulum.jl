@@ -4,7 +4,7 @@ using LinearAlgebra: LinearAlgebra, I, UniformScaling, mul!
 using CommonSolve: init, solve!   # the verbs are CommonSolve's (C1)
 using ImplicitSolvers: ImplicitSolvers, KrylovJL, Ldiv, _apply!, _bound, _krylov_result!,
     _primal_norm, _primal_type, _report, _residual!, _status, _strip_dual_level, _unchanged!,
-    reinit!, LinearSystem
+    primal, reinit!, LinearSystem
 import Krylov
 
 struct MulAction{T,F}
@@ -192,7 +192,11 @@ function ImplicitSolvers._solve!(work::KrylovWorkspace, cache)
             return x, _report(:stalled, iterations, residual, nfe)
         end
 
-        target = min(target, (bound / next_residual) * last(stats.residuals))
+        # A nonfinite backend residual history entry is not a usable retry target; fall back
+        # to the recomputed true residual (IS-L4 residual guard).
+        history = last(stats.residuals)
+        target = min(target, (bound / next_residual) *
+                            (isfinite(primal(history)) ? history : next_residual))
         copyto!(x, candidate)
         residual = next_residual
         Krylov.warm_start!(workspace, x)

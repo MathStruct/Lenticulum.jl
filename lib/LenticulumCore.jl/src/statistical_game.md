@@ -159,6 +159,14 @@ exact-pushforward reason. The value-level `compose_*` sample combinators are unc
 freezing uses `factor!(...; freeze)`. Composite gradient evaluation dispatches on coupling
 and throws when the family has no implemented rule. `straight_through` has optional
 ForwardDiff and ChainRules extensions. The old option-2 section above is historical.
+`free_energy_gradient(f::ComposedFactor, ...)` checks each member with `_check_factor_ad`
+and its part of the state (`(first = ..., second = ...)`; the whole state if it is not
+split) before differentiating (LP-114, LC-L4; before, it skipped the hook). It does not run
+the composite's own two-argument rule: that rule is about nesting the composite inside a
+graph gradient (Lenticulum's collapsed Gaussian pair refuses a score coupling there, and
+names this entry point as the one to use). The three-argument
+`_check_factor_ad(ad, f::ComposedFactor, st)`, which graph gradients call, runs the
+composite's rule and then the members'.
 
 Evidence: `lib/MyceliumLearning.jl/test/gradient_couplings.jl` and
 `test/gradient_couplings.jl`. API, mixed Jacobians, costs and unsupported combinations

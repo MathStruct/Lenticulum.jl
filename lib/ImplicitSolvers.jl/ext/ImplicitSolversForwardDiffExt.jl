@@ -142,7 +142,7 @@ function _discover(A, b, alg, T, u0)
 end
 
 function ImplicitSolvers._legacy_setup(A, b::AbstractVector, alg, left, right, u0)
-    T = ImplicitSolvers._working_type(A, b)
+    T = ImplicitSolvers._working_type(A, b, left, right)
     isempty(b) && return A, T
     if !(A isa Union{AbstractMatrix,ImplicitSolvers.InPlace}) &&
             !(alg isa ImplicitSolvers.MINRES && u0 === nothing && iszero(ImplicitSolvers._primal_norm(b))) &&
@@ -205,7 +205,10 @@ function _refine(apply, b, x, ax, r, report, tol, cache,
         v = strip.(x)
         _, inner = _refine(op, strip.(b), v, strip.(ax), strip.(r), report,
                            tol, cache.solve.correction, V)
-        if inner.nfe != nfe
+        # Adopt the inner repair when it did work, and also when it failed without work:
+        # an inner nonfinite tangent (a failed correction solve adds no `nfe`) must not
+        # leave the outer report converged (IS-M3).
+        if inner.nfe != nfe || inner.reason !== :converged
             x .= _ReplaceValue().(x, v)
             ax = ImplicitSolvers._apply!(similar(x), apply, x)
             r = b .- ax

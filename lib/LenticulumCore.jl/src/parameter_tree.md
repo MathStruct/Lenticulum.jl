@@ -92,3 +92,14 @@ The rule is not exercised on device arrays by a test (`view(dθ, r) .+= Δ` is w
 containers. It now strips every layer, recurses into complex components and structured arrays,
 and detaches the stored numeric fields of the supported beliefs and graded energies.
 `LP-113 LC-H2` checks the resulting gradients and the existing Gaussian method.
+
+## Mixed-device trees (LP-114, LC-L2)
+
+Both flattens allocate on the device of the **first device leaf** when a tree has one,
+whatever the leaf order, and copy host leaves there in leaf order; an all-host tree still
+gives a host `Vector`. Before, `_flatten` took the first array leaf's storage — a host leaf
+before a device leaf put the flat vector on the host — and `_flatten_active`'s device
+concatenation scalar-indexed when a host leaf preceded a device one. The device
+`_flatten_active_tree` flattens each part and then moves it onto the leaf's device before
+`vcat`, so a scalar leaf's one-element host vector moves too (review of Q40).
+`test/lp114.jl` checks both leaf orders on JLArrays with scalar indexing disabled.

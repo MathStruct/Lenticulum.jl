@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-09
+
+Q40: ImplicitSolvers and LenticulumCore, LP-114's medium and low findings (IS-, LC-; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q40"). Wrong values fixed: the trust region no longer stores a NaN radius, repeats a NaN-merit trial or runs CG through NaN curvature (IS-M2); a nested-dual refinement keeps its inner `:nonfinite` (IS-M3); a failed singular factorisation returns the documented zeros (IS-L1); the boundary intersection is computed without cancellation (IS-L3); a rank-changing tangent at a large spectrum is refused (LC-M1); `SquaredNorm` checks complex, rational and dual metrics with a Float32-aware tolerance (LC-M2); the device dense inverse is general (LC-M5). Then element types (IS-M1, IS-M4), mixed device trees (LC-L2), ForwardDiff paths (LC-L1, LC-L4) and checks (IS-L2, LC-L3, LC-L4). Tests: `lib/ImplicitSolvers.jl/test/lp114.jl`, `lib/LenticulumCore.jl/test/lp114.jl`, each failing before the fix. Implemented by GLM-5.3, reviewed by Gemini 4 Hydrogen (four of six findings right, fixed with tests). IS-L4's residual guard is untested.
+
 ## 2026-12-08
 
 Q39: tied replicas with different fixed output coefficients (LP-114, LT-M10; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q39"). The batch methods of `LinearConstraintFactor` and `SwitchingConstraintFactor` gave every replica of a plate row the first replica's `output_coeff`: means (−2, −2) where the replicas give (−2, −1). `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`) now requires one noise, the same channels and one fixed output coefficient, types compared before values; the linear fallback merges each replica's own coefficient; the frozen-belief energies refuse a row that is not one relation. Test: `lib/Lenticulum.jl/test/lp114.jl` (random coefficients against the single-replica methods, 129 checks). Codex reviewed it: 8 findings, 6 right (two older than Q39 went to Q47), 2 not defects. Not run: CUDA, the device test tier.

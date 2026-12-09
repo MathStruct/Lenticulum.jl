@@ -213,9 +213,19 @@ adding once there is evidence about what direction people actually pick.
 semidefiniteness, including structured and non-strided matrices. A `Diagonal` metric only
 needs real, nonnegative diagonal entries; other representations use Cholesky with an
 eigenvalue fallback for semidefinite metrics. `check = false` skips numerical validation
-for AD/GPU callers that already know the metric is valid. The strided matrix path keeps
-its existing numeric-type guard and operations, including its treatment of AD element types. The validation test in `test/runtests.jl` covers indefinite and
-semidefinite diagonal, symmetric, Hermitian and indexed-view metrics.
+for AD/GPU callers that already know the metric is valid.
+
+Since LP-114 (LC-M2) the check covers every element type instead of silently passing
+complex, rational or dual metrics. The PSD tolerance is relative to the element type's
+precision and the matrix scale, $\lambda_{\min}\ge -n\cdot\operatorname{eps}(T)\cdot
+\max_i|\lambda_i|$ with $n$ the matrix size: a rank-one Float32 Gram matrix of roundoff
+(min eigenvalue $\approx-1.7\cdot10^{-7}$ at scale 2) is accepted, while $-I$ is rejected
+in every supported type. Dual entries are checked on their primal values (`stop_gradient`,
+on the host for device arrays, without scalar indexing), so an indefinite metric of duals
+is refused while PSD and singular ones are kept unchanged. Element types other than real
+and complex numbers raise an `ArgumentError`. The validation test in `test/runtests.jl`
+covers indefinite and semidefinite diagonal, symmetric, Hermitian and indexed-view
+metrics, and `test/lp114.jl` the element-type cases above.
 
 ### 5. `scalarise` on `GradedScalarisation` requires matching names
 
@@ -239,6 +249,9 @@ empty subtrees, scalar leaves and array shapes. `parameter_gradient(loss, ps; ad
 provides the same mechanism for a user scalar loss. Incoming state is held fixed;
 derivative evaluations do not commit state. A family using randomness must itself
 provide an appropriate differentiable expectation/estimator; these APIs do not invent one.
+The default central-difference `_jacobian` perturbs a scalar input as a scalar, so a
+scalar callback never receives a zero-dimensional array (LP-114 LC-L4); a scalar `wrt`
+gives the expected $1\times n$ Jacobian.
 
 Load `DifferentiationInterface` and the backend package, then pass an ADTypes object,
 for example `ad=AutoForwardDiff()` or `ad=AutoZygote()`. DI is a weak dependency;

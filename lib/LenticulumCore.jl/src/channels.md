@@ -39,7 +39,10 @@ watch for it.
 ## Precisions: $P = \rho_{in}P_{in} + \rho_{out}P_{out} + \rho_{latent}P_{latent}$
 
 `Polarity` carries a `precisions` `NamedTuple` alongside the assignment, defaulting via
-`default_precision`: `Inf` for `Observed`, `1.0` otherwise.
+`default_precision`: `Inf` for `Observed`, `1.0` otherwise. Both constructor forms validate
+their contents (LP-114, LC-L4): every assignment value must be an `AbstractChannelPolarity`
+and every precision a real number, as `default_precision` produces, so a named tuple of
+unrelated values cannot be stored where a polarity is expected.
 
 `Inf` is the *hard* clamp — the categorical [cup](https://mathstruct.org/CategoryTheory-ML-Wiki/Open-Model#copiers-cups-and-caps-remark-8), "this channel is
 exactly the data". A **finite** `Observed` precision is a soft clamp, and having it be

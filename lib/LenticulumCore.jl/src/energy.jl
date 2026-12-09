@@ -177,9 +177,14 @@ scalar gradient is ``J^\\top M r`` and the Gauss–Newton metric is ``J^\\top M 
 which need the Jacobian of the *vector* energy, which is exactly what is lost by
 scalarising early.
 
-When `check = true` (the default), validates that `M` is square, symmetric, and positive
-semidefinite. Pass `check = false` when `M` is derived from an already-validated SPD
-matrix (e.g. `inv(Symmetric(f.Q))`) or inside an AD trace.
+When `check = true` (the default), validates the metric: a diagonal must be real with
+nonnegative entries; any other matrix must be symmetric (Hermitian for a complex element
+type, checked up to `1e-10 ⋅ (1 + max|M|)`) and positive semidefinite within its element
+type's precision — eigenvalues may be as low as `-n ⋅ eps(T) ⋅ max|λ|`, so a Float32 Gram
+matrix of roundoff passes while `-I` does not. Metrics of dual numbers are validated on
+their primal values; element types other than real and complex numbers are refused with
+an `ArgumentError` (LC-M2). Pass `check = false` when `M` is derived from an
+already-validated SPD matrix (e.g. `inv(Symmetric(f.Q))`) or inside an AD trace.
 """
 struct SquaredNorm{M} <: AbstractScalarisation
     M::M
@@ -189,31 +194,47 @@ struct SquaredNorm{M} <: AbstractScalarisation
     function SquaredNorm(M::AbstractMatrix; check::Bool = true)
         size(M, 1) == size(M, 2) ||
             throw(DimensionMismatch("SquaredNorm metric M must be square; got $(size(M))"))
-        if check && M isa Diagonal
-            all(x -> isreal(x) && real(x) >= 0, M.diag) ||
-                throw(ArgumentError("SquaredNorm diagonal metric must be real and nonnegative"))
-        elseif check && (!(M isa StridedMatrix) ||
-                         M isa StridedMatrix{<:Union{AbstractFloat,Integer}})
-            scale = maximum(abs, M; init = real(zero(eltype(M))))
-            asym = maximum(abs, M .- M'; init = real(zero(eltype(M))))
-            asym <= 1e-10 * (1 + scale) ||
-                throw(ArgumentError("SquaredNorm metric M must be symmetric; max |M - Mᵀ| = $asym"))
-            _host_spectral(M) do A
-                S = eltype(A) <: Real ? Symmetric(Matrix(float.(A))) : Hermitian(Matrix(float.(A)))
-                if !isposdef(cholesky(S; check = false))
-                    evs = eigvals(S)
-                    minimum(evs; init = 0.0) >= -1e-10 * (1 + scale) ||
-                        throw(ArgumentError(
-                            "SquaredNorm metric M must be positive semidefinite; min eigenvalue = $(minimum(evs))"))
-                end
-                nothing
-            end
-        end
+        check && _check_metric(M)
         return new{typeof(M)}(M)
     end
 end
 SquaredNorm(; check::Bool = true) = SquaredNorm(nothing; check = check)
 islinear(::SquaredNorm) = false
+
+function _check_metric(M::Diagonal)
+    all(x -> isreal(x) && real(x) >= 0, M.diag) ||
+        throw(ArgumentError("SquaredNorm diagonal metric must be real and nonnegative"))
+    return nothing
+end
+
+# The general metric check runs on the host, on the primal values of `M` (duals stripped),
+# without scalar-indexing a device array.
+function _check_metric(M)
+    P = stop_gradient(M)
+    _host_spectral(P) do A
+        _check_host_metric(A)
+        nothing
+    end
+    return nothing
+end
+
+function _check_host_metric(A)
+    E = eltype(A)
+    E <: Union{Real,Complex} || throw(ArgumentError(
+        "SquaredNorm metric M must have a real or complex element type; got $E"))
+    scale = maximum(abs, A; init = real(zero(E)))
+    asym = maximum(abs, A .- A'; init = real(zero(E)))
+    asym <= 1e-10 * (1 + scale) || throw(ArgumentError(
+        "SquaredNorm metric M must be $(E <: Real ? "symmetric" : "Hermitian"); max |M - Mᴴ| = $asym"))
+    S = E <: Real ? Symmetric(Matrix(float.(A))) : Hermitian(Matrix(float.(A)))
+    if !isposdef(cholesky(S; check = false))
+        evs = eigvals(S)
+        minimum(evs; init = 0.0) >= -size(A, 1) * eps(eltype(evs)) * maximum(abs, evs; init = 0.0) ||
+            throw(ArgumentError(
+                "SquaredNorm metric M must be positive semidefinite; min eigenvalue = $(minimum(evs))"))
+    end
+    return nothing
+end
 
 """
     SampsonNorm(; wrt = :y, Σ = nothing, λ = 0)
@@ -548,6 +569,16 @@ function _device_point_jacobian(fun, u, args...; ε)
 end
 
 # Also used by implicit layers and graph training. Context arguments are DI Constants.
+# A scalar input is perturbed as a scalar: a scalar callback must not receive a
+# zero-dimensional array (LC-L4).
+function _jacobian(::Nothing, fun, u::Number, args...; ε = 1e-6)
+    r0 = fun(u, args...)
+    T = float(promote_type(eltype(r0), typeof(u)))
+    J = zeros(T, length(r0), 1)
+    h = T(ε) * (one(T) + abs(u))
+    J[:, 1] .= (fun(u + h, args...) .- fun(u - h, args...)) ./ (2h)
+    return J
+end
 function _jacobian(::Nothing, fun, u, args...; ε = 1e-6)
     r0 = fun(u, args...)
     T = float(promote_type(eltype(r0), eltype(u)))

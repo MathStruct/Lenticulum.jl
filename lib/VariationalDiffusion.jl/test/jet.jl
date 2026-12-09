@@ -99,8 +99,10 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # The result as in the dense path (implicit.jl:498). Without the boxes (Q25; 20 before) JET
         # reaches the column driver: the Krylov model is inferred abstractly, so the trust-region
         # steps on it dispatch, and the Newton column update on an abstract solve vector
-        # (ImplicitSolvers/descent.jl:184–186,271–293). Float64 21, Float32 29, on Julia 1.13.1 and 1.12.7.
-        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol, linsolve=k)))) <= (T === Float64 ? 21 : 29)
+        # (ImplicitSolvers/descent.jl, `_solve_columns!` and `_trust_columns!`). Float64 21, Float32 29, on
+        # Julia 1.13.1 and 1.12.7; 12 and 13 on 1.13.1 since Q40 put the per-column trial judgement behind
+        # a function barrier (`_judge_trial!`; Q40's checks had raised them to 28 and 35 first).
+        @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer(m, x, ρ, ps, st; tol, linsolve=k)))) <= (T === Float64 ? 12 : 13)
         # The solutions built from the abstract reports (many.jl:188). 16 (Float32 22) before Q25,
         # when the Newton system's `J` was the trust region's boxed `J`.
         @test length(JET.get_reports((@report_opt target_modules = OWN implicit_infer_many(m, X, ρ, ps, st; tol)))) <= 1

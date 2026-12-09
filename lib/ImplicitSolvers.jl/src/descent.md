@@ -33,7 +33,8 @@ optimality conditions. In the hard case it extends the shifted solution along
 a lowest eigenvector to the boundary. Dense factorization uses host storage
 with bulk transfers for a device Hessian and gradient. Steihaug CG uses the
 supplied Hessian action on the array backend and stops at the boundary, on
-negative curvature, or when its linear residual meets its relative criterion.
+negative or nonfinite curvature, or when its linear residual meets its
+relative criterion. An explicit `radius` must be finite and positive.
 
 The ratio of actual to predicted reduction shrinks the radius to one quarter
 of the step norm below $1/4$. It doubles the radius above $3/4$ when the step
@@ -44,12 +45,37 @@ in the residual norm then accepts the trial. The arithmetic epsilon
 $\epsilon_a$ can come from the merit evaluator, for example a Float32 network
 with Float64 solver coordinates. A radius below $10\epsilon_a(1+s)$, with
 the caller's scale $s$, stops the solver when further progress is below that
-working resolution. A trial point whose residual is not finite counts as ratio
+working resolution. The report is `:stalled` when the residual remains
+outside tolerance, including at a Gauss–Newton non-root minimum.
+
+A trial point whose residual is not finite counts as ratio
 0: the step is rejected and the radius shrinks to a quarter of the step, so
 the iteration backs away from a region where the relation is undefined (LP-085;
 VariationalDiffusion's loop before P39 got a NaN ratio, kept the radius and
-retried the same step until `maxiters`). The report is `:stalled` when the residual remains
-outside tolerance, including at a Gauss–Newton non-root minimum.
+retried the same step until `maxiters`). When the step itself is not finite
+the trial residual is not finite either, but the column is then marked like
+the case below, so it ends `:nonfinite`, not `:stalled` (review of Q40). A step, predicted decrease or trial
+merit that is not finite while the trial residual is finite has no ratio at
+all: the trial is rejected by shrinking the *previous* radius by four, so the
+next trial differs, and no nonfinite radius is ever stored (LP-114 IS-M2; a
+NaN merit used to leave the radius unchanged and repeat the same trial until
+`maxiters`). A column that can still not leave such trials reports
+`:nonfinite` when its radius reaches the floor or its budget runs out, where
+an ordinary rejection stalls to `:stalled`.
+
+Steihaug CG stops at the boundary, on negative curvature, on a nonfinite
+curvature (LP-114 IS-M2: it returns the step accumulated so far, a finite
+truncated Steihaug step the driver judges like any other, or, when no
+iteration completed, a NaN step, which the driver rejects as a nonfinite step
+and reports `:nonfinite`; the review of Q40 found the zero step it returned
+first stalling as `:stalled`), or when its linear residual meets its relative
+criterion. The boundary extension $\tau$ solves $\lVert p+\tau d\rVert=\Delta$
+in the numerically stable form: the positive root of $a\tau^2+b\tau+c$ is
+$c/q$ for $b\ge 0$ and $q/a$ for $b<0$, with $q=-(b+\operatorname{sign}(b)
+\sqrt{\operatorname{disc}})/2$, which subtracts no nearly equal numbers
+(LP-114 IS-L3; the plain quadratic formula lost the root when cancellation
+dominated, e.g. $\tau\approx 10^{-26}$ from a point next to the boundary).
+A zero $d$ has no direction and returns $\tau=0$.
 
 The driver requires independent columns and real trust-region models. The
 caller owns derivatives and the choice of merit, and decides what stability

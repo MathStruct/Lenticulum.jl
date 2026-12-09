@@ -15,5 +15,7 @@ indistinguishable probes raises an error.
 
 The stencil uses two evaluations per coordinate and supports rectangular
 Jacobians. For empty input it evaluates the output once to determine the row
-count. It is a reference for diagnostics and small systems. The root and
+count. The coordinates must be real: the step size has no complex order, so a
+complex input raises an `ArgumentError` rather than an `isless` on a complex
+number (LP-114 IS-L2). It is a reference for diagnostics and small systems. The root and
 matrix-free adjoint paths require no dense finite-difference Jacobian.
