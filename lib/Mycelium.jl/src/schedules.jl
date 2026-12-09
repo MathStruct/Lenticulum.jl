@@ -133,6 +133,13 @@ mutable struct _TaskHeap{R<:Real}
     nans::Int
 end
 
+struct _EdgeSnapshot
+    beliefs::Vector{Any}
+    iterations::Vector{Int}
+    blocks::Vector{Any}
+end
+_EdgeSnapshot(m::EdgeMessages) = _EdgeSnapshot(copy(m.beliefs), copy(m.iterations), copy(m.blocks))
+
 struct _ResidualMemory
     graph::FactorGraph
     ps::Any
@@ -141,8 +148,8 @@ struct _ResidualMemory
     relative_tol::Union{Nothing,NTuple{2,Float64}}
     maxtasks::Int
     pins::Dict{Int,Any}
-    to_variable::Vector{Any}
-    to_factor::Vector{Any}
+    to_variable::_EdgeSnapshot
+    to_factor::_EdgeSnapshot
     heap::_TaskHeap
     dirty::Vector{Int}
 end
@@ -231,11 +238,12 @@ end
 
 Root the tree (at `root`, or at the first leaf found) and produce the inward/outward sweeps.
 
-Errors unless [`istree`](@ref). The inward sweep is in reverse breadth-first order (children
+An empty graph yields zero tasks. Otherwise this errors unless [`istree`](@ref). The inward sweep is in reverse breadth-first order (children
 strictly before parents) and the outward sweep in breadth-first order, which is what makes
 each message computable exactly once from already-final inputs.
 """
 function tree_schedule(g::FactorGraph; root = nothing)
+    nvariables(g) + nfactors(g) == 0 && return TreeSchedule(MessageTask[], MessageTask[], 0)
     istree(g) || throw(ArgumentError(
         "tree_schedule requires a tree (connected, χ = 1); this graph has χ = \
          $(euler_characteristic(g))$(isconnected(g) ? "" : " and is disconnected"). \
@@ -287,6 +295,7 @@ function _spanning_forests(g::FactorGraph; root = nothing, weights = nothing, nt
         throw(ArgumentError("factor weights must be finite real numbers"))
     ew = [fw[e.factor] for e in g.edges]
     forests = BitVector[]
+    nvariables(g) + nfactors(g) == 0 && return forests
     uses = zeros(Int, nedges(g))
     while isempty(forests) || (ntrees === :cover ? any(iszero, uses) : length(forests) < ntrees)
         if isempty(forests) && weights === nothing
@@ -329,7 +338,7 @@ With `weights = nothing`, tree 1 is the breadth-first tree from `root` (resolved
 [`tree_schedule`](@ref)). Otherwise `weights` is a callable on factor indices or a dictionary
 keyed by factor name, with finite real values for every factor. Kruskal selects a maximum-weight
 spanning forest; each edge inherits its factor's weight, with ties broken by lower edge index.
-Each component is rooted at `root` when present, then its lowest-index variable or factor.
+An empty graph yields zero tasks. Each component is rooted at `root` when present, then its lowest-index variable or factor.
 
 `ntrees` is a positive `Int` or `:cover`. Later forests prefer edges used fewer times, then
 higher weight (zero without weights), then lower edge index. `:cover` stops once every edge

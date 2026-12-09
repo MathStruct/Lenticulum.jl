@@ -107,7 +107,12 @@ function _anderson_admissible(x::Vector{Float64}, gx::Vector{Float64}, layout)
         end
         λ = d == 1 ? Λ[1, 1] : LinearAlgebra.eigmin(LinearAlgebra.Symmetric(Λ))
         λg = d == 1 ? Λg[1, 1] : LinearAlgebra.eigmin(LinearAlgebra.Symmetric(Λg))
-        λ >= min(0.0, λg) - 1e-12 * max(1.0, maximum(abs, Λg)) || return false
+        # a proper fixed point needs a proper candidate (ML-M3: −5e-13 passed the rounding allowance)
+        if λg > 0
+            λ > 0 || return false
+        else
+            λ >= λg - 1e-12 * max(1.0, maximum(abs, Λg)) || return false
+        end
     end
     return true
 end

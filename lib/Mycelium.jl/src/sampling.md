@@ -219,3 +219,9 @@ sweep; I37, Q23). Logs: `~/.cache/lenticulum/q27/`.
 - The buffer re-runs inference per stored sample for the gradient; caching the pinned stores would
   trade memory for time.
 - No `parameter_step`-style driver: the caller applies the gradient with an optimiser.
+
+A buffer entry evaluates each factor once. Its total applies each factor’s scalarisation to its recorded energy and adds the variable counting terms.
+
+Each Gibbs pass checks the supplied state tree. A nonempty state leaf selects the full schedule so that every state transition occurs in order.
+
+Gaussian draws use normal noise in the mean’s element type on the moments’ device. Diagonal covariance scales the noise elementwise.

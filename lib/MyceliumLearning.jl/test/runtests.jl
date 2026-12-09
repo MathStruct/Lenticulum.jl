@@ -24,6 +24,7 @@ include("em_cache.jl")          # Q11c review regression tests
 include("ad_matrix.jl")
 include("thread_safety.jl")
 include("lp113.jl")
+include("lp114.jl")
 include("aqua.jl")
 include("jet.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

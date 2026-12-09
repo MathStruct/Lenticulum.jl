@@ -49,12 +49,12 @@ function M.belief_logdensity(b::GaussianBelief{<:AbstractGPUArray,<:Diagonal{T,<
 end
 
 function M._damp(a::DiracBelief{<:AbstractGPUArray}, b::DiracBelief{<:AbstractGPUArray}, α::Real)
-    w = convert(eltype(a.value), α)
+    w = M._damp_coefficient(a, b, α)
     return DiracBelief(w .* a.value .+ (one(w) - w) .* b.value)
 end
 function M._damp(a::GaussianBelief{<:AbstractGPUArray,<:Diagonal{T,<:AbstractGPUArray}},
         b::GaussianBelief{<:AbstractGPUArray,<:Diagonal{S,<:AbstractGPUArray}}, α::Real) where {T,S}
-    w = convert(T, α)
+    w = convert(promote_type(T, S, eltype(a.η), eltype(b.η)), α)
     η = w .* a.η .+ (one(w) - w) .* b.η
     d = w .* a.Λ.diag .+ (one(w) - w) .* b.Λ.diag
     # the same combined-support properness rule as on the CPU (GH-18); `_numerical_rank` of a

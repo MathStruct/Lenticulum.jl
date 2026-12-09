@@ -170,7 +170,7 @@ LenticulumCore.hasnopolarity(e::ExposedFactor) = isempty(LenticulumCore.polariti
 LenticulumCore.isunidirectional(e::ExposedFactor) =
     length(collect(Iterators.take(LenticulumCore.polarities(e), 2))) == 1
 
-_clamped_value(b::LenticulumCore.DiracBelief, shape) = reshape(b.value isa Real ? [b.value] : collect(b.value), shape)
+_clamped_value(b::LenticulumCore.DiracBelief, shape) = reshape(b.value isa Real ? [b.value] : b.value isa AbstractArray ? b.value : collect(b.value), shape)
 
 # The exposed blocks as points, or `nothing` if any exposed input is missing or not a point.
 function _clamped_parameters(e::ExposedFactor, inputs)

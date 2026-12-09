@@ -97,13 +97,15 @@ end
 
 Put `factor` in node `name`, keeping the node's edges whose channels `factor` still has and
 dropping the others; `freeze`, `rule` and `params` default to the node's. Its new channels are
-connected with `connect!` as usual. A sum node that gains an input is replaced this way.
+connected with `connect!` as usual. Invalid freeze syntax raises `ArgumentError` before replacement. A sum node that gains an input is replaced this way.
 """
 function replace_factor!(b::GraphBuilder, name::Symbol, factor; freeze = nothing, rule = nothing, params = nothing)
     haskey(b.factor_index, name) || throw(ArgumentError("no factor :$name"))
     fid = b.factor_index[name]
     f = b.factors[fid]
-    b.factors[fid] = FactorNode(fid, name, factor, something(freeze, f.freeze), something(rule, f.rule), something(params, f.params))
+    spec = something(freeze, f.freeze)
+    LenticulumCore._freeze_paths(spec)
+    b.factors[fid] = FactorNode(fid, name, factor, spec, something(rule, f.rule), something(params, f.params))
     chans = Set(LenticulumCore.channelname(c) for c in LenticulumCore.channels(factor))
     return _keep!(b, trues(length(b.variables)), trues(length(b.factors)),
                   [e.factor != fid || e.channel in chans for e in b.edges])

@@ -337,3 +337,7 @@ reject contradictions. `LP-113 ML-H7` covers NaNs, rounded values and contradict
 
 LP-113 ML-H1. The mixture–Gaussian overlap now evaluates its Gaussian normalisation in the
 overlap's element type, which keeps Float32 tilted weights and EP sites in Float32.
+
+Point–Gaussian and Gaussian–Gaussian products require equal dimensions and replica counts and throw `DimensionMismatch` on a mismatch.
+
+Installing a row block releases the previous per-edge beliefs. Reads take the replica and iteration from the installed block.

@@ -31,7 +31,12 @@ end
 function sample_belief(rng, b::GaussianBelief)
     isproper(b) || throw(ArgumentError("cannot sample an improper Gaussian belief"))
     μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
-    return μ + LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Σ)).L * randn(rng, length(μ))
+    device = _first_device((μ, Σ))
+    z = _on_device(device, randn(rng, eltype(μ), length(μ)))
+    Σ isa LinearAlgebra.Diagonal && return μ .+ sqrt.(Σ.diag) .* z
+    C = _symmetric_cholesky(Σ)
+    L = device === nothing ? C.L : LenticulumCore._lower_matrix(C)
+    return μ + L * z
 end
 function sample_belief(rng, m::LenticulumCore.MixtureBelief)
     w = LenticulumCore.mixture_weights(m)
@@ -60,7 +65,7 @@ the same function of the same inputs as in a full rerun, so the conditionals, an
 one random stream, are those of a full rerun. It requires a [`TreeSchedule`](@ref) over every legal
 message of a tree, belief-propagation or mixture-reduction nodes whose messages do not read the
 target's cavity, and factors that declare [`repeatable_messages`](@ref). `nothing` (the default)
-uses it when these hold; `false` reruns `schedule` in full for every update.
+uses it when these hold. Each pass with nonempty factor state runs in full to preserve the state updates; `false` reruns `schedule` in full for every update.
 
 Blocks of variables are sampled jointly by making them one variable: in a graph of switching
 factors, one factor with ``2^B`` outcomes for a block of ``B`` switches. Use [`gibbs_init`](@ref), then
@@ -242,7 +247,7 @@ _unset_message(g, e) = throw(ErrorException(
 # store, since `ps` and `st` may have changed since the last call, and stamps its messages as the
 # one sweep of a full rerun does.
 function _gibbs_pass!(s::MessageStore, sampler::GibbsSampler, ps, st, rng::AbstractRNG)
-    if !sampler.incremental
+    if !sampler.incremental || !_empty_graph_state(st)
         for vid in sampler.sampled
             b, st = _conditional!(s, sampler, vid, ps, st)
             s.pins[vid] = sample_belief(rng, b)
@@ -393,7 +398,10 @@ function _record!(b::SampleBuffer, s::MessageStore, g::FactorGraph, ps, st, weig
     _check_energy_edges(g; mean_field = false, what = "recording residual moments from samples")
     F, st = factor_free_energies(s, g, ps, st)
     V = variable_corrections(s, g)
-    total, st = LenticulumCore.scalar_free_energy(s, g, ps, st)
+    total = sum(g.factors; init = false) do f
+        LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), getproperty(F.parts, f.name))
+    end
+    total += sum(values(V.parts); init = false)
     names = Tuple(f.name for f in g.factors)
     moments = NamedTuple{names}(Tuple(
         factor_residual_moments(f.factor, messages_into(s, g, f.id), _factor_parameters(f, _subtree(ps, f.params)))

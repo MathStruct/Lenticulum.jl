@@ -355,7 +355,7 @@ end
 
 The EM algorithm of [`fit_em`](@ref): `sweeps` sweeps of `schedule` per E-step, SQUAREM
 acceleration when `accelerate = true`, and `mstep(store, g, ps, st) -> ps′` as the M-step
-([`em_step`](@ref) by default).
+([`em_step`](@ref) by default). Fewer than one sweep raises `ArgumentError`.
 """
 struct EM{S,M}
     schedule::S
@@ -363,15 +363,17 @@ struct EM{S,M}
     accelerate::Bool
     mstep::M
 end
-EM(schedule; sweeps::Int = 2, accelerate::Bool = false, mstep = em_step) =
-    EM(schedule, sweeps, accelerate, mstep)
+function EM(schedule; sweeps::Int = 2, accelerate::Bool = false, mstep = em_step)
+    sweeps >= 1 || throw(ArgumentError("EM needs at least one sweep per E-step"))
+    return EM(schedule, sweeps, accelerate, mstep)
+end
 
 """
     EMCache
 
 The cache `init(EMProblem(g, ps, st), EM(...); iters, tol, store)` builds: the message store,
 the algorithm, the learnable keys (recomputed by `reinit!` with new parameters), the energy history, the current parameters,
-and the loop state. [`step!`](@ref) runs one
+and the current factor state in `cache.st`. A rejected SQUAREM trial restores that state. [`step!`](@ref) runs one
 iteration of the loop, [`solve!`](@ref) the whole loop, and [`reinit!`](@ref) replaces the data
 for another run.
 
@@ -393,9 +395,14 @@ mutable struct EMCache{G,A,S}
 end
 
 # The E-step of `fit_em`'s loop body, on the cache's store: `sweeps` sweeps, then the free energy.
-_em_estep(cache::EMCache, θ) = (for _ in 1:cache.alg.sweeps
-    sweep!(cache.store, cache.g, cache.alg.schedule, θ, cache.st)
-end; first(LenticulumCore.scalar_free_energy(cache.store, cache.g, θ, cache.st)))
+function _em_estep(cache::EMCache, θ)
+    st = cache.st
+    for _ in 1:cache.alg.sweeps
+        _, st = sweep!(cache.store, cache.g, cache.alg.schedule, θ, st)
+    end
+    F, cache.st = LenticulumCore.scalar_free_energy(cache.store, cache.g, θ, st)
+    return F
+end
 
 # The subtrees of the learnable nodes, flattened: `fit_em` extrapolates only those (flattening
 # the whole tree compiles code the size of the graph for every new tree type, I20).
@@ -464,9 +471,10 @@ end
 
 Build the EM cache for `problem` run by `alg`: the store (`MessageStore(g)` when `store` is
 `nothing`, the caller's store — a warm start — otherwise), `iters` and `tol`, the current
-parameters, the learnable keys computed once, and the energy history (a fresh `Union{}[]`).
+parameters, the nonnegative iteration budget (a negative value raises `ArgumentError`), the learnable keys computed once, and the energy history (a fresh `Union{}[]`).
 """
 function init(prob::EMProblem, alg::EM; iters::Int = 100, tol::Real = 1e-8, store = nothing)
+    iters >= 0 || throw(ArgumentError("EM iters must be nonnegative"))
     g, ps, st = prob.g, prob.ps, prob.st
     s = store === nothing ? MessageStore(g) : store
     return EMCache(g, alg, st, s, iters, tol, ps, Union{}[], _learnable_keys(g, ps), 0, false, false)
@@ -507,7 +515,7 @@ function step!(cache::EMCache)
         end
         return cache
     end
-    s, g, st, alg = cache.store, cache.g, cache.st, cache.alg
+    s, g, alg = cache.store, cache.g, cache.alg
     ps = cache.ps
     F = _em_estep(cache, ps)
     cache.Fs = _push_energy!(cache.Fs, F)
@@ -519,10 +527,10 @@ function step!(cache::EMCache)
         return cache
     end
     if !alg.accelerate
-        cache.ps = alg.mstep(s, g, ps, st)
+        cache.ps = alg.mstep(s, g, ps, cache.st)
     else
-        p1 = alg.mstep(s, g, ps, st); _em_estep(cache, p1)
-        p2 = alg.mstep(s, g, p1, st)
+        p1 = alg.mstep(s, g, ps, cache.st); _em_estep(cache, p1)
+        p2 = alg.mstep(s, g, p1, cache.st)
         θ0, θ1, θ2 = _em_learned(cache, ps), _em_learned(cache, p1), _em_learned(cache, p2)
         r = _sq_map(_sq_r, θ0, θ1)
         v = _sq_map(_sq_v, θ0, θ1, θ2)
@@ -535,14 +543,17 @@ function step!(cache::EMCache)
             # that do not converge, the next M-step would otherwise see the extrapolated point's
             # cavities (Q37)
             snap, ssnap = _em_snapshot(s), _em_schedule_snapshot(alg.schedule, s)
+            accepted_state = cache.st
+            cache.st = deepcopy(accepted_state)
             pext = merge(ps, _sq_map((x0, ri, vi) -> _sq_leaf(x0, ri, vi, α), θ0, r, v))
             Fext = _try_estep(θ -> _em_estep(cache, θ), pext)
-            pnew = isfinite(Fext) ? _try_mstep(alg.mstep, s, g, pext, st) : nothing
+            pnew = isfinite(Fext) ? _try_mstep(alg.mstep, s, g, pext, cache.st) : nothing
             Fnew = pnew === nothing ? Fext : _try_estep(θ -> _em_estep(cache, θ), pnew)
             if pnew !== nothing && isfinite(Fnew) && Fnew <= F
                 cache.ps = pnew
             else                                        # the extrapolation went uphill: plain EM
                 cache.ps = p2
+                cache.st = accepted_state
                 _em_restore!(s, snap)
                 _em_schedule_restore!(alg.schedule, s, ssnap)
             end

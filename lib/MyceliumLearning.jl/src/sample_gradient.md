@@ -12,3 +12,7 @@ the parameters instead, inference included.
 
 It moved here from `sampling.jl` in November 2026 because it is the one function of that file
 that needs the gradient.
+
+Pinned propagation uses a mutating store. Its through-inference derivative is tested with central differences and ForwardDiff. `AutoZygote()` cannot differentiate the mutation and raises `ArgumentError` before sampling (LP-114, ML-M14; the Zygote derivative is a `@test_broken`). Other backends are passed through untested.
+
+The normalised sample weight is converted to the flattened derivative’s element type before accumulation.

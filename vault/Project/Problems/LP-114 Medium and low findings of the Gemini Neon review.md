@@ -408,8 +408,63 @@ answer because headless plan mode refuses shell commands, so the second had the 
 | 5 | `SquaredNorm(Symmetric(JLArray{Dual}))` scalar-indexes in `stop_gradient` | not reproduced: the test passed before the fix, under `allowscalar(false)` | code unchanged; the test kept as coverage |
 | 6 | the second assertion of "trial column norms" passed before the fix | right (by reading) | removed; the first assertion is the test |
 
+## Q41 (2026-12-09): Mycelium and MyceliumLearning
+
+Codex (`gpt-6.2-sol`, medium effort, from a written brief, `../Lenticulum.jl-Review-2026-12-06/q41/brief.md`)
+implemented the fixes in `../Lenticulum.jl-codex` (branch `codex/q41`). It wrote every fix and test, with
+before/after runs, then stopped at its weekly limit before the final suite runs (its report:
+`REPORT-from-codex.md` in the review folder). The session read the diff, made the changes below,
+and checked the tests itself: run against the old source, `lib/Mycelium.jl/test/lp114.jl` gave 25 failures
+and 12 errors (device tests included: every device testset failed or errored too) and
+`lib/MyceliumLearning.jl/test/lp114.jl` 18 failures and 8 errors; every testset had at least one.
+
+| finding | done | test (`test/lp114.jl`) |
+|---|---|---|
+| ML-M1 | `reset!` drops a `ResidualSchedule`'s memory of the store (`_forget!`) | "ML-M1" |
+| ML-M3 | where the fixed point's precision is positive, Anderson's candidate must be positive (no rounding allowance there) | "ML-M3" |
+| ML-M4 | point–Gaussian and Gaussian–Gaussian blocks check replicas and dimension: `DimensionMismatch` | "ML-M4" |
+| ML-M5 | `can_damp` of two Dirac arrays needs numeric entries and equal axes | "ML-M5" |
+| ML-M6 | an empty graph gives an empty tree schedule and no spanning forests | "ML-M6" |
+| ML-M10 record | one evaluation per recorded sample; the total is the scalarised factor energies plus the variable corrections of that evaluation, equal to `scalar_free_energy` on a stateless graph | "ML-M10 record state" |
+| ML-M10 sampling | noise in the belief's element type, on its device; a diagonal covariance samples by broadcasting | "ML-M10 Gaussian sampling", "… device" |
+| ML-L10 | **decision:** incremental Gibbs only for a stateless graph; a pass given state runs in full | "ML-L10" |
+| ML-M15 | **decision:** `cache.st` is the current factor state, threaded through each E-step's sweeps and energy; the M-step gets it; a rejected SQUAREM trial restores it with the store. `EM(; sweeps < 1)` and `init(…; iters < 0)` throw | "ML-M15 state", "ML-M15 budgets" |
+| ML-M2 | the tilt, EP projector and EP value tolerances are $\sqrt{\epsilon}$ of the working type (a dual's value type), scaled as before; `_indefinite` uses $\epsilon$ of the spectrum's type; the extended residual aligns devices | "ML-M2 product", "… EP", "… indefinite", "… mixed residual" |
+| ML-M9 | an empty graph or isolated variable sums to a strong zero (`false`), also under Zygote | "ML-M9" |
+| ML-M8 | the caller's recorder gets the events under reverse mode; zero sweeps differentiate; **decision:** plate and hybrid schedules refused with an `ArgumentError` naming the supported schedules (`@test_broken` gradient) | "ML-M8 record", "… zero sweeps", "… plate/hybrid replay" |
+| ML-M14 | **decision:** `AutoZygote()` refused at `sample_gradient`'s entry for pinned propagation (`@test_broken` derivative); weights in the derivative's element type | "ML-M14 reverse mode", "… weights" |
+| ML-M7 | the full fixed-point check runs on the reference store before the mixed-cut branch, which goes to the envelope gradient before packing coordinates | "ML-M7" (the check itself: by reading only, below) |
+| ML-M11, M12, M13 | the Dirac payload reshaped, not collected; the categorical mixture entropy as a functional device-aligned sum; the flat-precision ForwardDiff helper through `_symmetric_cholesky`, on the device | "ML-M11", "ML-M12", "… device", "ML-M13" |
+| ML-L5 | a discrete clamp outside `1:K` throws; frozen-cluster coefficients moved to the belief's device | "ML-L5 bounds", "… device" |
+| ML-L6, L7, L8 draw | overlay forms in their own element type; Dirac damping's coefficient in the payloads' floating type; typed score-function draw | "ML-L6", "ML-L7", "ML-L8 draw" |
+| ML-L8 unused key | **decision: not a defect, no change.** Codex made the replay pin map accept a key no factor reads, as the envelope driver does; Lenticulum's slow tier then failed I17-3 (`coupled_spec.jl`), which requires the replay driver to refuse it. The refusal is the earlier design: a misspelt key is caught instead of given a zero gradient. Reverted; `gradient_couplings.md` records the difference | "ML-L8 unused key refused by the replay pin map" |
+| ML-L11, L2, L1 | replacement checks the freeze spec; a row block clears the per-edge beliefs it shadows; residual memory snapshots the edge arrays and compares beliefs and iterations without building `Message`s (allocations not measured) | "ML-L11", "ML-L2", "ML-L1" |
+| ML-L9 | **decision:** no change; `graph.md` says the cache grows with the distinct (freeze spec, parameter shape) pairs | — |
+
+The session's changes to Codex's diff. ML-M9 summed with `sum(xs; init = false)`, which Zygote has no rule
+for: LP-011's test (`gradient_couplings.jl`) errored; now `_sum0`. ML-M2's tolerances were
+$16 n\,\epsilon(T)$ times a data scale, seven orders tighter than before in Float64, which would make EP refuse
+more Float64 divisions; the finding was about Float32 only, so the old form stays with $\epsilon$ of the
+working type. ML-M3 also dropped the rounding allowance where the fixed point is not positive; restored there.
+ML-M14 refused every backend but ForwardDiff; narrowed to Zygote, the one shown to fail. ML-L8's unused-key change broke I17-3 (above): reverted. The ForwardDiff
+extension reached `_symmetric_cholesky` through Mycelium, which ExplicitImports refuses; imported from
+LenticulumCore.
+
+Gemini 4 Hydrogen (`agy`, read-only, the diff in its prompt; `REVIEW-from-gemini.md` in the folder above)
+reported seven; probes `probe-gemini*.jl` in the same folder:
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | ML-M9 has no Zygote test; Zygote returns `nothing` | right about the test; `nothing` is Zygote's zero | Zygote assertion added |
+| 2 | Dirac damping: integer device arrays throw `InexactError`; a scalar beside a device array, and Float32 host arrays, widen to Float64 | right (probe; older than Q41) | `_damp_coefficient`: α in the payloads' floating type, host and device; tests |
+| 3 | the zero-sweep test passes no parameters | right | a parameterised zero-sweep gradient added |
+| 4 | the second ML-M7 assertion passes without the fix | right: it throws "did not converge" before and after | now asserts that message; the full-update check in the mixed branch has no failing input (tested by reading only) |
+| 5 | an empty task list reaches `maximum(ts)` | not reproduced: refused earlier ("need message tasks") | — |
+| 6 | `stop_gradient` keeps a dual, so the typed `randn` fails under ForwardDiff | not reproduced: LenticulumCore's ForwardDiff extension strips it | — |
+| 7 | `_first_device` does not look into a vector of device arrays | not reproduced: it does; device entropy equals the host one | — |
+
 ## Not done
 
-The fixes (Q39–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q42–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

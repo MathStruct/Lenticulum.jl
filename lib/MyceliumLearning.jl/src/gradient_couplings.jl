@@ -283,9 +283,12 @@ function _graph_scalar_of(s, g, subs, st, frozen = nothing)
     end
     corrections = map((v, sl) -> _variable_term(sl, g, v.id), vs,
         Mycelium._local_stores(s, Mycelium._variable_reads_of(g, vs)))
-    # Keep the two original sums, including Base's reduction order.
-    return sum(terms) + sum(corrections)
+    # Keep the two original sums, including Base's reduction order. An empty graph or an isolated
+    # variable sums nothing: `false` is Julia's strong zero, so it adopts the other term's type (ML-M9).
+    # Not `sum(xs; init = false)`: Zygote has no rule for the keyword.
+    return _sum0(terms) + _sum0(corrections)
 end
+_sum0(xs) = isempty(xs) ? false : sum(xs)
 
 _check_pathwise(::Union{LenticulumCore.DiracBelief,LenticulumCore.GaussianBelief,LenticulumCore.TrivialBelief}) = nothing
 _check_pathwise(b) = throw(ArgumentError(
@@ -295,7 +298,7 @@ function _draw(rng, b::LenticulumCore.GaussianBelief)
     LenticulumCore.isproper(b) || throw(ArgumentError("score sampling requires a proper Gaussian message"))
     Σ = LenticulumCore.belief_cov(b)
     C = LenticulumCore._symmetric_cholesky(Σ)
-    z = randn(rng, LenticulumCore.dimension(b))
+    z = randn(rng, typeof(LenticulumCore.stop_gradient(zero(eltype(Σ)))), LenticulumCore.dimension(b))
     device = LenticulumCore._device_leaf(Σ)
     L = device === nothing ? C.L : LenticulumCore._lower_matrix(C)
     return LenticulumCore.belief_mean(b) + L * LenticulumCore._on_device(device, z)

@@ -633,6 +633,7 @@ function _cluster_joint(c::ClusterFactor, msgs, @nospecialize(ps), skip, structu
         b = _incoming(msgs, v, skip)
         if b isa LenticulumCore.DiracBelief
             k = Int(b.value isa Real ? b.value : _only_entry(b.value))
+            1 <= k <= K || throw(ArgumentError("cluster: clamp on :$v must be a state in 1:$K, got $k"))
             push!(states, [k]); push!(lps, [zero(T)])
         elseif b isa LenticulumCore.CategoricalBelief
             length(b.logp) == K || throw(DimensionMismatch("message to :$v has $(length(b.logp)) states, the variable $K"))
@@ -1063,12 +1064,12 @@ function belief_free_energy(c::ClusterFactor, b::FrozenClusterBelief, ps, st)
         parts = map(groups) do (k, idx, wκ)
             R = -_on_device(device, F.C[:, kcol[idx]])
             for (ch, x) in pts
-                R = R .+ _at(getfield(F.A, ch), k) * x
+                R = R .+ _on_device(device, _at(getfield(F.A, ch), k)) * x
             end
             CQ = _symmetric_cholesky(_on_device(device, _matrix(_at(F.Q, k))))
             tr = false
             if n > 0
-                G = reduce(hcat, [isempty(chs) ? _zeros_like(b.M, eltype(b.M), m, length(b.offset[v])) : reduce(+, [_at(getfield(F.A, ch), k) for ch in chs])
+                G = reduce(hcat, [isempty(chs) ? _zeros_like(b.M, eltype(b.M), m, length(b.offset[v])) : reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) for ch in chs])
                                   for (v, chs) in zip(b.free, feeds)])
                 R = R .+ G * b.M[:, idx]
                 tr = sum(map(κ -> wκ[κ] * LinearAlgebra.tr(CQ \ (G * b.Σ[κ] * G')), eachindex(wκ)))

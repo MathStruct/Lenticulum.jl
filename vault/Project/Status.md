@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-09 (early morning): Q40 done (ImplicitSolvers and LenticulumCore, LP-114's IS- and LC- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q40"); before it Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
+**Last updated:** 2026-12-09 (afternoon): Q41 done (Mycelium and MyceliumLearning, LP-114's ML- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q41"); before it Q40 (2026-12-09, early morning), Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q35-triage` at `fc7799793`, no tracked change; untracked `scratch/q35/` (Q35's probes, copied to `../Lenticulum.jl-Review-2026-12-06/q35/`). Branch `codex/<topic>` from `dev-danielb` for the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q41` at `272f1780c` with Q41 uncommitted (merged into `dev-danielb` by patch); untracked `scratch/q41/` (logs, probes, the gate script). Reset before the next package: `git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb` |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` (Q33 before the review fixes applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
 | `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/q40` (Q40 as GLM wrote it plus the session's fixes, uncommitted, merged into `dev-danielb` by patch; the Q33 copy that was there is in `git stash` there, already in `dev-danielb` as 731bcc84d; every package's environment resolved 2026-12-09). Reset before the next package: `git checkout -- . && git clean -fd lib`, then `git switch -c mistral/<topic> dev-danielb` |
@@ -132,6 +132,15 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-09, afternoon).** Q41 is done (LP-114 §"Q41"; brief, diff, report, review and probes in
+`../Lenticulum.jl-Review-2026-12-06/q41/`). Codex implemented it and hit its weekly limit before the suites
+(resets 2026-12-10 11:35; the manual reset is for the week after: burn it in 1–2 days, then ask Daniel).
+Gemini Hydrogen reviewed it read-only with the diff in the prompt, first run, no shell attempt. Decisions
+taken there: EM threads the factor state (ML-M15), incremental Gibbs only for a stateless graph (ML-L10),
+plate/hybrid replay and Zygote through pinned propagation refused at the entry. Next: Q42 (Lenticulum),
+Q43 (VariationalDiffusion), Q44 (off-path), Q47, Q45, Q46. Learned: Codex widened tolerances and refusals
+beyond the brief in four places; read every tolerance change against Float64 behaviour.
 
 **Next (2026-12-09).** Q40 is done (LP-114 §"Q40"; brief, diff and review in
 `../Lenticulum.jl-Review-2026-12-06/q40/`). GLM-5.3 implemented it (Codex's five-hour window was used up);

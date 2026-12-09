@@ -120,23 +120,24 @@ function _overlay_columns(o::OverlayFactor)
     end for j in 1:K]
 end
 
-_blockdiag(Qs) = isempty(Qs) ? zeros(0, 0) : cat(Qs...; dims = (1, 2))
+_blockdiag(Qs, T) = isempty(Qs) ? zeros(T, 0, 0) : cat(Qs...; dims = (1, 2))
 
 function cluster_form(o::OverlayFactor, ps)
     forms = [cluster_form(f, getfield(ps, n)) for (n, f) in zip(o.names, o.members)]
     K, cols = _overlay_columns(o)
     allsw = reduce(vcat, collect.(o.switches); init = Symbol[])
     cont = [(n, d) for (n, d) in o.channels if !(n in allsw)]
+    T = promote_type(map(_numtype, forms)...)
     varies = any(_varies, forms)
     # the stacked residual of joint outcome j: rows of every member with a continuous part
     stacked(j) = begin
         ks = cols[j]
         rows = [(F, k) for (F, k) in zip(forms, ks) if size(F.C, 1) > 0]
-        A = NamedTuple{Tuple(first.(cont))}(Tuple(isempty(rows) ? zeros(0, d) :
-            reduce(vcat, [haskey(F.A, n) ? _at(getfield(F.A, n), k) : zeros(size(F.C, 1), d) for (F, k) in rows]) for (n, d) in cont))
-        C = isempty(rows) ? zeros(0) : reduce(vcat, [F.C[:, k] for (F, k) in rows])
-        Q = _blockdiag([Matrix(_at(F.Q, k)) for (F, k) in rows])
-        lw = sum(F.logw[k] for (F, k) in zip(forms, ks); init = 0.0)
+        A = NamedTuple{Tuple(first.(cont))}(Tuple(isempty(rows) ? zeros(T, 0, d) :
+            reduce(vcat, [haskey(F.A, n) ? _at(getfield(F.A, n), k) : zeros(T, size(F.C, 1), d) for (F, k) in rows]) for (n, d) in cont))
+        C = isempty(rows) ? zeros(T, 0) : reduce(vcat, [F.C[:, k] for (F, k) in rows])
+        Q = _blockdiag([Matrix(_at(F.Q, k)) for (F, k) in rows], T)
+        lw = sum(F.logw[k] for (F, k) in zip(forms, ks); init = zero(T))
         (A, C, Q, lw)
     end
     parts = [stacked(j) for j in 1:K]
@@ -160,10 +161,10 @@ function cluster_form(o::OverlayFactor, ps)
         CP = LinearAlgebra.cholesky(P; check = false)
         LinearAlgebra.issuccess(CP) || throw(ArgumentError(
             "overlay: the members do not determine $(Tuple(ys)) (A_yᵀQ⁻¹A_y is singular), so the overlay cannot be normalised in it"))
-        G = CP \ (AY' * (CQ \ Matrix(1.0LinearAlgebra.I, size(Q, 1), size(Q, 1))))   # P⁻¹ A_yᵀ Q⁻¹
+        G = CP \ (AY' * (CQ \ Matrix{T}(LinearAlgebra.I, size(Q, 1), size(Q, 1))))   # P⁻¹ A_yᵀ Q⁻¹
         dy = size(AY, 2)
         offs = cumsum([0; [size(getfield(A, y), 2) for y in ys]])
-        Ay = [Matrix(1.0LinearAlgebra.I, dy, dy)[:, (offs[i] + 1):offs[i + 1]] for i in eachindex(ys)]
+        Ay = [Matrix{T}(LinearAlgebra.I, dy, dy)[:, (offs[i] + 1):offs[i + 1]] for i in eachindex(ys)]
         Anew = NamedTuple{(ys..., xs...)}((Ay..., (G * getfield(A, x) for x in xs)...))
         (Anew, G * C, Matrix(inv(CP)))
     end

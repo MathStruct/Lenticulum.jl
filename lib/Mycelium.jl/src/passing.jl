@@ -733,9 +733,12 @@ end
 
 # Reading a block-backed edge constructs a new message. Its stored row message is the
 # reference shared by the edges of that block until the row is replaced or materialised.
-function _message_ref(m::EdgeMessages, e::Int)
+function _message_changed(m::EdgeMessages, snap::_EdgeSnapshot, e::Int)
     r = m.row[e]
-    return r != 0 && m.blocks[r] !== nothing ? m.blocks[r] : m[e]
+    if r != 0 && (m.blocks[r] !== nothing || snap.blocks[r] !== nothing)
+        return m.blocks[r] !== snap.blocks[r]
+    end
+    return m.beliefs[e] !== snap.beliefs[e] || m.iterations[e] != snap.iterations[e]
 end
 
 # Clear the snapshot before mutating the heap, so a throwing sweep cannot leave a stale cache.
@@ -750,8 +753,8 @@ function _take_residual_memory!(sched, s, g, @nospecialize(ps), @nospecialize(st
 end
 
 function _save_residual_memory!(sched, s, g, @nospecialize(ps), @nospecialize(st), damping, h, dirty)
-    tv = Any[_message_ref(s.to_variable, e) for e in eachindex(s.to_variable)]
-    tf = Any[_message_ref(s.to_factor, e) for e in eachindex(s.to_factor)]
+    tv = _EdgeSnapshot(s.to_variable)
+    tf = _EdgeSnapshot(s.to_factor)
     sched.memory[s] = _ResidualMemory(g, ps, st, damping, _RELATIVE_TOL[], sched.maxtasks,
                                     deepcopy(s.pins), tv, tf, h, dirty)
     return nothing
@@ -790,12 +793,12 @@ end
 function _external_residual_writes!(dirty, mem, s, g, vix, fix)
     changed_variables = BitSet()
     for e in eachindex(g.edges)
-        if _message_ref(s.to_variable, e) !== mem.to_variable[e]
+        if _message_changed(s.to_variable, mem.to_variable, e)
             vix[e] == 0 || push!(dirty, vix[e])
             _dependents!(dirty, s, g, to_variable_task(e), vix, fix)
             push!(changed_variables, g.edges[e].variable)
         end
-        if _message_ref(s.to_factor, e) !== mem.to_factor[e]
+        if _message_changed(s.to_factor, mem.to_factor, e)
             fix[e] == 0 || push!(dirty, fix[e])
             _dependents!(dirty, s, g, to_factor_task(e), vix, fix)
         end
@@ -1193,7 +1196,9 @@ end
 Convenience: fresh store, propagate, read out every variable's marginal. The store is returned
 for the free energy and the gradients. It is [`solve`](@ref) on an [`InferenceProblem`](@ref):
 `infer!(g, sched, ps, st; kw...) = solve(InferenceProblem(g, ps, st), sched; kw...)`, with the
-same return value.
+same return value. Reverse-mode replay supports sequential, tree, forward-backward, flooding
+and residual schedules. A plate or hybrid schedule raises `ArgumentError`. For an envelope
+gradient at converged beliefs use `free_energy_gradient` without a schedule.
 """
 infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
     solve(InferenceProblem(g, ps, st), sched; kwargs...)
@@ -1203,6 +1208,7 @@ infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
 # What a schedule keeps per store, dropped by `reinit!(cache; reset = true)` (Codex's review of
 # Q11c, finding 6). Only `AndersonSchedule` keeps anything (its method is in `anderson.jl`).
 _forget!(::AbstractSchedule, store) = nothing
+_forget!(sched::ResidualSchedule, store) = (delete!(sched.memory, store); nothing)
 #
 # `init`, `solve!`, `solve` and `step!` are CommonSolve's verbs (not re-exported); the problem
 # and cache types are ours. `init` builds the message store and holds the keywords `solve!`

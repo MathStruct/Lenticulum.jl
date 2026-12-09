@@ -92,14 +92,14 @@ function variable_entropy(m::LenticulumCore.MixtureBelief{<:LenticulumCore.Categ
     # Exact Shannon entropy of the marginalized categorical distribution
     isempty(m.components) && return false
     c1 = first(m.components)
-    n = length(c1.logp)
+    all(c -> _same_support(c1, c), m.components) || throw(ArgumentError("mixture components must share support"))
     w = LenticulumCore.mixture_weights(m)
-    p = zeros(float(promote_type(eltype(w), map(c -> eltype(c.logp), m.components)...)), n)
-    for (wk, ck) in zip(w, m.components)
-        _same_support(c1, ck) || throw(ArgumentError("mixture components must share support"))
-        p .+= wk .* LenticulumCore.probabilities(ck)
+    device = _first_device((w, map(c -> c.logp, m.components)))
+    weights = _on_device(device, w)
+    p = sum(eachindex(m.components)) do k
+        view(weights, k:k) .* _on_device(device, LenticulumCore.probabilities(m.components[k]))
     end
-    return -sum(pk <= 0 ? zero(pk) : pk * log(pk) for pk in p)
+    return -sum(pk -> pk <= 0 ? zero(pk) : pk * log(pk), p)
 end
 variable_entropy(b) = throw(ArgumentError(
     "no `variable_entropy` for $(typeof(b)). The Bethe counting correction needs the \

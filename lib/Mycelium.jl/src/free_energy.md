@@ -601,3 +601,5 @@ LP-113 ML-H8. The scalar plate path used the mutable sweep buffer for state. Zyg
 an uncovered factor wrote a missing key. The scalar path now writes with the functional state
 tree and retains the returned keys and values. `LP-113 ML-H8` compares gradients with empty
 initial state and state returned by propagation.
+
+Categorical mixture entropy sums weighted component probabilities on their common device before the Shannon reduction. This reduction also supports reverse-mode AD.

@@ -59,8 +59,9 @@ function _potential_conjoin(a::GaussianBelief, b::_EG)
     r = LenticulumCore._from_potential(Matrix(H'), H' * b.μ, η, Λ;
                                        scale = LinearAlgebra.norm(LenticulumCore.stop_gradient(b.μ)))
     g = r.D' * (η - Λ * r.μ)
+    # The tolerance in the working precision (ML-M2): √eps(Float64) rejected supported Float32 tilts.
     LinearAlgebra.norm(LenticulumCore.stop_gradient(g)) <=
-        sqrt(eps(Float64)) * max(LinearAlgebra.norm(LenticulumCore.stop_gradient(η)), 1.0) || throw(ArgumentError(
+        sqrt(_primal_eps(eltype(g))) * max(LinearAlgebra.norm(LenticulumCore.stop_gradient(η)), 1) || throw(ArgumentError(
         "the product of an indefinite Gaussian and an extended Gaussian is not normalisable: it grows \
          exponentially along a direction where its precision is zero"))
     return r
@@ -99,11 +100,15 @@ has also where it is hard, and independent of the basis chosen for its flat dire
 `GaussianBelief`, `DiracBelief` or `TrivialBelief` on the other side is compared as its extended
 form, so a message that changes kind still converges.
 """
-function belief_distance(a::_EG, b::_EG)
-    LenticulumCore.dimension(a) == LenticulumCore.dimension(b) || return Inf
+function _align_extended(a::_EG, b::_EG)
     # a message built on the host (the extended form of a `TrivialBelief`) beside a device one (Q20)
     device = LenticulumCore._first_device((a.μ, b.μ))
     device === nothing || ((a, b) = map(e -> _EG(_on_device(device, e.μ), _on_device(device, e.Σ), _on_device(device, e.D)), (a, b)))
+    return a, b
+end
+function belief_distance(a::_EG, b::_EG)
+    LenticulumCore.dimension(a) == LenticulumCore.dimension(b) || return Inf
+    a, b = _align_extended(a, b)
     return max(maximum(abs, a.μ .- b.μ; init = 0.0), maximum(abs, a.Σ .- b.Σ; init = 0.0),
                maximum(abs, a.D * a.D' .- b.D * b.D'; init = 0.0))
 end
@@ -120,6 +125,7 @@ belief_distance(::LenticulumCore.TrivialBelief, b::_EG) = belief_distance(b, Len
 # own scale; the flat-direction projector at scale 1. Mixed pairs are converted as above.
 function relative_residual(a::_EG, b::_EG, atol, rtol)
     LenticulumCore.dimension(a) == LenticulumCore.dimension(b) || return Inf
+    a, b = _align_extended(a, b)
     return max(_group_ratio(a.μ, b.μ, atol, rtol), _group_ratio(a.Σ, b.Σ, atol, rtol),
                _ratio(maximum(abs, a.D * a.D' .- b.D * b.D'; init = 0.0), 1, atol, rtol))
 end
@@ -441,10 +447,12 @@ function ep_divide(p::_EG, c::_EG)
     n == LenticulumCore.dimension(c) || throw(DimensionMismatch(
         "cannot divide beliefs of dimension $n and $(LenticulumCore.dimension(c))"))
     Hp, Hc = LenticulumCore.hard_directions(p), LenticulumCore.hard_directions(c)
-    (size(Hp, 2) == size(Hc, 2) && LinearAlgebra.norm(Hp * Hp' - Hc * Hc') <= sqrt(eps(Float64))) || return nothing
+    # tolerances in the working precision (ML-M2): √eps(Float64) refused equal Float32 supports
+    tol = sqrt(max(_primal_eps(eltype(Hp)), _primal_eps(eltype(Hc))))
+    (size(Hp, 2) == size(Hc, 2) && LinearAlgebra.norm(Hp * Hp' - Hc * Hc') <= tol) || return nothing
     # and the same values there: a projection fixing them elsewhere has no site either (LP-046, F1)
     δ = LenticulumCore.stop_gradient(Hc' * (p.μ - c.μ))
-    LinearAlgebra.norm(δ) <= sqrt(eps(Float64)) * max(LinearAlgebra.norm(LenticulumCore.stop_gradient(c.μ)), 1.0) ||
+    LinearAlgebra.norm(δ) <= tol * max(LinearAlgebra.norm(LenticulumCore.stop_gradient(c.μ)), 1) ||
         return nothing
     ηp, Λp = LenticulumCore._canonical_part(p)
     ηc, Λc = LenticulumCore._canonical_part(c)
@@ -458,7 +466,7 @@ ep_divide(p::_EG, ::LenticulumCore.TrivialBelief) = p
 function _indefinite(b::GaussianBelief)
     Λ = LinearAlgebra.Symmetric(Matrix(LenticulumCore.stop_gradient(b.Λ)))
     E = LinearAlgebra.eigvals(Λ)
-    return isempty(E) ? false : minimum(E) < -16 * length(E) * eps(Float64) * maximum(abs, E)
+    return isempty(E) ? false : minimum(E) < -16 * length(E) * eps(eltype(E)) * maximum(abs, E)
 end
 
 # --- Mixture reduction (P17) ---------------------------------------------------------------

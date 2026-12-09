@@ -58,3 +58,5 @@ node are never `nothing`), and the shared message objects (messages are not muta
 LP-113 ML-H6. When an edit made an edge one-way, transfer could copy an old message into the
 forbidden direction. The new polarity now gates each copy independently so that slot keeps its
 fresh-store value. `LP-113 ML-H6` compares both directions after each polarity change.
+
+Replacing a factor validates the freeze syntax before editing the node or removing edges.

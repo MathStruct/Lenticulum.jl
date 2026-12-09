@@ -182,3 +182,5 @@ The standalone matrix took 6m50s before the split. The EM statistics row runs wi
 `_restore_message(x, b::GaussianBelief)` called the two-argument `GaussianBelief` constructor,
 dropping `b.improper = true` to `false`. It now passes `b.improper` as the third argument while
 preserving the coordinate vector's element type. Test: `LP-113 ML-H5` in `test/lp113.jl`.
+
+The full BP residual is checked on the reference store for every coupling pattern. Mixed cuts then use the envelope derivative directly, including for categorical beliefs.

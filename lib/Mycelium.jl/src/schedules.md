@@ -276,3 +276,7 @@ adaptation of trees during inference; no tree-appearance probabilities or tree-r
 objective (the fixed points are ordinary BP's; TRP is cited as motivation, no theorem used); no
 convergence guarantee; plates and mean-field nodes as before (`plate_schedule`,
 `hybrid_schedule` do not take weights). Untested: graphs where BP oscillates, non-Gaussian graphs.
+
+Both tree schedule constructors return empty task lists on an empty graph, including when a root is supplied.
+
+A residual snapshot owns shallow copies of the three mutable edge buffers. The store retains its row layout.

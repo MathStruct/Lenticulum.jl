@@ -325,3 +325,12 @@ Mixture reduction uses host weights for pruning and pair selection, keeps the co
 EP site division keeps the device precision on the device for the definiteness check.
 
 `belief_distance` of two extended Gaussians moves both to a common device when one is on the host (the extended form of a `TrivialBelief`, met in a mean-field sweep on CUDA; LP-095).
+
+The flat-direction tilt test and EP's two support tests (the hard-space projectors, and the hard values
+of the mean) use $\sqrt{\epsilon}$ of the working element type (a dual's value type), scaled as before
+by $\max(\lVert\eta\rVert, 1)$ and $\max(\lVert\mu_c\rVert, 1)$ (LP-114, ML-M2). They used
+$\sqrt{\epsilon_{\text{Float64}}}$, which refused supported Float32 inputs; Float64 results are unchanged.
+
+The negative-eigenvalue threshold of `_indefinite` uses $\epsilon$ of the spectrum's element type.
+
+Absolute and relative extended-belief residuals align both beliefs to the first device before comparing means, covariances and projectors.

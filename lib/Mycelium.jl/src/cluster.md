@@ -667,3 +667,7 @@ LP-113 ML-H9. Referencing the first replica's complete joint made the other repl
 sensitive to its point values through cancellation. The batch asks the shared joint builder for
 the precision classes and discrete weights only, then assembles continuous terms from each
 replica's data. `LP-113 ML-H9` compares the batched and individual messages with an outlier.
+
+The constant-rank ForwardDiff path uses the device-aware primal spectral split and factors the reduced precision on the same device as the range and null bases.
+
+Discrete Dirac clamps must lie in the variable’s state range `1:K`, or enumeration raises `ArgumentError`. Frozen-energy evaluation aligns residual coefficients with the point or Gaussian moments.

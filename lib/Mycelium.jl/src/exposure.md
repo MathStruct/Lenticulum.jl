@@ -72,3 +72,5 @@ those itself (`GaussianFactor` refuses channels named `:A` or `:b` there; `:nois
 ## Device arrays (Q7)
 
 Adapt moves the wrapped factor. Exposed parameter names, channels and shapes are host metadata.
+
+An array-valued Dirac clamp is reshaped in its original storage.

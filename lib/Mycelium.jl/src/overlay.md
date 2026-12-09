@@ -83,3 +83,5 @@ because of the division by a sum. Without switches the two agree.
 ## Device arrays (Q7)
 
 Adapt traverses member factors. Overlay structure stays on the host.
+
+Overlay stacking promotes the member forms’ working types for empty rows, missing coefficients, log weights and the identities used in conditional normalisation.

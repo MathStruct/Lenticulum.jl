@@ -193,21 +193,38 @@ function _add_coordinates!(dx, d)
     end
 end
 
+# Both sinks receive each event at the moment inference commits the task.
+struct ReplayRecorder{R}
+    caller::R
+    trace::Vector{MessageTask}
+end
+function Base.push!(r::ReplayRecorder, t::MessageTask)
+    push!(r.caller, t)
+    push!(r.trace, t)
+    return r
+end
+
 # Reverse mode through `infer!`: the realised schedule is replayed functionally and that replay is
 # differentiated (`gradient_couplings.jl`).
 # The replay emits belief-propagation messages only (`_candidate`), so a node on another rule
 # would be differentiated as if it were on belief propagation (ML-C3, LP-113): refused instead.
 function ChainRulesCore.rrule(config::RuleConfig{>:HasReverseMode}, ::typeof(infer!), g::FactorGraph, schedule, ps, st; kwargs...)
+    schedule isa Union{Mycelium.PlateSchedule,Mycelium.HybridSchedule} && throw(ArgumentError(
+        "reverse-mode infer! cannot replay $(nameof(typeof(schedule))). Supported schedules are " *
+        "SequentialSchedule, TreeSchedule, ForwardBackwardSchedule, FloodingSchedule and ResidualSchedule. " *
+        "For a converged graph objective use free_energy_gradient without a schedule."))
     for f in g.factors
         f.rule isa Mycelium.BeliefPropagation || throw(ArgumentError(
             "factor :$(f.name) uses $(nameof(typeof(f.rule)))() messages; reverse mode through infer! " *
             "replays belief-propagation messages only, so it is refused rather than differentiated wrongly"))
     end
     chosen = MessageTask[]
+    caller = get(kwargs, :record, nothing)
+    recorder = caller === nothing ? chosen : ReplayRecorder(caller, chosen)
     result = schedule isa ResidualSchedule ?
-        infer!(g, schedule, ps, st; kwargs..., record=chosen) : infer!(g, schedule, ps, st; kwargs...)
+        infer!(g, schedule, ps, st; kwargs..., record=recorder) : infer!(g, schedule, ps, st; kwargs...)
     damping = get(kwargs, :damping, 0.0)
-    ts = schedule isa ResidualSchedule ? chosen :
+    ts = schedule isa ResidualSchedule || iszero(result[2].sweeps) ? chosen :
         MyceliumLearning._realised_tasks(g, schedule, result[2].sweeps, ps, st; damping)
     _, back = rrule_via_ad(config, MyceliumLearning._functional_infer, g, ts, ps, st, result[2], damping)
     function pullback(dy)

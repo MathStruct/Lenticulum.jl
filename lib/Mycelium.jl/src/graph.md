@@ -166,7 +166,7 @@ all active. Frozen and non-learnable nodes take the old path. Not timed.
 `_pin_coordinates` and `_mask_gradient` tested `i in indices` for each coordinate, a search of the
 index vector, so pinning was quadratic in the parameter count on every message of a frozen node.
 They now build a mask (`_active_mask`, outside AD), and `_active_indices` caches the index by the
-freeze and the shape of the parameter tree. In `examples/structure_edits.jl` (a few dozen
+freeze and the shape of the parameter tree. This per-process cache grows with the number of distinct (freeze specification, parameter shape) pairs. In `examples/structure_edits.jl` (a few dozen
 parameters per node) neither is measurable: 192.5 s with the frozen sum, 195.0 s without.
 
 ## Device arrays (Q7)

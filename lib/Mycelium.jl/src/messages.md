@@ -312,3 +312,7 @@ Mixture log density collects the scalar component evaluations and moves them to 
 LP-113 ML-H7. A positional categorical support used to convert a dual clamp directly to an
 integer. The lookup now takes the primal value and the product returns the original clamp.
 `LP-113 ML-H7` exercises both argument orders with scalar and one-element dual clamps.
+
+Dirac damping accepts numeric scalars and numeric arrays. When both values are arrays their axes must match.
+
+Device damping converts the coefficient to the promoted element type of both inputs.

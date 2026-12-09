@@ -191,6 +191,19 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     all(t -> (t.kind === :to_factor ? store.to_factor[t.edge] : store.to_variable[t.edge]) !== nothing, ts) ||
         throw(ArgumentError("implicit graph reference did not populate every legal message"))
     _check_finite_free_energy(store, g, ps, st)          # I27, at the converged fixed point
+    # Check the full, uncut update too: a detached row must still be at a BP root.
+    residual = maximum(ts) do t
+        f = g.factors[g.edges[t.edge].factor]
+        b, _ = _damped_candidate(store, g, t, _subtree(psi, f.params), _subtree(sti, f.params), damping)
+        belief_distance(_stored_belief(store,t), b)
+    end
+    isfinite(residual) && residual <= 10tol || throw(ArgumentError("implicit graph reference fails the full BP fixed-point check (residual=$residual)"))
+    # LP-021, option 3: on a mixed graph the cut messages would make the implicit derivative another
+    # quantity; at this converged fixed point the free-energy gradient is the envelope one.
+    if _mixed_cuts(g)
+        gradient = _envelope_gradient(store, g, ps, st; ad, ε)
+        return return_state ? (gradient, last(factor_free_energies(store, g, ps, st))) : gradient
+    end
     beliefs = map(t -> _stored_belief(store,t), ts)
     parts = map(_message_coordinates, beliefs)
     lengths = length.(parts)
@@ -198,24 +211,10 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     ranges = map((i,n) -> i:i+n-1, starts, lengths)
     x = reduce(vcat, parts)
     isempty(x) && throw(ArgumentError("implicit graph message state has no numeric coordinates"))
-    # LP-021, option 3: on a mixed graph the cut messages would make the implicit derivative another
-    # quantity; at this converged fixed point the free-energy gradient is the envelope one.
-    if _mixed_cuts(g)
-        gradient = _envelope_gradient(store, g, ps, st; ad, ε)
-        return return_state ? (gradient, last(factor_free_energies(store, g, ps, st))) : gradient
-    end
     frozen = _frozen_beliefs(store, g, ps, st)          # LP-021: fully cut factors at fixed beliefs
     # I30, step 6: the trees in the context are boxed, so no type Zygote transforms depends on the
     # structure; the pinning of `ps` is applied in flat coordinates at the boundary below.
     ctx = (; g, ps = LenticulumCore._Erased(ps), st = LenticulumCore._Erased(st), ts, beliefs, ranges, x, ad, damping, ε, frozen)
-    # Check the full, uncut update too: a detached row must still be at a BP root.
-    s = _coordinate_store(x, ctx)
-    residual = maximum(ts) do t
-        f = g.factors[g.edges[t.edge].factor]
-        b, _ = _damped_candidate(s, g, t, _subtree(psi, f.params), _subtree(sti, f.params), damping)
-        belief_distance(_stored_belief(s,t), b)
-    end
-    isfinite(residual) && residual <= 10tol || throw(ArgumentError("implicit graph reference fails the full BP fixed-point check (residual=$residual)"))
     rhs = LenticulumCore._graph_gradient(ad, _graph_loss, x, ctx.ps, ctx; ε)
     rhs = rhs === nothing ? zero(x) : rhs
     # The scalar objective can promote its message cotangent (e.g. CPU Gaussian

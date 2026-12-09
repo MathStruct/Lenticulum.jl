@@ -109,3 +109,5 @@ The bench scales by the reference fixed point's block maxima, which a library do
 scales are taken from the first image $G(x)$ and frozen, because changing them between iterations
 would make the stored differences inconsistent. The library and the bench therefore mix in slightly
 different coordinates; both give the picture above.
+
+An extrapolation of a positive definite precision must remain positive definite. For a singular or indefinite input the smallest eigenvalue may not decrease.

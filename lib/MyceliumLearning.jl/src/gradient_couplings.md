@@ -588,3 +588,15 @@ The compile-time breakdown inside `_functional_infer` and verification on JLArra
 ## Q20 device message paths
 
 Gaussian score draws keep the supplied RNG stream and move its normal vector to the belief device before the Cholesky multiply. Categorical draws transfer the probability vector once for the host cumulative search and return a structural index or label.
+
+An empty factor or variable reduction contributes a strong zero to the replay objective.
+
+The reverse-mode primal forwards each residual task to the caller’s recorder while retaining its own replay trace.
+
+When inference performs zero sweeps the rule differentiates the empty trace.
+
+Reverse-mode inference raises `ArgumentError` for `PlateSchedule` and `HybridSchedule`. For the envelope gradient of a converged graph objective, call `free_energy_gradient` with its store and omit the schedule.
+
+The score sampler draws Gaussian noise in the working precision of the covariance.
+
+A surplus parameter key is refused by the graph pin map (`ArgumentError`, I17-3), while the envelope driver drops it from its result. LP-114's ML-L8 asked for the two to agree; the refusal stays, so a misspelt key is caught rather than given a zero gradient.

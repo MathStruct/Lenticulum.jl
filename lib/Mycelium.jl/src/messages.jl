@@ -512,13 +512,26 @@ damp(new, old, α::Real) = can_damp(new, old) ? _damp(new, old, α) : new
     can_damp(new, old) -> Bool
 
 Whether a convex combination of these two beliefs is defined. `false` by default, so
-callers can inspect whether [`damp`](@ref) will be a no-op.
+Dirac arrays require numeric elements and matching axes when both payloads are arrays.
+Callers can inspect whether [`damp`](@ref) will be a no-op.
 """
 can_damp(::Any, ::Any) = false
-can_damp(a::LenticulumCore.DiracBelief{<:Union{Number,AbstractArray}},
-         b::LenticulumCore.DiracBelief{<:Union{Number,AbstractArray}}) = true
-_damp(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief, α::Real) =
-    LenticulumCore.DiracBelief(α .* a.value .+ (1 - α) .* b.value)
+can_damp(::LenticulumCore.DiracBelief{<:Number}, ::LenticulumCore.DiracBelief{<:Number}) = true
+can_damp(a::LenticulumCore.DiracBelief{<:AbstractArray{<:Number}},
+         b::LenticulumCore.DiracBelief{<:AbstractArray{<:Number}}) = axes(a.value) == axes(b.value)
+can_damp(::LenticulumCore.DiracBelief{<:Number}, ::LenticulumCore.DiracBelief{<:AbstractArray{<:Number}}) = true
+can_damp(::LenticulumCore.DiracBelief{<:AbstractArray{<:Number}}, ::LenticulumCore.DiracBelief{<:Number}) = true
+function _damp(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief, α::Real)
+    w = _damp_coefficient(a, b, α)
+    return LenticulumCore.DiracBelief(w .* a.value .+ (one(w) - w) .* b.value)
+end
+# The coefficient in the payloads' floating type (LP-114, ML-L7 and Gemini's review of Q41): a
+# Float64 α must not widen Float32 points, nor round through Float32 when one side is Float64, and
+# integer points damp in floating point. A non-float α (a dual) is kept as it is.
+function _damp_coefficient(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief, α::Real)
+    T = float(promote_type(eltype(a.value), eltype(b.value)))
+    return α isa Union{Integer,AbstractFloat} ? convert(T, α) : α
+end
 can_damp(a::LenticulumCore.CategoricalBelief, b::LenticulumCore.CategoricalBelief) = _same_support(a, b)
 _damp(a::LenticulumCore.CategoricalBelief, b::LenticulumCore.CategoricalBelief, α::Real) =
     LenticulumCore.CategoricalBelief(α .* exp.(a.logp) .+ (1 - α) .* exp.(b.logp); labels = a.labels)

@@ -192,14 +192,19 @@ end
 combine_blocks(::TrivialBlock, b::BeliefBlock) = b
 combine_blocks(a::BeliefBlock, ::TrivialBlock) = a
 combine_blocks(a::TrivialBlock, ::TrivialBlock) = a
-combine_blocks(a::PointBlock, ::GaussianBlock) = a
-combine_blocks(::GaussianBlock, b::PointBlock) = b
+function combine_blocks(a::PointBlock, b::GaussianBlock)
+    _same_replicas(a, b)
+    size(a.X, 1) == size(b.η, 1) || throw(DimensionMismatch("point and Gaussian dimensions differ"))
+    return a
+end
+combine_blocks(a::GaussianBlock, b::PointBlock) = combine_blocks(b, a)
 function combine_blocks(a::PointBlock, b::PointBlock)
     _same_replicas(a, b)
     size(a.X) == size(b.X) && _same_array(a.X, b.X, ==) && return a
     return _combine_columns(a, b)                      # per-replica rounding tolerance and errors
 end
 function combine_blocks(a::GaussianBlock, b::GaussianBlock)
+    _same_replicas(a, b)
     size(a.η, 1) == size(b.η, 1) || throw(DimensionMismatch(
         "cannot combine beliefs of dimension $(size(a.η, 1)) and $(size(b.η, 1))"))
     n = nreplicas(a)
@@ -552,6 +557,11 @@ function _row_block(m::EdgeMessages, r::Int)
 end
 
 function _set_block!(m::EdgeMessages, r::Int, b::BeliefBlock, iteration::Int)
+    if m.blocks[r] === nothing
+        for e in m.rows[r]
+            m.beliefs[e] = nothing
+        end
+    end
     m.blocks[r] = Message(b, iteration)
     return m
 end

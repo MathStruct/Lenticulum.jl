@@ -17,7 +17,7 @@ Each sample's points are pinned and belief propagation runs the sampler's schedu
   factor beliefs held fixed (LP-020): one inference per sample, exact when that inference has
   converged, as on a tree. A factor without `factor_belief` gets the fixed-message derivative.
 - with `through_inference = true`, the scalar free energy is differentiated *through* the
-  inference instead: central differences of step `ε` for `ad = nothing`, or the given AD backend.
+  inference instead: central differences of step `ε` for `ad = nothing`, or the given AD backend (tested: `AutoForwardDiff()`). `AutoZygote()` raises `ArgumentError` on this path: the propagation mutates its store.
   That costs an inference per sample and, with differences, per parameter coordinate, and needs no
   factor hook. It is the reference the default is checked against.
 
@@ -25,6 +25,11 @@ Factors that are not learnable get zero gradients. The result has `ps`'s structu
 """
 function sample_gradient(b::SampleBuffer, sampler::GibbsSampler, ps, st; ad = nothing, ε::Real = 1e-6,
                          through_inference::Bool = false)
+    # Zygote cannot differentiate the mutating BP run (ML-M14); refuse it here, not deep inside.
+    if through_inference && ad !== nothing && nameof(typeof(ad)) === :AutoZygote
+        throw(ArgumentError("differentiating pinned propagation does not support AutoZygote (BP mutates its store); \
+                             use AutoForwardDiff() or central differences (ad = nothing)"))
+    end
     g = sampler.graph
     w = sample_weights(b)
     acc = nothing
@@ -35,7 +40,8 @@ function sample_gradient(b::SampleBuffer, sampler::GibbsSampler, ps, st; ad = no
             LenticulumCore._parameter_gradient(ad, _pinned_total, ps, sampler, e.pins, st; ε) :
             _pinned_gradient(ps, sampler, e.pins, st; ad, ε)
         θ = LenticulumCore._flatten(_mask_unlearnable(grad, g))
-        acc = acc === nothing ? wi .* θ : acc .+ wi .* θ
+        weight = convert(eltype(θ), wi)
+        acc = acc === nothing ? weight .* θ : acc .+ weight .* θ
         like = grad
     end
     return LenticulumCore._unflatten(acc, like)

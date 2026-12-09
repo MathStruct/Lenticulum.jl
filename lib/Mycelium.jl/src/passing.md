@@ -1159,3 +1159,7 @@ LP-113 ML-H8. The scalar plate energy used the mutable sweep buffer for state wr
 adding a missing key failed under Zygote. The scalar path now writes functionally through the
 indexed tree, sharing its position map when a write changes an existing key. The sweep still
 uses its in-place buffer. `LP-113 ML-H8` exercises both missing and existing state entries.
+
+Resetting an inference cache discards the residual schedule’s saved sweep for that store.
+
+Residual reuse snapshots the belief, iteration and row-block buffers directly. Comparing an installed row uses its existing block message identity.

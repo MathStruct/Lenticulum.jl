@@ -267,3 +267,7 @@ What it does not do (review of Q37, Codex, both reproduced and left):
   rejection: its messages are those of the rejected point, as before Q37. A store type that wants it
   adds methods of `_em_snapshot` and `_em_restore!`; only Anderson's memory is restored among the
   schedules' states.
+
+Each E-step threads the current factor state through its sweeps and energy evaluation. The M-step reads that state. SQUAREM evaluates its trial with a separate copy and restores the accepted state on rejection. Read the final state from `cache.st`.
+
+EM requires at least one sweep per E-step and a nonnegative iteration budget.

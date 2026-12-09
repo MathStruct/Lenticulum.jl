@@ -16,8 +16,9 @@
 # derivative: refused (`cluster.md`, "Flat directions under a derivative").
 module MyceliumForwardDiffFlatExt
 using Mycelium: Mycelium
+using LenticulumCore: LenticulumCore
 using ForwardDiff: ForwardDiff
-using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, cholesky
+using LinearAlgebra: LinearAlgebra, Diagonal
 
 # The primal value of a residual (`_ratio`, P9).
 Mycelium._primal(x::ForwardDiff.Dual) = Mycelium._primal(ForwardDiff.value(x))
@@ -25,7 +26,7 @@ Mycelium._anderson_scalar(::Type{ForwardDiff.Dual{Tag,V,N}}) where {Tag,V,N} = M
 
 function Mycelium._flat_factor(J::AbstractMatrix{ForwardDiff.Dual{Tg,V,P}}, C) where {Tg,V<:LinearAlgebra.BlasFloat,P}
     J0 = ForwardDiff.value.(J)
-    F0 = Mycelium._flat_factor(J0, LinearAlgebra.cholesky(Symmetric(J0); check = false))
+    F0 = Mycelium._flat_factor(J0, LenticulumCore._symmetric_cholesky(J0; check = false))
     F0 isa Mycelium._Flat || return C          # the primal's verdict: definite after all (C succeeded)
     U0, λ0, N0 = F0.U, F0.K.diag, F0.N
     T = eltype(J)
@@ -39,8 +40,8 @@ function Mycelium._flat_factor(J::AbstractMatrix{ForwardDiff.Dual{Tg,V,P}}, C) w
     D = J .- J0                                # the tangent, as duals of value zero
     U = U0 .+ N0 * ((N0' * D * U0) ./ transpose(λ0))
     N = N0 .- U0 * ((U0' * D * N0) ./ λ0)
-    isempty(λ0) && return Mycelium._Flat(Matrix{T}(U), Diagonal(zeros(T, 0)), Matrix{T}(N))
+    isempty(λ0) && return Mycelium._Flat(U, Diagonal(similar(J, T, 0)), N)
     K = U0' * J * U0
-    return Mycelium._Flat(Matrix{T}(U), cholesky(Symmetric((K + K') / 2)), Matrix{T}(N))
+    return Mycelium._Flat(U, LenticulumCore._symmetric_cholesky((K + K') / 2), N)
 end
 end
