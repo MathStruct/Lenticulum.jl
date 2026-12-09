@@ -318,6 +318,19 @@ An improper message (a target the observations do not fix) is an `ExtendedGaussi
 the shared path splits the precision once (its pseudo-inverse and null space) and checks each
 replica's information vector against it (LP-113, LT-H9: the shared path returned a `GaussianBelief`
 declared improper; `test/lp113.jl`).
+"One relation" means one noise covariance, the same channels and the same fixed output channel and
+coefficient (`_same_relation`): a plate template is called once per replica, so replicas can differ
+in `output_coeff` while sharing the parameters. Every batch method (on vectors of beliefs, on
+blocks, `factor_beliefs`) tests this before using the first replica's coefficients, and the
+per-replica fallback merges each replica's own fixed coefficient (`_coeffs(fs[i], ps)`); the switching
+factor's `_same_switching` includes the same test. Before, every batch path gave all replicas the
+first one's coefficient, a wrong value without an error (LP-114, LT-M10, Q39; `test/lp114.jl`, random
+coefficients against the single-replica methods). The noise and the coefficient are compared by type
+before value (`_same_value`): equal values in Float32 and Float64 round differently, and `isequal` of
+a host and a device array would index the device one. `belief_free_energies` throws when given a row
+that is not one relation, since its frozen beliefs were built for one. A row with one differing
+coefficient goes replica by replica as a whole; grouping the replicas that agree is not done (a cost,
+not a wrong value).
 
 ## Mixture inputs (2026-11-03)
 

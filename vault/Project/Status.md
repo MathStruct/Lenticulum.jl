@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-07 (night): Q35 done: [[Engineering Standard]]'s enforcement table and [[Thread Safety]]'s references brought to the code, the Neon review's medium and low findings triaged ([[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]; fixes Q39–Q46); before it Q37, Q33, Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
+**Last updated:** 2026-12-08 (night): Q39 done (LT-M10: batched replicas with different fixed output coefficients; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q39"), Q47 added from its review; before it Q35, Q37, Q33, Q32 and Q29 (2026-12-07), Q30, Q31 and Q34 (2026-12-06).
 
 ## Branches and worktrees
 
@@ -30,6 +30,7 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Done last
 
+- **Q39** (2026-12-08, Daniel: "continue with the next item in Status.md"; done by the session, reviewed by Codex). `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`): tied replicas batch only with one noise, channels and fixed output coefficient, types compared before values; the linear fallback merges each replica's own coefficient; `_same_switching` uses it; the frozen-belief energies of both factors refuse a row that is not one relation. Test `lib/Lenticulum.jl/test/lp114.jl` (fast tier, 129 checks against the single-replica methods; failed before the fix). Codex's review: 8 findings, 1–3 and 8 fixed with tests, 5 and 7 older than the change (Q47), 4 and 6 not defects (LP-114 §"Q39"; brief, diff, review in `../Lenticulum.jl-Review-2026-12-06/q39/`). Lenticulum suite, both tiers: passed (101 min beside another session's ImplicitLayers run; `~/.cache/lenticulum/q39/Lenticulum-all.log`). Not run: the device tier, CUDA, the docs builds, `bench/smoke.jl`.
 - **Q37** (2026-12-07, Daniel: "Please implement the next item!", Q37 chosen over Q35 (notes and triage) and Q38 ("only if wanted"); done by the session, reviewed by Codex). `lib/MyceliumLearning.jl/src/em.jl`: SQUAREM extrapolates leaf by leaf (`_sq_map`, `_sq_norm`, `_sq_leaf`; no flat vector, `_dense` removed), and `_em_snapshot`/`_em_restore!` put back a `MessageStore`'s messages and an `AndersonSchedule`'s memory when a cycle falls back to θ₂. Tests `LP-113 Q37` (22, failing before). Codex's review: 6 findings, all reproduced; 4 fixed, 2 recorded as limits in `em.md`.
 - **Q25** (2026-11-29, Daniel: "Please implement the next item!"; done by the session, reviewed by Mistral). VariationalDiffusion: `_implicit_solve` and `_state_cell` (`implicit.jl`), barriers in `answers.jl`, `coverage.jl`, `many.jl`, ranges from `cumsum` in `factor.jl`, `_coarsest_type` a fold; Mycelium: `_free_offsets` (`cluster.jl`). JET budgets lowered in `lib/VariationalDiffusion.jl/test/jet.jl` (five calls now `@test_opt`) and `lib/Lenticulum.jl/test/jet.jl` (cluster budgets −7, set to the old suite margin: 116, 117). `Base.promote_op` is a listed ExplicitImports exception. New test `test/q25_state_type.jl`. Gates: the suites of VariationalDiffusion, Mycelium, MyceliumLearning, Lenticulum (fast and slow tiers) pass; after the last source change VariationalDiffusion's suite failed only ExplicitImports, fixed by the exception and rerun alone. Notes: `implicit.md`, `factor.md`, `coverage.md`, `cluster.md`. The review worktree's environment is stale (CommonSolve, Adapt not found): instantiate it before the next review.
 - **I38** (2026-11-29, Daniel: "Please implement the next item!", I38 chosen over Q25; done by the session, reviewed by Mistral). `lib/Mycelium.jl/src/sampling.jl`: `_demand!` computes the missing messages towards the variable drawn, `_invalidate_from!` clears what a changed pin makes stale, `_gibbs_pass!` starts each pass from an empty store (`ps`, `st` may have changed). `GibbsSampler(…; incremental = nothing)` takes it where it equals the full rerun (`_incremental_refusal`: a `TreeSchedule` in tree order, `_tree_order`, over a tree, `_tree_exact`, `repeatable_messages`). Tests: Mycelium `test/sampling.jl` (40 random discrete trees, conditionals and kept messages bit for bit, same chains), Lenticulum `test/gibbs_incremental.jl` (new, fast tier; 12 conditional-Gaussian trees, difference 0.0). `bench/gibbs_profile.jl` times both modes: 0.90 to 7.29 ms at T = 25 to 200 against 21.9 to 1 590 ms; Q27's per-message costs are now what is left. `passing.jl`: `_stored(::_StateBuffer)` reads `vals` once (a JET report the sampler reached). Mistral (\$0, 100 turns, finished answer): a hand-made `TreeSchedule` accepted by task count; right, fixed with `_tree_order` ([[LP-107 Findings of the review of I38|LP-107]]). Gates: the suites of Mycelium, MyceliumLearning and Lenticulum (fast tier) pass on the final code (`~/.cache/lenticulum/i38/*-2.log`); the benchmark smoke passes. Not run: Lenticulum's slow tier (no AD path), device tests, docs builds, VariationalDiffusion, ImplicitLayers, AlgebraicFactors, AdversarialFactors (none uses the sampler).
@@ -132,12 +133,12 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Next
 
-**Next (2026-12-07, night).** Q35 is done ([[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]; briefs, answers, probes and the session's reruns in
-`../Lenticulum.jl-Review-2026-12-06/q35/`). Next: **Q39** (LT-M10: batched replicas with different fixed output
-coefficients get the first replica's message; a wrong answer on path A), then Q40–Q44 one package group per task
-as Q29–Q33 were (Codex implementing from LP-114's evidence, each finding's failing test first; wrong values
-first in each row), Q45 (tooling), Q46 (theory notes). Q38 stays "only if wanted". Codex worktree:
-`../Lenticulum.jl-codex` on `codex/q35-triage` = `fc7799793`, clean except the untracked `scratch/q35/`.
+**Next (2026-12-08, night).** Q39 is done (LP-114 §"Q39"). Next: Q40–Q44 one package group per task as Q29–Q33
+were (Codex implementing from LP-114's evidence, each finding's failing test first; wrong values first in each row),
+then Q47 (two older defects of the linear constraint blocks, found by Q39's review), Q45 (tooling), Q46 (theory
+notes). Q38 stays "only if wanted". Codex worktree: `../Lenticulum.jl-codex` on `codex/q35-triage` = `fc7799793`,
+clean except the untracked `scratch/q35/`. Codex's weekly window has about a quarter left until 12-10 11:35.
+A Julia script that needs a test-only package (JLArrays) runs with `JULIA_LOAD_PATH="@:$PWD/gpu:@stdlib"`.
 
 **Next (2026-12-07, last).** Q33 is done (LP-113 §"Q33"; brief, diffs, reviews and probes in
 `../Lenticulum.jl-Review-2026-12-06/q33/`). Decided there: a `KrylovSystem` serialises its Krylov solves

@@ -138,6 +138,17 @@ function _merge_output(out::Symbol, C, A)
         "the coefficient of the output channel :$out is fixed (`output`), not a parameter; drop A.$out"))
     return merge(A, NamedTuple{(out,)}((C,)))
 end
+# Two tied replicas are one relation when they share the noise, the channels and the fixed output
+# coefficient: a plate template may set `output_coeff` per replica while the parameters are shared,
+# so the batch kernels, which read the coefficients of the first replica, test this (LP-114, LT-M10).
+# The types are compared first: equal values in Float32 and Float64 round differently, and `isequal`
+# of a host and a device array indexes the device one element by element (review of Q39).
+_same_value(a, b) = a === b || (typeof(a) === typeof(b) && isequal(a, b))
+_same_relation(h, f) = h === f || (_same_value(h.Q, f.Q) && h.dims == f.dims && h.output === f.output &&
+                                   _same_value(h.output_coeff, f.output_coeff))
+_check_same_relations(fs) = _same_relations(fs) || throw(ArgumentError(
+    "frozen beliefs of tied replicas are evaluated with one relation, but these replicas differ in noise, channels or fixed output coefficient"))
+_same_relations(fs) = (f = first(fs); all(h -> _same_relation(h, f), fs))
 # the channels whose coefficients are parameters
 _learned(f) = Tuple(n for n in keys(f.dims) if n !== f.output)
 
@@ -390,15 +401,16 @@ function _replica_messages(fs, names, target, inputs, ps, st)
     partss = [map(n -> (n, _split_moments(_get(inp, n), h.dims[n], eltype(Qi))), others)
               for (h, inp, Qi) in zip(fs, inputs, covariances)]
     A = _coeffs(fs[1], ps)
-    return _replica_messages(A, f, fs, target, Q, covariances, partss, ps.c, st)
+    return _replica_messages(A, f, fs, target, Q, covariances, partss, ps, st)
 end
 
 # Specialize the message loop on the merged coefficients and the collected parts.
-function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, offset, st) where {target}
+function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, ps, st) where {target}
+    offset = ps.c
     p1 = first(partss)
     same(a, b) = isequal(a[2][2], b[2][2]) && isequal(a[2][3], b[2][3])
     c = _offset_at(offset, Q)
-    if !all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs) ||
+    if !_same_relations(fs) ||
        !all(Qi -> eltype(Qi) === eltype(Q), covariances) ||
        !all(p -> all(splat(same), zip(p, p1)), partss)
         beliefs = Vector{Any}(undef, length(partss))
@@ -406,7 +418,9 @@ function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, offs
             # each replica's offset in its own covariance's type: the replicas may differ in
             # element type, and rounding the offset to replica 1's type would move it (LP-094 finding 3)
             Qi = covariances[i]
-            beliefs[i], st = _linear_message(A, _offset_at(offset, Qi), Qi, target, p, st)
+            # each replica's own coefficients: its fixed output coefficient may differ (LT-M10)
+            Ai = fs[i] === f ? A : _coeffs(fs[i], ps)
+            beliefs[i], st = _linear_message(Ai, _offset_at(offset, Qi), Qi, target, p, st)
         end
         return beliefs, st
     end
@@ -475,7 +489,7 @@ function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, prior
     others = _other_channels(names, key)
     Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
     parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
-    same = all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs)
+    same = _same_relations(fs)
     shared = !any(p -> p[2] === nothing, parts)
     if same && !shared && _plain_batch_arrays(A, ps.c, Q, inputs)
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
@@ -911,12 +925,13 @@ end
 # Tied replicas with one noise covariance, from message blocks (a plate).
 function Mycelium.factor_beliefs(fs::AbstractVector{<:LinearConstraintFactor}, msgs::NamedTuple, ps, st)
     f = first(fs)
-    all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims), fs) ||
+    _same_relations(fs) ||
         return invoke(Mycelium.factor_beliefs, Tuple{AbstractVector,NamedTuple,Any,Any}, fs, msgs, ps, st)
     return _affine_gaussian_beliefs(_coeffs(fs[1], ps), -ps.c, _spd_inv(_covariance_at(f.Q, ps, map(_block_numbers, msgs)), "Q"), msgs, f.dims, length(fs))
 end
 function Mycelium.belief_free_energies(fs::AbstractVector{<:LinearConstraintFactor}, b::FrozenGaussianBeliefs, ps, st)
     f = first(fs)
+    _check_same_relations(fs)              # the beliefs came from `factor_beliefs` of one relation (LT-M10)
     R, Cr = _frozen_residuals(_coeffs(fs[1], ps), -ps.c, b)
     Q = _covariance_at(f.Q, ps, R, Cr, b.H)
     Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule

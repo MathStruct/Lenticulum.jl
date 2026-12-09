@@ -649,7 +649,9 @@ struct FrozenSwitchingBeliefs{P,A<:AbstractArray,S<:AbstractMatrix,H<:Real,Q<:Ab
     q::Q
 end
 
-_same_switching(fs) = (f = first(fs); all(h -> h === f || (isequal(h.Q, f.Q) && h.dims == f.dims && h.K == f.K && h.switch === f.switch), fs))
+# one relation in every replica: the noise, the channels, the outcomes and the fixed output coefficient
+# (a plate template may set `output_coeff` per replica; LP-114, LT-M10)
+_same_switching(fs) = (f = first(fs); all(h -> h === f || (_same_relation(h, f) && h.K == f.K && h.switch === f.switch), fs))
 
 # Absent channels give host placeholders (`_block_parts` of a trivial block); on a device they move
 # to the factor's storage, so a broadcast never mixes host and device arrays (Q20, found on CUDA).
@@ -733,6 +735,8 @@ end
 
 function Mycelium.belief_free_energies(fs::AbstractVector{<:SwitchingConstraintFactor}, b::FrozenSwitchingBeliefs, ps, st)
     f, n = first(fs), size(b.q, 2)
+    _same_switching(fs) || throw(ArgumentError(
+        "frozen beliefs of tied switching replicas are evaluated with one relation, but these replicas differ"))
     R = _switch_offsets(_coeffs(fs[1], ps), ps.b, b.points, n)                   # m × K × n at the current parameters
     if isempty(b.free)
         Cr = _zeros_like(R, eltype(R), f.m, f.m)

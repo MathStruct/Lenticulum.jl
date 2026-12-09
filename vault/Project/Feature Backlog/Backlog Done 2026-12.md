@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-08
+
+Q39: tied replicas with different fixed output coefficients (LP-114, LT-M10; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q39"). The batch methods of `LinearConstraintFactor` and `SwitchingConstraintFactor` gave every replica of a plate row the first replica's `output_coeff`: means (−2, −2) where the replicas give (−2, −1). `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`) now requires one noise, the same channels and one fixed output coefficient, types compared before values; the linear fallback merges each replica's own coefficient; the frozen-belief energies refuse a row that is not one relation. Test: `lib/Lenticulum.jl/test/lp114.jl` (random coefficients against the single-replica methods, 129 checks). Codex reviewed it: 8 findings, 6 right (two older than Q39 went to Q47), 2 not defects. Not run: CUDA, the device test tier.
+
 ## 2026-12-07
 
 Q35: notes behind the code, and the Neon review's medium and low findings triaged ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]] INF-H6, [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]). [[Engineering Standard]]'s enforcement table brought to the done rows (Q4, Q5, Q7, Q8, Q9/Q10a, Q13: what exists, where it runs, what it leaves; `benchmark/compare.jl`, not AirspeedVelocity.jl) and two stale open questions; [[Thread Safety]]'s about 60 file-and-line references replaced by file and definition, each checked to exist, and `repeatable_messages` added to what runs under `polarity_lock`. The medium and low findings of documents 01–06 probed by three Codex runs at `fc7799793` (256 items: 157 reproduced, 77 right by reading, 14 not reproduced, 5 not a defect, 1 already fixed, 2 not probed); the session reran three probe files (same outputs) and checked LT-M10's reachability. Fixes: Q39–Q46.

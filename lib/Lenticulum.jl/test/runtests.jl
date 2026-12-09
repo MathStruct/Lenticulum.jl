@@ -1347,6 +1347,7 @@ slow_include("device_graphs.jl")
 fast_include("lp092.jl")
 fast_include("lp094.jl")
 fast_include("lp113.jl")   # Q31: the Lenticulum findings of the Gemini Neon review, and ML-H10
+fast_include("lp114.jl")   # Q39: LP-114, the Neon review's medium findings (LT-M10: per-replica output coefficients)
 slow_include("device_wide.jl")
 slow_include("device_inference.jl")
 slow_include("device_paths.jl")

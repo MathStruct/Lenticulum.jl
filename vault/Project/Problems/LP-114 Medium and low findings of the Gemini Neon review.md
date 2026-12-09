@@ -10,7 +10,7 @@
 > The findings that return a **wrong value without an error** are listed apart below. The worst is LT-M10:
 > batched replicas that differ in a fixed output coefficient all get the first replica's message.
 > Fixes go to Q39–Q46, one row per package group, as LP-113's went to Q29–Q33.
-> Related: [[Backlog Q Quality and Engineering]] (Q35, Q39–Q46).
+> Related: [[Backlog Q Quality and Engineering]] (Q35, Q39–Q47).
 
 > Sources: Gemini 4 Neon, `../Lenticulum.jl-Review-Gemini-4-Neon-2026-12-04/` (documents 01–06);
 > Codex (`gpt-6.2-sol`, medium effort) in `../Lenticulum.jl-codex` (branch `codex/q35-triage` at
@@ -324,6 +324,30 @@ there as not reproduced.
 | ADV-L1-point-y | right (reading) | RatioFactor's Dirac game methods ignore y | Q44 |
 | ADV-L1-randn | reproduced | Entropy estimator gives Float64 draws to a Float32 source callback | Q44 |
 | ADV-L1-unused-fields | right (reading) | GeneratorFactor stores nsamples and rng without using them | Q44 |
+
+## Q39 (2026-12-08): LT-M10 fixed
+
+The guard `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`) adds the output channel and its fixed
+coefficient to what tied replicas must share before a batch kernel reads the first replica's coefficients;
+`_same_switching` (`switching.jl`) uses it, and the per-replica fallback of the linear messages merges each
+replica's own coefficient. Test: `lib/Lenticulum.jl/test/lp114.jl`, random coefficients against the
+single-replica methods (messages to the output and to `x`, on vectors and blocks, the per-replica fallback,
+frozen beliefs, free energies, the switching outcome block and mixture block); it failed 40 of its first 50
+checks before the fix.
+
+Codex (`gpt-6.2-sol`, high effort) reviewed the change read-only with probes
+(`../Lenticulum.jl-Review-2026-12-06/q39/`):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | `3f0*I` and `3.0*I` pass the guard though they round differently | right (probe) | the guard compares types before values (`_same_value`); test |
+| 2 | `isequal` of a host and a device coefficient indexes the device array | right (probe, JLArrays) | same fix; test with `allowscalar(false)` |
+| 3 | `belief_free_energies` of both factors read replica 1's coefficient for frozen beliefs evaluated with other replicas | right (probe; needs frozen beliefs reused with a different row, not a graph's path) | both throw an `ArgumentError` when the row is not one relation; test |
+| 4 | a mixed switching row's `factor_beliefs` returns `nothing` | not a defect: the documented answer, which the graph gradient handles | — |
+| 5 | the block fallback calls `replica` on an explicit `nothing` input | right (probe), before Q39 too | Q47 |
+| 6 | one different coefficient makes the whole row go replica by replica | not a defect (cost, not value) | recorded in `constraint.md` |
+| 7 | a rank-deficient linear block message is an improper `GaussianBelief` where `factor_message` gives an `ExtendedGaussian` | right (session reran the probe), before Q39 too; LT-H9's block counterpart | Q47 |
+| 8 | the test missed the mixture kernel and compared means only | right (by reading) | mixture block, covariances and the frozen `Σ` added |
 
 ## Not done
 
