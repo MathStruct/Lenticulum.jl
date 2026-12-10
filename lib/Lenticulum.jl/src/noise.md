@@ -134,3 +134,9 @@ eigendecomposition boundary, then reconstructs the precision on the device.
 ## Q20 device message paths
 
 The learned-noise constructor validates diagonal structure and the initial eigenvalue floor through the host spectral hook. The actual covariance stays in the input storage.
+
+LP-114 LT-M6 assembles the precision Cholesky triangle with a device gather.
+Its pullback gathers the diagonal and strict lower entries on the working backend
+and returns them to the storage of their respective parameter leaves.
+Vector log-normal prior constants are converted to the working type and moved to
+the precision's device before evaluating the penalty.

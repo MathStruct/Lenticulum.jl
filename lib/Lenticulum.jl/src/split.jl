@@ -96,6 +96,12 @@ _selection(idx::AbstractVector{Int}, d::Int, ::Type{T}) where {T} = Matrix{T}(Li
 _split_input(inputs) = n -> haskey(inputs, n) ? getfield(inputs, n) : nothing
 _no_information(b) = b === nothing || b isa LenticulumCore.TrivialBelief
 
+_split_belief_eltype(b) = LenticulumCore._numeric_eltype(b)
+_split_belief_eltype(b::GaussianBelief) = float(promote_type(eltype(b.η), eltype(b.Λ)))
+_split_belief_eltype(b::LenticulumCore.DiracBelief) = float(eltype(b.value))
+_split_belief_eltype(b::LenticulumCore.MixtureBelief) =
+    promote_type(eltype(b.logw), mapreduce(_split_belief_eltype, promote_type, b.components))
+
 # The float type of the inputs that take part (`skip` left out): their promotion, Float64 when
 # none is informative (P30). The input left out does not set it (review of U2, finding 3).
 function _split_eltype(f::SplitFactor, input, skip)
@@ -104,7 +110,7 @@ function _split_eltype(f::SplitFactor, input, skip)
         n === skip && continue
         b = input(n)
         _no_information(b) && continue
-        T = promote_type(T, eltype(_as_extended(b, 1, Float64).μ))
+        T = promote_type(T, _split_belief_eltype(b))
     end
     return T === Union{} ? Float64 : float(T)
 end

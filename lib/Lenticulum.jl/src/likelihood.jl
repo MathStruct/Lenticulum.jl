@@ -61,27 +61,39 @@ function loglikelihood end
     loglikelihood_derivatives(L, y, z) -> (ℓ, g, H)
 
 ``\\ell = \\log L(y \\mid z)``, its gradient ``g`` and Hessian ``H`` in `z`. The default uses central
-differences of [`loglikelihood`](@ref); the likelihoods here give them in closed form.
+differences of [`loglikelihood`](@ref), including direct second differences for Hessian entries.
+With device inputs the default evaluates the stencil on the host and returns the gradient
+and Hessian on the working device. The likelihoods here give derivatives in closed form.
 """
 function loglikelihood_derivatives(L::AbstractLikelihood, y, z)
-    k = length(z)
-    ℓ0 = loglikelihood(L, y, z)
-    grad(z) = begin
-        g = _zeros_like(z, typeof(ℓ0), k)
-        for i in 1:k
-            h = oftype(z[i], 1e-5) * (1 + abs(z[i]))
-            e = _zeros_like(z, eltype(z), k); e[i] = h
-            g[i] = (loglikelihood(L, y, z .+ e) - loglikelihood(L, y, z .- e)) / (2h)
+    device = _first_device((z, y))
+    ℓ, g, H = _likelihood_differences(L, LenticulumCore._host_values(y), LenticulumCore._host_values(z))
+    return ℓ, _on_device(device, g), _on_device(device, H)
+end
+
+function _likelihood_differences(L, y, z)
+    ℓ = loglikelihood(L, y, z)
+    primal = LenticulumCore.stop_gradient(z)
+    T = typeof(float(LenticulumCore.stop_gradient(zero(eltype(z)))))
+    scale = 1 .+ abs.(primal)
+    h₁ = cbrt(eps(T)) .* scale
+    h₂ = sqrt(sqrt(eps(T))) .* scale
+    perturbations(h) = [[i == j ? h[i] : zero(eltype(h)) for j in eachindex(z)] for i in eachindex(z)]
+    e₁, e₂ = perturbations(h₁), perturbations(h₂)
+    value(x) = loglikelihood(L, y, x)
+    g = [(value(z .+ e₁[i]) - value(z .- e₁[i])) / (2h₁[i]) for i in eachindex(z)]
+    function second(i, j)
+        i > j && return zero(eltype(g))
+        ei, ej = e₂[i], e₂[j]
+        if i == j
+            return ((value(z .+ ei) - ℓ) + (value(z .- ei) - ℓ)) / h₂[i]^2
         end
-        g
+        upper = value(z .+ ei .+ ej) - value(z .+ ei .- ej)
+        lower = value(z .- ei .+ ej) - value(z .- ei .- ej)
+        return (upper - lower) / (4h₂[i]*h₂[j])
     end
-    H = _zeros_like(z, typeof(ℓ0), k, k)
-    for i in 1:k
-        h = oftype(z[i], 1e-4) * (1 + abs(z[i]))
-        e = _zeros_like(z, eltype(z), k); e[i] = h
-        H[:, i] = (grad(z .+ e) .- grad(z .- e)) ./ (2h)
-    end
-    return ℓ0, grad(z), (H .+ H') ./ 2
+    H = [second(i, j) for i in eachindex(z), j in eachindex(z)]
+    return ℓ, g, _matrix(Symmetric(H))
 end
 
 """
@@ -278,78 +290,146 @@ _upper(L::OrdinalProbitLikelihood, k, z) =
 _lower(L::OrdinalProbitLikelihood, k, z) =
     k == 1 ? oftype(z, -Inf) : oftype(z, _entry(L.cutpoints, k - 1))
 
-# Infinite category endpoints are fixed, so their standardised value has no tangent.
-_standardise(c, μ, σ) = isfinite(c) ? (c - μ) / σ : oftype(μ, c)
-
 const _SQRT2 = sqrt(2.0)
-_logϕ(u) = isinf(u) ? oftype(u, -Inf) : -u^2 / 2 - LenticulumCore._log2π(typeof(u)) / 2
-# log Φ(u), stable far into the lower tail
-_logΦ(u) = u == Inf ? zero(u) : u == -Inf ? oftype(u, -Inf) :
-    u < -5 ? log(SpecialFunctions.erfcx(-u / oftype(u, _SQRT2)) / 2) - u^2 / 2 : log(SpecialFunctions.erfc(-u / oftype(u, _SQRT2)) / 2)
-# Narrow intervals: integrate exp(-m*u-u²/2) on [-h,h]. The omitted terms
-# are O((h*(1+abs(m)))^6); the branch keeps them below double precision.
-_narrow_interval(a, b) = isfinite(a) && isfinite(b) && (a-b) * (1 + abs(a/2+b/2)) < oftype(a-b, 1e-3)
-_narrow_normal(a, b) = _narrow_normal_midpoint(a/2+b/2, a-b)
-function _narrow_normal_midpoint(m, width)
-    h = width/2
-    h2 = h*h
-    c2, c4 = (m*m-1)/6, (m^4-6m*m+3)/120
-    c = c2*h2 + c4*h2*h2
-    Z = 1 + c
-    # Derivatives of log Z in m. Derivatives in z reverse m's sign.
-    Zm = m*h2/3 + (m^3-3m)*h2*h2/30
-    Zmm = h2/3 + (m*m-1)*h2*h2/10
-    return log(width) + _logϕ(m) + log1p(c), m-Zm/Z, -1+Zmm/Z-(Zm/Z)^2
-end
-# log(Φ(a) - Φ(b)) for a > b, without cancellation in either tail.
-function _logΦdiff(a, b)
-    a > b || throw(ArgumentError("need a > b"))
-    _narrow_interval(a, b) && return first(_narrow_normal(a, b))
-    a ≤ 0 && return _logΦ(a) + log(-expm1(_logΦ(b) - _logΦ(a)))
-    b ≥ 0 && return _logΦ(-b) + log(-expm1(_logΦ(-a) - _logΦ(-b)))
-    return log((SpecialFunctions.erf(a / oftype(a, _SQRT2)) - SpecialFunctions.erf(b / oftype(b, _SQRT2))) / 2)
-end
-_uϕ(u, logZ) = isinf(u) ? zero(logZ) : u * exp(_logϕ(u) - logZ)   # u φ(u) / Z, 0 at ±∞
+_logϕ(u) = -u^2 / 2 - LenticulumCore._log2π(typeof(u)) / 2
+_logΦ(u) = u > 0 ? log1p(-SpecialFunctions.erfc(u / oftype(u, _SQRT2)) / 2) :
+    u < -5 ? log(SpecialFunctions.erfcx(-u / oftype(u, _SQRT2)) / 2) - u^2 / 2 :
+    log(SpecialFunctions.erfc(-u / oftype(u, _SQRT2)) / 2)
 
-# Compute a narrow category's width before subtracting the predictor: a tiny
-# interval about zero otherwise rounds to equal endpoints after a nonzero shift.
-function _ordinal_narrow(L, k, μ, σ)
-    lo, hi = _lower(L, k, μ), _upper(L, k, μ)
-    (isfinite(lo) && isfinite(hi)) || return nothing
-    width, m = (hi-lo)/σ, (lo/2+hi/2-μ)/σ
-    if isfinite(width) && isfinite(m) && width*(1+abs(m)) < oftype(width, 1e-3)
-        return _narrow_normal_midpoint(m, width)
+# Laplace's continued fraction for the inverse Mills ratio: r = x + d.
+# The tail variance is -d′, obtained by differentiating each denominator.
+function _normal_tail_excess(x)
+    d = v = zero(x)
+    for k in 48:-1:1
+        invden = inv(x + d)
+        d = k * invden
+        v = d * invden * (1 - v)
     end
-    return nothing
+    return d, v
 end
-function _ordinal_logprob(L, k, μ, σ)
-    narrow = _ordinal_narrow(L, k, μ, σ)
-    narrow === nothing || return first(narrow)
-    return _logΦdiff(_standardise(_upper(L,k,μ), μ, σ), _standardise(_lower(L,k,μ), μ, σ))
+
+function _normal_lower_stats(a)
+    a == Inf && return zero(a), zero(a), zero(a), one(a)
+    if a <= -3.5
+        d, v = _normal_tail_excess(-a)
+        r = d - a
+        return _logϕ(a) - log(r), -r, v-1, v
+    end
+    lZ = _logΦ(a)
+    r = exp(_logϕ(a) - lZ)
+    h = -r*(r+a)
+    return lZ, -r, h, 1+h
 end
+
+# Eight-point Gauss–Legendre on a finite interval with a small log-density
+# variation. Integrate the central variance in coordinates scaled by its width.
+const _NORMAL_INTERVAL_NODES = (
+    (0.1834346424956498, 0.3626837833783620),
+    (0.5255324099163290, 0.3137066458778873),
+    (0.7966664774136267, 0.2223810344533745),
+    (0.9602898564975363, 0.1012285362903763),
+)
+function _normal_local_interval(m, width)
+    half = width/2
+    z = first_moment = zero(m)
+    for (node, weight) in _NORMAL_INTERVAL_NODES, sign in (-1, 1)
+        t = oftype(m, sign * node)
+        u = half*t
+        p = oftype(m, weight) * exp(-u*(m+u/2))
+        z += p
+        first_moment += p*t
+    end
+    center = first_moment/z
+    v = zero(m)
+    for (node, weight) in _NORMAL_INTERVAL_NODES, sign in (-1, 1)
+        t = oftype(m, sign * node)
+        u = half*t
+        v += oftype(m, weight) * exp(-u*(m+u/2)) * (t-center)^2
+    end
+    v = half^2 * (v/z)
+    return _logϕ(m) + log(width) + log(z/2), m + half*center, v-1, v
+end
+
+# Remove the far tail from the near one, taking both moments about the
+# near endpoint. The ratio of tail probabilities uses the original width.
+function _normal_tail_interval(x, width)
+    d, v = _normal_tail_excess(x)
+    e, w = _normal_tail_excess(x + width)
+    r = x + d
+    logq = -width*(x+width/2) + log(r/(x+width+e))
+    q = exp(logq)
+    mass = -expm1(logq)
+    fraction = q/mass
+    gap = width + e - d
+    g = x + (d - fraction*gap)
+    # Apply the far-tail weight before squaring the gap, which can be huge.
+    variance = v + fraction*(v-w) - (fraction*gap/mass)*gap
+    return _logϕ(x) - log(r) + log(mass), g, variance-1, variance
+end
+
+# Stored likelihood parameters carry their derivative into the calculation
+# while plain stored constants follow the predictor's working precision.
+_ordinal_scale(L, x) = _derivative_carrier(L.scale) === nothing ? oftype(x, L.scale) : L.scale
+
+# Statistics of the standard normal truncated to the category: log mass,
+# mean, log curvature, variance. Compute width before centring the interval.
+function _ordinal_stats(L, k, μ, σ)
+    C = _derivative_carrier(L.cutpoints) === nothing ? typeof(μ) : eltype(L.cutpoints)
+    μ = convert(promote_type(typeof(μ), typeof(σ), C), μ)
+    lo, hi = _lower(L, k, μ), _upper(L, k, μ)
+    if isinf(lo)
+        return _normal_lower_stats((hi-μ)/σ)
+    elseif isinf(hi)
+        lZ, g, h, v = _normal_lower_stats((μ-lo)/σ)
+        return lZ, -g, h, v
+    end
+    m, width = (lo/2+hi/2-μ)/σ, (hi-lo)/σ
+    width*(abs(m)+width/2) <= 2 && return _normal_local_interval(m, width)
+    a, b = (hi-μ)/σ, (lo-μ)/σ
+    # An endpoint or a width that overflows is infinitely far away: the category is half-infinite.
+    if isinf(b) || (isinf(width) && a <= -b)
+        return _normal_lower_stats(a)
+    elseif isinf(a) || isinf(width)
+        lZ, g, h, v = _normal_lower_stats(-b)
+        return lZ, -g, h, v
+    end
+    if b >= 3.5
+        return _normal_tail_interval(b, width)
+    elseif a <= -3.5
+        lZ, g, h, v = _normal_tail_interval(-a, width)
+        return lZ, -g, h, v
+    end
+    lZ = if a <= 0
+        near = _logΦ(a)
+        near + log(-expm1(_logΦ(b)-near))
+    elseif b >= 0
+        near = _logΦ(-b)
+        near + log(-expm1(_logΦ(-a)-near))
+    else
+        log((SpecialFunctions.erf(a / oftype(a, _SQRT2)) -
+             SpecialFunctions.erf(b / oftype(b, _SQRT2))) / 2)
+    end
+    ra, rb = exp(_logϕ(a) - lZ), exp(_logϕ(b) - lZ)
+    g = rb - ra
+    h = b*rb - a*ra - g^2
+    return lZ, g, h, 1+h
+end
+
+_ordinal_logprob(L, k, μ, σ) = first(_ordinal_stats(L, k, μ, σ))
 
 function loglikelihood(L::OrdinalProbitLikelihood, y, z)
     k = _category(L, y)
     x = _entry(z, 1)
-    return _ordinal_logprob(L, k, x, oftype(x, L.scale))
+    return _ordinal_logprob(L, k, x, _ordinal_scale(L, x))
 end
 function loglikelihood_derivatives(L::OrdinalProbitLikelihood, y, z)
     k = _category(L, y)
     x = _entry(z, 1)
-    σ = oftype(x, L.scale)
-    a, b = _standardise(_upper(L, k, x), x, σ), _standardise(_lower(L, k, x), x, σ)
-    narrow = _ordinal_narrow(L, k, x, σ)
-    if narrow !== nothing
-        lZ, g, h = narrow
-        return lZ, [g / σ], fill(h / σ^2, 1, 1)
-    end
-    lZ = _logΦdiff(a, b)
-    ra, rb = exp(_logϕ(a) - lZ), exp(_logϕ(b) - lZ)
-    g = -(ra - rb) / σ
-    h = -(_uϕ(a, lZ) - _uϕ(b, lZ)) / σ^2 - g^2
-    return lZ, [g], fill(h, 1, 1)
+    σ = _ordinal_scale(L, x)
+    lZ, g, h, _ = _ordinal_stats(L, k, x, σ)
+    return lZ, [g / σ], fill(h / σ^2, 1, 1)
 end
-outcome_logprobs(L::OrdinalProbitLikelihood, z) = (x = _entry(z, 1); _ordinal_logprobs(L, x, oftype(x, L.scale)))
+outcome_logprobs(L::OrdinalProbitLikelihood, z) = (x = _entry(z, 1); _ordinal_logprobs(L, x, _ordinal_scale(L, x)))
 _ordinal_logprobs(L, μ, t) =
     [_ordinal_logprob(L, k, μ, t) for k in 1:(length(L.cutpoints) + 1)]
 
@@ -359,8 +439,8 @@ _ordinal_logprobs(L, μ, t) =
     Laplace(; iterations = 100, tol = 1e-10)
 
 Approximate the posterior ``\\propto`` cavity × likelihood by the Gaussian at its mode with the
-curvature there (Newton's method, at most `iterations` steps, stopping when a step is below
-`tol`). The message is that Gaussian divided by the cavity: precision ``-A^\\top\\nabla^2\\ell\\,A`` at the
+curvature there (Newton's method, at most `iterations` steps). It stops when the accepted step
+is below `tol` or at working-precision rounding scale, or when backtracking cannot accept a step. The message is that Gaussian divided by the cavity: precision ``-A^\\top\\nabla^2\\ell\\,A`` at the
 mode. Works for any predictor dimension.
 """
 Base.@kwdef struct Laplace
@@ -579,10 +659,15 @@ end
 
 _lik_posdef(C) = _device_leaf(C) === nothing ? isposdef(C) : LenticulumCore._precision_isproper(_matrix(C))
 
+_tilted_accepts(φ, g, H, threshold) =
+    isfinite(φ) && all(isfinite, g) && all(isfinite, H) && φ >= threshold
+
 # Newton's method with backtracking for the mode of the tilted density in ζ
 function _tilted_mode(f, t::_Tilted, y, iterations, tol)
     ζ = _zeros_like(t.μz, promote_type(eltype(t.D), eltype(t.μz)), length(t.D))
     φ, g, H = _tilted_derivatives(f, t, y, ζ)
+    rounding = eps(typeof(LenticulumCore.stop_gradient(one(eltype(ζ)))))
+    slack = max(oftype(φ, 1e-12), rounding)
     for _ in 1:iterations
         C = -Symmetric(H)
         all(isfinite, C) || break
@@ -595,15 +680,20 @@ function _tilted_mode(f, t::_Tilted, y, iterations, tol)
         isfinite(δ) || break
         Δ = _symmetric_solve(C + δ * I, g)
         s = one(eltype(ζ))
-        φn, gn, Hn = _tilted_derivatives(f, t, y, ζ .+ Δ)
-        while !(isfinite(φn) && all(isfinite, gn) && all(isfinite, Hn) && φn ≥ φ - oftype(φ, 1e-12) * abs(φ)) && s > oftype(s, 1e-10)
+        threshold = φ - slack * abs(φ)
+        trial = ζ .+ Δ
+        φn, gn, Hn = _tilted_derivatives(f, t, y, trial)
+        while !_tilted_accepts(φn, gn, Hn, threshold) && s > oftype(s, 1e-10)
             s /= 2
-            φn, gn, Hn = _tilted_derivatives(f, t, y, ζ .+ s .* Δ)
+            trial = ζ .+ s .* Δ
+            φn, gn, Hn = _tilted_derivatives(f, t, y, trial)
         end
-        (isfinite(φn) && all(isfinite, gn) && all(isfinite, Hn)) || break
-        ζ = ζ .+ s .* Δ
+        _tilted_accepts(φn, gn, Hn, threshold) || break
+        ζ = trial
         φ, g, H = φn, gn, Hn
-        maximum(abs, s .* Δ; init = zero(eltype(Δ))) < oftype(s, tol) && break
+        step = s * maximum(abs, Δ; init = zero(eltype(Δ)))
+        step < oftype(s, tol) && break
+        step <= rounding * maximum(abs, ζ; init = zero(eltype(ζ))) && break
     end
     _lik_posdef(-Symmetric(H)) || throw(ArgumentError(
         "Laplace: the cavity × likelihood has no strict local maximum (its Hessian is not negative definite)"))
@@ -640,19 +730,13 @@ function _ordinal_moments(L::OrdinalProbitLikelihood, t::_Tilted, y)
     k = _category(L, y)
     device = _device_leaf(t.D)
     μ, s², u = _entry(t.μz, 1), _entry(t.D, 1), _entry(t.U, 1)          # z = μ + u ζ, u = ±1
-    τ = sqrt(oftype(s², L.scale)^2 + s²)
-    narrow = _ordinal_narrow(L, k, μ, τ)
-    if narrow !== nothing
-        lZ, g, h = narrow
-        mz, vz = μ+s²/τ*g, s²+s²^2/τ^2*h
-        return _on_device(device, [(mz-μ)/u]), _on_device(device, fill(vz, 1, 1)), lZ
-    end
-    a, b = _standardise(_upper(L, k, μ), μ, τ), _standardise(_lower(L, k, μ), μ, τ)
-    lZ = _logΦdiff(a, b)
-    ra, rb = exp(_logϕ(a) - lZ), exp(_logϕ(b) - lZ)
-    mz = μ - s² / τ * (ra - rb)
-    vz = s² - s²^2 / τ^2 * ((_uϕ(a, lZ) - _uϕ(b, lZ)) + (ra - rb)^2)
-    return _on_device(device, [(mz - μ) / u]), _on_device(device, fill(vz, 1, 1)), lZ
+    σ² = _ordinal_scale(L, s²)^2
+    τ² = σ² + s²
+    τ = sqrt(τ²)
+    lZ, g, _, v = _ordinal_stats(L, k, μ, τ)
+    shift = s² / τ * g / u
+    vz = s² * ((σ² + s²*v) / τ²)
+    return _on_device(device, [shift]), _on_device(device, fill(vz, 1, 1)), lZ
 end
 
 # the site s(ζ) = q(ζ) / N(ζ; 0, D), mapped to x through ζ = Uᵀ(Ax + b - μz)
@@ -742,7 +826,7 @@ function predictive(f::LikelihoodFactor, belief)
     if isempty(t.D)
         lp = outcome_logprobs(f.lik, t.μz)
     elseif f.lik isa OrdinalProbitLikelihood
-        lp = _ordinal_logprobs(f.lik, _entry(t.μz, 1), sqrt(oftype(_entry(t.D, 1), f.lik.scale)^2 + _entry(t.D, 1)))
+        lp = _ordinal_logprobs(f.lik, _entry(t.μz, 1), sqrt(_ordinal_scale(f.lik, _entry(t.D, 1))^2 + _entry(t.D, 1)))
     else
         order = f.method isa ExpectationPropagation ? f.method.order : 20
         X, W = _quadrature(order, length(t.D), t.D)

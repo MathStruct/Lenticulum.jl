@@ -76,3 +76,12 @@ change.
 
 Checks: `lib/Lenticulum.jl/test/p31_element_type.jl`. The implementation is not a claim of coverage
 for every mixed precision, derivative, or device configuration.
+
+LP-114 LT-M8b uses the same spectral tolerance on both sides of zero in projected
+moments. An eigenvalue below minus that tolerance raises `ArgumentError` for
+indefinite precision. Negative eigenvalues within rounding still count as flat.
+
+LP-114 LT-M8 derives the exposed residual identities and workspaces from the
+working covariance. Beliefs select the device before parameters. The singular
+projection stages the small equilibrated spectral calculation on the host and
+returns projected moments on the working device.

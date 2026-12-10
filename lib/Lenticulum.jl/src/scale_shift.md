@@ -150,3 +150,8 @@ finding 7.
 ## Q20 device message paths
 
 Initialisation from device samples gathers each group by its integer row indices, reduces the mean and spread on the device, and uploads the group offsets and log scales together. Group indices and the scalar initialisation loop stay on the host.
+
+LP-114 LT-M11e and LT-M11f align the scale and shift with the incoming belief
+and use that placement for its moment map. The typed zero-noise covariance
+takes its storage from the existing hard relation or the incoming relation's
+working device.

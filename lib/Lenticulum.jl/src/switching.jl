@@ -171,10 +171,11 @@ function residual(f::SwitchingConstraintFactor{names}, vals::NamedTuple, ps) whe
     haskey(vals, f.switch) || throw(ArgumentError("residual needs the outcome :$(f.switch)"))
     k = _outcome(f, vals[f.switch])
     r = -convert.(_compute_eltype(float(eltype(ps.b)), ps, vals), ps.b[:, k])
+    A = _coeffs(f, ps)
     for n in names
         haskey(vals, n) || throw(ArgumentError(
             "residual needs a value for every channel; :$n is missing (have $(keys(vals)))"))
-        r = r .+ _coeffs(f, ps)[n] * _vec(vals[n])
+        r = r .+ A[n] * _vec(vals[n])
     end
     return r
 end
@@ -609,23 +610,27 @@ function Mycelium.factor_messages(fs::AbstractVector{<:SwitchingConstraintFactor
         out = _switch_mixture_block(f, target, inputs, n, ps)
         out === nothing || return out, st
     end
-    Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
-    parts = target === f.switch ? _parts_on_device(_device_leaf(Q), map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), names)) : nothing
+    Q = _covariance_at(f.Q, map(_block_numbers, inputs), ps)
+    device = _device_leaf(Q)
+    parts = target === f.switch ? _parts_on_device(device, map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), names)) : nothing
     if parts === nothing || any(p -> p[2] === nothing, parts) || !_same_switching(fs)
         cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
-    _, R, G = _accumulate(_coeffs(fs[1], ps), Q, [(ch, (M[:, 1], S, N)) for (ch, (M, S, N)) in parts])
+    A = _on_device(device, _coeffs(f, ps))
+    B = _offset_at(ps.b, Q)
+    _, R, G = _accumulate(A, Q, map(((ch, (M, S, N)),) -> (ch, (M[:, 1], S, N)), parts))
     T, _ = _residual_metric(R, G, "Q + Σ AᵢSᵢAᵢᵀ")
-    # s_i = Σₙ Aₙ mₙ,ᵢ as columns, then ‖T b_k − T s_i‖² for every (k, i)
-    S = foldl((acc, (ch, (M, _, _))) -> acc .+ _coeffs(fs[1], ps)[ch] * M, parts; init = _zeros_like(ps.b, eltype(ps.b), f.m, n))
-    TB, TS = T * _offset_at(ps.b, Q), T * S
-    lw = _logweights(ps, Q)
-    L = _zeros_like(TB, promote_type(eltype(TB), eltype(TS), eltype(lw)), f.K, n)
-    lwh = LenticulumCore._host_values(lw)
-    for k in 1:f.K                          # the difference first: no cancellation of ‖Tb‖² against ‖Ts‖²
-        L[k, :] .= lwh[k] .- vec(sum(abs2, TS .- TB[:, k]; dims = 1)) ./ 2
-    end
+    # s_i = Σₙ Aₙ mₙ,ᵢ as columns, then ‖T b_k − T s_i‖² for every (k, i).
+    S = foldl((acc, (ch, (M, _, _))) -> acc .+ A[ch] * M, parts;
+              init = _zeros_like(B, eltype(B), f.m, n))
+    TB, TS = T * B, T * S
+    lw = _on_device(device, _logweights(ps, Q))
+    # Keep residual dimension first so every squared norm uses the same
+    # reduction order. Form differences before squaring to avoid cancellation.
+    differences = reshape(TS, size(TS, 1), 1, n) .- reshape(TB, size(TB, 1), f.K, 1)
+    distances = dropdims(sum(abs2, differences; dims = 1); dims = 1)
+    L = lw .- distances ./ 2
     m = maximum(L; dims = 1)
     L = L .- m
     return Mycelium.CategoricalBlock(L .- log.(sum(exp.(L); dims = 1))), st
@@ -652,13 +657,6 @@ end
 # one relation in every replica: the noise, the channels, the outcomes and the fixed output coefficient
 # (a plate template may set `output_coeff` per replica; LP-114, LT-M10)
 _same_switching(fs) = (f = first(fs); all(h -> h === f || (_same_relation(h, f) && h.K == f.K && h.switch === f.switch), fs))
-
-# Absent channels give host placeholders (`_block_parts` of a trivial block); on a device they move
-# to the factor's storage, so a broadcast never mixes host and device arrays (Q20, found on CUDA).
-_parts_on_device(::Nothing, parts) = parts
-_parts_on_device(device, parts) = map(parts) do (c, p)
-    (c, p === nothing ? nothing : map(x -> x === nothing ? nothing : _on_device(device, x), p))
-end
 
 # log P(k) of every replica from the outcome's block: flat without a message, or a categorical block.
 _switch_logp_block(::Union{Nothing,Mycelium.TrivialBlock}, K, n) = zeros(Bool, K, n)
@@ -843,7 +841,8 @@ into cluster nodes (`Mycelium.overlap_groups`, E7's rule). Switch ``l`` sets its
 ``A_{\\mathrm{sum},l}\\, u_l``; its effect on the sum's residual is the matrix of directions
 ``V_l = A_{\\mathrm{sum},l} A_{u,l}^{-1} (b_{l,k} - b_{l,j})_{j < k}`` (every pair of outcomes). In the metric of the noise of the sum and the listed switches (other inputs of `sum` are not counted)
 ``R = Q_{\\mathrm{sum}} + \\sum_l A_{\\mathrm{sum},l} A_{u,l}^{-1} Q_l A_{u,l}^{-\\top} A_{\\mathrm{sum},l}^\\top``, the overlap of two switches is the
-largest ``\\lvert\\cos\\rvert`` between a direction of one and a direction of the other; the diagonal is 1. For
+largest ``\\lvert\\cos\\rvert`` between a direction of one and a direction of the other. The diagonal is 1.
+A switch with one outcome has no directions and its off-diagonal entries are zero. For
 binary switches feeding ``z = \\sum_l W_l k_l + \\varepsilon`` this is E7's ``\\lvert G_{lm}\\rvert / \\sqrt{G_{ll} G_{mm}}``, ``G = W^\\top R^{-1} W``.
 """
 function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
@@ -869,7 +868,9 @@ function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
             "switch_overlaps: :$name's coefficient must be square and invertible"))
         M = As / Au
         K = size(p.b, 2)
-        push!(Vs, M * reduce(hcat, [p.b[:, k] .- p.b[:, j] for j in 1:K for k in (j + 1):K]))   # every pair of outcomes
+        directions = K == 1 ? zeros(eltype(p.b), size(p.b, 1), 0) :
+            reduce(hcat, [p.b[:, k] .- p.b[:, j] for j in 1:K for k in (j + 1):K])
+        push!(Vs, M * directions)
         R = R .+ M * f.Q * M'
     end
     C = cholesky(Symmetric(R))

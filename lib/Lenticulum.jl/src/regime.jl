@@ -29,7 +29,9 @@ regimes as a scalar, a real vector (a diagonal) or an `m × m` matrix, or one pe
 vector of `K` matrices or an `m × m × K` array.
 With `learn_noise = true` the noise is a parameter `L` too (`m × m × K`: ``Q_k = L_k L_k^\\top``,
 ``L_k`` lower triangular with the exponential of `L[:, :, k]`'s diagonal on its diagonal),
-initialised at `noise`.
+initialised at `noise`. Default coefficient and offset initializers use the covariance's element
+type. Custom initializers retain the type they produce. With a device covariance, the default
+initial parameter arrays are host arrays, including the learned-noise Cholesky coordinates.
 
 `output = :y` (`dims[:y] == m`) fixes the coefficient of `y` at `output_coeff` in every regime and
 drops it from the parameters: the factor is then a normalised conditional density of `y` given
@@ -60,8 +62,7 @@ struct RegimeFactor{names,D<:Tuple,Q<:AbstractArray,W,B,C} <: LenticulumCore.Abs
 end
 
 function RegimeFactor(dims::NamedTuple, K::Int, m::Int; switch::Symbol = :k, noise = 0.1, learn_noise::Bool = false,
-                      init_coeff = (rng, m, n) -> randn(rng, m, n) ./ sqrt(n),
-                      init_offsets = (rng, m, K) -> randn(rng, m, K),
+                      init_coeff = nothing, init_offsets = nothing,
                       output::Union{Symbol,Nothing} = nothing, output_coeff = I)
     isempty(dims) && throw(ArgumentError("a regime factor needs at least one continuous channel"))
     all(d -> d isa Int && d > 0, values(dims)) || throw(ArgumentError("channel dimensions must be positive Ints; got $(dims)"))
@@ -83,16 +84,20 @@ function RegimeFactor(dims::NamedTuple, K::Int, m::Int; switch::Symbol = :k, noi
         Q[:, :, k] = _on_device(device, Qk)
     end
     C = output === nothing ? nothing : _output_coeff(dims, m, output, output_coeff, _output_eltype(output_coeff, Q))
-    return RegimeFactor(dims, K, m, switch, Q, learn_noise, init_coeff, init_offsets, output, C)
+    V = typeof(LenticulumCore.stop_gradient(zero(T)))
+    coeff = init_coeff === nothing ? (rng, m, n) -> _at_eltype(T, randn(rng, V, m, n) ./ sqrt(V(n))) : init_coeff
+    offsets = init_offsets === nothing ? (rng, m, K) -> _at_eltype(T, randn(rng, V, m, K)) : init_offsets
+    return RegimeFactor(dims, K, m, switch, Q, learn_noise, coeff, offsets, output, C)
 end
 
 function LuxCore.initialparameters(rng::AbstractRNG, f::RegimeFactor)
     A = NamedTuple{_learned(f)}(map(n -> cat((f.init_coeff(rng, f.m, f.dims[n]) for _ in 1:f.K)...; dims = 3), _learned(f)))
     base = (A = A, b = f.init_offsets(rng, f.m, f.K), logw = zeros(eltype(f.Q), f.K))
     f.learn_noise || return base
-    L = zeros(eltype(f.Q), f.m, f.m, f.K)
+    Q = LenticulumCore._host_values(f.Q)
+    L = zeros(eltype(Q), f.m, f.m, f.K)
     for k in 1:f.K
-        C = cholesky(Symmetric(f.Q[:, :, k])).L
+        C = cholesky(Symmetric(Q[:, :, k])).L
         L[:, :, k] = LinearAlgebra.tril(Matrix(C), -1) + Diagonal(log.(diag(C)))
     end
     return merge(base, (L = L,))

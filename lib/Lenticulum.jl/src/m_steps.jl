@@ -23,17 +23,21 @@ function _solve_blocks!(W::AbstractMatrix, S::AbstractMatrix, learned::AbstractV
     any(fixed) || throw(ArgumentError(
         "m_step: every coefficient of $name is learned, and the M-step of a relation normalised in its residual is A = 0 " *
         "(LP-022); declare an `output` channel or freeze a coefficient"))
-    if _device_leaf(W) !== nothing
-        # The partitions are host indices. Decompose only the small learned normal block.
-        li, fi = findall(learned), findall(fixed)
-        SLL = S[li, li]
-        P = _host_spectral(LinearAlgebra.pinv, SLL)
-        W[:, li] .= -W[:, fi] * S[fi, li] * P + W[:, li] * (_eye(W, eltype(W), length(li)) - SLL * P)
-        return W
-    end
+    _device_leaf(W) === nothing || return _solve_device_blocks!(W, S, learned, fixed)
     SLL = Symmetric(Matrix(S[learned, learned]))
     P = LinearAlgebra.pinv(Matrix(SLL))
     W[:, learned] = -W[:, fixed] * S[fixed, learned] * P + W[:, learned] * (I - SLL * P)
+    return W
+end
+
+# Keep the host spectral round trip out of the CPU solve's inference path.
+function _solve_device_blocks!(W, S, learned, fixed)
+    li, fi = findall(learned), findall(fixed)
+    SLL, P = _host_spectral(S[li, li]) do block
+        symmetric = Matrix(Symmetric(block))
+        return symmetric, LinearAlgebra.pinv(symmetric)
+    end
+    W[:, li] .= -W[:, fi] * S[fi, li] * P + W[:, li] * (_eye(W, eltype(W), length(li)) - SLL * P)
     return W
 end
 
@@ -145,9 +149,11 @@ MyceliumLearning.m_step_signature(f::GaussianFactor) = f.noise_learning === noth
 # (covariance eigenvalues at least `floor`), then the factor's own coordinates.
 function _noise_from_cov(c, Q)
     Q = _matrix(Q)
-    c.diagonal && return (noise = (log_precision = -log.(max.(_device_diag(Q), c.floor)),),)
+    primal = LenticulumCore.stop_gradient(zero(eltype(Q)))
+    floor = oftype(primal, LenticulumCore.stop_gradient(c.floor))
+    c.diagonal && return (noise = (log_precision = -log.(max.(_device_diag(Q), floor)),),)
     E = _eigen(Symmetric(Q))
-    return _noise_parameters(c, _matrix(Symmetric(E.vectors * Diagonal(max.(E.values, c.floor)) * E.vectors')))
+    return _noise_parameters(c, _matrix(Symmetric(E.vectors * Diagonal(max.(E.values, floor)) * E.vectors')))
 end
 _learns_noise(f, frozen) = f.noise_learning !== nothing && f.noise_learning.prior === nothing && !_frozen_path(frozen, :noise)
 

@@ -191,12 +191,16 @@ rounded accumulated mass from one. `maxterms` throws instead of looping indefini
 Bivariate entropy chooses each marginal's support with the same geometric bounds and
 checks `maxcells` before evaluating the joint grid; it can refuse very large grids.
 
-Ordinal probabilities use the symmetric tail and `expm1` for log differences. Narrow
-intervals integrate the normal density about the midpoint through fourth order, with
-gradient and Hessian differentiated from that same expansion. Width is computed before
-shifting by the predictor; otherwise even stable tail formulas cannot recover endpoints
-that have rounded equal. The narrow branch requires width times $(1+|m|)<10^{-3}$.
-The same derivatives give the narrow-interval EP tilted moments.
+Ordinal probabilities use the symmetric tail and `expm1` for log differences. LP-114 (Q42,
+LT-M2) computes the far-tail inverse Mills ratio as the distance to the endpoint plus a
+continued fraction. The negative derivative of that fraction gives the conditional variance.
+Finite categories with small variation in log density use Gauss–Legendre integration in
+width-scaled coordinates. Other finite tail categories remove the far tail using moments
+centred at the near endpoint. The width is computed before centring the interval. An endpoint
+or a width that overflows counts as infinite: the category is then half-infinite. The EP
+variance uses the sum of the conditional Gaussian variance and the scaled truncated variance.
+The Q42 regression checks both signs, finite and half-infinite intervals, and derivatives in
+the mean, scale and cutpoints against 256-bit references.
 
 Evidence: `test/lp018.jl`, “LP-018.1 bounded Poisson predictive entropy” (independent
 256-bit Poisson recurrence and bivariate convolution), and “LP-018.8 ordinal narrow
@@ -264,3 +268,19 @@ Float64 `A` with a Float32 input still converts to Float32, as a stored constant
 The direct ordinal-probit constructor checks increasing cutpoints on a host copy and stores the validated floating-point cutpoints on the input device.
 
 The affine likelihood constructor retains its device predictor matrix and uses that storage for an omitted bias.
+
+## LP-114 tilted mode
+
+The Newton solver keeps its current mode and curvature when the candidate at the
+backtracking floor fails acceptance. After an accepted step, it also stops if the
+step is within primal epsilon times the iterate's maximum absolute coordinate.
+The relative objective slack is the larger of the original slack and primal
+epsilon, so the rounding allowance is representable in Float32.
+
+## LP-114 default derivatives
+
+The numerical fallback scales each coordinate's steps by one plus its absolute
+primal value. First differences use the cube root of machine epsilon. Direct
+symmetric second differences use its fourth root, including the four-point
+stencil for mixed partials. The fallback runs the stencil on host values for
+device inputs and returns the gradient and Hessian on the working device.

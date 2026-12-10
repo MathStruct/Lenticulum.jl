@@ -12,7 +12,7 @@ ChainRulesCore supplies the adjoint consumed by Zygote. Repeated eigenvalues on 
 smooth branch use the scalar derivative. At the clipping kink the saturated-side
 zero derivative is selected. The cap is configuration and receives no derivative.
 The tests compare both paths against finite differences on rotated eigenspaces,
-including repeated eigenvalues. Higher derivatives and device execution are untested.
+including repeated eigenvalues. The first-order JLArray regression is in `test/lp114.jl`. Higher derivatives are untested.
 
 ## The stored covariance in the working type (Q4, LP-091)
 
@@ -30,3 +30,10 @@ covariance reaches `_covariance_at` already computed from the parameters, so its
 The `@non_differentiable` on `_fixed_at` now reads `_fixed_at(C, f, ps)`: the helper takes the
 factor so that `_param_eltype(f, ps)` can default to the stored noise's float type when the
 parameters hold no float (LP-094 finding 6, `constraint.jl`).
+
+LP-114 LT-M6 assembles a device precision Cholesky factor via a gather with a
+matching device pullback. The clipping rule stages the spectral calculation and
+its Fréchet derivative on the host and places values and cotangents on the input device.
+
+The unmemoised rank predicate also has no derivative. The nonlinear backward
+site uses it on its fresh Jacobian (LP-114 LT-L1c).

@@ -116,3 +116,10 @@ parameter backend. Rank-deficient least squares uses the core spectral helper fo
 pseudoinverse. Learned full covariance flooring also uses the host spectral helper.
 Positive-mass regime decisions read a scalar reduction for each outcome. The Q7 fixtures include
 the fixed-output regressions and learned noise updates.
+
+LP-114 LT-L4 uses the upper triangle of the learned normal block on either
+backend. Both the pseudoinverse and the preserved null-space update use that
+same symmetric block.
+
+LP-114 LT-M12 casts the covariance eigenvalue floor to the working primal
+type before clipping, for both diagonal and full noise updates.

@@ -43,12 +43,26 @@ The sigma points lie at ``m \\pm \\alpha\\sqrt{n + \\kappa}`` standard deviation
 uncertainty and the centre weight is not negative. Wan & van der Merwe's `α = 1e-3` puts them a
 thousandth of a standard deviation out, which makes the transform a local, second-order
 linearisation with weights of order ``10^6`` (review of 2026-11-10).
+
+`α` must be finite and nonzero. Its sign does not change the transform. When the input
+dimension `n` is known, `n + κ` must be positive. Violations raise `ArgumentError`.
 """
 Base.@kwdef struct Unscented
     α::Float64 = 1.0
     β::Float64 = 2.0
     κ::Float64 = 0.0
     iterations::Int = 1
+    function Unscented(α, β, κ, iterations)
+        α = Float64(α)
+        isfinite(α) && !iszero(α) || throw(ArgumentError("Unscented α must be finite and nonzero"))
+        return new(α, β, κ, iterations)
+    end
+end
+
+function _unscented_dimension(u::Unscented, n)
+    ν = n + u.κ
+    ν > 0 || throw(ArgumentError("Unscented requires n + κ > 0 (n = $n, κ = $(u.κ))"))
+    return ν
 end
 
 """
@@ -97,6 +111,7 @@ function NonlinearFactor(f, dims::Pair{Int,Int}; noise = 0.1, channels::Tuple{Sy
     (_device_leaf(Q) === nothing ? isposdef(Symmetric(Q)) : LenticulumCore._precision_isproper(Q)) || throw(ArgumentError("noise covariance Q must be positive definite"))
     method isa Union{Linearization,Unscented} ||
         throw(ArgumentError("method must be Linearization() or Unscented(), got $(typeof(method))"))
+    method isa Unscented && _unscented_dimension(method, nin)
     x0 === nothing || length(x0) == nin || throw(DimensionMismatch("x0 must have length $nin"))
     return NonlinearFactor(f, jacobian, nin, nout, channels[1], channels[2], Q, method,
                            x0 === nothing ? nothing : _vec(x0))
@@ -263,28 +278,34 @@ not explain. Every message of the factor is `GaussianFactor`'s message for ``(A,
 linearize(f::NonlinearFactor, m, S) = _linearize(f.method, f, _vec(m), S)
 
 function _linearize(::Linearization, f, m, S)
-    A = _jacobian(f, m)
-    return (A, _vec(f.f(m)) .- A * m, _zeros_like(A, eltype(A), f.nout, f.nout))
+    A, y = _jacobian(f, m), _vec(f.f(m))
+    device = _first_device((m, A, y))
+    A, y, x = _on_device(device, (A, y, m))
+    return (A, y .- A * x, _zeros_like(A, eltype(A), f.nout, f.nout))
 end
 
 function _linearize(u::Unscented, f, m, S)
-    all(iszero, S) && return _linearize(Linearization(), f, m, S)
     n = length(m)
+    ν = _unscented_dimension(u, n)
+    all(iszero, S) && return _linearize(Linearization(), f, m, S)
     T = promote_type(eltype(m), eltype(S))
-    α, β, κ = T(u.α), T(u.β), T(u.κ)
-    λ = α^2 * (n + κ) - n
+    α, β = T(u.α), T(u.β)
+    spread = α^2 * T(ν)
+    λ = spread - n
     E = _scalar_or_eigen(Symmetric(_matrix(S)))
     vals = max.(E.values, false)
     L = E.vectors * Diagonal(sqrt.(vals))                          # S = L Lᵀ, also when singular
-    c = sqrt(n + λ)
+    c = sqrt(spread)
     X = hcat(m, m .+ c .* L, m .- c .* L)                          # 2n + 1 sigma points
-    if _device_leaf(m) === nothing
-        wm = vcat(λ / (n + λ), fill!(similar(m, T, 2n), one(T) / (2(n + λ))))
-        wc = copy(wm); wc[1] += 1 - α^2 + β
+    wm0 = λ / spread
+    wc0 = wm0 + (1 - α^2 + β)
+    device = _device_leaf(m)
+    tail = _on_device(device, fill(one(T) / (2spread), 2n))
+    if device === nothing
+        wm, wc = vcat(wm0, tail), vcat(wc0, tail)
     else
-        tail = fill!(similar(m, T, 2n), one(T) / (2(n + λ)))
-        wm = vcat(fill!(similar(m, T, 1), λ / (n + λ)), tail)
-        wc = vcat(fill!(similar(m, T, 1), λ / (n + λ) + (1 - α^2 + β)), tail)
+        wm = vcat(_on_device(device, [wm0]), tail)
+        wc = vcat(_on_device(device, [wc0]), tail)
     end
     Y = reduce(hcat, (_vec(f.f(x)) for x in eachcol(X)))
     ȳ = Y * wm
@@ -328,7 +349,8 @@ of [`linearize`](@ref):
   ``R = Q + \\Omega + S_y``. With no expansion point it is uninformative.
 
 Backwards, `method.iterations > 1` repeats linearisation at the current posterior,
-using the same final site as `likelihood_message` and `invert`.
+using the same final site as `likelihood_message` and `invert`. With an absent cavity, the site
+itself serves as the posterior. Iteration stops at the current site if the posterior has flat directions.
 
 The prior is used only as the point to linearise at, never multiplied into the returned site,
 so nothing is counted twice.
@@ -342,7 +364,9 @@ function _nl_message(f::NonlinearFactor, target::Symbol, inputs, prior)
         m, S = _moments(src, f.nin)
         m === nothing && return _nl_no_input_forward(f, src)
         A, b, Ω = linearize(f, m, S)
-        Λ = _spd_inv(A * S * A' + Ω + _covariance_at(f.Q, A, b, m, S), "ASAᵀ + Ω + Q")
+        Q = _covariance_at(f.Q, m, S, A, b)
+        A, b, Ω, m, S = _on_device(_device_leaf(Q), (A, b, Ω, m, S))
+        Λ = _spd_inv(A * S * A' + Ω + Q, "ASAᵀ + Ω + Q")
         return GaussianBelief(Λ * (A * m .+ b), Λ)
     elseif target === f.in_channel
         src = _get(inputs, f.out_channel)
@@ -350,8 +374,10 @@ function _nl_message(f::NonlinearFactor, target::Symbol, inputs, prior)
         x̄ === nothing && return LenticulumCore.TrivialBelief()
         if _partly_flat(src)                      # the linear model's relation, flat directions integrated out
             A, b, Ω = linearize(f, x̄, P)
+            Q = _covariance_at(f.Q, src, prior, A, b)
+            A, b, Ω = _on_device(_device_leaf(Q), (A, b, Ω))
             blocks = NamedTuple{(f.in_channel, f.out_channel)}((-A, _eye(A, eltype(A), f.nout)))
-            return first(_linear_message(blocks, b, _covariance_at(f.Q, A, b, src) .+ Ω, target, [(f.out_channel, _split_moments(src, f.nout))], nothing))
+            return first(_linear_message(blocks, b, Q .+ Ω, target, [(f.out_channel, _split_moments(src, f.nout))], nothing))
         end
         my, Sy = _moments(src, f.nout)
         my === nothing && return LenticulumCore.TrivialBelief()
@@ -371,14 +397,18 @@ function _nl_no_input_forward(f::NonlinearFactor, src)
     f.x0 === nothing && return LenticulumCore.TrivialBelief()
     A, b, Ω = linearize(f, f.x0, _zeros_like(f.x0, eltype(f.x0), f.nin, f.nin))
     size(A, 1) == size(A, 2) && !_rank_deficient_svd(A) && return LenticulumCore.TrivialBelief()
-    g = GaussianFactor(f.nin, f.nout, f.in_channel, f.out_channel, _covariance_at(f.Q, A, b, src) .+ Ω, nothing, nothing)
+    Q = _covariance_at(f.Q, src, A, b)
+    A, b, Ω = _on_device(_device_leaf(Q), (A, b, Ω))
+    g = GaussianFactor(f.nin, f.nout, f.in_channel, f.out_channel, Q .+ Ω, nothing, nothing)
     return first(_flat_message(g, f.out_channel, f.in_channel, f.nin, src, (A = A, b = b), nothing))
 end
 
 function _likelihood(f, my, Sy, x̄, P)
     A, b, Ω = linearize(f, x̄, P)
-    Ri = _spd_inv(_covariance_at(f.Q, A, b, my, Sy) + Ω + Sy, "Q + Ω + Sᵧ")
-    return _likelihood_message(A' * (Ri * (my .- b)), A' * Ri * A, _rank_deficient(A))
+    Q = _covariance_at(f.Q, my, Sy, x̄, P, A, b)
+    A, b, Ω, my, Sy = _on_device(_device_leaf(Q), (A, b, Ω, my, Sy))
+    Ri = _spd_inv(Q + Ω + Sy, "Q + Ω + Sᵧ")
+    return _likelihood_message(A' * (Ri * (my .- b)), A' * Ri * A, _rank_deficient_svd(A))
 end
 
 # --- The lens: the posterior, relinearised `iterations` times -------------------------
@@ -405,7 +435,8 @@ The final approximate likelihood site; `invert` combines it with `π` to obtain 
 posterior ``\\pi \\cdot \\mu_{c\\to\\text{target}}``. Backwards, the likelihood is relinearised at the
 current posterior mean `method.iterations` times (with the posterior's
 covariance for the unscented transform): Gauss–Newton on the MAP, the iterated EKF / iterated
-posterior linearisation. One iteration is the plain EKF / UKF update.
+posterior linearisation. One iteration is the plain EKF / UKF update. An absent cavity gives
+the site as the posterior. A posterior with flat directions ends relinearisation at the current site.
 """
 function LenticulumCore.likelihood_message(
     lens::LenticulumCore.BayesianLens{<:NonlinearGaussianModel,<:LenticulumCore.SolverInversion},
@@ -423,7 +454,8 @@ function _nl_iterated_message(f, target, inputs, π)
     my, Sy = _moments(_get(inputs, f.out_channel), f.nout)
     my === nothing && return msg
     for _ in 2:f.method.iterations
-        post = Mycelium.combine(π, msg)
+        post = π === nothing ? msg : Mycelium.combine(π, msg)
+        _partly_flat(post) && break
         x̄, P = _moments(post, f.nin)
         x̄ === nothing && break
         msg = _likelihood(f, my, Sy, x̄, P)
@@ -431,12 +463,15 @@ function _nl_iterated_message(f, target, inputs, π)
     return msg
 end
 
+"""
+Invert the local nonlinear model. With an absent cavity, return the final site as the posterior.
+"""
 function LenticulumCore.invert(
     lens::LenticulumCore.BayesianLens{<:NonlinearGaussianModel,<:LenticulumCore.SolverInversion},
     π, inputs, ps, st,
 )
     msg, st = LenticulumCore.likelihood_message(lens, π, inputs, ps, st)
-    return (Mycelium.combine(π, msg), st)
+    return (π === nothing ? msg : Mycelium.combine(π, msg), st)
 end
 
 # --- The Bethe contribution: the linear model's, around the factor's incoming beliefs ----

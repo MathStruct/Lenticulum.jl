@@ -135,3 +135,8 @@ The factor has no parameters, is not learnable, declares `exact_messages` (P13) 
 Selection indices stay on the host. The selection operators and flat messages follow the inputs
 or target cavity. The rank cut for the covariance of a marginal uses the core host spectral
 helper.
+
+LP-114 LT-M15 chooses the split's working type from participating belief
+storage. Actual conversion and validation happen when forming the split
+product. An omitted channel and an absent or trivial message still do not
+contribute to type selection.

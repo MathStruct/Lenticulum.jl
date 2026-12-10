@@ -13,10 +13,17 @@ ChainRulesCore supplies the adjoint consumed by Zygote. Repeated eigenvalues on 
 smooth branch use the scalar derivative. At the clipping kink the saturated-side
 zero derivative is selected. The cap is configuration and receives no derivative.
 The tests compare both paths against finite differences on rotated eigenspaces,
-including repeated eigenvalues. Higher derivatives and device execution are untested.
+including repeated eigenvalues. The first-order JLArray regression is in `test/lp114.jl`. Higher derivatives are untested.
 
 The flat path (P25): `_moving_flat_split` (the split of a flagged input whose precision is dual)
 and `_range_complement` (the complement of range(B) in the residual metric, and the log
 pseudo-determinant) take the derivative at constant rank from the decomposition at the value; a
 tangent that changes the rank at first order is refused. Theory, limits and tests: `src/gaussian.md`,
 "Flat directions that move".
+
+LP-114 LT-L5 takes the symmetric part of the differentiated precision before
+validating its value, checking constant rank, and moving the flat subspace.
+The symmetric part removes antisymmetric perturbations from the derivative.
+
+LP-114 LT-M6d stages dual clipping and the moving flat split on the host for device
+inputs, then returns their values and partials together on the input device.

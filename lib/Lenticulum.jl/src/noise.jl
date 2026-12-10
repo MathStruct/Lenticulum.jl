@@ -75,6 +75,19 @@ function _noise_learning(Q, mode, prior, floor)
     return NoiseLearning(diagonal, prior, float(floor))
 end
 
+_strict_lower_indices(d) = [(j-1)*d+i for j in 1:d for i in (j+1):d]
+
+# A device gather from diagonal, packed strict lower triangle, and a zero
+# shared by all entries above the diagonal.
+function _device_precision_cholesky(device, log_diagonal, lower)
+    log_diagonal, lower = _on_device(device, (log_diagonal, lower))
+    d = length(log_diagonal)
+    packed = vcat(exp.(log_diagonal), lower, _zeros_like(log_diagonal, eltype(log_diagonal), 1))
+    indices = [i == j ? i : i > j ? d + (j-1)*d - j*(j-1)÷2 + i-j : length(packed)
+               for j in 1:d for i in 1:d]
+    return reshape(packed[indices], d, d)
+end
+
 _noise_parameters(::Nothing, Q) = (;)
 function _noise_parameters(c::NoiseLearning, Q)
     if c.diagonal
@@ -87,7 +100,7 @@ function _noise_parameters(c::NoiseLearning, Q)
         return (noise = (log_diagonal = log.(diag(L)),
                          lower = [L[i, j] for j in 1:d for i in (j + 1):d]),)
     end
-    indices = [(j-1)*d+i for j in 1:d for i in (j+1):d]
+    indices = _strict_lower_indices(d)
     return (noise = (log_diagonal = log.(_device_diag(L)), lower = vec(L)[indices]),)
 end
 _noise_parameterlength(::Nothing, d) = 0
@@ -115,8 +128,9 @@ function _noise_metrics(c::NoiseLearning, Q, ps)
     T = _compute_eltype(eltype(Q), Q, p)
     V = typeof(LenticulumCore.stop_gradient(zero(T)))
     floor = V(LenticulumCore.stop_gradient(c.floor))
+    device = _first_device((Q, p))
     if c.diagonal
-        raw = _at_eltype(T, p.log_precision)
+        raw = _on_device(device, _at_eltype(T, p.log_precision))
         logs = c.prior === nothing ? min.(raw, -log(floor)) : raw
         return Diagonal(exp.(logs)), -sum(logs)
     end
@@ -124,14 +138,12 @@ function _noise_metrics(c::NoiseLearning, Q, ps)
     lower = _at_eltype(T, p.lower)
     d = length(log_diagonal)
     # Packed strict lower triangle, column-major. No mutation: both AD paths see it.
-    if _device_leaf(log_diagonal) === nothing
+    if device === nothing
         L = [i == j ? exp(log_diagonal[i]) : i > j ?
              lower[(j - 1) * d - j * (j - 1) ÷ 2 + i - j] : zero(T)
              for i in 1:d, j in 1:d]
     else
-        L = _matrix(Diagonal(exp.(log_diagonal)))
-        indices = [(j-1)*d+i for j in 1:d for i in (j+1):d]
-        vec(L)[indices] .= lower
+        L = _device_precision_cholesky(device, log_diagonal, lower)
     end
     raw = L * L'
     if c.prior === nothing
@@ -153,8 +165,9 @@ function _noise_penalty(p::WishartPrecisionPrior, P, logdetQ)
 end
 function _noise_penalty(p::LogNormalVariancePrior, P, logdetQ)
     T = typeof(logdetQ)
-    logmean = p.logmean isa Real ? T(p.logmean) : T.(p.logmean)
-    logstd = p.logstd isa Real ? T(p.logstd) : T.(p.logstd)
+    device = _device_leaf(P)
+    logmean = p.logmean isa Real ? T(p.logmean) : _on_device(device, T.(p.logmean))
+    logstd = p.logstd isa Real ? T(p.logstd) : _on_device(device, T.(p.logstd))
     logvar = -log.(diag(P))
     return sum(logvar .+ ((logvar .- logmean) ./ logstd).^2 ./ 2 .+
                log.(logstd) .+ LenticulumCore._log2π(T) / 2)

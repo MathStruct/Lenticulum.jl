@@ -140,3 +140,9 @@ type instead of Float64. Tests: `lib/Lenticulum.jl/test/lp094.jl`, findings 5 an
 ## Q20 device constructors
 
 The direct constructor packs per-regime covariances on the device of its numeric input. It validates each covariance before writing its slice.
+
+LP-114 LT-M16 uses the covariance's element type for default coefficient and
+offset draws and retains custom initializer types. Cholesky initialization
+uses host covariance slices, so the learned noise coordinates have the same
+host storage as the factor's other default parameter arrays, also when the
+stored covariance is on a device.

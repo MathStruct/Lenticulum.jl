@@ -545,3 +545,13 @@ update modes; `lib/Lenticulum.jl/test/q27_message_costs.jl` keeps the rank decis
 parts against the old forms. The effect on a sweep is in `lib/Mycelium.jl/src/sampling.md`, "Where a Gibbs sweep
 spends its time"; on the Kalman chain of `bench/sweep_profile.jl` (`GaussianFactor`, which does not
 take these paths) the sweep stays at 7.6–7.8 ms.
+
+LP-114 LT-L3 factors the covariance in its own scale and adds the dimension times
+`log(2π)` to its log determinant. The normaliser remains finite when scaling the
+covariance by `2π` would overflow.
+
+LP-114 LT-M11a aligns the shared block coefficients and input parts to the
+working covariance before the residual calculation. Block beliefs provide the
+device before coefficients, and host flat placeholders move with the other parts.
+
+LP-114 LT-L7 merges the stored and fixed output coefficients once per residual.

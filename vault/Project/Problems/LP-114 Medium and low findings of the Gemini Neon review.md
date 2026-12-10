@@ -463,8 +463,49 @@ reported seven; probes `probe-gemini*.jl` in the same folder:
 | 6 | `stop_gradient` keeps a dual, so the typed `randn` fails under ForwardDiff | not reproduced: LenticulumCore's ForwardDiff extension strips it | — |
 | 7 | `_first_device` does not look into a vector of device arrays | not reproduced: it does; device entropy equals the host one | — |
 
+## Q42 (2026-12-10): Lenticulum
+
+Codex (`gpt-6.2-sol`, medium effort, from a written brief,
+`../Lenticulum.jl-Review-2026-12-06/q42/brief.md`) implemented every LT- item in `../Lenticulum.jl-codex`
+(branch `codex/q42`) in one run. Its report (`REPORT-from-codex.md` in that folder) gives each test's
+failure before the fix; the session did not rerun the tests against the old source. Tests:
+`lib/Lenticulum.jl/test/lp114.jl`, testsets named after the finding (LT-M11d: `lp114_slow.jl`).
+
+| finding | done |
+|---|---|
+| LT-M2 | ordinal and binary probit through one function, `_ordinal_stats`: a continued fraction for the tails, Gauss–Legendre on narrow categories, the EP variance as a sum of positive terms; tangents of cutpoints and scale kept |
+| LT-M1a, M1b | without a cavity the site is the posterior; a posterior with flat directions ends the iteration at the current site |
+| LT-M3a, M3b | a candidate that fails the acceptance rule at the backtracking floor is not taken; the search stops at a step within rounding; the slack is $\max(10^{-12}, \epsilon)$ of the working type (Float64 unchanged) |
+| LT-M4a, M4b | the default derivatives take direct second differences with steps $\epsilon^{1/3}$ and $\epsilon^{1/4}$, evaluated on the host for device inputs |
+| LT-M8b | an indefinite precision throws `ArgumentError` in `_projected_moments` |
+| LT-M13, L3, L4, L5 | a one-outcome switch has no directions; the normalisers factor $Q$, not $2\pi Q$; the device M-step symmetrises as the CPU does; the dual flat split symmetrises values and partials |
+| LT-M6, M7, M8a, M8c, M9, M11 | device and mixed placement: the working device is that of the beliefs, then of the parameters. Device triangle packing with its own pullback; clipping and flat splits through the host |
+| LT-M12, M16a, M16b | the noise floor and `RegimeFactor`'s default initialisers in the working type; **decision:** a device covariance still gives host initial parameters, as the other leaves already were |
+| LT-M14, M15, L2, L7 | an all-flat mixture is a flat extended belief; `SplitFactor`'s element type read from storage; `GaussianPrior` checks a fixed covariance's size; coefficients merged once per residual |
+| LT-M17 | `Unscented` refuses a zero or nonfinite `α`, and $n + \kappa \le 0$; the spread is $\alpha^2(n+\kappa)$ |
+| LT-L1 | the rank memo compares with `isequal`; fresh Jacobians are not memoised; **decision:** the lock stays, not measured |
+
+Two reviews (both in the folder above). GLM-5.3 ran probes of the likelihood code: 50,275 ordinal cases
+against BigFloat, 119 dual configurations, the mode search and the default derivatives against the old
+code. No defect; it noted a relative error near $10^{-3}$ in the Float32 EP variance of deep narrow tail
+slices, outside the tested grid. It stopped at its turn limit before the other files. Gemini 4
+Hydrogen read the diff (`probe-gemini.jl`):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | a finite endpoint that overflows when standardised gives a NaN Hessian | right (probe): a regression, the old `_uϕ` guarded it | such an endpoint, or width, is infinite; test |
+| 2 | the rounding stop scales with the largest coordinate, so a small one may stop early | right, accepted: a step of $\epsilon\,\lVert\zeta\rVert_\infty$ is rounding in the predictor in general, and it exceeds `tol` only for $\lvert\zeta\rvert > 4\cdot10^5$ | — |
+| 3 | `diag(P)` of a dense device precision in the log-normal penalty | not reproduced: that prior requires diagonal noise | — |
+| 4 | `_linearize(::Unscented)` fails on a mean and covariance on different devices | right for the direct call; no message reaches it, a belief is on one device | — |
+| 5 | `_covariance_at(f.Q, ps, msgs)` puts parameters first | not a defect: the first device operand decides, host ones are skipped | — |
+| 6 | an all-flat mixture's dimension is not checked against `n` | not a defect of the change: `extended(b, n)` of a Gaussian does not check it either | — |
+| 7 | the clipping pullback widens for a Float64 cap | right for a direct call, older; the one caller types the cap | — |
+| 8 | the dual test cannot see a dual step | right; such a step would change the value by about $\epsilon^{1/2}$, no test | — |
+| 9 | M2's tangents tested on one branch; M1a's test is linear | right | tangents on ten cases of the branches; a nonlinear second iteration |
+| 10 | the unclipped branch of the pullback is untested | right | test |
+
 ## Not done
 
-The fixes (Q42–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q43–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

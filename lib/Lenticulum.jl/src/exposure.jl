@@ -25,16 +25,18 @@ end
 # would be ambiguous (a channel named :noise, say, is fine).
 _shadows_blocks(f::GaussianFactor) = f.in_channel in (:A, :b) || f.out_channel in (:A, :b)
 
-function _exposed_blocks(f::GaussianFactor, msgs, ps)
+function _exposed_blocks(f::GaussianFactor, msgs, ps, Q)
     _shadows_blocks(f) && throw(ArgumentError(
         "a GaussianFactor with a channel named :A or :b can expose parameters only as points; rename the channel"))
     xb = _get(msgs, f.in_channel)
     xb isa LenticulumCore.DiracBelief || throw(ArgumentError(
         "a GaussianFactor with exposed parameters needs a point input on :$(f.in_channel); \
          with beliefs on both x and A the factor is bilinear (L-SPEC-003 §1.2), which is not implemented"))
-    x0 = _vec(xb.value)
-    Im = Matrix{eltype(x0)}(I, f.nout, f.nout)
-    K = kron(x0', Im)
+    device = _device_leaf(Q)
+    x0 = _on_device(device, _vec(xb.value))
+    Im = _eye(Q, eltype(Q), f.nout)
+    K = device === nothing ? kron(x0', Im) :
+        reshape(reshape(Im, f.nout, f.nout, 1) .* reshape(x0, 1, 1, :), f.nout, :)
     A = haskey(ps, :A) ? LenticulumCore.DiracBelief(vec(ps.A)) : _get(msgs, :A)
     b = haskey(ps, :b) ? LenticulumCore.DiracBelief(ps.b) : _get(msgs, :b)
     return ((f.out_channel, Im, _get(msgs, f.out_channel)), (:A, -K, A), (:b, -Im, b))
@@ -44,33 +46,46 @@ end
 # proper. A canonical belief with singular Λ is fine when the rows of C lie in its range
 # (C Λ⁺ Λ = C); `nothing` when the belief carries no information at all.
 function _projected_moments(bel, C, key)
-    bel isa LenticulumCore.DiracBelief && return C * _vec(bel.value), zeros(promote_type(eltype(C), eltype(_vec(bel.value))), size(C, 1), size(C, 1))
     (bel === nothing || bel isa LenticulumCore.TrivialBelief) && return nothing, nothing
+    device = _first_device((bel, C))
+    if bel isa LenticulumCore.DiracBelief
+        z = _on_device(device, _vec(bel.value))
+        T = promote_type(eltype(C), eltype(z))
+        return _on_device(device, C) * z, _zeros_like(z, T, size(C, 1), size(C, 1))
+    end
     bel isa GaussianBelief || throw(ArgumentError("unsupported belief $(typeof(bel)) on :$key"))
-    # η ≠ 0 with Λ = 0 is a linear site exp(ηᵀz), not "no information": it falls through to
-    # the flat-direction test below and is refused where C reads it (LP-019 third review).
+    # η ≠ 0 with Λ = 0 is a linear site exp(ηᵀz), not "no information".
     LenticulumCore.isuninformative(bel) && return nothing, nothing
     if isproper(bel)
-        m, S = belief_mean(bel), belief_cov(bel)
+        m = _on_device(device, belief_mean(bel))
+        S = _on_device(device, belief_cov(bel))
+        C = _on_device(device, C)
         return C * m, C * S * C'
     end
+    η, Λ = LenticulumCore._host_values(bel.η), LenticulumCore._host_values(bel.Λ)
+    return _on_device(device, _projected_improper_moments(η, Λ, LenticulumCore._host_values(C), key))
+end
+
+function _projected_improper_moments(η, precision, C, key)
     # In the belief precision: eigenvectors with eigenvalue ≤ n·eps·λmax are
     # the flat directions, and C must not see them beyond rounding (64·eps·‖C‖). Anything C
     # sees at all in a flat direction makes Cz improper, so the test is deliberately tight.
     # Equilibrate first, z = D z̃ with D = diag(Λᵢᵢ^{-1/2}) (1 where Λᵢᵢ = 0), so that the
     # flatness cut-off does not depend on the units of other coordinates (LP-019 fifth review).
-    T = promote_type(eltype(C), eltype(bel.η), eltype(bel.Λ))
-    Λ = Matrix{T}(LenticulumCore._symmetric_part(bel.Λ))
+    T = promote_type(eltype(C), eltype(η), eltype(precision))
+    Λ = Matrix{T}(LenticulumCore._symmetric_part(precision))
     d = [λ > 0 ? 1 / sqrt(λ) : one(λ) for λ in LinearAlgebra.diag(Λ)]
     E = LinearAlgebra.eigen(LinearAlgebra.Symmetric(d .* Λ .* d'))
     λmax = maximum(abs, E.values)
-    flat = E.values .<= size(C, 2) * eps(eltype(Λ)) * λmax
+    tolerance = size(C, 2) * eps(typeof(LenticulumCore.stop_gradient(zero(T)))) * λmax
+    minimum(E.values) < -tolerance && throw(ArgumentError("the belief on :$key has indefinite precision"))
+    flat = E.values .<= tolerance
     Cf = Matrix(C) .* d'                                  # C̃ = C D
     maximum(abs, Cf * E.vectors[:, flat]; init = false) <= 64 * eps(eltype(Λ)) * maximum(abs, Cf) ||
         throw(ArgumentError("the belief on :$key is improper in directions this factor sees; put a prior on it"))
     V = E.vectors[:, .!flat]
     P = V * LinearAlgebra.Diagonal(1 ./ E.values[.!flat]) * V'   # Λ̃⁺ on the proper directions
-    return Cf * (P * (d .* bel.η)), Cf * P * Cf'
+    return Cf * (P * (d .* η)), Cf * P * Cf'
 end
 
 """
@@ -88,18 +103,18 @@ output it is the predictive
 
 A block without information, whose coefficient has full row rank, leaves the residual
 unconstrained, so the message is `TrivialBelief()`; this is exact, not a fallback. An improper
-belief on a block is used where the factor sees only its proper directions; otherwise the
-message throws.
+belief with positive semidefinite precision is used where the factor sees only its proper
+directions. Indefinite precision beyond the spectral rounding tolerance raises `ArgumentError`.
 """
 function Mycelium.parameter_message(f::GaussianFactor, target::Symbol, polarity, msgs, ps, st)
     target === f.in_channel && throw(ArgumentError(
         "a GaussianFactor with exposed parameters cannot send to its input :$target while a \
          parameter carries a belief: the factor is bilinear there (L-SPEC-003 §1.2)"))
-    Q = noise_covariance(f, ps)
-    s = zeros(eltype(Q), f.nout)
-    V = Matrix(Q)
+    Q = _covariance_at(noise_covariance(f, ps), msgs, ps)
+    s = _zeros_like(Q, eltype(Q), f.nout)
+    V = _matrix(Q)
     Ct = nothing
-    for (k, C, bel) in _exposed_blocks(f, msgs, ps)
+    for (k, C, bel) in _exposed_blocks(f, msgs, ps, Q)
         if k === target
             Ct = C
             continue
@@ -126,20 +141,22 @@ belief: ``b_c(z) \\propto \\mathcal N(r(z); 0, Q) \\prod_k \\mu_{k \\to c}(z_k)`
 entropy; Gaussians relative to Lebesgue measure).
 """
 function Mycelium.parameter_free_energy(f::GaussianFactor, msgs, ps, st)
-    Qi, logdetQ = _noise_metrics(f.noise_learning, f.Q, ps)
-    c = zeros(eltype(Qi), f.nout)
-    Cs, ηs, Λs = Matrix[], Vector[], Matrix[]
-    for (_, C, bel) in _exposed_blocks(f, msgs, ps)
+    Q = _covariance_at(f.Q, msgs, ps)
+    device = _device_leaf(Q)
+    Qi, logdetQ = _noise_metrics(f.noise_learning, Q, ps)
+    c = _zeros_like(Q, eltype(Q), f.nout)
+    Cs, ηs, Λs = (), (), ()
+    for (_, C, bel) in _exposed_blocks(f, msgs, ps, Q)
         if bel isa LenticulumCore.DiracBelief
-            c += C * _vec(bel.value)
+            c += C * _on_device(device, _vec(bel.value))
         else
-            η, Λ = _canon(bel, size(C, 2), eltype(Qi))
-            push!(Cs, C); push!(ηs, η); push!(Λs, Λ)
+            η, Λ = _on_device(device, _canon(bel, size(C, 2), eltype(Q)))
+            Cs, ηs, Λs = (Cs..., C), (ηs..., η), (Λs..., Λ)
         end
     end
-    isempty(Cs) && return _graded_free_energy(f, c, zeros(eltype(c), f.nout, f.nout), false, Qi, logdetQ), st
+    isempty(Cs) && return _graded_free_energy(f, c, _zeros_like(Q, eltype(Q), f.nout, f.nout), false, Qi, logdetQ), st
     G = reduce(hcat, Cs)
-    Λ = G' * Qi * G + cat(Λs...; dims = (1, 2))
+    Λ = G' * Qi * G + reduce(_blockdiag, Λs)
     η = reduce(vcat, ηs) - G' * (Qi * c)
     m, Σ, H = _posterior_statistics(f.noise_learning, η, Λ)
     return _graded_free_energy(f, G * m + c, G * Σ * G', H, Qi, logdetQ), st

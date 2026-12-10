@@ -839,3 +839,19 @@ one BLAS thread. Each run takes the minimum over 30 batches of 2,000 calls.
 Not checked: device arrays, Float32 and dual numbers (the analysis ran on host Float64 only); the
 switching, nonlinear, regime and cluster factors; `moment_statistics` (MyceliumLearning), whose
 arguments are `@nospecialize` by design.
+
+LP-114 LT-L3 factors the covariance in its own scale and adds the dimension times
+`log(2π)` to its log determinant. The normaliser remains finite when scaling the
+covariance by `2π` would overflow.
+
+LP-114 LT-M9 builds the hard-prior identity in the working covariance type.
+Gradient messages align coefficients and moments to the working covariance's
+device. Frozen affine beliefs align point and hard coordinates as well as the
+canonical blocks before forming the residual.
+
+LP-114 LT-L2 checks that a fixed Gaussian prior covariance has the same
+dimensions as its mean, with DimensionMismatch as in the learned path.
+
+LP-114 LT-L1b compares memo snapshots with isequal, so unchanged NaNs reuse
+a result on shapes whose rank test bypasses the SVD.
+The LP-114 LT-L1a review did not measure the throughput cost of the global rank memo lock, which stays in place.

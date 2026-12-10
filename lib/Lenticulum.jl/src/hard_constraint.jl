@@ -98,7 +98,24 @@ _as_extended(b, n, T) = LenticulumCore.extended(b, n, T)   # T: the type of no i
 # A mixture is collapsed to its total moments, as the relation factors do (`gaussian.md`, "Mixture
 # inputs"): the message is exact for the collapsed input, an assumed-density approximation for the
 # mixture (P27). Before P27 it was refused.
-_as_extended(b::LenticulumCore.MixtureBelief, n, T) = LenticulumCore.extended(moment_match(b), n)
+function _as_extended(b::LenticulumCore.MixtureBelief, n, T)
+    d = dimension(first(b.components))
+    if all(c -> _fully_flat(c) && dimension(c) == d, b.components)
+        V = _compute_eltype(T, b)
+        device = _device_leaf(b)
+        return device === nothing ? LenticulumCore.extended(nothing, d, V) : _no_information_like(device, d, V)
+    end
+    return LenticulumCore.extended(moment_match(b), n)
+end
+
+_fully_flat(b) = false
+_fully_flat(b::GaussianBelief) = LenticulumCore.isuninformative(b)
+_fully_flat(b::ExtendedGaussian) = size(b.D, 2) == dimension(b)
+
+function _no_information_like(prototype, d, ::Type{T} = eltype(prototype)) where {T}
+    return LenticulumCore.ExtendedGaussian(_zeros_like(prototype, T, d),
+        _zeros_like(prototype, T, d, d), _eye(prototype, T, d))
+end
 
 """
     Mycelium.factor_message(f::HardConstraintFactor, target, polarity, inputs, prior, ps, st)
@@ -112,7 +129,8 @@ noise, zero by default), then the likelihood of ``x_t`` under ``A_t x_t = r``:
 ```
 
 An [`ExtendedGaussian`](@ref): hard where the equation and the inputs fix ``x_t``, flat along
-``\\operatorname{null}(A_t)`` and wherever an uninformative input reaches.
+``\\operatorname{null}(A_t)`` and wherever an uninformative input reaches. A mixture whose
+components are all fully flat also contributes a fully flat input.
 """
 function Mycelium.factor_message(f::HardConstraintFactor{names}, target::Symbol, polarity, inputs, prior, ps, st) where {names}
     target in names || throw(ArgumentError("channel :$target is not a channel of this factor ($(names))"))
@@ -177,7 +195,7 @@ function Mycelium.local_free_energy(f::HardConstraintFactor{names}, msgs, ps, st
             r̄, Cr, H = _reduced_residual_statistics(G, c, canon, Q)
             Qi = _spd_inv(Q, "Q")
             fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
-            complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+            complexity = _gaussian_log_normaliser(Q, "Q")
             return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
         end
         # P5: a singular nonzero noise Q = Qs D Qsᵀ (Qs, Qh orthonormal bases of its range and null
@@ -381,13 +399,14 @@ function _hard_shared_messages(fs, target, ps, k, priors, get, parts)
         p === nothing && return nothing
         push!(chans, p)
     end
-    Q = _covariance_at(f.Q, ps, chans)
+    Q = _covariance_at(f.Q, chans, ps)
     # As in the scalar path, a target cavity can change the working type.
     all(prior -> _compute_eltype(eltype(Q), Q, prior) === eltype(Q), priors) || return nothing
     # Absent channels give host placeholders; on a device they move to the factor's storage (Q20).
     device = _device_leaf(Q)
     device === nothing || (chans = Any[map(x -> _on_device(device, x), p) for p in chans])
-    return _hard_shared_kernel(Q, _matrix(At), copy(ps.c), others, ps.A, chans, k)
+    At, c, A = _on_device(device, (_matrix(At), copy(ps.c), ps.A))
+    return _hard_shared_kernel(Q, At, c, others, A, chans, k)
 end
 
 # Absent channels use Boolean placeholders. Materialise them in the working

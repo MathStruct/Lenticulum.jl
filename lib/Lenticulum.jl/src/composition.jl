@@ -22,7 +22,7 @@ end
 function _collapsed_gaussian(f::GaussianComposite, ps, inputs...)
     _check_gaussian_composite(f)
     a, b = f.first, f.second
-    device = _first_device((ps, inputs, a.Q, b.Q))
+    device = _first_device((inputs, ps, a.Q, b.Q))
     A, B = _on_device(device, (ps.first.A, ps.second.A))
     T = _compute_eltype(promote_type(eltype(a.Q), eltype(b.Q)), ps, inputs...)
     Qa, Qb = _on_device(device, (_at_eltype(T, noise_covariance(a, ps.first)), _at_eltype(T, noise_covariance(b, ps.second))))
@@ -41,7 +41,7 @@ LenticulumCore.pointwise_energyspace(f::GaussianComposite) = LenticulumCore.Eucl
 struct ComposedGaussianNorm <: LenticulumCore.AbstractPointScalarisation end
 LenticulumCore.pointwise_scalarisation(::GaussianComposite) = ComposedGaussianNorm()
 function LenticulumCore.localise(::ComposedGaussianNorm, f::GaussianComposite, x, a, y, ps, st)
-    g, _ = _collapsed_gaussian(f, ps)
+    g, _ = _collapsed_gaussian(f, ps, x, y)
     return LenticulumCore.pointwise_scalarisation(g)
 end
 function LenticulumCore.supported_polarities(f::GaussianComposite)
@@ -71,7 +71,7 @@ function LenticulumCore.assemble(f::GaussianComposite, p::LenticulumCore.Polarit
 end
 for op in (:invert, :likelihood_message)
     @eval function LenticulumCore.$op(lens::LenticulumCore.BayesianLens{<:ComposedGaussianModel}, π, inputs, ps, st)
-        g, gp = _collapsed_gaussian(lens.model.factor, ps)
+        g, gp = _collapsed_gaussian(lens.model.factor, ps, π, inputs)
         gl, _ = LenticulumCore.assemble(g, lens.model.polarity, gp, (;))
         result, _ = LenticulumCore.$op(gl, π, inputs, gp, (;))
         return result, st
@@ -83,7 +83,7 @@ function Mycelium.factor_message(f::GaussianComposite, target::Symbol, p, inputs
     return result, st
 end
 function MyceliumLearning._gradient_message(ad, f::GaussianComposite, target::Symbol, p, inputs, prior, ps, st)
-    g,gp=_collapsed_gaussian(f,ps)
+    g, gp = _collapsed_gaussian(f, ps, inputs, prior)
     result,_=MyceliumLearning._gradient_message(ad,g,target,p,inputs,prior,gp,(;))
     return result,st
 end
@@ -101,19 +101,21 @@ for op in (:free_energy, :entropy)
     end
 end
 function LenticulumCore.energy(f::GaussianComposite, x, a, y, ps, st)
-    g, gp = _collapsed_gaussian(f, ps)
+    g, gp = _collapsed_gaussian(f, ps, x, y)
     result, _ = LenticulumCore.energy(g,x,a,y,gp,(;))
     return result, st
 end
 function LenticulumCore.pushforward(f::GaussianFactor, π::Union{GaussianBelief,LenticulumCore.DiracBelief}, ps, st)
     m, S = _moments(π,f.nin)
     length(m) == f.nin || throw(DimensionMismatch("Gaussian pushforward input dimension"))
-    return Gaussian(ps.A*m+ps.b, ps.A*S*ps.A'+_gaussian_covariance(f,ps,π)), st
+    Q = _covariance_at(noise_covariance(f, ps), π, ps)
+    A, b, m, S = _on_device(_device_leaf(Q), (ps.A, ps.b, m, S))
+    return Gaussian(A*m+b, A*S*A'+Q), st
 end
 LenticulumCore.pushforward(::GaussianFactor, π, ps, st) = throw(ArgumentError(
     "exact Gaussian pushforward requires a proper Gaussian or Dirac input"))
 function LenticulumCore.pushforward(f::GaussianComposite, π, ps, st)
-    g, gp = _collapsed_gaussian(f,ps)
+    g, gp = _collapsed_gaussian(f, ps, π)
     result, _ = LenticulumCore.pushforward(g,π,gp,(;))
     return result, st
 end

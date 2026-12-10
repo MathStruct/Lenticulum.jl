@@ -431,3 +431,13 @@ Expanded mixture messages keep the component information and covariances on the 
 The direct constructor preserves device noise storage and validates positive definiteness through the storage hook.
 
 Found on CUDA (LP-095): the plate message to the outcome and the mixture block took host placeholders from `_block_parts` of an absent channel, and the mixture block a host `zeros(Bool, K, n)` outcome block; `_parts_on_device` and `_on_device` move them to the device of `Q` first. On the host both are the identity.
+
+LP-114 LT-M13 represents a switch with one outcome by a direction matrix with zero
+columns. The overlap diagonal is one, with zero overlap against other switches.
+
+LP-114 LT-M11d and LT-M11i align the shared coefficients, offset and block
+parts before scoring categorical replicas. The squared norms are reduced over
+the residual axis of the differences, so Zygote can differentiate the scores
+without assigning to outcome rows.
+
+LP-114 LT-L7 merges the stored and fixed output coefficients once per residual.

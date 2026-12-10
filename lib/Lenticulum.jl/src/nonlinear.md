@@ -87,7 +87,9 @@ With `iterations > 1`, `likelihood_message` runs the posterior relinearisation l
 final Gaussian site; `invert` is that site combined with $\pi$ once, and the graph message
 (`factor_message`) uses the same routine. So the BP message is the site of the posterior `invert`
 returns (L-ADR-0006). Tested for both methods with $y = x^2$, four iterations, and in the conformance
-checker.
+checker. An absent cavity acts as a trivial one, so its posterior is the site itself. An
+iterated posterior with flat directions has no moments to relinearise around, so the loop
+returns the current site (LP-114, LT-M1a and LT-M1b in `test/lp114.jl`).
 
 Related: [[constraint]], [[likelihood]] (non-Gaussian observations), [[Belief Algebra]], [[Sharing Types with RxInfer]]
 
@@ -274,3 +276,15 @@ computations.
 ## Q20 device constructors
 
 The direct constructor retains device covariance storage and uses the storage-aware positive-definiteness check.
+
+LP-114 LT-M11g runs the local affine products on the working covariance's
+device after evaluating the nonlinear function and its Jacobian. An observation
+can supply the device even when the initial expansion point is on the host.
+
+LP-114 LT-M17 validates a finite, nonzero alpha and requires positive n + κ
+when the input dimension is known. Either sign of alpha gives the same sigma
+point set. The squared spread for the points and weights is computed directly
+as alpha squared times n + κ, avoiding the subtraction and re-addition of n.
+
+LP-114 LT-L1c computes the backward site's rank from the fresh Jacobian
+without adding entries to the Gaussian rank memo.

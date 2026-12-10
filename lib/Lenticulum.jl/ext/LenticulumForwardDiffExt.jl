@@ -5,6 +5,12 @@ using ForwardDiff: ForwardDiff as FD
 using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, cholesky, eigen
 
 function LT._clip_precision(P::AbstractMatrix{FD.Dual{Tag,V,N}}, cap) where {Tag,V,N}
+    device = LC._device_leaf(P)
+    if device !== nothing
+        host = LC._host_values(P)
+        clipped = LT._clip_precision(host, cap)
+        return clipped === host ? P : LC._on_device(device, clipped)
+    end
     primal = FD.value.(P)
     E = eigen(Symmetric(primal))
     maximum(E.values) < cap && return P
@@ -50,6 +56,12 @@ end
 # the last the first-order derivative of the pseudo-inverse at constant rank,
 # −Λ⁺DΛ⁺ + NNᵀDΛ⁺² + Λ⁺²DNNᵀ.
 function LT._moving_flat_split(η::AbstractVector, Λ::AbstractMatrix{FD.Dual{Tg,V,P}}) where {Tg,V<:LinearAlgebra.BlasFloat,P}
+    device = LC._first_device((η, Λ))
+    if device !== nothing
+        result = LT._moving_flat_split(LC._host_values(η), LC._host_values(Λ))
+        return LC._on_device(device, result)
+    end
+    Λ = Matrix(LC._symmetric_part(Λ))          # symmetrise values and all tangent directions
     Λ0 = FD.value.(Λ)
     LC._flat_split(FD.value.(η), Λ0)            # the value path's refusals: Λ ⪰ 0, η in range(Λ)
     E = eigen(LC._symmetric_part(Λ0))

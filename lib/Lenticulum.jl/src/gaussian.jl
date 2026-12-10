@@ -322,7 +322,7 @@ const _RANK_MEMO_MAX = 4096
 function _rank_deficient(A::Matrix{T}) where {T<:Union{Float32,Float64}}
     id = objectid(A)
     hit = @lock _RANK_MEMO_LOCK get(_RANK_MEMO, id, nothing)
-    hit !== nothing && hit[1].value === A && hit[2] == A && return hit[3]
+    hit !== nothing && hit[1].value === A && isequal(hit[2], A) && return hit[3]
     r = _rank_deficient_svd(A)
     @lock _RANK_MEMO_LOCK begin
         length(_RANK_MEMO) >= _RANK_MEMO_MAX && empty!(_RANK_MEMO)
@@ -414,22 +414,22 @@ _likelihood_message(η, Λ, improper::Bool) = improper && eltype(Λ) <: Abstract
 # Functional schedule AD avoids the mutating inverse-of-Cholesky implementation.
 # Ordinary message passing retains its established arithmetic.
 function MyceliumLearning._gradient_message(ad, f::GaussianFactor, target::Symbol, pol, inputs, prior, ps, st)
-    if _partly_flat(_get(inputs, target === f.out_channel ? f.in_channel : f.out_channel))
-        return _message(f, target, inputs, ps, st)
+    forward = target === f.out_channel
+    src = _get(inputs, forward ? f.in_channel : f.out_channel)
+    _partly_flat(src) && return _message(f, target, inputs, ps, st)
+    (forward || target === f.in_channel) || throw(ArgumentError("unknown Gaussian target :$target"))
+    m, S = _moments(src, forward ? f.nin : f.nout)
+    if m === nothing
+        return forward ? _no_input_forward(f, src, ps, st) : (LenticulumCore.TrivialBelief(), st)
     end
-    if target === f.out_channel
-        m,S=_moments(_get(inputs,f.in_channel),f.nin)
-        m === nothing && return _no_input_forward(f, _get(inputs, f.in_channel), ps, st)
-        V=ps.A*S*ps.A'+_gaussian_covariance(f,ps,m,S)
-        Λ=_symmetric_inv(V)
-        return GaussianBelief(Λ*(ps.A*m+ps.b),Λ),st
-    elseif target === f.in_channel
-        m,S=_moments(_get(inputs,f.out_channel),f.nout)
-        m === nothing && return LenticulumCore.TrivialBelief(),st
-        Ri=_symmetric_inv(_gaussian_covariance(f,ps,m,S)+S)
-        return GaussianBelief(ps.A'*(Ri*(m-ps.b)),ps.A'*Ri*ps.A,_rank_deficient(ps.A)),st
+    Q = _covariance_at(noise_covariance(f, ps), m, S, ps)
+    A, b, m, S = _on_device(_device_leaf(Q), (ps.A, ps.b, m, S))
+    if forward
+        Λ = _symmetric_inv(A*S*A' + Q)
+        return GaussianBelief(Λ*(A*m + b), Λ), st
     end
-    throw(ArgumentError("unknown Gaussian target :$target"))
+    Ri = _symmetric_inv(Q + S)
+    return GaussianBelief(A'*(Ri*(m - b)), A'*Ri*A, _rank_deficient(A)), st
 end
 
 # (mean, covariance) of an incoming message; `nothing` means "carries no information".
@@ -644,12 +644,16 @@ function _hard_input_free_energy(f::GaussianFactor, msgs, ps)
     return _graded_free_energy(f, r̄, Cr, H, _spd_inv(Q, "Q"), nothing)
 end
 
+# Factor the original covariance to avoid overflow or underflow from scaling it.
+_gaussian_log_normaliser(Q, name) =
+    (size(Q, 1) * LenticulumCore._log2π(eltype(Q)) + logdet(_chol(Q, name))) / 2
+
 # (fit, complexity, negentropy) from the residual's mean and covariance under the factor
 # belief and that belief's entropy; shared with the exposed-parameter rules (`exposure.jl`).
 function _graded_free_energy(f::GaussianFactor, r̄, Cr, H, Qi, logdetQ)
     fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
     Q = _covariance_at(f.Q, fit, H, Qi)
-    complexity = f.noise_learning === nothing ? logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2 :
+    complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Q") :
         (f.nout * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Qi, logdetQ)
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H)))
 end
@@ -690,7 +694,8 @@ is the project's main correctness test.
 The mean `μ` stays fixed. Covariance learning is opt-in with the same `learn_noise`,
 `noise_prior` and `eigenvalue_floor` options as [`GaussianFactor`](@ref). Its existing
 pointwise energy is the normalised negative log-density, including the normaliser for
-both fixed and learned covariance. A noise hyperprior is charged only in free energy.
+both fixed and learned covariance. A noise hyperprior is charged only in free energy. Both fixed and learned covariances must
+match the mean's dimension, with `DimensionMismatch` on a shape mismatch.
 """
 struct GaussianPrior{V<:AbstractVector,M<:AbstractMatrix,N} <: LenticulumCore.AbstractLenticulumFactor
     channel::Symbol
@@ -700,12 +705,12 @@ struct GaussianPrior{V<:AbstractVector,M<:AbstractMatrix,N} <: LenticulumCore.Ab
 end
 function GaussianPrior(channel::Symbol, μ::AbstractVector, Σ::AbstractMatrix;
                        learn_noise = false, noise_prior = nothing, eigenvalue_floor = one(float(eltype(Σ))) / 1000000)
+    size(Σ) == (length(μ), length(μ)) || throw(DimensionMismatch("prior covariance size"))
     if learn_noise === false
         noise_prior === nothing || throw(ArgumentError("noise_prior requires learn_noise"))
         return GaussianPrior(channel, μ, Σ, nothing)
     end
     Q = _as_cov(Σ, length(μ))
-    size(Q) == (length(μ), length(μ)) || throw(DimensionMismatch("prior covariance size"))
     issymmetric(Q) && (_device_leaf(Q) === nothing ? isposdef(Symmetric(Q)) : LenticulumCore._precision_isproper(Q)) ||
         throw(ArgumentError("Σ must be symmetric positive definite"))
     return GaussianPrior(channel, float.(μ), Q, _noise_learning(Q, learn_noise, noise_prior, eigenvalue_floor))
@@ -820,12 +825,12 @@ function Mycelium.local_free_energy(f::GaussianPrior, msgs, ps, st)
     μ = _on_device(_device_leaf(Q), _at_eltype(eltype(Q), f.μ))
     Λ0, logdetQ = f.noise_learning === nothing ?
         (_prior_precision(Q), zero(eltype(Q))) : _noise_metrics(f.noise_learning, Q, ps)
-    complexity = f.noise_learning === nothing ? logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πΣ")) / 2 :
+    complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Σ") :
         (length(f.μ) * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Λ0, logdetQ)
     if _is_hard(incoming)                          # gaussian.md, "Free energy with hard inputs"
         f.noise_learning === nothing || throw(ArgumentError(
             "a GaussianPrior with a learned covariance does not take hard messages in its free energy"))
-        G, c, canon = _reduced_relation(NamedTuple{(f.channel,)}((_eye(Q, eltype(f.Σ), length(f.μ)),)),
+        G, c, canon = _reduced_relation(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), length(f.μ)),)),
                                         μ, msgs, NamedTuple{(f.channel,)}((length(f.μ),)), (f.channel,))
         r̄, Cr, H = _reduced_residual_statistics(G, c, canon, Q)
         fit = (r̄' * (Λ0 * r̄) + tr(Λ0 * Cr)) / 2
@@ -900,18 +905,20 @@ end
 # (x0 + U m_s, U Σ_s Uᵀ, singular along the hard directions), so that `_frozen_residual` reads it
 # unchanged. A channel hard in every direction is held as the point x0.
 function _affine_gaussian_belief(blocks, r0, W, msgs, dims; q = nothing)
+    device = _first_device((msgs, r0, W, blocks))
+    blocks, r0, W = _on_device(device, (blocks, r0, W))
     points = Pair{Symbol,AbstractVector}[]
     free = Symbol[]
     Gs, canon, lifts = Any[], Any[], Any[]
     for n in keys(blocks)
         b = _collapse(_get(msgs, n))
         if b isa LenticulumCore.DiracBelief
-            v = _vec(b.value)
+            v = _on_device(device, _vec(b.value))
             push!(points, n => v)
             r0 = r0 .+ blocks[n] * v
         elseif _is_hard(b)
             _check_dim(b, dims[n])
-            x0, U, ηs, Λs = LenticulumCore._hard_reduction(b)
+            x0, U, ηs, Λs = _on_device(device, LenticulumCore._hard_reduction(b))
             r0 = r0 .+ blocks[n] * x0
             if size(U, 2) == 0
                 push!(points, n => copy(x0))
@@ -922,7 +929,6 @@ function _affine_gaussian_belief(blocks, r0, W, msgs, dims; q = nothing)
             # a message without information gives host zeros; on the device of the blocks (LP-113,
             # found while probing ML-H10: a device `FrozenGaussianBelief` failed here)
             cn = _canon(b, dims[n], float(promote_type(eltype(blocks[n]), eltype(r0), eltype(W))))
-            device = _first_device((r0, W, blocks))
             push!(free, n); push!(Gs, blocks[n]); push!(canon, map(x -> _on_device(device, x), cn)); push!(lifts, nothing)
         end
     end
@@ -1094,7 +1100,7 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:GaussianPrior}, b::F
     R, Cr = _frozen_residuals(A, r0, b)
     Λ0, logdetQ = f.noise_learning === nothing ?
         (_prior_precision(Q), zero(eltype(Q))) : _noise_metrics(f.noise_learning, Q, ps)
-    complexity = f.noise_learning === nothing ? logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πΣ")) / 2 :
+    complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Σ") :
         (n * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Λ0, logdetQ)
     W = _device_leaf(Λ0) === nothing ? Λ0 : _matrix(Λ0)
     fit = _column_fits(R, W, Cr)
@@ -1114,7 +1120,7 @@ function Mycelium.belief_free_energy(f::GaussianPrior, b::FrozenGaussianBelief, 
     r̄, Cr = _frozen_residual(A, r0, b)
     Λ0, logdetQ = f.noise_learning === nothing ?
         (_prior_precision(Q), zero(eltype(Q))) : _noise_metrics(f.noise_learning, Q, ps)
-    complexity = f.noise_learning === nothing ? logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πΣ")) / 2 :
+    complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Σ") :
         (n * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Λ0, logdetQ)
     W = _device_leaf(Λ0) === nothing ? Λ0 : _matrix(Λ0)
     fit = (r̄' * (W * r̄) + tr(W * Cr)) / 2

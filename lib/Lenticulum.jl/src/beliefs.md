@@ -91,3 +91,6 @@ sample with only integer coordinates and no numeric weights is Float64.
 
 Moment matching uses the weight storage of the samples or components. A scalar reduction
 supplies a component weight when that component is evaluated by a host loop.
+LP-114 LT-M7 evaluates moment matching on the device of the incoming samples,
+components or weights. It assembles the covariance there and uses the
+device-aware positive-definiteness check for sample moments.

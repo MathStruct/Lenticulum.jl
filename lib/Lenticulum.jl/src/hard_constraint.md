@@ -340,3 +340,14 @@ The positive-noise eigensplit runs through the host spectral hook and returns th
 The direct constructor validates positive semidefiniteness and retains the symmetrised noise on the original device.
 
 Found on CUDA (JLArrays 0.4 accepts it, LP-095): the shared plate kernel received host placeholders for absent channels (`zeros(Bool, …)`) and host copies (`Matrix(b.X)`, `Matrix(b.η)`, `Matrix(At)`), which met device arrays in a BLAS product. The block parts now keep the block's storage, and `_hard_shared_messages` moves every channel's parts to the device of `Q` before the kernel; the kernel's identity null basis is `_eye`. `_noisy_twin` (the mean-field energy) checks the noise with `_precision_isproper` on a device.
+
+LP-114 LT-L3 factors the covariance in its own scale and adds the dimension times
+`log(2π)` to its log determinant. The normaliser remains finite when scaling the
+covariance by `2π` would overflow.
+
+LP-114 LT-M11b places the shared hard-block coefficients and offset with the
+input block parts. The block beliefs provide the device before the parameters.
+
+LP-114 LT-M14 treats a mixture of fully flat components as fully flat.
+Its extended representation has the entire channel as its flat subspace,
+so it has no moments to match.

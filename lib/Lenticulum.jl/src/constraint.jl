@@ -245,10 +245,11 @@ because the factor has none. See `constraint.md` §3 for why `LenticulumCore.ene
 """
 function residual(f::LinearConstraintFactor{names}, vals::NamedTuple, ps) where {names}
     r = -convert.(_compute_eltype(float(eltype(ps.c)), ps, vals), ps.c)
+    A = _coeffs(f, ps)
     for n in names
         haskey(vals, n) || throw(ArgumentError(
             "residual needs a value for every channel; :$n is missing (have $(keys(vals)))"))
-        r = r .+ _coeffs(f, ps)[n] * _vec(vals[n])
+        r = r .+ A[n] * _vec(vals[n])
     end
     return r
 end
@@ -487,7 +488,7 @@ end
 function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, priors, ps, st) where {target}
     f, n = first(fs), length(fs)
     others = _other_channels(names, key)
-    Q = _covariance_at(f.Q, ps, map(_block_numbers, inputs))
+    Q = _covariance_at(f.Q, map(_block_numbers, inputs), ps)
     parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
     same = _same_relations(fs)
     shared = !any(p -> p[2] === nothing, parts)
@@ -505,6 +506,9 @@ function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, prior
 end
 
 function _shared_block_message(A, c, Q, ::Val{target}, parts, n, st) where {target}
+    device = _device_leaf(Q)
+    A = _on_device(device, A)
+    parts = _parts_on_device(device, parts)
     At = A[target]
     _, R, G = _accumulate(A, Q, map(((ch, (M, S, N)),) -> (ch, (M[:, 1], S, N)), parts))
     K, Λ, improper = if isempty(G)
@@ -642,6 +646,13 @@ function _block_parts(b::Mycelium.GaussianBlock, d, n, T = float(eltype(b.η)))
     return (LenticulumCore._precision_solve(C, b.η), belief_cov(b1), nothing)
 end
 _block_parts(b, d, n, T = Float64) = nothing
+
+# Absent channels give host placeholders (`_block_parts` of a trivial block); on a device they move
+# to the factor's storage, so a broadcast never mixes host and device arrays (Q20, found on CUDA).
+_parts_on_device(::Nothing, parts) = parts
+_parts_on_device(device, parts) = map(parts) do (c, p)
+    (c, p === nothing ? nothing : map(x -> x === nothing ? nothing : _on_device(device, x), p))
+end
 
 # The channels other than the target, as a tuple known to the compiler.
 @generated _other_channels(::Val{names}, ::Val{target}) where {names,target} =
@@ -899,7 +910,7 @@ function Mycelium.local_free_energy(f::LinearConstraintFactor, msgs, ps, st)
     Q = _covariance_at(f.Q, ps, msgs)
     Qi = _spd_inv(Q, "Q")
     fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
-    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+    complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end
 
@@ -918,7 +929,7 @@ function Mycelium.belief_free_energy(f::LinearConstraintFactor, b::FrozenGaussia
     Q = _covariance_at(f.Q, ps, r̄, Cr, b.H)
     Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
     fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
-    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+    complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(b.H))), st
 end
 
@@ -935,7 +946,7 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:LinearConstraintFact
     R, Cr = _frozen_residuals(_coeffs(fs[1], ps), -ps.c, b)
     Q = _covariance_at(f.Q, ps, R, Cr, b.H)
     Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
-    complexity = logdet(_chol((2 * eltype(Q)(π)) .* Q, "2πQ")) / 2
+    complexity = _gaussian_log_normaliser(Q, "Q")
     fit = _column_fits(R, Qi, Cr)
     return [LenticulumCore.GradedEnergy((fit = fi, complexity = complexity, negentropy = _negentropy(b.H))) for fi in LenticulumCore._host_values(fit)], st
 end

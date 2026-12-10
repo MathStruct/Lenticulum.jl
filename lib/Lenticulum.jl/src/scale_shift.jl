@@ -89,7 +89,8 @@ function _scale_shift_map(f::ScaleShiftFactor, ps, inputs::Vararg{Any,N}) where 
     length(ps.b) == f.ngroups && length(ps.logs) == f.ngroups || throw(DimensionMismatch(
         "ScaleShiftFactor has $(f.ngroups) group(s); got b of length $(length(ps.b)), logs of length $(length(ps.logs))"))
     T = _compute_eltype(Float64, ps.b, ps.logs, inputs...)
-    return _at_eltype(T, exp.(ps.logs[f.groups])), _at_eltype(T, ps.b[f.groups])
+    device = _first_device((inputs, ps, f.hard.Q))
+    return _on_device(device, (_at_eltype(T, exp.(ps.logs[f.groups])), _at_eltype(T, ps.b[f.groups])))
 end
 
 """
@@ -115,27 +116,24 @@ function _scale_shift_message(f::ScaleShiftFactor, target::Symbol, inputs, ps)
     m = _split_input(inputs)(target === f.x ? f.z : f.x)
     e = _no_information(m) ? _no_information_like(s, f.dim) : _as_extended(m, f.dim, eltype(s))
     length(e.μ) == f.dim || throw(DimensionMismatch("ScaleShiftFactor has dimension $(f.dim), its input $(length(e.μ))"))
+    μ0, Σ0, D0 = _on_device(_device_leaf(s), (e.μ, e.Σ, e.D))
     if target === f.z
-        μ, Σ, D = (e.μ .- b) ./ s, e.Σ ./ (s .* s'), e.D ./ s
+        μ, Σ, D = (μ0 .- b) ./ s, Σ0 ./ (s .* s'), D0 ./ s
     else
-        μ, Σ, D = s .* e.μ .+ b, (s .* s') .* e.Σ, s .* e.D
+        μ, Σ, D = s .* μ0 .+ b, (s .* s') .* Σ0, s .* D0
     end
     return LenticulumCore.ExtendedGaussian(μ, (Σ + Σ') / 2, D)
-end
-
-# No information as an extended Gaussian stored like `s`: `extended(nothing, …)` allocates host
-# arrays, and a CUDA broadcast of those against a device `s` fails (JLArrays accepts it; Q8).
-function _no_information_like(s, d)
-    T = eltype(s)
-    return LenticulumCore.ExtendedGaussian(LenticulumCore._zeros_like(s, T, d),
-        LenticulumCore._zeros_like(s, T, d, d), LenticulumCore._eye(s, T, d))
 end
 
 # The relation in the parameters' float type: HardConstraintFactor takes its element type from its
 # (zero) noise, stored as Float64 in `f.hard`, which would widen Float32 messages (P30). A dual
 # number is not an AbstractFloat and keeps `f.hard`.
-_scale_shift_hard(f::ScaleShiftFactor, ::Type{T}) where {T} =
-    T <: AbstractFloat && T !== Float64 ? HardConstraintFactor(NamedTuple{(f.x, f.z)}((f.dim, f.dim)), f.dim; noise = zero(T)) : f.hard
+function _scale_shift_hard(f::ScaleShiftFactor, ::Type{T}, prototype = f.hard.Q) where {T}
+    hard = f.hard
+    T <: AbstractFloat && T !== Float64 || return hard
+    Q = _on_device(_first_device((prototype, hard.Q)), _at_eltype(T, hard.Q))
+    return HardConstraintFactor(hard.dims, hard.m, Q, hard.init_coeff, hard.init_constant)
+end
 
 """
     Mycelium.local_free_energy(f::ScaleShiftFactor, msgs, ps, st)
@@ -147,7 +145,7 @@ as `HardConstraintFactor` (`fit` 0). See `scale_shift.md`, "Free energy".
 """
 function Mycelium.local_free_energy(f::ScaleShiftFactor, msgs, ps, st)
     rel = _scale_shift_relation(f, ps, msgs)
-    return first(Mycelium.local_free_energy(_scale_shift_hard(f, eltype(rel.c)), msgs, rel, NamedTuple())), st
+    return first(Mycelium.local_free_energy(_scale_shift_hard(f, eltype(rel.c), rel.c), msgs, rel, NamedTuple())), st
 end
 
 # ---------------------------------------------------------------------------

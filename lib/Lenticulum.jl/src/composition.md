@@ -92,3 +92,8 @@ delegates to each component with its own parameter subtree and beliefs.
 Collapsed Gaussian factors carry their component noise and affine parameters to the chosen
 backend. The composed covariance is validated and used there. The device matrix reuses the
 element-type composition fixture.
+
+LP-114 LT-M11h passes the input context to the Gaussian collapse in the
+gradient, lens, pointwise and pushforward paths. Beliefs and points supply
+the device before parameters. The delegated pushforward aligns its moments
+and coefficients to the working covariance.

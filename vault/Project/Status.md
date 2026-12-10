@@ -7,17 +7,17 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-09 (afternoon): Q41 done (Mycelium and MyceliumLearning, LP-114's ML- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q41"); before it Q40 (2026-12-09, early morning), Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
+**Last updated:** 2026-12-10 (evening): Q42 done (Lenticulum, LP-114's LT- findings); before it Q41 (2026-12-09; Mycelium and MyceliumLearning, LP-114's ML- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q41"); before it Q40 (2026-12-09, early morning), Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
 
 ## Branches and worktrees
 
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q41` at `272f1780c` with Q41 uncommitted (merged into `dev-danielb` by patch); untracked `scratch/q41/` (logs, probes, the gate script). Reset before the next package: `git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q42` at `db92aadcb` with Q42 uncommitted (merged into `dev-danielb` by patch, with the review's fixes); untracked `scratch/q42/` (a test environment, `env`, and a runner, `run.jl`). Reset before the next package: `git reset -q && git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb` |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` (Q33 before the review fixes applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
-| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/q40` (Q40 as GLM wrote it plus the session's fixes, uncommitted, merged into `dev-danielb` by patch; the Q33 copy that was there is in `git stash` there, already in `dev-danielb` as 731bcc84d; every package's environment resolved 2026-12-09). Reset before the next package: `git checkout -- . && git clean -fd lib`, then `git switch -c mistral/<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q42` at `db92aadcb` with Q42's final diff uncommitted (merged); GLM's probes and the same test environment in `scratch/q42/`; the Q33 copy still in `git stash`. Reset as the Codex one |
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -26,10 +26,12 @@ credentials (`git -c credential.helper= -c credential.helper='!gh auth git-crede
 Running one Lenticulum test file alone: the package has no test project (test dependencies are
 `[extras]`), so make a scratch environment that develops `lib/LenticulumCore.jl`, `lib/Mycelium.jl`,
 `lib/MyceliumLearning.jl`, `lib/Lenticulum.jl` and adds Test, LuxCore, ForwardDiff, Zygote, ADTypes,
-DifferentiationInterface, then include the first ten lines of `runtests.jl` and the file (one exists: `~/.cache/lenticulum/env-p29`).
+DifferentiationInterface, then include the first ten lines of `runtests.jl` and the file (`~/.cache/lenticulum/env-p29` is stale, 2026-12-10: Mycelium's OhMyThreads is missing from its Manifest;
+`../Lenticulum.jl-mistral/scratch/q42/env` with `run.jl` works).
 
 ## Done last
 
+- **Q42** (2026-12-10, Daniel: "Please implement the next item!"; Codex from the session's brief, reviewed by GLM-5.3 and Gemini Hydrogen). Every LT- finding of LP-114 (§"Q42"). Gates: Lenticulum's fast and slow tiers with the device tests, and VariationalDiffusion's suite, pass on Codex's diff (`~/.cache/lenticulum/q42/`); after the review's fix (overflowing endpoints in `likelihood.jl`, an error string, tests) only `lp114.jl`, `lp114_slow.jl`, `lp018.jl`, `lp113.jl`, JET, allocations, ExplicitImports, Aqua and the likelihood parts of the suite were rerun, and pass. Not run: CUDA, the docs builds, `bench/smoke.jl`, the suites of packages that do not depend on Lenticulum.
 - **Q39** (2026-12-08, Daniel: "continue with the next item in Status.md"; done by the session, reviewed by Codex). `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`): tied replicas batch only with one noise, channels and fixed output coefficient, types compared before values; the linear fallback merges each replica's own coefficient; `_same_switching` uses it; the frozen-belief energies of both factors refuse a row that is not one relation. Test `lib/Lenticulum.jl/test/lp114.jl` (fast tier, 129 checks against the single-replica methods; failed before the fix). Codex's review: 8 findings, 1–3 and 8 fixed with tests, 5 and 7 older than the change (Q47), 4 and 6 not defects (LP-114 §"Q39"; brief, diff, review in `../Lenticulum.jl-Review-2026-12-06/q39/`). Lenticulum suite, both tiers: passed (101 min beside another session's ImplicitLayers run; `~/.cache/lenticulum/q39/Lenticulum-all.log`). Not run: the device tier, CUDA, the docs builds, `bench/smoke.jl`.
 - **Q37** (2026-12-07, Daniel: "Please implement the next item!", Q37 chosen over Q35 (notes and triage) and Q38 ("only if wanted"); done by the session, reviewed by Codex). `lib/MyceliumLearning.jl/src/em.jl`: SQUAREM extrapolates leaf by leaf (`_sq_map`, `_sq_norm`, `_sq_leaf`; no flat vector, `_dense` removed), and `_em_snapshot`/`_em_restore!` put back a `MessageStore`'s messages and an `AndersonSchedule`'s memory when a cycle falls back to θ₂. Tests `LP-113 Q37` (22, failing before). Codex's review: 6 findings, all reproduced; 4 fixed, 2 recorded as limits in `em.md`.
 - **Q25** (2026-11-29, Daniel: "Please implement the next item!"; done by the session, reviewed by Mistral). VariationalDiffusion: `_implicit_solve` and `_state_cell` (`implicit.jl`), barriers in `answers.jl`, `coverage.jl`, `many.jl`, ranges from `cumsum` in `factor.jl`, `_coarsest_type` a fold; Mycelium: `_free_offsets` (`cluster.jl`). JET budgets lowered in `lib/VariationalDiffusion.jl/test/jet.jl` (five calls now `@test_opt`) and `lib/Lenticulum.jl/test/jet.jl` (cluster budgets −7, set to the old suite margin: 116, 117). `Base.promote_op` is a listed ExplicitImports exception. New test `test/q25_state_type.jl`. Gates: the suites of VariationalDiffusion, Mycelium, MyceliumLearning, Lenticulum (fast and slow tiers) pass; after the last source change VariationalDiffusion's suite failed only ExplicitImports, fixed by the exception and rerun alone. Notes: `implicit.md`, `factor.md`, `coverage.md`, `cluster.md`. The review worktree's environment is stale (CommonSolve, Adapt not found): instantiate it before the next review.
@@ -132,6 +134,12 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-10, evening).** Q42 is done (LP-114 §"Q42"; brief, diffs, report, reviews and probes in
+`../Lenticulum.jl-Review-2026-12-06/q42/`). Next: Q43 (VariationalDiffusion), Q44 (off-path), Q47, Q45, Q46.
+Learned: `~/.codex/config.toml` now defaults to `gpt-6.2-astra`, so pass `-m gpt-6.2-sol`; `agy -p` takes the
+prompt as one argument, at most 128 KiB, so leave the notes out of a large diff; a GLM review of a whole
+package needs a narrower focus (100 turns covered one file of fifteen).
 
 **Next (2026-12-09, afternoon).** Q41 is done (LP-114 §"Q41"; brief, diff, report, review and probes in
 `../Lenticulum.jl-Review-2026-12-06/q41/`). Codex implemented it and hit its weekly limit before the suites
