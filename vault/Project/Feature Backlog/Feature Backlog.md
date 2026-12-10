@@ -30,7 +30,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | L | [[Backlog L Learning]] | M-steps, gradient semantics, `train!`, hyperparameters, and losses for energy factors |
 | U | [[Backlog U Utility Factors and Data]] | data loading and the small exact factors written by hand today (asked for 2026-11-05) |
 | G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games, beliefs over hypotheses (asked for 2026-11-16) |
-| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; likelihoods, polynomial and algebraic factors |
+| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, asked for 2026-12-10) |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 
@@ -91,6 +91,19 @@ graph LR
   U6[U6 data at<br/>call time] --> U1[U1 minibatches<br/>from a DataLoader]
   L20[L20 minibatch<br/>scaling] --> U1
   I32[I32 plate blocks<br/>on a GPU] --> I33[I33 batched small<br/>factorisations]
+  F9a[F9a latent energy] --> F9b[F9b transformer<br/>energy]
+  F9a --> F9d[F9d projected<br/>descent]
+  F9c[F9c spheres] --> F9d
+  F9d --> F9e[F9e lowest of N]
+  F9d --> L21[L21 truncated<br/>backprop]
+  L21 --> L22[L22 convergence<br/>loss]
+  L22 --> L23[L23 exploration]
+  L22 --> L24[L24 training loop]
+  F9b --> F9f[F9f EBR benchmarks]
+  F9e --> F9f
+  L23 --> F9f
+  L24 --> F9f
+  F9f --> F9[F9 energy-based<br/>reasoners]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4 and L15.

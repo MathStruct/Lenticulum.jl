@@ -3796,6 +3796,21 @@ references:
         given-names: "Tariq"
     year: 2025
     url: "https://arxiv.org/abs/2507.02092"
+  - type: generic
+    title: "Energy-Based Reasoners: Your Recurrent Reasoner Should Be an Energy-Based Model"
+    authors:
+      - family-names: "Chen"
+        given-names: "William Xingxu"
+      - family-names: "Gladstone"
+        given-names: "Alexi"
+      - family-names: "Li"
+        given-names: "Zeyu Michael"
+      - family-names: "Ji"
+        given-names: "Heng"
+      - family-names: "Du"
+        given-names: "Yilun"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.08977"
   - type: conference-paper
     title: "Energy-Based Diffusion Language Models for Text Generation"
     authors:
