@@ -108,4 +108,13 @@ export AbstractProximalPredictor, proximal, ProxNetwork, MixtureProx
 export proxdm_sample, prox_infer, proximal_matching_loss
 export prox_pullback, prox_vjp_input, prox_vjp_params, prox_jacobian, ProxDM
 
+"""
+    clear_reactant_cache!()
+
+Release cached strong references to compiled Reactant programs and their
+predictors after loading Reactant. Calls already using an entry may finish.
+"""
+function clear_reactant_cache! end
+export clear_reactant_cache!
+
 end # module

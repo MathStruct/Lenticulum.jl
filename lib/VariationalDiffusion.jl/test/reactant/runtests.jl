@@ -149,3 +149,73 @@ _f64(ps) = Lux.Functors.fmap(a -> a isa AbstractArray ? Float64.(a) : a, ps)
 end
 
 include("thread_safety.jl")
+
+struct Q43ReactantScale <: LuxCore.AbstractLuxLayer end
+(::Q43ReactantScale)(inp, ps, st) = (sum(ps.a) .* inp[1], st)
+
+struct Q43ReactantCounter <: LuxCore.AbstractLuxLayer end
+(::Q43ReactantCounter)(inp, ps, st) = (ps.a .* inp[1], (calls = st.calls + 1,))
+
+@testset "LP-114 (Q43): VD-M4-normalization compiled arguments" begin
+    pred = NoisePredictor(Q43ReactantScale(), VPSDE(); ad = AutoReactant())
+    ps, st = (a = Float32[2],), NamedTuple()
+    x = view([0, 1, 0, 2], 2:2:4)
+    seed = view(Float32[0, 1, 0, 2], 2:2:4)
+    y, next = epsilon(pred, x, 0.1, ps, st)
+    @test y == [2.0, 4.0] && eltype(y) === Float64
+    @test next === st
+    @test epsilon_jacobian(pred, x, 0.1, ps, st) == 2I(2)
+    @test epsilon_vjp_params(pred, x, 0.1, ps, st, seed).a == Float32[5]
+end
+
+@testset "LP-114 (Q43): VD-M4-state compiled layers preserve state" begin
+    p = NoisePredictor(Q43ReactantCounter(), VPSDE(); ad = AutoReactant())
+    x, ps, st = [1.0, 2.0], (a = 2.0,), (calls = 0,)
+    @test_throws r"stateful layers are not supported under Reactant" epsilon(p, x, 0.1, ps, st)
+    @test_throws r"stateful layers are not supported under Reactant" epsilon_vjp_params(p, x, 0.1, ps, st, x)
+end
+
+@testset "LP-114 (Q43): VD-M3 per-key compilation and clearing" begin
+    ext = Base.get_extension(VD, :VariationalDiffusionReactantExt)
+    key1, key2 = gensym(), gensym()
+    started, release = Channel{Symbol}(2), Channel{Nothing}(2)
+    function start(key)
+        @async ext._compiled(key) do
+            put!(started, key)
+            take!(release)
+            key
+        end
+    end
+    a = start(key1)
+    @test take!(started) === key1
+    same = [@async ext._compiled(() -> error("duplicate compilation"), key1) for _ in 1:3]
+    b = start(key2)
+    try
+        @test timedwait(() -> isready(started), 2) === :ok
+    finally
+        put!(release, nothing)
+        put!(release, nothing)
+    end
+    @test take!(started) === key2
+    @test fetch(a) === fetch.(same)[1] === key1
+    @test all(==(key1), fetch.(same))
+    @test fetch(b) === key2
+    VD.clear_reactant_cache!()
+    @test isempty(ext.COMPILED)
+end
+
+struct Q43ReactantScale{T} <: LuxCore.AbstractLuxLayer end
+(::Q43ReactantScale{T})(inp, ps, st) where {T} = (T.(ps.scale .* inp[1]), st)
+
+@testset "LP-114 (Q43) review: R4 Reactant seed follows output type" begin
+    ext = Base.get_extension(VD, :VariationalDiffusionReactantExt)
+    ad = AutoReactant()
+    x, t, ps, st = reshape(Float32[0.25, -0.5], :, 1), 0.125f0, (scale = fill(2f0, 1, 1),), (;)
+    for (T, S) in ((Float32, Float64), (Float64, Float32))
+        pred = NoisePredictor(Q43ReactantScale{T}(), VPSDE(); ad)
+        seed = reshape(S[0.75, -0.5], :, 1)
+        @test eltype(last(ext._prepare(pred, x, t, ps, st, (seed,)))) === T
+        @test only(VD._ad_vjp_params(ad, pred, x, t, ps, st, seed).scale) == 0.4375f0
+        @test VD._ad_vjp_input(ad, pred, x, t, ps, st, seed) == reshape(Float32[1.5, -1], :, 1)
+    end
+end

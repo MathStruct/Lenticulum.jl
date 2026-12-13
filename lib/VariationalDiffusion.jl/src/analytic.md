@@ -70,3 +70,18 @@ time matrix whose width was neither 1 nor the batch size was silently cut to the
 threw a `BoundsError`); it now throws a `DimensionMismatch`. An empty batch returned the input's
 element type where a full batch returns the type promoted with the means and the time; both now
 agree.
+
+## LP-114 default scale
+
+The default Gaussian mixture width has the means' floating-point element type.
+An explicit width retains its type and participates in the usual promotion.
+
+Input finite differences scale the step by one plus the size of the point
+and use the working primal type. Float64 retains the historical relative step
+`1e-6`. Other floating-point types use the cube root of machine epsilon.
+
+The finite-difference Jacobians choose their increments from the input type and
+their matrix element type from the first difference. Parameters that produce
+wider or dual-valued outputs preserve that arithmetic in the Jacobian. The
+mixture log-density takes its Gaussian normalizer's type from the log mixture
+weights, keeping Float32 density evaluations in Float32 when all inputs use it.

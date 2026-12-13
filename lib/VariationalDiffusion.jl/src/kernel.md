@@ -91,3 +91,6 @@ None is built.
   widths.
 
 Related: [[analytic]], [[implicit]], [[Kernel Methods for Implicit Learning]], [[backends]]
+
+Bandwidth selection requires at least two sample columns for separate training
+and held-out points. An online KDE requires a strictly positive budget.

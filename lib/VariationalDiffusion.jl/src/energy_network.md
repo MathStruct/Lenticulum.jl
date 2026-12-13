@@ -267,3 +267,12 @@ checks the direct VJP and the batch training step.
 `implicit.jl`), so a Lux container of parameter-free layers, `(layer_1 = NamedTuple(),)`, takes
 the same early return (found by the review of Q32; `LP-113 Q32 review`). Before, only a bare
 `NamedTuple()` did, and the nested tree reached DI and failed as VD-H9 did.
+
+`block_times` draws the independent and shared training times in the schedule's
+element type.
+
+Fitting a Gaussian reference requires at least two sample columns for the
+unbiased variance. The default variance floor is in the data's element type.
+
+Energy free-block Jacobians use Hessian-vector products. Both backend extensions
+share this route through the package's block assembly.

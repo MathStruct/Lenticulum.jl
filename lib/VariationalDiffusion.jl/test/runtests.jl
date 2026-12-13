@@ -2190,7 +2190,12 @@ end
         h = 1e-4
         for i in 1:2
             @test b.z₀[i] ≈ (L(z₀ .+ h .* _e(i, 2), ρ, RPS) - L(z₀ .- h .* _e(i, 2), ρ, RPS)) / 2h rtol = 1e-4
-            isinf(ρ[i]) || @test b.ρ[i] ≈ (L(z₀, ρ .+ h .* _e(i, 2), RPS) - L(z₀, ρ .- h .* _e(i, 2), RPS)) / 2h rtol = 1e-4
+            if iszero(ρ[i])
+                # The fixed point depends on this precision through its square.
+                @test iszero(b.ρ[i])
+            elseif isfinite(ρ[i])
+                @test b.ρ[i] ≈ (L(z₀, ρ .+ h .* _e(i, 2), RPS) - L(z₀, ρ .- h .* _e(i, 2), RPS)) / 2h rtol = 1e-4
+            end
         end
         k = argmin(vec(sum(abs2, RING_μ .- sol.z; dims = 1)))           # the component nearest the answer
         for i in 1:2
@@ -2396,6 +2401,7 @@ include("q25_state_type.jl")
 
 include("thread_safety.jl")
 include("lp113.jl")
+include("lp114.jl")
 include("aqua.jl")
 include("jet.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

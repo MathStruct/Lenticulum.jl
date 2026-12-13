@@ -124,3 +124,7 @@ The likelihood coefficient and time measure in §3 replace the incorrect inverse
 claim. `snr` keeps its historical amplitude-ratio return value; only the documentation
 now distinguishes it from power SNR. The finite-step Gaussian KL regression in
 `test/lp018.jl` checks the derivation without treating RED-Diff's field as that bound.
+
+`sample_time` draws a uniform variate in the VP schedule's element type.
+For Float64 the scalar draw retains the standard `rand(rng)` dispatch, including
+for wrapped RNGs that implement that entry point.

@@ -196,3 +196,7 @@ to the `REDDiff` instance and advances under its lock for each time/noise pair, 
 model evaluation outside the lock. The default is Julia's task-local RNG. See [[Thread Safety]].
 The lock is not part of the configuration's value: `==`, `isequal` and `hash` compare the
 eight numeric and flag fields and the stream by identity (LP-111).
+
+The initial iterate is floated before the first noise draw. Hard clamps use a
+masked broadcast with the mask and values placed alongside the iterate on a
+device.

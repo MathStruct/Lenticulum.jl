@@ -121,3 +121,21 @@ branch (`n <= probes`) now takes full depth `n` even if `lanczos` was smaller; s
 branches keep the requested depth. Evidence: `test/lp018.jl`, “LP-018.12 exact unit-vector
 logdet uses full depth”, with `S = [2 1; 1 2]`, `lanczos = 1`, `probes = 2`: the reference
 is `log(3)`, from the independent determinant, rather than `2log(2)`.
+
+## LP-114 element types
+
+The free-block operator embeds directions and evaluates the field in the
+promotion of the point, precision and direction types. A Dual direction is
+supported because the block product is linear in its direction. Lanczos probes
+use the primal arithmetic type of the operator and its breakdown threshold uses
+the epsilon of that primal type.
+
+`KrylovSolve` raises `ArgumentError` for a nonpositive Lanczos step count.
+
+The free-coordinate operators use the precision values to determine their
+arithmetic type when the precision vector has an abstract element type.
+
+The dense adjoint passes the shared solver the type promoted from its explicit
+matrix and right-hand side. With a plain vector seed the workspace returns a
+vector in that type, which keeps the factor's channel cotangent projections
+type-stable.

@@ -126,13 +126,20 @@ discard — see `reddiff.md` §2.
 """
 perturb(s::AbstractNoiseSchedule, x₀, t, ε) = alpha(s, t) .* x₀ .+ sigma(s, t) .* ε
 
+# Retain the scalar Float64 RNG entry point for wrappers that implement `rand(rng)`.
+_uniform(rng, ::Type{Float64}) = Float64(rand(rng))
+_uniform(rng, ::Type{T}) where {T} = rand(rng, T)
+
 """
     sample_time(rng, s) -> Real
 
 A time drawn uniformly from `[tmin, 1]`, the outer expectation of the score-matching
 regulariser.
 """
-sample_time(rng::AbstractRNG, s::VPSDE) = s.tmin + (1 - s.tmin) * rand(rng)
+function sample_time(rng::AbstractRNG, s::VPSDE)
+    T = typeof(ImplicitSolvers.primal(s.tmin))
+    return s.tmin + (1 - s.tmin) * _uniform(rng, T)
+end
 
 """
     marginal_variance(s, t, v₀) -> Real

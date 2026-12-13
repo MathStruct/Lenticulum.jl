@@ -26,6 +26,7 @@ matrix) are the initial component means; they are the layer's **parameters**
 
 Wrap it in a [`NoisePredictor`](@ref) with the same schedule. Its input Jacobian
 ([`epsilon_jacobian`](@ref)) and parameter VJP ([`epsilon_vjp_params`](@ref)) are exact.
+The default width has the floating-point element type of `μ₀`. An explicit width keeps its type.
 """
 struct GaussianMixtureEps{S<:AbstractNoiseSchedule,M<:AbstractMatrix,T<:Real,V<:AbstractVector} <: LuxCore.AbstractLuxLayer
     schedule::S
@@ -33,7 +34,7 @@ struct GaussianMixtureEps{S<:AbstractNoiseSchedule,M<:AbstractMatrix,T<:Real,V<:
     s::T
     logw::V                                           # normalised log weights, one per component
 end
-function GaussianMixtureEps(schedule::AbstractNoiseSchedule, μ₀::AbstractMatrix; s = 0.05, weights = nothing)
+function GaussianMixtureEps(schedule::AbstractNoiseSchedule, μ₀::AbstractMatrix; s = oftype(float(zero(eltype(μ₀))), 0.05), weights = nothing)
     J = size(μ₀, 2)
     w = weights === nothing ? fill(one(float(eltype(μ₀))), J) : float.(collect(weights))   # in μ₀'s type (Q24)
     length(w) == J || throw(ArgumentError("need one weight per component: $(length(w)) for $J"))
@@ -108,10 +109,33 @@ gradient of a smoothed log-density (`Implicit Diffusion Learners.md` §3).
 function mixture_logdensity(l::GaussianMixtureEps, x, t, ps)
     p = _mixture_parts(l, x, t, ps.μ)
     m = maximum(p.ℓ)
-    return m + log(sum(exp.(p.ℓ .- m))) - sum(log.(2π .* _vec(p.v, length(x)))) / 2   # the weights are in ℓ
+    twoπ = oftype(m, 2π)
+    return m + log(sum(exp.(p.ℓ .- m))) - sum(log.(twoπ .* _vec(p.v, length(x)))) / 2   # the weights are in ℓ
 end
 
 # --- the two derivatives the backward pass needs, in closed form -----------------
+
+# Retain the Float64 increment used by the existing difference oracles.
+_fd_relative_step(::Type{Float64}) = 1e-6
+_fd_relative_step(::Type{T}) where {T} = cbrt(eps(T))
+
+function _fd_step(scale, ::Type{T}) where {T}
+    R = typeof(ImplicitSolvers.primal(zero(T)))
+    return _fd_relative_step(R) * (one(R) + ImplicitSolvers.primal(scale))
+end
+
+# The perturbation uses the input type and the matrix uses the difference type.
+function _fd_columns(column, indices, ::Type{T}) where {T}
+    n = length(indices)
+    n == 0 && return zeros(T, 0, 0)
+    first_column = column(first(indices))
+    J = Matrix{eltype(first_column)}(undef, length(first_column), n)
+    J[:, 1] = first_column
+    for (i, j) in enumerate(Iterators.drop(indices, 1))
+        J[:, i + 1] = column(j)
+    end
+    return J
+end
 
 """
     epsilon_jacobian(pred::NoisePredictor, x, t, ps, st) -> Matrix
@@ -127,15 +151,15 @@ function epsilon_jacobian(pred::NoisePredictor, x, t, ps, st)
     _ondevice(pred) && return _back(pred, epsilon_jacobian(_local(pred), _to(pred, x), _to(pred, t), ps, st))
     pred.ad === nothing || return _ad_jacobian(pred.ad, pred, x, t, ps, st)
     n = length(x)
-    J = zeros(eltype(float(x)), n, n)
-    for i in 1:n
-        h = 1e-6 * (1 + abs(x[i]))
-        e = zeros(eltype(J), n); e[i] = h
+    T = float(eltype(x))
+    return _fd_columns(1:n, T) do i
+        h = _fd_step(abs(x[i]), T)
+        e = zeros(T, n)
+        e[i] = h
         fp, _ = epsilon(pred, x .+ e, t, ps, st)
         fm, _ = epsilon(pred, x .- e, t, ps, st)
-        J[:, i] = (fp .- fm) ./ (2h)
+        return vec(fp .- fm) ./ (2h)
     end
-    return J
 end
 
 # exact:  ∂ε/∂x = σ_t [ I/v_t - Σ_j γ_j u_j (u_j - ū)ᵀ ],  ū = Σ_j γ_j u_j   (symmetric for one
@@ -165,16 +189,15 @@ function epsilon_jacobian_block(pred::NoisePredictor, X, t, ps, st, idx, w)
     t = _times(pred, X, t)
     _ondevice(pred) && return _back(pred, epsilon_jacobian_block(_local(pred), _to(pred, X), _to(pred, t), ps, st, idx, _to(pred, w)))
     pred.ad === nothing || return _ad_jacobian_block(pred.ad, pred, X, t, ps, st, idx, w)
-    n, k = size(X, 1), length(idx)
-    J = zeros(eltype(float(X)), k, k)
+    n = size(X, 1)
+    T = float(eltype(X))
     f(Y) = (reshape(first(epsilon(pred, Y, t, ps, st)), n, :) * w)[idx]
-    for (a, j) in enumerate(idx)
-        h = 1e-6 * (1 + maximum(abs, view(X, j, :)))
+    return _fd_columns(idx, T) do j
+        h = _fd_step(maximum(abs, view(X, j, :)), T)
         Xp = float.(copy(X)); Xm = float.(copy(X))
         Xp[j, :] .+= h; Xm[j, :] .-= h
-        J[:, a] = (f(Xp) .- f(Xm)) ./ (2h)
+        return (f(Xp) .- f(Xm)) ./ (2h)
     end
-    return J
 end
 
 _ad_jacobian_block(ad, pred, X, t, ps, st, idx, w) = throw(ArgumentError(
@@ -206,7 +229,7 @@ function epsilon_vjp_input(pred::NoisePredictor, X, t, ps, st, W)
     t = _times(pred, X, t)
     _ondevice(pred) && return _back(pred, epsilon_vjp_input(_local(pred), _to(pred, X), _to(pred, t), ps, st, _to(pred, W)))
     pred.ad === nothing || return _ad_vjp_input(pred.ad, pred, X, t, ps, st, W)
-    X̄ = similar(float.(X))
+    X̄ = similar(X, float(promote_type(eltype(X), eltype(W))))
     for (b, (x̄, x, w)) in enumerate(zip(eachcol(reshape(X̄, size(X, 1), :)), eachcol(reshape(X, size(X, 1), :)),
                          eachcol(reshape(W, size(X, 1), :))))
         x̄ .= epsilon_jacobian(pred, collect(x), _column_time(t, b), ps, st)' * w
@@ -224,7 +247,7 @@ _ad_vjp_input(ad, pred, X, t, ps, st, W) = throw(ArgumentError(
 
 # exact:  Jᵀw = (σ ⊙ w)/v - (U .- ū)(γ .* Uᵀ(σ ⊙ w))
 function epsilon_vjp_input(pred::NoisePredictor{<:GaussianMixtureEps}, X, t, ps, st, W)
-    X̄ = similar(float.(X))
+    X̄ = similar(X, float(promote_type(eltype(X), eltype(W))))
     t = _times(pred, X, t)
     for (b, (x̄, x, w)) in enumerate(zip(eachcol(reshape(X̄, size(X, 1), :)), eachcol(reshape(X, size(X, 1), :)),
                                          eachcol(reshape(W, size(X, 1), :))))
@@ -237,7 +260,7 @@ end
 
 # exact:  J v = σ ⊙ [ v/v_t - U (γ .* (U .- ū)ᵀ v) ]
 function epsilon_jvp_input(pred::NoisePredictor{<:GaussianMixtureEps}, X, t, ps, st, V)
-    Ẋ = similar(float.(X))
+    Ẋ = similar(X, float(promote_type(eltype(X), eltype(V))))
     t = _times(pred, X, t)
     for (b, (ẋ, x, v)) in enumerate(zip(eachcol(reshape(Ẋ, size(X, 1), :)), eachcol(reshape(X, size(X, 1), :)),
                                         eachcol(reshape(V, size(X, 1), :))))
@@ -269,9 +292,10 @@ end
 _ad_jvp_input(ad, pred, X, t, ps, st, V) = _fd_jvp_input(pred, X, t, ps, st, V)
 
 function _fd_jvp_input(pred, X, t, ps, st, V)
-    nv = maximum(abs, V)
-    nv == 0 && return zero(float.(X))
-    h = 1e-6 * (1 + maximum(abs, X)) / nv
+    T = float(promote_type(eltype(X), eltype(V)))
+    nv = ImplicitSolvers.primal(maximum(abs, V))
+    iszero(nv) && all(iszero, V) && return zero(T.(X))
+    h = _fd_step(maximum(abs, X), T) / (iszero(nv) ? one(nv) : nv)
     fp, _ = epsilon(pred, X .+ h .* reshape(V, size(X)), t, ps, st)
     fm, _ = epsilon(pred, X .- h .* reshape(V, size(X)), t, ps, st)
     return reshape((fp .- fm) ./ (2h), size(X))

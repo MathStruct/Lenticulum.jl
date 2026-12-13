@@ -23,7 +23,9 @@ using LenticulumCore: _flatten, offset_tree, _unflatten
 # --- arrays where the caller's arrays are ----------------------------------------------
 # A dense floating-point copy on the same device (`collect` would bring a GPU array home), and
 # a CPU-built constant moved next to `X`.
-_dense(x::AbstractArray) = copyto!(similar(x, float(eltype(x)), size(x)), x)
+_dense(x::AbstractArray) = _dense(x, x, float(eltype(x)))
+_dense(x::AbstractArray, like::AbstractArray, ::Type{T}) where {T} =
+    copyto!(similar(like, T, size(x)), x)
 _dense(x::Number) = float(x)
 _like(X, A::AbstractArray) = X isa Array ? A : copyto!(similar(X, eltype(A), size(A)), A)
 _onehot(X, T, n, a) = _like(X, (e = zeros(T, n); e[a] = 1; e))
@@ -38,7 +40,9 @@ function VariationalDiffusion._ad_vjp_params(ad::ADTypes.AbstractADType, pred::N
                                              x, t, ps, st, w)
     θ = _flatten(ps)
     offs = offset_tree(ps)
-    tθ = DI.pullback(_eps_of_params, ad, θ, (vec(w),),
+    out = _eps_of_params(θ, pred, x, t, ps, offs, st)
+    seed = _dense(vec(w), out, eltype(out))
+    tθ = DI.pullback(_eps_of_params, ad, θ, (seed,),
                      DI.Constant(pred), DI.Constant(x), DI.Constant(t), DI.Constant(ps), DI.Constant(offs),
                      DI.Constant(st))
     return _unflatten(only(tθ), ps)
@@ -48,6 +52,9 @@ function VariationalDiffusion._ad_jacobian(ad::ADTypes.AbstractADType, pred::Noi
     return DI.jacobian(_eps_of_input, ad, _dense(x),
                        DI.Constant(pred), DI.Constant(t), DI.Constant(ps), DI.Constant(st))
 end
+
+VariationalDiffusion._jacobian_rows(ad::ADTypes.AbstractADType) =
+    ADTypes.mode(ad) isa Union{ADTypes.ReverseMode,ADTypes.ForwardOrReverseMode}
 
 # --- the free-coordinate block, and input VJPs ------------------------------------------
 # All columns of X move together with z (x_b = α z + σ ε_b), so the block is the Jacobian of
@@ -125,29 +132,6 @@ function VariationalDiffusion._energy_hessian(ad::ADTypes.AbstractADType, pred::
                                               x, t, ps, st)
     return DI.hessian(_energy_x, ad, _dense(vec(x)),
                       DI.Constant(pred), DI.Constant(t), DI.Constant(ps), DI.Constant(st))
-end
-
-# the block: the Hessian in u of Σ_b w_b E(x_b + P u), |I| Hessian-vector products
-function _energy_block(u, pred, X, t, ps, st, P, w)
-    E = first(LuxCore.apply(pred.model.model, pred.input(X .+ P * u, t), ps, st))
-    return E isa Number ? E * only(w) : sum(vec(E) .* w)
-end
-
-function VariationalDiffusion._energy_hessian_block(ad::ADTypes.AbstractADType, pred::NoisePredictor{<:EnergyNetwork},
-                                                    X, t, ps, st, idx, w)
-    T = float(eltype(X))
-    Xd, P, wd = _dense(X), _like(X, _embedding(T, size(X, 1), idx)), _like(X, T.(collect(w)))
-    ctx = (DI.Constant(pred), DI.Constant(Xd), DI.Constant(t), DI.Constant(ps), DI.Constant(st), DI.Constant(P),
-           DI.Constant(wd))
-    X isa Array && return DI.hessian(_energy_block, ad, zeros(T, length(idx)), ctx...)
-    # on a device: one Hessian-vector product per coordinate
-    k = length(idx)
-    u = _like(X, zeros(T, k))
-    H = zeros(T, k, k)
-    for a in 1:k
-        H[:, a] .= Array(only(DI.hvp(_energy_block, ad, u, (_onehot(X, T, k, a),), ctx...)))
-    end
-    return (H .+ H') ./ 2
 end
 
 # ∇²E W column by column: the energy is summed over columns, so its Hessian is block diagonal

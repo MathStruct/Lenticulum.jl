@@ -67,3 +67,7 @@ these reasons. The common factor checker still applies only to the existing surr
 message path; its game exemption remains justified. A finite Gaussian decoder and a
 terminal distribution are essential: the denoising loss alone omits normalisers and is
 not an ELBO. `times` changes the model as well as the variational law.
+
+The Monte Carlo draws use the floating-point type of the evidence and schedule
+coefficients. The replicate reduction retains the predictor's arithmetic type
+when it widens that type.

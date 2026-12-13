@@ -17,7 +17,7 @@
 
 """
     implicit_sample(m, z₀, ρ, ps, st; n = 1, steps = 100, resample = 0, corrector = :none,
-                    corrector_steps = 1, corrector_step = 0.1, T = 1.0,
+                    corrector_steps = 1, corrector_step = 0.1, T = one(schedule.tmin),
                     rng = Random.default_rng()) -> (Z, st)
 
 `n` samples of the free coordinates given the hard-clamped ones, as the columns of `Z`
@@ -52,7 +52,9 @@ Monte Carlo sampler for the sequence of densities ``\\pi_u \\propto \\prod_i p_{
 model, ``p_u``): each ancestral step is a proposal, and the chain's weight is multiplied by
 ``\\pi_u(x_u)\\,q(x_t \\mid x_u) / (\\pi_t(x_t)\\,r(x_u \\mid x_t))``, with ``q`` the forward noising and ``r`` the ancestral
 step; the chains are resampled (systematically) when the effective sample size falls below
-`n/2`, and once more at the end, so `Z` holds unweighted draws. This is consistent as `n` grows,
+`n/2`, and once more at the end, so `Z` holds unweighted draws. All-`-Inf` log weights
+or any `NaN` log weight raise an `ArgumentError` before weighting or resampling.
+The reweighting is consistent as `n` grows,
 whatever the mismatch between summed scores and the noised product (Skreta et al. 2025's
 Feynman–Kac correctors are this construction in continuous time). It needs log-densities, like
 `:mala`. With clamps, the clamped coordinates follow ``\\alpha_u z_{0,C}`` without noise, so that the
@@ -60,7 +62,8 @@ targets are the conditionals ``\\pi_u(x_F \\mid x_C = \\alpha_u z_{0,C})``. The 
 leave each level's density invariant, so `smc` takes `corrector = :none` or `:mala`, and no `resample`.
 
 **Held clamps and guidance.** For a predictor with noise blocks, `clamp_level = tmin` (or another
-level) holds every fully clamped block at that level instead of replacing it: the network sees
+level) holds every fully clamped block at that level instead of replacing it.
+The VP interval is `[0, 1]`. Values outside it raise an `ArgumentError`. The network sees
 the clamp clean, at every step, as in training with independent block times (UniDiffuser), and
 the reverse diffusion of the free coordinates follows the conditional score
 ``\\nabla\\log p_t(x_F \\mid z_C)``. Blocks that are only partly clamped are still replaced. With
@@ -75,7 +78,8 @@ per chain. The log-SNR grid requires `steps >= 1` and
 """
 function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integer = 1, steps::Integer = 100,
                          resample::Integer = 0, corrector::Symbol = :none, corrector_steps::Integer = 1,
-                         corrector_step::Real = 0.1, smc::Bool = false, T = 1.0, clamp_level = nothing,
+                         corrector_step::Real = oftype(_schedule(m).tmin, 0.1), smc::Bool = false,
+                         T = one(_schedule(m).tmin), clamp_level = nothing,
                          guidance::Real = 0.0, rng::AbstractRNG = Random.default_rng())
     steps >= 1 || throw(ArgumentError("implicit_sample needs steps ≥ 1; got $steps"))
     s = _schedule(m)
@@ -84,6 +88,7 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
     all(r -> r == 0 || isinf(r), ρ) || throw(ArgumentError(
         "implicit_sample takes hard clamps (ρ = Inf) and free coordinates (ρ = 0); soft evidence needs guidance"))
     if clamp_level !== nothing
+        0 <= clamp_level <= 1 || throw(ArgumentError("clamp_level must lie in the schedule interval [0, 1]"))
         (m isa ImplicitDiffusion && m.predictor.blocks !== nothing) || throw(ArgumentError(
             "clamp_level needs an ImplicitDiffusion whose predictor has noise blocks"))
         (corrector === :none && !smc) || throw(ArgumentError("clamp_level does not combine with correctors or smc"))
@@ -100,8 +105,9 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
     C = isinf.(ρ)
     F = .!C
     d = length(z₀)
-    ts = _logsnr_grid(s, float(T), s.tmin, steps)
-    X = randn(rng, d, n)
+    Fdraw = float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T)))
+    ts = _logsnr_grid(s, Fdraw(T), Fdraw(s.tmin), steps)
+    X = randn(rng, Fdraw, d, n)
     if smc
         X[C, :] .= alpha(s, ts[1]) .* z₀[C]
         L, st = _logdensity_columns(m, X, ts[1], ps, st)
@@ -114,11 +120,11 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
         if smc
             M, sd, st = _ancestral_parts(m, X, t, u, ps, st)
             Y = copy(X)
-            Y[F, :] .= M[F, :] .+ sd .* randn(rng, count(F), n)
+            Y[F, :] .= M[F, :] .+ sd .* randn(rng, eltype(X), count(F), n)
             Y[C, :] .= alpha(s, u) .* z₀[C]
             Lu, st = _logdensity_columns(m, Y, u, ps, st)
             a = alpha(s, t) / alpha(s, u)
-            v = sigma(s, t)^2 - a^2 * sigma(s, u)^2                 # q(x_t | x_u) = N(a x_u, v I)
+            v = _transition_variance(s, t, u)                 # q(x_t | x_u) = N(a x_u, v I)
             logw .+= Lu .- L .- vec(sum(abs2, X[F, :] .- a .* Y[F, :]; dims = 1)) ./ (2v) .+
                      vec(sum(abs2, Y[F, :] .- M[F, :]; dims = 1)) ./ (2sd^2)
             X, L = Y, Lu
@@ -157,20 +163,23 @@ function _sample_held(m::ImplicitDiffusion, z₀, ρ, ps, st; n, steps, resample
     H = held[blocks.owner]                            # coordinates of held blocks
     R = C .& .!H                                      # clamped coordinates of annealed blocks: replaced
     d = length(z₀)
+    W = iszero(w) ? Union{} : typeof(w)
+    Fdraw = float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T), typeof(level), W))
+    held_time = Fdraw(level)
     τ(t, l) = [h ? l : t for h in held]
     function hold(X, l)
         Xh = copy(X)
-        Xh[H, :] .= alpha(s, l) .* z₀[H] .+ sigma(s, l) .* randn(rng, count(H), size(X, 2))
+        Xh[H, :] .= alpha(s, l) .* z₀[H] .+ sigma(s, l) .* randn(rng, eltype(X), count(H), size(X, 2))
         return Xh
     end
     function guided(X, t, st)
-        E, st = _eps_columns(m, hold(X, level), τ(t, level), ps, st)
+        E, st = _eps_columns(m, hold(X, held_time), τ(t, held_time), ps, st)
         w == 0 && return (E, st)
-        Eu, st = _eps_columns(m, hold(X, 1.0), τ(t, 1.0), ps, st)
+        Eu, st = _eps_columns(m, hold(X, one(t)), τ(t, one(t)), ps, st)
         return ((1 + w) .* E .- w .* Eu, st)
     end
-    ts = _logsnr_grid(s, float(T), s.tmin, steps)
-    X = randn(rng, d, n)
+    ts = _logsnr_grid(s, Fdraw(T), Fdraw(s.tmin), steps)
+    X = randn(rng, Fdraw, d, n)
     _replace!(X, R, z₀, s, ts[1], rng)
     for k in 1:steps
         t, u = ts[k], ts[k + 1]
@@ -179,8 +188,8 @@ function _sample_held(m::ImplicitDiffusion, z₀, ρ, ps, st; n, steps, resample
             X̂ = (X .- sigma(s, t) .* E) ./ alpha(s, t)
             a = alpha(s, t) / alpha(s, u)
             σt², σu² = sigma(s, t)^2, sigma(s, u)^2
-            σtu² = σt² - a^2 * σu²
-            X = (a * σu² / σt²) .* X .+ (alpha(s, u) * σtu² / σt²) .* X̂ .+ sqrt(σtu² * σu² / σt²) .* randn(rng, d, n)
+            σtu² = _transition_variance(s, t, u)
+            X = (a * σu² / σt²) .* X .+ (alpha(s, u) * σtu² / σt²) .* X̂ .+ sqrt(σtu² * σu² / σt²) .* randn(rng, eltype(X), d, n)
             _replace!(X, R, z₀, s, u, rng)
             r < resample && (X = _renoise(s, X, u, t, rng))
         end
@@ -193,14 +202,23 @@ function _sample_held(m::ImplicitDiffusion, z₀, ρ, ps, st; n, steps, resample
 end
 
 # the effective sample size of log-weights, and systematic resampling by them
+function _relative_weights(logw)
+    peak = maximum(logw)
+    (peak == -Inf || isnan(peak)) && throw(ArgumentError("particle log weights cannot be normalised"))
+    return exp.(logw .- peak)
+end
+
 function _ess(logw)
-    w = exp.(logw .- maximum(logw))
+    w = _relative_weights(logw)
     return sum(w)^2 / sum(abs2, w)
 end
 function _systematic(rng, logw)
-    w = exp.(logw .- maximum(logw)); c = cumsum(w ./ sum(w))
-    n = length(w); u0 = rand(rng) / n
-    return [min(searchsortedfirst(c, u0 + (k - 1) / n), n) for k in 1:n]
+    w = _relative_weights(logw)
+    c = cumsum(w ./ sum(w))
+    T = float(eltype(w))
+    n = length(w)
+    u0 = _uniform(rng, T) / n
+    return [min(searchsortedfirst(c, u0 + T(k - 1) / n), n) for k in 1:n]
 end
 
 # `steps` Langevin steps on the free rows F of X at level u, with a Metropolis–Hastings test when
@@ -216,7 +234,7 @@ function _correct(m, X, F, u, ps, st, rng; mala::Bool, steps::Integer, η::Real,
     for _ in 1:steps
         M = X[F, :] .+ η .* S[F, :]
         Y = copy(X)
-        Y[F, :] .= M .+ sqrt(2η) .* randn(rng, count(F), size(X, 2))
+        Y[F, :] .= M .+ sqrt(2η) .* randn(rng, eltype(X), count(F), size(X, 2))
         Ey, st = _eps_columns(m, Y, u, ps, st)
         Sy = -Ey ./ σ
         if !mala
@@ -227,7 +245,7 @@ function _correct(m, X, F, u, ps, st, rng; mala::Bool, steps::Integer, η::Real,
         Ly, st = _logdensity_columns(m, Y, u, ps, st)
         fwd = vec(sum(abs2, Y[F, :] .- M; dims = 1))                       # log q(y | x) = -fwd/(4η)
         bwd = vec(sum(abs2, X[F, :] .- Y[F, :] .- η .* Sy[F, :]; dims = 1))   # log q(x | y) = -bwd/(4η)
-        acc = log.(rand(rng, size(X, 2))) .< Ly .- L .+ (fwd .- bwd) ./ (4η)
+        acc = log.(rand(rng, eltype(X), size(X, 2))) .< Ly .- L .+ (fwd .- bwd) ./ (4η)
         X[:, acc] .= Y[:, acc]; S[:, acc] .= Sy[:, acc]; L[acc] .= Ly[acc]
         accepted += count(acc)
     end
@@ -271,7 +289,7 @@ end
 # the clamp's forward marginal at time t
 function _replace!(X, C, z₀, s, t, rng)
     any(C) || return X
-    X[C, :] .= alpha(s, t) .* z₀[C] .+ sigma(s, t) .* randn(rng, count(C), size(X, 2))
+    X[C, :] .= alpha(s, t) .* z₀[C] .+ sigma(s, t) .* randn(rng, eltype(X), count(C), size(X, 2))
     return X
 end
 
@@ -302,18 +320,26 @@ function _ancestral_parts(m, X, t, u, ps, st)
     X̂, st = _denoise_columns(m, X, t, ps, st)
     a = alpha(s, t) / alpha(s, u)                    # x_t = a x_u + σ_{t|u} ξ
     σt², σu² = sigma(s, t)^2, sigma(s, u)^2
-    σtu² = σt² - a^2 * σu²
+    σtu² = _transition_variance(s, t, u)
     mean = (a * σu² / σt²) .* X .+ (alpha(s, u) * σtu² / σt²) .* X̂
     return (mean, sqrt(σtu² * σu² / σt²), st)
 end
 
 function _ancestral(m, X, t, u, ps, st, rng)
     M, sd, st = _ancestral_parts(m, X, t, u, ps, st)
-    return (M .+ sd .* randn(rng, size(X)...), st)
+    return (M .+ sd .* randn(rng, eltype(X), size(X)...), st)
 end
+
+# Factor the difference B(t) - B(u) for the affine VP rate before exponentiating.
+_transition_variance(s::VPSDE, t, u) =
+    -expm1(-(t - u) * (s.βmin + (s.βmax - s.βmin) * (t + u) / 2))
+
+# Retain the marginal-kernel formula for other schedules.
+_transition_variance(s, t, u) =
+    sigma(s, t)^2 - (alpha(s, t) / alpha(s, u))^2 * sigma(s, u)^2
 
 # forward from u back to t > u: x_t = a x_u + σ_{t|u} ξ
 function _renoise(s, X, u, t, rng)
     a = alpha(s, t) / alpha(s, u)
-    return a .* X .+ sqrt(sigma(s, t)^2 - a^2 * sigma(s, u)^2) .* randn(rng, size(X)...)
+    return a .* X .+ sqrt(_transition_variance(s, t, u)) .* randn(rng, eltype(X), size(X)...)
 end

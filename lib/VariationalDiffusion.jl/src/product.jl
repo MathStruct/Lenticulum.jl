@@ -48,6 +48,7 @@ Pooling smoothed densities is exact only at zero noise: at the field's noise lev
 product of the smoothed densities is not the smoothed product, so intersections are found
 with the same kind of smoothing bias as single relations, and sampling needs correction steps
 (`product.md` §3, §5).
+An empty explicit coordinate mapping raises `ArgumentError`.
 """
 struct ProductRelation{M<:Tuple,W<:AbstractVector} <: AbstractImplicitRelation
     relations::M
@@ -73,10 +74,11 @@ function ProductRelation(factors::Union{AbstractImplicitRelation,Pair{<:Abstract
     all(!iszero, weights) || throw(ArgumentError("weights must be nonzero"))
     rels = Tuple(first(_split_factor(f)) for f in factors)
     given = [last(_split_factor(f)) for f in factors]
+    any(c -> c !== nothing && isempty(c), given) && throw(ArgumentError("relation coordinates cannot be empty"))
     n = if dim !== nothing
         Int(dim)
     elseif any(!isnothing, given)
-        maximum(maximum(c) for c in given if c !== nothing && !isempty(c))
+        maximum(maximum(c) for c in given if c !== nothing)
     else
         ds = filter(!isnothing, [_dim(r) for r in rels])
         isempty(ds) ? throw(ArgumentError("cannot infer the joint dimension; pass `dim`")) : first(ds)

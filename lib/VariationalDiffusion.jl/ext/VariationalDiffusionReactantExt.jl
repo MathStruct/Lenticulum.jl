@@ -16,11 +16,17 @@ module VariationalDiffusionReactantExt
 
 using VariationalDiffusion: VariationalDiffusion, NoisePredictor, EnergyNetwork
 using LuxCore: LuxCore
-using ADTypes: AutoReactant
+using ADTypes: AutoReactant, ReverseMode, ForwardOrReverseMode, mode
 using Reactant: Reactant
 const Enzyme = Reactant.Enzyme
 
-const COMPILED = Dict{Any,Any}()
+mutable struct Compilation
+    lock::ReentrantLock
+    program::Any
+end
+Compilation() = Compilation(ReentrantLock(), nothing)
+
+const COMPILED = Dict{Any,Compilation}()
 const COMPILED_LOCK = ReentrantLock()
 
 _dev(a) = Reactant.to_rarray(a)
@@ -43,40 +49,75 @@ function _vjp_x(pred, x, t, ps, st, w)
     return only(Enzyme.gradient(Enzyme.Reverse, Enzyme.Const(f), x))
 end
 
-# compile `f(pred, args...)` once per (function, predictor, argument shapes)
-function _run(f, pred, args...)
-    dargs = map(_dev, args)
-    key = (f, pred, map(_shape, dargs))
-    g = lock(COMPILED_LOCK) do
-        get!(COMPILED, key) do
-            Reactant.@compile f(pred, dargs...)
-        end
+function _compiled(compile, key)
+    entry = lock(COMPILED_LOCK) do
+        get!(Compilation, COMPILED, key)
     end
+    return lock(entry.lock) do
+        entry.program === nothing && (entry.program = compile())
+        entry.program
+    end
+end
+
+function VariationalDiffusion.clear_reactant_cache!()
+    lock(COMPILED_LOCK) do
+        empty!(COMPILED)
+    end
+    return nothing
+end
+
+# Check on ordinary values before tracing. Test all calls because state updates can
+# depend on the input. A private copy protects the caller from in-place state updates.
+function _check_state(pred, x, t, ps, st)
+    model = pred.model isa EnergyNetwork ? pred.model.model : pred.model
+    y, next = LuxCore.apply(model, pred.input(x, t), ps, deepcopy(st))
+    isequal(next, st) || throw(ArgumentError("stateful layers are not supported under Reactant"))
+    return y
+end
+
+_dense(T, x) = collect(T.(x))
+_time(::Type{T}, t::Number) where {T} = T(t)
+_time(::Type{T}, t::AbstractArray) where {T} = _dense(T, t)
+_trace_time(t::Number) = Reactant.ConcreteRNumber(t)
+_trace_time(t::AbstractArray) = t
+
+function _prepare(pred, x, t, ps, st, seeds)
+    T = float(eltype(x))
+    xd, td = _dense(T, x), _time(T, t)
+    y = _check_state(pred, xd, td, ps, st)
+    # Energy programs already prepare their weights and input directions explicitly.
+    ws = pred.model isa EnergyNetwork ? map(w -> _dense(float(eltype(w)), w), seeds) :
+                                        map(w -> _dense(eltype(y), w), seeds)
+    return (xd, _trace_time(td), ps, st, ws...)
+end
+
+# Compile once per (function, predictor, argument shapes), independently for each key.
+function _run(f, pred, x, t, ps, st, seeds...)
+    dargs = map(_dev, _prepare(pred, x, t, ps, st, seeds))
+    key = (f, pred, map(_shape, dargs))
+    g = _compiled(() -> Reactant.@compile(f(pred, dargs...)), key)
     return g(pred, dargs...)
 end
 
-_time(x, t::Number) = Reactant.ConcreteRNumber(float(eltype(x))(t))
-_time(x, t::AbstractArray) = collect(float(eltype(x)).(t))             # noise blocks: a time per block
-_args(x, t, ps, st) = (x, _time(x, t), ps, st)
-
 function VariationalDiffusion._apply(::AutoReactant, pred::NoisePredictor, x, t, ps, st)
-    return (Array(_run(_fwd, pred, _args(x, t, ps, st)...)), st)
+    return (Array(_run(_fwd, pred, x, t, ps, st)), st)
 end
 
 function VariationalDiffusion._ad_vjp_params(::AutoReactant, pred::NoisePredictor, x, t, ps, st, w)
-    return _host(_run(_vjp_ps, pred, _args(x, t, ps, st)..., w))
+    return _host(_run(_vjp_ps, pred, x, t, ps, st, w))
 end
+
+VariationalDiffusion._jacobian_rows(ad::AutoReactant) = mode(ad) isa Union{ReverseMode,ForwardOrReverseMode}
 
 # one compiled input-VJP, called once per output coordinate; dim Z is small here
 function VariationalDiffusion._ad_jacobian(ad::AutoReactant, pred::NoisePredictor, x, t, ps, st)
     T = float(eltype(x))
-    x = collect(T.(x))
     m = length(first(VariationalDiffusion._apply(ad, pred, x, t, ps, st)))
     J = zeros(T, m, length(x))
     for i in 1:m
         w = zeros(T, m)
         w[i] = 1
-        J[i, :] = vec(Array(_run(_vjp_x, pred, _args(x, t, ps, st)..., w)))
+        J[i, :] = vec(Array(_run(_vjp_x, pred, x, t, ps, st, w)))
     end
     return J
 end
@@ -85,21 +126,19 @@ end
 # Σ_b w_b ∂ε(x_b)/∂x_b is the VJP with cotangent e_i w' (every column of X at once)
 function VariationalDiffusion._ad_jacobian_block(ad::AutoReactant, pred::NoisePredictor, X, t, ps, st, idx, w)
     T = float(eltype(X))
-    X = collect(T.(X))
     n = size(X, 1)
     J = zeros(T, length(idx), length(idx))
     for (a, i) in enumerate(idx)
         W = zeros(T, size(X))
         reshape(W, n, :)[i, :] .= w
-        X̄ = Array(_run(_vjp_x, pred, _args(X, t, ps, st)..., W))
+        X̄ = Array(_run(_vjp_x, pred, X, t, ps, st, W))
         J[a, :] = vec(sum(reshape(X̄, n, :); dims = 2))[idx]
     end
     return J
 end
 
 function VariationalDiffusion._ad_vjp_input(ad::AutoReactant, pred::NoisePredictor, X, t, ps, st, W)
-    T = float(eltype(X))
-    return reshape(Array(_run(_vjp_x, pred, _args(collect(T.(X)), t, ps, st)..., collect(T.(reshape(W, size(X)))))), size(X))
+    return reshape(Array(_run(_vjp_x, pred, X, t, ps, st, reshape(W, size(X)))), size(X))
 end
 
 
@@ -129,17 +168,16 @@ _emixed(pred, x, t, ps, st, w, v) =
 
 _ncols(x) = x isa AbstractVector ? 1 : prod(size(x)[2:end])
 _ones(x, T) = ones(T, _ncols(x))
-_dense(T, x) = collect(T.(x))
 
 function VariationalDiffusion._energy_grad(::AutoReactant, pred::NoisePredictor{<:EnergyNetwork}, x, t, ps, st)
     T = float(eltype(x))
-    return reshape(Array(_run(_egrad, pred, _args(_dense(T, x), t, ps, st)..., _ones(x, T))), size(x))
+    return reshape(Array(_run(_egrad, pred, x, t, ps, st, _ones(x, T))), size(x))
 end
 
 function VariationalDiffusion._energy_hvp(::AutoReactant, pred::NoisePredictor{<:EnergyNetwork}, X, t, ps, st, W)
     T = float(eltype(X))
     V = _dense(T, reshape(W, size(X)))
-    return reshape(Array(_run(_ehvp, pred, _args(_dense(T, X), t, ps, st)..., _ones(X, T), V)), size(X))
+    return reshape(Array(_run(_ehvp, pred, X, t, ps, st, _ones(X, T), V)), size(X))
 end
 
 # one compiled Hessian-vector product per coordinate; dim Z is small here
@@ -154,28 +192,10 @@ function VariationalDiffusion._energy_hessian(ad::AutoReactant, pred::NoisePredi
     return (H .+ H') ./ 2
 end
 
-# the Hessian in u of Σ_b w_b E(x_b + P u): column a is Σ_b w_b ∇²E(x_b) e_{idx[a]} restricted to idx,
-# one weighted Hessian-vector product with the direction e_{idx[a]} in every column
-function VariationalDiffusion._energy_hessian_block(::AutoReactant, pred::NoisePredictor{<:EnergyNetwork},
-                                                    X, t, ps, st, idx, w)
-    T = float(eltype(X))
-    X = _dense(T, X)
-    n, k = size(X, 1), length(idx)
-    wd = _dense(T, vec(w))
-    H = zeros(T, k, k)
-    for (a, i) in enumerate(idx)
-        V = zeros(T, size(X))
-        reshape(V, n, :)[i, :] .= 1
-        HV = Array(_run(_ehvp, pred, _args(X, t, ps, st)..., wd, V))
-        H[:, a] = vec(sum(reshape(HV, n, :); dims = 2))[idx]
-    end
-    return (H .+ H') ./ 2
-end
-
 function VariationalDiffusion._energy_mixed(::AutoReactant, pred::NoisePredictor{<:EnergyNetwork}, x, t, ps, st, w)
     T = float(eltype(x))
     V = _dense(T, reshape(w, size(x)))
-    return _host(_run(_emixed, pred, _args(_dense(T, x), t, ps, st)..., _ones(x, T), V))
+    return _host(_run(_emixed, pred, x, t, ps, st, _ones(x, T), V))
 end
 
 end

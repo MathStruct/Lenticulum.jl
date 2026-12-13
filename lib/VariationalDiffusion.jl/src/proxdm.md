@@ -407,3 +407,32 @@ The `ProxDM` keyword constructor used to pass the floating settings through sepa
 which failed when their types differed. It now promotes the supplied settings and converts
 omitted defaults to that type. `LP-113 VD-H4` covers individual Float32 keywords, mixed
 precision and the default settings.
+
+## LP-114 branch-local derivative
+
+At a stationary point of negative curvature the escape uses the lowest primal
+eigenspace. The first coordinate with a nonzero projection into that space fixes
+the direction and sign, up to the sign change for descent. The escape direction
+has zero tangent, and differentiation follows the selected local branch.
+
+`prox_infer` refuses negative precisions. Zero leaves the coordinate unanchored.
+The dense proximal adjoint tests the free-block condition number with the
+implicit adjoint's threshold and raises `ArgumentError` when the system is
+singular or nearly singular.
+
+The proximal adjoint retains the seed type under promotion with the solution.
+
+The finite-difference fallback for a proximal Jacobian uses the same typed
+central-difference step as the score predictor.
+
+`prox_infer` raises `ArgumentError` unless its regularisation scale `λ` is finite
+and strictly positive.
+
+The ChainRules pullback differentiates the target, finite precisions and
+parameters of the proximal query. The predictor, noise level, model state and
+solver options are fixed.
+
+The dense adjoint checks the condition number on the primal free block, including
+when a cotangent carries ForwardDiff tangents. The solve itself uses the original
+system so tangents propagate away from the singularity. For the generic
+finite-difference Jacobian the first difference determines the matrix's element type.

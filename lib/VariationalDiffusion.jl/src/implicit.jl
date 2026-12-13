@@ -282,7 +282,7 @@ Jacobian: one input VJP per noise level ([`epsilon_vjp_input`](@ref)). The adjoi
 the cotangent of the clamped inputs, ``J_{FC}^\\top\\lambda``.
 """
 function prior_vjp(m::ImplicitDiffusion, z, w, ps, st)
-    v = zero(float.(z))
+    v = fill!(similar(z, float(promote_type(eltype(z), eltype(w)))), 0)
     for grp in _groups(m)
         t = m.nodes.t[first(grp)]
         a, _, λc = _node_coefs(m, t)
@@ -397,6 +397,11 @@ _ondevice(m::AbstractImplicitRelation) = false
                    radius = nothing) -> (ImplicitSolution, st)
 
 Find a stable root of the residual on the free coordinates, warm-started from `z_init`.
+Every residual or energy evaluation advances the model state, including at trial points.
+Jacobian evaluations hold the state fixed. The solve returns the final state.
+
+The ChainRules pullback differentiates the solution with respect to `z₀`, finite entries
+of `ρ`, and `ps`. It treats the relation `m`, model state `st` and solver options as fixed.
 
 Each iteration takes a **Newton** step ``-J_{FF}^{-1}r_F`` with backtracking on ``\\|r\\|`` when the
 symmetric part of ``J_{FF}`` is positive definite, and otherwise a **descent** step
@@ -458,12 +463,13 @@ function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
 end
 
 # One stage of `implicit_infer`. A barrier: every variable the closures capture is assigned once,
-# so none is boxed (Q25). The Newton residual updates the state, so it lives in a `Ref`.
+# so none is boxed (Q25). Residuals and merits update the state, so it lives in a `Ref`.
 function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius)
     free = .!isinf.(ρ)
     z = float.(copy(z_init))
     z[.!free] .= z₀[.!free]
-    stref = _state_cell(m, z, z₀, ρ, ps, st)
+    energetic = method === :trust_region && _has_energy(m)
+    stref = _state_cell(m, z, z₀, ρ, ps, st, energetic)
     function state(U)
         zz = copy(z)
         zz[free] .= view(U, :, 1)
@@ -471,24 +477,26 @@ function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linso
     end
     U0 = reshape(z[free], :, 1)
     scale(U, cols) = [norm(state(U))]
-    trial_residual(U, cols) = reshape(first(implicit_residual(m, state(U), z₀, ρ, ps, stref[]))[free], :, 1)
+    function residual(U, cols)
+        r, stref[] = implicit_residual(m, state(U), z₀, ρ, ps, stref[])
+        return reshape(r[free], :, 1)
+    end
     if method === :newton
-        function residual(U, cols)
-            r, stref[] = implicit_residual(m, state(U), z₀, ρ, ps, stref[])
-            return reshape(r[free], :, 1)
-        end
         function system(U, cols)
             sys = _newton_system(linsolve, m, state(U), ρ, ps, stref[])
             return ([sys.stable], (sys.solve,))
         end
-        problem = (; residual, scale, system, trial_residual)
+        problem = (; residual, scale, system)
         alg = ImplicitSolvers.NewtonDescent(; step)
     else
-        energetic = _has_energy(m)
-        merit(U, R, cols) = [energetic ? _query_energy(m, state(U), z₀, ρ, ps, stref[]) : sum(abs2, R[:, 1]) / 2]
+        function merit(U, R, cols)
+            energetic || return [sum(abs2, R[:, 1]) / 2]
+            E, stref[] = _query_energy_state(m, state(U), z₀, ρ, ps, stref[])
+            return [E]
+        end
         model(U, R, cols) = (_tr_model(linsolve, m, state(U), ρ, ps, stref[], R[:, 1], energetic),)
         stable(U, cols) = [_newton_system(linsolve, m, state(U), ρ, ps, stref[]).stable]
-        problem = (; residual = trial_residual, scale, merit, model, stable)
+        problem = (; residual, scale, merit, model, stable)
         alg = _trust_region(linsolve, radius, _arith_eps(m, z₀, ps))
     end
     U, reports, flags = ImplicitSolvers.solve_columns(problem, U0, alg;
@@ -500,10 +508,18 @@ end
 # A `Ref` of the state's type when the residual is inferred to return the state in that type, so
 # that the closures reading it infer; otherwise a `Ref{Any}`, which keeps whatever state the
 # relation returns, as the box it replaces did (LP-109). Only the speed depends on inference.
-function _state_cell(m, z, z₀, ρ, ps, st)
+function _state_cell(m, z, z₀, ρ, ps, st, energetic = false)
     R = Base.promote_op(implicit_residual, typeof(m), typeof(z), typeof(z₀), typeof(ρ), typeof(ps), typeof(st))
-    return R <: Tuple{Any,typeof(st)} ? Ref(st) : Ref{Any}(st)
+    E = energetic ? Base.promote_op(implicit_energy, typeof(m), typeof(z), typeof(ps), typeof(st)) : R
+    return _state_cell(st, R, E)
 end
+
+# The analytic mixture's predictor and energy both return the input state unchanged.
+_state_cell(m::ImplicitDiffusion{<:NoisePredictor{<:GaussianMixtureEps}}, z, z₀, ρ, ps, st, energetic = false) =
+    Ref(st)
+
+_state_cell(st, R::Type, E::Type) = R <: Tuple{Any,typeof(st)} && E <: Tuple{Any,typeof(st)} ?
+    Ref(st) : Ref{Any}(st)
 
 _trust_region(::DenseSolve, radius, precision) = ImplicitSolvers.TrustRegion(; radius, precision)
 _trust_region(ls::KrylovSolve, radius, precision) =
@@ -545,7 +561,7 @@ function _newton_system(ls::KrylovSolve, m, z, ρ, ps, st)
     op = _free_operators(m, z, ρ, ps, st)
     apply = alg isa ImplicitSolvers.MINRES ? op.Jt : op.J
     solve(r) = first(ImplicitSolvers.linsolve(apply, r, alg; tol = _linear_tolerance(ls)))
-    return (stable = _lambda_min(op.S, op.n, ls) > 0, solve = solve)
+    return (stable = _lambda_min(op.S, op.n, ls, op.T) > 0, solve = solve)
 end
 
 # λ_F from J_FFᵀ λ_F = b
@@ -623,16 +639,22 @@ function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z
         "function theorem does not apply. Re-solve, or use an unrolled/one-step surrogate."))
     z = sol.z
     free = .!isinf.(ρ)
-    clamped = .!free
     λF = -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st)
-    λ = zero(float.(z)); λ[free] .= λF
+    return _implicit_cotangents(m, z, z₀, ρ, z̄, λF, free, ps, st)
+end
+
+# Specialize the buffer writes on the actual adjoint type, including for iterative solves.
+function _implicit_cotangents(m, z, z₀, ρ, z̄, λF, free, ps, st)
+    clamped = .!free
+    T = float(promote_type(eltype(z), eltype(z₀), eltype(z̄), _precision_eltype(ρ), eltype(λF)))
+    λ = fill!(similar(z, T), zero(T)); λ[free] .= λF
 
     ps̄ = _params_cotangent(m, z, λ, ps, st)
 
-    z̄₀ = zero(float.(z))
+    z̄₀ = zero(λ)
     z̄₀[free] .= .-(ρ[free] .^ 2) .* λF
     any(clamped) && (z̄₀[clamped] .= z̄[clamped] .+ prior_vjp(m, z, λ, ps, st)[clamped])   # J_FCᵀλ
-    ρ̄ = zero(float.(z))
+    ρ̄ = zero(λ)
     ρ̄[free] .= 2 .* ρ[free] .* (z[free] .- z₀[free]) .* λF
     return (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
 end

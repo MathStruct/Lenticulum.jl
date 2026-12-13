@@ -153,7 +153,7 @@ precision is not a number you can put in a gradient. That projection is the cate
 is taken literally rather than numerically.
 """
 function reddiff_solve(pred::NoisePredictor, cfg::REDDiff, x_init, datagrad, hard, ps, st; rng = nothing)
-    x = copy(x_init)
+    x = float.(x_init)
     _project!(x, hard)
     m = zero(x)
     v = zero(x)
@@ -177,9 +177,11 @@ end
 _project!(x, ::Nothing) = x
 function _project!(x, hard::Tuple)
     mask, vals = hard
-    @inbounds for i in eachindex(x)
-        mask[i] && (x[i] = vals[i])
+    if !(x isa Array)
+        mask = _onlike(x, Bool, mask)
+        vals = _onlike(x, eltype(vals), vals)
     end
+    x .= ifelse.(mask, vals, x)
     return x
 end
 

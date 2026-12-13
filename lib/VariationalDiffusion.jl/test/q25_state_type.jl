@@ -18,9 +18,9 @@ VD.prior_jacobian(::CountHalf, z, ps, st; coords = :) = Matrix{Float64}(I, lengt
     z₀, ρ = [0.0, 0.0], [1.0, 1.0]
     sol, st = implicit_infer(CacheFlip(), z₀, ρ, (), (cache = Float64[], n = 0); method = :newton, tol = 1e-10)
     @test sol.converged && sol.z ≈ [0.5, 0.5]
-    @test st.cache isa Vector{Float32} && st.n == 2
+    @test st.cache isa Vector{Float32} && st.n == 3
     sol, st = implicit_infer(CountHalf(), z₀, ρ, (), (c = 0,); method = :newton, tol = 1e-10)
-    @test sol.converged && st.c === 1.0
+    @test sol.converged && st.c === 1.5
     # a state of fixed type keeps the typed cell (the inferred path)
     @test VD._state_cell(CacheFlip(), z₀, z₀, ρ, (), (cache = Float32[], n = 0)) isa Base.RefValue{@NamedTuple{cache::Vector{Float32}, n::Int}}
     @test VD._state_cell(CacheFlip(), z₀, z₀, ρ, (), (cache = Float64[], n = 0)) isa Base.RefValue{Any}

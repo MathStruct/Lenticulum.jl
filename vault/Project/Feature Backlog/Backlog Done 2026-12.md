@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-13
+
+Q43: VariationalDiffusion, LP-114's medium and low findings (VD-; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q43"). Wrong values fixed: the Float32 transition variance of adjacent levels (VD-M5), the model state on the trust-region and batched solves (M8; every residual and energy evaluation now advances it, Newton's trials included), the escape direction at a symmetric stationary point (M13), negative precisions and the proximal adjoint's conditioning (L7), nonnormalisable particle weights (L10). Also Float32 and dual types kept, Reactant's compile cache and state, Mooncake cotangents, input checks. Implemented by Codex, reviewed by GLM-5.3 and Gemini Hydrogen (8 findings, 7 right, fixed in a second Codex run). Tests: `lib/VariationalDiffusion.jl/test/lp114.jl`, `test/reactant/runtests.jl`.
+
 ## 2026-12-10
 
 Q42: Lenticulum, LP-114's medium and low findings (LT-; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q42"). Wrong values fixed: probit and ordinal tails and EP moments (LT-M2), the EP iteration without a cavity or with a flat posterior (M1), the mode search's downhill step (M3), the default Hessian in Float32 (M4), an indefinite exposed precision (M8b), a one-outcome switch in `switch_overlaps` (M13), normalisers that overflowed (L3), the device M-step (L4) and the dual flat split (L5). Also device and mixed placement, Float32 kept, and constructor checks. Implemented by Codex, reviewed by GLM-5.3 and Gemini Hydrogen. Tests: `lib/Lenticulum.jl/test/lp114.jl`, `lp114_slow.jl`.

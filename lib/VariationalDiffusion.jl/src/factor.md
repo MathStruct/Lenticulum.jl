@@ -222,3 +222,10 @@ prox gives every channel a soft anchor when all have points. With incomplete inp
 hard-clamps the available points and assigns zero precision to the latent channels, which
 previously could be anchored to zero. `LP-113 VD-H2` checks the swap symmetry and compares
 trivial beliefs with omitted inputs for messages and free energy.
+
+The precision vector uses the promoted channel precision type. Point assembly
+promotes the types of the assigned points, preserving ForwardDiff duals and
+filling missing blocks with zeros in the same type.
+
+For a zero-channel factor made via the positional constructor, `precision_vector`
+returns an empty Float64 vector and an empty hard mask.

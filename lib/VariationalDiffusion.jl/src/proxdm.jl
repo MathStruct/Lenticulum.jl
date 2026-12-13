@@ -71,7 +71,8 @@ checked against arithmetic. Uses ``\\nabla\\log p_t`` directly (not ``\\varepsil
 valid at ``t = 0``. Where ``-\\log p_t`` is not convex the prox can be multivalued; the solve
 returns the local minimiser it reaches from ``v``, taking a modified Newton step (curvature
 magnitudes) where ``I - \\lambda\\nabla^2\\log p_t`` is indefinite and escaping negative curvature at
-stationary points. Throws if the iteration or line search fails; no global minimum is promised.
+stationary points. The escape direction is chosen deterministically from the primal
+Hessian and has zero tangent. Derivatives follow the selected local branch. Throws if the iteration or line search fails; no global minimum is promised.
 """
 # The residual test is floored at a multiple of eps of the working type: the default tol = 1e-10 is
 # below Float32 rounding, which the residual of a Float32 prox cannot reach (Q24).
@@ -107,6 +108,19 @@ function _modified_newton_direction(K, r)
     return -(E.vectors * ((E.vectors' * r) ./ max.(κ, κmin)))
 end
 
+# Use the projection of the first represented coordinate onto the lowest eigenspace.
+# The eigenspace and sign are independent of dual seeds and of the choice of eigenbasis.
+function _escape_direction(E)
+    κ = first(E.values)
+    T = typeof(κ)
+    atol = length(E.values) * eps(T) * max(one(T), maximum(abs, E.values))
+    n = searchsortedlast(E.values, κ + atol)
+    V = view(E.vectors, :, 1:n)
+    j = findfirst(row -> norm(row) > sqrt(eps(T)), eachrow(V))
+    d = V * view(V, j, :)
+    return d / norm(d)
+end
+
 function proximal(p::MixtureProx, v, t, λ, ps, st)
     l = p.mixture
     obj(u) = sum(abs2, u .- v) / 2 - λ * mixture_logdensity(l, u, t, ps)
@@ -125,16 +139,19 @@ function proximal(p::MixtureProx, v, t, λ, ps, st)
         r = u .- v .- λ .* g                                  # optimality residual
         K = Symmetric(Matrix{eltype(u)}(I, length(u), length(u)) .- λ .* H)
         R = eltype(r)                                         # the constants below in r's type (Q24)
-        curvature = zero(R)
-        if norm(r) ≤ max(p.tol, _ROUNDING_TOL * eps(R)) * (1 + norm(u))
-            E = LinearAlgebra.eigen(K)
+        rp = LenticulumCore.stop_gradient(r)
+        up = LenticulumCore.stop_gradient(u)
+        T = eltype(rp)
+        curvature = zero(T)
+        if norm(rp) ≤ max(p.tol, _ROUNDING_TOL * eps(T)) * (1 + norm(up))
+            E = LinearAlgebra.eigen(Symmetric(LenticulumCore.stop_gradient(Matrix(K))))
             minimum(E.values) > 0 && return (u, st)
             iszero(minimum(E.values)) && error("MixtureProx cannot certify a flat stationary point")
             # A zero residual is also possible at a maximum or saddle. Take a descent
             # direction of negative curvature instead of accepting that stationary point.
             curvature = first(E.values)
-            d = E.vectors[:, 1]
-            dot(r, d) > 0 && (d = -d)
+            d = _escape_direction(E)
+            dot(rp, d) > 0 && (d = -d)
         elseif isposdef(K)
             d = -(K \ r)
         else
@@ -146,7 +163,7 @@ function proximal(p::MixtureProx, v, t, λ, ps, st)
             # residual reaches tolerance. Accept a Newton step within roundoff
             # only if an independently recomputed optimality residual decreases.
             candidate = u .+ η .* d
-            if isposdef(K) && obj(candidate) ≤ f0 + 8eps(eltype(u)) * (1 + abs(f0) + objscale(u))
+            if isposdef(K) && obj(candidate) ≤ f0 + 8eps(T) * (1 + abs(f0) + objscale(u))
                 gc, _ = _mixture_grad_hess(l, candidate, t, ps.μ)
                 norm(candidate .- v .- λ .* gc) < norm(r) && break
             end
@@ -249,12 +266,18 @@ Relaxation.md`); this is the plug-and-play / DiffPIR splitting. Picard tests the
 fixed-point residual at the current `w` against `tol * (1 + norm(w))`. Hard clamps are exact.
 Returns `w` as `z` and the primal norm `norm(u - w)` as the splitting gap in `residual`.
 The solver reports `stable` as `true` when converged, without assessing stability.
+Negative precisions and nonpositive or nonfinite `λ` raise an `ArgumentError`.
+Zero precision leaves a coordinate unanchored.
 
 Its derivative is [`prox_pullback`](@ref), which is also the `ChainRulesCore.rrule` of this
-function; `linsolve` is the linear solver that adjoint uses (the forward pass does not use it).
+function. That rule differentiates the solution with respect to `z₀`, finite entries of
+`ρ`, and `ps`. It treats the proximal predictor `p`, noise level `t`, model state `st`
+and solver options as fixed. `linsolve` selects the adjoint's linear solver.
 """
 function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::Integer = 500, tol = 1e-9,
                     linsolve::AbstractLinearSolve = DenseSolve())
+    isfinite(λ) && λ > 0 || throw(ArgumentError("prox_infer needs λ to be finite and positive"))
+    any(<(0), ρ) && throw(ArgumentError("prox_infer needs nonnegative precisions"))
     hard = isinf.(ρ)
     free = .!hard
     w₀ = float.(copy(z_init)); w₀[hard] .= z₀[hard]
@@ -333,13 +356,14 @@ The input Jacobian of the prox at `v`. Exact for [`MixtureProx`](@ref); through 
 """
 function prox_jacobian(p, v, t, λ, ps, st)
     v = float.(collect(v))
-    h = 1e-6 * (1 + maximum(abs, v))
-    J = zeros(eltype(v), length(v), length(v))
-    for j in eachindex(v)
+    T = eltype(v)
+    h = _fd_step(maximum(abs, v; init = zero(T)), T)
+    return _fd_columns(eachindex(v), T) do j
         e = h .* (eachindex(v) .== j)
-        J[:, j] .= (vec(first(proximal(p, v .+ e, t, λ, ps, st))) .- vec(first(proximal(p, v .- e, t, λ, ps, st)))) ./ (2h)
+        fp = first(proximal(p, v .+ e, t, λ, ps, st))
+        fm = first(proximal(p, v .- e, t, λ, ps, st))
+        return vec(fp .- fm) ./ (2h)
     end
-    return J
 end
 
 # MixtureProx: u - v = λ g(u; μ) with g = ∇log p_t, so du = K⁻¹(dv + λ ∂g/∂μ dμ), K = I - λ∇²log p_t(u),
@@ -415,13 +439,14 @@ and read off every gradient:
 `KrylovSolve()` runs shared GMRES on prox vector-Jacobian products. `DenseSolve()` forms
 ``D`` ([`prox_jacobian`](@ref)) and solves with the shared dense solver. Throws if `sol` did not
 converge. See `proxdm.md` §5.
+The dense adjoint raises an `ArgumentError` at a singular or nearly singular primal free block.
 """
 function prox_pullback(p, sol::ImplicitSolution, z₀, ρ, t, z̄, ps, st; λ = 0.01,
                        linsolve::AbstractLinearSolve = DenseSolve())
     sol.converged || throw(ArgumentError("prox_pullback: the solve did not converge, so there is no fixed point to differentiate"))
     w = sol.z
     n = length(w)
-    T = float(eltype(w))
+    T = float(promote_type(eltype(w), eltype(z̄)))
     F = findall(!isinf, ρ)
     C = findall(isinf, ρ)
     a = 1 ./ (1 .+ λ .* T.(ρ[F]) .^ 2)
@@ -445,7 +470,15 @@ end
 
 function _prox_adjoint(ls::DenseSolve, p, w, t, λ, ps, st, F, a, b)
     D = prox_jacobian(p, w, t, λ, ps, st)
-    return _dense_adjoint_solve(ls, (I - Diagonal(a) * D[F, F])', b)
+    A = I - Diagonal(a) * D[F, F]
+    if !isempty(F)
+        primal = LenticulumCore.stop_gradient(Matrix(A))
+        κ = LinearAlgebra.cond(primal, 1)
+        _near_singular(κ, eltype(primal)) && throw(ArgumentError(
+            "prox_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ), " *
+            "where the implicit function theorem does not apply"))
+    end
+    return _dense_adjoint_solve(ls, A', b)
 end
 
 function _prox_adjoint(ls::KrylovSolve, p, w, t, λ, ps, st, F, a, b)

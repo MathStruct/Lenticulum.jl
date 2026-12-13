@@ -494,3 +494,20 @@ Run time (Q13's benchmarks, `benchmark/compare.jl --base HEAD --packages Variati
 --interleave`, 2026-11-29, one machine, the faster of two runs): `relation/implicit_infer` 611 →
 579 µs and 11 483 → 11 255 allocations, `relation/implicit_infer_many` 654 → 619 µs,
 `relation/zygote_gradient` 1 259 → 1 216 µs; about 5 %, from a query of a few dozen iterations.
+
+## LP-114 model state
+
+Residual and merit evaluations advance the relation state even at trial points.
+Jacobian and matrix-free derivative evaluations hold the state fixed at the
+value supplied by the solver. The solve returns the last updated state.
+
+Adjoint buffers use the promotion of the solution and seed,
+including when every coordinate is hard-clamped.
+
+The ChainRules pullback differentiates the solution with respect to the target,
+finite precisions and model parameters. The relation, model state and solver
+options are fixed.
+
+The adjoint buffers use the promoted types of the solved cotangent, the solution,
+the target, the precisions and the incoming seed. Wider precision arithmetic and
+ForwardDiff precision tangents therefore survive the solve and the write back.

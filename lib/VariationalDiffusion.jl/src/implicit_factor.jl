@@ -60,7 +60,7 @@ _require_implicit(f::DiffusionFactor) = f.prox isa Union{ImplicitProx,ProxDM} ||
 function _implicit_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
     z₀ = assemble_state(f, inputs, π, p)
     ρ, hard = precision_vector(f, p)
-    ρ = copy(ρ)
+    ρ = promote_type(eltype(ρ), eltype(z₀)).(ρ)
     ρ[hard] .= Inf
     return (z₀, ρ)
 end
@@ -94,7 +94,8 @@ function implicit_factor_pullback(f::DiffusionFactor{names}, p::LenticulumCore.P
     z₀, ρ = _implicit_problem(f, p, inputs, π)
     sol, st = _factor_solve(f.prox, f, z₀, ρ, ps, st)
     rs = blockranges(f)
-    zbar = zeros(Float64, statedim(f))
+    T = foldl(promote_type, map(v -> eltype(_vec(v)), Tuple(z̄)); init = eltype(sol.z))
+    zbar = zeros(T, statedim(f))
     for (k, v) in pairs(z̄)
         haskey(rs, k) || throw(ArgumentError("channel :$k is not a channel of this DiffusionFactor"))
         zbar[getfield(rs, k)] .= _vec(v)

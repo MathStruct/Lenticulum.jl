@@ -95,3 +95,25 @@ Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]
 The log-SNR grid used to fail inside range construction or the reverse step for invalid
 times or step counts. `implicit_sample` checks `steps`, `schedule.tmin` and `T` at entry.
 `LP-113 VD-H3` covers the named errors and checks the VP schedule's clean endpoint at zero.
+
+## LP-114 transition variance
+
+The VP sampler evaluates the forward variance with `-expm1(-(t-u)β((t+u)/2))`.
+The affine rate gives the exact integral over the interval, including adjacent
+floating-point times. The ancestral step, held clamps, SMC and re-noising share
+this calculation. The regression checks posterior standard deviations against
+BigFloat arithmetic at adjacent Float32 times and separated Float64 times.
+
+SMC throws `ArgumentError` before ESS or resampling if all particle log weights
+are `-Inf` or any is `NaN`. A subset with `-Inf` still has zero mass.
+
+The sampler starts in the promoted type of the point, precision, schedule and
+time endpoints. The default end time is one in the schedule's type. Subsequent
+draws use the iterate's type.
+
+Held clamps accept noise levels in the VP schedule's closed interval `[0, 1]`.
+
+The held sampler also promotes with a nonzero guidance weight before it draws
+particles and computes times. When a precision vector has an abstract element
+type, the sampler promotes with the types of its values. An all-Float32 mixture
+keeps its SMC log weights and resampling offsets in Float32.

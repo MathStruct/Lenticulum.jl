@@ -28,7 +28,7 @@ function _bound_term(x, z, ε, i, α, σ², a, β)
     all(isfinite,ε) || throw(ArgumentError("bound predictor must return finite noise predictions"))
     mθ = (z .- β[i]/sqrt(σ²[i]) .* ε) ./ a[i]
     if i == 1
-        return (sum(abs2,x-mθ)/β[i] + n*log(2π*β[i]))/2
+        return (sum(abs2,x-mθ)/β[i] + n*log(2 * oftype(β[i], π) * β[i]))/2
     end
     v = β[i]*σ²[i-1]/σ²[i]
     mq = α[i-1]*β[i]/σ²[i] .* x + a[i]*σ²[i-1]/σ²[i] .* z
@@ -88,15 +88,16 @@ function LenticulumCore.estimate_free_energy_upper_bound(f::DiffusionFactor, x::
     nsamples >= 2 || throw(ArgumentError("nsamples must be at least two"))
     ts, α, σ², a, β = _bound_chain(f,x,times)
     pp, sp = _bound_predictor_tree(f,ps,st)
-    vals = zeros(nsamples)
-    for k in eachindex(vals)
-        vals[k] = _bound_terminal(x,α,σ²)
+    T = typeof(ImplicitSolvers.primal(zero(promote_type(float(eltype(x)), eltype(α)))))
+    vals = map(1:nsamples) do _
+        value = _bound_terminal(x, α, σ²)
         for i in eachindex(ts)
-            z = α[i].*x + sqrt(σ²[i]).*randn(rng,length(x))
-            e, next = epsilon(f.predictor,z,ts[i],pp,sp)
-            isequal(next,sp) || throw(ArgumentError("bound requires inference-mode predictor state"))
-            vals[k] += _bound_term(x,z,e,i,α,σ²,a,β)
+            z = α[i] .* x + sqrt(σ²[i]) .* randn(rng, T, length(x))
+            e, next = epsilon(f.predictor, z, ts[i], pp, sp)
+            isequal(next, sp) || throw(ArgumentError("bound requires inference-mode predictor state"))
+            value += _bound_term(x, z, e, i, α, σ², a, β)
         end
+        return value
     end
     m = sum(vals)/nsamples
     se = sqrt(sum(abs2,vals .- m)/(nsamples*(nsamples-1)))

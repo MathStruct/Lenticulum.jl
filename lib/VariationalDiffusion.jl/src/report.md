@@ -82,3 +82,8 @@ Closed forms where they exist (`test/runtests.jl`, the testset named above):
 
 Not tested: `:ill_conditioned` on a real fold (only the shared rule is tested on numbers), a
 non-conservative network, the $\sqrt\epsilon$ margin of `:not_lowest` with a Float32 network.
+
+Krylov reports probe the free block in the primal type of its arithmetic.
+
+Round-trip and ridge flags include any nonfinite distance, independently of
+whether a finite-distance tolerance was supplied.

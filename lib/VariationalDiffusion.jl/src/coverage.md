@@ -130,3 +130,7 @@ empty `data`, an empty `calibration`). Before Q25 it threw a `MethodError` there
 boxed `idx` and `C` made the empty distance vector a `Vector{Any}`, which `CoverageReference` does
 not accept. Without the box it would have returned an empty reference, which no score can be
 compared against. Test: the coverage testset of `test/runtests.jl`.
+
+Calibration and query points are converted to the reference type for model
+scores. Nearest-neighbour lookup checks the query dimension and requires at
+least two stored points when one must be left out.

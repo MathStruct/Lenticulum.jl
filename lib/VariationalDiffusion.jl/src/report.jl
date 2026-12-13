@@ -32,7 +32,7 @@ relative; only for a relation with an energy), `:ill_conditioned`
 (``\\operatorname{cond}_1 J_{FF}\\,\\epsilon \\ge 10^{-2}`` with ``\\epsilon`` of ``J_{FF}``'s element type:
 [`implicit_pullback`](@ref) refuses such an answer), `:round_trip` (the reversed query found no
 stable point, or moved the clamped coordinates by more than `round_trip_tol`), `:off_ridge` (the
-ridge distance is `Inf`, or above `ridge_tol`), `:atypical`
+ridge distance is nonfinite, or above `ridge_tol`), `:atypical`
 (`coverage` flagged it).
 `isempty(r.flags)` (or `trusted(r)`) when none applies.
 """
@@ -74,13 +74,13 @@ when given, otherwise [`implicit_infer`](@ref) from `z_init`. Then:
    ``\\operatorname{sym}J_{FF}``, the curvature of the flattest direction (by Lanczos with
    [`KrylovSolve`](@ref)). A small eigenvalue means a wide Laplace covariance along it.
 3. **On the relation.** [`round_trip`](@ref) for a converged, stable answer. It is flagged when
-   the reversed query finds no stable point (distance `Inf`), and otherwise only against
+   the reversed distance is nonfinite, and otherwise only against
    `round_trip_tol`, since the distance is in data units (none by default: the value is reported,
    not judged). It also fails where the relation is parallel to the clamped coordinates, so a
    flag there is not proof of an answer off the relation (`calibration.md`, "Remedies").
    With [`DenseSolve`](@ref) also [`ridge_residual`](@ref), the first-order distance to the ridge
    from the field at the answer alone, with codimension the number of free coordinates; flagged
-   when it is `Inf` (no ridge of that codimension) and otherwise only against `ridge_tol`, in data
+   when the distance is nonfinite and otherwise only against `ridge_tol`, in data
    units like `round_trip_tol`. It forms the full Jacobian, one pass per coordinate and level.
 4. **Coverage**, when `reference` (a [`CoverageReference`](@ref)) is given: [`coverage`](@ref)
    of the answer at level `alpha`.
@@ -92,9 +92,8 @@ function query_report(m::AbstractImplicitRelation, z₀, ρ, ps, st; solution = 
                       nstarts::Integer = 16, spread = 1.0, starts = nothing, rng::AbstractRNG = Random.Xoshiro(0),
                       unique_tol = 1e-3, reference = nothing, alpha::Real = 0.05, round_trip_tol = nothing,
                       ridge_tol = nothing, linsolve::AbstractLinearSolve = DenseSolve(), kwargs...)
-    sol = solution
-    sol === nothing && ((sol, st) = implicit_infer(m, z₀, ρ, ps, st; z_init, linsolve, kwargs...))
-    roots, st = implicit_roots(m, z₀, ρ, ps, st; nstarts, spread, starts, rng, unique_tol, linsolve, kwargs...)
+    sol, solved_state = solution === nothing ? implicit_infer(m, z₀, ρ, ps, st; z_init, linsolve, kwargs...) : (solution, st)
+    roots, st = implicit_roots(m, z₀, ρ, ps, solved_state; nstarts, spread, starts, rng, unique_tol, linsolve, kwargs...)
     rank = something(findfirst(r -> norm(r.z .- sol.z) ≤ unique_tol * (1 + norm(sol.z)), roots), 0)
     cnd, Tj = _conditioning(linsolve, m, sol.z, ρ, ps, st)
     rt, rr = nothing, nothing
@@ -110,9 +109,9 @@ function query_report(m::AbstractImplicitRelation, z₀, ρ, ps, st; solution = 
     length(roots) > 1 && push!(flags, :other_roots)
     _has_energy(m) && _lower_root(m, sol, roots, z₀, ρ, ps, st) && push!(flags, :not_lowest)
     cnd.cond !== nothing && _near_singular(cnd.cond, Tj) && push!(flags, :ill_conditioned)
-    rt !== nothing && (rt.distance == Inf || (round_trip_tol !== nothing && !(rt.distance ≤ round_trip_tol))) &&
+    rt !== nothing && (!isfinite(rt.distance) || (round_trip_tol !== nothing && !(rt.distance ≤ round_trip_tol))) &&
         push!(flags, :round_trip)
-    rr !== nothing && (rr.distance == Inf || (ridge_tol !== nothing && !(rr.distance ≤ ridge_tol))) &&
+    rr !== nothing && (!isfinite(rr.distance) || (ridge_tol !== nothing && !(rr.distance ≤ ridge_tol))) &&
         push!(flags, :off_ridge)
     cov !== nothing && cov.flagged && push!(flags, :atypical)
     return (QueryReport(sol, sol.converged, sol.stable, roots, rank, cnd, rt, rr, cov, flags), st)
@@ -143,7 +142,7 @@ end
 
 function _conditioning(ls::KrylovSolve, m, z, ρ, ps, st)
     op = _free_operators(m, z, ρ, ps, st)
-    return ((cond = nothing, lambda_min = float(_lambda_min(op.S, op.n, ls))), Float64)
+    return ((cond = nothing, lambda_min = float(_lambda_min(op.S, op.n, ls, op.T))), Float64)
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::QueryReport)

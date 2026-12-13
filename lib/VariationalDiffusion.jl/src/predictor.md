@@ -167,3 +167,6 @@ relation queried in every direction needs ([[MNIST in Both Directions]] §6–7)
 
 Related: [[schedule]], [[reddiff]], [[factor]], [[backends]], [[The VP-SDE]],
 [[Lux as a Parametric Lens]], [[Scalar and Multivariate Energy]]
+
+The Reactant backend checks that a layer preserves its state before tracing the
+call. Layers that return a different state raise `ArgumentError`.

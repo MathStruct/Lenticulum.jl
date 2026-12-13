@@ -45,7 +45,8 @@ measured to, normally the training data.
 - `calibration`: held-out points (``\\dim z\\times N_c``) whose scores are the reference. By
   default `ncal` columns of `data` are used, each with its own column left out of the
   nearest-neighbour search. Held-out points are better: a network scores its own training
-  points too well, which makes every answer look slightly atypical.
+  points too well, which makes every answer look slightly atypical. Leave-one-out
+  calibration requires at least two stored points and raises `ArgumentError` otherwise.
 - `t`, `draws`: the noise level of the reconstruction and energy scores, and the number of
   noise draws they average over. The draws are fixed, the same for the reference and every
   query, so the scores are deterministic.
@@ -62,7 +63,7 @@ function coverage_reference(m::ImplicitDiffusion, data::AbstractMatrix, ps, st; 
     T = float(eltype(data))
     sc = scale isa Real ? fill(T(scale), n) : T.(collect(scale))
     length(sc) == n && all(>(0), sc) || throw(ArgumentError("scale must be positive, a scalar or one value per coordinate"))
-    idx, C = if calibration === nothing      # one assignment each, so the comprehension below does not box them (Q25)
+    idx, points = if calibration === nothing      # one assignment each, so the comprehension below does not box them (Q25)
         sel = Random.randperm(rng, N)[1:min(ncal, N)]
         (sel, data[:, sel])
     else
@@ -71,7 +72,7 @@ function coverage_reference(m::ImplicitDiffusion, data::AbstractMatrix, ps, st; 
     end
     isempty(idx) && throw(ArgumentError("no calibration points: `ncal`, the columns of `data` and of `calibration` must be positive"))
     ξ = randn(rng, T, n, draws)
-    X = T.(data)
+    X, C = T.(data), T.(points)
     dist = [_nearest(X, sc, view(C, :, j), idx[j]) for j in axes(C, 2)]
     recon = similar(dist)
     en = _has_energy(m) ? similar(dist) : nothing
@@ -100,7 +101,8 @@ How typical the answer `z` is of the data, by three scores and their p-values:
 Each p-value is ``(1 + \\#\\{\\text{reference scores} \\ge s\\}) / (1 + N_c)``: the fraction of
 calibration points at least as atypical. For an in-distribution point exchangeable with the
 calibration points it is uniform, so `p < 0.05` flags about 5% of them by chance and an
-answer outside the data with high probability. A matrix scores each column.
+answer outside the data with high probability. A matrix scores each column. A query
+with a different dimension from the stored data raises `DimensionMismatch`.
 
 The scores read the model at the answer and the data near it; they do not certify the answer.
 A root on the relation can still be the wrong branch (T1), and an answer of the smoothed
@@ -113,8 +115,9 @@ a class.
 """
 function coverage(ref::CoverageReference, z::AbstractVector; unassigned::Real = 0.0, alpha::Real = 0.05)
     T = eltype(ref.distance)
-    d = _nearest(ref.data, ref.scale, z, 0)
-    r, e, _ = _model_scores(ref.m, collect(T.(z)), ref.t, ref.ξ, ref.ps, ref.st)
+    point = collect(T.(z))
+    d = _nearest(ref.data, ref.scale, point, 0)
+    r, e, _ = _model_scores(ref.m, point, ref.t, ref.ξ, ref.ps, ref.st)
     pd, pr = _pvalue(ref.distance, d), _pvalue(ref.reconstruction, r)
     pe = ref.energy === nothing ? nothing : _pvalue(ref.energy, e)
     ps = pe === nothing ? (pd, pr) : (pd, pr, pe)
@@ -131,6 +134,10 @@ _pvalue(reference, s) = (1 + count(≥(s), reference)) / (1 + length(reference))
 
 # distance from z to the nearest column of X, leaving column `skip` out (0: none)
 function _nearest(X, scale, z, skip)
+    length(z) == size(X, 1) || throw(DimensionMismatch(
+        "query has $(length(z)) coordinates, data has $(size(X, 1)) rows"))
+    size(X, 2) == 1 && skip == first(axes(X, 2)) && throw(ArgumentError(
+        "leave-one-out calibration needs at least two stored points"))
     best = typemax(eltype(X))
     for j in axes(X, 2)
         j == skip && continue

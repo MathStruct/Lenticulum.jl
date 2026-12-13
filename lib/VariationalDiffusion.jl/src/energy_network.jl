@@ -59,7 +59,8 @@ EnergyNetwork(model; reference = nothing) = EnergyNetwork(model, _reference(refe
 
 A diagonal Gaussian ``\\mathcal N(\\mu, \\operatorname{diag} v)`` over the data, as the
 `reference` of an [`EnergyNetwork`](@ref); from a data matrix (one sample per column) its mean
-and variance, the variance floored at `floor`. Noised to level ``t`` it is
+and variance, the variance floored at `floor` (by default `1e-4` in the data's floating
+element type). Fewer than two samples raise an `ArgumentError`. Noised to level ``t`` it is
 ``\\mathcal N(\\alpha_t\\mu, \\operatorname{diag}(\\alpha_t^2 v + \\sigma_t^2))``, so its energy is
 
 ```math
@@ -80,8 +81,9 @@ struct GaussianReference{M<:AbstractArray,V<:AbstractArray}
         return new{typeof(μ),typeof(v)}(μ, v)
     end
 end
-function GaussianReference(X::AbstractMatrix; floor::Real = 1e-4)
+function GaussianReference(X::AbstractMatrix; floor::Real = oftype(float(zero(eltype(X))), 1e-4))
     n = size(X, 2)
+    n >= 2 || throw(ArgumentError("GaussianReference needs at least two samples (columns)"))
     μ = vec(sum(X; dims = 2)) ./ n
     return GaussianReference(μ, max.(vec(sum(abs2, X .- μ; dims = 2)) ./ (n - 1), floor))
 end
@@ -204,7 +206,6 @@ _need_ad() = throw(ArgumentError(
 _energy_grad(ad, p, x, t, ps, st) = _no_energy_ad(ad)
 _energy_hessian(ad, p, x, t, ps, st) = _no_energy_ad(ad)
 _energy_mixed(ad, p, x, t, ps, st, w) = _no_energy_ad(ad)
-_energy_hessian_block(ad, p, X, t, ps, st, idx, w) = _no_energy_ad(ad)
 _energy_hvp(ad, p, X, t, ps, st, W) = _no_energy_ad(ad)
 _no_energy_ad(ad) = throw(ArgumentError(
     "no energy derivatives for the backend $(typeof(ad)): load DifferentiationInterface and the backend package"))
@@ -297,10 +298,11 @@ fraction `0.01` of the columns.
 function block_times(rng::AbstractRNG, p::NoisePredictor, B::Integer; joint::Real = 0.0, clean::Real = 0.0)
     s = p.schedule
     nb = nblocks(p)
-    T = s.tmin .+ (1 - s.tmin) .* rand(rng, nb, B)
-    shared = rand(rng, B) .< joint
+    F = typeof(ImplicitSolvers.primal(s.tmin))
+    T = s.tmin .+ (1 - s.tmin) .* rand(rng, F, nb, B)
+    shared = rand(rng, F, B) .< joint
     T[:, shared] .= T[1:1, shared]
-    for b in findall(.!shared .& (rand(rng, B) .< clean))
+    for b in findall(.!shared .& (rand(rng, F, B) .< clean))
         T[rand(rng, 1:nb), b] = s.tmin
     end
     return T

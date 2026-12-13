@@ -167,20 +167,21 @@ LenticulumCore.scalarisation(::DiffusionFactor) = LenticulumCore.GradedScalarisa
 
 The diagonal of ``P = \\rho_{in}P_{in} + \\rho_{out}P_{out} + \\rho_{latent}P_{latent}``, as a
 vector of length `n`, together with a `BitVector` marking the coordinates whose precision is
-infinite.
+infinite. For a zero-channel factor, returns an empty Float64 vector and an empty mask.
 
 Infinite entries are split off rather than stored as `Inf`: they cannot participate in a
 gradient, and the honest treatment is projection. `default_precision(Observed()) == Inf`, so
 by default every observed channel lands in `hardmask` and is clamped exactly.
 """
 function precision_vector(f::DiffusionFactor{names}, p::LenticulumCore.Polarity) where {names}
+    isempty(names) && return (Float64[], falses(0))
     n = statedim(f)
-    ρ = zeros(Float64, n)
+    precisions = map(nm -> float(LenticulumCore.channel_precision(p, nm)), names)
+    ρ = zeros(promote_type(map(typeof, precisions)...), n)
     hard = falses(n)
     rs = blockranges(f)
-    for nm in names
+    for (nm, w) in zip(names, precisions)
         r = getfield(rs, nm)
-        w = float(LenticulumCore.channel_precision(p, nm))
         if isinf(w)
             hard[r] .= true
         else
@@ -205,20 +206,23 @@ to zero; a zero precision ignores the reference.
 """
 function assemble_state(f::DiffusionFactor{names}, inputs, π,
                         polarity::Union{Nothing,LenticulumCore.Polarity} = nothing) where {names}
-    x₀ = zeros(Float64, statedim(f))
     rs = blockranges(f)
     unobs = polarity === nothing ? names : LenticulumCore.unobserved_channels(polarity)
     prior_point = _point(π)
     prior_ranges = _prior_ranges(f, unobs, prior_point)
-    for nm in names
-        r = getfield(rs, nm)
+    points = map(names) do nm
         v = _point(_get(inputs, nm))
-        if v === nothing && (nm in unobs)
-            vp = prior_point === nothing ? nothing : prior_point[getfield(prior_ranges, nm)]
-            if vp !== nothing && (polarity !== nothing || length(vp) == length(r))
-                v = vp
-            end
+        if v === nothing && nm in unobs && prior_point !== nothing
+            r = getfield(rs, nm)
+            vp = prior_point[getfield(prior_ranges, nm)]
+            (polarity !== nothing || length(vp) == length(r)) && return vp
         end
+        return v
+    end
+    T = foldl(promote_type, map(v -> v === nothing ? Union{} : float(eltype(v)), points); init = Union{})
+    x₀ = zeros(T === Union{} ? Float64 : T, statedim(f))
+    for (nm, v) in zip(names, points)
+        r = getfield(rs, nm)
         v === nothing && continue
         length(v) == length(r) || throw(DimensionMismatch(
             "channel :$nm has dimension $(length(r)) but its message carries $(length(v))"))

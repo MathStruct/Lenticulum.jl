@@ -504,6 +504,46 @@ Hydrogen read the diff (`probe-gemini.jl`):
 | 9 | M2's tangents tested on one branch; M1a's test is linear | right | tangents on ten cases of the branches; a nonlinear second iteration |
 | 10 | the unclipped branch of the pullback is untested | right | test |
 
+## Q43 (2026-12-13): VariationalDiffusion
+
+Codex (`gpt-6.2-sol`, medium effort, from a written brief,
+`../Lenticulum.jl-Review-2026-12-06/q43/brief.md`) implemented every VD- item in `../Lenticulum.jl-codex`
+(branch `codex/q43`) in one run, each with its failing test first (report: `scratch/q43/REPORT.md` there,
+copied to the review folder). Tests: `lib/VariationalDiffusion.jl/test/lp114.jl`, testsets named after the
+finding; the Reactant items in `test/reactant/runtests.jl`; Mooncake (VD-M12) only in a scratch probe,
+because Mooncake and JET 0.13 cannot share the test environment.
+
+| finding | done |
+|---|---|
+| VD-M5 | one helper, `_transition_variance`: for the VP schedule $-\operatorname{expm1}(-(t-u)(\beta_{\min} + (\beta_{\max}-\beta_{\min})(t+u)/2))$; used by all four transition formulas |
+| VD-M8 | **decision:** every residual or energy evaluation advances the model state, trial points included; Jacobian evaluations hold it fixed; Newton, trust region and the batched solve alike. Newton used to discard the state at line-search trials only to stay bitwise equal when the loops moved to ImplicitSolvers (P39, `7c251f913`), not by design; `q25_state_type.jl` now expects 3 updates where it expected 2 |
+| VD-M13 | the escape direction is the projection of the first represented coordinate onto the lowest primal eigenspace, independent of the eigenbasis, with zero tangent |
+| VD-L7 | negative precisions refused at `prox_infer`'s entry; the dense proximal adjoint applies `_near_singular` as the implicit adjoint does |
+| VD-L10 | all `-Inf` or any `NaN` log weights raise `ArgumentError` before ESS and resampling |
+| VD-M1, M2, M6, M7, M15, L1, L2, L4 | types follow the inputs (Float32 stays Float32, wider inputs and Dual seeds promote); finite-difference steps $\sqrt[3]{\epsilon}(1+\lvert x\rvert)$ in Float32, Float64 unchanged at $10^{-6}$ |
+| VD-M9, M10 | forward-mode backends take JVPs; `implicit_classify` scores only converged, stable, distinct roots |
+| VD-M11, M12 | masked broadcast for hard clamps; integer start floated; DI cotangents dense in the output's type |
+| VD-M3, M4 | Reactant: per-key compile locks, `clear_reactant_cache!`; one argument preparation; a layer whose state changes is refused |
+| VD-L3, L5, L6, L8, L9 | finite-distance flags; the input checks; calibration converted as queries; docstrings; dead Hessian-block methods removed |
+
+Two reviews (in the folder above). GLM-5.3 probed `sampler.jl`, `proxdm.jl`, `implicit.jl` and `many.jl`
+(`ANSWER-from-glm.md`): the variance against BigFloat (worst 0.9 eps), the escape direction under
+different eigenbases, state counts on all four solve paths, root filtering. No defect. Gemini 4 Hydrogen
+read the code diff; the session added one finding (O1). Codex wrote the failing tests and fixes in a
+second run.
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| R1 | `implicit_pullback` truncates a wider or Dual adjoint (Float64 or Dual `ρ`) | right (test) | buffer promoted from `λF`, `ρ`, `z₀` |
+| R2 | a Dual cotangent skips the proximal near-singular check | right (test) | condition checked on primal values |
+| R3 | SMC log weights Float64 in a Float32 run | right (test) | the Gaussian normaliser typed |
+| R4 | Reactant VJP seeds keep the caller's float type | right (test) | converted to the output's type |
+| R5 | no test of the energetic state path, nor of the Reactant cache | half: the Reactant tests exist; the energetic path was untested but right | test added |
+| R6 | finite-difference Jacobians allocated before seeing a wider `λ`/`ps` | right (test), older | allocated from the first difference |
+| R7 | nonzero Float64 guidance switches type mid-loop | right (test) | in the draw type |
+| R8 | a zero-channel `DiffusionFactor` gives `zeros(Any, 0)` | right (test) | typed empty vectors |
+| O1 | (session) `implicit_sample` with `ρ::Vector{Any}` throws `float(Any)`; it worked before | right (test) | type from the values when the eltype is abstract |
+
 ## Not done
 
 The fixes (Q43–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,

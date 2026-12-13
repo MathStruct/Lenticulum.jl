@@ -53,8 +53,10 @@ function _eps_dir_columns(m::ImplicitDiffusion, X, t, ps, st, V; transpose::Bool
     return out
 end
 
+_jacobian_rows(ad) = ad !== nothing
+
 # the free-coordinate Jacobian block of every column: |F| × |F| × B. Column j of each block is a
-# JVP along e_j; with an AD backend the VJP along e_j gives row j instead, exactly. With
+# JVP along e_j; with a reverse-mode backend the VJP along e_j gives row j. With
 # `batched` the |F| directions go into one derivative call per noise level, as |F| copies of the
 # inputs side by side: one call of |F| times the width instead of |F| calls, which is what an
 # accelerator wants (a call costs little more than its transfer).
@@ -63,7 +65,7 @@ function _jacobian_many(m::ImplicitDiffusion, Z, free, ps, st)
     nF, B = length(idx), size(Z, 2)
     J = zeros(eltype(float(Z)), nF, nF, B)
     nF == 0 && return J
-    rows = m.predictor.ad !== nothing                 # VJPs give rows
+    rows = _jacobian_rows(m.predictor.ad)             # VJPs give rows
     for grp in _levels(m)
         t = m.nodes.t[first(grp)]
         α, _, λc = _node_coefs(m, t)
@@ -112,7 +114,7 @@ the solver's tolerance).
 Every iteration evaluates the field of all unfinished queries in one network call per noise
 level (with `m.batched`; otherwise one call per node input), and their free-coordinate
 Jacobian blocks with one input JVP per free coordinate and noise level (a VJP when the
-predictor has an AD backend). Each query takes its own Newton or descent step, backtracks on its
+predictor uses reverse mode). Each query takes its own Newton or descent step, backtracks on its
 own residual, and leaves the batch when it converges. The Jacobian blocks are dense, so this is
 for queries with few free coordinates, such as classification (the image clamped, ten label
 coordinates free); for many free coordinates solve the queries one by one with
@@ -121,7 +123,9 @@ coordinates free); for many free coordinates solve the queries one by one with
 `method` is that of [`implicit_infer`](@ref): by default (`:auto`) the trust-region method for a
 relation with an energy, each query with its own radius and acceptance test, and
 Newton-or-descent otherwise. The trial points of all queries are evaluated together as well
-(residual and energy, one call per noise level each).
+(residual and energy, one call per noise level each). Every residual or energy
+evaluation advances the model state, including trials. Jacobians hold it fixed.
+The solve returns the final state.
 """
 function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; Z_init = Z₀,
                              tol = nothing, maxiters::Integer = 200, step = 0.05, method::Symbol = :auto,
@@ -137,20 +141,21 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
     P = Diagonal(ρF .^ 2)
     Z = float.(copy(Z_init))
     Z[.!free, :] .= Z₀[.!free, :]
+    stref = _many_state_cell(m, Z, ps, st, method === :trust_region && _has_energy(m))
     function states(U, cols)
         Zs = Z[:, cols]
         Zs[free, :] .= U
         return Zs
     end
     function residual(U, cols)
-        G = first(_field_many(m, states(U, cols), ps, st))
+        G, stref[] = _field_many(m, states(U, cols), ps, stref[])
         return G[free, :] .+ P.diag .* (U .- Z₀[free, cols])
     end
     residual_norms(R) = vec(sqrt.(sum(abs2, R; dims = 1)))
     if method === :newton
         scale(U, cols) = map(norm, eachcol(states(U, cols)))
         function system(U, cols)
-            Jb = _jacobian_many(m, states(U, cols), free, ps, st)   # not `J`: that is the trust region's Ref, and would be boxed (Q25)
+            Jb = _jacobian_many(m, states(U, cols), free, ps, stref[])   # not `J`: that is the trust region's Ref, and would be boxed (Q25)
             blocks = [Jb[:, :, b] .+ P for b in eachindex(cols)]
             return (map(_stable, blocks), map(A -> r -> A \ r, blocks))
         end
@@ -166,7 +171,7 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
         function trust_scale(U, cols)
             Za = states(U, cols)
             active[] = cols
-            J[] = _jacobian_many(m, Za, free, ps, st)
+            J[] = _jacobian_many(m, Za, free, ps, stref[])
             return map(norm, eachcol(Za))
         end
         block(q) = J[][:, :, searchsortedfirst(active[], q)] .+ P
@@ -174,7 +179,7 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
         model(U, R, cols) = [_tr_model(block(q), R[:, b], energetic) for (b, q) in enumerate(cols)]
         function merit(U, R, cols)
             energetic || return vec(sum(abs2, R; dims = 1)) ./ 2
-            E = first(_energy_many(m, states(U, cols), ps, st))
+            E, stref[] = _energy_many(m, states(U, cols), ps, stref[])
             return E .+ vec(sum(abs2, ρF .* (U .- Z₀[free, cols]); dims = 1)) ./ 2
         end
         problem = (; residual, scale = trust_scale, merit, model, stable, residual_norms, round_steps = true)
@@ -188,8 +193,17 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
     sols = ImplicitSolution{Vector{T},Rtype}[
         ImplicitSolution(Z[:, b], r.residual, r.iterations, r.converged, flags[b])
         for (b, r) in enumerate(reports)]
-    return (sols, st)
+    return (sols, stref[])
 end
+
+function _many_state_cell(m, Z, ps, st, energetic)
+    R = Base.promote_op(_field_many, typeof(m), typeof(Z), typeof(ps), typeof(st))
+    E = energetic ? Base.promote_op(_energy_many, typeof(m), typeof(Z), typeof(ps), typeof(st)) : R
+    return _state_cell(st, R, E)
+end
+
+_many_state_cell(m::ImplicitDiffusion{<:NoisePredictor{<:GaussianMixtureEps}}, Z, ps, st, energetic) =
+    Ref(st)
 
 # the relation's energy U of every column of Z, one network call per noise level when batched
 function _energy_many(m::ImplicitDiffusion, Z, ps, st)
@@ -229,7 +243,7 @@ end
 [`implicit_classify`](@ref) for many queries at once, the columns of `Z₀` (all with the same
 `ρ`). Every query is started from every class code, and all starts of all queries are solved
 together by [`implicit_infer_many`](@ref) (`kwargs` go to it); the Laplace covariances and the
-energies of the roots are computed in batches as well. Each answer is what the single-query
+energies are computed in batches after filtering for converged, stable, distinct roots. Each answer is what the single-query
 method returns: the same roots, weights and class probabilities.
 """
 function implicit_classify(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; label, classes::AbstractMatrix,
@@ -246,28 +260,32 @@ function implicit_classify(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, s
         starts[idx, ((k - 1) * B + 1):(k * B)] .= classes[:, k]
     end
     sols, st = implicit_infer_many(m, repeat(Z₀, 1, K), ρ, ps, st; Z_init = starts, kwargs...)
-    Zr = reduce(hcat, [r.z for r in sols])
-    J = _jacobian_many(m, Zr, free, ps, st)
-    energetic = _has_energy(m)
-    U = energetic ? first(_energy_many(m, Zr, ps, st)) : zeros(size(Zr, 2))
-    soft = free
-    pos = cumsum(free)[idx]                                            # the label among the free coordinates
-    answers = map(1:B) do b
+    kept = map(1:B) do b
         keep = Int[]
         for k in 1:K
             c = (k - 1) * B + b
-            (sols[c].converged && sols[c].stable) || continue
-            any(j -> norm(Zr[:, j] .- Zr[:, c]) ≤ unique_tol * (1 + norm(Zr[:, c])), keep) && continue
+            sol = sols[c]
+            (sol.converged && sol.stable) || continue
+            any(j -> norm(sols[j].z .- sol.z) ≤ unique_tol * (1 + norm(sol.z)), keep) && continue
             push!(keep, c)
         end
         isempty(keep) && throw(ArgumentError("query $b: no stable answer found"))
-        comps = map(keep) do c
+        keep
+    end
+    Zr = reduce(hcat, [sols[c].z for keep in kept for c in keep])
+    J = _jacobian_many(m, Zr, free, ps, st)
+    energetic = _has_energy(m)
+    U = energetic ? first(_energy_many(m, Zr, ps, st)) : zeros(size(Zr, 2))
+    offsets = cumsum(vcat(0, length.(kept)))
+    pos = cumsum(free)[idx]                                            # the label among the free coordinates
+    answers = map(1:B) do b
+        comps = map((offsets[b] + 1):offsets[b + 1]) do c
             C = LinearAlgebra.cholesky(Symmetric((J[:, :, c] .+ J[:, :, c]') ./ 2 .+ Diagonal(ρ[free] .^ 2)); check = false)
             LinearAlgebra.issuccess(C) ||
                 throw(ArgumentError("query $b: the symmetric part of J_FF is not positive definite at the solution"))
             Σ = inv(C)
             hld = energetic ? -LinearAlgebra.logdet(C) / 2 : 0.0
-            E = U[c] + sum(abs2, ρ[soft] .* (Zr[soft, c] .- Z₀[soft, b])) / 2
+            E = U[c] + sum(abs2, ρ[free] .* (Zr[free, c] .- Z₀[free, b])) / 2
             (LenticulumCore.Gaussian(Zr[idx, c], Matrix(Symmetric(Σ[pos, pos]))), energetic ? -E + hld : 0.0)
         end
         logw = [c[2] for c in comps]

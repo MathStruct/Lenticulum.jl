@@ -89,3 +89,6 @@ The module loads [[bound]] after [[factor]]. It extends LenticulumCore's separat
 `free_energy_upper_bound` and `estimate_free_energy_upper_bound` APIs. The new normalised
 finite VP-chain likelihood includes a terminal law and Gaussian decoder; the graph's
 `(clamp,score)` expression remains a denoising surrogate, not posterior entropy or an ELBO.
+
+With Reactant loaded, `clear_reactant_cache!()` releases the package's cached
+references to compiled programs and their predictors.

@@ -47,7 +47,7 @@ Matrix-free linear algebra, for queries with many free coordinates (generating a
   conjugate gradients, and estimates ``\\log\\det`` by stochastic Lanczos quadrature with `probes`
   Rademacher probes of `lanczos` steps each.
 
-Lanczos and the probes draw from `Xoshiro(seed)`, so the answers are deterministic. With at most
+A nonpositive `lanczos` count raises `ArgumentError`. Lanczos and the probes draw from `Xoshiro(seed)`, so the answers are deterministic. With at most
 `lanczos` free coordinates the stability test is exact, and with at most `probes` the log
 determinant is too (the probes are then the unit vectors, each with full Lanczos depth
 regardless of the `lanczos` setting). Otherwise both are estimates: the
@@ -64,6 +64,7 @@ Base.@kwdef struct KrylovSolve{T<:Real} <: AbstractLinearSolve
     method::Symbol = :auto
 
     function KrylovSolve(rtol::T, maxiters, restart, lanczos, probes, seed, method) where {T<:Real}
+        lanczos > 0 || throw(ArgumentError("lanczos must be positive"))
         method in (:auto, :gmres, :minres) ||
             throw(ArgumentError("KrylovSolve method must be :auto, :gmres or :minres, got $method"))
         return new{T}(rtol, maxiters, restart, lanczos, probes, seed, method)
@@ -86,12 +87,14 @@ function _krylov_solver(ls::KrylovSolve, m, ρ)
 end
 
 function _dense_adjoint_solve(ls::DenseSolve, At, b)
-    x, report = ImplicitSolvers.adjoint_solve(At, b, _shared_solver(ls))
+    T = promote_type(eltype(At), float(eltype(b)))
+    x, report = ImplicitSolvers.linsolve(At, b, _shared_solver(ls); eltype = T)
     if !isempty(b) && report.iterations == 0
         report.reason === :nonfinite && throw(ArgumentError("nonfinite dense adjoint system"))
         throw(LinearAlgebra.SingularException(0))
     end
-    return x
+    # The dense workspace allocates its solution with similar(b, T, length(b)).
+    return b isa Vector ? x::Vector{T} : x
 end
 
 # --- the operators on the free coordinates --------------------------------------------
@@ -102,16 +105,28 @@ end
 # test/p37_minres.jl). The predictor's Jacobian alone is not symmetric under unequal times (LP-018).
 _symmetric_block(m) = m isa ImplicitDiffusion && _has_energy(m)
 
+# Abstractly typed precision vectors still carry the types of their values.
+function _precision_eltype(ρ)
+    T = eltype(ρ)
+    return isconcretetype(T) ? T : mapreduce(typeof, promote_type, ρ; init = Union{})
+end
+
 # x ↦ J_FF x, x ↦ J_FFᵀ x and the symmetric part, all with the precision diagonal, at z
 function _free_operators(m, z, ρ, ps, st)
     free = .!isinf.(ρ)
-    ρ²F = ρ[free] .^ 2
-    T = eltype(float(z))
-    embed(v) = (u = zeros(T, length(z)); u[free] .= v; u)
-    J(v) = prior_jvp(m, z, embed(v), ps, st)[free] .+ ρ²F .* v
-    Jt(v) = prior_vjp(m, z, embed(v), ps, st)[free] .+ ρ²F .* v
-    S(v) = _symmetric_block(m) ? J(v) : (J(v) .+ Jt(v)) ./ 2      # an energy's field is symmetric
-    return (J = J, Jt = Jt, S = S, n = count(free))
+    ρF = ρ[free]
+    T = float(promote_type(eltype(z), _precision_eltype(ρ)))
+    function apply(product, v)
+        R = promote_type(T, float(eltype(v)))
+        u = zeros(R, length(z))
+        u[free] .= v
+        point = eltype(z) === R ? z : R.(z)
+        return product(m, point, u, ps, st)[free] .+ (R.(ρF) .^ 2) .* v
+    end
+    J(v) = apply(prior_jvp, v)
+    Jt(v) = apply(prior_vjp, v)
+    S(v) = _symmetric_block(m) ? J(v) : (J(v) .+ Jt(v)) ./ 2
+    return (J = J, Jt = Jt, S = S, n = count(free), T = T)
 end
 
 # --- conjugate gradients ---------------------------------------------------------------------
@@ -144,6 +159,7 @@ end
 # matrix's diagonal and off-diagonal (shorter if an invariant subspace is found first)
 function _lanczos(S, q, k)
     T = eltype(float(q))
+    F = typeof(ImplicitSolvers.primal(zero(T)))
     n = length(q)
     k = min(k, n)
     Q = zeros(T, n, k)
@@ -160,7 +176,7 @@ function _lanczos(S, q, k)
             w .-= Qj * (Qj' * w)
         end
         b = norm(w)
-        (j == k || b ≤ sqrt(eps(T)) * (abs(α[end]) + norm(α) / sqrt(j))) && break
+        (j == k || b ≤ sqrt(eps(F)) * (abs(α[end]) + norm(α) / sqrt(F(j)))) && break
         push!(β, b)
         q = w ./ b
     end
@@ -168,20 +184,22 @@ function _lanczos(S, q, k)
 end
 
 # the smallest Ritz value of sym J_FF: exact once the Krylov space is the whole space
-function _lambda_min(S, n, ls::KrylovSolve)
-    n == 0 && return Inf
-    α, β = _lanczos(S, randn(Random.Xoshiro(ls.seed), n), ls.lanczos)
+function _lambda_min(S, n, ls::KrylovSolve, ::Type{T} = Float64) where {T}
+    n == 0 && return T(Inf)
+    F = typeof(ImplicitSolvers.primal(zero(T)))
+    α, β = _lanczos(S, randn(Random.Xoshiro(ls.seed), F, n), ls.lanczos)
     return LinearAlgebra.eigmin(LinearAlgebra.SymTridiagonal(α, β))
 end
 
 # log det S by stochastic Lanczos quadrature: E[vᵀ log(S) v] over Rademacher probes, or the exact
 # trace over unit vectors when there are no more coordinates than probes
-function _logdet(S, n, ls::KrylovSolve)
-    n == 0 && return 0.0
+function _logdet(S, n, ls::KrylovSolve, ::Type{T} = Float64) where {T}
+    n == 0 && return zero(T)
+    F = typeof(ImplicitSolvers.primal(zero(T)))
     rng = Random.Xoshiro(ls.seed + 1)
     exact = n ≤ ls.probes
-    probes = exact ? [(e = zeros(n); e[i] = 1; e) for i in 1:n] : [rand(rng, (-1.0, 1.0), n) for _ in 1:ls.probes]
-    total = 0.0
+    probes = exact ? [(e = zeros(F, n); e[i] = 1; e) for i in 1:n] : [rand(rng, (-one(F), one(F)), n) for _ in 1:ls.probes]
+    total = zero(F)
     for v in probes
         α, β = _lanczos(S, v, exact ? n : ls.lanczos)
         θ, U = LinearAlgebra.eigen(LinearAlgebra.SymTridiagonal(α, β))

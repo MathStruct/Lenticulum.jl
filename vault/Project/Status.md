@@ -14,10 +14,10 @@
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | LP-076 finding 2, I30's design and I30 pushed after it (`75b92efa`). PR #23 (`dev-danielb` → `dev`) closed unmerged on 2026-11-18; `dev` is behind and can be fast-forwarded |
-| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q42` at `db92aadcb` with Q42 uncommitted (merged into `dev-danielb` by patch, with the review's fixes); untracked `scratch/q42/` (a test environment, `env`, and a runner, `run.jl`). Reset before the next package: `git reset -q && git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb` |
+| `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q43` at `f69c118e8` with Q43 uncommitted (merged into `dev-danielb` by patch); untracked `scratch/q43/` (report, probes, a depot, `mooncake-env`: Mooncake cannot join VD's test env beside JET 0.13). Reset before the next package: `git reset -q && git checkout -- . && git clean -fd lib`, then `git switch -c codex/<topic> dev-danielb` |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` (Q33 before the review fixes applied, uncommitted, for agy's read-only review). Reset before the next package or review |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | detached at `79c15aa0` | made for GLM's review of P14 W1, with the package untracked (`scratch/p14env`, `scratch/p14w1/` probes); reset (`git clean` of `lib/ImplicitSolvers.jl`) before the next review |
-| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q42` at `db92aadcb` with Q42's final diff uncommitted (merged); GLM's probes and the same test environment in `scratch/q42/`; the Q33 copy still in `git stash`. Reset as the Codex one |
+| `~/Code/CategoryTheory/Lenticulum.jl-mistral` | `mistral/review-q43` at `f69c118e8` with Q43's first diff uncommitted (merged); GLM's probes and a depot in `scratch/q43/`; VD's test env instantiated there; the Q33 copy still in `git stash`. Reset as the Codex one |
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -31,6 +31,7 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Done last
 
+- **Q43** (2026-12-13, Daniel: "Yes do that!"; Codex from the session's brief, reviewed by GLM-5.3 and Gemini Hydrogen, review findings fixed in a second Codex run). Every VD- finding of LP-114 (§"Q43"). Decision there: every residual or energy evaluation advances the model state, Newton's line-search trials included (they did not before; `q25_state_type.jl` changed). Gates on the merged diff in this checkout: VariationalDiffusion's suite passes (`~/.cache/lenticulum/q43/vd-suite.log`); the Reactant suite passes (`reactant.log`, exit 0) and the eight VD examples run (`bench/smoke.jl` with their names, all ok). The Mooncake check (VD-M12) ran only in Codex's scratch env (2/2). Not run: CUDA, the device tests of other packages (none touched), the docs builds, the Lenticulum examples and benchmarks.
 - **Energy-Based Reasoners in the backlog** (2026-12-10, Daniel: "add everything that is relevant to the full EBR to the backlog"; notes only). F9, F9a–F9f in [[Backlog F Families]], L21–L24 in [[Backlog L Learning]], from [arXiv:2611.08977](https://arxiv.org/abs/2611.08977). F9a and F9c can start now. The formulas marked "derived" are untested, and the authors' code was not read.
 - **Q42** (2026-12-10, Daniel: "Please implement the next item!"; Codex from the session's brief, reviewed by GLM-5.3 and Gemini Hydrogen). Every LT- finding of LP-114 (§"Q42"). Gates: Lenticulum's fast and slow tiers with the device tests, and VariationalDiffusion's suite, pass on Codex's diff (`~/.cache/lenticulum/q42/`); after the review's fix (overflowing endpoints in `likelihood.jl`, an error string, tests) only `lp114.jl`, `lp114_slow.jl`, `lp018.jl`, `lp113.jl`, JET, allocations, ExplicitImports, Aqua and the likelihood parts of the suite were rerun, and pass. Not run: CUDA, the docs builds, `bench/smoke.jl`, the suites of packages that do not depend on Lenticulum.
 - **Q39** (2026-12-08, Daniel: "continue with the next item in Status.md"; done by the session, reviewed by Codex). `_same_relation` (`lib/Lenticulum.jl/src/constraint.jl`): tied replicas batch only with one noise, channels and fixed output coefficient, types compared before values; the linear fallback merges each replica's own coefficient; `_same_switching` uses it; the frozen-belief energies of both factors refuse a row that is not one relation. Test `lib/Lenticulum.jl/test/lp114.jl` (fast tier, 129 checks against the single-replica methods; failed before the fix). Codex's review: 8 findings, 1–3 and 8 fixed with tests, 5 and 7 older than the change (Q47), 4 and 6 not defects (LP-114 §"Q39"; brief, diff, review in `../Lenticulum.jl-Review-2026-12-06/q39/`). Lenticulum suite, both tiers: passed (101 min beside another session's ImplicitLayers run; `~/.cache/lenticulum/q39/Lenticulum-all.log`). Not run: the device tier, CUDA, the docs builds, `bench/smoke.jl`.
@@ -135,6 +136,13 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-13).** Q43 is done (LP-114 §"Q43"; briefs, diffs, reports and reviews in
+`../Lenticulum.jl-Review-2026-12-06/q43/`). Next: Q44 (off-path: ImplicitLayers, AdversarialFactors,
+AlgebraicFactors), then Q47, Q45, Q46. Learned: the tracked Manifest of `test/reactant/` was stale
+(missing Adapt and ImplicitSolvers; `Pkg.resolve()` there first); Mooncake and JET 0.13 do not resolve together,
+so Mooncake checks of VD go to a scratch environment; GLM's numeric probes found nothing while Gemini's
+reading found seven type-propagation defects: give GLM the type paths explicitly next time.
 
 **Next (2026-12-10, evening).** Q42 is done (LP-114 §"Q42"; brief, diffs, report, reviews and probes in
 `../Lenticulum.jl-Review-2026-12-06/q42/`). Next: Q43 (VariationalDiffusion), Q44 (off-path), Q47, Q45, Q46.

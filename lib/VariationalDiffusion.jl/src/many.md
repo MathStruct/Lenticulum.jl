@@ -17,3 +17,13 @@ trust-region Jacobian batch between the current models and the final stability c
 The adapter keeps the batched residual reduction and step-buffer precision.
 Each output is an `ImplicitSolution` with a state vector in the working element type and
 a residual in its primal type, following the same reporting convention as single queries.
+
+Residual and energy evaluations thread the model state across noise levels and
+solver calls, including trial evaluations. Jacobians hold the state fixed, as in
+the single-query solver.
+
+The batched Jacobian forms columns with JVPs in forward mode and rows with VJPs
+in reverse mode. A mixed-mode backend can use the reverse-mode path.
+
+Classification discards unconverged and unstable roots and removes duplicate
+roots within each query before requesting the post-solve Jacobians and energies.

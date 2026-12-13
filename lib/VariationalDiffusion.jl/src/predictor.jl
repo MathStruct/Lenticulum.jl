@@ -45,6 +45,8 @@ device arrays and must build any time embedding on the same device (`predictor.m
     This package depends on **LuxCore**, the interface package, exactly as `Lenticulum` does.
     Any Lux model is an `AbstractLuxLayer`, so `Lux` itself is never needed here — see
     `predictor.md` §1.
+
+With `AutoReactant()`, a layer that changes its input state raises `ArgumentError`.
 """
 struct NoisePredictor{L,S<:AbstractNoiseSchedule,F,A,D,B} <: LuxCore.AbstractLuxWrapperLayer{:model}
     model::L

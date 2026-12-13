@@ -31,11 +31,12 @@ The bandwidth of an isotropic Gaussian KDE that maximises the **held-out log-lik
 random fraction `holdout` of the columns of `data` is set aside, a KDE on the rest is evaluated
 on it, for each candidate. The default candidates span 0.5 % to 100 % of the data's scale
 (the root mean coordinate variance) on a log grid. This chooses the best *density*, not the
-best answers to queries, and uses no query information.
+best answers to queries, and uses no query information. Fewer than two columns raise an `ArgumentError`.
 """
 function kde_bandwidth(data::AbstractMatrix; candidates = nothing, holdout = 0.2,
                        rng::AbstractRNG = Random.Xoshiro(0))
     n, d = size(data, 2), size(data, 1)
+    n >= 2 || throw(ArgumentError("kde_bandwidth needs at least two columns"))
     perm = Random.randperm(rng, n)
     m = clamp(round(Int, holdout * n), 1, max(1, n - 1))
     test, train = data[:, perm[1:m]], data[:, perm[(m + 1):end]]
@@ -71,7 +72,7 @@ Per observed sample:
    (weighted mean, weights added), so compression never discards the newest samples.
 
 Merging keeps the cost of a query bounded by the budget instead of growing with the stream;
-it changes the density by at most about `merge_radius` in each centre's position. The
+it changes the density by at most about `merge_radius` in each centre's position. A nonpositive budget raises an `ArgumentError`. The
 bandwidth is fixed; choose it on a first batch with [`kde_bandwidth`](@ref).
 
 Not safe to use from several tasks at once; give each task its own.
@@ -88,6 +89,7 @@ mutable struct OnlineKDE{T<:Real}
 end
 function OnlineKDE(dim::Integer; bandwidth::Real, forget::Real = 1.0, merge_radius::Real = bandwidth / 2,
                    budget::Integer = 1000, prune::Real = 1e-4)
+    budget > 0 || throw(ArgumentError("budget must be positive"))
     0 < forget ≤ 1 || throw(ArgumentError("forget must lie in (0, 1]"))
     T = float(promote_type(typeof(bandwidth), typeof(forget)))
     return OnlineKDE{T}(zeros(T, dim, 0), T[], T(bandwidth), T(forget), T(merge_radius), Int(budget), T(prune), 0)

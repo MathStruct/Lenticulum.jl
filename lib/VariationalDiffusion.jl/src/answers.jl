@@ -85,11 +85,11 @@ answer a little (``O(\\sigma_t^2\\kappa)``, `implicit.md`), so the tolerance mus
 """
 function round_trip(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, ps, st; kwargs...)
     hard = isinf.(ρ)
-    any(hard) || return ((distance = 0.0, solution = nothing), st)
     T = float(eltype(sol.z))                     # not eltype(ρ): a precision vector may be a Vector{Any}
+    any(hard) || return ((distance = zero(T), solution = nothing), st)
     ρ′ = map(h -> h ? zero(T) : T(Inf), hard)
     back, st = implicit_infer(m, sol.z, ρ′, ps, st; z_init = sol.z, kwargs...)
-    d = (back.converged && back.stable) ? norm(back.z[hard] .- z₀[hard]) : Inf
+    d = (back.converged && back.stable) ? norm(back.z[hard] .- z₀[hard]) : T(Inf)
     return ((distance = float(d), solution = back), st)
 end
 
@@ -159,10 +159,12 @@ _has_energy(m) = false
 _has_energy(::ImplicitDiffusion{<:NoisePredictor{<:EnergyNetwork}}) = true
 _has_energy(::ImplicitDiffusion{<:NoisePredictor{<:GaussianMixtureEps}}) = true
 
-function _query_energy(m, z, z₀, ρ, ps, st)
-    U, _ = implicit_energy(m, z, ps, st)
+_query_energy(m, z, z₀, ρ, ps, st) = first(_query_energy_state(m, z, z₀, ρ, ps, st))
+
+function _query_energy_state(m, z, z₀, ρ, ps, st)
+    U, st = implicit_energy(m, z, ps, st)
     soft = .!isinf.(ρ)
-    return U + sum(abs2, ρ[soft] .* (z[soft] .- z₀[soft])) / 2
+    return (U + sum(abs2, ρ[soft] .* (z[soft] .- z₀[soft])) / 2, st)
 end
 
 """
@@ -284,7 +286,7 @@ function _laplace_marginal(ls::KrylovSolve, m, sol, ρ, ps, st, idx; logdet::Boo
         ok || @warn "laplace: conjugate gradients stopped short of rtol = $(ls.rtol); the covariance is approximate"
         Σ[:, a] .= x[pos]
     end
-    hld = logdet ? -_logdet(op.S, op.n, ls) / 2 : NaN
+    hld = logdet ? -_logdet(op.S, op.n, ls, op.T) / 2 : NaN
     return (Matrix(Symmetric((Σ .+ Σ') ./ 2)), hld)
 end
 

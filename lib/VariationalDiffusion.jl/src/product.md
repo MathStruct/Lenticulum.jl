@@ -232,3 +232,5 @@ weights and $P(x_3 = +1)$ within $10^{-3}$ of the exact ones); the energy; the c
 "sampling a product: corrector steps and reweighting": circle ∩ line, plain (strays above 5%),
 Langevin (strays below 1%, spread 0.05), SMC + MALA (upper share within 0.04 of 0.75); SMC on a
 single clamped model; the refused combinations.
+
+Explicit coordinate mappings are checked for emptiness before dimension inference.

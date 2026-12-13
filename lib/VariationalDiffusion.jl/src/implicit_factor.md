@@ -132,3 +132,6 @@ when a prior supplied a missing channel's point. An absent input or a belief wit
 now gets `nothing` in `inputs`, and the point supplier still gets the prior cotangent.
 `LP-113 VD-H10` checks the same anchor supplied through each entry, with and without a
 pointless belief present.
+
+The inversion promotes precision storage with the assembled reference type and
+forms the full cotangent in the promoted solution and channel seed type.
