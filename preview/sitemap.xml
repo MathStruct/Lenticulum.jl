@@ -42,7 +42,7 @@
     <lastmod>2026-11-10T10:22:23.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Design/Thread-Safety</loc>
-    <lastmod>2026-12-07T18:27:43.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Design/Time-as-a-Base</loc>
     <lastmod>2026-10-24T14:22:50.000Z</lastmod>
@@ -219,7 +219,7 @@
     <lastmod>2026-11-10T21:35:21.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Parked/Families/Algebraic/Grassmann-Mixing-and-Pl%C3%BCcker-Coordinates</loc>
-    <lastmod>2026-12-11T08:55:53.561Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.761Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Parked/Families/Algebraic/Inference-as-Root-Finding</loc>
     <lastmod>2026-11-10T21:35:21.000Z</lastmod>
@@ -294,7 +294,7 @@
     <lastmod>2026-11-30T02:26:24.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Done-2026-12</loc>
-    <lastmod>2026-12-10T19:34:31.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-F-Families</loc>
     <lastmod>2026-12-10T21:22:30.000Z</lastmod>
@@ -315,7 +315,7 @@
     <lastmod>2026-11-24T01:40:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering</loc>
-    <lastmod>2026-12-10T19:34:31.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-S-Structure-Search-and-Editing</loc>
     <lastmod>2026-11-16T21:10:39.000Z</lastmod>
@@ -564,10 +564,10 @@
     <lastmod>2026-11-22T20:53:25.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-079-Findings-of-the-reviews-of-P14-W2-and-W3</loc>
-    <lastmod>2026-12-11T08:55:53.572Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.774Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-080-Findings-of-the-review-of-I31</loc>
-    <lastmod>2026-12-11T08:55:53.572Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.774Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-081-Findings-of-the-review-of-P14-W4</loc>
     <lastmod>2026-11-23T11:07:27.000Z</lastmod>
@@ -669,7 +669,7 @@
     <lastmod>2026-12-07T18:27:43.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review</loc>
-    <lastmod>2026-12-10T19:34:31.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/Problem-Log</loc>
     <lastmod>2026-12-07T18:27:43.000Z</lastmod>
@@ -714,7 +714,7 @@
     <lastmod>2026-11-04T23:01:31.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/Project/Status</loc>
-    <lastmod>2026-12-10T21:22:30.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/README</loc>
     <lastmod>2026-11-16T20:50:41.000Z</lastmod>
@@ -837,13 +837,13 @@
     <lastmod>2026-11-16T20:48:38.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AdversarialFactors.jl/generator</loc>
-    <lastmod>2026-12-07T12:42:13.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AdversarialFactors.jl/ratio</loc>
-    <lastmod>2026-12-07T12:42:13.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AdversarialFactors.jl/transport</loc>
-    <lastmod>2026-11-16T20:48:38.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/AlgebraicFactors</loc>
     <lastmod>2026-11-25T18:15:47.000Z</lastmod>
@@ -852,46 +852,46 @@
     <lastmod>2026-11-10T21:35:21.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/grassmann</loc>
-    <lastmod>2026-11-25T18:15:47.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/homotopy</loc>
-    <lastmod>2026-11-10T21:35:21.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/plucker</loc>
-    <lastmod>2026-11-25T18:15:47.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/polyfit</loc>
-    <lastmod>2026-11-10T21:35:21.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/polynomial</loc>
-    <lastmod>2026-12-07T12:42:13.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/toric</loc>
-    <lastmod>2026-11-26T15:15:57.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/veronese</loc>
     <lastmod>2026-11-25T18:15:47.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/ImplicitLayers</loc>
-    <lastmod>2026-11-23T12:24:04.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/deq</loc>
     <lastmod>2026-12-07T12:42:13.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/flow</loc>
-    <lastmod>2026-12-07T12:42:13.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/luxfactor</loc>
-    <lastmod>2026-11-10T21:35:21.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/neuralode</loc>
-    <lastmod>2026-12-07T12:42:13.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/point_game</loc>
-    <lastmod>2026-11-10T21:35:21.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitLayers.jl/solve</loc>
-    <lastmod>2026-11-27T18:31:37.000Z</lastmod>
+    <lastmod>2026-12-17T00:23:53.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/ImplicitSolvers.jl/ImplicitSolvers</loc>
     <lastmod>2026-12-07T00:35:02.000Z</lastmod>
@@ -1074,83 +1074,86 @@
     <lastmod>2026-12-09T11:09:36.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/VariationalDiffusion</loc>
-    <lastmod>2026-11-22T22:53:04.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/analytic</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
+  </url><url>
+    <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/answers</loc>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/backends</loc>
     <lastmod>2026-11-30T10:00:45.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/bound</loc>
-    <lastmod>2026-10-27T10:34:02.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/coverage</loc>
-    <lastmod>2026-11-29T21:56:41.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/energy_network</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/factor</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/implicit</loc>
-    <lastmod>2026-11-29T21:56:41.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/implicit_factor</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/kernel</loc>
-    <lastmod>2026-10-06T17:29:50.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/krylov</loc>
-    <lastmod>2026-11-23T23:39:57.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/many</loc>
-    <lastmod>2026-11-23T23:39:57.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/predictor</loc>
-    <lastmod>2026-10-14T12:32:53.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/product</loc>
-    <lastmod>2026-10-14T22:28:26.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/proxdm</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/reddiff</loc>
-    <lastmod>2026-12-01T11:09:05.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/report</loc>
-    <lastmod>2026-11-12T23:36:29.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/sampler</loc>
-    <lastmod>2026-12-07T02:23:27.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/schedule</loc>
-    <lastmod>2026-10-29T14:49:16.000Z</lastmod>
+    <lastmod>2026-12-13T18:41:33.000Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/Bethe-%E8%87%AA%E7%94%B1%E8%83%BD</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91%E7%B4%A2%E5%BC%95</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E4%BB%8E%E8%BF%99%E9%87%8C%E5%BC%80%E5%A7%8B</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E5%86%85%E5%AE%B9%E5%9C%B0%E5%9B%BE</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E5%88%87%E6%8D%A2%E7%BA%A6%E6%9D%9F%E5%9B%A0%E5%AD%90</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E5%9B%A0%E5%AD%90%E5%9B%BE</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E9%9A%90%E5%BC%8F%E5%AD%A6%E4%B9%A0%E5%99%A8</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url><url>
     <loc>https://mathstruct.org/Lenticulum.jl/preview/zh/%E9%9A%90%E5%BC%8F%E6%89%A9%E6%95%A3%E5%AD%A6%E4%B9%A0%E5%99%A8</loc>
-    <lastmod>2026-12-11T08:55:53.581Z</lastmod>
+    <lastmod>2026-12-17T00:24:32.783Z</lastmod>
   </url></urlset>
