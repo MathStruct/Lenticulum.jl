@@ -87,8 +87,11 @@ function plucker_residuals(r::Integer, p::AbstractVector)
     relations = plucker_relations(r)
     length(p) == binomial(r, 2) || throw(DimensionMismatch("wrong Plücker coordinate count"))
     Base.require_one_based_indexing(p)
-    return [sum(c * p[a] * p[b] for (c, (a,b)) in zip(rel.coefficients, rel.monomials))
-            for rel in relations]
+    # the residual arithmetic type also for the empty relation list, which would
+    # otherwise give Any[] (AF-L1-residual-type); coefficients are Int
+    T = typeof(one(Int) * first(p) * first(p))
+    return T[sum(c * p[a] * p[b] for (c, (a,b)) in zip(rel.coefficients, rel.monomials))
+             for rel in relations]
 end
 
 """
@@ -129,7 +132,8 @@ supported: the fibre of a nonzero decomposable bivector is an `SL₂`-orbit of p
 no belief on that fibre is built, and `p=0` is degenerate.
 
 Dirac pairs give a Dirac. Sample pairs are transported by **matching particle index**,
-with equal nonzero counts and matching normalised weights (`rtol=1e-12, atol=0`);
+with equal nonzero counts and matching normalised weights (`rtol=max(1e-12, 64eps(T))`,
+`atol=0`, where `T` is the promoted weight element type);
 these are a joint empirical belief, not a Cartesian product of independent clouds.
 The first cloud's weights are preserved. A Dirac may accompany either sample cloud.
 Matrices store particles in columns; vectors store vector-valued particles.
@@ -230,7 +234,13 @@ function LenticulumCore.pushforward(f::PluckerFactor, beliefs::Tuple{Any,Any}, p
         weights = _plucker_weights(cloud, n)
         if z isa S && w isa S
             length(ws) == n || throw(ArgumentError("paired sample beliefs need equal sample counts"))
-            isapprox(weights, _plucker_weights(w, n); rtol = 1e-12, atol = 0) ||
+            w′ = _plucker_weights(w, n)
+            # The tolerance follows the promoted weight type: equivalent Float32
+            # proportions differ by a few eps, which a fixed 1e-12 rejects. Float64 and
+            # wider keep the earlier 1e-12; narrower types get 64 eps(T) (AF-M6).
+            T = float(promote_type(eltype(weights), eltype(w′)))
+            rtol = max(T(1e-12), 64 * eps(T))
+            isapprox(weights, w′; rtol, atol = 0) ||
                 throw(ArgumentError("paired sample beliefs need matching normalised weights"))
         end
         out = [plucker(_plucker_point(f, z isa S ? zs[a] : z.value),
@@ -245,8 +255,10 @@ function LenticulumCore.pushforward(f::PluckerFactor, beliefs::Tuple{Any,Any}, p
             C += convert(eltype(C), f.covariance_jitter) * LinearAlgebra.I
         end
         C0 = LenticulumCore.stop_gradient(C)
-        λ = length(C0) == 1 && !(eltype(C0) <: LinearAlgebra.BlasFloat) ? [only(C0)] :
-            _eigvals(LinearAlgebra.Symmetric(C0))
+        # the one-entry non-BLAS branch reads the entry with the device-safe
+        # gather, as the entropy below does (AF-L1-plucker-device)
+        λ = length(C0) == 1 && !(eltype(C0) <: LinearAlgebra.BlasFloat) ?
+            [_entry(C0, 1)] : _eigvals(LinearAlgebra.Symmetric(C0))
         minimum(λ) > length(λ)*eps(eltype(λ))*maximum(λ) || throw(ArgumentError(
             "Plücker covariance is singular or numerically rank deficient; GaussianBelief cannot " *
             "represent singular covariance. Use plucker_moments for exact moments, or explicitly " *
@@ -284,7 +296,9 @@ function LenticulumCore.entropy(f::PluckerFactor, π, y::NamedTuple, ps, st)
     _,C = plucker_moments(μ,S,ν,T)
     v = _entry(C, 1)
     v > 0 || throw(ArgumentError("zero fixed vector gives a singular output with no Lebesgue entropy"))
-    return log(2 * oftype(v, Base.MathConstants.pi) * oftype(v, exp(1)) * v) / 2, st
+    # (1 + log(2T(π)))/2 + log(v)/2 = log(2πe·v)/2, with the constants evaluated in
+    # the working type: exp(1) would round through Float64 in extended precision (AF-L1-big).
+    return (1 + log(2 * oftype(v, Base.MathConstants.pi))) / 2 + log(v) / 2, st
 end
 function LenticulumCore.free_energy(f::PluckerFactor, π, y::NamedTuple, ps, st)
     H,st = LenticulumCore.entropy(f,π,y,ps,st)

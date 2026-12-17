@@ -9,6 +9,9 @@ function IL._flow(f, u, ps, st, t0, t1, itg::IL.SciMLIntegrator)
     # Loading sensitivities must preserve primal evaluation-state threading.
     (f.state_policy === :fixed || IL._empty_flow_state(st)) || return invoke(IL._flow,
         Tuple{Any,Any,Any,Any,Any,Any,IL.AbstractIntegrator}, f, u, ps, st, t0, t1, itg)
+    # The same time helper the built-in integrators use (IL-M1-sciml): on a device
+    # the ODEProblem's span takes the state's element type.
+    t0, t1 = IL._flow_times(u, t0, t1)
     t0 == t1 && return copy(u), st
     θ = LC._flatten_active(ps)
     offs = LC.offset_tree(ps)

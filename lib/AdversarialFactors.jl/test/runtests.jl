@@ -6,6 +6,7 @@ using LuxCore
 using LinearAlgebra
 using Random
 using Test
+include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
 # ---------------------------------------------------------------------------
 # The oracles.
@@ -119,8 +120,7 @@ end
 @testset "GeneratorFactor: pushforward, against the Gaussian closed form" begin
     W = [1.0 0.5; 0.0 2.0]
     bb = [0.5, -1.0]
-    g = GeneratorFactor(LinearGen(W, bb), (z = 2, x = 2); nsamples = 4000,
-                        rng = MersenneTwister(7))
+    g = GeneratorFactor(LinearGen(W, bb), (z = 2, x = 2))
     ps, st = LuxCore.setup(RNG, g)
     @test ps.W == W && ps.b == bb                   # parameters are the net's, untouched
     @test LuxCore.parameterlength(g) == LuxCore.parameterlength(LinearGen(W, bb))
@@ -312,5 +312,6 @@ include("transport.jl")
 include("lp018.jl")
 
 include("lp113.jl")
+include("lp114.jl")
 include("aqua.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

@@ -183,14 +183,17 @@ end
 Mycelium.uses_cavity(f::LuxFactor) = f.scored
 
 # The default game delegates loss accounting; scored wrappers use incoming endpoints.
-# Both use zero point-belief entropy.
+# Both use zero point-belief entropy. In the forward scored game π supplies the input
+# and y the output, and each error names its argument (IL-L1-lux-message).
 function LenticulumCore.free_energy(f::LuxFactor, π, y::LenticulumCore.DiracBelief, ps, st)
     f.scored || return (0.0, st)
-    π isa LenticulumCore.DiracBelief || throw(ArgumentError("scored LuxFactor needs Dirac endpoints"))
+    π isa LenticulumCore.DiracBelief || throw(ArgumentError(
+        "scored LuxFactor free energy needs the input π to be a DiracBelief; got $(typeof(π))"))
     return LenticulumCore.scalar_energy(f, _point(π), nothing, _point(y), ps, st)
 end
 LenticulumCore.entropy(::LuxFactor, π, y::LenticulumCore.DiracBelief, ps, st) = (0.0, st)
 for op in (:free_energy, :entropy)
     @eval LenticulumCore.$op(::LuxFactor, π, y, ps, st) = throw(ArgumentError(
-        "LuxFactor point-game quantities require a Dirac input observation; no distributional inversion entropy is supplied"))
+        "LuxFactor point-game quantities need the output y to be a DiracBelief; got \$(typeof(y)). \
+         No distributional inversion entropy is supplied"))
 end

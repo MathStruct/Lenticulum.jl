@@ -110,7 +110,8 @@ uncertainty, damping and an undamped Chebyshev basis conversion.
 
 The initial target x₀ is the proper Gaussian cavity mean or Dirac value. With
 `nothing`, `TrivialBelief()` or a zero-information Gaussian, it is the **zero
-vector**. Other improper Gaussian cavities have no mean and throw. This default
+vector**. Other improper Gaussian cavities have no mean and throw, naming the
+target prior and the missing expansion point (AF-M7-improper). This default
 can land at a stationary point with no first-order information: the circle at
 y₀=0 returns a flat y site even for |x|<1. Supply a cavity near the intended branch.
 An observed missing/flat/sample/categorical belief throws rather than being
@@ -146,7 +147,8 @@ rank equals rank Jᵤ:
 
 A proper Gaussian cavity makes the posterior proper even when the site is not.
 Without a unique posterior mode (rank-deficient Jᵤ and no proper cavity), iteration
-stops and returns the current improper site. A Dirac cavity remains fixed.
+stops and returns the current improper site. A Dirac cavity pools to itself, so its
+expansion point cannot move: the first site is returned at once (AF-M7-dirac).
 Tiny nonzero singular values are not truncated: the numerical rank only decides
 whether iteration without a cavity can proceed. As with `LinearConstraintFactor`,
 roundoff may affect a floating-point precision's numerical rank.
@@ -303,3 +305,23 @@ It allows that much asymmetry or negative eigenvalue roundoff and uses the
 symmetric part in the joint posterior. Validation of device precisions uses the
 host spectral helper, and the symmetrized precision stays on the device.
 `test/lp113.jl` covers all three cases.
+
+## LP-114 findings (Q44 review, 2026-12-15)
+
+**AF-M1.** `_polynomial_moments` takes the coefficient array's device and builds the
+scalar Dirac point and its zero covariance there (and the Gaussian moments there too),
+so a host scalar observation meets device coefficients without a mixed BLAS call.
+`_polynomial_linearisation` also moves the target expansion point onto that device.
+Test: `x-y=0` with `y=1` gives mean 1, variance 2, on the host and on JLArray with
+host and device observations.
+
+**AF-M7-improper.** An informative improper Gaussian target cavity now throws
+"the target prior is an improper Gaussian: it cannot supply an expansion point"
+instead of the observed-channel message "observed Gaussian must be proper"; an
+uninformative cavity still expands at zero. The observed-channel message is unchanged.
+
+**AF-M7-dirac.** A Dirac cavity pools to itself (`Mycelium.jl` gaussian.jl), so
+relinearisation repeated the site at an unchanged point for every requested
+iteration. `factor_message` now returns the first site at once for a Dirac cavity;
+the site computation count is checked in `lp114.jl` through a counting wrapper method
+on `_polynomial_site`. Values are unchanged.

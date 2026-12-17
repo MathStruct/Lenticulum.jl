@@ -118,7 +118,12 @@ the other polarity. A dedicated dense second-order adjoint is described below;
 GPU and additional backends are untested.
 
 The EnzymeCore extension provides native `EnzymeRules.forward`, `augmented_primal`
-and `reverse` rules on `_implicit_state`. DI's default `AutoEnzyme()` Jacobian uses
+and `reverse` rules on `_implicit_state`. The rules are **first order only**: the
+inner IFT linearisation is `AutoForwardDiff()` in dense mode, so a ForwardDiff
+`Dual` element type in an active argument means AD nesting, which is refused at
+the rule entry with the message the dedicated HVP uses (IL-L1-enzyme; a dual
+input vector is refused earlier, at the Julia dispatch, by the ForwardDiff
+extension's own nesting guard). For second order use `deq_hvp`. DI's default `AutoEnzyme()` Jacobian uses
 batched forward mode; its scalar gradient uses reverse mode. The Mooncake extension
 registers a native reverse `rrule!!` with `@is_primitive`; it accumulates the joint
 vector cotangent in Mooncake's mutable forward data. Neither uses `@from_rrule`.
@@ -177,7 +182,10 @@ commonly use.
 
 `PicardSolver`, `BroydenSolver` and `LimitedBroydenSolver` keep their
 constructor keywords and delegate `solve_root` to `ImplicitSolvers`. The
-default `Tolerance()` tests
+settings are validated at construction (IL-L1-solvers): `maxiters` must be
+nonnegative (zero stays allowed), `memory` at least one, `init_scale` finite and
+nonzero, and `damping` a finite real — the domain `ImplicitSolvers.Picard`
+documents, which does not restrict it to $(0,1]$. The default `Tolerance()` tests
 
 $$
 \lVert F(u)\rVert_2 \le \text{atol} + \text{rtol}\lVert u\rVert_2.
@@ -300,7 +308,12 @@ incoming `state`. The joint vector is observed channel then parameters, in eithe
 polarity. The solver applies operators with buffered `mul!`, or `ldiv!` when `ldiv=true`. With the default `ldiv=false`, supply approximate inverses: GMRES
 operates on $MAN$ and recovers the unknown through $N$. Factories are responsible
 for orientation, including transposing their preconditioners for reverse solves.
-Preconditioner construction is bookkeeping, without parameter derivatives.
+A preconditioner given as a plain `AbstractMatrix` is factorised once at entry
+(`LinearAlgebra.factorize`), because `ldiv!` needs a factorization and not the raw
+matrix, and the `ldiv!`/`mul!` buffer takes the promoted element type of the
+right-hand side and the preconditioner, so a Float64 preconditioner does not
+narrow a Float32 system (IL-M5-preconditioner). Preconditioner construction is
+bookkeeping, without parameter derivatives.
 
 `JacobiIFT()` supplies an inverse diagonal on the left. It probes the current
 operator with each coordinate basis vector: $n$ JVPs in forward mode or $n$ VJPs
@@ -362,6 +375,15 @@ quadratic storage in state plus input plus parameter dimension and dense solves;
 it is unsuitable for large parameter trees. State and warm start are fixed and
 carry no tangent. The HVP API itself has no higher-order rule.
 
+The direction may be any real vector: an integer basis vector is converted to
+the primal float type on assignment (IL-M4-integer-direction); a ForwardDiff
+dual or non-real direction is refused. Zero-partial ForwardDiff duals in the
+solved-state rebuild are handled explicitly with a typed empty partial tuple
+(IL-M4-zero-partials). Every active input — the input vector, the parameter
+tree, the direction and the initial state — is device-checked before flattening
+and solving, so a device argument gets the CPU-only HVP error instead of a
+failure deeper down (IL-M4-device-checks).
+
 ForwardDiff nesting of the solve primitive and ForwardDiff over the other three
 solve backends are rejected. The ChainRules pullback also has an explicit nested
 reverse guard. Use the dedicated adjoint instead of composing backend tapes;
@@ -393,7 +415,10 @@ or poor secant information can reduce quality; no speedup is guaranteed. The
 original residual decides convergence. If restarted GMRES stalls,
 `BroydenIFT` can make up to two additional correction solves from the true
 residual. They share the linear iteration budget and `on_solve.iterations`
-includes the corrections. Failure after refinement throws.
+includes the corrections. A correction whose solve is nonfinite is rejected
+before it touches the accepted iterate: the finite iterate is retained with its
+own residual and the report says nonfinite (IL-M5-nonfinite). Failure after
+refinement throws.
 
 `test/lp002_batch_a.jl` measures GMRES counts on a rotated, nonsymmetric,
 ill-conditioned linear problem, with no preconditioner, Jacobi and retained
@@ -481,3 +506,9 @@ After review (2026-10-30): the default step uses `eps` of the element type when 
 which for a ForwardDiff dual is its primal's (Float16 duals had kept $10^{-7}$ and a zero
 increment); a step that does not change $x$ throws. `_norm` returns the norm in the residual's
 own precision: converting to Float64 underflowed a BigFloat residual of $10^{-400}$.
+
+LP-114 (Q44): `_fd_step` chooses the increment from the primal value
+(`LenticulumCore.stop_gradient` strips ForwardDiff duals), and the returned increment carries
+no derivative: under AD the perturbed point keeps exactly the input's partials, instead of the
+step size injecting a spurious one. The value path is unchanged bitwise — primal inputs give
+the same rounded increment as before.

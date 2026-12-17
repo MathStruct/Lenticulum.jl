@@ -183,6 +183,7 @@ push a real belief rather than a Dirac.
 > here is correct, checkable against a linear system, and unusable above small `n`.
 """
 function integrate_with_divergence(vf, u₀, t₀, t₁, itg::AbstractIntegrator)
+    t₀, t₁ = _flow_times(u₀, t₀, t₁)
     n = nsteps(itg)
     dt = (t₁ - t₀) / n
     u = copy(u₀)
@@ -190,9 +191,10 @@ function integrate_with_divergence(vf, u₀, t₀, t₁, itg::AbstractIntegrator
     tr0 = _flow_trace(vf, u, t)
     acc = zero(dt * tr0)
     for k in 1:n
-        # trapezoidal in the divergence, Euler/RK4 in the state
-        unew = integrate(vf, u, t, t + dt, _one_step(itg))
+        # trapezoidal in the divergence, Euler/RK4 in the state; one shared
+        # endpoint per step for the state update and the quadrature (IL-L1-flow-time)
         t_next = t₀ + k * dt
+        unew = integrate(vf, u, t, t_next, _one_step(itg))
         tr1 = _flow_trace(vf, unew, t_next)
         acc += dt * (tr0 + tr1) / 2
         u = unew

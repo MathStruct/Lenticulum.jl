@@ -46,10 +46,16 @@ end
 
 function _source_gaussian_entropy(b::LenticulumCore.GaussianBelief, n)
     length(b.η) == n || throw(DimensionMismatch("latent Gaussian dimension"))
-    all(isfinite,b.η) && all(isfinite,b.Λ) && LinearAlgebra.issymmetric(b.Λ) ||
+    all(isfinite,b.η) && all(isfinite,b.Λ) ||
+        throw(ArgumentError("source Gaussian must have finite information and symmetric precision"))
+    # The core's convention for Gaussian precisions (LP-019): rounding-level asymmetry is
+    # accepted and its symmetric part is used; gross asymmetry is refused. The entropy is
+    # computed in the precision's own arithmetic (Q44, ADV-M5).
+    LenticulumCore._nearly_symmetric(b.Λ) ||
         throw(ArgumentError("source Gaussian must have finite information and symmetric precision"))
     LenticulumCore.isproper(b) || throw(ArgumentError("entropy requires a proper Gaussian source"))
-    return (n*(1+log((2 * Base.MathConstants.pi)))-LinearAlgebra.logdet(LinearAlgebra.Symmetric(b.Λ)))/2
+    ld = LenticulumCore._symmetric_logdet(LenticulumCore._symmetric_part(b.Λ))
+    return (n*(1+LenticulumCore._log2π(typeof(ld)))-ld)/2
 end
 function _affine_logdet(f::GeneratorFactor, ps)
     f.net isa AffineGenerator && f.input === identity || throw(ArgumentError(
@@ -93,6 +99,8 @@ end
 For a caller-certified nonlinear `InvertibleGenerator`, estimate only the Jacobian
 expectation using independent draws from the known Gaussian source; add its exact entropy.
 Returns `EntropyEstimate`. The callback and network must describe the same global bijection.
+Draws are taken in the source's own arithmetic: a Float32 Gaussian hands Float32 samples to
+the callback (Q44, ADV-L1-randn).
 Finite-support quadrature could integrate a Jacobian exactly, but would not turn a singular
 source into a Lebesgue density; this API therefore refuses sample/Dirac sources.
 """
@@ -104,8 +112,9 @@ function estimate_pushforward_entropy(f::GeneratorFactor, source::LenticulumCore
     H = _source_gaussian_entropy(source,latentdim(f))
     μ = LenticulumCore.belief_mean(source)
     L = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(LenticulumCore.belief_cov(source))).L
+    T = float(typeof(LenticulumCore.stop_gradient(zero(eltype(μ)))))
     vals = map(1:nsamples) do _
-        z = μ + L*randn(rng,length(μ))
+        z = μ + L*randn(rng,T,length(μ))
         value = f.net.logabsdet(z,ps,st)
         value isa Real && isfinite(value) || throw(ArgumentError("Jacobian must be nonsingular with finite real logabsdet"))
         value

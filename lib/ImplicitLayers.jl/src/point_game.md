@@ -21,7 +21,8 @@ residual-plus-anchor energy and zero point-belief entropy. It does not claim to 
 the inversion on the prior. DEQ warm-starts from the prior; NeuralODE ignores it in inversion.
 
 The prior cost is zero for `TrivialBelief`, zero only at exactly the same point for a Dirac
-and infinity otherwise, and the quadratic penalty for a proper Gaussian. The latter is
+and infinity otherwise (the infinite sentinel carries the anchor's own element type), and
+the quadratic penalty for a proper Gaussian. The latter is
 relative to the Gaussian's mean: `-log p(u*) + log p(μ)`, without normalization constants.
 Channel precision does not soften a Dirac. Soft observations, singular Gaussian anchors,
 nonpoint observations and other prior families throw `ArgumentError`.
@@ -55,8 +56,12 @@ the cubic gap for a quadratic DEQ; [[deq]] and [[neuralode]] give the arithmetic
 
 ## Implementation limits
 
-The game threads the state returned by inversion into residual evaluation, and returns
-the resulting state. Entropy only validates its domain and returns zero without a solve.
+The game evaluates the residual energy of the solved point at the INCOMING state — the one
+the inversion solved against — and returns the state the inversion returned, so a stateful
+layer advances exactly once per game evaluation (IL-M3: the previous version scored at the
+post-inversion state, which double-advanced stateful layers and mis-scored an exact discrete
+endpoint). The free energy of an exactly solved endpoint is zero at the incoming state.
+Entropy only validates its domain and returns zero without a solve.
 The point-belief convention is not differential entropy relative to Lebesgue measure.
 No distributional inversion, Gaussian covariance transport or normalized posterior game
 is implemented. A DEQ solve may stop before reaching a root, and a reversed discrete ODE

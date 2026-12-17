@@ -174,3 +174,39 @@ Each particle is scored once in order, and the final Lux state comes from the
 last particle. The logits keep the network's scalar type. Unweighted reweighting
 needs no added log prior. `test/lp113.jl` compares ForwardDiff and Zygote with
 central differences and checks Float32 energy and weights.
+
+## The Neon review's findings, fixed (Q44, LP-114)
+
+**ADV-M4-ratio-scalar — the particle route scored raw samples.** A scalar sample
+reached a vector-only net and errored. `_particle_logits` now wraps every sample
+with `_vec`, the same normalisation the Dirac route and the log-potential already
+apply, so the logits of scalar samples 1 and 2 under `a = 2` are `[2, 4]` before
+the softmax (`test/lp114.jl`).
+
+**ADV-M6 — a one-element output was read with `only`, which scalar-indexes a
+device array.** `_scalar` now reads through the core's `_only_entry` (device-safe
+single-entry extraction), so a one-element Float32 `JLArray` logit costs no scalar
+indexing and gives `2f0`.
+
+**ADV-L1-logweights — NaN and +Inf log weights were reported as underflow.** Both
+shared the "all importance weights underflowed" error with the genuinely
+disjoint-support case. `_normalise_logweights` now raises an `ArgumentError`
+saying the log weights are *invalid* (NaN or +Inf) first; all-`-Inf` keeps its
+underflow meaning, and a mix of finite and `-Inf` (zero posterior mass) remains
+supported. The public `reweight` path reports it too.
+
+**ADV-L1-ess-fallback — the degenerate ESS zero was hard-typed `0.0`.** The
+fallback (a caller-owned weight vector mutated to zero after construction) now
+returns `zero` of the weights' own type, so a Float32 belief reports `0f0`. The
+evidence's ADV-L1-ess-valid (valid weights lose their type) was not reproduced:
+freshly constructed valid Float32 weights already give a Float32 ESS.
+
+**ADV-L1-point-y — the Dirac game methods ignored a supplied `y`.** The factor is
+unary; the observation argument named a channel that does not exist and was
+silently dropped. `free_energy` and `entropy` with a Dirac prior now accept only
+an absent `y` (`nothing` or `TrivialBelief`, as the callers pass) and raise an
+`ArgumentError` naming the channel otherwise. The change is in the docstring via
+the method behaviour; the error message says which argument failed.
+
+Evidence: `scratch/q44-evidence/ANSWER.md` (ADV-M6, ADV-L1-*); every fix is
+regression-tested in `test/lp114.jl`.

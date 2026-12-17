@@ -168,3 +168,25 @@ frozen `b.logq`) to `_logits` as `factor_message` and `local_free_energy` do. Te
 ## Q20 device message paths
 
 The frozen toric plate free-energy method keeps the vector of replica energies on the parameter or belief device. Each replica still uses the scalar frozen-belief energy method.
+
+## LP-114 findings (Q44 review, 2026-12-15)
+
+**AF-M3.** `Mycelium.belief_free_energies(fs, bs, ps, st)` now requires one `ToricBelief`
+per `ToricFactor` and throws `DimensionMismatch` otherwise; multi-array `map` silently
+truncated the longer vector before.
+
+**AF-M2-zygote.** The CPU marginalisation of the joint log weights is a grouped
+`Mycelium._lse` per target state, built by comprehension instead of the sequential
+`setindex!` accumulation. Values agree with the old pairwise accumulation to roundoff,
+and the path no longer mutates an array, so Zygote can differentiate
+`factor_message` (test: `lp114.jl`, gradient `[0.25,-0.25,0.25,-0.25]` for identity
+statistics and zero logits, under Zygote and ForwardDiff). The earlier "no AD
+guarantees" caveat above is relaxed for this one path only; `_lse` grouping is still
+$O(K\cdot\prod s_i)$.
+
+**AF-L1-lognormalise.** `_lognormalise` refuses a NaN or positive-infinity entry with an
+`ArgumentError` ("log weights are invalid"), where it previously returned a NaN
+categorical. All `-Inf` keeps its meaning: impossible evidence throws
+"evidence has zero weight on every joint state". Finite weights and some (not all)
+`-Inf` are unchanged. Public inputs reach this only through invalid incoming
+categorical log weights; `_logits` already rejects nonfinite `η`.

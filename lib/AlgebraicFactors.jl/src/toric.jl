@@ -150,6 +150,8 @@ end
 function _lognormalise(l)
     m = maximum(l)
     m == -Inf && throw(ArgumentError("evidence has zero weight on every joint state"))
+    (isnan(m) || m == Inf) && throw(ArgumentError(
+        "log weights are invalid: a NaN or positive-infinity entry cannot be normalised"))
     shifted = l .- m
     return shifted .- log(sum(exp, shifted))
 end
@@ -240,12 +242,11 @@ function Mycelium.factor_message(f::ToricFactor, target::Symbol, polarity, input
         out = _on_device(device, [Mycelium._lse(joint[findall(x -> x[t] == k, grid)]) for k in 1:f.alphabets[t]])
         return LenticulumCore.CategoricalBelief(Val(:log), _lognormalise(out), _outlabels(f, t)), st
     end
-    out = fill!(similar(joint, f.alphabets[t]), eltype(joint)(-Inf))
-    for (k, x) in enumerate(CartesianIndices(f.alphabets))
-        a, b = out[x[t]], joint[k]
-        m = max(a, b)
-        out[x[t]] = m == -Inf ? m : m + log1p(exp(-abs(a - b)))
-    end
+    # Grouped log-sum-exp without array mutation, so reverse-mode AD can differentiate
+    # the marginalisation (AF-M2-zygote); values match the sequential accumulation.
+    grid = CartesianIndices(f.alphabets)
+    out = [Mycelium._lse([joint[k] for k in eachindex(joint) if grid[k][t] == j])
+           for j in 1:f.alphabets[t]]
     return (LenticulumCore.CategoricalBelief(Val(:log), _lognormalise(out), _outlabels(f, t)), st)
 end
 
@@ -314,6 +315,9 @@ function Mycelium.belief_free_energy(f::ToricFactor, b::ToricBelief, ps, st)
 end
 
 function Mycelium.belief_free_energies(fs::AbstractVector{<:ToricFactor}, bs::AbstractVector{<:ToricBelief}, ps, st)
+    # `map` truncates vectors of different lengths; say so instead (AF-M3).
+    length(fs) == length(bs) || throw(DimensionMismatch(
+        "belief_free_energies needs one ToricBelief per ToricFactor ($(length(fs)) factors, $(length(bs)) beliefs)"))
     energies = map((f, b) -> first(Mycelium.belief_free_energy(f, b, ps, st)), fs, bs)
     device = isempty(bs) ? nothing : _first_device((ps, first(bs).logq))
     return _on_device(device, energies), st

@@ -544,8 +544,69 @@ second run.
 | R8 | a zero-channel `DiffusionFactor` gives `zeros(Any, 0)` | right (test) | typed empty vectors |
 | O1 | (session) `implicit_sample` with `ρ::Vector{Any}` throws `float(Any)`; it worked before | right (test) | type from the values when the eltype is abstract |
 
+## Q44 (2026-12-15): ImplicitLayers, AlgebraicFactors, AdversarialFactors
+
+GLM-5.3 (`vibe`, agent `review`, from written briefs, `../Lenticulum.jl-Review-2026-12-06/q44/brief-*.md`)
+implemented every IL-, AF- and ADV- item in `../Lenticulum.jl-mistral` (branch `glm/q44`), one run per
+package; ImplicitLayers and AlgebraicFactors stopped at their 150-turn limit and were resumed once. Each
+item has its failing test first (reports `REPORT-<Package>.md`, copied to the review folder). Tests:
+`test/lp114.jl` in each of the three packages, testsets named after the finding.
+
+| finding | done |
+|---|---|
+| IL-M3 | the residual energy at the incoming state; the inversion's state returned once |
+| IL-M5 | a nonfinite GMRES correction is refused before it touches the iterate; a matrix preconditioner is factorised once. The wider-preconditioner half (IL-M5-mixed) is **not a defect**: the Krylov workspace runs in the right-hand side's type and refuses a wider action (review G1), so the preconditioner is applied in that type |
+| IL-M7 | the finite-difference step from the primal; the increment carries no derivative; Float64 increment unchanged |
+| IL-M1, M2, M6 | default times in the state's primal float type (`default_tspan`); SciML problems use `_flow_times`; spans checked for two real, finite endpoints distinct after `float`; nested empty Lux state is stateless |
+| IL-M4 | zero-partial duals rebuilt in the solved state's type; real directions converted; every HVP input device-checked |
+| IL-L1 | typed anchor sentinel; one endpoint per flow step; `size(op, 0)` a `BoundsError`; solver settings checked (Picard's `damping` any finite real, its documented domain); `_canonical_mean` catches only an `ArgumentError` or a missing `belief_mean`; messages name `π` or `y`; Enzyme rules refuse ForwardDiff duals |
+| AF-M3, M7 | `DimensionMismatch` for unequal factor and belief counts; an improper target cavity named; a Dirac cavity returns its first site |
+| AF-M5 | a regular root whose site fails `isproper` is treated as singular (no threshold of our own); device inputs, including the factor's Σ, make one host round trip and come back on the device, paths included |
+| AF-M1, M4, L1 | device-safe moments, Σ, entropy bounds and one-entry reads; typed entropy constants; typed Sampson metric and empty residuals; `Bool` dimensions refused; NaN or `+Inf` log weights refused |
+| AF-M6 | `rtol = max(1e-12, 64eps(T))`: Float64 keeps `1e-12` (the session restored it; GLM had tightened it to 4 eps) |
+| AF-M2 | grouped `logsumexp` without mutation (Zygote) |
+| ADV-M1 | **decision: guard**, as `REDDiff` (LP-111): a lock per `NoiseSource` around each draw from a stored RNG, left out of `==`/`hash`; the task-local default takes none |
+| ADV-M2, M3, M4, M6 | foreign target refused; docstring states the default `_std_normal` and its entropy law; particles normalised with `_vec` and pushed by a nonmutating, inferred scan; device-safe one-entry logit |
+| ADV-M5, L1 | entropy in the precision's type with the core's near-symmetry rule and device-safe log-determinant; typed draws; invalid log weights named; typed ESS fallback; a supplied `y` refused by the unary `RatioFactor`; **decision:** `GeneratorFactor`'s unused `nsamples`/`rng` removed, the keywords deprecated |
+
+Not reproduced, no change: IL-M7-widening, AF-M2-ties, ADV-L1-ess-valid.
+
+Session's reading of the diff: three error messages had a doubled backslash before a line break (a
+literal `\\` and newline in the message; regression checks in IL's and ADV's `lp114.jl`); AF-M6 above.
+The suite (`Pkg.test`, depwarn on) found the deprecation message without the word "deprecated", which
+`@test_deprecated` needs; GLM's direct runs had depwarn off.
+
+Two reviews (in the folder above): Codex (`gpt-6.2-sol`, high effort) probed three risky areas
+(`REVIEW-from-codex.md`, probes in `../Lenticulum.jl-mistral/scratch/q44/codex/`); Gemini 4 Hydrogen read
+the code diff (`REVIEW-from-gemini.md`; its first run tried a shell command and was refused without an
+answer). The session wrote a failing test for each fixed finding (in the `lp114.jl` files, testsets
+"Q44 review").
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| C1 = G2 | homotopy host staging skips the factor's `Σ` | right (test) | `f` staged with the rest |
+| C2 = G8 | default times become Duals (tag ordering error in ImplicitMidpoint) and Int for an integer state | right (test) | primal float type |
+| C3 | the device time helper rounds explicit endpoints to the state's type and can collapse them | right, older (the device rule predates Q44) | row Q48 |
+| C4 | SciML with an explicit Float64 span and a Float32 state fails in Tsit5 | right, older | row Q48 |
+| C5 | distinctness checked before `float` | right (test), older | checked after |
+| C6 | Enzyme differentiates `stop_gradient` as the identity | right, core-wide, older | not fixed; row Q48 |
+| C7 | a differentiable `ε` passes its derivative | not a defect: `ε` is a setting | — |
+| C8 | the device return adapts shared leaves several times | right, cost only on a host-only path | not fixed |
+| C9 | assembly classifies the grid with the stored Float64 times | right, conservative (`SolverInversion` where exact would hold) | not fixed |
+| C10 | `paths` left on the host | right (test) | adapted back |
+| G1 | a wider preconditioner breaks the GMRES workspace | right (test) | buffer in the system's type |
+| G3 | a host `Σ` with device coefficients | right (test) | `Σ` on the coefficients' device (also in `_polynomial_affine`) |
+| G4, G5 | device `Diagonal` precision: `_symmetric_part` falls back to `Matrix` | right (reading), LenticulumCore, older | row Q48 |
+| G6 | wrapped device arrays skip the HVP device check | right (reading), older pattern | row Q48 |
+| G7 | zero-partial duals narrowed to the input type | right (test) | `z`'s type |
+| G9 | `LimitedBroydenSolver(init_scale = 1im)` not refused by name | right (test) | checked |
+
+Also found, older than Q44: Zygote through `LenticulumCore._flatten_active` of a device parameter tree
+with empty branches mutates (`copyto!`); `test/device_arrays.jl:533` of ImplicitLayers fails on
+`dev-danielb` too (reproduced in the main checkout). Row Q48.
+
 ## Not done
 
-The fixes (Q43–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q45–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

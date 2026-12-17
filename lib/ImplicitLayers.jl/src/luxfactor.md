@@ -94,3 +94,9 @@ LuxCore's default parameter counting expects array parameters.
 
 The game observation `y` must be a Dirac input belief; other observations throw
 `ArgumentError`. No distributional inversion entropy is inferred from the layer API.
+
+For the scored game the two endpoints are named: in the forward scored game `π` supplies
+the input and `y` the output, and each error names the argument that failed — a non-Dirac
+`π` with a valid Dirac `y` is an error about `π`, a non-Dirac `y` an error about `y`
+(IL-L1-lux-message; the two errors previously described the same Dirac requirement in two
+different words without saying which side failed).

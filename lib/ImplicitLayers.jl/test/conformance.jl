@@ -140,7 +140,10 @@ LuxCore.initialstates(::AbstractRNG, ::CountingGameCell) = (calls=0,)
     lens, _ = assemble(counted, first(supported_polarities(counted)), ps, st)
     F, next = free_energy(lens, DiracBelief([2.0]), DiracBelief([1.0]), ps, st)
     @test F == 0
-    @test next == (calls=2,) # one root check, then one energy evaluation
+    # The energy is evaluated at the incoming state, and the returned state is the
+    # inversion's, advanced once from the incoming state (IL-M3, LP-114): the
+    # solve's final root evaluation. The energy evaluation no longer advances it.
+    @test next == (calls=1,)
     @test last(free_energy(counted, DiracBelief([1.0]), DiracBelief([3.0]), ps, st)) == (calls=1,)
     @test last(LenticulumCore.entropy(lens, TrivialBelief(), DiracBelief([1.0]), ps, st)) == st
 end

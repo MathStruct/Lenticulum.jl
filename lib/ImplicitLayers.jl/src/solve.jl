@@ -19,34 +19,47 @@ _root_tolerance(tol::Real) = Tolerance(atol=tol, rtol=0)
     PicardSolver(; maxiters=100, tol=Tolerance(), damping=1)
 
 Damped fixed-point iteration using `ImplicitSolvers.Picard`. A real `tol`
-specifies an absolute residual bound.
+specifies an absolute residual bound. `maxiters` must be nonnegative (zero is
+allowed); `damping` must be a finite real number, the domain `ImplicitSolvers.Picard`
+documents (any finite real; `damping=0` is a legal, stationary iteration).
 """
-PicardSolver(; maxiters=100, tol=Tolerance(), damping=1) =
-    _ConfiguredRootSolver(Picard(; damping), Int(maxiters), _root_tolerance(tol))
+function PicardSolver(; maxiters=100, tol=Tolerance(), damping=1)
+    maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative; got $maxiters"))
+    damping isa Real && isfinite(damping) ||
+        throw(ArgumentError("damping must be a finite real number; got $damping"))
+    return _ConfiguredRootSolver(Picard(; damping), Int(maxiters), _root_tolerance(tol))
+end
 PicardSolver(maxiters, tol, damping) = PicardSolver(; maxiters, tol, damping)
 
 """
     BroydenSolver(; maxiters=100, tol=Tolerance(), init_scale=1)
 
 Dense inverse Broyden using `ImplicitSolvers.Broyden`. A real `tol` specifies
-an absolute residual bound.
+an absolute residual bound. `maxiters` must be nonnegative (zero is allowed);
+`init_scale` must be finite and nonzero.
 """
-BroydenSolver(; maxiters=100, tol=Tolerance(), init_scale=1) =
-    _ConfiguredRootSolver(Broyden(; init_scale), Int(maxiters), _root_tolerance(tol))
+function BroydenSolver(; maxiters=100, tol=Tolerance(), init_scale=1)
+    maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative; got $maxiters"))
+    init_scale isa Real && isfinite(init_scale) && !iszero(init_scale) || throw(ArgumentError(
+        "init_scale must be finite and nonzero; got $init_scale"))
+    return _ConfiguredRootSolver(Broyden(; init_scale), Int(maxiters), _root_tolerance(tol))
+end
 BroydenSolver(maxiters, tol, init_scale) = BroydenSolver(; maxiters, tol, init_scale)
 
 """
     LimitedBroydenSolver(; memory=20, maxiters=100, tol=Tolerance(), init_scale=1)
 
 Limited-memory inverse Broyden using `ImplicitSolvers.LimitedBroyden`.
-A real `tol` specifies an absolute residual bound. Pass `history` to
-`solve_root` to retain the inverse approximation for `BroydenIFT`.
+A real `tol` specifies an absolute residual bound. `maxiters` must be nonnegative
+(zero is allowed), `memory` at least one, `init_scale` finite and nonzero.
+Pass `history` to `solve_root` to retain the inverse approximation for `BroydenIFT`.
 """
 function LimitedBroydenSolver(; memory=20, maxiters=100, tol=Tolerance(), init_scale=1)
-    maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative"))
+    maxiters >= 0 || throw(ArgumentError("maxiters must be nonnegative; got $maxiters"))
+    memory >= 1 || throw(ArgumentError("memory must be at least one; got $memory"))
     tol isa Real && !isfinite(tol) && throw(ArgumentError("tol must be finite"))
-    isfinite(init_scale) && !iszero(init_scale) ||
-        throw(ArgumentError("init_scale must be finite and nonzero"))
+    init_scale isa Real && isfinite(init_scale) && !iszero(init_scale) ||
+        throw(ArgumentError("init_scale must be finite and nonzero; got $init_scale"))
     return _ConfiguredRootSolver(LimitedBroyden(; memory=Int(memory), init_scale),
         Int(maxiters), _root_tolerance(tol))
 end
@@ -64,14 +77,16 @@ const _norm = LinearAlgebra.norm
 # The requested h is rounded when it is added, so the quotient must use the rounded one; and
 # 1e-7 is below the resolution of Float16 and close to Float32's, so the default relative step
 # is max(1e-7, √eps) for the element type (LP-019 item 4). Float64 keeps 1e-7.
-# `eps` of a ForwardDiff dual is its primal's, so Float16 duals inside a stiff SciML solver get
-# the Float16 step too; types without `eps` keep 1e-7. A step too small to change x is an error,
-# not a 0/0 (LP-019 review).
+# The step is chosen from the primal value (`stop_gradient` strips ForwardDiff duals), and
+# the increment carries no derivative: the perturbed point keeps exactly the input's
+# partials (IL-M7-primal-step). Types without `eps` keep 1e-7. A step too small to change x
+# is an error, not a 0/0 (LP-019 review).
 function _fd_step(x::Real, ε)
-    T = typeof(float(x))
+    x0 = LenticulumCore.stop_gradient(x)
+    T = typeof(float(x0))
     e = ε !== nothing ? ε : applicable(eps, T) ? max(1e-7, sqrt(Float64(eps(T)))) : 1e-7
-    xp = x + T(e * max(one(T), abs(x)))
-    h = xp - x                             # the increment the rounded probe actually makes
+    h = x0 + T(e * max(one(T), abs(x0))) - x0    # the increment the rounded probe actually makes
+    xp = x + h                                   # x keeps its derivative; the step adds none
     iszero(h) && throw(ArgumentError("finite-difference step ε = $e does not change x = $x in $T; use a larger ε"))
     return xp, h
 end
@@ -260,3 +275,6 @@ _flow_times(u, t0, t1) = (t0, t1)
 _check_solve_device(ad, u) = nothing
 
 _check_hvp_device(x) = nothing
+# Lux parameter trees are walked so a device array inside one reaches the same
+# device check the input vector gets (IL-M4-device-checks).
+_check_hvp_device(x::Union{NamedTuple,Tuple}) = foreach(_check_hvp_device, x)

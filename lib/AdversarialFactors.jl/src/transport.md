@@ -65,3 +65,27 @@ expectation and standard error are checked against the Gaussian closed forms.
 NoiseSource's exact standard-normal entropy and rejection of custom unknown laws are
 checked independently of sample generation. Its stochastic lens is not a deterministic
 fixture for the common checker; its fixed-draw conformance remains in `conformance.jl`.
+
+## The Neon review's findings, fixed (Q44, LP-114)
+
+**ADV-M5 — the source entropy widened Float32, demanded exact symmetry, and failed on a
+device.** `_source_gaussian_entropy` used the Float64 literal `log(2π)` and Julia's exact
+`issymmetric`, and called `logdet(Symmetric(Λ))` directly (whose `Symmetric` wrapper a
+JLArray cannot enter). The constant now comes from the core's `_log2π(typeof(logdet))`, so a
+Float32 precision gives a Float32 entropy; the symmetry check is the core's
+`_nearly_symmetric` convention for Gaussian precisions (LP-019: rounding-level asymmetry is
+accepted and its symmetric part used, gross asymmetry refused); and the log determinant goes
+through the core's device-safe `_symmetric_logdet(_symmetric_part(Λ))`, which on a device
+takes the core's device Cholesky. For exactly symmetric CPU input the value is bit-for-bit
+what it was: the symmetric part of a symmetric matrix is the matrix itself. Reference:
+identity precision, dimension 2, gives `1 + log(2π)`, in Float32 and on a JLArray
+(`test/lp114.jl`).
+
+**ADV-L1-randn — the entropy estimator drew in Float64 regardless of the source.**
+`estimate_pushforward_entropy` drew `randn(rng, n)` untyped, so a Float32 Gaussian handed
+Float64 samples to the caller's Jacobian callback. The draw type is now the primal of the
+source mean's element type (`stop_gradient` strips duals), so a Float32 source gives Float32
+draws and an AD-nested source still draws in its primal arithmetic.
+
+Evidence: `scratch/q44-evidence/ANSWER.md` (ADV-M5-*, ADV-L1-randn); both fixes are
+regression-tested in `test/lp114.jl`.

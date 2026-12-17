@@ -4,6 +4,9 @@ using ImplicitLayers: ImplicitLayers, SciMLIntegrator
 using SciMLBase: ODEProblem, solve, successful_retcode
 
 function ImplicitLayers._sciml_integrate(vf, u₀, t₀, t₁, itg::SciMLIntegrator)
+    # The same time helper the built-in integrators use: on a device the span takes
+    # the state's element type (IL-M1-sciml); on the host this keeps the given times.
+    t₀, t₁ = ImplicitLayers._flow_times(u₀, t₀, t₁)
     t₀ == t₁ && return copy(u₀)
     opts = itg.kwargs
     if haskey(opts, :dt)

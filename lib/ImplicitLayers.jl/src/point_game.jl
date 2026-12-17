@@ -51,7 +51,7 @@ function _lens_game_inputs(lens, π, y)
 end
 
 _anchor_cost(::LenticulumCore.TrivialBelief, u) = zero(eltype(u))
-_anchor_cost(π::LenticulumCore.DiracBelief, u) = u == _point(π) ? zero(eltype(u)) : Inf
+_anchor_cost(π::LenticulumCore.DiracBelief, u) = u == _point(π) ? zero(eltype(u)) : convert(eltype(u), Inf)
 function _anchor_cost(π::LenticulumCore.GaussianBelief, u)
     δ = u .- LenticulumCore.belief_mean(π)
     return dot(δ, π.Λ * δ) / 2
@@ -65,7 +65,7 @@ then add the prior's anchor cost on the unobserved channel. `inputs` is a Dirac 
 or a NamedTuple containing that observation on the polarity's observed channel.
 
 The anchor is zero for a trivial prior; zero at an exactly equal Dirac point and infinite
-elsewhere; or `½(u-μ)'Λ(u-μ)` for a proper Gaussian. The Gaussian cost is relative to its
+elsewhere (in the anchor's own element type); or `½(u-μ)'Λ(u-μ)` for a proper Gaussian. The Gaussian cost is relative to its
 mean (no log-normalization constant). Channel precisions do not soften a Dirac prior.
 Soft observations and other beliefs throw. Entropy uses the zero point-belief convention.
 
@@ -75,14 +75,16 @@ root/flow inversion into a posterior conditioned on the anchor. See `point_game.
 """
 function LenticulumCore.free_energy(lens::_PointGameLens, π, y, ps, st)
     inputs, src, dst = _lens_game_inputs(lens, π, y)
-    solved, st = LenticulumCore.invert(lens, π, inputs, ps, st)
+    solved, stnext = LenticulumCore.invert(lens, π, inputs, ps, st)
     f = lens.model.factor
     u = _point(solved)
     u === nothing && throw(ArgumentError("point lens inversion did not return a point"))
     names = map(LenticulumCore.channelname, LenticulumCore.channels(f))
     msgs = NamedTuple{names}(map(n -> n == dst ? solved : inputs[src], names))
-    fit, st = Mycelium.local_free_energy(f, msgs, ps, st)
-    return (fit + _anchor_cost(π, u), st)
+    # The residual energy is evaluated at the INCOMING state, the one the inversion
+    # solved against; the returned state is the inversion's, advanced once (IL-M3).
+    fit, _ = Mycelium.local_free_energy(f, msgs, ps, st)
+    return (fit + _anchor_cost(π, u), stnext)
 end
 
 function LenticulumCore.entropy(lens::_PointGameLens, π, y, ps, st)

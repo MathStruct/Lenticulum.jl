@@ -69,6 +69,11 @@ ArgumentError with its one-based point index; no silent pseudoinverse, rejected
 singular trial or automatic damping is used. Positive λ explicitly adds λΘΘᵀ.
 The cache uses O(n m²) memory and dense CPU arithmetic; this is for small tables.
 
+A uniform `Σ = cI` is materialised in the data's arithmetic type (promoted with
+`c`), so Float32 points and Float32 regularisation give Float32 cached metrics
+`(vᵢ, Bᵢ)`; an explicitly wider scaling still widens, as promotion does
+(AF-L1-sampson, `lp114.jl`). `λ` follows ordinary promotion against `Bᵢ`.
+
 ## Exact Hessian and Riemannian trust regions
 
 For a horizontal row displacement ξ, differentiate the cached per-point terms:

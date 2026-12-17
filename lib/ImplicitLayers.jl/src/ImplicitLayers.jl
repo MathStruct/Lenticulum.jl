@@ -89,10 +89,20 @@ _point(::LenticulumCore.TrivialBelief) = nothing
 _point(b::LenticulumCore.DiracBelief) = _vec(b.value)
 _point(::LenticulumCore.SampleBelief) = nothing   # a particle set has no single point
 _point(b) = hasproperty(b, :η) ? _canonical_mean(b) : nothing
-_canonical_mean(b) = try
-    LenticulumCore.belief_mean(b)
-catch
-    nothing
+# Only the failures that mean "this belief has no mean" fall back to `nothing`: an
+# improper belief's ArgumentError and a missing `belief_mean` method. Anything else
+# — an unrelated error inside a caller's `belief_mean` — propagates (IL-L1-catch).
+function _canonical_mean(b)
+    try
+        return LenticulumCore.belief_mean(b)
+    catch err
+        if err isa ArgumentError
+            return nothing
+        elseif err isa MethodError && err.f === LenticulumCore.belief_mean
+            return nothing
+        end
+        rethrow()
+    end
 end
 _vec(v::AbstractVector) = float.(v)
 _vec(v::Real) = [float(v)]

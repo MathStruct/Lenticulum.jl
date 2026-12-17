@@ -318,3 +318,29 @@ An initial full run exposed an Enzyme forward runtime-activity BLAS error when
 the loop was used as the general primal. Keeping the existing fold primal and
 using the loop only in ChainRules reverse preserves the previously tested native
 Enzyme/Mooncake paths; the existing 80-assertion flow testset is rerun unchanged.
+
+## Time spans and the inversion label (Q44, LP-114)
+
+A `tspan` must have exactly two real, finite, distinct endpoints; anything else —
+NaN or Inf endpoints, a three-element span, equal endpoints, complex or
+one-element spans — throws `ArgumentError` at construction (IL-M6). A reversed
+span keeps its documented meaning: `t₁ < t₀` integrates backwards.
+
+The default `(0.0, 1.0)` is not a Float64 pair in disguise. The factor records
+that the default was used, and at solve time the default times take the state's
+element type, so `Float16`/`Float32` states give `Float16`/`Float32` endpoints,
+states and logdets (IL-M1-cpu; the old stored Float64 pair widened every default
+flow). An explicitly given `tspan` is used as given: a wider explicit span, and
+explicitly wider times passed to `integrate`, still promote the computation
+through Julia's promotion. On device the existing `_flow_times` conversion in
+[[solve]] governs, as before; the SciML extensions now build their `ODEProblem`
+spans through the same helper (IL-M1-sciml).
+
+`assemble` decides the exactness label with `_empty_flow_state`, the recursive
+emptiness test: a nested all-empty Lux state — `st isa NamedTuple` with only
+empty leaves — is as stateless as a flat empty one and keeps `ExactInversion`
+for a symmetric fixed-step integrator on a matching grid (IL-M2). Nonempty state
+still conservatively forces `SolverInversion`.
+
+The solved-point lens game now evaluates the residual energy at the incoming
+state and returns the inversion's state; see [[point_game]] (IL-M3).

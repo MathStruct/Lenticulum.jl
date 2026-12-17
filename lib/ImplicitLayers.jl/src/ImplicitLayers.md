@@ -96,3 +96,11 @@ both DEQ polarities with three primal solvers and opt-in KrylovIFT, and Euler/RK
 flows/gradients. Default DEQ guesses follow the observed precision. Device DenseIFT requires backend LU,
 which JLArrays lacks. Hardware GPUs, SciML device sensitivities, device second order
 and Enzyme/Mooncake device rules are untested/unsupported; see [[solve]] and [[flow]].
+
+## Belief-point helper (Q44, LP-114)
+
+`_point` reads a point out of an incoming message: Dirac values directly, and for a belief
+with an `η` property it falls back to the canonical mean. The fallback catches only the two
+failures that mean "this belief has no mean" — an improper belief's `ArgumentError` and a
+missing `belief_mean` method — and rethrows everything else, so an unrelated error inside a
+caller's `belief_mean` method propagates instead of silently becoming `nothing` (IL-L1-catch).

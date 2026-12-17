@@ -30,7 +30,13 @@ end
 
 # Cache polynomial evaluations and data-space pushed covariances, independent of Θ.
 function _sampson_data(tab,X,Σ,λ)
-    cov = _polynomial_covariance(Σ,size(X,1))
+    N = size(X,1)
+    # A uniform Σ materialises in the data's arithmetic (AF-L1-sampson): Float32
+    # points give Float32 metrics. The scaling promotes, so an explicitly wider
+    # Σ.λ still widens; the identity `I` (Int) does not.
+    cov = Σ isa LinearAlgebra.UniformScaling ?
+        _polynomial_covariance(Matrix{promote_type(float(eltype(X)),typeof(Σ.λ))}(Σ,N,N), N) :
+        _polynomial_covariance(Σ,N)
     return map(axes(X,2)) do i
         x = float.(X[:,i])
         v,D = veronese(tab,x),veronese_jacobian(tab,x)

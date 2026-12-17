@@ -185,3 +185,35 @@ entropy, not implemented statistical-game entropy or free energy.
 Branch masses use the public `Mycelium.combine_with_overlap(site, πprior)`
 contract for Gaussian priors. Trivial priors contribute zero log-overlap;
 this extension still requires a proper Gaussian or trivial target prior.
+
+## LP-114 findings (Q44 review, 2026-12-15)
+
+**AF-M5-conditioning.** A regular real root whose site precision fails the core's
+properness check (`LenticulumCore.isproper`) cannot supply a normalised mixture
+component; it is now reported and weighted exactly as a singular root
+(`singular = true`, `site = nothing`, zero weight). Before, an ill-conditioned
+branch (the review's input has cond(J) ≈ 5e7 with an affine root exactly `[1,1]`)
+entered the likelihood and posterior with a numerically rank-definite precision,
+and `belief_mean` of the component threw only at readout. If every branch fails,
+the previous "no regular real root" behaviour applies: `factor_message` throws and
+`polynomial_branches` returns empty weights and `nothing` mixtures. No
+condition-number threshold was added; the decision is the core's own properness
+check on the site precision.
+
+**AF-M5-device.** Device coefficients, inputs and priors make one host round trip
+(`Adapt.adapt(Array, ...)`) before the symbolic construction and solve. The
+returned beliefs (site, component, likelihood, posterior, weights) and the root
+records' `root` and `A` arrays come back on the input's device; containers stay on
+the host, one transfer per array leaf. Before, the symbolic construction
+scalar-indexed device coefficients.
+
+**AF-M4-device / AF-M4-precision.** `branch_entropy_bounds` computes the label
+entropy as one broadcast and one reduction over elementwise `0 log 0 = 0` terms
+(no scalar indexing on device weights), takes the Gaussian log-determinant through
+the core's device-safe symmetric route, and types the Gaussian entropy constant
+`log(2π)` in the precision's element type via `LenticulumCore._log2π`. Two
+identical standard-normal Float32 components now give Float32 bounds; before, the
+constant was Float64 and widened them. The per-component entropies are moved onto
+the weights' device before the weighted sum. Float64 values are bit-unchanged.
+
+The tests for all three are in `../test/lp114.jl`.

@@ -75,7 +75,9 @@ function logratio(f::RatioFactor, x, ps, st)
 end
 
 _scalar(v::Real) = float(v)
-_scalar(v::AbstractArray) = (length(v) == 1 ? float(only(v)) :
+# A one-element array is read through the core's device-safe single-entry helper, so a
+# device logit costs no scalar indexing (Q44, ADV-M6).
+_scalar(v::AbstractArray) = (length(v) == 1 ? float(LenticulumCore._only_entry(v)) :
     throw(DimensionMismatch("a RatioFactor's net must return one logit; got $(size(v))")))
 
 """
@@ -128,12 +130,15 @@ end
 
 function _particle_logits(f, b, ps, st)
     scores = accumulate(_points(b); init = (nothing, st)) do (_, state), point
-        logratio(f, point, ps, state)
+        logratio(f, _vec(point), ps, state)   # each sample normalised as the Dirac route
     end
     return [first(score) for score in scores], last(last(scores))
 end
 
 function _normalise_logweights(logw::AbstractVector)
+    all(w -> !isnan(w) && w != Inf, logw) || throw(ArgumentError(
+        "the log weights are invalid (NaN or +Inf): importance log weights must be \
+         finite, or -Inf for zero posterior mass"))
     m = maximum(logw)
     isfinite(m) || throw(ArgumentError(
         "all importance weights underflowed to zero; the ratio estimator and the particle \
@@ -160,7 +165,7 @@ function effective_sample_size(b::LenticulumCore.SampleBelief)
     b.weights === nothing && return float(length(_points(b)))
     w = float.(b.weights)
     m = maximum(w)
-    m > 0 || return 0.0
+    m > 0 || return zero(m)                 # the degenerate fallback keeps the weights' type
     w = w ./ m
     s = sum(w)
     w = w ./ s
@@ -289,10 +294,23 @@ end
 
 # Point priors retain the zero-entropy convention. For particles the local energy
 # expectation exists, but a Definition 20 entropy needs an explicit reference measure.
+# The factor is unary: y names an observation on a channel it does not have, and a supplied
+# one is refused rather than silently ignored (Q44, ADV-L1-point-y).
+function _unary_y(f::RatioFactor, y)
+    (y === nothing || y isa LenticulumCore.TrivialBelief) || throw(ArgumentError(
+        "a RatioFactor is unary on :$(f.channel); an observation y has no contribution to \
+         its game (pass nothing or TrivialBelief); got $(typeof(y))"))
+    return y
+end
+
 function LenticulumCore.free_energy(f::RatioFactor, π::LenticulumCore.DiracBelief, y, ps, st)
+    _unary_y(f, y)
     return Mycelium.local_free_energy(f, NamedTuple{(f.channel,)}((π,)), ps, st)
 end
-LenticulumCore.entropy(::RatioFactor, π::LenticulumCore.DiracBelief, y, ps, st) = (0.0, st)
+function LenticulumCore.entropy(f::RatioFactor, π::LenticulumCore.DiracBelief, y, ps, st)
+    _unary_y(f, y)
+    return (0.0, st)
+end
 for op in (:free_energy, :entropy)
     @eval LenticulumCore.$op(::RatioFactor, π, y, ps, st) = throw(ArgumentError(
         "RatioFactor game quantities require a Dirac prior; particle entropy needs an explicit reference measure (LP-006)"))

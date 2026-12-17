@@ -1,5 +1,5 @@
 module AlgebraicFactorsHomotopyContinuationExt
-using AlgebraicFactors: AlgebraicFactors, HomotopyBranches, PolynomialFactor, veronese_jacobian
+using AlgebraicFactors: AlgebraicFactors, HomotopyBranches, PolynomialFactor, veronese_jacobian, Adapt
 using HomotopyContinuation: HomotopyContinuation
 using LenticulumCore: LenticulumCore, GaussianBelief, MixtureBelief, TrivialBelief, isproper, mixture_weights
 using Mycelium: Mycelium
@@ -9,6 +9,20 @@ const HC = HomotopyContinuation
 
 function AF._polynomial_branches(method::HomotopyBranches, f::PolynomialFactor,
                                  target::Symbol, inputs, prior, ps)
+    # Device coefficients make one host round trip for the symbolic construction and
+    # solve; the returned beliefs and root records come back on the input's device
+    # (AF-M5-device). Adapt takes the array family's wrapper type, as the core's
+    # device checks compare it.
+    # The factor's own covariance counts too: a device-adapted factor is staged with the
+    # rest (Q44 review, C1).
+    device = LenticulumCore._first_device((ps, inputs, prior, f.Σ))
+    if device !== nothing
+        f = Adapt.adapt(Array, f)
+        ps = Adapt.adapt(Array, ps)
+        inputs = Adapt.adapt(Array, inputs)
+        prior = Adapt.adapt(Array, prior)
+    end
+    to = device === nothing ? nothing : Base.typename(typeof(device)).wrapper
     target in keys(f.dims) || throw(ArgumentError("unknown target :$target"))
     q = f.dims[target]
     f.k == q || throw(ArgumentError("homotopy requires square k=q; use §3's single-branch site (branches=:single) otherwise"))
@@ -83,12 +97,20 @@ function AF._polynomial_branches(method::HomotopyBranches, f::PolynomialFactor,
         index = 0
         if realroot && !singular
             site,_ = AF._polynomial_site(f,target,inputs,x,ps)
-            component = Mycelium.combine(πprior,site)
-            push!(sites,site);push!(components,component)
-            push!(logmass,-first(logabsdet(Ju)))
-            overlap = πprior isa TrivialBelief ? 0.0 : last(Mycelium.combine_with_overlap(site,πprior))
-            push!(logpost,last(logmass)+overlap)
-            index=length(sites)
+            if LenticulumCore.isproper(site)
+                component = Mycelium.combine(πprior,site)
+                push!(sites,site);push!(components,component)
+                push!(logmass,-first(logabsdet(Ju)))
+                overlap = πprior isa TrivialBelief ? 0.0 : last(Mycelium.combine_with_overlap(site,πprior))
+                push!(logpost,last(logmass)+overlap)
+                index=length(sites)
+            else
+                # An ill-conditioned branch has no usable Gaussian precision, so it
+                # cannot become a normalised mixture component; treat it exactly as a
+                # singular branch is treated (AF-M5-conditioning): reported, never weighted.
+                singular = true
+                site = nothing
+            end
         end
         push!(roots,(root=root,real=realroot,singular=singular,at_infinity=false,failed=false,
                      certified=certified,detJu=detJu,A=A,site=site,component=component,index=index))
@@ -102,7 +124,20 @@ function AF._polynomial_branches(method::HomotopyBranches, f::PolynomialFactor,
         weights=mixture_weights(posterior)
     end
     roots = [merge(r,(weight=r.index==0 ? 0.0 : weights[r.index],)) for r in roots]
-    return (;roots,paths,weights,components,likelihood,posterior)
+    data = (;roots,paths,weights,components,likelihood,posterior)
+    device === nothing && return data
+    # One transfer back per array leaf; containers stay on the host (AF-M5-device).
+    data = merge(data, (
+        roots = [merge(r, (root = Adapt.adapt(to, r.root),
+                           A = r.A === nothing ? nothing : Adapt.adapt(to, r.A),
+                           site = Adapt.adapt(to, r.site),
+                           component = Adapt.adapt(to, r.component))) for r in roots],
+        paths = [merge(q, (root = Adapt.adapt(to, q.root),)) for q in paths],   # C10
+        weights = Adapt.adapt(to, weights),
+        components = map(c -> Adapt.adapt(to, c), components),
+        likelihood = Adapt.adapt(to, likelihood),
+        posterior = Adapt.adapt(to, posterior)))
+    return data
 end
 
 function AF._homotopy_message(method::HomotopyBranches,f::PolynomialFactor,target,inputs,prior,ps,st)

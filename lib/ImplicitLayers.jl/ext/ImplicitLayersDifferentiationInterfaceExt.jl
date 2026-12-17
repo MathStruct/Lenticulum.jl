@@ -64,7 +64,13 @@ struct ResidualOperator{T,F}
     product::F
 end
 Base.size(A::ResidualOperator) = (A.n, A.n)
-Base.size(A::ResidualOperator, k::Integer) = k <= 2 ? A.n : 1
+# Dimension zero and negatives are refused with a BoundsError, as a Matrix does
+# (IL-L1-size); dimensions beyond two keep the value-1 convention.
+function Base.size(A::ResidualOperator, k::Integer)
+    1 <= k <= 2 && return A.n
+    k > 0 && return 1
+    throw(BoundsError(size(A), k))
+end
 Base.eltype(::ResidualOperator{T}) where {T} = T
 LinearAlgebra.mul!(y, A::ResidualOperator, x) = copyto!(y, A.product(x))
 struct KrylovSystem{A,K,M,N}
@@ -126,10 +132,20 @@ function IL._ift_prepare(k::IL.KrylovIFT, ad, f, u, z, like, offs, st, transpose
 end
 function _preconditioner_action(M, b, ldiv)
     (M === nothing || M === I) && return nothing
+    # A preconditioner given as a plain AbstractMatrix is factorised once at entry:
+    # `ldiv!` needs a factorization, not the raw matrix (IL-M5-preconditioner).
+    op = M
+    if ldiv && M isa AbstractMatrix
+        F = LinearAlgebra.factorize(M)
+        op = F isa Number ? Diagonal([F]) : F   # a 1×1 factorization is a scalar
+    end
+    # The buffer has the system's type: the Krylov workspace runs in the right-hand side's
+    # arithmetic and refuses a wider action (Q44 review, G1), so a wider preconditioner is
+    # applied in that arithmetic.
     buffer = similar(b)
     apply! = ldiv ? LinearAlgebra.ldiv! : LinearAlgebra.mul!
     return function (v)
-        apply!(buffer, M, v)
+        apply!(buffer, op, v)
         return buffer
     end
 end
@@ -144,6 +160,13 @@ function _refine_broyden(apply, x, b, report, alg, tol, left, right)
         r = b .- apply(x)
         dx, correction = adjoint_solve(apply, r, GMRES(restart=alg.restart, maxiters=remaining);
             tol, left, right)
+        if !all(isfinite, dx)
+            # A nonfinite correction is rejected before it touches the accepted
+            # iterate: the finite x is retained with its own residual, and the
+            # report says nonfinite (IL-M5-nonfinite).
+            return x, _report(:nonfinite, report.iterations + correction.iterations,
+                _primal_norm(r), report.nfe + correction.nfe + 1)
+        end
         x .+= dx
         residual = _primal_norm(b .- apply(x))
         status = _status(residual, scale, tol)

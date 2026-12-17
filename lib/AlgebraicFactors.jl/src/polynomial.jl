@@ -13,8 +13,10 @@ raw residual; pack them before scalarising.
 
 One polarity per target channel supplies a single-branch Gaussian likelihood site.
 Observed beliefs must be Dirac or proper Gaussian; the target expansion point is
-its proper Gaussian/Dirac cavity mean, or zero without a cavity. `iterations ≥ 1`
-relinearises at the current posterior mode (frozen-metric Gauss–Newton). The
+its proper Gaussian/Dirac cavity mean, or zero without a cavity. An informative
+improper Gaussian cavity has no mean and throws, naming the target prior.
+`iterations ≥ 1` relinearises at the current posterior mode (frozen-metric Gauss–Newton);
+a Dirac cavity cannot move, so it returns the first site at once. The
 returned site excludes the prior; `invert` pools it with the prior once.
 Singular target precision is retained; singular residual covariance throws.
 Set `branches=HomotopyBranches()` and load HomotopyContinuation for all isolated
@@ -152,14 +154,17 @@ function _polynomial_vector(v, n)
     return float.(x)
 end
 
-function _polynomial_moments(b, n)
+function _polynomial_moments(b, n, device = nothing)
     if b isa LenticulumCore.DiracBelief
-        x = _polynomial_vector(b.value, n)
+        # the scalar point and its zero covariance are built on the coefficient
+        # array's device (AF-M1): a host scalar observation meets device coefficients.
+        x = _on_device(device, _polynomial_vector(b.value, n))
         return x, LenticulumCore._zeros_like(x, eltype(x), n, n)
     elseif b isa LenticulumCore.GaussianBelief
         length(b.η) == n || throw(DimensionMismatch("Gaussian channel needs $n coordinates"))
         LenticulumCore.isproper(b) || throw(ArgumentError("observed Gaussian must be proper"))
-        return _polynomial_vector(LenticulumCore.belief_mean(b),n), LenticulumCore.belief_cov(b)
+        return _on_device(device, _polynomial_vector(LenticulumCore.belief_mean(b), n)),
+               _on_device(device, LenticulumCore.belief_cov(b))
     end
     throw(ArgumentError("observed channels require DiracBelief or proper GaussianBelief"))
 end
@@ -178,14 +183,20 @@ function _polynomial_linearisation(f, target, inputs, x0, ps)
         end
     end
     blocks = NamedTuple{names}(ranges)
+    device = _device_leaf(ps.Θ)
     parts = map(names) do n
-        n === target ? (x0, LenticulumCore._zeros_like(x0, eltype(x0), length(x0), length(x0))) :
-            _polynomial_moments(get(inputs,n,nothing),f.dims[n])
+        if n === target
+            x0 = _on_device(device, x0)
+            (x0, LenticulumCore._zeros_like(x0, eltype(x0), length(x0), length(x0)))
+        else
+            _polynomial_moments(get(inputs,n,nothing),f.dims[n],device)
+        end
     end
     z = reduce(vcat,first.(parts))
     r = ps.Θ*veronese(f.table,z)
     J = ps.Θ*veronese_jacobian(f.table,z)
-    A = f.Σ === nothing ? J*J' : J*LenticulumCore._at_eltype(eltype(J), f.Σ)*J'
+    # A host Σ meets device coefficients on their device (Q44 review, G3).
+    A = f.Σ === nothing ? J*J' : J*LenticulumCore._at_eltype(eltype(J), _on_device(device, f.Σ))*J'
     for (n,(_,C)) in zip(names,parts)
         n === target && continue
         Jo = J[:,blocks[n]]
@@ -220,12 +231,20 @@ function _polynomial_message(f, target, polarity, inputs, prior, ps, st)
     π = prior === nothing ? LenticulumCore.TrivialBelief() : prior
     if π isa LenticulumCore.GaussianBelief
         length(π.η) == q || throw(DimensionMismatch("target prior needs $q coordinates"))
+        # An informative improper cavity has no mean, so it cannot supply an
+        # expansion point; an uninformative one still expands at zero (AF-M7-improper).
+        LenticulumCore.isuninformative(π) || LenticulumCore.isproper(π) ||
+            throw(ArgumentError("the target prior is an improper Gaussian: it cannot supply an expansion point"))
     end
     T = LenticulumCore._compute_eltype(float(eltype(ps.Θ)), ps, inputs, π)
+    device = _device_leaf(ps.Θ)
     x0 = π isa LenticulumCore.TrivialBelief ||
          (π isa LenticulumCore.GaussianBelief && LenticulumCore.isuninformative(π)) ?
-         LenticulumCore._zeros_like(ps.Θ, T, q) : first(_polynomial_moments(π,q))
+         LenticulumCore._zeros_like(ps.Θ, T, q) : first(_polynomial_moments(π,q,device))
     msg, numerical_rank = _polynomial_site(f,target,inputs,x0,ps)
+    # A Dirac cavity pools to itself, so relinearisation repeats the same point
+    # (AF-M7-dirac): return the first site at once.
+    π isa LenticulumCore.DiracBelief && return msg, st
     for _ in 2:f.iterations
         # No mode exists on a flat fibre without a proper cavity. Keep the site,
         # including rank-zero sites, rather than choosing a pseudoinverse mode.
@@ -247,7 +266,8 @@ Single-branch extrinsic Gaussian site at the final expansion point `x0`:
 The Sampson metric is frozen per iteration; refreshing it is an approximation,
 not differentiation of the full varying-metric Sampson objective. Rank-deficient
 `J_u` gives an improper site, including zero precision at rank zero. Without a
-proper posterior no further relinearisation is attempted. No damping or
+proper posterior no further relinearisation is attempted; a Dirac cavity, which
+pools to itself, returns the first site at once. No damping or
 backtracking is automatic, and iterations have no general descent guarantee.
 The target input is ignored; the cavity affects expansion but is excluded from
 the returned canonical parameters. `invert` combines it exactly once.
@@ -305,7 +325,7 @@ function _polynomial_affine(f, ps; basis = _polynomial_basis(f, ps.Θ), check::B
     Jout = J[:, N-q+1:N]
     ld, sign = _host_spectral(LinearAlgebra.logabsdet, Jout)
     sign != 0 && isfinite(ld) || throw(ArgumentError("normalised degree-one game needs a nonsingular last-channel coefficient block"))
-    Q = f.Σ === nothing ? J*J' : J*LenticulumCore._at_eltype(eltype(J), f.Σ)*J'
+    Q = f.Σ === nothing ? J*J' : J*LenticulumCore._at_eltype(eltype(J), _on_device(_device_leaf(ps.Θ), f.Σ))*J'
     Q += eltype(Q)(f.λ)*(ps.Θ*ps.Θ')
     if check
         ev = _eigvals(LinearAlgebra.Symmetric(LenticulumCore.stop_gradient(Q)))

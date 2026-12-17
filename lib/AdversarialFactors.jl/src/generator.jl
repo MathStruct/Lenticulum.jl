@@ -17,7 +17,7 @@
 # ---------------------------------------------------------------------------
 
 """
-    NoiseSource(channel, dim; nsamples = 64, rng = Random.default_rng(), dist = randn)
+    NoiseSource(channel, dim; nsamples = 64, rng = Random.default_rng(), dist = _std_normal)
 
 The latent prior ``q(z)`` as an emitting factor: draws `nsamples` particles and hands them on
 as a [`LenticulumCore.SampleBelief`](@ref).
@@ -27,7 +27,18 @@ the variable because of [[Everything is a Factor]] — a variable is a wire and 
 of its own. Non-learnable, arity one, emitting only, exactly like `Mycelium.DataFactor`; the
 difference is that a `DataFactor` clamps a point and this scatters a cloud.
 
-`dist(rng, dim, n)` may be replaced to sample from something other than a standard normal.
+`dist(rng, dim, n)` may be replaced to sample from something other than a standard normal;
+the default `_std_normal` draws `n` independent `dim`-vectors from ``N(0,I)``. Only the
+default supplies an exact density: its unconditional entropy is `dim*(1+log(2π))/2` and its
+free energy the negative, and a custom `dist` has no entropy law, so the game quantities
+that need one throw.
+
+A stored explicit `rng` (any `AbstractRNG`, e.g. a seeded `Xoshiro`) belongs to the factor
+and is **serialised**: every draw is taken under the source's lock, so tasks drawing from
+the same source concurrently lose no draw and duplicate none, at the price of one stream
+whose interleaving order is the scheduler's. The default `Random.default_rng()` is
+task-local and takes no lock. Use a call-site or task-local RNG where independent
+reproducible per-task streams are wanted.
 """
 struct NoiseSource{R<:AbstractRNG,D} <: LenticulumCore.AbstractLenticulumFactor
     channel::Symbol
@@ -35,6 +46,7 @@ struct NoiseSource{R<:AbstractRNG,D} <: LenticulumCore.AbstractLenticulumFactor
     nsamples::Int
     rng::R
     dist::D
+    rng_lock::ReentrantLock
 end
 
 _std_normal(rng, d, n) = [randn(rng, d) for _ in 1:n]
@@ -43,7 +55,25 @@ function NoiseSource(channel::Symbol, dim::Int; nsamples::Int = 64,
                      rng::AbstractRNG = Random.default_rng(), dist = _std_normal)
     dim > 0 || throw(ArgumentError("dim must be positive; got $dim"))
     nsamples > 0 || throw(ArgumentError("nsamples must be positive; got $nsamples"))
-    return NoiseSource(channel, dim, nsamples, rng, dist)
+    return NoiseSource(channel, dim, nsamples, rng, dist, ReentrantLock())
+end
+
+# The lock guards the stored stream; it is not part of the source's value (LP-111's REDDiff
+# pattern). The stream compares by identity, as the default `==` did before the lock existed.
+const _NOISE_VALUE_FIELDS = (:channel, :dim, :nsamples, :dist)
+Base.:(==)(a::NoiseSource, b::NoiseSource) =
+    a.rng === b.rng && all(n -> getfield(a, n) == getfield(b, n), _NOISE_VALUE_FIELDS)
+Base.isequal(a::NoiseSource, b::NoiseSource) =
+    a.rng === b.rng && all(n -> isequal(getfield(a, n), getfield(b, n)), _NOISE_VALUE_FIELDS)
+Base.hash(a::NoiseSource, h::UInt) =
+    hash(objectid(a.rng), foldr((n, k) -> hash(getfield(a, n), k), _NOISE_VALUE_FIELDS;
+                                init = hash(NoiseSource, h)))
+
+# One draw from the configured stream. An explicit stored RNG is shared state: concurrent
+# tasks serialise on it. The task-local default needs no lock and takes none.
+function _draw(f::NoiseSource)
+    f.rng isa Random.TaskLocalRNG && return f.dist(f.rng, f.dim, f.nsamples)
+    return lock(() -> f.dist(f.rng, f.dim, f.nsamples), f.rng_lock)
 end
 
 LenticulumCore.channels(f::NoiseSource) = (LenticulumCore.Channel(f.channel, f.dim),)
@@ -71,11 +101,14 @@ function LenticulumCore.invert(
     π, inputs, ps, st,
 )
     f = lens.model.factor
-    return (LenticulumCore.SampleBelief(f.dist(f.rng, f.dim, f.nsamples)), st)
+    return (LenticulumCore.SampleBelief(_draw(f)), st)
 end
 
-Mycelium.factor_message(f::NoiseSource, ::Symbol, _, _, _, ps, st) =
-    (LenticulumCore.SampleBelief(f.dist(f.rng, f.dim, f.nsamples)), st)
+function Mycelium.factor_message(f::NoiseSource, target::Symbol, _, _, _, ps, st)
+    target === f.channel || throw(ArgumentError(
+        "channel :$target is not a channel of this NoiseSource (has :$(f.channel))"))
+    return (LenticulumCore.SampleBelief(_draw(f)), st)
+end
 
 # Keep the known unconditional entropy constant; point/particle contributions retain
 # their conditional forward-accounting convention.
@@ -89,16 +122,17 @@ end
 # =========================================================================== #
 
 """
-    GeneratorFactor(net, dims::NamedTuple; nsamples = 64, rng = Random.default_rng(),
-                    channels = (:z, :x), input = identity)
+    GeneratorFactor(net, dims::NamedTuple; channels = (:z, :x), input = identity)
 
 ``x = G_\\theta(z)`` — an **implicit generative model**: samples come out, densities do not.
 
 `net` is any `LuxCore.AbstractLuxLayer` mapping a latent to a sample. `dims` names the two
-channels and their dimensions. Parameters and state are the net's, untouched.
+channels and their dimensions. Parameters and state are the net's, untouched. The factor
+samples nothing itself: the particle count is whatever the incoming belief has, and the
+stream belongs to the [`NoiseSource`](@ref) that owns the prior cloud.
 
 ```julia
-g = GeneratorFactor(my_decoder, (z = 8, x = 2); nsamples = 512)
+g = GeneratorFactor(my_decoder, (z = 8, x = 2))
 ```
 
 !!! warning "Unidirectional, and honestly so"
@@ -115,13 +149,16 @@ g = GeneratorFactor(my_decoder, (z = 8, x = 2); nsamples = 512)
     The message is a [`LenticulumCore.SampleBelief`](@ref) — the first one anything in this project has ever
     produced. And `Mycelium.combine` throws on two of those, which is `messages.md` §1's
     recorded main gap. [`RatioFactor`](@ref) is the route around it.
+
+!!! warning "Deprecated keywords"
+    The `nsamples` and `rng` keywords of earlier versions were stored and never read, and
+    the fields are gone. Both are still accepted, with a deprecation warning, and `nsamples`
+    keeps its positive-value check; pass them to the [`NoiseSource`](@ref) instead.
 """
-struct GeneratorFactor{names,D<:Tuple,N,R<:AbstractRNG,F} <:
+struct GeneratorFactor{names,D<:Tuple,N,F} <:
        LenticulumCore.AbstractLenticulumFactor
     dims::NamedTuple{names,D}
     net::N
-    nsamples::Int
-    rng::R
     input::F
 end
 
@@ -139,7 +176,12 @@ function GeneratorFactor(
     all(d -> d isa Int && d > 0, values(dims)) ||
         throw(ArgumentError("channel dimensions must be positive Ints; got $dims"))
     nsamples > 0 || throw(ArgumentError("nsamples must be positive; got $nsamples"))
-    return GeneratorFactor(dims, net, nsamples, rng, input)
+    if nsamples != 64 || rng !== Random.default_rng()
+        Base.depwarn("GeneratorFactor's nsamples and rng keywords are deprecated and ignored: \
+                      the sample count and the stream belong to the NoiseSource. They will \
+                      be removed.", :GeneratorFactor)
+    end
+    return GeneratorFactor(dims, net, input)
 end
 
 latentchannel(f::GeneratorFactor{names}) where {names} = names[1]
@@ -209,13 +251,23 @@ is a bijection on particle indices. That is why importance weights survive a gen
 [`RatioFactor`](@ref) can be applied downstream of one.
 """
 function LenticulumCore.pushforward(f::GeneratorFactor, b::LenticulumCore.SampleBelief, ps, st)
-    pts = _points(b)
-    out = Vector{Any}(undef, length(pts))
-    for i in eachindex(pts)
-        y, st = generate(f, pts[i], ps, st)
-        out[i] = y
+    ys, st = _push_particles(f, _points(b), ps, st)
+    return (LenticulumCore.SampleBelief(collect(ys), b.weights), st)
+end
+
+# State-threaded particle map. The Lux state flows through the particles in order, as the
+# Dirac route's single pass does. A single `accumulate` scan (the same shape `_particle_logits`
+# in ratio.jl uses, which `test/lp113.jl` already differentiates under Zygote) mutates no
+# buffer — Zygote differentiates this path — infers its output element type, and wraps every
+# sample with `_vec` as the Dirac route does, so a scalar sample reaches a vector-only layer
+# as a one-coordinate vector (Q44, ADV-M4). A recursion over a tuple accumulator keeps the
+# types concrete too but compiles per particle count: it did not finish 4000 particles.
+function _push_particles(f, pts, ps, st)
+    pairs = accumulate(pts; init = (nothing, st)) do (_, state), point
+        generate(f, _vec(point), ps, state)
     end
-    return (LenticulumCore.SampleBelief([out[i] for i in eachindex(out)], b.weights), st)
+    ys = [y for (y, _) in pairs]
+    return ys, last(pairs)[2]
 end
 function LenticulumCore.pushforward(f::GeneratorFactor, b::LenticulumCore.DiracBelief, ps, st)
     y, st = generate(f, _vec(b.value), ps, st)

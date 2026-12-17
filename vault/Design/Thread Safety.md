@@ -41,7 +41,7 @@ there is no direct parallel test.
 | `OnlineKDE` | `lib/VariationalDiffusion.jl/src/kernel.jl` (`OnlineKDE`) | Owned | Updates and reads of centres, weights and counters are made by its owner. | Existing KDE tests and source inspection |
 | Optional Reactant `COMPILED` memo | `lib/VariationalDiffusion.jl/ext/VariationalDiffusionReactantExt.jl` (`COMPILED`) | Shared | Memo lock covers lookup and compilation. Invocation proceeds outside the lock with call-local arguments. | `lib/VariationalDiffusion.jl/test/reactant/thread_safety.jl` |
 | Generated channel/polarity helpers and value comparison | `lib/Mycelium.jl/src/cluster_batch.jl` (`_same_fields`); `lib/Lenticulum.jl/src/constraint.jl` (`_other_channels`) | Shared methods | Generation uses type information, with no mutable package-global state. | Source inspection |
-| AdversarialFactors stored RNGs | `lib/AdversarialFactors.jl/src/generator.jl` (`NoiseSource`, `GeneratorFactor`) | Task-local default, caller-owned explicit RNG | A stored explicit RNG can be shared accidentally. `NoiseSource` draws from it. `GeneratorFactor` retains it as configuration. | Inventory only |
+| AdversarialFactors `NoiseSource` RNG | `lib/AdversarialFactors.jl/src/generator.jl` (`NoiseSource`, `_draw`) | Configured RNG shared, task-local default | A stored explicit RNG is drawn under the source's lock, as RED-Diff's (Q44, ADV-M1); the lock is left out of `==`, `isequal` and `hash`. The task-local default takes no lock. `GeneratorFactor` stores no RNG (its `rng` keyword is deprecated). | AdversarialFactors `test/lp114.jl` (four tasks, one seeded `Xoshiro`: no lost or duplicated draw) |
 | AlgebraicFactors model tables and algebra scratch | `lib/AlgebraicFactors.jl/src/veronese.jl` (`ExponentTable`); `lib/AlgebraicFactors.jl/src/toric.jl` (`ToricFactor`); `lib/AlgebraicFactors.jl/src/polynomial.jl` (`PolynomialFactor`) | Read-only factor data and call-local scratch | Shared input arrays are read-only by convention. Package code has no global mutable memo. | Inventory only |
 
 ## Contract
@@ -58,7 +58,7 @@ sampling and coverage helpers in VariationalDiffusion, and explicit random draws
 calls can use the configuration's stream. A configured explicit RNG belongs exclusively to
 that configuration and its draws are serialized. The order of draws across tasks depends on
 scheduling. Use call-site RNGs when results must be tied to particular seeds. The other stored
-explicit RNGs located in the inventory are in AdversarialFactors. No module-level shared RNG
+explicit RNG located in the inventory, `NoiseSource`'s, is serialized the same way. No module-level shared RNG
 object was found.
 
 ## What Q10 can rely on

@@ -48,7 +48,9 @@ u0 = integrate((u,t) -> -5 .* u, u1, 1.0, 0.0, symmetric)
 ```
 
 Each call constructs an out-of-place `ODEProblem`, solves over `(t₀,t₁)` (reversal allowed),
-and returns only the final state. Positive `dt` is a magnitude; its sign follows the time
+and returns only the final state. The span is built through `_flow_times`, the same helper
+the built-in integrators use, so on a device it takes the state's element type (IL-M1-sciml);
+on the host the given times are kept. Positive `dt` is a magnitude; its sign follows the time
 direction. Storage is forced to `save_everystep=false`, `save_start=false`, `save_end=true`,
 empty `saveat`, full-state `save_idxs=nothing` and `dense=false`. Failed or early-terminated solves throw instead of returning
 an incomplete endpoint. Without the extension, both state and divergence solves give an
@@ -103,7 +105,10 @@ $$
 \log p(u_1)=\log p(u_0)-\underbrace{\int_{t_0}^{t_1}\operatorname{tr}\partial_u f\,dt}_{\Delta\log\det}.
 $$
 
-The built-in methods retain their existing trapezoidal divergence quadrature. For SciML,
+The built-in methods retain their existing trapezoidal divergence quadrature. Each step's
+endpoint is computed once — `t₀ + k·dt` — and shared by the state update and the quadrature
+point, so the two no longer see differently rounded times (IL-L1-flow-time; the difference is
+last-bit and observable only through amplified time-dependent fields). For SciML,
 `[u; logdet]` is integrated as an augmented state with RHS `[vf(u,t); divergence(vf,u,t)]`.
 Both directions are checked against $u_1=e^{A(t_1-t_0)}u_0$ and
 $\Delta\log\det=\operatorname{tr}(A)(t_1-t_0)$. This is a continuous-flow correction, not the
@@ -227,8 +232,9 @@ disabled, both precisions and integration directions. For a linear field they co
 with the exact *discrete* polynomial map raised to the number of steps, and compare
 input and parameter gradients with that map. These tests exercise both Lux state
 policies, with empty state and functional state updates compared with CPU. Device times/step coefficients use the state element type,
-so a Float64 default tspan cannot widen Float32 stages. CPU times/arithmetic are
-unchanged. This batch adds no SciML device, divergence/logdet or hardware GPU coverage.
+so a Float64 default tspan cannot widen Float32 stages. Since Q44 the CPU default tspan
+takes the state's element type as well (see [[neuralode]]); explicitly given wider times
+keep Julia's promotion on the host. This batch adds no SciML device, divergence/logdet or hardware GPU coverage.
 
 
 ## LP-002 batch C: what “AD through divergence” means (2026-10-28)

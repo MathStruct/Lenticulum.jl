@@ -25,6 +25,14 @@ Opt-in `:fixed` holds incoming state constant during a solve, then advances it
 once by evaluating dynamics at the final endpoint/time. State is not a learnable
 coordinate; functional updates are required. Fixed-state logdet is unsupported.
 
+`tspan` must have exactly two real, finite, distinct endpoints; anything else
+throws `ArgumentError` (a reversed span `t₁ < t₀` is allowed and integrates
+backwards). The default `(0.0, 1.0)` is not a Float64 pair in disguise: at solve
+time the default times take the state's element type, so a `Float16`/`Float32`
+state gives `Float16`/`Float32` endpoints and logdet. An explicitly given `tspan`
+is used as given, so a wider explicit span still promotes the computation through
+Julia's promotion, as do explicitly wider times passed to `integrate`.
+
 `dynamics` is any `LuxCore.AbstractLuxLayer` computing ``f_\\theta(z,t)`` — the same object
 you would hand to `DiffEqFlux.NeuralODE`. Parameters and state are its own.
 
@@ -48,6 +56,7 @@ struct NeuralODEFactor{names,D,I<:AbstractIntegrator,T,F} <:
     dynamics::D
     integrator::I
     tspan::T
+    default_tspan::Bool
     input::F
     channelnames::NamedTuple{names}
     state_policy::Symbol
@@ -62,7 +71,7 @@ default_dynamics_input(z, t) = (z, t)
 
 function NeuralODEFactor(
     dynamics, dim::Int;
-    tspan = (0.0, 1.0),
+    tspan = nothing,
     integrator::AbstractIntegrator = RK4Integrator(),
     channels::Tuple{Symbol,Symbol} = (:z0, :z1),
     input = default_dynamics_input,
@@ -70,13 +79,35 @@ function NeuralODEFactor(
 )
     state_policy in (:threaded, :fixed) || throw(ArgumentError("state_policy must be :threaded or :fixed"))
     dim > 0 || throw(ArgumentError("dim must be positive; got $dim"))
-    tspan[1] == tspan[2] &&
-        throw(ArgumentError("tspan must have distinct endpoints; got $tspan"))
+    isdefault = tspan === nothing
+    ts = isdefault ? (0.0, 1.0) : _validated_tspan(tspan)
     channels[1] === channels[2] && throw(ArgumentError(
         "start and end channels must differ; got :$(channels[1]) for both"))
     names = NamedTuple{channels}((channels[1], channels[2]))
-    return NeuralODEFactor(dim, dynamics, integrator, (float(tspan[1]), float(tspan[2])),
-                           input, names, state_policy)
+    return NeuralODEFactor(dim, dynamics, integrator, ts, isdefault, input, names, state_policy)
+end
+
+# A time span must have exactly two real, finite, distinct endpoints (IL-M6).
+function _validated_tspan(tspan)
+    length(tspan) == 2 || throw(ArgumentError(
+        "tspan must have exactly two endpoints; got $tspan"))
+    all(t -> t isa Real && isfinite(t), tspan) || throw(ArgumentError(
+        "tspan endpoints must be real and finite; got $tspan"))
+    ts = (float(tspan[1]), float(tspan[2]))
+    # distinct after the conversion: (2^53, 2^53 + 1) round to one Float64 (Q44 review, C5)
+    ts[1] == ts[2] && throw(ArgumentError(
+        "tspan must have distinct endpoints; got $tspan"))
+    return ts
+end
+
+# The default times take the state's element type (IL-M1-cpu); an explicitly given
+# tspan is used as given, so a wider explicit span still promotes.
+function _factor_times(f::NeuralODEFactor, u)
+    f.default_tspan || return (f.tspan[1], f.tspan[2])
+    # The primal float type: the times carry no derivative (a Dual time meets the stiff
+    # solvers' own Dual tags) and an integer state still gets float times (Q44 review, C2/G8).
+    T = float(typeof(real(LenticulumCore.stop_gradient(zero(eltype(u))))))
+    return (convert(T, f.tspan[1]), convert(T, f.tspan[2]))
 end
 
 startchannel(f::NeuralODEFactor{names}) where {names} = names[1]
@@ -150,10 +181,12 @@ Integrate ``t_0 \\to t_1`` and ``t_1 \\to t_0`` respectively. Same integrator, e
 swapped — that is the entire implementation of the reverse direction.
 """
 function flow_forward(f::NeuralODEFactor, z₀, ps, st)
-    return _flow(f, z₀, ps, st, f.tspan[1], f.tspan[2], f.integrator)
+    t0, t1 = _factor_times(f, z₀)
+    return _flow(f, z₀, ps, st, t0, t1, f.integrator)
 end
 function flow_reverse(f::NeuralODEFactor, z₁, ps, st)
-    return _flow(f, z₁, ps, st, f.tspan[2], f.tspan[1], f.integrator)
+    t0, t1 = _factor_times(f, z₁)
+    return _flow(f, z₁, ps, st, t1, t0, f.integrator)
 end
 function _flow(f, u, ps, st, t0, t1, itg::Union{EulerIntegrator,RK4Integrator})
     f.state_policy === :fixed && return _fixed_flow(f, u, ps, st, t0, t1, itg)
@@ -248,7 +281,8 @@ function flow_logdet(f::NeuralODEFactor, z₀, ps, st)
     f.state_policy === :fixed && throw(ArgumentError("flow_logdet does not support state_policy=:fixed"))
     stref = Ref(st)
     vf = _LogdetField(f, ps, stref)
-    z₁, Δ = integrate_with_divergence(vf, z₀, f.tspan[1], f.tspan[2], f.integrator)
+    t0, t1 = _factor_times(f, z₀)
+    z₁, Δ = integrate_with_divergence(vf, z₀, t0, t1, f.integrator)
     return (z₁, Δ, stref[])
 end
 
@@ -292,7 +326,9 @@ since state updates can change the dynamics. See
 """
 function LenticulumCore.assemble(f::NeuralODEFactor, p::LenticulumCore.Polarity, ps, st)
     # Conservatively avoid promising an inverse when threaded Lux state may change the RHS.
-    kind = st isa NamedTuple && isempty(st) ? inversion_kind(f.integrator, f.tspan...) :
+    # The emptiness test is recursive: a nested all-empty state is as stateless as a flat
+    # empty one (IL-M2).
+    kind = _empty_flow_state(st) ? inversion_kind(f.integrator, f.tspan...) :
            LenticulumCore.SolverInversion(f.integrator)
     return (LenticulumCore.BayesianLens(NeuralODEModel(f, p), kind), st)
 end

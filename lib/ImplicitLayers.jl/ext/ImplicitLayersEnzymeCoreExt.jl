@@ -1,3 +1,14 @@
+"""
+Native EnzymeCore (`EnzymeRules`) rules for `ImplicitLayers._implicit_state`.
+
+**First order only.** The rules differentiate the DEQ solved state once, with
+Enzyme forward (any width) and reverse; the inner IFT linearisation is
+`AutoForwardDiff()` in dense mode, so a ForwardDiff `Dual` element type in an
+active argument (`u` or `z0`) means AD is being nested through the solve, which
+these rules do not support: it is refused with the message the dedicated HVP
+adjoint uses. For second order use `deq_hvp(...; ad=AutoForwardDiff())`; arbitrary
+backend nestings are unsupported (IL-L1-enzyme).
+"""
 module ImplicitLayersEnzymeCoreExt
 using ImplicitLayers: ImplicitLayers as IL
 using DifferentiationInterface: DifferentiationInterface as DI
@@ -9,6 +20,15 @@ IL._implicit_backend(::DI.ADTypes.AutoEnzyme) = DI.ADTypes.AutoForwardDiff()
 
 ER.inactive(::typeof(IL._solve_metadata), args...) = true
 ER.inactive(::typeof(IL._public_report), args...) = true
+
+# Reject AD nesting where an argument's element type shows it: a ForwardDiff Dual.
+function _reject_nested_duals(u, z0)
+    for a in (u, z0)
+        a isa AbstractArray && eltype(a) <: ForwardDiff.Dual && throw(ArgumentError(
+            "deq_hvp requires real floating-point primal vectors; AD nesting is unsupported"))
+    end
+    return nothing
+end
 
 _reverse_backend(::IL.DenseIFT) = DI.ADTypes.AutoForwardDiff()
 _reverse_backend(::IL.KrylovIFT) = DI.ADTypes.AutoEnzyme(;
@@ -22,6 +42,7 @@ function ER.forward(config::ER.FwdConfig, ::EC.Const{typeof(IL._implicit_state)}
                     ::Type{<:EC.Annotation}, ad::EC.Const, f::EC.Const,
                     u::EC.Annotation, like::EC.Const, offs::EC.Const, st::EC.Const,
                     z0::EC.Annotation)
+    _reject_nested_duals(u.val, z0.val)
     out = IL._implicit_state(ad.val, f.val, u.val, like.val, offs.val, st.val, z0.val)
     ER.needs_shadow(config) || return ER.needs_primal(config) ? out : nothing
     inner = DI.ADTypes.AutoForwardDiff()
@@ -42,6 +63,7 @@ function ER.augmented_primal(config::ER.RevConfig, ::EC.Const{typeof(IL._implici
                              ::Type{<:EC.Annotation}, ad::EC.Const, f::EC.Const,
                              u::EC.Annotation, like::EC.Const, offs::EC.Const, st::EC.Const,
                              z0::EC.Annotation)
+    _reject_nested_duals(u.val, z0.val)
     out = IL._implicit_state(ad.val, f.val, u.val, like.val, offs.val, st.val, z0.val)
     inner = _reverse_backend(f.val.ift)
     primal, z = copy(u.val), copy(out[1])

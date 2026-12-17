@@ -78,8 +78,8 @@ exists, but does not select an inverse belief.
 
 - Two Diracs give a Dirac.
 - Two sample beliefs describe a **joint empirical belief**: particles are paired by
-  index, with equal positive counts and matching normalised weights (`rtol=1e-12`,
-  `atol=0`). This is not the independent product of the clouds. The first cloud's
+  index, with equal positive counts and matching normalised weights (`rtol=max(1e-12, 64eps(T))`,
+  `atol=0`, where `T` is the promoted weight element type). This is not the independent product of the clouds. The first cloud's
   raw weights survive unchanged; uniformly weighted and unweighted clouds can match.
   Matrix samples are columns; vector samples are vectors of vectors. A Dirac may
   accompany a cloud on either side, preserving that cloud's weights. Empty clouds,
@@ -188,3 +188,29 @@ retains the Float64 zero when no number supplies a type.
 
 The bivector, Jacobian and moment covariance use vector and matrix gathers on numeric inputs.
 Pair indices remain host metadata. The message checks rank through the core spectral helper.
+
+## LP-114 findings (Q44 review, 2026-12-15)
+
+**AF-L1-plucker-device.** The one-entry non-BLAS covariance branch of `pushforward`
+extracts its single entry with the core's device-safe `_entry` gather (as the
+r=2 entropy already did), so a 1×1 Float16 covariance on a device array no longer
+scalar-indexes. Test: a Float16 Dirac/Gaussian pair on JLArray yields the
+`Float16(1)` output variance.
+
+**AF-M6.** The paired-cloud weight comparison takes `rtol = max(1e-12, 64eps(T))` of
+the promoted weight element type (previously a fixed `1e-12`): equivalent Float32
+proportions `[0.1, 0.3]` and `[1, 3]` normalise a few eps apart and now match
+(`rtol` 7.6e-6 for Float32), while Float64 keeps exactly the old `1e-12`, so proportions
+differing by `1e-10` relative still do not match and no Float64 comparison changes.
+
+**AF-L1-big.** The scalar Gaussian image entropy is `(1 + log(2T(π)))/2 + log(v)/2`
+in the working type instead of `log(2T(π)·exp(1)·v)/2`; `exp(1)` was evaluated in
+Float64 before the cast and rounded a BigFloat entropy by `2.7e-17`. Float64 and
+Float32 values change only in their last bits.
+
+**AF-L1-residual-type.** `plucker_residuals` types its result vector with the
+residual arithmetic type (`typeof(one(Int)*p₁*p₁)`), so an empty relation list
+(r = 2, 3) returns an empty vector of that type instead of `Any[]`; `Int`
+coefficients still widen `Int16` coordinates to `Int64`.
+
+All tests are in `../test/lp114.jl`.

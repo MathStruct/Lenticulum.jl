@@ -78,17 +78,19 @@ Lakshminarayanan's thesis that implicit models must be learned *by comparison* r
 likelihood ([[Implicit Generative Models]] §2). The zero here is not a stub; it is the
 statement of the problem.
 
-### 4.3 `nsamples` lives on the factor, and is ignored
+### 4.3 `GeneratorFactor` does not sample; the keywords are deprecated
 
-`GeneratorFactor` carries `nsamples` and `rng` and uses neither: the particle count is
-whatever the incoming belief has, because pushing forward maps over what arrives. The fields
-would matter only if the factor sampled its own latents, which would duplicate `NoiseSource`.
+`GeneratorFactor` carries no `nsamples` and no `rng`: the particle count is whatever the
+incoming belief has, because pushing forward maps over what arrives, and the stream belongs
+to the `NoiseSource` that owns the prior cloud. A generator asked to emit with *no* incoming
+latent belief cannot fall back to its own prior — it does not know one
+([[Everything is a Factor]] says the prior is a separate factor).
 
-Left in place because a `GeneratorFactor` asked to emit with *no* incoming latent belief
-ought to fall back to its own prior — and it cannot, because it does not know one. Recorded
-as dead configuration rather than removed, since the fix is a design decision (does a
-generator own its prior, or is the prior a separate factor?) and [[Everything is a Factor]]
-says the latter.
+Until Q44 the two keywords were accepted and their values *stored* without ever being read.
+The fields are removed; both keywords are still accepted with a `Base.depwarn`, and
+`nsamples` keeps its positive-value check, so existing constructors do not break.
+`test/lp114.jl` checks the deprecation, the removed fields and that a belief of three
+particles still transports as three.
 
 ### 4.4 `NoiseSource` re-draws on every call
 
@@ -142,3 +144,45 @@ LP-113 ADV-H2 treats a `TrivialBelief` on a standard-normal `NoiseSource` as an
 absent message. The local free energy then includes the unconditional negative
 entropy. `test/lp113.jl` compares the result for an empty message tuple, an
 explicit `nothing` and a `TrivialBelief`.
+
+## The Neon review's findings, fixed (Q44, LP-114)
+
+**ADV-M1 — a stored RNG is shared state.** Four tasks drawing from one seeded
+`Xoshiro` duplicated ~2/3 of the stream's draws (the evidence measured 10 917
+distinct of 32 768). `NoiseSource` now carries a `ReentrantLock` taken around each
+`dist(rng, dim, nsamples)` call, following LP-111's `REDDiff` pattern: the default
+`Random.default_rng()` is task-local and takes no lock; an explicit stored RNG is
+serialised, so concurrent tasks lose no draw and duplicate none, at the price of
+one interleaved stream. `==`, `isequal` and `hash` leave the lock out, and the
+stream compares by identity, as before. `test/lp114.jl` runs 4 tasks × 32 batches
+of 256 draws against the serial reference and checks the equality/hash contract.
+
+**ADV-M2 — `factor_message` ignored its target.** The source has the one channel
+`f.channel`; a message requested on any other symbol now raises `ArgumentError`
+before anything is drawn. The check is tested with a `dist` that fails loudly, so
+reaching the draw would raise the wrong exception.
+
+**ADV-M3 — the docstring named the wrong default.** It said `dist = randn`; the
+actual default is `_std_normal` (one `dim`-vector per draw, standard normal), which
+alone supplies the exact entropy law `dim*(1+log(2π))/2`. The docstring now says
+so, and that a custom `dist` has no entropy law, so the unconditional game
+quantities throw. Existing behaviour; `test/lp114.jl` pins the closed form and the
+refusal for `dist = randn`.
+
+**ADV-M4 — the particle route passed raw samples to vector-only layers, buffered
+into `Vector{Any}`, and mutated the buffer.** Each sample is now wrapped with `_vec`
+as the Dirac route does, so a scalar sample reaches a vector-only net as a
+one-coordinate vector; the traversal is one `accumulate` scan that threads the
+Lux state (the same shape `_particle_logits` in [[ratio]] uses, which
+`test/lp113.jl` already differentiates under Zygote), mutates nothing, and
+infers the particle type (`@inferred` gives
+`SampleBelief{Vector{Vector{Float64}},Nothing}` for the evidence's layer). A
+recursion over a tuple accumulator is equally type-stable but compiles per
+particle count: it did not finish 4000 particles, while the scan takes 0.3 s
+including compilation. The outputs are collected into the `Vector` the type
+always returned.
+
+**ADV-L1-unused-fields — see §4.3 above.**
+
+Evidence and decisions: `scratch/q44-evidence/ANSWER.md` (ADV-*); every fix is
+regression-tested in `test/lp114.jl`.

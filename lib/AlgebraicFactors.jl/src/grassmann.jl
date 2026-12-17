@@ -2,7 +2,8 @@
     Grassmann(k, m)
 
 The real Grassmannian of `k`-dimensional subspaces of `ℝ^m`, with `1 ≤ k ≤ m`.
-A point is represented by a real `k × m` matrix `Θ` with orthonormal rows.
+`Bool` dimensions are refused, as everywhere else in this package. A point is
+represented by a real `k × m` matrix `Θ` with orthonormal rows.
 Representatives `Θ` and `O * Θ` for orthogonal `O` describe the same point.
 Geometry routines assume orthonormal input; use [`ispoint`](@ref) to check it.
 """
@@ -10,6 +11,10 @@ struct Grassmann
     k::Int
     m::Int
     function Grassmann(k::Integer, m::Integer)
+        # Bool is a dimension nowhere in this package; refuse it here as
+        # PolynomialFactor does (AF-L1-grassmann).
+        k isa Bool && throw(ArgumentError("k must be an integer dimension"))
+        m isa Bool && throw(ArgumentError("m must be an integer dimension"))
         1 <= k <= m || throw(ArgumentError("Grassmann requires 1 ≤ k ≤ m"))
         return new(k, m)
     end

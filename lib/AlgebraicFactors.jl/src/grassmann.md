@@ -13,7 +13,10 @@
 ## Representation and metric
 
 A real $k$-plane in $\mathbb R^m$ is represented by $\Theta\in\mathbb R^{k\times m}$
-with $\Theta\Theta^\top=I_k$. The constructor requires $1\le k\le m$.
+with $\Theta\Theta^\top=I_k$. The constructor requires $1\le k\le m$ and refuses
+`Bool` dimensions with the same message as `PolynomialFactor`'s $k$
+("k must be an integer dimension"), since `Bool <: Integer` would otherwise pass
+(AF-L1-grassmann, `lp114.jl`).
 Orthogonal changes of row basis represent the same point. This is a Stiefel
 representative modulo $O(k)$, not a coordinate chart. The horizontal lift of the
 Grassmann tangent space and its Frobenius orthogonal projection are
