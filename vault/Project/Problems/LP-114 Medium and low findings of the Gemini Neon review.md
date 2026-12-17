@@ -605,8 +605,40 @@ Also found, older than Q44: Zygote through `LenticulumCore._flatten_active` of a
 with empty branches mutates (`copyto!`); `test/device_arrays.jl:533` of ImplicitLayers fails on
 `dev-danielb` too (reproduced in the main checkout). Row Q48.
 
+## Q47 (2026-12-17): linear constraint blocks and absent channels
+
+Implemented by Codex (`gpt-6.2-sol`, `../Lenticulum.jl-codex`, branch `codex/q47`) from a written
+brief; reviewed read-only with inline probes by Claude Opus (`claude -p --model opus`).
+
+- **(a) Rank-deficient targets on linear blocks (`lib/Lenticulum.jl/src/constraint.jl`):**
+  `_shared_block_message` now returns `Mycelium.VectorBlock(_shared_improper_messages(H, Λ))` on
+  floating-point rank-deficient targets (matching `factor_message`'s `ExtendedGaussian` replicas
+  while keeping `GaussianBlock` for ForwardDiff duals and `TrivialBlock` when `rt == 0`), and
+  `_linear_block_each` returns `nothing` when `_column_deficient(At)` so per-replica precisions
+  with a rank-deficient target go through the per-replica `_linear_message` path.
+- **(b) Explicit `nothing` in block inputs (`constraint.jl`, `switching.jl`, `hard_constraint.jl`):**
+  `_block_replica(::Nothing, i) = nothing` replaces bare `Mycelium.replica` in all three block
+  fallbacks, and `_hard_block_parts` accepts `Nothing` alongside `TrivialBlock` via `_get(inputs, c)`.
+- **Tests (`lib/Lenticulum.jl/test/lp114.jl`, fast tier, 1,572 checks):** random oracle comparing
+  replica types and values against `factor_message` across Float32/Float64, host and `JLArray`
+  (`allowscalar(false)`), ForwardDiff duals, shared and per-replica precisions, and explicit
+  `nothing` inputs on all three constraint factors (162 replica-type failures and 6 `MethodError`s
+  before the fix).
+
+Claude Opus's review (`REVIEW-from-claude.md`):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | `_shared_improper_messages` uses typed `Any[...]` comprehensions (`setindex!`), breaking `Zygote.gradient` on shared rank-deficient linear blocks | right (reproduced by probe: `Mutating arrays is not supported` on all 4 input block kinds) | replaced the three `Any[...]` comprehensions with untyped `[...]` in `_shared_improper_messages`; 8 Zygote-vs-FD checks added to `lp114.jl` |
+| 2 | mixed-precision per-replica blocks (`Float32` rank-deficient `A.x` + `Float64` GaussianBlock) now throw the same range-check `ArgumentError` as `factor_message`, while `_shared_block_message` skips the per-replica check | right (older root cause in single-message rank tolerance; block now matches `factor_message`) | recorded in `constraint.md` |
+
+Gates on the merged tree (`~/.cache/lenticulum/q47/Lenticulum-all.log`): full `Lenticulum` suite
+with `LENTICULUM_SLOW_TESTS=true` (both fast and slow tiers, strict JLArrays, JET, allocations,
+Aqua, ExplicitImports) passed. Not run: CUDA, docs builds, `bench/smoke.jl`, suites of packages
+that do not depend on Lenticulum.
+
 ## Not done
 
-The fixes (Q45–Q46). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q45–Q46, Q48). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

@@ -896,3 +896,123 @@ end
     @test Lenticulum.residual(switching, (; x, y, k = [2.0]), switching_ps) == [6.0]
     @test reads[] == 1
 end
+
+using ForwardDiff: ForwardDiff
+
+function _q47_compare(actual, expected)
+    @test typeof(actual) === typeof(expected)
+    typeof(actual) === typeof(expected) || return
+    for name in fieldnames(typeof(expected))
+        a, b = getfield(actual, name), getfield(expected, name)
+        if name === :components
+            @test length(a) == length(b)
+            foreach(_q47_compare, a, b)
+        elseif b isa AbstractArray
+            if name === :D
+                @test Array(a * a') ≈ Array(b * b')
+            else
+                @test Array(a) ≈ Array(b)
+                if eltype(b) <: ForwardDiff.Dual
+                    @test map(x -> first(ForwardDiff.partials(x)), a) ≈
+                          map(x -> first(ForwardDiff.partials(x)), b)
+                end
+            end
+        else
+            @test a == b
+        end
+    end
+end
+
+function _q47_oracle(fs, target, inputs, ps)
+    priors = fill(nothing, length(fs))
+    out, _ = factor_messages(fs, target, nothing, inputs, priors, ps, (;))
+    for i in eachindex(fs)
+        col = map(b -> b === nothing ? nothing : Mycelium.replica(b, i), inputs)
+        ref, _ = factor_message(fs[i], target, nothing, col, priors[i], ps, (;))
+        _q47_compare(Mycelium.replica(out, i), ref)
+    end
+end
+
+@testset "LP-114 (Q47): linear constraint blocks and absent channels" begin
+    rng = Xoshiro(47)
+    JLArrays.allowscalar(false)
+    @testset "rank-deficient $T $place, $(m)×$d" for T in (Float32, Float64),
+            place in (identity, JLArrays.JLArray), (m, d) in ((2, 3), (3, 3), (4, 3))
+        # Two independent residual directions and a dependent target column.
+        W = randn(rng, T, m, 2)
+        X = hcat(W, W[:, 1] + W[:, 2])
+        Y = randn(rng, T, m, 1)
+        f = LinearConstraintFactor((x = d, y = 1), m; noise = place(Matrix{T}(I, m, m)))
+        fs = fill(f, 3)
+        c = randn(rng, T, m)
+        ps = (A = (x = place(X), y = place(Y)), c = place(c))
+        η = randn(rng, T, 1, 3)
+        for y in (PointBlock(place(η)), GaussianBlock(place(η), place(fill(T(2), 1, 1)), falses(3)),
+                  GaussianBlock(place(η), [place(fill(T(i), 1, 1)) for i in 1:3], falses(3)),
+                  TrivialBlock(3), nothing)
+            _q47_oracle(fs, :x, (; y), ps)
+        end
+        if place === identity
+            dual = (A = (x = ForwardDiff.Dual.(X, X), y = Y), c = c)
+            for y in (PointBlock(η), GaussianBlock(η, [fill(T(i), 1, 1) for i in 1:3], falses(3)), nothing)
+                _q47_oracle(fs, :x, (; y), dual)
+            end
+        end
+    end
+
+    @testset "explicit nothing through fallback and shared paths" begin
+        m = 2
+        A = (x = reshape([1.0, 0.0], m, 1), y = reshape([0.0, 1.0], m, 1))
+        ps = (; A, c = randn(rng, m))
+        dims = (x = 1, y = 1)
+        linear = [LinearConstraintFactor(dims, m; noise = Float64(i)) for i in 1:2]
+        hard = [HardConstraintFactor(dims, m; noise = Float64(i)) for i in 1:2]
+        switch = [SwitchingConstraintFactor(dims, 2, m; noise = Float64(i)) for i in 1:2]
+        params = (; A, b = randn(rng, m, 2), logw = randn(rng, 2))
+        points = PointBlock(randn(rng, 1, 2))
+        vector = Mycelium.VectorBlock(Any[Mycelium.replica(points, i) for i in 1:2])
+        @testset "linear $inputs" for inputs in ((; y = nothing), (;), (; y = TrivialBlock(2)))
+            _q47_oracle(linear, :x, inputs, ps)
+        end
+        @testset "hard $inputs" for inputs in ((; y = nothing), (;), (; y = TrivialBlock(2)))
+            _q47_oracle(hard, :x, inputs, ps)
+            _q47_oracle(fill(first(hard), 2), :x, inputs, ps)
+        end
+        @testset "switching $target $tied" for target in (:x, first(switch).switch), tied in (false, true)
+            fs = tied ? fill(first(switch), 2) : switch
+            for y in (points, vector), absent in (nothing, TrivialBlock(2))
+                inputs = target === :x ? (; y, first(switch).switch => absent) : (; x = absent, y)
+                _q47_oracle(fs, target, inputs, params)
+                absent_key = target === :x ? first(switch).switch : :x
+                _q47_oracle(fs, target, Base.structdiff(inputs, NamedTuple{(absent_key,)}((absent,))), params)
+            end
+        end
+    end
+
+    @testset "Zygote through shared rank-deficient linear blocks (review of Q47, finding 1)" begin
+        f = LinearConstraintFactor((x = 3, y = 1), 2; noise = 1.0)
+        fs = fill(f, 3)
+        X = [1.0 0.0 1.0; 0.0 1.0 1.0]
+        Y = reshape([0.5, -0.3], 2, 1)
+        c0 = [0.2, -0.4]
+        η = randn(rng, 1, 3)
+        priors = fill(nothing, 3)
+        for y in (PointBlock(η), GaussianBlock(η, fill(2.0, 1, 1), falses(3)),
+                  TrivialBlock(3), nothing)
+            loss_c(c) = begin
+                out, _ = factor_messages(fs, :x, nothing, (; y), priors, (A = (x = X, y = Y), c = c), (;))
+                sum(i -> sum(abs2, Mycelium.replica(out, i).μ), 1:3)
+            end
+            gc = only(Zygote.gradient(loss_c, c0))
+            fd_c = [(e = zeros(2); e[j] = 1e-6; (loss_c(c0 .+ e) - loss_c(c0 .- e)) / 2e-6) for j in 1:2]
+            @test gc ≈ fd_c rtol = 1e-5
+            loss_scale(s) = begin
+                out, _ = factor_messages(fs, :x, nothing, (; y), priors, (A = (x = s .* X, y = Y), c = c0), (;))
+                sum(i -> sum(abs2, Mycelium.replica(out, i).μ), 1:3)
+            end
+            gs = only(Zygote.gradient(loss_scale, 1.0))
+            fd_s = (loss_scale(1.0 + 1e-6) - loss_scale(1.0 - 1e-6)) / 2e-6
+            @test gs ≈ fd_s rtol = 1e-5
+        end
+    end
+end

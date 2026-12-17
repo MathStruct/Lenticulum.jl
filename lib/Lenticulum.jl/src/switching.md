@@ -293,6 +293,10 @@ outcome impossible in some replica sends the group to the per-replica path, sinc
 gives a `TrivialBlock`. Tested in `test/plates.jl` ("Mixture blocks") against the sequential
 schedule; timings in `blocks.md`.
 
+An explicit `nothing` block input denotes an absent channel. The outcome and
+continuous mixture kernels accept it, and the fallback forwards it unchanged to
+the replica calculation.
+
 ## 13. Cluster forms (2026-11-03)
 
 `Mycelium.cluster_form` and `cluster_switch` for `SwitchingConstraintFactor` (the residual

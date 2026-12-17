@@ -307,10 +307,10 @@ function Mycelium.factor_messages(fs::AbstractVector{<:HardConstraintFactor{name
     target in names || throw(ArgumentError("channel :$target is not a channel of this factor ($(names))"))
     n = length(fs)
     out = _hard_shared_messages(fs, target, ps, n, priors,
-                                c -> haskey(inputs, c) ? getfield(inputs, c) : Mycelium.TrivialBlock(n),
+                                c -> _get(inputs, c),
                                 _hard_block_parts)
     out === nothing || return Mycelium.VectorBlock(out), st
-    cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
+    cols = [NamedTuple{keys(inputs)}(map(b -> _block_replica(b, i), values(inputs))) for i in 1:n]
     beliefs, st = _hard_each(fs, target, polarity, cols, priors, ps, st)
     # every message is an ExtendedGaussian, which `belief_block` would put in a VectorBlock too; built
     # directly, since `belief_block`'s copy into a `Vector{Any}` stops Zygote (LP-044)
@@ -352,7 +352,7 @@ function _hard_channel_parts(bs::AbstractVector, d::Int, k::Int)
 end
 
 # The same from a message block.
-_hard_block_parts(b::Mycelium.TrivialBlock, d::Int, k::Int) = _hard_channel_parts(Any[nothing], d, k)
+_hard_block_parts(::Union{Nothing,Mycelium.TrivialBlock}, d::Int, k::Int) = _hard_channel_parts(Any[nothing], d, k)
 function _hard_block_parts(b::Mycelium.PointBlock, d::Int, k::Int)
     (eltype(b.X) <: Union{Float32,Float64} && size(b.X, 1) == d) || return nothing
     return _matrix(b.X), _zeros_like(b.X, eltype(b.X), d, d), _zeros_like(b.X, eltype(b.X), d, 0)

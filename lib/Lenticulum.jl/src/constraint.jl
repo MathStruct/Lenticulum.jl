@@ -458,12 +458,12 @@ end
 function _shared_improper_messages(H, Λ)
     T = eltype(H)
     T <: AbstractFloat && eltype(Λ) <: AbstractFloat ||
-        return Any[_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
+        return [_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
     split = LenticulumCore.extended(GaussianBelief(_zeros_like(H, T, size(H, 1)), Λ, true))
     S, N = split.Σ, split.D
-    eltype(S) === T || return Any[_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
-    return Any[(μ = S * H[:, i]; LenticulumCore.ExtendedGaussian(Val(:normalised), μ .- N * (N' * μ), S, N))
-               for i in axes(H, 2)]
+    eltype(S) === T || return [_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
+    return [(μ = S * H[:, i]; LenticulumCore.ExtendedGaussian(Val(:normalised), μ .- N * (N' * μ), S, N))
+            for i in axes(H, 2)]
 end
 
 """
@@ -472,9 +472,9 @@ end
 The same messages from message blocks (a plate sweep on blocks, L-ADR-0010): `inputs` holds one
 `BeliefBlock` per channel. When the replicas share the noise covariance and each input block is
 points, trivial, or proper Gaussians with one shared precision, the shared work is done once
-and the result is one `GaussianBlock` with a shared precision: ``H = K(c\\,\\mathbf 1^\\top - \\sum_n A_n M_n)``,
-with ``M_n`` the input means as columns. Otherwise each replica's column goes through the method
-above.
+and a full-rank target gives one `GaussianBlock` with a shared precision: ``H = K(c\\,\\mathbf 1^\\top - \\sum_n A_n M_n)``,
+with ``M_n`` the input means as columns. Rank-deficient floating-point messages hold
+`ExtendedGaussian` replicas in a `VectorBlock`. Explicit `nothing` denotes an absent channel.
 """
 function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{names}}, target::Symbol, polarity,
                                   inputs::NamedTuple, priors::AbstractVector, ps, st) where {names}
@@ -485,6 +485,9 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
     return _block_messages(fs, Val(names), Val(target), _coeffs(first(fs), ps),
                            polarity, inputs, priors, ps, st)
 end
+_block_replica(::Nothing, i) = nothing
+_block_replica(b, i) = Mycelium.replica(b, i)
+
 function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, priors, ps, st) where {target}
     f, n = first(fs), length(fs)
     others = _other_channels(names, key)
@@ -498,7 +501,7 @@ function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, prior
         out === nothing || return out, st
     end
     if !same || !shared
-        cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
+        cols = [NamedTuple{keys(inputs)}(map(b -> _block_replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
     return _shared_block_message(A, _offset_at(ps.c, Q), Q, key,
@@ -525,6 +528,9 @@ function _shared_block_message(A, c, Q, ::Val{target}, parts, n, st) where {targ
     # H = K(c 1ᵀ − Σₙ Aₙ Mₙ), as Kc − Σₙ (K Aₙ) Mₙ: small products first, one n-column temporary
     H = foldl((acc, (ch, (M, _, _))) -> acc .+ (K * A[ch]) * M, parts; init = _zeros_like(K, eltype(K), size(K, 1), n))
     H = (K * c) .- H
+    if improper && eltype(H) <: AbstractFloat && eltype(Λ) <: AbstractFloat
+        return Mycelium.VectorBlock(_shared_improper_messages(H, Λ)), st
+    end
     return Mycelium.GaussianBlock(H, Λ, fill(improper, n)), st
 end
 
@@ -548,14 +554,14 @@ _plain_block(b) = true                    # TrivialBlock and friends: no array t
 # per-replica path). Replica i: Rᵢ = Q + Σₙ Aₙ Sₙ,ᵢ Aₙᵀ, the message N⁻¹(Aₜᵀ Rᵢ⁻¹ dᵢ, Aₜᵀ Rᵢ⁻¹ Aₜ) with
 # dᵢ = c − Σₙ Aₙ mₙ,ᵢ, as `_linear_message` without flat inputs, term for term. `nothing` otherwise.
 function _linear_block_each(A, c, Q, target, others, inputs, dims, n)
+    At = convert(Matrix, A[target])     # keep the parameter object for the rank memo
+    _column_deficient(At) && return nothing
     parts = _linear_block_parts(others, inputs, dims, n)
     parts === nothing && return nothing
     means, covs = map(first, parts), map(last, parts)
-    At = convert(Matrix, A[target])     # the parameter itself when it is a Matrix, so `_column_deficient` finds its memo
-    improper = _column_deficient(At)
     D = c .- (isempty(others) ? _zeros_like(c, eltype(c), length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
     gauss = [(Matrix(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
-    return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n, improper)
+    return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n)
 end
 
 _linear_block_parts(::Tuple{}, inputs, dims, n) = ()
@@ -592,7 +598,7 @@ function _block_moments_each(b, n)
 end
 
 # Rᵢ = Q + Σ AₙSₙ,ᵢAₙᵀ, then Aₜᵀ Rᵢ⁻¹ dᵢ and Aₜᵀ Rᵢ⁻¹ Aₜ, with buffers: d and n are small and large.
-function _linear_block_loop(At, Q, gauss, D, n, improper)
+function _linear_block_loop(At, Q, gauss, D, n)
     m, dt = size(At)
     # the covariances' type from their container (one per channel), not by splatting every replica
     TS = isempty(gauss) ? Bool : mapreduce(g -> eltype(eltype(last(g))), promote_type, gauss)
@@ -615,7 +621,7 @@ function _linear_block_loop(At, Q, gauss, D, n, improper)
         copyto!(RA, At); LinearAlgebra.ldiv!(C, RA)
         Λs[i] = At' * RA
     end
-    return Mycelium.GaussianBlock(η, Λs, fill(improper, n))
+    return Mycelium.GaussianBlock(η, Λs, fill(false, n))
 end
 
 # A channel's block as (M, S, N): the means as columns, one covariance S and one flat basis N

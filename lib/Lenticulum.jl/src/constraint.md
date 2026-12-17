@@ -299,9 +299,17 @@ in `test/mean_field_free_energy.jl`.
 
 *Update (2026-11-03).* With message blocks (`lib/Mycelium.jl/src/blocks.md`) there is a second
 method, on a `NamedTuple` of blocks: inputs as point blocks, trivial blocks, or proper Gaussian
-blocks with one shared precision take the shared path below and return one `GaussianBlock`
-(``H = Kc\,\mathbf 1^\top - \sum_n (K A_n) M_n``, the small products first); anything else goes
-column by column through the method on vectors. The free energy over a plate row uses
+blocks with one shared precision take the shared path below. The common precision and
+``H = Kc\,\mathbf 1^\top - \sum_n (K A_n) M_n`` give a `GaussianBlock` for full-rank targets.
+Rank-deficient floating-point targets share one precision split and return a `VectorBlock`
+of `ExtendedGaussian` messages (built with untyped comprehensions so Zygote differentiates through
+them). When a flat input removes all target directions,
+the projected kernel returns a `TrivialBlock`. Shared rank-deficient dual-valued messages keep
+their declared-improper `GaussianBlock`. With a precision per replica and a rank-deficient
+target, the block method uses the per-replica message calculation (matching `factor_message`,
+including its range check on mixed Float32/Float64 inputs where `_shared_block_message` skips the
+per-replica check by design). An explicit `nothing` input denotes an absent channel in both paths.
+The free energy over a plate row uses
 `factor_beliefs`/`belief_free_energies`/`local_free_energies` on blocks, through
 `FrozenGaussianBeliefs` (`gaussian.md`); test: `test/plates.jl`.
 

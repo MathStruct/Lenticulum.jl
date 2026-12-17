@@ -614,7 +614,7 @@ function Mycelium.factor_messages(fs::AbstractVector{<:SwitchingConstraintFactor
     device = _device_leaf(Q)
     parts = target === f.switch ? _parts_on_device(device, map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), names)) : nothing
     if parts === nothing || any(p -> p[2] === nothing, parts) || !_same_switching(fs)
-        cols = [NamedTuple{keys(inputs)}(map(b -> Mycelium.replica(b, i), values(inputs))) for i in 1:n]
+        cols = [NamedTuple{keys(inputs)}(map(b -> _block_replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
     A = _on_device(device, _coeffs(f, ps))

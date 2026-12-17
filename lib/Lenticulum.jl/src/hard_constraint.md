@@ -209,6 +209,10 @@ Zygote through it fails).
 From message blocks the result is a `VectorBlock` of the messages: there is no block type for
 extended Gaussians, so the variable's side combines them replica by replica.
 
+An explicit `nothing` block input gives the same flat channel parts as an
+omitted channel or a `TrivialBlock`. The replica fallback forwards it as
+`nothing`.
+
 **Measured** (`test/hard_plates.jl`, 300 random instances: 2 or 3 channels of dimension 1 to 3, every
 kind of input, zero, positive definite and singular noise, 2 to 5 replicas; 278 went through the
 shared path, 22 were refused by the per-replica path and by the batch alike): the largest relative
