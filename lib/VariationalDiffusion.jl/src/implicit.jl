@@ -36,6 +36,10 @@ struct FieldNodes{T<:Real}
     w::Vector{T}
     function FieldNodes(t::Vector{T}, ε::Matrix{T}, w::Vector{T}) where {T}
         length(t) == size(ε, 2) == length(w) || throw(DimensionMismatch("one column of ε and one weight per time"))
+        # the learner divides by α_t and needs σ_t > 0 and positive weights (Universal Approximation
+        # for Implicit Diffusion Learners §1); t = 0 would make λ_t = λσ_t/α_t vanish (Q46)
+        all(x -> 0 < x ≤ 1, t) || throw(ArgumentError("every node level must lie in (0, 1], got $t"))
+        all(x -> x > 0 && isfinite(x), w) || throw(ArgumentError("every node weight must be positive and finite, got $w"))
         return new{T}(t, ε, w)
     end
 end

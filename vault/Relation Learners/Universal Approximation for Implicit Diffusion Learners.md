@@ -24,6 +24,22 @@ g_\theta(z) = \sum_k w_k\lambda_k\bigl(\varepsilon_\theta(\alpha_k z + \sigma_k\
 \qquad \lambda_k = \lambda\sigma_k/\alpha_k .
 $$
 
+**Assumption on the schedule.** Throughout, the schedule's coefficients at the node levels satisfy
+$0 < \alpha_k \le 1$ and $\sigma_k > 0$. Then $\lambda_k > 0$ and $c_k > 0$ below, Proposition 3 may divide by
+$\alpha^\ast$, and the chain-rule bound of Theorem 4 holds. `VPSDE` satisfies it in exact arithmetic at every
+level in $(0, 1]$, since there $\alpha_t = e^{-B(t)/2} \in (0, 1)$ and $\sigma_t^2 = 1 - \alpha_t^2 > 0$ for finite rates
+(`schedule.jl`). In floating point $\alpha_t$ can underflow to $0$ for extreme rates (with $\beta_{\min} = \beta_{\max} = 2000$
+at $t = 1$), so it is the computed coefficients that must satisfy the assumption. `FieldNodes` and
+`noisefree_nodes` refuse levels outside $(0, 1]$ (`implicit.jl`). `AbstractNoiseSchedule` admits other
+schedules, and for those the assumption has to be checked.
+
+**Norms.** $\lvert\cdot\rvert$ is the Euclidean norm of a vector and $\lVert\cdot\rVert$ the operator 2-norm of a
+matrix. On a compact set $S$, a scalar $f$ has
+$\lVert f\rVert_{C^2(S)} = \sup_S\max\{\lvert f\rvert, \lvert\nabla f\rvert, \lVert\nabla^2 f\rVert\}$ and a vector field $F$ has
+$\lVert F\rVert_{C^1(S)} = \sup_S\max\{\lvert F\rvert, \lVert DF\rVert\}$. Replacing the Euclidean and operator
+norms by other standard norms (the Frobenius norm, the maximum over coordinates) changes these by a
+constant that depends only on the dimension, so density statements do not depend on the choice.
+
 For an energy network, $\varepsilon_\theta = \sigma_t\nabla E_\theta$, the field is $g_\theta = \nabla U_\theta$ with
 
 $$
@@ -46,7 +62,7 @@ energy network that is a strict local minimum of $U_\theta(z_C, \cdot) + \tfrac1
 A **target** is any $C^1$ vector field $G : \mathbb R^n \to \mathbb R^n$, or for energy networks
 $G = \nabla\Psi$ with $\Psi \in C^2$. The query turns it into a residual $r_G$ in the same way.
 
-**Regularity.** Let $Q$ (query data) and $Y \subset \mathbb R^m$ (an answer window) be compact. A
+**Regularity.** Let $Q$ (query data) and $Y \subset \mathbb R^m$ (an answer window) be compact and nonempty. A
 residual $r$, $C^1$ on an open set $N \supset Q\times Y$, is **regular on $(Q, Y)$** if
 
 - (R1) at every zero $(p, y) \in Q\times Y$, $J = \partial_y r(p, y)$ is invertible and
@@ -64,7 +80,7 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 ## 2. Answers persist
 
 > **Lemma 1 (persistence of answers).** Let $r$ be regular on $(Q, Y)$. There are a compact
-> neighbourhood $W \subset N$ of $Q\times Y$ and constants $\mu > 0$, $\delta_0 > 0$ such that for every
+> neighbourhood $W \subset N$ of $Q\times Y$ relative to $Q\times\mathbb R^m$ (the data stay in $Q$) and constants $\mu > 0$, $\delta_0 > 0$ such that for every
 > $\tilde r \in C^1(N)$ with
 > $$
 > \sup_W \bigl(\lvert\tilde r - r\rvert + \lVert\partial_y\tilde r - \partial_y r\rVert\bigr) \le \delta \le \delta_0
@@ -73,9 +89,16 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 > bijection that moves no zero by more than $2\delta/\mu$ and preserves stability. Moreover
 > $\tilde r$ is regular on $(Q, Y)$ with constant $\mu/2$.
 
-Here $\mu = \min$ over the zeros of $r$ in $Q\times Y$ of $\min\{\sigma_{\min}(J), \lvert\lambda_{\min}(\operatorname{sym}J)\rvert\}$, and $\lVert\cdot\rVert$ denotes the operator 2-norm.
+Here $\mu = \min$ over the zeros of $r$ in $Q\times Y$ of $\min\{\sigma_{\min}(J), \lvert\lambda_{\min}(\operatorname{sym}J)\rvert\}$ ($\mu = 1$ if $r$ has no zero in $Q\times Y$), and $\lVert\cdot\rVert$ denotes the operator 2-norm.
 
-*Proof.* Let $Z = \{(p, y) \in Q\times Y : r(p, y) = 0\}$; it is compact, and $\mu > 0$ because
+*Proof.* Let $Z = \{(p, y) \in Q\times Y : r(p, y) = 0\}$.
+
+*If $Z$ is empty*, $c = \min_{Q\times Y}\lvert r\rvert > 0$ ($Q\times Y$ is compact and $r$ has no zero on it).
+Take $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\}$ with $r_0 > 0$ so small that $W \subset N$, and
+$\delta_0 < \min\{c, \mu/4\}$. Then $\lvert\tilde r\rvert \ge c - \delta > 0$ on $Q\times Y$: neither residual has a zero
+there, the bijection is the empty one, and $\tilde r$ is regular ((R1) is vacuous, (R2) holds).
+
+*Otherwise* $Z$ is compact, and $\mu > 0$ because
 $\sigma_{\min}$ and $\lambda_{\min}\circ\operatorname{sym}$ are continuous and positive in absolute value on $Z$
 by (R1). By (R2), $d_0 = \min_{(p,y)\in Z}\operatorname{dist}(y, \mathbb R^m\setminus Y) > 0$. Choose $r_0 > 0$
 so small that $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\} \subset N$ and, by uniform
@@ -124,7 +147,7 @@ network at shifted points (antithetic pairs see it at $\alpha z \pm \sigma\varep
 > \sum_{j=1}^q \gamma_j\,H(z + s_j) = \hat G(z) \qquad\text{for all } z .
 > $$
 
-*Proof.* Pick $v$ with the values $\langle s_j, v\rangle$ pairwise distinct (avoid finitely many
+*Proof.* If $\hat G = 0$, take $H = 0$; if $q = 1$, take $H(u) = \hat G(u - s_1)/\gamma_1$. Otherwise pick $v$ with the values $\langle s_j, v\rangle$ pairwise distinct (avoid finitely many
 hyperplanes) and number the shifts so that $\langle s_1, v\rangle$ is the largest. Let
 $d = \min_{j\ge2}\langle s_1 - s_j, v\rangle > 0$ and
 $m_0 = \min_{z\in\operatorname{supp}\hat G}\langle z, v\rangle + \langle s_1, v\rangle$. Define $H = 0$ on $\{\langle u, v\rangle < m_0\}$ and
@@ -145,27 +168,35 @@ holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
 > predictor $\varepsilon^\ast$ with $g_{\varepsilon^\ast} = G$ on $K$.
 
 *Proof (energy).* Let $I^\ast = \{k : t_k = t^\ast\}$ and $s_k = \sigma^\ast\varepsilon_k/\alpha^\ast$. Group equal shifts,
-adding their $c_k$ into $\gamma_j > 0$. Take a smooth cutoff $\chi = 1$ on $K$ with compact support,
+adding their $c_k$ into $\gamma_j > 0$. Take a smooth cutoff $\chi$ with compact support that is $1$ on a neighbourhood $K'$ of $K$,
 and apply Lemma 2 to $\hat G = \chi\cdot(\Psi + \ell^\top z)$. Set $E^\ast(u, t^\ast) = H(u/\alpha^\ast)$, so that
 $E^\ast(\alpha^\ast z + \sigma^\ast\varepsilon_k, t^\ast) = H(z + s_k)$, and make $E^\ast(\cdot, t) = 0$ at the other levels with a smooth
-factor in $t$. Then $U_{E^\ast} = \hat G - \ell^\top z = \Psi$ on $K$. The field case is the same with $d = n$,
+factor in $t$. Then $U_{E^\ast} = \hat G - \ell^\top z$ everywhere, which is $\Psi$ on $K'$, so derivatives agree on $K$ too. The field case is the same with $d = n$,
 weights $w_k\lambda_k$ and $\hat G = \chi\cdot(G + \sum_k w_k\lambda_k\varepsilon_k)$. $\square$
 
-With `noisefree_nodes` ($\varepsilon = 0$, one node) this is just $E^\ast = (\Psi + \ell^\top z)/c$. With
+With `noisefree_nodes` ($\varepsilon = 0$, one node, so $\ell = 0$) this is just $E^\ast(u, t^\ast) = \Psi(u/\alpha^\ast)/c$. With
 a single antithetic pair ($q = 2$, $s_{1,2} = \pm s$) it is an alternating sum,
-$H(u) = \gamma^{-1}\sum_{i\ge0}(-1)^i\hat G(u + (2i+1)s)$, whose $C^k$ norm on a compact set grows at most
-linearly in the number of slabs $\operatorname{diam}(K)/\lvert s\rvert$. For $q \ge 3$ equal-weight shifts
+$H(u) = \gamma^{-1}\sum_{i\ge0}(-1)^i\hat G(u + (2i+1)s)$, whose $C^k$ norm grows at most
+linearly in the number of steps $\operatorname{diam}(\operatorname{supp}\hat G)/\lvert s\rvert$ (plus a constant). For $q \ge 3$ equal-weight shifts
 ($\gamma_j = \gamma_1$), the slab recurrence has amplification factor $q - 1 \ge 2$ per slab of width
-$d \propto \sigma^\ast$, so $\lVert H\rVert_{C^k}$ on $K$ is finite for any fixed $\sigma^\ast > 0$ (finitely many slabs intersect $K$)
-but its worst-case bound from the slab recurrence grows exponentially as $O((q-1)^{\operatorname{diam}(K)/d})$.
+$d \propto \sigma^\ast/\alpha^\ast$ (for fixed draws $\varepsilon_k$). So $\lVert H\rVert_{C^k}$ on the translates $\bigcup_j (K + s_j)$, where the identity reads $H$, is
+finite for any fixed $\sigma^\ast > 0$ (finitely many slabs meet them), but its worst-case bound from the
+slab recurrence grows exponentially as $O((q-1)^{L/d})$, where $L = \sup_{u\in\bigcup_j(K + s_j)}\langle u, v\rangle - \inf_{\operatorname{supp}\hat G}\langle u, v\rangle$
+is the width the recurrence crosses (from the bottom of the forcing's support to the top of the
+translates; at least $\operatorname{diam}$ of $K$ along $v$). The bound is crude:
+[[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] gives two commensurate configurations with
+$q = 3$ and equal weights, one where the slab solution itself grows only linearly, one where a two-sided
+solution is bounded uniformly in $\sigma^\ast$.
 (**Conjecture / unverified expectation:** whether generic shift configurations with $q \ge 3$ admit
 another smooth inverse $H$ with polynomial $C^k$-norm growth as $\sigma^\ast \to 0$ is not proved here;
-approximation does not need it. The unshifted rescaling $H(u) = (\sum_{j=1}^q \gamma_j)^{-1}\hat G(u)$ has
+Theorem 4 does not need it, since it uses the exact realisation of Proposition 3. The unshifted rescaling $H(u) = (\sum_{j=1}^q \gamma_j)^{-1}\hat G(u)$ has
 $\sum_j \gamma_j H(u + s_j) - \hat G(u) = (\sum_j \gamma_j)^{-1}\sum_j \gamma_j\,(\hat G(u + s_j) - \hat G(u))$, and with
 $\lvert s_j\rvert \le C\sigma^\ast$ and $\hat G$ $C^2$ on a neighbourhood of $K$, uniform continuity of $D^2\hat G$ makes this
-$o(1)$ in $C^2(K)$ as $\sigma^\ast \to 0$; that suffices for $\eta$-approximation, bypassing exact shift
-deconvolution. A rate needs more: $O(\sigma^\ast)$ if $\hat G \in C^3$, and $O((\sigma^\ast)^2)$ only if also the shifts
-are centred, $\sum_j \gamma_j s_j = 0$, and $\hat G \in C^4$. Without centring the first-order term remains:
+$o(1)$ in $C^2(K)$ as $\sigma^\ast \to 0$. That gives $\eta$-approximation without exact shift deconvolution
+only when $\sigma^\ast$ may be taken small enough for the requested $\eta$; for fixed nodes it can fail (shifts
+$0, \pm s$ with equal weights turn the field $u^2 - a$ into $u^2 - a + 2s^2/3$, which has no root for
+$0 < a < 2s^2/3$). A rate needs more: $O(\sigma^\ast)$ if $\hat G \in C^3$, and $O((\sigma^\ast)^2)$ if also the shifts
+are centred, $\sum_j \gamma_j s_j = 0$, and $D^3\hat G$ is Lipschitz (for instance $\hat G \in C^4$). Without centring the first-order term remains:
 shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give error $4\sigma u + \tfrac{14}{3}\sigma^2$.)
 
 ## 4. The theorem
@@ -188,16 +219,24 @@ $E^\ast$ with $U_{E^\ast} = \Psi$ on $K$, and it can be written as $\tilde E(u, 
 $\mathbb R^{n+f}$ (a smooth factor in the feature vector that is $1$ at $\varphi(t^\ast)$ and $0$ at the other
 levels' features). By Pinkus' theorem, one-hidden-layer networks with a $C^m$ activation that is
 not a polynomial are dense in $C^m$ on compact sets (with all derivatives up to order $m$). So
-for every $\beta > 0$ some $N_\theta$ is within $\beta$ of $\tilde E$ in $C^2$ on the compact set
-$\bigcup_k\{(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k)) : z \in K\}$. Since $\alpha_k \le 1$, the chain rule gives
-$\lVert U_\theta - \Psi\rVert_{C^2(K)} \le \beta\sum_k c_k$. The residuals differ by
-$\nabla_F U_\theta - \nabla_F\Psi$ (the precision term is the same), so their $C^1$ distance in $y$ is at most
-$\beta\sum_k c_k$. Choose $\beta\sum_k c_k \le \min\{\delta_0, \mu\eta/2\}$ and apply Lemma 1. For fields, use $C^1$ and
-$\sum_k w_k\lambda_k$. $\square$
+for every $\beta > 0$ some $N_\theta$ has $\lVert N_\theta - \tilde E\rVert_{C^2(S)} \le \beta$ (the norm of §1) on the compact set
+$S = \bigcup_k\{(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k)) : z \in K\}$. Write $D = N_\theta - \tilde E$. Then
+$U_\theta - \Psi = \sum_k c_k D(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k))$ on $K$, its gradient in $z$ is
+$\sum_k c_k\alpha_k\nabla_u D$ and its Hessian $\sum_k c_k\alpha_k^2\nabla_u^2 D$. The $u$-block of a gradient or Hessian
+has norm at most that of the whole, and $0 < \alpha_k \le 1$ (§1), so $\lVert U_\theta - \Psi\rVert_{C^2(K)} \le \beta\sum_k c_k$.
+The residuals differ by $\nabla_F U_\theta - \nabla_F\Psi$ (the precision term is the same), and its $y$-Jacobian is
+the $FF$ block of the Hessian, so each of the two terms in Lemma 1's hypothesis is at most $\beta\sum_k c_k$ and
+their sum at most $2\beta\sum_k c_k$. Choose $2\beta\sum_k c_k \le \min\{\delta_0, \mu\eta/2\}$ and apply Lemma 1. For
+fields, approximate each of the $n$ output coordinates within $\beta/\sqrt n$ in the scalar $C^1$ norm (one hidden
+layer, the union of the hidden units), so that the vector field is within $\beta$ in the $C^1$ norm of §1; use the weights $w_k\lambda_k > 0$ in place of $c_k$, and $2\beta\sum_k w_k\lambda_k \le \min\{\delta_0, \mu\eta/2\}$.
+$\square$
 
 **Remarks.**
-- **Time features.** The package's sinusoidal features include the frequency $1/2$,
-  $(\sin\pi t, \cos\pi t)$, which is injective on $[0, 1]$. So every level can be singled out.
+- **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
+  through its `input` function, and the embedding is the model's (`predictor.jl`). The sinusoidal
+  features of the examples and tests ($(\sin 2\pi f t, \cos 2\pi f t)$ with $f \in \{1/2, 1, 2, \dots\}$, e.g.
+  `examples/circle_mlp.jl`) include $f = 1/2$, i.e. $(\sin\pi t, \cos\pi t)$, which is injective on $[0, 1]$. With
+  such features every level can be singled out. A shipped embedding with this property is backlog row F10.
 - **Depth.** A deeper network with the same activation can emulate the shallow one: with
   $\varsigma'(a) \ne 0$, $(\varsigma(a + hx) - \varsigma(a))/(h\varsigma'(a)) \to x$ in $C^k$ on compact sets as $h \to 0$, so the
   extra layers approximate the identity. `swish`, `tanh` and `softplus` qualify. ReLU is not $C^1$

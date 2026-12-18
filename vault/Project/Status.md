@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-17: Q47 done (linear, switching and hard constraint blocks; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q47"); before it Q44 done and pushed (ImplicitLayers, AlgebraicFactors, AdversarialFactors; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q44"); before it Q43 (2026-12-13), Q42 done (Lenticulum, LP-114's LT- findings); before it Q41 (2026-12-09; Mycelium and MyceliumLearning, LP-114's ML- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q41"); before it Q40 (2026-12-09, early morning), Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
+**Last updated:** 2026-12-18: Q46 done (theory notes; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q46"), Q45 before it; 2026-12-17: Q47 done (linear, switching and hard constraint blocks; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q47"); before it Q44 done and pushed (ImplicitLayers, AlgebraicFactors, AdversarialFactors; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q44"); before it Q43 (2026-12-13), Q42 done (Lenticulum, LP-114's LT- findings); before it Q41 (2026-12-09; Mycelium and MyceliumLearning, LP-114's ML- findings; [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]] §"Q41"); before it Q40 (2026-12-09, early morning), Q39 (2026-12-08, night), Q35, Q37, Q33, Q32 and Q29 (2026-12-07).
 
 ## Branches and worktrees
 
@@ -138,6 +138,8 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
   passed (`~/.cache/lenticulum/i16/final4/`). Not run: the docs builds, device tests, the full smoke runner.
 
 ## Next
+
+**Next (2026-12-18, Q46 done).** Q46 (the TH-M1 items of the universal-approximation note and RQ-002) is done in the session, reviewed by Codex read-only (11 points, all right, six of them older defects of the same proofs; LP-114 §"Q46"). It also made `FieldNodes` refuse levels outside $(0,1]$ and nonpositive weights. New row F10 (a sinusoidal time embedding shipped with VariationalDiffusion, from EITDenoiser's two forms; Daniel, 2026-12-18). Next rows: Q48 (older off-path device/AD gaps), Q49 (A/A noise of ten benchmark keys; 13 extensions the type audit cannot load), then Q28 and Q15. `../Lenticulum.jl-codex` still holds `codex/q45` uncommitted: reset before the next package.
 
 **Next (2026-12-18, Q45 done).** Q45 (tooling, CI, docs scripts) is done and committed to `dev-danielb` (LP-114 §"Q45"; `../Lenticulum.jl-codex` holds `codex/q45` uncommitted: reset before the next package). Next rows: Q46 (theory notes, 6 TH-M1 items), Q48 (older off-path device/AD gaps), Q49 (A/A noise of ten benchmark keys; 13 extensions the type audit cannot load), then Q28 and Q15. Learned: the Mycelium type-audit gate had been failing on `dev-danielb` since Q41 unnoticed; Codex over-reached on workflow scope (widened push filters, moved the TikZ cache): check every trigger and cache path in its diff.
 

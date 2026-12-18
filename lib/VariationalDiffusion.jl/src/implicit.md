@@ -15,7 +15,7 @@
 
 | name | is |
 |---|---|
-| `FieldNodes`, `field_nodes`, `noisefree_nodes` | the fixed $(t_k, \varepsilon_k, w_k)$ that make the field deterministic; for root queries `noisefree_nodes(n)` (no noise, one node per level) is the recommended choice (P10, `examples/nodes_calibration.md`) |
+| `FieldNodes`, `field_nodes`, `noisefree_nodes` | the fixed $(t_k, \varepsilon_k, w_k)$ that make the field deterministic; for root queries `noisefree_nodes(n)` (no noise, one node per level) is the recommended choice (P10, `examples/nodes_calibration.md`). The constructor refuses a level outside $(0, 1]$ and a weight that is not positive and finite: the field divides by $\alpha_t$ and weights by $\lambda_t = \lambda\sigma_t/\alpha_t$, which vanishes at $t = 0$ (Q46; [[Universal Approximation for Implicit Diffusion Learners]] §1) |
 | `ImplicitDiffusion` | the relation: a `NoisePredictor` plus a node set plus λ; `batched = true` evaluates one noise level per network call |
 | `prior_field`, `prior_jacobian`, `prior_vjp`, `prior_jvp` | $g_\theta(z)$, the block of $\partial g/\partial z$ on chosen coordinates (`coords`), $(\partial g/\partial z)^\top w$ and $(\partial g/\partial z)\,v$ |
 | `implicit_residual` | $r = g + \rho^2\odot(z - z_0)$ on the free coordinates |

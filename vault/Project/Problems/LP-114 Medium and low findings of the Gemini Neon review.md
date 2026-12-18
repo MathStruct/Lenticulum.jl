@@ -693,8 +693,42 @@ Quartz `4e13764` (444 pages, tree clean); `check_notes.py` (0 broken wikilinks);
 `bash -n`. Not run: any workflow on GitHub (the YAML anchor, the dynamic matrix, the job permissions), CUDA
 (`gpu/runtests.jl`, `gpu/benchmarks.jl`), `deploy_vault.sh` against a remote, the Documenter build.
 
+## Q46 (2026-12-18): theory notes
+
+Done in the session, in [[Universal Approximation for Implicit Diffusion Learners]] and
+[[RQ-002 Shift Deconvolution with Three or More Noise Draws]]; reviewed read-only by Codex (`gpt-6.2-sol`,
+high effort; brief, diff, review and the numerical check in `../Lenticulum.jl-Review-2026-12-06/q46/`).
+
+| finding | done | evidence |
+|---|---|---|
+| TH-M1a | the remark says the embedding is the model's (`predictor.jl`); the examples' features include $f = 1/2$, injective on $[0,1]$. A shipped embedding is backlog row F10 | reading |
+| TH-M1b | §1 states $0 < \alpha_k \le 1$, $\sigma_k > 0$ at the node levels, where `VPSDE` meets it and that computed coefficients must meet it | reading; `FieldNodes` now refuses levels outside $(0,1]$ and nonpositive weights (below) |
+| TH-M1c | §1 defines the $C^2$ and $C^1$ norms; Theorem 4's proof carries them, which shows a missed factor 2 (Lemma 1's hypothesis sums two terms): $2\beta\sum_k c_k \le \min\{\delta_0, \mu\eta/2\}$ | reading |
+| TH-M1d | Lemma 1 treats a residual with no zero in $Q\times Y$ first ($\mu = 1$ by convention) | reading |
+| TH-M1e | RQ-002 asks for $H$ on a neighbourhood of $K_s = \bigcup_j(K + s_j)$ and its norm there; the note's §3 likewise | reading |
+| TH-M1g | RQ-002 records shifts $0,s,2s$ (slab solution with coefficients $(1,-1,0)$, linear growth) and $0,s,3s$ (no root of $1+z+z^3$ on the unit circle, a two-sided inverse bounded uniformly in $s$), and that a symbol zero alone does not force exponential growth | `rq002_check.py` (residuals at rounding level for $s = 0.1, 0.01$; root moduli 0.682 and 1.211) |
+
+Codex's review (`REVIEW-q46-codex.md`), 11 points, all right on reading; points 2, 3, 4, 6, 7 and 11 are
+older than Q46:
+
+| point | right? | done |
+|---|---|---|
+| 1 `noisefree_nodes(n, t)` accepts $t = 0$; `VPSDE`'s $\alpha$ underflows for extreme rates | right (reading; `field_nodes` and a hand-built `FieldNodes` did not check either) | `FieldNodes` refuses a level outside $(0,1]$ and a weight that is not positive and finite; the note says the computed coefficients must meet the assumption. Test: VariationalDiffusion `runtests.jl`, "noise-free nodes over several levels (P10)" |
+| 2 $W$ is a neighbourhood only relative to $Q\times\mathbb R^m$; empty $Q$ or $Y$ | right | stated; $Q$, $Y$ nonempty |
+| 3 Lemma 2 for $q = 1$ or $\hat G = 0$; the noise-free formula dropped the rescaling ($\Psi(z) = z^2$ gave $U = \alpha^2 z^2$) | right (checked by hand) | both cases given; $E^\ast(u, t^\ast) = \Psi(u/\alpha^\ast)/c$ |
+| 4 Theorem 4 differentiates an equality that held only on $K$ | right | the cutoff is $1$ on a neighbourhood of $K$ |
+| 5 per-output error $\beta$ gives up to $\sqrt n\,\beta$ for the vector field | right | $\beta/\sqrt n$ per output; the norm-equivalence sentence limited to standard norms |
+| 6 the slab bounds count steps across $K$, the recurrence crosses the forcing's support; $d \propto \sigma^\ast/\alpha^\ast$ | right | the width $L$ defined; the alternating bound in the support's diameter |
+| 7 the unshifted shortcut fails for fixed nodes ($u^2 - a$ with shifts $0, \pm s$); "$C^4$ only if" overstated | right (checked by hand) | the shortcut qualified with the example; Lipschitz $D^3$ suffices |
+| 8 RQ-002's opening bound assumes equal weights | right | amplification $\sum_{j\ne1}\gamma_j/\gamma_1$ |
+| 9 the examples set the common weight to $1$ | right | the normalisation and its factor $1/\gamma$ stated |
+| 10 the two-sided inverse can return a compactly supported $H$ | right | "need not be compactly supported" |
+| 11 $\lvert s_j\rvert \asymp \sigma^\ast$ excludes a zero shift; "almost surely" needs a law | right | shift differences; draws with a density; antithetic draws with $0$ are commensurate |
+
+Not checked: no second reviewer read the proofs; the rest of the note (§5–§6) was not re-read.
+
 ## Not done
 
-The fixes (Q46, Q48, Q49). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q48, Q49). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

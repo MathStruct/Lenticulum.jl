@@ -469,6 +469,16 @@ end
         @test_throws ArgumentError noisefree_nodes(2; levels = bad)
     end
     @test_throws ArgumentError noisefree_nodes(0)
+    # every constructor refuses a level outside (0, 1] or a nonpositive weight (Q46, LP-114 TH-M1)
+    for bad in (0.0, -0.1, 1.5, NaN)
+        @test_throws ArgumentError noisefree_nodes(2, bad)
+        @test_throws ArgumentError field_nodes(Xoshiro(1), 2; levels = [bad], samples = 1)
+        @test_throws ArgumentError FieldNodes([bad], zeros(2, 1), [1.0])
+    end
+    for w in (0.0, -1.0, Inf, NaN)
+        @test_throws ArgumentError FieldNodes([0.1], zeros(2, 1), [w])
+    end
+    @test noisefree_nodes(2, 1.0).t == [1.0]
     z = [0.3, 0.8]
     one_level = first(prior_field(ImplicitDiffusion(RING, noisefree_nodes(2; levels = [0.03])), z, RPS, RST))
     @test one_level == first(prior_field(ImplicitDiffusion(RING, noisefree_nodes(2, 0.03)), z, RPS, RST))
