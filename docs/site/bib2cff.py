@@ -4,14 +4,12 @@
 The bibliography of the tutorials, notes and vault is the reference list of the software's
 citation metadata, so GitHub's "Cite this repository" and the Zenodo archive list the same
 works as the documentation. Everything in CITATION.cff from the line `references:` on is
-regenerated; everything above it is left alone. docs/site/build.sh runs this before every
-vault build.  Usage: bib2cff.py [refs.bib] [CITATION.cff]
+regenerated; everything above it is left alone.  Usage: bib2cff.py [refs.bib] [CITATION.cff]
 """
 import json, re, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bib2vault import entries, clean  # noqa: E402
+from bib2vault import entries, clean
 
 ROOT = Path(__file__).resolve().parents[2]
 BIB = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "src" / "refs.bib"
@@ -27,17 +25,58 @@ def q(s):
     return json.dumps(s, ensure_ascii=False)
 
 
+def _split_top(s, sep):
+    """Split `s` at `sep` (None: runs of whitespace) outside braces, as BibTeX reads a name."""
+    out, depth, cur, i = [], 0, "", 0
+    while i < len(s):
+        c = s[i]
+        depth += {"{": 1, "}": -1}.get(c, 0)
+        if depth == 0 and (c.isspace() if sep is None else s.startswith(sep, i)):
+            out.append(cur)
+            cur = ""
+            i += 1 if sep is None else len(sep)
+            continue
+        cur += c
+        i += 1
+    out.append(cur)
+    return [p.strip() for p in out if p.strip()] if sep is None else [p.strip() for p in out]
+
+
+def _braced_whole(a):
+    """Whether `a` is one brace group from its first character to its last."""
+    if not (a.startswith("{") and a.endswith("}")):
+        return False
+    depth = 0
+    for i, c in enumerate(a):
+        depth += {"{": 1, "}": -1}.get(c, 0)
+        if depth == 0 and i < len(a) - 1:
+            return False
+    return True
+
+
 def persons(field):
     out = []
-    for a in field.split(" and "):
-        a = a.strip()
-        if re.fullmatch(r"\{[^{}]*\}", a):                       # {Organisation Name}
+    for a in _split_top(field, " and "):
+        if _braced_whole(a):                                     # {Organisation Name}
             out.append({"name": clean(a)})
             continue
-        last, _, first = a.partition(",")
+        parts = _split_top(a, ",")[:3] if "," in a else [a]
+        suffix = ""
+        if len(parts) == 1:
+            words = _split_top(a, None)
+            # a lowercase word outside braces starts the family name (von, de la)
+            start = next((i for i, word in enumerate(words[:-1])
+                          if not word.startswith("{") and clean(word)[:1].islower()), len(words) - 1)
+            first, last = " ".join(words[:start]), " ".join(words[start:])
+        else:
+            last, first = parts[0], parts[-1]
+            if len(parts) == 3:
+                suffix = clean(parts[1])
         person = {"family-names": clean(last)}
         if first.strip():
             person["given-names"] = clean(first)
+        if suffix:
+            person["name-suffix"] = suffix
         out.append(person)
     return out
 
@@ -77,7 +116,7 @@ def reference(typ, key, f):
     if "number" in f:
         lines.append(f"    issue: {q(clean(f['number']))}")
     if "pages" in f:
-        a, _, b = clean(f["pages"]).replace("–", "-").partition("-")
+        a, _, b = clean(f["pages"]).replace("–", "-").replace("—", "-").partition("-")
         lines.append(f"    start: {q(a.strip())}")
         if b.strip():
             lines.append(f"    end: {q(b.strip())}")

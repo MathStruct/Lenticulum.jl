@@ -46,7 +46,9 @@
 #         run: julia --project=gpu gpu/runtests.jl
 #       - name: Device benchmarks
 #         if: github.event_name == 'schedule' || inputs.benchmarks
+#         shell: bash
 #         run: |
+#           set -o pipefail
 #           julia --project=gpu gpu/benchmarks.jl | tee benchmarks.md
 #           cat benchmarks.md >> "$GITHUB_STEP_SUMMARY"
 #       - uses: actions/upload-artifact@v4

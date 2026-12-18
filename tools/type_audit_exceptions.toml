@@ -12,6 +12,8 @@
 "_ErasedPullback.back" = "erased on purpose: the pullback of `_Erased`, so the primitive's return type stays concrete"
 
 [Mycelium]
+"_EdgeSnapshot.beliefs" = "copies heterogeneous EdgeMessages beliefs for residual invalidation by identity, with no dispatch on their types"
+"_EdgeSnapshot.blocks" = "copies heterogeneous EdgeMessages blocks for residual invalidation by identity, with no dispatch on their types"
 "TableFactor.dims" = "the channel dimensions, Ints named by the type parameter `names`; read at construction and by `channels`, never in a message (listed since the audit checks every part of a type that mentions a parameter, INF-H2, LP-113)"
 "closure _flooding_threaded!.ps" = "`ps` is `@nospecialize` in `_flooding_threaded!` (Q10a) and the task closure passes it on; each message call specialises on its factor through `_EmitPlan`"
 "EdgeMessages.beliefs" = "an edge's belief changes type during a run (`nothing`, `TrivialBelief`, then a Gaussian or a mixture) and edges differ, so no element type fits; the barrier is the factor's kernel call. Kept without their `Message` since Q22; measured cost: blocks.md, 'The erased message store'"
@@ -40,8 +42,6 @@
 "_ResidualMemory.st" = "as `ps`"
 "_ResidualMemory.damping" = "as `ps`"
 "_ResidualMemory.pins" = "a copy of `MessageStore.pins`, compared with `isequal`"
-"_ResidualMemory.to_variable" = "a copy of the store's messages (`_message_ref`), erased as `EdgeMessages.beliefs`"
-"_ResidualMemory.to_factor" = "as `to_variable`"
 "_ResidualMemory.heap" = "the residuals' element type follows the messages (duals under ForwardDiff); the memory sits in a dictionary keyed by store"
 "AndersonSchedule.memory" = "the memory's element type follows the messages (duals under ForwardDiff); a dictionary keyed by store"
 "_EnergyRow.channels" = "the names of a `NamedTuple` built per row (`NamedTuple{row.channels}`); the beliefs it holds are heterogeneous anyway"
@@ -64,7 +64,8 @@
 "EMCache.lkeys" = "the learnable parameter keys, a tuple of run-time length; read once per iteration"
 "_CoordinateStore.to_variable" = "messages, erased as `Mycelium.EdgeMessages.beliefs`"
 "_CoordinateStore.to_factor" = "as `to_variable`"
-"closure _moment_stats.F" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type"
+"closure _moment_stats.F [1]" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type (two closures in `_moment_stats`, numbered since INF-H2 b)"
+"closure _moment_stats.F [2]" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type (two closures in `_moment_stats`, numbered since INF-H2 b)"
 
 [ImplicitLayers]
 "NeuralODEFactor.channelnames" = "the channel names and dimensions, named by the type parameter `names`; read by `channels` and at construction, never in the solve (listed since INF-H2, LP-113)"

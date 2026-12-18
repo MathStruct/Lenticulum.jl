@@ -40,6 +40,7 @@ const SUITES = [
     :Lenticulum => (:(using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Test;
                       using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent),
                     ["device_arrays.jl", "device_graphs.jl", "device_inference.jl", "device_paths.jl", "lp092.jl", "device_wide.jl"]),
+    :VariationalDiffusion => (nothing, ["device_arrays.jl"]),
     :AlgebraicFactors => (:(using AlgebraicFactors, LenticulumCore, Mycelium, LinearAlgebra, LuxCore, Random, Test),
                           ["device_arrays.jl"]),
     :ImplicitLayers => (:(using ImplicitLayers, LenticulumCore, Mycelium, MyceliumLearning, LuxCore, LinearAlgebra, Random, Test;
@@ -57,11 +58,19 @@ CUDA.versioninfo()
     for (name, (preamble, files)) in SUITES
         name in CHOSEN || continue
         @testset "$name" begin
-            mod = Module(Symbol(name, :DeviceTests))
-            Core.eval(mod, :(include(path) = Base.include($mod, path)))
-            Core.eval(mod, preamble)
-            for file in files
-                Base.include(mod, joinpath(LIB, "$name.jl", "test", file))
+            if name === :VariationalDiffusion
+                # Resolve Lux and the package's dependencies from its own test
+                # environment. Use the GPU environment as a fallback for CUDA.
+                project = joinpath(LIB, "$name.jl", "test")
+                cmd = `$(Base.julia_cmd()) --project=$project $(joinpath(project, only(files)))`
+                run(addenv(cmd, "JULIA_LOAD_PATH" => "@:$(@__DIR__):@stdlib"))
+            else
+                mod = Module(Symbol(name, :DeviceTests))
+                Core.eval(mod, :(include(path) = Base.include($mod, path)))
+                Core.eval(mod, preamble)
+                for file in files
+                    Base.include(mod, joinpath(LIB, "$name.jl", "test", file))
+                end
             end
         end
     end

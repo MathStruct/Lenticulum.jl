@@ -10,9 +10,7 @@ using Statistics: mean, std
 using Lux: Lux, Chain, Dense, swish
 using DifferentiationInterface: DifferentiationInterface
 using ADTypes: AutoZygote, AutoForwardDiff, AutoEnzyme
-using JLArrays: JLArrays, JLArray
 import Zygote, ForwardDiff, Enzyme
-include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "strict_jlarrays.jl"))  # JLArrays refuses host arrays in kernels, as CUDA does (Q21)
 
 # ---------------------------------------------------------------------------
 # The oracle.
@@ -43,7 +41,7 @@ function (l::AnalyticEps{S,<:AbstractMatrix})(inp, ps, st) where {S}
     return (sigma(s, t) .* (D \ x), st)
 end
 
-const SCHED = VPSDE()
+include("predictor_fixtures.jl")
 const V₀ = 1.0
 const PRED = NoisePredictor(AnalyticEps(SCHED, V₀), SCHED)
 const PS, ST = LuxCore.setup(Random.default_rng(), PRED)
@@ -62,15 +60,11 @@ const RING_J = 48
 const RING_μ = vcat(cos.(range(0, 2π; length = RING_J + 1)[1:RING_J])', sin.(range(0, 2π; length = RING_J + 1)[1:RING_J])')
 const RING = NoisePredictor(GaussianMixtureEps(SCHED, RING_μ; s = 0.05), SCHED)
 const RPS, RST = LuxCore.setup(Random.default_rng(), RING)
-const HARDX = [Inf, 0.0]                      # x clamped, y free
 _fd(f, x, i; h = 1e-6) = (f(x .+ h .* (eachindex(x) .== i)) - f(x .- h .* (eachindex(x) .== i))) / (2h)
 
 # a small Lux denoiser (MLP on [x; time embedding]) for the AD-extension tests
-const FREQ = [0.5, 1.0, 2.0, 4.0]
 _emb(t) = vcat(sin.((2π * t) .* FREQ), cos.((2π * t) .* FREQ))
 _mlp_input(x, t) = vcat(x, _emb(t))
-const MLP = Chain(Dense(10 => 32, swish), Dense(32 => 32, swish), Dense(32 => 2))
-_f64(x::AbstractArray) = Float64.(x); _f64(x::NamedTuple) = map(_f64, x); _f64(x) = x
 
 # -log p_t of a Gaussian mixture as an AD-friendly Lux layer: an energy network whose
 # ε = σ∇E must reproduce GaussianMixtureEps exactly
@@ -87,8 +81,6 @@ function (l::MixEnergy)(inp, ps, st)
     m = maximum(ℓ)
     return (-(m + log(sum(exp.(ℓ .- m)) / length(ℓ)) - length(x) / 2 * log(2π * v)), st)
 end
-_batch_input(x, t) = vcat(x, vcat(sin.((2π .* t) .* FREQ), cos.((2π .* t) .* FREQ)) .* ones(eltype(x), 1, size(x, 2)))
-const ENERGY_MLP = Chain(Dense(10 => 32, swish), Dense(32 => 32, swish), Dense(32 => 1))
 
 # the reference energy written out in the network, differentiated by AD: the oracle for the
 # closed-form terms of `EnergyNetwork(net; reference)`
@@ -1630,6 +1622,8 @@ end
     end
 end
 
+include("device_arrays.jl")
+
 @testset "noise blocks: a level per block, conditional fields, held clamps" begin
     # x and y as two blocks; the mixture stays exact with a noise level per coordinate
     blk = NoisePredictor(GaussianMixtureEps(SCHED, RING_μ; s = 0.05), SCHED; blocks = [[1], [2]])
@@ -1737,23 +1731,7 @@ end
         @test all(q -> sm[q].z ≈ first(implicit_infer(mh, Zq[:, q], HARDX, ps, st; tol = 1e-10, method)).z, 1:3)
     end
 
-    # the same on a device (JLArrays): blocks' times move with x, σ is spread on the device
-    JLArrays.allowscalar(false)
-    to(a::AbstractArray) = JLArray(Float64.(a)); to(a) = a
-    pd = Lux.fmap(a -> a isa AbstractArray ? JLArray(a) : a, ps)
-    dv = NoisePredictor(EnergyNetwork(net), SCHED; input = blk_input, ad, blocks = [[1], [2]], device = (to = to, back = Array))
-    @test first(epsilon(dv, X, T2, pd, st)) ≈ EX atol = 1e-12
-    @test epsilon_vjp_input(dv, X, τ, pd, st, W) ≈ epsilon_vjp_input(en, X, τ, ps, st, W) atol = 1e-12
-    @test epsilon_jvp_input(dv, X, τ, pd, st, W) ≈ epsilon_jvp_input(en, X, τ, ps, st, W) atol = 1e-12
-    @test epsilon_jacobian_block(dv, X, τ, pd, st, [2], wb) ≈ epsilon_jacobian_block(en, X, τ, ps, st, [2], wb) atol = 1e-12
-    _, gd, _ = denoising_gradient(dv, x₀, Tb, εb, pd, st; weights = wts)
-    @test Array(gd.layer_1.weight) ≈ gr.layer_1.weight atol = 1e-12
-    # in Float32 on the device (as gpu_device() converts): σ per coordinate must not widen to Float64
-    to32(a::AbstractArray) = JLArray(Float32.(a)); to32(a) = a
-    p32 = Lux.fmap(a -> a isa AbstractArray ? JLArray(Float32.(a)) : a, ps)
-    d32 = NoisePredictor(EnergyNetwork(net), SCHED; input = blk_input, ad, blocks = [[1], [2]], device = (to = to32, back = Array))
-    @test eltype(epsilon_vjp_input(d32, X, τ, p32, st, W)) == Float32
-    @test epsilon_vjp_input(d32, X, τ, p32, st, W) ≈ epsilon_vjp_input(en, X, τ, ps, st, W) rtol = 1e-4
+    test_block_devices(net, blk_input, ad, ps, st, X, T2, EX, τ, W, en, wb, x₀, Tb, εb, wts, gr)
 
     # sampling with the clamp held clean: two narrow components, x clamped at one of them
     two = NoisePredictor(GaussianMixtureEps(SCHED, [-1.0 1.0; -1.0 1.0]; s = 0.1), SCHED; blocks = [[1], [2]])
@@ -1824,20 +1802,8 @@ end
         z = [0.6, 0.5]
         @test first(prior_field(mc, z, ps, st)) ≈ first(prior_field(me, z, ps, st)) atol = 1e-10
         @test first(implicit_energy(mc, z, ps, st)) ≈ first(implicit_energy(me, z, ps, st)) atol = 1e-10
-        # on a device, in Float64 and in Float32
-        JLArrays.allowscalar(false)
-        to(a::AbstractArray) = JLArray(Float64.(a)); to(a) = a
-        to32(a::AbstractArray) = JLArray(Float32.(a)); to32(a) = a
-        for (dev, P, tol) in ((to, Lux.fmap(a -> a isa AbstractArray ? JLArray(a) : a, ps), 1e-12),
-                              (to32, Lux.fmap(a -> a isa AbstractArray ? JLArray(Float32.(a)) : a, ps), 1e-4))
-            dc = NoisePredictor(EnergyNetwork(net; reference = (μ, v)), SCHED; input,
-                                ad, blocks, device = (to = dev, back = Array))
-            @test first(epsilon(dc, X, Tb, P, st)) ≈ first(epsilon(cf, X, Tb, ps, st)) rtol = tol
-            @test epsilon_vjp_input(dc, X, τ, P, st, W) ≈ epsilon_vjp_input(cf, X, τ, ps, st, W) rtol = tol
-            @test epsilon_jacobian_block(dc, X, τ, P, st, [1, 2], wb) ≈ epsilon_jacobian_block(cf, X, τ, ps, st, [1, 2], wb) rtol = tol
-            @test first(VariationalDiffusion.energy(dc, X, τ, P, st)) ≈ first(VariationalDiffusion.energy(cf, X, τ, ps, st)) rtol = tol
-            dev === to32 && @test eltype(epsilon_vjp_input(dc, X, τ, P, st, W)) == Float32
-        end
+        test_reference_devices(ps, net, μ, v, input, ad, blocks, X, Tb, τ, W, cf, st, wb)
+
     end
 end
 
@@ -1895,12 +1861,9 @@ end
     ps32, st32 = Lux.setup(Xoshiro(0), ENERGY_MLP)
     nod = field_nodes(Xoshiro(1), 2; samples = 2)
     cpu32 = ImplicitDiffusion(NoisePredictor(EnergyNetwork(ENERGY_MLP), SCHED; input = _batch_input, ad = AutoZygote()), nod)
-    dev32 = ImplicitDiffusion(NoisePredictor(EnergyNetwork(ENERGY_MLP), SCHED; input = _batch_input, ad = AutoZygote(),
-                                             device = (to = a -> JLArray(Float32.(a)), back = Array)), nod)
     @test default_tolerance(cpu32, [0.0, 0.0], ps32) == 1e-9               # Float32 weights, Float64 arithmetic
     @test default_tolerance(cpu32, Float32[0, 0], ps32) ≈ 30 * eps(Float32)
-    @test default_tolerance(dev32, [0.0, 0.0], ps32) ≈ 30 * eps(Float32)   # on the device the inputs become Float32
-    @test default_tolerance(ProductRelation(dev32, cpu32), [0.0, 0.0], (ps32, ps32)) ≈ 30 * eps(Float32)
+    test_device_tolerance(cpu32, ps32, nod)
     @test default_tolerance(cpu32, [0.0, 0.0], (a = ps32, b = _f64(ps32))) == 1e-9
 
     # continuation: smoother relations first, the iterations counted; from a start in the basin it
@@ -1999,60 +1962,7 @@ end
     @test uE.energy > 0
 end
 
-@testset "a predictor on a device: every hook through device arrays" begin
-    # JLArrays emulates device arrays on the CPU with scalar indexing disabled;
-    # hardware CUDA execution needs separate validation. Time features are made
-    # on the CPU and placed beside x.
-    JLArrays.allowscalar(false)
-    to(x::AbstractArray) = JLArray(Float64.(x)); to(x) = x
-    tojl(ps) = Lux.fmap(a -> a isa AbstractArray ? JLArray(a) : a, ps)
-    function dev_input(x, t)
-        te = Zygote.@ignore begin
-            tt = t isa Number ? fill(Float64(t), 1, size(x, 2)) : Array(t)
-            f = vcat(sin.((2π .* tt) .* FREQ), cos.((2π .* tt) .* FREQ))
-            x isa Array ? f : copyto!(similar(x, Float64, size(f)), f)
-        end
-        return vcat(x, te)
-    end
-    X, W = randn(Xoshiro(1), 2, 6), randn(Xoshiro(2), 2, 6)
-    t, w = 0.05, fill(1 / 6, 6)
-    rel(a, b) = norm(Array(a) .- b) / norm(b)
-    ps0, st = Lux.setup(Xoshiro(0), ENERGY_MLP)
-    ps = _f64(ps0)
-    ad = DifferentiationInterface.SecondOrder(AutoForwardDiff(), AutoZygote())
-    host = NoisePredictor(EnergyNetwork(ENERGY_MLP), SCHED; input = dev_input, ad)
-    dev = NoisePredictor(EnergyNetwork(ENERGY_MLP), SCHED; input = dev_input, ad, device = (to = to, back = Array))
-    pd = tojl(ps)
-    @test first(epsilon(dev, X, t, pd, st)) isa Matrix
-    @test rel(first(epsilon(dev, X, t, pd, st)), first(epsilon(host, X, t, ps, st))) < 1e-12
-    @test rel(epsilon_vjp_input(dev, X, t, pd, st, W), epsilon_vjp_input(host, X, t, ps, st, W)) < 1e-12
-    @test rel(epsilon_jacobian_block(dev, X, t, pd, st, [2], w), epsilon_jacobian_block(host, X, t, ps, st, [2], w)) < 1e-10
-    @test first(VariationalDiffusion.energy(dev, X, t, pd, st)) ≈ first(VariationalDiffusion.energy(host, X, t, ps, st)) rtol = 1e-12
-    # the training gradient: the cotangent stays with the parameters, on the device
-    x₀, tb, εb = randn(Xoshiro(3), 2, 5), reshape([0.1, 0.2, 0.3, 0.4, 0.5], 1, 5), randn(Xoshiro(4), 2, 5)
-    Lh, gh, _ = denoising_gradient(host, x₀, tb, εb, ps, st)
-    Ld, gd, _ = denoising_gradient(dev, x₀, tb, εb, pd, st)
-    @test Ld ≈ Lh rtol = 1e-12
-    @test gd.layer_1.weight isa JLArray
-    @test rel(gd.layer_1.weight, gh.layer_1.weight) < 1e-10
-    # batched solves and classification-shaped queries give the host's answers
-    nodes = field_nodes(Xoshiro(1), 2; samples = 2)
-    mh, md = ImplicitDiffusion(host, nodes; batched = true), ImplicitDiffusion(dev, nodes; batched = true)
-    Zq = [0.3 -0.2 0.6; 0.1 0.4 -0.3]
-    sh, _ = implicit_infer_many(mh, Zq, HARDX, ps, st; tol = 1e-10, maxiters = 50)
-    sd, _ = implicit_infer_many(md, Zq, HARDX, pd, st; tol = 1e-10, maxiters = 50)
-    @test all(b -> sd[b].z ≈ sh[b].z, 1:3)
-    @test first(implicit_energy(md, Zq[:, 1], pd, st)) ≈ first(implicit_energy(mh, Zq[:, 1], ps, st)) rtol = 1e-12
-    # an ε-network, with a reverse and a forward backend (the Jacobian block by rows and by columns)
-    psm = _f64(first(Lux.setup(Xoshiro(0), MLP))); stm = last(Lux.setup(Xoshiro(0), MLP))
-    for ad in (AutoZygote(), AutoForwardDiff())
-        h = NoisePredictor(MLP, SCHED; input = dev_input, ad)
-        g = NoisePredictor(MLP, SCHED; input = dev_input, ad, device = (to = to, back = Array))
-        @test rel(epsilon_jacobian_block(g, X, t, tojl(psm), stm, [1, 2], w), epsilon_jacobian_block(h, X, t, psm, stm, [1, 2], w)) < 1e-10
-        @test rel(epsilon_vjp_params(g, X[:, 1], t, tojl(psm), stm, W[:, 1]).layer_2.weight,
-                  epsilon_vjp_params(h, X[:, 1], t, psm, stm, W[:, 1]).layer_2.weight) < 1e-10
-    end
-end
+test_device_predictor()
 
 @testset "energy-parametrised predictor: exact against the mixture, conservative, trainable" begin
     μ = [1.0 -0.5 0.2; 0.3 0.8 -1.0]

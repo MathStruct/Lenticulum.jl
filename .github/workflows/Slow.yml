@@ -18,16 +18,13 @@ on:
     branches: [master, dev, dev-danielb]
     paths:
       - 'lib/*/ext/**'
-      - 'lib/MyceliumLearning.jl/src/**'
-      - 'lib/Mycelium.jl/src/free_energy.jl'
-      - 'lib/Mycelium.jl/src/passing.jl'
-      - 'lib/Mycelium.jl/src/cluster*.jl'
-      - 'lib/Mycelium.jl/src/plates.jl'
-      - 'lib/Mycelium.jl/src/blocks.jl'
-      - 'lib/LenticulumCore.jl/src/parameter_tree.jl'
-      - 'lib/LenticulumCore.jl/src/energy.jl'
-      - 'lib/LenticulumCore.jl/src/gaussian_belief.jl'
-      - 'lib/LenticulumCore.jl/src/extended_gaussian.jl'
+      # ImplicitSolvers, Mycelium and MyceliumLearning run their whole suite in ad-matrix
+      - 'lib/ImplicitSolvers.jl/**'
+      - 'lib/Mycelium.jl/**'
+      - 'lib/MyceliumLearning.jl/**'
+      - 'lib/LenticulumCore.jl/src/**'
+      - 'lib/LenticulumCore.jl/Project.toml'
+      - 'lib/LenticulumCore.jl/test/support/**'
       - 'lib/Lenticulum.jl/src/**'
       - 'lib/Lenticulum.jl/Project.toml'
       - 'lib/Lenticulum.jl/test/runtests.jl'
@@ -41,7 +38,6 @@ on:
       - 'lib/Lenticulum.jl/test/hard_gradient.jl'
       - 'lib/Lenticulum.jl/test/zygote_keys.jl'
       - 'lib/*/test/ad_matrix.jl'
-      - 'lib/LenticulumCore.jl/test/support/ad_matrix.jl'
       - '.github/workflows/Slow.yml'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

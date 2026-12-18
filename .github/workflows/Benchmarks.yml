@@ -53,8 +53,12 @@ jobs:
           BENCHMARK_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || inputs.base || 'origin/dev' }}
         run: |
           extra=()
-          if [[ "$(git rev-parse --verify "${BENCHMARK_BASE}^{commit}")" != "$(git rev-parse --verify origin/master)" ]]; then
-            extra=(--also-base origin/master)
+          if master=$(git rev-parse --verify -q 'origin/master^{commit}'); then
+            if [[ "$(git rev-parse --verify "${BENCHMARK_BASE}^{commit}")" != "$master" ]]; then
+              extra=(--also-base origin/master)
+            fi
+          else
+            echo "origin/master is unavailable; comparing only against the requested baseline."
           fi
           julia --project=benchmark benchmark/compare.jl --base "$BENCHMARK_BASE" --head "$BENCHMARK_HEAD" "${extra[@]}" --report "$BENCHMARK_OUTPUT/report.md"
       - name: Measure CI runner noise

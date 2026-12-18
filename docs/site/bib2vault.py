@@ -23,12 +23,16 @@ def entries(text):
         while depth and j < len(text):
             depth += {"{": 1, "}": -1}.get(text[j], 0)
             j += 1
+        if depth:
+            raise ValueError(f"{key}: unclosed entry (an unclosed field?)")
         body = text[start:j - 1]
         for f in re.finditer(r"(\w+)\s*=\s*\{", body):
             k, d, p = f.group(1).lower(), 1, f.end()
-            while d:
+            while d and p < len(body):
                 d += {"{": 1, "}": -1}.get(body[p], 0)
                 p += 1
+            if d:
+                raise ValueError(f"{key}: unclosed {k} field")
             fields[k] = body[f.end():p - 1]
         yield typ, key, fields
         i = j
@@ -45,7 +49,7 @@ def _accent(m):
 
 
 def clean(s):
-    s = s.replace(r"\&", "&").replace("--", "–")
+    s = s.replace(r"\&", "&").replace("---", "—").replace("--", "–")
     s = re.sub(r"""\\([\"'`^~=.]|[uvHck](?=[{\s]))\s*(?:\{(\w)\}|(\w))""", _accent, s)
     s = re.sub(r"\\(ss|o|l|i)(?![A-Za-z])", lambda m: {"ss": "ß", "o": "ø", "l": "ł", "i": "ı"}[m.group(1)], s)
     return re.sub(r"\s+", " ", s.replace("{", "").replace("}", "")).strip()

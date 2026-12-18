@@ -6,25 +6,25 @@ list contributors with roles. So that nothing is kept twice, this file is genera
 
 - title, version, licence, keywords, abstract, the creators (authors) and the repository
   come from the header of CITATION.cff (everything above `references:`);
-- contributors, with their Zenodo contributor type and CRediT roles, come from
-  contributors.toml (see CONTRIBUTING.md, "Credit and authorship");
+- contributors, with their Zenodo contributor type, come from
+  contributors.toml, which keeps CRediT roles locally;
 - references come from docs/src/refs.bib, as CITATION.cff's do;
 - a refs.bib entry with `relation = {isCitedBy}` is a work that uses Lenticulum: it becomes a
   related identifier of the release ("is cited by"), so the archive links to it.
 
-docs/site/build.sh runs this after bib2cff.py.  Usage: zenodo.py [CITATION.cff] [contributors.toml]
+Usage: zenodo.py [CITATION.cff] [contributors.toml] [output.json]
 """
+from html import escape
 import json, re, sys, tomllib
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bib2vault import entries, clean  # noqa: E402
+from bib2vault import entries, clean
 
 ROOT = Path(__file__).resolve().parents[2]
 CFF = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "CITATION.cff"
 CONTRIB = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "contributors.toml"
 BIB = ROOT / "docs" / "src" / "refs.bib"
-OUT = ROOT / ".zenodo.json"
+OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / ".zenodo.json"
 
 # DataCite's contributor types, the ones Zenodo accepts
 TYPES = {"ContactPerson", "DataCollector", "DataCurator", "DataManager", "Distributor", "Editor",
@@ -73,7 +73,7 @@ def header(text):
 
 
 def person(p):
-    out = {"name": f"{p['family-names']}, {p['given-names']}" if "family-names" in p else p["name"]}
+    out = {"name": p.get("name") or ", ".join(p[k] for k in ("family-names", "given-names") if p.get(k))}
     if p.get("affiliation"):
         out["affiliation"] = p["affiliation"]
     if p.get("orcid"):
@@ -119,7 +119,7 @@ def main():
         "title": meta["title"],
         "upload_type": "software",
         "version": meta.get("version", ""),
-        "description": "".join(f"<p>{p}</p>" for p in meta.get("abstract", [])),
+        "description": "".join(f"<p>{escape(p, quote=False)}</p>" for p in meta.get("abstract", [])),
         "creators": [person(a) for a in meta["authors"]],
         "contributors": contributors,
         "license": meta.get("license", ""),

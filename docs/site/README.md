@@ -28,7 +28,11 @@ docs/site/build.sh --serve     # live preview at http://localhost:8080
 ```
 
 Needs git, Python ≥ 3.11 (the metadata generator uses `tomllib`), and Node ≥ 22. The first run clones MathStruct's Quartz into `docs/quartz/`
-(gitignored) and installs its dependencies; later runs move it to the latest `main`.
+(gitignored) and installs its dependencies. By default builds follow Quartz’s `main`. Set
+`QUARTZ_REF=<sha>` to pin a commit. Each build prints the full Quartz commit it uses,
+including offline builds and builds with `QUARTZ_DIR`. The build writes the
+bibliography note into the staged content, not into `vault/`; new TikZ renders still go to
+`docs/site/.tikz-cache/`, to be committed.
 `QUARTZ_DIR=<your checkout of MathStruct/quartz>` builds with that checkout instead, to try a
 change to the shared Quartz on this vault before pushing it. `docs/make.jl` calls this script automatically when `npx` is on the path, so a
 normal Documenter build produces both sites.
@@ -45,7 +49,7 @@ normal Documenter build produces both sites.
 | `bib2vault.py`, `bib2cff.py`, `zenodo.py`, `link_sources.py` | the bibliography note, `CITATION.cff`'s references and `.zenodo.json`, all from `docs/src/refs.bib` (and `contributors.toml`), and the Bibliography line under each note |
 
 The vault is the whole repository, so the notes live in three places — `vault/`, the
-`*.md` beside each `lib/*/src/*.jl`. Quartz wants one directory, so the script
+`*.md` beside Julia sources under `lib/*/src/` and `lib/*/ext/`. Quartz wants one directory, so the script
 copies them together. Wikilinks resolve by basename, exactly as in Obsidian, so the staged
 directory structure only affects breadcrumbs.
 

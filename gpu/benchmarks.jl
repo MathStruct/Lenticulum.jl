@@ -109,15 +109,17 @@ for (d, K) in (SMOKE ? ((2, 4),) : ((2, 10), (16, 10), (64, 10), (256, 10)))
     sched = tree_schedule(g)
     cpu = first(infer!(g, sched, ps, (;)))
     dg, dp = adapt(CuArray, (g, ps))
-    gpu = first(infer!(dg, tree_schedule(dg), dp, (;)))
+    dsched = tree_schedule(dg)
+    gpu = first(infer!(dg, dsched, dp, (;)))
     diff = maximum(n -> (a = belief_mean(cpu[n]); norm(Array(belief_mean(gpu[n])) - a) / max(norm(a), eps())),
                    [n for n in keys(cpu) if cpu[n] isa GaussianBelief])
     g32, p32 = adapt(CuArray, kalman_chain(d, K, Float32))
     tc = med(@benchmark infer!($g, $sched, $ps, (;)))
-    td = med(@benchmark CUDA.@sync infer!($dg, tree_schedule($dg), $dp, (;)))
+    td = med(@benchmark CUDA.@sync infer!($dg, $dsched, $dp, (;)))
     t32 = try
-        first(infer!(g32, tree_schedule(g32), p32, (;)))
-        @sprintf("%.2f", med(@benchmark CUDA.@sync infer!($g32, tree_schedule($g32), $p32, (;))) / 1e6)
+        sched32 = tree_schedule(g32)
+        first(infer!(g32, sched32, p32, (;)))
+        @sprintf("%.2f", med(@benchmark CUDA.@sync infer!($g32, $sched32, $p32, (;))) / 1e6)
     catch err
         "fails: $(first(sprint(showerror, err), 80))"
     end

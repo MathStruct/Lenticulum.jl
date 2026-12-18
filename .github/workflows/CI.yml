@@ -36,7 +36,10 @@ jobs:
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
       # C1 (Q2): every erased field is listed with its reason in tools/type_audit_exceptions.toml
       - name: Type audit of ${{ matrix.package }}
-        run: julia --project=${{ matrix.package }} tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
+        # in the test environment where there is one, so the extensions whose triggers it has are audited too
+        run: |
+          env=${{ matrix.package }}; [[ -f "$env/test/Project.toml" ]] && env="$env/test"
+          julia --project="$env" tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
   # The device (JLArrays) coverage of ImplicitSolvers, Mycelium and MyceliumLearning, which `test` skips. A separate job, so it runs beside the matrix rather than after it.
   device:
     env:
@@ -60,3 +63,13 @@ jobs:
         env:
           LENTICULUM_DEVICE_TESTS: 'true'
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+  tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - run: python3 -m unittest discover -s docs/site/tests -v
+      - run: julia --project=tools -e 'using Pkg; Pkg.instantiate()'
+      - run: julia --project=tools tools/test/type_audit.jl

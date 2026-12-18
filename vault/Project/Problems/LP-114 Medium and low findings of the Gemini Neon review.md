@@ -637,8 +637,64 @@ with `LENTICULUM_SLOW_TESTS=true` (both fast and slow tiers, strict JLArrays, JE
 Aqua, ExplicitImports) passed. Not run: CUDA, docs builds, `bench/smoke.jl`, suites of packages
 that do not depend on Lenticulum.
 
+## Q45 (2026-12-18): tooling, CI and the docs scripts
+
+Implemented by Codex (`gpt-6.2-sol`, `../Lenticulum.jl-codex`, branch `codex/q45`) from a written brief
+(`../Lenticulum.jl-Review-2026-12-06/q45/`: brief, report, diffs, review); reviewed read-only by Claude Opus
+(`claude -p --model opus`; agy and vibe were out of quota). Tests: `docs/site/tests/test_tooling.py` (19,
+standard library `unittest`, `python3 -m unittest discover -s docs/site/tests`) and `tools/test/type_audit.jl`
+(6), both run by a new `tooling` job in `CI.yml`.
+
+| finding | done | test |
+|---|---|---|
+| INF-H2 a | `Function` subtypes are no longer exempt from the audit (`tools/type_audit.jl`) | `Holder.fn::Fix1{…,Any}` listed |
+| INF-H2 b | like-named closures numbered `[i]` in counter order, compared as numbers (`#f#9` before `#f#10`); `#1#2` → `closure anonymous` | three checks |
+| INF-H2 c | submodules audited; extensions audited when the environment can load their triggers (skipped ones printed); CI and Weekly run the audit in the package's test environment | nested fixture; see below |
+| INF-M1 | `Slow.yml` push paths: all of ImplicitSolvers, Mycelium, MyceliumLearning (ad-matrix runs their whole suites), the `src/` of LenticulumCore and Lenticulum, LenticulumCore's `test/support/` | reading |
+| INF-M2a/b | `Docs.yml`: read-only by default; a `deploy` job with write permissions for pushes other than `dev` (master, dev-danielb, tags) and a read-only `docs` job for pull requests and `dev`, sharing the steps by a YAML anchor; the concurrency comment says what is replaced and what finishes | reading (`deploydocs` deploys only `devbranch` and tags, `docs/make.jl`) |
+| INF-M3 | `gpu/benchmarks.jl` builds both CUDA schedules outside the timed expressions | reading (not run) |
+| INF-M4 | not done: the ten keys need an A/A run on the CI runner (Q49) | — |
+| INF-M5a | decision: the MathStruct Quartz stays on `main` (shared by several sites, followed on purpose); every build prints the commit (`unknown` without git), `QUARTZ_REF=<sha>` pins | unittest |
+| INF-M5b | the build writes `Bibliography.md` into the staged content (`bib2vault.py` takes an output path); `bib2cff.py` and `zenodo.py` no longer run from the build (they stay explicit, AGENTS.md "Citations") | unittest; a full build left the tree clean |
+| INF-M5c | extension notes `lib/*/ext/*.md` staged, links rewritten; `git_dates.py` dates them | unittest; `LenticulumForwardDiffExt.html` built |
+| INF-M5d | README rewrite per link, external URLs untouched | unittest |
+| INF-M5e | display-math lint skips fenced code (not inline triple-backtick code) and reads `> $$` | unittest (4 cases) |
+| INF-M5f | the KaTeX summary always lists the files | unittest |
+| INF-M6a–c | escaped aliases resolve, examples skipped, package roots from `lib/*.jl`, `benchmark/`, `gpu/`, `tools/` paths checked; `scratch/` ignored | unittest; 0 broken wikilinks, 11 missing paths (older, listed in the report) |
+| INF-M7a/b | `deploy_vault.sh`: token passed as an `http.extraHeader` through `GIT_CONFIG_*`, never in the URL or `.git/config`; a rejected push fetches gh-pages, re-applies the vault and retries (3) | unittest (fake git) |
+| INF-M8 | `gpu/GPU.yml` (commented out): `shell: bash`, `set -o pipefail` | reading |
+| INF-L1a/b | Weekly: `JULIA_NUM_THREADS: auto`; a `changes` job routes a push to the jobs whose own files changed (schedule, dispatch, a new branch or a change of the workflow run all) | routing script run on mock pushes |
+| INF-L2a | VariationalDiffusion's device tests moved to `test/device_arrays.jl` (fixtures in `test/predictor_fixtures.jl`), registered in `gpu/runtests.jl` (in its own process, from the VD test environment) | VD suite 1058/1058 with them; CUDA not run |
+| INF-L2b | `Benchmarks.yml` adds the `origin/master` baseline only when it resolves | reading |
+| INF-L3a–f | unclosed field or entry → `ValueError` naming the entry; `---` → em dash; `First Last`, particles, `Last, Jr, First` and brace groups as one token in `bib2cff.py`; zenodo docstring; abstract HTML-escaped (`quote=False`); family-only names | unittest; the real `refs.bib` gives byte-identical `Bibliography.md` and `CITATION.cff` |
+
+The session's corrections of Codex's change before the review: it had moved the TikZ cache into Quartz's working
+area (new renders would no longer reach the committed `docs/site/.tikz-cache/`), widened Weekly's push filter to
+the core packages (off-path suites on nearly every push, against the workflow's purpose) and Slow's to whole
+packages, and sorted closure counters as strings; all four reverted or fixed. Also found: the type audit of
+Mycelium already failed on `dev-danielb` (`_EdgeSnapshot`, Q41, had no exception; two stale `_ResidualMemory`
+rows); the exceptions are now exact.
+
+Claude Opus's review (`REVIEW-from-claude.md`):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | run as CI runs it (`--project=lib/<P>.jl`), the audit loads no trigger and audits no extension (34 of 34 skipped) | right (reproduced) | CI and Weekly run it in the test environment; there 13 remain skipped (LenticulumCore 5, Mycelium 3, MyceliumLearning 2, VariationalDiffusion's Reactant, Lenticulum's 2, which has no test environment): their triggers are indirect dependencies. Q49 |
+| 2 | an unclosed field before another entry borrows the next entry's braces: entry lost, no error | right (failing test) | an unclosed entry raises |
+| 3 | `bib2cff.py` splits brace groups at spaces (`Jan {Van der Merwe}`, `{Institut f{\"u}r Mathematik}`) | right (failing test) | brace-aware splitting |
+| 4 | Slow's paths miss the Project.toml and tests of the ad-matrix packages | right (reading) | paths widened as in the table |
+| 5 | `QUARTZ_DIR` without git aborts the build | right (failing test) | prints `unknown` |
+| 6 | inline triple-backtick code opens a "fence" and turns the math lint off for the rest of the note | right (failing test) | a backtick fence's info string has no backtick |
+| 7 | Docs concurrency comment omits PR cancellation and cross-group overlap | right (reading) | comment rewritten |
+
+Gates (main checkout): the two tool suites; `tools/type_audit.jl --check` for all nine packages (package and test
+environments); VariationalDiffusion's suite (1058/1058, Aqua, JET 190, ExplicitImports); `docs/site/build.sh` with
+Quartz `4e13764` (444 pages, tree clean); `check_notes.py` (0 broken wikilinks); YAML parse of every workflow;
+`bash -n`. Not run: any workflow on GitHub (the YAML anchor, the dynamic matrix, the job permissions), CUDA
+(`gpu/runtests.jl`, `gpu/benchmarks.jl`), `deploy_vault.sh` against a remote, the Documenter build.
+
 ## Not done
 
-The fixes (Q45–Q46, Q48). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+The fixes (Q46, Q48, Q49). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

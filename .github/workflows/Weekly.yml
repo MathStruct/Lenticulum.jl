@@ -1,7 +1,7 @@
 name: Weekly
 # The packages off the three paths, not yet reviewed (vault/Project/Refactor 2026-11.md): ImplicitLayers,
 # AdversarialFactors, AlgebraicFactors. Not tested on every push: once a week, on demand (Actions → Weekly →
-# Run workflow), and when their own files change. A change in
+# Run workflow), and on a push that changes their own files (only the jobs whose files changed). A change in
 # the core can break them between two weekly runs; run the workflow before relying on one.
 # Also the core packages on the oldest supported Julia (job `oldest`) and their line coverage (job
 # `coverage`), on the schedule and on demand only.
@@ -11,18 +11,62 @@ on:
   workflow_dispatch:
   push:
     branches: [master, dev, dev-danielb]
-    paths: ['lib/ImplicitLayers.jl/**', 'lib/AdversarialFactors.jl/**', 'lib/AlgebraicFactors.jl/**', 'lib/VariationalDiffusion.jl/ext/**', 'lib/VariationalDiffusion.jl/test/reactant/**', '.github/workflows/Weekly.yml']
+    paths:
+      - 'lib/ImplicitLayers.jl/**'
+      - 'lib/AdversarialFactors.jl/**'
+      - 'lib/AlgebraicFactors.jl/**'
+      - 'lib/VariationalDiffusion.jl/ext/**'
+      - 'lib/VariationalDiffusion.jl/test/reactant/**'
+      - '.github/workflows/Weekly.yml'
+env:
+  JULIA_NUM_THREADS: auto
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.paths.outputs.packages }}
+      reactant: ${{ steps.paths.outputs.reactant }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          all=false
+          if [[ "$EVENT" != push ]]; then
+            all=true
+          elif ! git diff --name-only "$BEFORE" "$GITHUB_SHA" > changes.txt; then
+            echo "Previous revision unavailable, running all push suites."
+            all=true
+          fi
+
+          changed() {
+            $all || grep -Eq "$1|^\.github/workflows/Weekly\.yml$" changes.txt
+          }
+
+          packages=()
+          for pkg in ImplicitLayers AdversarialFactors AlgebraicFactors; do
+            if changed "^lib/$pkg\\.jl/"; then
+              packages+=("\"lib/$pkg.jl\"")
+            fi
+          done
+          (IFS=,; echo "packages=[${packages[*]}]") >> "$GITHUB_OUTPUT"
+          if changed '^lib/VariationalDiffusion\.jl/(ext|test/reactant)/'; then
+            echo "reactant=true" >> "$GITHUB_OUTPUT"
+          fi
   weekly:
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
     name: ${{ matrix.package }} · weekly
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - lib/ImplicitLayers.jl
-          - lib/AdversarialFactors.jl
-          - lib/AlgebraicFactors.jl
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
@@ -33,7 +77,10 @@ jobs:
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
       # C1 (Q2): every erased field is listed with its reason in tools/type_audit_exceptions.toml
       - name: Type audit of ${{ matrix.package }}
-        run: julia --project=${{ matrix.package }} tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
+        # in the test environment where there is one, so the extensions whose triggers it has are audited too
+        run: |
+          env=${{ matrix.package }}; [[ -f "$env/test/Project.toml" ]] && env="$env/test"
+          julia --project="$env" tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
   # The packages of CI.yml on the oldest supported Julia, 1.12: `[sources]` (the packages' paths to each
   # other) needs 1.11, and on 1.11 the Enzyme backend of the DEQ solve fails (2026-11-05). Moved here
   # from the per-push matrix of CI.yml (2026-11-18); not run on the path-filtered pushes above.
@@ -99,6 +146,8 @@ jobs:
           path: ${{ runner.temp }}/coverage
 
   reactant:
+    needs: changes
+    if: needs.changes.outputs.reactant == 'true'
     name: VariationalDiffusion · Reactant CPU · weekly
     runs-on: ubuntu-latest
     env:

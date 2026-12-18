@@ -135,8 +135,8 @@ fences on their own lines (the build refuses truncating blocks); write `t_{\min}
 for KaTeX. Wikilinks resolve by note name.
 
 **Checking notes.** `python3 docs/site/check_notes.py` lists wikilinks without a target, file paths in
-notes that do not exist, and source files without a note. Its wikilink hits on escaped pipes
-(`[[Name\|alias]]` in tables), `[[wikilinks]]` and the templates are false.
+notes that do not exist, and source files without a note. It resolves escaped aliases
+in tables and skips known wikilink examples.
 
 **Citations.** Add the work to `docs/src/refs.bib` first, with metadata checked against arXiv or
 Crossref. Then:

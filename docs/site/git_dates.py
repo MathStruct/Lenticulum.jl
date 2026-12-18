@@ -37,7 +37,8 @@ def source_of(rel: Path):
     """The repository path a staged file was copied from (see build.sh, step 3)."""
     parts = rel.parts
     if parts[0] == "lib" and len(parts) == 3:  # lib/<pkg>/<note>.md <- lib/<pkg>/src/<note>.md
-        return Path(parts[0], parts[1], "src", parts[2])
+        src = Path(parts[0], parts[1], "src", parts[2])
+        return src if (ROOT / src).exists() else Path(parts[0], parts[1], "ext", parts[2])
     if rel == Path("README.md"):
         return rel
     if rel == Path("index.md"):                            # written by build.sh itself

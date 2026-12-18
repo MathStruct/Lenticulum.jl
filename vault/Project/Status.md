@@ -139,6 +139,8 @@ DifferentiationInterface, then include the first ten lines of `runtests.jl` and 
 
 ## Next
 
+**Next (2026-12-18, Q45 done).** Q45 (tooling, CI, docs scripts) is done and committed to `dev-danielb` (LP-114 §"Q45"; `../Lenticulum.jl-codex` holds `codex/q45` uncommitted: reset before the next package). Next rows: Q46 (theory notes, 6 TH-M1 items), Q48 (older off-path device/AD gaps), Q49 (A/A noise of ten benchmark keys; 13 extensions the type audit cannot load), then Q28 and Q15. Learned: the Mycelium type-audit gate had been failing on `dev-danielb` since Q41 unnoticed; Codex over-reached on workflow scope (widened push filters, moved the TikZ cache): check every trigger and cache path in its diff.
+
 **Next (2026-12-17, Q47 done).** Q47 is done and committed to `dev-danielb` (LP-114 §"Q47"; `../Lenticulum.jl-codex` holds `codex/q47` uncommitted: reset before the next package). Next rows: Q45 (tooling/CI/docs scripts, 30 INF items), Q46 (theory notes, 6 TH-M1 items), Q48 (5 older off-path device/AD gaps), then Q28 (small dense kernels without LAPACK, high) and Q15 (first-call latency, high).
 
 **Next (2026-12-17).** Q44 is done and pushed to `dev-danielb` (LP-114 §"Q44"; `../Lenticulum.jl-mistral` still holds `glm/q44` uncommitted: reset before the next package). Next rows: Q47, Q45, Q46, Q48 (then Q28 and Q15 from the main backlog). Learned (from Q44): GLM's `review` agent needs "bare julia, no sed/python3" in the brief (14 refusals); 150 turns cover about two thirds of a package's LP-114 items; GLM runs `runtests.jl` directly, so depwarn is off there and `@test_deprecated` passes vacuously: run `Pkg.test()` before believing it; run `AlgebraicFactors` and `ImplicitLayers` suites sequentially to avoid memory pressure.

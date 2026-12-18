@@ -34,7 +34,7 @@ SERVE=0
 # --- 1. MathStruct's Quartz --------------------------------------------------------
 # Quartz plus the plugins and fixes all MathStruct sites share (TikZ with dark-mode variants,
 # tabs, Typst, ...): https://github.com/MathStruct/quartz. It is cloned into docs/quartz/
-# (gitignored) and moved to QUARTZ_REF on every build. QUARTZ_DIR=<your checkout of it> builds
+# (gitignored) and follows main by default. Pin a commit with QUARTZ_REF=<sha>. QUARTZ_DIR=<your checkout of it> builds
 # with that checkout as it is, to try out a change to the shared Quartz.
 QUARTZ_REF="${QUARTZ_REF:-main}"
 if [[ -n "${QUARTZ_DIR:-}" ]]; then
@@ -46,9 +46,11 @@ else
   if git -C "$QUARTZ" fetch -q --depth 1 origin "$QUARTZ_REF"; then
     git -C "$QUARTZ" checkout -q -f --detach FETCH_HEAD
   else
-    echo ">> offline: building with docs/quartz as it is ($(git -C "$QUARTZ" rev-parse --short HEAD))"
+    echo ">> offline: building with docs/quartz as it is"
   fi
 fi
+QUARTZ_COMMIT="$(git -C "$QUARTZ" rev-parse --verify -q HEAD 2>/dev/null || echo unknown)"
+echo ">> Quartz commit: $QUARTZ_COMMIT"
 # docs/site/ holds our quartz.config.ts, quartz.layout.ts and .tikz-cache/ (committed: the
 # rendered diagrams, keyed by content hash, so CI only renders new ones); mathstruct/site.sh
 # puts them in place. A preview build (docs/make.jl off master) sets VAULT_BASEURL, which
@@ -59,30 +61,27 @@ CONTENT="$QUARTZ/content"
 rm -rf "$CONTENT"
 mkdir -p "$CONTENT"
 
-# the bibliography note is generated from docs/src/refs.bib, so the vault and the docs agree,
-# and so is the reference list of CITATION.cff (GitHub's citation button) and .zenodo.json (the Zenodo archive)
-python3 "$ROOT/docs/site/bib2vault.py" > /dev/null
-python3 "$ROOT/docs/site/bib2cff.py" > /dev/null
-python3 "$ROOT/docs/site/zenodo.py" > /dev/null          # .zenodo.json, from CITATION.cff and contributors.toml
-
-# the theory notes (meta/ is local working material, ignored by git and never published)
+# Stage the theory notes and regenerate the site bibliography in the staged tree.
 cp -r "$ROOT/vault/." "$CONTENT/"
+python3 "$HERE/bib2vault.py" "$ROOT/docs/src/refs.bib" "$CONTENT/Bibliography.md" > /dev/null
 
 # the implementation notes that sit beside the Julia source
 for pkg in "$ROOT"/lib/*/; do
   name="$(basename "$pkg")"
-  if compgen -G "$pkg/src/*.md" > /dev/null; then
-    mkdir -p "$CONTENT/lib/$name"
-    cp "$pkg"/src/*.md "$CONTENT/lib/$name/"
-  fi
+  for dir in src ext; do
+    if compgen -G "$pkg/$dir/*.md" > /dev/null; then
+      mkdir -p "$CONTENT/lib/$name"
+      cp "$pkg/$dir/"*.md "$CONTENT/lib/$name/"
+    fi
+  done
 done
 
 # A link written with its repository path, [[lib/<package>/src/<note>|…]] (needed where two notes
 # share a name, e.g. the two gaussian.md), points at lib/<package>/<note> on the site, where the
 # implementation notes are staged without src/.
 find "$CONTENT" -name '*.md' | while IFS= read -r note; do
-  if grep -q '\[\[lib/[^]/|#]*/src/' "$note"; then
-    sed 's#\[\[lib/\([^]/|#]*\)/src/#[[lib/\1/#g' "$note" > "$note.tmp"
+  if grep -Eq '\[\[lib/[^]/|#]*/(src|ext)/' "$note"; then
+    sed -E 's@\[\[lib/([^]/|#]*)/(src|ext)/@[[lib/\1/@g' "$note" > "$note.tmp"
     mv "$note.tmp" "$note"
   fi
 done
@@ -91,13 +90,28 @@ done
 # It is written for GitHub, so its repo-relative links are rewritten for the site:
 # any vault/<path>.md link becomes a site-relative link (Quartz slugs spaces to hyphens),
 # and links to other files in the repository go to GitHub.
-sed -e 's#](vault/\([^)]*\)\.md)#](\1)#' \
-    -e 's#](docs/src/assets/\([^)]*\))#](https://raw.githubusercontent.com/MathStruct/Lenticulum.jl/master/docs/src/assets/\1)#' \
-    -e 's#](\(docs/[^)]*\))#](https://github.com/MathStruct/Lenticulum.jl/blob/master/\1)#' \
-    -e 's#](\(meta/[^)]*\))#](https://github.com/MathStruct/Lenticulum.jl/blob/master/\1)#' \
-    -e 's#](\(CITATION.cff\))#](https://github.com/MathStruct/Lenticulum.jl/blob/master/\1)#' \
-    -e '/](https:/!s#%20#-#g' \
-    "$ROOT/README.md" > "$CONTENT/README.md"
+python3 - "$ROOT/README.md" "$CONTENT/README.md" <<'PYTHON'
+import re
+import sys
+from pathlib import Path
+
+def target(match):
+    url = match[1]
+    if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|//", url):
+        return match[0]
+    if url.startswith("vault/") and url.endswith(".md"):
+        url = url[len("vault/"):-len(".md")]
+    elif url.startswith("docs/src/assets/"):
+        url = "https://raw.githubusercontent.com/MathStruct/Lenticulum.jl/master/" + url
+    elif url.startswith(("docs/", "meta/")) or url == "CITATION.cff":
+        url = "https://github.com/MathStruct/Lenticulum.jl/blob/master/" + url
+    if not url.startswith("https://"):
+        url = url.replace("%20", "-")
+    return f"]({url})"
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+Path(sys.argv[2]).write_text(re.sub(r"\]\(([^()\s]+)\)", target, text), encoding="utf-8")
+PYTHON
 
 # the site's front page
 cat > "$CONTENT/index.md" <<'MD'
@@ -191,19 +205,32 @@ PYTHON
 # the rendered page, silently. Obsidian renders it fine, so nothing else catches this.
 # Fences must sit on their own lines. Refuse to build rather than publish truncated pages.
 python3 - "$CONTENT" <<'PY'
-import sys, glob, os
-root = sys.argv[1]; bad = []
+import sys, glob, os, re
+root = sys.argv[1]
+bad = []
 for f in glob.glob(os.path.join(root, "**", "*.md"), recursive=True):
-    lines = open(f, encoding="utf-8").read().split("\n"); i = 0
-    while i < len(lines):
-        # strip blockquote / list prefixes so math inside callouts and list items is seen too
-        r = lines[i].rstrip().lstrip("> ").lstrip()
-        if r.startswith("$$") and len(r) > 2 and not (r.endswith("$$") and len(r) > 4):
-            j = i + 1
-            while j < len(lines) and not lines[j].rstrip().endswith("$$"): j += 1
-            if j < len(lines) and lines[j].strip() != "$$": bad.append((os.path.relpath(f, root), i + 1))
-            i = j
-        i += 1
+    fence = None
+    opened = None
+    with open(f, encoding="utf-8") as note:
+        for i, line in enumerate(note, 1):
+            r = re.sub(r"^\s*(?:>\s*)+", "", line).strip()
+            marker = re.match(r"(`{3,}|~{3,})(.*)", r)
+            if marker and marker[1][0] == "`" and "`" in marker[2]:
+                marker = None   # inline code (```x```): a backtick fence's info string has no backtick
+            if fence:
+                if marker and marker[1].startswith(fence) and not marker[2].strip():
+                    fence = None
+                continue
+            if marker:
+                fence = marker[1]
+                opened = None
+                continue
+            if opened is not None and r.endswith("$$"):
+                if r != "$$":
+                    bad.append((os.path.relpath(f, root), opened))
+                opened = None
+            elif r.startswith("$$") and len(r) > 2 and not r.endswith("$$"):
+                opened = i
 if bad:
     print("!! display-math blocks that would truncate their page (put the $$ fences on their own lines):")
     for f, n in bad: print(f"   {f}:{n}")
@@ -224,7 +251,7 @@ else
   # parses as *inline* math — put such fences on their own lines).
   if grep -rl 'katex-error' "$OUT" --include='*.html' >/dev/null; then
     echo "!! KaTeX parse errors in:"
-    grep -rho 'katex-error" title="[^"]*"' "$OUT" --include='*.html' | sort | uniq -c
+    grep -rho 'katex-error" title="[^"]*"' "$OUT" --include='*.html' | sort | uniq -c || true
     grep -rl 'katex-error' "$OUT" --include='*.html' | sed "s#^$OUT/#   #"
     exit 1
   fi
