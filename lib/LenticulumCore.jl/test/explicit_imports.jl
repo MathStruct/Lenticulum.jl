@@ -10,6 +10,8 @@ include(joinpath(@__DIR__, "support", "explicit_imports.jl"))
 @testset "ExplicitImports" begin
     test_package_imports(LenticulumCore;
         public_ignore = (
+            :ReshapedArray,                 # `reshape` can return this wrapper, which needs parent-based storage discovery
+            :ReinterpretArray,              # `reinterpret` can return this wrapper, which needs parent-based storage discovery
             Symbol("@adapt_structure"),   # documented in Adapt's manual, not declared `public` by Adapt 4
         ),
         owner_ignore = (

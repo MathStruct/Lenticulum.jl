@@ -727,8 +727,78 @@ older than Q46:
 
 Not checked: no second reviewer read the proofs; the rest of the note (§5–§6) was not re-read.
 
+## Q48 (2026-12-21): off-path device and AD gaps
+
+Implemented by Codex (`gpt-6.2-sol`, `../Lenticulum.jl-codex`, branch `codex/q48`) from a written
+brief; reviewed read-only with inline diff by Claude Opus 5.5 (`agy`, `claude-opus-5-5-high`).
+
+- **(a) Device `Diagonal` and `SubArray` in `_symmetric_part` (G4, G5):** `LenticulumCoreGPUArraysCoreExt`
+  routes device `Diagonal`, strided `DeviceSubMatrix`, and nested `DeviceWrapped` (`Symmetric`/`Adjoint`/`Transpose`
+  of device matrices and views) through device materialisation, uses `ifelse` on lazy ranges for `_matrix(::Diagonal)`
+  (avoiding `0 * Inf = NaN` and `0 * NaN = NaN` off-diagonal), adds O(n) `_symmetric_logdet(::Diagonal)`,
+  checks zero diagonals with `SingularException` in `_dense_inv` and `_symmetric_solve`, and moves host
+  right-hand sides onto the device. Tests: `LenticulumCore/test/lp114.jl` (152 checks, including asymmetric
+  views, non-SPD/singular/Inf/NaN diagonals, 1D vector adjoints/views, and random SPD oracles),
+  `AlgebraicFactors/test/lp114.jl` (6), `AdversarialFactors/test/lp114.jl` (10).
+- **(b) Zygote through `_flatten_active` on device parameter trees:** `_flatten_active_tree` drops empty
+  parts before calling `_on_device` so empty `(;)`/`()` branches never copy host `Float64[]` onto the device;
+  `LenticulumCoreGPUArraysCoreChainRulesExt` adds `rrule`s for `_on_device` (`AbstractArray` with `ProjectTo`
+  on host leaves and `_host_values` for wrapped device cotangents, and `Diagonal`) and `_matrix(::Diagonal)`.
+  Tests: `LenticulumCore/test/lp114.jl` (32 checks), and `ImplicitLayers/test/device_arrays.jl:533`
+  (`LP-002 device parameter trees with empty branches`, 28/28, previously failing on `dev-danielb`).
+- **(c) Unified flow-time promotion on host and device (C3, C4):** **decision:** wider-wins promotion on
+  both host and device, matching Q4. Omitted default `tspan` still resolves at the state's primal real float
+  type (`_factor_times`); `_flow_times` promotes explicit endpoints with the state's primal real float type
+  on host and device (the device-only narrowing override in `ImplicitLayersGPUArraysCoreExt` is removed, so
+  `(1.0, 1.00000001)` on a Float32 `JLArray` widens to Float64 instead of collapsing to zero length; write
+  Float32 spans for Float32 device flows). SciML (`OrdinaryDiffEqExt`, `SciMLSensitivityExt`) promotes the
+  initial state (and narrower flat `θ` in `SciMLSensitivityExt` to `u_init`'s primal real float type) and
+  widens narrower RHS outputs. Tests: `ImplicitLayers/test/lp114.jl` (32 checks across Tsit5, ImplicitMidpoint,
+  ForwardDiffSensitivity, Zygote, ForwardDiff, zero-length spans, and JLArrays); `device_arrays.jl` lines 140
+  and 512 updated to typed `(T(…), T(…))` spans.
+- **(d) Wrapped device arrays in `_check_hvp_device` (G6):** `_device_leaf` in `LenticulumCore/src/device_arrays.jl`
+  unwraps `Hermitian`, triangular wrappers, `ReshapedArray`, `PermutedDimsArray`, `ReinterpretArray`,
+  `Bidiagonal`, `SymTridiagonal`, and `Tridiagonal` (statically inferred as `nothing` on host; `:ReshapedArray`
+  and `:ReinterpretArray` listed in `LenticulumCore/test/explicit_imports.jl`), and `ImplicitLayers._check_hvp_device`
+  delegates directly to `_device_leaf`. Tests: `LenticulumCore/test/lp114.jl` (32), `ImplicitLayers/test/lp114.jl` (36).
+- **(e) Enzyme `stop_gradient` (C6):** new weak dependency `EnzymeCore = "0.8"` and extension
+  `LenticulumCoreEnzymeCoreExt` implementing native `EnzymeRules.forward`, `augmented_primal`, and `reverse`
+  for `stop_gradient` with fresh independent zero return shadows. Tests: `LenticulumCore/test/lp114.jl` (76 checks
+  across Reverse, Forward, runtime activity, batched reverse/forward, beliefs, and inline mixed mutable+active structs).
+
+Claude Opus 5.5's review (read-only, diff inline):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| M1 | Enzyme `MixedDuplicated` return shadow (`Ref` vs bare) and direct-call test | half / upstream Enzyme limit: Enzyme passes `RT = Duplicated` with `x = MixedDuplicated` (`customrules.jl:1137–1155`); inline width-1 `g(v, s)` passes Reverse and Forward end-to-end; batch width 2 hits an upstream Enzyme 0.13.221 `AssertionError: n_shadow_roots == n_primal_roots + 1` before our rule runs | added end-to-end Reverse/Forward mixed-struct test; removed fragile 6-param `RevConfig` test (also L4); recorded upstream batch-mixed limit in `parameter_tree.md` |
+| M2 | `SciMLSensitivityExt` skips widening Float32 `θ` when `u` is Float64; outer ForwardDiff over Float32 `ps` | part 1 right (`Zygote.gradient` threw `TypeNotConstantError`); part 2 not reproduced (`ForwardDiff.derivative` already Float64 within `1e-11`) | dropped `eltype(u_init) !== eltype(u)` guard; widen `θ` to `promote_type(eltype(θ), T_primal)` unconditionally; added regression tests |
+| M3 | device `Diagonal` `_dense_inv` / `_symmetric_solve` / `_matrix` on zero/Inf/NaN diagonals | right (zero diagonal returned `Inf` with off-diagonal `NaN` from `0 * Inf`, no `SingularException`) | `ifelse` in `_matrix(::Diagonal)`, `SingularException` on zero diagonal in `_dense_inv` and `_symmetric_solve`, tests for `[-1,2]`, `[0,2]`, `[Inf,1]`, `[NaN,1]` |
+| M4 | `_flow_times` using `stop_gradient` might leave Duals | not reproduced (`LenticulumCoreForwardDiffExt.stop_gradient` strips all dual layers; derivative and Hessian both see `Float64`) | no code change; added regression test |
+| M5 | breaking change: explicit Float64 spans now widen Float32 GPU flows | deliberate design (Q48(c)) | added `:threaded`/`:fixed` device `flow_forward` widening test; fixed stale `flow.md:234` |
+| L1 | `_on_device` `rrule` host projection, wrapped device `Δ` | right (Float64 `Δ` on Float32 host returned Float64; `Symmetric` returned `Matrix`) | `ProjectTo(x)` + `_host_values(Δ)` on host branch; tests added |
+| L2 | `_on_device` `rrule` (`Diagonal`) primal rebuilt; untested (`_matrix` Zygote unfusion hit `BitMatrix` in `JLArray` kernel) | right | primal via `_on_device`; added `rrule` for `_matrix(::Diagonal{<:Any,<:AbstractGPUArray})`; tests for `.diag` and dense cotangents |
+| L3 | `stop_gradient` aliasing / mutation | known contract (copying would regress Q12 budgets) | documented "result may alias `x`; do not mutate it" in docstring |
+| L4 | fragile 6-param `RevConfig` constructor in test | right | removed with M1 test replacement |
+| L5 | `_device_leaf` misses `Tridiagonal`, `SymTridiagonal`, `Bidiagonal` | right (`Tridiagonal` returned `nothing`) | added all three plus `Base.ReinterpretArray`; tests in Core and ImplicitLayers HVP |
+| L6 | zero-length widened spans in built-in integrators | not reproduced (`Euler`, `RK4`, `integrate_with_divergence`, `Tsit5` all return `Float64`) | no code change; test added |
+| L7 | `_flow_times` on abstract eltype (`Real[1.0]`, `Any[1.0]`) | `Real[1.0]` worked; `Any[1.0]` would fail `zero(Any)` | guarded `eltype(u) <: Number ? ... : Float64`; `Any[1.0]` test added |
+| L8 | host Float64 state + narrower Float32 span promotes to Float64 | intended (unified wider-wins rule) | documented in `flow.md` |
+| L9 | host `B` in device `Diagonal` `_symmetric_solve` hits `strict_jlarrays` | right (reproduced under `strict_jlarrays.jl`) | `_on_device(A.diag, B)` in `_precision_solve` and `_symmetric_solve`; test added |
+| L10 | nested `Symmetric(view(JLArray(M), 1:2:3, 1:2:3))` scalar-indexes | right (reproduced) | widened `DeviceWrapped` and `_matrix(::Symmetric)` to `DeviceMatrix2D`; preserved 1D `Adjoint`/`Transpose` (caught by `Lenticulum` `m_step` device gate) + 1D/2D `SubArray` |
+| L11 | dense `_symmetric_part(::Diagonal{GPU})` cost | by design (matches host contract; direct `_symmetric_logdet` stays O(n)) | noted in `device_arrays.md` |
+
+Gates (main checkout, `~/.cache/lenticulum/q48/`, `LENTICULUM_DEVICE_TESTS=true`, `JULIA_NUM_THREADS=auto`):
+`LenticulumCore` (final, after the 1D `Adjoint` restoration: Q48 292/292, Aqua 11, JET 188, ExplicitImports 6),
+`Lenticulum` fast+device (final: Q12 10, JET 136+7, Aqua 11, ExplicitImports 6), `AdversarialFactors`,
+`AlgebraicFactors`, `ImplicitLayers` (all 13/13 device testsets, Q48 68/68), `Mycelium`, `MyceliumLearning`,
+`VariationalDiffusion` all pass; `tools/type_audit.jl --check` passes for `LenticulumCore` (with Enzyme, JLArrays,
+Zygote loaded) and `ImplicitLayers`. Not run: `Lenticulum` slow tier, CUDA (`gpu/runtests.jl`), docs builds,
+`bench/smoke.jl`, and the six non-Lenticulum downstream suites were not re-run after the 4-line 1D `Adjoint`
+restoration in `LenticulumCoreGPUArraysCoreExt.jl` (which restored the pre-Q48 signature and passed both
+`LenticulumCore` and `Lenticulum`).
+
 ## Not done
 
-The fixes (Q48, Q49). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+Q49 (remaining tooling items). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

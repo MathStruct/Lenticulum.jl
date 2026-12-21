@@ -299,3 +299,21 @@ end
     @test d.η isa JLArray
     @test Array(d.η) ≈ h.η && Array(d.Λ) ≈ h.Λ
 end
+
+@testset "Q48(a) wrapped device branch entropy" begin
+    JLArrays.allowscalar(false)
+    for T in (Float32, Float64)
+        μ = T[0, 0]
+        M = T[4 0 2; 0 1 0; 2 0 5]
+        d = T[4, 5]
+        host = [Gaussian(μ, Diagonal(d)), GaussianBelief(μ, M[1:2:3, 1:2:3])]
+        device = [Gaussian(JLArray(μ), Diagonal(JLArray(d))),
+                  GaussianBelief(JLArray(μ), view(JLArray(M), 1:2:3, 1:2:3))]
+        weights = T[0.4, 0.6]
+        ref = branch_entropy_bounds(MixtureBelief(host, weights))
+        got = branch_entropy_bounds(MixtureBelief(device, weights))
+        for key in keys(ref)
+            @test getproperty(got, key) ≈ getproperty(ref, key)
+        end
+    end
+end

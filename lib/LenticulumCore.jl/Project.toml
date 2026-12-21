@@ -11,6 +11,7 @@ LuxCore = "bb33d45b-7691-41d6-9220-0943567d0623"
 
 
 [weakdeps]
+EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
 CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
 ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
@@ -21,6 +22,7 @@ Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 ExponentialFamily = "62312e5e-252a-4322-ace9-a5f4bf9b357b"
 
 [extensions]
+LenticulumCoreEnzymeCoreExt = "EnzymeCore"
 LenticulumCoreCUDAExt = "CUDA"
 LenticulumCoreGPUArraysCoreChainRulesExt = ["GPUArraysCore", "ChainRulesCore"]
 LenticulumCoreGPUArraysCoreExt = "GPUArraysCore"
@@ -32,6 +34,7 @@ LenticulumCoreDifferentiationInterfaceExt = "DifferentiationInterface"
 LenticulumCoreExponentialFamilyExt = ["ExponentialFamily", "BayesBase", "Distributions"]
 
 [compat]
+EnzymeCore = "0.8"
 Adapt = "4"
 LinearAlgebra = "1"
 Random = "1"

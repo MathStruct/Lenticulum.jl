@@ -1,7 +1,7 @@
 module LenticulumCoreGPUArraysCoreExt
 using LenticulumCore: LenticulumCore as LC
 using GPUArraysCore: AbstractGPUArray, AnyGPUArray
-using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, PosDefException
+using LinearAlgebra: LinearAlgebra, Diagonal, Symmetric, PosDefException, SingularException
 
 # Diagonal Gaussians use elementwise division and logarithms.
 function LC._precision_factor(M::Diagonal{T,<:AbstractGPUArray}) where {T}
@@ -9,7 +9,7 @@ function LC._precision_factor(M::Diagonal{T,<:AbstractGPUArray}) where {T}
         "Gaussian device precision must have finite positive diagonal entries"))
     return M
 end
-LC._precision_solve(M::Diagonal{T,<:AbstractGPUArray}, η) where {T} = η ./ M.diag
+LC._precision_solve(M::Diagonal{T,<:AbstractGPUArray}, η) where {T} = LC._on_device(M.diag, η) ./ M.diag
 LC._precision_logdet(M::Diagonal{T,<:AbstractGPUArray}) where {T} = sum(log, M.diag)
 LC._precision_isproper(M::Diagonal{T,<:AbstractGPUArray}) where {T} =
     all(x -> isfinite(x) && x > 0, M.diag)
@@ -40,42 +40,67 @@ end
 LC._chol(M::Diagonal{T,<:AbstractGPUArray}, name) where {T} = LC._precision_factor(M)
 LC._device_leaf(x::AbstractGPUArray{<:Number}) = x
 const DeviceSubMatrix = SubArray{T,2,P} where {T,P<:AbstractGPUArray}
+const DeviceMatrix2D{T} = Union{AbstractGPUArray{T,2},SubArray{T,2,<:AbstractGPUArray}}
 LC._matrix(x::DeviceSubMatrix) = copy(x)
 LC._matrix(::Type{T}, x::DeviceSubMatrix) where {T} = T.(x)
 LC._chol(x::DeviceSubMatrix, name) = LC._chol(copy(x), name)
 LC._precision_factor(x::DeviceSubMatrix) = LC._precision_factor(copy(x))
 LC._precision_isproper(x::DeviceSubMatrix) = LC._precision_isproper(copy(x))
+LC._symmetric_part(A::DeviceSubMatrix) = LC._symmetric_part(LC._matrix(A))
+LC._nearly_symmetric(A::DeviceSubMatrix) = LC._nearly_symmetric(LC._matrix(A))
+LC._symmetric_cholesky(A::DeviceSubMatrix; check = true) = LC._symmetric_cholesky(LC._matrix(A); check)
+LC._symmetric_solve(A::DeviceSubMatrix, B) = LC._symmetric_solve(LC._matrix(A), B)
+LC._symmetric_inv(A::DeviceSubMatrix) = LC._symmetric_inv(LC._matrix(A))
+LC._symmetric_logdet(A::DeviceSubMatrix) = LC._symmetric_logdet(LC._matrix(A))
+LC._dense_inv(A::DeviceSubMatrix) = LC._dense_inv(LC._matrix(A))
 LC._matrix(x::AbstractGPUArray{T,2}) where {T} = x
 LC._matrix(::Type{T}, x::AbstractGPUArray{S,2}) where {T,S} = LC._at_eltype(T, x)
 LC._vector(::Type{T}, x::AbstractGPUArray{S,1}) where {T,S} = LC._at_eltype(T, x)
-function LC._matrix(x::Symmetric{T,<:AbstractGPUArray}) where {T}
-    A = parent(x)
+function LC._matrix(x::Symmetric{T,<:DeviceMatrix2D{T}}) where {T}
+    A = LC._matrix(parent(x))
     n = size(A, 1)
     row, col = 1:n, reshape(1:n, 1, n)
     triangle = x.uplo == 'U' ? (<=) : (>=)
     return ifelse.(triangle.(row, col), A, transpose(A))
 end
-LC._matrix(x::Diagonal{T,<:AbstractGPUArray}) where {T} = LC._eye(x.diag, T, length(x.diag)) .* x.diag
+function LC._matrix(x::Diagonal{T,<:AbstractGPUArray}) where {T}
+    n = length(x.diag)
+    return ifelse.((1:n) .== reshape(1:n, 1, n), x.diag, zero(T))
+end
 LC._matrix(::Type{T}, x::Diagonal{S,<:AbstractGPUArray}) where {T,S} = LC._at_eltype(T, LC._matrix(x))
 LC._nearly_symmetric(x::Diagonal{T,<:AbstractGPUArray}) where {T<:Real} = all(isfinite, x.diag)
+LC._symmetric_part(A::Diagonal{T,<:AbstractGPUArray}) where {T} = LC._symmetric_part(LC._matrix(A))
+LC._symmetric_logdet(A::Diagonal{T,<:AbstractGPUArray}) where {T} = LC._precision_logdet(LC._precision_factor(A))
+function LC._symmetric_solve(A::Diagonal{T,<:AbstractGPUArray}, B) where {T}
+    any(iszero, A.diag) && throw(SingularException(0))
+    return LC._on_device(A.diag, B) ./ A.diag
+end
+function LC._dense_inv(A::Diagonal{T,<:AbstractGPUArray}) where {T}
+    any(iszero, A.diag) && throw(SingularException(0))
+    return LC._matrix(Diagonal(inv.(A.diag)))
+end
 LC._matrix(x::LinearAlgebra.Adjoint{T,<:AbstractGPUArray}) where {T} = copy(x)
 LC._matrix(x::LinearAlgebra.Transpose{T,<:AbstractGPUArray}) where {T} = copy(x)
+LC._matrix(x::LinearAlgebra.Adjoint{T,<:SubArray{T,N,<:AbstractGPUArray}}) where {T,N} = copy(copy(parent(x))')
+LC._matrix(x::LinearAlgebra.Transpose{T,<:SubArray{T,N,<:AbstractGPUArray}}) where {T,N} = copy(transpose(copy(parent(x))))
 
 # LP-092: a device matrix inside a LinearAlgebra wrapper is materialised on the device
 # before it reaches the dense kernels; the CPU fallbacks (`Matrix(M)`, `cholesky`) would
 # copy it to the host without a word, or index it elementwise.
-const DeviceWrapped{T} = Union{Symmetric{T,<:AbstractGPUArray},
-                               LinearAlgebra.Adjoint{T,<:AbstractGPUArray},
-                               LinearAlgebra.Transpose{T,<:AbstractGPUArray}}
+const DeviceWrapped{T} = Union{Symmetric{T,<:DeviceMatrix2D{T}},
+                               LinearAlgebra.Adjoint{T,<:DeviceMatrix2D{T}},
+                               LinearAlgebra.Transpose{T,<:DeviceMatrix2D{T}}}
 LC._symmetric_part(A::DeviceWrapped) = LC._symmetric_part(LC._matrix(A))
 LC._nearly_symmetric(A::DeviceWrapped) = LC._nearly_symmetric(LC._matrix(A))
 LC._chol(A::DeviceWrapped, name) = LC._chol(LC._matrix(A), name)
 LC._precision_factor(A::DeviceWrapped) = LC._precision_factor(LC._matrix(A))
 LC._precision_isproper(A::DeviceWrapped) = LC._precision_isproper(LC._matrix(A))
-LC._symmetric_cholesky(A::Union{LinearAlgebra.Adjoint{T,<:AbstractGPUArray},
-                                LinearAlgebra.Transpose{T,<:AbstractGPUArray},
-                                Diagonal{T,<:AbstractGPUArray}}; check = true) where {T} =
+LC._symmetric_cholesky(A::Union{DeviceWrapped{T},Diagonal{T,<:AbstractGPUArray}}; check = true) where {T} =
     LC._symmetric_cholesky(LC._matrix(A); check)
+LC._symmetric_solve(A::DeviceWrapped, B) = LC._symmetric_cholesky(A) \ B
+LC._symmetric_inv(A::DeviceWrapped) = LC._symmetric_inv(LC._matrix(A))
+LC._symmetric_logdet(A::DeviceWrapped) = LC._symmetric_logdet(LC._matrix(A))
+LC._dense_inv(A::DeviceWrapped) = LC._dense_inv(LC._matrix(A))
 
 function LC._on_device(prototype::AbstractGPUArray, x::AbstractArray)
     leaf = LC._device_leaf(x)
@@ -113,10 +138,6 @@ end
 const DeviceCholesky = LC.DeviceCholesky
 LC._cholesky_pivots(C::DeviceCholesky) = LC._device_diag(C.L)
 LC._lower_matrix(C::DeviceCholesky) = C.L
-LC._symmetric_cholesky(A::Symmetric{T,<:AbstractGPUArray}; check = true) where {T} =
-    LC._symmetric_cholesky(LC._matrix(A); check)
-LC._symmetric_solve(A::Symmetric{T,<:AbstractGPUArray}, B) where {T} =
-    LC._symmetric_cholesky(A) \ B
 
 function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,<:Union{AbstractGPUArray,Diagonal{<:Any,<:AbstractGPUArray}}})
     print(io, "GaussianBelief(")
@@ -229,7 +250,7 @@ LC._rebuild(θ::AbstractGPUArray, o::Int, x::Number) = throw(ArgumentError(
 # moved onto the leaf's device first, in leaf order, so a host leaf before a device leaf
 # concatenates on the device too (LC-L2).
 function LC._flatten_active_tree(leaf::AnyGPUArray, x)
-    parts = filter(!isempty, map(y -> LC._on_device(leaf, LC._flatten_active(y)), values(x)))
+    parts = map(y -> LC._on_device(leaf, y), filter(!isempty, map(LC._flatten_active, values(x))))
     return isempty(parts) ? vec(copy(leaf)) : reduce(vcat, parts)
 end
 

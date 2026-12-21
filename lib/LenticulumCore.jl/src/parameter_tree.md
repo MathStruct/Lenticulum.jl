@@ -103,3 +103,15 @@ concatenation scalar-indexed when a host leaf preceded a device one. The device
 `_flatten_active_tree` flattens each part and then moves it onto the leaf's device before
 `vcat`, so a scalar leaf's one-element host vector moves too (review of Q40).
 `test/lp114.jl` checks both leaf orders on JLArrays with scalar indexing disabled.
+
+## Q48 storage transfers and Enzyme detachment
+
+Device flattening drops empty parts before any transfer. The ChainRules transfer
+pullback sends each cotangent back to the original leaf's storage.
+
+The EnzymeCore extension preserves the primal identity of `stop_gradient`. It
+allocates fresh zero return shadows for forward and split reverse calls, one per
+lane. The reverse rule returns zero for active scalars and leaves input shadows
+untouched. Mixed mutable+active inputs work inline at width 1; batched reverse
+mode on a mixed mutable+active input hits an upstream Enzyme 0.13.221 compiler
+assertion (`n_shadow_roots == n_primal_roots + 1`) before the rule runs.

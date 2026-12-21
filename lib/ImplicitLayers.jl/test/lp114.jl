@@ -485,3 +485,94 @@ end
 end
 
 end # LP-114 (Q44) ImplicitLayers
+
+using SciMLSensitivity: ForwardDiffSensitivity
+using Zygote: Zygote
+
+struct LP114WiderTimeDynamics <: LuxCore.AbstractLuxLayer end
+(::LP114WiderTimeDynamics)(u, ps, st) = (ps.a .* u, st)
+
+@testset "Q48(c) explicit times widen state precision" begin
+    u = Float32[1]
+    vf(u, t) = u
+    itg = SciMLIntegrator(Tsit5(); reltol = 1e-8)
+    f = NeuralODEFactor(LP114Identity(), 1; tspan = (0.0, 1.0), integrator = itg)
+    z = first(flow_forward(f, u, LP114Empty, LP114Empty))
+    @test eltype(z) == Float64
+    @test only(z) ≈ exp(1.0) rtol = 1e-7
+    @test only(first(flow_reverse(f, z, LP114Empty, LP114Empty))) ≈ 1.0 rtol = 1e-7
+    @test only(integrate(vf, u, 0.0, 1.0, itg)) ≈ exp(1.0) rtol = 1e-7
+    @test only(integrate((u, t) -> Float32[1], u, 0.0, 1.0, itg)) ≈ 2.0
+    @test only(integrate(vf, Float64[1], 0f0, 1f0, itg)) ≈ exp(1.0) rtol = 1e-7
+    y, div = integrate_with_divergence(vf, u, 0.0, 1.0, itg)
+    @test eltype(y) == Float64
+    @test only(y) ≈ exp(1.0) rtol = 1e-7
+    @test div ≈ 1.0 rtol = 1e-6
+    stiff = SciMLIntegrator(ImplicitMidpoint(); dt = 0.01f0, adaptive = false)
+    @test only(integrate(vf, u, 0.0, 1.0, stiff)) ≈ exp(1.0) rtol = 2e-5
+    sens = SciMLIntegrator(Tsit5(); reltol = 1e-8, sensealg = ForwardDiffSensitivity())
+    with_params = NeuralODEFactor(LP114WiderTimeDynamics(), 1; input = (u, t) -> u,
+                                  tspan = (0.0, 1.0), integrator = sens)
+    endpoint(a) = only(first(flow_forward(with_params, u, (a=a,), LP114Empty)))
+    @test endpoint(1.0f0) isa Float64
+    @test ForwardDiff.derivative(endpoint, 1.0f0) ≈ exp(1.0) rtol = 1e-6
+    @test only(Zygote.gradient(endpoint, 1.0f0)) ≈ exp(1.0) rtol = 1e-6
+    # M2: Float64 state with Float32 parameters under Zygote & ForwardDiff, and ForwardDiff wrt u.
+    endpoint_f64(a) = only(first(flow_forward(with_params, [1.0], (a=a,), LP114Empty)))
+    @test only(Zygote.gradient(endpoint_f64, 1.0f0)) ≈ exp(1.0) rtol = 1e-6
+    @test ForwardDiff.derivative(endpoint_f64, 1.0f0) ≈ exp(1.0) rtol = 1e-6
+    @test ForwardDiff.gradient(x -> only(first(flow_forward(with_params, x, (a=1.0f0,), LP114Empty))), u) ≈ [exp(1.0)] rtol = 1e-6
+    # M4: _flow_times strips ForwardDiff duals (first-order and nested).
+    seen = Ref{Any}()
+    vf_seen(x, t) = (seen[] = typeof(t); x)
+    ForwardDiff.derivative(s -> only(integrate(vf_seen, [s], 0.0, 1.0, EulerIntegrator(2))), 1.0f0)
+    @test seen[] === Float64
+    ForwardDiff.hessian(v -> only(integrate(vf_seen, v, 0.0, 1.0, EulerIntegrator(2))), Float32[1.0])
+    @test seen[] === Float64
+    # L6 & L7: zero-length widened spans keep Float64; abstract eltype works.
+    @test eltype(integrate(vf, u, 0.0, 0.0, EulerIntegrator(1))) == Float64
+    @test eltype(integrate(vf, u, 0.0, 0.0, itg)) == Float64
+    @test integrate(vf, Any[1.0], 0.0, 1.0, EulerIntegrator(1)) == [2.0]
+
+    if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
+        JLArrays.allowscalar(false)
+        euler = EulerIntegrator(1)
+        for span in ((0f0, 0.8f0), (1.0, 1.00000001), (0.0, 1.0))
+            dev = integrate(vf, JLArray(u), span..., euler)
+            @test dev isa JLArray{typeof(first(span))}
+            @test Array(dev) == integrate(vf, u, span..., euler)
+        end
+        default = NeuralODEFactor(LP114Identity(), 1; integrator = euler)
+        @test first(flow_forward(default, JLArray(u), LP114Empty, LP114Empty)) isa JLArray{Float32}
+        # M5: explicit Float64 tspan widens Float32 device flows in both state policies.
+        for policy in (:threaded, :fixed)
+            f64 = NeuralODEFactor(LP114Identity(), 1; tspan = (0.0, 1.0),
+                                  integrator = euler, state_policy = policy)
+            out = first(flow_forward(f64, JLArray(u), LP114Empty, LP114Empty))
+            @test out isa JLArray{Float64}
+            @test Array(out) == [2.0]
+        end
+    end
+end
+
+if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
+    @testset "Q48(d) wrapped device HVP arguments" begin
+        JLArrays.allowscalar(false)
+        d = JLArray([0.3, 0.4])
+        de = JLArray([0.1])
+        M = JLArray([2.0 0 0; 0 3 0; 0 0 4])
+        for wrapped in (view(JLArray([0.3, 0.0, 0.4]), 1:2:3), Diagonal(d), d', transpose(d), Symmetric(M),
+                        reshape(view(M, 1:2:3, 1:2:3), 4),
+                        Tridiagonal(de, d, de), SymTridiagonal(d, de), Bidiagonal(d, de, :U))
+            n = length(wrapped)
+            h = fill(0.3, n)
+            f = DEQFactor(LP114DEQLin(), (x = n, z = n))
+            for (x, ps, direction, z0) in ((wrapped, LP114Empty, h, h),
+                    (h, (nested=(wrapped,),), h, h), (h, LP114Empty, wrapped, h),
+                    (h, LP114Empty, h, wrapped))
+                @test_throws ArgumentError("DEQ second-order adjoints require CPU arrays; device HVPs are unsupported") deq_hvp(
+                    sum, f, x, ps, LP114Empty, direction; wrt = :x, ad = AutoForwardDiff(), z₀ = z0)
+            end
+        end
+    end
+end

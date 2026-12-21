@@ -171,3 +171,212 @@ end
     @test SquaredNorm(psd).M === psd
     @test_throws ArgumentError SquaredNorm(Symmetric(JLArray([D(1.0, 1.0) D(2.0, 0.0); D(2.0, 0.0) D(1.0, 1.0)])))
 end
+
+@testset "Q48(a) wrapped device symmetric operations" begin
+    JLArrays.allowscalar(false)
+    LC = LenticulumCore
+    rng = MersenneTwister(4801)
+    for T in (Float32, Float64, Int)
+        M = T[4 0 2; 0 1 0; 2 0 5]
+        for (A, ref) in ((Diagonal(JLArray(T[4, 5])), Diagonal(T[4, 5])),
+                         (view(JLArray(M), 1:2:3, 1:2:3), M[1:2:3, 1:2:3]),
+                         (Symmetric(view(JLArray(M), 1:2:3, 1:2:3)), Symmetric(M[1:2:3, 1:2:3])))
+            b = T[1, 2]
+            part = LC._symmetric_part(A)
+            @test part isa JLArray{float(T)}
+            @test Array(part) ≈ Matrix(ref)
+            @test LC._nearly_symmetric(A)
+            @test Array(LC._symmetric_cholesky(A).L) ≈ Matrix(cholesky(Symmetric(float.(ref))).L)
+            @test Array(LC._symmetric_solve(A, JLArray(b))) ≈ ref \ b
+            # L9: host right-hand side moves onto the device cleanly.
+            @test Array(LC._symmetric_solve(A, b)) ≈ ref \ b
+            @test Array(LC._symmetric_inv(A)) ≈ inv(Matrix(ref))
+            @test LC._symmetric_logdet(A) ≈ logdet(ref)
+            @test Array(LC._dense_inv(A)) ≈ inv(Matrix(ref))
+        end
+    end
+    # Asymmetric view (a no-op copy would fail) and non-symmetric / nonfinite checks.
+    Masym = Float64[4 0 2; 0 1 0; 2.5 0 5]
+    V = view(JLArray(Masym), 1:2:3, 1:2:3)
+    @test Array(LC._symmetric_part(V)) ≈ (Masym[1:2:3, 1:2:3] + Masym[1:2:3, 1:2:3]') / 2
+    # 1D device vector adjoint/transpose and 1D strided view stay on the device.
+    v1 = JLArray([1.0, 2.0, 3.0])
+    for (x, want) in ((v1', [1.0 2.0 3.0]), (transpose(v1), [1.0 2.0 3.0]),
+                      (view(v1, 1:2:3)', [1.0 3.0]), (transpose(view(v1, 1:2:3)), [1.0 3.0]))
+        m = LC._matrix(x)
+        @test LC._device_leaf(m) isa JLArray
+        @test hcat(m, JLArray([9.0;;])) isa JLArray
+        @test Array(hcat(m, JLArray([9.0;;]))) == hcat(want, [9.0;;])
+    end
+    @test !LC._nearly_symmetric(V)
+    @test !LC._nearly_symmetric(Diagonal(JLArray([1.0, NaN])))
+    @test !LC._nearly_symmetric(Diagonal(JLArray([1.0, Inf])))
+    # M3: non-SPD / singular / Inf / NaN diagonals match host contracts without off-diagonal NaNs.
+    @test_throws SingularException LC._dense_inv(Diagonal(JLArray([0.0, 2.0])))
+    @test_throws SingularException LC._symmetric_solve(Diagonal(JLArray([0.0, 2.0])), JLArray([1.0, 1.0]))
+    @test Array(LC._dense_inv(Diagonal(JLArray([-1.0, 2.0])))) == [-1.0 0.0; 0.0 0.5]
+    inv_inf = Array(LC._dense_inv(Diagonal(JLArray([Inf, 1.0]))))
+    @test inv_inf == [0.0 0.0; 0.0 1.0]
+    inv_nan = Array(LC._dense_inv(Diagonal(JLArray([NaN, 1.0]))))
+    @test isnan(inv_nan[1, 1]) && inv_nan[1, 2] == 0.0 && inv_nan[2, 1] == 0.0 && inv_nan[2, 2] == 1.0
+    @test_throws ArgumentError LC._symmetric_logdet(Diagonal(JLArray([-1.0, 2.0])))
+    @test_throws ArgumentError LC._symmetric_logdet(Diagonal(JLArray([0.0, 2.0])))
+    # Random SPD oracle instances for Diagonal and strided views.
+    for T in (Float32, Float64), _ in 1:4
+        n = 3
+        R = randn(rng, T, n, n)
+        S = R' * R + T(n) * I
+        big = zeros(T, 2n - 1, 2n - 1)
+        big[1:2:end, 1:2:end] .= S
+        d = exp.(randn(rng, T, n)) .+ one(T)
+        b = randn(rng, T, n)
+        for (A, ref) in ((Diagonal(JLArray(d)), Diagonal(d)),
+                         (view(JLArray(big), 1:2:(2n - 1), 1:2:(2n - 1)), S))
+            rtol = T === Float32 ? 1f-4 : 1e-11
+            @test Array(LC._symmetric_part(A)) ≈ Matrix(ref) rtol = rtol
+            @test LC._symmetric_logdet(A) ≈ logdet(ref) rtol = rtol
+            @test Array(LC._symmetric_solve(A, JLArray(b))) ≈ ref \ b rtol = rtol
+        end
+    end
+end
+
+@testset "Q48(b) device flattening pullbacks" begin
+    JLArrays.allowscalar(false)
+    for T in (Float32, Float64)
+        h, d = T[1, 2], JLArray(T[3, 4])
+        flatten = LenticulumCore._flatten_active
+        objective(p) = sum(abs2, flatten(p))
+        @test only(Zygote.gradient(x -> objective(((), x, (;), ((), (;)), ())), d)) ≈ 2 .* d
+        for tree in ((h=h, d=d), (d=d, h=h))
+            grad = only(Zygote.gradient(objective, tree))
+            @test grad.h isa Vector{T}
+            @test grad.d isa JLArray{T}
+            @test grad.h ≈ 2 .* h
+            @test Array(grad.d) ≈ 2 .* Array(d)
+        end
+        transfer(x) = sum(abs2, LenticulumCore._on_device(d, x))
+        @test only(Zygote.gradient(transfer, h)) ≈ 2 .* h
+        # L2: Diagonal transfer under Zygote (both .diag and dense matrix reads).
+        @test only(Zygote.gradient(v -> sum(abs2, LenticulumCore._on_device(d, Diagonal(v)).diag), h)) ≈ 2 .* h
+        @test only(Zygote.gradient(v -> sum(abs2, LenticulumCore._matrix(LenticulumCore._on_device(d, Diagonal(v)))), h)) ≈ 2 .* h
+        @test ForwardDiff.gradient(x -> objective(((), x, (;), d, ())), h) ≈ 2 .* h
+        @test ForwardDiff.gradient(x -> objective(((), JLArray(x), (;), ((), (;)), ())), h) ≈ 2 .* h
+    end
+    # L1: host projection preserves Float32 eltype, Symmetric structure, and handles wrapped device cotangent.
+    CRC = Zygote.ChainRulesCore
+    d32 = JLArray(Float32[1, 2])
+    _, back_f32 = CRC.rrule(LenticulumCore._on_device, d32, Float32[1, 2])
+    g_f32 = back_f32(JLArray(Float64[3, 4]))[3]
+    @test g_f32 isa Vector{Float32} && g_f32 == Float32[3, 4]
+    _, back_mat = CRC.rrule(LenticulumCore._on_device, d32, Float32[1 2; 3 4])
+    g_adj = back_mat(adjoint(JLArray(Float32[1 2; 3 4])))[3]
+    @test g_adj isa Matrix{Float32} && g_adj == Float32[1 3; 2 4]
+    _, back_sym = CRC.rrule(LenticulumCore._on_device, JLArray([1.0, 2.0]), Symmetric([1.0 2.0; 2.0 3.0]))
+    g_sym = back_sym(JLArray([1.0 2.0; 4.0 3.0]))[3]
+    @test g_sym isa Symmetric{Float64}
+    _, back_diag = CRC.rrule(LenticulumCore._on_device, d32, Diagonal(Float32[2, 3]))
+    g_diag = back_diag(JLArray(Float32[5 9; 8 7]))[3]
+    @test g_diag.diag isa Vector{Float32} && g_diag.diag == Float32[5, 7]
+end
+
+@testset "Q48(d) wrapped storage discovery" begin
+    for wrap in (x -> view(x, 1:2:3, 1:2:3), adjoint, transpose, Symmetric, Hermitian,
+                 UpperTriangular, LowerTriangular, UnitUpperTriangular, UnitLowerTriangular,
+                 x -> PermutedDimsArray(x, (2, 1)), x -> reshape(view(x, 1:2:3, 1:2:3), 4))
+        h = [2.0 0 0; 0 3 0; 0 0 4]
+        d = JLArray(h)
+        @test LenticulumCore._device_leaf(wrap(d)) === d
+        @test (@inferred LenticulumCore._device_leaf(wrap(h))) === nothing
+    end
+    h = [2.0, 3.0, 4.0]
+    he = [1.0, 1.0]
+    d, de = JLArray(h), JLArray(he)
+    @test LenticulumCore._device_leaf(Diagonal(d)) === d
+    @test (@inferred LenticulumCore._device_leaf(Diagonal(h))) === nothing
+    @test LenticulumCore._device_leaf(Bidiagonal(d, de, :U)) === d
+    @test (@inferred LenticulumCore._device_leaf(Bidiagonal(h, he, :U))) === nothing
+    @test LenticulumCore._device_leaf(SymTridiagonal(d, de)) === d
+    @test (@inferred LenticulumCore._device_leaf(SymTridiagonal(h, he))) === nothing
+    @test LenticulumCore._device_leaf(Tridiagonal(de, d, de)) === de
+    @test (@inferred LenticulumCore._device_leaf(Tridiagonal(he, h, he))) === nothing
+    @test LenticulumCore._device_leaf(reinterpret(Float32, JLArray(Float32[1, 2]))) !== nothing
+    @test (@inferred LenticulumCore._device_leaf(reinterpret(Float32, Float32[1, 2]))) === nothing
+end
+
+using Enzyme: Enzyme
+using ADTypes: AutoEnzyme
+using DifferentiationInterface: DifferentiationInterface as DI
+
+function lp114_mixed_rev(v, s)
+    p = LenticulumCore.stop_gradient((a = v, b = s))
+    return sum(p.a .* v) + p.b * s
+end
+
+@testset "Q48(e) Enzyme stop_gradient" begin
+    sg = LenticulumCore.stop_gradient
+    for T in (Float32, Float64)
+        x = T(3)
+        f(x) = sg(x) * x
+        for mode in (Enzyme.Reverse, Enzyme.set_runtime_activity(Enzyme.Reverse))
+            @test Enzyme.autodiff(mode, sg, Enzyme.Active, Enzyme.Active(x))[1][1] == zero(T)
+            @test Enzyme.autodiff(mode, f, Enzyme.Active, Enzyme.Active(x))[1][1] == x
+        end
+        for mode in (Enzyme.Forward, Enzyme.set_runtime_activity(Enzyme.Forward))
+            @test Enzyme.autodiff(mode, f, Enzyme.Duplicated(x, one(T)))[1] == x
+            @test Tuple(Enzyme.autodiff(mode, f, Enzyme.BatchDuplicated(x, (one(T), T(2))))[1]) == (x, 2x)
+        end
+        v = T[2, 3]
+        detachment(v) = sg(v)
+        loss(v) = sum(sg(v) .* v)
+        @test DI.gradient(loss, AutoEnzyme(), v) == v
+        fwd = AutoEnzyme(; mode = Enzyme.Forward)
+        @test only(DI.pushforward(loss, fwd, v, (ones(T, 2),))) == sum(v)
+        @test iszero(DI.jacobian(detachment, fwd, v))
+        # A batched reverse call carries independent shadows and active cotangents.
+        dx1, dx2 = zero(v), zero(v)
+        batched(s, v) = sg(s) * s + sum(sg(v) .* v)
+        derivatives = Enzyme.autodiff(Enzyme.Reverse, batched, Enzyme.Active,
+            Enzyme.Active(x), Enzyme.BatchDuplicated(v, (dx1, dx2)))[1]
+        @test Tuple(derivatives[1]) == (x, x)
+        @test dx1 == dx2 == v
+        # M1: end-to-end mixed mutable+active struct through stop_gradient (Reverse & Forward).
+        dv_mix = zero(v)
+        res_mix = Enzyme.autodiff(Enzyme.Reverse, lp114_mixed_rev, Enzyme.Active,
+            Enzyme.Duplicated(v, dv_mix), Enzyme.Active(T(5)))[1]
+        @test res_mix[2] == T(5)
+        @test dv_mix == v
+        @test Enzyme.autodiff(Enzyme.Forward, lp114_mixed_rev,
+            Enzyme.Duplicated(v, ones(T, 2)), Enzyme.Duplicated(T(5), one(T)))[1] == sum(v) + T(5)
+        # Test detachment of the canonical belief without differentiating LAPACK's
+        # covariance inverse or solve. With identity precision, η equals the mean.
+        gaussian(v::AbstractVector{S}) where {S} =
+            sg(GaussianBelief(v, Matrix{S}(I, length(v), length(v)))).η
+        dirac(v) = sg(DiracBelief(v)).value
+        extended(v::AbstractVector{S}) where {S} = belief_mean(sg(ExtendedGaussian(
+            Val(:normalised), v, Matrix{S}(I, length(v), length(v)), zeros(S, length(v), 0))))
+        for detached_mean in (gaussian, dirac, extended)
+            for (objective, expected) in ((v -> sum(detached_mean(v)), zero(v)),
+                                          (v -> sum(detached_mean(v) .* v), v))
+                dv = zero(v)
+                Enzyme.autodiff(Enzyme.set_runtime_activity(Enzyme.Reverse),
+                    Enzyme.Const(objective), Enzyme.Active, Enzyme.Duplicated(v, dv))
+                @test dv ≈ expected
+                tangent = Enzyme.autodiff(Enzyme.Forward, Enzyme.Const(objective),
+                    Enzyme.Duplicated(v, ones(T, length(v))))[1]
+                @test tangent ≈ sum(expected)
+            end
+        end
+        for (loss, expected) in ((v -> sum(sg(v)), zero(v)),
+                                 (v -> sum(sg(v) .* v), v),
+                                 (v -> sum(sg((a=v,)).a), zero(v)),
+                                 (v -> sum(sg((v,))[1] .* v), v),
+                                 (v -> sum(sg(DiracBelief(v)).value), zero(v)))
+            dv = zero(v)
+            Enzyme.autodiff(Enzyme.Reverse, loss, Enzyme.Active, Enzyme.Duplicated(v, dv))
+            @test dv == expected
+            tangent = Enzyme.autodiff(Enzyme.Forward, Enzyme.Const(loss),
+                Enzyme.BatchDuplicated(v, (ones(T, length(v)), T[1, 0])))[1]
+            @test Tuple(tangent) == (sum(expected), first(expected))
+        end
+    end
+end

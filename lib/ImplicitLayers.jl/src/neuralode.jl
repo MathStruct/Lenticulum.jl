@@ -30,8 +30,8 @@ throws `ArgumentError` (a reversed span `t₁ < t₀` is allowed and integrates
 backwards). The default `(0.0, 1.0)` is not a Float64 pair in disguise: at solve
 time the default times take the state's element type, so a `Float16`/`Float32`
 state gives `Float16`/`Float32` endpoints and logdet. An explicitly given `tspan`
-is used as given, so a wider explicit span still promotes the computation through
-Julia's promotion, as do explicitly wider times passed to `integrate`.
+promotes with the state's primal real float type on both host and device,
+as do times passed directly to `integrate`.
 
 `dynamics` is any `LuxCore.AbstractLuxLayer` computing ``f_\\theta(z,t)`` — the same object
 you would hand to `DiffEqFlux.NeuralODE`. Parameters and state are its own.
@@ -100,8 +100,8 @@ function _validated_tspan(tspan)
     return ts
 end
 
-# The default times take the state's element type (IL-M1-cpu); an explicitly given
-# tspan is used as given, so a wider explicit span still promotes.
+# Choose omitted endpoints at state precision. The integrators promote these
+# or the explicit endpoints together with the primal state type.
 function _factor_times(f::NeuralODEFactor, u)
     f.default_tspan || return (f.tspan[1], f.tspan[2])
     # The primal float type: the times carry no derivative (a Dual time meets the stiff
@@ -210,7 +210,7 @@ function _threaded_flow_reverse(f, u, ps, st, t0, h, itg)
 end
 function _fixed_flow(f, u, ps, st, t0, t1, itg)
     t0, t1 = _flow_times(u, t0, t1)
-    t0 == t1 && return copy(u), st
+    t0 == t1 && return _flow_initial_state(u, t0, t1), st
     rhs = (z, t) -> first(_rhs(f, z, t, ps, st))
     z = integrate(rhs, u, t0, t1, itg)
     return z, _endpoint_state(f, z, ps, st, t1, Val(:fixed))

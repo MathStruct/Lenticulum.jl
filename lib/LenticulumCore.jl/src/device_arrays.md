@@ -121,3 +121,11 @@ checks inference of these paths.
 ## Q20 device message paths
 
 Host-side mixture selection and energy-wrapper assembly use `_host_values` to download a numeric working array in one transfer. The CPU method returns its argument directly.
+
+Q48 routes device diagonal, strided-view and nested wrapped symmetric operations
+through device materialisation (matching host `_symmetric_part`'s dense return).
+A direct diagonal log determinant uses the diagonal precision factor, and
+diagonal solves/inverses throw `SingularException` on a zero diagonal and move
+host right-hand sides onto the device. Storage discovery also follows parents
+through reshaped, permuted, reinterpreted, Hermitian, triangular and
+bidiagonal/tridiagonal wrappers.

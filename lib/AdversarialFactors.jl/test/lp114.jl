@@ -190,3 +190,25 @@ end
 end
 
 end
+
+@testset "Q48(a) wrapped device source entropy" begin
+    JLArrays.allowscalar(false)
+    entropy = AdversarialFactors._source_gaussian_entropy
+    for T in (Float32, Float64)
+        μ = T[0, 0]
+        ps = (A=T[2 0; 0 3], b=μ)
+        f = GeneratorFactor(AffineGenerator(ps.A, ps.b), (z=2, x=2))
+        M = T[4 0 2; 0 1 0; 2 0 5]
+        d = T[4, 5]
+        @test entropy(Gaussian(JLArray(μ), Diagonal(JLArray(d))), 2) ≈
+              entropy(Gaussian(μ, Diagonal(d)), 2)
+        for (A, ref) in ((Diagonal(JLArray(d)), Diagonal(d)),
+                         (view(JLArray(M), 1:2:3, 1:2:3), M[1:2:3, 1:2:3]))
+            device = GaussianBelief(JLArray(μ), A)
+            host = GaussianBelief(μ, ref)
+            @test entropy(device, 2) ≈ entropy(host, 2)
+            @test first(pushforward_entropy(f, device, ps, (;))) ≈
+                  first(pushforward_entropy(f, host, ps, (;)))
+        end
+    end
+end

@@ -512,3 +512,7 @@ LP-114 (Q44): `_fd_step` chooses the increment from the primal value
 no derivative: under AD the perturbed point keeps exactly the input's partials, instead of the
 step size injecting a spurious one. The value path is unchanged bitwise — primal inputs give
 the same rounded increment as before.
+
+`_flow_times` promotes both explicit endpoints with the state's primal real float
+type on host and device. NeuralODE resolves omitted endpoints at state precision
+before calling this helper. SciML promotes the initial state with the resolved endpoints.

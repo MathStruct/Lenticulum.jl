@@ -303,8 +303,8 @@ fold remains the primal used by native backends. The test compares
 CPU primal results bit for bit with the former fold and checks input derivatives
 against the discrete linear map. Neither stage order nor state threading changes.
 
-For device states, the GPUArraysCore extension converts times and step coefficients
-to state precision, including the final fixed-policy state evaluation. A time-dependent
+On host and device, default spans use state precision, including at the final
+fixed-policy state evaluation. A time-dependent
 fixture asserts the incoming time precision at every evaluation and compares with
 the Euler/RK4 stability polynomial of an augmented constant linear system
 ($t'=1$, with an extra constant coordinate). JLArrays tests cover forward/reverse flows, Zygote and
@@ -330,11 +330,11 @@ The default `(0.0, 1.0)` is not a Float64 pair in disguise. The factor records
 that the default was used, and at solve time the default times take the state's
 element type, so `Float16`/`Float32` states give `Float16`/`Float32` endpoints,
 states and logdets (IL-M1-cpu; the old stored Float64 pair widened every default
-flow). An explicitly given `tspan` is used as given: a wider explicit span, and
-explicitly wider times passed to `integrate`, still promote the computation
-through Julia's promotion. On device the existing `_flow_times` conversion in
-[[solve]] governs, as before; the SciML extensions now build their `ODEProblem`
-spans through the same helper (IL-M1-sciml).
+flow). Explicit spans promote with the state's primal real float type on both host
+and device. Times passed to `integrate` follow the same rule in [[solve]].
+SciML also promotes the initial state before constructing the problem. When
+the span widens the state, the sensitivity extension widens narrower flat
+parameters too, so ForwardDiffSensitivity seeds duals at the solve precision.
 
 `assemble` decides the exactness label with `_empty_flow_state`, the recursive
 emptiness test: a nested all-empty Lux state — `st isa NamedTuple` with only

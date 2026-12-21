@@ -155,7 +155,8 @@ end
 """
     stop_gradient(x)
 
-Identity on values, zero derivative. ChainRules and ForwardDiff extensions implement
-the AD rule. Reference differences require a fixed reference value at the boundary.
+Identity on values, zero derivative. ChainRules, ForwardDiff and EnzymeCore
+extensions implement the AD rule. The result may alias `x`; do not mutate it.
+Reference differences require a fixed reference value at the boundary.
 """
 stop_gradient(x) = x

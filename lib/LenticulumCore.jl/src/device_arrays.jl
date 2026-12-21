@@ -4,7 +4,13 @@ _device_leaf(x) = nothing
 _device_leaf(x::Union{Tuple,NamedTuple,AbstractArray}) = _first_device(x)
 _device_leaf(::AbstractArray{<:Number}) = nothing
 _device_leaf(x::Diagonal) = _device_leaf(x.diag)
-_device_leaf(x::Union{Symmetric,LinearAlgebra.Adjoint,LinearAlgebra.Transpose,SubArray}) =
+_device_leaf(x::LinearAlgebra.Bidiagonal) = _first_device((x.dv, x.ev))
+_device_leaf(x::LinearAlgebra.SymTridiagonal) = _first_device((x.dv, x.ev))
+_device_leaf(x::LinearAlgebra.Tridiagonal) = _first_device((x.dl, x.d, x.du))
+_device_leaf(x::Union{Symmetric,Hermitian,LinearAlgebra.Adjoint,LinearAlgebra.Transpose,
+                      LinearAlgebra.UpperTriangular,LinearAlgebra.LowerTriangular,
+                      LinearAlgebra.UnitUpperTriangular,LinearAlgebra.UnitLowerTriangular,
+                      SubArray,Base.ReshapedArray,Base.PermutedDimsArray,Base.ReinterpretArray}) =
     _device_leaf(parent(x))
 
 # Tuples are walked by recursion, not a loop: the loop over a heterogeneous tuple is not inferred

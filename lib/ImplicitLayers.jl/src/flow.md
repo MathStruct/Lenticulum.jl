@@ -49,8 +49,8 @@ u0 = integrate((u,t) -> -5 .* u, u1, 1.0, 0.0, symmetric)
 
 Each call constructs an out-of-place `ODEProblem`, solves over `(t₀,t₁)` (reversal allowed),
 and returns only the final state. The span is built through `_flow_times`, the same helper
-the built-in integrators use, so on a device it takes the state's element type (IL-M1-sciml);
-on the host the given times are kept. Positive `dt` is a magnitude; its sign follows the time
+the built-in integrators use. It promotes the endpoints with the state's primal real float
+type on both host and device. The initial state is promoted to match the span precision. Positive `dt` is a magnitude; its sign follows the time
 direction. Storage is forced to `save_everystep=false`, `save_start=false`, `save_end=true`,
 empty `saveat`, full-state `save_idxs=nothing` and `dense=false`. Failed or early-terminated solves throw instead of returning
 an incomplete endpoint. Without the extension, both state and divergence solves give an
@@ -231,10 +231,10 @@ Euler/RK4 endpoint tests in `test/device_arrays.jl` use JLArrays with scalar ind
 disabled, both precisions and integration directions. For a linear field they compare
 with the exact *discrete* polynomial map raised to the number of steps, and compare
 input and parameter gradients with that map. These tests exercise both Lux state
-policies, with empty state and functional state updates compared with CPU. Device times/step coefficients use the state element type,
-so a Float64 default tspan cannot widen Float32 stages. Since Q44 the CPU default tspan
-takes the state's element type as well (see [[neuralode]]); explicitly given wider times
-keep Julia's promotion on the host. This batch adds no SciML device, divergence/logdet or hardware GPU coverage.
+policies, with empty state and functional state updates compared with CPU. Default times and step coefficients use state precision,
+so a Float64 default tspan cannot widen Float32 stages. Since Q48, explicit spans promote
+with the state's primal real float type on both host and device (write Float32 spans for
+Float32 device flows; narrower explicit spans with a Float64 state promote to Float64). This batch adds no SciML device, divergence/logdet or hardware GPU coverage.
 
 
 ## LP-002 batch C: what “AD through divergence” means (2026-10-28)

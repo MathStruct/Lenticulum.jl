@@ -137,7 +137,7 @@ end
     for T in (Float32,Float64), itg in (EulerIntegrator(4),RK4Integrator(4)), policy in (:threaded,:fixed)
         ps=(A=T[-0.2 0.1;-0.05 -0.3],)
         x=T[0.7,-0.3]; dp=device_tree(ps); dx=DeviceArray(x)
-        f=NeuralODEFactor(DeviceDynamics(),2;integrator=itg,state_policy=policy,tspan=(0.0,0.8))
+        f=NeuralODEFactor(DeviceDynamics(),2;integrator=itg,state_policy=policy,tspan=(T(0.0),T(0.8)))
         for reverse in (false,true)
             flow=reverse ? flow_reverse : flow_forward
             h=T((reverse ? -0.8 : 0.8)/4)
@@ -509,7 +509,7 @@ end
     JLArrays.allowscalar(false)
     for T in (Float32,Float64),itg in (EulerIntegrator(2),RK4Integrator(2)),policy in (:threaded,:fixed)
         x=T[0.3,-0.4];p=(a=T[-0.2,0.1],b=T[0.1,-0.05]);dp=device_tree(p)
-        f=NeuralODEFactor(DeviceTimeDynamics{T}(),2;integrator=itg,state_policy=policy,tspan=(0.1,0.9))
+        f=NeuralODEFactor(DeviceTimeDynamics{T}(),2;integrator=itg,state_policy=policy,tspan=(T(0.1),T(0.9)))
         # Augment z'=a*z+b*t by t'=1, 1'=0. The integrator's stability
         # polynomial on this constant 4x4 system is a dense discrete oracle.
         reference=q -> begin

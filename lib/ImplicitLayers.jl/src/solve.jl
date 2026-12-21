@@ -271,10 +271,26 @@ function _initial_guess(x, n)
     T = eltype(x)
     return zeros(T <: Number && isconcretetype(T) ? float(T) : Float64, n)
 end
-_flow_times(u, t0, t1) = (t0, t1)
+function _flow_times(u, t0, t1)
+    T = eltype(u)
+    Tu = T <: Number ? float(typeof(real(LenticulumCore.stop_gradient(zero(T))))) : Float64
+    Tt = promote_type(Tu, typeof(float(t0)), typeof(float(t1)))
+    return convert(Tt, t0), convert(Tt, t1)
+end
+
+function _flow_initial_state(u, t0, t1)
+    T = promote_type(eltype(u), typeof(t0), typeof(t1))
+    return T === eltype(u) ? copy(u) : T.(u)
+end
+
+function _sciml_widen(x, u)
+    T = eltype(u)
+    return eltype(x) !== T && promote_type(eltype(x), T) === T ? T.(x) : x
+end
 _check_solve_device(ad, u) = nothing
 
-_check_hvp_device(x) = nothing
-# Lux parameter trees are walked so a device array inside one reaches the same
-# device check the input vector gets (IL-M4-device-checks).
-_check_hvp_device(x::Union{NamedTuple,Tuple}) = foreach(_check_hvp_device, x)
+function _check_hvp_device(x)
+    LenticulumCore._device_leaf(x) === nothing || throw(ArgumentError(
+        "DEQ second-order adjoints require CPU arrays; device HVPs are unsupported"))
+    return nothing
+end
