@@ -18,59 +18,8 @@ LenticulumCore = {path = "../LenticulumCore.jl"}
 Mycelium = {path = "../Mycelium.jl"}
 MyceliumLearning = {path = "../MyceliumLearning.jl"}
 
-[compat]
-ExplicitImports = "1.15"
-GenericLinearAlgebra = "0.4.2"
-JLArrays = "0.5"
-StaticArrays = "1"
-Adapt = "4"
-InteractiveUtils = "1"
-Enzyme = "0.13.221"
-Mooncake = "0.5"
-FiniteDifferences = "0.12"
-Aqua = "0.8"
-JET = "0.12, 0.13"
-BayesBase = "1.6"
-Distributions = "0.25"
-ExponentialFamily = "2.9"
-RxInfer = "6.1"
-Zygote = "0.7"
-LinearAlgebra = "1"
-Random = "1"
-Printf = "1"
-Test = "1"
-ChainRulesCore = "1"
-ForwardDiff = "0.10, 1"
-SpecialFunctions = "2"
-julia = "1.12"
-LuxCore = "1"
-ADTypes = "1"
-DifferentiationInterface = "0.7"
-
-[extras]
-ExplicitImports = "7d51a73a-1435-4ff3-83d9-f097790105c7"
-GenericLinearAlgebra = "14197337-ba66-59df-a3e3-ca00e7dcff7a"
-JLArrays = "27aeb0d3-9eb9-45fb-866b-73c2ecf80fcb"
-StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
-InteractiveUtils = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
-Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
-Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
-FiniteDifferences = "26cc04aa-876d-5657-8c51-4c34ba976000"
-Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
-JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
-ADTypes = "47edcb42-4c32-4615-8424-f2b9edc5f35b"
-DifferentiationInterface = "a0c0ee7d-e4b9-4e03-894e-1c5f64a51d63"
-ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
-Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
-BayesBase = "b4ee3484-f114-42fe-b91c-797d54a0c67e"
-Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
-ExponentialFamily = "62312e5e-252a-4322-ace9-a5f4bf9b357b"
-RxInfer = "86711068-29c9-4ff7-b620-ae75d7495b3d"
-Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
-Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
-
-[targets]
-test = ["GenericLinearAlgebra", "JLArrays", "StaticArrays", "InteractiveUtils", "Enzyme", "Mooncake", "FiniteDifferences", "Aqua", "ExplicitImports", "JET", "ADTypes", "DifferentiationInterface", "ForwardDiff", "Zygote", "Test", "BayesBase", "Distributions", "ExponentialFamily", "RxInfer", "Printf"]
+[workspace]
+projects = ["test"]
 
 [weakdeps]
 ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
@@ -79,3 +28,13 @@ ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 [extensions]
 LenticulumChainRulesCoreExt = "ChainRulesCore"
 LenticulumForwardDiffExt = "ForwardDiff"
+
+[compat]
+Adapt = "4"
+ChainRulesCore = "1"
+ForwardDiff = "0.10, 1"
+LinearAlgebra = "1"
+LuxCore = "1"
+Random = "1"
+SpecialFunctions = "2"
+julia = "1.12"

@@ -71,3 +71,6 @@
 "NeuralODEFactor.channelnames" = "the channel names and dimensions, named by the type parameter `names`; read by `channels` and at construction, never in the solve (listed since INF-H2, LP-113)"
 "DenseIFTSystem.cache" = "the linear cache is built at the first right-hand side, whose element type it takes; an `isa` check is the barrier (solve.jl, Q11d)"
 "_HistoryReport.history" = "erased on purpose so the AD primitive's return type stays concrete (comment at solve.jl)"
+
+[VariationalDiffusion]
+"VariationalDiffusionReactantExt.Compilation.program" = "cached compiled Reactant/XLA executable per argument shape; heterogeneous across cache keys and read behind a per-entry lock (`VariationalDiffusionReactantExt.jl`)"

@@ -17,6 +17,8 @@ on:
       - 'lib/AlgebraicFactors.jl/**'
       - 'lib/VariationalDiffusion.jl/ext/**'
       - 'lib/VariationalDiffusion.jl/test/reactant/**'
+      - 'tools/type_audit.jl'
+      - 'tools/type_audit_exceptions.toml'
       - '.github/workflows/Weekly.yml'
 env:
   JULIA_NUM_THREADS: auto
@@ -45,7 +47,7 @@ jobs:
           fi
 
           changed() {
-            $all || grep -Eq "$1|^\.github/workflows/Weekly\.yml$" changes.txt
+            $all || grep -Eq "$1|^tools/type_audit(\\.jl|_exceptions\\.toml)$|^\\.github/workflows/Weekly\\.yml$" changes.txt
           }
 
           packages=()
@@ -77,10 +79,10 @@ jobs:
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
       # C1 (Q2): every erased field is listed with its reason in tools/type_audit_exceptions.toml
       - name: Type audit of ${{ matrix.package }}
-        # in the test environment where there is one, so the extensions whose triggers it has are audited too
+        # in the test environment where there is one, so every extension is loaded and gated
         run: |
           env=${{ matrix.package }}; [[ -f "$env/test/Project.toml" ]] && env="$env/test"
-          julia --project="$env" tools/type_audit.jl --check "$(basename ${{ matrix.package }} .jl)"
+          julia --project="$env" tools/type_audit.jl --check --require-all-extensions "$(basename ${{ matrix.package }} .jl)"
   # The packages of CI.yml on the oldest supported Julia, 1.12: `[sources]` (the packages' paths to each
   # other) needs 1.11, and on 1.11 the Enzyme backend of the DEQ solve fails (2026-11-05). Moved here
   # from the per-push matrix of CI.yml (2026-11-18); not run on the path-filtered pushes above.
@@ -161,3 +163,5 @@ jobs:
       - name: Instantiate and test Reactant backend
         run: |
           julia --project=lib/VariationalDiffusion.jl/test/reactant -e 'using Pkg; Pkg.instantiate(); include("lib/VariationalDiffusion.jl/test/reactant/runtests.jl")'
+      - name: Type audit of VariationalDiffusion (Reactant extension)
+        run: julia --project=lib/VariationalDiffusion.jl/test/reactant tools/type_audit.jl --check --require-extension VariationalDiffusionReactantExt VariationalDiffusion

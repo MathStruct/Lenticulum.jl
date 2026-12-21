@@ -27,6 +27,7 @@ on:
       - 'lib/LenticulumCore.jl/test/support/**'
       - 'lib/Lenticulum.jl/src/**'
       - 'lib/Lenticulum.jl/Project.toml'
+      - 'lib/Lenticulum.jl/test/Project.toml'
       - 'lib/Lenticulum.jl/test/runtests.jl'
       - 'lib/Lenticulum.jl/test/learnable_noise.jl'
       - 'lib/Lenticulum.jl/test/coupled_keys.jl'

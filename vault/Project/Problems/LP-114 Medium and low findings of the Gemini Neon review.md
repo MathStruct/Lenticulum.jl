@@ -797,8 +797,29 @@ Zygote loaded) and `ImplicitLayers`. Not run: `Lenticulum` slow tier, CUDA (`gpu
 restoration in `LenticulumCoreGPUArraysCoreExt.jl` (which restored the pre-Q48 signature and passed both
 `LenticulumCore` and `Lenticulum`).
 
+## Q49(b) (2026-12-21): type audit of indirect and isolated extensions
+
+Implemented directly in the session and reviewed read-only (plus a second recheck pass after fixes) by Codex (`gpt-6.2-sol`, low effort; briefs, diffs and reviews in `~/.gemini/antigravity-cli/brain/48f06cb6-f2d3-474e-90aa-f25c51e2a26e/scratch/q49b-review/`). All 35 extensions across the 9 packages are now auditable and gated:
+
+- **`tools/type_audit.jl`**: resolves extension triggers by UUID from the target package's `[weakdeps]`/`[deps]` via `Base.PkgId`, `Base.locate_package` and `Base.require(pkgid)` (falling back to `Base.identify_package` only when no UUID is declared), so indirect dependencies in the active `Manifest.toml` activate extensions (eliminating the 10 skipped indirect-trigger extensions in `LenticulumCore`, `Mycelium`, and `MyceliumLearning`, and removing `ImplicitLayers`'s reliance on transitive loading). Adds `--require-all-extensions`, `--allow-skip NAME` and `--require-extension NAME` with validation against declared extensions, and excludes exceptions prefixed by a skipped extension name from stale-exception checks in partial environments.
+- **`tools/type_audit_exceptions.toml`**: records the one erased field found in the previously unaudited extensions: `VariationalDiffusionReactantExt.Compilation.program::Any` (compiled Reactant/XLA executable cached per argument shape behind a per-entry lock).
+- **`lib/Lenticulum.jl/test/Project.toml` & `lib/Lenticulum.jl/Project.toml`**: migrates `Lenticulum` from legacy `[extras]`/`[targets]` to `[workspace] projects = ["test"]` + `test/Project.toml` (matching all 8 sibling packages in `lib/`), so `CI.yml` audits `Lenticulum` in its test environment and loads both `LenticulumChainRulesCoreExt` and `LenticulumForwardDiffExt`.
+- **Workflows & GPU runner**: `CI.yml` runs `--require-all-extensions` (allowing only `LenticulumCoreCUDAExt` on `LenticulumCore` and `VariationalDiffusionReactantExt` on `VariationalDiffusion`); `Weekly.yml` runs `--require-all-extensions` on the three off-path packages, adds `--require-extension VariationalDiffusionReactantExt` to the `reactant` job, and triggers on `tools/type_audit.jl` and `tools/type_audit_exceptions.toml`; `Slow.yml` watches `lib/Lenticulum.jl/test/Project.toml`; `gpu/runtests.jl` (when `:LenticulumCore` is selected) and `gpu/GPU.yml` run `--require-extension LenticulumCoreCUDAExt`.
+- **Tests**: `tools/test/type_audit.jl` expanded from 6 to 59 checks (CLI parsing, exception/skip gating, UUID isolation, and a real `mktempdir()` end-to-end indirect-trigger extension test covering single, absent, and partial multi-trigger extensions plus `--check` + strict gating).
+
+Codex (`gpt-6.2-sol`) review triage (4 findings + test-coverage notes; all fixes rechecked cleanly in a second read-only pass):
+
+| # | finding | verdict | done |
+|---|---|---|---|
+| 1 | `LenticulumCoreCUDAExt` audit is only in commented-out `gpu/GPU.yml`, not in an active workflow or local GPU runner | right | added `Type audit (LenticulumCoreCUDAExt)` testset to `gpu/runtests.jl` and documented the standalone command in `gpu/GPU.yml`; CUDA remains local-only per maintainer decision (2026-11-25), so CPU CI still allows skipping it |
+| 2 | `trigger_pkgid` fell back to `Base.identify_package(name)` when a declared weakdep UUID was absent, risking wrong-UUID substitution and breaking `--allow-skip` | right | return `nothing` immediately when a declared UUID is absent; fall back to name lookup only when undeclared; 3 regression assertions added |
+| 3 | a skipped extension's prefix could hide a stale exception for a same-named ordinary submodule | right (structural limit) | recorded here: no package in this repository has a submodule sharing an extension's `<Pkg><Trigger>Ext` name, and changing the TOML key format would break existing keys |
+| 4 | pushes editing only `tools/type_audit.jl` or `tools/type_audit_exceptions.toml` did not trigger `Weekly.yml` (`weekly` and `reactant` audits) | right | added both files to `Weekly.yml` `push.paths` and `changed()` (verified with the Bash selector) |
+
+Gates (main checkout): `tools/test/type_audit.jl` (59/59 on Julia 1.13.1 and 59/59 on Julia 1.12.7); strict `tools/type_audit.jl --check` sweep across all 9 packages + `lib/VariationalDiffusion.jl/test/reactant` (`VariationalDiffusionReactantExt`) + `gpu` (`LenticulumCoreCUDAExt`) — all 35 extensions audited and passing; `Lenticulum` fast suite via `Pkg.test()` on the new `test/Project.toml` workspace (`~/.cache/lenticulum/q49b/Lenticulum.log`: all testsets incl. Aqua 11/11, ExplicitImports 6/6, AD matrix 51/51 + 21 broken pass); `docs/site/tests` (19/19); workflow YAML parse; `check_notes.py` (0 new issues). Not run: `Lenticulum` slow tier (no `src/` or `ext/` changed), CUDA hardware execution (`gpu/runtests.jl`; the standalone `gpu` type audit passed on CPU), workflows on GitHub, docs builds, `bench/smoke.jl`.
+
 ## Not done
 
-Q49 (remaining tooling items). The 14 items not reproduced are recorded as such and get no change. Of the probes,
+Q49(a) (INF-M4: CI `Benchmarks` A/A run for the ten benchmark keys; requires pushing/triggering the workflow on GitHub). The 14 items not reproduced are recorded as such and get no change. Of the probes,
 the session reran three files; the rest is Codex's evidence. VD-M4's Reactant runtime and LT-L1's
 throughput after Q28 were not probed. Nothing was run on CUDA.

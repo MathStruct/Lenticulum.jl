@@ -1,7 +1,8 @@
 # DISABLED: the GPU tests run locally only (Daniel, 2026-11-25):
 #
-#     julia --project=gpu gpu/runtests.jl      # the device tests on CUDA
+#     julia --project=gpu gpu/runtests.jl      # the device tests on CUDA (incl. CUDA extension type audit)
 #     julia --project=gpu gpu/benchmarks.jl    # the device benchmarks
+#     julia --project=gpu tools/type_audit.jl --check --require-extension LenticulumCoreCUDAExt LenticulumCore
 #
 # This is the CI job that would run them on a self-hosted runner with a GPU, kept here commented out
 # and outside .github/workflows/ so that GitHub does not run it (nor report a workflow file with no
@@ -44,6 +45,8 @@
 #         run: julia --project=gpu -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 #       - name: Device tests on CUDA
 #         run: julia --project=gpu gpu/runtests.jl
+#       - name: Type audit of LenticulumCore (CUDA extension)
+#         run: julia --project=gpu tools/type_audit.jl --check --require-extension LenticulumCoreCUDAExt LenticulumCore
 #       - name: Device benchmarks
 #         if: github.event_name == 'schedule' || inputs.benchmarks
 #         shell: bash

@@ -71,6 +71,13 @@ CUDA.versioninfo()
                 for file in files
                     Base.include(mod, joinpath(LIB, "$name.jl", "test", file))
                 end
+                if name === :LenticulumCore
+                    @testset "Type audit (LenticulumCoreCUDAExt)" begin
+                        script = normpath(joinpath(@__DIR__, "..", "tools", "type_audit.jl"))
+                        cmd = `$(Base.julia_cmd()) --project=$(@__DIR__) $script --check --require-extension LenticulumCoreCUDAExt LenticulumCore`
+                        @test success(cmd)
+                    end
+                end
             end
         end
     end
