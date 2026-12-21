@@ -37,7 +37,9 @@ solve for is a call-site decision — [[Channels and Polarity]].
 | **DEQ**, `NeuralODEFactor` | — | **✓** | — |
 | VAE decoder | — | — | — |
 | **`LinearConstraintFactor`** | — | — | **✓** |
+| **`SwitchingConstraintFactor`**, `RegimeFactor` | — | — | **✓** |
 | `GaussianFactor` | — | — | ✓ (two directions) |
+| **`EnergyNetwork`** (`ImplicitDiffusion`) | — | ✓ | **✓** |
 | an algebraic variety factor | — | ✓ | ✓ |
 
 Three observations from that table:
@@ -51,6 +53,14 @@ Three observations from that table:
 - **A GAN generator scores (1) and nothing else.** It is a function, evaluated in closed form,
   in one direction. Which is why `AdversarialFactors.GeneratorFactor` has exactly one polarity and
   says so.
+- **Intractable marginalisation does not make a model sense (1), and an EBM is the opposite of sense (1).**
+  A mixture of linear experts (directed state-dependent gates) has a tractable conditional density,
+  and a latent-variable model with a tractable $p(x \mid z)$ is not sense (1) either (hence the VAE
+  row above). Conversely, an undirected energy-based model exposes an explicit unnormalised
+  log-density while lacking a direct sampling procedure—the reverse of Mohamed &
+  Lakshminarayanan's sense (1). Asking when one explicit energy is *both* acausal in sense (3) and
+  generatively calibrated across every polarity is the open question of
+  [[RQ-009 Calibrated Samples from an Energy in Every Polarity]].
 
 ## 3. On *Implicit Deep Learning* (1908.06315)
 
@@ -125,4 +135,5 @@ codebase.
 
 Related: [[Implicit Learners]], [[Implicit Generative Models]], [[GANs as Two Factors]],
 [[DEQ as a Relation]], [[The Equilibrium Family]], [[Channels and Polarity]],
-[[Branches and the Discriminant]], [[The Structural Gap to ModelingToolkit]]
+[[Branches and the Discriminant]], [[The Structural Gap to ModelingToolkit]],
+[[RQ-009 Calibrated Samples from an Energy in Every Polarity]]
