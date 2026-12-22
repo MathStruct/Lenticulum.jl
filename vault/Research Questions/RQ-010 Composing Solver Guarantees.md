@@ -1,0 +1,61 @@
+#open-problem
+
+> **Status: open (2026-12-22).** Area: numerical analysis and graph composition. Can a solver
+> for a composite graph be checked using only the summaries of its parts?
+
+> Sources: original to this vault. [[Compositional Inference and Optimisation]] `2–6 gives the starting lemmas and sources. Related: [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], [[Composing Optimisers]].
+
+## Question
+
+Given two graphs sharing variables, what must each expose so a planner can construct
+an algorithm for their union, state what it computes and certify its convergence?
+How much is lost by hiding the internal graph? Start with exact Gaussian elimination
+and feedback between differentiable message updates.
+
+## Setting
+
+A component exposes a boundary $b$, private variables $u$, a query type and a summary.
+Exact composition identifies common boundary coordinates and eliminates private
+ones. For a solver step expose a domain, an output norm and a nonnegative matrix
+bounding changes in outputs by changes in inputs. Require compatible units on
+glued ports, or include the gain of the change of coordinates.
+
+## What is known
+
+For a quadratic energy with Hessian blocks $H_{uu},H_{ub},H_{bu},H_{bb}$ and
+$H_{uu}\succ0$, completing the square gives boundary curvature
+
+$$
+S=H_{bb}-H_{bu}H_{uu}^{-1}H_{ub}.
+$$
+
+With linear term $-h^\top x$ the boundary information vector is
+$h_b-H_{bu}H_{uu}^{-1}h_u$. Independent interiors contribute additively. Retain the
+constant, including the Gaussian integration volume, if the query needs evidence.
+Exact elimination in stages agrees with joint elimination because the iterated
+infima agree, and for nonnegative densities the iterated integrals agree.
+
+For feedback a common contraction metric suffices. Separate metrics without transfer
+bounds can fail, as the two nilpotent maps in the design note show. Even the absolute
+gain test can be conservative. The matrix with both rows $(0.6,-0.6)$ squares to
+zero while its entrywise absolute value has spectral radius $1.2$.
+
+## What would count as an answer
+
+Give a class of summaries closed under parallel wiring, identification and hiding.
+Prove soundness under arbitrary regrouping for that class. For iterative plans
+require the same target, allowing different rates. Exhibit two components with
+identical proposed summaries whose interconnections force different conclusions
+if the summary is insufficient. Report verified, refuted and undecided cases separately.
+
+## Why it matters here
+
+A planner could choose exact elimination inside a cluster and contractive iteration
+outside it. A correct fixed point of the outer algorithm still needs a separate
+argument connecting the message equations to the requested marginals or optimum.
+
+## Leads
+
+Compare diagonal gains with matrix inequalities $T^\top P T\preceq q^2P$ on linear
+blocks, $P\succ0$. Price tighter certificates by the fill they introduce. Start with
+[[Backlog I Inference and Graph Execution]] I39–I42 and [[Backlog V Formal Verification]] V22.

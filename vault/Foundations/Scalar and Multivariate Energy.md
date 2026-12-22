@@ -51,8 +51,9 @@ $K = \mathbb{R}^k$ violates $K \cap -K = \{0\}$. §8 says what changes for such 
 
 > **Definition (scalarisation).** A *scalarisation* of $(E,K)$ is a map
 > $\sigma : E \to \mathbb{R}$ with $\sigma(0) = 0$, $\sigma(K) \subseteq [0,\infty]$, and
-> $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone), and
-> **convex** otherwise.
+> $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone).
+> Convexity is a separate hypothesis in §5. For example $\sqrt{x}$ is monotone and
+> concave on the nonnegative half-line.
 
 Two scalarisations do all the work:
 
@@ -100,11 +101,11 @@ evaluated at the pushforward prior — it just lands in a summand instead of bei
 
 The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
 
-*Proof.* Expand, using linearity of $\mathbb{E}$ and that the tuple's components are
-independent:
+*Proof.* Condition the upstream draw $(x,a)$ on the downstream draw $(y,b)$.
+Componentwise linearity and the tower property give
 $$
 \mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
-= \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
+= \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)\mid(y,b)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
 $$
 which is the claim. $\square$
 
@@ -121,13 +122,13 @@ $$E_G \;=\; \bigoplus_{f \in \mathrm{Factors}(G)} E_f$$
 factor by that factor's own residual coordinates. Per-factor loss attribution is not a
 feature bolted on for logging; it is what the composite loss *is*, before you collapse it.
 
-## 5. How the two are related: scalarisation is lax
+## 5. When scalarisation commutes with composition
 
 > **Proposition.** Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above.
 >
 > 1. If $\sigma_c$ is **linear**, then $\sigma_{dc} \circ \mathbf{F}^{dc} = F^{dc}$: the
->    scalar chain rule of Theorem 23 holds exactly, and scalarisation is a **strict
->    morphism of games**.
+>    scalar chain rule of Theorem 23 holds exactly for this composite. For the further
+>    coherence question see [[RQ-015 Scalarisation Under Composition]].
 > 2. If $\sigma_c$ is **convex**, then $\sigma_{dc} \circ \mathbf{F}^{dc} \le F^{dc}$, with
 >    $$
 >    F^{dc}(\pi,z) \;-\; \sigma_{dc}\bigl(\mathbf{F}^{dc}(\pi,z)\bigr) \;=\;
@@ -233,7 +234,7 @@ pointwise_scalarisation(f[, p]) # -> its σ; default scalarisation(f)
 energy(f, x, a, y, ps, st)      # -> the pointwise vector 𝐥
 entropy(f, π, y, ps, st)        # -> the vector 𝐇, in E_f
 scalarise(σ, e)                 # -> Real
-islinear(σ)                     # -> Bool: strict vs lax composition (Prop. §5)
+islinear(σ)                     # -> Bool: sufficient test for equality (§5)
 scalar_energy(f, x, a, y, ps, st; polarity, σ)   # σ(𝐥), σ defaulting to the factor's
 scalar_free_energy(f, π, y, ps, st; polarity, σ) # σ(𝐅)
 ```
@@ -293,7 +294,7 @@ $\sigma \circ \mathbf{l}$, not for $\mathbf{l}$.
 the factor supplies a default (for a residual factor the metric $Q^{-1}$, derived from the noise
 model), and `scalar_energy(...; σ)` and `scalar_free_energy(...; σ)` take another. The forks:
 
-- *linear or convex* — strict or lax composition, §5;
+- *linear or convex* — equality or Jensen bound, §5;
 - *the metric* $M$ of $\tfrac12\|r\|_M^2$ — every positive definite $M$ has the same zeros, so
   the exact solutions of a consistent system do not depend on it; when the equations cannot all
   hold, $M$ decides the compromise (weighted least squares), and only a multiple of $Q^{-1}$ makes it
