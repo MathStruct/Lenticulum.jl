@@ -11,6 +11,8 @@
 
 **Theory proposals (2026-12-22).** [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] has a proposed contour proof for fixed smooth forcing. [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]] gives a proposed counterexample for exact fits scored with a Bethe partition. [[RQ-008 Overlays, Mixtures and Tropical Limits|RQ-008]] derives an exact sampler for a full-rank subclass. [[Backlog F Families]] F16–F18 are experiments to run. [[Exchanging Beliefs Between Frozen Models]] includes a synthetic Python reference for F18. [[Small Adversarial Cases for Relational Models]] collects analytic checks. The manual Julia suite in `bench/adversarial/` adds 29 fixtures and seven adapters, including a synthetic F18 fit. No package or CI change.
 
+**Research proposal (2026-12-22).** [[Compositional Inference and Optimisation]] adds RQ-010 to RQ-012 and experiments I39–I44, L25–L26 and V22. L25 tests training a new factor with frozen host parameters before detaching any messages. The solver planner and experiments are proposals. No runtime change.
+
 ## Branches and worktrees
 
 | checkout | branch | state |

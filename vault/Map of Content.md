@@ -42,6 +42,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Compositional Inference and Optimisation]] — deriving a solver from the wiring, checking its guarantees and training a new factor in a frozen graph (RQ-010 to RQ-012)
 - [[Composing Optimisers]] — damping, momentum, Anderson, SQUAREM and mirror maps as modifiers of a map: fixed points compose, convergence does not, and the spectrum of the linearised sweep says which modifier helps
 - [[SLAM and Sensor Fusion]] — The canonical factor-graph application, and the one this project already has a worked example of ([[The Linear Gaussian Chain]]).
 - [[Acausal Composition is a Hypergraph Category]] — how much structure it takes to wire an arbitrary graph rather than a DAG; a variable node is a Frobenius spider, and improper Gaussian beliefs are what make that work

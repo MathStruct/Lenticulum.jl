@@ -42,12 +42,21 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Compositional inference and optimisation
+
+[[Compositional Inference and Optimisation]] links the open questions to experiments.
+Start with I39–I42 (solver rules) and L25 (one new factor in a frozen graph).
+I43–I44 test edit and sampling guarantees, L26 tests gradient cuts and V22 covers the
+first proof obligations. The numbers are stable across the sections above.
+
 ## What depends on what
 
 The open rows that need another open row (every row not drawn here needs nothing open):
 
 ```mermaid
 graph LR
+  I41[Gain witnesses I41] --> I43[Edit repair I43]
+  L25[Frozen host L25] --> L26[Gradient budget L26]
   F2[F2 calibration<br/>benchmark] --> F3[F3 calibration<br/>remedies]
   F2 --> F4[F4 posterior samplers]
   F2 --> L15[L15 time-independent<br/>energy]

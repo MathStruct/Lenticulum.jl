@@ -3945,3 +3945,18 @@ references:
     start: "1120"
     end: "1146"
     doi: "10.1109/TIT.2003.810642"
+  - type: generic
+    title: "A Compositional Framework for First-Order Optimization"
+    authors:
+      - family-names: "Hanks"
+        given-names: "Tyler"
+      - family-names: "Klawonn"
+        given-names: "Matthew"
+      - family-names: "Patterson"
+        given-names: "Evan"
+      - family-names: "Hale"
+        given-names: "Matthew"
+      - family-names: "Fairbanks"
+        given-names: "James"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.05711"
