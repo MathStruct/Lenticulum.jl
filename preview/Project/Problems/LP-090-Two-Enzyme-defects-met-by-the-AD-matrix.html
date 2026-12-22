@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-090 Two Enzyme defects met by the AD matrix</span></nav><h1 class="article-title">LP-090 Two Enzyme defects met by the AD matrix</h1><p class="content-meta"><time datetime="2026-11-24">24 Nov 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-090 Two Enzyme defects met by the AD matrix</span></nav><h1 class="article-title">LP-090 Two Enzyme defects met by the AD matrix</h1><p class="content-meta"><time datetime="2026-12-22">22 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: open (2026-11-24), upstream; reported as EnzymeAD/Enzyme.jl#4130 (defect 1) and #4131 (defect 2).</strong> Two defects of Enzyme 0.13.221 (Julia 1.13.1),
 found through Q5’s AD matrix, each with a minimal example that needs Enzyme alone. (1) Enzyme writes the
@@ -92,7 +92,7 @@ matrices, both tiers). Graph rows (<code>free_energy</code>, <code>infer!</code>
 the graph’s caches and the store, so their fixtures change legitimately.</p>
 <p><strong>In the matrix.</strong> The helper now copies the fixture before each backend and checks it afterwards (<code>same</code>). A
 backend that changes it fails, unless the row lists it in <code>mutates</code> (a <code>@test_broken</code>). Mycelium’s <code>MUTATES</code> has
-<code>local_free_energy/ExposedFactor => Enzyme</code>.</p>
+<code>local_free_energy/ExposedFactor => Enzyme</code>. Since 2026-12-22 <code>factor_message/ExposedFactor</code> is listed too: it threw before; with the clamped parameter copied (<code>_clamped_value</code>) Enzyme returns the right gradient there and changes the fixture. The cause was not traced separately for this row.</p>
 <p><strong>On our side.</strong> A type-stable <code>_restrict</code> (keys computed at compile time) would avoid the dynamic call, and with
 it the corruption on this path. Not done: the defect is Enzyme’s, and the matrix records it. Whether other
 type-unstable paths of the inference core corrupt data under Enzyme is not known; the graph rows, where they
