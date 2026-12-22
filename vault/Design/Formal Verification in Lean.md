@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -28,8 +28,11 @@
 | [[Implicit Diffusion Learners]] §3: the stop-gradient field is conservative | `hasGradientAt_nodePotential` | fixed finite nodes, the form the code evaluates, with the linear term inside the potential; **Tweedie's formula is a hypothesis**; the form with $\mathbb E_{t,\varepsilon}$ is not proved | `field_nodes`; VariationalDiffusion's suite, "the deterministic field is the gradient of a smoothed log-density" |
 | the same, §4: a minimiser over the clamped set is an answer | `isAnswer_of_isMinOn` | finite precisions; a hard input is a clamped coordinate | `implicit_infer` |
 | the same, §4: inference is a proximal point | `isMinOn_of_isAnswer`, `isAnswer_unique` | **for convex $\Phi$ only**; there an answer is a global minimiser, and the only one if every free coordinate has $\rho_i \ne 0$ | `implicit_infer` |
-| [[Universal Approximation for Implicit Diffusion Learners]], Lemma 1, steps 1 and 2 | `newtonMap_contracts`, `existsUnique_zero_near` | one query and one answer; the constants $\mu$, $r_0$, $\delta$ are given | none |
+| [[Universal Approximation for Implicit Diffusion Learners]], Lemma 1, in full | `persistence_of_answers`, with `exists_conditioned` and `exists_uniform_conditioned` for the constant $\mu$ | stronger: the residuals need to be close on $Q \times Y$ only, not on a neighbourhood $W$, and the perturbed one only differentiable in $y$; $Q$ is a compact space, and $\mu$ is any common lower bound of the conditioning, stated through $\lvert Jx\rvert$ and $\langle x, Jx\rangle$ instead of singular values and eigenvalues | none |
+| the same, steps 1 and 2, for one answer | `newtonMap_contracts`, `existsUnique_zero_near` | one query and one answer; the constants $\mu$, $r_0$, $\delta$ are given | none |
 | the same, step 3 | `stable_of_near`, `unstable_of_near` | the note's appeal to Weyl's inequality is replaced by a bound on $\langle x, Jx\rangle$ | the flag `stable` |
+| the same, Lemma 2 | `exists_shift_inverse` | same statement; the proof takes the shift farthest from the origin as the direction $v$ | none |
+| the same, Proposition 3 | `exists_node_realisation`, `exists_energy_realisation`, `exists_field_realisation` | $C^k$ with $k \le \infty$; $E$ is $C^k$ jointly in $u$ and the level (or its time features), as Theorem 4 needs; equality on a neighbourhood of $K$ | `field_nodes` |
 
 ## "A statistical game whose inversion is a proximal operator"
 

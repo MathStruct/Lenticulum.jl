@@ -3,4 +3,6 @@ import Lenticulum.DiffusionGame
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
+import Lenticulum.PersistenceUniform
+import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame

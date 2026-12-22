@@ -130,6 +130,10 @@ Take $\delta_0 < \min\{\mu/4,\ c,\ \mu r_0/4,\ \mu d_0/2\}$. Then $\rho \le r_0/
 $r_0$ apart) get different $\tilde y$; $\rho < d_0$, so $\tilde y \in Y$; and by Step 4 every zero of
 $\tilde r(p, \cdot)$ in $Y$ is reached. $\square$
 
+Proved in Lean, together with Lemma 2 and Proposition 3 below ([[Formal Verification in Lean]]). The proof there
+needs the two residuals to be close on $Q\times Y$ only: choosing $r_0 < d_0$ keeps every ball
+$\bar B(y_0, r_0)$ inside $Y$, so the larger $W$ is a convenience.
+
 The constant is **effective**: an answer moves by at most $2\delta/\mu$, where $\mu$ is the worst
 conditioning of the target's answers. Near a branch point $\mu \to 0$ (§5), and so does the
 guarantee.
@@ -161,6 +165,9 @@ over the slabs $\{\langle u, v\rangle < m_0 + Nd\}$, $H$ is well defined there a
 linear combination of translates of $\hat G$. It is therefore $C^k$. On $\{\langle u, v\rangle < m_0\}$ the formula
 also gives $0$, since $\hat G(u - s_1) = 0$ there and the other terms lie lower still. So the formula
 holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
+
+(The direction can be taken as $v = s_1$, the shift of largest norm: $\langle s_j, s_1\rangle < \lvert s_1\rvert^2$ for every
+other $s_j$. Only $\gamma_1 \ne 0$ is used. This is the proof in Lean.)
 
 > **Proposition 3 (exact realisation).** Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
 > the nodes. For every $\Psi \in C^k(\mathbb R^n)$ there is $E^\ast \in C^k$ with $U_{E^\ast} = \Psi$ on $K$, and
