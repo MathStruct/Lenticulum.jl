@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Backlog V Formal Verification · Lenticulum</title><meta name="description" content="overview Section V of the Feature Backlog: the vault’s theorems in Lean, and the theory they still need."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Backlog V Formal Verification · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="overview Section V of the Feature Backlog: the vault’s theorems in Lean, and the theory they still need."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-V-Formal-Verification"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/katex.min.DsZIn-_c.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/math.DRj1TNi2.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.DtKw-Czh.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.B-Phm4SH.css"></head><body data-slug="Project/Feature-Backlog/Backlog-V-Formal-Verification"><div class="page"><div class="left sidebar"><div class="page-title"><a class="wordmark integral" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="reader" data-action="reader" aria-label="Reader mode" title="Reader mode"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/Project/Decisions/">Decisions</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a></summary><ul><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-11">Backlog Done 2026-11</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-F-Families">Backlog F Families</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-G-Decisions,-Control-and-Games">Backlog G Decisions, Control and Games</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-L-Learning">Backlog L Learning</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-O-Out-of-Core-Graphs">Backlog O Out-of-Core Graphs</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-P-The-Three-Paths">Backlog P The Three Paths</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering">Backlog Q Quality and Engineering</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-S-Structure-Search-and-Editing">Backlog S Structure Search and Editing</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-T-Tooling">Backlog T Tooling</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-U-Utility-Factors-and-Data">Backlog U Utility Factors and Data</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-V-Formal-Verification" aria-current="page">Backlog V Formal Verification</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Problems/">Problems</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Specifications/">Specifications</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Project/Refactor-2026-11">Refactor 2026-11</a></li><li><a href="/Lenticulum.jl/Project/Status">Status</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog V Formal Verification</span></nav><h1 class="article-title">Backlog V Formal Verification</h1><p class="content-meta"><time datetime="2026-12-22">22 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+<blockquote>
+<p>Section V of the <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: the vault’s theorems in Lean, and the theory they still need. What is
+proved, and how it differs from the notes, is in <a href="/Lenticulum.jl/Design/Formal-Verification-in-Lean" class="internal alias" data-slug="Design/Formal-Verification-in-Lean">Formal Verification in Lean</a>. Open rows only; a row
+that is done moves to <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a> with its id. Status, priority, ids and the column <em>needs</em>
+are explained in <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>, which also holds the dependency graph.</p>
+</blockquote>
+<blockquote>
+<p>Sources: original to this repository; the sources of each row are in its <em>source</em> column.</p>
+</blockquote>
+<p>All rows were asked for by Daniel on 2026-12-22 (“a lot of theory that is yet to be formalized. And also
+quite some theoretical problems to be solved”); <em>source</em> names the note that holds the statement. The
+judgements of difficulty are expectations, not measurements.</p>
+<h2 id="the-diffusion-learner">The diffusion learner<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-diffusion-learner" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>feature</th>
+<th>status</th>
+<th>needs</th>
+<th>priority</th>
+<th>source</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V2</td>
+<td>Tweedie’s formula for a probability law on <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> smoothed by a Gaussian, and that the posterior mean of the noise is the optimal predictor, so that the hypothesis <code>hε</code> of <code>hasGradientAt_nodePotential</code> becomes a theorem. First look at FormalizeSampling’s <code>Diffusion.postMean_ae_eq_tweedie</code> (licence, Mathlib version, almost everywhere against everywhere)</td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/Implicit-Diffusion-Learners" class="internal alias" data-slug="Relation-Learners/Implicit-Diffusion-Learners">Implicit Diffusion Learners</a> §3</td>
+<td>the one hypothesis between the proved identity and the note’s theorem</td>
+</tr>
+<tr>
+<td>V3</td>
+<td>The conservative field with the expectation over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ε</span><span class="mclose">)</span></span></span></span> in place of finite nodes: differentiation under the integral, with the integrability it needs</td>
+<td>proposed</td>
+<td>V2</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/Implicit-Diffusion-Learners" class="internal alias" data-slug="Relation-Learners/Implicit-Diffusion-Learners">Implicit Diffusion Learners</a> §3</td>
+<td>the note says averaging “commutes with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>” without a condition; the code uses finite nodes</td>
+</tr>
+<tr>
+<td>V4</td>
+<td>The other half of “inference is a proximal point”: a stable answer is a strict local minimiser (the second-order condition), and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Φ</span></span></span></span> is convex when the data law is log-concave (Gaussian smoothing keeps log-concavity, through Prékopa–Leindler, which may have to be proved first)</td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/Implicit-Diffusion-Learners" class="internal alias" data-slug="Relation-Learners/Implicit-Diffusion-Learners">Implicit Diffusion Learners</a> §4–§5</td>
+<td>says for which data the slogan of <a href="/Lenticulum.jl/Relation-Learners/The-Diffusion-Family" class="internal alias" data-slug="Relation-Learners/The-Diffusion-Family">The Diffusion Family</a> is literally true</td>
+</tr>
+<tr>
+<td>V8</td>
+<td>The density theorem itself, <code>PinkusDensity</code> in <code>lean/Lenticulum/UniversalApproximation.lean</code>, which would make the proved Theorem 4 (V7, done) unconditional. Check first whether Mathlib or another library has it by then</td>
+<td>proposed</td>
+<td>—</td>
+<td>low</td>
+<td>Pinkus 1999, Theorem 4.1</td>
+<td>a large piece of general approximation theory, useful beyond this repository</td>
+</tr>
+<tr>
+<td>V21</td>
+<td>What V20 left of §5: chains and products of learners (item 4, “the errors add”), the derivative of the answer in the query (item 1), and the rate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">κ</span></span></span></span> near the circle’s branch points (item 3)</td>
+<td>proposed</td>
+<td>—</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/Universal-Approximation-for-Implicit-Diffusion-Learners" class="internal alias" data-slug="Relation-Learners/Universal-Approximation-for-Implicit-Diffusion-Learners">Universal Approximation for Implicit Diffusion Learners</a> §5</td>
+<td>item 4 is what <code>examples/chain.jl</code> relies on</td>
+</tr>
+<tr>
+<td>V16</td>
+<td>The two denoisers told apart: the posterior mean is the proximal operator of <em>some</em> penalty (Gribonval 2011; not in <code>refs.bib</code>, statement to be checked), which in general is not the negative log-prior, whose proximal operator is the MAP denoiser</td>
+<td>proposed</td>
+<td>V2</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/ProxDM-and-Proximal-Alternatives" class="internal alias" data-slug="Relation-Learners/ProxDM-and-Proximal-Alternatives">ProxDM and Proximal Alternatives</a> §4</td>
+<td>the two readings of “a diffusion model’s inversion is a proximal operator” are easily confused</td>
+</tr>
+<tr>
+<td>V14</td>
+<td>The adjoint of implicit inference: the derivative of a stable answer in the parameters and the evidence, from Mathlib’s implicit function theorem</td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/Backpropagation-through-Implicit-Inference" class="internal alias" data-slug="Relation-Learners/Backpropagation-through-Implicit-Inference">Backpropagation through Implicit Inference</a> §2–§3</td>
+<td><code>implicit_pullback</code> implements this formula</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="games-and-factor-graphs">Games and factor graphs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#games-and-factor-graphs" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>feature</th>
+<th>status</th>
+<th>needs</th>
+<th>priority</th>
+<th>source</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V18</td>
+<td>What V9 left open: identity games and associativity up to the regrouping of latent and energy spaces (AutoBayes, Remark 24), and the parallel composition (Definition 25)</td>
+<td>proposed</td>
+<td>—</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Foundations/Scalar-and-Multivariate-Energy" class="internal alias" data-slug="Foundations/Scalar-and-Multivariate-Energy">Scalar and Multivariate Energy</a> §4, §7; <a href="/Lenticulum.jl/Design/Formal-Verification-in-Lean" class="internal alias" data-slug="Design/Formal-Verification-in-Lean">Formal Verification in Lean</a></td>
+<td>the notes speak of functors and lax functors; without these laws there is no category</td>
+</tr>
+<tr>
+<td>V19</td>
+<td>The learner’s game with its parts tied together: the clamp’s energy as minus the log-density of a Gaussian observation, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Φ</span></span></span></span> as the potential of the prior law at one noise level, and a Gaussian inversion <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathcal" style="margin-right:0.14736em;">N</span><span class="mopen">(</span><span class="mord mathnormal">μ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Σ</span><span class="mclose">)</span></span></span></span> with its Shannon entropy, so that the loss is a variational free energy</td>
+<td>proposed</td>
+<td>V2</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Relation-Learners/The-Implicit-Diffusion-Factor-as-a-Statistical-Game" class="internal alias" data-slug="Relation-Learners/The-Implicit-Diffusion-Factor-as-a-Statistical-Game">The Implicit Diffusion Factor as a Statistical Game</a> §2, §6 item 1</td>
+<td>with entropy 0 the loss is not a bound on the evidence</td>
+</tr>
+<tr>
+<td>V10</td>
+<td>The Bethe free energy is exact on a tree, for finite discrete variables: the junction-tree factorisation, and the free energy equal to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span></td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy" class="internal alias" data-slug="Gaussian-Graphs/Bethe-Free-Energy">Bethe Free Energy</a>, “Why it is exact on a tree”</td>
+<td>the basis of every exactness claim of path A; the discrete case needs no measure theory</td>
+</tr>
+<tr>
+<td>V11</td>
+<td>On a loopy graph, fixed points of belief propagation with positive messages are the interior stationary points of the Bethe free energy (Yedidia, Freeman &#x26; Weiss 2005), finite discrete case</td>
+<td>proposed</td>
+<td>V10</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy" class="internal alias" data-slug="Gaussian-Graphs/Bethe-Free-Energy">Bethe Free Energy</a>, “On a loopy graph”</td>
+<td>used, by citation, for the envelope gradient</td>
+</tr>
+<tr>
+<td>V12</td>
+<td>Local convergence of belief propagation: near a fixed point where the linearised sweep has spectral radius below 1, the sweep converges at a linear rate, and what damping does to the radius. <strong>The vault has no such statement yet</strong>: write it first, for the flooding sweep in natural parameters; the general fact about iterations is standard, the content is when the condition holds. <code>bench/bp_spectrum.jl</code> measures the spectrum on the divider</td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td>Daniel (“a local convergence result for optimizing them with Bethe free energy”); <a href="/Lenticulum.jl/Gaussian-Graphs/Loopy-Message-Passing" class="internal alias" data-slug="Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a>, <a href="/Lenticulum.jl/Gaussian-Graphs/Composing-Optimisers" class="internal alias" data-slug="Gaussian-Graphs/Composing-Optimisers">Composing Optimisers</a> §4</td>
+<td>today convergence is only observed at run time</td>
+</tr>
+<tr>
+<td>V13</td>
+<td>Switching factors: Propositions 1, 3 and 4 and Lemma 2 (linear-Gaussian graphs stay Gaussian; the local free energy; composition gives exactly the finite mixtures)</td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Structure-and-Regimes/Switching-Constraint-Factors" class="internal alias" data-slug="Structure-and-Regimes/Switching-Constraint-Factors">Switching Constraint Factors</a> §1, §4, §5</td>
+<td>the expressiveness claims of path C; degenerate Gaussians need care</td>
+</tr>
+<tr>
+<td>V17</td>
+<td>Exact inversions make local gradients exact, for finite discrete games: the case <a href="/Lenticulum.jl/Research-Questions/RQ-003-When-Local-Gradients-Are-Exact" class="internal alias" data-slug="Research-Questions/RQ-003-When-Local-Gradients-Are-Exact">RQ-003 When Local Gradients Are Exact</a> expects “to be proved” (envelope theorem and Fisher’s identity), on <code>Game</code> of <code>lean/Lenticulum/StatisticalGame.lean</code></td>
+<td>proposed</td>
+<td>—</td>
+<td>medium</td>
+<td><a href="/Lenticulum.jl/Research-Questions/RQ-003-When-Local-Gradients-Are-Exact" class="internal alias" data-slug="Research-Questions/RQ-003-When-Local-Gradients-Are-Exact">RQ-003 When Local Gradients Are Exact</a></td>
+<td>the one part of a research question whose proof is already sketched; it decides when <code>DiagonalCoupling</code> can stay the default</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-link-to-the-code">The link to the code<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-link-to-the-code" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>feature</th>
+<th>status</th>
+<th>needs</th>
+<th>priority</th>
+<th>source</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V15</td>
+<td>An executable reference in Lean: sum-product on discrete trees over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8556em;vertical-align:-0.1667em;"></span><span class="mord mathbb">Q</span></span></span></span>, proved to give the marginals and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span>, run on random trees to write cases that Mycelium’s suite reads and compares with</td>
+<td>proposed</td>
+<td>V10</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Design/Formal-Verification-in-Lean" class="internal alias" data-slug="Design/Formal-Verification-in-Lean">Formal Verification in Lean</a>, “What a proof here does and does not give”</td>
+<td>the nearest thing to verifying the Julia code: an oracle that is itself proved. The suites already compare with enumeration, so its gain is to be weighed first</td>
+</tr>
+</tbody>
+</table></div></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#the-diffusion-learner">The diffusion learner</a></li><li><a href="#games-and-factor-graphs">Games and factor graphs</a></li><li><a href="#the-link-to-the-code">The link to the code</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a></li><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a></li><li><a href="/Lenticulum.jl/Design/Formal-Verification-in-Lean">Formal Verification in Lean</a></li><li><a href="/Lenticulum.jl/Project/Decisions/L-ADR-0011-Lean-for-the-vault's-theorems">L-ADR-0011 Lean for the vault&#39;s theorems</a></li><li><a href="/Lenticulum.jl/Project/Status">Status</a></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>
