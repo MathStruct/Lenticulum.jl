@@ -35,6 +35,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Everything is a Factor]] — data, priors, losses and optimisers as graph nodes, forced by Remark 24
 - [[Beliefs]] — what travels on an edge: [[Trivial Belief]], [[Dirac Belief]], [[Gaussian Belief]], [[Sample Belief]], [[Categorical Belief]], [[Mixture Belief]], and how they pool (`combine`)
 - [[Belief Algebra]] — every other operation (addition, mixture, logic, projection, tempering) as a factor whose messages are the operation; what exists, what is missing, what to build first
+- [[Exchanging Beliefs Between Frozen Models]] — learning an interface from paired evidence (F18)
 - [[Messages are Inversions]] — a factor → variable message is $c'_\pi$; both exclusion principles
 - [[Polarity Resolution]] — target + available messages → a `Polarity`; the two legality checks
 - [[Schedules]] — the schedule zoo; tree exactness; pruning by edge direction
@@ -122,6 +123,7 @@ Design notes that cut across the paths.
 - [[Decisions]] — `L-ADR-nnnn`: what was chosen, by whom, and what follows. Among them [[L-ADR-0002 Energies are vectors, scalarised late]] and [[L-ADR-0003 Pointwise energy and free energy are separate levels]]
 - [[Specifications]] — `L-SPEC-nnn`: contracts precise enough to test against, starting with [[L-SPEC-001 The Factor Interface]]
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
+- [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T11 and editable models
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes
