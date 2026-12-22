@@ -8,7 +8,7 @@
 
 > Sources: code: `report.jl`, `answers.jl` (`implicit_roots`, `round_trip`, `ridge_residual`), `coverage.jl`, `implicit.jl` (`_adjoint_solve`'s singularity test), `krylov.jl` (`_lambda_min`); tests: `test/runtests.jl`, testset "query report: what an answer can be trusted for (P11)"
 >
-> Theory: [[Open Problems in Implicit Diffusion Learning]] (T1, T4, T5) · [[implicit]] §5 · [[coverage]] · [[calibration]] "Remedies"
+> Theory: [[Open Problems in Implicit Diffusion Learning]] (T1, T4, T5) · [[implicit]] §5 · [[coverage]] · [calibration](https://github.com/MathStruct/Lenticulum.jl/blob/master/lib/VariationalDiffusion.jl/examples/calibration.md) "Remedies"
 
 ## 1. What it reports
 

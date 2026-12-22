@@ -218,7 +218,7 @@ A plate of tied switching factors sends its mixture messages to a continuous cha
 (`_switch_mixture_block`, `switching.md` §12). A plate of `ExpectationPropagationRule()` nodes is
 grouped too: `_group_plan` records the rows of the targets' cavities, and on blocks the group
 computes the message block, the cavity block (the combine of those rows, as `excluded_marginal`),
-and [`ep_block`](@ref): a mixture block times a shared-precision Gaussian cavity, projected per
+and `ep_block`: a mixture block times a shared-precision Gaussian cavity, projected per
 replica and divided, gives one `GaussianBlock` of sites with a precision per replica; other blocks
 go column by column through `ep_message`. When any column's update would be skipped, a variable
 is pinned, or an input has a negative direction, the group takes the per-edge path, which skips
