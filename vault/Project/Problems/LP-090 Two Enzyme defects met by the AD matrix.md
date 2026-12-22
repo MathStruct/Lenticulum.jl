@@ -61,7 +61,7 @@ the graph's caches and the store, so their fixtures change legitimately.
 
 **In the matrix.** The helper now copies the fixture before each backend and checks it afterwards (`same`). A
 backend that changes it fails, unless the row lists it in `mutates` (a `@test_broken`). Mycelium's `MUTATES` has
-`local_free_energy/ExposedFactor => Enzyme`.
+`local_free_energy/ExposedFactor => Enzyme`. Since 2026-12-22 `factor_message/ExposedFactor` is listed too: it threw before; with the clamped parameter copied (`_clamped_value`) Enzyme returns the right gradient there and changes the fixture. The cause was not traced separately for this row.
 
 **On our side.** A type-stable `_restrict` (keys computed at compile time) would avoid the dynamic call, and with
 it the corruption on this path. Not done: the defect is Enzyme's, and the matrix records it. Whether other

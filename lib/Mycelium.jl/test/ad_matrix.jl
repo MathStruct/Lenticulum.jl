@@ -10,8 +10,6 @@ const BROKEN = Dict{String,Tuple}(
     # Q28 removed try/catch in _chol/_improper_check and dpotri on small CPU matrices, so
     # factor_message/P36Affine, factor_message/PriorFactor, local_free_energy/RelayFactor
     # (Enzyme + Mooncake) and factor_message/ExposedFactor (Mooncake) now pass.
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError / runtime activity on ExposedFactor message.
-    "factor_message/ExposedFactor" => ("Enzyme",),
     # Q5 baseline: Zygote BoundsError. attempt to access Tuple{} at index [0]
     "local_free_energy/RelayFactor" => ("Zygote",),
     # Q5 baseline: Zygote ErrorException. Mutating arrays is not supported -- called copyto!(SubArray{Float64, 1, Vector{Float64}, Tup...
@@ -37,7 +35,10 @@ const BROKEN = Dict{String,Tuple}(
 # the helper). Enzyme adds the adjoints of the messages x and y into the captured
 # messages (0.8 -> 1.71, 1.8 -> 0.97): Const memory reached through a call
 # dispatched at run time (_restrict, exposure.jl 141), LP-090, EnzymeAD/Enzyme.jl#4130.
+# factor_message/ExposedFactor threw under Enzyme until the clamp was copied (exposure.jl,
+# `_clamped_value`, 2026-12-22). It now returns the right gradient, with the same defect.
 const MUTATES = Dict{String,Tuple}(
+    "factor_message/ExposedFactor" => ("Enzyme",),
     "local_free_energy/ExposedFactor" => ("Enzyme",),
 )
 
