@@ -1,0 +1,1 @@
+document.addEventListener(`click`,({target:e})=>{let t=e instanceof Element&&e.closest(`.tab-button`);if(!t)return;let n=t.closest(`.obsidian-tabs`);for(let e of n.querySelectorAll(`:scope > .tab-panel, :scope > .tab-nav > .tab-button`)){let n=e.dataset.tab===t.dataset.tab;e.classList.toggle(`active`,n),e.role===`tab`&&(e.ariaSelected=String(n))}});

@@ -1,0 +1,1 @@
+function e(e){let t=e.getAttribute(`saved-theme`);return t===`light`||t===`dark`?t:matchMedia(`(prefers-color-scheme: dark)`).matches?`dark`:`light`}export{e as t};

@@ -1,0 +1,1 @@
+var e=document.querySelector(`#copy-button`);for(let t of document.querySelectorAll(`article pre > code`)){let n=e.content.firstElementChild.cloneNode();t.before(n),n.addEventListener(`click`,async()=>{await navigator.clipboard.writeText(t.textContent.replace(/^ $/gm,``)),n.classList.add(`done`),setTimeout(()=>n.classList.remove(`done`),2e3)})}
