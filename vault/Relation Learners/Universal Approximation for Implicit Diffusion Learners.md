@@ -79,7 +79,8 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 
 ## 2. Answers persist
 
-> **Lemma 1 (persistence of answers).** Let $r$ be regular on $(Q, Y)$. There are a compact
+> [!lemma] persistence of answers
+> Let $r$ be regular on $(Q, Y)$. There are a compact
 > neighbourhood $W \subset N$ of $Q\times Y$ relative to $Q\times\mathbb R^m$ (the data stay in $Q$) and constants $\mu > 0$, $\delta_0 > 0$ such that for every
 > $\tilde r \in C^1(N)$ with
 > $$
@@ -88,6 +89,8 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 > and every $p \in Q$, the zeros of $\tilde r(p, \cdot)$ in $Y$ and those of $r(p, \cdot)$ in $Y$ are in a
 > bijection that moves no zero by more than $2\delta/\mu$ and preserves stability. Moreover
 > $\tilde r$ is regular on $(Q, Y)$ with constant $\mu/2$.
+
+^lem-persistence
 
 Here $\mu = \min$ over the zeros of $r$ in $Q\times Y$ of $\min\{\sigma_{\min}(J), \lvert\lambda_{\min}(\operatorname{sym}J)\rvert\}$ ($\mu = 1$ if $r$ has no zero in $Q\times Y$), and $\lVert\cdot\rVert$ denotes the operator 2-norm.
 
@@ -144,12 +147,15 @@ The network enters $U_\theta$ only through the node sum. The question is whether
 energy is $U$ for some $E$. It is, on a compact set, even though the nodes of one level see the
 network at shifted points (antithetic pairs see it at $\alpha z \pm \sigma\varepsilon$).
 
-> **Lemma 2 (inverting a finite sum of shifts).** Let $s_1, \dots, s_q \in \mathbb R^n$ be distinct,
+> [!lemma] inverting a finite sum of shifts
+> Let $s_1, \dots, s_q \in \mathbb R^n$ be distinct,
 > $\gamma_1, \dots, \gamma_q \ne 0$, and $\hat G \in C^k(\mathbb R^n; \mathbb R^d)$ with compact support. There is
 > $H \in C^k(\mathbb R^n; \mathbb R^d)$ with
 > $$
 > \sum_{j=1}^q \gamma_j\,H(z + s_j) = \hat G(z) \qquad\text{for all } z .
 > $$
+
+^lem-shifts
 
 *Proof.* If $\hat G = 0$, take $H = 0$; if $q = 1$, take $H(u) = \hat G(u - s_1)/\gamma_1$. Otherwise pick $v$ with the values $\langle s_j, v\rangle$ pairwise distinct (avoid finitely many
 hyperplanes) and number the shifts so that $\langle s_1, v\rangle$ is the largest. Let
@@ -169,10 +175,13 @@ holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
 (The direction can be taken as $v = s_1$, the shift of largest norm: $\langle s_j, s_1\rangle < \lvert s_1\rvert^2$ for every
 other $s_j$. Only $\gamma_1 \ne 0$ is used. This is the proof in Lean.)
 
-> **Proposition 3 (exact realisation).** Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
+> [!proposition] exact realisation
+> Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
 > the nodes. For every $\Psi \in C^k(\mathbb R^n)$ there is $E^\ast \in C^k$ with $U_{E^\ast} = \Psi$ on $K$, and
 > $E^\ast(\cdot, t) = 0$ at every other node level. For every $G \in C^k(\mathbb R^n; \mathbb R^n)$ there is a noise
 > predictor $\varepsilon^\ast$ with $g_{\varepsilon^\ast} = G$ on $K$.
+
+^prop-realisation
 
 *Proof (energy).* Let $I^\ast = \{k : t_k = t^\ast\}$ and $s_k = \sigma^\ast\varepsilon_k/\alpha^\ast$. Group equal shifts,
 adding their $c_k$ into $\gamma_j > 0$. Take a smooth cutoff $\chi$ with compact support that is $1$ on a neighbourhood $K'$ of $K$,
@@ -208,7 +217,8 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 
 ## 4. The theorem
 
-> **Theorem 4 (universal approximation of answers).** Fix the nodes, $\lambda$, and the predictor's
+> [!theorem] universal approximation of answers
+> Fix the nodes, $\lambda$, and the predictor's
 > time features $\varphi(t)$, with $\varphi(t^\ast) \ne \varphi(t_k)$ for the node levels $t_k \ne t^\ast$ of some level $t^\ast$.
 > Let the network be $E_\theta(u, t) = N_\theta(u, \varphi(t))$ (resp. $\varepsilon_\theta(u, t) = N_\theta(u, \varphi(t))$) with
 > $N_\theta$ a one-hidden-layer network whose activation is $C^2$ (resp. $C^1$) and not a polynomial.
@@ -219,6 +229,8 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 > are in a bijection that moves no answer by more than $\eta$ and preserves stability. In
 > particular the learner's stable answers are within Hausdorff distance $\eta$ of the target's,
 > uniformly in $p$.
+
+^thm-answers
 
 *Proof.* Take $K$ compact containing every $z = (z_C, y)$ with $(p, y)$ in the neighbourhoods $W$ of
 Lemma 1, for all the queries, and take the smallest $\delta_0, \mu$ among them. Proposition 3 gives
