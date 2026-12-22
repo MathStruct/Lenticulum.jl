@@ -1,7 +1,7 @@
 # The vault as a website
 
-The Obsidian vault is rendered to a static site with [MathStruct's Quartz](https://github.com/MathStruct/quartz)
-(Quartz v4 plus the plugins all MathStruct sites share)
+The Obsidian vault is rendered to a static site with [icosahedrite](https://github.com/MathStruct/Icosahedrite),
+the engine all MathStruct sites share,
 and is the **front page** of the project's site, [mathstruct.org/Lenticulum.jl](https://mathstruct.org/Lenticulum.jl/);
 the Documenter site (the API docs and tutorials) is under `api/`, at `api/dev/` for `master`.
 The two link to each other: Documenter's "Theory vault" page points here, and this site's
@@ -27,31 +27,30 @@ docs/site/build.sh             # builds into docs/vault-build/
 docs/site/build.sh --serve     # live preview at http://localhost:8080
 ```
 
-Needs git, Python ≥ 3.11 (the metadata generator uses `tomllib`), and Node ≥ 22. The first run clones MathStruct's Quartz into `docs/quartz/`
+Needs git, Python ≥ 3.11 (the metadata generator uses `tomllib`), and Node ≥ 22.18. The first run clones the engine into `docs/quartz/`
 (gitignored) and installs its dependencies; later runs move it to the latest `main`.
-`QUARTZ_DIR=<your checkout of MathStruct/quartz>` builds with that checkout instead, to try a
-change to the shared Quartz on this vault before pushing it. `docs/make.jl` calls this script automatically when `npx` is on the path, so a
+`ICOSAHEDRITE_DIR=<your checkout of MathStruct/Icosahedrite>` builds with that checkout instead, to try a
+change to the engine on this vault before pushing it. `docs/make.jl` calls this script automatically when `npx` is on the path, so a
 normal Documenter build produces both sites.
 
 ## How it is put together
 
 | file | is |
 |---|---|
-| `quartz.config.ts` | our Quartz configuration: a call to the shared preset (title, address, dates) |
-| `quartz.layout.ts` | our layout: the shared one, plus a footer link back to the API docs |
+| `site.config.ts` | our options: title, address, dates, comments, and a footer link back to the API docs |
 | `.tikz-cache/` | the rendered TikZ diagrams, keyed by content hash — **committed** |
 | `redirects.py`, `redirects_moved.py`, `moved.tsv` | redirect stubs at the site's old addresses (written by `deploy_vault.sh`) |
-| `build.sh` | fetches MathStruct's Quartz, stages the vault, lints it, builds |
+| `build.sh` | fetches the engine, stages the vault, lints it, builds |
 | `bib2vault.py`, `bib2cff.py`, `zenodo.py`, `link_sources.py` | the bibliography note, `CITATION.cff`'s references and `.zenodo.json`, all from `docs/src/refs.bib` (and `contributors.toml`), and the Bibliography line under each note |
 
 The vault is the whole repository, so the notes live in three places — `vault/`, the
-`*.md` beside each `lib/*/src/*.jl`. Quartz wants one directory, so the script
+`*.md` beside each `lib/*/src/*.jl`. The engine wants one directory, so the script
 copies them together. Wikilinks resolve by basename, exactly as in Obsidian, so the staged
 directory structure only affects breadcrumbs.
 
 ## TikZ
 
-The shared Quartz renders ```` ```tikz ```` blocks (the Obsidian Inline TikZ format:
+The engine renders ```` ```tikz ```` blocks (the Obsidian Inline TikZ format:
 `\usepackage` lines, then `\begin{document} … \end{document}`) with
 [`node-tikzjax`](https://www.npmjs.com/package/node-tikzjax), each with a dark-mode variant
 whose colours are remapped, and caches the SVG under its content hash in `.tikz-cache/`.
@@ -68,7 +67,7 @@ $$a = b
 c = d$$
 ```
 
-remark-math (what Quartz uses) does not: it reads the first line as an unclosed fence and
+remark-math (what the engine uses) does not: it reads the first line as an unclosed fence and
 **silently drops everything after it from the page**. Thirty notes were being truncated this
 way before it was caught. `build.sh` now refuses to build if the pattern is present. Put the
 fences on their own lines:
