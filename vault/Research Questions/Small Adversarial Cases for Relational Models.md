@@ -6,6 +6,23 @@
 
 > Sources: original to this vault (derived controls and proposed tests). The numerical triangle and the shift construction are in RQ-004 and RQ-002. The executable F18 checks are in `tools/frozen_bridge.py`. Related tests are in `lib/Lenticulum.jl/test/rq008.jl`.
 
+## Running the Julia benchmarks
+
+The [manual suite](https://github.com/MathStruct/Lenticulum.jl/tree/dev/bench/adversarial)
+covers these cases, an F18 coupling and a noisy ring. Run from the repository root.
+
+```sh
+julia bench/adversarial/run.jl
+julia --project=bench/adversarial -e 'using Pkg; Pkg.instantiate()'
+julia --project=bench/adversarial bench/adversarial/run.jl --families
+```
+
+Append case IDs such as `RQ008` and `T10` to select queries. The first command runs
+numerical references and deliberately incorrect controls. The last also measures
+repository methods on supported cases. A miss means the measurement differs from
+the target. For instance, RQ-006 checks the exact variance even for approximate BP.
+The runner reports skipped cases separately. No CI job runs this suite.
+
 ## 1. Research questions
 
 Use natural logarithms. Distinguish an exact answer, an approximation and a refusal
