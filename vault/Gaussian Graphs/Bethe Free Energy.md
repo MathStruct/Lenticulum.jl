@@ -43,11 +43,17 @@ $$
 p(x) \;=\; \frac{\prod_f b_f(x_f)}{\prod_v b_v(x_v)^{d_v - 1}},
 $$
 
-the junction-tree factorisation. Substituting it into $\mathbb E_p[-\log \prod_f f] - H(p)$ gives
+the junction-tree factorisation (for every variable in at least one factor, and where no $b_v(x_v)$ is 0;
+with the exponent $1 - d_v$ on the variables it holds in general). Substituting it into $\mathbb E_p[-\log \prod_f f] - H(p)$ gives
 the formula above, and that quantity is $-\log Z$. AutoBayes' chain rule (Theorem 23), folded
 along any elimination order of the tree, telescopes to the same sum: the chain rule and the
 Bethe form are one computation written in two orders. `chain_free_energy` is the first,
 `bethe_free_energy` the second; the second has no order in it and is the one to report.
+
+For finite discrete variables both steps are proved in Lean, for any factor graph without cycles, connected
+or not, and with potentials that may be 0 (`junction_tree` and `betheFreeEnergy_eq_neg_log` in
+`lean/Lenticulum/BetheTree.lean`; [[Formal Verification in Lean]]). The beliefs there are the exact marginals
+by definition; that the messages compute them is not part of the proof.
 
 The total counting number is the Euler characteristic of the graph,
 

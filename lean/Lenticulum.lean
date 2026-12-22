@@ -1,3 +1,4 @@
+import Lenticulum.BetheTree
 import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
 import Lenticulum.ImplicitDiffusion

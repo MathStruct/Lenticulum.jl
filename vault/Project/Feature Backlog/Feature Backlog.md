@@ -112,8 +112,6 @@ graph LR
   V2[V2 Tweedie's<br/>formula] --> V3[V3 field with<br/>expectations]
   V2 --> V16[V16 MMSE and MAP<br/>denoisers]
   V2 --> V19[V19 Gaussian<br/>inversion game]
-  V10[V10 Bethe exact<br/>on trees] --> V11[V11 BP fixed<br/>points]
-  V10 --> V15[V15 proved<br/>reference BP]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4, F11 (with the D-curve added there) and L15.

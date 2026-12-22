@@ -8,6 +8,8 @@
 
 ## 2026-12-22
 
+V10: the Bethe free energy is exact on a tree, in Lean (`lean/Lenticulum/BetheTree.lean`), for finitely many variables with finitely many values and potentials $\ge 0$: the junction-tree factorisation (`junction_tree`) and $F_{\text{Bethe}} = -\log Z$ at the exact marginals (`betheFreeEnergy_eq_neg_log`), on any factor graph without cycles, connected or not. That belief propagation computes these marginals is not proved (V15). Next: V11, V15.
+
 V20: regular targets in Lean (`lean/Lenticulum/RegularTargets.lean`), items 1 to 3 of §5 of [[Universal Approximation for Implicit Diffusion Learners]]: functions, finitely many distinct scalar branches, and the circle away from its branch points in both directions. With Theorem 4 (V7) this gives, assuming Pinkus' density theorem, a network whose learner has exactly one answer within $\eta$ of $f(x)$; one whose stable answers are the branches within $\eta$; and one network for both directions of the circle. Not reviewed by another family; no Julia code changed. Left open: V21.
 
 V7: universal approximation of answers in Lean (`lean/Lenticulum/UniversalApproximation.lean`), Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] for energy networks and for noise predictors, for finitely many queries at once, with Pinkus' density theorem as the hypothesis `PinkusDensity`. The queries of `implicit_infer` are an instance (`coordQuery`). The bound $\alpha_k \le 1$ of the note turned out not to be needed. Not reviewed by another family; no Julia code changed. Open: V8 (the density theorem) and the new V20 (regular targets).

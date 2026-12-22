@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/BetheTree.lean`, `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -15,6 +15,8 @@
 | vault statement | Lean | what differs from the vault | Julia, and its numerical test |
 |---|---|---|---|
 | [[Bethe Free Energy]]: the counting numbers add up to $\lvert F\rvert + \lvert V\rvert - \lvert E\rvert$ | `sum_countingNumber_eq_eulerCharacteristic` | belief-propagation nodes only | `total_counting_number`, `euler_characteristic`; asserted in Mycelium's suite |
+| the same, "Why it is exact on a tree": the junction-tree factorisation | `junction_tree`, `junction_tree_mul` | **finite discrete variables**; any graph without cycles, connected or not; potentials $\ge 0$, not only positive; written with the exponent $1 - d_v$ on $b_v$, which also covers a variable in no factor; a scope is a set, so no factor meets a variable twice | none |
+| the same: the Bethe free energy is $-\log Z$ | `betheFreeEnergy_eq_neg_log` | the same setting, $Z \ne 0$; the beliefs are the exact marginals by definition, **not the output of message passing** (V15); no clamped, Gaussian or mean-field variables | `bethe_free_energy`; Lenticulum's suite, "the chain is exact at every length", and `gaussian_oracle.jl`, both for Gaussian graphs |
 | [[Scalar and Multivariate Energy]] §3–§4: the game, its composition | `BayesianLens`, `Game`, `Game.comp` | energies in a Banach space; the cone is a separate property, kept by composition (`Game.comp_mem_cone`, for a closed convex set containing 0); models and inversions are Markov kernels; $\sigma$ is any function. Identity games and associativity are not proved (V18) | `ComposedFactor`, `compose_energy`, `compose_entropy` |
 | the same, §4: the chain rule for games | `Game.loss_comp` | the energies and the upstream entropy integrable | `compose_free_energy` |
 | the same, §5, for games, with AutoBayes' Theorem 23 as the linear case | `Game.scalarLoss_comp_of_linear`, `Game.scalarLoss_comp_le_of_convex` | $\sigma_c$ continuous; integrability a hypothesis | `scalar_free_energy`, `chain_rule_defect` |
