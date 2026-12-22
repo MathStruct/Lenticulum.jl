@@ -130,6 +130,10 @@ Take $\delta_0 < \min\{\mu/4,\ c,\ \mu r_0/4,\ \mu d_0/2\}$. Then $\rho \le r_0/
 $r_0$ apart) get different $\tilde y$; $\rho < d_0$, so $\tilde y \in Y$; and by Step 4 every zero of
 $\tilde r(p, \cdot)$ in $Y$ is reached. $\square$
 
+Proved in Lean, together with Lemma 2 and Proposition 3 below ([[Formal Verification in Lean]]). The proof there
+needs the two residuals to be close on $Q\times Y$ only: choosing $r_0 < d_0$ keeps every ball
+$\bar B(y_0, r_0)$ inside $Y$, so the larger $W$ is a convenience.
+
 The constant is **effective**: an answer moves by at most $2\delta/\mu$, where $\mu$ is the worst
 conditioning of the target's answers. Near a branch point $\mu \to 0$ (§5), and so does the
 guarantee.
@@ -161,6 +165,9 @@ over the slabs $\{\langle u, v\rangle < m_0 + Nd\}$, $H$ is well defined there a
 linear combination of translates of $\hat G$. It is therefore $C^k$. On $\{\langle u, v\rangle < m_0\}$ the formula
 also gives $0$, since $\hat G(u - s_1) = 0$ there and the other terms lie lower still. So the formula
 holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
+
+(The direction can be taken as $v = s_1$, the shift of largest norm: $\langle s_j, s_1\rangle < \lvert s_1\rvert^2$ for every
+other $s_j$. Only $\gamma_1 \ne 0$ is used. This is the proof in Lean.)
 
 > **Proposition 3 (exact realisation).** Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
 > the nodes. For every $\Psi \in C^k(\mathbb R^n)$ there is $E^\ast \in C^k$ with $U_{E^\ast} = \Psi$ on $K$, and
@@ -232,6 +239,9 @@ layer, the union of the hidden units), so that the vector field is within $\beta
 $\square$
 
 **Remarks.**
+- **Proved in Lean**, with Pinkus' theorem as a hypothesis ([[Formal Verification in Lean]]). The proof there
+  uses only $\alpha^\ast \ne 0$ and $c_k > 0$: without $\alpha_k \le 1$ the constant becomes
+  $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$.
 - **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
   through its `input` function, and the embedding is the model's (`predictor.jl`). The sinusoidal
   features of the examples and tests ($(\sin 2\pi f t, \cos 2\pi f t)$ with $f \in \{1/2, 1, 2, \dots\}$, e.g.
@@ -250,7 +260,8 @@ $\square$
 
 ## 5. Which relations are regular targets
 
-The theorem is about targets with regular answers. Which relations have one?
+The theorem is about targets with regular answers. Which relations have one? Items 1 to 3 are proved in Lean
+([[Formal Verification in Lean]] says what of them is not).
 
 1. **Functions.** For $y = f(x)$, $f \in C^2$ on a compact $D$, take $\Psi = \tfrac12\lvert y - f(x)\rvert^2$ and
    the query $x \to y$: $r = y - f(x)$, $J = I$, $\mu = 1$. With $Y$ a ball containing $f(D)$ in
@@ -261,7 +272,8 @@ The theorem is about targets with regular answers. Which relations have one?
 2. **Finitely many branches with $d_y = 1$.** For disjoint branches $f_1 < \dots < f_q$ over $D$, take
    $\Psi = \tfrac12\prod_i(y - f_i(x))^2$. The fibre derivative is a polynomial of degree $2q - 1$ with
    $2q - 1$ simple real roots: the minima $f_i$ (with $\Psi_{yy} = \prod_{j\ne i}(f_i - f_j)^2 > 0$) and one
-   maximum between each pair (Rolle). So (R1) holds, and (R2) holds for $Y = [-R, R]$ with $R$
+   maximum between each pair (Rolle; there $P' = 0$ for $P = \prod_i(y - f_i)$, and differentiating
+   $P'/P = \sum_i 1/(y - f_i)$ gives $\Psi_{yy} = PP'' = -P^2\sum_i (y - f_i)^{-2} < 0$). So (R1) holds, and (R2) holds for $Y = [-R, R]$ with $R$
    large.
 3. **The circle away from its branch points.** $\Psi = \tfrac14(x^2 + y^2 - 1)^2$, query $x \to y$,
    $D = [-1+\kappa, 1-\kappa]$. The answers $y = \pm\sqrt{1 - x^2}$ are stable with $\Psi_{yy} = 2y^2 \ge 2\kappa(2-\kappa)$,

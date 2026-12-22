@@ -98,6 +98,8 @@ evaluated at the pushforward prior — it just lands in a summand instead of bei
 > **Theorem (multivariate chain rule).**
 > $$\mathbf{F}^{dc}(\pi, z) \;=\; \Bigl(\;\mathop{\mathbb{E}}_{(y,b)\sim d'_{c_*\pi}(z)}\bigl[\mathbf{F}^c(\pi,y)\bigr],\;\; \mathbf{F}^d(c_*\pi, z)\;\Bigr) \;\in\; E_c \oplus E_d$$
 
+The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
+
 *Proof.* Expand, using linearity of $\mathbb{E}$ and that the tuple's components are
 independent:
 $$

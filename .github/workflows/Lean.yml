@@ -1,0 +1,27 @@
+name: Lean
+# The proofs of lean/ (vault/Design/Formal Verification in Lean.md), when they change. The Actions cache is
+# left to the Julia depots (.github/actions/julia-depot): Mathlib comes prebuilt from its own cache.
+on:
+  push:
+    branches: [master, dev, dev-danielb]
+    paths: ['lean/**', '.github/workflows/Lean.yml']
+  pull_request:
+    paths: ['lean/**', '.github/workflows/Lean.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-github-cache: 'false'
+      - name: No sorry, no added axioms
+        run: lake env lean AxiomCheck.lean
+        working-directory: lean

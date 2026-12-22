@@ -66,6 +66,7 @@ not yet reviewed.
 | `lib/*/src/*.md` | implementation notes, one beside each source file |
 | `docs/` | Documenter pages, Literate tutorials (`docs/literate/`), the shared bibliography `docs/src/refs.bib`, and the icosahedrite build of the vault (`docs/site/`) |
 | `bench/` | benchmarks, each recorded in a note; `julia --project=bench bench/<name>.jl` (its Manifest is not tracked: `julia --project=bench -e 'using Pkg; Pkg.instantiate()'` once). The examples of Lenticulum and VariationalDiffusion run in the same environment. `julia --project=bench bench/smoke.jl` runs every benchmark and example at small size (`LENTICULUM_SMOKE=true`; weekly in CI, `.github/workflows/Examples.yml`): a new benchmark or example must honour that switch |
+| `lean/` | the vault's theorems in Lean 4 with Mathlib, optional (`vault/Design/Formal Verification in Lean.md`): `lake exe cache get`, `lake build`, then `lake env lean AxiomCheck.lean`, in that directory. No `sorry`, no axioms: an unproved ingredient is a hypothesis, and a new theorem gets a row in that note's table |
 | `tools/` | `julia --project=tools tools/coverage.jl --run [lib/<Pkg>.jl …]`: line coverage of each package's own suite (summary per file, uncovered ranges, `lcov.info`, to `~/.cache/lenticulum/coverage/`); weekly in CI (`Weekly.yml`, job `coverage`) |
 
 Each package has its own `Project.toml` and `test/`. Dependencies go one way:
@@ -74,6 +75,9 @@ Each package has its own `Project.toml` and `test/`. Dependencies go one way:
 `AdversarialFactors` and `AlgebraicFactors` depend on the first two, `ImplicitLayers` on the first three. `vault/Start Here.md` gives the conventions; read it before writing a note.
 
 ## Working conventions
+
+**Nix shell.** `nix develop` (`flake.nix`, optional) gives elan, Node and Python; Julia is the system's
+if `julia` is on the `PATH`, and nixpkgs' otherwise.
 
 **Tests.** Each package is its own environment, and the packages find each other through
 `[sources]` paths:

@@ -146,6 +146,10 @@ and a later release cites the paper.
    Something new comes with a test against a closed form or a reference where one exists, and
    with an implementation note beside the source file: what it does, what it does not do, and
    the difficulties met on the way.
+   `nix develop` opens a shell with what the tests, the vault's build and the Lean proofs need. It uses the
+   Julia installed on your system, and fetches one only if there is none.
+   A proof in Lean of a theorem of the vault is welcome too: `lean/`, described in
+   [Formal Verification in Lean](vault/Design/Formal%20Verification%20in%20Lean.md).
 4. **Notes**: follow the conventions of Start Here (tag line, summary, sources). A new citation
    goes into `docs/src/refs.bib` first; `docs/site/link_sources.py` links it from the note.
    Build the documentation and the vault with `julia --project=docs docs/make.jl` (the vault
