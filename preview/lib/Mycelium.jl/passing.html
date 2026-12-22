@@ -1,139 +1,35 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr"><head><title>passing · Lenticulum</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@400;500;600&amp;family=Inter:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=JetBrains Mono:wght@400;500&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Lenticulum — theory vault"/><meta property="og:title" content="passing · Lenticulum"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="passing · Lenticulum"/><meta name="twitter:description" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."/><meta property="og:description" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."/><meta property="og:image:alt" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."/><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"/><meta property="og:image:url" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"/><meta name="twitter:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="mathstruct.org/Lenticulum.jl/preview"/><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/lib/Mycelium.jl/passing"/><meta property="twitter:url" content="https://mathstruct.org/Lenticulum.jl/preview/lib/Mycelium.jl/passing"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."/><meta name="generator" content="Quartz"/><link href="../../index.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="https://cdn.jsdelivr.net/npm/node-tikzjax@1.0.5/css/fonts.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
-  position: absolute;
-  display: flex;
-  float: right;
-  padding: 0.4rem;
-  margin: 0.3rem;
-  right: 0;
-  color: var(--gray);
-  border-color: var(--dark);
-  background-color: var(--light);
-  border: 1px solid;
-  border-radius: 5px;
-  opacity: 0;
-  transition: 0.2s;
-}
-.expand-button > svg {
-  fill: var(--light);
-  filter: contrast(0.3);
-}
-.expand-button:hover {
-  cursor: pointer;
-  border-color: var(--secondary);
-}
-.expand-button:focus {
-  outline: 0;
-}
-
-pre:hover > .expand-button {
-  opacity: 1;
-  transition: 0.2s;
-}
-
-#mermaid-container {
-  position: fixed;
-  contain: layout;
-  z-index: 999;
-  left: 0;
-  top: 0;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  display: none;
-  backdrop-filter: blur(4px);
-  background: rgba(0, 0, 0, 0.5);
-}
-#mermaid-container.active {
-  display: inline-block;
-}
-#mermaid-container > #mermaid-space {
-  border: 1px solid var(--lightgray);
-  background-color: var(--light);
-  border-radius: 5px;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  height: 80vh;
-  width: 80vw;
-  overflow: hidden;
-}
-#mermaid-container > #mermaid-space > .mermaid-content {
-  position: relative;
-  transform-origin: 0 0;
-  transition: transform 0.1s ease;
-  overflow: visible;
-  min-height: 200px;
-  min-width: 200px;
-}
-#mermaid-container > #mermaid-space > .mermaid-content pre {
-  margin: 0;
-  border: none;
-}
-#mermaid-container > #mermaid-space > .mermaid-content svg {
-  max-width: none;
-  height: auto;
-}
-#mermaid-container > #mermaid-space > .mermaid-controls {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  display: flex;
-  gap: 8px;
-  padding: 8px;
-  background: var(--light);
-  border: 1px solid var(--lightgray);
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 2;
-}
-#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--lightgray);
-  background: var(--light);
-  color: var(--dark);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
-  font-family: var(--bodyFont);
-  transition: all 0.2s ease;
-}
-#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
-  background: var(--lightgray);
-}
-#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
-  transform: translateY(1px);
-}
-#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
-  width: auto;
-  padding: 0 12px;
-  font-size: 14px;
-}
-/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvcnVubmVyL3dvcmsvTGVudGljdWx1bS5qbC9MZW50aWN1bHVtLmpsL2RvY3MvcXVhcnR6L3F1YXJ0ei9jb21wb25lbnRzL3N0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="lib/Mycelium.jl/passing"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><div class="page-title-block"><a class="page-title-org" href="https://mathstruct.org/" aria-label="MathStruct"><svg class="ms-wordmark" viewBox="0 0 407.9 98.2" width="71" height="17" role="img" aria-label="MathStruct"><path fill="currentColor" d="M13.8 29.2Q17.5 27.1 21.6 25.7Q25.7 24.3 28.8 24.3Q32.2 24.3 35 25.5Q37.9 26.8 39.3 29.6Q43.1 27.5 48.1 25.9Q53.2 24.3 56.5 24.3Q68.2 24.3 68.2 37.8V68L74.1 69.2V71.4H53.3V69.2L60.1 68V38.7Q60.1 30.3 52.3 30.3Q51 30.3 49.3 30.5Q47.7 30.7 46 30.9Q44.3 31.2 42.7 31.5Q41.2 31.8 40.2 32Q41 34.6 41 37.8V68L47.9 69.2V71.4H26.1V69.2L32.9 68V38.7Q32.9 34.6 30.8 32.4Q28.8 30.3 24.6 30.3Q20.3 30.3 13.9 31.7V68L20.8 69.2V71.4H0V69.2L5.8 68V28.9L0 27.7V25.5H13.4ZM98.4 24.5Q105.9 24.5 109.4 27.5Q113 30.6 113 37V68L118.7 69.2V71.4H106.1L105.2 66.8Q99.6 72.4 91 72.4Q79.2 72.4 79.2 58.7Q79.2 54.1 81 51.1Q82.8 48.1 86.7 46.5Q90.6 44.9 98 44.8L104.9 44.6V37.4Q104.9 32.7 103.1 30.4Q101.4 28.2 97.8 28.2Q92.9 28.2 88.9 30.5L87.2 36.2H84.5V26.2Q92.4 24.5 98.4 24.5ZM104.9 48 98.5 48.2Q91.9 48.4 89.6 50.7Q87.3 53 87.3 58.4Q87.3 67 94.3 67Q97.6 67 100 66.2Q102.4 65.5 104.9 64.3ZM136.4 72.4Q131.7 72.4 129.4 69.6Q127.1 66.8 127.1 61.8V29.6H121V27.4L127.1 25.5L132.1 15.1H135.2V25.5H145.7V29.6H135.2V60.9Q135.2 64.1 136.6 65.7Q138 67.3 140.4 67.3Q143.2 67.3 147.3 66.5V69.7Q145.6 70.8 142.3 71.6Q139.1 72.4 136.4 72.4ZM163.8 21.9Q163.8 27 163.4 29.2Q166.9 27.2 171.4 25.7Q175.9 24.3 179 24.3Q184.9 24.3 187.9 27.7Q191 31.2 191 37.8V68L196.5 69.2V71.4H176.8V69.2L182.9 68V38.4Q182.9 30 174.8 30Q170.2 30 163.8 31.4V68L170 69.2V71.4H149.9V69.2L155.7 68V5.4L148.8 4.2V2H163.8ZM198.6 98.2Q197.2 98.2 195.2 97.6Q193.2 97.1 192.6 96.6V96.2Q192.8 95.6 193.3 93.2Q193.8 90.9 194 89.8H195Q198.4 93.2 201.2 93.2Q203.8 93.2 205.5 89.3Q207.2 85.5 207.2 79.5L206.9 46.7Q206.9 33.6 207.6 20.3Q208 15.1 210.4 10.5Q212.8 5.9 216.7 2.9Q220.6 0 224 0Q225.2 0 227.4 0.5Q229.6 1 230.3 1.6V2L229.4 5.2L228.7 8.4H227.6Q224.2 5 221.4 5Q218.8 5 217.1 8.8Q215.4 12.6 215.4 18.7L215.6 45Q215.6 48.5 215.5 56.4Q215.3 64.3 214.8 78.1Q214.6 83.4 212.1 88Q209.6 92.6 205.8 95.4Q202.1 98.2 198.6 98.2ZM241.6 72.4Q236.9 72.4 234.5 69.6Q232.2 66.8 232.2 61.8V29.6H226.2V27.4L232.3 25.5L237.3 15.1H240.3V25.5H250.8V29.6H240.3V60.9Q240.3 64.1 241.8 65.7Q243.2 67.3 245.6 67.3Q248.4 67.3 252.4 66.5V69.7Q250.7 70.8 247.5 71.6Q244.3 72.4 241.6 72.4ZM285.4 24.3V36.7H283.3L280.5 31.3Q278.1 31.3 274.7 32Q271.4 32.6 268.9 33.7V68L276.8 69.2V71.4H255V69.2L260.8 68V28.9L255 27.7V25.5H268.4L268.8 31.2Q271.8 28.8 276.8 26.5Q281.8 24.3 284.7 24.3ZM301.6 58.3Q301.6 66.7 309.4 66.7Q315.5 66.7 320.8 65.2V28.9L313.8 27.7V25.5H328.8V68L334.6 69.2V71.4H321.2L320.8 67.7Q317.4 69.6 312.8 71Q308.3 72.4 305.2 72.4Q293.5 72.4 293.5 58.9V28.9L287.6 27.7V25.5H301.6ZM377.6 68.6Q375.2 70.4 371 71.4Q366.8 72.4 362.5 72.4Q340.1 72.4 340.1 48.1Q340.1 36.6 345.8 30.4Q351.5 24.3 362.1 24.3Q368.7 24.3 376.5 25.8V38.6H373.8L371.7 30.5Q367.7 28.2 362 28.2Q348.9 28.2 348.9 48.1Q348.9 58.4 352.9 62.9Q356.9 67.3 365.2 67.3Q372.4 67.3 377.6 65.7ZM397 72.4Q392.3 72.4 390 69.6Q387.7 66.8 387.7 61.8V29.6H381.7V27.4L387.8 25.5L392.7 15.1H395.8V25.5H406.3V29.6H395.8V60.9Q395.8 64.1 397.2 65.7Q398.7 67.3 401 67.3Q403.9 67.3 407.9 66.5V69.7Q406.2 70.8 403 71.6Q399.8 72.4 397 72.4Z"></path></svg></a><h2 class="page-title"><a href="../..">Lenticulum — theory vault</a></h2></div><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true" data-sites="[{&quot;name&quot;:&quot;MathStruct&quot;,&quot;url&quot;:&quot;mathstruct.org&quot;},{&quot;name&quot;:&quot;CT-ML Wiki&quot;,&quot;url&quot;:&quot;mathstruct.org/CategoryTheory-ML-Wiki&quot;},{&quot;name&quot;:&quot;LenticulumLM&quot;,&quot;url&quot;:&quot;mathstruct.org/LenticulumLM&quot;},{&quot;name&quot;:&quot;Sophia&quot;,&quot;url&quot;:&quot;mathstruct.org/Sophia&quot;},{&quot;name&quot;:&quot;Moonkale&quot;,&quot;url&quot;:&quot;mathstruct.org/Moonkale&quot;},{&quot;name&quot;:&quot;FiniteFields&quot;,&quot;url&quot;:&quot;mathstruct.org/FiniteFields&quot;}]"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-409"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-409" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../lib/">lib</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../lib/Mycelium.jl/">Mycelium.jl</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>passing</a></div></nav><h1 class="article-title">passing</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-22T01:37:02.000Z">22 Dec 2026</time><span>62 min read</span></p><ul class="tags"><li><a href="../../tags/implementation" class="internal tag-link">implementation</a></li></ul></div></div><article class="popover-hint"><p><a href="../.././../tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>passing · Lenticulum</title><meta name="description" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="passing · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="implementation Executes belief schedules, with optional recording of committed residual tasks for the separately defined realised-schedule derivative."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/lib/Mycelium.jl/passing"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.wJXOjbV-.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/katex.min.DrqKOtdH.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/math.DRj1TNi2.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.CVJtmzc9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CtK87sug.css"></head><body data-slug="lib/Mycelium.jl/passing"><div class="page"><div class="left sidebar"><div class="page-title"><a class="wordmark integral" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="reader" data-action="reader" aria-label="Reader mode" title="Reader mode"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/preview/lib/AdversarialFactors.jl/">AdversarialFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/AlgebraicFactors.jl/">AlgebraicFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/ImplicitLayers.jl/">ImplicitLayers.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/ImplicitSolvers.jl/">ImplicitSolvers.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/Lenticulum.jl/">Lenticulum.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/LenticulumCore.jl/">LenticulumCore.jl</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/">Mycelium.jl</a></summary><ul><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/anderson">anderson</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/blocks">blocks</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/cluster">cluster</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/cluster_batch">cluster_batch</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/edits">edits</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/exposure">exposure</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/factors">factors</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/free_energy">free_energy</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/gaussian">gaussian</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/graph">graph</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/messages">messages</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/Mycelium">Mycelium</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/overlay">overlay</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/passing" aria-current="page">passing</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates">plates</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/polarity_resolution">polarity_resolution</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/sampling">sampling</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/schedules">schedules</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/">MyceliumLearning.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/">VariationalDiffusion.jl</a></summary><ul></ul></details></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/lib/">lib</a><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/">Mycelium.jl</a><span aria-current="page">passing</span></nav><h1 class="article-title">passing</h1><p class="content-meta"><time datetime="2026-12-22">22 Dec 2026</time>, 65 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/implementation">implementation</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
 <blockquote>
 <p>Executes belief schedules, with optional recording of committed residual tasks
 for the separately defined realised-schedule derivative.</p>
 </blockquote>
 <blockquote>
-<p>Sources: Riegler, Kirkelund, Manchon, Badiu &amp; Fleury, <em>Merging Belief Propagation and the Mean Field Approximation: A Free Energy Approach</em>, IEEE Trans. Inf. Theory 59(1), 2013 (mean-field nodes). code: <code>passing.jl</code></p>
-<p>Bibliography: <a href="../../Bibliography#riegler2013merging" class="internal alias" data-slug="Bibliography">Riegler et al. 2013</a></p>
-<p>Theory (CT-ML wiki): <a href="https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion" class="external">Bayesian Inversion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> · <a href="https://mathstruct.org/CategoryTheory-ML-Wiki/Lens" class="external">Lens<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></p>
+<p>Sources: Riegler, Kirkelund, Manchon, Badiu &#x26; Fleury, <em>Merging Belief Propagation and the Mean Field Approximation: A Free Energy Approach</em>, IEEE Trans. Inf. Theory 59(1), 2013 (mean-field nodes). code: <code>passing.jl</code></p>
+<p>Bibliography: <a href="/Lenticulum.jl/preview/Bibliography#riegler2013merging" class="internal alias" data-slug="Bibliography">Riegler et al. 2013</a></p>
+<p>Theory (CT-ML wiki): <a href="https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion" class="external">Bayesian Inversion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> · <a href="https://mathstruct.org/CategoryTheory-ML-Wiki/Lens" class="external">Lens<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></p>
 </blockquote>
 <p>Implements: executing a schedule. <code>step!</code> → <code>sweep!</code> → <code>propagate!</code> → <code>infer!</code>.
-Theory: <a href="../../Gaussian-Graphs/Messages-are-Inversions" class="internal alias" data-slug="Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a>, <a href="../../Gaussian-Graphs/Loopy-Message-Passing" class="internal alias" data-slug="Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a>.</p>
+Theory: <a href="/Lenticulum.jl/preview/Gaussian-Graphs/Messages-are-Inversions" class="internal alias" data-slug="Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a>, <a href="/Lenticulum.jl/preview/Gaussian-Graphs/Loopy-Message-Passing" class="internal alias" data-slug="Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a>.</p>
 <h2 id="step-is-where-the-identity-lives"><code>step!</code> is where the identity lives<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#step-is-where-the-identity-lives" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>For a <code>:to_variable</code> task:</p>
-<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">chans  </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> available_channels</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(s, g, fid; skip </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">edge)   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;"># ← factor-side exclusion</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">pol    </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> resolve_polarity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(g, fid, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">channel, chans)</span></span>
-<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">check_legal</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(g, fid, pol)</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">prior  </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> excluded_marginal</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(s, g, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">variable, t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">edge)    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;"># ← variable-side exclusion</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">belief </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> factor_message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(factor, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">channel, pol, inputs, prior, ps, st)</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">chans  </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> available_channels</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(s, g, fid; skip </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">edge)   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ← factor-side exclusion</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">pol    </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> resolve_polarity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(g, fid, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">channel, chans)</span></span>
+<span data-line=""><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">check_legal</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(g, fid, pol)</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">prior  </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> excluded_marginal</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(s, g, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">variable, t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">edge)    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ← variable-side exclusion</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">belief </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> factor_message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(factor, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">channel, pol, inputs, prior, ps, st)</span></span></code></pre></figure>
 <p>Five lines, and every one of them is a named thing from the paper: the polarity is the
 input/output split, the prior is the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span></span></span></span> of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span> (the cavity), the inputs are the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>,
 and <code>factor_message</code> is the inversion <strong>with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span></span></span></span> divided out</strong>: the likelihood site
@@ -146,12 +42,12 @@ for them the lens is trivial and building one would be ceremony.</p>
 <p>Every factor node carries a message rule, chosen with <code>factor!(b, name, f; rule)</code>:
 <code>BeliefPropagation()</code> (the default, everything above) or <code>MeanField()</code>. For a mean-field node
 <code>step!</code> replaces the two cavity lines by the other variables’ <em>full</em> marginals:</p>
-<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">inputs </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> _marginal_inputs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(s, g, fid, t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">edge)          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;"># marginal(s, g, v) for every other channel</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">pol    </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> resolve_polarity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(g, fid, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">channel, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">keys</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(inputs))</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">belief </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> mean_field_message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(factor, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">channel, pol, inputs, ps, st)   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;"># exp E_q[log f]</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">inputs </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> _marginal_inputs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(s, g, fid, t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">edge)          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># marginal(s, g, v) for every other channel</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">pol    </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> resolve_polarity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(g, fid, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">channel, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">keys</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(inputs))</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">belief </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> mean_field_message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(factor, e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">channel, pol, inputs, ps, st)   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># exp E_q[log f]</span></span></code></pre></figure>
 <p>Nothing else changes. Belief-propagation nodes still receive cavities, and these include the
 mean-field nodes’ messages. So a graph with both kinds runs the hybrid of Riegler, Kirkelund,
-Manchon, Badiu &amp; Fleury (<em>Merging Belief Propagation and the Mean Field Approximation: A Free
+Manchon, Badiu &#x26; Fleury (<em>Merging Belief Propagation and the Mean Field Approximation: A Free
 Energy Approach</em>, IEEE Trans. Inf. Theory 59(1), 2013). Its stationary points are exact within
 the belief-propagation part and factorised across the mean-field nodes. A typical use is a dense
 coupling factor, such as a sum node over many inputs, on mean field, with structured factors on
@@ -163,7 +59,7 @@ coordinate ascent.</li>
 <li><strong><code>mean_field_message</code> has no generic method.</strong> The expectation needs the factor’s form, so a
 factor opts in. Lenticulum implements it for <code>LinearConstraintFactor</code> (the BP message with each
 input at its mean, since <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> is quadratic) and for <code>SwitchingConstraintFactor</code>.</li>
-<li><strong>The graph free energy is the merged one</strong> (2026-11-02, <a href="../../Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy" class="internal alias" data-slug="Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy">L-SPEC-005 The Hybrid Free Energy</a>).
+<li><strong>The graph free energy is the merged one</strong> (2026-11-02, <a href="/Lenticulum.jl/preview/Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy" class="internal alias" data-slug="Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy">L-SPEC-005 The Hybrid Free Energy</a>).
 Riegler et al. (2013), eq. (17): a mean-field node contributes <code>mean_field_energy</code>, its average
 energy under the product of its variables’ marginals with no entropy, and the variables’
 counting numbers count belief-propagation neighbours only. <code>free_energy_gradient</code> and
@@ -221,138 +117,138 @@ seeded nearest-neighbour Gaussian grids. The machine is an AMD Ryzen 7 7800X3D w
 visible CPU cores, running Julia 1.13.1 with one BLAS thread. Each row uses warmed message
 stores and reports throughput from the median of three fixed-length <code>propagate!</code> runs per
 scheduler, including commit. Each thread count runs in a fresh process.</p>
-<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sh" data-theme="github-light github-dark"><code data-language="sh" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">in</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 1</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 2</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 4</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">do</span></span>
-<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    JULIA_DEPOT_PATH</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">$PWD</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">/scratch/q10a/depot:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">$HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">/.julia</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> \</span></span>
-<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">        julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> bench/parallel_flooding.jl</span></span>
-<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">done</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> ></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> scratch/q10a/bench-full.log </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">2>&amp;1</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="sh" data-theme="github-light github-dark"><code data-language="sh" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 1</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 2</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 4</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">do</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    JULIA_DEPOT_PATH</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$PWD</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/scratch/q10a/depot:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/.julia</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> \</span></span>
+<span data-line=""><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> bench/parallel_flooding.jl</span></span>
+<span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">done</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> scratch/q10a/bench-full.log </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">2>&#x26;1</span></span></code></pre></figure>
 <p>Each thread column gives serial / dynamic throughput in sweeps/s, with the speedup
 relative to serial in the same process in parentheses.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>Grid</th><th style="text-align:right;">Variable dimension</th><th style="text-align:right;">Tasks</th><th style="text-align:right;">Sweeps per sample</th><th style="text-align:right;">1 thread</th><th style="text-align:right;">2 threads</th><th style="text-align:right;">4 threads</th><th style="text-align:right;">8 threads</th></tr></thead><tbody><tr><td>2 × 2</td><td style="text-align:right;">1</td><td style="text-align:right;">20</td><td style="text-align:right;">320</td><td style="text-align:right;">38149.69 / 31928.90 (0.837×)</td><td style="text-align:right;">36320.72 / 35566.26 (0.979×)</td><td style="text-align:right;">34581.61 / 32493.55 (0.940×)</td><td style="text-align:right;">37920.06 / 6633.78 (0.175×)</td></tr><tr><td>4 × 4</td><td style="text-align:right;">1</td><td style="text-align:right;">112</td><td style="text-align:right;">320</td><td style="text-align:right;">5164.84 / 5443.13 (1.054×)</td><td style="text-align:right;">6217.34 / 5680.74 (0.914×)</td><td style="text-align:right;">6218.91 / 8111.70 (1.304×)</td><td style="text-align:right;">6409.76 / 3604.54 (0.562×)</td></tr><tr><td>8 × 8</td><td style="text-align:right;">1</td><td style="text-align:right;">512</td><td style="text-align:right;">320</td><td style="text-align:right;">1185.65 / 1046.11 (0.882×)</td><td style="text-align:right;">1221.08 / 1694.83 (1.388×)</td><td style="text-align:right;">1219.72 / 2012.47 (1.650×)</td><td style="text-align:right;">1243.69 / 1397.59 (1.124×)</td></tr><tr><td>16 × 16</td><td style="text-align:right;">1</td><td style="text-align:right;">2176</td><td style="text-align:right;">97</td><td style="text-align:right;">275.15 / 238.88 (0.868×)</td><td style="text-align:right;">278.61 / 395.26 (1.419×)</td><td style="text-align:right;">276.77 / 480.98 (1.738×)</td><td style="text-align:right;">280.02 / 392.33 (1.401×)</td></tr><tr><td>30 × 30</td><td style="text-align:right;">1</td><td style="text-align:right;">7860</td><td style="text-align:right;">27</td><td style="text-align:right;">70.30 / 61.56 (0.876×)</td><td style="text-align:right;">71.79 / 98.99 (1.379×)</td><td style="text-align:right;">72.29 / 121.68 (1.683×)</td><td style="text-align:right;">70.19 / 105.56 (1.504×)</td></tr><tr><td>100 × 100</td><td style="text-align:right;">1</td><td style="text-align:right;">89200</td><td style="text-align:right;">8</td><td style="text-align:right;">4.60 / 4.14 (0.902×)</td><td style="text-align:right;">4.76 / 6.33 (1.331×)</td><td style="text-align:right;">4.86 / 9.05 (1.860×)</td><td style="text-align:right;">4.88 / 8.82 (1.805×)</td></tr><tr><td>2 × 2</td><td style="text-align:right;">8</td><td style="text-align:right;">20</td><td style="text-align:right;">320</td><td style="text-align:right;">4981.27 / 13517.54 (2.714×)</td><td style="text-align:right;">11024.49 / 15296.81 (1.388×)</td><td style="text-align:right;">11918.61 / 6740.39 (0.566×)</td><td style="text-align:right;">14714.21 / 4784.43 (0.325×)</td></tr><tr><td>4 × 4</td><td style="text-align:right;">8</td><td style="text-align:right;">112</td><td style="text-align:right;">320</td><td style="text-align:right;">3273.81 / 2984.01 (0.911×)</td><td style="text-align:right;">2964.34 / 4592.74 (1.549×)</td><td style="text-align:right;">2827.20 / 5666.20 (2.004×)</td><td style="text-align:right;">2778.19 / 2797.35 (1.007×)</td></tr><tr><td>8 × 8</td><td style="text-align:right;">8</td><td style="text-align:right;">512</td><td style="text-align:right;">320</td><td style="text-align:right;">680.12 / 512.93 (0.754×)</td><td style="text-align:right;">616.51 / 902.22 (1.463×)</td><td style="text-align:right;">619.06 / 1189.06 (1.921×)</td><td style="text-align:right;">552.69 / 1015.30 (1.837×)</td></tr><tr><td>16 × 16</td><td style="text-align:right;">8</td><td style="text-align:right;">2176</td><td style="text-align:right;">97</td><td style="text-align:right;">122.07 / 116.14 (0.951×)</td><td style="text-align:right;">123.09 / 173.86 (1.412×)</td><td style="text-align:right;">121.97 / 252.80 (2.073×)</td><td style="text-align:right;">123.40 / 243.49 (1.973×)</td></tr><tr><td>30 × 30</td><td style="text-align:right;">8</td><td style="text-align:right;">7860</td><td style="text-align:right;">27</td><td style="text-align:right;">29.85 / 26.97 (0.903×)</td><td style="text-align:right;">29.43 / 42.77 (1.453×)</td><td style="text-align:right;">30.48 / 57.47 (1.886×)</td><td style="text-align:right;">31.42 / 65.84 (2.095×)</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>Grid</th>
+<th style="text-align:right">Variable dimension</th>
+<th style="text-align:right">Tasks</th>
+<th style="text-align:right">Sweeps per sample</th>
+<th style="text-align:right">1 thread</th>
+<th style="text-align:right">2 threads</th>
+<th style="text-align:right">4 threads</th>
+<th style="text-align:right">8 threads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 × 2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">38149.69 / 31928.90 (0.837×)</td>
+<td style="text-align:right">36320.72 / 35566.26 (0.979×)</td>
+<td style="text-align:right">34581.61 / 32493.55 (0.940×)</td>
+<td style="text-align:right">37920.06 / 6633.78 (0.175×)</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">5164.84 / 5443.13 (1.054×)</td>
+<td style="text-align:right">6217.34 / 5680.74 (0.914×)</td>
+<td style="text-align:right">6218.91 / 8111.70 (1.304×)</td>
+<td style="text-align:right">6409.76 / 3604.54 (0.562×)</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">512</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">1185.65 / 1046.11 (0.882×)</td>
+<td style="text-align:right">1221.08 / 1694.83 (1.388×)</td>
+<td style="text-align:right">1219.72 / 2012.47 (1.650×)</td>
+<td style="text-align:right">1243.69 / 1397.59 (1.124×)</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2176</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">275.15 / 238.88 (0.868×)</td>
+<td style="text-align:right">278.61 / 395.26 (1.419×)</td>
+<td style="text-align:right">276.77 / 480.98 (1.738×)</td>
+<td style="text-align:right">280.02 / 392.33 (1.401×)</td>
+</tr>
+<tr>
+<td>30 × 30</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">7860</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">70.30 / 61.56 (0.876×)</td>
+<td style="text-align:right">71.79 / 98.99 (1.379×)</td>
+<td style="text-align:right">72.29 / 121.68 (1.683×)</td>
+<td style="text-align:right">70.19 / 105.56 (1.504×)</td>
+</tr>
+<tr>
+<td>100 × 100</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">89200</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">4.60 / 4.14 (0.902×)</td>
+<td style="text-align:right">4.76 / 6.33 (1.331×)</td>
+<td style="text-align:right">4.86 / 9.05 (1.860×)</td>
+<td style="text-align:right">4.88 / 8.82 (1.805×)</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">4981.27 / 13517.54 (2.714×)</td>
+<td style="text-align:right">11024.49 / 15296.81 (1.388×)</td>
+<td style="text-align:right">11918.61 / 6740.39 (0.566×)</td>
+<td style="text-align:right">14714.21 / 4784.43 (0.325×)</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">3273.81 / 2984.01 (0.911×)</td>
+<td style="text-align:right">2964.34 / 4592.74 (1.549×)</td>
+<td style="text-align:right">2827.20 / 5666.20 (2.004×)</td>
+<td style="text-align:right">2778.19 / 2797.35 (1.007×)</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">512</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">680.12 / 512.93 (0.754×)</td>
+<td style="text-align:right">616.51 / 902.22 (1.463×)</td>
+<td style="text-align:right">619.06 / 1189.06 (1.921×)</td>
+<td style="text-align:right">552.69 / 1015.30 (1.837×)</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2176</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">122.07 / 116.14 (0.951×)</td>
+<td style="text-align:right">123.09 / 173.86 (1.412×)</td>
+<td style="text-align:right">121.97 / 252.80 (2.073×)</td>
+<td style="text-align:right">123.40 / 243.49 (1.973×)</td>
+</tr>
+<tr>
+<td>30 × 30</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7860</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">29.85 / 26.97 (0.903×)</td>
+<td style="text-align:right">29.43 / 42.77 (1.453×)</td>
+<td style="text-align:right">30.48 / 57.47 (1.886×)</td>
+<td style="text-align:right">31.42 / 65.84 (2.095×)</td>
+</tr>
+</tbody>
+</table></div>
 <p>On the scalar grids, <code>SerialScheduler()</code> is faster below the first measured dynamic win at
 8 × 8 (512 tasks) with two or eight threads and at 4 × 4 (112 tasks) with four threads.
 Dynamic scheduling also leads at every larger sampled scalar size in those processes.
@@ -379,211 +275,211 @@ LAPACK (<code>potrf</code>, <code>potri</code>, <code>potrs</code>) on 1 × 1 to
 workers.</p>
 <p><code>bench/lapack_contention.jl</code> (<code>julia -t 8 --project=bench bench/lapack_contention.jl</code>, same machine)
 times the same number of small Cholesky factorisations on one thread and spread over eight:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th style="text-align:right;">BLAS threads</th><th style="text-align:right;">d</th><th>kernel</th><th style="text-align:right;">ns a call, 1 thread</th><th style="text-align:right;">speedup on 8 threads</th></tr></thead><tbody><tr><td style="text-align:right;">1</td><td style="text-align:right;">1</td><td><code>cholesky</code></td><td style="text-align:right;">53.5</td><td style="text-align:right;">0.34</td></tr><tr><td style="text-align:right;">1</td><td style="text-align:right;">1</td><td><code>LAPACK.potrf!</code></td><td style="text-align:right;">36.3</td><td style="text-align:right;">0.28</td></tr><tr><td style="text-align:right;">1</td><td style="text-align:right;">1</td><td>Julia loop</td><td style="text-align:right;">15.9</td><td style="text-align:right;">3.61</td></tr><tr><td style="text-align:right;">1</td><td style="text-align:right;">8</td><td><code>cholesky</code></td><td style="text-align:right;">185.1</td><td style="text-align:right;">0.80</td></tr><tr><td style="text-align:right;">1</td><td style="text-align:right;">8</td><td><code>LAPACK.potrf!</code></td><td style="text-align:right;">159.1</td><td style="text-align:right;">0.72</td></tr><tr><td style="text-align:right;">1</td><td style="text-align:right;">8</td><td>Julia loop</td><td style="text-align:right;">92.3</td><td style="text-align:right;">5.36</td></tr><tr><td style="text-align:right;">8</td><td style="text-align:right;">8</td><td><code>cholesky</code></td><td style="text-align:right;">184.7</td><td style="text-align:right;">0.80</td></tr><tr><td style="text-align:right;">8</td><td style="text-align:right;">8</td><td>Julia loop</td><td style="text-align:right;">91.7</td><td style="text-align:right;">5.12</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th style="text-align:right">BLAS threads</th>
+<th style="text-align:right">d</th>
+<th>kernel</th>
+<th style="text-align:right">ns a call, 1 thread</th>
+<th style="text-align:right">speedup on 8 threads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td><code>cholesky</code></td>
+<td style="text-align:right">53.5</td>
+<td style="text-align:right">0.34</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td><code>LAPACK.potrf!</code></td>
+<td style="text-align:right">36.3</td>
+<td style="text-align:right">0.28</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>Julia loop</td>
+<td style="text-align:right">15.9</td>
+<td style="text-align:right">3.61</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td><code>cholesky</code></td>
+<td style="text-align:right">185.1</td>
+<td style="text-align:right">0.80</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td><code>LAPACK.potrf!</code></td>
+<td style="text-align:right">159.1</td>
+<td style="text-align:right">0.72</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td>Julia loop</td>
+<td style="text-align:right">92.3</td>
+<td style="text-align:right">5.36</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td><code>cholesky</code></td>
+<td style="text-align:right">184.7</td>
+<td style="text-align:right">0.80</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>Julia loop</td>
+<td style="text-align:right">91.7</td>
+<td style="text-align:right">5.12</td>
+</tr>
+</tbody>
+</table></div>
 <p>Through OpenBLAS (<code>libopenblas64_</code>, as shipped with Julia 1.13.1) the calls run <em>slower</em> when spread
 over threads, whatever the BLAS thread count; the plain loop scales and is also faster on one thread.
 Q28 (the backlog) replaces the small factorisations; until then the threaded flooding sweep is worth it
 only on graphs of a few hundred tasks or more, and gains about 1.5–2×.</p>
 <h3 id="after-q28-2026-12-21-plain-julia-small-cholesky">After Q28 (2026-12-21): plain-Julia small Cholesky<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#after-q28-2026-12-21-plain-julia-small-cholesky" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
-<p>With Q28 (<code>lib/LenticulumCore.jl/src/small_cholesky.jl</code>, <a href="../../lib/LenticulumCore.jl/small_cholesky" class="internal" data-slug="lib/LenticulumCore.jl/small_cholesky">small_cholesky</a>), CPU <code>Float32</code>/<code>Float64</code>
+<p>With Q28 (<code>lib/LenticulumCore.jl/src/small_cholesky.jl</code>, <a href="/Lenticulum.jl/preview/lib/LenticulumCore.jl/small_cholesky" class="internal" data-slug="lib/LenticulumCore.jl/small_cholesky">small_cholesky</a>), CPU <code>Float32</code>/<code>Float64</code>
 Cholesky factorisations, solves, inverses, log-determinants and triangular inverses up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span> run
 in plain-Julia loops instead of OpenBLAS (0 LAPACK samples left on the 8-thread profile). Same machine
 (Ryzen 7 7800X3D, Julia 1.13.1, <code>BLAS.set_num_threads(1)</code>, quiet run, serial / dynamic sweeps/s and
 same-process speedup):</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>Grid</th><th style="text-align:right;">Variable dimension</th><th style="text-align:right;">Tasks</th><th style="text-align:right;">Sweeps per sample</th><th style="text-align:right;">1 thread</th><th style="text-align:right;">2 threads</th><th style="text-align:right;">4 threads</th><th style="text-align:right;">8 threads</th></tr></thead><tbody><tr><td>2 × 2</td><td style="text-align:right;">1</td><td style="text-align:right;">20</td><td style="text-align:right;">320</td><td style="text-align:right;">47910.29 / 38797.04 (0.810×)</td><td style="text-align:right;">43523.01 / 43331.17 (0.996×)</td><td style="text-align:right;">49691.19 / 61402.47 (1.236×)</td><td style="text-align:right;">39445.99 / 21506.42 (0.545×)</td></tr><tr><td>4 × 4</td><td style="text-align:right;">1</td><td style="text-align:right;">112</td><td style="text-align:right;">320</td><td style="text-align:right;">6149.40 / 6706.16 (1.091×)</td><td style="text-align:right;">8091.05 / 9959.40 (1.231×)</td><td style="text-align:right;">8384.43 / 14888.11 (1.776×)</td><td style="text-align:right;">8253.39 / 11227.36 (1.360×)</td></tr><tr><td>8 × 8</td><td style="text-align:right;">1</td><td style="text-align:right;">512</td><td style="text-align:right;">320</td><td style="text-align:right;">1522.98 / 1296.53 (0.851×)</td><td style="text-align:right;">1586.17 / 2354.49 (1.484×)</td><td style="text-align:right;">1648.52 / 3907.06 (2.370×)</td><td style="text-align:right;">1624.59 / 3263.73 (2.009×)</td></tr><tr><td>16 × 16</td><td style="text-align:right;">1</td><td style="text-align:right;">2176</td><td style="text-align:right;">97</td><td style="text-align:right;">337.89 / 285.64 (0.845×)</td><td style="text-align:right;">353.24 / 523.15 (1.481×)</td><td style="text-align:right;">362.09 / 900.61 (2.487×)</td><td style="text-align:right;">357.01 / 1068.87 (2.994×)</td></tr><tr><td>30 × 30</td><td style="text-align:right;">1</td><td style="text-align:right;">7860</td><td style="text-align:right;">27</td><td style="text-align:right;">91.00 / 77.59 (0.853×)</td><td style="text-align:right;">91.90 / 135.53 (1.475×)</td><td style="text-align:right;">92.01 / 222.04 (2.413×)</td><td style="text-align:right;">91.43 / 304.58 (3.331×)</td></tr><tr><td>100 × 100</td><td style="text-align:right;">1</td><td style="text-align:right;">89200</td><td style="text-align:right;">8</td><td style="text-align:right;">5.58 / 4.88 (0.875×)</td><td style="text-align:right;">5.54 / 7.81 (1.410×)</td><td style="text-align:right;">5.93 / 13.46 (2.270×)</td><td style="text-align:right;">5.84 / 17.18 (2.941×)</td></tr><tr><td>2 × 2</td><td style="text-align:right;">8</td><td style="text-align:right;">20</td><td style="text-align:right;">320</td><td style="text-align:right;">26544.52 / 17681.68 (0.666×)</td><td style="text-align:right;">16197.01 / 19980.51 (1.234×)</td><td style="text-align:right;">15377.69 / 30830.21 (2.005×)</td><td style="text-align:right;">15006.97 / 17356.73 (1.157×)</td></tr><tr><td>4 × 4</td><td style="text-align:right;">8</td><td style="text-align:right;">112</td><td style="text-align:right;">320</td><td style="text-align:right;">4348.76 / 3896.12 (0.896×)</td><td style="text-align:right;">3904.51 / 6313.19 (1.617×)</td><td style="text-align:right;">3859.58 / 9756.55 (2.528×)</td><td style="text-align:right;">3590.08 / 7169.67 (1.997×)</td></tr><tr><td>8 × 8</td><td style="text-align:right;">8</td><td style="text-align:right;">512</td><td style="text-align:right;">320</td><td style="text-align:right;">886.06 / 836.49 (0.944×)</td><td style="text-align:right;">873.49 / 1348.51 (1.544×)</td><td style="text-align:right;">864.59 / 1836.04 (2.124×)</td><td style="text-align:right;">755.43 / 2025.22 (2.681×)</td></tr><tr><td>16 × 16</td><td style="text-align:right;">8</td><td style="text-align:right;">2176</td><td style="text-align:right;">97</td><td style="text-align:right;">154.61 / 149.78 (0.969×)</td><td style="text-align:right;">162.35 / 238.37 (1.468×)</td><td style="text-align:right;">164.89 / 413.16 (2.506×)</td><td style="text-align:right;">164.06 / 499.68 (3.046×)</td></tr><tr><td>30 × 30</td><td style="text-align:right;">8</td><td style="text-align:right;">7860</td><td style="text-align:right;">27</td><td style="text-align:right;">38.68 / 35.84 (0.927×)</td><td style="text-align:right;">38.99 / 55.90 (1.434×)</td><td style="text-align:right;">40.00 / 91.36 (2.284×)</td><td style="text-align:right;">40.09 / 123.32 (3.076×)</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>Grid</th>
+<th style="text-align:right">Variable dimension</th>
+<th style="text-align:right">Tasks</th>
+<th style="text-align:right">Sweeps per sample</th>
+<th style="text-align:right">1 thread</th>
+<th style="text-align:right">2 threads</th>
+<th style="text-align:right">4 threads</th>
+<th style="text-align:right">8 threads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 × 2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">47910.29 / 38797.04 (0.810×)</td>
+<td style="text-align:right">43523.01 / 43331.17 (0.996×)</td>
+<td style="text-align:right">49691.19 / 61402.47 (1.236×)</td>
+<td style="text-align:right">39445.99 / 21506.42 (0.545×)</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">6149.40 / 6706.16 (1.091×)</td>
+<td style="text-align:right">8091.05 / 9959.40 (1.231×)</td>
+<td style="text-align:right">8384.43 / 14888.11 (1.776×)</td>
+<td style="text-align:right">8253.39 / 11227.36 (1.360×)</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">512</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">1522.98 / 1296.53 (0.851×)</td>
+<td style="text-align:right">1586.17 / 2354.49 (1.484×)</td>
+<td style="text-align:right">1648.52 / 3907.06 (2.370×)</td>
+<td style="text-align:right">1624.59 / 3263.73 (2.009×)</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2176</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">337.89 / 285.64 (0.845×)</td>
+<td style="text-align:right">353.24 / 523.15 (1.481×)</td>
+<td style="text-align:right">362.09 / 900.61 (2.487×)</td>
+<td style="text-align:right">357.01 / 1068.87 (2.994×)</td>
+</tr>
+<tr>
+<td>30 × 30</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">7860</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">91.00 / 77.59 (0.853×)</td>
+<td style="text-align:right">91.90 / 135.53 (1.475×)</td>
+<td style="text-align:right">92.01 / 222.04 (2.413×)</td>
+<td style="text-align:right">91.43 / 304.58 (3.331×)</td>
+</tr>
+<tr>
+<td>100 × 100</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">89200</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5.58 / 4.88 (0.875×)</td>
+<td style="text-align:right">5.54 / 7.81 (1.410×)</td>
+<td style="text-align:right">5.93 / 13.46 (2.270×)</td>
+<td style="text-align:right">5.84 / 17.18 (2.941×)</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">26544.52 / 17681.68 (0.666×)</td>
+<td style="text-align:right">16197.01 / 19980.51 (1.234×)</td>
+<td style="text-align:right">15377.69 / 30830.21 (2.005×)</td>
+<td style="text-align:right">15006.97 / 17356.73 (1.157×)</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">4348.76 / 3896.12 (0.896×)</td>
+<td style="text-align:right">3904.51 / 6313.19 (1.617×)</td>
+<td style="text-align:right">3859.58 / 9756.55 (2.528×)</td>
+<td style="text-align:right">3590.08 / 7169.67 (1.997×)</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">512</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">886.06 / 836.49 (0.944×)</td>
+<td style="text-align:right">873.49 / 1348.51 (1.544×)</td>
+<td style="text-align:right">864.59 / 1836.04 (2.124×)</td>
+<td style="text-align:right">755.43 / 2025.22 (2.681×)</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2176</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">154.61 / 149.78 (0.969×)</td>
+<td style="text-align:right">162.35 / 238.37 (1.468×)</td>
+<td style="text-align:right">164.89 / 413.16 (2.506×)</td>
+<td style="text-align:right">164.06 / 499.68 (3.046×)</td>
+</tr>
+<tr>
+<td>30 × 30</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7860</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">38.68 / 35.84 (0.927×)</td>
+<td style="text-align:right">38.99 / 55.90 (1.434×)</td>
+<td style="text-align:right">40.00 / 91.36 (2.284×)</td>
+<td style="text-align:right">40.09 / 123.32 (3.076×)</td>
+</tr>
+</tbody>
+</table></div>
 <p>Both single-thread and threaded rates improve across the board: serial throughput rises 20–30% on
 the larger grids, and 8-thread dynamic throughput reaches 2.94–3.33× over serial (beats 4 threads from
 16 × 16 upward, where 8 threads previously fell behind 4 threads). Compared with the pre-Q28 8-thread
@@ -614,12 +510,12 @@ entries without a factor — is missing and would be cheap.</p>
 messages are never damped, which is the usual convention (they are deterministic pools of
 already-damped inputs) but is a convention, not a theorem.</p>
 <p>Damping is implemented for numeric Diracs, Gaussian canonical parameters,
-categoricals and compatible fixed-component mixtures/samples (<a href="../../lib/Mycelium.jl/messages" class="internal" data-slug="lib/Mycelium.jl/messages">messages</a>).
+categoricals and compatible fixed-component mixtures/samples (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/messages" class="internal" data-slug="lib/Mycelium.jl/messages">messages</a>).
 It remains a <strong>silent no-op</strong> for unsupported belief pairs. <code>propagate!</code> does not check <code>can_damp</code> before promising damping, so a
 caller can pass <code>damping = 0.3</code> and get none.</p>
 <h3 id="4-propagate-special-cases-treeschedule-by-type">4. <code>propagate!</code> special-cases <code>TreeSchedule</code> by type<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#4-propagate-special-cases-treeschedule-by-type" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
-<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> sched </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">isa</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> TreeSchedule </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">&amp;&amp;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> iszero</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(damping)</span></span>
-<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    ...</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> ConvergenceReport</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">0.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;tree schedule: one sweep is exact&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sched </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">isa</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> TreeSchedule </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> iszero</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(damping)</span></span>
+<span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    ...</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> ConvergenceReport</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"tree schedule: one sweep is exact"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre></figure>
 <p>With damping the shortcut is wrong even on a tree: a damped sweep keeps part of each stored
 message, so from a warm start one sweep is not the fixed point. A unary source moved from mean
 0 to 10 and swept once with <code>damping = 0.5</code> gave mean 5 and the report “exact” (LP-019
@@ -633,15 +529,15 @@ construction-only inner constructor, would close that hole.</p>
 message rules. That part is checked at run time since P13 (next section).</p>
 <h3 id="5-infer-returns-four-things">5. <code>infer!</code> returns four things<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#5-infer-returns-four-things" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
 <p><code>(marginals, report, st, store)</code>. The <code>store</code> is returned because
-<a href="../../lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy"><code>bethe_free_energy</code></a> needs it, but a four-tuple is a poor interface. An
+<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy"><code>bethe_free_energy</code></a> needs it, but a four-tuple is a poor interface. An
 <code>InferenceResult</code> struct with named fields is the obvious improvement and was skipped only to
 avoid inventing a type before knowing what else belongs in it.</p>
 <h3 id="6-cotangents-are-not-here-deliberately">6. Cotangents are not here, deliberately<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#6-cotangents-are-not-here-deliberately" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
 <p>Gradients with respect to parameters are <strong>not</strong> belief messages. They are computed
-once per parameter step by the separate <a href="../../lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a> driver, with finite
+once per parameter step by the separate <a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a> driver, with finite
 schedule replay or an opt-in converged-message adjoint for non-diagonal boundaries. <code>optimiser_step</code> remains separate from
 <code>step!</code>; parameters are not updated inside an inference sweep.</p>
-<p>Related: <a href="../../Gaussian-Graphs/Messages-are-Inversions" class="internal alias" data-slug="Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a>, <a href="../../lib/Mycelium.jl/schedules" class="internal" data-slug="lib/Mycelium.jl/schedules">schedules</a>, <a href="../../lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy">free_energy</a>, <a href="../../Gaussian-Graphs/Loopy-Message-Passing" class="internal alias" data-slug="Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a></p>
+<p>Related: <a href="/Lenticulum.jl/preview/Gaussian-Graphs/Messages-are-Inversions" class="internal alias" data-slug="Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a>, <a href="/Lenticulum.jl/preview/lib/Mycelium.jl/schedules" class="internal" data-slug="lib/Mycelium.jl/schedules">schedules</a>, <a href="/Lenticulum.jl/preview/lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy">free_energy</a>, <a href="/Lenticulum.jl/preview/Gaussian-Graphs/Loopy-Message-Passing" class="internal alias" data-slug="Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a></p>
 <h2 id="lp-011-implementation-2026-10-27">LP-011 implementation (2026-10-27)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#lp-011-implementation-2026-10-27" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>Values crossing detached edges use the core stop primitive, in both
 directions. Factor parameters are pinned according to graph freezing and traits before
@@ -651,13 +547,13 @@ differentiate convergence decisions. The former statement that all coupling grad
 are unimplemented is superseded by the separate parameter driver.</p>
 <p>Evidence: <code>lib/MyceliumLearning.jl/test/gradient_couplings.jl</code> and
 <code>test/gradient_couplings.jl</code>. API, mixed Jacobians, costs and unsupported combinations
-are specified in <a href="../../lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a> and <a href="../../Project/Specifications/L-SPEC-002-Stop-Gradient" class="internal alias" data-slug="Project/Specifications/L-SPEC-002-Stop-Gradient">L-SPEC-002 Stop Gradient</a>.</p>
+are specified in <a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a> and <a href="/Lenticulum.jl/preview/Project/Specifications/L-SPEC-002-Stop-Gradient" class="internal alias" data-slug="Project/Specifications/L-SPEC-002-Stop-Gradient">L-SPEC-002 Stop Gradient</a>.</p>
 <h2 id="batch-c-recording-and-replay-2026-10-28">Batch C recording and replay (2026-10-28)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#batch-c-recording-and-replay-2026-10-28" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>The optional <code>record</code> sink on residual <code>sweep!</code> and <code>propagate!</code> appends only
 committed tasks. With no sink, task choices and arithmetic are unchanged.
 The ChainRules <code>infer!</code> rule records that reference pass and replays its fixed
 choices; flooding replays double buffering and all schedules include outgoing
-damping. No report, graph or state cotangent is returned. <a href="../../lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>
+damping. No report, graph or state cotangent is returned. <a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>
 specifies the piecewise derivative and deterministic/functional-factor requirement.
 The separate implicit driver verifies every synchronous BP row before its adjoint
 solve, rather than trusting TreeSchedule’s ordinary one-sweep report.</p>
@@ -717,7 +613,7 @@ vectors and packs the result with <code>belief_block</code>, so a factor type ad
 a method of that form and nothing else changes. <code>DataFactor</code> (in <code>factors.jl</code>) returns its data as
 one point block.</p>
 <h2 id="expectation-propagation-and-mixture-reduction-2026-11-03">Expectation propagation and mixture reduction (2026-11-03)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#expectation-propagation-and-mixture-reduction-2026-11-03" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
-<p>Two more rules (Extending Mycelium §4, <a href="../../Project/Specifications/L-SPEC-008-Expectation-Propagation-and-Mixture-Reduction" class="internal alias" data-slug="Project/Specifications/L-SPEC-008-Expectation-Propagation-and-Mixture-Reduction">L-SPEC-008 Expectation Propagation and Mixture Reduction</a>).
+<p>Two more rules (Extending Mycelium §4, <a href="/Lenticulum.jl/preview/Project/Specifications/L-SPEC-008-Expectation-Propagation-and-Mixture-Reduction" class="internal alias" data-slug="Project/Specifications/L-SPEC-008-Expectation-Propagation-and-Mixture-Reduction">L-SPEC-008 Expectation Propagation and Mixture Reduction</a>).
 Both compute the belief-propagation message first, from the same cavities, and change what is
 sent. <code>step!</code> calls <code>_rule_message(rule, ...)</code>, which is <code>factor_message</code> for belief propagation.</p>
 <p><strong><code>ExpectationPropagationRule()</code>.</strong> With <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> the belief-propagation message to channel <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> and
@@ -827,33 +723,33 @@ edge <code>ExactCoupling()</code> and the tree schedule, the first call of <code
 structure after one of 16 factors had compiled (a scratch script; <code>~/.cache/lenticulum/i1/</code>). The
 envelope driver differentiates per key and compiled 0.1 s, EM 0.01 s; the graph drivers compiled
 per structure:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>replay, ForwardDiff</th><th>replay, Zygote</th><th>implicit, Zygote (first − warm)</th><th>Zygote of <code>scalar_free_energy</code></th></tr></thead><tbody><tr><td>31</td><td>10.7 s</td><td>7.1 s</td><td>15 s</td><td>0.9 s</td></tr><tr><td>61</td><td>11.2 s</td><td>13.7 s</td><td>26 s</td><td>1.3 s</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>replay, ForwardDiff</th>
+<th>replay, Zygote</th>
+<th>implicit, Zygote (first − warm)</th>
+<th>Zygote of <code>scalar_free_energy</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>31</td>
+<td>10.7 s</td>
+<td>7.1 s</td>
+<td>15 s</td>
+<td>0.9 s</td>
+</tr>
+<tr>
+<td>61</td>
+<td>11.2 s</td>
+<td>13.7 s</td>
+<td>26 s</td>
+<td>1.3 s</td>
+</tr>
+</tbody>
+</table></div>
 <p>SnoopCompile put ForwardDiff’s 11.5 s of inference in the factors’ own code (Gaussian messages,
 <code>LinearAlgebra</code> on duals), compiled again because the dual type was new: DifferentiationInterface
 tags duals with the type of the differentiated closure, which holds <code>ps</code> and <code>st</code>. The graph
@@ -878,32 +774,32 @@ at every level and give a cotangent as long as θ per subtree), and <code>offset
 once for a tree wider than 32 fields (narrower ones keep the recursion, which Enzyme needs:
 <code>parameter_tree.md</code>). The rule’s buffer takes θ’s element type promoted with the cotangents’ (LP-076:
 ForwardDiff over a Zygote gradient gives dual cotangents). After both:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>replay, ForwardDiff</th><th>replay, Zygote</th></tr></thead><tbody><tr><td>31</td><td>0.81 s</td><td>2.5 s</td></tr><tr><td>61</td><td>1.5 s</td><td>5.3 s</td></tr><tr><td>121</td><td>3.6 s</td><td>13.4 s</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>replay, ForwardDiff</th>
+<th>replay, Zygote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>31</td>
+<td>0.81 s</td>
+<td>2.5 s</td>
+</tr>
+<tr>
+<td>61</td>
+<td>1.5 s</td>
+<td>5.3 s</td>
+</tr>
+<tr>
+<td>121</td>
+<td>3.6 s</td>
+<td>13.4 s</td>
+</tr>
+</tbody>
+</table></div>
 <p>Warm times are unchanged (best of five at 61 factors: 23 ms for ForwardDiff with the fixed tag or a
 fixed chunk alone). <strong>Left:</strong> what remains grows with the structure. For Zygote it is the
 inference of its <code>Pullback</code> types, whose parameters hold <code>ps</code> and <code>st</code> in every argument of every
@@ -936,57 +832,57 @@ there kept the last <em>changed</em> state instead, which Mistral’s second rev
 step and needed nothing. <code>plates.md</code> excludes stateful tied factors anyway; <code>_check_tied_state</code>
 checks the input state only.</p>
 <p><code>bench/state_scaling.jl</code> (best of 5 runs; position-velocity chain with three factors per step):</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>sweep before (ms)</th><th>sweep after (ms)</th><th>free energy before (ms)</th><th>free energy after (ms)</th></tr></thead><tbody><tr><td>301</td><td>3.50</td><td>3.35</td><td>2.63</td><td>1.74</td></tr><tr><td>601</td><td>8.93</td><td>8.24</td><td>8.28</td><td>4.50</td></tr><tr><td>1 201</td><td>24.70</td><td>23.35</td><td>26.74</td><td>13.12</td></tr><tr><td>2 401</td><td>77.46</td><td>74.76</td><td>95.15</td><td>42.88</td></tr><tr><td>4 801</td><td>258.70</td><td>261.55</td><td>352.59</td><td>150.48</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>sweep before (ms)</th>
+<th>sweep after (ms)</th>
+<th>free energy before (ms)</th>
+<th>free energy after (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301</td>
+<td>3.50</td>
+<td>3.35</td>
+<td>2.63</td>
+<td>1.74</td>
+</tr>
+<tr>
+<td>601</td>
+<td>8.93</td>
+<td>8.24</td>
+<td>8.28</td>
+<td>4.50</td>
+</tr>
+<tr>
+<td>1 201</td>
+<td>24.70</td>
+<td>23.35</td>
+<td>26.74</td>
+<td>13.12</td>
+</tr>
+<tr>
+<td>2 401</td>
+<td>77.46</td>
+<td>74.76</td>
+<td>95.15</td>
+<td>42.88</td>
+</tr>
+<tr>
+<td>4 801</td>
+<td>258.70</td>
+<td>261.55</td>
+<td>352.59</td>
+<td>150.48</td>
+</tr>
+</tbody>
+</table></div>
 <p>The free energy is 1.5 times faster at 301 factors and 2.3 times at 4 801; the sweep is unchanged
 within the noise (−1 to 8%). Both are still quadratic: what is left is
-the lookup by name, which only the integer-slot store removes (<a href="../../Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>, I5). Removed since: “The trees by position” below.
+the lookup by name, which only the integer-slot store removes (<a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>, I5). Removed since: “The trees by position” below.
 <code>test/state_tree.jl</code> times <code>_check_tied_state</code> at 2 000 and 8 000 factors (at 500 and 2 000 the
 old code took 17 times as long; under 8 is required). Its other tests check that a stateless sweep
 and free energy return the same tree, that a stateful factor’s state is still written, that
@@ -1005,7 +901,7 @@ stateless and stateful graphs, missing keys, plates; Zygote and ForwardDiff grad
 energy with a stateful factor match central differences. (1) The tied-node difference: reproduced,
 fixed as above, its scenario kept as a test. (2) Zygote through <code>scalar_free_energy</code> on a plate
 with block rows fails in <code>_row_scalar</code> (<code>sum(...; init = 0.0)</code> has no rrule): the same before
-this change, recorded in the <a href="../../Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a> (P20). (3) A factor returning <code>nothing</code> as its
+this change, recorded in the <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a> (P20). (3) A factor returning <code>nothing</code> as its
 state would no longer be stored for a missing key: no factor does; not reproduced.</p>
 <h2 id="where-a-sweep-spends-its-time-after-i5-2026-11-12">Where a sweep spends its time after I5 (2026-11-12)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#where-a-sweep-spends-its-time-after-i5-2026-11-12" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>A profile of 50 sweeps on <code>bench/state_scaling.jl</code>’s chain at 800 steps (2 401 factors, 7 202
@@ -1016,47 +912,47 @@ counts vary from run to run; the shares are what to compare. Of 8 267 samples in
 sites in <code>_step!</code>. The earlier profile had it at 106 of 725, before I5 made the sweep four times
 faster. It is no longer worth work.</li>
 <li><code>resolve_polarity</code> took about 2 100 (25%): it built a <code>NamedTuple</code> type from run-time channel
-names on every message. It is now cached per graph (<a href="../../lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3); the
+names on every message. It is now cached per graph (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3); the
 sweep went from 18.9 to 14.0 ms.</li>
 </ul>
 <p>The sweep column of <code>bench/state_scaling.jl</code> after the cache (best of 5; “before” is the I5 table
 below). The free energy does not resolve polarities and is unchanged:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>sweep before (ms)</th><th>sweep (ms)</th></tr></thead><tbody><tr><td>301</td><td>2.34</td><td>1.77</td></tr><tr><td>601</td><td>4.76</td><td>3.56</td></tr><tr><td>1 201</td><td>9.46</td><td>7.20</td></tr><tr><td>2 401</td><td>19.21</td><td>14.57</td></tr><tr><td>4 801</td><td>39.08</td><td>29.79</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>sweep before (ms)</th>
+<th>sweep (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301</td>
+<td>2.34</td>
+<td>1.77</td>
+</tr>
+<tr>
+<td>601</td>
+<td>4.76</td>
+<td>3.56</td>
+</tr>
+<tr>
+<td>1 201</td>
+<td>9.46</td>
+<td>7.20</td>
+</tr>
+<tr>
+<td>2 401</td>
+<td>19.21</td>
+<td>14.57</td>
+</tr>
+<tr>
+<td>4 801</td>
+<td>39.08</td>
+<td>29.79</td>
+</tr>
+</tbody>
+</table></div>
 <p>What is left after the cache (6 296 samples): <code>factor_message</code> of <code>GaussianFactor</code> 2 500, of which
 <code>_rank_deficient</code> (an SVD of the weight matrix on every backward message, <code>gaussian.jl</code>) 477;
 <code>excluded_marginal</code> 475; <code>_improper_check</code> 427 (a Cholesky factor and a symmetry check per
@@ -1066,87 +962,87 @@ below). The free energy does not resolve polarities and is unchanged:</p>
 twice (Lenticulum’s <code>gaussian.md</code>, “What the checks cost”; LenticulumCore’s <code>gaussian_belief.md</code>,
 “Per-message costs”). The sweep column of <code>bench/state_scaling.jl</code> (best of 5; “before” is the
 polarity-cache table above):</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>sweep before (ms)</th><th>sweep (ms)</th></tr></thead><tbody><tr><td>301</td><td>1.77</td><td>1.51</td></tr><tr><td>601</td><td>3.56</td><td>3.03</td></tr><tr><td>1 201</td><td>7.20</td><td>6.03</td></tr><tr><td>2 401</td><td>14.57</td><td>12.43</td></tr><tr><td>4 801</td><td>29.79</td><td>25.45</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>sweep before (ms)</th>
+<th>sweep (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301</td>
+<td>1.77</td>
+<td>1.51</td>
+</tr>
+<tr>
+<td>601</td>
+<td>3.56</td>
+<td>3.03</td>
+</tr>
+<tr>
+<td>1 201</td>
+<td>7.20</td>
+<td>6.03</td>
+</tr>
+<tr>
+<td>2 401</td>
+<td>14.57</td>
+<td>12.43</td>
+</tr>
+<tr>
+<td>4 801</td>
+<td>29.79</td>
+<td>25.45</td>
+</tr>
+</tbody>
+</table></div>
 <p>A sweep at 2 401 factors allocates 14.6 MB instead of 22.7 (<code>bench/sweep_profile.jl</code>). Its profile
 (1 686 samples in <code>_step!</code>): <code>factor_message</code> of <code>GaussianFactor</code> 422, of which <code>_moments</code> 142;
 <code>excluded_marginal</code> 159; <code>_rank_deficient</code> no longer appears. About 290 samples are dynamic
 <code>getproperty</code> and dispatch in <code>_step!</code> and <code>_rule_message</code>. That is the part of I18 still open: the
-polarity’s type is not known to the compiler (<a href="../../lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3).</p>
+polarity’s type is not known to the compiler (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3).</p>
 <h3 id="after-the-plans-2026-11-12-the-rest-of-i18">After the plans (2026-11-12, the rest of I18)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#after-the-plans-2026-11-12-the-rest-of-i18" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
 <p><code>_step!</code> keeps the polarity, its legality and the input edges per (edge, informative inputs)
-(<a href="../../lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3, “Planned per graph”). The sweep column of
+(<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/polarity_resolution" class="internal" data-slug="lib/Mycelium.jl/polarity_resolution">polarity_resolution</a>, difficulty 3, “Planned per graph”). The sweep column of
 <code>bench/state_scaling.jl</code> (best of 5; “before” is the table above):</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>sweep before (ms)</th><th>sweep (ms)</th></tr></thead><tbody><tr><td>301</td><td>1.51</td><td>1.23</td></tr><tr><td>601</td><td>3.03</td><td>2.45</td></tr><tr><td>1 201</td><td>6.03</td><td>4.90</td></tr><tr><td>2 401</td><td>12.43</td><td>9.96</td></tr><tr><td>4 801</td><td>25.45</td><td>20.59</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>sweep before (ms)</th>
+<th>sweep (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301</td>
+<td>1.51</td>
+<td>1.23</td>
+</tr>
+<tr>
+<td>601</td>
+<td>3.03</td>
+<td>2.45</td>
+</tr>
+<tr>
+<td>1 201</td>
+<td>6.03</td>
+<td>4.90</td>
+</tr>
+<tr>
+<td>2 401</td>
+<td>12.43</td>
+<td>9.96</td>
+</tr>
+<tr>
+<td>4 801</td>
+<td>25.45</td>
+<td>20.59</td>
+</tr>
+</tbody>
+</table></div>
 <p>About 19% less at every size. A sweep at 2 401 factors allocates 13.2 MB instead of 14.6
 (<code>bench/sweep_profile.jl</code>), and its profile has 1 367 samples in <code>_step!</code> instead of 1 686. What is
 left outside the factor’s own work is reading the type-erased messages of the store and one dynamic
@@ -1191,7 +1087,7 @@ shuffled, keys tied, factors with and without state. <code>_keypositions</code>,
 Zygote and ForwardDiff differentiate through <code>getfield(tree, i)</code> with a run-time <code>i</code> and through a
 <code>Dict</code> lookup marked that way. The block-row path mutated (<code>covered .= true</code>), so Zygote could
 not run through it; it uses the buffer, and since P20 Zygote runs through a row by an <code>rrule</code>
-(<a href="../../lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy">free_energy</a> “Zygote on block rows”).</p>
+(<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/free_energy" class="internal" data-slug="lib/Mycelium.jl/free_energy">free_energy</a> “Zygote on block rows”).</p>
 <p><strong>The gradient drivers.</strong> <code>_envelope_gradient</code> called <code>tied_factors(g, key)</code> for every key, a
 scan of all factors, and <code>_energy_rows(s, g)</code> for every key. <code>parameter_step</code> read <code>ps</code>, the
 optimiser state and the gradient by name, and called <code>_key_node</code> for every key. Both now take the
@@ -1200,78 +1096,78 @@ groups from <code>_key_groups(g)</code> (one pass) and read the trees by positio
 the sweep and the free energy comes from the table above, after P7. “Before” for the gradient and
 <code>parameter_step</code> comes from the same measurement run on the unchanged code before the benchmark
 had those columns.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>sweep before (ms)</th><th>sweep (ms)</th><th>F before (ms)</th><th>F (ms)</th><th>gradient before (ms)</th><th>gradient (ms)</th><th><code>parameter_step</code> before (ms)</th><th><code>parameter_step</code> (ms)</th></tr></thead><tbody><tr><td>301</td><td>3.35</td><td>2.34</td><td>1.74</td><td>1.22</td><td>10.79</td><td>9.11</td><td>18.40</td><td>12.71</td></tr><tr><td>601</td><td>8.24</td><td>4.76</td><td>4.50</td><td>2.37</td><td>24.67</td><td>18.08</td><td>52.34</td><td>27.41</td></tr><tr><td>1 201</td><td>23.35</td><td>9.46</td><td>13.12</td><td>4.79</td><td>67.07</td><td>36.37</td><td>121.14</td><td>54.60</td></tr><tr><td>2 401</td><td>74.76</td><td>19.21</td><td>42.88</td><td>9.88</td><td>191.88</td><td>75.45</td><td>343.49</td><td>98.17</td></tr><tr><td>4 801</td><td>261.55</td><td>39.08</td><td>150.48</td><td>19.91</td><td>—</td><td>151.79</td><td>—</td><td>216.33</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>sweep before (ms)</th>
+<th>sweep (ms)</th>
+<th>F before (ms)</th>
+<th>F (ms)</th>
+<th>gradient before (ms)</th>
+<th>gradient (ms)</th>
+<th><code>parameter_step</code> before (ms)</th>
+<th><code>parameter_step</code> (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301</td>
+<td>3.35</td>
+<td>2.34</td>
+<td>1.74</td>
+<td>1.22</td>
+<td>10.79</td>
+<td>9.11</td>
+<td>18.40</td>
+<td>12.71</td>
+</tr>
+<tr>
+<td>601</td>
+<td>8.24</td>
+<td>4.76</td>
+<td>4.50</td>
+<td>2.37</td>
+<td>24.67</td>
+<td>18.08</td>
+<td>52.34</td>
+<td>27.41</td>
+</tr>
+<tr>
+<td>1 201</td>
+<td>23.35</td>
+<td>9.46</td>
+<td>13.12</td>
+<td>4.79</td>
+<td>67.07</td>
+<td>36.37</td>
+<td>121.14</td>
+<td>54.60</td>
+</tr>
+<tr>
+<td>2 401</td>
+<td>74.76</td>
+<td>19.21</td>
+<td>42.88</td>
+<td>9.88</td>
+<td>191.88</td>
+<td>75.45</td>
+<td>343.49</td>
+<td>98.17</td>
+</tr>
+<tr>
+<td>4 801</td>
+<td>261.55</td>
+<td>39.08</td>
+<td>150.48</td>
+<td>19.91</td>
+<td>—</td>
+<td>151.79</td>
+<td>—</td>
+<td>216.33</td>
+</tr>
+</tbody>
+</table></div>
 <p>Every column now grows by a factor of 1.8 to 2.2 per doubling. The time per sweep task stays at
 2.6–2.7 μs from 301 to 4 801 factors. At 4 801 factors the sweep is 6.7 times faster and the free
 energy 7.6 times; at 2 401 factors the gradient is 2.5 times faster and <code>parameter_step</code> 3.5 times.
@@ -1290,7 +1186,7 @@ number of its committed tasks.</li>
 <p><strong>What it does not do.</strong></p>
 <ul>
 <li>The coupled gradient drivers (<code>gradient_couplings.jl</code>: <code>_setsubtree</code> per task, <code>ps[name]</code> and
-<code>_key_node</code> per key) and the graph adjoint still read by name. Done in I17 (<a href="../../lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>,
+<code>_key_node</code> per key) and the graph adjoint still read by name. Done in I17 (<a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>,
 “Reverse mode by message versions”).</li>
 <li>The cold paths (<code>cluster</code>, <code>cluster_batch</code>, <code>sampling</code>, <code>em</code>, Lenticulum’s <code>switching.jl</code>)
 still read by name too.</li>
@@ -1304,7 +1200,7 @@ fields. On the old code at 4 000 variables the run took two hours, almost all of
 so the test sizes are 500 and 2 000.</li>
 <li>A Lenticulum test calls <code>_row_items</code> with its old signature, which is kept as a method.</li>
 </ul>
-<p><strong>Review (Mistral, with Julia, in its worktree; <a href="../../Project/Problems/LP-025-Findings-of-the-review-of-I5" class="internal alias" data-slug="Project/Problems/LP-025-Findings-of-the-review-of-I5">LP-025 Findings of the review of I5</a>).</strong> Its
+<p><strong>Review (Mistral, with Julia, in its worktree; <a href="/Lenticulum.jl/preview/Project/Problems/LP-025-Findings-of-the-review-of-I5" class="internal alias" data-slug="Project/Problems/LP-025-Findings-of-the-review-of-I5">LP-025 Findings of the review of I5</a>).</strong> Its
 checks of the semantics, of plates with state and of AD all passed when run again. It found one
 defect: <code>parameter_step</code> refused an optimiser state given as a <code>Dict</code>, which the old code accepted.
 That is fixed, with a test. Its suspicion of a per-key scan of the energy rows was not reproduced.</p>
@@ -1336,7 +1232,7 @@ messages back to their edges and returns one cotangent of the store, so the grad
 messages of a store built inside AD is kept (scratch check against ForwardDiff, scaled messages of a
 4-step chain). Only the messages go through the rule (<code>_local_messages</code>); the pins are read by plain
 code (<code>_local_pins</code>), since Zygote keeps a <code>Dict</code>’s cotangent in its own context, out of an <code>rrule</code>’s
-reach: a pin set inside AD lost its gradient when the rule read them (<a href="../../Project/Problems/LP-073-Findings-of-the-review-of-I16" class="internal alias" data-slug="Project/Problems/LP-073-Findings-of-the-review-of-I16">LP-073 Findings of the review of I16</a>).</li>
+reach: a pin set inside AD lost its gradient when the rule read them (<a href="/Lenticulum.jl/preview/Project/Problems/LP-073-Findings-of-the-review-of-I16" class="internal alias" data-slug="Project/Problems/LP-073-Findings-of-the-review-of-I16">LP-073 Findings of the review of I16</a>).</li>
 <li><code>scalar_free_energy</code> adds the factor terms and the variable terms with <code>_sum_onto(total, map(...))</code>,
 from the left as the loops did (a pairwise <code>sum</code> changed Float32 values, LP-073), with a rule that
 hands every term the sum’s cotangent: a loop that indexes the vector of terms gave a cotangent as long
@@ -1348,78 +1244,78 @@ reverted.</p>
 the chain of <code>state_scaling.jl</code>; best of 3; the first call is the compilation of the pullback for a
 new type of <code>ps</code>, one field per factor). Before and after, the same script on the same machine, the
 final code after the review’s fixes (<code>~/.cache/lenticulum/i16/bench-{old,final}.log</code>):</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>factors</th><th>F before (ms)</th><th>F (ms)</th><th>gradient before (ms)</th><th>gradient (ms)</th><th>allocated before (MB)</th><th>allocated (MB)</th><th>first call before (s)</th><th>first call (s)</th></tr></thead><tbody><tr><td>61</td><td>0.37</td><td>0.36</td><td>34.1</td><td>17.9</td><td>15.3</td><td>8.4</td><td>36.2</td><td>25.8</td></tr><tr><td>121</td><td>0.63</td><td>0.63</td><td>87.2</td><td>35.1</td><td>40.8</td><td>17.2</td><td>23.0</td><td>2.5</td></tr><tr><td>241</td><td>1.27</td><td>1.18</td><td>252.9</td><td>68.3</td><td>124.3</td><td>36.6</td><td>75.7</td><td>7.2</td></tr><tr><td>481</td><td>2.33</td><td>2.22</td><td>851.0</td><td>135.4</td><td>417.8</td><td>82.2</td><td>388.6</td><td>25.1</td></tr><tr><td>961</td><td>4.63</td><td>4.26</td><td>3110.6</td><td>286.4</td><td>1561.6</td><td>202.1</td><td>2725.0</td><td>66.2</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factors</th>
+<th>F before (ms)</th>
+<th>F (ms)</th>
+<th>gradient before (ms)</th>
+<th>gradient (ms)</th>
+<th>allocated before (MB)</th>
+<th>allocated (MB)</th>
+<th>first call before (s)</th>
+<th>first call (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61</td>
+<td>0.37</td>
+<td>0.36</td>
+<td>34.1</td>
+<td>17.9</td>
+<td>15.3</td>
+<td>8.4</td>
+<td>36.2</td>
+<td>25.8</td>
+</tr>
+<tr>
+<td>121</td>
+<td>0.63</td>
+<td>0.63</td>
+<td>87.2</td>
+<td>35.1</td>
+<td>40.8</td>
+<td>17.2</td>
+<td>23.0</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>241</td>
+<td>1.27</td>
+<td>1.18</td>
+<td>252.9</td>
+<td>68.3</td>
+<td>124.3</td>
+<td>36.6</td>
+<td>75.7</td>
+<td>7.2</td>
+</tr>
+<tr>
+<td>481</td>
+<td>2.33</td>
+<td>2.22</td>
+<td>851.0</td>
+<td>135.4</td>
+<td>417.8</td>
+<td>82.2</td>
+<td>388.6</td>
+<td>25.1</td>
+</tr>
+<tr>
+<td>961</td>
+<td>4.63</td>
+<td>4.26</td>
+<td>3110.6</td>
+<td>286.4</td>
+<td>1561.6</td>
+<td>202.1</td>
+<td>2725.0</td>
+<td>66.2</td>
+</tr>
+</tbody>
+</table></div>
 <p>The gradient’s time now grows 1.9–2.1× per doubling, against 2.6–3.7× before; at 961 factors it is 10.9
 times faster, and its compilation 41 times. The free energy without AD is not slower: 3.72 against 3.66 ms at 961 factors and 19.1
 against 19.1 ms at 4 801 (a scratch script, best of 20, <code>../Lenticulum.jl-Review-2026-11-20/i16/ftime.jl</code>).
@@ -1448,9 +1344,9 @@ already in the forward pass (LP-073, finding 4: 11.2 → 40.7 MB backward for a 
 <li>The store with plate block rows (<code>_factor_terms_rows</code>) still reads <code>ps</code> per node for the nodes outside
 its rows, through a buffer; its rows go through the <code>rrule</code> of <code>_row_scalar_energy</code>. Not measured.</li>
 <li>The compilation of the pullback still grows with the number of keys (66 s at 961 factors): every new
-type of <code>ps</code> compiles anew (<a href="../../Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>, I1).</li>
+type of <code>ps</code> compiles anew (<a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>, I1).</li>
 <li>The coupled gradient drivers and the graph adjoint (I17) still read by name; done in I17
-(<a href="../../lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>, “Reverse mode by message versions”). <code>factor_free_energies</code>
+(<a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/gradient_couplings" class="internal" data-slug="lib/MyceliumLearning.jl/gradient_couplings">gradient_couplings</a>, “Reverse mode by message versions”). <code>factor_free_energies</code>
 shares <code>_factor_terms</code> and so its factor reads; its graded result was not measured under Zygote.</li>
 <li>Found in I17: the <code>rrule</code> of <code>_subtrees</code> read <code>getfield(ps, i)</code> in code specialised on the type of <code>ps</code>,
 O(keys) per read, so its forward pass was O(nodes × keys) (10.7 MB at 241 keys and 722 nodes). It
@@ -1540,7 +1436,7 @@ round differently. The residual schedule chooses its next task on the primal res
 tangents do not change the order of the updates (LP-053). <code>AndersonSchedule</code> fits its coefficients
 to the primal residuals and mixes the dual messages. In “I23” its means’ Jacobian matches the dense
 solve, and it takes one fewer sweep under the relative criterion and the same number under the
-absolute and marginal criteria. Around flooding the counts can differ by hundreds of sweeps (<a href="../../lib/Mycelium.jl/anderson" class="internal" data-slug="lib/Mycelium.jl/anderson">anderson</a>, “ForwardDiff”). The derivative comes from the iterates at the stopping sweep.
+absolute and marginal criteria. Around flooding the counts can differ by hundreds of sweeps (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/anderson" class="internal" data-slug="lib/Mycelium.jl/anderson">anderson</a>, “ForwardDiff”). The derivative comes from the iterates at the stopping sweep.
 At convergence it can approximate the implicit derivative of the fixed point. Not tested:
 device blocks under the relative path (the block methods use reductions and
 no scalar indexing, but were not run on JLArrays).</p>
@@ -1596,7 +1492,7 @@ scan is kept as <code>_residual_sweep_scan!</code>, the reference of <code>test/
 random loopy graphs × damping 0 and 0.3 × <code>maxtasks</code> all and 3, eight sweeps each, with mean-field,
 expectation-propagation, nonlinear, cavity-reading and stateful tied nodes; record, store and state
 compared with <code>==</code>. Each dependency rule was removed in turn and the test failed each time
-(5 to 79 of its comparisons). The review (Codex, <a href="../../Project/Problems/LP-072-Findings-of-the-review-of-I4" class="internal alias" data-slug="Project/Problems/LP-072-Findings-of-the-review-of-I4">LP-072 Findings of the review of I4</a>) found three
+(5 to 79 of its comparisons). The review (Codex, <a href="/Lenticulum.jl/preview/Project/Problems/LP-072-Findings-of-the-review-of-I4" class="internal alias" data-slug="Project/Problems/LP-072-Findings-of-the-review-of-I4">LP-072 Findings of the review of I4</a>) found three
 differences, now fixed with regression tests in the same file, and one accepted: on a graph that throws
 (contradictory hard clamps) both throw, at different commits, since an exact message builds its cavity
 without reading it and the queue does not probe it again.</p>
@@ -1610,101 +1506,101 @@ messages (none found).</p>
 <p><strong>I4 baseline</strong> (<code>bench/residual_queue.jl</code>, Gaussian <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> grids of <code>bp_grid.jl</code>, one machine (8 cores),
 Julia on one thread, 2026-11-20, after the review’s fixes). One sweep from an empty store, the scan against the queue, the commits checked
 equal:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>grid</th><th>tasks <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span></th><th>scan</th><th>queue</th><th>faster</th><th>evaluations, scan (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>)</th><th>queue</th></tr></thead><tbody><tr><td>3 × 3</td><td>66</td><td>0.0081 s</td><td>0.0004 s</td><td>19×</td><td>4 356</td><td>180</td></tr><tr><td>6 × 6</td><td>312</td><td>0.197 s</td><td>0.0022 s</td><td>89×</td><td>97 344</td><td>966</td></tr><tr><td>10 × 10</td><td>920</td><td>1.74 s</td><td>0.0067 s</td><td>261×</td><td>846 400</td><td>2 966</td></tr><tr><td>32 × 32</td><td>9 984</td><td>not run</td><td>0.078 s</td><td></td><td></td><td>33 414</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>grid</th>
+<th>tasks <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span></th>
+<th>scan</th>
+<th>queue</th>
+<th>faster</th>
+<th>evaluations, scan (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>)</th>
+<th>queue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 × 3</td>
+<td>66</td>
+<td>0.0081 s</td>
+<td>0.0004 s</td>
+<td>19×</td>
+<td>4 356</td>
+<td>180</td>
+</tr>
+<tr>
+<td>6 × 6</td>
+<td>312</td>
+<td>0.197 s</td>
+<td>0.0022 s</td>
+<td>89×</td>
+<td>97 344</td>
+<td>966</td>
+</tr>
+<tr>
+<td>10 × 10</td>
+<td>920</td>
+<td>1.74 s</td>
+<td>0.0067 s</td>
+<td>261×</td>
+<td>846 400</td>
+<td>2 966</td>
+</tr>
+<tr>
+<td>32 × 32</td>
+<td>9 984</td>
+<td>not run</td>
+<td>0.078 s</td>
+<td></td>
+<td></td>
+<td>33 414</td>
+</tr>
+</tbody>
+</table></div>
 <p>The I4 tables count the queue’s probes, with about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3.3</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> per sweep: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> for the initial scan and about
 2.3 per commit. To a message residual of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span>, against flooding:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>grid</th><th>prior variance</th><th>flooding: sweeps, evaluations, time</th><th>residual: sweeps, evaluations, time</th></tr></thead><tbody><tr><td>4 × 4</td><td>1</td><td>87, 11 136, 0.029 s</td><td>30, 8 803, 0.048 s</td></tr><tr><td>4 × 4</td><td>100</td><td>4 289, 548 992, 1.50 s</td><td>862, 251 463, 0.95 s</td></tr><tr><td>8 × 8</td><td>100</td><td>6 305, 3 631 680, 10.5 s</td><td>1 500, 2 034 646, 8.1 s</td></tr><tr><td>16 × 16</td><td>1</td><td>113, 274 816, 0.85 s</td><td>37, 216 156, 0.87 s</td></tr><tr><td>16 × 16</td><td>100</td><td>7 063, 17 177 216, 52.2 s</td><td>1 583, 9 165 915, 37.7 s</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>grid</th>
+<th>prior variance</th>
+<th>flooding: sweeps, evaluations, time</th>
+<th>residual: sweeps, evaluations, time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 × 4</td>
+<td>1</td>
+<td>87, 11 136, 0.029 s</td>
+<td>30, 8 803, 0.048 s</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td>100</td>
+<td>4 289, 548 992, 1.50 s</td>
+<td>862, 251 463, 0.95 s</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td>100</td>
+<td>6 305, 3 631 680, 10.5 s</td>
+<td>1 500, 2 034 646, 8.1 s</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td>1</td>
+<td>113, 274 816, 0.85 s</td>
+<td>37, 216 156, 0.87 s</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td>100</td>
+<td>7 063, 17 177 216, 52.2 s</td>
+<td>1 583, 9 165 915, 37.7 s</td>
+</tr>
+</tbody>
+</table></div>
 <p>The residual schedule now needs 0.46–0.89 of flooding’s evaluations and 0.64–1.66 of its time (the heap
 and the probes’ bookkeeping; the 1.66 is the 4 × 4 grid’s 0.05 s run, 1.07 in the run before the
 review’s fixes, so timing noise at that size; the large runs 0.72–0.77); before, the same commits cost <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> times flooding’s evaluations per sweep
@@ -1746,101 +1642,101 @@ an independently swept store over the cached store. Separate cases exercise rela
 damping, a different graph, a newly copied store, the partial-sweep stopping criterion and a
 factor with an RNG.</p>
 <p><strong>Measured</strong> with Julia 1.13.1 and one BLAS thread while package suites ran.</p>
-<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="bash" data-theme="github-light github-dark"><code data-language="bash" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">OPENBLAS_NUM_THREADS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">1</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> auto</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> bench/residual_queue.jl</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="bash" data-theme="github-light github-dark"><code data-language="bash" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">OPENBLAS_NUM_THREADS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">1</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> auto</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> bench/residual_queue.jl</span></span></code></pre></figure>
 <p>One sweep from an empty store, best of three. The probes and total evaluations per grid
 are identical with reuse on and off. <code>julia --project=bench bench/residual_queue.jl</code> prints all grid sizes and the second sweep on the same store.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>Grid</th><th style="text-align:right;">Reuse off</th><th style="text-align:right;">Reuse on</th><th style="text-align:right;">Probes / total evaluations</th></tr></thead><tbody><tr><td>3 × 3</td><td style="text-align:right;">0.000464 s</td><td style="text-align:right;">0.000465 s</td><td style="text-align:right;">180 / 246</td></tr><tr><td>6 × 6</td><td style="text-align:right;">0.004945 s</td><td style="text-align:right;">0.002382 s</td><td style="text-align:right;">966 / 1,278</td></tr><tr><td>10 × 10</td><td style="text-align:right;">0.012801 s</td><td style="text-align:right;">0.014005 s</td><td style="text-align:right;">2,966 / 3,886</td></tr><tr><td>32 × 32</td><td style="text-align:right;">0.084616 s</td><td style="text-align:right;">0.086149 s</td><td style="text-align:right;">33,414 / 43,398</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>Grid</th>
+<th style="text-align:right">Reuse off</th>
+<th style="text-align:right">Reuse on</th>
+<th style="text-align:right">Probes / total evaluations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 × 3</td>
+<td style="text-align:right">0.000464 s</td>
+<td style="text-align:right">0.000465 s</td>
+<td style="text-align:right">180 / 246</td>
+</tr>
+<tr>
+<td>6 × 6</td>
+<td style="text-align:right">0.004945 s</td>
+<td style="text-align:right">0.002382 s</td>
+<td style="text-align:right">966 / 1,278</td>
+</tr>
+<tr>
+<td>10 × 10</td>
+<td style="text-align:right">0.012801 s</td>
+<td style="text-align:right">0.014005 s</td>
+<td style="text-align:right">2,966 / 3,886</td>
+</tr>
+<tr>
+<td>32 × 32</td>
+<td style="text-align:right">0.084616 s</td>
+<td style="text-align:right">0.086149 s</td>
+<td style="text-align:right">33,414 / 43,398</td>
+</tr>
+</tbody>
+</table></div>
 <p>To a message residual of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span>. Total evaluations include the commits.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-container"><table><thead><tr><th>Grid</th><th style="text-align:right;">Prior variance</th><th style="text-align:right;">Sweeps</th><th style="text-align:right;">Reuse off, probes / total, seconds</th><th style="text-align:right;">Reuse on, probes / total, seconds</th></tr></thead><tbody><tr><td>4 × 4</td><td style="text-align:right;">1</td><td style="text-align:right;">30</td><td style="text-align:right;">8,803 / 12,643, 0.036 s</td><td style="text-align:right;">5,155 / 8,995, 0.028 s</td></tr><tr><td>4 × 4</td><td style="text-align:right;">100</td><td style="text-align:right;">862</td><td style="text-align:right;">251,463 / 361,799, 1.114 s</td><td style="text-align:right;">143,261 / 253,597, 0.971 s</td></tr><tr><td>8 × 8</td><td style="text-align:right;">1</td><td style="text-align:right;">40</td><td style="text-align:right;">54,611 / 77,651, 0.232 s</td><td style="text-align:right;">32,244 / 55,284, 0.225 s</td></tr><tr><td>8 × 8</td><td style="text-align:right;">100</td><td style="text-align:right;">1,500</td><td style="text-align:right;">2,034,646 / 2,898,646, 9.642 s</td><td style="text-align:right;">1,174,811 / 2,038,811, 6.353 s</td></tr><tr><td>16 × 16</td><td style="text-align:right;">1</td><td style="text-align:right;">37</td><td style="text-align:right;">216,156 / 306,140, 1.262 s</td><td style="text-align:right;">128,695 / 218,679, 0.848 s</td></tr><tr><td>16 × 16</td><td style="text-align:right;">100</td><td style="text-align:right;">1,583</td><td style="text-align:right;">9,165,915 / 13,015,771, 49.315 s</td><td style="text-align:right;">5,322,298 / 9,172,154, 38.273 s</td></tr></tbody></table></div>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>Grid</th>
+<th style="text-align:right">Prior variance</th>
+<th style="text-align:right">Sweeps</th>
+<th style="text-align:right">Reuse off, probes / total, seconds</th>
+<th style="text-align:right">Reuse on, probes / total, seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">8,803 / 12,643, 0.036 s</td>
+<td style="text-align:right">5,155 / 8,995, 0.028 s</td>
+</tr>
+<tr>
+<td>4 × 4</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">862</td>
+<td style="text-align:right">251,463 / 361,799, 1.114 s</td>
+<td style="text-align:right">143,261 / 253,597, 0.971 s</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">54,611 / 77,651, 0.232 s</td>
+<td style="text-align:right">32,244 / 55,284, 0.225 s</td>
+</tr>
+<tr>
+<td>8 × 8</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">1,500</td>
+<td style="text-align:right">2,034,646 / 2,898,646, 9.642 s</td>
+<td style="text-align:right">1,174,811 / 2,038,811, 6.353 s</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">216,156 / 306,140, 1.262 s</td>
+<td style="text-align:right">128,695 / 218,679, 0.848 s</td>
+</tr>
+<tr>
+<td>16 × 16</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">1,583</td>
+<td style="text-align:right">9,165,915 / 13,015,771, 49.315 s</td>
+<td style="text-align:right">5,322,298 / 9,172,154, 38.273 s</td>
+</tr>
+</tbody>
+</table></div>
 <p>Reuse saves 40.5%–43.0% of probes and 28.6%–29.9%
 of total evaluations to convergence. The benchmark checks the same commit sequence and
 sweep count in both modes.</p>
@@ -1855,7 +1751,7 @@ a re-export would refuse that definition; callers write <code>using CommonSolve:
 <code>step!(store, g, task, ps, st)</code> is a method of the same <code>step!</code>. <code>InferenceProblem(g, ps, st)</code> is
 the problem, a schedule the algorithm. <code>init(problem, sched; maxsweeps, tol, rtol, damping, record, criterion)</code> builds an <code>InferenceCache</code>: a fresh <code>MessageStore(g)</code>, the schedule, the
 keywords (defaults copied verbatim from <code>propagate!</code>’s signature) and the current <code>ps</code>/<code>st</code>.
-<code>solve!(cache)</code> is exactly <code>propagate!(cache.store, cache.g, cache.sched, cache.ps, cache.st; &lt;keywords>)</code>, so <code>solve!(init(...))</code> and <code>marginals(cache)</code> reproduce <code>infer!</code> bitwise by
+<code>solve!(cache)</code> is exactly <code>propagate!(cache.store, cache.g, cache.sched, cache.ps, cache.st; &#x3C;keywords>)</code>, so <code>solve!(init(...))</code> and <code>marginals(cache)</code> reproduce <code>infer!</code> bitwise by
 construction; <code>infer!</code> and <code>solve(InferenceProblem(...), sched)</code> return the same
 <code>(marginals, report, st, store)</code>. <code>reinit!(cache; ps, st, reset = true)</code> clears the messages
 (<code>reset!</code>, pins kept) or keeps them as a warm start (<code>reset = false</code>), and is the only way to
@@ -1875,21 +1771,6 @@ adding a missing key failed under Zygote. The scalar path now writes functionall
 indexed tree, sharing its position map when a write changes an existing key. The sweep still
 uses its in-place buffer. <code>LP-113 ML-H8</code> exercises both missing and existing state entries.</p>
 <p>Resetting an inference cache discards the residual schedule’s saved sweep for that store.</p>
-<p>Residual reuse snapshots the belief, iteration and row-block buffers directly. Comparing an installed row uses its existing block message identity.</p></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
-                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
-                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
-                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
-                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
-                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
-                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
-                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
-                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
-                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
-                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-262" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#step-is-where-the-identity-lives" data-for="step-is-where-the-identity-lives">step! is where the identity lives</a></li><li class="depth-0"><a href="#mean-field-nodes-2026-11-01" data-for="mean-field-nodes-2026-11-01">Mean-field nodes (2026-11-01)</a></li><li class="depth-0"><a href="#sweep-executors-have-different-semantics" data-for="sweep-executors-have-different-semantics">sweep! executors have different semantics</a></li><li class="depth-0"><a href="#threaded-flooding-q10a" data-for="threaded-flooding-q10a">Threaded flooding (Q10a)</a></li><li class="depth-1"><a href="#gaussian-grid-benchmark" data-for="gaussian-grid-benchmark">Gaussian grid benchmark</a></li><li class="depth-1"><a href="#why-it-stops-near-2-small-lapack-calls-serialise" data-for="why-it-stops-near-2-small-lapack-calls-serialise">Why it stops near 2×: small LAPACK calls serialise</a></li><li class="depth-1"><a href="#after-q28-2026-12-21-plain-julia-small-cholesky" data-for="after-q28-2026-12-21-plain-julia-small-cholesky">After Q28 (2026-12-21): plain-Julia small Cholesky</a></li><li class="depth-0"><a href="#implementation-difficulties" data-for="implementation-difficulties">Implementation difficulties</a></li><li class="depth-1"><a href="#1-_inputs-is-od_f-per-channel-so-step-is-od_f2" data-for="1-_inputs-is-od_f-per-channel-so-step-is-od_f2">1. _inputs is O(d_f) per channel, so step! is O(d_f^2)</a></li><li class="depth-1"><a href="#2-psst-threading-is-by-name-and-is-not-validated" data-for="2-psst-threading-is-by-name-and-is-not-validated">2. ps/st threading is by name and is not validated</a></li><li class="depth-1"><a href="#3-damping-is-applied-after-the-message-is-computed-and-only-to-to_variable" data-for="3-damping-is-applied-after-the-message-is-computed-and-only-to-to_variable">3. Damping is applied after the message is computed, and only to :to_variable</a></li><li class="depth-1"><a href="#4-propagate-special-cases-treeschedule-by-type" data-for="4-propagate-special-cases-treeschedule-by-type">4. propagate! special-cases TreeSchedule by type</a></li><li class="depth-1"><a href="#5-infer-returns-four-things" data-for="5-infer-returns-four-things">5. infer! returns four things</a></li><li class="depth-1"><a href="#6-cotangents-are-not-here-deliberately" data-for="6-cotangents-are-not-here-deliberately">6. Cotangents are not here, deliberately</a></li><li class="depth-0"><a href="#lp-011-implementation-2026-10-27" data-for="lp-011-implementation-2026-10-27">LP-011 implementation (2026-10-27)</a></li><li class="depth-0"><a href="#batch-c-recording-and-replay-2026-10-28" data-for="batch-c-recording-and-replay-2026-10-28">Batch C recording and replay (2026-10-28)</a></li><li class="depth-0"><a href="#parameter-keys-and-batched-messages-2026-11-02" data-for="parameter-keys-and-batched-messages-2026-11-02">Parameter keys and batched messages (2026-11-02)</a></li><li class="depth-0"><a href="#convergence-on-marginals-2026-11-03" data-for="convergence-on-marginals-2026-11-03">Convergence on marginals (2026-11-03)</a></li><li class="depth-0"><a href="#factor_messages-on-blocks-2026-11-03" data-for="factor_messages-on-blocks-2026-11-03">factor_messages on blocks (2026-11-03)</a></li><li class="depth-0"><a href="#expectation-propagation-and-mixture-reduction-2026-11-03" data-for="expectation-propagation-and-mixture-reduction-2026-11-03">Expectation propagation and mixture reduction (2026-11-03)</a></li><li class="depth-0"><a href="#skipped-updates-under-flooding-and-residual-schedules-2026-11-04-lp-023" data-for="skipped-updates-under-flooding-and-residual-schedules-2026-11-04-lp-023">Skipped updates under flooding and residual schedules (2026-11-04, LP-023)</a></li><li class="depth-0"><a href="#compilation-per-structure-2026-11-04" data-for="compilation-per-structure-2026-11-04">Compilation per structure (2026-11-04)</a></li><li class="depth-0"><a href="#the-state-tree-2026-11-11" data-for="the-state-tree-2026-11-11">The state tree (2026-11-11)</a></li><li class="depth-0"><a href="#where-a-sweep-spends-its-time-after-i5-2026-11-12" data-for="where-a-sweep-spends-its-time-after-i5-2026-11-12">Where a sweep spends its time after I5 (2026-11-12)</a></li><li class="depth-1"><a href="#after-i18-2026-11-12" data-for="after-i18-2026-11-12">After I18 (2026-11-12)</a></li><li class="depth-1"><a href="#after-the-plans-2026-11-12-the-rest-of-i18" data-for="after-the-plans-2026-11-12-the-rest-of-i18">After the plans (2026-11-12, the rest of I18)</a></li><li class="depth-0"><a href="#the-trees-by-position-2026-11-12-i5" data-for="the-trees-by-position-2026-11-12-i5">The trees by position (2026-11-12, I5)</a></li><li class="depth-0"><a href="#the-backward-pass-by-key-i16-2026-11-20" data-for="the-backward-pass-by-key-i16-2026-11-20">The backward pass by key (I16, 2026-11-20)</a></li><li class="depth-0"><a href="#exactness-checked-at-run-time-p13-2026-11-16" data-for="exactness-checked-at-run-time-p13-2026-11-16">Exactness checked at run time (P13, 2026-11-16)</a></li><li class="depth-0"><a href="#a-relative-convergence-criterion-p9-2026-11-17" data-for="a-relative-convergence-criterion-p9-2026-11-17">A relative convergence criterion (P9, 2026-11-17)</a></li><li class="depth-0"><a href="#the-tree-shortcut-and-cavity-reading-messages-gh-15-2026-11-17" data-for="the-tree-shortcut-and-cavity-reading-messages-gh-15-2026-11-17">The tree shortcut and cavity-reading messages (GH-15, 2026-11-17)</a></li><li class="depth-0"><a href="#the-residual-schedules-queue-i4-2026-11-20" data-for="the-residual-schedules-queue-i4-2026-11-20">The residual schedule’s queue (I4, 2026-11-20)</a></li><li class="depth-1"><a href="#keeping-the-heap-between-sweeps-i31-2026-11-23" data-for="keeping-the-heap-between-sweeps-i31-2026-11-23">Keeping the heap between sweeps (I31, 2026-11-23)</a></li><li class="depth-0"><a href="#the-problemcache-form-of-inference-q11c-c8" data-for="the-problemcache-form-of-inference-q11c-c8">The problem/cache form of inference (Q11c, C8)</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../Foundations/Inversions-and-Bayesian-Lenses" class="internal">Inversions and Bayesian Lenses</a></li><li><a href="../../Gaussian-Graphs/Loopy-Message-Passing" class="internal">Loopy Message Passing</a></li><li><a href="../../Gaussian-Graphs/Messages-are-Inversions" class="internal">Messages are Inversions</a></li><li><a href="../../Project/Decisions/L-ADR-0006-Separate-likelihood_message-from-invert" class="internal">L-ADR-0006 Separate likelihood_message from invert</a></li><li><a href="../../Project/Decisions/L-ADR-0009-Factor-nodes-carry-a-message-rule" class="internal">L-ADR-0009 Factor nodes carry a message rule</a></li><li><a href="../../Project/Feature-Backlog/Backlog-Done-2026-11" class="internal">Backlog Done 2026-11</a></li><li><a href="../../Project/Problems/LP-023-Findings-of-the-external-reviews-of-2026-11-04" class="internal">LP-023 Findings of the external reviews of 2026-11-04</a></li><li><a href="../../Project/Problems/LP-039-Findings-of-the-review-of-P13" class="internal">LP-039 Findings of the review of P13</a></li><li><a href="../../Project/Problems/LP-051-Findings-of-the-review-of-P9" class="internal">LP-051 Findings of the review of P9</a></li><li><a href="../../Project/Problems/LP-052-Findings-of-the-review-of-I22" class="internal">LP-052 Findings of the review of I22</a></li><li><a href="../../Project/Problems/LP-053-Findings-of-the-review-of-I23" class="internal">LP-053 Findings of the review of I23</a></li><li><a href="../../Project/Problems/LP-054-Findings-of-the-review-of-I24" class="internal">LP-054 Findings of the review of I24</a></li><li><a href="../../lib/Mycelium.jl/Mycelium" class="internal">Mycelium</a></li><li><a href="../../lib/Mycelium.jl/factors" class="internal">factors</a></li><li><a href="../../lib/Mycelium.jl/graph" class="internal">graph</a></li><li><a href="../../lib/Mycelium.jl/messages" class="internal">messages</a></li><li><a href="../../lib/Mycelium.jl/schedules" class="internal">schedules</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".obsidian-tabs .tab-button"); if (!btn) return;
-  const root = btn.closest(".obsidian-tabs"); const id = btn.dataset.tab;
-  root.querySelectorAll(":scope > .tab-nav > .tab-button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-  root.querySelectorAll(":scope > .tab-panel").forEach(p => p.classList.toggle("active", p.dataset.tab === id));
-});</script><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
-</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.textContent=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
-</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../postscript.js" type="module" data-persist="true"></script></html>
+<p>Residual reuse snapshots the belief, iteration and row-block buffers directly. Comparing an installed row uses its existing block message identity.</p></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#step-is-where-the-identity-lives">step! is where the identity lives</a></li><li><a href="#mean-field-nodes-2026-11-01">Mean-field nodes (2026-11-01)</a></li><li><a href="#sweep-executors-have-different-semantics">sweep! executors have different semantics</a></li><li><a href="#threaded-flooding-q10a">Threaded flooding (Q10a)</a></li><li style="padding-left:1rem"><a href="#gaussian-grid-benchmark">Gaussian grid benchmark</a></li><li style="padding-left:1rem"><a href="#why-it-stops-near-2-small-lapack-calls-serialise">Why it stops near 2×: small LAPACK calls serialise</a></li><li style="padding-left:1rem"><a href="#after-q28-2026-12-21-plain-julia-small-cholesky">After Q28 (2026-12-21): plain-Julia small Cholesky</a></li><li><a href="#implementation-difficulties">Implementation difficulties</a></li><li style="padding-left:1rem"><a href="#1-_inputs-is-od_f-per-channel-so-step-is-od_f2">1. _inputs is O(d_f) per channel, so step! is O(d_f^2)</a></li><li style="padding-left:1rem"><a href="#2-psst-threading-is-by-name-and-is-not-validated">2. ps/st threading is by name and is not validated</a></li><li style="padding-left:1rem"><a href="#3-damping-is-applied-after-the-message-is-computed-and-only-to-to_variable">3. Damping is applied after the message is computed, and only to :to_variable</a></li><li style="padding-left:1rem"><a href="#4-propagate-special-cases-treeschedule-by-type">4. propagate! special-cases TreeSchedule by type</a></li><li style="padding-left:1rem"><a href="#5-infer-returns-four-things">5. infer! returns four things</a></li><li style="padding-left:1rem"><a href="#6-cotangents-are-not-here-deliberately">6. Cotangents are not here, deliberately</a></li><li><a href="#lp-011-implementation-2026-10-27">LP-011 implementation (2026-10-27)</a></li><li><a href="#batch-c-recording-and-replay-2026-10-28">Batch C recording and replay (2026-10-28)</a></li><li><a href="#parameter-keys-and-batched-messages-2026-11-02">Parameter keys and batched messages (2026-11-02)</a></li><li><a href="#convergence-on-marginals-2026-11-03">Convergence on marginals (2026-11-03)</a></li><li><a href="#factor_messages-on-blocks-2026-11-03">factor_messages on blocks (2026-11-03)</a></li><li><a href="#expectation-propagation-and-mixture-reduction-2026-11-03">Expectation propagation and mixture reduction (2026-11-03)</a></li><li><a href="#skipped-updates-under-flooding-and-residual-schedules-2026-11-04-lp-023">Skipped updates under flooding and residual schedules (2026-11-04, LP-023)</a></li><li><a href="#compilation-per-structure-2026-11-04">Compilation per structure (2026-11-04)</a></li><li><a href="#the-state-tree-2026-11-11">The state tree (2026-11-11)</a></li><li><a href="#where-a-sweep-spends-its-time-after-i5-2026-11-12">Where a sweep spends its time after I5 (2026-11-12)</a></li><li style="padding-left:1rem"><a href="#after-i18-2026-11-12">After I18 (2026-11-12)</a></li><li style="padding-left:1rem"><a href="#after-the-plans-2026-11-12-the-rest-of-i18">After the plans (2026-11-12, the rest of I18)</a></li><li><a href="#the-trees-by-position-2026-11-12-i5">The trees by position (2026-11-12, I5)</a></li><li><a href="#the-backward-pass-by-key-i16-2026-11-20">The backward pass by key (I16, 2026-11-20)</a></li><li><a href="#exactness-checked-at-run-time-p13-2026-11-16">Exactness checked at run time (P13, 2026-11-16)</a></li><li><a href="#a-relative-convergence-criterion-p9-2026-11-17">A relative convergence criterion (P9, 2026-11-17)</a></li><li><a href="#the-tree-shortcut-and-cavity-reading-messages-gh-15-2026-11-17">The tree shortcut and cavity-reading messages (GH-15, 2026-11-17)</a></li><li><a href="#the-residual-schedules-queue-i4-2026-11-20">The residual schedule’s queue (I4, 2026-11-20)</a></li><li style="padding-left:1rem"><a href="#keeping-the-heap-between-sweeps-i31-2026-11-23">Keeping the heap between sweeps (I31, 2026-11-23)</a></li><li><a href="#the-problemcache-form-of-inference-q11c-c8">The problem/cache form of inference (Q11c, C8)</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Done-2026-11">Backlog Done 2026-11</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/factors">factors</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/graph">graph</a></li><li><a href="/Lenticulum.jl/preview/Foundations/Inversions-and-Bayesian-Lenses">Inversions and Bayesian Lenses</a></li><li><a href="/Lenticulum.jl/preview/Project/Decisions/L-ADR-0006-Separate-likelihood_message-from-invert">L-ADR-0006 Separate likelihood_message from invert</a></li><li><a href="/Lenticulum.jl/preview/Project/Decisions/L-ADR-0009-Factor-nodes-carry-a-message-rule">L-ADR-0009 Factor nodes carry a message rule</a></li><li><a href="/Lenticulum.jl/preview/Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-023-Findings-of-the-external-reviews-of-2026-11-04">LP-023 Findings of the external reviews of 2026-11-04</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-039-Findings-of-the-review-of-P13">LP-039 Findings of the review of P13</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-051-Findings-of-the-review-of-P9">LP-051 Findings of the review of P9</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-052-Findings-of-the-review-of-I22">LP-052 Findings of the review of I22</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-053-Findings-of-the-review-of-I23">LP-053 Findings of the review of I23</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-054-Findings-of-the-review-of-I24">LP-054 Findings of the review of I24</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/messages">messages</a></li><li><a href="/Lenticulum.jl/preview/Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/Mycelium">Mycelium</a></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/schedules">schedules</a></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
