@@ -156,9 +156,9 @@ function cluster_form(o::OverlayFactor, ps)
     normed(p) = begin
         A, C, Q, _ = p
         AY = reduce(hcat, [getfield(A, y) for y in ys])
-        CQ = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Q))
+        CQ = LenticulumCore._symmetric_cholesky(Q)
         P = LinearAlgebra.Symmetric(AY' * (CQ \ AY))
-        CP = LinearAlgebra.cholesky(P; check = false)
+        CP = LenticulumCore._symmetric_cholesky(P; check = false)
         LinearAlgebra.issuccess(CP) || throw(ArgumentError(
             "overlay: the members do not determine $(Tuple(ys)) (A_yᵀQ⁻¹A_y is singular), so the overlay cannot be normalised in it"))
         G = CP \ (AY' * (CQ \ Matrix{T}(LinearAlgebra.I, size(Q, 1), size(Q, 1))))   # P⁻¹ A_yᵀ Q⁻¹

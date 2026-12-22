@@ -47,10 +47,38 @@ _host_spectral(f, A) = _spectral(_device_leaf(A), f, A)
 _spectral(::Nothing, f, A) = f(A)
 
 _symmetric_cholesky(A; check = true) = cholesky(Symmetric(A); check)
+_symmetric_cholesky(A::Union{Matrix{T},Symmetric{T,<:Matrix{T}}}; check = true) where {T<:_SmallFloat} =
+    _small_cholesky(A; check)
 _symmetric_solve(A, b) = A \ b
+function _symmetric_solve(A::Matrix{T}, b::AbstractVecOrMat) where {T<:_SmallFloat}
+    leaf = _device_leaf(b)
+    leaf === nothing || return _symmetric_solve(_on_device(leaf, A), b)
+    LinearAlgebra.issymmetric(A) || return A \ b
+    C = _small_cholesky_sym(A; check = false)
+    return _well_conditioned_cholesky(C, A) ? C \ b : A \ b
+end
+function _symmetric_solve(A::Symmetric{T,<:Matrix{T}}, b::AbstractVecOrMat) where {T<:_SmallFloat}
+    leaf = _device_leaf(b)
+    leaf === nothing || return _symmetric_solve(_on_device(leaf, A), b)
+    C = _small_cholesky(A; check = false)
+    return _well_conditioned_cholesky(C, A) ? C \ b : A \ b
+end
 _symmetric_logdet(A) = logdet(A)
+function _symmetric_logdet(A::Matrix{T}) where {T<:_SmallFloat}
+    LinearAlgebra.issymmetric(A) || return logdet(A)
+    C = _small_cholesky_sym(A; check = false)
+    return _well_conditioned_cholesky(C, A) ? logdet(C) : logdet(A)
+end
+function _symmetric_logdet(A::Symmetric{T,<:Matrix{T}}) where {T<:_SmallFloat}
+    C = _small_cholesky(A; check = false)
+    return _well_conditioned_cholesky(C, A) ? logdet(C) : logdet(A)
+end
 _device_diag(A) = LinearAlgebra.diag(A)
 _symmetric_inv(A) = inv(Symmetric(A))
+function _symmetric_inv(A::Union{Matrix{T},Symmetric{T,<:Matrix{T}}}) where {T<:_SmallFloat}
+    C = _small_cholesky(A; check = false)
+    return _well_conditioned_cholesky(C, A) ? inv(C) : Matrix(inv(Symmetric(A)))
+end
 _triangular_inverse(C) = inv(C.L)
 _entry(A, i::Int) = A[i]
 function _only_entry(A)

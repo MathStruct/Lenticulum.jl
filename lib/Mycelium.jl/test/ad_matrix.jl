@@ -7,27 +7,13 @@ include("support/affine.jl")
 include("support/switched_normal.jl")
 
 const BROKEN = Dict{String,Tuple}(
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError
-    # ejlstr$dpotri_64_$libblastrampoline.so.5
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/P36Affine" => ("Enzyme", "Mooncake"),
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError
-    # ejlstr$dpotri_64_$libblastrampoline.so.5
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/ExposedFactor" => ("Enzyme", "Mooncake"),
+    # Q28 removed try/catch in _chol/_improper_check and dpotri on small CPU matrices, so
+    # factor_message/P36Affine, factor_message/PriorFactor, local_free_energy/RelayFactor
+    # (Enzyme + Mooncake) and factor_message/ExposedFactor (Mooncake) now pass.
+    # Q5 baseline: Enzyme EnzymeNoDerivativeError / runtime activity on ExposedFactor message.
+    "factor_message/ExposedFactor" => ("Enzyme",),
     # Q5 baseline: Zygote BoundsError. attempt to access Tuple{} at index [0]
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError
-    # ejlstr$dpotri_64_$libblastrampoline.so.5
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "local_free_energy/RelayFactor" => ("Zygote", "Enzyme", "Mooncake"),
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError
-    # ejlstr$dpotri_64_$libblastrampoline.so.5
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/PriorFactor" => ("Enzyme", "Mooncake"),
+    "local_free_energy/RelayFactor" => ("Zygote",),
     # Q5 baseline: Zygote ErrorException. Mutating arrays is not supported -- called copyto!(SubArray{Float64, 1, Vector{Float64}, Tup...
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
     "factor_message/ClusterFactor" => ("Zygote", "Enzyme"),

@@ -1,12 +1,16 @@
 module LenticulumCoreChainRulesCoreExt
-using LenticulumCore: LenticulumCore, GaussianBelief, belief_cov, belief_mean, stop_gradient
-using ChainRulesCore: ChainRulesCore, AbstractZero, HasReverseMode, NoTangent, RuleConfig, Tangent, ZeroTangent,
+using LenticulumCore: LenticulumCore, GaussianBelief, SmallCholesky, belief_cov, belief_mean, stop_gradient
+using ChainRulesCore: ChainRulesCore, AbstractZero, HasReverseMode, NoTangent, ProjectTo, RuleConfig, Tangent, ZeroTangent,
     rrule_via_ad, unthunk
+using LinearAlgebra: LinearAlgebra, Adjoint, Diagonal, PosDefException, Symmetric, Transpose, UpperTriangular, diag, issuccess, logdet, tril, triu
 ChainRulesCore.@non_differentiable LenticulumCore._trainable_indices(ps, freeze)
 ChainRulesCore.@non_differentiable LenticulumCore.offset_tree(ps)
 ChainRulesCore.@non_differentiable LenticulumCore._flatlen(ps)
 ChainRulesCore.@non_differentiable LenticulumCore._nearly_symmetric(M)
 ChainRulesCore.@non_differentiable LenticulumCore.isproper(b)
+ChainRulesCore.@non_differentiable LenticulumCore._precision_isproper(M)
+ChainRulesCore.@non_differentiable LenticulumCore._small_isposdef(A)
+ChainRulesCore.@non_differentiable LenticulumCore._well_conditioned_cholesky(C, A)
 ChainRulesCore.@non_differentiable LenticulumCore._compute_eltype(default, inputs...)
 ChainRulesCore.@non_differentiable LenticulumCore._zeros_like(x, T, dims...)
 # The decompositions of an extended Gaussian are of values: their outputs are constants of the
@@ -179,5 +183,225 @@ function ChainRulesCore.rrule(config::RuleConfig{>:HasReverseMode},
                              ::typeof(LenticulumCore.straight_through), f, s, x)
     _, back = rrule_via_ad(config, s, x)
     return f(x), dy -> (NoTangent(), NoTangent(), NoTangent(), back(dy)[2])
+end
+
+# ---------------------------------------------------------------------------
+# Reverse-mode rules for `SmallCholesky` (Q28).
+# ---------------------------------------------------------------------------
+
+# Given upper Cholesky factor U (U'U = S, S symmetric) and cotangent dU (only upper triangle
+# active), return the symmetric cotangent G = ∂ℓ/∂S = U⁻¹ Q U⁻ᵀ where Q_ij = P_ij/2 (i<j),
+# Q_ii = P_ii/2 for P = triu(dU) * U'.
+function _small_cholesky_sym_grad(U::Matrix{T}, dU) where {T<:Union{Float32,Float64}}
+    n = size(U, 1)
+    n == 0 && return zeros(T, 0, 0)
+    Uu = UpperTriangular(U)
+    P = triu(Matrix(dU)) * Uu'
+    Q = zeros(promote_type(T, eltype(P)), n, n)
+    @inbounds for j in 1:n
+        Q[j, j] = P[j, j] / 2
+        for i in 1:j-1
+            v = P[i, j] / 2
+            Q[i, j] = v
+            Q[j, i] = v
+        end
+    end
+    Y = Uu \ Q
+    G = Uu \ Y'
+    return (G + G') / 2
+end
+
+function _extract_small_chol_factors(dC)
+    dC = unthunk(dC)
+    dC isa AbstractZero && return nothing
+    b = dC isa Tangent ? ChainRulesCore.backing(dC) : dC
+    f = hasproperty(b, :factors) ? unthunk(getproperty(b, :factors)) : ZeroTangent()
+    return f isa AbstractZero ? nothing : f
+end
+
+function _upper_triangle_grad(G::AbstractMatrix)
+    n = size(G, 1)
+    M = zeros(eltype(G), n, n)
+    @inbounds for j in 1:n
+        M[j, j] = G[j, j]
+        for i in 1:j-1
+            M[i, j] = G[i, j] + G[j, i]
+        end
+    end
+    return M
+end
+
+function _lower_triangle_grad(G::AbstractMatrix)
+    n = size(G, 1)
+    M = zeros(eltype(G), n, n)
+    @inbounds for j in 1:n
+        M[j, j] = G[j, j]
+        for i in j+1:n
+            M[i, j] = G[i, j] + G[j, i]
+        end
+    end
+    return M
+end
+
+function _dense_cotangent(D)
+    D = unthunk(D)
+    D isa AbstractZero && return nothing
+    if D isa Tangent
+        b = ChainRulesCore.backing(D)
+        isempty(b) && return nothing
+        if hasproperty(b, :data)
+            return _dense_cotangent(getproperty(b, :data))
+        elseif hasproperty(b, :parent)
+            inner = _dense_cotangent(getproperty(b, :parent))
+            inner === nothing && return nothing
+            D isa Tangent{<:Adjoint} && return Matrix(inner')
+            D isa Tangent{<:Transpose} && return Matrix(transpose(inner))
+            return inner
+        end
+    end
+    return Matrix(D)
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._small_cholesky_sym), M::Matrix{T}; check::Bool = true) where {T<:Union{Float32,Float64}}
+    C = LenticulumCore._small_cholesky_sym(M; check)
+    U = getfield(C, :factors)
+    function back(dC)
+        dU = _extract_small_chol_factors(dC)
+        dU === nothing && return NoTangent(), ZeroTangent()
+        issuccess(C) || throw(PosDefException(getfield(C, :info)))
+        return NoTangent(), _small_cholesky_sym_grad(U, dU)
+    end
+    return C, back
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._small_cholesky), A::Matrix{T}; check::Bool = true) where {T<:Union{Float32,Float64}}
+    C = LenticulumCore._small_cholesky(A; check)
+    U = getfield(C, :factors)
+    function back(dC)
+        dU = _extract_small_chol_factors(dC)
+        dU === nothing && return NoTangent(), ZeroTangent()
+        issuccess(C) || throw(PosDefException(getfield(C, :info)))
+        return NoTangent(), _upper_triangle_grad(_small_cholesky_sym_grad(U, dU))
+    end
+    return C, back
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._small_cholesky), A::Symmetric{T,<:Matrix{T}}; check::Bool = true) where {T<:Union{Float32,Float64}}
+    C = LenticulumCore._small_cholesky(A; check)
+    U = getfield(C, :factors)
+    uplo = A.uplo
+    function back(dC)
+        dU = _extract_small_chol_factors(dC)
+        dU === nothing && return NoTangent(), ZeroTangent()
+        issuccess(C) || throw(PosDefException(getfield(C, :info)))
+        G = _small_cholesky_sym_grad(U, dU)
+        ddata = uplo == 'U' ? _upper_triangle_grad(G) : _lower_triangle_grad(G)
+        return NoTangent(), Tangent{typeof(A)}(; data = ddata, uplo = NoTangent())
+    end
+    return C, back
+end
+
+function ChainRulesCore.rrule(::typeof(\), C::SmallCholesky, b::AbstractVector)
+    x = C \ b
+    proj_b = ProjectTo(b)
+    function back(dx)
+        D = unthunk(dx)
+        D isa AbstractZero && return NoTangent(), ZeroTangent(), ZeroTangent()
+        w = C \ D
+        dU = -triu(UpperTriangular(getfield(C, :factors)) * (x * w' + w * x'))
+        return NoTangent(), Tangent{typeof(C)}(; factors = dU, info = NoTangent()), proj_b(w)
+    end
+    return x, back
+end
+
+function ChainRulesCore.rrule(::typeof(\), C::SmallCholesky, B::AbstractMatrix)
+    X = C \ B
+    proj_B = ProjectTo(B)
+    function back(dX)
+        D = unthunk(dX)
+        D isa AbstractZero && return NoTangent(), ZeroTangent(), ZeroTangent()
+        W = C \ D
+        dU = -triu(UpperTriangular(getfield(C, :factors)) * (X * W' + W * X'))
+        return NoTangent(), Tangent{typeof(C)}(; factors = dU, info = NoTangent()), proj_B(W)
+    end
+    return X, back
+end
+
+function ChainRulesCore.rrule(::typeof(inv), C::SmallCholesky)
+    P = inv(C)
+    function back(dP)
+        D = unthunk(dP)
+        D isa AbstractZero && return NoTangent(), ZeroTangent()
+        G = P * (D + D') * P
+        dU = -triu(UpperTriangular(getfield(C, :factors)) * G)
+        return NoTangent(), Tangent{typeof(C)}(; factors = dU, info = NoTangent())
+    end
+    return P, back
+end
+
+function ChainRulesCore.rrule(::typeof(logdet), C::SmallCholesky)
+    y = logdet(C)
+    U = getfield(C, :factors)
+    function back(dy)
+        d = unthunk(dy)
+        d isa AbstractZero && return NoTangent(), ZeroTangent()
+        dU = Matrix(Diagonal((2 * d) ./ diag(U)))
+        return NoTangent(), Tangent{typeof(C)}(; factors = dU, info = NoTangent())
+    end
+    return y, back
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._triangular_inverse), C::SmallCholesky)
+    Li = LenticulumCore._triangular_inverse(C)
+    Lm = Matrix(Li)
+    function back(dLi)
+        D = _dense_cotangent(dLi)
+        D === nothing && return NoTangent(), ZeroTangent()
+        dU = -triu(Lm * tril(D)' * Lm)
+        return NoTangent(), Tangent{typeof(C)}(; factors = dU, info = NoTangent())
+    end
+    return Li, back
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._lower_matrix), C::SmallCholesky)
+    L = LenticulumCore._lower_matrix(C)
+    function back(dL)
+        D = _dense_cotangent(dL)
+        D === nothing && return NoTangent(), ZeroTangent()
+        return NoTangent(), Tangent{typeof(C)}(; factors = triu(D'), info = NoTangent())
+    end
+    return L, back
+end
+
+function ChainRulesCore.rrule(::typeof(LenticulumCore._cholesky_pivots), C::SmallCholesky)
+    d = LenticulumCore._cholesky_pivots(C)
+    function back(dd)
+        D = unthunk(dd)
+        D isa AbstractZero && return NoTangent(), ZeroTangent()
+        return NoTangent(), Tangent{typeof(C)}(; factors = Matrix(Diagonal(D)), info = NoTangent())
+    end
+    return d, back
+end
+
+function ChainRulesCore.rrule(::typeof(Base.getproperty), C::SmallCholesky, s::Symbol)
+    y = getproperty(C, s)
+    function back(dy)
+        if s === :U
+            D = _dense_cotangent(dy)
+            D === nothing && return NoTangent(), ZeroTangent(), NoTangent()
+            return NoTangent(), Tangent{typeof(C)}(; factors = triu(D), info = NoTangent()), NoTangent()
+        elseif s === :L
+            D = _dense_cotangent(dy)
+            D === nothing && return NoTangent(), ZeroTangent(), NoTangent()
+            return NoTangent(), Tangent{typeof(C)}(; factors = triu(D'), info = NoTangent()), NoTangent()
+        elseif s === :factors
+            D = _dense_cotangent(dy)
+            D === nothing && return NoTangent(), ZeroTangent(), NoTangent()
+            return NoTangent(), Tangent{typeof(C)}(; factors = triu(D), info = NoTangent()), NoTangent()
+        else
+            return NoTangent(), ZeroTangent(), NoTangent()
+        end
+    end
+    return y, back
 end
 end

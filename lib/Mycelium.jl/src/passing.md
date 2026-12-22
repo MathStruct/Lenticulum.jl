@@ -197,6 +197,36 @@ over threads, whatever the BLAS thread count; the plain loop scales and is also 
 Q28 (the backlog) replaces the small factorisations; until then the threaded flooding sweep is worth it
 only on graphs of a few hundred tasks or more, and gains about 1.5–2×.
 
+### After Q28 (2026-12-21): plain-Julia small Cholesky
+
+With Q28 (`lib/LenticulumCore.jl/src/small_cholesky.jl`, [[small_cholesky]]), CPU `Float32`/`Float64`
+Cholesky factorisations, solves, inverses, log-determinants and triangular inverses up to $d = 24$ run
+in plain-Julia loops instead of OpenBLAS (0 LAPACK samples left on the 8-thread profile). Same machine
+(Ryzen 7 7800X3D, Julia 1.13.1, `BLAS.set_num_threads(1)`, quiet run, serial / dynamic sweeps/s and
+same-process speedup):
+
+| Grid | Variable dimension | Tasks | Sweeps per sample | 1 thread | 2 threads | 4 threads | 8 threads |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 × 2 | 1 | 20 | 320 | 47910.29 / 38797.04 (0.810×) | 43523.01 / 43331.17 (0.996×) | 49691.19 / 61402.47 (1.236×) | 39445.99 / 21506.42 (0.545×) |
+| 4 × 4 | 1 | 112 | 320 | 6149.40 / 6706.16 (1.091×) | 8091.05 / 9959.40 (1.231×) | 8384.43 / 14888.11 (1.776×) | 8253.39 / 11227.36 (1.360×) |
+| 8 × 8 | 1 | 512 | 320 | 1522.98 / 1296.53 (0.851×) | 1586.17 / 2354.49 (1.484×) | 1648.52 / 3907.06 (2.370×) | 1624.59 / 3263.73 (2.009×) |
+| 16 × 16 | 1 | 2176 | 97 | 337.89 / 285.64 (0.845×) | 353.24 / 523.15 (1.481×) | 362.09 / 900.61 (2.487×) | 357.01 / 1068.87 (2.994×) |
+| 30 × 30 | 1 | 7860 | 27 | 91.00 / 77.59 (0.853×) | 91.90 / 135.53 (1.475×) | 92.01 / 222.04 (2.413×) | 91.43 / 304.58 (3.331×) |
+| 100 × 100 | 1 | 89200 | 8 | 5.58 / 4.88 (0.875×) | 5.54 / 7.81 (1.410×) | 5.93 / 13.46 (2.270×) | 5.84 / 17.18 (2.941×) |
+| 2 × 2 | 8 | 20 | 320 | 26544.52 / 17681.68 (0.666×) | 16197.01 / 19980.51 (1.234×) | 15377.69 / 30830.21 (2.005×) | 15006.97 / 17356.73 (1.157×) |
+| 4 × 4 | 8 | 112 | 320 | 4348.76 / 3896.12 (0.896×) | 3904.51 / 6313.19 (1.617×) | 3859.58 / 9756.55 (2.528×) | 3590.08 / 7169.67 (1.997×) |
+| 8 × 8 | 8 | 512 | 320 | 886.06 / 836.49 (0.944×) | 873.49 / 1348.51 (1.544×) | 864.59 / 1836.04 (2.124×) | 755.43 / 2025.22 (2.681×) |
+| 16 × 16 | 8 | 2176 | 97 | 154.61 / 149.78 (0.969×) | 162.35 / 238.37 (1.468×) | 164.89 / 413.16 (2.506×) | 164.06 / 499.68 (3.046×) |
+| 30 × 30 | 8 | 7860 | 27 | 38.68 / 35.84 (0.927×) | 38.99 / 55.90 (1.434×) | 40.00 / 91.36 (2.284×) | 40.09 / 123.32 (3.076×) |
+
+Both single-thread and threaded rates improve across the board: serial throughput rises 20–30% on
+the larger grids, and 8-thread dynamic throughput reaches 2.94–3.33× over serial (beats 4 threads from
+16 × 16 upward, where 8 threads previously fell behind 4 threads). Compared with the pre-Q28 8-thread
+baseline on the same checkout (`~/.cache/lenticulum/q28/parallel_flooding_before_8t.log`), 8-thread
+dynamic throughput rises 118.1 → 304.6 sweeps/s (2.58×) on 30 × 30 $d = 1$, 9.30 → 17.18 sweeps/s
+(1.85×) on 100 × 100 $d = 1$, and 66.8 → 123.3 sweeps/s (1.85×) on 30 × 30 $d = 8$. What remains
+below linear 8-core scaling is garbage collection and per-message allocation.
+
 A factor whose `@warn` has no `maxlog` prints twice in a sweep that falls back to serial (once in
 the parallel probe, once in the redo); with `maxlog` it is counted once (reviewer's probe, LP-112).
 

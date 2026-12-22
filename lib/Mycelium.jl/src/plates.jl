@@ -807,13 +807,13 @@ function _ep_sites(t::MixtureBlock, cav::GaussianBlock, n)
                 S[a, b] += w * δ[a] * δ[b]
             end
         end
-        C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(S); check = false)
+        C = LenticulumCore._small_cholesky!(S; check = false)
         LinearAlgebra.issuccess(C) || return nothing
         Λp = inv(C)                                # as `ep_project`: from the factor of the moment test
         η[:, i] .= (C \ μi) .- view(cav.η, :, i)
         Λp .-= cav.Λ                               # the site, `ep_divide`
         Λs[i] = Λp
-        flags[i] = !LinearAlgebra.isposdef(LinearAlgebra.Symmetric(Λp))
+        flags[i] = !LenticulumCore._small_isposdef(Λp)
     end
     return GaussianBlock(η, Λs, flags)
 end

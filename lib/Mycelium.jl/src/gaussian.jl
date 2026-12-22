@@ -411,7 +411,7 @@ end
 # The site p / π: canonical parameters subtract. A site whose precision is not positive definite
 # (rank-deficient, or with a negative direction) is declared improper.
 _ep_posdef(Λ) = _device_leaf(Λ) === nothing ?
-    LinearAlgebra.isposdef(LinearAlgebra.Symmetric(Matrix(Λ))) :
+    LenticulumCore._small_isposdef(Matrix(Λ)) :
     LinearAlgebra.issuccess(_symmetric_cholesky(_matrix(Λ); check = false))
 
 function ep_divide(p::GaussianBelief, c::GaussianBelief)

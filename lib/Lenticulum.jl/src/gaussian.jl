@@ -476,7 +476,10 @@ function _split_moments(b::LenticulumCore.ExtendedGaussian, n, T = eltype(b.μ))
 end
 function _split_moments(b::GaussianBelief, n, T = float(promote_type(eltype(b.η), eltype(b.Λ))))
     all(iszero, b.Λ) && return _flat_part(n, float(promote_type(T, eltype(b.η), eltype(b.Λ))))
-    isproper(b) && return (belief_mean(b), belief_cov(b), nothing)
+    if isproper(b)
+        μ, Σ = LenticulumCore._mean_cov(b)
+        return (μ, Σ, nothing)
+    end
     return _improper_split(b)
 end
 

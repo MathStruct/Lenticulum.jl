@@ -97,7 +97,7 @@ function LuxCore.initialparameters(rng::AbstractRNG, f::RegimeFactor)
     Q = LenticulumCore._host_values(f.Q)
     L = zeros(eltype(Q), f.m, f.m, f.K)
     for k in 1:f.K
-        C = cholesky(Symmetric(Q[:, :, k])).L
+        C = _symmetric_cholesky(Q[:, :, k]).L
         L[:, :, k] = LinearAlgebra.tril(Matrix(C), -1) + Diagonal(log.(diag(C)))
     end
     return merge(base, (L = L,))

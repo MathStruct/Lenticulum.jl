@@ -163,6 +163,13 @@ flat_message(b, atol) = false
 flat_message(b::GaussianBelief, atol) =
     b.improper && all(x -> abs(primal(x)) <= atol, b.η) && all(x -> abs(primal(x)) <= atol, b.Λ)
 flat_message(b::MixtureBelief, atol) = all(c -> flat_message(c, atol), b.components)
+flat_message(b::AbstractVector, atol) = all(x -> flat_message(x, atol), b)
+
+flat_zero_partials(b, atol) = false
+flat_zero_partials(b::GaussianBelief, atol) =
+    all(x -> abs(partial(x)) <= atol, b.η) && all(x -> abs(partial(x)) <= atol, b.Λ)
+flat_zero_partials(b::MixtureBelief, atol) = all(c -> flat_zero_partials(c, atol), b.components)
+flat_zero_partials(b::AbstractVector, atol) = all(x -> flat_zero_partials(x, atol), b)
 
 typed_flat(b::GaussianBelief, T, d) =
     length(b.η) == d && size(b.Λ) == (d, d) && eltype(b.η) === T && eltype(b.Λ) === T &&
@@ -228,10 +235,19 @@ partial(x) = zero(Float64)
 Each partial of a Dual result against the central difference of the fixture built at
 (1 ± STEP/8) times its stored floats. Returns the mismatching leaves (empty when they agree).
 """
-function partial_mismatches(f, run, result)
+function partial_mismatches(f, run, result; is_flat = false)
     up, down = run(f.make(Scaled{1}, Scaled{1})), run(f.make(Scaled{-1}, Scaled{-1}))
     a, u, d = leaves(result), leaves(up), leaves(down)
-    length(a) == length(u) == length(d) || return [(:length, length(a), length(u))]
+    if !(length(a) == length(u) == length(d))
+        # On a declared-flat constant-likelihood case, one evaluation may coalesce redundant
+        # zero-precision mixture components where another keeps the mixture due to rounding
+        # at 1e-16 (`agrees_flat` accepts both canonical forms). Check that all three are flat
+        # and that the Dual canonical parameters (η, Λ) have zero partials.
+        if is_flat && flat_message(result, 1e-12) && flat_message(up, 1e-12) && flat_message(down, 1e-12)
+            return flat_zero_partials(result, 1e-6) ? Tuple{Int,Float64,Float64}[] : [(:flat_partials, length(a))]
+        end
+        return [(:length, length(a), length(u))]
+    end
     bad = Tuple{Int,Float64,Float64}[]
     for i in eachindex(a)
         fd = (Float64(u[i]) - Float64(d[i])) / (2 * STEP)
@@ -257,13 +273,14 @@ function check_eltype_matrix(fixtures; broken = Dict(), untyped = (), flat = (),
                         reason = get(broken, (f.name, name, label), nothing)
                         expected = (f.name, name) in untyped ? Float64 :
                                    (f.name, name) in parameter_only ? P : promote_type(P, T)
-                        compare = (f.name, name) in flat ? agrees_flat : agrees
+                        is_flat = (f.name, name) in flat
+                        compare = is_flat ? agrees_flat : agrees
                         @testset "$name $label" begin
                             if isnothing(reason)
                                 result = run(f.make(P, T))
                                 @test compare(result, ref, expected, rtol)
                                 if label === :Dual && !haskey(unchecked_partials, (f.name, name))
-                                    bad = partial_mismatches(f, run, result)
+                                    bad = partial_mismatches(f, run, result; is_flat)
                                     isempty(bad) || @info "partials differ from the central difference" f.name name bad
                                     @test isempty(bad)
                                 end

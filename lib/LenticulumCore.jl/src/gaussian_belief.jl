@@ -128,6 +128,18 @@ function _chol(M, name)
         throw(ArgumentError("$name is not positive definite: $(M)"))
     end
 end
+function _chol(M::Matrix{T}, name) where {T<:_SmallFloat}
+    _check_symmetric(M, name)
+    C = _small_cholesky_sym(M; check = false)
+    issuccess(C) || throw(ArgumentError("$name is not positive definite: $(M)"))
+    return C
+end
+function _chol(M::Symmetric{T,<:Matrix{T}}, name) where {T<:_SmallFloat}
+    _check_symmetric(M, name)
+    C = _small_cholesky(M; check = false)
+    issuccess(C) || throw(ArgumentError("$name is not positive definite: $(M)"))
+    return C
+end
 
 # The inverse of a symmetric positive definite matrix through its Cholesky factor, with `_chol`'s
 # errors. It has an rrule (`LenticulumCoreChainRulesCoreExt`): Zygote has no rule for
@@ -143,6 +155,24 @@ built with `improper = true`, otherwise whether `Λ` is positive definite. `beli
 """
 isproper(b::GaussianBelief) = !b.improper && _precision_isproper(b.Λ)
 _precision_isproper(M) = _nearly_symmetric(M) && isposdef(_symmetric_part(M))
+function _precision_isproper(M::Matrix{T}) where {T<:_SmallFloat}
+    _nearly_symmetric(M) || return false
+    n = size(M, 1)
+    n == 0 && return true
+    @inbounds if n == 1
+        return M[1, 1] > zero(T)
+    elseif n == 2
+        a11 = M[1, 1]
+        a11 > zero(T) || return false
+        a = M[1, 2]; b = M[2, 1]
+        a12 = (a < zero(T)) == (b < zero(T)) ? a + (b - a) / T(2) : (a + b) / T(2)
+        u12 = a12 / sqrt(a11)
+        return M[2, 2] - u12 * u12 > zero(T)
+    end
+    return iszero(_small_potrf_u!(_symmetrise_upper(M)))
+end
+_precision_isproper(M::Symmetric{T,<:Matrix{T}}) where {T<:_SmallFloat} =
+    _nearly_symmetric(M) && _small_isposdef(M)
 
 """
     belief_mean(b) -> Vector
@@ -250,6 +280,17 @@ function _improper_check(b::GaussianBelief, who)
              message, not a distribution — combine it with a prior first."))
     end
 end
+function _improper_check(b::GaussianBelief{<:AbstractVector,<:Matrix{T}}, who) where {T<:_SmallFloat}
+    b.improper && throw(ArgumentError(
+        "$who needs a proper belief, but this one was declared improper: a likelihood message, \
+         not a distribution. Combine it with a prior first."))
+    _check_symmetric(b.Λ, "Λ")
+    C = _small_cholesky_sym(b.Λ; check = false)
+    issuccess(C) || throw(ArgumentError(
+        "$who needs a proper belief, but Λ is singular. This belief is a likelihood \
+         message, not a distribution — combine it with a prior first."))
+    return C
+end
 
 """
     logpartition(b) -> Real
@@ -280,6 +321,14 @@ end
 function _precision_factor(M)
     _check_symmetric(M, "Λ")
     return cholesky(_symmetric_part(M))
+end
+function _precision_factor(M::Matrix{T}) where {T<:_SmallFloat}
+    _check_symmetric(M, "Λ")
+    return _small_cholesky_sym(M)
+end
+function _precision_factor(M::Symmetric{T,<:Matrix{T}}) where {T<:_SmallFloat}
+    _check_symmetric(M, "Λ")
+    return _small_cholesky(M)
 end
 
 _precision_logdet(C) = logdet(C)

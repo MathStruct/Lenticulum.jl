@@ -589,7 +589,7 @@ function _block_moments_each(b, n)
     W = Matrix{T}(undef, d, d)
     for i in 1:n
         copyto!(W, b.Λ isa AbstractMatrix ? b.Λ : b.Λ[i])
-        C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(W); check = false)
+        C = LenticulumCore._small_cholesky!(W; check = false)
         LinearAlgebra.issuccess(C) || return nothing
         M[:, i] .= C \ view(b.η, :, i)
         S[i] = inv(C)
@@ -614,7 +614,7 @@ function _linear_block_loop(At, Q, gauss, D, n)
             LinearAlgebra.mul!(R, AS[k], An', true, true)
         end
         copyto!(T, R)
-        C = LinearAlgebra.cholesky!(LinearAlgebra.Symmetric(T); check = false)
+        C = LenticulumCore._small_cholesky!(T; check = false)
         LinearAlgebra.issuccess(C) || throw(ArgumentError("Q + Σ AᵢSᵢAᵢᵀ is not positive definite: $R"))
         Rd .= view(D, :, i); LinearAlgebra.ldiv!(C, Rd)
         LinearAlgebra.mul!(view(η, :, i), At', Rd)

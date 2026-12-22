@@ -22,23 +22,15 @@ function local_energy(f, inputs, ps)
 end
 
 const BROKEN = Dict{String,Tuple}(
+    # Q28 removed try/catch in _chol/_improper_check and dpotri on small CPU matrices, so
+    # Mooncake now passes on GaussianFactor, GaussianPrior, local_free_energy/LinearConstraintFactor,
+    # and SwitchingConstraintFactor (and Enzyme passes on factor_message/GaussianPrior).
     # Q5 baseline: Enzyme IllegalTypeAnalysisException. Enzyme compilation failed due to illegal type analysis.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/GaussianFactor" => ("Enzyme", "Mooncake"),
+    "factor_message/GaussianFactor" => ("Enzyme",),
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _improper_check
-    "local_free_energy/GaussianFactor" => ("Enzyme", "Mooncake"),
-    # Q5 baseline: Enzyme EnzymeNoDerivativeError
-    # ejlstr$dpotri_64_$libblastrampoline.so.5
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/GaussianPrior" => ("Enzyme", "Mooncake"),
+    "local_free_energy/GaussianFactor" => ("Enzyme",),
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "local_free_energy/GaussianPrior" => ("Enzyme", "Mooncake"),
+    "local_free_energy/GaussianPrior" => ("Enzyme",),
     # Q5 baseline: Zygote ErrorException. Mutating arrays is not supported -- called setindex!(Matrix{Float64}, ...)
     # Q5 baseline: Enzyme IllegalTypeAnalysisException. Enzyme compilation failed due to illegal type analysis.
     # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
@@ -56,9 +48,7 @@ const BROKEN = Dict{String,Tuple}(
     # try/catch in _chol
     "factor_message/LinearConstraintFactor" => ("Enzyme", "Mooncake"),
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "local_free_energy/LinearConstraintFactor" => ("Enzyme", "Mooncake"),
+    "local_free_energy/LinearConstraintFactor" => ("Enzyme",),
     # Q5 baseline: Enzyme IllegalTypeAnalysisException. Enzyme compilation failed due to illegal type analysis.
     # Q5 baseline: Mooncake MissingForeigncallRuleError. No rrule!! available for foreigncall with primal argument types
     # with primal argument types
@@ -85,17 +75,11 @@ const BROKEN = Dict{String,Tuple}(
     # with primal argument types
     "local_free_energy/ScaleShiftFactor" => ("Enzyme", "Mooncake"),
     # Q5 baseline: Enzyme IllegalTypeAnalysisException. Enzyme compilation failed due to illegal type analysis.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "energy/SwitchingConstraintFactor" => ("Enzyme", "Mooncake"),
+    "energy/SwitchingConstraintFactor" => ("Enzyme",),
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "factor_message/SwitchingConstraintFactor" => ("Enzyme", "Mooncake"),
+    "factor_message/SwitchingConstraintFactor" => ("Enzyme",),
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
-    # Q5 baseline: Mooncake MooncakeRuleCompilationError. Mooncake failed to differentiate the following method:
-    # try/catch in _chol
-    "local_free_energy/SwitchingConstraintFactor" => ("Enzyme", "Mooncake"),
+    "local_free_energy/SwitchingConstraintFactor" => ("Enzyme",),
     # Q5 baseline: Zygote ErrorException. Mutating arrays is not supported -- called copyto!(SubArray{Float64, 1, Vector{Float64}, Tup...
     # Q5 baseline: Enzyme EnzymeRuntimeActivityError. Detected potential need for runtime activity.
     "factor_message/RegimeFactor" => ("Zygote", "Enzyme"),

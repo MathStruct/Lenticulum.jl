@@ -206,3 +206,14 @@ scalar indexing from the CPU display path while retaining the diagonal represent
 The device normaliser uses the floating-point log determinant's type for the log of
 2π, as the CPU path does. `LP-113 LC-H3` covers display, integer diagonal input and
 Float32 output.
+
+## Small CPU Cholesky without LAPACK (Q28, 2026-12-21)
+
+For CPU `Matrix{T}` and `Symmetric{T,<:Matrix{T}}` with `T <: Union{Float32,Float64}`, `_chol`,
+`_precision_factor`, `_improper_check` and `_precision_isproper` now dispatch through
+`SmallCholesky{T}` (`small_cholesky.jl`, [[small_cholesky]]): plain-Julia Cholesky factorisation,
+solves, inverses and log-determinants up to `_SMALL_CHOLESKY_MAX = 24` (delegating to LAPACK in the
+same `SmallCholesky{T}` wrapper above 24), with zero-allocation properness checks for $n \le 2$ and
+no `try`/`catch` on the float precision path. ForwardDiff duals, `BigFloat`, `Complex`, `Rational`
+and device arrays keep their existing paths. See [[small_cholesky]] for the crossover measurements,
+conditioning/symmetry guards, AD rules and tests.

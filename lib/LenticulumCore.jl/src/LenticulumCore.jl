@@ -29,7 +29,9 @@ import Adapt
 
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
-using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, dot, eigen, eigvals, I, isposdef, issuccess, logdet, norm, svd
+using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, cholesky!, dot, eigen, eigvals, I, isposdef, issuccess, logdet, norm, svd
+
+const _SmallFloat = Union{Float32,Float64}
 
 include("abstract_types.jl")
 include("channels.jl")
@@ -37,6 +39,7 @@ include("parameter_tree.jl")
 include("energy.jl")
 include("open_model.jl")
 include("device_arrays.jl")
+include("small_cholesky.jl")
 include("gaussian_belief.jl")
 include("extended_gaussian.jl")
 include("interop.jl")

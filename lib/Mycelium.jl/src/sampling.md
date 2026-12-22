@@ -187,6 +187,23 @@ parameters at run time 13.9 → 0 %, `svdvals` 20.0 → 4.4 % (what is left is t
 20.1 %, dynamic dispatch 12.2 %, `cholesky` 8.4 % (the same dispatches, a larger share of a shorter
 sweep; I37, Q23). Logs: `~/.cache/lenticulum/q27/`.
 
+**After Q28 (2026-12-21).** Small CPU Cholesky operations run in plain-Julia loops without OpenBLAS
+(`lib/LenticulumCore.jl/src/small_cholesky.jl`, [[small_cholesky]]), `_precision_isproper` allocates
+0 bytes at $d \le 2$, and `_split_moments` uses `LenticulumCore._mean_cov` on proper beliefs. Same
+machine (Ryzen 7 7800X3D, Julia 1.13.1, 1 thread, quiet run, best of 3; before Q28 at $T \le 100$
+from `~/.cache/lenticulum/q28/gibbs_before.log`, $T = 200$ from Q27 above):
+
+| T | incremental (ms) | (MiB) | full rerun (ms) | (MiB) |
+|---|---|---|---|---|
+| 25 | 0.57 → 0.46 | 0.71 → 0.57 | 13.39 → 10.77 | 18.22 → 14.87 |
+| 50 | 1.15 → 0.90 | 1.48 → 1.20 | 56.82 → 45.32 | 76.34 → 62.45 |
+| 100 | 2.24 → 1.84 | 2.94 → 2.38 | 244.97 → 205.97 | 306.20 → 249.65 |
+| 200 | 4.54 → 3.83 | 6.10 → 4.96 | 1 004 → 821.68 | 1 259 → 1 030.97 |
+
+Allocations drop 19 % at every $T$. In the incremental profile at $T = 200$ (3 049 samples):
+`cholesky` 8.4 → 0.0 %, `_split_moments` 20.1 → 10.3 % (full rerun: 19.7 → 4.1 %), dynamic dispatch
+15.5 %, garbage collection 8.3 %, `svdvals` 3.7 %. Logs: `~/.cache/lenticulum/q28/gibbs_quiet.log`.
+
 ## Tested
 
 - Incremental updates (I38): Mycelium's `test/sampling.jl` on 40 random trees of `TableFactor`s (pairs

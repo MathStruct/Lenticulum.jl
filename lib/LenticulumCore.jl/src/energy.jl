@@ -227,7 +227,8 @@ function _check_host_metric(A)
     asym <= 1e-10 * (1 + scale) || throw(ArgumentError(
         "SquaredNorm metric M must be $(E <: Real ? "symmetric" : "Hermitian"); max |M - Mᴴ| = $asym"))
     S = E <: Real ? Symmetric(Matrix(float.(A))) : Hermitian(Matrix(float.(A)))
-    if !isposdef(cholesky(S; check = false))
+    ok = S isa Symmetric{<:_SmallFloat,<:Matrix} ? _small_isposdef(S) : isposdef(cholesky(S; check = false))
+    if !ok
         evs = eigvals(S)
         minimum(evs; init = 0.0) >= -size(A, 1) * eps(eltype(evs)) * maximum(abs, evs; init = 0.0) ||
             throw(ArgumentError(

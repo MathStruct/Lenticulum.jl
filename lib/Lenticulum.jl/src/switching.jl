@@ -873,7 +873,7 @@ function switch_overlaps(g::Mycelium.FactorGraph, ps, sum::Symbol, switches)
         push!(Vs, M * directions)
         R = R .+ M * f.Q * M'
     end
-    C = cholesky(Symmetric(R))
+    C = _symmetric_cholesky(R)
     Ws = [C.L \ V for V in Vs]                            # directions whitened by R
     L = length(Ws)
     O = Matrix{eltype(R)}(I, L, L)

@@ -391,6 +391,7 @@ end
 include("parameter_ad.jl")
 include("lp019.jl")
 include("i18.jl")
+include("small_cholesky.jl")
 include("i1.jl")
 
 # review of 2026-11-09

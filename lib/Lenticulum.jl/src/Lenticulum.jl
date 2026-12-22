@@ -42,7 +42,7 @@ module Lenticulum
 
 import Adapt
 
-using LinearAlgebra: LinearAlgebra, Diagonal, I, Symmetric, cholesky, isposdef, logdet, tr, diag, isdiag, issymmetric, eigen, eigmin
+using LinearAlgebra: LinearAlgebra, Diagonal, I, Symmetric, isposdef, logdet, tr, diag, isdiag, issymmetric, eigen, eigmin
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, _compute_eltype, _at_eltype, _zeros_like
