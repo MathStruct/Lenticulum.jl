@@ -6,3 +6,4 @@ import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
 import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
+import Lenticulum.UniversalApproximation

@@ -239,6 +239,9 @@ layer, the union of the hidden units), so that the vector field is within $\beta
 $\square$
 
 **Remarks.**
+- **Proved in Lean**, with Pinkus' theorem as a hypothesis ([[Formal Verification in Lean]]). The proof there
+  uses only $\alpha^\ast \ne 0$ and $c_k > 0$: without $\alpha_k \le 1$ the constant becomes
+  $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$.
 - **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
   through its `input` function, and the embedding is the model's (`predictor.jl`). The sinusoidal
   features of the examples and tests ($(\sin 2\pi f t, \cos 2\pi f t)$ with $f \in \{1/2, 1, 2, \dots\}$, e.g.

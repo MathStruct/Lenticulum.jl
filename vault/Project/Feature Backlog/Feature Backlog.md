@@ -111,7 +111,6 @@ graph LR
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
   V2[V2 Tweedie's<br/>formula] --> V3[V3 field with<br/>expectations]
   V2 --> V16[V16 MMSE and MAP<br/>denoisers]
-  V7[V7 universal<br/>approximation] --> V8[V8 density of<br/>networks]
   V2 --> V19[V19 Gaussian<br/>inversion game]
   V10[V10 Bethe exact<br/>on trees] --> V11[V11 BP fixed<br/>points]
   V10 --> V15[V15 proved<br/>reference BP]
