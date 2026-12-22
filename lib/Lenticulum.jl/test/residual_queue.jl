@@ -220,7 +220,8 @@ end
     g, ps, st = rq_graph(Xoshiro(7); ep = false)
     s1, s2 = MessageStore(g), MessageStore(g)
     r1, r2 = MessageTask[], MessageTask[]
-    kw = (; criterion = :marginals, tol = 1e-8, maxsweeps = 500)
+    # The graph depends on Julia's `randperm`: 234 sweeps on 1.13.5, 594 on 1.12.7 (2026-12-22).
+    kw = (; criterion = :marginals, tol = 1e-8, maxsweeps = 2000)
     rep1, st1 = propagate!(s1, g, on, ps, st; kw..., record = r1)
     rep2, st2 = propagate!(s2, g, off, ps, st; kw..., record = r2)
     @test rep1.converged && rq_same(rep1, rep2)
