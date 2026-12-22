@@ -13,7 +13,7 @@ specification), *partial*, *done*. Priority: **high** (it limits something measu
 **medium**, **low**.
 
 **Ids and dependencies.** Every open row has an id: P (the three paths), I (inference), O
-(out-of-core), S (structure), L (learning), U (utility factors), G (decisions and games), F (families), T (tooling), Q (quality and engineering). The
+(out-of-core), S (structure), L (learning), U (utility factors), G (decisions and games), F (families), T (tooling), Q (quality and engineering), V (formal verification). The
 column *needs* names the rows that must be done first, because the row builds on them; a row that
 only goes better after another says so in its text, not there. Ids are stable: a row that is done
 moves to the done note with its id, and a new row takes the next free number of its section. A row with
@@ -33,6 +33,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only) |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
+| V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22) |
 
 Done rows: [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
 
@@ -108,6 +109,14 @@ graph LR
   L23[L23 multi-branch<br/>exploration] --> F9f
   L24 --> F9f
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
+  V2[V2 Tweedie's<br/>formula] --> V3[V3 field with<br/>expectations]
+  V2 --> V16[V16 MMSE and MAP<br/>denoisers]
+  V5[V5 persistence,<br/>uniform] --> V7[V7 universal<br/>approximation]
+  V6[V6 sums of<br/>shifts] --> V7
+  V7 --> V8[V8 density of<br/>networks]
+  V9[V9 statistical<br/>game in Lean] --> V17[V17 exact local<br/>gradients]
+  V10[V10 Bethe exact<br/>on trees] --> V11[V11 BP fixed<br/>points]
+  V10 --> V15[V15 proved<br/>reference BP]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4, F11 (with the D-curve added there) and L15.
