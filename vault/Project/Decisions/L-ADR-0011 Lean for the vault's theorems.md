@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-22, Claude; Daniel the same day: "Establishing lean within the repository seems like a good idea").** Related: [[Formal Verification in Lean]], [[Backlog V Formal Verification]], [[Research Questions]].
+> **Status: accepted (2026-12-22, Daniel: "Accept L-ADR-0011"; proposed the same day by Claude, after Daniel's "Establishing lean within the repository seems like a good idea").** Related: [[Formal Verification in Lean]], [[Backlog V Formal Verification]], [[Research Questions]].
 
 > Sources: original to this repository; code: `lean/`, `.github/workflows/Lean.yml`
 
@@ -22,7 +22,7 @@ catches a wrong identity, not a missing hypothesis.
 
 ## Decision
 
-Proposed: option 1, with these limits.
+Option 1, accepted by Daniel on 2026-12-22, with these limits.
 
 - Lean is optional. No Julia package, test or documentation build depends on it, and a theorem in a
   note does not need a Lean proof.
