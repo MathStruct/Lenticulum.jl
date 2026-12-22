@@ -136,19 +136,10 @@ judgements of difficulty are expectations, not measurements.</p>
 <td>with entropy 0 the loss is not a bound on the evidence</td>
 </tr>
 <tr>
-<td>V10</td>
-<td>The Bethe free energy is exact on a tree, for finite discrete variables: the junction-tree factorisation, and the free energy equal to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span></td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy" class="internal alias" data-slug="Gaussian-Graphs/Bethe-Free-Energy">Bethe Free Energy</a>, “Why it is exact on a tree”</td>
-<td>the basis of every exactness claim of path A; the discrete case needs no measure theory</td>
-</tr>
-<tr>
 <td>V11</td>
 <td>On a loopy graph, fixed points of belief propagation with positive messages are the interior stationary points of the Bethe free energy (Yedidia, Freeman &#x26; Weiss 2005), finite discrete case</td>
 <td>proposed</td>
-<td>V10</td>
+<td>—</td>
 <td>low</td>
 <td><a href="/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy" class="internal alias" data-slug="Gaussian-Graphs/Bethe-Free-Energy">Bethe Free Energy</a>, “On a loopy graph”</td>
 <td>used, by citation, for the envelope gradient</td>
@@ -200,10 +191,10 @@ judgements of difficulty are expectations, not measurements.</p>
 <td>V15</td>
 <td>An executable reference in Lean: sum-product on discrete trees over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8556em;vertical-align:-0.1667em;"></span><span class="mord mathbb">Q</span></span></span></span>, proved to give the marginals and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span>, run on random trees to write cases that Mycelium’s suite reads and compares with</td>
 <td>proposed</td>
-<td>V10</td>
+<td>—</td>
 <td>low</td>
 <td><a href="/Lenticulum.jl/Design/Formal-Verification-in-Lean" class="internal alias" data-slug="Design/Formal-Verification-in-Lean">Formal Verification in Lean</a>, “What a proof here does and does not give”</td>
-<td>the nearest thing to verifying the Julia code: an oracle that is itself proved. The suites already compare with enumeration, so its gain is to be weighed first</td>
+<td>the nearest thing to verifying the Julia code: an oracle that is itself proved. The suites already compare with enumeration, so its gain is to be weighed first. V10 (done) takes the exact marginals as given: that the messages compute them is part of this row</td>
 </tr>
 </tbody>
 </table></div></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
