@@ -430,7 +430,9 @@ end
     w, ρ = zeros(2), zeros(2)
     sol = Q43VD.ImplicitSolution(w, 0.0, 0, true, true)
     b = ForwardDiff.Dual.(ones(2), 1.0)
-    @test_throws ArgumentError "singular or nearly so" prox_pullback(Q43NearSingularProx(), sol, w, ρ, 0.1, b, (;), (;))
+    # Two checks: `@test_throws Type "message" expr` needs Julia 1.13.
+    @test_throws ArgumentError prox_pullback(Q43NearSingularProx(), sol, w, ρ, 0.1, b, (;), (;))
+    @test_throws "singular or nearly so" prox_pullback(Q43NearSingularProx(), sol, w, ρ, 0.1, b, (;), (;))
 end
 
 struct Q43SamplingRNG <: AbstractRNG
