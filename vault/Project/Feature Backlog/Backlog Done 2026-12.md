@@ -8,6 +8,8 @@
 
 ## 2026-12-22
 
+V20: regular targets in Lean (`lean/Lenticulum/RegularTargets.lean`), items 1 to 3 of §5 of [[Universal Approximation for Implicit Diffusion Learners]]: functions, finitely many distinct scalar branches, and the circle away from its branch points in both directions. With Theorem 4 (V7) this gives, assuming Pinkus' density theorem, a network whose learner has exactly one answer within $\eta$ of $f(x)$; one whose stable answers are the branches within $\eta$; and one network for both directions of the circle. Not reviewed by another family; no Julia code changed. Left open: V21.
+
 V7: universal approximation of answers in Lean (`lean/Lenticulum/UniversalApproximation.lean`), Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] for energy networks and for noise predictors, for finitely many queries at once, with Pinkus' density theorem as the hypothesis `PinkusDensity`. The queries of `implicit_infer` are an instance (`coordQuery`). The bound $\alpha_k \le 1$ of the note turned out not to be needed. Not reviewed by another family; no Julia code changed. Open: V8 (the density theorem) and the new V20 (regular targets).
 
 V5 and V6: the lemmas behind universal approximation, in Lean ([[Universal Approximation for Implicit Diffusion Learners]] §2–§3). `lean/Lenticulum/PersistenceUniform.lean`: Lemma 1 in full, with uniform constants and step 4; closeness on $Q \times Y$ is enough, so the note's neighbourhood $W$ is not needed. `lean/Lenticulum/ShiftInversion.lean`: Lemma 2, with a shorter choice of direction, and Proposition 3 for energy networks and for noise predictors. No error was found in the note's proofs. Not reviewed by another family; no Julia code changed. This leaves V7 with the network step only.

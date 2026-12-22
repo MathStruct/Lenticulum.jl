@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -34,6 +34,9 @@
 | the same, Lemma 2 | `exists_shift_inverse` | same statement; the proof takes the shift farthest from the origin as the direction $v$ | none |
 | the same, Proposition 3 | `exists_node_realisation`, `exists_energy_realisation`, `exists_field_realisation` | $C^k$ with $k \le \infty$; $E$ is $C^k$ jointly in $u$ and the level (or its time features), as Theorem 4 needs; equality on a neighbourhood of $K$ | `field_nodes` |
 | the same, Theorem 4, universal approximation of answers | `exists_energy_network_of_pinkus`, `exists_field_network_of_pinkus`; for any dense class of networks `exists_energy_network`, `exists_field_network` | **Pinkus' density theorem is the hypothesis `PinkusDensity`**; a query is a compact family of residuals on a subspace (`Query`), and the library's queries are the case `coordQuery`, whose answers are those of `IsAnswer`; the schedule needs only $\alpha^\ast \ne 0$ and positive weights $c_k$, not $\alpha_k \le 1$; the Hausdorff form is not stated | `implicit_infer`, `field_nodes` |
+| the same, §5 item 1, functions | `regular_functionEnergy`, `universal_approximation_function` | $f$ is $C^2$ on the whole space, not on $D$ only; the closeness of the derivatives $\partial_x y$ is not proved; the network statement assumes `PinkusDensity` | none |
+| the same, §5 item 2, scalar branches | `regular_branchEnergy`, `universal_approximation_branches` | the branches only have to be distinct at every $x \in D$, not ordered; no count of the maxima; the network statement assumes `PinkusDensity` | none |
+| the same, §5 item 3, the circle | `regular_circle_right`, `regular_circle_left`, `universal_approximation_circle` | any compact $D \subset (-1, 1)$, one network for both directions; the bound $\mu \sim \kappa$ is not proved; the network statement assumes `PinkusDensity` | none |
 
 ## "A statistical game whose inversion is a proximal operator"
 

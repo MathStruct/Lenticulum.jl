@@ -260,7 +260,8 @@ $\square$
 
 ## 5. Which relations are regular targets
 
-The theorem is about targets with regular answers. Which relations have one?
+The theorem is about targets with regular answers. Which relations have one? Items 1 to 3 are proved in Lean
+([[Formal Verification in Lean]] says what of them is not).
 
 1. **Functions.** For $y = f(x)$, $f \in C^2$ on a compact $D$, take $\Psi = \tfrac12\lvert y - f(x)\rvert^2$ and
    the query $x \to y$: $r = y - f(x)$, $J = I$, $\mu = 1$. With $Y$ a ball containing $f(D)$ in
@@ -271,7 +272,8 @@ The theorem is about targets with regular answers. Which relations have one?
 2. **Finitely many branches with $d_y = 1$.** For disjoint branches $f_1 < \dots < f_q$ over $D$, take
    $\Psi = \tfrac12\prod_i(y - f_i(x))^2$. The fibre derivative is a polynomial of degree $2q - 1$ with
    $2q - 1$ simple real roots: the minima $f_i$ (with $\Psi_{yy} = \prod_{j\ne i}(f_i - f_j)^2 > 0$) and one
-   maximum between each pair (Rolle). So (R1) holds, and (R2) holds for $Y = [-R, R]$ with $R$
+   maximum between each pair (Rolle; there $P' = 0$ for $P = \prod_i(y - f_i)$, and differentiating
+   $P'/P = \sum_i 1/(y - f_i)$ gives $\Psi_{yy} = PP'' = -P^2\sum_i (y - f_i)^{-2} < 0$). So (R1) holds, and (R2) holds for $Y = [-R, R]$ with $R$
    large.
 3. **The circle away from its branch points.** $\Psi = \tfrac14(x^2 + y^2 - 1)^2$, query $x \to y$,
    $D = [-1+\kappa, 1-\kappa]$. The answers $y = \pm\sqrt{1 - x^2}$ are stable with $\Psi_{yy} = 2y^2 \ge 2\kappa(2-\kappa)$,
