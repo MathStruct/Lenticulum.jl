@@ -11,7 +11,7 @@
 parameterisation and prior-density helpers. The module exports `noise_covariance`,
 `WishartPrecisionPrior` and `LogNormalVariancePrior`; the spectral AD rules load only
 when ForwardDiff or ChainRulesCore is present. Their theory and limits are recorded
-in [[noise]] and [[gaussian]]. Existing factor exports retain their meanings.
+in [[noise]] and [[lib/Lenticulum.jl/src/gaussian|gaussian]]. Existing factor exports retain their meanings.
 
 ## Exact composition (2026-10-27, LP-009)
 
