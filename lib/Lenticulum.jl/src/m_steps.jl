@@ -75,7 +75,8 @@ function MyceliumLearning.m_step(f::Union{LinearConstraintFactor,SwitchingConstr
     name = sw ? :b : :c
     K = size(C, 2)
     length(st.n) == K || throw(DimensionMismatch("m_step: $(length(st.n)) outcomes in the statistics, $K in the factor"))
-    Sxx = dropdims(sum(st.S; dims = 3); dims = 3)
+    # not `dropdims`: on Julia 1.12 it throws for a static array
+    Sxx = reshape(sum(st.S; dims = 3), size(st.S, 1), size(st.S, 2))
     Sφ = if device === nothing
         [Sxx st.m; st.m' Diagonal(st.n)]
     else
