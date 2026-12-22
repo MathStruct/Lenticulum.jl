@@ -3960,3 +3960,27 @@ references:
         given-names: "James"
     year: 2024
     url: "https://arxiv.org/abs/2403.05711"
+  - type: article
+    title: "Differentiable Game Mechanics"
+    authors:
+      - family-names: "Letcher"
+        given-names: "Alistair"
+      - family-names: "Balduzzi"
+        given-names: "David"
+      - family-names: "Racanière"
+        given-names: "Sébastien"
+      - family-names: "Martens"
+        given-names: "James"
+      - family-names: "Foerster"
+        given-names: "Jakob"
+      - family-names: "Tuyls"
+        given-names: "Karl"
+      - family-names: "Graepel"
+        given-names: "Thore"
+    year: 2019
+    journal: "Journal of Machine Learning Research"
+    volume: "20"
+    issue: "84"
+    start: "1"
+    end: "40"
+    url: "https://arxiv.org/abs/1905.04926"

@@ -31,3 +31,7 @@ with its source; then its status changes and it stays listed.
 | [[RQ-010 Composing Solver Guarantees]] | Which boundary summaries suffice to compose certified solvers? | numerical analysis, composition | open |
 | [[RQ-011 Local Gradients After Graph Edits]] | How much of a frozen host must transmit derivatives when fitting one new factor? | implicit differentiation | open |
 | [[RQ-012 Reusing Guarantees After Graph Edits]] | When do cached answers and convergence witnesses survive an edit? | incremental inference, sampling | open |
+| [[RQ-013 Potential Games Under Wiring]] | When do locally compatible incentives admit a global weighted potential? | differentiable games, composition | open |
+| [[RQ-014 From Relations to Statistical Games]] | Which relations admit compositional probabilistic lifts and inversions? | category theory, probability | open |
+| [[RQ-015 Scalarisation Under Composition]] | When does reducing a vector cost preserve decisions across composition? | statistical games, convexity | open |
+| [[RQ-016 Choosing Solvers for Owned Objectives]] | Which structural checks justify a solver and its stopping rule? | variational inequalities, games | open |

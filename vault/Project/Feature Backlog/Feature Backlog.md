@@ -42,6 +42,10 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Learners and statistical games
+
+[[Backlog G Decisions, Control and Games]] G12–G15 test potential preservation, probability assignments to relations, scalarisation and solver choice respectively. Each can start with finite examples from RQ-013 to RQ-016 before implementing the multiplayer interface proposed in [[Objectives and Owners in Statistical Games]].
+
 ## Compositional inference and optimisation
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.

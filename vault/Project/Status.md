@@ -13,6 +13,8 @@
 
 **Research proposal (2026-12-22).** [[Compositional Inference and Optimisation]] adds RQ-010 to RQ-012 and experiments I39–I44, L25–L26 and V22. L25 tests training a new factor with frozen host parameters before detaching any messages. The solver planner and experiments are proposals. No runtime change.
 
+**Research proposal (2026-12-23).** [[Which Category Does a Learner Belong To]] and [[Objectives and Owners in Statistical Games]] separate model semantics, incentives and solver assumptions. RQ-013 to RQ-016 each have a proposed experiment in [[Backlog G Decisions, Control and Games]] G12–G15. The multiplayer extension remains open.
+
 ## Branches and worktrees
 
 | checkout | branch | state |

@@ -12,12 +12,14 @@
 
 What a factor is, independent of any family: channels, polarity, energies, inversions.
 
+- [[Which Category Does a Learner Belong To]] — classify a learner by the arrows and composition laws its interface supports
 - [[Implicit Learners]] — the three model families, and why the multivariate energy is what makes them work
 - [[Factors are Parameterized Statistical Games]] — Definitions 20 and 27: the definition Lenticulum factors satisfy, and what actually gets optimised
 - [[Channels and Polarity]] — reconciling AutoBayes' X/⟦c⟧/Y with the README's $P_{in} + P_{out} + P_{latent} = \mathrm{Id}$
 - [[Inversions and Bayesian Lenses]] — Definitions 9–11: Bayes' law as a chain rule, and the inversion as a free choice
 - [[Open Models and Latent Channels]] — Definitions 1–8: a kernel with an explicit latent space, and how the DAG restriction is lifted
 - [[Energies and Entropies]] — The vault and the code use "energy" for at least seven different objects and "entropy" for five, and they are easy to confuse.
+- [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one
 - [[AutoBayes Examples as Factor Graphs]] — Appendix A, worked through
 - [[AutoBayes to Lenticulum]] — the full naming dictionary paper → Julia
