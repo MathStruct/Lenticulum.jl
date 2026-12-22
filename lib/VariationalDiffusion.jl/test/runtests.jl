@@ -2323,5 +2323,11 @@ include("thread_safety.jl")
 include("lp113.jl")
 include("lp114.jl")
 include("aqua.jl")
-include("jet.jl")
+# Not under coverage (`tools/coverage.jl`): JET then counts more dispatch than the budgets allow (18 for 3, 39
+# for 21, 2026-12-22), while the same Julia passes them without it. CI and Weekly's Julia 1.12 job run the file.
+if Base.JLOptions().code_coverage == 0
+    include("jet.jl")
+else
+    @info "jet.jl skipped: its budgets hold for uninstrumented code"
+end
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
