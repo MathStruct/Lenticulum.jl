@@ -9,7 +9,7 @@
 # With `--run`, each package's suite runs as `Pkg.test(coverage = true)` in its own process (log in
 # `<out>/<package>-test.log`); Pkg then counts only the lines of that package's own directory, so a
 # line of Mycelium reached only by Lenticulum's tests counts as not covered. A failing suite stops the
-# report for that package (its counts would be partial). Device tests count only with
+# report for that package (its counts would be partial) and its failures are printed. Device tests count only with
 # `LENTICULUM_DEVICE_TESTS=true` (Mycelium, MyceliumLearning; the CI job sets it). Without `--run`,
 # the `.cov` files already beside the sources are read. Either way they are deleted afterwards (`--keep` keeps them).
 #
@@ -29,8 +29,25 @@ function run_suite(pkg, out)
     cmd = `$(Base.julia_cmd()) -t auto --project=$pkg -e 'using Pkg; Pkg.test(coverage = true)'`
     cmd = addenv(Cmd(cmd; dir = ROOT, ignorestatus = true), "JULIA_NUM_THREADS" => "auto")
     p = open(io -> run(pipeline(cmd; stdout = io, stderr = io)), log, "w")
-    p.exitcode == 0 || println("  ", pkg, ": suite failed (exit ", p.exitcode, "), see ", log)
-    p.exitcode == 0
+    p.exitcode == 0 && return true
+    println("  ", pkg, ": suite failed (exit ", p.exitcode, "), see ", log)
+    print_failures(log)
+    return false
+end
+
+# The failures of a suite's log, so that a CI job's own log says what failed: each failed or errored
+# test with the lines after it (at most `most` of them), then the end of the log.
+function print_failures(log; most = 10, after = 12, tail = 30)
+    lines = readlines(log)
+    starts = findall(l -> occursin(r"Test Failed at|Error During Test at|^ERROR: ", l), lines)
+    for i in first(starts, most)
+        foreach(l -> println("  | ", l), lines[i:min(i + after, end)])
+        println("  |")
+    end
+    length(starts) > most && println("  | … ", length(starts) - most, " more")
+    println("  | end of the log:")
+    foreach(l -> println("  | ", l), last(lines, tail))
+    return nothing
 end
 
 source_dirs(pkg) = filter(isdir, [joinpath(ROOT, pkg, "src"), joinpath(ROOT, pkg, "ext")])
