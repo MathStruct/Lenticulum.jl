@@ -50,7 +50,7 @@ Every element of Definition 20 then has a home:
 | inversion $c'_\pi : Y \rightsquigarrow X \times \llbracket c\rrbracket$ | proximal inference, `implicit_infer` | **present**; a Dirac at $z^\star$ |
 | energy $l^c$ (pointwise) | the clamp, $\tfrac12\lVert P(z - z_0)\rVert^2 = -\log$ of a Gaussian observation of precision $\rho^2$ | **present** |
 | the prior as its own game (Remark 24) | energy $\Phi_\theta(z)$, the smoothed $-\log p_\theta$ of [[Implicit Diffusion Learners]] §3, entropy 0 | **present** for an exact score; for a learned network only $\nabla\Phi$ exists (the residual) |
-| entropy $H^c$ | $H(q)$ of the inversion | **missing**: $-\infty$ for a Dirac; needs $q = \mathcal N(\mu, \Sigma)$ |
+| entropy $H^c$ | $H(q)$ of the inversion | **missing**: $-\infty$ for a Dirac; needs $q = \mathcal N(\mu, \Sigma)$. With entropy 0 instead and a convex $\Phi$, the Dirac at the answer is the only optimal inversion (proved in Lean, [[Formal Verification in Lean]]) |
 | loss $F^c$ | $\mathcal E(z^\star) = \tfrac12\lVert P(z^\star - z_0)\rVert^2 + \Phi_\theta(z^\star)$, up to the entropy constant | **present** for an exact score and for an energy-parametrised network (`implicit_energy`, [[energy_network]]); a denoising-loss estimate otherwise |
 | parameters $\Theta$ (Definition 27, $\mathbf{Para}$) | network weights; **also** the precisions $\rho$ and λ | **present**; $\rho$ is differentiable by the adjoint |
 
@@ -69,8 +69,11 @@ Two implicit diffusion factors sharing a coordinate compose like any games: ener
 entropies chain (Definition 22), and with vector energies the sum becomes a direct sum
 ([[Scalar and Multivariate Energy]]). The multivariate version is the natural one here, because
 the residual is defined for every network while the scalar loss is not (§2, prior-game row).
-The composite residual of a factor graph is the stacked residuals of its factors, and
-inference on the graph is a root of the stack.
+The composite energy of a factor graph is the stack of its factors' energies, but inference on the
+graph is **not** a root of the stacked residuals: these residuals are gradients, and at a shared
+coordinate they *add*. (The learner itself shows it: with $\nabla\Phi(z) = z$ and the clamp's $z - 1$, the
+answer is $z = \tfrac12$, the root of the sum, while the stack has none.) A root of the stack is a
+configuration that satisfies every factor exactly; when there is one it is also a root of the sum.
 
 What composition does *not* fix is the message problem of [[The Diffusion Factor]] §4: a factor
 whose prior cannot be divided out sends posteriors, not likelihoods.

@@ -114,7 +114,7 @@ graph LR
   V5[V5 persistence,<br/>uniform] --> V7[V7 universal<br/>approximation]
   V6[V6 sums of<br/>shifts] --> V7
   V7 --> V8[V8 density of<br/>networks]
-  V9[V9 statistical<br/>game in Lean] --> V17[V17 exact local<br/>gradients]
+  V2 --> V19[V19 Gaussian<br/>inversion game]
   V10[V10 Bethe exact<br/>on trees] --> V11[V11 BP fixed<br/>points]
   V10 --> V15[V15 proved<br/>reference BP]
 ```

@@ -1,4 +1,6 @@
 import Lenticulum.CountingNumbers
+import Lenticulum.DiffusionGame
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
+import Lenticulum.StatisticalGame

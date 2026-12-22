@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -15,8 +15,15 @@
 | vault statement | Lean | what differs from the vault | Julia, and its numerical test |
 |---|---|---|---|
 | [[Bethe Free Energy]]: the counting numbers add up to $\lvert F\rvert + \lvert V\rvert - \lvert E\rvert$ | `sum_countingNumber_eq_eulerCharacteristic` | belief-propagation nodes only | `total_counting_number`, `euler_characteristic`; asserted in Mycelium's suite |
-| [[Scalar and Multivariate Energy]] §4, multivariate chain rule | `multivariate_chain_rule` | the prior and the observation are fixed, and the inversions are given as a law on $(y, b)$ and a kernel $y \mapsto (x, a)$, not built from a game; energies in Banach spaces, without the cones $K_c$; convergence of the integrals is a hypothesis, which the note does not state | `compose_free_energy` |
-| the same, §5: linear and convex scalarisations | `scalarise_average_of_linear`, `scalarise_average_le_of_convex` | $\sigma_c$ continuous; integrability a hypothesis | `chain_rule_defect` |
+| [[Scalar and Multivariate Energy]] §3–§4: the game, its composition | `BayesianLens`, `Game`, `Game.comp` | energies in a Banach space; the cone is a separate property, kept by composition (`Game.comp_mem_cone`, for a closed convex set containing 0); models and inversions are Markov kernels; $\sigma$ is any function. Identity games and associativity are not proved (V18) | `ComposedFactor`, `compose_energy`, `compose_entropy` |
+| the same, §4: the chain rule for games | `Game.loss_comp` | the energies and the upstream entropy integrable | `compose_free_energy` |
+| the same, §5, for games, with AutoBayes' Theorem 23 as the linear case | `Game.scalarLoss_comp_of_linear`, `Game.scalarLoss_comp_le_of_convex` | $\sigma_c$ continuous; integrability a hypothesis | `scalar_free_energy`, `chain_rule_defect` |
+| AutoBayes, Theorem 13: exact inversions compose | `BayesianLens.IsExact.comp`, `BayesianLens.push_comp` | exactness is equality of the two joint laws, for every prior; no densities | none |
+| [[The Implicit Diffusion Factor as a Statistical Game]] §2: the learner is the composite of a prior and a clamp game | `diffusionGame`, `scalarLoss_diffusionGame` | entropy 0, a choice; the prior law and the observation kernel are parameters, not tied to $\Phi$ and the clamp; a hard clamp is a condition on the inversion's support | `implicit_energy` |
+| the same: its inversion is the proximal inference | `scalarLoss_prox_le`, `inv_eq_dirac_of_scalarLoss_le` | **convex $\Phi$**: the answer's Dirac law has the least loss of all inversions that respect the evidence, and is the only one that does if every free $\rho_i \ne 0$; that the answer exists and depends measurably on $z_0$ is a hypothesis | `implicit_infer` |
+| the same: the entropy of a Dirac inversion is $-\infty$ | `klDiv_dirac_eq_top` | relative entropy to any measure without atoms | none |
+| the same chain rule, for fixed laws | `multivariate_chain_rule` | used by `Game.loss_comp`; the prior and the observation are fixed, and the inversions are given as a law on $(y, b)$ and a kernel $y \mapsto (x, a)$, not built from a game; energies in Banach spaces, without the cones $K_c$; convergence of the integrals is a hypothesis, which the note does not state | `compose_free_energy` |
+| [[Scalar and Multivariate Energy]] §5: linear and convex scalarisations | `scalarise_average_of_linear`, `scalarise_average_le_of_convex` | $\sigma_c$ continuous; integrability a hypothesis | `chain_rule_defect` |
 | the same, §5: the gap of $\tfrac12\lVert\cdot\rVert^2$ is a variance | `jensenGap_sq_norm` | the variance is written $\mathbb E\lVert \mathbf F - \mathbb E\mathbf F\rVert^2$, not as the trace of a covariance; $\mathbf F$ square integrable, in any Hilbert space | `chain_rule_defect` |
 | [[Implicit Diffusion Learners]] §3: the stop-gradient field is conservative | `hasGradientAt_nodePotential` | fixed finite nodes, the form the code evaluates, with the linear term inside the potential; **Tweedie's formula is a hypothesis**; the form with $\mathbb E_{t,\varepsilon}$ is not proved | `field_nodes`; VariationalDiffusion's suite, "the deterministic field is the gradient of a smoothed log-density" |
 | the same, §4: a minimiser over the clamped set is an answer | `isAnswer_of_isMinOn` | finite precisions; a hard input is a clamped coordinate | `implicit_infer` |
@@ -24,11 +31,19 @@
 | [[Universal Approximation for Implicit Diffusion Learners]], Lemma 1, steps 1 and 2 | `newtonMap_contracts`, `existsUnique_zero_near` | one query and one answer; the constants $\mu$, $r_0$, $\delta$ are given | none |
 | the same, step 3 | `stable_of_near`, `unstable_of_near` | the note's appeal to Weyl's inequality is replaced by a bound on $\langle x, Jx\rangle$ | the flag `stable` |
 
-`isMinOn_of_isAnswer` is the precise form of "a statistical game whose inversion is a proximal operator"
-([[The Diffusion Family]]), and its limit. The potential of a circle is not convex: a query can have two
-stable answers there ([[Implicit Diffusion Learners]] §6), and only `isAnswer_of_isMinOn` applies. Neither
-the *statistical game* half of the sentence nor the convexity of $\Phi$ for log-concave data is proved yet
-(V9, V4).
+## "A statistical game whose inversion is a proximal operator"
+
+The sentence of [[The Diffusion Family]] now has a precise form (`diffusionGame`, `scalarLoss_prox_le`,
+`inv_eq_dirac_of_scalarLoss_le`), and limits:
+
+- **"Is a statistical game" is weak by itself.** Definition 20 of AutoBayes ties neither the energy nor the
+  entropy nor the inversion to the model, so almost anything is a game. The content is in the second half.
+- **"Whose inversion is a proximal operator" holds for a convex potential and entropy 0.** There the
+  proximal point is the optimal inversion, among random ones too. With an entropy such as Shannon's a
+  Dirac inversion has infinite loss, and the optimal inversion is a spread-out posterior instead.
+- **Not for a non-convex one.** On the circle a query can have two stable answers
+  ([[Implicit Diffusion Learners]] §6): every minimiser is an answer (`isAnswer_of_isMinOn`), but not the
+  other way round. When $\Phi$ is convex is V4.
 
 ## What a proof here does and does not give
 
