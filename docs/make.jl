@@ -176,22 +176,22 @@ makedocs(;
     warnonly = [:missing_docs, :cross_references],
 )
 
-# --- The Obsidian vault, rendered with Quartz, at the front of the site -------------------
+# --- The Obsidian vault, rendered with icosahedrite, at the front of the site -------------------
 # The site is mathstruct.org/Lenticulum.jl: the vault is its front page, and this API
 # documentation lives under api/ (deploydocs' `dirname`), Documenter's versions inside it.
 # `master` deploys the API docs to api/dev/ and the vault to the root; the development branch
 # deploys a preview, api/preview/ and preview/, so a change can be checked on the real site
-# (Quartz renders some things differently from Obsidian) before it is merged. The preview has no
+# (the engine renders some things differently from Obsidian) before it is merged. The preview has no
 # comment threads, so it does not open discussions that duplicate the real ones.
 #
 # `docs/site/build.sh` builds the vault into docs/vault-build/, outside docs/build/, so that
 # deploydocs does not ship a second copy of it; the Docs workflow deploys it
-# (docs/site/deploy_vault.sh). It needs Node ≥ 22; without `npx` the API docs build alone.
+# (docs/site/deploy_vault.sh). It needs Node ≥ 22.18; without `npx` the API docs build alone.
 let script = joinpath(@__DIR__, "site", "build.sh")
     if Sys.which("npx") === nothing
         @warn "npx not found — skipping the theory vault (docs/site/build.sh). The API docs are unaffected."
     else
-        @info "Building the theory vault with Quartz"
+        @info "Building the theory vault with icosahedrite"
         withenv("VAULT_BASEURL" => replace(VAULT_URL, r"^https://" => "", r"/$" => ""),
                 "VAULT_API_URL" => API_URL,
                 "VAULT_COMMENTS" => DEVURL == "dev" ? "1" : "0") do

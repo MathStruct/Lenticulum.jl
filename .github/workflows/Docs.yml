@@ -42,7 +42,7 @@ jobs:
           julia-version: ${{ steps.julia.outputs.julia-version }}
           name: docs
           save: ${{ github.event_name == 'push' }}      # a pull request's cache is of no use to another branch
-      # Quartz (the vault renderer) is a Node project; docs/make.jl calls docs/site/build.sh
+      # icosahedrite (the vault renderer) is a Node project; docs/make.jl calls docs/site/build.sh
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

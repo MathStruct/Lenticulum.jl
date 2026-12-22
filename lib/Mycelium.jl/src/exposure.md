@@ -73,4 +73,6 @@ those itself (`GaussianFactor` refuses channels named `:A` or `:b` there; `:nois
 
 Adapt moves the wrapped factor. Exposed parameter names, channels and shapes are host metadata.
 
-An array-valued Dirac clamp is reshaped in its original storage.
+An array-valued Dirac clamp is copied within its original storage and reshaped. Without the copy (Q41, until
+2026-12-22) Enzyme refused `local_free_energy` of an exposed factor: the clamp's constant memory sat among
+the active parameters (row `local_free_energy/ExposedFactor` of the AD matrix, slow tier).

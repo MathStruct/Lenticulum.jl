@@ -64,7 +64,7 @@ not yet reviewed.
 | `lib/ImplicitLayers.jl/`, `lib/AdversarialFactors.jl/`, `lib/AlgebraicFactors.jl/` | off the three paths and **not yet reviewed**: DEQs and neural ODEs, implicit generative models, toric models. Tested weekly, on demand and when their own files change (`.github/workflows/Weekly.yml`), not on every push |
 | `vault/` | the Obsidian vault: `Foundations/`, one folder per path, `Design/`, `Project/`, `Research Questions/`, `Parked/` |
 | `lib/*/src/*.md` | implementation notes, one beside each source file |
-| `docs/` | Documenter pages, Literate tutorials (`docs/literate/`), the shared bibliography `docs/src/refs.bib`, and the Quartz build of the vault (`docs/site/`) |
+| `docs/` | Documenter pages, Literate tutorials (`docs/literate/`), the shared bibliography `docs/src/refs.bib`, and the icosahedrite build of the vault (`docs/site/`) |
 | `bench/` | benchmarks, each recorded in a note; `julia --project=bench bench/<name>.jl` (its Manifest is not tracked: `julia --project=bench -e 'using Pkg; Pkg.instantiate()'` once). The examples of Lenticulum and VariationalDiffusion run in the same environment. `julia --project=bench bench/smoke.jl` runs every benchmark and example at small size (`LENTICULUM_SMOKE=true`; weekly in CI, `.github/workflows/Examples.yml`): a new benchmark or example must honour that switch |
 | `tools/` | `julia --project=tools tools/coverage.jl --run [lib/<Pkg>.jl …]`: line coverage of each package's own suite (summary per file, uncovered ranges, `lcov.info`, to `~/.cache/lenticulum/coverage/`); weekly in CI (`Weekly.yml`, job `coverage`) |
 
@@ -152,9 +152,9 @@ python3 docs/site/zenodo.py         # .zenodo.json, from CITATION.cff and contri
 (LP-004). So when you remove a citation from a note's sources, delete its link from that note's
 Bibliography line by hand. Check `git diff` after running the scripts as usual.
 
-**Docs.** `julia --project=docs docs/make.jl` builds the API docs and the vault (Node ≥ 22);
+**Docs.** `julia --project=docs docs/make.jl` builds the API docs and the vault (Node ≥ 22.18);
 `docs/site/build.sh` builds the vault alone, and `docs/site/build.sh --serve` serves it at
-`http://localhost:8080` with live reload, rendered exactly as the website renders it (Quartz,
+`http://localhost:8080` with live reload, rendered exactly as the website renders it (icosahedrite,
 KaTeX, the TikZ diagrams); Obsidian's rendering differs in places. Both builds must pass.
 
 **Long runs and outputs.** Logs, trained models and other large outputs go to

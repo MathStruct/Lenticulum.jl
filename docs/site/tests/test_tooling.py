@@ -101,30 +101,30 @@ ROOT=$PWD
 CONTENT=$PWD/content
 OUT=$PWD
 HERE=$PWD/docs/site
-QUARTZ_DIR=$PWD/quartz
+ICOSAHEDRITE_DIR=$PWD/quartz
 git() { printf 'sample-revision\\n'; }
 ''' + section],
                 cwd=root, text=True, capture_output=True)
             return result, {str(p.relative_to(root)): p.read_text()
                             for p in root.rglob("*") if p.is_file() and p.suffix != ".pyc"}
 
-    def test_quartz_revision_with_override(self):
+    def test_engine_revision_with_override(self):
         result, _ = self.run_section(
-            'QUARTZ_REF="${QUARTZ_REF:-main}"\n',
+            'ICOSAHEDRITE_REF="${ICOSAHEDRITE_REF:-main}"\n',
             "# docs/site/ holds",
             {})
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Quartz commit: sample-revision", result.stdout)
+        self.assertIn("engine commit: sample-revision", result.stdout)
 
-    def test_quartz_dir_without_git(self):
-        # review Q45 #5: a QUARTZ_DIR that is not a git checkout still builds
-        section = self.script.split('QUARTZ_REF="${QUARTZ_REF:-main}"\n', 1)[1].split("# docs/site/ holds", 1)[0]
+    def test_engine_dir_without_git(self):
+        # review Q45 #5: an ICOSAHEDRITE_DIR that is not a git checkout still builds
+        section = self.script.split('ICOSAHEDRITE_REF="${ICOSAHEDRITE_REF:-main}"\n', 1)[1].split("# docs/site/ holds", 1)[0]
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run(["bash", "-c", "set -euo pipefail\nQUARTZ_DIR=" + tmp + "\n" + section],
+            r = subprocess.run(["bash", "-c", "set -euo pipefail\nICOSAHEDRITE_DIR=" + tmp + "\n" + section],
                                cwd=tmp, text=True, capture_output=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Quartz commit: unknown", r.stdout)
+        self.assertIn("engine commit: unknown", r.stdout)
 
     def test_stage_bibliography(self):
         result, files = self.run_section(

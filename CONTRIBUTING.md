@@ -26,7 +26,7 @@ The branches:
 | `dev-danielb` | the maintainer's own branch; every push to it deploys a preview of the whole site, the vault to [mathstruct.org/Lenticulum.jl/preview](https://mathstruct.org/Lenticulum.jl/preview/) |
 
 Work on a branch of your own (or a fork) and open a pull request into `dev`. The preview exists
-because Quartz renders some things differently from Obsidian, and a page is checked on the real
+because the site's engine renders some things differently from Obsidian, and a page is checked on the real
 site before it is merged; to check yours before opening a pull request, run
 `docs/site/build.sh --serve` (below). Once there are more contributors, `master` will be
 protected and every change will reach it through `dev`.
@@ -48,7 +48,7 @@ Implicit Diffusion Learning*; picking one up is a good way in.
 ### 2. Documentation, the vault and tutorials
 
 The documentation is a knowledge base: an Obsidian vault in this repository (`vault/`, and an
-implementation note beside each source file), rendered with Quartz beside the API documentation.
+implementation note beside each source file), rendered with icosahedrite beside the API documentation.
 You can:
 
 - correct errors or improve explanations;

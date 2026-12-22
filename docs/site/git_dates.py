@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Give every staged vault page the date its source last changed.
 
-docs/site/build.sh copies the notes into Quartz's content directory, so every copy is as new
-as the build, and Quartz (which reads the file date) would show every page as changed today.
+docs/site/build.sh copies the notes into the engine's content directory, so every copy is as new
+as the build, and the engine (which reads the file date) would show every page as changed today.
 This sets each staged file's modification time to that of the last commit touching its source
 in the repository, or to the source's own modification time when it has uncommitted changes or
 is not tracked. The CI checkout must have the whole history (`fetch-depth: 0`).

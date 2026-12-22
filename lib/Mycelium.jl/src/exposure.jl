@@ -170,7 +170,9 @@ LenticulumCore.hasnopolarity(e::ExposedFactor) = isempty(LenticulumCore.polariti
 LenticulumCore.isunidirectional(e::ExposedFactor) =
     length(collect(Iterators.take(LenticulumCore.polarities(e), 2))) == 1
 
-_clamped_value(b::LenticulumCore.DiracBelief, shape) = reshape(b.value isa Real ? [b.value] : b.value isa AbstractArray ? b.value : collect(b.value), shape)
+# A copy, in the value's own storage (`collect` would move a device array to the host): Enzyme refuses to
+# store the belief's constant memory among the active parameters ("runtime activity").
+_clamped_value(b::LenticulumCore.DiracBelief, shape) = reshape(b.value isa Real ? [b.value] : b.value isa AbstractArray ? copy(b.value) : collect(b.value), shape)
 
 # The exposed blocks as points, or `nothing` if any exposed input is missing or not a point.
 function _clamped_parameters(e::ExposedFactor, inputs)

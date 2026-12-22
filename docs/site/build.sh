@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Build the Obsidian vault into a static site with Quartz, next to the Documenter site.
+# Build the Obsidian vault into a static site with icosahedrite, next to the Documenter site.
 #
 #   docs/site/build.sh               # -> docs/vault-build/
 #   docs/site/build.sh --serve       # local preview on http://localhost:8080
 #
 # Layout:
-#   docs/site/quartz.config.ts      our config    (committed)
-#   docs/site/quartz.layout.ts      our layout    (committed)
+#   docs/site/site.config.ts        our options   (committed)
 #   docs/site/.tikz-cache/          rendered TikZ diagrams (committed)
-#   docs/quartz/                    MathStruct's Quartz (gitignored; cloned on first run)
+#   docs/quartz/                    the engine (gitignored; cloned on first run)
 #   docs/quartz/content/            staged copy of the vault (regenerated every run; inside the
-#                                   checkout because Quartz skips what this repository gitignores)
+#                                   checkout, as it was for Quartz)
 #   docs/vault-build/               output — deployed as the site's front page by
 #                                   docs/site/deploy_vault.sh (preview builds: <site>/preview/)
 #
@@ -18,7 +17,7 @@
 # VAULT_API_URL (where the API docs are; default <site>/api/dev/), VAULT_COMMENTS (0: no threads).
 #
 # The vault is the whole repository (see "vault/Start Here.md"), but its notes live in two places:
-# vault/ and the *.md files beside each lib/*/src/*.jl. Quartz wants one content
+# vault/ and the *.md files beside each lib/*/src/*.jl. The engine wants one content
 # directory, so this script stages them together. Wikilinks resolve by basename ("shortest"),
 # exactly as Obsidian does, so the staged directory structure is only for breadcrumbs.
 set -euo pipefail
@@ -31,30 +30,33 @@ API_URL="${VAULT_API_URL:-https://mathstruct.org/Lenticulum.jl/api/dev/}"
 SERVE=0
 [[ "${1:-}" == "--serve" ]] && SERVE=1
 
-# --- 1. MathStruct's Quartz --------------------------------------------------------
-# Quartz plus the plugins and fixes all MathStruct sites share (TikZ with dark-mode variants,
-# tabs, Typst, ...): https://github.com/MathStruct/quartz. It is cloned into docs/quartz/
-# (gitignored) and follows main by default. Pin a commit with QUARTZ_REF=<sha>. QUARTZ_DIR=<your checkout of it> builds
-# with that checkout as it is, to try out a change to the shared Quartz.
-QUARTZ_REF="${QUARTZ_REF:-main}"
-if [[ -n "${QUARTZ_DIR:-}" ]]; then
-  QUARTZ="$QUARTZ_DIR"
+# --- 1. the engine, icosahedrite --------------------------------------------------------
+# The engine all MathStruct sites share (TikZ with dark-mode variants, tabs, Typst, ...):
+# https://github.com/MathStruct/Icosahedrite. It is cloned into docs/quartz/
+# (gitignored) and follows main by default. Pin a commit with ICOSAHEDRITE_REF=<sha>.
+# ICOSAHEDRITE_DIR=<your checkout of it> builds with that checkout as it is, to try out a change
+# to the engine.
+ICOSAHEDRITE_REF="${ICOSAHEDRITE_REF:-main}"
+if [[ -n "${ICOSAHEDRITE_DIR:-}" ]]; then
+  QUARTZ="$ICOSAHEDRITE_DIR"
 else
   # an older checkout of stock Quartz is replaced
   if [[ -d "$QUARTZ" && ! -f "$QUARTZ/mathstruct/site.sh" ]]; then rm -rf "$QUARTZ"; fi
-  [[ -d "$QUARTZ/.git" ]] || git clone -q --depth 1 https://github.com/MathStruct/quartz.git "$QUARTZ"
-  if git -C "$QUARTZ" fetch -q --depth 1 origin "$QUARTZ_REF"; then
+  [[ -d "$QUARTZ/.git" ]] || git clone -q --depth 1 https://github.com/MathStruct/Icosahedrite.git "$QUARTZ"
+  # a checkout of the earlier engine, MathStruct/quartz, moves to this one
+  git -C "$QUARTZ" remote set-url origin https://github.com/MathStruct/Icosahedrite.git
+  if git -C "$QUARTZ" fetch -q --depth 1 origin "$ICOSAHEDRITE_REF"; then
     git -C "$QUARTZ" checkout -q -f --detach FETCH_HEAD
   else
     echo ">> offline: building with docs/quartz as it is"
   fi
 fi
-QUARTZ_COMMIT="$(git -C "$QUARTZ" rev-parse --verify -q HEAD 2>/dev/null || echo unknown)"
-echo ">> Quartz commit: $QUARTZ_COMMIT"
-# docs/site/ holds our quartz.config.ts, quartz.layout.ts and .tikz-cache/ (committed: the
+ENGINE_COMMIT="$(git -C "$QUARTZ" rev-parse --verify -q HEAD 2>/dev/null || echo unknown)"
+echo ">> engine commit: $ENGINE_COMMIT"
+# docs/site/ holds our site.config.ts and .tikz-cache/ (committed: the
 # rendered diagrams, keyed by content hash, so CI only renders new ones); mathstruct/site.sh
 # puts them in place. A preview build (docs/make.jl off master) sets VAULT_BASEURL, which
-# quartz.config.ts reads.
+# site.config.ts reads.
 
 # --- 3. stage the vault ----------------------------------------------------------
 CONTENT="$QUARTZ/content"
@@ -88,7 +90,7 @@ done
 
 # the root-level note the vault links to as [[README]].
 # It is written for GitHub, so its repo-relative links are rewritten for the site:
-# any vault/<path>.md link becomes a site-relative link (Quartz slugs spaces to hyphens),
+# any vault/<path>.md link becomes a site-relative link (the engine slugs spaces to hyphens),
 # and links to other files in the repository go to GitHub.
 python3 - "$ROOT/README.md" "$CONTENT/README.md" <<'PYTHON'
 import re
@@ -185,8 +187,8 @@ The general theory is in the [CT-ML wiki](https://mathstruct.org/CategoryTheory-
 - **[API documentation](@API@)**: the Julia packages, built with Documenter.
 
 The vault is written for [Obsidian](https://obsidian.md) and rendered here with
-[Quartz](https://quartz.jzhao.xyz), including its `tikz` diagrams, which are compiled to SVG
-at build time. The graph view is Quartz's rather than Obsidian's.
+[icosahedrite](https://github.com/MathStruct/Icosahedrite), including its `tikz` diagrams, which are
+compiled to SVG at build time. The graph view is the site's rather than Obsidian's.
 MD
 
 # Replace literally: URLs can contain sed replacement characters (&, # and backslashes).
