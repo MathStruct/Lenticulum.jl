@@ -6,17 +6,15 @@ env:
   JULIA_NUM_THREADS: auto
 jobs:
   probe:
-    name: probe 1.12 ${{ matrix.shard }}
+    name: probe ${{ matrix.version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
+        version: ['1.12', '1.13']
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.12'
-      - env:
-          LENTICULUM_TEST_SHARD: ${{ matrix.shard }}
-        run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+          version: ${{ matrix.version }}
+      - run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(); include("probe.jl")'
