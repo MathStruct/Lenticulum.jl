@@ -194,6 +194,7 @@ note (`AGENTS.md`).
   out-of-place kernel is faster than an in-place one with a workspace is not measured here; Q14's
   profiles will show it per kernel; Q12's budgets (above) give the bytes, not the times.
 - `CI.yml` and `Slow.yml` run with `JULIA_NUM_THREADS: auto` since Q9; what that did to their timings is not measured.
+- Since Q50 (2026-12-22) Lenticulum's tiers run in shards (`lib/Lenticulum.jl/test/shards.jl`) and the jobs share one depot; what that did to the times on GitHub is not measured yet.
 - Mooncake and Enzyme on the inference core: Q5 measured them (`lib/Mycelium.jl/test/ad_matrix.jl`, the
   table in `lib/Mycelium.jl/src/free_energy.md`, 2026-11-24). `free_energy` passes on Mooncake and is
   broken on Enzyme; `infer!` is broken on both. Whether Q6's native rules close these rows is open.

@@ -14,7 +14,8 @@ include(joinpath(@__DIR__, "../../LenticulumCore.jl/test/support/factor_conforma
 # Two tiers (2026-11-21). The slow tier differentiates through replays, plates and element types: about
 # 22 of the suite's 48 min, most of it compilation. LENTICULUM_SLOW_TESTS selects them: unset or "false"
 # runs the fast tier (locally and on every push, CI.yml), "true" both, "only" the slow tier (Slow.yml:
-# weekly, on pull requests, and on pushes that touch the AD code).
+# weekly, on pull requests, and on pushes that touch the AD code). On GitHub each tier is divided into
+# shards that run beside each other (shards.jl).
 const TEST_TIER = get(ENV, "LENTICULUM_SLOW_TESTS", "false")
 TEST_TIER in ("false", "true", "only") ||
     error("LENTICULUM_SLOW_TESTS must be \"false\", \"true\" or \"only\", not $(repr(TEST_TIER))")
@@ -22,8 +23,13 @@ const FAST_TIER = TEST_TIER != "only"
 const SLOW_TIER = TEST_TIER != "false"
 SLOW_TIER || @info "Skipping the slow test tier; set LENTICULUM_SLOW_TESTS=true (or only) to run it."
 FAST_TIER || @info "Running the slow test tier only (LENTICULUM_SLOW_TESTS=only)."
-fast_include(f) = FAST_TIER && include(joinpath(@__DIR__, f))
-slow_include(f) = SLOW_TIER && include(joinpath(@__DIR__, f))
+include("shards.jl")   # LENTICULUM_TEST_SHARD = "k/n" runs one part of the suite; every file below has a row there
+TEST_SHARD[2] == 1 || @info "Running shard $(TEST_SHARD[1]) of $(TEST_SHARD[2]) (LENTICULUM_TEST_SHARD)."
+# `in_shard` comes first in each: it also records that the file was reached (`check_shards`, at the end)
+fast_include(f) = in_shard(f) && FAST_TIER && include(joinpath(@__DIR__, f))
+slow_include(f) = in_shard(f) && SLOW_TIER && include(joinpath(@__DIR__, f))
+both_include(f) = in_shard(f) && include(joinpath(@__DIR__, f))      # the file selects its testsets by tier
+const INLINE_TESTS = in_shard("runtests.jl") && FAST_TIER              # the testsets written in this file
 
 # ---------------------------------------------------------------------------
 # The reference model:   x ~ N(μ₀, Σ₀),   y | x ~ N(Ax + b, Q),   y clamped to y₀.
@@ -272,7 +278,7 @@ function brute_tilted(ℓ, μ, s²; lo = μ - 12sqrt(s²), hi = μ + 12sqrt(s²)
 end
 
 
-FAST_TIER && @testset "Lenticulum" begin
+INLINE_TESTS && @testset "Lenticulum" begin
 
 @testset "GaussianBelief: canonical form makes pooling addition" begin
     a = Gaussian([0.0], fill(1.0, 1, 1))
@@ -841,7 +847,7 @@ end
 
 end
 
-FAST_TIER && @testset "belief algebra: Gaussian mixtures, moment matching, reduction" begin
+INLINE_TESTS && @testset "belief algebra: Gaussian mixtures, moment matching, reduction" begin
     dens(b, x) = exp(Mycelium.belief_logdensity(b, [x]))
     xs = range(-6, 8; length = 20001); dx = step(xs)
     m = LenticulumCore.MixtureBelief([Gaussian(-1.0, 0.3), Gaussian(2.0, 0.5)], [0.3, 0.7])
@@ -892,7 +898,7 @@ RxInfer.@model function onestep(y)
     y ~ RxInfer.NormalMeanVariance(2.0 * x + 1.0, 0.5)
 end
 
-FAST_TIER && @testset "interop: beliefs as RxInfer distributions and back" begin
+INLINE_TESTS && @testset "interop: beliefs as RxInfer distributions and back" begin
     # the same conjugate model solved by RxInfer and by Lenticulum's Gaussian factors
     rx = RxInfer.infer(model = onestep(), data = (y = 3.0,))
     post_rx = as_belief(rx.posteriors[:x])
@@ -906,7 +912,7 @@ FAST_TIER && @testset "interop: beliefs as RxInfer distributions and back" begin
 end
 
 
-FAST_TIER && @testset "NonlinearFactor: EKF and UKF messages, iterated to the MAP" begin
+INLINE_TESTS && @testset "NonlinearFactor: EKF and UKF messages, iterated to the MAP" begin
     fwd = LenticulumCore.Polarity(; x = Observed(), y = Unobserved())
     bwd = LenticulumCore.Polarity(; x = Unobserved(), y = Observed())
     # an affine f: both methods reproduce GaussianFactor exactly, in both directions
@@ -983,7 +989,7 @@ FAST_TIER && @testset "NonlinearFactor: EKF and UKF messages, iterated to the MA
     @test_throws ArgumentError NonlinearFactor(identity, 1 => 1; method = :ukf)
 end
 
-FAST_TIER && @testset "LikelihoodFactor: Laplace and EP messages, the predictive over outcomes" begin
+INLINE_TESTS && @testset "LikelihoodFactor: Laplace and EP messages, the predictive over outcomes" begin
     bwd = LenticulumCore.Polarity(; x = Unobserved(), y = Observed())
     fwd = LenticulumCore.Polarity(; x = Observed(), y = Unobserved())
     msg(f, cav, y) = Mycelium.factor_message(f, :x, bwd, (; y = DiracBelief(y)), cav, NamedTuple(), NamedTuple())[1]
@@ -1141,7 +1147,7 @@ FAST_TIER && @testset "LikelihoodFactor: Laplace and EP messages, the predictive
     end
 end
 
-FAST_TIER && @testset "Factor interface conformance (L-SPEC-001 §1–§5)" begin
+INLINE_TESTS && @testset "Factor interface conformance (L-SPEC-001 §1–§5)" begin
     nt = NamedTuple()
     px = Gaussian([1.0], fill(1.0, 1, 1))
     y = DiracBelief([4.0])
@@ -1173,7 +1179,7 @@ FAST_TIER && @testset "Factor interface conformance (L-SPEC-001 §1–§5)" begi
                              game_y = nothing, msgs = (x = px,))
 end
 
-FAST_TIER && @testset "game entropy occupies its free-energy coordinate" begin
+INLINE_TESTS && @testset "game entropy occupies its free-energy coordinate" begin
     nt = NamedTuple()
     πx = Gaussian([1.0], fill(1.0, 1, 1))
     cases = (
@@ -1198,7 +1204,7 @@ FAST_TIER && @testset "game entropy occupies its free-energy coordinate" begin
     end
 end
 
-FAST_TIER && @testset "iterated nonlinear likelihood is the final posterior site" begin
+INLINE_TESTS && @testset "iterated nonlinear likelihood is the final posterior site" begin
     nt = NamedTuple()
     for method in (Linearization(iterations = 4), Unscented(iterations = 4, α = 1.0))
         f = NonlinearFactor(x -> x .^ 2, 1 => 1; noise = 0.1, method)
@@ -1215,7 +1221,7 @@ FAST_TIER && @testset "iterated nonlinear likelihood is the final posterior site
     end
 end
 
-FAST_TIER && @testset "predictive free energy retains conditional entropy" begin
+INLINE_TESTS && @testset "predictive free energy retains conditional entropy" begin
     nt = NamedTuple()
     f = LikelihoodFactor(OrdinalProbitLikelihood([-1.0, 1.0]), 1)
     x = DiracBelief([0.0])
@@ -1259,7 +1265,7 @@ FAST_TIER && @testset "predictive free energy retains conditional entropy" begin
     @test_throws ArgumentError Mycelium.local_free_energy(f, (x = nothing, y = nothing), nt, nt)
 end
 
-FAST_TIER && @testset "LP-002 Gaussian parameter derivatives against closed form" begin
+INLINE_TESTS && @testset "LP-002 Gaussian parameter derivatives against closed form" begin
     f = GaussianFactor(2 => 2; noise = [0.7 0.1; 0.1 0.5])
     ps, st = (A = [0.2 -0.3; 0.4 0.1], b = [0.1, -0.2]), (;)
     x, y = [0.8, -1.2], [0.5, 0.7]
@@ -1296,7 +1302,7 @@ fast_include("mixture_rules.jl")
 
 fast_include("cluster.jl")
 fast_include("regime.jl")
-include("regime_plate.jl")
+both_include("regime_plate.jl")
 fast_include("cluster_flat.jl")
 fast_include("exact_report.jl")
 fast_include("gh15_nonlinear_tree.jl")
@@ -1370,6 +1376,8 @@ slow_include("zygote_keys.jl")
 fast_include("p34_output_coeff.jl")
 fast_include("thread_safety.jl")
 
-include("ad_matrix.jl")
-include("aqua.jl")
-include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
+both_include("ad_matrix.jl")
+both_include("aqua.jl")
+both_include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
+
+check_shards()

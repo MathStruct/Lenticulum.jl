@@ -18,11 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Instantiate the bench environment
-        run: julia --project=bench -e 'using Pkg; Pkg.instantiate()'
+        run: julia --project=bench -e 'using Pkg; Pkg.instantiate(update_registry = false)'
       - name: Run every benchmark and example at small size
         env:
           OUT: ${{ runner.temp }}/smoke

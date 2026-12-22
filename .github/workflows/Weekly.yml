@@ -72,11 +72,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Test ${{ matrix.package }}
-        run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+        run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
       # C1 (Q2): every erased field is listed with its reason in tools/type_audit_exceptions.toml
       - name: Type audit of ${{ matrix.package }}
         # in the test environment where there is one, so every extension is loaded and gated
@@ -102,10 +105,10 @@ jobs:
           - lib/VariationalDiffusion.jl
     steps:
       - uses: actions/checkout@v4
+      # no cache: a depot of 1.12 would be read once a week, about when GitHub deletes it, and evict the others
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12'
-      - uses: julia-actions/cache@v2
       - name: Test ${{ matrix.package }}
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
   # Line coverage of the core packages by their own suites (Feature Backlog P15): tools/coverage.jl runs
@@ -129,17 +132,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Coverage of lib/${{ matrix.package }}
         env:
           OUT: ${{ runner.temp }}/coverage
           JULIA_NUM_THREADS: auto
           LENTICULUM_DEVICE_TESTS: 'true'   # the device files (JLArrays) of Mycelium and MyceliumLearning count too
         run: |
-          julia --project=lib/${{ matrix.package }} -e 'using Pkg; Pkg.instantiate()'
-          julia --project=tools -e 'using Pkg; Pkg.instantiate()'
+          julia --project=lib/${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(update_registry = false)'
+          julia --project=tools -e 'using Pkg; Pkg.instantiate(update_registry = false)'
           julia --project=tools tools/coverage.jl --run lib/${{ matrix.package }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -157,11 +163,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Instantiate and test Reactant backend
         run: |
-          julia --project=lib/VariationalDiffusion.jl/test/reactant -e 'using Pkg; Pkg.instantiate(); include("lib/VariationalDiffusion.jl/test/reactant/runtests.jl")'
+          julia --project=lib/VariationalDiffusion.jl/test/reactant -e 'using Pkg; Pkg.instantiate(update_registry = false); include("lib/VariationalDiffusion.jl/test/reactant/runtests.jl")'
       - name: Type audit of VariationalDiffusion (Reactant extension)
         run: julia --project=lib/VariationalDiffusion.jl/test/reactant tools/type_audit.jl --check --require-extension VariationalDiffusionReactantExt VariationalDiffusion

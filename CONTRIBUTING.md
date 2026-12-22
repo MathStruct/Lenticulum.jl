@@ -141,6 +141,8 @@ and a later release cites the paper.
    ImplicitLayers device files run with `LENTICULUM_DEVICE_TESTS=true`, as a separate CI job does.
    Lenticulum's slow tests (derivatives through replays, plates and element types, about 22 min) run
    with `LENTICULUM_SLOW_TESTS=true`, or alone with `=only`, as the `Slow tests` workflow does.
+   A new test file of Lenticulum gets a row in `lib/Lenticulum.jl/test/shards.jl`, which divides the
+   suite among the CI jobs (`LENTICULUM_TEST_SHARD=1/3` runs the first of three parts); without one the suite fails.
    Something new comes with a test against a closed form or a reference where one exists, and
    with an implementation note beside the source file: what it does, what it does not do, and
    the difficulties met on the way.

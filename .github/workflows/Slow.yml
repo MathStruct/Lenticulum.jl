@@ -29,6 +29,7 @@ on:
       - 'lib/Lenticulum.jl/Project.toml'
       - 'lib/Lenticulum.jl/test/Project.toml'
       - 'lib/Lenticulum.jl/test/runtests.jl'
+      - 'lib/Lenticulum.jl/test/shards.jl'
       - 'lib/Lenticulum.jl/test/learnable_noise.jl'
       - 'lib/Lenticulum.jl/test/coupled_keys.jl'
       - 'lib/Lenticulum.jl/test/coupled_spec.jl'
@@ -40,6 +41,8 @@ on:
       - 'lib/Lenticulum.jl/test/zygote_keys.jl'
       - 'lib/*/test/ad_matrix.jl'
       - '.github/workflows/Slow.yml'
+      - '.github/actions/julia-depot/**'
+      - '!lib/**/*.md'               # notes beside the code; no suite above reads one
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -47,18 +50,26 @@ jobs:
   slow:
     env:
       JULIA_NUM_THREADS: auto
-    name: lib/Lenticulum.jl · slow tier · Julia 1
+    name: lib/Lenticulum.jl · slow tier · Julia 1 · ${{ matrix.shard }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/4, 2/4, 3/4, 4/4]      # lib/Lenticulum.jl/test/shards.jl; 93 min in one job (2026-12-21)
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Test lib/Lenticulum.jl, slow tier
         env:
           LENTICULUM_SLOW_TESTS: 'only'
-        run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+          LENTICULUM_TEST_SHARD: ${{ matrix.shard }}
+        run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
   ad-matrix:
     env:
       JULIA_NUM_THREADS: auto
@@ -71,10 +82,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Test lib/${{ matrix.package }}.jl with the slow AD-matrix rows
         env:
           LENTICULUM_SLOW_TESTS: 'only'
-        run: julia --project=lib/${{ matrix.package }}.jl -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+        run: julia --project=lib/${{ matrix.package }}.jl -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'

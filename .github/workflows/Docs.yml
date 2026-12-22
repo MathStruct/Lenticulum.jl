@@ -15,6 +15,8 @@ permissions:
 concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  JULIA_CPU_TARGET: x86-64-v3      # the depot is shared between runners with different CPUs
 jobs:
   deploy:
     if: github.event_name == 'push' && github.ref != 'refs/heads/dev'
@@ -32,9 +34,14 @@ jobs:
           python3 docs/site/check_portability.py
           bash -n docs/site/build.sh docs/site/deploy_vault.sh
       - uses: julia-actions/setup-julia@v2
+        id: julia
         with:
           version: '1'
-      - uses: julia-actions/cache@v2
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
+          name: docs
+          save: ${{ github.event_name == 'push' }}      # a pull request's cache is of no use to another branch
       # Quartz (the vault renderer) is a Node project; docs/make.jl calls docs/site/build.sh
       - uses: actions/setup-node@v4
         with:
@@ -47,7 +54,7 @@ jobs:
           key: tutorials-${{ hashFiles('docs/literate/**', 'lib/*/src/**', 'lib/*/ext/**', 'docs/Project.toml') }}
           restore-keys: tutorials-
       - name: Instantiate docs environment
-        run: julia --project=docs -e 'using Pkg; Pkg.instantiate()'
+        run: julia --project=docs -e 'using Pkg; Pkg.instantiate(update_registry = false)'
       - name: Build API docs and theory vault, then deploy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
