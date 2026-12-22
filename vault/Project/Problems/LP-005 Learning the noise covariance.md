@@ -31,7 +31,7 @@ negative log density to `complexity`. MAP is in the prior's declared density
 coordinates; no Jacobian for trainable Cholesky/log coordinates is added. Without a
 prior, a configurable covariance eigenvalue floor (default `1e-6`) applies. The hard
 floor has zero derivative in saturated directions and can trap them. The prior
-replaces the floor. See [[noise]] and [[gaussian]] for formulas and limitations.
+replaces the floor. See [[noise]] and [[lib/Lenticulum.jl/src/gaussian|gaussian]] for formulas and limitations.
 
 The LP-002 parameter-AD APIs and Mycelium's `parameter_step` consume the new nested
 `ps.noise` tree. Optional ForwardDiff and ChainRulesCore extensions differentiate the
