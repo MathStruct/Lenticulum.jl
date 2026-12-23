@@ -8,7 +8,8 @@ import Lenticulum.GaussianPropagation
 diagonal is not used, and a variable outside the factor has a zero row and column), `Λ` the whole diagonal of `J`. If a
 physical message has the precision `P` and the linear term `r`, and the factor alone has `q` and `l` at that variable,
 the pair stored here is `(P - q, r - l)`, because `Λ` and `h` contain `q` and `l` already. A stored zero is the
-factor's own diagonal and linear term, and a flat physical message is `(-q, -l)`, which is not a `Start`.
+factor's own diagonal and linear term, and a flat physical message is `(-q, -l)`, which is not a `Start`;
+for that one see `UninformativeStart`.
 
 * `means_converge`: with weights `d` that make `Λ` dominate the couplings of all factors, taken one by one, the means
   converge linearly to the exact ones, for every schedule that renews
@@ -95,20 +96,15 @@ theorem reduced_mulVec (A : Matrix V V ℝ) (D : V → ℝ) (v : V) (y : V → �
     · simp [reduced, h]
     · exact sum_congr rfl fun u hu => by simp [reduced, h, (mem_erase.1 hu).1]
 
-/-- Under dominance the equations have a solution, and `solve` is it. -/
-theorem solve_solves (hd : ∀ w, 0 < d w) (hD : ∀ w ≠ v, load A d w < D w * d w) (r : V → ℝ) :
-    Solves A D v r (solve A D v r) := by
+/-- If the equations have at most one solution, they have one, and `solve` is it. -/
+theorem solve_solves_of_unique (hu : ∀ y, Solves A D v 0 y → y = 0) (r : V → ℝ) : Solves A D v r (solve A D v r) := by
   have hdet : (reduced A D v).det ≠ 0 := fun h0 => by
     obtain ⟨y, hy, h1⟩ := exists_mulVec_eq_zero_iff.2 h0
-    refine hy (funext fun w => ?_)
-    have h2 : Solves A D v 0 y := by
-      constructor
-      · have := congrFun h1 v
-        rwa [reduced_mulVec, ite_eq_left rfl] at this
-      · intro w hw
-        have := congrFun h1 w
-        rwa [reduced_mulVec, ite_eq_right hw] at this
-    simpa using h2.bound hd hD le_rfl (by simp) w
+    refine hy (hu y ⟨?_, fun w hw => ?_⟩)
+    · have := congrFun h1 v
+      rwa [reduced_mulVec, ite_eq_left rfl] at this
+    · have := congrFun h1 w
+      rwa [reduced_mulVec, ite_eq_right hw] at this
   have h1 : reduced A D v *ᵥ solve A D v r = Function.update r v 0 := by
     rw [solve, mulVec_mulVec, mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hdet), one_mulVec]
   constructor
@@ -117,6 +113,11 @@ theorem solve_solves (hd : ∀ w, 0 < d w) (hD : ∀ w ≠ v, load A d w < D w *
   · intro w hw
     have := congrFun h1 w
     rwa [reduced_mulVec, ite_eq_right hw, Function.update_of_ne hw] at this
+
+/-- Under dominance they do. -/
+theorem solve_solves (hd : ∀ w, 0 < d w) (hD : ∀ w ≠ v, load A d w < D w * d w) (r : V → ℝ) :
+    Solves A D v r (solve A D v r) :=
+  solve_solves_of_unique (fun y hy => funext fun w => by simpa using hy.bound hd hD le_rfl (by simp) w) r
 
 /-- The two solutions behind a message, for the coupling to `v` and for incoming errors, are bounded together. -/
 theorem solves_bound_pair (hd : ∀ w, 0 < d w) (hD : ∀ w ≠ v, load A d w < D w * d w) {e y z : V → ℝ}
@@ -347,27 +348,49 @@ theorem exists_ratio_bound {ι : Type*} [Fintype ι] {r q : ι → ℝ} (hq : �
   · rw [← div_le_iff₀ h]
     exact single_le_sum (f := fun e => |r e| / q e) (fun e _ => div_nonneg (abs_nonneg _) (hq e)) (mem_univ e)
 
+/-- What the proof needs of a state: each message is strictly above the lower end of the range, or it is zero and its
+factor has no coupling there. -/
+def Ready (A : F → Matrix V V ℝ) (d : V → ℝ) (m : Messages V F) : Prop :=
+  ∀ f v, 0 < m.1 f v * d v + load (A f) d v ∨ m.1 f v = 0 ∧ m.2 f v = 0 ∧ ∀ w ≠ v, A f v w = 0
+
+omit [Fintype F] [DecidableEq F] in
+theorem row_eq_zero (hd : ∀ w, 0 < d w) {f : F} {v : V} (h : load (A f) d v = 0) : ∀ w ≠ v, A f v w = 0 :=
+  fun w hw => by
+    have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (abs_nonneg _) (hd u).le).1 h w
+      (mem_erase.2 ⟨hw, mem_univ w⟩)
+    exact abs_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd w).ne')
+
+omit [Fintype F] [DecidableEq F] in
+theorem Start.ready (hd : ∀ w, 0 < d w) (h₀ : Start A m) : Ready A d m := fun f v => by
+  have hl := load_nonneg (A := A f) hd v
+  have h3 := mul_nonneg (h₀ f v).1 (hd v).le
+  rcases (add_nonneg h3 hl).eq_or_lt with h2 | h2
+  · have h4 : load (A f) d v = 0 := by linarith
+    have h5 : m.1 f v = 0 := (mul_eq_zero.1 (by linarith : m.1 f v * d v = 0)).resolve_right (hd v).ne'
+    exact .inr ⟨h5, (h₀ f v).2 (row_eq_zero hd h4), row_eq_zero hd h4⟩
+  · exact .inl h2
+
 omit [DecidableEq F] in
 /-- The bounds that a start gives: the range `H`, the factor `c`, and the first error `T`. -/
-theorem exists_bounds (hd : Dominant Λ A d) (x : V → ℝ) {m₀ : Messages V F} (h₀ : Start A m₀) :
+theorem exists_bounds (hd : Dominant Λ A d) (x : V → ℝ) {m₀ : Messages V F} (h₀ : Ready A d m₀) :
     ∃ H c T : ℝ, 0 ≤ H ∧ (∀ f v, load (A f) d v ≤ H) ∧ InRange A d H m₀ ∧ 0 ≤ c ∧ c < 1 ∧
       (∀ w, (1 - c) * (Λ w * d w + Fintype.card F * H) ≤ Λ w * d w - ∑ g, load (A g) d w) ∧ 0 ≤ T ∧
       ∀ f v, ErrLE A d x T m₀ f v := by
   have hl : ∀ f v, 0 ≤ load (A f) d v := fun f v => load_nonneg hd.1 v
   have hgap : ∀ w, 0 < Λ w * d w - ∑ g, load (A g) d w := fun w => sub_pos.2 (hd.2 w)
   -- the range
-  set H := ∑ e : F × V, (load (A e.1) d e.2 + m₀.1 e.1 e.2 * d e.2)
-  have hterm : ∀ e : F × V, 0 ≤ load (A e.1) d e.2 + m₀.1 e.1 e.2 * d e.2 := fun e =>
-    add_nonneg (hl _ _) (mul_nonneg (h₀ _ _).1 (hd.1 _).le)
-  have hHe : ∀ f v, load (A f) d v + m₀.1 f v * d v ≤ H := fun f v =>
-    single_le_sum (f := fun e : F × V => load (A e.1) d e.2 + m₀.1 e.1 e.2 * d e.2) (fun e _ => hterm e)
-      (mem_univ (f, v))
-  have hH0 : 0 ≤ H := sum_nonneg fun e _ => hterm e
-  have hH : ∀ f v, load (A f) d v ≤ H := fun f v => by
-    linarith [hHe f v, mul_nonneg (h₀ f v).1 (hd.1 v).le]
-  have hm₀ : InRange A d H m₀ := fun f v => by
-    have := mul_nonneg (h₀ f v).1 (hd.1 v).le
-    constructor <;> linarith [hHe f v, hl f v]
+  have hr0 : ∀ f v, -load (A f) d v ≤ m₀.1 f v * d v := fun f v => by
+    rcases h₀ f v with h1 | ⟨h1, -, -⟩
+    · linarith
+    · rw [h1]; linarith [hl f v]
+  set H := ∑ e : F × V, (load (A e.1) d e.2 + |m₀.1 e.1 e.2 * d e.2|)
+  have hHe : ∀ f v, load (A f) d v + |m₀.1 f v * d v| ≤ H := fun f v =>
+    single_le_sum (f := fun e : F × V => load (A e.1) d e.2 + |m₀.1 e.1 e.2 * d e.2|)
+      (fun e _ => add_nonneg (hl _ _) (abs_nonneg _)) (mem_univ (f, v))
+  have hH0 : 0 ≤ H := sum_nonneg fun e _ => add_nonneg (hl _ _) (abs_nonneg _)
+  have hH : ∀ f v, load (A f) d v ≤ H := fun f v => by linarith [hHe f v, abs_nonneg (m₀.1 f v * d v)]
+  have hm₀ : InRange A d H m₀ := fun f v =>
+    ⟨hr0 f v, by linarith [hHe f v, hl f v, le_abs_self (m₀.1 f v * d v)]⟩
   -- the factor
   have hX : ∀ w, 0 ≤ Λ w * d w + Fintype.card F * H := fun w => by
     have h1 : 0 ≤ ∑ g, load (A g) d w := sum_nonneg fun g _ => hl g w
@@ -391,20 +414,14 @@ theorem exists_bounds (hd : Dominant Λ A d) (x : V → ℝ) {m₀ : Messages V 
     linarith [hgap w]
   -- the first error
   obtain ⟨T, hT, hTe⟩ := exists_ratio_bound (r := fun e : F × V => err A x m₀ e.1 e.2)
-    (q := fun e : F × V => m₀.1 e.1 e.2 * d e.2 + load (A e.1) d e.2) (fun e => by linarith [hterm e]) (by
+    (q := fun e : F × V => m₀.1 e.1 e.2 * d e.2 + load (A e.1) d e.2) (fun e => by linarith [hr0 e.1 e.2]) (by
       rintro ⟨f, v⟩ h2
       simp only at h2 ⊢
-      have h3 := mul_nonneg (h₀ f v).1 (hd.1 v).le
-      have h4 : load (A f) d v = 0 := by linarith [hl f v]
-      have h5 : m₀.1 f v = 0 :=
-        (mul_eq_zero.1 (by linarith [hl f v] : m₀.1 f v * d v = 0)).resolve_right (hd.1 v).ne'
-      have h6 : ∀ w ≠ v, A f v w = 0 := fun w hw => by
-        have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (abs_nonneg _) (hd.1 u).le).1 h4 w
-          (mem_erase.2 ⟨hw, mem_univ w⟩)
-        exact abs_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd.1 w).ne')
+      rcases h₀ f v with h1 | ⟨h1, h3, h4⟩
+      · linarith
       have h7 : ∑ w ∈ univ.erase v, A f v w * x w = 0 :=
-        sum_eq_zero fun w hw => by rw [h6 w (mem_erase.1 hw).1, zero_mul]
-      rw [err, h5, (h₀ f v).2 h6, h7]
+        sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1, zero_mul]
+      rw [err, h1, h3, h7]
       simp)
   exact ⟨H, c, T, hH0, hH, hm₀, hc0, hc1, hc, hT, fun f v => hTe (f, v)⟩
 
@@ -456,11 +473,8 @@ theorem run_spec (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) (hH : ∀ f
       rw [pow_succ', mul_assoc, show j * N + N + l = j * N + l + N by ring]
       exact h1
 
-/-- **The means converge to the exact ones**, at a linear rate, whatever the loops, the width of the factors and the
-order of the messages, as long as each is renewed once at least in every `N` steps. `hU`
-asks this for all pairs `(f, v)`, also those where `f` does not touch `v`. If these start at zero they stay zero, so
-a schedule that skips them has the same run as one that renews them. -/
-theorem means_converge (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀ : Messages V F} (h₀ : Start A m₀)
+/-- The convergence theorem from any state that is `Ready`. -/
+theorem means_converge_of_ready (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀ : Messages V F} (h₀ : Ready A d m₀)
     {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v, 0 < Λ v + ∑ f, (run Λ h A U m₀ n).1 f v ∧
       |mean Λ h (run Λ h A U m₀ n) v - x v| ≤ K * c ^ (n / N) := by
@@ -494,6 +508,16 @@ theorem means_converge (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀
     _ = c ^ (n / N) * T * (Λ v + ∑ f, m.1 f v) * d v := by ring
     _ ≤ c ^ (n / N) * T * (Λ v + ∑ f, m.1 f v) * ∑ v, d v := mul_le_mul_of_nonneg_left h5 (mul_nonneg hS hP.le)
     _ = _ := by ring
+
+/-- **The means converge to the exact ones**, at a linear rate, whatever the loops, the width of the factors and the
+order of the messages, as long as each is renewed once at least in every `N` steps. `hU`
+asks this for all pairs `(f, v)`, also those where `f` does not touch `v`. If these start at zero they stay zero, so
+a schedule that skips them has the same run as one that renews them. -/
+theorem means_converge (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀ : Messages V F} (h₀ : Start A m₀)
+    {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v, 0 < Λ v + ∑ f, (run Λ h A U m₀ n).1 f v ∧
+      |mean Λ h (run Λ h A U m₀ n) v - x v| ≤ K * c ^ (n / N) :=
+  means_converge_of_ready hd hx (h₀.ready hd.1) hU
 
 /-! ### Conditions -/
 

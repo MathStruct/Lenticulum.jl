@@ -205,13 +205,27 @@ the counterexample above.
 > a message with its own precision only, so messages that wait keep theirs, and after $N$ steps all have gained the factor $c$. The
 > error of a mean is at most $T d_v$.
 
-Five remarks:
+> [!theorem] With proper priors the start does not matter
+> Let in addition every variable have a proper prior, of precision $p_v > 0$, and let the precision of every factor be positive semidefinite. Then the means converge to the
+> exact ones from **all** messages with nonnegative precisions, the uninformative ones among them, whatever their linear terms, and in every order that renews each message once at least in
+> every $N$ steps. Every belief is proper at every step, and the linear rate holds from some step on.
 
-- **From uninformative messages**, with **proper priors** and flooding, the means converge too. The run need not reach a start as in the theorem: for one factor $\tfrac12(x - y)^2$
-  and unit priors the precision without the own share stays at $-\tfrac12$. But the proof only needs $a d + \rho_f$ to stay above a positive constant where
-  $\rho_f > 0$, and one sweep gives that if **one** vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of $\Lambda_v$. That each
-  comparison matrix is positive semidefinite is not enough for one sweep: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the first message to $x$ has
-  $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep. In general the precisions converge to the fixed point by the theorem of the previous section, where it holds. This is argued here and not in the Lean proof.
+^thm-any-start
+
+> [!proof]
+> The proof above needs only that $a d + \rho_f$ is positive where $\rho_f > 0$. Precisions do not depend on the linear terms, and a new message is monotone in the old ones.
+> Flooding from flat messages converges to the fixed point $a^\star$ of the precisions ([[#^thm-wide-gaussian]]). Flooding from the factors' own shares has the same limit and stays in the range
+> $a d \ge -\rho_f$, so $a^\star$ is in it, and as a new message computed from a state in the range, $a^\star$ is strictly inside. So flooding from flat messages is strictly inside after some number $j$ of sweeps. By monotonicity
+> every other run is above it after $jN$ steps, and the theorem above applies from there.
+
+The number of sweeps before the rate sets in is not bounded here. One is enough if one vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of
+$\Lambda_v$. That each comparison matrix is positive semidefinite does not give this: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the
+first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep.
+
+Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), except the remark on one sweep.
+
+Four remarks:
+
 - **Without priors an uninformative start can fail**, although the matrix condition holds. Take $\tfrac12(x - y)^2$ and $\tfrac12(x - 2y - 1)^2$ alone. The joint precision
   $\begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$ is positive definite and equals the matrix of the theorem, and the means are $(-1, -1)$. But each factor sends a flat message as long
   as it hears one, so all messages stay flat in every order. Start from the factors' own shares instead.
@@ -357,7 +371,7 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
 | scalar Gaussian variables with proper priors, factors on at most two | flooding converges, to exact means; the variances are approximate |
 | vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact; if no damping helps, solve exactly |
-| scalar Gaussian variables, factorwise walk-summable | from the factors' own shares of the precision, every order with bounded gaps converges, to exact means; from uninformative messages only with proper priors |
+| scalar Gaussian variables, factorwise walk-summable | every order with bounded gaps converges, to exact means: with proper priors from any messages of nonnegative precision, uninformative ones too; without them start from the factors' own shares of the precision |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
 | diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |
