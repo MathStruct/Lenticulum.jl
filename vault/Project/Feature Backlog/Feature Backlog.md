@@ -42,6 +42,10 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Latent symmetries
+
+[[Backlog F Families]] F27–F29 test critical manifolds and approximation of orbits. [[Backlog L Learning]] L28–L30 test sensor edits and gradient stability. RQ-022 to RQ-024 give the open questions. Start with [[Morse-Bott Critical Manifolds]].
+
 ## Relations, clocks and latent states
 
 [[Backlog F Families]] F19–F22 test graph, fibre and probability guarantees (RQ-017–018). F23–F26 compare block clocks, port calibration and scheduler bias (RQ-019–020). [[Backlog L Learning]] L27 tests latent sensitivity under graph edits (RQ-021).

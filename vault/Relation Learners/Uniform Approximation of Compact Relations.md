@@ -84,6 +84,8 @@ If $C$ is nonempty then $C_n\to C$ in Hausdorff distance. Indeed $C\subseteq C_n
 
 Tangency spoils a linear rate. Intersect $y=0$ with $y=x^2$ using vertical tolerances $\delta$. Then $|x|\le\sqrt{2\delta}$, attained at $y=\delta$. Compare [[RQ-017 Uniform Answers Under Composition]].
 
+For a compact group acting on the free coordinates, [[Universal Approximation Modulo Latent Symmetries]] gives the corresponding orbit metric and a stronger result for smooth minimum orbits.
+
 ## 5. What is still missing?
 
 The positive part $\max(0,u-\epsilon)$ turns the accepted set into an exact zero set. Its flat interior defeats any regular-root guarantee. The theorem supplies neither a sampler nor an algorithm to enumerate components. A model restricted to a particular diffusion potential must separately establish the density hypothesis. See [[Latent Variables and Identifiable Answers]] for singular derivatives.

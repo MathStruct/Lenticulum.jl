@@ -44,6 +44,8 @@ Indeed substitute the adjoint into $\nabla_h L^\top\dot h$. Two adjoints differ 
 
 For a small positive singular value $\sigma_j$ with left and right vectors $u_j,v_j$, the contribution to $CJ^\dagger B$ is $(Cv_j)(u_j^\top B)/\sigma_j$. Track both couplings before rejecting a large state. Scaling and units affect these numbers.
 
+[[Morse-Bott Critical Manifolds]] gives the geometric test for a critical surface. [[Implicit Differentiation Modulo Latent Symmetries]] proves local existence of a differentiable representative when symmetry accounts for the kernel.
+
 ## 4. After inserting a factor
 
 First clamp the requested ports. Compare the old and new rank, then perturb along the suspected null directions and inspect both loss and output. Eliminate a redundant block or choose a representative only after checking invariance. A new sensor can make an old symmetry observable, so invalidate the cached reduction after edits. Freezing parameter updates leaves these state equations unchanged. Cutting their derivatives may hide the problem.

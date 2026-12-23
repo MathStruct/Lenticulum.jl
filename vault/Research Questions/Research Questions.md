@@ -40,3 +40,6 @@ with its source; then its status changes and it stays listed.
 | [[RQ-019 Calibrating Local Diffusion Clocks]] | Which local messages recover a specified clean joint posterior when frozen factors use different noise schedules? | diffusion and inference | open |
 | [[RQ-020 Order and Adaptivity of Diffusion Clocks]] | When can a scheduler select the next block from current uncertainty without biasing the requested law? | Markov kernels | open |
 | [[RQ-021 Observable Stability with Latent Variables]] | Can a graph edit be certified safe for a specified readout without demanding a unique latent solution? | implicit differentiation | open |
+| [[RQ-022 Certifying Critical Manifolds After Edits]] | Which local factor data certify that the current Hessian kernel consists exactly of observable-preserving symmetry directions after a graph edit? | local geometry and graph edits | open |
+| [[RQ-023 Approximating Orbits with Finite Learners]] | Which finite learner families approximate a stable critical orbit with a quantitative cost bound and a verifiable guarantee of exact invariance? | approximation and symmetry | open |
+| [[RQ-024 Gradients Across Symmetry Changes]] | When do readout gradients extend continuously as a symmetry changes or a critical orbit collapses? | implicit differentiation | open |

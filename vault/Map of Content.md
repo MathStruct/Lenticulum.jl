@@ -20,6 +20,7 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[Open Models and Latent Channels]] — Definitions 1–8: a kernel with an explicit latent space, and how the DAG restriction is lifted
 - [[Energies and Entropies]] — The vault and the code use "energy" for at least seven different objects and "entropy" for five, and they are easy to confuse.
 - [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
+- [[Morse-Bott Critical Manifolds]] — a local normal form and residual bounds when a whole manifold is stationary
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one
 - [[AutoBayes Examples as Factor Graphs]] — Appendix A, worked through
 - [[AutoBayes to Lenticulum]] — the full naming dictionary paper → Julia
@@ -44,6 +45,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Compositional Inference and Optimisation]] — deriving a solver from the wiring, checking its guarantees and training a new factor in a frozen graph (RQ-010 to RQ-012)
 - [[Composing Optimisers]] — damping, momentum, Anderson, SQUAREM and mirror maps as modifiers of a map: fixed points compose, convergence does not, and the spectrum of the linearised sweep says which modifier helps
@@ -73,6 +75,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[Inference Signatures]] — "Inference" for an implicit diffusion learner is not one map.
 - [[Backpropagation through Implicit Inference]] — The Lagrangian of the original sketch, carried through: state equation, adjoint equation and gradient for an implicit diffusion learner.
 - [[Deterministic Relaxation]] — The implicit diffusion learner with its randomness removed.
+- [[Universal Approximation Modulo Latent Symmetries]] — approximating compact orbit sets and preserving stable minimum orbits
 - [[Uniform Approximation of Compact Relations]] — graph and per-query errors for one sublevel network across polarities
 - [[Local Clocks for Diffusion Factors]] — schedules, noise at shared ports and order dependence
 - [[Universal Approximation for Implicit Diffusion Learners]] — What an implicit diffusion learner can represent.

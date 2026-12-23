@@ -3984,3 +3984,28 @@ references:
     start: "1"
     end: "40"
     url: "https://arxiv.org/abs/1905.04926"
+  - type: generic
+    title: "The Morse-Bott Inequalities via Dynamical Systems"
+    authors:
+      - family-names: "Banyaga"
+        given-names: "Augustin"
+      - family-names: "Hurtubise"
+        given-names: "David E."
+    year: 2007
+    url: "https://arxiv.org/abs/0709.0959"
+  - type: generic
+    title: "Universal Approximations of Invariant Maps by Neural Networks"
+    authors:
+      - family-names: "Yarotsky"
+        given-names: "Dmitry"
+    year: 2018
+    url: "https://arxiv.org/abs/1804.10306"
+  - type: generic
+    title: "Non-Convex Bilevel Games with Critical Point Selection Maps"
+    authors:
+      - family-names: "Arbel"
+        given-names: "Michael"
+      - family-names: "Mairal"
+        given-names: "Julien"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.04888"
