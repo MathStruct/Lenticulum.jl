@@ -42,6 +42,10 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Switching quadratics
+
+[[Backlog F Families]] F30–F31 cover approximation and language modelling. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
+
 ## Latent symmetries
 
 F27–F29 and L28–L30 are implemented in [[Backlog Done 2026-12]]. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].

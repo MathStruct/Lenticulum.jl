@@ -20,6 +20,7 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[Open Models and Latent Channels]] — Definitions 1–8: a kernel with an explicit latent space, and how the DAG restriction is lifted
 - [[Energies and Entropies]] — The vault and the code use "energy" for at least seven different objects and "entropy" for five, and they are easy to confuse.
 - [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
+- [[Universal Approximation by Switching Quadratics]] — what convex overlays preserve and why common-curvature switches suffice on compact sets
 - [[Morse-Bott Critical Manifolds]] — a local normal form and residual bounds when a whole manifold is stationary
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one
 - [[AutoBayes Examples as Factor Graphs]] — Appendix A, worked through
@@ -47,6 +48,8 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
+- [[Square-Root Factors and Gaussian Branches]] — training coordinates, conditional Gaussian solves and branch evidence
+- [[Curvature of Soft Switches]] — when a small matrix certifies negative and zero curvature
 - [[Compositional Inference and Optimisation]] — deriving a solver from the wiring, checking its guarantees and training a new factor in a frozen graph (RQ-010 to RQ-012)
 - [[Composing Optimisers]] — damping, momentum, Anderson, SQUAREM and mirror maps as modifiers of a map: fixed points compose, convergence does not, and the spectrum of the linearised sweep says which modifier helps
 - [[SLAM and Sensor Fusion]] — The canonical factor-graph application, and the one this project already has a worked example of ([[The Linear Gaussian Chain]]).

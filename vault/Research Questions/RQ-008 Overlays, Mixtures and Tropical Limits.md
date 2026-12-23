@@ -119,6 +119,8 @@ $$
 - **Known not to work:** convex members alone (1). A product of experts with log-concave experts is
   unimodal.
 
+[[Universal Approximation by Switching Quadratics]] treats approximation at fixed and vanishing temperatures. [[Square-Root Factors and Gaussian Branches]] derives the branch integrals and [[Curvature of Soft Switches]] counts unstable directions after marginalising a switch.
+
 ## An exact generative overlay (derivation, 2026-12-22)
 
 Consider several location switches with independent prior weights, shared noise across

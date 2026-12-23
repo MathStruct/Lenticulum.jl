@@ -305,6 +305,9 @@
     "Letcher, Alistair; Balduzzi, David; Racanière, Sébastien; Martens, James; Foerster, Jakob; Tuyls, Karl; Graepel, Thore (2019). Differentiable Game Mechanics. Journal of Machine Learning Research. https://arxiv.org/abs/1905.04926",
     "Banyaga, Augustin; Hurtubise, David E. (2007). The Morse-Bott Inequalities via Dynamical Systems. https://arxiv.org/abs/0709.0959",
     "Yarotsky, Dmitry (2018). Universal Approximations of Invariant Maps by Neural Networks. https://arxiv.org/abs/1804.10306",
-    "Arbel, Michael; Mairal, Julien (2022). Non-Convex Bilevel Games with Critical Point Selection Maps. https://arxiv.org/abs/2207.04888"
+    "Arbel, Michael; Mairal, Julien (2022). Non-Convex Bilevel Games with Critical Point Selection Maps. https://arxiv.org/abs/2207.04888",
+    "Dellaert, Frank; Kaess, Michael (2006). Square Root SAM: Simultaneous Localization and Mapping via Square Root Information Smoothing. The International Journal of Robotics Research. https://doi.org/10.1177/0278364906072768",
+    "Amos, Brandon; Xu, Lei; Kolter, J. Zico (2017). Input Convex Neural Networks. Proceedings of the 34th International Conference on Machine Learning. https://proceedings.mlr.press/v70/amos17b.html",
+    "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787"
   ]
 }

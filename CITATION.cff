@@ -4009,3 +4009,43 @@ references:
         given-names: "Julien"
     year: 2022
     url: "https://arxiv.org/abs/2207.04888"
+  - type: article
+    title: "Square Root SAM: Simultaneous Localization and Mapping via Square Root Information Smoothing"
+    authors:
+      - family-names: "Dellaert"
+        given-names: "Frank"
+      - family-names: "Kaess"
+        given-names: "Michael"
+    year: 2006
+    journal: "The International Journal of Robotics Research"
+    volume: "25"
+    issue: "12"
+    doi: "10.1177/0278364906072768"
+  - type: conference-paper
+    title: "Input Convex Neural Networks"
+    authors:
+      - family-names: "Amos"
+        given-names: "Brandon"
+      - family-names: "Xu"
+        given-names: "Lei"
+      - family-names: "Kolter"
+        given-names: "J. Zico"
+    year: 2017
+    collection-title: "Proceedings of the 34th International Conference on Machine Learning"
+    volume: "70"
+    start: "146"
+    end: "155"
+    url: "https://proceedings.mlr.press/v70/amos17b.html"
+  - type: generic
+    title: "Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces"
+    authors:
+      - family-names: "Nguyen"
+        given-names: "TrungTin"
+      - family-names: "Chamroukhi"
+        given-names: "Faicel"
+      - family-names: "Nguyen"
+        given-names: "Hien D."
+      - family-names: "McLachlan"
+        given-names: "Geoffrey J."
+    year: 2020
+    url: "https://arxiv.org/abs/2008.09787"

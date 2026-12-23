@@ -19,6 +19,8 @@
 
 **Latent symmetries (2026-12-23).** [[Morse-Bott Critical Manifolds]], [[Universal Approximation Modulo Latent Symmetries]] and [[Implicit Differentiation Modulo Latent Symmetries]] extend the latent-state note with local proofs. RQ-022 to RQ-024 remain open. F27–F29 and L28–L30 now run in the manual Julia suite, bringing it to 35 fixtures. See [[Small Adversarial Cases for Relational Models]] §4. No solver changes.
 
+**Switching quadratics (2026-12-23).** [[Universal Approximation by Switching Quadratics]], [[Square-Root Factors and Gaussian Branches]] and [[Curvature of Soft Switches]] give proofs and proposed solver checks. RQ-025–028 link to F30–F31, I45–I47 and L31–L32. These experiments remain proposals.
+
 ## Branches and worktrees
 
 | checkout | branch | state |
