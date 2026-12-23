@@ -3960,3 +3960,18 @@ references:
     start: "1120"
     end: "1146"
     doi: "10.1109/TIT.2003.810642"
+  - type: generic
+    title: "Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation"
+    authors:
+      - family-names: "Du"
+        given-names: "Jian"
+      - family-names: "Ma"
+        given-names: "Shaodan"
+      - family-names: "Wu"
+        given-names: "Yik-Chung"
+      - family-names: "Kar"
+        given-names: "Soummya"
+      - family-names: "Moura"
+        given-names: "José M. F."
+    year: 2016
+    url: "https://arxiv.org/abs/1611.02010"

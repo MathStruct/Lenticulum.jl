@@ -11,6 +11,7 @@ import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
+import Lenticulum.MinSum
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform

@@ -124,8 +124,52 @@ What it does not say:
 - **The variances are not exact** on a graph with loops, although they converge ([[Bethe Free Energy]]).
 - **The rate can be poor.** It tends to $1$ as the priors get weak: the divider with equal resistors and priors of
   variance $10^4$ has radius $0.99984$ ([[Composing Optimisers]] §4.1).
-- **Vector variables, and factors on three or more variables, are not covered**; neither is a variable without a
-  prior of its own, nor two separate factors on the same pair (merge them into one first).
+- **For vector variables, and for factors on three or more variables, the means can diverge**: see the next section. Not
+  covered are variables without a prior of their own, and two separate factors on the same pair (merge them into one first).
+
+## Vector variables and wide factors
+
+With variables of any dimension and factors on any number of them, half of the theorem survives.
+
+> [!theorem] Precisions always converge, means need not
+> Let every variable have a proper prior and let the factors be nonnegative quadratics.
+>
+> 1. The **precisions** of the messages converge at a linear rate, from every nonnegative start, to one fixed
+>    point. If a factor's precision for a variable alone is at most $C$ times that variable's prior precision, and there
+>    are $m$ factors, the rate is at most $N/(1+N)$ per round trip, with $N = mC$. This is for starts of at most $C$
+>    times the prior; for a larger start take a larger $C$.
+> 2. If the messages reach a fixed point, the means of the beliefs are **exact**.
+> 3. The **means can diverge**, although every prior is proper.
+
+^thm-wide-gaussian
+
+> [!proof]
+> 1\. A message is a minimum over the other variables of the factor, so it is increasing in the cavity precisions, and
+> scaling them by $k \ge 1$ scales it by at most $k$. If two runs have messages with $\alpha \preceq (1+t)\alpha'$, the
+> cavities, which contain the prior, satisfy this with $\tfrac{N}{1+N}t$, and so do the next messages. The run from zero
+> increases, and its limit is the fixed point.
+>
+> 2\. At a fixed point, the messages of a factor to its variables all come from one and the same minimiser, because the factor's belief
+> is strictly convex. So the means of the beliefs minimise the factor beliefs too, and summing the gradients over the
+> factors gives the gradient of the joint, which is zero.
+>
+> 3\. Take four variables with prior $\mathcal N(0, 3)$, and observe the sum of each three of them as $1$ with variance $1$. All
+> messages have the same precision $a$ and linear term $b$. With $P = \tfrac13 + 2a$ a round trip gives $a' = P/(P+2)$ and
+> $b' = (P - 4b)/(P+2)$. The combination $e = b - \tfrac1{28} - \tfrac9{28}a$ is multiplied by $-4/(P+2)$, and $P \le 1$, so it
+> grows by $\tfrac43$ at least each time.
+
+Three remarks:
+
+- **Two-variable factors do not help when the variables are vectors**: a factor on three scalars can be rewritten as one vector variable with three
+  links. In a scratch run of such a graph the means diverged too, by a factor $1.33$ for each two round trips.
+- **Damping repairs the example.** Its round trip has the eigenvalues $-\tfrac43, -\tfrac13, \tfrac12 \pm 0.44i$ at the fixed
+  point, all with real part below $1$, so some damping works ("Damping" below); $0.2$ is enough.
+- **Converged precisions say nothing about the means.** A stopping rule must look at both.
+
+Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
+Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
+(`lean/Lenticulum/MinSum.lean`), as are the other two parts, for messages defined by the minimum. That this minimum is the Gaussian marginal, up to a constant, and
+that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
 
 ## The remedies, and what each actually does
 
@@ -256,7 +300,8 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 |---|---|
 | tree | `tree_schedule`; one sweep; exact; done |
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
-| scalar Gaussian variables with proper priors, factors on at most two | any flooding schedule converges, to exact means; the variances are approximate |
+| scalar Gaussian variables with proper priors, factors on at most two | flooding converges, to exact means; the variances are approximate |
+| vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
 | diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |
