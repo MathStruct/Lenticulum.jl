@@ -28,4 +28,4 @@ An old reduction may exclude a new solution or identify states that the newly at
 
 F27 checks local distance estimates. L28 invalidates a cached tangent basis after a sensor edit. Compare with [[RQ-012 Reusing Guarantees After Graph Edits]] and [[Implicit Differentiation Modulo Latent Symmetries]].
 
-[[Backlog F Families]] and [[Backlog L Learning]] record the experiment design.
+[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments.

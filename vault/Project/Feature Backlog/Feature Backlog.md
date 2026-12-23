@@ -44,7 +44,7 @@ below, mark it done there or remove it.
 
 ## Latent symmetries
 
-[[Backlog F Families]] F27–F29 test critical manifolds and approximation of orbits. [[Backlog L Learning]] L28–L30 test sensor edits and gradient stability. RQ-022 to RQ-024 give the open questions. Start with [[Morse-Bott Critical Manifolds]].
+F27–F29 and L28–L30 are implemented in [[Backlog Done 2026-12]]. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
 
 ## Relations, clocks and latent states
 

@@ -1,6 +1,6 @@
 #example #design
 
-> A small case for each of the nine [[Research Questions]], plus checks for diffusion
+> A small case for each of the first nine [[Research Questions]], plus checks for diffusion
 > and language relations. Each specifies a query and a result that can falsify an
 > implementation or an assumption. Passing a case never establishes the general theorem.
 
@@ -9,7 +9,7 @@
 ## Running the Julia benchmarks
 
 The [manual suite](https://github.com/MathStruct/Lenticulum.jl/tree/dev/bench/adversarial)
-covers these cases, an F18 coupling and a noisy ring. Run from the repository root.
+covers these cases, an F18 coupling, a noisy ring and six latent symmetry experiments. Run from the repository root.
 
 ```sh
 julia bench/adversarial/run.jl
@@ -136,3 +136,17 @@ For a runnable subset see [[Exchanging Beliefs Between Frozen Models]] §4.
 For deterministic probabilities compare maximum absolute error with $10^{-8}$ in
 Float64 on these small well-conditioned examples. For samples report counts, seeds
 and uncertainty. A rare branch missed in ten draws is weak evidence of a defect.
+
+## 4. Latent symmetries
+
+Run the six manual experiments with Julia 1.12. The reference and negative control for each case share the same inputs. Other learners can supply the labelled measurements in `bench/adversarial/symmetry.jl`.
+
+```sh
+julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
+```
+
+- **F27 and L28** test [[Morse-Bott Critical Manifolds]] and [[RQ-022 Certifying Critical Manifolds After Edits]]. A residual bound needs a tube and a normal gap. Adding a coordinate sensor at tangency leaves a zero Hessian direction even though rotating the solution no longer preserves the measurement.
+- **F28 and F29** test [[Universal Approximation Modulo Latent Symmetries]] and [[RQ-023 Approximating Orbits with Finite Learners]]. A sampled average of a tilted polynomial has radius error $0.1$ but full minimum-set Hausdorff error $2.1$. An invariant quadratic perturbation instead preserves all angles until the radius collapses. Check the slice hypotheses before applying the displacement bound.
+- **L29 and L30** test [[Implicit Differentiation Modulo Latent Symmetries]] and [[RQ-024 Gradients Across Symmetry Changes]]. Use a moving-angle lift as well as a fixed-angle lift. The squared radius is invariant but the first coordinate changes. At zero, $b\mapsto\max(b,0)$ and its square have the same underlying solution and different differentiability.
+
+These examples use explicit polynomial fits and small dense linear solves. They do not measure training stability on a large graph.

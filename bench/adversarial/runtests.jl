@@ -7,12 +7,12 @@ using .Adversarial
     suite = cases()
     ids = getproperty.(suite,:id)
     @test allunique(ids)
-    @test length(ids) == 29
+    @test length(ids) == 35
     @test all(c->length(c.labels)==length(c.expected),suite)
     @test all(r->r.status==:pass,evaluate(reference))
     bad = evaluate(controls)
     @test Set(r.id for r in bad if r.status==:miss) ==
-        Set([:RQ003,:RQ005,:RQ008,:T1,:T9,:T10,:T11,:correlation])
+        Set([:RQ003,:RQ005,:RQ008,:T1,:T9,:T10,:T11,:correlation,:F27,:F28,:F29,:L28,:L29,:L30])
     @test all(r->r.status in (:miss,:skip),bad)
     subset = filter(c->c.id in (:T1,:T10),suite)
     toy(id,d,rng) = id == :T1 ? [rand(rng),rand(rng)] : nothing
@@ -32,6 +32,25 @@ using .Adversarial
     end
     @test getproperty.(evaluate(broken; suite=subset),:status) == [:error,:pass]
     @test_throws InterruptException evaluate((args...)->throw(InterruptException());suite=subset)
+end
+
+@testset "latent symmetry experiments" begin
+    suite = Adversarial.symmetry_cases()
+    @test getproperty.(suite,:id) == [:F27,:F28,:F29,:L28,:L29,:L30]
+    for seed in (0, 13, 101)
+        @test all(r -> r.status == :pass, evaluate(reference; suite,seed))
+        @test all(r -> r.status == :miss, evaluate(controls; suite,seed))
+    end
+    # Change inputs independently of the default oracle vectors.
+    input(i) = suite[i].input
+    measure(i,params) = reference(suite[i].id, merge(input(i),params), Xoshiro(7))
+    @test_throws ErrorException measure(1,(offsets=(.9,),))
+    @test measure(2,(tilt=.2,))[3:4] ≈ [.2,.1]
+    @test measure(3,(shift=0.,))[4] == 0
+    @test measure(4,(sensors=(.5,1.,2.),))[7:8] == [2,1]
+    @test measure(5,(speed=0.,))[7] == 0
+    @test measure(5,(damping=1.,))[6] ≈ 2/3
+    @test measure(6,(steps=(.01,.001),))[4] ≈ .001
 end
 
 if "--families" in ARGS

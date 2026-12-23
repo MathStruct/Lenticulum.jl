@@ -17,7 +17,7 @@
 
 **Theory follow-up (2026-12-23).** [[Uniform Approximation of Compact Relations]], [[Local Clocks for Diffusion Factors]] and [[Latent Variables and Identifiable Answers]] give proofs and counterexamples for RQ-017 to RQ-021. F19–F26 and L27 are proposed experiments. No runtime change.
 
-**Latent symmetries (2026-12-23).** [[Morse-Bott Critical Manifolds]], [[Universal Approximation Modulo Latent Symmetries]] and [[Implicit Differentiation Modulo Latent Symmetries]] extend the latent-state note with local proofs. RQ-022 to RQ-024 and experiments F27–F29 and L28–L30 remain open. No solver changes.
+**Latent symmetries (2026-12-23).** [[Morse-Bott Critical Manifolds]], [[Universal Approximation Modulo Latent Symmetries]] and [[Implicit Differentiation Modulo Latent Symmetries]] extend the latent-state note with local proofs. RQ-022 to RQ-024 remain open. F27–F29 and L28–L30 now run in the manual Julia suite, bringing it to 35 fixtures. See [[Small Adversarial Cases for Relational Models]] §4. No solver changes.
 
 ## Branches and worktrees
 

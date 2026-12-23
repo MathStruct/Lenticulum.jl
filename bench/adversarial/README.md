@@ -44,9 +44,9 @@ tests also check the expected coverage and the known BP discrepancy.
 
 See [the catalogue](../../vault/Research%20Questions/Small%20Adversarial%20Cases%20for%20Relational%20Models.md)
 for the mathematics. `cases()` lists inputs and the ordered labels for every query.
-The 29 fixtures cover RQ001–RQ009, T1–T11, the two-switch example, six language
-cases, the [F18 coupling](../../vault/Foundations/Exchanging%20Beliefs%20Between%20Frozen%20Models.md)
-and a two-branch ring slice. The theory probes test small necessary conditions.
+The 35 fixtures cover RQ001–RQ009, T1–T11, the two-switch example, six language
+cases, the [F18 coupling](../../vault/Foundations/Exchanging%20Beliefs%20Between%20Frozen%20Models.md),
+a two-branch ring slice and six latent symmetry experiments. The theory probes test small necessary conditions.
 They do not establish the corresponding general conjectures.
 
 | Adapter | Cases | Measurement |
@@ -67,6 +67,36 @@ including for T9 where the intervening letter is hidden. Deletion rebuilds the
 table and supplies a baseline for a future cached implementation. The bridge
 uses 500 EM steps on exact population counts, then predicts in both directions
 given the first symbol. Its reference conditions the observed counts directly.
+
+## Latent symmetry experiments
+
+Run just these six without installing packages. The existing family adapters
+skip them until a learner implements the corresponding measurement contract.
+
+```sh
+julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
+```
+
+All six use the circle energy `(dot(h,h)-b)^2/4`. See [symmetry.jl](symmetry.jl)
+for the ordered measurements. The expected values are analytic. The controls
+each change one assumption and should all report `miss`.
+
+| ID | Reference experiment | Deliberate mistake |
+|---|---|---|
+| F27 | Compare 12 normal offsets with the residual bound, classify two stationary points and estimate the quartic gradient order | Declare every stationary point a minimum |
+| F28 | Fit radial and tilted polynomials, average exactly and with two rotations, check derivatives and coverage | Report radius error as full Hausdorff error |
+| F29 | Sweep a quadratic perturbation through orbit collapse and check the slice hypotheses | Certify every positive target radius |
+| L28 | Insert a coordinate sensor, solve for intersections, test infinitesimal and finite rotations, remove the sensor | Keep the old fixed-angle representative |
+| L29 | Compare bordered, projected and pseudoinverse adjoints against finite differences and quantify damping bias | Replace the bordered answer with isotropic damping |
+| L30 | Compare one-sided slopes for the squared radius and its square and track the normal gap | Infer smoothness from a finite pseudoinverse at zero |
+
+F28 uses the same training target with a controlled linear tilt for both fits.
+The random phase rotates a pair of samples separated by 120 degrees. This
+halves the tilt amplitude for every seed. The residual tilt of 0.231 gives
+a unique minimiser of radius 1.1 since `1.1*(1.1^2-1) = 0.231`. The farthest
+point on the original circle is 2.1 away. F29 and L30 use a scalar numerical
+minimisation independent of the closed-form radius oracle. L30's step
+comparison is a diagnostic on these examples, not a proof of smoothness.
 
 ## Adding a learner
 

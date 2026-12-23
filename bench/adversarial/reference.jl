@@ -142,7 +142,7 @@ function reference(id, d, rng)
     elseif id == :ring
         return sort([sin(t) for t in (acos(d.x),-acos(d.x))])
     end
-    nothing
+    symmetry_measurement(id,d,rng)
 end
 
 # Deliberately lossy models. A useful benchmark must detect each of these.
@@ -166,5 +166,5 @@ function controls(id,d,rng)
     elseif id == :correlation
         return fill(.5,length(d.pairs))
     end
-    nothing
+    symmetry_measurement(id,d,rng; naive=true)
 end

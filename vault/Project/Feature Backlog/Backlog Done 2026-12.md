@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-23
+
+F27–F29 and L28–L30 implemented as manual Julia benchmarks in `bench/adversarial/symmetry.jl`. [[Small Adversarial Cases for Relational Models]] §4 gives the controls and run command. F27 tests normal residual bounds, F28 compares polynomial averages, F29 sweeps orbit collapse, L28 edits a sensor, L29 compares adjoints and L30 probes a change of rank. The associated research questions remain open. No package or CI changes.
+
 ## 2026-12-22
 
 V10: the Bethe free energy is exact on a tree, in Lean (`lean/Lenticulum/BetheTree.lean`), for finitely many variables with finitely many values and potentials $\ge 0$: the junction-tree factorisation (`junction_tree`) and $F_{\text{Bethe}} = -\log Z$ at the exact marginals (`betheFreeEnergy_eq_neg_log`), on any factor graph without cycles, connected or not. That belief propagation computes these marginals is not proved (V15). Next: V11, V15.

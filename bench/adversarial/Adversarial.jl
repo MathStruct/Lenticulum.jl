@@ -6,6 +6,8 @@ export cases, evaluate, reference, report, controls
 fixture(id, input, labels, expected; atol=1e-8) =
     (; id, input, labels, expected=Float64.(expected), atol)
 
+include("symmetry.jl")
+
 function cases()
     S = [1 .5 .25; .5 1 .5; .25 .5 1]
     J = inv(S)
@@ -43,7 +45,8 @@ function cases()
                           counts=[2398 1180 1222; 842 1850 2508]),
                 (:forward1,:forward2,:forward3,:reverse1,:reverse2),
                 [2398/4800,1180/4800,1222/4800,2398/3240,842/3240]),
-        fixture(:ring, (x=.3, width=.05, n=128), (:lower,:upper), [-sqrt(.91),sqrt(.91)]; atol=.04)
+        fixture(:ring, (x=.3, width=.05, n=128), (:lower,:upper), [-sqrt(.91),sqrt(.91)]; atol=.04),
+        symmetry_cases()...
     ]
 end
 

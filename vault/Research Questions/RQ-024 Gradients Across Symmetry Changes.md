@@ -28,4 +28,4 @@ Damping may conceal genuine nondifferentiability. Assuming every small eigenvalu
 
 L29 compares adjoint formulations on regular branches. L30 distinguishes a kink from a smooth extension. See [[RQ-021 Observable Stability with Latent Variables]] for the fixed-rank case.
 
-[[Backlog L Learning]] records the experiment design.
+[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments.

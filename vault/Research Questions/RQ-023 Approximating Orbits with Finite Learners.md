@@ -28,4 +28,4 @@ One accurate representative may look successful despite loss of all other equiva
 
 F28 compares exact and sampled averages. F29 drives the normal gap to zero. Connect these tests to [[RQ-017 Uniform Answers Under Composition]].
 
-[[Backlog F Families]] records the experiment design.
+[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments.
