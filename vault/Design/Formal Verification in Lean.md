@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/BetheTree.lean`, `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`, `lean/Lenticulum/Tweedie.lean`, `lean/Lenticulum/VariationalGame.lean`, `lean/Lenticulum/GaussianInversion.lean`, `lean/Lenticulum/GaussianGame.lean`, `lean/Lenticulum/ImplicitAdjoint.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/BetheTree.lean`, `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`, `lean/Lenticulum/Tweedie.lean`, `lean/Lenticulum/VariationalGame.lean`, `lean/Lenticulum/GaussianInversion.lean`, `lean/Lenticulum/GaussianGame.lean`, `lean/Lenticulum/ImplicitAdjoint.lean`, `lean/Lenticulum/LogConcave.lean`, `lean/Lenticulum/ConvexPotential.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -37,6 +37,9 @@
 | the same: the optimal noise predictor is the posterior mean | `isOptimalPredictor_posteriorNoise`, `IsOptimalPredictor.ae_eq`, `IsOptimalPredictor.eq_of_continuous` | among all measurable predictors; unique up to Lebesgue-null sets, and everywhere if continuous | none |
 | the same, §4: a minimiser over the clamped set is an answer | `isAnswer_of_isMinOn` | finite precisions; a hard input is a clamped coordinate | `implicit_infer` |
 | the same, §4: inference is a proximal point | `isMinOn_of_isAnswer`, `isAnswer_unique` | **for convex $\Phi$ only**; there an answer is a global minimiser, and the only one if every free coordinate has $\rho_i \ne 0$ | `implicit_infer` |
+| the same, §4: when $\Phi$ is convex | `convexOn_nodePotential`, `isMinOn_of_isOptimal`, `isAnswer_unique_of_isOptimal` | **log-concave data law** (`IsLogConcave`, Borell's definition by sets, so laws on an affine subspace are included), a continuous optimal predictor, finite nodes with nonnegative weights. Sufficient, not necessary; data on a curve such as the circle are not log-concave | `implicit_infer`; no test of convexity |
+| the same, §4–§5: a stable answer is a strict local minimiser | `lt_queryEnergy_of_stable` | any potential whose gradient is differentiable at the answer; among the clamped points near it | `implicit_infer`'s `stable` |
+| the inequality behind the convexity (Prékopa–Leindler, Brunn–Minkowski), not in Mathlib | `IsLogConcave.prekopaLeindler`, `isLogConcave_volume`, `isLogConcave_exp_neg`, `IsLogConcave.map`, `IsLogConcave.prod` | measurable functions with values in $[0, \infty]$; the density $e^{-V}$ on a convex set for a convex $V$ covers uniform and Gaussian laws | none |
 | [[Universal Approximation for Implicit Diffusion Learners]], [[Universal Approximation for Implicit Diffusion Learners#^lem-persistence\|Lemma 1]], in full | `persistence_of_answers`, with `exists_conditioned` and `exists_uniform_conditioned` for the constant $\mu$ | stronger: the residuals need to be close on $Q \times Y$ only, not on a neighbourhood $W$, and the perturbed one only differentiable in $y$; $Q$ is a compact space, and $\mu$ is any common lower bound of the conditioning, stated through $\lvert Jx\rvert$ and $\langle x, Jx\rangle$ instead of singular values and eigenvalues | none |
 | the same, steps 1 and 2, for one answer | `newtonMap_contracts`, `existsUnique_zero_near` | one query and one answer; the constants $\mu$, $r_0$, $\delta$ are given | none |
 | the same, step 3 | `stable_of_near`, `unstable_of_near` | the note's appeal to Weyl's inequality is replaced by a bound on $\langle x, Jx\rangle$ | the flag `stable` |
@@ -62,7 +65,10 @@ The sentence of [[The Diffusion Family]] now has a precise form (`diffusionGame`
   inversions, and only the second one's loss bounds the evidence.
 - **Not for a non-convex one.** On the circle a query can have two stable answers
   ([[Implicit Diffusion Learners]] §6): every minimiser is an answer (`isAnswer_of_isMinOn`), but not the
-  other way round. When $\Phi$ is convex is V4.
+  other way round. A stable answer is a strict local minimiser (`lt_queryEnergy_of_stable`), no more.
+- **So the slogan is literally true for log-concave data**: Gaussian smoothing keeps the data law
+  log-concave, so $\Phi$ is convex at every choice of nodes (`convexOn_nodePotential`). Relations with
+  several answers to a query, the ones this package is for, are outside this class.
 
 ## What a proof here does and does not give
 

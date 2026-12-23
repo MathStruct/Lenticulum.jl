@@ -130,10 +130,12 @@ $$
 $$
 
 whose minimisers are $\operatorname{prox}^{P^2}_{\Phi}(z_0)$ restricted to the clamp: the
-**proximal operator of the smoothed log-prior in the metric $P^2$**. $\Phi$ is not convex, so the
+**proximal operator of the smoothed log-prior in the metric $P^2$**. $\Phi$ is in general not convex, so the
 proximal operator can be set-valued and a root need not be a minimiser; the stable roots (§5) are
 strict local minimisers, and the solver returns the one its start leads to. (If $\Phi$ is convex, every
-root is a global minimiser; proved in Lean, [[Formal Verification in Lean]].) This makes
+root is a global minimiser. It is convex when the data law is log-concave, a Gaussian or a uniform law
+on a convex set for instance, but not for data on a curve. All of this is proved in Lean,
+[[Formal Verification in Lean]].) This makes
 precise the slogan of [[The Diffusion Family]] ("a statistical game whose inversion is a
 proximal operator") and connects it to [[ProxDM and Proximal Alternatives]]. ProxDM *learns* a
 prox; here the prox is induced by a learned score.

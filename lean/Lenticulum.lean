@@ -1,10 +1,12 @@
 import Lenticulum.BetheTree
+import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
+import Lenticulum.LogConcave
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
