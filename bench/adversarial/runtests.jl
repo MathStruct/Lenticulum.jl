@@ -48,10 +48,18 @@ end
     @test measure(2,(tilt=.2,))[3:4] ≈ [.2,.1]
     @test measure(3,(shift=0.,))[4] == 0
     @test measure(4,(sensors=(.5,1.,2.),))[7:8] == [2,1]
+    # Deleting the sensor restores the angle. The control forgets the deletion.
+    @test last(controls(:L28,input(4),Xoshiro(7))) == 0
+    @test last(measure(4,(sensors=(.5,1.,2.),))) == 1
+    @test last(measure(4,(sensors=(prevfloat(1.),.5,1.,2.),))) == 1
+    @test_throws ArgumentError measure(4,(sensors=(1.,2.),))
+    @test_throws ArgumentError measure(4,(sensors=(prevfloat(1.),2.),))
     @test measure(5,(speed=0.,))[7] == 0
     @test measure(5,(damping=1.,))[6] ≈ 2/3
     @test measure(6,(steps=(.01,.001),))[4] ≈ .001
 end
+
+include("formulas.jl")
 
 if "--families" in ARGS
     include("families.jl")

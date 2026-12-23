@@ -39,14 +39,18 @@ These statements concern affine wiring and **joint** convexity. Convexity in a d
 
 ## 3. Hard switches
 
-**Theorem.** For nonempty compact $K\subset\mathbb R^d$, continuous $f:K\to\mathbb R$ and $\epsilon>0$, there exist finitely many $a_i\in K$, offsets $c_i$ and a common $\lambda>0$ such that
+> [!theorem] hard switches
+> For nonempty compact $K\subset\mathbb R^d$, continuous $f:K\to\mathbb R$ and $\epsilon>0$, there exist finitely many $a_i\in K$, offsets $c_i$ and a common $\lambda>0$ such that
+>
+> $$
+> q_i(z)=c_i+\tfrac{\lambda}{2}\|z-a_i\|^2,\qquad
+> \left\|\min_i q_i-f\right\|_{\infty,K}<\epsilon.
+> $$
+>
+> > [!proof]
+> > Choose $\delta>0$ giving oscillation below $\epsilon/2$ at distances below $\delta$. Choose $\lambda\delta^2/2>\max f-\min f$. Take a finite $r$-net with $r<\delta$ and $\lambda r^2/2<\epsilon/2$. Set $c_i=f(a_i)$. A nearest centre gives a value below $f(z)+\epsilon$. Every centre within $\delta$ gives at least $f(z)-\epsilon/2$. Farther centres cost more than $\max f$. Take the minimum and use compactness. $\square$
 
-$$
-q_i(z)=c_i+\tfrac{\lambda}{2}\|z-a_i\|^2,\qquad
-\left\|\min_i q_i-f\right\|_{\infty,K}<\epsilon.
-$$
-
-**Proof.** Choose $\delta>0$ giving oscillation below $\epsilon/2$ at distances below $\delta$. Choose $\lambda\delta^2/2>\max f-\min f$. Take a finite $r$-net with $r<\delta$ and $\lambda r^2/2<\epsilon/2$. Set $c_i=f(a_i)$. A nearest centre gives a value below $f(z)+\epsilon$. Every centre within $\delta$ gives at least $f(z)-\epsilon/2$. Farther centres cost more than $\max f$. Take the minimum and use compactness. $\square$
+^thm-hard-switches
 
 For an $L$-Lipschitz target with $L>0$, the lower error is at most $L^2/(2\lambda)$ by minimising $\lambda s^2/2-Ls$. The upper error is at most $Lr+\lambda r^2/2$. Thus $\lambda=L^2/\epsilon$ and $r=\epsilon/(2L)$ suffice. The net size can still grow exponentially with dimension. A constant target follows from the first proof.
 
@@ -60,20 +64,24 @@ $$
 
 Use §3 at half the tolerance and choose $T\log N<\epsilon/2$. This gives smooth approximants but changes the temperature as the net grows.
 
-**Fixed-temperature theorem.** For any prescribed $T>0$, the same uniform density holds for $S_T$ with arbitrary real offsets and centres in the ambient space. The common curvature is free to grow.
+> [!theorem] soft switches at fixed temperature
+> For any prescribed $T>0$, the same uniform density holds for $S_T$ with arbitrary real offsets and centres in the ambient space. The common curvature is free to grow.
+>
+> > [!proof]
+> > Put $g=\exp(-f/T)$ and $m=\min_K g>0$. Extend $g$ to a nonnegative continuous compactly supported function on $\mathbb R^d$ by the Tietze extension theorem followed by a continuous cutoff equal to one on $K$. Write $\phi_s$ for the centred Gaussian density of covariance $s^2I$.
+> >
+> > First $g*\phi_s\to g$ uniformly. Split the expectation of $g(z-sZ)-g(z)$ for standard normal $Z$ according to whether $\|sZ\|<\delta$. Uniform continuity controls the first part and $2\|g\|_\infty$ times the tail probability controls the second.
+> >
+> > Now fix $s$. Partition the compact support into finitely many small measurable cells. Replace each positive-mass cell by one point $a_i$ with mass $w_i=\int_{\text{cell }i}g(y)\,dy$. The convolution error on $K$ is bounded by the total mass times the largest oscillation of $\phi_s(z-y)$ in a cell, uniformly small by compactness. This gives
+> >
+> > $$
+> > p(z)=\sum_i w_i\phi_s(z-a_i),\qquad
+> > \|p-g\|_{\infty,K}<\eta.
+> > $$
+> >
+> > Choose $\eta<m/2$ with $2T\eta/m<\epsilon$. The mean value theorem for the log gives $\|-T\log p-f\|_{\infty,K}<\epsilon$. Expand the Gaussian to obtain $S_T$ with $\lambda=T/s^2$ and $c_i=-T\log(w_i(2\pi s^2)^{-d/2})$. $\square$
 
-**Proof.** Put $g=\exp(-f/T)$ and $m=\min_K g>0$. Extend $g$ to a nonnegative continuous compactly supported function on $\mathbb R^d$ by the Tietze extension theorem followed by a continuous cutoff equal to one on $K$. Write $\phi_s$ for the centred Gaussian density of covariance $s^2I$.
-
-First $g*\phi_s\to g$ uniformly. Split the expectation of $g(z-sZ)-g(z)$ for standard normal $Z$ according to whether $\|sZ\|<\delta$. Uniform continuity controls the first part and $2\|g\|_\infty$ times the tail probability controls the second.
-
-Now fix $s$. Partition the compact support into finitely many small measurable cells. Replace each positive-mass cell by one point $a_i$ with mass $w_i=\int_{\text{cell }i}g(y)\,dy$. The convolution error on $K$ is bounded by the total mass times the largest oscillation of $\phi_s(z-y)$ in a cell, uniformly small by compactness. This gives
-
-$$
-p(z)=\sum_i w_i\phi_s(z-a_i),\qquad
-\|p-g\|_{\infty,K}<\eta.
-$$
-
-Choose $\eta<m/2$ with $2T\eta/m<\epsilon$. The mean value theorem for the log gives $\|-T\log p-f\|_{\infty,K}<\epsilon$. Expand the Gaussian to obtain $S_T$ with $\lambda=T/s^2$ and $c_i=-T\log(w_i(2\pi s^2)^{-d/2})$. $\square$
+^thm-fixed-temperature
 
 **Why curvature must be allowed to change.** For both constructions $E(z)-\lambda\|z\|^2/2$ is concave, being a minimum of affine functions or a negative log-sum-exp of affine functions with positive temperature. This property survives uniform limits on a convex compact domain. A fixed upper curvature cap therefore excludes even steeper convex quadratics. Increasing the branch count alone cannot remove that restriction.
 

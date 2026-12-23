@@ -43,14 +43,18 @@ Choose a box covering $K$ on which the target has that extension. Only $K$ must 
 
 ## 3. Compact sets of answers
 
-Let $X,H$ be compact, with $H$ invariant. Let $F(x)$ be nonempty compact subsets of $H/G$ varying continuously in Hausdorff distance. For every $\epsilon>0$ there is an exactly invariant polynomial $u$ such that
+> [!theorem] compact sets of orbits
+> Let $X,H$ be compact, with $H$ invariant. Let $F(x)$ be nonempty compact subsets of $H/G$ varying continuously in Hausdorff distance. For every $\epsilon>0$ there is an exactly invariant polynomial $u$ such that
+>
+> $$
+> S(x)=\{[h]:h\in H,\ u(x,h)\le\epsilon\},
+> \qquad \sup_{x\in X}d_H(S(x),F(x))\le2\epsilon.
+> $$
+>
+> > [!proof]
+> > Approximate $f(x,h)=d_G([h],F(x))$, where distance to a set means the infimum. This is continuous since its variation is bounded by the Hausdorff variation of $F$ plus $\|h-h'\|$. Apply §2. Every true answer passes the threshold. Every accepted answer has distance at most $2\epsilon$ from the target. $\square$
 
-$$
-S(x)=\{[h]:h\in H,\ u(x,h)\le\epsilon\},
-\qquad \sup_{x\in X}d_H(S(x),F(x))\le2\epsilon.
-$$
-
-**Proof.** Approximate $f(x,h)=d_G([h],F(x))$, where distance to a set means the infimum. This is continuous since its variation is bounded by the Hausdorff variation of $F$ plus $\|h-h'\|$. Apply §2. Every true answer passes the threshold. Every accepted answer has distance at most $2\epsilon$ from the target. $\square$
+^thm-orbit-sets
 
 The result needs no smooth quotient, even at a point with extra symmetry. It supplies no conditioning bound on a root.
 
@@ -64,21 +68,25 @@ Let $x$ range over compact $X$. For each $x$ choose one critical orbit of an inv
 
 At one nondegenerate minimum orbit the first two conditions hold on a sufficiently small slice by continuity and the rank of a spanning family at $p$. Uniform radii and gaps over queries are additional assumptions.
 
-**Theorem.** Choose an invariant polynomial $\widehat E$ by §2 with gradient error at most $\delta<\mu r$ and Hessian error at most $\mu/2$. For every query there is exactly one critical orbit in the open radius-$r$ tube about the selected orbit. Its orbit distance is at most $\delta/\mu$. It is a minimum with no extra Hessian kernel beyond the orbit tangents.
+> [!theorem] persistence of a minimum orbit
+> Choose an invariant polynomial $\widehat E$ by §2 with gradient error at most $\delta<\mu r$ and Hessian error at most $\mu/2$. For every query there is exactly one critical orbit in the open radius-$r$ tube about the selected orbit. Its orbit distance is at most $\delta/\mu$. It is a minimum with no extra Hessian kernel beyond the orbit tangents.
+>
+> > [!proof]
+> > Write $e(z)=E(x,p+Qz)$ and similarly $\hat e$. The approximate slice Hessian is at least $\mu I/2$. On the boundary,
+> >
+> > $$
+> > z^\top\nabla\hat e(z)\ge\mu r^2-r\delta>0
+> > $$
+> >
+> > by integration from $\nabla e(0)=0$. Thus the minimum on the closed ball lies inside, and strict convexity gives a unique slice root $z_*$. Invariance kills the derivative along orbit directions. The spanning condition then makes the full gradient zero. Strong monotonicity of the true slice gradient yields
+> >
+> > $$
+> > \mu\|z_*\|\le\|\nabla e(z_*)\|\le\delta.
+> > $$
+> >
+> > Every point of the open tube has a nearest point $gp$ on the old orbit. The displacement is normal there, so applying $g^{-1}$ places it in the slice ball. A critical point must therefore belong to the orbit of $p+Qz_*$. The orbit minimises throughout the tube. At a critical point the Hessian kills group tangents by differentiation along the orbit. Positive definiteness on the complementary slice and the spanning property exclude any other kernel. $\square$
 
-**Proof.** Write $e(z)=E(x,p+Qz)$ and similarly $\hat e$. The approximate slice Hessian is at least $\mu I/2$. On the boundary,
-
-$$
-z^\top\nabla\hat e(z)\ge\mu r^2-r\delta>0
-$$
-
-by integration from $\nabla e(0)=0$. Thus the minimum on the closed ball lies inside, and strict convexity gives a unique slice root $z_*$. Invariance kills the derivative along orbit directions. The spanning condition then makes the full gradient zero. Strong monotonicity of the true slice gradient yields
-
-$$
-\mu\|z_*\|\le\|\nabla e(z_*)\|\le\delta.
-$$
-
-Every point of the open tube has a nearest point $gp$ on the old orbit. The displacement is normal there, so applying $g^{-1}$ places it in the slice ball. A critical point must therefore belong to the orbit of $p+Qz_*$. The orbit minimises throughout the tube. At a critical point the Hessian kills group tangents by differentiation along the orbit. Positive definiteness on the complementary slice and the spanning property exclude any other kernel. $\square$
+^thm-orbit-persistence
 
 No continuous global choice of $p_x$ or $Q_x$ was used. Apply the result to disjoint tubes for several branches. To exclude extra critical points on a compact remainder require a separate lower bound $\|\nabla_h E\|>\delta$ there. Saddle orbits and collisions need other arguments.
 

@@ -148,16 +148,25 @@ function sensor_test(d, naive)
             push!(nullities, 2-rank(H; atol=1e-10))
             broken = norm(H*tangent) > 1e-10
             stale += broken
-            # A quarter turn must also preserve the sensor if this is a symmetry.
+            # At tangency the old tangent passes the linear test but a finite rotation
+            # violates the sensor. A quarter turn must also preserve the sensor if this is a symmetry.
             hidden += !broken && abs(-h[2]-c) > 1e-10
         end
     end
-    # At tangency the old tangent passes the linear test but a finite rotation
-    # violates the sensor. Remove its Hessian contribution at the old solution.
-    edited = circle_hessian(old,d.b) + sensor*sensor'
-    restored = edited - sensor*sensor'
+    # Delete the sensor from the factor list at a solution where it removed the
+    # tangent. The kernel must come back. The control leaves the deleted factor in.
+    inside = [c for c in d.sensors if c^2 < d.b]
+    isempty(inside) && throw(ArgumentError("L28 needs a sensor strictly inside the circle"))
+    c = argmin(abs, inside)  # farthest from tangency, where the rank test is clearest
+    h = [c, sqrt(d.b-c^2)]
+    circle_factor(h) = circle_hessian(h,d.b)
+    sensor_factor(_) = sensor*sensor'
+    nullity(factors) = 2-rank(sum(f(h) for f in factors); atol=1e-10)
+    nullity([circle_factor, sensor_factor]) == 0 ||
+        throw(ArgumentError("L28 needs a sensor farther from tangency: the rank is unresolved at 1e-10"))
+    restored = nullity(naive ? [circle_factor, sensor_factor] : [circle_factor])
     [first(counts), counts[end-1], last(counts), lost, first(nullities),
-     last(nullities), stale, hidden, 2-rank(restored; atol=1e-10)]
+     last(nullities), stale, hidden, restored]
 end
 
 function adjoint_test(d, naive)

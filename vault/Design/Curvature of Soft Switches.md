@@ -4,6 +4,8 @@
 
 > Sources: original derivations and proposed diagnostics for this vault. [[RQ-008 Overlays, Mixtures and Tropical Limits]] gives the product and switch semantics. [[Compositional Inference and Optimisation]] gives the solver context.
 >
+> code: `bench/adversarial/formulas.jl` checks the Hessian, the inertia test, the downdate and the residual bound on random instances.
+>
 > Theory (CT-ML wiki): [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
 ## 1. Where negative curvature comes from
@@ -36,22 +38,26 @@ At $T=\lambda a^2$ for $a>0$ the quadratic term vanishes. The expansion of $\log
 
 ## 2. A small inertia test
 
-Assume $A\succ0$. Drop redundant columns by a thin factorisation preserving $UU^\top$ if worthwhile. Solve $AW=U$ and set $S=I-U^\top W$. Then
+> [!proposition] inertia in switch space
+> Assume $A\succ0$. Drop redundant columns by a thin factorisation preserving $UU^\top$ if worthwhile. Solve $AW=U$ and set $S=I-U^\top W$. Then
+>
+> $$
+> n_-(H)=n_-(S),\quad n_0(H)=n_0(S),\qquad
+> H\succ0\ \Longleftrightarrow\ S\succ0.
+> $$
+>
+> > [!proof]
+> > Complete the square in the block quadratic form
+> >
+> > $$
+> > x^\top A x+2x^\top Uy+y^\top y
+> > =x^\top Hx+\|y+U^\top x\|^2
+> > =(x+Wy)^\top A(x+Wy)+y^\top S y.
+> > $$
+> >
+> > Both triangular changes of coordinates are invertible. Inertia is preserved under congruence, and the extra identity and $A$ blocks are positive. $\square$
 
-$$
-n_-(H)=n_-(S),\quad n_0(H)=n_0(S),\qquad
-H\succ0\ \Longleftrightarrow\ S\succ0.
-$$
-
-**Proof.** Complete the square in the block quadratic form
-
-$$
-x^\top A x+2x^\top Uy+y^\top y
-=x^\top Hx+\|y+U^\top x\|^2
-=(x+Wy)^\top A(x+Wy)+y^\top S y.
-$$
-
-Both triangular changes of coordinates are invertible. Inertia is preserved under congruence, and the extra identity and $A$ blocks are positive. $\square$
+^prop-switch-inertia
 
 The eigenvalues themselves need not agree. For $S\succeq\gamma I$ with $0<\gamma\le1$, the squared operator norm of $A^{-1/2}U$ is at most $1-\gamma$. This implies $H\succeq\gamma A$. A small margin calls for a residual check on the solves for $W$.
 

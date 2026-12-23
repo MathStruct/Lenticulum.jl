@@ -32,20 +32,24 @@ $$
 
 Differentiating $\nabla E=0$ along a curve in $M$ gives the inclusion from right to left. Equality means that the Hessian restricted to the normal space is invertible. This restriction may have negative eigenvalues. Their count is the normal index. An isolated nondegenerate critical point is the zero-dimensional case.
 
-**Morse–Bott lemma.** Near each $p\in M$ there are smooth coordinates $(s,u,v)$ with $M$ given by $u=v=0$ and
+> [!lemma] Morse–Bott
+> Near each $p\in M$ there are smooth coordinates $(s,u,v)$ with $M$ given by $u=v=0$ and
+>
+> $$
+> E=E(p)+\|u\|^2-\|v\|^2.
+> $$
+>
+> > [!proof]
+> > First straighten $M$ to $z=0$ in coordinates $(s,z)$. The value there is constant since its differential vanishes. Taylor expansion in $z$ with integral remainder gives
+> >
+> > $$
+> > E(s,z)-E(p)=z^\top A(s,z)z,\qquad
+> > A(s,z)=\int_0^1(1-t)D^2_{zz}E(s,tz)\,dt.
+> > $$
+> >
+> > At the base point $A$ is symmetric and invertible by the kernel condition. A fixed linear change makes it diagonal there with entries $\pm1$. Nearby, all leading principal minors stay nonzero. Symmetric elimination therefore gives $A=LDL^\top$ with smooth unit lower triangular $L$ and diagonal $D$ of fixed signs. Set $w=|D|^{1/2}L^\top z$. Its derivative in $z$ at the base point is invertible, since terms differentiating the matrices multiply $z=0$. The inverse function theorem makes $(s,w)$ local coordinates. Group the positive and negative entries of $w$ to obtain $u,v$. $\square$
 
-$$
-E=E(p)+\|u\|^2-\|v\|^2.
-$$
-
-**Proof.** First straighten $M$ to $z=0$ in coordinates $(s,z)$. The value there is constant since its differential vanishes. Taylor expansion in $z$ with integral remainder gives
-
-$$
-E(s,z)-E(p)=z^\top A(s,z)z,\qquad
-A(s,z)=\int_0^1(1-t)D^2_{zz}E(s,tz)\,dt.
-$$
-
-At the base point $A$ is symmetric and invertible by the kernel condition. A fixed linear change makes it diagonal there with entries $\pm1$. Nearby, all leading principal minors stay nonzero. Symmetric elimination therefore gives $A=LDL^\top$ with smooth unit lower triangular $L$ and diagonal $D$ of fixed signs. Set $w=|D|^{1/2}L^\top z$. Its derivative in $z$ at the base point is invertible, since terms differentiating the matrices multiply $z=0$. The inverse function theorem makes $(s,w)$ local coordinates. Group the positive and negative entries of $w$ to obtain $u,v$. $\square$
+^lem-morse-bott
 
 The coordinates are local and need not preserve distances. The lemma also shows that no extra critical points occur sufficiently close to the given point. A global frame of the normal bundle is unnecessary.
 

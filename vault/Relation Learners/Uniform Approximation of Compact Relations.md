@@ -2,7 +2,7 @@
 
 > A single scalar function can approximate all the answers of a relation in several query directions. Compactness suffices for the graph. For uniform control of individual answers we need to know how the fibres change when a query moves.
 
-> Sources: original derivations for this vault. The only network hypothesis is uniform density as in Pinkus, *Approximation Theory of the MLP Model in Neural Networks*, Theorem 4.1 (order zero). Compare [[Universal Approximation for Implicit Diffusion Learners]] for stable roots.
+> Sources: original derivations for this vault. The only network hypothesis is uniform density as in Pinkus, *Approximation Theory of the MLP Model in Neural Networks*, Theorem 4.1 (order zero). Compare [[Universal Approximation for Implicit Diffusion Learners]] for stable roots. `bench/adversarial/formulas.jl` checks the bound of §5 on random tables.
 >
 > Bibliography: [[Bibliography#^pinkus1999mlp|Pinkus 1999]]
 >
@@ -32,35 +32,39 @@ This directed choice of query domains ignores any extra queries admitted by $S$.
 
 ## 2. A single sublevel set
 
-**Theorem.** Suppose scalar networks are uniformly dense in $C(Z)$. For every $\epsilon>0$ there is one network $u$ whose accepted set $S=\{z:u(z)\le\epsilon\}$ satisfies
+> [!theorem] one sublevel set for several polarities
+> Suppose scalar networks are uniformly dense in $C(Z)$. For every $\epsilon>0$ there is one network $u$ whose accepted set $S=\{z:u(z)\le\epsilon\}$ satisfies
+>
+> $$
+> R\subseteq S\subseteq\{z:d(z,R)\le2\epsilon\}.
+> $$
+>
+> If the fibres in polarity $P$ are Hausdorff-continuous on $D_P$, put
+>
+> $$
+> \omega_P(r)=\sup_{\substack{x,x'\in D_P\\\|x-x'\|\le r}}d_H(R_P(x),R_P(x')).
+> $$
+>
+> For that same network,
+>
+> $$
+> \sup_{x\in D_P}d_H(R_P(x),S_P(x))
+> \le 2\epsilon+\omega_P(2\epsilon).
+> $$
+>
+> > [!proof]
+> > The triangle inequality makes $d(\cdot,R)$ 1-Lipschitz. Choose $u$ within $\epsilon$ uniformly of this function. On $R$ we have $u\le\epsilon$. On $S$ we have $d(\cdot,R)\le u+\epsilon\le2\epsilon$. This proves both inclusions and the graph bound.
+> >
+> > Fix an accepted $(x,y)_P$ with $x\in D_P$. Compactness gives a nearest $(x',y')_P\in R$. Both coordinate errors are at most $2\epsilon$. Thus
+> >
+> > $$
+> > d(y,R_P(x))\le\|y-y'\|+d(y',R_P(x))
+> > \le2\epsilon+\omega_P(2\epsilon).
+> > $$
+> >
+> > The opposite directed error vanishes by inclusion. Uniform continuity on compact $D_P$ gives $\omega_P(r)\to0$. Take the maximum over finitely many polarities. $\square$
 
-$$
-R\subseteq S\subseteq\{z:d(z,R)\le2\epsilon\}.
-$$
-
-If the fibres in polarity $P$ are Hausdorff-continuous on $D_P$, put
-
-$$
-\omega_P(r)=\sup_{\substack{x,x'\in D_P\\\|x-x'\|\le r}}d_H(R_P(x),R_P(x')).
-$$
-
-For that same network,
-
-$$
-\sup_{x\in D_P}d_H(R_P(x),S_P(x))
-\le 2\epsilon+\omega_P(2\epsilon).
-$$
-
-**Proof.** The triangle inequality makes $d(\cdot,R)$ 1-Lipschitz. Choose $u$ within $\epsilon$ uniformly of this function. On $R$ we have $u\le\epsilon$. On $S$ we have $d(\cdot,R)\le u+\epsilon\le2\epsilon$. This proves both inclusions and the graph bound.
-
-Fix an accepted $(x,y)_P$ with $x\in D_P$. Compactness gives a nearest $(x',y')_P\in R$. Both coordinate errors are at most $2\epsilon$. Thus
-
-$$
-d(y,R_P(x))\le\|y-y'\|+d(y',R_P(x))
-\le2\epsilon+\omega_P(2\epsilon).
-$$
-
-The opposite directed error vanishes by inclusion. Uniform continuity on compact $D_P$ gives $\omega_P(r)\to0$. Take the maximum over finitely many polarities. $\square$
+^thm-sublevel
 
 A Lipschitz fibre map with constant $L$ yields $2(1+L)\epsilon$. The fold $x=y^2$ on $[-1,1]$ in $y$ gives $\omega(r)\le\sqrt r$ in the inverse direction since $|\sqrt x-\sqrt{x'}|\le\sqrt{|x-x'|}$. Both branches merge at zero. No regular inverse is required. A constant Cantor fibre has $\omega=0$ despite infinitely many components.
 
@@ -68,9 +72,13 @@ For a **single** polarity one can instead learn $d(y,R_P(x))$ on $D_P\times Y_P$
 
 ## 3. When does thickening work?
 
-**Criterion.** For compact $R$, Hausdorff continuity of the fibres is equivalent to the projection $R\to D_P$ being open in the relative topologies.
+> [!proposition] when the fibres vary continuously
+> For compact $R$, Hausdorff continuity of the fibres is equivalent to the projection $R\to D_P$ being open in the relative topologies.
+>
+> > [!proof]
+> > If the fibres vary continuously, each relative neighbourhood of $(x,y)$ contains a point over every sufficiently close $x'$ in $D_P$. Its projection contains a neighbourhood of $x$. Conversely, if the projection is open, cover the fibre at $x$ by finitely many balls of radius $\eta/2$ centred on it. Each ball meets every sufficiently nearby fibre by openness applied to the inverse image of the ball under the free-coordinate projection. This bounds the directed distance from the old fibre to the new by $\eta$. For the reverse direction, a sequence of nearby fibres with points staying $\eta$ away would have a convergent subsequence in $R$ with limit in the old fibre, a contradiction. $\square$
 
-**Proof.** If the fibres vary continuously, each relative neighbourhood of $(x,y)$ contains a point over every sufficiently close $x'$ in $D_P$. Its projection contains a neighbourhood of $x$. Conversely, if the projection is open, cover the fibre at $x$ by finitely many balls of radius $\eta/2$ centred on it. Each ball meets every sufficiently nearby fibre by openness applied to the inverse image of the ball under the free-coordinate projection. This bounds the directed distance from the old fibre to the new by $\eta$. For the reverse direction, a sequence of nearby fibres with points staying $\eta$ away would have a convergent subsequence in $R$ with limit in the old fibre, a contradiction. $\square$
+^prop-open-projection
 
 In fact uniform fibre convergence of the **full** closed $r$-neighbourhoods $R^r$ as $r\downarrow0$ also implies the criterion. For $\|x-x'\|\le r$, $R_P(x')\subseteq (R^r)_P(x)$. Apply the uniform bound and interchange the two queries. This converse concerns thickening. An exact symbolic representation may handle discontinuities.
 

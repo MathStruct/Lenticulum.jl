@@ -2,11 +2,11 @@
 
 > Give a factor rows for the information it contributes. After clamping and choosing the switches, stack the rows and check their rank. A proper Gaussian branch needs enough information in the composite, even when individual members leave directions free.
 
-> Sources: Dellaert and Kaess, *Square Root SAM*, §4 and Algorithm 1, for square-root information inference. The design comparison, derivative checks and proposed experiments are original to this vault. See [[Switching Constraint Factors]] and [[RQ-008 Overlays, Mixtures and Tropical Limits]].
+> Sources: Dellaert and Kaess, *Square Root SAM*, §4 and Algorithm 1, for square-root information inference. The design comparison, derivations and proposed experiments are original to this vault. See [[Switching Constraint Factors]] and [[RQ-008 Overlays, Mixtures and Tropical Limits]].
 >
 > Bibliography: [[Bibliography#^dellaert2006sam|Dellaert & Kaess 2006]]
 >
-> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `lib/LenticulumCore.jl/src/small_cholesky.jl`
+> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `lib/LenticulumCore.jl/src/small_cholesky.jl`. `bench/adversarial/formulas.jl` checks the evidence, the adjoint and the low-rank inverse on random instances.
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 

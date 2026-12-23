@@ -6,7 +6,7 @@
 >
 > Bibliography: [[Bibliography#^song2021sde|Song et al. 2021]] · [[Bibliography#^bao2023unidiffuser|Bao et al. 2023]] · [[Bibliography#^du2023reduce|Du et al. 2023]]
 >
-> code: `lib/VariationalDiffusion.jl/src/schedule.jl`, `lib/VariationalDiffusion.jl/src/predictor.jl`, `lib/VariationalDiffusion.jl/src/implicit.jl`, `lib/VariationalDiffusion.jl/src/sampler.jl`
+> code: `lib/VariationalDiffusion.jl/src/schedule.jl`, `lib/VariationalDiffusion.jl/src/predictor.jl`, `lib/VariationalDiffusion.jl/src/implicit.jl`, `lib/VariationalDiffusion.jl/src/sampler.jl`. `bench/adversarial/formulas.jl` checks the composition law, the port message and the order gap on random instances.
 >
 > Theory (CT-ML wiki): [Markov Category](https://mathstruct.org/CategoryTheory-ML-Wiki/Markov-Category) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
@@ -38,13 +38,19 @@ A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field
 
 ## 2. Why block clocks commute
 
-**Proposition.** The forward kernels form an action of $(\mathbb R_{\ge0},+)$ in Markov kernels. Apply $P_u$ then $P_v$ with independent innovations. The conditional mean is $e^{-(u+v)/2}x$ and the scalar variance is
+> [!proposition] block clocks commute
+> The forward kernels form an action of $(\mathbb R_{\ge0},+)$ in Markov kernels. Acting on disjoint blocks gives the product action of $\mathbb R_{\ge0}^n$ by independent innovations.
+>
+> > [!proof]
+> > Apply $P_u$ then $P_v$ with independent innovations. The conditional mean is $e^{-(u+v)/2}x$ and the scalar variance is
+> >
+> > $$
+> > e^{-v}(1-e^{-u})+(1-e^{-v})=1-e^{-(u+v)}.
+> > $$
+> >
+> > This proves the composition law, block by block. Changing the order leaves the conditional kernel unchanged for every starting point, hence also for correlated data. $\square$
 
-$$
-e^{-v}(1-e^{-u})+(1-e^{-v})=1-e^{-(u+v)}.
-$$
-
-This proves the composition law. Acting on disjoint blocks gives the product action of $\mathbb R_{\ge0}^n$ by independent innovations. Changing the order leaves the conditional kernel unchanged for every starting point, hence also for correlated data. $\square$
+^prop-clocks-commute
 
 A deterministic nondecreasing path $u_i(s)$ with absolutely continuous coordinates gives a one-parameter process with rates $\dot u_i(s)$. A zero rate holds that block. Decreasing a clock requires reversal or conditioning. Negative variance cannot implement it.
 

@@ -78,7 +78,9 @@ julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
 ```
 
 All six use the circle energy `(dot(h,h)-b)^2/4`. See [symmetry.jl](symmetry.jl)
-for the ordered measurements. The expected values are analytic. The controls
+for the ordered measurements. The expected values are analytic.
+These are reference fixtures: they check the formulas and the harness. No Lenticulum
+learner or solver is measured yet (backlog row F32). The controls
 each change one assumption and should all report `miss`.
 
 | ID | Reference experiment | Deliberate mistake |
@@ -86,7 +88,7 @@ each change one assumption and should all report `miss`.
 | F27 | Compare 12 normal offsets with the residual bound, classify two stationary points and estimate the quartic gradient order | Declare every stationary point a minimum |
 | F28 | Fit radial and tilted polynomials, average exactly and with two rotations, check derivatives and coverage | Report radius error as full Hausdorff error |
 | F29 | Sweep a quadratic perturbation through orbit collapse and check the slice hypotheses | Certify every positive target radius |
-| L28 | Insert a coordinate sensor, solve for intersections, test infinitesimal and finite rotations, remove the sensor | Keep the old fixed-angle representative |
+| L28 | Insert a coordinate sensor, solve for intersections, test infinitesimal and finite rotations, delete the sensor from the factor list | Keep the old fixed-angle representative and the deleted factor |
 | L29 | Compare bordered, projected and pseudoinverse adjoints against finite differences and quantify damping bias | Replace the bordered answer with isotropic damping |
 | L30 | Compare one-sided slopes for the squared radius and its square and track the normal gap | Infer smoothness from a finite pseudoinverse at zero |
 
@@ -97,6 +99,13 @@ a unique minimiser of radius 1.1 since `1.1*(1.1^2-1) = 0.231`. The farthest
 point on the original circle is 2.1 away. F29 and L30 use a scalar numerical
 minimisation independent of the closed-form radius oracle. L30's step
 comparison is a diagnostic on these examples, not a proof of smoothness.
+
+## Formula checks
+
+`formulas.jl` runs with `runtests.jl`. It compares formulas of four vault notes
+with finite differences or dense solves on random instances: diffusion clocks,
+square-root factors, soft-switch curvature and conditional total variation. It
+tests the notes, not the library.
 
 ## Adding a learner
 

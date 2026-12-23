@@ -8,7 +8,7 @@
 
 ## 2026-12-23
 
-F27–F29 and L28–L30 implemented as manual Julia benchmarks in `bench/adversarial/symmetry.jl`. [[Small Adversarial Cases for Relational Models]] §4 gives the controls and run command. F27 tests normal residual bounds, F28 compares polynomial averages, F29 sweeps orbit collapse, L28 edits a sensor, L29 compares adjoints and L30 probes a change of rank. The associated research questions remain open. No package or CI changes.
+F27–F29 and L28–L30, reference fixtures only: manual Julia benchmarks in `bench/adversarial/symmetry.jl`. [[Small Adversarial Cases for Relational Models]] §4 gives the controls and run command. F27 tests normal residual bounds, F28 compares polynomial averages, F29 sweeps orbit collapse, L28 edits a sensor, L29 compares adjoints and L30 probes a change of rank. They compare analytic circle formulas with small dense computations. No learner or solver of the packages is measured, which is F32. The associated research questions remain open. No package or CI changes.
 
 ## 2026-12-22
 
