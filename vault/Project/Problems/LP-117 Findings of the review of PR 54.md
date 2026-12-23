@@ -2,10 +2,10 @@
 
 > **Status: closed (2026-12-23).** Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 > wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
-> checked again and was right; all are fixed, except the follow-ups listed at the end.
+> checked again and was right; all are fixed. A recheck of the fixes found two sentences to correct (12, 13) and nothing in the Lean statements. All are answered, except the follow-ups listed at the end.
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
-> Sources: two comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex review"; at `047e8a2af` for all but V27, at `8e9640550` for V27); AutoBayes,
+> Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`); AutoBayes,
 > arXiv:2503.18608, Definitions 20 and 27–29, read again; scratch computations of the answering session. Code: `lean/Lenticulum/`.
 >
 > Bibliography: [[Bibliography#^stclere2025autobayes|St Clere Smithe & Perin 2025]]
@@ -23,6 +23,8 @@
 | 9 | **V27:** the convention for stored messages, the clause for zero rows in `Start`, "enters the range" | right: the run of one factor with unit priors stays at $-\tfrac12$ | convention in the Lean header; the remark on the uninformative start rewritten |
 | 10 | **V27:** what a step reads, the pairs without a coupling, bounded gaps | right | said in Lean and in the note |
 | 11 | **V27:** `StaysNonneg` concerns the quadratic part only; the damping example lacked its units and linear terms | right | wording changed; prior precisions, linear terms and radii given |
+| 12 | (recheck of the fixes at `76551329f`) **V4:** the circle's Hessian lacked the node's weight $\lambda s^2$ | right, also by differences; the conclusion for $s > 1$ stands | [[Implicit Diffusion Learners]] §4 |
+| 13 | (recheck) **V27:** "positive semidefinite with the same weights" does not say what one sweep needs: one vector $d$ that makes every factor diagonally dominant | right: in the reviewer's example the bound fails after one and two sweeps | condition and example in [[Loopy Message Passing]] |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps.

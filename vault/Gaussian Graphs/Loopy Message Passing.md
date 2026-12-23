@@ -209,8 +209,9 @@ Five remarks:
 
 - **From uninformative messages**, with **proper priors** and flooding, the means converge too. The run need not reach a start as in the theorem: for one factor $\tfrac12(x - y)^2$
   and unit priors the precision without the own share stays at $-\tfrac12$. But the proof only needs $a d + \rho_f$ to stay above a positive constant where
-  $\rho_f > 0$, and one sweep gives that if the comparison matrix of each factor is positive semidefinite with the same weights $d$; in general
-  the precisions converge to the fixed point by the theorem of the previous section, where it holds. This is argued here and not in the Lean proof.
+  $\rho_f > 0$, and one sweep gives that if **one** vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of $\Lambda_v$. That each
+  comparison matrix is positive semidefinite is not enough for one sweep: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the first message to $x$ has
+  $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep. In general the precisions converge to the fixed point by the theorem of the previous section, where it holds. This is argued here and not in the Lean proof.
 - **Without priors an uninformative start can fail**, although the matrix condition holds. Take $\tfrac12(x - y)^2$ and $\tfrac12(x - 2y - 1)^2$ alone. The joint precision
   $\begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$ is positive definite and equals the matrix of the theorem, and the means are $(-1, -1)$. But each factor sends a flat message as long
   as it hears one, so all messages stay flat in every order. Start from the factors' own shares instead.

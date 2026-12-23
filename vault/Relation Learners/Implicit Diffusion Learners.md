@@ -137,8 +137,8 @@ proximal operator can be set-valued and a root need not be a minimiser; the stab
 strict local minimisers, and the solver returns the one its start leads to. (If $\Phi$ is convex, every
 root is a global minimiser. It is convex when the data law is log-concave, a Gaussian or a uniform law
 on a convex set for instance. That condition is sufficient and not necessary: data on a curve are in general not
-log-concave, but enough smoothing can restore convexity. For the uniform law on the unit circle the Hessian of $\Phi$ at one node with $s = \sigma/\alpha$ is
-$s^{-2}I - s^{-4}\operatorname{Cov}(Y \mid x) \succeq (s^{-2} - s^{-4})I$, so $\Phi$ is convex for $s > 1$. The log-concave case is
+log-concave, but enough smoothing can restore convexity. For the uniform law on the unit circle the Hessian of $\Phi$ at one node of unit quadrature weight, with $s = \sigma/\alpha$ and the weight $\lambda s^2$ of §3, is
+$\lambda s^2 \bigl(s^{-2}I - s^{-4}\operatorname{Cov}(Y \mid X = x)\bigr) \succeq \lambda (1 - s^{-2})I$, where $X = Y + s\varepsilon$ and $x$ is the point of evaluation, so $\Phi$ is convex for $s > 1$. The log-concave case is
 proved in Lean, for nonnegative node weights and $\alpha_k, \sigma_k > 0$; it is about an answer that exists, and gives at most one under anchoring:
 [[Formal Verification in Lean]].) This makes
 precise the slogan of [[The Diffusion Family]] ("a statistical game whose inversion is a
