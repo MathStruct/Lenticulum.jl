@@ -217,6 +217,7 @@
     "Hornik, Kurt (1991). Approximation Capabilities of Multilayer Feedforward Networks. Neural Networks. https://doi.org/10.1016/0893-6080(91)90009-T",
     "Kingma, Diederik P.; Dhariwal, Prafulla (2018). Glow: Generative Flow with Invertible 1x1 Convolutions. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/1807.03039",
     "Yedidia, Jonathan S.; Freeman, William T.; Weiss, Yair (2005). Constructing Free-Energy Approximations and Generalized Belief Propagation Algorithms. IEEE Transactions on Information Theory. https://doi.org/10.1109/TIT.2005.850085",
+    "Mooij, Joris M.; Kappen, Hilbert J. (2007). Sufficient Conditions for Convergence of the Sum-Product Algorithm. IEEE Transactions on Information Theory. https://doi.org/10.1109/TIT.2007.909166",
     "Sünderhauf, Niko; Protzel, Peter (2012). Switchable Constraints for Robust Pose Graph SLAM. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS). https://doi.org/10.1109/IROS.2012.6385590",
     "Agarwal, Pratik; Tipaldi, Gian Diego; Spinello, Luciano; Stachniss, Cyrill; Burgard, Wolfram (2013). Robust Map Optimization Using Dynamic Covariance Scaling. IEEE International Conference on Robotics and Automation (ICRA). https://doi.org/10.1109/ICRA.2013.6630557",
     "Olson, Edwin; Agarwal, Pratik (2012). Inference on Networks of Mixtures for Robust Robot Mapping. Robotics: Science and Systems (RSS). https://doi.org/10.15607/RSS.2012.VIII.040",

@@ -3,7 +3,9 @@
 > What happens off a tree. Short answer: no guarantees, several partial remedies, and one
 > problem specific to this project that I have not seen treated anywhere.
 
-> Sources: original to this vault (design and analysis; no single paper).
+> Sources: original to this vault (design and analysis; no single paper); the coupling condition in "Local convergence" is Mooij & Kappen, *Sufficient Conditions for Convergence of the Sum-Product Algorithm*, IEEE TIT 53(12), 2007, arXiv:cs/0504030. The other statements there are standard facts about iterations, worked out for the sweep's two blocks of messages.
+>
+> Bibliography: [[Bibliography#^mooij2007sufficient|Mooij & Kappen 2007]]
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -27,6 +29,62 @@ intractability: Gaussian integration remains a linear-algebra calculation, as th
 in [[Finding a Factor Graph]] demonstrates. Loopy BP trades exactness for local computation;
 the trade depends on the model family and graph structure.
 
+## Local convergence
+
+A flooding sweep is a map $T$ on the messages. Write $f$ for the factor-to-variable messages and $v$ for
+the variable-to-factor ones, in natural parameters (normalised: log-odds for a binary variable,
+$(\eta, \Lambda)$ for a Gaussian). Each kind is computed from the other kind of the previous sweep, so
+at a fixed point $x_0$ the Jacobian has two blocks:
+
+$$
+T(f, v) = \bigl(G(v), H(f)\bigr), \qquad
+J = \begin{pmatrix} 0 & B \\ C & 0 \end{pmatrix}, \qquad B = G'(v_0),\quad C = H'(f_0).
+$$
+
+The matrix $BC$ is the linearised **round trip**: how a change of the factor messages returns after two
+sweeps. The nonzero eigenvalues of $J$ are the square roots of those of $BC$, in pairs $\pm\lambda$. In
+natural parameters $H$ only adds up messages, so all nonlinearity is in the factors.
+
+> [!theorem] Local convergence of a sweep
+> Let $T$ be differentiable at a fixed point $x_0$, and let every complex eigenvalue of its Jacobian have
+> modulus below $q < 1$. Then there is a constant $C$ such that for every start $x$ near $x_0$ and every $n$
+> $$
+> \lVert T^n(x) - x_0 \rVert \;\le\; C\, q^n\, \lVert x - x_0 \rVert .
+> $$
+
+^thm-local-rate
+
+> [!proof]
+> By Gelfand's formula $\lVert J^N \rVert < q^N$ for some $N$. The derivative of $T^N$ at $x_0$ is $J^N$, so $N$ sweeps
+> contract the distance to $x_0$ by $q^N$ near $x_0$, and the start stays near. The fewer than $N$ sweeps left
+> over cost a constant factor.
+
+The constant matters in practice: it can be large when $J$ is far from normal, and then a better rate
+can need more sweeps ([[Composing Optimisers]] §4.1). When does the condition hold?
+
+- **On a tree always.** If no message depends on itself, however indirectly, $J$ is nilpotent and all eigenvalues are $0$.
+- **For weak couplings**, by a condition on the model alone, below.
+- **Otherwise it is a property of the fixed point**, to be computed. `bench/bp_spectrum.jl` does so.
+
+> [!theorem] Weak couplings (Mooij & Kappen)
+> Let $p(s) \propto \exp\bigl(\sum_{i<j} J_{ij} s_i s_j + \sum_i \theta_i s_i\bigr)$ with $s_i = \pm 1$. If at every
+> variable $i$ and for every neighbour $k$ left out
+> $$
+> \sum_{j \ne k} \tanh \lvert J_{ij} \rvert \;\le\; c < 1 ,
+> $$
+> then flooding converges from **every** start to one fixed point, and two sweeps shrink the error (the
+> sum of the absolute errors of the factor messages, in log-odds) by the factor $c$.
+
+^thm-weak-couplings
+
+> [!proof]
+> The factor's message $\operatorname{artanh}(\tanh J \tanh h)$ has slope at most $\tanh \lvert J \rvert$ in the incoming
+> log-odds $h$. A change of the message $k \to i$ reaches the messages $i \to j$ with $j \ne k$, each scaled by
+> at most $\tanh \lvert J_{ij} \rvert$. So the round trip contracts the sum by $c$, and Banach's theorem applies.
+
+So on a single loop of binary variables, where one neighbour is left, flooding converges for every finite coupling (also in Lean); with $d$ neighbours of
+equal coupling it needs $(d-1) \tanh \lvert J \rvert < 1$. The fields $\theta$ play no part.
+
 ## The remedies, and what each actually does
 
 ### Damping
@@ -36,6 +94,49 @@ $$\mu^{\text{new}} \;\leftarrow\; \alpha\,\mu^{\text{new}} + (1-\alpha)\,\mu^{\t
 The standard cure for oscillation: it cannot create a fixed point that was not there, but it
 can stop the iteration overshooting one that was. Costs convergence *speed* when the iteration
 was already fine.
+
+**What it does to the spectrum.** `Mycelium` damps only the factor-to-variable messages. With $\delta = 1 -
+\text{damping}$ the Jacobian becomes
+
+$$
+J_\delta = \begin{pmatrix} (1-\delta) I & \delta B \\ C & 0 \end{pmatrix}.
+$$
+
+> [!theorem] One-sided damping
+> 1. $\mu \ne 0$ is an eigenvalue of $J_\delta$ exactly when $\mu^2 - (1-\delta)\mu = \delta\nu$ for an eigenvalue $\nu$ of the
+>    round trip $BC$.
+> 2. If the undamped fixed point is stable (all eigenvalues inside the unit disk), it stays stable for every
+>    $0 < \delta \le 1$.
+> 3. Some $0 < \delta \le 1$ makes the fixed point stable exactly when $\operatorname{Re} \nu < 1$ for every eigenvalue $\nu$ of $BC$.
+
+^thm-damping
+
+> [!proof]
+> (1) Write out $J_\delta (u, w) = \mu (u, w)$ and insert $w = \mu^{-1} C u$. (2) If $\lvert\mu\rvert \ge 1$, then
+> $\lvert\mu\rvert^2 \le (1-\delta)\lvert\mu\rvert + \delta\lvert\nu\rvert$ with $\lvert\nu\rvert < 1$ is impossible. (3) Outside the unit disk $\mu = 1 + \delta(\nu/\mu - 1)$,
+> so $\mu = 1 + \delta(\nu - 1) + O(\delta^2)$, which has modulus below $1$ for small $\delta$ if $\operatorname{Re}\nu < 1$.
+> Conversely the two roots satisfy $(1-\mu_1)(1-\mu_2) = \delta(1-\nu)$ and have a real sum, so if both lie
+> in the disk, the real part of the left side is positive.
+
+Damping **all** messages with weight $\alpha$ maps each eigenvalue $\lambda$ of $J$ to $1 - \alpha + \alpha\lambda$ and can succeed
+exactly when $\operatorname{Re}\lambda < 1$ for all of them. That asks for more: $\pm\lambda$ come in pairs with $\nu = \lambda^2$, and
+$\lvert\operatorname{Re}\lambda\rvert < 1$ implies $\operatorname{Re}\nu < 1$, but not the other way round ($\lambda = 1.1 + i$ has $\nu = 0.21 + 2.2i$).
+So damping one side is the better choice, not only the cheaper one.
+
+What follows for use:
+
+- Damping cures **oscillation** of any strength, $\nu$ negative or complex with $\operatorname{Re}\nu < 1$, if it is strong enough.
+- It cannot cure a **real $\nu \ge 1$**: a mode that reinforces itself round the loops. More damping
+  only slows the divergence; another schedule, another start or another graph is needed.
+- It does not always improve the rate. On the divider (1) gives $0.9347$ undamped, $0.9167$ at damping
+  $0.5$ and $0.9591$ at $0.8$, as measured in [[Composing Optimisers]] §4.1.
+- Damping in other smooth coordinates (probabilities for a categorical message) has the same
+  linearisation at the fixed point, so the same verdict; the region of convergence can differ.
+
+The statements of this section and the previous one are proved in Lean, except the last bullet
+(`lean/Lenticulum/BeliefPropagation.lean`, [[Formal Verification in Lean]]). They concern a fixed point that is
+given: that one exists, how large the region of convergence is, and what happens
+at a radius of exactly $1$ are not covered, and neither are sequential or residual schedules.
 
 Implemented only where a convex combination of beliefs is defined — for `DiracBelief` with
 numeric payloads, interpolation of the values. Elsewhere it is a no-op, and `can_damp` reports
@@ -114,6 +215,7 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
+| diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |
 | oscillating regardless | accept it; report the residual; do not average the oscillation and call it a marginal |
 
 And: **check `istree(g)` before believing any number the graph produces.** It is one integer

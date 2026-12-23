@@ -1,3 +1,4 @@
+import Lenticulum.BeliefPropagation
 import Lenticulum.BetheTree
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers

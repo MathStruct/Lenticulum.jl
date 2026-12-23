@@ -2734,6 +2734,21 @@ references:
     start: "2282"
     end: "2312"
     doi: "10.1109/TIT.2005.850085"
+  - type: article
+    title: "Sufficient Conditions for Convergence of the Sum-Product Algorithm"
+    authors:
+      - family-names: "Mooij"
+        given-names: "Joris M."
+      - family-names: "Kappen"
+        given-names: "Hilbert J."
+    year: 2007
+    journal: "IEEE Transactions on Information Theory"
+    volume: "53"
+    issue: "12"
+    start: "4422"
+    end: "4437"
+    doi: "10.1109/TIT.2007.909166"
+    url: "https://arxiv.org/abs/cs/0504030"
   - type: conference-paper
     title: "Switchable Constraints for Robust Pose Graph SLAM"
     authors:
