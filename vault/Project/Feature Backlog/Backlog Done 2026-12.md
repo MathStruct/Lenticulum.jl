@@ -8,6 +8,8 @@
 
 ## 2026-12-23
 
+I45: incremental QR of whitened rows (`RowQR`, internal, `lib/LenticulumCore.jl/src/row_qr.jl`, [[row_qr]]): append and remove rows, new offsets, clamps, with minimiser, log evidence, both adjoints and numerical rank. A removal that costs rank, such as the last anchor, is decided on a fresh factorisation and `solution` and `log_evidence` then throw with the rank. Tested against a dense SVD, a fresh QR and exact elimination. Measured (`bench/row_qr.jl`): appending a row costs 0.01 to 0.25 of refactoring, removing one 0.1 to 1.1, new offsets 0.1 to 0.7; removing more than one row in 16 is refactored; the evidence gradient costs several refactorisations at large $m$ and hides the saving. Editing the ends of a 512-chain changes 2 rows of the triangle if they are ordered last and all 512 otherwise. No factor uses it yet. Review: [[LP-119 Findings of the review of I45]].
+
 F27–F29 and L28–L30, reference fixtures only: manual Julia benchmarks in `bench/adversarial/symmetry.jl`. [[Small Adversarial Cases for Relational Models]] §4 gives the controls and run command. F27 tests normal residual bounds, F28 compares polynomial averages, F29 sweeps orbit collapse, L28 edits a sensor, L29 compares adjoints and L30 probes a change of rank. They compare analytic circle formulas with small dense computations. No learner or solver of the packages is measured, which is F32. The associated research questions remain open. No package or CI changes.
 
 ## 2026-12-22

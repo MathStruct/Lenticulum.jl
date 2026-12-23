@@ -16,6 +16,8 @@ Use affine whitened factors at fixed switch assignments. Separate trainable resi
 
 Stacking rows adds information. QR solves the full-rank least-squares problem and gives the branch volume. SPD Cholesky coordinates need no eigenvector choices, but their diagonal alone cannot control conditioning. Rectangular roots have redundant row rotations.
 
+I45 (done 2026-12-23, [[row_qr]]) measured dense updates at 4 to 64 coordinates. Appending always beat refactoring; removing did up to about one row in 16, except at 4 coordinates with many rows. The gradient of the evidence with respect to the rows costs several refactorisations when there are many rows, so in training the reused forward factorisation saves little. A drift estimate decides when to refactor; it is a heuristic, not a certified bound. Sparse storage, null spaces (I46) and training coordinates (L31) are open.
+
 ## What would count as an answer
 
 The rows I45, I46 and L31 are done when their measurements are recorded. The question is answered by the general rule below, which they inform.
