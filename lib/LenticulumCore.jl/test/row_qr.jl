@@ -3,7 +3,8 @@ module RowQRTests
 using Test, Random, LinearAlgebra, LenticulumCore, JET
 const LC = LenticulumCore
 using LenticulumCore: RowQR, append_rows!, remove_rows!, set_offsets!, clamp_columns, clamped_offsets,
-    solution, log_evidence, free_directions, solution_adjoint, log_evidence_adjoint
+    solution, log_evidence, free_directions, solution_adjoint, log_evidence_adjoint,
+    least_norm_solution, determined, readout, readout_adjoint
 
 # The oracle: a dense SVD of the rows, in Float64.
 function oracle(R, d; cost = 0.0)
@@ -312,6 +313,271 @@ end
         @test_opt target_modules = (LC,) log_evidence(S)
         @test_opt target_modules = (LC,) solution_adjoint(S, T[1, 0])
         @test_opt target_modules = (LC,) log_evidence_adjoint(S)
+    end
+end
+
+# ---- I46: null spaces and gauges ----
+
+# Weighted differences x[j] - x[i] along `edges`.
+function difference_rows(T, n, edges, weights)
+    D = zeros(T, length(edges), n)
+    for (k, (i, j)) in enumerate(edges)
+        D[k, i], D[k, j] = -weights[k], weights[k]
+    end
+    return D
+end
+
+# The oracle: the dense pseudoinverse of the rows in Float64, at a rank known by construction.
+function pinv_oracle(R, d, C, ȳ, r)
+    R, d, C, ȳ = Float64.(R), Float64.(d), Float64.(C), Float64.(ȳ)
+    F = svd(R)
+    r < length(F.S) && @test F.S[r+1] <= 1e-5 * (r == 0 ? 1 : F.S[r])     # a clear gap at `r`
+    R⁺ = F.V[:, 1:r] * Diagonal(inv.(F.S[1:r])) * F.U[:, 1:r]'
+    x = R⁺ * d
+    w = R⁺ * (R⁺' * (C' * ȳ))
+    return (; x, y = C * x, offsets = R * w, rows = -(R * x - d) * w' - R * w * x', P = R⁺ * R)
+end
+
+function check_readout(S, R, d, C, ȳ, r; rtol)
+    o = pinv_oracle(R, d, C, ȳ, r)
+    @test rank(S) == r
+    @test all(determined(S, C))
+    @test least_norm_solution(S) ≈ o.x rtol = rtol atol = rtol
+    @test readout(S, C) ≈ o.y rtol = rtol atol = rtol
+    a = readout_adjoint(S, C, ȳ)
+    @test a.offsets ≈ o.offsets rtol = rtol atol = rtol
+    @test a.rows ≈ o.rows rtol = rtol atol = rtol
+    return o
+end
+
+@testset "I46 RowQR: readouts below full rank against a dense pseudoinverse" begin
+    deficient = 0
+    for T in (Float64, Float32), seed in 1:60
+        rtol = T === Float64 ? 1e-8 : 1f-2
+        rng = Xoshiro(4600 + seed)
+        n = rand(rng, 1:6)
+        r = rand(rng, 0:n)
+        deficient += r < n
+        # Orthonormal kernel and a spread of singular values of at most 4.
+        Q = Matrix(qr(randn(rng, n, n)).Q)
+        m = 2n + 2
+        B = Matrix(qr(randn(rng, m, max(r, 1))).Q)[:, 1:r] * Diagonal(1 .+ 3 .* rand(rng, r))
+        R, d = T.(B * Q[:, 1:r]'), randn(rng, T, m)
+        C = T.(randn(rng, 3, r) * Q[:, 1:r]')          # vanishes on the kernel
+        ȳ = randn(rng, T, 3)
+        S = RowQR(R, d)
+        check_readout(S, R, d, C, ȳ, r; rtol)
+        # After edits that keep the kernel.
+        A, a = T.(randn(rng, 2, r) * Q[:, 1:r]'), randn(rng, T, 2)
+        append_rows!(S, A, a)
+        remove_rows!(S, [1])
+        R, d = [R[2:end, :]; A], [d[2:end]; a]
+        check_readout(S, R, d, C, ȳ, r; rtol)
+        d = randn(rng, T, length(d))
+        set_offsets!(S, d)
+        check_readout(S, R, d, C, ȳ, r; rtol)
+        r == n && continue
+        # A row that sees the kernel is named and refused, also when it does so weakly.
+        for size in (1, 0.01)
+            bad = [C; C[1:1, :] + T.(size * Q[:, n]')]
+            @test determined(S, bad) == [true, true, true, false]
+            @test_throws "rows [4] of the readout" readout(S, bad)
+            @test_throws "rows [4] of the readout" readout_adjoint(S, bad, [ȳ; one(T)])
+        end
+        @test_throws ArgumentError log_evidence(S)
+    end
+    @test deficient > 60
+end
+
+@testset "I46 RowQR: differences on random graphs, one gauge per component" begin
+    for T in (Float64, Float32), seed in 1:40
+        rtol = T === Float64 ? 1e-9 : 1f-2
+        rng = Xoshiro(4700 + seed)
+        n = rand(rng, 2:9)
+        part = rand(rng, 1:3, n)
+        edges = Tuple{Int,Int}[]
+        for c in 1:3
+            nodes = findall(==(c), part)
+            for k in 2:length(nodes)                       # a random tree, some edges twice
+                e = (nodes[rand(rng, 1:k-1)], nodes[k])
+                append!(edges, fill(e, rand(rng, 1:2)))
+            end
+        end
+        isempty(edges) && continue
+        r = n - length(unique(part))
+        R = difference_rows(T, n, edges, 1 .+ rand(rng, length(edges)))
+        d = randn(rng, T, length(edges))
+        pairs = [(i, j) for i in 1:n for j in i+1:n]
+        C = difference_rows(T, n, pairs, ones(length(pairs)))
+        S = RowQR(R, d)
+        inside = [part[i] == part[j] for (i, j) in pairs]
+        @test determined(S, C) == inside
+        @test !any(determined(S, Matrix{T}(I, n, n)))
+        check_readout(S, R, d, C[inside, :], randn(rng, T, count(inside)), r; rtol)
+    end
+end
+
+@testset "I46 RowQR: gradients along the kernel against finite differences" begin
+    rng = Xoshiro(4601)
+    for _ in 1:20
+        n = rand(rng, 2:6)
+        r = rand(rng, 1:n-1)
+        K = Matrix(qr(randn(rng, n, n)).Q)[:, 1:r]'
+        m = n + 3
+        R, d, C, ȳ = randn(rng, m, r) * K, randn(rng, m), randn(rng, 2, r) * K, randn(rng, 2)
+        dR, dd, h = randn(rng, m, r) * K, randn(rng, m), 1e-5
+        f(t) = dot(ȳ, C * (pinv(R + t * dR; rtol = 1e-9) * (d + t * dd)))
+        a = readout_adjoint(RowQR(R, d), C, ȳ)
+        @test dot(a.rows, dR) + dot(a.offsets, dd) ≈ (f(h) - f(-h)) / 2h rtol = 1e-5 atol = 1e-6
+        @test norm(a.rows * free_directions(RowQR(R, d))) < 1e-9 * (1 + norm(a.rows))
+    end
+end
+
+@testset "I46 RowQR: a chain, its gauges and its anchor" begin
+    for T in (Float64, Float32), n in (2, 5, 12)
+        rtol = T === Float64 ? 1e-9 : 1f-2
+        rng = Xoshiro(4602 + n)
+        edges = repeat([(i, i + 1) for i in 1:n-1]; inner = 2)   # measured twice, inconsistently
+        R = difference_rows(T, n, edges, 1 .+ rand(rng, length(edges)))
+        d = randn(rng, T, length(edges))
+        C = difference_rows(T, n, [(i, i + 1) for i in 1:n-1], ones(n - 1))
+        ȳ = randn(rng, T, n - 1)
+        S = RowQR(R, d)
+        o = check_readout(S, R, d, C, ȳ, n - 1; rtol)
+        x = least_norm_solution(S)
+        a = readout_adjoint(S, C, ȳ)
+        @test abs(sum(x)) < 100n * eps(T) * (1 + norm(x))        # least norm: centred
+        # Two pinned origins: the same differences, other coordinates.
+        pinned = map((1, n)) do i
+            free = setdiff(1:n, i)
+            y = zeros(T, n)
+            y[free] = solution(clamp_columns(S, [i], T[0]))
+            @test C * y ≈ o.y rtol = rtol atol = rtol
+            # The gradient in the rows depends on the gauge; its part along the kernel does not.
+            b = solution_adjoint(RowQR(R[:, free], d), C[:, free]' * ȳ)
+            G = zeros(T, size(R)); G[:, free] = b.rows
+            @test b.offsets ≈ a.offsets rtol = rtol atol = rtol
+            @test G * o.P ≈ a.rows rtol = rtol atol = rtol
+            @test !isapprox(G, a.rows; rtol = 1e-2)
+            # The weights of the measurements move along the kernel.
+            @test vec(sum(G .* R; dims = 2)) ≈ vec(sum(a.rows .* R; dims = 2)) rtol = rtol atol = rtol
+            y
+        end
+        @test norm(pinned[1] - pinned[2]) > 0.01
+        @test norm(pinned[1] - x) > 0.005
+        # Isotropic damping is a different model: the differences move.
+        λ = T(0.1)
+        damped = append_rows!(deepcopy(S), sqrt(λ) * Matrix{T}(I, n, n), zeros(T, n))
+        @test isfinite(log_evidence(damped))
+        exact = (Float64.(R)' * R + λ * I) \ (Float64.(R)' * d)
+        @test solution(damped) ≈ exact rtol = rtol atol = rtol
+        @test norm(C * solution(damped) - o.y) > 1e-3
+        # Unique differences, no density.
+        @test_throws "a finite Lebesgue integral" log_evidence(S)
+        # A real anchor: its position, the same differences, a proper density.
+        anchor = zeros(T, 1, n); anchor[1] = 2
+        append_rows!(S, anchor, T[3])
+        @test rank(S) == n
+        @test solution(S)[1] ≈ T(1.5) rtol = rtol
+        @test solution(S) ≈ x .- x[1] .+ T(1.5) rtol = rtol atol = rtol
+        @test readout(S, C) ≈ o.y rtol = rtol atol = rtol
+        @test log_evidence(S) ≈ oracle([R; anchor], [d; T(3)]).logZ rtol = rtol atol = rtol
+        # A second one that disagrees moves the differences.
+        last_ = zeros(T, 1, n); last_[n] = 2
+        append_rows!(S, last_, T[30])
+        @test norm(readout(S, C) - o.y) > 0.1
+    end
+end
+
+@testset "I46 RowQR: a change that breaks the kernel makes the readout jump" begin
+    # Two measurements of x₂ - x₁ that disagree, and one entry of one row off by h.
+    R, d, C = [-1.0 1; -1 1], [0.0, 1.0], [-1.0 1]
+    S = RowQR(R, d)
+    @test readout(S, C) ≈ [0.5]
+    for h in (1e-3, 1e-5)
+        B = RowQR(R + [0 0; 0 h], d)
+        @test rank(B) == 2
+        @test abs(only(readout(B, C)) - 0.5) > 0.4            # not O(h)
+    end
+end
+
+@testset "I46 RowQR: findings of the review (LP-120)" begin
+    # 1: a direction cut by `rtol` is not a kernel: the readout stands, its gradient is refused.
+    S = RowQR([1.0 0; 0 0.25], [0.0, 1.0]; rtol = 0.5)
+    @test rank(S) == 1 && abs(only(readout(S, [1.0 0]))) < 1e-15
+    @test_throws "not a kernel" readout_adjoint(S, [1.0 0], [1.0])
+    for T in (Float64, Float32)
+        # 2: rows of zeros do not change what is determined.
+        S = RowQR(T[1 0], T[1])
+        C = T[1 200eps(T); 1 5eps(T)]
+        @test determined(S, C) == [false, true]
+        @test determined(append_rows!(S, zeros(T, 100, 2), zeros(T, 100)), C) == [false, true]
+        # 2: a tiny readout row is judged by its direction.
+        S, t = RowQR(T[1 0.5], T[1]), nextfloat(zero(T))
+        @test determined(S, T[t 0; 2t t; floatmin(T) 0]) == [false, true, false]
+        # 3: a readout is found where the solution overflows, which throws.
+        t = floatmin(T) / 16
+        S = RowQR(T[t 0], T[1])
+        @test readout(S, T[t 0; 0 0]) ≈ T[1, 0]
+        @test_throws "overflows" least_norm_solution(S)
+        @test_throws "overflows" readout(S, T[1 0])
+        # 3: the adjoint does not underflow on the way.
+        a, c = T === Float64 ? (1e140, 1e-100) : (1f12, 1f-20)
+        @test readout_adjoint(RowQR(T[a 0], T[1]), T[c 0], T[1]).offsets ≈ [c / a]
+    end
+    # Recheck: no intermediate decides, in either direction.
+    for (a, c) in ((1e-310, 1.0), (1e140, 1e-190), (1e140, 1e147), (1e-150, 1e-150))
+        @test readout(RowQR([a 0.0], [a]), [c 0.0]) ≈ [c]
+    end
+    S = RowQR([1e-310 0.0; 0 0], [0.0, 1.0])
+    @test readout_adjoint(S, [0.0 0], [1.0]) == (; rows = zeros(2, 2), offsets = zeros(2))
+    S = RowQR([1e130 0.0; 0 0], [0.0, 1e-200])
+    @test readout_adjoint(S, [1e147 0.0], [1.0]).rows ≈ [0 0; 1e-313 0] rtol = 1e-9 atol = 0
+    # Every scale at once, against the same system at scale one.
+    rng = Xoshiro(4603)
+    K = Matrix(qr(randn(rng, 4, 4)).Q)[:, 1:2]'
+    R, d, C, ȳ = randn(rng, 7, 2) * K, randn(rng, 7), randn(rng, 3, 2) * K, randn(rng, 3)
+    y, a = readout(RowQR(R, d), C), readout_adjoint(RowQR(R, d), C, ȳ)
+    for r in (-400, 0, 400), s in (-400, 0, 400), c in (-400, 0, 400), b in (-300, 0, 300)
+        S = RowQR(ldexp.(R, r), ldexp.(d, s))
+        s + c - r < 1000 && s + c - r > -1000 &&
+            @test readout(S, ldexp.(C, c)) ≈ ldexp.(y, s + c - r) rtol = 1e-10
+        if abs(c + b - r) < 1000 && abs(s + c + b - 2r) < 1000
+            g = readout_adjoint(S, ldexp.(C, c), ldexp.(ȳ, b))
+            @test ldexp.(g.offsets, r - c - b) ≈ a.offsets rtol = 1e-10
+            @test ldexp.(g.rows, 2r - s - c - b) ≈ a.rows rtol = 1e-10
+        end
+    end
+    # 2: a determined row is refused when the gap is too small to tell (a limit, not a wish).
+    a = 2.0^-30
+    @test_broken determined(RowQR([1.0 1 1; 1 1+a 1-a], zeros(2)), [0.0 1 -1]) == [true]
+end
+
+@testset "I46 RowQR: refusals, edges and types" begin
+    for T in (Float64, Float32)
+        S = RowQR(T[1 -1 0], T[2])
+        C = T[1 -1 0; 0 0 0]
+        @test readout(S, C) ≈ T[2, 0]
+        @test determined(S, T[0 0 1; 1 -1 0]) == [false, true]
+        @test_throws DimensionMismatch readout(S, T[1 -1])
+        @test_throws DimensionMismatch determined(S, T[1 -1])
+        @test_throws DimensionMismatch readout_adjoint(S, C, T[1])
+        @test_throws ArgumentError readout(S, T[NaN 0 0])
+        @test size(readout(S, zeros(T, 0, 3))) == (0,)
+        # No rows: only the zero readout is determined.
+        S0 = RowQR(zeros(T, 0, 2), T[])
+        @test least_norm_solution(S0) == [0, 0] && determined(S0, T[0 0; 1 0]) == [true, false]
+        @test readout_adjoint(S0, T[0 0], T[1]) == (; rows = zeros(T, 0, 2), offsets = T[])
+        # No coordinates.
+        @test readout(RowQR(zeros(T, 2, 0), T[1, 1]), zeros(T, 2, 0)) == [0, 0]
+        # A direction below the threshold counts as free.
+        W = RowQR(T[1 0; 0 1e-3], T[1, 1]; rtol = 1e-2)
+        @test determined(W, T[1 0; 0 1]) == [true, false] && readout(W, T[1 0]) ≈ T[1]
+        @test eltype(readout(S, C)) === T && eltype(readout_adjoint(S, C, T[1, 0]).rows) === T
+        @test_opt target_modules = (LC,) least_norm_solution(S)
+        @test_opt target_modules = (LC,) determined(S, C)
+        @test_opt target_modules = (LC,) readout(S, C)
+        @test_opt target_modules = (LC,) readout_adjoint(S, C, T[1, 0])
     end
 end
 

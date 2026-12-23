@@ -20,7 +20,8 @@ follows edits: [`append_rows!`](@ref LenticulumCore.append_rows!),
 at least (and by default) `max(m, n) * eps(T)`. Entries above `sqrt(floatmax(T)) / 2^20` are refused,
 so that no product of rows and offsets overflows. Below full column rank the minimiser is not unique and the
 Lebesgue integral is infinite, so `solution` and `log_evidence` throw; `free_directions` spans
-what is undetermined. `last_update` says how the latest edit was done: `:refactor`, `:append`,
+what is undetermined, and [`readout`](@ref LenticulumCore.readout) gives the linear functions that do not
+see it. `last_update` says how the latest edit was done: `:refactor`, `:append`,
 `:downdate` or `:offsets`.
 """
 mutable struct RowQR{T<:_SmallFloat}
@@ -389,4 +390,148 @@ function log_evidence_adjoint(S::RowQR)
     e = transpose(Rt) * x .- _offsets(S)
     RJ⁻¹ = transpose(_solve_precision(S, Matrix(Rt)))
     return _finite_adjoint(.-(e .* x') .- RJ⁻¹, e)
+end
+
+# ---------------------------------------------------------------------------
+# Below full column rank (I46). The minimisers are `least_norm_solution(S) + ker R`. A linear
+# readout `C x` has one value iff `C` vanishes on `ker R`; no Lebesgue density is involved.
+# ---------------------------------------------------------------------------
+
+# Everything is computed on numbers of order one, `x = ldexp(x̂, e)`, and scaled once at the end:
+# powers of two are exact, so no intermediate overflows or underflows where the result does not.
+_scale_exponent(A) = (s = maximum(abs, A; init = zero(eltype(A))); iszero(s) ? 0 : exponent(s))
+_scaled(A) = (e = _scale_exponent(A); (ldexp.(A, -e), e))
+
+# The SVD of the triangle split at the numerical rank; `N` spans the free directions. The singular
+# values, and `cut`, the largest dropped one, are divided by 2^e.
+function _split_svd(S::RowQR)
+    F, r = svd(S.triangle), S.rank
+    σ, e = _scaled(F.S)
+    return (; U = F.U[:, 1:r], σ = σ[1:r], V = F.V[:, 1:r], N = F.V[:, r+1:end], e,
+            cut = r < length(σ) ? σ[r+1] : zero(eltype(σ)))
+end
+
+function _finite_readout(y)
+    all(isfinite, y) ||
+        throw(ArgumentError("the solution overflows: the rows are too small for this element type"))
+    return y
+end
+
+# The least-norm minimiser as `(x̂, e)`.
+function _least_norm(S::RowQR, F)
+    q, e = _scaled(S.q)
+    return F.V * ((F.U' * q) ./ F.σ), e - F.e
+end
+
+"""
+    least_norm_solution(S::RowQR)
+
+The minimiser of smallest Euclidean norm, ``R^+ d``; `solution(S)` at full column rank. Below it, its
+coordinates depend on that choice of norm: only a [`readout`](@ref LenticulumCore.readout) is
+determined by the rows.
+"""
+function least_norm_solution(S::RowQR)
+    _isfullrank(S) && return solution(S)
+    x, e = _least_norm(S, _split_svd(S))
+    return _finite_readout(ldexp.(x, e))
+end
+
+# The computed kernel is off by about eps * σ₁/σᵣ. The cap keeps a gap near the rank threshold from
+# passing a readout that sees the kernel; beyond it, determined rows can be refused.
+function _determined_rows(S::RowQR{T}, C, F) where {T}
+    gap = isempty(F.σ) ? one(T) : first(F.σ) / last(F.σ)
+    tol = min(10 * length(S.q) * eps(T) * gap, sqrt(eps(T)))
+    return map(axes(C, 1)) do i
+        c, _ = _scaled(C[i, :])
+        return norm(F.N' * c) <= tol * norm(c)
+    end
+end
+
+function _check_readout(S::RowQR, C)
+    size(C, 2) == length(S.q) ||
+        throw(DimensionMismatch("the readout has $(size(C, 2)) columns, the system $(length(S.q))"))
+    return _check_entries(C, "readout")
+end
+
+function _require_determined(S::RowQR, C, F)
+    seen = findall(!, _determined_rows(S, C, F))
+    isempty(seen) || throw(ArgumentError("rows $seen of the readout see directions that the " *
+        "$(S.m) rows leave free (numerical rank $(S.rank) of $(length(S.q)))"))
+    return nothing
+end
+
+"""
+    determined(S::RowQR, C)
+
+For each row of `C`, whether every minimiser gives it the same value: ``\\ker R`` lies in its kernel.
+Decided up to rounding: a relative part of `10n * eps(T) * σ₁/σᵣ` along the kernel passes, at most
+`sqrt(eps(T))`. When the rows are so ill conditioned that the cap applies, a determined row can be refused.
+"""
+function determined(S::RowQR{T}, C::AbstractMatrix{T}) where {T}
+    _check_readout(S, C)
+    return _isfullrank(S) ? fill(true, size(C, 1)) : _determined_rows(S, C, _split_svd(S))
+end
+
+"""
+    readout(S::RowQR, C)
+
+`C * x` at any minimiser `x`, at any rank. Throws if a row of `C` sees a free direction
+([`determined`](@ref LenticulumCore.determined)). A determined readout does not make the density
+proper: `log_evidence` still throws.
+"""
+function readout(S::RowQR{T}, C::AbstractMatrix{T}) where {T}
+    _check_readout(S, C)
+    _isfullrank(S) && return C * solution(S)
+    F = _split_svd(S)
+    _require_determined(S, C, F)
+    x, e = _least_norm(S, F)
+    return _finite_readout(map(axes(C, 1)) do i
+        c, k = _scaled(C[i, :])
+        ldexp(LinearAlgebra.dot(c, x), k + e)
+    end)
+end
+
+"""
+    readout_adjoint(S::RowQR, C, ȳ)
+
+Gradients `(; rows, offsets)` of a scalar loss whose gradient at `readout(S, C)` is `ȳ`, for fixed `C`.
+
+Below full column rank the readout is differentiable in the offsets, and in the rows only along
+perturbations that keep the kernel (`dR * N = 0`). `rows` is the gradient among those: it satisfies
+`rows * N = 0`, and every choice of gauge has it as its projection. It says nothing about a change
+of the rows that breaks the kernel; there the readout can jump. Throws where the rank is a choice of
+`rtol`: a direction dropped with a singular value above `sqrt(eps(T)) * σᵣ` is no kernel, and moves with
+the rows.
+"""
+function readout_adjoint(S::RowQR{T}, C::AbstractMatrix{T}, ȳ::AbstractVector{T}) where {T}
+    _check_readout(S, C)
+    length(ȳ) == size(C, 1) || throw(DimensionMismatch("$(size(C, 1)) readouts but $(length(ȳ)) in ȳ"))
+    _isfullrank(S) && return solution_adjoint(S, C' * ȳ)
+    F = _split_svd(S)
+    _require_determined(S, C, F)
+    σᵣ = isempty(F.σ) ? one(T) : last(F.σ)
+    F.cut <= sqrt(eps(T)) * σᵣ || throw(ArgumentError("no adjoint: rank $(S.rank) drops a singular " *
+        "value of $(F.cut / σᵣ) times the smallest kept one, which is not a kernel of the rows"))
+    x, ex = _least_norm(S, F)
+    Rt, d, ed = ldexp.(_rowst(S), -F.e), _scaled(_offsets(S))...
+    g, eg = _pullback(C, ȳ)
+    w = F.V * ((F.V' * g) ./ F.σ .^ 2)                      # J⁺C'ȳ = ldexp(w, eg - 2F.e)
+    Rw = transpose(Rt) * w
+    # e = R x - d = ldexp(e, ed); ‖R x‖ ≤ ‖d‖, so the exponent does not overflow
+    e = ldexp.(transpose(Rt) * x, ex + F.e - ed) .- d
+    rows = .-ldexp.(e .* w', ed + eg - 2F.e) .- ldexp.(Rw .* x', ex + eg - F.e)
+    return _finite_adjoint(rows, ldexp.(Rw, eg - F.e))
+end
+
+# `C'ȳ` as `(ĝ, e)`.
+function _pullback(C::AbstractMatrix{T}, ȳ) where {T}
+    parts = [(_scaled(C[i, :])..., _scaled(ȳ[i:i])...) for i in axes(C, 1)]
+    e = maximum(((c, k, y, l),) -> any(!iszero, c) && !iszero(only(y)) ? k + l : typemin(Int), parts;
+                init = typemin(Int))
+    g = zeros(T, size(C, 2))
+    e == typemin(Int) && return g, 0
+    for (c, k, y, l) in parts
+        g .+= ldexp.(c .* only(y), k + l - e)
+    end
+    return g, e
 end

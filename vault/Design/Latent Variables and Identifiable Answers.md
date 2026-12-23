@@ -16,7 +16,7 @@ $$
 \text{unique readout}\quad\Longleftrightarrow\quad\ker A\subseteq\ker C.
 $$
 
-This follows by subtracting any two solutions. A disconnected latent is the simplest zero column. Even if every variable touches a factor, duplicated columns can leave an invisible difference.
+This follows by subtracting any two solutions. `LenticulumCore.readout` checks it for whitened rows ([[row_qr]] §6, I46). A disconnected latent is the simplest zero column. Even if every variable touches a factor, duplicated columns can leave an invisible difference.
 
 ## 2. A two-variable control
 

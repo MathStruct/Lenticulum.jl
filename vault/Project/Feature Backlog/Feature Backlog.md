@@ -149,7 +149,7 @@ No order is proposed for the other open rows, except the following.
 
 **Order of the rows from PR 55 (2026-12-23).** Daniel: go through all of them, the session proposes the order.
 
-1. **Gaussian linear algebra:** I45 (incremental QR, done 2026-12-23), then I46 (null spaces and gauges). Closest to the existing code, with exact oracles. The later groups need their rank checks.
+1. **Gaussian linear algebra:** I45 (incremental QR, done 2026-12-23), then I46 (null spaces and gauges, done 2026-12-23). Closest to the existing code, with exact oracles. The later groups need their rank checks.
 2. **Latent states and symmetries:** L27, then F32, the first measurement of the library on the symmetry fixtures.
 3. **Switching quadratics:** I47, F30, L31.
 4. **Relations and probabilities:** F21, F20, F19, F22.
