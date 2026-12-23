@@ -226,12 +226,26 @@ $$
 (1 + T)\,\lvert F\rvert\, C^2\, r^n\, p_v d_v \;<\; \rho_f(v) .
 $$
 The proof compares flooding from flat messages with flooding from the factors' own shares: the second is inside the range by $\rho_f / (1 + T)$ after every sweep, and the two approach each other with the rate $r$ of
-[[#^thm-wide-gaussian]]. The bound is explicit but far from sharp when the priors are weak: on 30 random graphs with two-dimensional variables it asked for 96 to 15277 sweeps where 1 to 4 were enough (computed).
+[[#^thm-wide-gaussian]]. This bound compares the factors with the priors alone, so it is far from sharp when the priors are weak.
+
+A better one takes $k$ sweeps to compute. Let $\theta \in [0, 1]$ be such that the precisions after $k$ sweeps from flat messages are at least $\theta$ times those after $k$ sweeps from the factors' own shares. Then $km$ rounds of $N$ steps are
+enough if, wherever $\rho_f(v) > 0$,
+$$
+(1 - \theta)^m \bigl((1 + T)\, q_{fv} d_v - T \rho_f(v)\bigr) \;<\; \rho_f(v) .
+$$
+The reason: a new message is an infimum of functions that are affine in the old ones, so a sweep is concave in the messages, and the gap between the two runs shrinks by $1 - \theta$ in every $k$ sweeps. Every $k \ge 1$ may be tried. For $k = 1$ there is always a
+$\theta \ge 1 - r$. On 30 random graphs with two-dimensional variables and weak priors 1 to 3 sweeps were needed; the first bound asked for 65 to 21069, the second for 2 to 114 with $k = 2$ and for at most 12 with the best $k \le 8$ (computed).
+
+The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j$ sweeps. Then **every** start with nonnegative precisions and every order has the rate from round $j$ on.
+
+No bound can do without the priors. For the two factors of the first remark below with prior precisions $p$ added, $j$ is 3, 6, 10, 13 for $p = 10^{-1}, \dots, 10^{-4}$ and 20 for $10^{-6}$ (computed, with $d = (1.6, 1)$), so it grows like
+$\log(1/p)$.
+
 One sweep is enough if one vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of
 $\Lambda_v$. That each comparison matrix is positive semidefinite does not give this: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the
-first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep, where the bound above asks for 493.
+first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep, where the first bound above asks for 493 and the second for 3 (with $k = 3$).
 
-Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), and the number of sweeps (`means_converge_from` in `lean/Lenticulum/VectorStart.lean`), except the remark on one sweep.
+Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), and the two bounds and the test (`means_converge_from`, `means_converge_of_gain`, `means_converge_of_margin` in `lean/Lenticulum/VectorStart.lean`), except the remark on one sweep.
 
 Four remarks:
 
@@ -266,8 +280,8 @@ Proved in Lean (`lean/Lenticulum/VectorPropagation.lean`); a scratch run on 25 r
 condition, even with proper priors; the example of the previous section with vector links shows that the means can then diverge (computed).
 
 [[#^thm-any-start]] holds for vectors too, under the condition of [[#^thm-vector-means]], if every prior precision is positive definite and every factor's precision positive semidefinite: from all messages with symmetric positive
-semidefinite precisions, with the same bound on the number of sweeps, for $q_{fv} \preceq C P_v$ in the order of matrices, the largest eigenvalue of the prior precision for $p_v$, norms of the blocks and $\ell_w$ for $\Lambda_w$. Proved in Lean
-(`lean/Lenticulum/VectorStart.lean`); on the same 30 random graphs, with weak priors and in random sequential order, the means from flat messages were exact up to $3 \cdot 10^{-15}$.
+semidefinite precisions, with the same bounds on the number of sweeps, for $q_{fv} \preceq C P_v$ in the order of matrices, the largest eigenvalue of the prior precision for $p_v$, norms of the blocks and $\ell_w$ for $\Lambda_w$. Proved in Lean
+(`lean/Lenticulum/VectorStart.lean`); on 30 random graphs, with weak priors and in random sequential order, the means from flat messages were exact up to $3 \cdot 10^{-15}$.
 
 ## The remedies, and what each actually does
 

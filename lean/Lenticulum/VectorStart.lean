@@ -15,6 +15,10 @@ usual `1/2`: `⟪x, P x⟫ - 2 ⟪r, x⟫`.
 * `means_converge_from`: so the means converge at a linear rate from `n + 1` rounds of any fair schedule on, from every
   start with nonnegative physical precisions.
 * `means_converge_of_priors`: such an `n` always exists.
+* `means_converge_of_margin`: it is enough to run flooding from flat messages until it is inside the range; then every start and every
+  fair schedule has the rate from that round on.
+* `means_converge_of_gain`: a bound that does not compare the factors with the priors. If `k` sweeps from flat messages reach the part `θ` of `k`
+  sweeps from the own shares, the gap shrinks by `1 - θ` in every `k` sweeps, since a sweep is concave in the messages (`MinSum.iterate_gain`).
 -/
 
 open Finset
@@ -530,148 +534,6 @@ theorem message_inside (hd : Dominant Λ A l d) {T : ℝ} (hT0 : 0 ≤ T)
   rw [mul_left_comm]
   exact mul_le_mul_of_nonneg_left (h1 w) (norm_nonneg _)
 
-/-- **After `n + 1` sweeps from flat messages** every message is above the lower end of the range by a known amount. The amount is positive as
-soon as `(1 + T) |F| C² rate ^ n P v d v < load`. -/
-theorem sweep_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) {C T : ℝ} {P : V → ℝ} (hC0 : 0 ≤ C)
-    (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
-    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
-    (hPv : ∀ v u, ‖u‖ = 1 → inner ℝ u (p v u) ≤ P v) (n : ℕ) (f : F) (v : V) (u : E v) (hu : ‖u‖ = 1) :
-    load (A f) d v / (1 + T) - Fintype.card F * C * MinSum.rate F C ^ n * (C * P v) * d v ≤
-      d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) (n + 1)).1 f v u) + load (A f) d v := by
-  have hP := hG.proper hC
-  have hT1 : 0 < 1 + T := by linarith
-  have hl : ∀ f v, 0 ≤ load (A f) d v := fun f v => load_nonneg hd.pos v
-  -- the run from the factors' own shares
-  set o : Messages F E := (fun _ _ => 0, fun _ _ => 0) with ho
-  have hoP : Physical q o := fun f v => ⟨fun x y => by simpa [ho] using hG.symm_share f v x y, fun x => by
-    have h1 := hG.nonneg f (Function.update 0 v x)
-    rw [form_update_zero] at h1
-    simpa [ho] using h1⟩
-  have hoB : MinSum.Bounded (quadGraph p q A 0 0) C (quad₀ q o) := fun f v x => ⟨(hoP f v).2 x, by
-    simpa [quad₀, ho, quadGraph] using hC f v x⟩
-  have hin : ∀ n f v p, ‖p‖ = 1 → -load (A f) d v ≤ d v * inner ℝ p ((run Λ 0 A (fun _ => univ) o n).1 f v p) := fun n => by
-    induction n with
-    | zero => exact fun f v p _ => by simp [run, ho, hl f v]
-    | succ n ih =>
-      intro f v p hp
-      have h1 := message_inside (h := 0) hd hT0 hT ih f v p hp
-      have h2 : T / (1 + T) * load (A f) d v ≤ load (A f) d v :=
-        mul_le_of_le_one_left (hl f v) ((div_le_one hT1).2 (by linarith))
-      simp only [run, update, mem_univ, ↓reduceIte]
-      linarith [(abs_le.1 h1).1]
-  have h1 := message_inside (h := 0) hd hT0 hT (hin n) f v u hu
-  have h2 : (run Λ 0 A (fun _ => univ) o (n + 1)).1 f v = (message Λ 0 A (run Λ 0 A (fun _ => univ) o n) f v).1 := by
-    simp [run, update]
-  rw [← h2] at h1
-  have h3 := MinSum.iterate_le_mul hC0 hP hoB (hG.bounded_flat hC0) n f v u
-  have h4 := (MinSum.bounded_iterate hP (hG.bounded_flat hC0) (n + 1) f v u).2
-  rw [← quad₀_flooding hG 0 hoP, ← quad₀_flooding hG 0 (physical_flat q)] at h3
-  rw [← quad₀_flooding hG 0 (physical_flat q)] at h4
-  have h5 : quad₀ q (run Λ 0 A (fun _ => univ) (flat q) (n + 1)) f v u ≤ C * P v := by
-    refine h4.trans (mul_le_mul_of_nonneg_left ?_ hC0)
-    simpa [quadGraph] using hPv v u hu
-  set ε := Fintype.card F * C * MinSum.rate F C ^ n
-  have hε : 0 ≤ ε := mul_nonneg (by positivity) (pow_nonneg (MinSum.rate_nonneg hC0) n)
-  have h6 := mul_le_mul_of_nonneg_left h5 hε
-  have h7 : quad₀ q (run Λ 0 A (fun _ => univ) o (n + 1)) f v u - ε * (C * P v) ≤
-      quad₀ q (run Λ 0 A (fun _ => univ) (flat q) (n + 1)) f v u := by linarith
-  simp only [quad₀, LinearMap.add_apply, inner_add_right] at h7
-  have h8 := mul_le_mul_of_nonneg_left h7 (hd.pos v).le
-  have h9 : load (A f) d v / (1 + T) = load (A f) d v - T / (1 + T) * load (A f) d v := by field_simp; ring
-  rw [h9]
-  linarith [(abs_le.1 h1).1]
-
-omit [∀ v, FiniteDimensional ℝ (E v)] in
-theorem run_add (Λ : ∀ w, E w →ₗ[ℝ] E w) (h : ∀ w, E w) (A : F → ∀ w u, E u →L[ℝ] E w) (U : ℕ → Finset (F × V))
-    (m : Messages F E) (n k : ℕ) : run Λ h A U m (n + k) = run Λ h A (fun i => U (n + i)) (run Λ h A U m n) k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [← add_assoc]; simp only [run]; rw [ih]
-
-omit [∀ v, FiniteDimensional ℝ (E v)] in
-/-- A message without couplings is zero once it has been renewed. -/
-theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ → Finset (F × V)) (m : Messages F E) (n : ℕ)
-    (hn : ∃ i < n, (f, v) ∈ U i) : (run Λ h A U m n).1 f v = 0 ∧ (run Λ h A U m n).2 f v = 0 := by
-  induction n with
-  | zero => obtain ⟨i, hi, _⟩ := hn; exact absurd hi (Nat.not_lt_zero i)
-  | succ n ih =>
-    have h1 : ∀ (m' : Messages F E), message Λ h A m' f v = (0, 0) := fun m' => by
-      simp only [message, Prod.mk.injEq, neg_eq_zero]
-      constructor <;> exact sum_eq_zero fun w hw => by rw [h0 w (mem_erase.1 hw).1]; simp
-    simp only [run, update]
-    split_ifs with hfv
-    · rw [h1]; exact ⟨rfl, rfl⟩
-    · obtain ⟨i, hi, hiU⟩ := hn
-      refine ih ⟨i, ?_, hiU⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h4 | rfl
-      · exact h4
-      · exact absurd hiU hfv
-
-/-- **From `n + 1` rounds on the means converge at a linear rate**, for every start with nonnegative physical precisions and any linear
-terms, if `n` satisfies the explicit condition `hn`. -/
-theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {C T : ℝ} {P : V → ℝ}
-    (hC0 : 0 ≤ C) (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
-    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
-    (hPv : ∀ v u, ‖u‖ = 1 → inner ℝ u (p v u) ≤ P v) {n : ℕ}
-    (hn : ∀ f v, load (A f) d v ≠ 0 →
-      Fintype.card F * C * MinSum.rate F C ^ n * (C * P v) * d v < load (A f) d v / (1 + T))
-    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
-    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ k v, ‖mean Λ h (run Λ h A U m ((n + 1) * N + k)) v - x v‖ ≤ K * c ^ (k / N) := by
-  set M := run Λ h A U m ((n + 1) * N) with hM
-  set μ : F × V → ℝ := fun e => if load (A e.1) d e.2 = 0 then 0 else
-    load (A e.1) d e.2 / (1 + T) - Fintype.card F * C * MinSum.rate F C ^ n * (C * P e.2) * d e.2 with hμ
-  have hzero : ∀ f v, load (A f) d v = 0 → M.1 f v = 0 ∧ M.2 f v = 0 ∧ ∀ w ≠ v, A f v w = 0 := fun f v hl => by
-    have h4 : ∀ w ≠ v, A f v w = 0 := fun w hw => by
-      have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (norm_nonneg _) (hd.pos u).le).1 hl w
-        (mem_erase.2 ⟨hw, mem_univ w⟩)
-      exact norm_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd.pos w).ne')
-    obtain ⟨k, hk, hkU⟩ := hU 0 f v
-    rw [zero_add] at hkU
-    obtain ⟨h1, h2⟩ := run_eq_zero (Λ := Λ) (h := h) h4 U m ((n + 1) * N)
-      ⟨k, hk.trans_le (Nat.le_mul_of_pos_left N n.succ_pos), hkU⟩
-    exact ⟨h1, h2, h4⟩
-  have hμ0 : ∀ e, 0 ≤ μ e := fun e => by
-    simp only [hμ]
-    split_ifs with hl
-    · exact le_rfl
-    · exact (sub_pos.2 (hn e.1 e.2 hl)).le
-  have hmargin : ∀ f v u, ‖u‖ = 1 → μ (f, v) ≤ d v * inner ℝ u (M.1 f v u) + load (A f) d v := fun f v u hu => by
-    by_cases hl : load (A f) d v = 0
-    · simp [hμ, hl, (hzero f v hl).1]
-    · have h1 := sweep_margin hG hd hC0 hC hT0 hT hPv n f v u hu
-      have h2 := flooding_le_run (h := h) hG hC0 hC hm hU (n + 1) ((n + 1) * N) le_rfl f v u
-      simp only [quad₀, LinearMap.add_apply, inner_add_right, ← hM] at h2
-      have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd.pos v).le
-      simp only [hμ, hl, ↓reduceIte]
-      linarith
-  choose B hB hBp using fun f v => exists_form_le (M.1 f v)
-  obtain ⟨H, hH0, hH⟩ := exists_upper fun e : F × V => load (A e.1) d e.2 + d e.2 * B e.1 e.2
-  have hHe : ∀ f v, load (A f) d v + d v * B f v ≤ H := fun f v => hH (f, v)
-  have hr : InRange A d H M := fun f v u hu => by
-    have h1 := hmargin f v u hu
-    have h2 := mul_le_mul_of_nonneg_left (hBp f v u hu) (hd.pos v).le
-    exact ⟨by linarith [hμ0 (f, v)], by linarith [hHe f v, load_nonneg (A := A f) hd.pos v]⟩
-  obtain ⟨S, hS, hSe⟩ := ScheduledPropagation.exists_ratio_bound (r := fun e : F × V => ‖err A x M e.1 e.2‖) (q := μ) hμ0 (by
-    rintro ⟨f, v⟩ h2
-    simp only
-    have hl : load (A f) d v = 0 := by
-      by_contra hl
-      simp only [hμ, hl, ↓reduceIte] at h2
-      exact (sub_pos.2 (hn f v hl)).ne' h2
-    obtain ⟨h5, h6, h4⟩ := hzero f v hl
-    have h7 : ∑ w ∈ univ.erase v, A f v w (x w) = 0 :=
-      sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1]; rfl
-    rw [err, h5, h6, h7]
-    simp)
-  have he : ∀ f v, ErrLE A d x S M f v := fun f v u hu => by
-    have h1 := real_inner_le_norm u (err A x M f v)
-    rw [hu, one_mul] at h1
-    exact (h1.trans ((le_abs_self _).trans (hSe (f, v)))).trans (mul_le_mul_of_nonneg_left (hmargin f v u hu) hS)
-  obtain ⟨c, K, hc0, hc1, h1⟩ := means_converge_of_errLE (U := fun i => U ((n + 1) * N + i)) hd hx hH0
-    (fun f v => by linarith [hHe f v, mul_nonneg (hd.pos v).le (hB f v)]) hr hS he
-    fun k f v => by simpa only [add_assoc] using hU ((n + 1) * N + k) f v
-  exact ⟨c, K, hc0, hc1, fun k v => by rw [run_add]; exact (h1 k v).2⟩
-
 /-- A positive definite form dominates every other one, in finite dimension. -/
 theorem exists_dominates {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W] {p : W →ₗ[ℝ] W}
     (hp : ∀ x, x ≠ 0 → 0 < inner ℝ x (p x)) (a : W →ₗ[ℝ] W) : ∃ C, 0 ≤ C ∧ ∀ x, inner ℝ x (a x) ≤ C * inner ℝ x (p x) := by
@@ -699,19 +561,256 @@ theorem exists_dominates {W : Type*} [NormedAddCommGroup W] [InnerProductSpace �
   · push Not at hne
     exact ⟨0, le_rfl, fun x => by simp [hne x]⟩
 
+omit [DecidableEq F] in
+theorem HasPriors.exists_share_bound (hG : HasPriors Λ p q A) :
+    ∃ C, 0 ≤ C ∧ ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x) := by
+  choose C₁ hC₁ hC₁q using fun e : F × V => exists_dominates (hG.pos e.2) (q e.1 e.2)
+  obtain ⟨C, hC0, hC₂⟩ := exists_upper C₁
+  refine ⟨C, hC0, fun f v x => (hC₁q (f, v) x).trans (mul_le_mul_of_nonneg_right (hC₂ (f, v)) ?_)⟩
+  by_cases h0 : x = 0
+  · simp [h0]
+  · exact (hG.pos v x h0).le
+
+/-- The state in which every message is the factor's own share. -/
+def own : Messages F E := (fun _ _ => 0, fun _ _ => 0)
+
+omit [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
+theorem HasPriors.share_nonneg (hG : HasPriors Λ p q A) (f : F) (v : V) (x : E v) : 0 ≤ inner ℝ x (q f v x) := by
+  have h1 := hG.nonneg f (Function.update 0 v x)
+  rwa [form_update_zero] at h1
+
+omit [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
+theorem HasPriors.physical_own (hG : HasPriors Λ p q A) : Physical q (own : Messages F E) := fun f v =>
+  ⟨fun x y => by simpa [own] using hG.symm_share f v x y, fun x => by simpa [own] using hG.share_nonneg f v x⟩
+
+omit [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
+theorem quad₀_own (q : F → ∀ w, E w →ₗ[ℝ] E w) (f : F) (v : V) (x : E v) : quad₀ q own f v x = inner ℝ x (q f v x) := by
+  simp [quad₀, own]
+
+omit [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
+theorem HasPriors.bounded_own (hG : HasPriors Λ p q A) {C : ℝ} (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) :
+    MinSum.Bounded (quadGraph p q A 0 0) C (quad₀ q own) := fun f v x => by
+  rw [quad₀_own]
+  exact ⟨hG.share_nonneg f v x, by simpa [quadGraph] using hC f v x⟩
+
+/-- Flooding from the own shares is inside the range by `load / (1 + T)` after every sweep. -/
+theorem own_margin (hd : Dominant Λ A l d) {T : ℝ} (hT0 : 0 ≤ T)
+    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w)) (n : ℕ) (f : F) (v : V) (u : E v)
+    (hu : ‖u‖ = 1) :
+    load (A f) d v / (1 + T) ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) own (n + 1)).1 f v u) + load (A f) d v := by
+  have hT1 : 0 < 1 + T := by linarith
+  have hl : ∀ f v, 0 ≤ load (A f) d v := fun f v => load_nonneg hd.pos v
+  have hin : ∀ n f v p, ‖p‖ = 1 → -load (A f) d v ≤ d v * inner ℝ p ((run Λ 0 A (fun _ => univ) own n).1 f v p) := fun n => by
+    induction n with
+    | zero => exact fun f v p _ => by simp [run, own, hl f v]
+    | succ n ih =>
+      intro f v p hp
+      have h1 := message_inside (h := 0) hd hT0 hT ih f v p hp
+      have h2 : T / (1 + T) * load (A f) d v ≤ load (A f) d v :=
+        mul_le_of_le_one_left (hl f v) ((div_le_one hT1).2 (by linarith))
+      simp only [run, update, mem_univ, ↓reduceIte]
+      linarith [(abs_le.1 h1).1]
+  have h1 := message_inside (h := 0) hd hT0 hT (hin n) f v u hu
+  have h2 : (run Λ 0 A (fun _ => univ) own (n + 1)).1 f v = (message Λ 0 A (run Λ 0 A (fun _ => univ) own n) f v).1 := by
+    simp [run, update]
+  rw [← h2] at h1
+  have h9 : load (A f) d v / (1 + T) = load (A f) d v - T / (1 + T) * load (A f) d v := by field_simp; ring
+  rw [h9]
+  linarith [(abs_le.1 h1).1]
+
+/-- **After `n + 1` sweeps from flat messages** every message is above the lower end of the range by a known amount. The amount is positive as
+soon as `(1 + T) |F| C² rate ^ n P v d v < load`. -/
+theorem sweep_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) {C T : ℝ} {P : V → ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
+    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
+    (hPv : ∀ v u, ‖u‖ = 1 → inner ℝ u (p v u) ≤ P v) (n : ℕ) (f : F) (v : V) (u : E v) (hu : ‖u‖ = 1) :
+    load (A f) d v / (1 + T) - Fintype.card F * C * MinSum.rate F C ^ n * (C * P v) * d v ≤
+      d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) (n + 1)).1 f v u) + load (A f) d v := by
+  have hP := hG.proper hC
+  have h1 := own_margin hd hT0 hT n f v u hu
+  have h3 := MinSum.iterate_le_mul hC0 hP (hG.bounded_own hC) (hG.bounded_flat hC0) n f v u
+  have h4 := (MinSum.bounded_iterate hP (hG.bounded_flat hC0) (n + 1) f v u).2
+  rw [← quad₀_flooding hG 0 hG.physical_own, ← quad₀_flooding hG 0 (physical_flat q)] at h3
+  rw [← quad₀_flooding hG 0 (physical_flat q)] at h4
+  have h5 : quad₀ q (run Λ 0 A (fun _ => univ) (flat q) (n + 1)) f v u ≤ C * P v := by
+    refine h4.trans (mul_le_mul_of_nonneg_left ?_ hC0)
+    simpa [quadGraph] using hPv v u hu
+  set ε := Fintype.card F * C * MinSum.rate F C ^ n
+  have hε : 0 ≤ ε := mul_nonneg (by positivity) (pow_nonneg (MinSum.rate_nonneg hC0) n)
+  have h6 := mul_le_mul_of_nonneg_left h5 hε
+  have h7 : quad₀ q (run Λ 0 A (fun _ => univ) own (n + 1)) f v u - ε * (C * P v) ≤
+      quad₀ q (run Λ 0 A (fun _ => univ) (flat q) (n + 1)) f v u := by linarith
+  simp only [quad₀, LinearMap.add_apply, inner_add_right] at h7
+  have h8 := mul_le_mul_of_nonneg_left h7 (hd.pos v).le
+  linarith
+
+/-- **The bound without the prior.** If `k` sweeps from flat messages reach the part `θ` of `k` sweeps from the own shares, `k * m` sweeps from flat
+messages are inside the range by a known amount. `Q` bounds the own shares. The amount is positive if
+`(1 - θ) ^ m * ((1 + T) * Q f v * d v - T * load) < load`. -/
+theorem sweep_margin_of_gain (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) {T θ : ℝ} {Q : F → V → ℝ} (hT0 : 0 ≤ T)
+    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
+    (hQ : ∀ f v u, ‖u‖ = 1 → inner ℝ u (q f v u) ≤ Q f v) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
+    (hθ : ∀ f v x, θ * quad₀ q (run Λ 0 A (fun _ => univ) own k) f v x ≤
+      quad₀ q (run Λ 0 A (fun _ => univ) (flat q) k) f v x) (f : F) (v : V) (u : E v) (hu : ‖u‖ = 1) :
+    (load (A f) d v - (1 - θ) ^ m * ((1 + T) * Q f v * d v - T * load (A f) d v)) / (1 + T) ≤
+      d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) (k * m)).1 f v u) + load (A f) d v := by
+  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
+  have hP := hG.proper hC
+  have hT1 : 0 < 1 + T := by linarith
+  have hflat : quad₀ q (flat q) = fun _ _ _ => 0 := by ext f v x; simp [quad₀, flat]
+  have hdec : ∀ f v x, MinSum.step (quadGraph p q A 0 0) (quad₀ q own) f v x ≤ quad₀ q own f v x := fun f v x => by
+    refine (MinSum.step_le_cost hP (hG.bounded_own hC) f v x 0).trans_eq ?_
+    simp [MinSum.cost, MinSum.cavity, quadGraph, form_update_zero, quad₀_own]
+  simp only [quad₀_flooding hG 0 hG.physical_own, quad₀_flooding hG 0 (physical_flat q), hflat] at hθ
+  have h2 := MinSum.iterate_gain hC0 hP (hG.bounded_own hC) hdec h0 h1 hθ m f v u
+  rw [← hflat, ← quad₀_flooding hG 0 hG.physical_own, ← quad₀_flooding hG 0 (physical_flat q)] at h2
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.mul_pos hk hm).ne'
+  have h3 := own_margin hd hT0 hT n f v u hu
+  rw [← Nat.succ_eq_add_one, ← hn] at h3
+  simp only [quad₀, LinearMap.add_apply, inner_add_right] at h2
+  set r := (1 - θ) ^ m
+  have hr0 : 0 ≤ r := pow_nonneg (by linarith) m
+  have hr1 : r ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+  set a := inner ℝ u ((run Λ 0 A (fun _ => univ) own (k * m)).1 f v u)
+  set z := inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) (k * m)).1 f v u)
+  set s := inner ℝ u (q f v u)
+  set ρ := load (A f) d v
+  have h4 := mul_le_mul_of_nonneg_left h2 (hd.pos v).le
+  have h5 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ 1 - r)
+  have h6 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hQ f v u hu) (hd.pos v).le) hr0
+  have h7 : (ρ - r * ((1 + T) * Q f v * d v - T * ρ)) / (1 + T) = (1 - r) * (ρ / (1 + T)) + r * ρ - r * (Q f v * d v) := by
+    field_simp; ring
+  rw [h7]
+  linarith
+
+omit [∀ v, FiniteDimensional ℝ (E v)] in
+theorem run_add (Λ : ∀ w, E w →ₗ[ℝ] E w) (h : ∀ w, E w) (A : F → ∀ w u, E u →L[ℝ] E w) (U : ℕ → Finset (F × V))
+    (m : Messages F E) (n k : ℕ) : run Λ h A U m (n + k) = run Λ h A (fun i => U (n + i)) (run Λ h A U m n) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [← add_assoc]; simp only [run]; rw [ih]
+
+omit [∀ v, FiniteDimensional ℝ (E v)] in
+/-- A message without couplings is zero once it has been renewed. -/
+theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ → Finset (F × V)) (m : Messages F E) (n : ℕ)
+    (hn : ∃ i < n, (f, v) ∈ U i) : (run Λ h A U m n).1 f v = 0 ∧ (run Λ h A U m n).2 f v = 0 := by
+  induction n with
+  | zero => obtain ⟨i, hi, _⟩ := hn; exact absurd hi (Nat.not_lt_zero i)
+  | succ n ih =>
+    have h1 : ∀ (m' : Messages F E), message Λ h A m' f v = (0, 0) := fun m' => by
+      simp only [message, Prod.mk.injEq, neg_eq_zero]
+      constructor <;> exact sum_eq_zero fun w hw => by rw [h0 w (mem_erase.1 hw).1]; simp
+    simp only [run, update]
+    split_ifs with hfv
+    · rw [h1]; exact ⟨rfl, rfl⟩
+    · obtain ⟨i, hi, hiU⟩ := hn
+      refine ih ⟨i, ?_, hiU⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h4 | rfl
+      · exact h4
+      · exact absurd hiU hfv
+
+/-- **A criterion that can be computed.** If `j` sweeps of flooding from flat messages are inside the range, by `ν f v`, then the means converge at a linear
+rate from round `j` on, for **every** start with nonnegative physical precisions, any linear terms and every fair schedule. -/
+theorem means_converge_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {ν : F → V → ℝ} {j : ℕ}
+    (hj : 0 < j) (hν : ∀ f v, load (A f) d v ≠ 0 → 0 < ν f v ∧ ∀ u, ‖u‖ = 1 →
+      ν f v ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
+    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ k v, ‖mean Λ h (run Λ h A U m (j * N + k)) v - x v‖ ≤ K * c ^ (k / N) := by
+  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
+  set M := run Λ h A U m (j * N) with hM
+  set μ : F × V → ℝ := fun e => if load (A e.1) d e.2 = 0 then 0 else ν e.1 e.2 with hμ
+  have hzero : ∀ f v, load (A f) d v = 0 → M.1 f v = 0 ∧ M.2 f v = 0 ∧ ∀ w ≠ v, A f v w = 0 := fun f v hl => by
+    have h4 : ∀ w ≠ v, A f v w = 0 := fun w hw => by
+      have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (norm_nonneg _) (hd.pos u).le).1 hl w
+        (mem_erase.2 ⟨hw, mem_univ w⟩)
+      exact norm_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd.pos w).ne')
+    obtain ⟨k, hk, hkU⟩ := hU 0 f v
+    rw [zero_add] at hkU
+    obtain ⟨h1, h2⟩ := run_eq_zero (Λ := Λ) (h := h) h4 U m (j * N)
+      ⟨k, hk.trans_le (Nat.le_mul_of_pos_left N hj), hkU⟩
+    exact ⟨h1, h2, h4⟩
+  have hμ0 : ∀ e, 0 ≤ μ e := fun e => by
+    simp only [hμ]
+    split_ifs with hl
+    · exact le_rfl
+    · exact (hν e.1 e.2 hl).1.le
+  have hmargin : ∀ f v u, ‖u‖ = 1 → μ (f, v) ≤ d v * inner ℝ u (M.1 f v u) + load (A f) d v := fun f v u hu => by
+    by_cases hl : load (A f) d v = 0
+    · simp [hμ, hl, (hzero f v hl).1]
+    · have h1 := (hν f v hl).2 u hu
+      have h2 := flooding_le_run (h := h) hG hC0 hC hm hU j (j * N) le_rfl f v u
+      simp only [quad₀, LinearMap.add_apply, inner_add_right, ← hM] at h2
+      have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd.pos v).le
+      simp only [hμ, hl, ↓reduceIte]
+      linarith
+  choose B hB hBp using fun f v => exists_form_le (M.1 f v)
+  obtain ⟨H, hH0, hH⟩ := exists_upper fun e : F × V => load (A e.1) d e.2 + d e.2 * B e.1 e.2
+  have hHe : ∀ f v, load (A f) d v + d v * B f v ≤ H := fun f v => hH (f, v)
+  have hr : InRange A d H M := fun f v u hu => by
+    have h1 := hmargin f v u hu
+    have h2 := mul_le_mul_of_nonneg_left (hBp f v u hu) (hd.pos v).le
+    exact ⟨by linarith [hμ0 (f, v)], by linarith [hHe f v, load_nonneg (A := A f) hd.pos v]⟩
+  obtain ⟨S, hS, hSe⟩ := ScheduledPropagation.exists_ratio_bound (r := fun e : F × V => ‖err A x M e.1 e.2‖) (q := μ) hμ0 (by
+    rintro ⟨f, v⟩ h2
+    simp only
+    have hl : load (A f) d v = 0 := by
+      by_contra hl
+      simp only [hμ, hl, ↓reduceIte] at h2
+      exact (hν f v hl).1.ne' h2
+    obtain ⟨h5, h6, h4⟩ := hzero f v hl
+    have h7 : ∑ w ∈ univ.erase v, A f v w (x w) = 0 :=
+      sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1]; rfl
+    rw [err, h5, h6, h7]
+    simp)
+  have he : ∀ f v, ErrLE A d x S M f v := fun f v u hu => by
+    have h1 := real_inner_le_norm u (err A x M f v)
+    rw [hu, one_mul] at h1
+    exact (h1.trans ((le_abs_self _).trans (hSe (f, v)))).trans (mul_le_mul_of_nonneg_left (hmargin f v u hu) hS)
+  obtain ⟨c, K, hc0, hc1, h1⟩ := means_converge_of_errLE (U := fun i => U (j * N + i)) hd hx hH0
+    (fun f v => by linarith [hHe f v, mul_nonneg (hd.pos v).le (hB f v)]) hr hS he
+    fun k f v => by simpa only [add_assoc] using hU (j * N + k) f v
+  exact ⟨c, K, hc0, hc1, fun k v => by rw [run_add]; exact (h1 k v).2⟩
+
+/-- **From `n + 1` rounds on the means converge at a linear rate**, for every start with nonnegative physical precisions and any linear
+terms, if `n` satisfies the explicit condition `hn`. -/
+theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {C T : ℝ} {P : V → ℝ}
+    (hC0 : 0 ≤ C) (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
+    (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
+    (hPv : ∀ v u, ‖u‖ = 1 → inner ℝ u (p v u) ≤ P v) {n : ℕ}
+    (hn : ∀ f v, load (A f) d v ≠ 0 →
+      Fintype.card F * C * MinSum.rate F C ^ n * (C * P v) * d v < load (A f) d v / (1 + T))
+    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ k v, ‖mean Λ h (run Λ h A U m ((n + 1) * N + k)) v - x v‖ ≤ K * c ^ (k / N) := by
+  exact means_converge_of_margin hG hd hx n.succ_pos
+    (fun f v hl => ⟨sub_pos.2 (hn f v hl), fun u hu => sweep_margin hG hd hC0 hC hT0 hT hPv n f v u hu⟩) hm hU
+
+/-- **The means converge from round `k * m` on**, where `θ` is the part that `k` sweeps from flat messages reach of `k` sweeps from the own shares,
+and `m` satisfies the explicit condition `hr`. -/
+theorem means_converge_of_gain (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {T θ : ℝ} {Q : F → V → ℝ}
+    (hT0 : 0 ≤ T) (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
+    (hQ : ∀ f v u, ‖u‖ = 1 → inner ℝ u (q f v u) ≤ Q f v) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {k m' : ℕ} (hk : 0 < k) (hm' : 0 < m')
+    (hθ : ∀ f v x, θ * quad₀ q (run Λ 0 A (fun _ => univ) own k) f v x ≤
+      quad₀ q (run Λ 0 A (fun _ => univ) (flat q) k) f v x)
+    (hr : ∀ f v, load (A f) d v ≠ 0 → (1 - θ) ^ m' * ((1 + T) * Q f v * d v - T * load (A f) d v) < load (A f) d v)
+    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ i v, ‖mean Λ h (run Λ h A U m (k * m' * N + i)) v - x v‖ ≤ K * c ^ (i / N) :=
+  means_converge_of_margin hG hd hx (Nat.mul_pos hk hm') (fun f v hl => ⟨div_pos (sub_pos.2 (hr f v hl)) (by linarith),
+    fun u hu => sweep_margin_of_gain hG hd hT0 hT hQ h0 h1 hk hm' hθ f v u hu⟩) hm hU
+
+/-- One sweep always gives a part `θ > 0`, at least `1 - rate F C`. So the condition above can always be met. -/
+theorem gain_one_sweep (hG : HasPriors Λ p q A) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (f : F) (v : V) (x : E v) :
+    (1 - MinSum.rate F C) * quad₀ q (run Λ 0 A (fun _ => univ) own 1) f v x ≤
+      quad₀ q (run Λ 0 A (fun _ => univ) (flat q) 1) f v x := by
+  rw [quad₀_flooding hG 0 hG.physical_own, quad₀_flooding hG 0 (physical_flat q)]
+  exact MinSum.one_sub_rate_le hC0 (hG.proper hC) (hG.bounded_own hC) (hG.bounded_flat hC0) f v x
+
 /-- **With proper priors the start does not matter, for vector variables too.** Under the dominance condition the means converge to the exact ones from
 all messages with symmetric nonnegative physical precisions, flat ones among them, and in every order with bounded gaps. -/
 theorem means_converge_of_priors (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x)
     (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     ∃ (n₀ : ℕ) (c K : ℝ), 0 ≤ c ∧ c < 1 ∧ ∀ k v, ‖mean Λ h (run Λ h A U m (n₀ + k)) v - x v‖ ≤ K * c ^ (k / N) := by
-  choose C₁ hC₁ hC₁q using fun e : F × V => exists_dominates (hG.pos e.2) (q e.1 e.2)
-  obtain ⟨C, hC0, hC₂⟩ := exists_upper C₁
-  have hp0 : ∀ v x, 0 ≤ inner ℝ x (p v x) := fun v x => by
-    by_cases h0 : x = 0
-    · simp [h0]
-    · exact (hG.pos v x h0).le
-  have hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x) := fun f v x =>
-    (hC₁q (f, v) x).trans (mul_le_mul_of_nonneg_right (hC₂ (f, v)) (hp0 v x))
+  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
   have hgap : ∀ w, 0 < l w * d w - ∑ g, load (A g) d w := fun w => sub_pos.2 (hd.load_lt w)
   obtain ⟨T, hT0, hT₁⟩ := exists_upper fun e : F × V × V =>
     ‖A e.1 e.2.1 e.2.2‖ * d e.2.2 / (l e.2.1 * d e.2.1 - ∑ g, load (A g) d e.2.1)

@@ -154,6 +154,95 @@ theorem iterate_le_mul (hC : 0 ≤ C) (hG : Proper G C) (hM : Bounded G C M) (hM
     rw [cavity, cavity, ← hA]
     linarith
 
+theorem iterate_mono (hG : Proper G C) (hM : Bounded G C M) (h : ∀ f v x, M f v x ≤ M' f v x) (hM' : Bounded G C M') (n : ℕ) :
+    ∀ f v x, (step G)^[n] M f v x ≤ (step G)^[n] M' f v x := by
+  induction n with
+  | zero => exact h
+  | succ n ih =>
+    intro f v x
+    rw [iterate_succ_apply', iterate_succ_apply']
+    exact step_mono hG (bounded_iterate hG hM n) ih f v x
+
+/-- A mixture of two states. -/
+def mixture (t : ℝ) (M M' : F → ∀ v, E v → ℝ) : F → ∀ v, E v → ℝ := fun f v x => t * M f v x + (1 - t) * M' f v x
+
+omit [∀ v, Zero (E v)] [DecidableEq F] in
+theorem bounded_mixture (hM : Bounded G C M) (hM' : Bounded G C M') {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) :
+    Bounded G C (mixture t M M') := fun f v x => by
+  have h2 : 0 ≤ 1 - t := by linarith
+  refine ⟨add_nonneg (mul_nonneg h0 (hM f v x).1) (mul_nonneg h2 (hM' f v x).1), ?_⟩
+  have h3 := mul_le_mul_of_nonneg_left (hM f v x).2 h0
+  have h4 := mul_le_mul_of_nonneg_left (hM' f v x).2 h2
+  unfold mixture
+  linarith
+
+/-- **The step is concave**: it is an infimum of functions that are affine in the messages. -/
+theorem step_concave (hG : Proper G C) (hM : Bounded G C M) (hM' : Bounded G C M') {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) (f : F)
+    (v : V) (x : E v) : mixture t (step G M) (step G M') f v x ≤ step G (mixture t M M') f v x := by
+  refine le_ciInf fun y => ?_
+  have h2 := mul_le_mul_of_nonneg_left (step_le_cost hG hM f v x y) h0
+  have h3 := mul_le_mul_of_nonneg_left (step_le_cost hG hM' f v x y) (by linarith : 0 ≤ 1 - t)
+  have h4 : cost G (mixture t M M') f v x y = t * cost G M f v x y + (1 - t) * cost G M' f v x y := by
+    simp only [cost, cavity, mixture, Finset.sum_add_distrib, ← Finset.mul_sum]
+    ring
+  rw [h4]
+  exact add_le_add h2 h3
+
+theorem iterate_concave (hG : Proper G C) (hM : Bounded G C M) (hM' : Bounded G C M') {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1)
+    (n : ℕ) : ∀ f v x, mixture t ((step G)^[n] M) ((step G)^[n] M') f v x ≤ (step G)^[n] (mixture t M M') f v x := by
+  induction n with
+  | zero => exact fun f v x => le_rfl
+  | succ n ih =>
+    intro f v x
+    have hb := bounded_iterate hG hM n
+    have hb' := bounded_iterate hG hM' n
+    simp only [iterate_succ_apply']
+    exact (step_concave hG hb hb' h0 h1 f v x).trans (step_mono hG (bounded_mixture hb hb' h0 h1) ih f v x)
+
+/-- **The gap shrinks by `1 - θ` in every `k` sweeps**, if `k` sweeps from zero reach the part `θ` of `k` sweeps from a state `M` that the
+step lowers. `θ` can be computed from these `k` sweeps, and does not compare a factor with the prior. -/
+theorem iterate_gain (hC : 0 ≤ C) (hG : Proper G C) (hM : Bounded G C M) (hM1 : ∀ f v x, step G M f v x ≤ M f v x) {θ : ℝ}
+    (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {k : ℕ}
+    (hθ : ∀ f v x, θ * (step G)^[k] M f v x ≤ (step G)^[k] (fun _ _ _ => 0) f v x) (m : ℕ) :
+    ∀ f v x, (1 - (1 - θ) ^ m) * (step G)^[k * m] M f v x ≤ (step G)^[k * m] (fun _ _ _ => 0) f v x := by
+  have hz : Bounded G C fun _ _ _ => 0 := fun f v x => ⟨le_rfl, mul_nonneg hC (hG.prior_nonneg v x)⟩
+  have hdec : ∀ n f v x, (step G)^[n] M f v x ≤ M f v x := fun n => by
+    induction n with
+    | zero => exact fun f v x => le_rfl
+    | succ n ih =>
+      intro f v x
+      rw [iterate_succ_apply']
+      exact (step_mono hG (bounded_iterate hG hM n) ih f v x).trans (hM1 f v x)
+  have hs0 : 0 ≤ 1 - θ := by linarith
+  have hs1 : 1 - θ ≤ 1 := by linarith
+  induction m with
+  | zero => intro f v x; simp
+  | succ m ih =>
+    intro f v x
+    have hp0 := pow_nonneg hs0 m
+    have hp1 := pow_le_one₀ hs0 hs1 (n := m)
+    have ht0 : 0 ≤ 1 - (1 - θ) ^ m := by linarith
+    have ht1 : 1 - (1 - θ) ^ m ≤ 1 := by linarith
+    have hb := bounded_iterate hG hM (k * m)
+    have h2 := iterate_concave hG hb hz ht0 ht1 k f v x
+    have h3 := iterate_mono (M' := (step G)^[k * m] fun _ _ _ => 0) hG (bounded_mixture hb hz ht0 ht1)
+      (fun f v x => by simpa [mixture] using ih f v x) (bounded_iterate hG hz _) k f v x
+    have h4 := iterate_mono hG hb (hdec (k * m)) hM k f v x
+    have h5 := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left h4 h0).trans (hθ f v x)) hp0
+    rw [← iterate_add_apply, show k + k * m = k * (m + 1) by ring] at h3
+    simp only [mixture, ← iterate_add_apply, show k + k * m = k * (m + 1) by ring] at h2 h4 h5
+    rw [pow_succ]
+    linarith
+
+/-- With one sweep, `1 - rate` is always such a part: the gain is never worse than the rate of `iterate_le_mul`. -/
+theorem one_sub_rate_le (hC : 0 ≤ C) (hG : Proper G C) (hM : Bounded G C M) (hM' : Bounded G C M') (f : F) (v : V) (x : E v) :
+    (1 - rate F C) * (step G)^[1] M f v x ≤ (step G)^[1] M' f v x := by
+  have hN : 0 ≤ Fintype.card F * C := by positivity
+  have h1 := iterate_le_mul hC hG hM hM' 0 f v x
+  have h2 : 1 - rate F C = 1 / (1 + Fintype.card F * C) := by rw [rate]; field_simp; ring
+  rw [h2, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by linarith)]
+  simpa [mul_comm] using h1
+
 /-- **The precisions converge**, for the homogeneous quadratic parts of the factors: there is one fixed point `S`, and from every start between zero and a multiple of the
 prior the messages converge to it, relative to the prior and at a linear rate. -/
 theorem precisions_converge (hC : 0 ≤ C) (hG : Proper G C) :
