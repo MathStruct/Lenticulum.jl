@@ -23,7 +23,7 @@
 | 10 | (Codex) the total variation test also passed without renormalising by the event | right: that distance is at most $\delta$ | the test requires cases where the conditional distance exceeds $\delta$ |
 | 11 | (Codex) Proposition 4 of Arbel and Mairal already has the gradient of the outer objective, not only the state derivative | right, by reading the paper | credited in the note |
 | 12 | (Codex, on the merge with `master`) [[Scalar and Multivariate Energy]], errors older than the merge: the whole space listed as a pointed cone and $+\infty$ as a real number; the squared norm called monotone; integrability left unspecified; the exact fit formula claimed for `NonlinearFactor` | right, by the definitions, `lean/Lenticulum/StatisticalGame.lean` and `local_free_energy` in `nonlinear.jl` | corrected in the reconciled note |
-| 13 | (Codex) the first test of that note checked the upstream coordinate only and accepted a zero gap in the concave case | right | the downstream coordinate, the pushforward prior and a strict concave gap are tested, with controls |
+| 13 | (Codex) the first test of that note checked the upstream coordinate only and accepted a zero gap in the concave case | right | the downstream energy, the pushforward prior and a strict concave gap are tested, with controls |
 
 Checked in the review: the derivations by reading, and the main formulas on 400 random systems in a scratch script, of which `formulas.jl` is the version kept.
 

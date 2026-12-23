@@ -114,7 +114,7 @@ random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
             π₀ = normalize(randexp(rng, nx), 1)
             c = randexp(rng, ny, nx)          # c[y,x] = P(y|x)
             c ./= sum(c; dims=1)
-            q = randexp(rng, ny)              # likelihood of the observed z
+            q = rand(rng, ny)                 # q[y] = P(z|y) at the observed z
             pushed = c*π₀
             invert(prior) = normalize(q .* prior, 1)
             ν = invert(pushed)
@@ -129,15 +129,16 @@ random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
             marginal = κ*ν
             product = sum(ν[y]*marginal[x]*l[:,x,y] for x in 1:nx, y in 1:ny)
             dependent += !isapprox(product, joint; rtol=1e-3)
-            # The downstream coordinate, by the composite posterior over (x,y) directly.
-            ld, Hd = rand(rng, ny), .1rand(rng)
+            # The downstream energy, by the composite posterior over (x,y) directly.
+            # The downstream entropy enters the composite by definition: nothing to test.
+            ld = rand(rng, ny)
             posterior = [π₀[x]*c[y,x]*q[y] for x in 1:nx, y in 1:ny]
             posterior ./= sum(posterior)
             @test posterior ≈ κ .* ν'
-            Fd = dot(ν, ld) - Hd
-            @test sum(posterior[x,y]*ld[y] for x in 1:nx, y in 1:ny) - Hd ≈ Fd
+            Fd = dot(ν, ld)
+            @test sum(posterior[x,y]*ld[y] for x in 1:nx, y in 1:ny) ≈ Fd
             # Control: inverting at another prior than the pushforward misses.
-            wrong_prior += !isapprox(dot(invert(fill(1/ny, ny)), ld) - Hd, Fd; rtol=1e-3)
+            wrong_prior += !isapprox(dot(invert(fill(1/ny, ny)), ld), Fd; rtol=1e-3)
             gap(σ) = sum(ν .* σ.(F)) - σ(mean)
             M = Symmetric((a = randn(rng, k, k); a*a'))
             C = sum(ν[y]*(F[y]-mean)*(F[y]-mean)' for y in 1:ny)
