@@ -69,6 +69,8 @@ A statement is a callout, `> [!theorem] name` (or `lemma`, `proposition`, `corol
 `conjecture`, `definition`, `example`, `remark`), with an id such as `^thm-name` after it when
 something links to it. The website counts the statements of a note and names a link to one
 after it, [[Switching Constraint Factors#^lem-closure]], so its number is not written by hand.
+Its proof is `> [!proof]`, after it or as a quote within its quote (`> > [!proof]`); a title follows the
+word (`> [!proof] of the sign`). The website shows proofs open, and they can be folded.
 
 **Notation.** A factor's joint space is $Z = X \times Y \times U$: inputs $X$ (clamped), outputs
 $Y$ (solved for), latents $U$; $z_0$ is the evidence and $\rho$ the per-coordinate precision.
