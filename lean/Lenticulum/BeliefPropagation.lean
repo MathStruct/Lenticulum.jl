@@ -14,6 +14,7 @@ messages, in natural parameters or any other smooth coordinates, and `x₀` is a
 * `exists_oneSided_damping_iff`: damping only the factor-to-variable messages, as Mycelium does, can exactly
   when every eigenvalue `ν` of the round trip `B C` has `Re ν < 1`. That is weaker
   (`re_roundTrip_lt_one_of_uniform`), and it never destroys stability (`eigenvaluesBelow_dampedSweep`).
+* `eigenvaluesBelow_sequential_iff`: one sequential sweep does the work of two flooding sweeps.
 * `flood_converges`: for a pairwise model with binary variables a condition on the couplings alone gives
   convergence from **every** start, to a unique fixed point.
 -/
@@ -327,6 +328,76 @@ theorem mem_eigenvalues_dampedJacobian {δ : ℝ} (hδ : δ ≠ 0) (B : Matrix m
         field_simp
         linear_combination (-u i) * h + δ * this
       · simp [hμ]
+
+/-- The Jacobian of a sequential sweep: first all factor-to-variable messages, then all variable-to-factor messages
+from the new ones. It costs as many messages as one flooding sweep. -/
+def sequentialJacobian (B : Matrix m n ℝ) (C : Matrix n m ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ := fromBlocks 0 B 0 (C * B)
+
+/-- Its nonzero eigenvalues are those of the round trip. -/
+theorem mem_eigenvalues_sequentialJacobian (B : Matrix m n ℝ) (C : Matrix n m ℝ) {μ : ℂ} (hμ : μ ≠ 0) :
+    μ ∈ eigenvalues (sequentialJacobian B C) ↔ μ ∈ eigenvalues (B * C) := by
+  set B' : Matrix m n ℂ := B.map Complex.ofReal
+  set C' : Matrix n m ℂ := C.map Complex.ofReal
+  have h2 : (C * B).map Complex.ofReal = C' * B' := Matrix.map_mul (f := Complex.ofRealHom)
+  have h3 : (B * C).map Complex.ofReal = B' * C' := Matrix.map_mul (f := Complex.ofRealHom)
+  have h1 : (sequentialJacobian B C).map Complex.ofReal = fromBlocks 0 B' 0 (C' * B') := by
+    rw [sequentialJacobian, fromBlocks_map, h2]
+    congr 1
+  unfold eigenvalues
+  rw [h1, h3]
+  constructor
+  · intro h
+    obtain ⟨w, hw, he⟩ := mem_spectrum_iff.1 h
+    set u := w ∘ Sum.inl
+    set v := w ∘ Sum.inr
+    rw [fromBlocks_mulVec] at he
+    have e1 : B' *ᵥ v = μ • u := by ext i; simpa [u, v] using congrFun he (Sum.inl i)
+    have e2 : C' *ᵥ (B' *ᵥ v) = μ • v := by
+      ext i; simpa [u, v, Matrix.mulVec_mulVec] using congrFun he (Sum.inr i)
+    have hu : u ≠ 0 := fun hu => hw <| by
+      have hv : v = 0 := by
+        rw [e1, hu, smul_zero, Matrix.mulVec_zero] at e2
+        exact (smul_eq_zero.1 e2.symm).resolve_left hμ
+      ext (i | i)
+      · exact congrFun hu i
+      · exact congrFun hv i
+    refine mem_spectrum_iff.2 ⟨u, hu, smul_right_injective _ hμ ?_⟩
+    change μ • ((B' * C') *ᵥ u) = μ • (μ • u)
+    rw [← Matrix.mulVec_smul, ← e1, ← Matrix.mulVec_mulVec, e2, Matrix.mulVec_smul]
+  · intro h
+    obtain ⟨u, hu, he⟩ := mem_spectrum_iff.1 h
+    rw [← Matrix.mulVec_mulVec] at he
+    refine mem_spectrum_iff.2 ⟨Sum.elim u (C' *ᵥ u), fun h0 => hu ?_, ?_⟩
+    · ext i; exact congrFun h0 (Sum.inl i)
+    · rw [fromBlocks_mulVec]
+      have e2 : (C' * B') *ᵥ (C' *ᵥ u) = μ • (C' *ᵥ u) := by
+        rw [← Matrix.mulVec_mulVec, he, Matrix.mulVec_smul]
+      ext (i | i)
+      · simpa using congrFun he i
+      · simpa using congrFun e2 i
+
+/-- **A sequential sweep does the work of two flooding sweeps**: its spectral radius is the square of theirs. -/
+theorem eigenvaluesBelow_sequential_iff (B : Matrix m n ℝ) (C : Matrix n m ℝ) {q : ℝ} (hq : 0 < q) :
+    EigenvaluesBelow (sequentialJacobian B C) (q ^ 2) ↔ EigenvaluesBelow (sweepJacobian B C) q := by
+  have key : ∀ l : ℂ, l ≠ 0 → (l ∈ eigenvalues (sweepJacobian B C) ↔ l ^ 2 ∈ eigenvalues (sequentialJacobian B C)) :=
+    fun l hl => by
+      rw [mem_eigenvalues_sequentialJacobian B C (pow_ne_zero 2 hl), ← dampedJacobian_one,
+        mem_eigenvalues_dampedJacobian one_ne_zero B C hl]
+      simp
+  constructor
+  · intro h l hl
+    rcases eq_or_ne l 0 with rfl | h0
+    · simpa using hq
+    · have h1 := h _ ((key l h0).1 hl)
+      rw [norm_pow] at h1
+      exact lt_of_pow_lt_pow_left₀ 2 hq.le h1
+  · intro h μ hμ
+    rcases eq_or_ne μ 0 with rfl | h0
+    · simpa using pow_pos hq 2
+    · obtain ⟨l, rfl⟩ := IsAlgClosed.exists_pow_nat_eq μ (zero_lt_two' ℕ)
+      have hl : l ≠ 0 := fun h1 => h0 (by simp [h1])
+      rw [norm_pow]
+      exact pow_lt_pow_left₀ (h l ((key l hl).2 hμ)) (norm_nonneg _) two_ne_zero
 
 /-- **One-sided damping keeps a stable fixed point stable**, whatever its strength. -/
 theorem eigenvaluesBelow_dampedSweep {B : Matrix m n ℝ} {C : Matrix n m ℝ}

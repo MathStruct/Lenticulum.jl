@@ -3,9 +3,9 @@
 > What happens off a tree. Short answer: no guarantees, several partial remedies, and one
 > problem specific to this project that I have not seen treated anywhere.
 
-> Sources: original to this vault (design and analysis; no single paper); the coupling condition in "Local convergence" is Mooij & Kappen, *Sufficient Conditions for Convergence of the Sum-Product Algorithm*, IEEE TIT 53(12), 2007, arXiv:cs/0504030. The other statements there are standard facts about iterations, worked out for the sweep's two blocks of messages.
+> Sources: original to this vault (design and analysis; no single paper); the coupling condition in "Local convergence" is Mooij & Kappen, *Sufficient Conditions for Convergence of the Sum-Product Algorithm*, IEEE TIT 53(12), 2007, arXiv:cs/0504030. The other statements there are standard facts about iterations, worked out for the sweep's two blocks of messages. Walk-summability in "Gaussian graphs" is Malioutov, Johnson & Willsky, *Walk-Sums and Belief Propagation in Gaussian Graphical Models*, JMLR 7, 2006; the proof here is a different one, by contraction.
 >
-> Bibliography: [[Bibliography#^mooij2007sufficient|Mooij & Kappen 2007]]
+> Bibliography: [[Bibliography#^mooij2007sufficient|Mooij & Kappen 2007]] · [[Bibliography#^malioutov2006walksums|Malioutov et al. 2006]]
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -85,6 +85,48 @@ can need more sweeps ([[Composing Optimisers]] §4.1). When does the condition h
 So on a single loop of binary variables, where one neighbour is left, flooding converges for every finite coupling (also in Lean); with $d$ neighbours of
 equal coupling it needs $(d-1) \tanh \lvert J \rvert < 1$. The fields $\theta$ play no part.
 
+**Sequential sweeps.** Send all factor messages first and compute the variable messages from the new ones. That costs as
+many messages as one flooding sweep, and its nonzero eigenvalues are those of $BC$ itself, so its spectral radius is the
+square of flooding's. Near a fixed point the two converge or diverge together, and if they converge, the
+sequential sweep makes twice the progress for the same work. This is
+the $\rho^2$ per sweep measured in [[Composing Optimisers]] §4.1. Orders that follow a loop can do
+better still; nothing is proved about them here.
+
+## Gaussian graphs
+
+Take scalar variables with joint $\exp(-\tfrac12 x^\top J x + h^\top x)$ and factors on one or two variables. Here
+the condition is on the matrix alone, and for the usual graphs it always holds.
+
+> [!theorem] Pairwise Gaussian graphs converge
+> Let every variable have a proper prior, of precision $u_i > 0$, and let every other factor touch two variables,
+> at most one factor for each pair, and be a nonnegative quadratic, such as a linear constraint $\mathcal N(A_i x_i + A_j x_j; c, Q)$ with $Q \succ 0$.
+> Then flooding from uninformative messages converges at a linear rate, whatever the loops, and the
+> means of the beliefs converge to the **exact** means.
+
+^thm-pairwise-gaussian
+
+More generally it is enough that $J$ is **walk-summable**: the comparison matrix, with the diagonal of $J$ and
+$-\lvert J_{ij} \rvert$ off it, is positive definite. The graphs of the theorem are walk-summable.
+
+> [!proof]
+> Let $\alpha_{ij}$ be the precision that the factor between $i$ and $j$ sends to $j$, without the factor's own share of
+> $J_{jj}$, so that $\alpha_{ij} \leftarrow -J_{ij}^2 / D_{ij}$ with $D_{ij} = J_{ii} + \sum_{k \ne j} \alpha_{ki}$. This map $f$ is increasing.
+> If $L < f(L)$ with positive $D(L)$, the iteration from $L$ increases to a fixed point $\alpha^\ast$, and
+> $\lvert \alpha - \alpha^\ast \rvert \le t(\alpha^\ast - L)$ implies $\lvert f(\alpha) - \alpha^\ast \rvert \le t(\alpha^\ast - f(L))$, a contraction for every start above $L$.
+> For pairwise factors $L$ is the uninformative start.
+>
+> Walk-summability gives weights $d > 0$ with $\sum_{k \ne i} \lvert J_{ik} \rvert d_k < J_{ii} d_i$. Then $w_{ij} = d_j \alpha^\ast_{ij} + \lvert J_{ij} \rvert d_i$ is positive, and
+> the linear terms contract in the norm weighted by $w$, up to an error that vanishes with $\alpha - \alpha^\ast$. If $J x = h$, then
+> $\beta_{ij} = \alpha^\ast_{ij} x_j - J_{ij} x_i$ is their fixed point, and the belief at $i$ has the mean $x_i$.
+
+What it does not say:
+
+- **The variances are not exact** on a graph with loops, although they converge ([[Bethe Free Energy]]).
+- **The rate can be poor.** It tends to $1$ as the priors get weak: the divider with equal resistors and priors of
+  variance $10^4$ has radius $0.99984$ ([[Composing Optimisers]] §4.1).
+- **Vector variables, and factors on three or more variables, are not covered**; neither is a variable without a
+  prior of its own, nor two separate factors on the same pair (merge them into one first).
+
 ## The remedies, and what each actually does
 
 ### Damping
@@ -133,10 +175,11 @@ What follows for use:
 - Damping in other smooth coordinates (probabilities for a categorical message) has the same
   linearisation at the fixed point, so the same verdict; the region of convergence can differ.
 
-The statements of this section and the previous one are proved in Lean, except the last bullet
-(`lean/Lenticulum/BeliefPropagation.lean`, [[Formal Verification in Lean]]). They concern a fixed point that is
+The statements of this section and the previous two are proved in Lean, except the last bullet
+(`lean/Lenticulum/BeliefPropagation.lean`, `lean/Lenticulum/GaussianPropagation.lean`, [[Formal Verification in Lean]]). Except for the global results on
+weak couplings and Gaussian graphs, they concern a fixed point that is
 given: that one exists, how large the region of convergence is, and what happens
-at a radius of exactly $1$ are not covered, and neither are sequential or residual schedules.
+at a radius of exactly $1$ are not covered, and neither are residual schedules or sequential ones in another order.
 
 Implemented only where a convex combination of beliefs is defined — for `DiracBelief` with
 numeric payloads, interpolation of the values. Elsewhere it is a no-op, and `can_damp` reports
@@ -213,6 +256,7 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 |---|---|
 | tree | `tree_schedule`; one sweep; exact; done |
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
+| scalar Gaussian variables with proper priors, factors on at most two | any flooding schedule converges, to exact means; the variances are approximate |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
 | diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |
