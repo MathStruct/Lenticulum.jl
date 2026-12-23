@@ -41,7 +41,7 @@ learned density matrix, drawn by its eigenvalue, as a one-shot alternative to it
 ### The building block
 
 Linear-Gaussian factors never produce a second mode, however they are wired
-([[Switching Constraint Factors]], Proposition 1). The smallest addition that does, while keeping
+([[Switching Constraint Factors#^prop-linear-gaussian]]). The smallest addition that does, while keeping
 every message, every factor belief and every local free energy in closed form, is a discrete outcome
 selecting the right-hand side of a linear constraint. A closure lemma makes "smallest" exact: a factor
 with a discrete channel keeps messages in the finite conditional-Gaussian family exactly when each
@@ -77,9 +77,9 @@ is a possible later belief type for outcome queries.
 ### Composition
 
 A graph of switching factors with $L$ outcomes, linear-Gaussian factors and Gaussian priors has a
-finite Gaussian mixture as its joint, with at most $\prod_l K_l$ components ([[Switching Constraint Factors]],
-Proposition 4). **Composition buys parameter efficiency, not a larger class.** $L$ binary switches feeding
-a sum node, $z = c + \sum_l k_l \delta_l + \varepsilon$, give a $2^L$-component grid from $O(L)$ parameters: a
+finite Gaussian mixture as its joint, with at most $\prod_l K_l$ components
+([[Switching Constraint Factors#^prop-mixtures]]). **Composition buys parameter efficiency, not a larger class.**
+$L$ binary switches feeding a sum node, $z = c + \sum_l k_l \delta_l + \varepsilon$, give a $2^L$-component grid from $O(L)$ parameters: a
 factorial model (Ghahramani & Jordan 1997), here one time slice. A switch over such sums is a small
 sum-product network (Poon & Domingos 2011).
 

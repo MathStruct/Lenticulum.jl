@@ -36,7 +36,8 @@ on a vector residual. Both need the vector.
 
 ## 2. Energy spaces
 
-> **Definition (energy space).** An *energy space* is a pair $(E, K)$ of a real topological
+> [!definition] energy space
+> An *energy space* is a pair $(E, K)$ of a real topological
 > vector space $E$ in which barycentres of the relevant measures exist, together with a
 > closed convex cone $K \subseteq E$ with $K \cap -K = \{0\}$. $K$ induces the partial order
 > $e \le e' :\Leftrightarrow e' - e \in K$. Energies take values in $K$.
@@ -49,7 +50,8 @@ use. The cone exists so that "energy is non-negative" still means something and 
 monotonicity of scalarisations is expressible. A residual does not fit it: it is signed, and
 $K = \mathbb{R}^k$ violates $K \cap -K = \{0\}$. §8 says what changes for such an energy.
 
-> **Definition (scalarisation).** A *scalarisation* of $(E,K)$ is a map
+> [!definition] scalarisation
+> A *scalarisation* of $(E,K)$ is a map
 > $\sigma : E \to \mathbb{R}$ with $\sigma(0) = 0$, $\sigma(K) \subseteq [0,\infty]$, and
 > $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone), and
 > **convex** otherwise.
@@ -63,7 +65,8 @@ Two scalarisations do all the work:
 
 ## 3. The multivariate statistical game
 
-> **Definition (multivariate statistical game).** A *multivariate statistical game*
+> [!definition] multivariate statistical game
+> A *multivariate statistical game*
 > $c : X \multimap Y$ over an energy space $(E_c, K_c)$ consists of
 >
 > - a [[Inversions and Bayesian Lenses]] $(c, c')$,
@@ -84,7 +87,8 @@ Recovering the paper: take $E_c = \mathbb{R}$, $K_c = [0,\infty)$, $\sigma_c = \
 
 ## 4. The adapted chain rule
 
-> **Definition (composition).** For $c : X \multimap Y$ over $E_c$ and $d : Y \multimap Z$
+> [!definition] composition
+> For $c : X \multimap Y$ over $E_c$ and $d : Y \multimap Z$
 > over $E_d$, the composite $d \diamond c$ is over $E_{dc} := E_c \oplus E_d$, with
 >
 > $$\mathbf{l}^{dc}(x,a,y,b,z) \;=\; \bigl(\;\mathbf{l}^c(x,a,y),\;\; \mathbf{l}^d(y,b,z)\;\bigr)$$
@@ -95,8 +99,10 @@ Recovering the paper: take $E_c = \mathbb{R}$, $K_c = [0,\infty)$, $\sigma_c = \
 entropy law is unchanged in shape — still averaged under the downstream inversion, still
 evaluated at the pushforward prior — it just lands in a summand instead of being added in.
 
-> **Theorem (multivariate chain rule).**
+> [!theorem] multivariate chain rule
 > $$\mathbf{F}^{dc}(\pi, z) \;=\; \Bigl(\;\mathop{\mathbb{E}}_{(y,b)\sim d'_{c_*\pi}(z)}\bigl[\mathbf{F}^c(\pi,y)\bigr],\;\; \mathbf{F}^d(c_*\pi, z)\;\Bigr) \;\in\; E_c \oplus E_d$$
+
+^thm-multivariate-chain-rule
 
 The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
 
@@ -123,7 +129,8 @@ feature bolted on for logging; it is what the composite loss *is*, before you co
 
 ## 5. How the two are related: scalarisation is lax
 
-> **Proposition.** Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above.
+> [!proposition]
+> Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above.
 >
 > 1. If $\sigma_c$ is **linear**, then $\sigma_{dc} \circ \mathbf{F}^{dc} = F^{dc}$: the
 >    scalar chain rule of Theorem 23 holds exactly, and scalarisation is a **strict
@@ -133,6 +140,8 @@ feature bolted on for logging; it is what the composite loss *is*, before you co
 >    F^{dc}(\pi,z) \;-\; \sigma_{dc}\bigl(\mathbf{F}^{dc}(\pi,z)\bigr) \;=\;
 >    \underbrace{\mathop{\mathbb{E}}_{(y,b)}\bigl[\sigma_c(\mathbf{F}^c)\bigr] - \sigma_c\Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathbf{F}^c\bigr]\Bigr)}_{\text{Jensen gap}} \;\ge\; 0
 >    $$
+
+^prop-scalarisation
 
 *Proof.* $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
 by definition of $\sigma_{dc}$ and the theorem above, while Theorem 23 gives

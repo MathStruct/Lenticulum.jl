@@ -17,13 +17,16 @@
 `LinearConstraintFactor` is a soft linear relation, $\mathcal N(\sum_i A_i x_i; c, Q)$, and with Gaussian
 priors it is the whole linear-Gaussian fragment of the library ([[The Linear Gaussian Chain]]).
 
-> **Proposition 1.** Any factor graph of linear-Gaussian potentials and Gaussian priors, in any
+> [!proposition]
+> Any factor graph of linear-Gaussian potentials and Gaussian priors, in any
 > polarity and any wiring, has a Gaussian joint (possibly degenerate), provided the constraints are
 > consistent and the product is normalisable. Every marginal and every conditional is Gaussian, so
 > no wiring, depth or choice of query creates a second mode.
 >
 > *Proof.* The joint density is a product of exponentials of quadratics, hence an exponential of a
 > quadratic. Marginals and conditionals of a Gaussian are Gaussian. $\square$
+
+^prop-linear-gaussian
 
 So a generative model built from simple factors needs one non-Gaussian ingredient. Several
 candidates exist:
@@ -38,7 +41,8 @@ The first is the one that keeps every belief, message and exact marginal in the 
 need Gamma-type beliefs, the normal CDF $\Phi$, or a new belief type. The next lemma makes "the
 smallest" precise.
 
-> **Lemma 2 (closure).** Let a factor with a discrete channel $k$ and continuous channels $z$ have
+> [!lemma] closure
+> Let a factor with a discrete channel $k$ and continuous channels $z$ have
 > potentials $\psi(k, \cdot)$. Its messages to the continuous channels, for every categorical message
 > on $k$ and every Gaussian message on the others, are finite mixtures of (possibly improper,
 > canonical) Gaussians if and only if each $\psi(k, \cdot)$ is a finite sum of exponentials of
@@ -48,13 +52,16 @@ smallest" precise.
 > the sum over $k$ is finite. Conversely, with $z$ the only continuous channel and the message on $k$
 > a point mass at one outcome, the message is $\psi(k, \cdot)$ itself. $\square$
 
+^lem-closure
+
 A factor with one Gaussian site per outcome is therefore the general closed case, up to splitting
 outcomes. A normalised softmax gate $p(k \mid z)$ is outside the family (its normaliser is not a sum
 of Gaussian sites); an unnormalised log-linear gate $\exp(a_k^\top z)$ is inside it.
 
 ## 2. The factor
 
-> **Definition (switching constraint factor).** Continuous channels $x_1, \dots, x_n$, a discrete
+> [!definition] switching constraint factor
+> Continuous channels $x_1, \dots, x_n$, a discrete
 > channel $k \in \{1, \dots, K\}$, and the potential
 >
 > $$
@@ -111,7 +118,8 @@ $$
 H(b) = H(q) + H(x \mid k), \qquad q = b(k).
 $$
 
-> **Proposition 3.** The local functional $F = \mathbb E_b[-\log f] - H(b)$ is
+> [!proposition]
+> The local functional $F = \mathbb E_b[-\log f] - H(b)$ is
 >
 > $$
 > F = \underbrace{\sum_k q_k\, \tfrac12 \bigl(\bar r_k^\top Q^{-1} \bar r_k + \operatorname{tr} Q^{-1}\operatorname{Cov} r\bigr)}_{\text{fit}}
@@ -126,6 +134,8 @@ $$
 > Gaussian $b(x \mid k)$ is the mean term plus the trace, and the entropy of $b$ is the chain rule of
 > entropy. With $Z_f < \infty$, Gibbs' inequality gives the KL form. $\square$
 
+^prop-free-energy
+
 On a tree with exact messages the graph's Bethe free energy is $-\log p(\text{data})$. The tests check
 this for a categorical prior, the factor and clamped data, against the mixture's log-density. The
 obstacle is at the **variables**: a continuous variable whose marginal is a mixture has no
@@ -134,7 +144,8 @@ are clamped.
 
 ## 5. Composition gives exactly the finite mixtures
 
-> **Proposition 4.** A graph of switching constraint factors with outcomes $k_1, \dots, k_L$ ($K_l$ states
+> [!proposition]
+> A graph of switching constraint factors with outcomes $k_1, \dots, k_L$ ($K_l$ states
 > each), any linear-Gaussian factors and Gaussian priors, has a joint over its continuous variables
 > that is a finite Gaussian mixture with at most $\prod_l K_l$ components. Conversely every
 > $K$-component Gaussian mixture is one switching factor (with per-outcome covariances in the general
@@ -143,6 +154,8 @@ are clamped.
 > *Proof.* For each configuration of the outcomes the joint is a product of Gaussian potentials,
 > Gaussian by Proposition 1, weighted by $\prod_l w_{l,k_l}$ times its normaliser. Summing over
 > configurations gives the mixture. $\square$
+
+^prop-mixtures
 
 So **composition buys parameter efficiency, not a larger class.** $L$ binary switches give up to $2^L$
 components from $O(L)$ parameters, but arranged: with switches feeding a sum node,
