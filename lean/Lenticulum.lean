@@ -6,6 +6,7 @@ import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
+import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence

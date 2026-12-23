@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-10-24).** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
+> **Status: open (2026-10-24); the exact case is proved for finite discrete games (2026-12-23).** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
 >
 > Sources: St Clere Smithe & Perin, *AutoBayes*, arXiv:2503.18608, 2025 (Definitions 27–29, Theorem 23, Remarks 24, 30); the question is original to this vault.
 >
@@ -26,17 +26,28 @@ non-default annotations are refused at construction (LP-011 option 2).
 
 ## What is known
 
-- **Expected, to be proved:** if every inversion is exact (the Bayesian posterior), both dropped
-  terms vanish. The term through the inversion vanishes by the envelope theorem, because the free
-  energy is stationary in the belief at the exact posterior. The term through the pushforward prior
-  should vanish by Fisher's identity $\nabla \log p(z) = \mathbb E_{\text{post}}[\nabla \log p(z, \cdot)]$.
-  Then local gradients are exact gradients of $-\log p(z)$, as in the EM algorithm.
-- With amortised or otherwise approximate inversions the terms are nonzero in general; this is
-  what pathwise (reparametrisation) and score-function estimators restore, at a cost in variance.
+- **Proved, for finite discrete games** (2026-12-23, in Lean, `lean/Lenticulum/LocalGradients.lean`,
+  [[Formal Verification in Lean]]): if both inversions are exact (the Bayesian posterior), the local
+  gradient is the gradient of the composite free energy, and both are the gradient of $-\log p(z)$, as in
+  the EM algorithm. The term through the inversions vanishes by the envelope theorem, because the free
+  energy is stationary in the belief at the exact posterior; the rest is Fisher's identity
+  $\nabla \log p(z) = \mathbb E_{\text{post}}[\nabla \log p(z, \cdot)]$. Exactness is needed only at the
+  parameter where the gradient is taken, provided the inversions are differentiable there: an amortised
+  inversion that happens to be exact at one parameter loses nothing there. All probabilities are positive
+  and the prior has no parameter.
+- **What is dropped otherwise** (proved in the same setting). With $q$ the composite inversion and $p$ the joint
+  probability of the latent variables and $z$, as functions of the parameter,
+  $$
+  \nabla F - (\text{local gradient}) \;=\; \sum_w \bigl(\log q_w - \log p_w\bigr)\,\nabla q_w .
+  $$
+  Since $\sum_w \nabla q_w = 0$, $p$ can be replaced by the exact posterior here, so the dropped term is
+  small when $\log q$ is close to the log-posterior or when $q$ hardly moves with the parameter. This
+  is what pathwise (reparametrisation) and score-function estimators restore, at a cost in variance.
+- Not proved: continuous latent variables, where the derivative has to pass under an integral.
 
 ## What would count as an answer
 
-A proof of the exact-inversion case; for approximate inversions, a bound on the distance between
+The exact-inversion case is proved for finite discrete games. Left: for approximate inversions, a bound on the distance between
 the fixed points of local and true gradient descent in terms of the inversion error (for example
 the KL divergence from the exact posterior); and a linear-Gaussian chain where both can be computed
 in closed form, as a test.
@@ -49,5 +60,5 @@ It decides when `DiagonalCoupling` can stay the default and when a graph must as
 
 ## Leads
 
-The envelope theorem for the exact case; the variational EM literature for the approximate one
+For the approximate case, the formula of the dropped term above and the variational EM literature
 (the gap between the ELBO gradient and the evidence gradient is a KL derivative).
