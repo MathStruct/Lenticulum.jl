@@ -131,7 +131,11 @@ prior energy, and would contribute an entropy if its inversion were Gaussian.
 
 1. **A Gaussian inversion.** Keep $\sigma > 0$ in RED-Diff's variational family, iterate on
    $(\mu, \Sigma)$, and $H(q)$ becomes finite. The Laplace approximation $\Sigma = J_{FF}^{-1}$ at
-   $z^\star$ is already computed by the adjoint, so a first version costs nothing extra.
+   $z^\star$ is already computed by the adjoint, so a first version costs nothing extra. In theory this is
+   settled for one noise-free node and soft inputs: with a Gaussian inversion the loss is a variational
+   free energy, $\mathrm{KL}(q \,\Vert\, \text{posterior}) - \log(\text{evidence})$, for the data law smoothed at
+   $\sigma/\alpha$ (proved in Lean, [[Formal Verification in Lean]]). The iteration on $(\mu, \Sigma)$ is not
+   implemented.
 2. ~~**A scalar loss for learned networks**~~ — done for energy-parametrised networks:
    with $\varepsilon_\theta = \sigma_t\nabla_x E_\theta$ the field is the gradient of
    `implicit_energy`, exactly ([[energy_network]]). A network that outputs $\varepsilon$ directly still

@@ -8,6 +8,8 @@
 
 ## 2026-12-23
 
+V19: the learner's game with its parts tied together, in Lean. `lean/Lenticulum/VariationalGame.lean`: a prior and an observation with densities give a game whose loss is $\mathrm{KL}(q \,\Vert\, \text{posterior}) - \log(\text{evidence})$, so it bounds the negative log-evidence, with equality for the exact posterior only. `lean/Lenticulum/GaussianInversion.lean`: the density and entropy of $\mathcal N(m, AA^\top)$. `lean/Lenticulum/GaussianGame.lean`: the learner at one noise-free node, with the data law smoothed at $\sigma/\alpha$ as its prior, a Gaussian observation of the coordinates with $\rho_i \ne 0$, and any inversion with a density and second moments, the Gaussian one in particular. `pureGame` got an optional entropy. The definitions and statements are not reviewed by another family; no Julia code changed. Left open: V23 (several nodes, hard inputs, the best Gaussian).
+
 V2: Tweedie's formula and the optimal noise predictor, in Lean (`lean/Lenticulum/Tweedie.lean`), for any probability law on a finite-dimensional space, without density or moments: $\nabla\log p_t(x) = -\mathbb E[\varepsilon \mid x_t = x]/\sigma_t$ at every $x$; the posterior mean is Mathlib's conditional expectation, has the least denoising loss of all measurable predictors, and equals every continuous optimal one everywhere. So the theorem of [[Implicit Diffusion Learners]] §3 holds at fixed nodes for an optimal predictor, with no hypothesis on scores (`hasGradientAt_nodePotential_of_isOptimal`). The definitions and statements are not reviewed by another family; no Julia code changed. This frees V3, V16 and V19.
 
 ## 2026-12-22

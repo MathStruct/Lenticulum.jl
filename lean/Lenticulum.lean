@@ -1,6 +1,8 @@
 import Lenticulum.BetheTree
 import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
+import Lenticulum.GaussianGame
+import Lenticulum.GaussianInversion
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
@@ -10,3 +12,4 @@ import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
 import Lenticulum.Tweedie
 import Lenticulum.UniversalApproximation
+import Lenticulum.VariationalGame
