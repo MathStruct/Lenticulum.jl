@@ -23,8 +23,9 @@ priors it is the whole linear-Gaussian fragment of the library ([[The Linear Gau
 > consistent and the product is normalisable. Every marginal and every conditional is Gaussian, so
 > no wiring, depth or choice of query creates a second mode.
 >
-> *Proof.* The joint density is a product of exponentials of quadratics, hence an exponential of a
-> quadratic. Marginals and conditionals of a Gaussian are Gaussian. $\square$
+> > [!proof]
+> > The joint density is a product of exponentials of quadratics, hence an exponential of a
+> > quadratic. Marginals and conditionals of a Gaussian are Gaussian. $\square$
 
 ^prop-linear-gaussian
 
@@ -48,9 +49,10 @@ smallest" precise.
 > canonical) Gaussians if and only if each $\psi(k, \cdot)$ is a finite sum of exponentials of
 > (possibly degenerate) quadratics in $z$.
 >
-> *Proof.* If so, every product with Gaussians and every Gaussian integral stays in that form, and
-> the sum over $k$ is finite. Conversely, with $z$ the only continuous channel and the message on $k$
-> a point mass at one outcome, the message is $\psi(k, \cdot)$ itself. $\square$
+> > [!proof]
+> > If so, every product with Gaussians and every Gaussian integral stays in that form, and
+> > the sum over $k$ is finite. Conversely, with $z$ the only continuous channel and the message on $k$
+> > a point mass at one outcome, the message is $\psi(k, \cdot)$ itself. $\square$
 
 ^lem-closure
 
@@ -130,9 +132,10 @@ $$
 > every term in closed form. It is a KL divergence only when $f$ is normalisable (all $A$ invertible):
 > then $F = \mathrm{KL}(b \,\|\, f / Z_f) - \log Z_f$.
 >
-> *Proof.* $-\log f = \tfrac12 r_k^\top Q^{-1} r_k + \tfrac12\log\det 2\pi Q - \log w_k$, its expectation under the
-> Gaussian $b(x \mid k)$ is the mean term plus the trace, and the entropy of $b$ is the chain rule of
-> entropy. With $Z_f < \infty$, Gibbs' inequality gives the KL form. $\square$
+> > [!proof]
+> > $-\log f = \tfrac12 r_k^\top Q^{-1} r_k + \tfrac12\log\det 2\pi Q - \log w_k$, its expectation under the
+> > Gaussian $b(x \mid k)$ is the mean term plus the trace, and the entropy of $b$ is the chain rule of
+> > entropy. With $Z_f < \infty$, Gibbs' inequality gives the KL form. $\square$
 
 ^prop-free-energy
 
@@ -151,9 +154,10 @@ are clamped.
 > $K$-component Gaussian mixture is one switching factor (with per-outcome covariances in the general
 > form).
 >
-> *Proof.* For each configuration of the outcomes the joint is a product of Gaussian potentials,
-> Gaussian by Proposition 1, weighted by $\prod_l w_{l,k_l}$ times its normaliser. Summing over
-> configurations gives the mixture. $\square$
+> > [!proof]
+> > For each configuration of the outcomes the joint is a product of Gaussian potentials,
+> > Gaussian by Proposition 1, weighted by $\prod_l w_{l,k_l}$ times its normaliser. Summing over
+> > configurations gives the mixture. $\square$
 
 ^prop-mixtures
 

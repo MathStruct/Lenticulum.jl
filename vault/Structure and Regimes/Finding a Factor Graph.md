@@ -63,7 +63,9 @@ $$
 C_B(G)=\ell_B(G)+\frac{d+|E_G|}{2}\log n.
 $$
 
-**Proof of the sign.** $p_G=\Psi_G/Z_G$, so $-\log p_G=U_G+\log Z_G=U_G-F_G$.
+> [!proof] of the sign
+> $p_G=\Psi_G/Z_G$, so $-\log p_G=U_G+\log Z_G=U_G-F_G$.
+
 Consequently comparing just the unclamped $F_B$ is insufficient. Multiplying a factor by
 a constant shifts $U$ and $F$ equally; their difference is unchanged. Fully clamping all
 variables without a normaliser would instead only score the unnormalised data energy.
