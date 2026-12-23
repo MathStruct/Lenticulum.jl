@@ -8,8 +8,9 @@ import Lenticulum.GaussianPropagation
 diagonal is not used, and a variable outside the factor has a zero row and column), `Λ` the whole diagonal of `J`. If a
 physical message has the precision `P` and the linear term `r`, and the factor alone has `q` and `l` at that variable,
 the pair stored here is `(P - q, r - l)`, because `Λ` and `h` contain `q` and `l` already. A stored zero is the
-factor's own diagonal and linear term, and a flat physical message is `(-q, -l)`, which is not a `Start`;
-for that one see `UninformativeStart`.
+factor's own diagonal and linear term. The state has a slot for every pair, also where `v` is not in the scope of `f`. A schedule may leave such
+a slot out only if zero is stored there, or if the sums leave it out too: a renewal stores zero, and any other value would stay in the mean.
+A flat physical message is `(-q, -l)`, which is not a `Start`; for that one see `UninformativeStart`.
 
 * `means_converge`: with weights `d` that make `Λ` dominate the couplings of all factors, taken one by one, the means
   converge linearly to the exact ones, for every schedule that renews

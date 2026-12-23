@@ -12,11 +12,12 @@ usual `1/2`: `⟪x, P x⟫ - 2 ⟪r, x⟫`.
   terms do not change the precisions.
 * `sweep_margin`: after `n + 1` sweeps from flat messages all coupled messages are strictly inside the range of the convergence theorem, if
   `(1 + T) |F| C² rate ^ n P v d v < load f v`. All the numbers are explicit.
-* `means_converge_from`: so the means converge at a linear rate from `n + 1` rounds of any fair schedule on, from every
-  start with nonnegative physical precisions.
+* `means_converge_from`: so every run is inside the range after `n + 1` rounds of any fair schedule, from every start with nonnegative physical
+  precisions, and its means converge.
+* `mean_error_le_of_margin`: the error from the entry on, `S * c ^ (k / N) * d v`, with an explicit rate and the errors of the messages at the entry in `S`.
 * `means_converge_of_priors`: such an `n` always exists.
 * `means_converge_of_margin`: it is enough to run flooding from flat messages until it is inside the range; then every start and every
-  fair schedule has the rate from that round on.
+  fair schedule is inside it after as many rounds.
 * `means_converge_of_gain`: a bound that does not compare the factors with the priors. If `k` sweeps from flat messages reach the part `θ` of `k`
   sweeps from the own shares, the gap shrinks by `1 - θ` in every `k` sweeps, since a sweep is concave in the messages (`MinSum.iterate_gain`).
 -/
@@ -286,15 +287,13 @@ theorem message_fst_apply (m : Messages F E) (f : F) (v : V) (x : E v) : (messag
     -∑ w ∈ univ.erase v, A f v w (respond (A f) (cavityPrecision Λ m f) v x w) := by
   simp [message, LinearMap.sum_apply]
 
-/-- **The message is the infimum over the other variables**, with its linear term and its constant. In particular its precision does
-not depend on any linear term. -/
-theorem step_quad (hG : HasPriors Λ p q A) {h₀ : ∀ w, E w} {r : F → ∀ w, E w} (hh : ∀ w, h w = h₀ w + ∑ f, r f w)
-    (e : F → V → ℝ) (hm : Physical q m) (f : F) (v : V) (x : E v) :
-    MinSum.step (quadGraph p q A h₀ r) (quad q r e m) f v x =
-      inner ℝ x (((message Λ h A m f v).1 + q f v) x) - 2 * inner ℝ ((message Λ h A m f v).2 + r f v) x +
-        (∑ w ∈ univ.erase v, ∑ g ∈ univ.erase f, e g w - ∑ w ∈ univ.erase v,
-          inner ℝ (cavityLinear h m f w) (solve (A f) (cavityPrecision Λ m f) v (cavityLinear h m f) w)) := by
-  have hg := hG.good hm f
+omit [∀ v, FiniteDimensional ℝ (E v)] in
+/-- The cost whose infimum is the message, as a quadratic function of the other variables. -/
+theorem cost_quad {h₀ : ∀ w, E w} {r : F → ∀ w, E w} (hh : ∀ w, h w = h₀ w + ∑ f, r f w) (e : F → V → ℝ) (m : Messages F E)
+    (f : F) (v : V) (x : E v) (y : ∀ w, E w) : MinSum.cost (quadGraph p q A h₀ r) (quad q r e m) f v x y =
+      (form (q f) (A f) (Function.update y v x) + ∑ w ∈ univ.erase v, inner ℝ (y w) (others p q m f w (y w)) -
+        2 * ∑ w ∈ univ.erase v, inner ℝ (cavityLinear h m f w) (y w)) +
+      (∑ w ∈ univ.erase v, ∑ g ∈ univ.erase f, e g w - 2 * inner ℝ (r f v) x) := by
   have h1 : ∀ w y, MinSum.cavity (quadGraph p q A h₀ r) (quad q r e m) f w y =
       inner ℝ y (others p q m f w y) - 2 * inner ℝ (cavityLinear h m f w - r f w) y + ∑ g ∈ univ.erase f, e g w := fun w y => by
     have h2 : (univ.filter fun g : F => g ≠ f ∧ w ∈ (quadGraph p q A h₀ r).scope g) = univ.erase f := by
@@ -304,23 +303,30 @@ theorem step_quad (hG : HasPriors Λ p q A) {h₀ : ∀ w, E w} {r : F → ∀ w
     rw [MinSum.cavity, h2, h3, inner_others, inner_add_left, sum_inner]
     simp only [quadGraph, quad, sum_add_distrib, sum_sub_distrib, ← mul_sum]
     ring
-  have h2 : ∀ y, MinSum.cost (quadGraph p q A h₀ r) (quad q r e m) f v x y =
-      (form (q f) (A f) (Function.update y v x) + ∑ w ∈ univ.erase v, inner ℝ (y w) (others p q m f w (y w)) -
-        2 * ∑ w ∈ univ.erase v, inner ℝ (cavityLinear h m f w) (y w)) +
-      (∑ w ∈ univ.erase v, ∑ g ∈ univ.erase f, e g w - 2 * inner ℝ (r f v) x) := fun y => by
-    unfold MinSum.cost
-    simp only [h1]
-    have h4 : (quadGraph p q A h₀ r).scope f = univ := rfl
-    have h5 : ∑ w, inner ℝ (r f w) (Function.update y v x w) =
-        inner ℝ (r f v) x + ∑ w ∈ univ.erase v, inner ℝ (r f w) (y w) := by
-      rw [← add_sum_erase _ _ (mem_univ v), Function.update_self]
-      congr 1
-      exact sum_congr rfl fun w hw => by rw [Function.update_of_ne (mem_erase.1 hw).1]
-    rw [h4]
-    change form (q f) (A f) _ - 2 * ∑ w, inner ℝ (r f w) (Function.update y v x w) + _ = _
-    rw [h5]
-    simp only [inner_sub_left, sum_add_distrib, sum_sub_distrib, ← mul_sum]
-    ring
+  unfold MinSum.cost
+  simp only [h1]
+  have h4 : (quadGraph p q A h₀ r).scope f = univ := rfl
+  have h5 : ∑ w, inner ℝ (r f w) (Function.update y v x w) =
+      inner ℝ (r f v) x + ∑ w ∈ univ.erase v, inner ℝ (r f w) (y w) := by
+    rw [← add_sum_erase _ _ (mem_univ v), Function.update_self]
+    congr 1
+    exact sum_congr rfl fun w hw => by rw [Function.update_of_ne (mem_erase.1 hw).1]
+  rw [h4]
+  change form (q f) (A f) _ - 2 * ∑ w, inner ℝ (r f w) (Function.update y v x w) + _ = _
+  rw [h5]
+  simp only [inner_sub_left, sum_add_distrib, sum_sub_distrib, ← mul_sum]
+  ring
+
+/-- **The message is the infimum over the other variables**, with its linear term and its constant. In particular its precision does
+not depend on any linear term. -/
+theorem step_quad (hG : HasPriors Λ p q A) {h₀ : ∀ w, E w} {r : F → ∀ w, E w} (hh : ∀ w, h w = h₀ w + ∑ f, r f w)
+    (e : F → V → ℝ) (hm : Physical q m) (f : F) (v : V) (x : E v) :
+    MinSum.step (quadGraph p q A h₀ r) (quad q r e m) f v x =
+      inner ℝ x (((message Λ h A m f v).1 + q f v) x) - 2 * inner ℝ ((message Λ h A m f v).2 + r f v) x +
+        (∑ w ∈ univ.erase v, ∑ g ∈ univ.erase f, e g w - ∑ w ∈ univ.erase v,
+          inner ℝ (cavityLinear h m f w) (solve (A f) (cavityPrecision Λ m f) v (cavityLinear h m f) w)) := by
+  have hg := hG.good hm f
+  have h2 := cost_quad (A := A) (p := p) (q := q) hh e m f v x
   have h3 := (hg.isLeast (cavityLinear h m f) x).csInf_eq
   have hbdd : BddBelow (Set.range fun y : ∀ w, E w => form (q f) (A f) (Function.update y v x) +
       ∑ w ∈ univ.erase v, inner ℝ (y w) (others p q m f w (y w)) -
@@ -400,7 +406,9 @@ theorem quad₀_flooding (hG : HasPriors Λ p q A) (h : ∀ w, E w) (hm : Physic
 
 /-! ### Every schedule is ahead of flooding from flat messages -/
 
-/-- The uninformative state. -/
+/-- The comparison state: physical precision zero, stored linear term zero. With linear terms `r` in the factors its physical messages are
+`-2 ⟪r f v, x⟫ + e f v`, so it is uninformative only where `r = 0`; the constant physical message is stored as `(-q, -r)`. Both have the same precisions, and only
+these are compared. The convergence theorems allow any linear terms in the start, so they cover the constant messages too. -/
 def flat (q : F → ∀ w, E w →ₗ[ℝ] E w) : Messages F E := (fun f v => -q f v, fun _ _ => 0)
 
 omit [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
@@ -709,70 +717,104 @@ theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ →
       · exact h4
       · exact absurd hiU hfv
 
-/-- **A criterion that can be computed.** If `j` sweeps of flooding from flat messages are inside the range, by `ν f v`, then the means converge at a linear
-rate from round `j` on, for **every** start with nonnegative physical precisions, any linear terms and every fair schedule. -/
+omit [∀ v, FiniteDimensional ℝ (E v)] in
+/-- A renewed message has at most the factor's own share of the precision, so what is stored is not positive. -/
+theorem step_quad₀_le (hG : HasPriors Λ p q A) (hm : Physical q m) (f : F) (v : V) (x : E v) :
+    MinSum.step (quadGraph p q A 0 0) (quad₀ q m) f v x ≤ inner ℝ x (q f v x) := by
+  refine (ciInf_le ⟨0, ?_⟩ 0).trans_eq ?_
+  · rintro _ ⟨y, rfl⟩
+    refine add_nonneg ?_ (sum_nonneg fun w _ => add_nonneg ?_ (sum_nonneg fun g _ => (hm g w).2 _))
+    · simpa [quadGraph] using hG.nonneg f _
+    · by_cases h0 : y w = 0
+      · simp [quadGraph, h0]
+      · simpa [quadGraph] using (hG.pos w _ h0).le
+  · simp [MinSum.cost, MinSum.cavity, quadGraph, form_update_zero, quad₀]
+
+theorem run_nonpos (hG : HasPriors Λ p q A) (h : ∀ w, E w) (hm : Physical q m) (U : ℕ → Finset (F × V)) (f : F) (v : V) (u : E v)
+    (n : ℕ) (hn : ∃ i < n, (f, v) ∈ U i) : inner ℝ u ((run Λ h A U m n).1 f v u) ≤ 0 := by
+  induction n with
+  | zero => obtain ⟨i, hi, _⟩ := hn; exact absurd hi (Nat.not_lt_zero i)
+  | succ n ih =>
+    simp only [run, update]
+    split_ifs with hfv
+    · have h1 := step_quad₀_le hG (hm.run hG h U n) f v u
+      rw [step_quad₀ hG h (hm.run hG h U n), LinearMap.add_apply, inner_add_right] at h1
+      linarith
+    · obtain ⟨i, hi, hiU⟩ := hn
+      refine ih ⟨i, ?_, hiU⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h4 | rfl
+      · exact h4
+      · exact absurd hiU hfv
+
+/-- **The error after the entry into the range, with its constants.** Suppose `j` sweeps of flooding from flat messages are inside the range, by
+`ν f v`. Take any start with nonnegative physical precisions and any fair schedule. If the messages after round `j` have errors of at most
+`S * ν f v`, the mean of `v` is off by at most `S * c ^ (k / N) * d v` after `k` more steps. The rate `c` is any number that satisfies `hc`. It depends on
+the couplings and `Λ` only: not on the start, the schedule or the linear terms, nor on `j`. -/
+theorem mean_error_le_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {ν : F → V → ℝ} {j : ℕ}
+    (hj : 0 < j) (hν : ∀ f v, load (A f) d v ≠ 0 → 0 < ν f v ∧ ∀ u, ‖u‖ = 1 →
+      ν f v ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
+    {H c S : ℝ} (hH0 : 0 ≤ H) (hH : ∀ f v, load (A f) d v ≤ H) (hc0 : 0 ≤ c) (hc1 : c < 1)
+    (hc : ∀ w, (1 - c) * (l w * d w + Fintype.card F * H) ≤ l w * d w - ∑ g, load (A g) d w)
+    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) (hS : 0 ≤ S)
+    (hSe : ∀ f v, load (A f) d v ≠ 0 → ‖err A x (run Λ h A U m (j * N)) f v‖ ≤ S * ν f v) (k : ℕ) (v : V) :
+    ‖mean Λ h (run Λ h A U m (j * N + k)) v - x v‖ ≤ S * c ^ (k / N) * d v := by
+  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
+  set M := run Λ h A U m (j * N) with hM
+  have hren : ∀ f v, ∃ i < j * N, (f, v) ∈ U i := fun f v => by
+    obtain ⟨k, hk, hkU⟩ := hU 0 f v
+    rw [zero_add] at hkU
+    exact ⟨k, hk.trans_le (Nat.le_mul_of_pos_left N hj), hkU⟩
+  have hzero : ∀ f v, load (A f) d v = 0 → M.1 f v = 0 ∧ err A x M f v = 0 := fun f v hl => by
+    have h4 : ∀ w ≠ v, A f v w = 0 := fun w hw => by
+      have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (norm_nonneg _) (hd.pos u).le).1 hl w
+        (mem_erase.2 ⟨hw, mem_univ w⟩)
+      exact norm_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd.pos w).ne')
+    obtain ⟨h1, h2⟩ := run_eq_zero (Λ := Λ) (h := h) h4 U m (j * N) (hren f v)
+    have h7 : ∑ w ∈ univ.erase v, A f v w (x w) = 0 :=
+      sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1]; rfl
+    exact ⟨h1, by rw [err, h1, h2, h7]; simp⟩
+  have hmargin : ∀ f v, load (A f) d v ≠ 0 → ∀ u, ‖u‖ = 1 → ν f v ≤ d v * inner ℝ u (M.1 f v u) + load (A f) d v :=
+    fun f v hl u hu => by
+    have h1 := (hν f v hl).2 u hu
+    have h2 := flooding_le_run (h := h) hG hC0 hC hm hU j (j * N) le_rfl f v u
+    simp only [quad₀, LinearMap.add_apply, inner_add_right, ← hM] at h2
+    have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd.pos v).le
+    linarith
+  have hr : InRange A d H M := fun f v u hu => by
+    refine ⟨?_, (mul_nonpos_of_nonneg_of_nonpos (hd.pos v).le (run_nonpos hG h hm U f v u _ (hren f v))).trans hH0⟩
+    by_cases hl : load (A f) d v = 0
+    · simp [hl, (hzero f v hl).1]
+    · linarith [hmargin f v hl u hu, (hν f v hl).1]
+  have he : ∀ f v, ErrLE A d x S M f v := fun f v u hu => by
+    by_cases hl : load (A f) d v = 0
+    · simp [hl, hzero f v hl]
+    have h1 := real_inner_le_norm u (err A x M f v)
+    rw [hu, one_mul] at h1
+    exact (h1.trans (hSe f v hl)).trans (mul_le_mul_of_nonneg_left (hmargin f v hl u hu) hS)
+  rw [run_add]
+  exact (mean_error_le (U := fun i => U (j * N + i)) hd hx hH hH0 hc0 hc1 hc hr hS he
+    (fun k f v => by simpa only [add_assoc] using hU (j * N + k) f v) k v).2
+
+/-- **A criterion that can be computed.** If `j` sweeps of flooding from flat messages are inside the range, by `ν f v`, then every start with
+nonnegative physical precisions is inside after round `j`, for any linear terms and every fair schedule, and the means converge at a linear rate. What `j`
+certifies is the entry into the range: `c` and `K` are not specified here, so this statement alone says nothing about the size of the error at round `j`.
+`mean_error_le_of_margin` does. -/
 theorem means_converge_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {ν : F → V → ℝ} {j : ℕ}
     (hj : 0 < j) (hν : ∀ f v, load (A f) d v ≠ 0 → 0 < ν f v ∧ ∀ u, ‖u‖ = 1 →
       ν f v ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
     (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ k v, ‖mean Λ h (run Λ h A U m (j * N + k)) v - x v‖ ≤ K * c ^ (k / N) := by
-  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
-  set M := run Λ h A U m (j * N) with hM
-  set μ : F × V → ℝ := fun e => if load (A e.1) d e.2 = 0 then 0 else ν e.1 e.2 with hμ
-  have hzero : ∀ f v, load (A f) d v = 0 → M.1 f v = 0 ∧ M.2 f v = 0 ∧ ∀ w ≠ v, A f v w = 0 := fun f v hl => by
-    have h4 : ∀ w ≠ v, A f v w = 0 := fun w hw => by
-      have h7 := (sum_eq_zero_iff_of_nonneg fun u _ => mul_nonneg (norm_nonneg _) (hd.pos u).le).1 hl w
-        (mem_erase.2 ⟨hw, mem_univ w⟩)
-      exact norm_eq_zero.1 ((mul_eq_zero.1 h7).resolve_right (hd.pos w).ne')
-    obtain ⟨k, hk, hkU⟩ := hU 0 f v
-    rw [zero_add] at hkU
-    obtain ⟨h1, h2⟩ := run_eq_zero (Λ := Λ) (h := h) h4 U m (j * N)
-      ⟨k, hk.trans_le (Nat.le_mul_of_pos_left N hj), hkU⟩
-    exact ⟨h1, h2, h4⟩
-  have hμ0 : ∀ e, 0 ≤ μ e := fun e => by
-    simp only [hμ]
-    split_ifs with hl
-    · exact le_rfl
-    · exact (hν e.1 e.2 hl).1.le
-  have hmargin : ∀ f v u, ‖u‖ = 1 → μ (f, v) ≤ d v * inner ℝ u (M.1 f v u) + load (A f) d v := fun f v u hu => by
-    by_cases hl : load (A f) d v = 0
-    · simp [hμ, hl, (hzero f v hl).1]
-    · have h1 := (hν f v hl).2 u hu
-      have h2 := flooding_le_run (h := h) hG hC0 hC hm hU j (j * N) le_rfl f v u
-      simp only [quad₀, LinearMap.add_apply, inner_add_right, ← hM] at h2
-      have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd.pos v).le
-      simp only [hμ, hl, ↓reduceIte]
-      linarith
-  choose B hB hBp using fun f v => exists_form_le (M.1 f v)
-  obtain ⟨H, hH0, hH⟩ := exists_upper fun e : F × V => load (A e.1) d e.2 + d e.2 * B e.1 e.2
-  have hHe : ∀ f v, load (A f) d v + d v * B f v ≤ H := fun f v => hH (f, v)
-  have hr : InRange A d H M := fun f v u hu => by
-    have h1 := hmargin f v u hu
-    have h2 := mul_le_mul_of_nonneg_left (hBp f v u hu) (hd.pos v).le
-    exact ⟨by linarith [hμ0 (f, v)], by linarith [hHe f v, load_nonneg (A := A f) hd.pos v]⟩
-  obtain ⟨S, hS, hSe⟩ := ScheduledPropagation.exists_ratio_bound (r := fun e : F × V => ‖err A x M e.1 e.2‖) (q := μ) hμ0 (by
-    rintro ⟨f, v⟩ h2
-    simp only
-    have hl : load (A f) d v = 0 := by
-      by_contra hl
-      simp only [hμ, hl, ↓reduceIte] at h2
-      exact (hν f v hl).1.ne' h2
-    obtain ⟨h5, h6, h4⟩ := hzero f v hl
-    have h7 : ∑ w ∈ univ.erase v, A f v w (x w) = 0 :=
-      sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1]; rfl
-    rw [err, h5, h6, h7]
-    simp)
-  have he : ∀ f v, ErrLE A d x S M f v := fun f v u hu => by
-    have h1 := real_inner_le_norm u (err A x M f v)
-    rw [hu, one_mul] at h1
-    exact (h1.trans ((le_abs_self _).trans (hSe (f, v)))).trans (mul_le_mul_of_nonneg_left (hmargin f v u hu) hS)
-  obtain ⟨c, K, hc0, hc1, h1⟩ := means_converge_of_errLE (U := fun i => U (j * N + i)) hd hx hH0
-    (fun f v => by linarith [hHe f v, mul_nonneg (hd.pos v).le (hB f v)]) hr hS he
-    fun k f v => by simpa only [add_assoc] using hU (j * N + k) f v
-  exact ⟨c, K, hc0, hc1, fun k v => by rw [run_add]; exact (h1 k v).2⟩
+  obtain ⟨H, hH0, hH⟩ := exists_upper fun e : F × V => load (A e.1) d e.2
+  obtain ⟨c, hc0, hc1, hc⟩ := hd.exists_rate H
+  obtain ⟨S, hS, hSe⟩ := exists_upper fun e : F × V => ‖err A x (run Λ h A U m (j * N)) e.1 e.2‖ / ν e.1 e.2
+  refine ⟨c, S * ∑ v, d v, hc0, hc1, fun k v => ?_⟩
+  refine (mean_error_le_of_margin hG hd hx hj hν hH0 (fun f v => hH (f, v)) hc0 hc1 hc hm hU hS
+    (fun f v hl => (div_le_iff₀ (hν f v hl).1).1 (hSe (f, v))) k v).trans ?_
+  have h5 : d v ≤ ∑ v, d v := single_le_sum (fun w _ => (hd.pos w).le) (mem_univ v)
+  exact (mul_le_mul_of_nonneg_left h5 (mul_nonneg hS (pow_nonneg hc0 _))).trans_eq (by ring)
 
-/-- **From `n + 1` rounds on the means converge at a linear rate**, for every start with nonnegative physical precisions and any linear
-terms, if `n` satisfies the explicit condition `hn`. -/
+/-- **After `n + 1` rounds every run is inside the range**, and its means converge at a linear rate, for every start with nonnegative physical precisions
+and any linear terms, if `n` satisfies the explicit condition `hn`. For the size of the error from there on see `mean_error_le_of_margin`. -/
 theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {C T : ℝ} {P : V → ℝ}
     (hC0 : 0 ≤ C) (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
     (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
@@ -784,7 +826,7 @@ theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (
   exact means_converge_of_margin hG hd hx n.succ_pos
     (fun f v hl => ⟨sub_pos.2 (hn f v hl), fun u hu => sweep_margin hG hd hC0 hC hT0 hT hPv n f v u hu⟩) hm hU
 
-/-- **The means converge from round `k * m` on**, where `θ` is the part that `k` sweeps from flat messages reach of `k` sweeps from the own shares,
+/-- **After round `k * m` every run is inside the range**, and its means converge, where `θ` is the part that `k` sweeps from flat messages reach of `k` sweeps from the own shares,
 and `m` satisfies the explicit condition `hr`. -/
 theorem means_converge_of_gain (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {T θ : ℝ} {Q : F → V → ℝ}
     (hT0 : 0 ≤ T) (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))

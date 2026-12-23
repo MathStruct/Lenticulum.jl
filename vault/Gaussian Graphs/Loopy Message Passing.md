@@ -173,8 +173,10 @@ Three remarks:
 Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
 (`lean/Lenticulum/MinSum.lean`) for messages defined by the minimum and for the homogeneous quadratic parts of the factors; linear terms do not change the
-precisions (`step_quad` in `lean/Lenticulum/VectorStart.lean`, for factors with positive semidefinite precisions and proper priors). Part 3 is proved as stated. Part 2 is proved from a fixed point of the messages as
-functions (`lean/Lenticulum/MinSumFixed.lean`), if they are differentiable and every minimum is attained; it is attained in finite dimension for factors bounded below and cavities that tend to infinity. That this minimum is the Gaussian marginal, up to a constant, and
+precisions (`step_quad` in `lean/Lenticulum/VectorStart.lean`, for factors with positive semidefinite precisions and proper priors). Part 3 is proved as stated. Part 2 is proved for a fixed point of the
+precisions and linear terms (`isMean_of_fixed` in `lean/Lenticulum/GaussianFixed.lean`), and for messages as functions that a sweep reproduces up to a constant for each message (`lean/Lenticulum/MinSumFixed.lean`), if they are
+differentiable and every minimum is attained; it is attained in finite dimension for factors bounded below and cavities that tend to infinity. The constants matter: with the prior costs $t^2 - 2t$ on $x$ and $y$ and two equal factors $(x-y)^2$, each
+message at the fixed point is $a t^2 - 2at$ with $a = \tfrac{\sqrt5 - 1}2$, but every message comes out lower than the one it was computed from by $1$, so no choice of constants makes the functions equal. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
 
 ## When the means converge
@@ -220,7 +222,7 @@ the counterexample above.
 > $a d \ge -\rho_f$, so $a^\star$ is in it, and as a new message computed from a state in the range, $a^\star$ is strictly inside. So flooding from flat messages is strictly inside after some number $j$ of sweeps. By monotonicity
 > every other run is above it after $jN$ steps, and the theorem above applies from there.
 
-**How many sweeps before the rate sets in.** Let $C$ bound the factors' own shares by the priors, $q_{fv} \le C p_v$, let $r = \tfrac{\lvert F\rvert C}{1 + \lvert F\rvert C}$, and let $T$ satisfy
+**How many sweeps until the messages are inside the range.** Inside means $a d + \rho_f > 0$ wherever $\rho_f > 0$; from there on the error bound at the end of this part holds. Let $C$ bound the factors' own shares by the priors, $q_{fv} \le C p_v$, let $r = \tfrac{\lvert F\rvert C}{1 + \lvert F\rvert C}$, and let $T$ satisfy
 $\lvert (A_f)_{wv}\rvert d_v \le T\bigl(\Lambda_w d_w - \sum_g \rho_g(w)\bigr)$ for all $f$ and $w \ne v$. Then $n + 1$ rounds of $N$ steps are enough if, wherever $\rho_f(v) > 0$,
 $$
 (1 + T)\,\lvert F\rvert\, C^2\, r^n\, p_v d_v \;<\; \rho_f(v) .
@@ -236,7 +238,14 @@ $$
 The reason: a new message is an infimum of functions that are affine in the old ones, so a sweep is concave in the messages, and the gap between the two runs shrinks by $1 - \theta$ in every $k$ sweeps. Every $k \ge 1$ may be tried. For $k = 1$ there is always a
 $\theta \ge 1 - r$. On 30 random graphs with two-dimensional variables and weak priors 1 to 3 sweeps were needed; the first bound asked for 65 to 21069, the second for 2 to 114 with $k = 2$ and for at most 12 with the best $k \le 8$ (computed).
 
-The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j$ sweeps. Then **every** start with nonnegative precisions and every order has the rate from round $j$ on.
+The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j$ sweeps. Then **every** start with nonnegative precisions and every order is inside after round $j$.
+
+**What the entry gives.** "A linear rate from step $n_0$ on", with some constant, says no more than a linear rate from the start, since a larger constant covers the first steps. The content is a bound with its constants. Let
+$\nu_{fv} > 0$ be a lower bound of $a d + \rho_f$ after $j$ sweeps from flat messages, where $\rho_f(v) > 0$, and let the errors of the linear terms after round $j$ of the actual run be at most $S \nu_{fv}$. Then $k$ steps later
+$$
+\lvert \text{mean}_v - x_v \rvert \;\le\; S\, c^{\lfloor k/N \rfloor}\, d_v, \qquad c = 1 - \min_w \frac{\Lambda_w d_w - \sum_f \rho_f(w)}{\Lambda_w d_w + \lvert F \rvert \max \rho} .
+$$
+The rate $c$ does not depend on the start, the order or $j$. $S$ does depend on the start, and no bound of it before the run is given. On 30 random scalar graphs with weak priors the error stayed below $0.5$ of this bound (computed).
 
 No bound can do without the priors. For the two factors of the first remark below with prior precisions $p$ added, $j$ is 3, 6, 10, 13 for $p = 10^{-1}, \dots, 10^{-4}$ and 20 for $10^{-6}$ (computed, with $d = (1.6, 1)$), so it grows like
 $\log(1/p)$.
@@ -245,7 +254,7 @@ One sweep is enough if one vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ f
 $\Lambda_v$. That each comparison matrix is positive semidefinite does not give this: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the
 first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep, where the first bound above asks for 493 and the second for 3 (with $k = 3$).
 
-Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), and the two bounds and the test (`means_converge_from`, `means_converge_of_gain`, `means_converge_of_margin` in `lean/Lenticulum/VectorStart.lean`), except the remark on one sweep.
+Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), and the two bounds, the test and the error bound (`means_converge_from`, `means_converge_of_gain`, `means_converge_of_margin`, `mean_error_le_of_margin` in `lean/Lenticulum/VectorStart.lean`), except the remark on one sweep.
 
 Four remarks:
 
@@ -253,12 +262,12 @@ Four remarks:
   $\begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$ is positive definite and equals the matrix of the theorem, and the means are $(-1, -1)$. But each factor sends a flat message as long
   as it hears one, so all messages stay flat in every order. Start from the factors' own shares instead.
 - **The gaps have to be bounded.** If the time between two renewals of a message can grow without bound, there is no rate per step. A schedule may
-  skip the pairs of a factor and a variable it does not touch.
+  skip the pairs of a factor and a variable it does not touch, if no message is stored for them or the stored one is zero and stays so. Any other value stored there would stay in the mean for ever; a renewal sets it to zero, and the Lean statements renew every pair.
 - **The condition is sufficient, not necessary.** A single factor $(x + y + z - 1)^2$ with weak priors violates
   it, but its graph is a tree, so the messages are exact after finitely many sweeps.
 - **Outside it, damping can fail altogether**, also with proper priors. Take three variables with the prior precision $\tfrac54$ and the three factors
   $\tfrac12\bigl(18 x_f - 13 \sum_{w \ne f} x_w\bigr)^2$. The precisions of the messages have the fixed point $36$ (to $x_f$) and $5$, and there the linear terms follow a linear map with the
-  eigenvalues $\tfrac{198 \pm i\sqrt{4060}}{169}$. The real part is above $1$, so **no** weight in $(0, 1]$ of the new message makes the means bounded: not if the damped messages are used at once, and not in
+  eigenvalues $\tfrac{198 \pm i\sqrt{4060}}{169}$. The real part is above $1$, so **no** weight in $(0, 1]$ of the new message makes the means bounded for all starts: not if the damped messages are used at once, and not in
   `Mycelium`'s flooding, which damps the factor-to-variable messages only. Proved in Lean from the converged precisions (`lean/Lenticulum/DampingFails.lean`); runs from uninformative messages
   with a nonzero $h$ diverged as well (computed, for the weights $1$, $0.5$ and $0.1$). Then use an exact method: a junction tree or a direct solve.
 
@@ -280,7 +289,9 @@ Proved in Lean (`lean/Lenticulum/VectorPropagation.lean`); a scratch run on 25 r
 condition, even with proper priors; the example of the previous section with vector links shows that the means can then diverge (computed).
 
 [[#^thm-any-start]] holds for vectors too, under the condition of [[#^thm-vector-means]], if every prior precision is positive definite and every factor's precision positive semidefinite: from all messages with symmetric positive
-semidefinite precisions, with the same bounds on the number of sweeps, for $q_{fv} \preceq C P_v$ in the order of matrices, the largest eigenvalue of the prior precision for $p_v$, norms of the blocks and $\ell_w$ for $\Lambda_w$. Proved in Lean
+semidefinite precisions, with the same bounds on the number of sweeps, for $q_{fv} \preceq C P_v$ in the order of matrices, the largest eigenvalue of the prior precision for $p_v$, norms of the blocks and $\ell_w$ for $\Lambda_w$. In the second bound $q_{fv}$ becomes a number that is at least the largest eigenvalue of the factor's own share, and
+$\theta$ compares the precisions of the two runs, own shares included, in the order of matrices. For the rate $c$ take $\ell_w$ for $\Lambda_w$ too. The blocks have to be symmetric, $\Lambda_w = \Lambda_w^\top$ and $(A_f)_{wu} = (A_f)_{uw}^\top$: the convergence proof does not use it, but without it the limit solves the linear system and is
+not the mean of the Gaussian. Proved in Lean
 (`lean/Lenticulum/VectorStart.lean`); on 30 random graphs, with weak priors and in random sequential order, the means from flat messages were exact up to $3 \cdot 10^{-15}$.
 
 ## The remedies, and what each actually does

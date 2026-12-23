@@ -67,7 +67,7 @@ non-default annotations are refused at construction (LP-011 option 2).
   (\text{Definition 29}) - \nabla\bigl(-\log p(z)\bigr) \;=\; \mathbb E_{d'}\Bigl[\sum_{x, a} \log \pi(x)\,\nabla c'(x, a \mid y)\Bigr] + \sum_{y, b} \log \nu(y)\,\nabla d'(y, b \mid z).
   $$
   So it is exact if and only if this change of the mean log-priors is zero. That is the case if no inversion depends on the parameter, and if $\pi$ and $\nu$ are uniform. In the example above the second sum is
-  $\tfrac3{32}\bigl(\log\tfrac34 - \log\tfrac14\bigr) = \tfrac3{32}\log 3$, the difference in the table. The reason: the energy of a game does not contain its prior, so its exact posterior is stationary only for the loss with the prior added.
+  $\tfrac3{32}\bigl(\log\tfrac34 - \log\tfrac14\bigr) = \tfrac3{32}\log 3$, the difference in the table. The reason: the energy of a game does not contain its prior, so its exact posterior is stationary for the loss with the prior added, and without that term it need not be (it is for a uniform prior, where the term is constant).
 - Not proved: continuous latent variables, where the derivative has to pass under an integral.
 
 ## What would count as an answer

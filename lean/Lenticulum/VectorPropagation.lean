@@ -208,7 +208,9 @@ def beliefPrecision (m : Messages F E) (v : V) : E v →ₗ[ℝ] E v := Λ v + �
 noncomputable def mean (m : Messages F E) (v : V) : E v :=
   Ring.inverse (M₀ := Module.End ℝ (E v)) (beliefPrecision Λ m v) (h v + ∑ f, m.2 f v)
 
-/-- `x` is a stationary point of the joint: the exact means. -/
+/-- `x` solves the linear system of the joint. If the maps `Λ w` are self-adjoint, `A f w u` is the adjoint of `A f u w`, and the joint is
+positive definite, these are the exact means of the Gaussian. The convergence theorems do not need the symmetry, but without it `x` is only the
+solution of the system: the energy sees the symmetric part alone. `HasPriors` in `VectorStart` contains the symmetry. -/
 def IsMean (x : ∀ w, E w) : Prop := ∀ w, Λ w (x w) + ∑ f, ∑ u ∈ univ.erase w, A f w u (x u) = h w
 
 /-- `l` bounds the precisions `Λ` from below, and the weights `d` make it dominate the sizes of the couplings of all factors,
@@ -505,16 +507,16 @@ theorem Start.exists_err (hd : ∀ w, 0 < d w) (x : ∀ w, E w) {m₀ : Messages
   rw [mul_add]
   exact (h1.trans h2).trans (le_add_of_nonneg_left h3)
 
-/-- The convergence theorem from any state in a range with a first error bound. -/
-theorem means_converge_of_errLE (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : Messages F E} (hH0 : 0 ≤ H)
-    (hH : ∀ f v, load (A f) d v ≤ H) (hm₀ : InRange A d H m₀) (hT : 0 ≤ T) (he₀ : ∀ f v, ErrLE A d x T m₀ f v)
-    {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
-    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v,
-      (∀ p ≠ 0, 0 < inner ℝ p (beliefPrecision Λ (run Λ h A U m₀ n) v p)) ∧
-      ‖mean Λ h (run Λ h A U m₀ n) v - x v‖ ≤ K * c ^ (n / N) := by
-  obtain ⟨c, hc0, hc1, hc⟩ := hd.exists_rate H
+/-- **The error with its constants.** From a state in the range `H` whose messages have the error `T`, the mean of `v` is off by at most
+`T * c ^ (n / N) * d v` after `n` steps. `c` is any rate that satisfies `hc`; it depends on `H`, `Λ` and `A` only. -/
+theorem mean_error_le (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) (hH : ∀ f v, load (A f) d v ≤ H) (hH0 : 0 ≤ H)
+    (hc0 : 0 ≤ c) (hc1 : c < 1)
+    (hc : ∀ w, (1 - c) * (l w * d w + Fintype.card F * H) ≤ l w * d w - ∑ g, load (A g) d w)
+    {m₀ : Messages F E} (hm₀ : InRange A d H m₀) (hT : 0 ≤ T) (he₀ : ∀ f v, ErrLE A d x T m₀ f v)
+    {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) (n : ℕ) (v : V) :
+    (∀ p ≠ 0, 0 < inner ℝ p (beliefPrecision Λ (run Λ h A U m₀ n) v p)) ∧
+      ‖mean Λ h (run Λ h A U m₀ n) v - x v‖ ≤ T * c ^ (n / N) * d v := by
   obtain ⟨hrange, hrun⟩ := run_spec hd hx hH hH0 hc0 hc1 hc hT hm₀ he₀ hU
-  refine ⟨c, T * ∑ v, d v, hc0, hc1, fun n v => ?_⟩
   have hrn := hrun (n / N) n (Nat.div_mul_le_self n N)
   have hr := hrange n
   generalize run Λ h A U m₀ n = m at hrn hr ⊢
@@ -549,9 +551,8 @@ theorem means_converge_of_errLE (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) 
     rw [map_sub, h4, ← hx v, hP, beliefPrecision, LinearMap.add_apply, LinearMap.sum_apply]
     simp only [err, sum_add_distrib, sum_sub_distrib]
     abel
-  have h5 : d v ≤ ∑ v, d v := single_le_sum (fun w _ => (hd.pos w).le) (mem_univ v)
   suffices ‖mean Λ h m v - x v‖ ≤ c ^ (n / N) * T * d v from
-    this.trans ((mul_le_mul_of_nonneg_left h5 hS).trans_eq (by ring))
+    this.trans_eq (by ring)
   set δ := mean Λ h m v - x v
   rcases eq_or_ne δ 0 with h0 | h0
   · rw [h0, norm_zero]; exact mul_nonneg hS (hd.pos v).le
@@ -568,6 +569,19 @@ theorem means_converge_of_errLE (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) 
       _ ≤ c ^ (n / N) * T * (d v * inner ℝ p (P p)) := mul_le_mul_of_nonneg_left h6.le hS
       _ = _ := by ring
   exact le_of_mul_le_mul_right h8 h7
+
+/-- The convergence theorem from any state in a range with a first error bound. -/
+theorem means_converge_of_errLE (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : Messages F E} (hH0 : 0 ≤ H)
+    (hH : ∀ f v, load (A f) d v ≤ H) (hm₀ : InRange A d H m₀) (hT : 0 ≤ T) (he₀ : ∀ f v, ErrLE A d x T m₀ f v)
+    {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v,
+      (∀ p ≠ 0, 0 < inner ℝ p (beliefPrecision Λ (run Λ h A U m₀ n) v p)) ∧
+      ‖mean Λ h (run Λ h A U m₀ n) v - x v‖ ≤ K * c ^ (n / N) := by
+  obtain ⟨c, hc0, hc1, hc⟩ := hd.exists_rate H
+  refine ⟨c, T * ∑ v, d v, hc0, hc1, fun n v => ?_⟩
+  obtain ⟨h1, h2⟩ := mean_error_le hd hx hH hH0 hc0 hc1 hc hm₀ hT he₀ hU n v
+  have h5 : d v ≤ ∑ v, d v := single_le_sum (fun w _ => (hd.pos w).le) (mem_univ v)
+  exact ⟨h1, h2.trans ((mul_le_mul_of_nonneg_left h5 (mul_nonneg hT (pow_nonneg hc0 _))).trans_eq (by ring))⟩
 
 /-- **The means converge to the exact ones**, for vector variables and factors of any width, at a linear rate and in every
 order that renews each message once at least in every `N` steps. All beliefs are proper all the time. -/

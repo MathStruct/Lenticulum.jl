@@ -240,7 +240,8 @@ theorem HasPriors.exists_proper (hG : HasPriors Λ p q A) :
 
 /-! ### The run from flat messages enters the range -/
 
-/-- The uninformative state. -/
+/-- The comparison state: physical precision zero, stored linear term zero. If the factors have linear terms `r`, its physical linear term is `r`, not zero;
+the constant physical message is stored as `(-q, -r)`. Only precisions are compared here, and they do not depend on linear terms. -/
 def flat (q : F → V → ℝ) : Messages V F := (fun f v => -q f v, fun _ _ => 0)
 
 omit [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F] in
@@ -438,7 +439,8 @@ theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ →
 
 /-- **With proper priors the start does not matter.** Under the dominance condition the means converge to the exact
 ones from all messages with nonnegative physical precisions, flat ones among them, whatever their linear terms, and
-in every order with bounded gaps. All beliefs are proper all the time; the linear rate holds from some step `n₀` on. -/
+in every order with bounded gaps. All beliefs are proper all the time. `n₀` is the step at which the messages are
+inside the range; as `K` is not specified, the statement does not bound the error there. -/
 theorem means_converge_of_priors (hG : HasPriors Λ p q A) (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h)
     (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     (∀ n v, 0 < Λ v + ∑ f, (run Λ h A U m n).1 f v) ∧ ∃ (n₀ : ℕ) (c K : ℝ), 0 ≤ c ∧ c < 1 ∧ ∀ n v,

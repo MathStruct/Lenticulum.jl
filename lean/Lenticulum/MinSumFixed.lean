@@ -6,8 +6,10 @@ import Lenticulum.MinSum
 `vault/Gaussian Graphs/Loopy Message Passing.md`, "Vector variables and wide factors". `MinSum.exact_of_fixed` is stated
 with gradients. Here its hypotheses are derived from a fixed point of `MinSum.step` itself.
 
-* `exact_of_step_fixed`: if the messages are a fixed point of `step`, are differentiable, and every infimum is attained,
-  a point that is stationary for every belief is stationary for the joint.
+* `exact_of_step_fixed_up_to_const`: if the messages are a fixed point of `step` **up to a constant for each message**, are
+  differentiable, and every infimum is attained, a point that is stationary for every belief is stationary for the joint. A fixed point of
+  Gaussian precisions and linear terms is of this kind, and sometimes no choice of the constants makes the messages equal as functions.
+* `exact_of_step_fixed`: the special case of equal functions. `GaussianFixed` has the Gaussian case.
 * `exists_isMinOn_cost`: the infimum is attained in finite dimension, for continuous factors that are bounded below and
   continuous cavities that tend to infinity.
 -/
@@ -47,10 +49,10 @@ theorem hasGradientAt_cavity (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)
   rw [hasGradientAt_iff_hasFDerivAt, map_add, map_sum]
   exact (hp w x).hasFDerivAt.add (HasFDerivAt.fun_sum fun k hk => (hm k w (Finset.mem_filter.1 hk).2.2 x).hasFDerivAt)
 
-/-- **At a fixed point of `step` the means are exact.** `p`, `g` and `m` are the gradients of the priors, the factors and
-the messages. `hatt` says that the infima are attained, `hmono` holds for convex factors, and `hcav` for strictly convex cavities. If
+/-- **At a fixed point of `step`, up to constants, the means are exact.** `p`, `g` and `m` are the gradients of the priors, the factors
+and the messages. `hatt` says that the infima are attained, `hmono` holds for convex factors, and `hcav` for strictly convex cavities. If
 `μ v` is a stationary point of each belief, `μ` is one of the joint. -/
-theorem exact_of_step_fixed (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M f v x = M f v x)
+theorem exact_of_step_fixed_up_to_const (hfix : ∀ f, ∀ v ∈ G.scope f, ∃ c : ℝ, ∀ x, step G M f v x = M f v x + c)
     (hatt : ∀ f, ∀ v ∈ G.scope f, ∀ x, ∃ y, ∀ y', cost G M f v x y ≤ cost G M f v x y')
     (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)
     (hg : ∀ f y, ∀ v ∈ G.scope f, HasGradientAt (fun x => G.factor f (update y v x)) (g f y v) (y v))
@@ -71,11 +73,12 @@ theorem exact_of_step_fixed (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M 
     rw [h1, hyz v hv] at h2
     exact h2.unique (hg f z v hv)
   obtain ⟨y, hy⟩ := hatt f v hv x
+  obtain ⟨c, hc⟩ := hfix f v hv
   have hbdd : ∀ x', BddBelow (Set.range (cost G M f v x')) := fun x' => by
     obtain ⟨y', hy'⟩ := hatt f v hv x'
     exact ⟨_, by rintro _ ⟨u, rfl⟩; exact hy' u⟩
-  have hMx : M f v x = cost G M f v x y := by
-    rw [← hfix f v hv x]; exact le_antisymm (ciInf_le (hbdd x) y) (le_ciInf hy)
+  have hMx : M f v x = cost G M f v x y - c := by
+    rw [eq_sub_iff_add_eq, ← hc x]; exact le_antisymm (ciInf_le (hbdd x) y) (le_ciInf hy)
   set z := update y v x with hz
   have hzv : z v = x := by simp [hz]
   refine ⟨z, hzv, ?_, fun w hw hwv => ?_⟩
@@ -83,7 +86,7 @@ theorem exact_of_step_fixed (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M 
     have h1 : HasGradientAt (fun x' => G.factor f (update z v x')) (g f z v) x := by
       have := hg f z v hv; rwa [hzv] at this
     have h2 : IsLocalMin (fun x' => G.factor f (update z v x') - M f v x') x := .of_forall fun x' => by
-      have h3 : M f v x' ≤ cost G M f v x' y := by rw [← hfix f v hv x']; exact ciInf_le (hbdd x') y
+      have h3 : M f v x' + c ≤ cost G M f v x' y := by rw [← hc x']; exact ciInf_le (hbdd x') y
       simp only [hz, update_idem]
       rw [hMx]
       unfold cost at h3 ⊢
@@ -105,6 +108,20 @@ theorem exact_of_step_fixed (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M 
     rw [← map_add] at h3
     rw [hzw]
     exact (InnerProductSpace.toDual ℝ (E w)).map_eq_zero_iff.1 h3
+
+/-- The special case of messages that `step` reproduces as functions, constants included. -/
+theorem exact_of_step_fixed (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M f v x = M f v x)
+    (hatt : ∀ f, ∀ v ∈ G.scope f, ∀ x, ∃ y, ∀ y', cost G M f v x y ≤ cost G M f v x y')
+    (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)
+    (hg : ∀ f y, ∀ v ∈ G.scope f, HasGradientAt (fun x => G.factor f (update y v x)) (g f y v) (y v))
+    (hm : ∀ f, ∀ v ∈ G.scope f, ∀ x, HasGradientAt (M f v) (m f v x) x)
+    (hmono : ∀ f y z, 0 ≤ ∑ v ∈ G.scope f, inner ℝ (g f y v - g f z v) (y v - z v))
+    (hcav : ∀ f, ∀ v ∈ G.scope f, ∀ x x', x ≠ x' →
+      0 < inner ℝ ((p v x + ∑ k with k ≠ f ∧ v ∈ G.scope k, m k v x) -
+        (p v x' + ∑ k with k ≠ f ∧ v ∈ G.scope k, m k v x')) (x - x'))
+    {μ : ∀ v, E v} (hμ : ∀ v, p v (μ v) + ∑ f with v ∈ G.scope f, m f v (μ v) = 0) (v : V) :
+    p v (μ v) + ∑ f with v ∈ G.scope f, g f μ v = 0 :=
+  exact_of_step_fixed_up_to_const (fun f v hv => ⟨0, fun x => by rw [hfix f v hv x, add_zero]⟩) hatt hp hg hm hmono hcav hμ v
 
 end Gradients
 

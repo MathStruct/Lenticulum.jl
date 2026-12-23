@@ -22,6 +22,7 @@ import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart
 import Lenticulum.BinaryGame
 import Lenticulum.MinSumFixed
+import Lenticulum.GaussianFixed
 import Lenticulum.DampingFails
 import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
