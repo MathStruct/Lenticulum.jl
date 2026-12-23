@@ -5,6 +5,7 @@ import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
+import Lenticulum.GaussianSites
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.LocalGradients
@@ -15,6 +16,7 @@ import Lenticulum.PersistenceUniform
 import Lenticulum.RegularTargets
 import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
+import Lenticulum.SwitchingFactors
 import Lenticulum.Tweedie
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame
