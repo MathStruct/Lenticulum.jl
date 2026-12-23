@@ -6,7 +6,7 @@
 > the vault each Lean theorem is, and where the two differ. What is still to be proved is in
 > [[Backlog V Formal Verification]].
 
-> Sources: original to this repository; code: `lean/Lenticulum/BetheTree.lean`, `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
+> Sources: original to this repository; code: `lean/Lenticulum/BetheTree.lean`, `lean/Lenticulum/CountingNumbers.lean`, `lean/Lenticulum/MultivariateGame.lean`, `lean/Lenticulum/ImplicitDiffusion.lean`, `lean/Lenticulum/Persistence.lean`, `lean/Lenticulum/StatisticalGame.lean`, `lean/Lenticulum/DiffusionGame.lean`, `lean/Lenticulum/PersistenceUniform.lean`, `lean/Lenticulum/ShiftInversion.lean`, `lean/Lenticulum/UniversalApproximation.lean`, `lean/Lenticulum/RegularTargets.lean`, `lean/Lenticulum/Tweedie.lean`; tests: `lean/AxiomCheck.lean`, `.github/workflows/Lean.yml`
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -27,7 +27,10 @@
 | the same chain rule, for fixed laws | `multivariate_chain_rule` | used by `Game.loss_comp`; the prior and the observation are fixed, and the inversions are given as a law on $(y, b)$ and a kernel $y \mapsto (x, a)$, not built from a game; energies in Banach spaces, without the cones $K_c$; convergence of the integrals is a hypothesis, which the note does not state | `compose_free_energy` |
 | [[Scalar and Multivariate Energy]] §5: linear and convex scalarisations | `scalarise_average_of_linear`, `scalarise_average_le_of_convex` | $\sigma_c$ continuous; integrability a hypothesis | `chain_rule_defect` |
 | the same, §5: the gap of $\tfrac12\lVert\cdot\rVert^2$ is a variance | `jensenGap_sq_norm` | the variance is written $\mathbb E\lVert \mathbf F - \mathbb E\mathbf F\rVert^2$, not as the trace of a covariance; $\mathbf F$ square integrable, in any Hilbert space | `chain_rule_defect` |
-| [[Implicit Diffusion Learners]] §3: the stop-gradient field is conservative | `hasGradientAt_nodePotential` | fixed finite nodes, the form the code evaluates, with the linear term inside the potential; **Tweedie's formula is a hypothesis**; the form with $\mathbb E_{t,\varepsilon}$ is not proved | `field_nodes`; VariationalDiffusion's suite, "the deterministic field is the gradient of a smoothed log-density" |
+| [[Implicit Diffusion Learners]] §3: the stop-gradient field is conservative | `hasGradientAt_nodePotential` | fixed finite nodes, the form the code evaluates, with the linear term inside the potential; Tweedie's formula is a hypothesis here and a theorem in the next rows; the form with $\mathbb E_{t,\varepsilon}$ is not proved | `field_nodes`; VariationalDiffusion's suite, "the deterministic field is the gradient of a smoothed log-density" |
+| the same, with an optimal predictor | `hasGradientAt_nodePotential_of_isOptimal` | no hypothesis on scores: the data law is **any** probability measure on a finite-dimensional space, without density or moments; the predictor is continuous (as a network is) and has the least denoising loss (`noiseLoss`) at every node's level, not only on average over levels; $\sigma_k > 0$, $\alpha_k \ne 0$; fixed finite nodes | `field_nodes`; the same test |
+| the same, proof, first step: Tweedie's formula | `hasGradientAt_log_noisedDensity`, `posteriorNoise_eq_neg_smul_gradient` | at **every** $x$, not almost every; $p_t$ and the posterior mean are explicit integrals over the data law (`noisedDensity`, `posteriorNoise`), shown to be the density of $\alpha y + \sigma\varepsilon$ (`map_noised`) and the conditional expectation of $\varepsilon$ given it (`posteriorNoise_ae_eq_condExp`) | `denoise`, `analytic.jl`; VariationalDiffusion's suite |
+| the same: the optimal noise predictor is the posterior mean | `isOptimalPredictor_posteriorNoise`, `IsOptimalPredictor.ae_eq`, `IsOptimalPredictor.eq_of_continuous` | among all measurable predictors; unique up to Lebesgue-null sets, and everywhere if continuous | none |
 | the same, §4: a minimiser over the clamped set is an answer | `isAnswer_of_isMinOn` | finite precisions; a hard input is a clamped coordinate | `implicit_infer` |
 | the same, §4: inference is a proximal point | `isMinOn_of_isAnswer`, `isAnswer_unique` | **for convex $\Phi$ only**; there an answer is a global minimiser, and the only one if every free coordinate has $\rho_i \ne 0$ | `implicit_infer` |
 | [[Universal Approximation for Implicit Diffusion Learners]], [[Universal Approximation for Implicit Diffusion Learners#^lem-persistence\|Lemma 1]], in full | `persistence_of_answers`, with `exists_conditioned` and `exists_uniform_conditioned` for the constant $\mu$ | stronger: the residuals need to be close on $Q \times Y$ only, not on a neighbourhood $W$, and the perturbed one only differentiable in $y$; $Q$ is a compact space, and $\mu$ is any common lower bound of the conditioning, stated through $\lvert Jx\rvert$ and $\langle x, Jx\rangle$ instead of singular values and eigenvalues | none |
@@ -69,6 +72,9 @@ The sentence of [[The Diffusion Family]] now has a precise form (`diffusionGame`
 
 ## Conventions
 
+- **A review reads the definitions and the statements, not the proofs** (Daniel, 2026-12-23). Lean checks
+  the proofs. A reviewer asks whether each `def`, and the hypotheses and conclusion of each theorem in the
+  table, say what the note says, and whether the hypotheses can be met at all.
 - One file per vault note or section. Its header names the note, the statement and the Julia code.
 - A theorem enters the table above in the commit that proves it. A statement of the vault that turns
   out wrong, or short of a hypothesis, while being formalised is corrected in its note.
@@ -93,8 +99,9 @@ lake env lean AxiomCheck.lean
 
 [FormalizeSampling](https://github.com/hendrydong/FormalizeSampling) proves discrete-time convergence
 bounds of DDPM-type samplers in Lean, and Tweedie's formula among their lemmas. It is about the
-accuracy of samplers, and this library about inference in a learned relation. Known from its README
-only: whether its Mathlib version and licence allow reuse is part of V2.
+accuracy of samplers, and this library about inference in a learned relation. Its licence (Apache 2.0)
+would allow reuse. Its `postMean_ae_eq_tweedie` was not used for V2: it is on Lean 4.35, holds for almost
+every point, and is stated for the steps of its own time grid. Only the statement was read, not the library.
 
 Related: [[Backlog V Formal Verification]], [[L-ADR-0011 Lean for the vault's theorems]],
 [[Research Questions]], [[Engineering Standard]]

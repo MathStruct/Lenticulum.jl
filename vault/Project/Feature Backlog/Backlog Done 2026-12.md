@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-23
+
+V2: Tweedie's formula and the optimal noise predictor, in Lean (`lean/Lenticulum/Tweedie.lean`), for any probability law on a finite-dimensional space, without density or moments: $\nabla\log p_t(x) = -\mathbb E[\varepsilon \mid x_t = x]/\sigma_t$ at every $x$; the posterior mean is Mathlib's conditional expectation, has the least denoising loss of all measurable predictors, and equals every continuous optimal one everywhere. So the theorem of [[Implicit Diffusion Learners]] §3 holds at fixed nodes for an optimal predictor, with no hypothesis on scores (`hasGradientAt_nodePotential_of_isOptimal`). The definitions and statements are not reviewed by another family; no Julia code changed. This frees V3, V16 and V19.
+
 ## 2026-12-22
 
 V10: the Bethe free energy is exact on a tree, in Lean (`lean/Lenticulum/BetheTree.lean`), for finitely many variables with finitely many values and potentials $\ge 0$: the junction-tree factorisation (`junction_tree`) and $F_{\text{Bethe}} = -\log Z$ at the exact marginals (`betheFreeEnergy_eq_neg_log`), on any factor graph without cycles, connected or not. That belief propagation computes these marginals is not proved (V15). Next: V11, V15.

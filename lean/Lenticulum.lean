@@ -8,4 +8,5 @@ import Lenticulum.PersistenceUniform
 import Lenticulum.RegularTargets
 import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
+import Lenticulum.Tweedie
 import Lenticulum.UniversalApproximation
