@@ -60,7 +60,8 @@ non-default annotations are refused at construction (LP-011 option 2).
 
   The loss of $d$ alone contains neither the prior nor the energy of $c$, so $d$'s posterior is not stationary for it: $q'(\varphi)$ contributes
   $q' \log 3$. In the composite the energy of $c$ cancels it. Found in the review of PR 54 ([[LP-117 Findings of the review of PR 54|LP-117]]); the three derivatives are proved
-  in Lean (`binary_composite`, `binary_frozen`, `binary_downstream`).
+  in Lean (`binary_composite`, `binary_frozen`, `binary_downstream`), and also for the example as two games with exact inversions (`lean/Lenticulum/BinaryGame.lean`):
+  Definition 29 is not the gradient there (`binaryGames_not_gradient`).
 - **When Definition 29 is exact, for exact inversions** (proved in the same setting, `localGradient_eq_of_exact`). With $\nu$ the pushforward prior, both priors held,
   $$
   (\text{Definition 29}) - \nabla\bigl(-\log p(z)\bigr) \;=\; \mathbb E_{d'}\Bigl[\sum_{x, a} \log \pi(x)\,\nabla c'(x, a \mid y)\Bigr] + \sum_{y, b} \log \nu(y)\,\nabla d'(y, b \mid z).

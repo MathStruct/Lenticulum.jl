@@ -19,6 +19,8 @@ import Lenticulum.RegularTargets
 import Lenticulum.ScheduledPropagation
 import Lenticulum.UninformativeStart
 import Lenticulum.VectorPropagation
+import Lenticulum.VectorStart
+import Lenticulum.BinaryGame
 import Lenticulum.MinSumFixed
 import Lenticulum.DampingFails
 import Lenticulum.ShiftInversion

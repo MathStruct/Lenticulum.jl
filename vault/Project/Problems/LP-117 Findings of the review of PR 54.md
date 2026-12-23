@@ -29,5 +29,5 @@
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps.
 
-Left for V28 (V29 has since done Definition 29 and the link from a fixed point of `step` to `exact_of_fixed`; the rest is V30): Definition 29 as an operator on games; the two links between `step` and the statements of V26; existence and uniqueness of the exact mean as part of V27's
+Left for V28, all done since (V29 has since done Definition 29 and the link from a fixed point of `step` to `exact_of_fixed`; V30 the rest): Definition 29 as an operator on games; the two links between `step` and the statements of V26; existence and uniqueness of the exact mean as part of V27's
 corollary is not stated either, but follows from the condition.

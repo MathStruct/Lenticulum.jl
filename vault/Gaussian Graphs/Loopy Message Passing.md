@@ -173,7 +173,7 @@ Three remarks:
 Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
 (`lean/Lenticulum/MinSum.lean`) for messages defined by the minimum and for the homogeneous quadratic parts of the factors; linear terms do not change the
-precisions, but that step is not in Lean. Part 3 is proved as stated. Part 2 is proved from a fixed point of the messages as
+precisions (`step_quad` in `lean/Lenticulum/VectorStart.lean`, for factors with positive semidefinite precisions and proper priors). Part 3 is proved as stated. Part 2 is proved from a fixed point of the messages as
 functions (`lean/Lenticulum/MinSumFixed.lean`), if they are differentiable and every minimum is attained; it is attained in finite dimension for factors bounded below and cavities that tend to infinity. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
 
@@ -190,6 +190,8 @@ the couplings of the factor $f$, off the diagonal.
 > Then the means of the beliefs converge at a linear rate to the **exact** means, whatever the loops and the width of the factors.
 
 ^thm-factorwise
+
+Under this condition there is exactly one vector of exact means (`existsUnique_mean`, and `existsUnique_isMean` for vectors).
 
 The difference to walk-summability of the joint is that the factors are taken one by one: couplings of two factors that cancel
 in the joint do not cancel here. With proper priors it is enough that the comparison matrix of each factor's precision (its couplings replaced by minus their
@@ -218,11 +220,18 @@ the counterexample above.
 > $a d \ge -\rho_f$, so $a^\star$ is in it, and as a new message computed from a state in the range, $a^\star$ is strictly inside. So flooding from flat messages is strictly inside after some number $j$ of sweeps. By monotonicity
 > every other run is above it after $jN$ steps, and the theorem above applies from there.
 
-The number of sweeps before the rate sets in is not bounded here. One is enough if one vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of
+**How many sweeps before the rate sets in.** Let $C$ bound the factors' own shares by the priors, $q_{fv} \le C p_v$, let $r = \tfrac{\lvert F\rvert C}{1 + \lvert F\rvert C}$, and let $T$ satisfy
+$\lvert (A_f)_{wv}\rvert d_v \le T\bigl(\Lambda_w d_w - \sum_g \rho_g(w)\bigr)$ for all $f$ and $w \ne v$. Then $n + 1$ rounds of $N$ steps are enough if, wherever $\rho_f(v) > 0$,
+$$
+(1 + T)\,\lvert F\rvert\, C^2\, r^n\, p_v d_v \;<\; \rho_f(v) .
+$$
+The proof compares flooding from flat messages with flooding from the factors' own shares: the second is inside the range by $\rho_f / (1 + T)$ after every sweep, and the two approach each other with the rate $r$ of
+[[#^thm-wide-gaussian]]. The bound is explicit but far from sharp when the priors are weak: on 30 random graphs with two-dimensional variables it asked for 96 to 15277 sweeps where 1 to 4 were enough (computed).
+One sweep is enough if one vector $d > 0$ satisfies $q_{fv} d_v \ge \rho_f(v)$ for every factor $f$ and variable $v$, with $q_{fv}$ the factor's own share of
 $\Lambda_v$. That each comparison matrix is positive semidefinite does not give this: with prior precisions $0.1$ and the factors $\tfrac12(2x - y)^2$, $\tfrac12(x - 2y)^2$, where $d = (1, 1)$ works for the sum, the
-first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep.
+first message to $x$ has $a d_x + \rho_1 = -\tfrac{4}{1.1} + 2 < 0$; it becomes positive in the third sweep, where the bound above asks for 493.
 
-Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), except the remark on one sweep.
+Both theorems are proved in Lean (`lean/Lenticulum/ScheduledPropagation.lean`, `lean/Lenticulum/UninformativeStart.lean`), and the number of sweeps (`means_converge_from` in `lean/Lenticulum/VectorStart.lean`), except the remark on one sweep.
 
 Four remarks:
 
@@ -254,7 +263,11 @@ Four remarks:
 > solution for the incoming errors plus the response to $v$ moved by $-cT d_v p$: it is at most $cT d_w$ at every $w$, and pairing with $p$ gives the bound with $cT$.
 
 Proved in Lean (`lean/Lenticulum/VectorPropagation.lean`); a scratch run on 25 random graphs in random sequential order agreed. Unlike for scalars, factors on two vector variables need not satisfy the
-condition, even with proper priors; the example of the previous section with vector links shows that the means can then diverge (computed). The uninformative start is not covered for vectors.
+condition, even with proper priors; the example of the previous section with vector links shows that the means can then diverge (computed).
+
+[[#^thm-any-start]] holds for vectors too, under the condition of [[#^thm-vector-means]], if every prior precision is positive definite and every factor's precision positive semidefinite: from all messages with symmetric positive
+semidefinite precisions, with the same bound on the number of sweeps, for $q_{fv} \preceq C P_v$ in the order of matrices, the largest eigenvalue of the prior precision for $p_v$, norms of the blocks and $\ell_w$ for $\Lambda_w$. Proved in Lean
+(`lean/Lenticulum/VectorStart.lean`); on the same 30 random graphs, with weak priors and in random sequential order, the means from flat messages were exact up to $3 \cdot 10^{-15}$.
 
 ## The remedies, and what each actually does
 

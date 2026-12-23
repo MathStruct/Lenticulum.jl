@@ -519,6 +519,39 @@ theorem means_converge (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀
       |mean Λ h (run Λ h A U m₀ n) v - x v| ≤ K * c ^ (n / N) :=
   means_converge_of_ready hd hx (h₀.ready hd.1) hU
 
+omit [DecidableEq F] in
+/-- **There is exactly one mean** under the condition of the theorem. -/
+theorem existsUnique_mean (hd : Dominant Λ A d) (h : V → ℝ) : ∃! x, joint Λ A *ᵥ x = h := by
+  have hdet : IsUnit (joint Λ A).det := by
+    rw [isUnit_iff_ne_zero]
+    intro h0
+    obtain ⟨y, hne, hy⟩ := exists_mulVec_eq_zero_iff.2 h0
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hne
+    have : Nonempty V := ⟨i⟩
+    obtain ⟨o, ho⟩ := Finite.exists_max fun w => |y w| / d w
+    set t := |y o| / d o with ht
+    have hyt : ∀ w, |y w| ≤ t * d w := fun w => (div_le_iff₀ (hd.1 w)).1 (ho w)
+    have ht0 : 0 < t := (div_pos (abs_pos.2 hi) (hd.1 i)).trans_le (ho i)
+    have hyo : |y o| = t * d o := by rw [ht, div_mul_cancel₀ _ (hd.1 o).ne']
+    have h3 : |∑ f, ∑ u ∈ univ.erase o, A f o u * y u| ≤ t * ∑ f, load (A f) d o := by
+      rw [mul_sum]
+      refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun f _ => ?_)
+      rw [load, mul_sum]
+      refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun u _ => ?_)
+      rw [mul_left_comm, abs_mul]
+      exact mul_le_mul_of_nonneg_left (hyt u) (abs_nonneg _)
+    have h4 := joint_eq (h := 0) hy o
+    have h5 : |Λ o * y o| ≤ t * ∑ f, load (A f) d o := by
+      have h6 : Λ o * y o = -∑ f, ∑ u ∈ univ.erase o, A f o u * y u := by
+        rw [Pi.zero_apply] at h4; linarith
+      rwa [h6, abs_neg]
+    have h7 := mul_le_mul_of_nonneg_right (le_abs_self (Λ o)) (abs_nonneg (y o))
+    rw [← abs_mul, hyo] at h7
+    nlinarith [mul_lt_mul_of_pos_left (hd.2 o) ht0]
+  refine ⟨(joint Λ A)⁻¹ *ᵥ h, ?_, fun y hy => ?_⟩
+  · simp only [mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
+  · rw [← hy, mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec]
+
 /-! ### Conditions -/
 
 /-- `Λ` on the diagonal, and minus the total size of the couplings of all factors off it. -/

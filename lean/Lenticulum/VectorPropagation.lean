@@ -12,6 +12,7 @@ The size of a block is its operator norm, and `l w` is a lower bound of the prec
 
 * `means_converge`: with weights `d` such that `∑ f, ∑ u ≠ w, ‖A f w u‖ d u < l w d w` the means converge linearly to the exact
   ones, in every order that renews each message once at least in every `N` steps.
+* `existsUnique_isMean`: under this condition there is exactly one mean.
 * `means_converge_of_posDef`: such weights exist if the matrix with the diagonal `l` and `-∑ f, ‖A f w u‖` off it is positive
   definite. This is a matrix of numbers, one row for each variable.
 
@@ -504,16 +505,14 @@ theorem Start.exists_err (hd : ∀ w, 0 < d w) (x : ∀ w, E w) {m₀ : Messages
   rw [mul_add]
   exact (h1.trans h2).trans (le_add_of_nonneg_left h3)
 
-/-- **The means converge to the exact ones**, for vector variables and factors of any width, at a linear rate and in every
-order that renews each message once at least in every `N` steps. All beliefs are proper all the time. -/
-theorem means_converge (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : Messages F E} (h₀ : Start A m₀)
+/-- The convergence theorem from any state in a range with a first error bound. -/
+theorem means_converge_of_errLE (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : Messages F E} (hH0 : 0 ≤ H)
+    (hH : ∀ f v, load (A f) d v ≤ H) (hm₀ : InRange A d H m₀) (hT : 0 ≤ T) (he₀ : ∀ f v, ErrLE A d x T m₀ f v)
     {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v,
       (∀ p ≠ 0, 0 < inner ℝ p (beliefPrecision Λ (run Λ h A U m₀ n) v p)) ∧
       ‖mean Λ h (run Λ h A U m₀ n) v - x v‖ ≤ K * c ^ (n / N) := by
-  obtain ⟨H, hH0, hH, hm₀⟩ := h₀.exists_range hd.pos
   obtain ⟨c, hc0, hc1, hc⟩ := hd.exists_rate H
-  obtain ⟨T, hT, he₀⟩ := h₀.exists_err hd.pos x
   obtain ⟨hrange, hrun⟩ := run_spec hd hx hH hH0 hc0 hc1 hc hT hm₀ he₀ hU
   refine ⟨c, T * ∑ v, d v, hc0, hc1, fun n v => ?_⟩
   have hrn := hrun (n / N) n (Nat.div_mul_le_self n N)
@@ -569,6 +568,61 @@ theorem means_converge (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : M
       _ ≤ c ^ (n / N) * T * (d v * inner ℝ p (P p)) := mul_le_mul_of_nonneg_left h6.le hS
       _ = _ := by ring
   exact le_of_mul_le_mul_right h8 h7
+
+/-- **The means converge to the exact ones**, for vector variables and factors of any width, at a linear rate and in every
+order that renews each message once at least in every `N` steps. All beliefs are proper all the time. -/
+theorem means_converge (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {m₀ : Messages F E} (h₀ : Start A m₀)
+    {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
+    ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v,
+      (∀ p ≠ 0, 0 < inner ℝ p (beliefPrecision Λ (run Λ h A U m₀ n) v p)) ∧
+      ‖mean Λ h (run Λ h A U m₀ n) v - x v‖ ≤ K * c ^ (n / N) := by
+  obtain ⟨H, hH0, hH, hm₀⟩ := h₀.exists_range hd.pos
+  obtain ⟨T, hT, he₀⟩ := h₀.exists_err hd.pos x
+  exact means_converge_of_errLE hd hx hH0 hH hm₀ hT he₀ hU
+
+/-- The joint precision, as a linear map. -/
+noncomputable def jointMap (Λ : ∀ w, E w →ₗ[ℝ] E w) (A : F → ∀ w u, E u →L[ℝ] E w) : Module.End ℝ (∀ w, E w) :=
+  LinearMap.pi fun w => Λ w ∘ₗ LinearMap.proj w +
+    ∑ f, ∑ u ∈ univ.erase w, (A f w u).toLinearMap ∘ₗ LinearMap.proj u
+
+omit [DecidableEq F] in
+/-- **There is exactly one mean** under the condition of the theorem. -/
+theorem existsUnique_isMean (hd : Dominant Λ A l d) (h : ∀ w, E w) : ∃! x, IsMean Λ h A x := by
+  have h1 : ∀ x w, jointMap Λ A x w = Λ w (x w) + ∑ f, ∑ u ∈ univ.erase w, A f w u (x u) := fun x w => by
+    simp [jointMap, LinearMap.sum_apply]
+  have h2 : ∀ h x, IsMean Λ h A x ↔ jointMap Λ A x = h := fun h x =>
+    ⟨fun hx => funext fun w => (h1 x w).trans (hx w), fun hx w => (h1 x w).symm.trans (congrFun hx w)⟩
+  have hinj : Function.Injective (jointMap Λ A) := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro y hy
+    have hy' := (h2 0 y).2 hy
+    by_contra hne
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hne
+    have : Nonempty V := ⟨i⟩
+    obtain ⟨o, ho⟩ := Finite.exists_max fun w => ‖y w‖ / d w
+    set t := ‖y o‖ / d o with ht
+    have hyt : ∀ w, ‖y w‖ ≤ t * d w := fun w => (div_le_iff₀ (hd.pos w)).1 (ho w)
+    have ht0 : 0 < t := (div_pos (norm_pos_iff.2 hi) (hd.pos i)).trans_le (ho i)
+    have hyo : ‖y o‖ = t * d o := by rw [ht, div_mul_cancel₀ _ (hd.pos o).ne']
+    have h3 : ‖∑ f, ∑ u ∈ univ.erase o, A f o u (y u)‖ ≤ t * ∑ f, load (A f) d o := by
+      rw [mul_sum]
+      refine (norm_sum_le _ _).trans (sum_le_sum fun f _ => ?_)
+      rw [load, mul_sum]
+      refine (norm_sum_le _ _).trans (sum_le_sum fun u _ => ?_)
+      rw [mul_left_comm]
+      exact ((A f o u).le_opNorm _).trans (mul_le_mul_of_nonneg_left (hyt u) (norm_nonneg _))
+    have h4 := hd.lower o (y o)
+    have h5 : Λ o (y o) = -∑ f, ∑ u ∈ univ.erase o, A f o u (y u) := eq_neg_of_add_eq_zero_left (hy' o)
+    have h6 := real_inner_le_norm (y o) (Λ o (y o))
+    rw [h5, norm_neg] at h6
+    rw [h5] at h4
+    have hn : 0 < ‖y o‖ := by rw [hyo]; exact mul_pos ht0 (hd.pos o)
+    have h7 : l o * ‖y o‖ ≤ t * ∑ f, load (A f) d o :=
+      le_of_mul_le_mul_left (by nlinarith [mul_le_mul_of_nonneg_left h3 hn.le]) hn
+    rw [hyo] at h7
+    nlinarith [mul_lt_mul_of_pos_left (hd.load_lt o) ht0]
+  obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.1 hinj h
+  exact ⟨x, (h2 h x).2 hx, fun y hy => hinj (((h2 h y).1 hy).trans hx.symm)⟩
 
 omit [Fintype V] [DecidableEq F] [∀ v, FiniteDimensional ℝ (E v)] in
 /-- The sizes of the blocks of a factor, as a matrix of numbers. -/
