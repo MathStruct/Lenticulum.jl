@@ -370,6 +370,7 @@ theorem IsFixedPoint.varBeliefOf_pos (h : IsFixedPoint s ψ toVar toFac) (v : V)
     0 < varBeliefOf s toVar v t :=
   normalised_pos (fun t => prod_pos fun f hf => h.toVar_pos f v (mem_filter.mp hf).2 t) t
 
+omit [Fintype V] in
 /-- On an edge the two messages multiply to the belief of the variable, up to a constant. -/
 theorem IsFixedPoint.exists_mul_eq [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ toVar toFac) {f : F} {v : V}
     (hv : v ∈ s f) : ∃ c, 0 < c ∧ ∀ t, toVar f v t * toFac f v t = c * varBeliefOf s toVar v t := by
@@ -387,6 +388,7 @@ theorem IsFixedPoint.exists_mul_eq [∀ v, Nonempty (X v)] (h : IsFixedPoint s �
   rw [h1] at h2
   exact pos_of_mul_pos_left h2 (h.varBeliefOf_pos v t).le
 
+omit [Fintype V] in
 theorem IsFixedPoint.locallyConsistent [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ toVar toFac)
     (hψ : ∀ f a, 0 < ψ f a) : LocallyConsistent s (factorBeliefOf s ψ toFac) (varBeliefOf s toVar) := by
   have hF : ∀ f, ∑ a, factorBeliefOf s ψ toFac f a = 1 := fun f =>
@@ -422,6 +424,7 @@ theorem IsFixedPoint.locallyConsistent [∀ v, Nonempty (X v)] (h : IsFixedPoint
     exact h2
   rw [h1, h3, one_mul]
 
+omit [Fintype V] in
 theorem IsFixedPoint.isMultiplier [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ toVar toFac)
     (hψ : ∀ f a, 0 < ψ f a) :
     ∃ γ δ, IsMultiplier s ψ (factorBeliefOf s ψ toFac) (varBeliefOf s toVar) γ δ
@@ -494,6 +497,7 @@ theorem IsFixedPoint.toFac_unique [∀ v, Nonempty (X v)] {toVar' toFac' : F →
   refine mul_left_cancel₀ (hψ f (Function.update a₀ u t)).ne' ?_
   linear_combination -h1
 
+omit [Fintype V] in
 /-- **The beliefs determine the fixed point**, up to a constant factor on each message. -/
 theorem IsFixedPoint.unique [∀ v, Nonempty (X v)] {toVar' toFac' : F → ∀ v, X v → ℝ}
     (h : IsFixedPoint s ψ toVar toFac) (h' : IsFixedPoint s ψ toVar' toFac') (hψ : ∀ f a, 0 < ψ f a)
