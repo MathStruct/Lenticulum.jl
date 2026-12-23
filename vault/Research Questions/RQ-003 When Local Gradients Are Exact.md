@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-10-24); the exact case is proved for finite discrete games and frozen inversions (2026-12-23), and fails for Definition 29 itself.** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
+> **Status: open (2026-10-24); the exact case is proved for finite discrete games and frozen inversions (2026-12-23), and fails for Definition 29 itself, for which the exact condition is known.** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
 >
 > Sources: St Clere Smithe & Perin, *AutoBayes*, arXiv:2503.18608, 2025 (Definitions 27–29, Theorem 23, Remarks 24, 30); the question is original to this vault.
 >
@@ -61,12 +61,17 @@ non-default annotations are refused at construction (LP-011 option 2).
   The loss of $d$ alone contains neither the prior nor the energy of $c$, so $d$'s posterior is not stationary for it: $q'(\varphi)$ contributes
   $q' \log 3$. In the composite the energy of $c$ cancels it. Found in the review of PR 54 ([[LP-117 Findings of the review of PR 54|LP-117]]); the three derivatives are proved
   in Lean (`binary_composite`, `binary_frozen`, `binary_downstream`).
+- **When Definition 29 is exact, for exact inversions** (proved in the same setting, `localGradient_eq_of_exact`). With $\nu$ the pushforward prior, both priors held,
+  $$
+  (\text{Definition 29}) - \nabla\bigl(-\log p(z)\bigr) \;=\; \mathbb E_{d'}\Bigl[\sum_{x, a} \log \pi(x)\,\nabla c'(x, a \mid y)\Bigr] + \sum_{y, b} \log \nu(y)\,\nabla d'(y, b \mid z).
+  $$
+  So it is exact if and only if this change of the mean log-priors is zero. That is the case if no inversion depends on the parameter, and if $\pi$ and $\nu$ are uniform. In the example above the second sum is
+  $\tfrac3{32}\bigl(\log\tfrac34 - \log\tfrac14\bigr) = \tfrac3{32}\log 3$, the difference in the table. The reason: the energy of a game does not contain its prior, so its exact posterior is stationary only for the loss with the prior added.
 - Not proved: continuous latent variables, where the derivative has to pass under an integral.
 
 ## What would count as an answer
 
-The exact-inversion case is proved for finite discrete games and frozen inversions. Left: which conditions beside exactness make
-Definition 29 exact (inversions without parameters are enough together with exactness at the point); for approximate inversions, a bound on the distance between
+The exact-inversion case is proved for finite discrete games and frozen inversions. For Definition 29 with exact inversions the condition is known. Left: for approximate inversions, a bound on the distance between
 the fixed points of local and true gradient descent in terms of the inversion error (for example
 the KL divergence from the exact posterior); and a linear-Gaussian chain where both can be computed
 in closed form, as a test.

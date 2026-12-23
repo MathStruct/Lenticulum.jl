@@ -10,7 +10,7 @@ variables in any space and factors on any number of them. `prior v x = ½ xᵀ �
 
 * `precisions_converge`: with proper priors the precisions converge from every start, at an explicit linear rate.
 * `exact_of_fixed`: messages that are consistent at the cavity minimisers, as at a fixed point, have stationary beliefs
-  only at a stationary point of the joint. It is stated with gradients; the step from a fixed point of `step` is not proved.
+  only at a stationary point of the joint. It is stated with gradients; `MinSumFixed` derives them from a fixed point of `step`.
 * `means_diverge`: the means need not converge: four variables with proper priors, four factors on three of them.
 -/
 

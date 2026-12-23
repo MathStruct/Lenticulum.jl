@@ -16,6 +16,9 @@ Definition 29: `binary_composite` and `binary_downstream` give an example.
   frozen local gradient is the gradient of the composite free energy.
 * `hasFDerivAt_loss_of_eventually_exact`: the same if they are exact at every nearby parameter, without
   asking that they depend differentiably on it.
+* `localGradient` is Definition 29. `localGradient_eq_of_exact`, `hasFDerivAt_neg_log_evidence_localGradient_iff`: with exact
+  inversions it differs from the gradient by the change of the mean log-priors (`priorTerm`), so it is exact if and only
+  if this is zero, as for uniform priors or inversions without parameters.
 * `hasFDerivAt_neg_log_evidence`: and it is the gradient of `-log p(z)` (Fisher's identity).
 * `hasFDerivAt_loss`: for any inversions with positive probabilities, the dropped term is
   `∑ (log q - log p) dq`, for the composite inversion `q` and the joint probability `p`.
@@ -499,6 +502,143 @@ theorem hasFDerivAt_loss_of_eventually_exact (hπ : ∀ x, 0 < (π : Measure X).
     HasFDerivAt (compositeLoss m n r s π z) (frozenLocalGradient m n r s π z t₀) t₀ :=
   (hasFDerivAt_neg_log_evidence hπ (hm0 t₀) (hn0 t₀) hm hn he.self_of_nhds.1 he.self_of_nhds.2).congr_of_eventuallyEq
     (he.mono fun t h => compositeLoss_eq_of_exact hπ (hm0 t) (hn0 t) h.1 h.2)
+
+/-! ### Definition 29 as an operator on games -/
+
+/-- **The local gradient of AutoBayes, Definition 29**: each game differentiates its own loss, with its inversion moving;
+the upstream gradient is averaged over the downstream inversion at `t₀`, and the prior of the downstream game is held at
+the pushforward at `t₀`. -/
+noncomputable def localGradient (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]
+    (n : P → Kernel Y (B × Z)) [∀ t, IsMarkovKernel (n t)]
+    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]
+    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) [∀ t ν, IsMarkovKernel (s t ν)]
+    (π : ProbabilityMeasure X) (z : Z) (t₀ : P) : P →L[ℝ] ℝ :=
+  let ν := (likelihoodGame (m t₀) (r t₀)).push π
+  ∫ yb, fderiv ℝ (fun t => (likelihoodGame (m t) (r t)).scalarLoss π yb.1) t₀ ∂s t₀ ν z +
+    fderiv ℝ (fun t => (likelihoodGame (n t) (s t)).scalarLoss ν z) t₀
+
+/-- How the mean log-prior of each game changes with its own inversion, the priors held: `log π(x)` upstream, averaged
+over the downstream inversion, and `log ν(y)` downstream, for the pushforward `ν`. -/
+noncomputable def priorTerm (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]
+    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]
+    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) (π : ProbabilityMeasure X) (z : Z) (t₀ : P) : P →L[ℝ] ℝ :=
+  let ν := (likelihoodGame (m t₀) (r t₀)).push π
+  ∑ yb : Y × B, (s t₀ ν z).real {yb} • ∑ q : X × A,
+      Real.log ((π : Measure X).real {q.1}) • fderiv ℝ (fun t => (r t π yb.1).real {q}) t₀ +
+    ∑ yb : Y × B, Real.log ((ν : Measure Y).real {yb.1}) • fderiv ℝ (fun t => (s t ν z).real {yb}) t₀
+
+theorem sum_sub_smul {ι G : Type*} [Fintype ι] [AddCommGroup G] [Module ℝ G] (a : ι → ℝ) (e : ℝ) (D : ι → G)
+    (h : ∑ i, D i = 0) : ∑ i, (a i - e) • D i = ∑ i, a i • D i := by
+  simp only [sub_smul, Finset.sum_sub_distrib, ← Finset.smul_sum, h, smul_zero, sub_zero]
+
+/-- One game with an exact inversion: letting the inversion move adds the change of the mean log-prior. -/
+theorem fderiv_scalarLoss_of_exact {X Y A : Type}
+    [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X] [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
+    {m : P → Kernel X (A × Y)} [∀ t, IsMarkovKernel (m t)]
+    {r : P → ProbabilityMeasure X → Kernel Y (X × A)} [∀ t π, IsMarkovKernel (r t π)] {π : ProbabilityMeasure X} {y : Y}
+    (hπ : ∀ x, 0 < (π : Measure X).real {x}) (hm0 : ∀ x a, 0 < (m t₀ x).real {(a, y)})
+    (hm : ∀ x a, DifferentiableAt ℝ (fun t => (m t x).real {(a, y)}) t₀)
+    (hr : ∀ q, DifferentiableAt ℝ (fun t => (r t π y).real {q}) t₀) (he : (likelihoodGame (m t₀) (r t₀)).IsExactAt π) :
+    fderiv ℝ (fun t => (likelihoodGame (m t) (r t)).scalarLoss π y) t₀ =
+      fderiv ℝ (fun t => (likelihoodGame (m t) (fun _ => r t₀ π)).scalarLoss π y) t₀ +
+        ∑ q : X × A, Real.log ((π : Measure X).real {q.1}) • fderiv ℝ (fun t => (r t π y).real {q}) t₀ := by
+  set e := ((likelihoodGame (m t₀) (r t₀)).push π : Measure Y).real {y}
+  have h1 : ∀ q : X × A, e * (r t₀ π y).real {q} = (π : Measure X).real {q.1} * (m t₀ q.1).real {(q.2, y)} :=
+    real_push_mul_inv he y
+  have h2 : ∀ q : X × A, 0 < e * (r t₀ π y).real {q} := fun q => by rw [h1]; exact mul_pos (hπ _) (hm0 _ _)
+  have hq0 : ∀ q : X × A, 0 < (r t₀ π y).real {q} := fun q => pos_of_mul_pos_right (h2 q) measureReal_nonneg
+  have hs0 : ∑ q, fderiv ℝ (fun t => (r t π y).real {q}) t₀ = 0 :=
+    (HasFDerivAt.fun_sum fun q (_ : q ∈ Finset.univ) => (hr q).hasFDerivAt).unique
+      ((hasFDerivAt_const (1 : ℝ) t₀).congr_of_eventuallyEq (.of_forall fun t => sum_real_singleton _))
+  simp only [scalarLoss_likelihoodGame]
+  rw [(hasFDerivAt_finiteFreeEnergy (q := fun t q => (r t π y).real {q})
+      (p := fun t (q : X × A) => (m t q.1).real {(q.2, y)}) (fun q => (hr q).hasFDerivAt)
+      (fun q => (hm q.1 q.2).hasFDerivAt) hq0 (fun q => hm0 _ _) fun t => sum_real_singleton _).fderiv,
+    (hasFDerivAt_finiteFreeEnergy_frozen (p := fun t (q : X × A) => (m t q.1).real {(q.2, y)})
+      (fun q => (r t₀ π y).real {q}) (fun q => (hm q.1 q.2).hasFDerivAt) fun q => hm0 _ _).fderiv, add_comm]
+  congr 1
+  have h3 : ∀ q : X × A, Real.log ((r t₀ π y).real {q}) - Real.log ((m t₀ q.1).real {(q.2, y)}) =
+      Real.log ((π : Measure X).real {q.1}) - Real.log e := fun q => by
+    have he0 : e ≠ 0 := left_ne_zero_of_mul (h2 q).ne'
+    have h4 := congrArg Real.log (h1 q)
+    rw [Real.log_mul he0 (hq0 q).ne', Real.log_mul (hπ _).ne' (hm0 _ _).ne'] at h4
+    linarith
+  simp only [h3]
+  exact sum_sub_smul _ _ _ hs0
+
+/-- **What Definition 29 adds when the inversions are exact**: the change of the mean log-priors. -/
+theorem localGradient_eq_of_exact (hπ : ∀ x, 0 < (π : Measure X).real {x}) (hm0 : ∀ x ay, 0 < (m t₀ x).real {ay})
+    (hn0 : ∀ y b, 0 < (n t₀ y).real {(b, z)})
+    (hm : ∀ x ay, DifferentiableAt ℝ (fun t => (m t x).real {ay}) t₀)
+    (hn : ∀ y b, DifferentiableAt ℝ (fun t => (n t y).real {(b, z)}) t₀)
+    (hr' : ∀ y q, DifferentiableAt ℝ (fun t => (r t π y).real {q}) t₀)
+    (hs' : ∀ yb, DifferentiableAt ℝ (fun t => (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀)
+    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)
+    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :
+    localGradient m n r s π z t₀ = frozenLocalGradient m n r s π z t₀ + priorTerm m r s π z t₀ := by
+  set ν := (likelihoodGame (m t₀) (r t₀)).push π with hν
+  have hν0 : ∀ y, 0 < (ν : Measure Y).real {y} := fun y => by
+    have h1 := real_push (m t₀) (r t₀) π y
+    have h2 : 0 ≤ (ν : Measure Y).real {y} := measureReal_nonneg
+    refine h2.lt_of_ne fun h0 => ?_
+    have h3 := sum_real_singleton (r t₀ π y)
+    obtain ⟨q, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h3.trans_ne one_ne_zero)
+    have h4 := real_push_mul_inv hr y q
+    rw [← hν, ← h0, zero_mul] at h4
+    exact (mul_pos (hπ q.1) (hm0 q.1 (q.2, y))).ne h4
+  have h1 := fun y => fderiv_scalarLoss_of_exact (y := y) hπ (fun x a => hm0 x (a, y)) (fun x a => hm x (a, y)) (hr' y) hr
+  have h2 := fderiv_scalarLoss_of_exact (y := z) hν0 hn0 hn hs' hs
+  change ∫ yb : Y × B, fderiv ℝ (fun t => (likelihoodGame (m t) (r t)).scalarLoss π yb.1) t₀ ∂s t₀ ν z +
+      fderiv ℝ (fun t => (likelihoodGame (n t) (s t)).scalarLoss ν z) t₀ =
+    (∫ yb : Y × B, fderiv ℝ (fun t => (likelihoodGame (m t) (fun _ => r t₀ π)).scalarLoss π yb.1) t₀ ∂s t₀ ν z +
+      fderiv ℝ (fun t => (likelihoodGame (n t) (fun _ => s t₀ ν)).scalarLoss ν z) t₀) + priorTerm m r s π z t₀
+  rw [h2]
+  simp only [h1]
+  rw [integral_eq_sum, integral_eq_sum]
+  simp only [smul_add, Finset.sum_add_distrib, priorTerm, ← hν]
+  abel
+
+/-- **When Definition 29 is exact**, for exact inversions: exactly when the mean log-priors do not change. Then, and only then,
+it is the gradient of the negative log-evidence. -/
+theorem hasFDerivAt_neg_log_evidence_localGradient_iff (hπ : ∀ x, 0 < (π : Measure X).real {x})
+    (hm0 : ∀ x ay, 0 < (m t₀ x).real {ay}) (hn0 : ∀ y b, 0 < (n t₀ y).real {(b, z)})
+    (hm : ∀ x ay, DifferentiableAt ℝ (fun t => (m t x).real {ay}) t₀)
+    (hn : ∀ y b, DifferentiableAt ℝ (fun t => (n t y).real {(b, z)}) t₀)
+    (hr' : ∀ y q, DifferentiableAt ℝ (fun t => (r t π y).real {q}) t₀)
+    (hs' : ∀ yb, DifferentiableAt ℝ (fun t => (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀)
+    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)
+    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :
+    HasFDerivAt (fun t => -Real.log (compositeEvidence π (m t) (n t) z)) (localGradient m n r s π z t₀) t₀ ↔
+      priorTerm m r s π z t₀ = 0 := by
+  have h1 := hasFDerivAt_neg_log_evidence hπ hm0 hn0 hm hn hr hs
+  rw [localGradient_eq_of_exact hπ hm0 hn0 hm hn hr' hs' hr hs]
+  constructor
+  · intro h
+    exact add_eq_left.1 (h.unique h1)
+  · intro h
+    rwa [h, add_zero]
+
+omit [MeasurableSingletonClass X] [MeasurableSingletonClass Y] [MeasurableSingletonClass A] [MeasurableSingletonClass B]
+  [Fintype Z] [MeasurableSingletonClass Z] [∀ t ν, IsMarkovKernel (s t ν)] in
+/-- It is exact if no inversion depends on the parameter. -/
+theorem priorTerm_eq_zero_of_const (hr' : ∀ t, r t = r t₀) (hs' : ∀ t, s t = s t₀) : priorTerm m r s π z t₀ = 0 := by
+  simp [priorTerm, hr', hs']
+
+omit [Fintype Z] [MeasurableSingletonClass Z] in
+/-- It is exact if the prior and its pushforward are uniform. -/
+theorem priorTerm_eq_zero_of_uniform {a b : ℝ} (hπ : ∀ x, (π : Measure X).real {x} = a)
+    (hν : ∀ y, ((likelihoodGame (m t₀) (r t₀)).push π : Measure Y).real {y} = b)
+    (hr' : ∀ y q, DifferentiableAt ℝ (fun t => (r t π y).real {q}) t₀)
+    (hs' : ∀ yb, DifferentiableAt ℝ (fun t => (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀) :
+    priorTerm m r s π z t₀ = 0 := by
+  have h1 : ∀ y, ∑ q, fderiv ℝ (fun t => (r t π y).real {q}) t₀ = 0 := fun y =>
+    (HasFDerivAt.fun_sum fun q (_ : q ∈ Finset.univ) => (hr' y q).hasFDerivAt).unique
+      ((hasFDerivAt_const (1 : ℝ) t₀).congr_of_eventuallyEq (.of_forall fun t => sum_real_singleton _))
+  have h2 : ∑ yb, fderiv ℝ (fun t => (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀ = 0 :=
+    (HasFDerivAt.fun_sum fun q (_ : q ∈ Finset.univ) => (hs' q).hasFDerivAt).unique
+      ((hasFDerivAt_const (1 : ℝ) t₀).congr_of_eventuallyEq (.of_forall fun t => sum_real_singleton _))
+  simp only [priorTerm, hπ, hν, ← Finset.smul_sum, h1, h2, smul_zero, Finset.sum_const_zero, add_zero]
 
 end Gradients
 

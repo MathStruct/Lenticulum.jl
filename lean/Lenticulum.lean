@@ -18,6 +18,9 @@ import Lenticulum.PersistenceUniform
 import Lenticulum.RegularTargets
 import Lenticulum.ScheduledPropagation
 import Lenticulum.UninformativeStart
+import Lenticulum.VectorPropagation
+import Lenticulum.MinSumFixed
+import Lenticulum.DampingFails
 import Lenticulum.ShiftInversion
 import Lenticulum.StatisticalGame
 import Lenticulum.SwitchingFactors

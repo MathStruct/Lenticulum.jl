@@ -173,13 +173,13 @@ Three remarks:
 Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
 (`lean/Lenticulum/MinSum.lean`) for messages defined by the minimum and for the homogeneous quadratic parts of the factors; linear terms do not change the
-precisions, but that step is not in Lean. Part 3 is proved as stated. Of part 2 Lean proves the step from consistent gradients to a stationary point of the joint, not that a fixed
-point gives consistent gradients. That this minimum is the Gaussian marginal, up to a constant, and
+precisions, but that step is not in Lean. Part 3 is proved as stated. Part 2 is proved from a fixed point of the messages as
+functions (`lean/Lenticulum/MinSumFixed.lean`), if they are differentiable and every minimum is attained; it is attained in finite dimension for factors bounded below and cavities that tend to infinity. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
 
 ## When the means converge
 
-For scalar variables there is a condition that covers wide factors, several factors on one pair, variables without a
+For scalar variables, and in a second form for vectors, there is a condition that covers wide factors, several factors on one pair, variables without a
 prior, and every order of the messages. Let $\Lambda$ be the diagonal of the precision matrix of the joint, and let $A_f$ hold
 the couplings of the factor $f$, off the diagonal.
 
@@ -233,12 +233,28 @@ Four remarks:
   skip the pairs of a factor and a variable it does not touch.
 - **The condition is sufficient, not necessary.** A single factor $(x + y + z - 1)^2$ with weak priors violates
   it, but its graph is a tree, so the messages are exact after finitely many sweeps.
-- **Outside it, damping can fail altogether.** On four variables with the prior precisions $0.11, 0.05, 0.28, 0.06$ and six factors with the precision $a a^\top$,
-  the round trip has the eigenvalue $1.18 + 0.28i$. Its real part is above $1$, so no uniform or one-sided damping
-  makes the fixed point attracting ("Damping" below). At `damping` $0$, $0.5$, $0.9$ and $0.99$ the radius of a sweep is $1.102$, $1.066$, $1.017$ and $1.002$, and runs from uninformative messages, with $h = 1$ in each
-  prior and none in the factors, diverged. The rows $a$, zero where the
-  factor does not reach: $(-2.9, -3.8, -0.8, 2.1)$, $(0, 0, 1.9, 0)$, $(6, 3.4, -0.6, 2.4)$, $(0, 0, 2.9, 0.1)$, $(0.7, -0.5, -6.8, 0)$,
-  $(2.9, -4.8, 3.3, 4.4)$. Then use an exact method: a junction tree or a direct solve.
+- **Outside it, damping can fail altogether**, also with proper priors. Take three variables with the prior precision $\tfrac54$ and the three factors
+  $\tfrac12\bigl(18 x_f - 13 \sum_{w \ne f} x_w\bigr)^2$. The precisions of the messages have the fixed point $36$ (to $x_f$) and $5$, and there the linear terms follow a linear map with the
+  eigenvalues $\tfrac{198 \pm i\sqrt{4060}}{169}$. The real part is above $1$, so **no** weight in $(0, 1]$ of the new message makes the means bounded: not if the damped messages are used at once, and not in
+  `Mycelium`'s flooding, which damps the factor-to-variable messages only. Proved in Lean from the converged precisions (`lean/Lenticulum/DampingFails.lean`); runs from uninformative messages
+  with a nonzero $h$ diverged as well (computed, for the weights $1$, $0.5$ and $0.1$). Then use an exact method: a junction tree or a direct solve.
+
+**Vector variables.** The theorem holds for variables $x_w \in \mathbb R^{n_w}$, with the size of a block for its absolute value.
+
+> [!theorem] Vector variables
+> Let $\Lambda_w \succeq \ell_w I$ for the diagonal blocks of the joint precision, and let the matrix of numbers with the diagonal $\ell_w$ and the entries $-\sum_f \lVert (A_f)_{wu} \rVert$ off it, one
+> row for each variable, be positive definite (operator norms). Start from messages with a precision of at least the factor's own share, and exactly the factor's own message where it has no coupling. Then the means converge at a linear rate
+> to the exact means, in every order that renews each message once at least in every $N$ steps.
+
+^thm-vector-means
+
+> [!proof]
+> As before, but in each direction by itself: for every unit vector $p$ the error $\varepsilon$ of a message and its precision $a$ without the own share satisfy
+> $\langle p, \varepsilon\rangle \le T(d_v \langle p, a p\rangle + \rho_f(v))$. The maximum principle is applied to the variable with the largest $\lVert y_w\rVert / d_w$, in the direction of $y_w$. For the new message to $v$ take the
+> solution for the incoming errors plus the response to $v$ moved by $-cT d_v p$: it is at most $cT d_w$ at every $w$, and pairing with $p$ gives the bound with $cT$.
+
+Proved in Lean (`lean/Lenticulum/VectorPropagation.lean`); a scratch run on 25 random graphs in random sequential order agreed. Unlike for scalars, factors on two vector variables need not satisfy the
+condition, even with proper priors; the example of the previous section with vector links shows that the means can then diverge (computed). The uninformative start is not covered for vectors.
 
 ## The remedies, and what each actually does
 
@@ -370,7 +386,7 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 | tree | `tree_schedule`; one sweep; exact; done |
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
 | scalar Gaussian variables with proper priors, factors on at most two | flooding converges, to exact means; the variances are approximate |
-| vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact; if no damping helps, solve exactly |
+| vector variables or wider Gaussian factors, with proper priors | the precisions converge, and under the condition on the sizes of the blocks ([[Loopy Message Passing#^thm-vector-means\|Vector variables]]) the means too; otherwise watch the means, and damp if they oscillate; if they converge, they are exact; if no damping helps, solve exactly |
 | scalar Gaussian variables, factorwise walk-summable | every order with bounded gaps converges, to exact means: with proper priors from any messages of nonnegative precision, uninformative ones too; without them start from the factors' own shares of the precision |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
