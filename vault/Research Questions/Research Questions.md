@@ -35,3 +35,8 @@ with its source; then its status changes and it stays listed.
 | [[RQ-014 From Relations to Statistical Games]] | Which relations admit compositional probabilistic lifts and inversions? | category theory, probability | open |
 | [[RQ-015 Scalarisation Under Composition]] | When does reducing a vector cost preserve decisions across composition? | statistical games, convexity | open |
 | [[RQ-016 Choosing Solvers for Owned Objectives]] | Which structural checks justify a solver and its stopping rule? | variational inequalities, games | open |
+| [[RQ-017 Uniform Answers Under Composition]] | Which local error bounds yield a uniform rate for every requested fibre after wiring and projection? | approximation theory | open |
+| [[RQ-018 Compatible Conditional Measures]] | When does a single learned joint law approximate conditional answer distributions uniformly across polarities? | conditional probability | open |
+| [[RQ-019 Calibrating Local Diffusion Clocks]] | Which local messages recover a specified clean joint posterior when frozen factors use different noise schedules? | diffusion and inference | open |
+| [[RQ-020 Order and Adaptivity of Diffusion Clocks]] | When can a scheduler select the next block from current uncertainty without biasing the requested law? | Markov kernels | open |
+| [[RQ-021 Observable Stability with Latent Variables]] | Can a graph edit be certified safe for a specified readout without demanding a unique latent solution? | implicit differentiation | open |

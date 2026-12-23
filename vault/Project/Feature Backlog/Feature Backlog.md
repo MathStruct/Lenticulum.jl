@@ -42,6 +42,11 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Relations, clocks and latent states
+
+[[Backlog F Families]] F19–F22 test graph, fibre and probability guarantees (RQ-017–018). F23–F26 compare block clocks, port calibration and scheduler bias (RQ-019–020). [[Backlog L Learning]] L27 tests latent sensitivity under graph edits (RQ-021).
+
+
 ## Learners and statistical games
 
 [[Backlog G Decisions, Control and Games]] G12–G15 test potential preservation, probability assignments to relations, scalarisation and solver choice respectively. Each can start with finite examples from RQ-013 to RQ-016 before implementing the multiplayer interface proposed in [[Objectives and Owners in Statistical Games]].

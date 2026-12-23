@@ -15,6 +15,8 @@
 
 **Research proposal (2026-12-23).** [[Which Category Does a Learner Belong To]] and [[Objectives and Owners in Statistical Games]] separate model semantics, incentives and solver assumptions. RQ-013 to RQ-016 each have a proposed experiment in [[Backlog G Decisions, Control and Games]] G12–G15. The multiplayer extension remains open.
 
+**Theory follow-up (2026-12-23).** [[Uniform Approximation of Compact Relations]], [[Local Clocks for Diffusion Factors]] and [[Latent Variables and Identifiable Answers]] give proofs and counterexamples for RQ-017 to RQ-021. F19–F26 and L27 are proposed experiments. No runtime change.
+
 ## Branches and worktrees
 
 | checkout | branch | state |

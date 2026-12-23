@@ -44,6 +44,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Compositional Inference and Optimisation]] — deriving a solver from the wiring, checking its guarantees and training a new factor in a frozen graph (RQ-010 to RQ-012)
 - [[Composing Optimisers]] — damping, momentum, Anderson, SQUAREM and mirror maps as modifiers of a map: fixed points compose, convergence does not, and the spectrum of the linearised sweep says which modifier helps
 - [[SLAM and Sensor Fusion]] — The canonical factor-graph application, and the one this project already has a worked example of ([[The Linear Gaussian Chain]]).
@@ -72,6 +73,8 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[Inference Signatures]] — "Inference" for an implicit diffusion learner is not one map.
 - [[Backpropagation through Implicit Inference]] — The Lagrangian of the original sketch, carried through: state equation, adjoint equation and gradient for an implicit diffusion learner.
 - [[Deterministic Relaxation]] — The implicit diffusion learner with its randomness removed.
+- [[Uniform Approximation of Compact Relations]] — graph and per-query errors for one sublevel network across polarities
+- [[Local Clocks for Diffusion Factors]] — schedules, noise at shared ports and order dependence
 - [[Universal Approximation for Implicit Diffusion Learners]] — What an implicit diffusion learner can represent.
 - [[The Diffusion Factor]] — Where [[ImplicitREDDiff]]'s selection matrices stop being notation.
 - [[The Implicit Diffusion Factor as a Statistical Game]] — Is an implicit diffusion learner a [parameterized statistical game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)?
