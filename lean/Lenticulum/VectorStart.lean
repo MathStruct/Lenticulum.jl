@@ -14,6 +14,7 @@ usual `1/2`: `⟪x, P x⟫ - 2 ⟪r, x⟫`.
   `(1 + T) |F| C² rate ^ n P v d v < load f v`. All the numbers are explicit.
 * `means_converge_from`: so every run is inside the range after `n + 1` rounds of any fair schedule, from every start with nonnegative physical
   precisions, and its means converge.
+* `run_margin`: the entry into the range for the actual run, as an inequality.
 * `mean_error_le_of_margin`: the error from the entry on, `S * c ^ (k / N) * d v`, with an explicit rate and the errors of the messages at the entry in `S`.
 * `means_converge_of_priors`: such an `n` always exists.
 * `means_converge_of_margin`: it is enough to run flooding from flat messages until it is inside the range; then every start and every
@@ -717,6 +718,19 @@ theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ →
       · exact h4
       · exact absurd hiU hfv
 
+/-- **The entry into the range, for the actual run.** A lower bound `ν` for the coupled messages after `j` sweeps of flooding from flat messages holds from
+round `j` on for every start with nonnegative physical precisions, any linear terms and every fair schedule. `sweep_margin` and `sweep_margin_of_gain`
+give such bounds. -/
+theorem run_margin (hG : HasPriors Λ p q A) (hd : ∀ v, 0 < d v) {f : F} {v : V} {ν : ℝ} {j : ℕ}
+    (hν : ∀ u, ‖u‖ = 1 → ν ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
+    (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) {n : ℕ} (hn : j * N ≤ n)
+    (u : E v) (hu : ‖u‖ = 1) : ν ≤ d v * inner ℝ u ((run Λ h A U m n).1 f v u) + load (A f) d v := by
+  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
+  have h2 := flooding_le_run (h := h) hG hC0 hC hm hU j n hn f v u
+  simp only [quad₀, LinearMap.add_apply, inner_add_right] at h2
+  have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd v).le
+  linarith [hν u hu]
+
 omit [∀ v, FiniteDimensional ℝ (E v)] in
 /-- A renewed message has at most the factor's own share of the precision, so what is stored is not positive. -/
 theorem step_quad₀_le (hG : HasPriors Λ p q A) (hm : Physical q m) (f : F) (v : V) (x : E v) :
@@ -749,7 +763,10 @@ theorem run_nonpos (hG : HasPriors Λ p q A) (h : ∀ w, E w) (hm : Physical q m
 /-- **The error after the entry into the range, with its constants.** Suppose `j` sweeps of flooding from flat messages are inside the range, by
 `ν f v`. Take any start with nonnegative physical precisions and any fair schedule. If the messages after round `j` have errors of at most
 `S * ν f v`, the mean of `v` is off by at most `S * c ^ (k / N) * d v` after `k` more steps. The rate `c` is any number that satisfies `hc`. It depends on
-the couplings and `Λ` only: not on the start, the schedule or the linear terms, nor on `j`. -/
+the couplings and `Λ` only: not on the start, the schedule or the linear terms, nor on `j`.
+
+`err` is taken at the exact solution `x`, so `S` needs `x` or an independent bound of it: the test of the precisions alone gives no tolerance for stopping.
+`hj` is needed: before its first renewal a message without a coupling can hold any linear term, which `hν` and `hSe` do not see. -/
 theorem mean_error_le_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {ν : F → V → ℝ} {j : ℕ}
     (hj : 0 < j) (hν : ∀ f v, load (A f) d v ≠ 0 → 0 < ν f v ∧ ∀ u, ‖u‖ = 1 →
       ν f v ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
@@ -758,7 +775,6 @@ theorem mean_error_le_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l 
     (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) (hS : 0 ≤ S)
     (hSe : ∀ f v, load (A f) d v ≠ 0 → ‖err A x (run Λ h A U m (j * N)) f v‖ ≤ S * ν f v) (k : ℕ) (v : V) :
     ‖mean Λ h (run Λ h A U m (j * N + k)) v - x v‖ ≤ S * c ^ (k / N) * d v := by
-  obtain ⟨C, hC0, hC⟩ := hG.exists_share_bound
   set M := run Λ h A U m (j * N) with hM
   have hren : ∀ f v, ∃ i < j * N, (f, v) ∈ U i := fun f v => by
     obtain ⟨k, hk, hkU⟩ := hU 0 f v
@@ -774,12 +790,7 @@ theorem mean_error_le_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l 
       sum_eq_zero fun w hw => by rw [h4 w (mem_erase.1 hw).1]; rfl
     exact ⟨h1, by rw [err, h1, h2, h7]; simp⟩
   have hmargin : ∀ f v, load (A f) d v ≠ 0 → ∀ u, ‖u‖ = 1 → ν f v ≤ d v * inner ℝ u (M.1 f v u) + load (A f) d v :=
-    fun f v hl u hu => by
-    have h1 := (hν f v hl).2 u hu
-    have h2 := flooding_le_run (h := h) hG hC0 hC hm hU j (j * N) le_rfl f v u
-    simp only [quad₀, LinearMap.add_apply, inner_add_right, ← hM] at h2
-    have h3 := mul_le_mul_of_nonneg_left (le_of_add_le_add_right h2) (hd.pos v).le
-    linarith
+    fun f v hl u hu => run_margin hG hd.pos (hν f v hl).2 hm hU le_rfl u hu
   have hr : InRange A d H M := fun f v u hu => by
     refine ⟨?_, (mul_nonpos_of_nonneg_of_nonpos (hd.pos v).le (run_nonpos hG h hm U f v u _ (hren f v))).trans hH0⟩
     by_cases hl : load (A f) d v = 0
@@ -795,10 +806,9 @@ theorem mean_error_le_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l 
   exact (mean_error_le (U := fun i => U (j * N + i)) hd hx hH hH0 hc0 hc1 hc hr hS he
     (fun k f v => by simpa only [add_assoc] using hU (j * N + k) f v) k v).2
 
-/-- **A criterion that can be computed.** If `j` sweeps of flooding from flat messages are inside the range, by `ν f v`, then every start with
-nonnegative physical precisions is inside after round `j`, for any linear terms and every fair schedule, and the means converge at a linear rate. What `j`
-certifies is the entry into the range: `c` and `K` are not specified here, so this statement alone says nothing about the size of the error at round `j`.
-`mean_error_le_of_margin` does. -/
+/-- **A criterion that can be computed.** If `j ≥ 1` sweeps of flooding from flat messages are inside the range, by `ν f v`, then the means converge at a linear
+rate from every start with nonnegative physical precisions, for any linear terms and every fair schedule. `c` and `K` are only said to exist, so this statement does not
+say what holds at round `j`: `run_margin` does for the precisions and `mean_error_le_of_margin` for the error. -/
 theorem means_converge_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {ν : F → V → ℝ} {j : ℕ}
     (hj : 0 < j) (hν : ∀ f v, load (A f) d v ≠ 0 → 0 < ν f v ∧ ∀ u, ‖u‖ = 1 →
       ν f v ≤ d v * inner ℝ u ((run Λ 0 A (fun _ => univ) (flat q) j).1 f v u) + load (A f) d v)
@@ -813,8 +823,8 @@ theorem means_converge_of_margin (hG : HasPriors Λ p q A) (hd : Dominant Λ A l
   have h5 : d v ≤ ∑ v, d v := single_le_sum (fun w _ => (hd.pos w).le) (mem_univ v)
   exact (mul_le_mul_of_nonneg_left h5 (mul_nonneg hS (pow_nonneg hc0 _))).trans_eq (by ring)
 
-/-- **After `n + 1` rounds every run is inside the range**, and its means converge at a linear rate, for every start with nonnegative physical precisions
-and any linear terms, if `n` satisfies the explicit condition `hn`. For the size of the error from there on see `mean_error_le_of_margin`. -/
+/-- The means converge at a linear rate, for every start with nonnegative physical precisions and any linear terms, if `n` satisfies the explicit condition
+`hn`. That every run is inside the range after `n + 1` rounds is `sweep_margin` with `run_margin`; for the error from there on see `mean_error_le_of_margin`. -/
 theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {C T : ℝ} {P : V → ℝ}
     (hC0 : 0 ≤ C) (hC : ∀ f v x, inner ℝ x (q f v x) ≤ C * inner ℝ x (p v x)) (hT0 : 0 ≤ T)
     (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
@@ -826,8 +836,8 @@ theorem means_converge_from (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (
   exact means_converge_of_margin hG hd hx n.succ_pos
     (fun f v hl => ⟨sub_pos.2 (hn f v hl), fun u hu => sweep_margin hG hd hC0 hC hT0 hT hPv n f v u hu⟩) hm hU
 
-/-- **After round `k * m` every run is inside the range**, and its means converge, where `θ` is the part that `k` sweeps from flat messages reach of `k` sweeps from the own shares,
-and `m` satisfies the explicit condition `hr`. -/
+/-- The means converge under the condition of `sweep_margin_of_gain`, which with `run_margin` puts every run inside the range after round `k * m'`. Here `θ` is the part that `k` sweeps from flat messages reach of `k` sweeps from the own shares,
+and `m'` satisfies the explicit condition `hr`. -/
 theorem means_converge_of_gain (hG : HasPriors Λ p q A) (hd : Dominant Λ A l d) (hx : IsMean Λ h A x) {T θ : ℝ} {Q : F → V → ℝ}
     (hT0 : 0 ≤ T) (hT : ∀ f w v, w ≠ v → ‖A f w v‖ * d v ≤ T * (l w * d w - ∑ g, load (A g) d w))
     (hQ : ∀ f v u, ‖u‖ = 1 → inner ℝ u (q f v u) ≤ Q f v) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {k m' : ℕ} (hk : 0 < k) (hm' : 0 < m')

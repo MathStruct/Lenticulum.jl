@@ -1,10 +1,14 @@
 import Lenticulum.MinSum
 
 /-!
-# A fixed point of belief propagation has exact means
+# At a fixed point of min-sum, stationary beliefs give a stationary point of the joint
 
 `vault/Gaussian Graphs/Loopy Message Passing.md`, "Vector variables and wide factors". `MinSum.exact_of_fixed` is stated
 with gradients. Here its hypotheses are derived from a fixed point of `MinSum.step` itself.
+
+The conclusion is about **stationary points** of costs, not about expectations. The two agree for Gaussians: `isMean_of_fixed` in `GaussianFixed`. In general
+they do not, even on a tree with convex costs: with the priors `x² / 2` and `y² / 2` and the factor `max (x - y) 0 ^ 2 / 2` the stationary point is `(0, 0)` for both, but the
+expectation of `x` is about `-0.146` for `exp (-belief)` and `-0.238` for the joint.
 
 * `exact_of_step_fixed_up_to_const`: if the messages are a fixed point of `step` **up to a constant for each message**, are
   differentiable, and every infimum is attained, a point that is stationary for every belief is stationary for the joint. A fixed point of
@@ -49,7 +53,7 @@ theorem hasGradientAt_cavity (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)
   rw [hasGradientAt_iff_hasFDerivAt, map_add, map_sum]
   exact (hp w x).hasFDerivAt.add (HasFDerivAt.fun_sum fun k hk => (hm k w (Finset.mem_filter.1 hk).2.2 x).hasFDerivAt)
 
-/-- **At a fixed point of `step`, up to constants, the means are exact.** `p`, `g` and `m` are the gradients of the priors, the factors
+/-- **At a fixed point of `step`, up to constants, stationary beliefs give a stationary point of the joint.** `p`, `g` and `m` are the gradients of the priors, the factors
 and the messages. `hatt` says that the infima are attained, `hmono` holds for convex factors, and `hcav` for strictly convex cavities. If
 `μ v` is a stationary point of each belief, `μ` is one of the joint. -/
 theorem exact_of_step_fixed_up_to_const (hfix : ∀ f, ∀ v ∈ G.scope f, ∃ c : ℝ, ∀ x, step G M f v x = M f v x + c)

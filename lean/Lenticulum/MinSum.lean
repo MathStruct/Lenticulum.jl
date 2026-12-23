@@ -307,7 +307,7 @@ end Precisions
 
 /-! ### Fixed points -/
 
-/-- **At a fixed point the means are exact.** Everything is given by gradients: `p` of the priors, `g` of the
+/-- **At a fixed point, stationary beliefs give a stationary point of the joint**; for Gaussians these are the means. Everything is given by gradients: `p` of the priors, `g` of the
 factors, `m` of the messages. `hfix` says that `m f v x` is the gradient at `v` of the factor `f`, where the other
 variables `z` minimise what `f` minimises. If `μ v` is a stationary point of each belief, `μ` is one of the whole. -/
 theorem exact_of_fixed [∀ v, NormedAddCommGroup (E v)] [∀ v, InnerProductSpace ℝ (E v)]

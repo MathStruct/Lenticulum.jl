@@ -6,7 +6,8 @@ import Lenticulum.ScheduledPropagation
 
 `vault/Gaussian Graphs/Loopy Message Passing.md`, "When the means converge". `ScheduledPropagation` starts from messages
 that have at least the factor's own share of the precision. Here every variable has a proper prior `p`, and the start is
-**any** set of messages whose physical precisions `m.1 + q` are nonnegative: `m.1 = -q` is the uninformative start.
+**any** set of messages whose physical precisions `m.1 + q` are nonnegative: `m.1 = -q` is physical precision
+zero, with any linear term. The constant message is the pair `(-q, -r)`, for the linear terms `r` of the factors.
 
 * `step_quad`: for quadratic factors the infimum `MinSum.step` is the elimination `ScheduledPropagation.message`, so the
   theorem on precisions in `MinSum` is one about these messages.
@@ -439,8 +440,9 @@ theorem run_eq_zero {f : F} {v : V} (h0 : ∀ w ≠ v, A f v w = 0) (U : ℕ →
 
 /-- **With proper priors the start does not matter.** Under the dominance condition the means converge to the exact
 ones from all messages with nonnegative physical precisions, flat ones among them, whatever their linear terms, and
-in every order with bounded gaps. All beliefs are proper all the time. `n₀` is the step at which the messages are
-inside the range; as `K` is not specified, the statement does not bound the error there. -/
+in every order with bounded gaps. All beliefs are proper all the time. As `n₀`, `c` and `K` are only said to
+exist, this is a geometric estimate and does not say when the messages enter the range: for that see `exists_sweep` with `flooding_le_run`, and
+`VectorPropagation.run_margin`. -/
 theorem means_converge_of_priors (hG : HasPriors Λ p q A) (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h)
     (hm : Physical q m) {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     (∀ n v, 0 < Λ v + ∑ f, (run Λ h A U m n).1 f v) ∧ ∃ (n₀ : ℕ) (c K : ℝ), 0 ≤ c ∧ c < 1 ∧ ∀ n v,

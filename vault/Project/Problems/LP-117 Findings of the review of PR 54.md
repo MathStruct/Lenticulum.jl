@@ -3,7 +3,7 @@
 > **Status: closed (2026-12-23).** Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 > wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
 > checked again and was right; all are fixed. A recheck of the fixes found two sentences to correct (12, 13) and nothing in the Lean statements. All are answered, except the follow-ups listed at the end.
-> A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed.
+> A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`); AutoBayes,
@@ -33,6 +33,9 @@
 | 18 | **V29:** `IsMean` and `Dominant` cover nonsymmetric systems, where the solution is not a Gaussian mean | right, by the example | said in Lean and in the note |
 | 19 | **V29:** "no weight makes the means bounded" holds for some starts, not all | right: with zero linear terms they stay zero | "for all starts" |
 | 20 | **V29:** the exact posterior is stationary "only" with the prior added | right: a uniform prior adds a constant | [[RQ-003 When Local Gradients Are Exact]] |
+| 21 | (recheck at `51bb2ba41`) **V29:** the general fixed-point theorem gives a stationary point of the joint, but was titled "exact means" | right: in the example on two variables with one factor the expectations are $-0.146$ and $-0.238$ (integrated again) | titles and texts of `MinSumFixed.lean` and `exact_of_fixed`; the note |
+| 22 | (recheck) **V31:** the note's test and error bound need $j \ge 1$; $S$ uses the exact solution | right, by the example of one unary factor | said in the note and in Lean |
+| 23 | (recheck) **V28, V30, V31:** the scalar header still called precision zero the uninformative start; the convergence statements do not return the entry into the range | right | reworded; `run_margin` is the entry for the actual run |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

@@ -174,7 +174,7 @@ Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence An
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
 (`lean/Lenticulum/MinSum.lean`) for messages defined by the minimum and for the homogeneous quadratic parts of the factors; linear terms do not change the
 precisions (`step_quad` in `lean/Lenticulum/VectorStart.lean`, for factors with positive semidefinite precisions and proper priors). Part 3 is proved as stated. Part 2 is proved for a fixed point of the
-precisions and linear terms (`isMean_of_fixed` in `lean/Lenticulum/GaussianFixed.lean`), and for messages as functions that a sweep reproduces up to a constant for each message (`lean/Lenticulum/MinSumFixed.lean`), if they are
+precisions and linear terms (`isMean_of_fixed` in `lean/Lenticulum/GaussianFixed.lean`). For costs that need not be quadratic the general statement is that the stationary points of the beliefs give one of the joint, which says nothing about expectations; it is proved for messages as functions that a sweep reproduces up to a constant for each message (`lean/Lenticulum/MinSumFixed.lean`), if they are
 differentiable and every minimum is attained; it is attained in finite dimension for factors bounded below and cavities that tend to infinity. The constants matter: with the prior costs $t^2 - 2t$ on $x$ and $y$ and two equal factors $(x-y)^2$, each
 message at the fixed point is $a t^2 - 2at$ with $a = \tfrac{\sqrt5 - 1}2$, but every message comes out lower than the one it was computed from by $1$, so no choice of constants makes the functions equal. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
@@ -238,14 +238,16 @@ $$
 The reason: a new message is an infimum of functions that are affine in the old ones, so a sweep is concave in the messages, and the gap between the two runs shrinks by $1 - \theta$ in every $k$ sweeps. Every $k \ge 1$ may be tried. For $k = 1$ there is always a
 $\theta \ge 1 - r$. On 30 random graphs with two-dimensional variables and weak priors 1 to 3 sweeps were needed; the first bound asked for 65 to 21069, the second for 2 to 114 with $k = 2$ and for at most 12 with the best $k \le 8$ (computed).
 
-The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j$ sweeps. Then **every** start with nonnegative precisions and every order is inside after round $j$.
+The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j \ge 1$ sweeps. Then **every** start with nonnegative precisions and every order is inside from round $j$ on (`run_margin`).
+At least one round is needed also if all $\rho_f$ are zero: a message without a coupling can hold any linear term until it is renewed, and the test does not see it.
 
 **What the entry gives.** "A linear rate from step $n_0$ on", with some constant, says no more than a linear rate from the start, since a larger constant covers the first steps. The content is a bound with its constants. Let
-$\nu_{fv} > 0$ be a lower bound of $a d + \rho_f$ after $j$ sweeps from flat messages, where $\rho_f(v) > 0$, and let the errors of the linear terms after round $j$ of the actual run be at most $S \nu_{fv}$. Then $k$ steps later
+$\nu_{fv} > 0$ be a lower bound of $a d + \rho_f$ after $j \ge 1$ sweeps from flat messages, where $\rho_f(v) > 0$, and let the errors of the linear terms after round $j$ of the actual run be at most $S \nu_{fv}$. Then $k$ steps later
 $$
 \lvert \text{mean}_v - x_v \rvert \;\le\; S\, c^{\lfloor k/N \rfloor}\, d_v, \qquad c = 1 - \min_w \frac{\Lambda_w d_w - \sum_f \rho_f(w)}{\Lambda_w d_w + \lvert F \rvert \max \rho} .
 $$
-The rate $c$ does not depend on the start, the order or $j$. $S$ does depend on the start, and no bound of it before the run is given. On 30 random scalar graphs with weak priors the error stayed below $0.5$ of this bound (computed).
+The rate $c$ does not depend on the start, the order or $j$. $S$ does depend on the start, and no bound of it is given. The errors in $S$ are those at the exact means, $\varepsilon = b - a x_v + \sum_{w \ne v} (A_f)_{vw} x_w$ for a message with the linear term $b$ beyond the factor's own, so $S$ needs $x$ or a bound of it
+from elsewhere. The test of the precisions alone gives no tolerance for stopping. On 30 random scalar graphs with weak priors the error stayed below $0.5$ of this bound (computed).
 
 No bound can do without the priors. For the two factors of the first remark below with prior precisions $p$ added, $j$ is 3, 6, 10, 13 for $p = 10^{-1}, \dots, 10^{-4}$ and 20 for $10^{-6}$ (computed, with $d = (1.6, 1)$), so it grows like
 $\log(1/p)$.
