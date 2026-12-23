@@ -124,8 +124,8 @@ What it does not say:
 - **The variances are not exact** on a graph with loops, although they converge ([[Bethe Free Energy]]).
 - **The rate can be poor.** It tends to $1$ as the priors get weak: the divider with equal resistors and priors of
   variance $10^4$ has radius $0.99984$ ([[Composing Optimisers]] §4.1).
-- **For vector variables, and for factors on three or more variables, the means can diverge**: see the next section. Not
-  covered are variables without a prior of their own, and two separate factors on the same pair (merge them into one first).
+- **For vector variables, and for factors on three or more variables, the means can diverge**: see the next section.
+  Variables without a prior of their own, and several factors on one pair, are in "When the means converge".
 
 ## Vector variables and wide factors
 
@@ -163,13 +163,53 @@ Three remarks:
 - **Two-variable factors do not help when the variables are vectors**: a factor on three scalars can be rewritten as one vector variable with three
   links. In a scratch run of such a graph the means diverged too, by a factor $1.33$ for each two round trips.
 - **Damping repairs the example.** Its round trip has the eigenvalues $-\tfrac43, -\tfrac13, \tfrac12 \pm 0.44i$ at the fixed
-  point, all with real part below $1$, so some damping works ("Damping" below); $0.2$ is enough.
+  point, all with real part below $1$, so some damping works ("Damping" below); $0.2$ is enough. That is not so
+  for every graph: see the end of the next section.
 - **Converged precisions say nothing about the means.** A stopping rule must look at both.
 
 Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
 (`lean/Lenticulum/MinSum.lean`), as are the other two parts, for messages defined by the minimum. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
+
+## When the means converge
+
+For scalar variables there is a condition that covers wide factors, several factors on one pair, variables without a
+prior, and every order of the messages. Let $\Lambda$ be the diagonal of the precision matrix of the joint, and let $A_f$ hold
+the couplings of the factor $f$, off the diagonal.
+
+> [!theorem] Factorwise walk-summable graphs converge
+> Let the matrix with the diagonal $\Lambda$ and the entries $-\sum_f \lvert A_f \rvert$ off it be positive definite. Start from messages
+> with a precision of at least the factor's own share of $\Lambda$, and renew each message once at least in every $N$ steps, in any order.
+> Then the means of the beliefs converge at a linear rate to the **exact** means, whatever the loops and the width of the factors.
+
+^thm-factorwise
+
+The difference to walk-summability of the joint is that the factors are taken one by one: couplings of two factors that cancel
+in the joint do not cancel here. With proper priors it is enough that every factor stays a nonnegative quadratic
+when all its couplings are made negative. A nonnegative factor on **two** variables always does, which is why pairwise graphs always
+converge, also with several factors on one pair. A factor on three need not: $(x + y + z - 1)^2$ does not, and this is
+the counterexample above.
+
+> [!proof]
+> Positive definiteness gives weights $d > 0$ with $\sum_f \rho_f(w) < \Lambda_w d_w$, for the load $\rho_f(w) = \sum_{u \ne w} \lvert (A_f)_{wu} \rvert d_u$. Let $a$ be the
+> precision of a message to $v$ without the factor's own share, and $\varepsilon$ the error of its linear term at the exact mean. A new
+> message has $\lvert a \rvert d_v \le \rho_f(v)$, so all cavities stay dominant. If every incoming message has $\lvert \varepsilon \rvert \le T (a d + \rho_f)$, the
+> maximum principle for the factor's equations gives the new one $\lvert \varepsilon \rvert \le cT(a d + \rho_f)$ with one $c < 1$. The bound compares
+> a message with its own precision only, so messages that wait keep theirs, and after $N$ steps all have gained the factor $c$. The
+> error of a mean is at most $T d_v$.
+
+Three remarks:
+
+- **From uninformative messages**, with proper priors and flooding, the precisions converge to the same fixed point by the theorem of the
+  previous section, so the run enters the range of this theorem after finitely many sweeps. This step is argued here and not in the Lean proof.
+- **The condition is sufficient, not necessary.** A single factor $(x + y + z - 1)^2$ with weak priors violates
+  it, but its graph is a tree, so the messages are exact after finitely many sweeps.
+- **Outside it, damping can fail altogether.** On four variables with the priors $0.11, 0.05, 0.28, 0.06$ and six factors with the precision $a a^\top$,
+  the round trip has the eigenvalue $1.18 + 0.28i$. Its real part is above $1$, so no uniform or one-sided damping
+  makes the fixed point attracting ("Damping" below). A scratch run diverged with damping $0$, $0.5$, $0.9$ and $0.99$. The rows $a$, zero where the
+  factor does not reach: $(-2.9, -3.8, -0.8, 2.1)$, $(0, 0, 1.9, 0)$, $(6, 3.4, -0.6, 2.4)$, $(0, 0, 2.9, 0.1)$, $(0.7, -0.5, -6.8, 0)$,
+  $(2.9, -4.8, 3.3, 4.4)$. Then use an exact method: a junction tree or a direct solve.
 
 ## The remedies, and what each actually does
 
@@ -223,7 +263,7 @@ The statements of this section and the previous two are proved in Lean, except t
 (`lean/Lenticulum/BeliefPropagation.lean`, `lean/Lenticulum/GaussianPropagation.lean`, [[Formal Verification in Lean]]). Except for the global results on
 weak couplings and Gaussian graphs, they concern a fixed point that is
 given: that one exists, how large the region of convergence is, and what happens
-at a radius of exactly $1$ are not covered, and neither are residual schedules or sequential ones in another order.
+at a radius of exactly $1$ are not covered, and neither are residual schedules or sequential ones in another order. For Gaussian graphs, "When the means converge" covers every order.
 
 Implemented only where a convex combination of beliefs is defined — for `DiracBelief` with
 numeric payloads, interpolation of the values. Elsewhere it is a no-op, and `can_damp` reports
@@ -301,7 +341,8 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 | tree | `tree_schedule`; one sweep; exact; done |
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
 | scalar Gaussian variables with proper priors, factors on at most two | flooding converges, to exact means; the variances are approximate |
-| vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact |
+| vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact; if no damping helps, solve exactly |
+| scalar Gaussian variables, factorwise walk-summable | every order of the messages converges, to exact means |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
 | diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |
