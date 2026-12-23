@@ -106,13 +106,14 @@ evaluated at the pushforward prior — it just lands in a summand instead of bei
 
 The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
 
-*Proof.* Expand, using linearity of $\mathbb{E}$ and that the tuple's components are
-independent:
-$$
-\mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
-= \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
-$$
-which is the claim. $\square$
+> [!proof]
+> Expand, using linearity of $\mathbb{E}$ and that the tuple's components are
+> independent:
+> $$
+> \mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
+> = \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
+> $$
+> which is the claim. $\square$
 
 Compare [Theorem 23](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#composition-energies-add-entropies-chain-definition-22): same recursion, with $+$ replaced
 by a pair. It is not a weaker theorem — it is the *same* theorem before the projection.
@@ -143,10 +144,11 @@ feature bolted on for logging; it is what the composite loss *is*, before you co
 
 ^prop-scalarisation
 
-*Proof.* $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
-by definition of $\sigma_{dc}$ and the theorem above, while Theorem 23 gives
-$F^{dc} = \mathbb{E}[\sigma_c(\mathbf{F}^c)] + \sigma_d(\mathbf{F}^d)$. Subtract; the
-$\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality. $\square$
+> [!proof]
+> $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
+> by definition of $\sigma_{dc}$ and the theorem above, while Theorem 23 gives
+> $F^{dc} = \mathbb{E}[\sigma_c(\mathbf{F}^c)] + \sigma_d(\mathbf{F}^d)$. Subtract; the
+> $\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality. $\square$
 
 **The only place the two chain rules can disagree is $\sigma(\mathbb{E}[\cdot])$ versus
 $\mathbb{E}[\sigma(\cdot)]$** — i.e. the expectation over the *downstream* inversion. Nowhere

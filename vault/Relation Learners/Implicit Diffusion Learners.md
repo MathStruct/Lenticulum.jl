@@ -83,15 +83,17 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 
 ^thm-stop-gradient
 
-*Proof.* Tweedie's formula for the Gaussian perturbation kernel gives
-$\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$.
-For a fixed $\varepsilon$, the chain rule gives
-$\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$.
-Hence $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$.
-Averaging over nodes or integrating over $(t, \varepsilon)$ commutes with $\nabla_z$, and the
-$-\lambda_t\varepsilon$ term does not depend on $z$. $\square$ (At fixed nodes the theorem is proved in Lean, Tweedie's
-formula included, for any data law and a continuous optimal predictor; the integral over $(t, \varepsilon)$
-is not: [[Formal Verification in Lean]].)
+> [!proof]
+> Tweedie's formula for the Gaussian perturbation kernel gives
+> $\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$.
+> For a fixed $\varepsilon$, the chain rule gives
+> $\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$.
+> Hence $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$.
+> Averaging over nodes or integrating over $(t, \varepsilon)$ commutes with $\nabla_z$, and the
+> $-\lambda_t\varepsilon$ term does not depend on $z$. $\square$
+
+At fixed nodes the theorem is proved in Lean, Tweedie's formula included, for any data law and a
+continuous optimal predictor; the integral over $(t, \varepsilon)$ is not: [[Formal Verification in Lean]].
 
 Consequences:
 
