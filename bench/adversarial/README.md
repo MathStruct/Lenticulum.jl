@@ -102,9 +102,9 @@ comparison is a diagnostic on these examples, not a proof of smoothness.
 
 ## Formula checks
 
-`formulas.jl` runs with `runtests.jl`. It compares formulas of four vault notes
+`formulas.jl` runs with `runtests.jl`. It compares formulas of five vault notes
 with finite differences or dense solves on random instances: diffusion clocks,
-square-root factors, soft-switch curvature and conditional total variation. It
+square-root factors, soft-switch curvature, scalarised losses and conditional total variation. It
 tests the notes, not the library.
 
 ## Adding a learner

@@ -134,7 +134,7 @@ Pairing a fast generator $q_\varphi(x_F \mid x_C)$ with an explicit energy $E_\t
 Writing $f(x, k) = w_k(x)\,\mathcal N(Ax - b_k; 0, Q)$ conflates three distinct objects ([[LP-115 Findings of the review of PR 46]]):
 - A **directed normalised gate** $g_k(x_{\mathrm{in}})$ with invertible $A_{\mathrm{out}}$ is a mixture of linear experts: its forward density is **tractable** (not sense (1)), while reverse messages lose closed form.
 - An **undirected unnormalised gate** $w_k(x)$ over all channels is an EBM with no direct sampler, infinite standalone normaliser whenever $\ker(A) \neq \{0\}$, and LP-022 collapse mode (3) if learned without normalisation.
-- An **unnormalised log-linear tilt** $w_k(x) = \exp(a_k^\top x)$ stays in the conditional-Gaussian family ([[Switching Constraint Factors]] Lemma 2), and for $a_k = A^\top Q^{-1}\delta_k \in \operatorname{row}(A)$ satisfies the exact identity **[proved]**
+- An **unnormalised log-linear tilt** $w_k(x) = \exp(a_k^\top x)$ stays in the conditional-Gaussian family ([[Switching Constraint Factors#^lem-closure]]), and for $a_k = A^\top Q^{-1}\delta_k \in \operatorname{row}(A)$ satisfies the exact identity **[proved]**
 
 $$
 e^{\delta_k^\top Q^{-1} A x}\,\mathcal N(Ax - b_k;\ 0, Q) = e^{\delta_k^\top Q^{-1} b_k + \tfrac12 \delta_k^\top Q^{-1}\delta_k}\,\mathcal N(Ax - b_k - \delta_k;\ 0, Q),

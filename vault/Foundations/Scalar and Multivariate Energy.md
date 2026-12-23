@@ -36,24 +36,27 @@ on a vector residual. Both need the vector.
 
 ## 2. Energy spaces
 
-> **Definition (energy space).** An *energy space* is a pair $(E, K)$ of a real topological
+> [!definition] energy space
+> An *energy space* is a pair $(E, K)$ of a real topological
 > vector space $E$ in which barycentres of the relevant measures exist, together with a
 > closed convex cone $K \subseteq E$ with $K \cap -K = \{0\}$. $K$ induces the partial order
 > $e \le e' :\Leftrightarrow e' - e \in K$. Energies take values in $K$.
 >
 > The **direct sum** is $(E_1 \oplus E_2,\; K_1 \oplus K_2)$, with unit $(0, \{0\})$.
 
-$([0,\infty] \subseteq \mathbb{R})$ is the terminal-ish example. $\mathbb{R}^k$ with
-$K = \mathbb{R}^k$ (no order) or $K = \mathbb{R}^k_{\ge 0}$ (componentwise) are the ones we
-use. The cone exists so that "energy is non-negative" still means something and so that
-monotonicity of scalarisations is expressible. A residual does not fit it: it is signed, and
-$K = \mathbb{R}^k$ violates $K \cap -K = \{0\}$. §8 says what changes for such an energy.
+The paper's case is $(\mathbb{R}, [0,\infty))$, and $(\mathbb{R}^k, \mathbb{R}^k_{\ge 0})$ is the
+componentwise one. AutoBayes also allows the value $+\infty$. That is not a point of $E$, so here
+energies are finite where the averages below are taken. The cone exists so that "energy is
+non-negative" still means something and so that monotonicity of scalarisations is expressible. A
+residual in $\mathbb{R}^k$ does not fit the definition: it is signed, and taking $K = \mathbb{R}^k$
+(no order) violates $K \cap -K = \{0\}$. §8 says what changes for such an energy.
 
-> **Definition (scalarisation).** A *scalarisation* of $(E,K)$ is a map
+> [!definition] scalarisation
+> A *scalarisation* of $(E,K)$ is a map
 > $\sigma : E \to \mathbb{R}$ with $\sigma(0) = 0$, $\sigma(K) \subseteq [0,\infty]$, and
 > $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone).
-> Convexity is a separate hypothesis in §5. For example $\sqrt{x}$ is monotone and
-> concave on the nonnegative half-line.
+> Convexity is a separate hypothesis in §5. A linear scalarisation is convex, but a nonlinear
+> one need not be: $\sqrt{x}$ is monotone and concave on the nonnegative half-line.
 
 Two scalarisations do all the work:
 
@@ -62,9 +65,14 @@ Two scalarisations do all the work:
 | $\sigma_\lambda(e) = \langle \lambda, e\rangle$, $\lambda \in K^*$ | any | precision / temperature weighting; $\beta$-VAE; the $\rho$'s of [[ImplicitREDDiff]] |
 | $\sigma_{\|\cdot\|}(e) = \tfrac12\|e\|_M^2$ | $\mathbb{R}^k$ | least squares on a residual; $M$ a precision matrix |
 
+The second is a scalarisation in the wider sense of §8, for signed residuals. It is convex and
+vanishes at zero, but it is not monotone on $\mathbb{R}^k$ for the componentwise order: $-1 \le 0$
+while $\tfrac12 > 0$. On $\mathbb{R}^k_{\ge 0}$ it is monotone when $M$ has no negative entries.
+
 ## 3. The multivariate statistical game
 
-> **Definition (multivariate statistical game).** A *multivariate statistical game*
+> [!definition] multivariate statistical game
+> A *multivariate statistical game*
 > $c : X \multimap Y$ over an energy space $(E_c, K_c)$ consists of
 >
 > - a [[Inversions and Bayesian Lenses]] $(c, c')$,
@@ -85,7 +93,8 @@ Recovering the paper: take $E_c = \mathbb{R}$, $K_c = [0,\infty)$, $\sigma_c = \
 
 ## 4. The adapted chain rule
 
-> **Definition (composition).** For $c : X \multimap Y$ over $E_c$ and $d : Y \multimap Z$
+> [!definition] composition
+> For $c : X \multimap Y$ over $E_c$ and $d : Y \multimap Z$
 > over $E_d$, the composite $d \diamond c$ is over $E_{dc} := E_c \oplus E_d$, with
 >
 > $$\mathbf{l}^{dc}(x,a,y,b,z) \;=\; \bigl(\;\mathbf{l}^c(x,a,y),\;\; \mathbf{l}^d(y,b,z)\;\bigr)$$
@@ -96,18 +105,23 @@ Recovering the paper: take $E_c = \mathbb{R}$, $K_c = [0,\infty)$, $\sigma_c = \
 entropy law is unchanged in shape — still averaged under the downstream inversion, still
 evaluated at the pushforward prior — it just lands in a summand instead of being added in.
 
-> **Theorem (multivariate chain rule).**
+> [!theorem] multivariate chain rule
 > $$\mathbf{F}^{dc}(\pi, z) \;=\; \Bigl(\;\mathop{\mathbb{E}}_{(y,b)\sim d'_{c_*\pi}(z)}\bigl[\mathbf{F}^c(\pi,y)\bigr],\;\; \mathbf{F}^d(c_*\pi, z)\;\Bigr) \;\in\; E_c \oplus E_d$$
 
-The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
+^thm-multivariate-chain-rule
 
-*Proof.* Condition the upstream draw $(x,a)$ on the downstream draw $(y,b)$.
-Componentwise linearity and the tower property give
-$$
-\mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
-= \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)\mid(y,b)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
-$$
-which is the claim. $\square$
+Three integrals are assumed to exist: that of $\mathbf{l}^c$ under the composite inversion, and those
+of $\mathbf{l}^d$ and $\mathbf{H}^c$ under $d'_{c_*\pi}(z)$. The downstream entropy is a single value (proved in Lean, `Game.loss_comp`: [[Formal Verification in Lean]]).
+
+> [!proof]
+> Condition the upstream draw $(x,a)$ on the downstream draw $(y,b)$. They are in general
+> dependent: $(x,a) \sim c'_\pi(y)$ depends on $y$, and on $b$ only through $y$. Componentwise linearity and the
+> tower property give
+> $$
+> \mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
+> = \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)\mid(y,b)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
+> $$
+> which is the claim. $\square$
 
 Compare [Theorem 23](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#composition-energies-add-entropies-chain-definition-22): same recursion, with $+$ replaced
 by a pair. It is not a weaker theorem — it is the *same* theorem before the projection.
@@ -124,7 +138,10 @@ feature bolted on for logging; it is what the composite loss *is*, before you co
 
 ## 5. When scalarisation commutes with composition
 
-> **Proposition.** Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above.
+> [!proposition] scalarisation and composition
+> Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above, and let $F^{dc}$ be the scalar loss
+> that the recursion of Theorem 23 gives for the scalar losses $F^c$ and $F^d$. Assume that
+> $\mathbf{F}^c$ and $\sigma_c(\mathbf{F}^c)$ are integrable under $d'_{c_*\pi}(z)$.
 >
 > 1. If $\sigma_c$ is **linear**, then $\sigma_{dc} \circ \mathbf{F}^{dc} = F^{dc}$: the
 >    scalar chain rule of Theorem 23 holds exactly for this composite. For the further
@@ -134,11 +151,31 @@ feature bolted on for logging; it is what the composite loss *is*, before you co
 >    F^{dc}(\pi,z) \;-\; \sigma_{dc}\bigl(\mathbf{F}^{dc}(\pi,z)\bigr) \;=\;
 >    \underbrace{\mathop{\mathbb{E}}_{(y,b)}\bigl[\sigma_c(\mathbf{F}^c)\bigr] - \sigma_c\Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathbf{F}^c\bigr]\Bigr)}_{\text{Jensen gap}} \;\ge\; 0
 >    $$
+> 3. If $\sigma_c$ is **concave** on a convex set containing the values of $\mathbf{F}^c$ and their mean,
+>    the inequality of 2 is reversed.
 
-*Proof.* $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
-by definition of $\sigma_{dc}$ and the theorem above, while Theorem 23 gives
-$F^{dc} = \mathbb{E}[\sigma_c(\mathbf{F}^c)] + \sigma_d(\mathbf{F}^d)$. Subtract; the
-$\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality. $\square$
+^prop-scalarisation
+
+> [!proof]
+> $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
+> by definition of $\sigma_{dc}$ and [[#^thm-multivariate-chain-rule]], while the scalar recursion gives
+> $F^{dc} = \mathbb{E}[\sigma_c(\mathbf{F}^c)] + \sigma_d(\mathbf{F}^d)$. Subtract; the
+> $\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality,
+> applied to $-\sigma_c$ in the concave case. $\square$
+
+Parts 1 and 2 are proved in Lean, under the assumptions of the chain rule and these, for $\sigma_c$
+continuous and, in part 2, convex on all of $E_c$ (`scalarLoss_comp_of_linear`, `scalarLoss_comp_le_of_convex`: [[Formal Verification in Lean]]).
+A scalarisation that is neither convex nor concave can give either sign.
+
+Linearity is sufficient for equality, not necessary. Equality also holds when $\mathbf{F}^c$ is
+almost surely constant under the downstream inversion, for example when that inversion is a point
+mass. For a strictly convex $\sigma_c$ this is the only case. Equality for *every* downstream
+law forces $\sigma_c$ to be affine, hence linear since $\sigma_c(0)=0$ ([[RQ-015 Scalarisation Under Composition]]).
+
+**What this does not say.** Part 1 is an equality of losses for one composite. An earlier version
+called scalarisation a *strict morphism of games*, and *lax* in the convex case. That needs more:
+comparison maps with their direction, unit and regrouping laws, which are not proved
+([[RQ-015 Scalarisation Under Composition]]). Below, "laxness" means the size of the gap.
 
 **The only place the two chain rules can disagree is $\sigma(\mathbb{E}[\cdot])$ versus
 $\mathbb{E}[\sigma(\cdot)]$** — i.e. the expectation over the *downstream* inversion. Nowhere
@@ -151,13 +188,17 @@ variance:
 
 $$F^{dc} \;=\; \sigma_{dc}\bigl(\mathbf{F}^{dc}\bigr) \;+\; \tfrac12 \operatorname{tr}\operatorname{Cov}_{(y,b)\sim d'_{c_*\pi}(z)}\bigl(\mathbf{F}^c(\pi,y)\bigr)$$
 
+This needs a finite second moment of $\mathbf{F}^c$ (`jensenGap_sq_norm` in Lean). For $\sigma_c = \tfrac12\|\cdot\|_M^2$ with $M \succeq 0$ it is
+$\tfrac12\operatorname{tr}\bigl(M\operatorname{Cov}(\mathbf{F}^c)\bigr)$. A singular $M$ ignores the
+variance in its kernel.
+
 So the multivariate composite is the **squared mean residual** and the scalar composite is
 the **mean squared residual**; the difference is the posterior variance of the upstream
 factor's loss. This is a genuine bias/variance decomposition of the composite objective,
 and the variance term is a first-class diagnostic: *how much does the downstream posterior
 disagree with itself about what the upstream factor should be doing?*
 
-> [!note] This mirrors Remark 26 exactly
+> [!note] Compare Remark 26
 > AutoBayes measures the laxness of the *tensor* by mutual information. We measure the
 > laxness of *scalarisation* by a variance. Both are "the amount of structure destroyed by
 > a projection, quantified". Report them; do not hide them.
@@ -275,7 +316,10 @@ $$
 \mathrm{fit} \;=\; \mathop{\mathbb{E}}_{b_c}\bigl[\rho(r)\bigr] \;=\; \rho(\bar r) + \tfrac12\operatorname{tr}\bigl(Q^{-1}\operatorname{Cov}(r)\bigr),
 $$
 
-so $F_c = \mathbb{E}_{b_c}[\rho(r)] + \tfrac12\log\det(2\pi Q) - H(b_c)$: the free energy is
+so $F_c = \mathbb{E}_{b_c}[\rho(r)] + \tfrac12\log\det(2\pi Q) - H(b_c)$. For the affine factors this is exact.
+`NonlinearFactor` evaluates it for its local linear model, with the noise enlarged by the
+linearisation's residual covariance, so away from a point its fit approximates
+$\mathbb{E}[\rho(r)]$ ([[nonlinear]]). The free energy is
 built from the *scalarised* pointwise energy, not from the vector. The vector stays available
 for what needs it (§6: Jacobians, Gauss–Newton, the implicit function theorem). Tested: at a
 point, `scalar_energy` equals the fit summand for all four of Lenticulum's residual and
@@ -287,7 +331,7 @@ factor written against the paper needs neither.
 **A cone, or a minimum at zero.** A residual has no cone. What replaces monotonicity is a
 gauge: $\sigma \ge 0$ with $\sigma(e) = 0$ exactly at $e = 0$, so minimising the energy means
 bringing it to 0, coordinate signs irrelevant. Proposition §5 needs only that $\sigma$ is linear
-or convex, not the cone, so strictness and the Jensen gap carry over; non-negativity holds for
+or convex, not the cone, so the equality and the Jensen gap carry over; non-negativity holds for
 $\sigma \circ \mathbf{l}$, not for $\mathbf{l}$.
 
 **Which scalarisation, and its parameters.** A scalarisation is chosen like the $p$ of a norm:

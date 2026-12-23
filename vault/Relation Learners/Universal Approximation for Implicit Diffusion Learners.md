@@ -79,7 +79,8 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 
 ## 2. Answers persist
 
-> **Lemma 1 (persistence of answers).** Let $r$ be regular on $(Q, Y)$. There are a compact
+> [!lemma] persistence of answers
+> Let $r$ be regular on $(Q, Y)$. There are a compact
 > neighbourhood $W \subset N$ of $Q\times Y$ relative to $Q\times\mathbb R^m$ (the data stay in $Q$) and constants $\mu > 0$, $\delta_0 > 0$ such that for every
 > $\tilde r \in C^1(N)$ with
 > $$
@@ -89,46 +90,49 @@ nondegenerate (a Morse condition on the fibres). It excludes branch points (§5)
 > bijection that moves no zero by more than $2\delta/\mu$ and preserves stability. Moreover
 > $\tilde r$ is regular on $(Q, Y)$ with constant $\mu/2$.
 
+^lem-persistence
+
 Here $\mu = \min$ over the zeros of $r$ in $Q\times Y$ of $\min\{\sigma_{\min}(J), \lvert\lambda_{\min}(\operatorname{sym}J)\rvert\}$ ($\mu = 1$ if $r$ has no zero in $Q\times Y$), and $\lVert\cdot\rVert$ denotes the operator 2-norm.
 
-*Proof.* Let $Z = \{(p, y) \in Q\times Y : r(p, y) = 0\}$.
-
-*If $Z$ is empty*, $c = \min_{Q\times Y}\lvert r\rvert > 0$ ($Q\times Y$ is compact and $r$ has no zero on it).
-Take $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\}$ with $r_0 > 0$ so small that $W \subset N$, and
-$\delta_0 < \min\{c, \mu/4\}$. Then $\lvert\tilde r\rvert \ge c - \delta > 0$ on $Q\times Y$: neither residual has a zero
-there, the bijection is the empty one, and $\tilde r$ is regular ((R1) is vacuous, (R2) holds).
-
-*Otherwise* $Z$ is compact, and $\mu > 0$ because
-$\sigma_{\min}$ and $\lambda_{\min}\circ\operatorname{sym}$ are continuous and positive in absolute value on $Z$
-by (R1). By (R2), $d_0 = \min_{(p,y)\in Z}\operatorname{dist}(y, \mathbb R^m\setminus Y) > 0$. Choose $r_0 > 0$
-so small that $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\} \subset N$ and, by uniform
-continuity of $\partial_y r$ on $W$, $\lVert\partial_y r(p, y) - \partial_y r(p, y_0)\rVert \le \mu/4$ whenever
-$(p, y_0) \in Z$ and $\lvert y - y_0\rvert \le r_0$.
-
-*Step 1: one zero per ball.* Fix $(p, y_0) \in Z$, $J_0 = \partial_y r(p, y_0)$, $B = \bar B(y_0, r_0)$, and let
-$\delta \le \mu/4$. For $y, y' \in B$, $\tilde r(p, y) - \tilde r(p, y') = M(y - y')$ with
-$M = \int_0^1 \partial_y\tilde r(p, y' + s(y - y'))\,ds = J_0 + E$, $\lVert E\rVert \le \mu/4 + \delta \le \mu/2$. So
-$\sigma_{\min}(M) \ge \mu/2 > 0$ and $\tilde r(p, \cdot)$ has at most one zero in $B$. (With $\tilde r = r$:
-distinct zeros of $r(p, \cdot)$ are at least $r_0$ apart.)
-
-*Step 2: existence.* $\Phi(y) = y - J_0^{-1}\tilde r(p, y)$ has $\lVert\partial\Phi\rVert = \lVert J_0^{-1}(J_0 - \partial_y\tilde r)\rVert \le \mu^{-1}\cdot\mu/2 = 1/2$
-on $B$, and $\lvert\Phi(y_0) - y_0\rvert = \lvert J_0^{-1}(\tilde r - r)(p, y_0)\rvert \le \delta/\mu$. With $\rho = 2\delta/\mu \le r_0$,
-$\Phi$ maps $\bar B(y_0, \rho)$ into itself ($\rho/2 + \delta/\mu = \rho$) and contracts, so it has a fixed
-point $\tilde y$: $\tilde r(p, \tilde y) = 0$ and $\lvert\tilde y - y_0\rvert \le 2\delta/\mu$.
-
-*Step 3: stability is kept.* $\partial_y\tilde r(p, \tilde y) = J_0 + E'$ with $\lVert E'\rVert \le \mu/2$. By Weyl's
-inequality $\lvert\lambda_{\min}(\operatorname{sym}(J_0 + E')) - \lambda_{\min}(\operatorname{sym}J_0)\rvert \le \mu/2 < \lvert\lambda_{\min}(\operatorname{sym}J_0)\rvert$:
-the sign is the same, and both $\sigma_{\min}$ and $\lvert\lambda_{\min}\rvert$ are at least $\mu/2$.
-
-*Step 4: no other zeros.* The set $S = \{(p, y) \in Q\times Y : \lvert y - y_0\rvert \ge r_0 \text{ for all } (p, y_0) \in Z\}$
-is closed: its complement in $Q\times Y$ is open, because by the implicit function theorem
-($J_0$ invertible, $y_0$ interior to $Y$) each zero continues to nearby $p'$. So $S$ is compact,
-$r \ne 0$ on it, and $c = \min_S\lvert r\rvert > 0$. For $\delta < c$, every zero of $\tilde r(p, \cdot)$ in $Y$ lies
-within $r_0$ of a zero $y_0$ of $r(p, \cdot)$, and by Step 1 it is the $\tilde y$ of Step 2 for that $y_0$.
-
-Take $\delta_0 < \min\{\mu/4,\ c,\ \mu r_0/4,\ \mu d_0/2\}$. Then $\rho \le r_0/2$, so different $y_0$ (at least
-$r_0$ apart) get different $\tilde y$; $\rho < d_0$, so $\tilde y \in Y$; and by Step 4 every zero of
-$\tilde r(p, \cdot)$ in $Y$ is reached. $\square$
+> [!proof]
+> Let $Z = \{(p, y) \in Q\times Y : r(p, y) = 0\}$.
+>
+> *If $Z$ is empty*, $c = \min_{Q\times Y}\lvert r\rvert > 0$ ($Q\times Y$ is compact and $r$ has no zero on it).
+> Take $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\}$ with $r_0 > 0$ so small that $W \subset N$, and
+> $\delta_0 < \min\{c, \mu/4\}$. Then $\lvert\tilde r\rvert \ge c - \delta > 0$ on $Q\times Y$: neither residual has a zero
+> there, the bijection is the empty one, and $\tilde r$ is regular ((R1) is vacuous, (R2) holds).
+>
+> *Otherwise* $Z$ is compact, and $\mu > 0$ because
+> $\sigma_{\min}$ and $\lambda_{\min}\circ\operatorname{sym}$ are continuous and positive in absolute value on $Z$
+> by (R1). By (R2), $d_0 = \min_{(p,y)\in Z}\operatorname{dist}(y, \mathbb R^m\setminus Y) > 0$. Choose $r_0 > 0$
+> so small that $W = \{(p, y) : p \in Q,\ \operatorname{dist}(y, Y) \le r_0\} \subset N$ and, by uniform
+> continuity of $\partial_y r$ on $W$, $\lVert\partial_y r(p, y) - \partial_y r(p, y_0)\rVert \le \mu/4$ whenever
+> $(p, y_0) \in Z$ and $\lvert y - y_0\rvert \le r_0$.
+>
+> *Step 1: one zero per ball.* Fix $(p, y_0) \in Z$, $J_0 = \partial_y r(p, y_0)$, $B = \bar B(y_0, r_0)$, and let
+> $\delta \le \mu/4$. For $y, y' \in B$, $\tilde r(p, y) - \tilde r(p, y') = M(y - y')$ with
+> $M = \int_0^1 \partial_y\tilde r(p, y' + s(y - y'))\,ds = J_0 + E$, $\lVert E\rVert \le \mu/4 + \delta \le \mu/2$. So
+> $\sigma_{\min}(M) \ge \mu/2 > 0$ and $\tilde r(p, \cdot)$ has at most one zero in $B$. (With $\tilde r = r$:
+> distinct zeros of $r(p, \cdot)$ are at least $r_0$ apart.)
+>
+> *Step 2: existence.* $\Phi(y) = y - J_0^{-1}\tilde r(p, y)$ has $\lVert\partial\Phi\rVert = \lVert J_0^{-1}(J_0 - \partial_y\tilde r)\rVert \le \mu^{-1}\cdot\mu/2 = 1/2$
+> on $B$, and $\lvert\Phi(y_0) - y_0\rvert = \lvert J_0^{-1}(\tilde r - r)(p, y_0)\rvert \le \delta/\mu$. With $\rho = 2\delta/\mu \le r_0$,
+> $\Phi$ maps $\bar B(y_0, \rho)$ into itself ($\rho/2 + \delta/\mu = \rho$) and contracts, so it has a fixed
+> point $\tilde y$: $\tilde r(p, \tilde y) = 0$ and $\lvert\tilde y - y_0\rvert \le 2\delta/\mu$.
+>
+> *Step 3: stability is kept.* $\partial_y\tilde r(p, \tilde y) = J_0 + E'$ with $\lVert E'\rVert \le \mu/2$. By Weyl's
+> inequality $\lvert\lambda_{\min}(\operatorname{sym}(J_0 + E')) - \lambda_{\min}(\operatorname{sym}J_0)\rvert \le \mu/2 < \lvert\lambda_{\min}(\operatorname{sym}J_0)\rvert$:
+> the sign is the same, and both $\sigma_{\min}$ and $\lvert\lambda_{\min}\rvert$ are at least $\mu/2$.
+>
+> *Step 4: no other zeros.* The set $S = \{(p, y) \in Q\times Y : \lvert y - y_0\rvert \ge r_0 \text{ for all } (p, y_0) \in Z\}$
+> is closed: its complement in $Q\times Y$ is open, because by the implicit function theorem
+> ($J_0$ invertible, $y_0$ interior to $Y$) each zero continues to nearby $p'$. So $S$ is compact,
+> $r \ne 0$ on it, and $c = \min_S\lvert r\rvert > 0$. For $\delta < c$, every zero of $\tilde r(p, \cdot)$ in $Y$ lies
+> within $r_0$ of a zero $y_0$ of $r(p, \cdot)$, and by Step 1 it is the $\tilde y$ of Step 2 for that $y_0$.
+>
+> Take $\delta_0 < \min\{\mu/4,\ c,\ \mu r_0/4,\ \mu d_0/2\}$. Then $\rho \le r_0/2$, so different $y_0$ (at least
+> $r_0$ apart) get different $\tilde y$; $\rho < d_0$, so $\tilde y \in Y$; and by Step 4 every zero of
+> $\tilde r(p, \cdot)$ in $Y$ is reached. $\square$
 
 Proved in Lean, together with Lemma 2 and Proposition 3 below ([[Formal Verification in Lean]]). The proof there
 needs the two residuals to be close on $Q\times Y$ only: choosing $r_0 < d_0$ keeps every ball
@@ -144,42 +148,50 @@ The network enters $U_\theta$ only through the node sum. The question is whether
 energy is $U$ for some $E$. It is, on a compact set, even though the nodes of one level see the
 network at shifted points (antithetic pairs see it at $\alpha z \pm \sigma\varepsilon$).
 
-> **Lemma 2 (inverting a finite sum of shifts).** Let $s_1, \dots, s_q \in \mathbb R^n$ be distinct,
+> [!lemma] inverting a finite sum of shifts
+> Let $s_1, \dots, s_q \in \mathbb R^n$ be distinct,
 > $\gamma_1, \dots, \gamma_q \ne 0$, and $\hat G \in C^k(\mathbb R^n; \mathbb R^d)$ with compact support. There is
 > $H \in C^k(\mathbb R^n; \mathbb R^d)$ with
 > $$
 > \sum_{j=1}^q \gamma_j\,H(z + s_j) = \hat G(z) \qquad\text{for all } z .
 > $$
 
-*Proof.* If $\hat G = 0$, take $H = 0$; if $q = 1$, take $H(u) = \hat G(u - s_1)/\gamma_1$. Otherwise pick $v$ with the values $\langle s_j, v\rangle$ pairwise distinct (avoid finitely many
-hyperplanes) and number the shifts so that $\langle s_1, v\rangle$ is the largest. Let
-$d = \min_{j\ge2}\langle s_1 - s_j, v\rangle > 0$ and
-$m_0 = \min_{z\in\operatorname{supp}\hat G}\langle z, v\rangle + \langle s_1, v\rangle$. Define $H = 0$ on $\{\langle u, v\rangle < m_0\}$ and
+^lem-shifts
 
-$$
-H(u) = \frac1{\gamma_1}\Bigl(\hat G(u - s_1) - \sum_{j\ge2}\gamma_j H(u - s_1 + s_j)\Bigr)
-$$
-
-elsewhere. The points $u - s_1 + s_j$ lie at least $d$ lower in the direction $v$, so by induction
-over the slabs $\{\langle u, v\rangle < m_0 + Nd\}$, $H$ is well defined there and equals a finite
-linear combination of translates of $\hat G$. It is therefore $C^k$. On $\{\langle u, v\rangle < m_0\}$ the formula
-also gives $0$, since $\hat G(u - s_1) = 0$ there and the other terms lie lower still. So the formula
-holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
+> [!proof]
+> If $\hat G = 0$, take $H = 0$; if $q = 1$, take $H(u) = \hat G(u - s_1)/\gamma_1$. Otherwise pick $v$ with the values $\langle s_j, v\rangle$ pairwise distinct (avoid finitely many
+> hyperplanes) and number the shifts so that $\langle s_1, v\rangle$ is the largest. Let
+> $d = \min_{j\ge2}\langle s_1 - s_j, v\rangle > 0$ and
+> $m_0 = \min_{z\in\operatorname{supp}\hat G}\langle z, v\rangle + \langle s_1, v\rangle$. Define $H = 0$ on $\{\langle u, v\rangle < m_0\}$ and
+>
+> $$
+> H(u) = \frac1{\gamma_1}\Bigl(\hat G(u - s_1) - \sum_{j\ge2}\gamma_j H(u - s_1 + s_j)\Bigr)
+> $$
+>
+> elsewhere. The points $u - s_1 + s_j$ lie at least $d$ lower in the direction $v$, so by induction
+> over the slabs $\{\langle u, v\rangle < m_0 + Nd\}$, $H$ is well defined there and equals a finite
+> linear combination of translates of $\hat G$. It is therefore $C^k$. On $\{\langle u, v\rangle < m_0\}$ the formula
+> also gives $0$, since $\hat G(u - s_1) = 0$ there and the other terms lie lower still. So the formula
+> holds everywhere, and at $u = z + s_1$ it is the claimed identity. $\square$
 
 (The direction can be taken as $v = s_1$, the shift of largest norm: $\langle s_j, s_1\rangle < \lvert s_1\rvert^2$ for every
 other $s_j$. Only $\gamma_1 \ne 0$ is used. This is the proof in Lean.)
 
-> **Proposition 3 (exact realisation).** Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
+> [!proposition] exact realisation
+> Let $K \subset \mathbb R^n$ be compact and fix a level $t^\ast$ of
 > the nodes. For every $\Psi \in C^k(\mathbb R^n)$ there is $E^\ast \in C^k$ with $U_{E^\ast} = \Psi$ on $K$, and
 > $E^\ast(\cdot, t) = 0$ at every other node level. For every $G \in C^k(\mathbb R^n; \mathbb R^n)$ there is a noise
 > predictor $\varepsilon^\ast$ with $g_{\varepsilon^\ast} = G$ on $K$.
 
-*Proof (energy).* Let $I^\ast = \{k : t_k = t^\ast\}$ and $s_k = \sigma^\ast\varepsilon_k/\alpha^\ast$. Group equal shifts,
-adding their $c_k$ into $\gamma_j > 0$. Take a smooth cutoff $\chi$ with compact support that is $1$ on a neighbourhood $K'$ of $K$,
-and apply Lemma 2 to $\hat G = \chi\cdot(\Psi + \ell^\top z)$. Set $E^\ast(u, t^\ast) = H(u/\alpha^\ast)$, so that
-$E^\ast(\alpha^\ast z + \sigma^\ast\varepsilon_k, t^\ast) = H(z + s_k)$, and make $E^\ast(\cdot, t) = 0$ at the other levels with a smooth
-factor in $t$. Then $U_{E^\ast} = \hat G - \ell^\top z$ everywhere, which is $\Psi$ on $K'$, so derivatives agree on $K$ too. The field case is the same with $d = n$,
-weights $w_k\lambda_k$ and $\hat G = \chi\cdot(G + \sum_k w_k\lambda_k\varepsilon_k)$. $\square$
+^prop-realisation
+
+> [!proof] (energy)
+> Let $I^\ast = \{k : t_k = t^\ast\}$ and $s_k = \sigma^\ast\varepsilon_k/\alpha^\ast$. Group equal shifts,
+> adding their $c_k$ into $\gamma_j > 0$. Take a smooth cutoff $\chi$ with compact support that is $1$ on a neighbourhood $K'$ of $K$,
+> and apply Lemma 2 to $\hat G = \chi\cdot(\Psi + \ell^\top z)$. Set $E^\ast(u, t^\ast) = H(u/\alpha^\ast)$, so that
+> $E^\ast(\alpha^\ast z + \sigma^\ast\varepsilon_k, t^\ast) = H(z + s_k)$, and make $E^\ast(\cdot, t) = 0$ at the other levels with a smooth
+> factor in $t$. Then $U_{E^\ast} = \hat G - \ell^\top z$ everywhere, which is $\Psi$ on $K'$, so derivatives agree on $K$ too. The field case is the same with $d = n$,
+> weights $w_k\lambda_k$ and $\hat G = \chi\cdot(G + \sum_k w_k\lambda_k\varepsilon_k)$. $\square$
 
 With `noisefree_nodes` ($\varepsilon = 0$, one node, so $\ell = 0$) this is just $E^\ast(u, t^\ast) = \Psi(u/\alpha^\ast)/c$. With
 a single antithetic pair ($q = 2$, $s_{1,2} = \pm s$) it is an alternating sum,
@@ -208,7 +220,8 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 
 ## 4. The theorem
 
-> **Theorem 4 (universal approximation of answers).** Fix the nodes, $\lambda$, and the predictor's
+> [!theorem] universal approximation of answers
+> Fix the nodes, $\lambda$, and the predictor's
 > time features $\varphi(t)$, with $\varphi(t^\ast) \ne \varphi(t_k)$ for the node levels $t_k \ne t^\ast$ of some level $t^\ast$.
 > Let the network be $E_\theta(u, t) = N_\theta(u, \varphi(t))$ (resp. $\varepsilon_\theta(u, t) = N_\theta(u, \varphi(t))$) with
 > $N_\theta$ a one-hidden-layer network whose activation is $C^2$ (resp. $C^1$) and not a polynomial.
@@ -220,23 +233,26 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 > particular the learner's stable answers are within Hausdorff distance $\eta$ of the target's,
 > uniformly in $p$.
 
-*Proof.* Take $K$ compact containing every $z = (z_C, y)$ with $(p, y)$ in the neighbourhoods $W$ of
-Lemma 1, for all the queries, and take the smallest $\delta_0, \mu$ among them. Proposition 3 gives
-$E^\ast$ with $U_{E^\ast} = \Psi$ on $K$, and it can be written as $\tilde E(u, \varphi(t))$ with $\tilde E$ $C^2$ on
-$\mathbb R^{n+f}$ (a smooth factor in the feature vector that is $1$ at $\varphi(t^\ast)$ and $0$ at the other
-levels' features). By Pinkus' theorem, one-hidden-layer networks with a $C^m$ activation that is
-not a polynomial are dense in $C^m$ on compact sets (with all derivatives up to order $m$). So
-for every $\beta > 0$ some $N_\theta$ has $\lVert N_\theta - \tilde E\rVert_{C^2(S)} \le \beta$ (the norm of §1) on the compact set
-$S = \bigcup_k\{(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k)) : z \in K\}$. Write $D = N_\theta - \tilde E$. Then
-$U_\theta - \Psi = \sum_k c_k D(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k))$ on $K$, its gradient in $z$ is
-$\sum_k c_k\alpha_k\nabla_u D$ and its Hessian $\sum_k c_k\alpha_k^2\nabla_u^2 D$. The $u$-block of a gradient or Hessian
-has norm at most that of the whole, and $0 < \alpha_k \le 1$ (§1), so $\lVert U_\theta - \Psi\rVert_{C^2(K)} \le \beta\sum_k c_k$.
-The residuals differ by $\nabla_F U_\theta - \nabla_F\Psi$ (the precision term is the same), and its $y$-Jacobian is
-the $FF$ block of the Hessian, so each of the two terms in Lemma 1's hypothesis is at most $\beta\sum_k c_k$ and
-their sum at most $2\beta\sum_k c_k$. Choose $2\beta\sum_k c_k \le \min\{\delta_0, \mu\eta/2\}$ and apply Lemma 1. For
-fields, approximate each of the $n$ output coordinates within $\beta/\sqrt n$ in the scalar $C^1$ norm (one hidden
-layer, the union of the hidden units), so that the vector field is within $\beta$ in the $C^1$ norm of §1; use the weights $w_k\lambda_k > 0$ in place of $c_k$, and $2\beta\sum_k w_k\lambda_k \le \min\{\delta_0, \mu\eta/2\}$.
-$\square$
+^thm-answers
+
+> [!proof]
+> Take $K$ compact containing every $z = (z_C, y)$ with $(p, y)$ in the neighbourhoods $W$ of
+> Lemma 1, for all the queries, and take the smallest $\delta_0, \mu$ among them. Proposition 3 gives
+> $E^\ast$ with $U_{E^\ast} = \Psi$ on $K$, and it can be written as $\tilde E(u, \varphi(t))$ with $\tilde E$ $C^2$ on
+> $\mathbb R^{n+f}$ (a smooth factor in the feature vector that is $1$ at $\varphi(t^\ast)$ and $0$ at the other
+> levels' features). By Pinkus' theorem, one-hidden-layer networks with a $C^m$ activation that is
+> not a polynomial are dense in $C^m$ on compact sets (with all derivatives up to order $m$). So
+> for every $\beta > 0$ some $N_\theta$ has $\lVert N_\theta - \tilde E\rVert_{C^2(S)} \le \beta$ (the norm of §1) on the compact set
+> $S = \bigcup_k\{(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k)) : z \in K\}$. Write $D = N_\theta - \tilde E$. Then
+> $U_\theta - \Psi = \sum_k c_k D(\alpha_k z + \sigma_k\varepsilon_k, \varphi(t_k))$ on $K$, its gradient in $z$ is
+> $\sum_k c_k\alpha_k\nabla_u D$ and its Hessian $\sum_k c_k\alpha_k^2\nabla_u^2 D$. The $u$-block of a gradient or Hessian
+> has norm at most that of the whole, and $0 < \alpha_k \le 1$ (§1), so $\lVert U_\theta - \Psi\rVert_{C^2(K)} \le \beta\sum_k c_k$.
+> The residuals differ by $\nabla_F U_\theta - \nabla_F\Psi$ (the precision term is the same), and its $y$-Jacobian is
+> the $FF$ block of the Hessian, so each of the two terms in Lemma 1's hypothesis is at most $\beta\sum_k c_k$ and
+> their sum at most $2\beta\sum_k c_k$. Choose $2\beta\sum_k c_k \le \min\{\delta_0, \mu\eta/2\}$ and apply Lemma 1. For
+> fields, approximate each of the $n$ output coordinates within $\beta/\sqrt n$ in the scalar $C^1$ norm (one hidden
+> layer, the union of the hidden units), so that the vector field is within $\beta$ in the $C^1$ norm of §1; use the weights $w_k\lambda_k > 0$ in place of $c_k$, and $2\beta\sum_k w_k\lambda_k \le \min\{\delta_0, \mu\eta/2\}$.
+> $\square$
 
 **Remarks.**
 - **Proved in Lean**, with Pinkus' theorem as a hypothesis ([[Formal Verification in Lean]]). The proof there

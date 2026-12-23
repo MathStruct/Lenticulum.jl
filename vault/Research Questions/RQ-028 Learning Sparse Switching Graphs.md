@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-12-23).** Area: model selection and generative inference. Related: [[Square-Root Factors and Gaussian Branches]].
+> **Status: open (2026-12-23).** Area: model selection and generative inference. Related: [[Square-Root Factors and Gaussian Branches]]. Also backlog work: L32 ([[Backlog L Learning]]) and F31 ([[Backlog F Families]]).
 
 > Sources: original to this vault. The linked notes give the derivations and references.
 
@@ -17,6 +17,8 @@ Use small shared-coefficient Gaussian switches and local overlays. Specify an el
 Each assignment with full column rank gives a Gaussian integral. Eliminating a continuous separator can couple initially independent switches. The universal approximation result places no useful bound on the induced discrete width.
 
 ## What would count as an answer
+
+The rows L32 and F31 are done when their measurements are recorded. The question is answered by the general rule below, which they inform.
 
 Give a split, merge or reject rule that accounts for the projected interactions and predictive gain. Demonstrate held-out improvement over a fixed branch budget and report failures when enumeration becomes prohibitive.
 

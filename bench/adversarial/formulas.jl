@@ -1,7 +1,7 @@
 # Random checks of formulas in the vault, against finite differences or dense
 # solves. Included by runtests.jl. Standard library only. They test the notes:
 #   Local Clocks for Diffusion Factors, Square-Root Factors and Gaussian Branches,
-#   Curvature of Soft Switches, Uniform Approximation of Compact Relations §5.
+#   Curvature of Soft Switches, Scalar and Multivariate Energy §4-5, Uniform Approximation of Compact Relations §5.
 using LinearAlgebra, Random, Test
 
 random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
@@ -103,6 +103,55 @@ random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
             @test opnorm(S-(C+C')/2) <= opnorm(U)*opnorm(U-A*Ŵ)/eigmin(A) + 1e-12
         end
         @test negative > 10   # the sample must contain indefinite cases
+    end
+
+    @testset "scalarisation and composition" begin
+        # Two finite games X -> Y -> Z at one observation z, without latents. The
+        # inversions are the exact Bayesian ones, the downstream one at the pushforward.
+        dependent = wrong_prior = curved = 0
+        for _ in 1:100
+            k, nx, ny = rand(rng, 1:3), 4, 3
+            π₀ = normalize(randexp(rng, nx), 1)
+            c = randexp(rng, ny, nx)          # c[y,x] = P(y|x)
+            c ./= sum(c; dims=1)
+            q = randexp(rng, ny)              # likelihood of the observed z
+            pushed = c*π₀
+            invert(prior) = normalize(q .* prior, 1)
+            ν = invert(pushed)
+            κ = (c .* π₀')' ./ pushed'        # κ[x,y] = P(x|y)
+            l, H = rand(rng, k, nx, ny), .1rand(rng, k, ny)
+            F = [sum(κ[x,y]*l[:,x,y] for x in 1:nx) - H[:,y] for y in 1:ny]
+            mean = sum(ν .* F)
+            # Chain rule against the joint law of (x,y).
+            joint = sum(ν[y]*κ[x,y]*l[:,x,y] for x in 1:nx, y in 1:ny)
+            @test joint - sum(ν[y]*H[:,y] for y in 1:ny) ≈ mean
+            # Control: treating x and y as independent gives another value.
+            marginal = κ*ν
+            product = sum(ν[y]*marginal[x]*l[:,x,y] for x in 1:nx, y in 1:ny)
+            dependent += !isapprox(product, joint; rtol=1e-3)
+            # The downstream coordinate, by the composite posterior over (x,y) directly.
+            ld, Hd = rand(rng, ny), .1rand(rng)
+            posterior = [π₀[x]*c[y,x]*q[y] for x in 1:nx, y in 1:ny]
+            posterior ./= sum(posterior)
+            @test posterior ≈ κ .* ν'
+            Fd = dot(ν, ld) - Hd
+            @test sum(posterior[x,y]*ld[y] for x in 1:nx, y in 1:ny) - Hd ≈ Fd
+            # Control: inverting at another prior than the pushforward misses.
+            wrong_prior += !isapprox(dot(invert(fill(1/ny, ny)), ld) - Hd, Fd; rtol=1e-3)
+            gap(σ) = sum(ν .* σ.(F)) - σ(mean)
+            M = Symmetric((a = randn(rng, k, k); a*a'))
+            C = sum(ν[y]*(F[y]-mean)*(F[y]-mean)' for y in 1:ny)
+            λ = rand(rng, k)
+            @test gap(e -> dot(λ,e)) ≈ 0 atol=1e-12
+            @test gap(e -> dot(e,M,e)/2) ≈ tr(M*C)/2 atol=1e-12
+            # Shift by the entropy bound: the values stay in the domain of the root.
+            root = gap(e -> sum(sqrt, e .+ .1))
+            @test root <= 1e-12
+            curved += root < -1e-6
+        end
+        @test dependent > 90
+        @test wrong_prior > 90
+        @test curved > 90
     end
 
     @testset "conditional total variation" begin

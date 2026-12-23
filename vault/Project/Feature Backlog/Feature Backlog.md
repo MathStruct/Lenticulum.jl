@@ -44,7 +44,7 @@ below, mark it done there or remove it.
 
 ## Switching quadratics
 
-[[Backlog F Families]] F30–F31 cover approximation and language modelling. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Proposed start: I45 and I46, which are closest to the existing Gaussian code. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
+[[Backlog F Families]] F30–F31 cover approximation and language modelling. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
 
 ## Latent symmetries
 
@@ -145,4 +145,13 @@ F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3
 threshold of F3 (off-relation detection), which needs an energy network. The rest is done (I5, P1,
 P17, P18, P19, I18, P11, I6, I19, I20, I21, and the round trip and ridge residual of F3:
 [[Backlog Done 2026-11]]; the later measurements against RxInfer are in [[Benchmark against RxInfer]]).
-No order is proposed for the other open rows.
+No order is proposed for the other open rows, except the following.
+
+**Order of the rows from PR 55 (2026-12-23).** Daniel: go through all of them, the session proposes the order.
+
+1. **Gaussian linear algebra:** I45 (incremental QR), then I46 (null spaces and gauges). Closest to the existing code, with exact oracles. The later groups need their rank checks.
+2. **Latent states and symmetries:** L27, then F32, the first measurement of the library on the symmetry fixtures.
+3. **Switching quadratics:** I47, F30, L31.
+4. **Relations and probabilities:** F21, F20, F19, F22.
+5. **Diffusion clocks:** F24, F23, F25, F26. F24 and F25 are exact, F23 ends with a trained predictor.
+6. **Learned switch graphs:** L32, F31. The largest, and they use the results of group 3.

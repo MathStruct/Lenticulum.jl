@@ -72,7 +72,8 @@ sketch: the data term enters as $\rho^2$, not $\rho$, because it is the *gradien
 $\tfrac12\lVert P(z_0 - z)\rVert^2$; the factor $\alpha_t$ from the reparametrisation is absorbed
 into $\lambda_t$; and the residual is not squared inside the expectation.
 
-> **Theorem (the stop-gradient field is conservative).** If $\varepsilon_\theta = \varepsilon^\ast$ is the
+> [!theorem] the stop-gradient field is conservative
+> If $\varepsilon_\theta = \varepsilon^\ast$ is the
 > optimal noise predictor, then
 > $$
 > g(z) \;=\; \nabla_z\,\Phi(z), \qquad \Phi(z) \;=\; -\,\mathbb E_{t,\varepsilon}\Bigl[\lambda_t\tfrac{\sigma_t}{\alpha_t}\,\log p_t(\alpha_t z + \sigma_t\varepsilon)\Bigr],
@@ -80,13 +81,16 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 > and for any fixed set of noise nodes the same identity holds node by node, up to the
 > constant vector $-\sum_k w_k\lambda_{t_k}\varepsilon_k$ (the gradient of a linear function).
 
-*Proof.* Tweedie's formula for the Gaussian perturbation kernel gives
-$\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$.
-For a fixed $\varepsilon$, the chain rule gives
-$\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$.
-Hence $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$.
-Averaging over nodes or integrating over $(t, \varepsilon)$ commutes with $\nabla_z$, and the
-$-\lambda_t\varepsilon$ term does not depend on $z$. $\square$
+^thm-stop-gradient
+
+> [!proof]
+> Tweedie's formula for the Gaussian perturbation kernel gives
+> $\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$.
+> For a fixed $\varepsilon$, the chain rule gives
+> $\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$.
+> Hence $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$.
+> Averaging over nodes or integrating over $(t, \varepsilon)$ commutes with $\nabla_z$, and the
+> $-\lambda_t\varepsilon$ term does not depend on $z$. $\square$
 
 Consequences:
 
