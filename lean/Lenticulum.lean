@@ -3,6 +3,7 @@ import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
+import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence

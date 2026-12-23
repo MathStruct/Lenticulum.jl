@@ -6,7 +6,7 @@
 > reduced the energy. Every gradient below is checked against finite differences of the full
 > solve in `lib/VariationalDiffusion.jl/test/runtests.jl`.
 
-> Sources: original to this vault (design and analysis); the adjoint method as in [[Backpropagation by the Implicit Function Theorem]] and [[DEQ as a Relation]] §4; Bai, Kolter & Koltun, *Deep Equilibrium Models*, NeurIPS 2019; Fung et al., *JFB: Jacobian-Free Backpropagation for Implicit Networks*, AAAI 2022; Mardani et al. [arXiv:2305.04391](https://arxiv.org/abs/2305.04391); for §9: Pedregosa, ICML 2016; Grazzi et al., ICML 2020; Geng et al., NeurIPS 2021; Poole et al., ICLR 2023; Clark et al., ICLR 2024; Prabhudesai et al. 2023; Graikos et al., NeurIPS 2022; Mobahi & Fisher, EMMCVPR 2015; code: `implicit.jl` (`implicit_pullback`), `analytic.jl` (`epsilon_jacobian`, `epsilon_vjp_params`)
+> Sources: original to this vault (design and analysis); the adjoint method as in [[Backpropagation by the Implicit Function Theorem]] and [[DEQ as a Relation]] §4; Bai, Kolter & Koltun, *Deep Equilibrium Models*, NeurIPS 2019; Fung et al., *JFB: Jacobian-Free Backpropagation for Implicit Networks*, AAAI 2022; Mardani et al. [arXiv:2305.04391](https://arxiv.org/abs/2305.04391); for §9: Pedregosa, ICML 2016; Grazzi et al., ICML 2020; Geng et al., NeurIPS 2021; Poole et al., ICLR 2023; Clark et al., ICLR 2024; Prabhudesai et al. 2023; Graikos et al., NeurIPS 2022; Mobahi & Fisher, EMMCVPR 2015; code: `implicit.jl` (`implicit_pullback`), `analytic.jl` (`epsilon_jacobian`, `epsilon_vjp_params`); proof: `lean/Lenticulum/ImplicitAdjoint.lean`
 >
 > Bibliography: [[Bibliography#^bai2019deq|Bai et al. 2019]] · [[Bibliography#^fung2022jfb|Wu Fung et al. 2022]] · [[Bibliography#^mardani2024reddiff|Mardani et al. 2024]] · [[Bibliography#^pedregosa2016hoag|Pedregosa 2016]] · [[Bibliography#^grazzi2020iteration|Grazzi et al. 2020]] · [[Bibliography#^geng2021training|Geng et al. 2021]] · [[Bibliography#^poole2023dreamfusion|Poole et al. 2023]] · [[Bibliography#^clark2024draft|Clark et al. 2024]] · [[Bibliography#^prabhudesai2023alignprop|Prabhudesai et al. 2023]] · [[Bibliography#^graikos2022plugandplay|Graikos et al. 2022]] · [[Bibliography#^mobahi2015homotopy|Mobahi & Fisher 2015]]
 >
@@ -91,7 +91,8 @@ and the incoming energy does not need its own cotangent (§6).
 ## 3. Why this is the right derivative
 
 The adjoint gives the **exact** derivative of the map $(z_0, \rho, \theta) \mapsto z^\star$ defined
-by the deterministic residual, wherever $J_{FF}$ is invertible. Checked against central finite
+by the deterministic residual, wherever $J_{FF}$ is invertible (proved in Lean, for the answer that
+moves continuously with the query: `hasFDerivAt_loss`, [[Formal Verification in Lean]]). Checked against central finite
 differences of the full solve (tolerance $10^{-12}$), on a circle relation with exact score:
 
 | derivative | adjoint | finite difference |
