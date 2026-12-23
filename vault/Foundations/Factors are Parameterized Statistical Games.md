@@ -45,7 +45,7 @@ A pure game's loss lacks the prior term of the free energy; AutoBayes fixes this
 
 Any of the four pieces may depend on $\theta$ (Definition 27): a decoder, an amortised encoder, a learned loss or critic, a learned regulariser. The parameter tree is Lux's — `initialparameters` returns a nested `NamedTuple`, which is the $\mathbf{Para}$ composite $\Phi \times \Theta$ of Definition 28 with labels. The paper's default semantics is descent **with respect to the Fisher metric** (the Bayesian learning rule); the multivariate energy is what makes a Gauss–Newton approximation of that metric available ([[Scalar and Multivariate Energy]] §6).
 
-Definition 29 composes gradients block-diagonally and is therefore **lax**: it drops the terms where an upstream parameter moves the downstream pushforward prior and where a downstream parameter moves the sampling distribution of the upstream inversion — the reparametrisation/score-function terms. Lenticulum reserves this choice per edge as an `AbstractGradientCoupling`. The supported rules are:
+Definition 29 composes gradients block-diagonally and is therefore **lax**: it drops the terms where an upstream parameter moves the downstream pushforward prior and where a downstream parameter moves the sampling distribution of the upstream inversion — the reparametrisation/score-function terms. It does not hold a game's own inversion fixed when that game's loss is differentiated; Lenticulum's `DiagonalCoupling` does, and the difference matters ([[RQ-003 When Local Gradients Are Exact]]). Lenticulum reserves this choice per edge as an `AbstractGradientCoupling`. The supported rules are:
 
 | coupling | keeps | cost |
 |---|---|---|

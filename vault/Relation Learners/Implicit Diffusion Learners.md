@@ -136,7 +136,10 @@ whose minimisers are $\operatorname{prox}^{P^2}_{\Phi}(z_0)$ restricted to the c
 proximal operator can be set-valued and a root need not be a minimiser; the stable roots (§5) are
 strict local minimisers, and the solver returns the one its start leads to. (If $\Phi$ is convex, every
 root is a global minimiser. It is convex when the data law is log-concave, a Gaussian or a uniform law
-on a convex set for instance, but not for data on a curve. All of this is proved in Lean,
+on a convex set for instance. That condition is sufficient and not necessary: data on a curve are in general not
+log-concave, but enough smoothing can restore convexity. For the uniform law on the unit circle the Hessian of $\Phi$ at one node with $s = \sigma/\alpha$ is
+$s^{-2}I - s^{-4}\operatorname{Cov}(Y \mid x) \succeq (s^{-2} - s^{-4})I$, so $\Phi$ is convex for $s > 1$. The log-concave case is
+proved in Lean, for nonnegative node weights and $\alpha_k, \sigma_k > 0$; it is about an answer that exists, and gives at most one under anchoring:
 [[Formal Verification in Lean]].) This makes
 precise the slogan of [[The Diffusion Family]] ("a statistical game whose inversion is a
 proximal operator") and connects it to [[ProxDM and Proximal Alternatives]]. ProxDM *learns* a

@@ -23,7 +23,8 @@ variable {Z W : Type} [MeasurableSpace Z] [MeasurableSpace W]
 
 /-- Shannon's (differential) entropy `-∫ log (dq/dν) dq` of `q` relative to the reference measure `ν`. It
 means something only for `q ≪ ν` with an integrable `log (dq/dν)`: for a Dirac law and Lebesgue measure the
-value is the junk value `0`, not `-∞`, so every theorem below assumes both. -/
+value is the junk value `0`, not `-∞`, so every theorem below assumes both. A density
+with bounded support can fail the second condition: `2 / (x (log x)²)` on `(0, e⁻²)`. -/
 noncomputable def shannonEntropy (ν q : Measure Z) : ℝ := -∫ z, llr q ν z ∂q
 
 /-- The evidence `∫ p(z) ℓ(w | z) dν(z)`: the density of the observation `w`. -/

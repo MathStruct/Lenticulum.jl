@@ -82,7 +82,8 @@ whose prior cannot be divided out sends posteriors, not likelihoods.
 
 ### (A) The game's gradient: block-diagonal, generative
 
-Definition 29 differentiates the loss with the inversion **held fixed**, i.e. the
+Lenticulum differentiates the loss with the inversion **held fixed**, which is stricter than AutoBayes' Definition 29
+([[RQ-003 When Local Gradients Are Exact]]): the
 `DiagonalCoupling` of [[Factors are Parameterized Statistical Games]]:
 
 $$
@@ -98,7 +99,7 @@ completed data. It learns the *whole* relation, because it fits a density.
 ### (B) The Lagrangian of the original sketch: exact through the inversion, discriminative
 
 Differentiating a downstream loss $\ell(z^\star(\theta))$ *through* inference keeps the term
-Definition 29 drops: the dependence of the inversion on $\theta$ (Remark 30's laxness). The
+that the frozen gradient of (A) drops: the dependence of the inversion on $\theta$. The
 adjoint of [[Backpropagation through Implicit Inference]] computes it exactly. This is
 supervised implicit learning, the way a DEQ is trained.
 

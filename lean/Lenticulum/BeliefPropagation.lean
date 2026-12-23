@@ -541,7 +541,8 @@ end Damping
 section Pairwise
 
 /-- The message of a factor `exp(J s t)` to `t = ±1` in log-odds form, `½ log (m(+1) / m(-1))` with
-`m(t) = ∑ₛ exp(J s t + h s)`, when the variable `s = ±1` sends the log-odds `h`. -/
+`m(t) = ∑ₛ exp(J s t + h s)`, when the variable `s = ±1` sends the **half** log-odds
+`h = ½ log (p(+1) / p(-1))`. -/
 noncomputable def pairMessage (J h : ℝ) : ℝ :=
   1 / 2 * Real.log ((Real.exp (J + h) + Real.exp (-J - h)) / (Real.exp (-J + h) + Real.exp (J - h)))
 
@@ -594,8 +595,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The neighbours of `i` except `j`: those whose messages `i` adds up when it answers `j`. -/
 noncomputable def others (J : V → V → ℝ) (i j : V) : Finset V := {k | k ≠ j ∧ J k i ≠ 0}
 
-/-- One flooding sweep for `p(s) ∝ exp(∑_{i<j} J i j sᵢ sⱼ + ∑ θ i sᵢ)` with symmetric `J`, in log-odds; `J i j = 0`
-means no edge. The state is a pair: `u i j` is the message to the variable `j` from the factor between `i` and
+/-- One flooding sweep for `p(s) ∝ exp(∑_{i<j} J i j sᵢ sⱼ + ∑ θ i sᵢ)` in half log-odds, for a **symmetric `J`
+with a zero diagonal**; the definition does not enforce either, and a nonzero diagonal would add messages of a variable
+to itself. `J i j = 0` means no edge. The state is a pair: `u i j` is the message to the variable `j` from the factor between `i` and
 `j`, and `h i j` the message of the variable `i` to that factor, the sum of its field and of what it hears from
 its other neighbours. -/
 noncomputable def flood (J : V → V → ℝ) (θ : V → ℝ) (x : (V → V → ℝ) × (V → V → ℝ)) :

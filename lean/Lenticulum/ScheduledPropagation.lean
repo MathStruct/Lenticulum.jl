@@ -5,8 +5,10 @@ import Lenticulum.GaussianPropagation
 
 `vault/Gaussian Graphs/Loopy Message Passing.md`, "When the means converge". Scalar variables with the joint
 `exp(-½ xᵀ J x + hᵀ x)`, and factors on any number of them. `A f` holds the couplings of the factor `f` (its
-diagonal is not used, and a variable outside the factor has a zero row and column), `Λ` the whole diagonal of `J`. As
-in `GaussianPropagation`, a message leaves out the factor's own share of `Λ`.
+diagonal is not used, and a variable outside the factor has a zero row and column), `Λ` the whole diagonal of `J`. If a
+physical message has the precision `P` and the linear term `r`, and the factor alone has `q` and `l` at that variable,
+the pair stored here is `(P - q, r - l)`, because `Λ` and `h` contain `q` and `l` already. A stored zero is the
+factor's own diagonal and linear term, and a flat physical message is `(-q, -l)`, which is not a `Start`.
 
 * `means_converge`: with weights `d` that make `Λ` dominate the couplings of all factors, taken one by one, the means
   converge linearly to the exact ones, for every schedule that renews
@@ -157,7 +159,7 @@ noncomputable def message (m : Messages V F) (f : F) (v : V) : ℝ × ℝ :=
   (-∑ w ∈ univ.erase v, A f v w * solve (A f) (cavity Λ m.1 f) v (fun w => A f w v) w,
    -∑ w ∈ univ.erase v, A f v w * solve (A f) (cavity Λ m.1 f) v (cavity h m.2 f) w)
 
-/-- One step of a schedule: the messages in `U` are renewed. -/
+/-- One step of a schedule: the messages in `U` are renewed, all from the state before the step. -/
 noncomputable def update (U : Finset (F × V)) (m : Messages V F) : Messages V F :=
   (fun f v => if (f, v) ∈ U then (message Λ h A m f v).1 else m.1 f v,
    fun f v => if (f, v) ∈ U then (message Λ h A m f v).2 else m.2 f v)
@@ -331,7 +333,8 @@ theorem ErrLE.mono (hm : InRange A d H m) {S : ℝ} {f : F} {v : V} (h : ErrLE A
     ErrLE A d x T m f v :=
   h.trans (mul_le_mul_of_nonneg_right hST (by linarith [(hm f v).1]))
 
-/-- Nonnegative precisions, and no linear term for a variable that the factor does not touch. -/
+/-- Nonnegative stored precisions, and no stored linear term where the factor has no coupling: for a variable outside
+it, and for one inside it whose row of `A f` is zero. -/
 def Start (A : F → Matrix V V ℝ) (m : Messages V F) : Prop :=
   ∀ f v, 0 ≤ m.1 f v ∧ ((∀ w ≠ v, A f v w = 0) → m.2 f v = 0)
 
@@ -454,7 +457,9 @@ theorem run_spec (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) (hH : ∀ f
       exact h1
 
 /-- **The means converge to the exact ones**, at a linear rate, whatever the loops, the width of the factors and the
-order of the messages, as long as each is renewed once at least in every `N` steps. -/
+order of the messages, as long as each is renewed once at least in every `N` steps. `hU`
+asks this for all pairs `(f, v)`, also those where `f` does not touch `v`. If these start at zero they stay zero, so
+a schedule that skips them has the same run as one that renews them. -/
 theorem means_converge (hd : Dominant Λ A d) (hx : joint Λ A *ᵥ x = h) {m₀ : Messages V F} (h₀ : Start A m₀)
     {U : ℕ → Finset (F × V)} {N : ℕ} (hU : ∀ n f v, ∃ k < N, (f, v) ∈ U (n + k)) :
     ∃ c K : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n v, 0 < Λ v + ∑ f, (run Λ h A U m₀ n).1 f v ∧
@@ -544,7 +549,8 @@ theorem means_converge_of_posDef (hA : ∀ f, (A f).IsSymm) (hp : (bound Λ A).P
   obtain ⟨d, hd⟩ := exists_dominant hA hp
   exact means_converge hd hx h₀ hU
 
-/-- The factor with the diagonal `q` and the couplings `A` stays nonnegative when all couplings are made negative. -/
+/-- The comparison matrix of the factor's precision, `q` on the diagonal and `-|A|` off it, is positive semidefinite.
+Linear and constant terms of the factor play no part. -/
 def StaysNonneg (q : V → ℝ) (A : Matrix V V ℝ) : Prop :=
   ∀ y : V → ℝ, 0 ≤ ∑ w, q w * y w ^ 2 - ∑ w, ∑ u ∈ univ.erase w, |A w u| * (y w * y u)
 

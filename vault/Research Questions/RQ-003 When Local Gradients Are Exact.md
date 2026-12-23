@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-10-24); the exact case is proved for finite discrete games (2026-12-23).** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
+> **Status: open (2026-10-24); the exact case is proved for finite discrete games and frozen inversions (2026-12-23), and fails for Definition 29 itself.** Area: variational inference, optimisation · Prerequisites: statistical games, the envelope theorem, Fisher's identity · Related: [[Factors are Parameterized Statistical Games]], [[L-SPEC-002 Stop Gradient]], the CT-ML wiki's [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Automatic Differentiation of Expected Values](https://mathstruct.org/CategoryTheory-ML-Wiki/Automatic-Differentiation-of-Expected-Values).
 >
 > Sources: St Clere Smithe & Perin, *AutoBayes*, arXiv:2503.18608, 2025 (Definitions 27–29, Theorem 23, Remarks 24, 30); the question is original to this vault.
 >
@@ -11,7 +11,8 @@
 When parameterized statistical games are composed, AutoBayes composes their gradients locally
 (Definition 29) and drops two terms: where an upstream parameter moves the pushforward prior seen
 downstream, and where a downstream parameter moves the sampling distribution of an upstream
-inversion (Remark 30). **When are the dropped terms zero, and when they are not, how far is the
+inversion (Theorem 23 and the text after Definition 29). Lenticulum's convention drops a third one: where a parameter moves its
+own game's inversion. **When are the dropped terms zero, and when they are not, how far is the
 fixed point of local-gradient descent from a stationary point of the true composite free energy?**
 
 ## Setting
@@ -19,7 +20,11 @@ fixed point of local-gradient descent from a stationary point of the true compos
 Two games $c : X \multimap Y$ with parameter $\theta$ and $d : Y \multimap Z$ with parameter $\varphi$,
 a prior $\pi$ on $X$ (as a prior game, Remark 24), an observation $z$, and the composite free energy
 $F(\theta, \varphi) = F^{dc}(\pi, z)$ of Theorem 23. The **local gradient** is
-$\bigl(\mathbb E_{d'}[\nabla_\theta F^c],\ \nabla_\varphi F^d\bigr)$ with the inversions held fixed. In
+$\bigl(\mathbb E_{d'}[\nabla_\theta F^c],\ \nabla_\varphi F^d\bigr)$, and there are two of them:
+
+- **Definition 29** holds the prior of $d$ fixed and averages over $d'$, but $\nabla_\theta F^c$ is the gradient of the whole loss
+  of $c$, in which $c'$ may depend on $\theta$ (Definition 27); the same for $d$.
+- **The frozen local gradient** also holds each game's own inversion fixed (`frozenLocalGradient` in Lean). In
 Lenticulum this is the intended meaning of `DiagonalCoupling()`, the default annotation on
 every edge. The annotation does not implement AD stops or a graph backward pass;
 non-default annotations are refused at construction (LP-011 option 2).
@@ -27,7 +32,7 @@ non-default annotations are refused at construction (LP-011 option 2).
 ## What is known
 
 - **Proved, for finite discrete games** (2026-12-23, in Lean, `lean/Lenticulum/LocalGradients.lean`,
-  [[Formal Verification in Lean]]): if both inversions are exact (the Bayesian posterior), the local
+  [[Formal Verification in Lean]]): if both inversions are exact (the Bayesian posterior), the **frozen** local
   gradient is the gradient of the composite free energy, and both are the gradient of $-\log p(z)$, as in
   the EM algorithm. The term through the inversions vanishes by the envelope theorem, because the free
   energy is stationary in the belief at the exact posterior; the rest is Fisher's identity
@@ -38,16 +43,30 @@ non-default annotations are refused at construction (LP-011 option 2).
 - **What is dropped otherwise** (proved in the same setting). With $q$ the composite inversion and $p$ the joint
   probability of the latent variables and $z$, as functions of the parameter,
   $$
-  \nabla F - (\text{local gradient}) \;=\; \sum_w \bigl(\log q_w - \log p_w\bigr)\,\nabla q_w .
+  \nabla F - (\text{frozen local gradient}) \;=\; \sum_w \bigl(\log q_w - \log p_w\bigr)\,\nabla q_w .
   $$
   Since $\sum_w \nabla q_w = 0$, $p$ can be replaced by the exact posterior here, so the dropped term is
   small when $\log q$ is close to the log-posterior or when $q$ hardly moves with the parameter. This
   is what pathwise (reparametrisation) and score-function estimators restore, at a cost in variance.
+- **Exact inversions are not enough for Definition 29.** Let $c$ emit $y \in \{0, 1\}$ with $P(y = 1) = \tfrac34$, and let $d$ have
+  $P(z = 1 \mid y = 1) = s(\varphi)$, the logistic function, and $P(z = 1 \mid y = 0) = \tfrac12$; observe $z = 1$ and use the exact posterior
+  $q(\varphi) = P(y = 1 \mid z = 1)$ for every $\varphi$. At $\varphi = 0$:
+
+  | derivative | value |
+  |---|---|
+  | composite free energy, $-\log p(z)$ | $-\tfrac38$ |
+  | frozen local gradient | $-\tfrac38$ |
+  | Definition 29, component of $d$ | $-\tfrac38 + \tfrac3{32}\log 3 \approx -0.272$ |
+
+  The loss of $d$ alone contains neither the prior nor the energy of $c$, so $d$'s posterior is not stationary for it: $q'(\varphi)$ contributes
+  $q' \log 3$. In the composite the energy of $c$ cancels it. Found in the review of PR 54 ([[LP-117 Findings of the review of PR 54|LP-117]]); the three derivatives are proved
+  in Lean (`binary_composite`, `binary_frozen`, `binary_downstream`).
 - Not proved: continuous latent variables, where the derivative has to pass under an integral.
 
 ## What would count as an answer
 
-The exact-inversion case is proved for finite discrete games. Left: for approximate inversions, a bound on the distance between
+The exact-inversion case is proved for finite discrete games and frozen inversions. Left: which conditions beside exactness make
+Definition 29 exact (inversions without parameters are enough together with exactness at the point); for approximate inversions, a bound on the distance between
 the fixed points of local and true gradient descent in terms of the inversion error (for example
 the KL divergence from the exact posterior); and a linear-Gaussian chain where both can be computed
 in closed form, as a test.

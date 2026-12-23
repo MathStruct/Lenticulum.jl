@@ -9,7 +9,8 @@ Gaussian factors the infimum and the integral differ by a constant, so this is G
 variables in any space and factors on any number of them. `prior v x = ½ xᵀ Λ x` gives the precisions alone.
 
 * `precisions_converge`: with proper priors the precisions converge from every start, at an explicit linear rate.
-* `exact_of_fixed`: at a fixed point the beliefs have the exact means.
+* `exact_of_fixed`: messages that are consistent at the cavity minimisers, as at a fixed point, have stationary beliefs
+  only at a stationary point of the joint. It is stated with gradients; the step from a fixed point of `step` is not proved.
 * `means_diverge`: the means need not converge: four variables with proper priors, four factors on three of them.
 -/
 
@@ -45,7 +46,9 @@ def belief (M : F → ∀ v, E v → ℝ) (v : V) (x : E v) : ℝ := G.prior v x
 /-! ### Precisions -/
 
 /-- Nonnegative functions, with every factor bounded by the prior of a variable when the others are zero. Nonnegative
-quadratic forms in finite dimension with positive definite priors have such a `C`. -/
+quadratic forms in finite dimension with positive definite priors have such a `C`. The factors vanish at zero, so a
+graph with shifted factors such as `triples` is not `Proper`: only the graph of its homogeneous quadratic parts is,
+and that one has the same precisions. -/
 structure Proper [∀ v, Zero (E v)] (C : ℝ) : Prop where
   prior_nonneg : ∀ v x, 0 ≤ G.prior v x
   prior_zero : ∀ v, G.prior v 0 = 0
@@ -151,7 +154,7 @@ theorem iterate_le_mul (hC : 0 ≤ C) (hG : Proper G C) (hM : Bounded G C M) (hM
     rw [cavity, cavity, ← hA]
     linarith
 
-/-- **The precisions converge**: there is one fixed point `S`, and from every start between zero and a multiple of the
+/-- **The precisions converge**, for the homogeneous quadratic parts of the factors: there is one fixed point `S`, and from every start between zero and a multiple of the
 prior the messages converge to it, relative to the prior and at a linear rate. -/
 theorem precisions_converge (hC : 0 ≤ C) (hG : Proper G C) :
     ∃ S : F → ∀ v, E v → ℝ, Bounded G C S ∧ step G S = S ∧ ∀ B M, C ≤ B → Bounded G B M → ∀ n f v x,

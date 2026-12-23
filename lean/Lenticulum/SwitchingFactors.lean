@@ -422,7 +422,8 @@ theorem integral_quadratic (P : Matrix ι ι ℝ) {ρ : Z → ℝ} {r : Z → ι
   ring
 
 /-- **The local free energy in closed form** (general form of the factor, one covariance `Q k` for each outcome):
-fit plus complexity minus the two entropies. The belief is `q k` times a density `ρ k` with second moments; it need
+fit plus complexity minus the two entropies. The belief is `q k` times a density `ρ k` with second moments
+of the residual and an integrable `ρ k log ρ k`; it need
 not be Gaussian, and the residual `r k` need not be linear. -/
 theorem freeEnergy_switching {q w : κ → ℝ} {ρ : κ → Z → ℝ} {r : κ → Z → ι → ℝ} {Q : κ → Matrix ι ι ℝ}
     (hw : ∀ k, 0 < w k) (hQ : ∀ k, (Q k).PosDef) (h1 : ∀ k, ∫ z, ρ k z ∂ν = 1) (hi : ∀ k, Integrable (ρ k) ν)
@@ -450,8 +451,9 @@ theorem freeEnergy_switching {q w : κ → ℝ} {ρ : κ → Z → ℝ} {r : κ 
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   ring
 
-/-- **The free energy as a divergence.** If `f` has the mass `Zf`, the functional is `KL(b ‖ f / Zf) - log Zf`. -/
-theorem freeEnergy_eq_kl {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : 0 < Zf) (hf : ∀ k z, 0 < f k z)
+/-- The free energy relative to `f / Zf`, for **any** positive number `Zf`: an algebraic identity. The sum is a
+divergence only if `Zf` is the mass of `f`, see `freeEnergy_eq_kl`. -/
+theorem freeEnergy_eq_shift {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : 0 < Zf) (hf : ∀ k z, 0 < f k z)
     (hβ : ∑ k, ∫ z, β k z ∂ν = 1) (hi : ∀ k, Integrable (β k) ν)
     (hl : ∀ k, Integrable (fun z => β k z * Real.log (β k z)) ν)
     (he : ∀ k, Integrable (fun z => β k z * -Real.log (f k z)) ν) :
@@ -497,6 +499,21 @@ theorem neg_log_le_freeEnergy {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : 0 < Zf)
     div_self hZ.ne'] at hs
   rw [localFreeEnergy, mixedEntropy]
   linarith
+
+/-- **The free energy as a divergence.** If `f` has the finite mass `Zf` and `β` is a probability density, the
+functional is `KL(b ‖ f / Zf) - log Zf`: the divergence of two probability densities, which is nonnegative, and a
+shift. The free energy itself can be negative. -/
+theorem freeEnergy_eq_kl {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : 0 < Zf) (hf : ∀ k z, 0 < f k z)
+    (hfi : ∀ k, Integrable (f k) ν) (hfZ : ∑ k, ∫ z, f k z ∂ν = Zf) (hβ0 : ∀ k z, 0 ≤ β k z)
+    (hβ : ∑ k, ∫ z, β k z ∂ν = 1) (hi : ∀ k, Integrable (β k) ν)
+    (hl : ∀ k, Integrable (fun z => β k z * Real.log (β k z)) ν)
+    (he : ∀ k, Integrable (fun z => β k z * -Real.log (f k z)) ν) :
+    localFreeEnergy ν β f = ∑ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν - Real.log Zf ∧
+      0 ≤ ∑ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν ∧ ∑ k, ∫ z, f k z / Zf ∂ν = 1 := by
+  have h1 := freeEnergy_eq_shift hZ hf hβ hi hl he
+  refine ⟨h1, by linarith [neg_log_le_freeEnergy hZ hf hfi hfZ hβ0 hβ hi hl he], ?_⟩
+  simp only [integral_div]
+  rw [← Finset.sum_div, hfZ, div_self hZ.ne']
 
 end FreeEnergy
 

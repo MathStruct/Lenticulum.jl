@@ -73,13 +73,13 @@ can need more sweeps ([[Composing Optimisers]] §4.1). When does the condition h
 > \sum_{j \ne k} \tanh \lvert J_{ij} \rvert \;\le\; c < 1 ,
 > $$
 > then flooding converges from **every** start to one fixed point, and two sweeps shrink the error (the
-> sum of the absolute errors of the factor messages, in log-odds) by the factor $c$.
+> sum of the absolute errors of the factor messages, in half log-odds) by the factor $c$.
 
 ^thm-weak-couplings
 
 > [!proof]
 > The factor's message $\operatorname{artanh}(\tanh J \tanh h)$ has slope at most $\tanh \lvert J \rvert$ in the incoming
-> log-odds $h$. A change of the message $k \to i$ reaches the messages $i \to j$ with $j \ne k$, each scaled by
+> half log-odds $h$. A change of the message $k \to i$ reaches the messages $i \to j$ with $j \ne k$, each scaled by
 > at most $\tanh \lvert J_{ij} \rvert$. So the round trip contracts the sum by $c$, and Banach's theorem applies.
 
 So on a single loop of binary variables, where one neighbour is left, flooding converges for every finite coupling (also in Lean); with $d$ neighbours of
@@ -149,9 +149,10 @@ With variables of any dimension and factors on any number of them, half of the t
 > cavities, which contain the prior, satisfy this with $\tfrac{N}{1+N}t$, and so do the next messages. The run from zero
 > increases, and its limit is the fixed point.
 >
-> 2\. At a fixed point, the messages of a factor to its variables all come from one and the same minimiser, because the factor's belief
-> is strictly convex. So the means of the beliefs minimise the factor beliefs too, and summing the gradients over the
-> factors gives the gradient of the joint, which is zero.
+> 2\. Take a fixed point of the natural parameters; the additive constants of the messages do not matter. Then the gradient of each message at $x$ is
+> the gradient of its factor at the minimiser over the other variables, given $x$ and the cavities. At the means of the beliefs these minimisers, one for each
+> variable of a factor, are one and the same point, because the factor's belief is strictly convex. So the means of the beliefs minimise the factor beliefs too, and summing the gradients over the
+> factors gives the gradient of the joint, which is zero. The joint precision is positive definite, so this point is the mean.
 >
 > 3\. Take four variables with prior $\mathcal N(0, 3)$, and observe the sum of each three of them as $1$ with variance $1$. All
 > messages have the same precision $a$ and linear term $b$. With $P = \tfrac13 + 2a$ a round trip gives $a' = P/(P+2)$ and
@@ -163,13 +164,17 @@ Three remarks:
 - **Two-variable factors do not help when the variables are vectors**: a factor on three scalars can be rewritten as one vector variable with three
   links. In a scratch run of such a graph the means diverged too, by a factor $1.33$ for each two round trips.
 - **Damping repairs the example.** Its round trip has the eigenvalues $-\tfrac43, -\tfrac13, \tfrac12 \pm 0.44i$ at the fixed
-  point, all with real part below $1$, so some damping works ("Damping" below); $0.2$ is enough. That is not so
-  for every graph: see the end of the next section.
+  point, for the linear terms, all with real part below $1$, so some damping works ("Damping" below). For Mycelium's `damping`, the weight of the old factor
+  message, the mode $-\tfrac43$ needs more than $\tfrac14$: the radius of a sweep is $1.033$ at $0.2$, $0.966$ at $0.3$, $0.860$ at $0.5$ and $0.921$ at $0.8$.
+  **Use `damping = 0.5`.** Runs from uninformative messages diverged at $0$ and $0.2$ and reached the exact means at $0.3$, $0.5$ and $0.8$ (computed, not proved).
+  That is not so for every graph: see the end of the next section.
 - **Converged precisions say nothing about the means.** A stopping rule must look at both.
 
 Convergence of the precisions is due to Du, Ma, Wu, Kar & Moura, *Convergence Analysis of Distributed Inference with
 Vector-Valued Gaussian Belief Propagation*, arXiv:1611.02010; the proof here by ratios is worked out separately. It is proved in Lean
-(`lean/Lenticulum/MinSum.lean`), as are the other two parts, for messages defined by the minimum. That this minimum is the Gaussian marginal, up to a constant, and
+(`lean/Lenticulum/MinSum.lean`) for messages defined by the minimum and for the homogeneous quadratic parts of the factors; linear terms do not change the
+precisions, but that step is not in Lean. Part 3 is proved as stated. Of part 2 Lean proves the step from consistent gradients to a stationary point of the joint, not that a fixed
+point gives consistent gradients. That this minimum is the Gaussian marginal, up to a constant, and
 that a constant $C$ exists in finite dimension, are standard and not part of the Lean proof.
 
 ## When the means converge
@@ -180,15 +185,16 @@ the couplings of the factor $f$, off the diagonal.
 
 > [!theorem] Factorwise walk-summable graphs converge
 > Let the matrix with the diagonal $\Lambda$ and the entries $-\sum_f \lvert A_f \rvert$ off it be positive definite. Start from messages
-> with a precision of at least the factor's own share of $\Lambda$, and renew each message once at least in every $N$ steps, in any order.
+> with a precision of at least the factor's own share of $\Lambda$, and with the factor's own linear term where it has no coupling to other variables. Renew each message once at
+> least in every $N$ steps, in any order, each from the current state.
 > Then the means of the beliefs converge at a linear rate to the **exact** means, whatever the loops and the width of the factors.
 
 ^thm-factorwise
 
 The difference to walk-summability of the joint is that the factors are taken one by one: couplings of two factors that cancel
-in the joint do not cancel here. With proper priors it is enough that every factor stays a nonnegative quadratic
-when all its couplings are made negative. A nonnegative factor on **two** variables always does, which is why pairwise graphs always
-converge, also with several factors on one pair. A factor on three need not: $(x + y + z - 1)^2$ does not, and this is
+in the joint do not cancel here. With proper priors it is enough that the comparison matrix of each factor's precision (its couplings replaced by minus their
+absolute values) is positive semidefinite. For a nonnegative factor on **two** variables it always is, which is why pairwise graphs always
+converge, also with several factors on one pair. For a factor on three it need not be: for $(x + y + z - 1)^2$ it is not, and this is
 the counterexample above.
 
 > [!proof]
@@ -199,15 +205,23 @@ the counterexample above.
 > a message with its own precision only, so messages that wait keep theirs, and after $N$ steps all have gained the factor $c$. The
 > error of a mean is at most $T d_v$.
 
-Three remarks:
+Five remarks:
 
-- **From uninformative messages**, with proper priors and flooding, the precisions converge to the same fixed point by the theorem of the
-  previous section, so the run enters the range of this theorem after finitely many sweeps. This step is argued here and not in the Lean proof.
+- **From uninformative messages**, with **proper priors** and flooding, the means converge too. The run need not reach a start as in the theorem: for one factor $\tfrac12(x - y)^2$
+  and unit priors the precision without the own share stays at $-\tfrac12$. But the proof only needs $a d + \rho_f$ to stay above a positive constant where
+  $\rho_f > 0$, and one sweep gives that if the comparison matrix of each factor is positive semidefinite with the same weights $d$; in general
+  the precisions converge to the fixed point by the theorem of the previous section, where it holds. This is argued here and not in the Lean proof.
+- **Without priors an uninformative start can fail**, although the matrix condition holds. Take $\tfrac12(x - y)^2$ and $\tfrac12(x - 2y - 1)^2$ alone. The joint precision
+  $\begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$ is positive definite and equals the matrix of the theorem, and the means are $(-1, -1)$. But each factor sends a flat message as long
+  as it hears one, so all messages stay flat in every order. Start from the factors' own shares instead.
+- **The gaps have to be bounded.** If the time between two renewals of a message can grow without bound, there is no rate per step. A schedule may
+  skip the pairs of a factor and a variable it does not touch.
 - **The condition is sufficient, not necessary.** A single factor $(x + y + z - 1)^2$ with weak priors violates
   it, but its graph is a tree, so the messages are exact after finitely many sweeps.
-- **Outside it, damping can fail altogether.** On four variables with the priors $0.11, 0.05, 0.28, 0.06$ and six factors with the precision $a a^\top$,
+- **Outside it, damping can fail altogether.** On four variables with the prior precisions $0.11, 0.05, 0.28, 0.06$ and six factors with the precision $a a^\top$,
   the round trip has the eigenvalue $1.18 + 0.28i$. Its real part is above $1$, so no uniform or one-sided damping
-  makes the fixed point attracting ("Damping" below). A scratch run diverged with damping $0$, $0.5$, $0.9$ and $0.99$. The rows $a$, zero where the
+  makes the fixed point attracting ("Damping" below). At `damping` $0$, $0.5$, $0.9$ and $0.99$ the radius of a sweep is $1.102$, $1.066$, $1.017$ and $1.002$, and runs from uninformative messages, with $h = 1$ in each
+  prior and none in the factors, diverged. The rows $a$, zero where the
   factor does not reach: $(-2.9, -3.8, -0.8, 2.1)$, $(0, 0, 1.9, 0)$, $(6, 3.4, -0.6, 2.4)$, $(0, 0, 2.9, 0.1)$, $(0.7, -0.5, -6.8, 0)$,
   $(2.9, -4.8, 3.3, 4.4)$. Then use an exact method: a junction tree or a direct solve.
 
@@ -342,7 +356,7 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 | DAG, unidirectional | `forward_backward_schedule`; this is a Lux forward pass |
 | scalar Gaussian variables with proper priors, factors on at most two | flooding converges, to exact means; the variances are approximate |
 | vector variables or wider Gaussian factors, with proper priors | the precisions converge; watch the means, and damp if they oscillate; if they converge, they are exact; if no damping helps, solve exactly |
-| scalar Gaussian variables, factorwise walk-summable | every order of the messages converges, to exact means |
+| scalar Gaussian variables, factorwise walk-summable | from the factors' own shares of the precision, every order with bounded gaps converges, to exact means; from uninformative messages only with proper priors |
 | few short loops | `flooding_schedule` with damping ≈ 0.2–0.5 |
 | many loops, slow convergence | `ResidualSchedule` |
 | diverging or oscillating even with strong damping | a round-trip eigenvalue with $\operatorname{Re}\nu \ge 1$ is likely (near a fixed point): change the schedule or the graph, not the damping |

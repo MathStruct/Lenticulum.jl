@@ -58,8 +58,9 @@ smallest" precise.
 ^lem-closure
 
 The quadratic part must not be indefinite: for $\exp(+z_2^2)$ and a broad Gaussian message on $z_2$ the integral
-diverges. Whether the converse holds with several continuous channels is not settled here; the argument
-above says nothing about it, as every message then integrates the others out.
+diverges. With several continuous channels the converse is **false** for equality at every point and Gaussian inputs of full rank: $\psi(x, y) = 1 + \mathbf 1_{(0,0)}(x, y)$ sends
+a constant message to each channel, because one point has no mass, and it is discontinuous, so it is no finite sum of
+sites. For continuous $\psi$, or equality almost everywhere, the question is open.
 
 A factor with one Gaussian site per outcome is therefore the general closed case for one channel, up to splitting
 outcomes. A normalised softmax gate $p(k \mid z)$ is outside the family (its normaliser is not a sum
@@ -136,7 +137,8 @@ $$
 >
 > every term in closed form. It is a KL divergence only when $f$ is normalisable, that is when
 > $x \mapsto \sum_i A_i x_i$ is injective on all free continuous channels **together**:
-> then $F = \mathrm{KL}(b \,\|\, f / Z_f) - \log Z_f$.
+> then $F = \mathrm{KL}(b \,\|\, f / Z_f) - \log Z_f$ with $Z_f = \sum_k \int f(k, x)\,dx$, a divergence **up to a shift**; $F$ itself can be negative.
+> Here $w_k > 0$ (drop outcomes of weight zero), and $b(x \mid k)$ needs second moments and a finite entropy.
 >
 > > [!proof]
 > > $-\log f = \tfrac12 r_k^\top Q^{-1} r_k + \tfrac12\log\det 2\pi Q - \log w_k$, its expectation under the

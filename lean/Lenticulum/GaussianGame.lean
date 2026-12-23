@@ -12,8 +12,9 @@ parts tied together, at one noise level:
   `ρᵢ = 0` is not observed. A hard input (`ρᵢ = ∞`) is not covered;
 * the entropy is Shannon's.
 
-So the loss is a variational free energy: it bounds minus the log-evidence, for any inversion with a density
-and second moments, and for a Gaussian one, `N(m, A Aᵀ)`, in particular. The data law `μ` is arbitrary.
+So the loss is a variational free energy: it bounds minus the log-evidence, for any inversion with a density,
+second moments **and an integrable log-density** (a finite entropy: second moments alone do not give it), and for
+a Gaussian one, `N(m, A Aᵀ)`, in particular. The data law `μ` is arbitrary.
 Julia: `implicit_energy`, `density_lambda`, `laplace_belief` (`lib/VariationalDiffusion.jl/src`).
 -/
 

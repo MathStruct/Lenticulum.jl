@@ -4,13 +4,16 @@ import Lenticulum.DiffusionGame
 # When local gradients are exact
 
 `vault/Research Questions/RQ-003 When Local Gradients Are Exact.md`, for finite discrete games. AutoBayes
-(arXiv:2503.18608, Definition 29) composes the gradients of two games `c : X → Y` and `d : Y → Z` locally:
-each game differentiates its own loss with its inversion held fixed, and the upstream gradient is averaged
-over the downstream inversion. That drops the terms through which a parameter moves an inversion, directly
-or by moving the prior `c_*π` the downstream one is taken at.
+(arXiv:2503.18608, Definition 29) composes the gradients of two games `c : X → Y` and `d : Y → Z` locally: the
+upstream gradient is averaged over the downstream inversion, and the downstream prior `c_*π` is held fixed.
+
+**The operator here is not Definition 29.** `frozenLocalGradient` is Lenticulum's convention: it also holds each
+game's **own** inversion fixed when that game's loss is differentiated. Definition 29 differentiates the loss
+`F c(π, y; θ)`, in which the inversion may depend on `θ`. The two differ, and exact inversions are not enough for
+Definition 29: `binary_composite` and `binary_downstream` give an example.
 
 * `hasFDerivAt_loss_of_exact`: **if both inversions are exact at the parameter, nothing is lost**: the
-  local gradient is the gradient of the composite free energy.
+  frozen local gradient is the gradient of the composite free energy.
 * `hasFDerivAt_loss_of_eventually_exact`: the same if they are exact at every nearby parameter, without
   asking that they depend differentiably on it.
 * `hasFDerivAt_neg_log_evidence`: and it is the gradient of `-log p(z)` (Fisher's identity).
@@ -102,10 +105,10 @@ noncomputable def compositeGame (π : ProbabilityMeasure X) (c : Game X Y) (d : 
 /-- The only law on a point. -/
 noncomputable def pointLaw : ProbabilityMeasure Unit := ⟨Measure.dirac (), inferInstance⟩
 
-/-- **The local gradient** of AutoBayes, Definition 29: each game differentiates its own loss with the
-inversion held at `t₀`, and the upstream gradient is averaged over the downstream inversion. The prior of
-the downstream game is held at the pushforward at `t₀`. -/
-noncomputable def localGradient {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+/-- **The local gradient at frozen beliefs**: each game differentiates its own loss with the inversion held at
+`t₀`, and the upstream gradient is averaged over the downstream inversion. The prior of the downstream game is
+held at the pushforward at `t₀`. AutoBayes, Definition 29, does not hold a game's own inversion. -/
+noncomputable def frozenLocalGradient {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)] (n : P → Kernel Y (B × Z)) [∀ t, IsMarkovKernel (n t)]
     (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]
     (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) [∀ t ν, IsMarkovKernel (s t ν)]
@@ -345,11 +348,11 @@ theorem hasFDerivAt_jointProb (hm : ∀ x ay, DifferentiableAt ℝ (fun t => (m 
 
 omit [Fintype Z] [MeasurableSingletonClass Z] in
 /-- The local gradient as a finite sum over the composite inversion. -/
-theorem localGradient_eq (hπ : ∀ x, 0 < (π : Measure X).real {x}) (hm0 : ∀ x ay, 0 < (m t₀ x).real {ay})
+theorem frozenLocalGradient_eq (hπ : ∀ x, 0 < (π : Measure X).real {x}) (hm0 : ∀ x ay, 0 < (m t₀ x).real {ay})
     (hn0 : ∀ y b, 0 < (n t₀ y).real {(b, z)})
     (hm : ∀ x ay, DifferentiableAt ℝ (fun t => (m t x).real {ay}) t₀)
     (hn : ∀ y b, DifferentiableAt ℝ (fun t => (n t y).real {(b, z)}) t₀) :
-    localGradient m n r s π z t₀ = -∑ w, (compositeInv m r s π z t₀ w * (jointProb π (m t₀) (n t₀) z w)⁻¹) •
+    frozenLocalGradient m n r s π z t₀ = -∑ w, (compositeInv m r s π z t₀ w * (jointProb π (m t₀) (n t₀) z w)⁻¹) •
       fderiv ℝ (fun t => jointProb π (m t) (n t) z w) t₀ := by
   set ν := (likelihoodGame (m t₀) (r t₀)).push π with hν
   have h1 : ∀ y, fderiv ℝ (fun t => (likelihoodGame (m t) (fun _ => r t₀ π)).scalarLoss π y) t₀ =
@@ -399,8 +402,8 @@ theorem hasFDerivAt_loss (hπ : ∀ x, 0 < (π : Measure X).real {x}) (hm0 : ∀
     (hq0 : ∀ w, 0 < compositeInv m r s π z t₀ w) :
     HasFDerivAt (compositeLoss m n r s π z)
       (∑ w, (Real.log (compositeInv m r s π z t₀ w) - Real.log (jointProb π (m t₀) (n t₀) z w)) •
-        fderiv ℝ (fun t => compositeInv m r s π z t w) t₀ + localGradient m n r s π z t₀) t₀ := by
-  rw [localGradient_eq hπ (hm0 t₀) (hn0 t₀) hm hn]
+        fderiv ℝ (fun t => compositeInv m r s π z t w) t₀ + frozenLocalGradient m n r s π z t₀) t₀ := by
+  rw [frozenLocalGradient_eq hπ (hm0 t₀) (hn0 t₀) hm hn]
   have h := hasFDerivAt_finiteFreeEnergy (q := fun t => compositeInv m r s π z t)
     (p := fun t => jointProb π (m t) (n t) z) (fun w => (hq w).hasFDerivAt)
     (fun w => (hasFDerivAt_jointProb hm hn w).differentiableAt.hasFDerivAt) hq0
@@ -416,7 +419,7 @@ theorem hasFDerivAt_neg_log_evidence (hπ : ∀ x, 0 < (π : Measure X).real {x}
     (hn : ∀ y b, DifferentiableAt ℝ (fun t => (n t y).real {(b, z)}) t₀)
     (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)
     (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :
-    HasFDerivAt (fun t => -Real.log (compositeEvidence π (m t) (n t) z)) (localGradient m n r s π z t₀) t₀ := by
+    HasFDerivAt (fun t => -Real.log (compositeEvidence π (m t) (n t) z)) (frozenLocalGradient m n r s π z t₀) t₀ := by
   have hp0 : ∀ w, 0 < jointProb π (m t₀) (n t₀) z w := fun w => mul_pos (mul_pos (hπ _) (hm0 _ _)) (hn0 _ _)
   have he : ∀ w, compositeEvidence π (m t₀) (n t₀) z * compositeInv m r s π z t₀ w =
       jointProb π (m t₀) (n t₀) z w := jointInv_mul_evidence hr hs z
@@ -430,7 +433,7 @@ theorem hasFDerivAt_neg_log_evidence (hπ : ∀ x, 0 < (π : Measure X).real {x}
       (∑ w, fderiv ℝ (fun t => jointProb π (m t) (n t) z w) t₀) t₀ :=
     HasFDerivAt.fun_sum fun w _ => (hasFDerivAt_jointProb hm hn w).differentiableAt.hasFDerivAt
   refine (hev.log hne).neg.congr_fderiv ?_
-  rw [localGradient_eq hπ hm0 hn0 hm hn, Finset.smul_sum]
+  rw [frozenLocalGradient_eq hπ hm0 hn0 hm hn, Finset.smul_sum]
   congr 1
   refine Finset.sum_congr rfl fun w _ => ?_
   have hq : compositeInv m r s π z t₀ w ≠ 0 := fun h => by
@@ -447,7 +450,7 @@ theorem hasFDerivAt_loss_of_exact (hπ : ∀ x, 0 < (π : Measure X).real {x})
     (hq : ∀ w, DifferentiableAt ℝ (fun t => compositeInv m r s π z t w) t₀)
     (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)
     (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :
-    HasFDerivAt (compositeLoss m n r s π z) (localGradient m n r s π z t₀) t₀ := by
+    HasFDerivAt (compositeLoss m n r s π z) (frozenLocalGradient m n r s π z t₀) t₀ := by
   have hp0 : ∀ w, 0 < jointProb π (m t₀) (n t₀) z w := fun w => mul_pos (mul_pos (hπ _) (hm0 _ _ _)) (hn0 _ _ _)
   have he : ∀ w, compositeEvidence π (m t₀) (n t₀) z * compositeInv m r s π z t₀ w =
       jointProb π (m t₀) (n t₀) z w := jointInv_mul_evidence hr hs z
@@ -493,10 +496,69 @@ theorem hasFDerivAt_loss_of_eventually_exact (hπ : ∀ x, 0 < (π : Measure X).
     (hn : ∀ y b, DifferentiableAt ℝ (fun t => (n t y).real {(b, z)}) t₀)
     (he : ∀ᶠ t in nhds t₀, (likelihoodGame (m t) (r t)).IsExactAt π ∧
       (likelihoodGame (n t) (s t)).IsExactAt ((likelihoodGame (m t) (r t)).push π)) :
-    HasFDerivAt (compositeLoss m n r s π z) (localGradient m n r s π z t₀) t₀ :=
+    HasFDerivAt (compositeLoss m n r s π z) (frozenLocalGradient m n r s π z t₀) t₀ :=
   (hasFDerivAt_neg_log_evidence hπ (hm0 t₀) (hn0 t₀) hm hn he.self_of_nhds.1 he.self_of_nhds.2).congr_of_eventuallyEq
     (he.mono fun t h => compositeLoss_eq_of_exact hπ (hm0 t) (hn0 t) h.1 h.2)
 
 end Gradients
+
+/-! ### Definition 29 is a different operator
+
+A game that emits `y ∈ {0, 1}` with `P(y = 1) = 3/4`, and a second one with `P(z = 1 | y = 1) = σ t` and
+`P(z = 1 | y = 0) = 1/2`, observed at `z = 1`; both inversions are exact for every `t`. The losses are written out
+as functions of `t`; that they are the losses of `likelihoodGame` is not proved. `σ` is the logistic function, or
+any other with the same value and slope at zero. -/
+
+section Binary
+
+/-- The evidence `P(z = 1)`. -/
+noncomputable def binaryEvidence (σ : ℝ → ℝ) (t : ℝ) : ℝ := 3 / 4 * σ t + 1 / 8
+
+/-- The exact inversion of the second game: `P(y = 1 | z = 1)`. -/
+noncomputable def binaryPosterior (σ : ℝ → ℝ) (t : ℝ) : ℝ := 3 / 4 * σ t / binaryEvidence σ t
+
+/-- The loss of the second game, energy minus entropy, with its inversion `q` moving. -/
+noncomputable def binaryDownstream (σ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  binaryPosterior σ t * Real.log (binaryPosterior σ t / σ t) +
+    (1 - binaryPosterior σ t) * Real.log (2 * (1 - binaryPosterior σ t))
+
+variable {σ : ℝ → ℝ}
+
+/-- The gradient of the composite free energy, which is minus the log-evidence. -/
+theorem binary_composite (h0 : σ 0 = 1 / 2) (h1 : HasDerivAt σ (1 / 4) 0) :
+    HasDerivAt (fun t => -Real.log (binaryEvidence σ t)) (-(3 / 8)) 0 := by
+  have h2 : HasDerivAt (binaryEvidence σ) (3 / 4 * (1 / 4)) 0 := (h1.const_mul (3 / 4)).add_const (1 / 8)
+  have h3 : binaryEvidence σ 0 = 1 / 2 := by rw [binaryEvidence, h0]; norm_num
+  exact ((h2.log (by rw [h3]; norm_num)).neg).congr_deriv (by rw [h3]; norm_num)
+
+/-- With the inversion frozen at its value `3/4`, the second game has the same derivative. -/
+theorem binary_frozen (h0 : σ 0 = 1 / 2) (h1 : HasDerivAt σ (1 / 4) 0) :
+    HasDerivAt (fun t => 3 / 4 * Real.log (3 / 4 / σ t) + (1 - 3 / 4) * Real.log (2 * (1 - 3 / 4))) (-(3 / 8)) 0 := by
+  have h2 : HasDerivAt (fun t => 3 / 4 / σ t) (-(3 / 4)) 0 :=
+    ((hasDerivAt_const (0 : ℝ) (3 / 4 : ℝ)).div h1 (by rw [h0]; norm_num)).congr_deriv (by rw [h0]; norm_num)
+  exact (((h2.log (by rw [h0]; norm_num)).const_mul (3 / 4)).add_const _).congr_deriv (by rw [h0]; norm_num)
+
+/-- **With the inversion moving, as in Definition 29, it has another one**, although every inversion is exact. -/
+theorem binary_downstream (h0 : σ 0 = 1 / 2) (h1 : HasDerivAt σ (1 / 4) 0) :
+    HasDerivAt (binaryDownstream σ) (-(3 / 8) + 3 / 32 * Real.log 3) 0 := by
+  have h2 : HasDerivAt (binaryEvidence σ) (3 / 4 * (1 / 4)) 0 := (h1.const_mul (3 / 4)).add_const (1 / 8)
+  have h3 : binaryEvidence σ 0 = 1 / 2 := by rw [binaryEvidence, h0]; norm_num
+  have hq0 : binaryPosterior σ 0 = 3 / 4 := by rw [binaryPosterior, h3, h0]; norm_num
+  have hq : HasDerivAt (binaryPosterior σ) (3 / 32) 0 :=
+    ((h1.const_mul (3 / 4)).div h2 (by rw [h3]; norm_num)).congr_deriv (by rw [h3, h0]; norm_num)
+  have h4 : HasDerivAt (fun t => Real.log (binaryPosterior σ t / σ t)) (-(3 / 8)) 0 :=
+    ((hq.div h1 (by rw [h0]; norm_num)).log (by rw [Pi.div_apply, hq0, h0]; norm_num)).congr_deriv (by
+      simp only [Pi.div_apply]
+      rw [hq0, h0]; norm_num)
+  have h5 : HasDerivAt (fun t => Real.log (2 * (1 - binaryPosterior σ t))) (-(3 / 8)) 0 :=
+    (((hq.const_sub 1).const_mul 2).log (by rw [hq0]; norm_num)).congr_deriv (by rw [hq0]; norm_num)
+  refine ((hq.mul h4).add ((hq.const_sub 1).mul h5)).congr_deriv ?_
+  have h6 : Real.log (3 / 4 / (1 / 2)) = Real.log 3 - Real.log 2 := by
+    rw [← Real.log_div (by norm_num) (by norm_num)]; norm_num
+  have h7 : Real.log (2 * (1 - 3 / 4)) = -Real.log 2 := by rw [← Real.log_inv]; norm_num
+  rw [hq0, h0, h6, h7]
+  ring
+
+end Binary
 
 end Lenticulum
