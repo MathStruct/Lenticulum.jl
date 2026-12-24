@@ -92,7 +92,7 @@ Take finitely many closed constraints $R_i$ on coordinate subsets of a compact p
 
 If $C$ is nonempty then $C_n\to C$ in Hausdorff distance. Indeed $C\subseteq C_n$. A sequence of points in $C_n$ bounded away from $C$ would have a convergent subsequence satisfying every exact constraint, a contradiction. If $C$ is empty the same argument gives eventual infeasibility. Projecting out private variables cannot increase the graph error because coordinate projection is 1-Lipschitz. Apply §2's nearest-point argument to the projected composite if its fibres are continuous. Individual continuity alone gives no such guarantee. For instance the answers $\{0,1\}$ and $\{0,1-|x|\}$ both vary continuously on $[-1,1]$, but they meet in the relation $R$ at the end of §3, and the intersection of their neighbourhoods keeps a fibre error of at least one. In Lean: `tendsto_composite`, `eventually_composite_eq_empty`, `tendsto_fibre_composite`, `composition_fails`.
 
-Tangency spoils a linear rate. Intersect $y=0$ with $y=x^2$ using vertical tolerances $\delta$. Then $|x|\le\sqrt{2\delta}$, attained at $y=\delta$. Compare [[RQ-017 Uniform Answers Under Composition]].
+Tangency spoils a linear rate. Intersect $y=0$ with $y=x^2$ using vertical tolerances $\delta$. Then $|x|\le\sqrt{2\delta}$, attained at $y=\delta$. Measurements and other orders of contact: [[Relation and Clock Experiments]] §1. Compare [[RQ-017 Uniform Answers Under Composition]].
 
 For a compact group acting on the free coordinates, [[Universal Approximation Modulo Latent Symmetries]] gives the corresponding orbit metric and a stronger result for smooth minimum orbits.
 

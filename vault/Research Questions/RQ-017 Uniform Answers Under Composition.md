@@ -14,7 +14,7 @@ Compact coordinate products, outer sublevel approximations and a fixed finite se
 
 ## What is known
 
-Compactness gives convergence of intersections from outside. Open projections give continuous fibres. Tangency already costs a square root for a parabola meeting a line.
+Compactness gives convergence of intersections from outside. Open projections give continuous fibres. Tangency already costs a square root for a parabola meeting a line. For two graphs of functions with one common point, contact of order $k$ costs the exponent $1/k$, and at even contact an error of any size can remove the answer ([[Relation and Clock Experiments#^prop-contact|proof and measurements]], F21).
 
 ## What would count as an answer
 
@@ -26,6 +26,6 @@ A learner might fit every factor while losing an entire answer at a clamped quer
 
 ## Leads
 
-F19–F21 compare neighbourhoods, polarity errors and regular-root recovery. Try a Hölder error bound with known order of contact.
+F19 and F20 compare neighbourhoods and polarity errors. F21 is done. Open: a Hölder error bound for more than two factors, and an order of contact read off the factors.
 
 [[Backlog F Families]] records the experiment design.

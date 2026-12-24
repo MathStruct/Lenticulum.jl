@@ -21,7 +21,6 @@ judgements of difficulty are expectations, not measurements.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V23 | What V19 and the case of several nodes leave open: hard inputs, as an observation with an atom or a conditional law; the stationarity of the Gaussian loss in $(m, A)$, to be compared with the Laplace covariance $J_{FF}^{-1}$ of `laplace_belief`; and nodes with $\sum_k c_k\varepsilon_k \ne 0$ | proposed | — | low | [[The Implicit Diffusion Factor as a Statistical Game]] §6 item 1; [[Formal Verification in Lean]] | the code uses hard inputs |
 
 ## The theory of PR 55
 
@@ -30,7 +29,6 @@ needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or Mo
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V39 | What the session on V38 and V39 left open: averaging over the group keeps the errors of the first two derivatives, and polynomials are dense in $C^2$, which together give the invariant polynomial of the persistence theorem | proposed | — | low | [[Universal Approximation Modulo Latent Symmetries]] §2 | the persistence theorem itself is done for any close invariant energy |
 
 ## The link to the code
 
