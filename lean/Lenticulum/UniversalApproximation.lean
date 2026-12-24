@@ -7,8 +7,8 @@ import Lenticulum.ShiftInversion
 Vault note: `Universal Approximation for Implicit Diffusion Learners`, §4, Theorem 4. Julia:
 `implicit_infer`, `field_nodes`, `implicit_energy` (`lib/VariationalDiffusion.jl/src`).
 
-The density of one-hidden-layer networks in `Cᵐ` (Pinkus 1999, Theorem 4.1) is **not proved here**: it is
-the hypothesis `PinkusDensity`, a closed statement. Everything else is.
+The density of one-hidden-layer networks in `Cᵐ` (Pinkus 1999, Theorem 4.1) is the hypothesis `PinkusDensity`
+here. It is proved in `Pinkus.lean` (`pinkusDensity`), with the theorems of this file without the hypothesis.
 
 The theorem is about expressiveness: parameters exist. It says nothing about training.
 -/

@@ -15,7 +15,6 @@ judgements of difficulty are expectations, not measurements.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V8 | The density theorem itself, `PinkusDensity` in `lean/Lenticulum/UniversalApproximation.lean`, which would make the proved Theorem 4 (V7, done) unconditional. Check first whether Mathlib or another library has it by then | proposed | — | low | Pinkus 1999, Theorem 4.1 | a large piece of general approximation theory, useful beyond this repository |
 
 ## Games and factor graphs
 

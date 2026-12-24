@@ -255,7 +255,8 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 > $\square$
 
 **Remarks.**
-- **Proved in Lean**, with Pinkus' theorem as a hypothesis ([[Formal Verification in Lean]]). The proof there
+- **Proved in Lean**, and Pinkus' theorem with it (`pinkusDensity` in `lean/Lenticulum/Pinkus.lean`, for a
+  $C^m$ activation; [[Formal Verification in Lean]]). The proof of Theorem 4 there
   uses only $\alpha^\ast \ne 0$ and $c_k > 0$: without $\alpha_k \le 1$ the constant becomes
   $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$.
 - **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
