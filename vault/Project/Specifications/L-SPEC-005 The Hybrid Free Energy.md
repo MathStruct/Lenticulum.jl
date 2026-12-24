@@ -73,6 +73,20 @@ throws everywhere.
 
 The all-belief-propagation case is checked by every existing free-energy test, unchanged.
 
+## What is proved
+
+In Lean (`lean/Lenticulum/MeanFieldNodes.lean`, [[Formal Verification in Lean]]), for finitely many blocks $j$ with values in any measurable spaces, reference measures $\nu_j$, a joint
+potential $f$ with $0<Z=\int f\,d\nu<\infty$ and a belief $q=\prod_jq_j$, where a block is one variable or all variables of one belief-propagation cluster:
+
+- **A bound.** $F(q)=\sum_j\int\log\frac{dq_j}{d\nu_j}\,dq_j-\mathbb E_q\log f=\operatorname{KL}(q\,\|\,f/Z)-\log Z\ge-\log Z$, with equality only for $q=f/Z$ (`meanFieldEnergy_eq`,
+  `neg_log_le_meanFieldEnergy`).
+- **The update.** With the other blocks fixed, $q_j^*\propto\exp\mathbb E_{q_{-j}}[\log f\mid x_j]$ has the least free energy, and no other law has it (`meanFieldEnergy_update_le`). So an update never
+  raises $F$. It is a product of one message for each factor (`coordField_sum`). For a cluster these are its own potentials times the messages of the mean-field nodes, and belief propagation on
+  the tree computes the marginals of that law.
+- **Linear-Gaussian factors.** The message is the density at the means of the other inputs, times a constant (`coordField_linear`), as in [[Switching Constraint Factors]] §6.
+
+The entropies and averages have to be finite. Not in Lean: that eq. (17), written with the marginals of a cluster, is this $F$ (true when each cluster is a tree), and Theorem 2 of Riegler et al. (V52).
+
 ## Open
 
 - A mean-field node whose neighbours have **improper** marginals: refused, not integrated.

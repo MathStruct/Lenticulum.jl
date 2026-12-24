@@ -9,17 +9,22 @@
 
 ## Next, in this order
 
-1. The open rows of [[Backlog V Formal Verification]] from the comparison of 2026-12-24, in their order: V48, V49, V50, V51.
+1. The open rows of [[Backlog V Formal Verification]] from the comparison of 2026-12-24, in their order: V52, V49, V50, V51.
 2. Then look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V48** (2026-12-24, branch `claude/lean-v48`, on top of `claude/lean-v47`, not reviewed): mean-field nodes in Lean (`lean/Lenticulum/MeanFieldNodes.lean`): the free energy of a product
+  belief is a divergence minus $\log Z$, the update of one block is the best one with the others fixed, and the message of a linear-Gaussian factor needs only means.
+  [[L-SPEC-005 The Hybrid Free Energy]] has a new section "What is proved". The step from the marginals of a cluster to its joint law, and Theorem 2 of Riegler et al., are the new row V52. For a
+  reviewer, definitions and statements only: `meanFieldEnergy`, `coordField`, `bestBlock`, `meanFieldEnergy_eq`, `meanFieldEnergy_eq_neg_log_iff`, `meanFieldEnergy_update_le`, `coordField_sum`,
+  `coordField_const`, `coordField_linear`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V47** (2026-12-24, branch `claude/lean-v47`, on top of `claude/integrate-v46`, not reviewed): what `reduce_mixture` and `moment_match` promise, in Lean
   (`lean/Lenticulum/MixtureReduction.lean`): Runnalls' bound for any groups of components, it adds up over successive merges, the moments stay, the projection onto Gaussians is the closest one, and
   pruning changes no probability by more than the dropped mass. [[Mixture Belief]] has a new section with the propositions; that the costs add up is new there, please check the wording. The
-  rows V48 to V51 are new. For a reviewer, definitions and statements only: `HasMoments`, `gaussianMix`, `IsMerge`, `mergeCost`, `pairMean`, `pairCov`, `mergeInto`, `klDiv_add_le`,
+  rows V48 to V51 were new. For a reviewer, definitions and statements only: `HasMoments`, `gaussianMix`, `IsMerge`, `mergeCost`, `pairMean`, `pairCov`, `mergeInto`, `klDiv_add_le`,
   `toReal_klDiv_gaussian`, `klDiv_eq_add_of_hasMoments`, `klDiv_merge_le`, `klDiv_merge_pair_le`, `IsMerge.comp`, `abs_prune_sub_le`. Checks: `lake build`, the axiom check, `check_notes.py`,
   the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V46** (2026-12-24, branch `claude/lean-v46`, on top of `claude/lean-v45`, not reviewed): the proposed answer to

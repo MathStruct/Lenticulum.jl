@@ -38,6 +38,7 @@ import Lenticulum.InvariantPolynomials
 import Lenticulum.LevelHessian
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
+import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
 import Lenticulum.MixtureReduction
