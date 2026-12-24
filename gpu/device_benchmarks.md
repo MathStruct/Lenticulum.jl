@@ -90,9 +90,34 @@ Linear solves `linsolve(A, b, alg)`, $A = I + R/(3\sqrt n)$, ms (12 iterations i
 | Float64 | 4096 | KrylovJL(:gmres) | 17.556 | 9.407 | 0.54 |
 | Float64 | 4096 | DenseSolve | 205.1 | 215.4 | 1.05 |
 
+## Second run (2026-12-24)
+
+The same script on the same machine at `ffeaf511c`, with nothing else running. The tables above are the first run. The full output is
+in `~/.cache/lenticulum/gpu/benchmarks-2026-12-24-1157.md` on that machine.
+
+Inference on the Kalman chain, ms:
+
+| d | CPU Float64 | CUDA Float64 | CUDA Float32 | CUDA64 / CPU |
+|---|---|---|---|---|
+| 2 | 0.08 | 20.82 | 17.52 | 259 |
+| 16 | 0.26 | 22.39 | 18.70 | 85 |
+| 64 | 4.20 | 50.28 | 23.31 | 12.0 |
+| 256 | 74.67 | 225.05 | 82.48 | 3.0 |
+
+The device times are mostly within 10% of the first run. The CPU is faster at d = 2 and 16, which fits the small Cholesky kernels of Q28
+(used up to n = 24). The conclusions above stand. Float64 GMRES at n = 4096 is 0.85× (Krylov.jl 0.56×) of the CPU's time.
+
+**CPU, before and after Q28.** `benchmark/compare.jl`, `8e3564993` against `ffeaf511c`, one Julia thread, two runs of the warm suite: the
+Gaussian message takes 0.36× the time, the Gaussian mean and log partition 0.54–0.58×, Kalman tree inference and free energy
+0.77–0.79×, the steady grid sweep 0.80–0.82×, the chain gradients 0.70–0.85×.
+
+`regime/plate_fit_em` takes 1.20× and 1.23× in the full suite, but 0.97× alone and 0.92–1.00× after the cases of Lenticulum, MyceliumLearning
+or Mycelium only. The cause is not known. `regime/mstep` gave 1.17× and 0.68× in the full suite and 0.98× alone, so its value there
+is not reliable.
+
 ## Not measured
 
 Kernel counts per message (by profiler), memory use, AD through device paths (forward and reverse
 cost), VariationalDiffusion's device paths (its device tests are inline in its `runtests.jl` and run
 on JLArrays only; `examples/gpu_energy.jl` measures one energy network), batched factors, a second
-GPU or a second run (the noise of these numbers is unknown).
+GPU. Two runs give only a rough idea of the noise.

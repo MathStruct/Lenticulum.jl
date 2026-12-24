@@ -70,6 +70,22 @@ $s=(4,0)$ and $v=(1,2)$. The bound is four, exactly the lost gradient, although
 the Euclidean norm of $J$ exceeds one. A component with no directed path from
 the active parameter to the loss contributes zero in this linearisation.
 
+**When the wires to the host can be detached.** Let $f$ be the new factor. Assume that $\theta$ occurs in $f$ only, that the evidence and all other parameters are fixed, and that the loss
+depends on $\theta$ only through the belief of one readout variable: there is no direct term $\partial_\theta\ell$ and no other path. On a **tree**, a message into $f$ is computed from the subtree behind its wire,
+which does not contain $f$, so it does not depend on $\theta$. Hence only the messages on the path from $f$ to the readout carry a derivative.
+
+- If the readout lies behind a wire of $f$ that is not cut, detaching the other wires of $f$ is exact. This is the case of a new leaf read at the leaf.
+- If the readout lies behind the cut wire, the detached gradient is 0, whatever the right one is. A direct term survives the cut: with $\ell=y^2/2+\theta$ in the doubler above, it gives 1.
+
+With a loop through $f$ the messages into $f$ can depend on $\theta$, and then the first item need not hold. Take $x,y$ with unit priors and two links of unit variance, $y=x+\varepsilon$ and the new $y=x+\theta+\varepsilon'$. Read at $y$, the
+derivative of the mean is $1/5$; with the wire of the new link to $x$ cut it is $0.2764$.
+
+**For the free energy** no path is needed: at a fixed point the derivative at fixed beliefs is the full one ([[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]), so all wires of $f$ can be
+detached, on a tree and in a loop. This uses that the beliefs are a stationary point of the same Bethe free energy, on a branch that is differentiable in $\theta$, and that the set of admissible beliefs does not move with
+$\theta$. A hard constraint $x=\theta$ violates the last condition: the belief at one $\theta$ is not admissible at another, so there is no derivative at fixed beliefs. In a loop the result is in general not the gradient of $-\log p$.
+
+[[Composition Experiments]] §11 checks these on one chain with three edits and on the loop above; the direct term and the hard constraint are not in the script.
+
 ## What would count as an answer
 
 Construct a cut selection procedure that meets tolerance $\epsilon$ and accounts
@@ -91,6 +107,6 @@ response can retain sensitivity even when all original parameters are frozen.
 
 ## Leads
 
-Start with [[Backlog L Learning]] L25 and L26. Separate gradient errors due to
+L25 is done ([[Composition Experiments]] §11); next is [[Backlog L Learning]] L26. Separate gradient errors due to
 stopping inference early, cutting paths and switching between solution branches.
 Measure wall time, touched blocks and memory including certificate maintenance.
