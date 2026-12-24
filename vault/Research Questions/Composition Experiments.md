@@ -228,7 +228,7 @@ the joint mode agree with the enumeration of all 1,024 sequences within $10^{-13
 
 - **The order changes the work, not the largest table.** A switch can only be summed out once no state in reach depends on it. So the last state eliminated between
   two clamps meets all $L$ switches between them, and an elimination that goes by the structure of the graph forms a table of $2^L$ quadratics in every order. Only a clamp, or an approximation, helps. Special
-  coefficients can help too: if all $a_s=0$, the weights of the switches factorise and tables of 2 are enough. Eliminating a switch first is refused: the result
+  coefficients can help too: if all $a_s=0$, the likelihood splits into one factor for each switch, and only the Markov prior links neighbours. Tables of 4 are then enough, for independent switches tables of 2. Eliminating a switch first is refused: the result
   would be a mixture.
 - **The determinant matters.** Without it the log evidence is off by $6.63$ and the switch marginals by up to $0.17$. The joint mode does not contain it.
 - **Joint mode and switch marginals are different queries.** The switches of the joint mode differ from the most probable switch sequence in 57 of 200 random chains. The mode prefers the

@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24); the fixes are not rechecked yet.** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
+> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11).** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
 > labels and counts that said something else than what was computed. All were right and are made.
 > Related: [[Composition Experiments]], [[Compositional Inference and Optimisation]], [[RQ-012 Reusing Guarantees After Graph Edits]], [[RQ-014 From Relations to Statistical Games]].
 
@@ -18,6 +18,7 @@
 | 8 | The 2,000 field evaluations of §4 are a ceiling | right: a run stops when its norm exceeds $10^{100}$ | said in the note |
 | 9 | "Only the sweep contracts" is wrong: the random scan ($\kappa=0.8$) and the independent refresh ($\kappa=0$) contract too | right | "each block alone has $\kappa=1$, while the sweep of both contracts" |
 | 10 | [[RQ-014 From Relations to Statistical Games\|RQ-014]]: the tensor product is checked on sizes 1 and 2 only | right | said in RQ-014 and §1 |
+| 11 | (recheck of 1) With $a_s=0$ only the likelihood factorises: the switches of the script have a Markov prior, so the weights of two neighbours have rank 2, and tables of 2 are not enough | right: the example passed on in 1 had independent switches. A forward sum with tables of 4 agrees with the enumeration for 8 Markov switches (scratch computation) | [[Composition Experiments]] §10; the statement in [[Compositional Inference and Optimisation]] §3 was right |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.

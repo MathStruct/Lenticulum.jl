@@ -175,15 +175,24 @@ every latent value. So $\cong$ has a direction: $c' \cong c$ need not hold. Then
   bicategory that AutoBayes mentions have to see the end points; bijections of the latent spaces alone
   give no unit law.
 
-What is not checked: that $\cong$ is preserved by composition on either side, and the coherence of these rewritings
-(pentagon and triangle).
+The rewriting is preserved by composition on either side. For games, rewriting the second one needs $(y, b) \mapsto \mathbf H^c(\pi, y)$ to be measurable under the new
+inversion of $d$ (`Game.whiskerRight`). The coherence laws hold for the lenses: pentagon, triangle, naturality of the bracket. They compare the maps from the old latent
+space to the new one, which determine the maps back almost everywhere if the diagonal of the old latent space is measurable
+(`lean/Lenticulum/GameCoherence.lean`). The unit laws remain one-directional, since the composite with an identity stores a second copy of an end point, so with
+these rewritings as 2-cells they are not isomorphisms.
 
 **Side by side**, $c \otimes d$ pairs energies and entropies and adds the scalarisations. Each inversion sees its
 own marginal of the joint prior $\omega$. If both energies are integrable under these inversions,
 $\mathbf F^{c \otimes d}(\omega, (y, y')) = \bigl(\mathbf F^c(\omega_X, y), \mathbf F^d(\omega_{X'}, y')\bigr)$. Composing
-two such pairs is the same as pairing two composites, for every $\omega$ (proved for the lenses). Exact inversions stay
+two such pairs is the same as pairing two composites, for every $\omega$ (for games, if the averaged entropies are integrable). Exact inversions stay
 exact if $\omega$ is a product, and in general not otherwise: for two equal fair coins of which nothing is
-observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. This is why `TensorFactor` accepts
+observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. The error is a difference of mutual informations, with $\omega'$ the joint law of the
+outputs: if both inversions are exact at their marginals,
+$$
+I(\omega) = I(\omega') + \mathrm{KL}\bigl(\text{true joint law} \,\Vert\, \text{joint law with the paired inversion}\bigr)
+$$
+(proved in Lean, `mutualInfo_eq_add` in `lean/Lenticulum/TensorInformation.lean`). So the pair is exact precisely when the outputs keep all the mutual
+information of the inputs, if theirs is finite. For the two coins $I(\omega) = \log 2$ and $I(\omega') = 0$. This is why `TensorFactor` accepts
 explicit independent products only.
 
 ## 5. When scalarisation commutes with composition

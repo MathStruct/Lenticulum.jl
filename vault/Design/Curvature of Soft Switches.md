@@ -28,13 +28,17 @@ $$
 
 Here $U_i$ is column $i$. Since $U\sqrt p=0$ the correction has rank at most $K-1$. If $A\succeq0$, $H$ is nonnegative on $\ker U^\top$. Every strictly negative subspace intersects that kernel trivially. Hence at most $\min(d,K-1)$ eigenvalues are negative in dimension $d$. No bound on their magnitude follows. A state-dependent gating probability must be differentiated inside its effective branch energy. The convex-branch assumption may then fail.
 
+In Lean: `hasGradientAt_softMin`, `hasFDerivAt_meanGradient` and `negCount_hessian_le` in `lean/Lenticulum/SoftSwitch.lean`. The bound holds for every
+$A\succeq0$, also where single branches are not convex.
+
 **Two branches.** Take $E_\pm(x)=\lambda(x\mp a)^2/2$. Symmetry makes zero stationary and
 
 $$
 E''(0)=\lambda-\lambda^2 a^2/T.
 $$
 
-At $T=\lambda a^2$ for $a>0$ the quadratic term vanishes. The expansion of $\log\cosh$ gives the positive quartic coefficient $\lambda^4a^4/(12T^3)$. Zero is a flat minimum there. Below the threshold the origin is a maximum despite two strictly convex branches. The negative direction is physical. Removing it as a gauge would change the model.
+At $T=\lambda a^2$ for $a>0$ the quadratic term vanishes. The expansion of $\log\cosh$ gives the positive quartic coefficient $\lambda^4a^4/(12T^3)$. Zero is a flat minimum there. Below the threshold the origin is a maximum despite two strictly convex branches. The negative direction is physical. Removing it as a gauge would change the model. In Lean: `deriv_deriv_softPair_zero`, a global minimum at zero for $T\ge\lambda a^2$ (`softPair_zero_le`),
+and a local maximum for $T<\lambda a^2$ (`isLocalMax_softPair`). The quartic coefficient is not in Lean.
 
 ## 2. A small inertia test
 
@@ -59,6 +63,10 @@ At $T=\lambda a^2$ for $a>0$ the quadratic term vanishes. The expansion of $\log
 
 ^prop-switch-inertia
 
+Proved in Lean (`lean/Lenticulum/SwitchInertia.lean`: `negCount_downdate`, `finrank_ker_downdate`, `posDef_downdate_iff`), by the same square read in two ways. The count of
+negative directions needs $A\succeq0$ and a solution $W$ of $AW=U$ only. The solve, the determinant, the margin $\gamma A$ and the check below are `downdate_solve`, `det_downdate`, `downdate_ge_of_margin` and
+`negCount_eq_of_certificate`.
+
 The eigenvalues themselves need not agree. For $S\succeq\gamma I$ with $0<\gamma\le1$, the squared operator norm of $A^{-1/2}U$ is at most $1-\gamma$. This implies $H\succeq\gamma A$. A small margin calls for a residual check on the solves for $W$.
 
 When $S$ is invertible, solve $Ay=b$ and return
@@ -80,7 +88,7 @@ because $W-\widehat W=A^{-1}R$ and symmetrising is contractive in spectral norm.
 
 ## 3. Several switches and singular directions
 
-For a sum of separately marginalised local energies with affine ports $P_j z+c_j$, pull back each $A_j$ by $P_j^\top A_jP_j$ and concatenate $P_j^\top U_j$. The rank budget is at most $\sum_j(K_j-1)$. This can be much smaller than the joint assignment count. Summing local marginal energies assumes the discrete sums factorise at fixed $z$. A shared switch must be summed once using the combined branch energies. The outcome of eliminating continuous latents first can also couple switches.
+For a sum of separately marginalised local energies with affine ports $P_j z+c_j$, pull back each $A_j$ by $P_j^\top A_jP_j$ and concatenate $P_j^\top U_j$. The rank budget is at most $\sum_j(K_j-1)$ (`negCount_sub_sum_le` in Lean, for $A\succeq0$). This can be much smaller than the joint assignment count. Summing local marginal energies assumes the discrete sums factorise at fixed $z$. A shared switch must be summed once using the combined branch energies. The outcome of eliminating continuous latents first can also couple switches.
 
 A singular base needs special care. If $v\in\ker A$, then $v^\top H v=-\|U^\top v\|^2$. A nonzero value reveals genuine negative curvature. For instance $E_\pm(x)=\pm x$ have zero branch Hessians and a negative soft-switch Hessian at zero. Blindly substituting a pseudoinverse for $A^{-1}$ would miss it. If $\ker A\subseteq\ker U^\top$, the common null space decouples. Restrict to its orthogonal complement for the test. Before quotienting an actual model, check readout and energy invariance as in [[Implicit Differentiation Modulo Latent Symmetries]].
 

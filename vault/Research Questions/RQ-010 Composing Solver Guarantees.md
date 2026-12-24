@@ -38,7 +38,12 @@ infima agree, and for nonnegative densities the iterated integrals agree.
 For feedback a common contraction metric suffices. Separate metrics without transfer
 bounds can fail, as the two nilpotent maps in the design note show. Even the absolute
 gain test can be conservative. The matrix with both rows $(0.6,-0.6)$ squares to
-zero while its entrywise absolute value has spectral radius $1.2$.
+zero while its entrywise absolute value has spectral radius $1.2$. Both examples and the gain test are
+proved in Lean (`lean/Lenticulum/GainBounds.lean`, `cancellation` for the matrix), as is the curvature rule of the
+design note (`lean/Lenticulum/CurvatureWiring.lean`). Of the elimination
+above, Lean has the completed square and that integrating a variable out of a Gaussian site gives a site
+(`exists_schur`, `exists_marginal_site` in `lean/Lenticulum/GaussianSites.lean`), but neither the block formulas for
+$S$ and the information vector nor elimination in stages.
 
 Two summaries that compose without the hidden interior ([[Compositional Inference and Optimisation]] §4 and §6): the ratio $c$ with $M_i\succeq cL_i$ of every
 factor, which gives the rate $1-c$ for any wiring with $L\succ0$; and one weight vector for the gains of the single updates, which certifies every order of
