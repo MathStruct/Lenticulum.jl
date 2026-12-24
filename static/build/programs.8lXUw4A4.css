@@ -1,0 +1,1 @@
+.program{min-height:3rem;margin:.5rem 0;&:empty:before{content:"…"}}.program-again{border:1px solid var(--ms-line-strong);color:var(--dark);font:inherit;cursor:pointer;background:0 0;border-radius:999px;margin-top:.75rem;padding:.2rem .8rem}

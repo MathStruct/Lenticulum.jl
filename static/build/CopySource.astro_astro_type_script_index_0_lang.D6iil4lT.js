@@ -1,0 +1,7 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["static/build/copyButtons.9GcRO00w.js","static/build/dom.AXXZ8b-p.js","static/build/preload-helper.DtdQifat.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper.DtdQifat.js";var t=`[data-tex], [data-typst], [data-tikz]`,n=e=>e.matches(`.katex-display, .typst-display, figure`)||e.getAttribute(`display`)===`true`,r=e=>{let{tex:t,typst:r,tikz:i}=e.dataset;return i?`\`\`\`tikz
+${i}
+\`\`\``:n(e)?t===void 0?`$ ${r} $`:`$$
+${t}
+$$`:`$${t??r}$`};document.addEventListener(`copy`,e=>{let n=getSelection();if(!n||n.isCollapsed||!e.clipboardData)return;let i=n.getRangeAt(0).cloneRange(),a=e=>(e instanceof Element?e:e.parentElement)?.closest(t),[o,s]=[a(i.startContainer),a(i.endContainer)];o&&i.setStartBefore(o),s&&i.setEndAfter(s);let c=document.createElement(`div`);c.append(i.cloneContents());let l=c.querySelectorAll(t);if(l.length){e.clipboardData.setData(`text/html`,c.innerHTML);for(let e of l)e.replaceWith(r(e));for(let e of c.querySelectorAll(`p, li, h1, h2, h3, h4, h5, h6, tr, pre`))e.append(`
+`);e.clipboardData.setData(`text/plain`,c.textContent.trim()),e.preventDefault()}}),document.addEventListener(`pointerover`,({target:r})=>{let i=r instanceof Element&&r.closest(t);i&&n(i)&&e(async()=>{let{showButtons:e}=await import(`./copyButtons.9GcRO00w.js`);return{showButtons:e}},__vite__mapDeps([0,1,2])).then(({showButtons:e})=>e(i))});

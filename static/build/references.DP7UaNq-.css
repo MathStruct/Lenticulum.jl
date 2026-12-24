@@ -1,0 +1,1 @@
+ul.references{padding-left:0;list-style:none;& li{text-indent:-1.5rem;overflow-wrap:anywhere;margin-block:.4rem;padding-left:1.5rem;&:target{background:var(--highlight)}}}.cited-by{color:var(--gray)}article a.citation{font-weight:inherit;color:inherit;text-decoration:underline 1px dotted var(--ms-line-strong);text-underline-offset:.22em}
