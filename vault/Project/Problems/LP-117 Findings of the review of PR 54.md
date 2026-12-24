@@ -9,6 +9,7 @@
 > A fifth review, by Codex, of the rest of V23 at `29c8bcfe3`, found no wrong theorem; one statement lacked the hypothesis that gives it its meaning, and five passages claimed too much (59–64). The recheck, with V39 reviewed at `6dff022bd`, again found no wrong theorem and led to 65–69.
 > A sixth review, by Codex, of V8 at `86a3088fd`, found no wrong statement and led to 70–73; the recheck, with V42 at `fedf88f4b`, again found none and led to 74–77.
 > A seventh review, by Codex, of V43 at `e1a402249`, found no wrong statement and led to 78–82.
+> An eighth review, by Codex, of V44 at `cbe5dd93f`, found no wrong statement, confirmed the counterexample numerically and led to 83–87.
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
@@ -100,6 +101,11 @@
 | 80 | (V43) The docstrings of the normal form leave out the class of the slice chart, $M \cap W$, and that `exists_smooth_chart` needs a neighbourhood | right | those docstrings, the table |
 | 81 | (V43) The note gives the readout estimate hypotheses that it does not use | right: it needs only $M$ compact and nonempty | the note, §3 |
 | 82 | (V43) The backlog still lists the Morse–Bott lemma as not a row yet | right | [[Backlog V Formal Verification]] |
+| 83 | (V44, at `cbe5dd93f`) The status of RQ-004 and the index attribute the answer for the greedy search and for either way of fitting to Lean; Lean compares two exact fits, and matched beliefs at given moments | right | RQ-004, the index; the greedy search was run (`bench/bethe_ranking.jl`) |
+| 84 | (V44) A right ranking does not need a gap larger than the error of the Bethe partition | right: at $t=-0.01$ the error is $-0.0025$, the gap $0.000028$, and the triangle wins | RQ-004, last section |
+| 85 | (V44) Ties are left out: at $S=I$ all graphs score alike | right | RQ-004 and the docstring of `matched_score_lt` |
+| 86 | (V44) [[Bethe Free Energy]] says that the structure searches must keep the data clamped, but the score uses the free energy with nothing clamped, plus the energy of the data | right | that note |
+| 87 | (V44) RQ-004 still calls the question unknown, two references are stale, and the simulation has no script | right; the reviewer's and the local session's own runs give the same picture | those places; `bench/bethe_ranking.jl` |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

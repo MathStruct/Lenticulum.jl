@@ -57,7 +57,7 @@ negative control replace the downstream loss by a constant.
 
 ### RQ-004. A weak edge closes a triangle
 
-Use the final section of [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]
+Use the section "A triangle that loses to a path" of [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]
 with $a=1/2$ and $t=0.01$. Exact fitting followed by the pairwise Bethe partition
 ranks the path ahead by about $0.002469$ nats per observation. The exact score
 favours the triangle by about $0.00002813$. Check both signs before using this

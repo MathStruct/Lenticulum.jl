@@ -2,7 +2,7 @@
 
 Run `julia --project=docs lib/Lenticulum.jl/examples/gaussian_structure_search.jl` from the repository root.
 The published explanation and measured trajectory are in
-[`Finding a Factor Graph`](../vault/Factor%20Graphs/Finding%20a%20Factor%20Graph.md).
+[`Finding a Factor Graph`](../../../vault/Structure%20and%20Regimes/Finding%20a%20Factor%20Graph.md).
 The script is included by `test/structure_search.jl` without running `main()`.
 
 This is an example of the top-level package, since Lenticulum owns `GaussianFactor` and
@@ -37,7 +37,8 @@ solution, in addition to actual chain recovery and forest normaliser comparisons
 The main difficulty is statistical rather than computational: fitted likelihood has no
 automatic parameter-count penalty, and loopy Bethe error can dominate the BIC edge cost.
 The default eight-variable run retains one false edge even with BIC; the stronger-coupling
-stress case retains three. The separate six-variable regression fixture recovers its chain.
+stress case retains three. The error can also remove a true edge, for every large amount of data: on a triangle
+with equal couplings the search stops at two edges (`bench/bethe_ranking.jl`, vault note RQ-004). The separate six-variable regression fixture recovers its chain.
 All are reported by the vault note; no consistency or general recovery guarantee is claimed.
 There is no deletion search, held-out tuning, non-Gaussian fitting, TDA implementation,
 joint-factor splitting, or parameter evidence integration.

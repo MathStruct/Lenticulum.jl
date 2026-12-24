@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V44: the Bethe score of exact fits does not rank graphs consistently (`lean/Lenticulum/GaussianFit.lean`, `BetheStructure.lean`, `BetheStructureCounterexample.lean`): Gaussian data from a triangle for which the Bethe score prefers a path for all large samples, with any penalty of size $o(N)$; and matched beliefs, which fail in the other direction ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]). Reviewed by Codex, LP-117, 83–87; the simulation and the repository's own greedy search on this example are in `bench/bethe_ranking.jl`.
+
 V43: Morse–Bott critical manifolds in Lean (`lean/Lenticulum/MorseBott.lean`, `MorseBottNormalForm.lean`): the Morse–Bott lemma of [[Morse-Bott Critical Manifolds]], and the bounds on the distance to the critical set by the residual, with the circle example in every dimension.
 
 V42: Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] without time features that separate a level, in Lean (`lean/Lenticulum/PolynomialRealisation.lean`): the node sum maps the polynomials of degree less than $d$ onto themselves if no $\sum_k c_k\alpha_k^j$ vanishes.
