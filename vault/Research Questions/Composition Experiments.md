@@ -289,27 +289,28 @@ With the absolute values of the entries in place of block norms, a vector $v\ge 
 $v^\top|r|\le\varepsilon(\|\hat g\|-v^\top|r|)$, which implies a relative error of at most $\varepsilon$. $v$ is found by iteration and its inequality is checked. Two ways to a candidate: grow the set of
 messages whose adjoint is solved exactly, from those of the new factor by the largest $v^\top|r|$ outside; or push one residual at a time into $\hat\lambda$, the largest first.
 
-Edits of §11, and an 8 × 8 grid with one long link. Work is counted in products of a 2 × 2 block with a vector (a product with a 2 × 2 matrix counts as two):
+Edits of §11, and an 8 × 8 grid with one long link. Work is counted in products of a 2 × 2 block with a vector (a product with a 2 × 2 matrix counts as two). The products with $B$ or $g$ that give the gradient are included; sums, comparisons and the block derivatives themselves are not:
 
-| edit, tolerance | messages | grown set | smallest radius that passes | least by enumeration (true error, bound) | pushes | $v$ | full adjoint | forward mode |
+| edit, tolerance | messages | grown set | smallest radius that passes | least by enumeration (true error, bound) | pushes: work | $v$: work | full adjoint | forward mode |
 |---|---|---|---|---|---|---|---|---|
-| new leaf, all three | 10 | 2 | 2 | 1, 1 | 1 | 0 | 15 | 0 |
-| new input, all three | 12 | 6 | 10 | 5, 5 | 5 | 20 | 20 | 40 |
-| long link, $10^{-2}$ | 14 | 10 | 14 | 9, 10 | 19 | 112 | 145 | 344 |
-| long link, $10^{-4}$ | 14 | 10 | 14 | 10, 10 | 36 | 112 | 265 | 536 |
-| grid, strong priors, $10^{-2}$ | 226 | 30 | 98 | – | 46 | 2162 | 463 | 756 |
-| grid, strong priors, $10^{-4}$ | 226 | 116 | 202 | – | 383 | 2162 | 1807 | 2516 |
-| grid, weak priors, $10^{-2}$ | 226 | 217 | 218 | – | 2101 | 4422 | 4519 | 4776 |
-| grid, weak priors, $10^{-4}$ | 226 | 226 | 226 | – | 4809 | 4422 | 10395 | 16076 |
+| new leaf, all three | 10 | 2 | 2 | 1, 1 | 2 | 0 | 17 | 1 |
+| new input, all three | 12 | 6 | 10 | 5, 5 | 6 | 20 | 22 | 41 |
+| long link, $10^{-2}$ | 14 | 10 | 14 | 9, 10 | 23 | 112 | 147 | 346 |
+| long link, $10^{-4}$ | 14 | 10 | 14 | 10, 10 | 44 | 112 | 267 | 538 |
+| grid, strong priors, $10^{-2}$ | 226 | 30 | 98 | – | 54 | 2162 | 465 | 760 |
+| grid, strong priors, $10^{-4}$ | 226 | 116 | 202 | – | 437 | 2162 | 1809 | 2520 |
+| grid, weak priors, $10^{-2}$ | 226 | 217 | 218 | – | 2225 | 4422 | 4521 | 4780 |
+| grid, weak priors, $10^{-4}$ | 226 | 226 | 226 | – | 5099 | 4422 | 10397 | 16080 |
 
 The full adjoint and forward mode are iterated until they change by less than $\varepsilon/10$, without a guarantee.
 
-- **No claimed bound was exceeded**, in 27090 claims on 3870 random graphs of 4 to 7 variables, nor in the table. Exact gradients there come from the solved adjoint, which agrees with differences of the dense solution.
-  The bound is a median of 3 times the error; 90 % lie below 12 times, the worst at 1568 times.
+- **No claimed bound was exceeded, up to rounding**, in 27090 claims on 3870 random graphs of 4 to 7 variables, nor in the table. Exact gradients there come from the solved adjoint, which agrees with differences of the dense solution.
+  The check allows $10^{-9}$ of the bound plus $10^{-11}$ of the size of the gradients: a set whose equations are solved exactly claims a bound near 0, and the error of the solve is about $10^{-16}$.
+  In 12565 of the claims the relative error is above $10^{-12}$ (the arbitrary candidates, one per graph, are not among them). There the bound is a median of 3 times the error; 90 % lie below 10 times in the first family of graphs and 12 times in the second; the worst are 660 and 1568 times.
 - **Growing by the weighted residual beats a radius** and is at most one message above the least set the bound accepts. It keeps both messages of the new factor from the start, which explains that one.
 - **A certificate for one gradient does not pay on the grid.** Finding $v$ costs more than the whole adjoint with strong priors, and with weak ones between 0.4 and 1.0 times as much, before any push. It is forward mode with absolute values, so this is not a surprise.
-- **One certificate for many gradients does.** Take the largest $|J|$ and $b$ over 8 records, with a margin of 5 %. At $\varepsilon=10^{-3}$, per record: 270 for $v$, 176 for the pushes and 226 to check the inequality, against 903 for the full
-  adjoint (strong priors); 638, 3523 and 226 against 7118 (weak). Over 10 training steps $v$ then never had to be found again; without the margin, at every step.
+- **One certificate for many gradients does.** Take the largest $|J|$ and $b$ over 8 records, with a margin of 5 %. At $\varepsilon=10^{-3}$, per record: 270 for $v$, 197 for the pushes and 226 to check the inequality, against 905 for the full
+  adjoint (strong priors); 638, 3659 and 226 against 7120 (weak). Over 10 training steps $v$ then never had to be found again; without the margin, at every step (its check then fails after 28 products per record).
 - **How local the gradient is depends on the model.** With weak priors even an error of $10^{-2}$ needs nearly all messages.
 - **Fallback.** With proper priors and links, none of 2000 random graphs lacked a certificate. This is expected, as such models are walk-summable [@malioutov2006walksums], but the step from there to $|J|$ is not proved here. With one
   norm per block 82 did. With one link of negative precision (the whole still positive definite) 115 of 2000 did not converge in 2000 sweeps, and 15 of the other 1885 had no certificate (0.8 %; 293 with block norms). These need the full pass.

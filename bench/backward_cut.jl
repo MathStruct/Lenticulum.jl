@@ -10,7 +10,7 @@
 # 1. The three edits of `bench/appended_factor.jl`, and a grid with a long link. Candidates: the adjoint solved on a set
 #    of messages that grows from those of the new factor by the largest v'|r| outside; all messages within a radius;
 #    pushes of single residuals; on the small graphs the smallest valid set, by enumeration.
-# 2. Work, counted in 2×2 block products, the certificate included, against the full adjoint and forward mode.
+# 2. Work, counted in 2×2 block products with J and B, the certificate included, against the full adjoint and forward mode.
 # 3. Random graphs with loops: no claimed bound may be exceeded; how often is there no certificate?
 # 4. One v for many records, and while the new factor is trained.
 #   julia bench/backward_cut.jl [compare] [random] [reuse]    (standard libraries only; LENTICULUM_SMOKE=true: few random graphs)
@@ -135,13 +135,21 @@ function certificate(L; K = [abs.(J) for J in L.J], b = [[norm(B[k, :]) for k in
     end
     return nothing, work
 end
-holds(v, L) = all(i -> all(v[i] .>= [norm(L.B[i][k, :]) for k in 1:2] .+ abs.(L.J[i]) * sum((v[j] for j in L.reads[i]); init = zeros(2))), eachindex(v))
+"Does v ≥ b + |J|v hold? Also the products used, up to the first failure."
+function holds(v, L)
+    work = 0
+    for i in eachindex(v)
+        any(j -> any(>(0), v[j]), L.reads[i]) && (work += 1)
+        all(v[i] .>= [norm(L.B[i][k, :]) for k in 1:2] .+ abs.(L.J[i]) * sum((v[j] for j in L.reads[i]); init = zeros(2))) || return false, work
+    end
+    return true, work
+end
 
-"The adjoint equations of the messages in `set` solved exactly, 0 elsewhere, with the residual of the full system."
+"The adjoint equations of the messages in `set` solved exactly, 0 elsewhere, with the computed residual of the full system."
 function restricted(L, set)
     J, _, g = assembled(L); at = sort!([c for i in set for c in (2i - 1, 2i)])
     λ = zeros(length(g)); isempty(at) || (λ[at] = (I - J[at, at]') \ g[at])
-    r = g - λ + J' * λ; r[at] .= 0
+    r = g - λ + J' * λ    # inside the set: the rounding of the solve
     split(x) = [x[2i-1:2i] for i in eachindex(L.J)]
     return split(λ), split(r)
 end
@@ -170,12 +178,13 @@ end
 "Move the residual of one message at a time into λ̂, the largest v'|r| first. Any λ̂ is a candidate; no system is solved."
 function pushes(L, v, ε; most = 100_000)
     λ = [zeros(2) for _ in L.J]; r = deepcopy(L.g); work = count_ = 0
-    scores = [dot(v[i], abs.(r[i])) for i in eachindex(r)]
+    scores = [dot(v[i], abs.(r[i])) for i in eachindex(r)]; ĝ = zeros(2); N = length(r)
     while count_ < most
-        bound = sum(scores); ĝ = gradient(L, λ)
+        bound = sum(scores)
         passes(bound, ĝ, ε) && return (; λ, ĝ, bound, work, pushes = count_)
         i = argmax(scores)
         count_ += 1; δ = r[i]; λ[i] += δ; r[i] = zeros(2); scores[i] = 0.0
+        i > N - 2 && (ĝ += L.B[i]' * δ; work += 1)
         back = L.J[i]' * δ; work += 1
         for j in L.reads[i]
             r[j] += back; scores[j] = dot(v[j], abs.(r[j]))
@@ -195,7 +204,7 @@ function full_work(L, ε)
         end
         ĝ = gradient(L, new); same = maximum(abs, new - λ |> x -> reduce(vcat, x)) < ε / 10 * maximum(abs, reduce(vcat, new))
         λ = new
-        same && norm(ĝ - old) <= ε / 10 * norm(ĝ) && return work
+        same && norm(ĝ - old) <= ε / 10 * norm(ĝ) && return work + 2    # B'λ once, at the end
         old = ĝ
     end
     return typemax(Int)
@@ -205,7 +214,7 @@ function forward_work(L, ε)
     for _ in 1:10_000
         new = [any(j -> !iszero(M[j]), L.reads[i]) ? (work += 2; L.B[i] + L.J[i] * sum(M[j] for j in L.reads[i])) : L.B[i] for i in eachindex(M)]
         change = maximum(x -> maximum(abs, x), new - M); M = new
-        change < ε / 10 * maximum(x -> maximum(abs, x), M) && return work
+        change < ε / 10 * maximum(x -> maximum(abs, x), M) && return work + count(i -> !iszero(L.g[i]) && !iszero(M[i]), eachindex(M))    # g'M
     end
     return typemax(Int)
 end
@@ -256,7 +265,7 @@ function differences(g, u, y; δ = 1e-5)
     θ = [last(g.links).a, last(g.links).b]; loss(θ) = (dense_mean(with(g, θ), u) - y)^2 / 2
     return [(e = [i == k ? δ : 0.0 for i in 1:2]; (loss(θ + e) - loss(θ - e)) / 2δ) for k in 1:2]
 end
-"Error of a claim: never above the bound, up to rounding."
+"Error of a claim: never above the bound, up to rounding: 1e-9 of the bound and 1e-11 of the gradients of the parameters and the loss."
 function check(L, ĝ, bound)
     truth = exact(L); @assert norm(ĝ - truth) <= bound * (1 + 1e-9) + 1e-11 * (norm(truth) + sum(norm, L.g))
     return norm(ĝ - truth) / norm(truth)
@@ -289,7 +298,7 @@ function compare()
             println("  ", rpad(name, 31), " no certificate after ", cost, " products; spectral radius of J ", round(maximum(abs, eigvals(assembled(L)[1])); digits = 3), ", of |J| ", round(maximum(abs, eigvals(abs.(assembled(L)[1]))); digits = 3))
             continue
         end
-        @assert holds(v, L)
+        @assert first(holds(v, L))
         for ε in (1e-2, 1e-3, 1e-4)
             a = expand(L, v, ε); e = check(L, a.ĝ, a.bound); p = pushes(L, v, ε); f = check(L, p.ĝ, p.bound)
             @assert e <= ε && f <= ε
@@ -318,7 +327,7 @@ function random_study(trials; repulsive = false)
         if v === nothing
             bump(:unchecked); ρ_ < 0.95 && bump(:missed); continue
         end
-        @assert holds(v, L); bump(:certified); ρ_ >= 1 && bump(:beyond)
+        @assert first(holds(v, L)); bump(:certified); ρ_ >= 1 && bump(:beyond)
         for ε in (1e-2, 1e-3, 1e-4)
             a, p = expand(L, v, ε), pushes(L, v, ε)
             for (ĝ, bound) in ((a.ĝ, a.bound), (p.ĝ, p.bound))
@@ -336,7 +345,7 @@ function random_study(trials; repulsive = false)
     end
     println("\n", trials, " random graphs of 4 to 7 variables", repulsive ? ", one link of negative precision: " : ": ", counts)
     s = sort(looseness)
-    @printf("  bound over error: median %.1f, 90 %% below %.1f, largest %.0f; messages used: %.0f %%\n", s[end÷2+1], s[ceil(Int, 0.9length(s))], s[end], 100counts[:messages] / counts[:all])
+    @printf("  bound over error, %d claims with a relative error above 1e-12: median %.1f, 90 %% below %.1f, largest %.0f; messages used: %.0f %%\n", length(s), s[end÷2+1], s[ceil(Int, 0.9length(s))], s[end], 100counts[:messages] / counts[:all])
 end
 
 "One v for all records: |J| depends on the data through the derivative of the linear term in the precision only."
@@ -358,15 +367,14 @@ function reuse(records, steps)
         # training: keep v while its inequality holds
         rebuilt = checks = 0
         for _ in 1:steps
-            checks += sum(l -> count(i -> any(j -> any(>(0), v[j]), l.reads[i]), eachindex(v)), L)
             θ -= 0.3 * sum(pushes(l, v, 1e-3).ĝ for l in L) / records
             L = Ls(θ)
-            if !all(l -> holds(v, l), L)
+            if !all(l -> ((ok, work) = holds(v, l); checks += work; ok), L)
                 rebuilt += 1; K, b = bounds_(L); v, _ = certificate(L[1]; K, b, margin)
             end
             foreach(l -> (q = pushes(l, v, 1e-3); check(l, q.ĝ, q.bound)), L)
         end
-        println("    ", steps, " training steps: v found again ", rebuilt, " times, checking it ", round(Int, checks / steps / records), " products per record; θ from [0.5, 0.2] to ", round.(θ; digits = 2))
+        println("    ", steps, " training steps: v found again ", rebuilt, " times, checking it ", round(checks / steps / records; digits = 1), " products per record; θ from [0.5, 0.2] to ", round.(θ; digits = 2))
     end
 end
 
