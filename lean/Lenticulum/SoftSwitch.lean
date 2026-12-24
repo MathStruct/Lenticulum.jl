@@ -1,6 +1,7 @@
 import Lenticulum.SwitchInertia
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.Gradient.Basic
+import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
@@ -17,9 +18,11 @@ temperature `T > 0` to `softMin T f = -T log ∑ exp (-f i / T)`.
 * `negCount_hessian_le`: with branches of nonnegative curvature on average it has at most `K - 1` negative directions.
 * `softPair`: two equal parabolas at `±a` with curvature `l`. The curvature at the middle is `l - l² a² / T`
   (`deriv_deriv_softPair_zero`); the middle is a global minimum if `0 ≤ l` and `l a² ≤ T`, and a local maximum if `T < l a²`.
+* `tendsto_softPair_quartic`: the next term there is `l⁴ a⁴ / (12 T³) x⁴`.
 -/
 
 open Module ContinuousLinearMap Lenticulum.SwitchInertia
+open Filter Topology
 open scoped InnerProductSpace
 
 namespace Lenticulum.SoftSwitch
@@ -247,5 +250,67 @@ theorem isLocalMax_softPair {T l a : ℝ} (hT : 0 < T) (h : T < l * a ^ 2) : IsL
   · rw [deriv_deriv_softPair_zero hT.ne', sub_neg, lt_div_iff₀ hT]
     nlinarith
   · rw [(hasDerivAt_softPair hT.ne' l a 0).deriv]; simp
+
+/-- `log (cosh u) = u² / 2 - u⁴ / 12 + o(u⁴)`. -/
+theorem tendsto_log_cosh : Tendsto (fun u : ℝ => (Real.log (Real.cosh u) - u ^ 2 / 2) / u ^ 4) (𝓝[≠] 0) (𝓝 (-(1 / 12))) := by
+  have ht : ∀ u : ℝ, HasDerivAt Real.tanh (1 - Real.tanh u ^ 2) u := fun u => by
+    have h := (Real.hasDerivAt_sinh u).div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne'
+    rw [show Real.sinh / Real.cosh = Real.tanh from funext fun v => (Real.tanh_eq_sinh_div_cosh v).symm] at h
+    refine h.congr_deriv ?_
+    rw [Real.tanh_eq_sinh_div_cosh]
+    have := (Real.cosh_pos u).ne'
+    field_simp
+  have hc : ∀ u : ℝ, HasDerivAt (fun u : ℝ => Real.log (Real.cosh u) - u ^ 2 / 2) (Real.tanh u - u) u := fun u => by
+    refine (((Real.hasDerivAt_cosh u).log (Real.cosh_pos u).ne').sub ((hasDerivAt_pow 2 u).div_const 2)).congr_deriv ?_
+    rw [Real.tanh_eq_sinh_div_cosh]
+    norm_num
+  have hne : ∀ᶠ u : ℝ in 𝓝[≠] 0, u ≠ 0 := self_mem_nhdsWithin
+  have hz : ∀ {f : ℝ → ℝ}, Continuous f → f 0 = 0 → Tendsto f (𝓝[≠] 0) (𝓝 0) := fun h h0 => by
+    have := (h.tendsto 0).mono_left (nhdsWithin_le_nhds (s := {0}ᶜ)); rwa [h0] at this
+  have hs : Continuous Real.tanh := continuous_iff_continuousAt.2 fun u => (ht u).continuousAt
+  have hl : Continuous fun u : ℝ => Real.log (Real.cosh u) - u ^ 2 / 2 := continuous_iff_continuousAt.2 fun u => (hc u).continuousAt
+  -- `tanh u / u → 1`
+  have h1 : Tendsto (fun u : ℝ => u⁻¹ * Real.tanh u) (𝓝[≠] 0) (𝓝 1) := by
+    have h := hasDerivAt_iff_tendsto_slope_zero.1 (ht 0)
+    simpa using h
+  refine HasDerivAt.lhopital_zero_nhdsNE (f' := fun u => Real.tanh u - u) (g' := fun u => 4 * u ^ 3) (.of_forall hc)
+    (.of_forall fun u => by simpa using hasDerivAt_pow 4 u) (hne.mono fun u hu => by positivity) (hz hl (by simp)) (hz (by fun_prop) (by simp)) ?_
+  refine HasDerivAt.lhopital_zero_nhdsNE (f' := fun u => 1 - Real.tanh u ^ 2 - 1) (g' := fun u => 12 * u ^ 2) (.of_forall fun u => (ht u).sub (hasDerivAt_id u))
+    (.of_forall fun u => ((hasDerivAt_pow 3 u).const_mul 4).congr_deriv (by norm_num; ring)) (hne.mono fun u hu => by positivity)
+    (hz (hs.sub continuous_id) (by simp)) (hz (by fun_prop) (by simp)) ?_
+  have h2 := (h1.pow 2).const_mul (-(1 / 12))
+  rw [one_pow, mul_one] at h2
+  refine h2.congr' (hne.mono fun u hu => ?_)
+  field_simp
+  ring
+
+/-- **The quartic coefficient.** Beyond the quadratic term of `deriv_deriv_softPair_zero` the energy grows like `l⁴ a⁴ / (12 T³) x⁴`. At `T = l a²` the
+quadratic term is 0, so the minimum there is flat. -/
+theorem tendsto_softPair_quartic {T l a : ℝ} (hT : T ≠ 0) :
+    Tendsto (fun x => (softPair T l a x - softPair T l a 0 - (l - l ^ 2 * a ^ 2 / T) / 2 * x ^ 2) / x ^ 4) (𝓝[≠] 0) (𝓝 (l ^ 4 * a ^ 4 / (12 * T ^ 3))) := by
+  have hE : ∀ x, softPair T l a x - softPair T l a 0 - (l - l ^ 2 * a ^ 2 / T) / 2 * x ^ 2 =
+      -T * (Real.log (Real.cosh (l * a / T * x)) - (l * a / T * x) ^ 2 / 2) := fun x => by
+    rw [softPair_eq hT, softPair_eq hT, Real.log_mul two_ne_zero (Real.cosh_pos _).ne', Real.log_mul two_ne_zero (Real.cosh_pos _).ne',
+      show l * a * x / T = l * a / T * x by ring]
+    simp only [mul_zero, zero_div, Real.cosh_zero, Real.log_one]
+    field_simp
+    ring
+  simp only [hE]
+  by_cases hc : l * a / T = 0
+  · have h0 : l * a = 0 := by simpa [hT] using hc
+    rw [show l ^ 4 * a ^ 4 / (12 * T ^ 3) = 0 by rw [← mul_pow, h0]; simp]
+    simp [hc]
+  · have hne : ∀ᶠ x : ℝ in 𝓝[≠] 0, x ≠ 0 := self_mem_nhdsWithin
+    have h1 : Tendsto (fun x : ℝ => l * a / T * x) (𝓝[≠] 0) (𝓝[≠] 0) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, hne.mono fun x hx => mul_ne_zero hc hx⟩
+      have h : Continuous fun x : ℝ => l * a / T * x := by fun_prop
+      simpa using (h.tendsto 0).mono_left nhdsWithin_le_nhds
+    have h2 := (tendsto_log_cosh.comp h1).const_mul (-T * (l * a / T) ^ 4)
+    rw [show -T * (l * a / T) ^ 4 * -(1 / 12) = l ^ 4 * a ^ 4 / (12 * T ^ 3) by field_simp] at h2
+    refine h2.congr' (hne.mono fun x hx => ?_)
+    simp only [Function.comp_apply]
+    generalize l * a / T = c at hc ⊢
+    rw [mul_pow c x 4]
+    field_simp
 
 end Lenticulum.SoftSwitch

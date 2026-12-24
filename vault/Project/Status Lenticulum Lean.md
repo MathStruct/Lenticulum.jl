@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. V58 of [[Backlog V Formal Verification]]: the quartic coefficient of the soft switch.
+1. No row of [[Backlog V Formal Verification]] is open.
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V58** (2026-12-25, branch `claude/lean-v58`, on top of `claude/lean-v57`, not reviewed): the quartic coefficient of two equal parabolas joined by a soft switch ([[Curvature of Soft Switches]]), in Lean
+  (`lean/Lenticulum/SoftSwitch.lean`: `tendsto_softPair_quartic`, `tendsto_log_cosh`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed);
+  the API docs were not built.
 - **V57** (2026-12-24, branch `claude/lean-v57`, on top of `claude/lean-v56`, not reviewed): pruning a mixture moves its mean by the dropped weight times the distance between the means of the two parts, so by
   any amount ([[Mixture Belief]]), in Lean (`lean/Lenticulum/MixtureReduction.lean`: `integral_prune_sub`, `exists_prune_mean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
   Julia suite (no Julia code changed); the API docs were not built.
