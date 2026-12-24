@@ -153,13 +153,13 @@ These examples use explicit polynomial fits and small dense linear solves. They 
 
 ### Measured on the library and on trained networks (F32)
 
-2026-12-24, Julia 1.12.7. Two parts: the adapter `circle` of the manual suite (`bench/adversarial/circle.jl`, `families.jl`), and `bench/symmetry_learner.jl`. Both run `implicit_infer`, `implicit_roots` and `implicit_pullback` of VariationalDiffusion on $E(h,b)=(\lvert h\rvert^2-b)^2/4$ with $b$ clamped.
+2026-12-24, Julia 1.12.7. Two parts: the adapter `circle` of the manual suite (`bench/adversarial/circle.jl`, `families.jl`), and `bench/symmetry_learner.jl`. Both run the solver and the adjoint of VariationalDiffusion (`implicit_infer`, `implicit_pullback`) on $E(h,b)=(\lvert h\rvert^2-b)^2/4$ with $b$ clamped. For L28 the adapter asks `implicit_roots` for all answers. The script calls `implicit_infer` once per start and applies thresholds of its own: two answers are distinct from a distance of 1e-3, and a point counts as a minimum if its curvature is above -1e-7.
 
 **The exact energy.** F27 and L29 pass. Three cases miss, and `runtests.jl` pins the misses:
 
 | case | measured | exact | why |
 |---|---|---|---|
-| F29, $b$ equal to the shift | radius 7e-4 | 0 | the curvature vanishes, so a gradient tolerance of 1e-9 allows a radius of about 1e-3 |
+| F29, $b$ equal to the shift | radius 7e-4 | 0 | the curvature vanishes, so the gradient tolerance, $10^{-9}(1+\lVert z\rVert)$, allows a radius of about 1e-3 |
 | L30, left slope of $\lvert h\rvert^2$ at 0 | 0.005 | 0 | the same |
 | L28, tangent sensor | the answer lies 1e-4 beside the tangent point | the tangent point | the same; the rotation there already counts as broken |
 
@@ -185,6 +185,16 @@ These examples use explicit polynomial fits and small dense linear solves. They 
 - **Collapse comes at the wrong place.** The exact radius reaches 0 at $b=0$. The plain and averaged networks still have a radius of 0.11 to 0.34 there, and of 0.10 to 0.32 at $b=-0.05$. The invariant networks collapse too early: the first value of the sweep 0.1, 0.05, 0.02 without an orbit is 0.1, 0.02 and 0.05 for the three seeds.
 - **A sensor shows the loss.** With a sensor at 0 or 0.5 the invariant networks have both intersections (within 0.1) in all three seeds. The plain networks have one of two each time.
 
-**The sensor as a factor of a graph.** The exact energy as a `DiffusionFactor` on $x$, $y$ and $b$, a Gaussian sensor on $x$, inserted and removed with `remove_factor!`, on a tree schedule. **This misses.** With point messages the marginals are $(0.5, 0)$ for a sensor at 0.5, not $(0.5,\pm0.87)$, and $(0,0)$ after its deletion: the centre, which is a maximum. Gaussian and mixture messages refuse, except for the sensor at 1.25, outside the circle. The cause is the default precision 1 on a channel without evidence, anchored at 0. With $x=c$ clamped the query for $y$ is then stationary where $y(y^2+c^2)=0$, so only at $y=0$. The factor alone, with precision 0 on $y$ and a start on either side, finds both points (backlog F33).
+**The sensor as a factor of a graph.** The exact energy as a `DiffusionFactor` on $x$, $y$ and $b$, a Gaussian sensor on $x$, inserted and removed with `remove_factor!`, on a tree schedule. **The default query does not return the intersections:**
+
+| message | sensor at 0.5 (intersections at $y=\pm0.87$) | after its deletion |
+|---|---|---|
+| point | $(0.5, 0)$ | $(0,0)$ |
+| Gaussian | `infer!` succeeds, but the marginal of $y$ is improper, with precision $-0.75$ | `infer!` refuses: the answer is not stable |
+| mixture | `infer!` refuses: without the anchor the component is improper | refuses, the same |
+
+With the sensor at 1 the Gaussian marginal has precision 0; at 0 Gaussian messages are refused as well. At 1.25, outside the circle, Gaussian and mixture messages give a proper answer beside it.
+
+This is a limit of what the graph asks by default, not a defect of the solver. A channel without evidence gets precision 1 around 0, and every marginal is read separately, so two symmetric answers could not appear in a point or one Gaussian anyway. With $x=c$ clamped, the Gaussian and mixture queries for $y$ are stationary where $y(y^2+c^2)=0$. Point messages use $\lambda=1$ in place of `density_lambda`, which scales the circle energy by $0.002$: they solve $y\,[1+0.001997\,(y^2+c^2-1)]=0$. Both have the one solution $y=0$. For the anchored point query $(0,0)$ is a proper minimum, with curvature $0.998$; for the circle energy alone it is a maximum. The factor alone, with precision 0 on $y$ and a start on either side, finds both points (backlog F33).
 
 **Not covered.** One architecture and one training length; training on gradients or on samples; more than two latent dimensions; loopy graphs.

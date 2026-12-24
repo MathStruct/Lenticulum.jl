@@ -168,14 +168,16 @@ function collapse(io, name, model)
     println(io)
 end
 
-"Minima with the sensor of unit precision on h1: how many lie within 0.1 of an intersection, how many elsewhere."
+"With a sensor of unit precision on h1: intersections with a minimum within 0.1, and minima that are near none."
 function sensor(io, name, model)
     @printf(io, "   %-10s", name)
     for c in (0.0, 0.5, 1.0, 1.25)
         _, distinct = answers(model, 1.0; ρ = [1.0, 0.0, Inf], z₀ = [c, 0.0, 1.0])
         y = c > 1 ? Float64[] : c == 1 ? [0.0] : [sqrt(1 - c^2), -sqrt(1 - c^2)]
-        near = [any(norm(s.z[1:2] - [c, v]) < 0.1 for v in y) for s in distinct]
-        @printf(io, "  %d + %d (of %d)", count(near), count(.!near), length(y))
+        near(s, v) = norm(s.z[1:2] - [c, v]) < 0.1
+        found = count(v -> any(s -> near(s, v), distinct), y)
+        elsewhere = count(s -> !any(v -> near(s, v), y), distinct)
+        @printf(io, "  %d of %d + %d", found, length(y), elsewhere)
     end
     println(io)
 end
@@ -194,19 +196,20 @@ function graph(m, c, message)
     return build(b)
 end
 point(q::DiracBelief) = q.value[1]
-point(q) = belief_mean(q)[1]
-point(q::MixtureBelief) = belief_mean(only(q.components))[1]
+point(q::GaussianBelief) = q.Λ[1] > 0 ? belief_mean(q)[1] : NaN     # an improper marginal has no mean
+point(q::MixtureBelief) = point(only(q.components))
 function read(g)
     ps = NamedTuple(f.name => (;) for f in g.factors)
-    try
-        q, = infer!(g, tree_schedule(g), ps, (;))
-        x, y = point(q[:x]), point(q[:y])
-        return string("(", round(x; digits = 3), ", ", round(y; digits = 3), "), off the circle by ",
-                      round(abs(hypot(x, y) - 1); digits = 3))
+    q = try
+        first(infer!(g, tree_schedule(g), ps, (;)))
     catch e
         e isa ArgumentError || rethrow()
-        return "refused"
+        return "infer! refuses"
     end
+    x, y = point(q[:x]), point(q[:y])
+    isnan(x) || isnan(y) || return string("(", round(x; digits = 3), ", ", round(y; digits = 3), "), off the circle by ",
+                                          round(abs(hypot(x, y) - 1); digits = 3))
+    return string("improper marginal, precision of y ", round(q[:y].Λ[1]; digits = 3))
 end
 function graph_edits(m)
     for message in (:point, :gaussian, :mixture), c in (0.0, 0.5, 1.0, 1.25)
@@ -243,7 +246,7 @@ function trained(seed)
     foreach(((n, m),) -> table(io, n, m, rng), models)
     println(io, " 3. radii of the distinct answers at b = 0.1, 0.05, 0.02, 0.01, 0, -0.05")
     foreach(((n, m),) -> collapse(io, n, m), models)
-    println(io, " 5a. sensor at 0, 0.5, 1, 1.25: answers near an intersection + elsewhere")
+    println(io, " 5a. sensor at 0, 0.5, 1, 1.25: intersections found + minima elsewhere")
     foreach(((n, m),) -> sensor(io, n, m), models)
     return String(take!(io))
 end
