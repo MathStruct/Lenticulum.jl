@@ -227,7 +227,7 @@ random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
             m > δ || continue
             tested += 1
             conditional = sum(abs, p[event]/m - q[event]/sum(q[event]))/2
-            @test conditional <= 2δ/m
+            @test conditional <= δ/m * (1 + 1e-12)
             amplified += conditional > δ
         end
         @test tested > 100

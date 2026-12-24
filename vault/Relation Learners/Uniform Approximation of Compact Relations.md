@@ -100,10 +100,10 @@ For a compact group acting on the free coordinates, [[Universal Approximation Mo
 
 The positive part $\max(0,u-\epsilon)$ turns the accepted set into an exact zero set. Its flat interior defeats any regular-root guarantee. The theorem supplies neither a sampler nor an algorithm to enumerate components. A model restricted to a particular diffusion potential must separately establish the density hypothesis. See [[Latent Variables and Identifiable Answers]] for singular derivatives.
 
-Mass also matters. On the same two branches, swapping probabilities $0.99$ and $0.01$ leaves every support test unchanged. For a finite joint table $p$ and approximation $q$ with total variation error $\delta$, each query event $A$ of mass at least $m>\delta$ satisfies
+Mass also matters. On the same two branches, swapping probabilities $0.99$ and $0.01$ leaves every support test unchanged. For a finite joint table $p$ and approximation $q$ with total variation error $\delta$, each query event $A$ with $p(A)\ge m>\delta$ satisfies
 
 $$
-\operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le 2\delta/m.
+\operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le \delta/m.
 $$
 
-For any event $B$, add and subtract $q(A\cap B)/p(A)$. The numerator error contributes at most $\delta/m$ and the denominator change at most $|p(A)-q(A)|/p(A)$. Take the supremum over $B$. In Lean, for any two finite measures: `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean`. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].
+Divide by the larger of $p(A)$ and $q(A)$: [[Relation and Clock Experiments#^prop-conditional|proof]], where a swap of the weights attains the bound. Until 2026-12-24 this note had $2\delta/m$; that weaker form is the one in Lean, for any two finite measures: `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean`. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].

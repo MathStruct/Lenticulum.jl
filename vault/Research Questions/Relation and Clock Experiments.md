@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far three: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; and sets with infinitely many scales. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]] and [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]]. So far five: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; and two diffusion experts with different noise schedules. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -254,3 +254,145 @@ At the points evaluated the third column is at most 2 and the fourth at most $2\
 
 The models on the line know the truncated set and have a kink in every cell; nothing was learned from samples of the relation. One seed for the figure eight.
 Dimensions are compared for these sets only.
+
+## 4. Branch weights under rare evidence (F22)
+
+A joint table $p(x,y)$ and a model $q$ of it with total variation (TV) error $\delta$. The evidence $x$ has mass $m$, $y$ is one of two
+branches. With swapped weights and in the fit without interaction every support is right, so only the weights can be wrong.
+
+### The bound
+
+> [!proposition] conditional error
+> Let $p,q$ be probability measures with $|p(B)-q(B)|\le\delta$ for all events $B$, and let $p(A),q(A)>0$. Then
+>
+> $$
+> \operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le\frac{\delta}{\max(p(A),q(A))}.
+> $$
+>
+> If both conditional laws live on a set of diameter $D$, then $W_1\le D\,\delta/\max(p(A),q(A))$.
+>
+> > [!proof]
+> > Let $q(A)\le p(A)$, otherwise exchange the two. For every $B$,
+> >
+> > $$
+> > p(B\mid A)-q(B\mid A)\le\frac{p(A\cap B)-q(A\cap B)}{p(A)}\le\frac{\delta}{p(A)}.
+> > $$
+> >
+> > The complement of $B$ gives the other sign. $W_1$ is at most the diameter times TV. $\square$
+
+^prop-conditional
+
+[[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of different $2\times2$ tables with
+entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws given a row or a column that has mass in both.
+It is attained in 76,620 of those with $q(A)\le p(A)$ (the others are not counted).
+
+### Swapped weights
+
+One table with the evidence $x=1,2,\dots$ of masses $1/2,1/4,\dots$ and branch weights $(0.9,0.1)$. The model swaps them at one $x$. Exact values:
+
+| $m$ | joint $\delta$ | TV, ask $y$ | TV, ask $x$ given branch 1, 2 | $W_1$, branches at $\pm1$ | $W_1$, branches at $\pm m$ |
+|---|---|---|---|---|---|
+| $2^{-1}$ | 4.0e-1 | 0.8 | 4.0e-1, 4.0e-1 | 1.6 | 8.0e-1 |
+| $2^{-5}$ | 2.5e-2 | 0.8 | 2.8e-2, 1.9e-1 | 1.6 | 5.0e-2 |
+| $2^{-10}$ | 7.8e-4 | 0.8 | 8.7e-4, 7.7e-3 | 1.6 | 1.6e-3 |
+| $2^{-20}$ | 7.6e-7 | 0.8 | 8.5e-7, 7.6e-6 | 1.6 | 1.5e-6 |
+
+- **The joint error does not show it.** The swap attains the bound at every $m$: $0.8=\delta/m$. The support is right everywhere.
+- **Only one direction is wrong.** Asked for $x$ given a branch, the error falls with $m$, since the branches are not rare. A test in that direction sees less and less of the swap.
+- **Merging branches are harmless in $W_1$.** If the branches approach each other as fast as the evidence gets rare, $W_1=2\delta$. By the proposition $D(x)\le C\,m(x)$ for all $x$ gives
+  $W_1\le C\delta$ for every query at once. This is a uniform bound without a lower bound on $m$, for finite tables.
+
+### A fit that does it by itself
+
+Common evidence has the weights $(0.9,0.1)$, rare evidence of mass $m$ has $(0.1,0.9)$. The model has $x$ and $y$ independent, and the
+likelihood is maximised exactly (the product of the marginals).
+
+| $m$ | joint $\delta$ | KL divergence | TV given the common | TV given the rare | $\delta/m$ |
+|---|---|---|---|---|---|
+| $2^{-2}$ | 3.0e-1 | 2.9e-1 | 0.200 | 0.600 | 1.20 |
+| $2^{-7}$ | 1.2e-2 | 1.4e-2 | 0.006 | 0.794 | 1.59 |
+| $2^{-17}$ | 1.2e-5 | 1.3e-5 | 6e-6 | 0.800 | 1.60 |
+
+The likelihood gives up the rare evidence, at a cost that vanishes with $m$. In closed form $\delta=\tfrac85m(1-m)$ and the error given the rare evidence is $\tfrac45(1-m)$.
+
+### Tables from samples
+
+1000 tables fitted to 10,000 samples each of the table above, without a restriction on the model. The median joint error is 0.011.
+
+| expected samples at $x$ | evidence never seen | seen, a branch lost | median TV, likelihood | median TV, 1/2 added to each count | median $\delta/m$ |
+|---|---|---|---|---|---|
+| 5000 | 0 % | 0 % | 0.003 | 0.003 | 0.022 |
+| 312 | 0 % | 0 % | 0.011 | 0.011 | 0.35 |
+| 19.5 | 0 % | 13.5 % | 0.049 | 0.042 | 5.6 |
+| 4.9 | 0.5 % | 58.2 % | 0.100 | 0.050 | 22 |
+| 1.2 | 29.9 % | 61.4 % | 0.100 | 0.150 | 90 |
+| 0.6 | 55.7 % | 41.3 % | 0.100 | 0.400 | 179 |
+
+The median TV of the likelihood leaves out the tables that never saw the evidence; the other two medians are over all 1000. Here the bound is far too pessimistic: the errors spread over all evidence, and below about 80 samples it says nothing ($\delta/m>1$).
+TV and support miss different things. Losing the branch of weight 0.1 costs a TV of only 0.1. Adding 1/2 to every count keeps both branches always, and with 0.6 expected samples its weights
+are typically $(1/2,1/2)$, off by 0.4.
+
+### Not covered
+
+Two branches and finite tables. The three fits are closed-form or counts; no network was trained. Conditioning on a continuous variable, the open part of RQ-018, is not touched.
+
+## 5. Two experts with different noise schedules (F24)
+
+Two frozen Gaussian experts share a clean latent $y$. Expert $i$ sees its own noisy copy $y_i=a_iy+\xi_i$ at the integrated time $u_i$ and has
+evidence $e_i=H_iy_i+\text{noise}$ of covariance $R_i$. One runs on the linear VP schedule with the default rates of `VPSDE()`, the other on the cosine schedule
+$a=\cos(\pi t/2)$. These are the port clocks of [[Local Clocks for Diffusion Factors]] §3, and with a matrix $H_i$ the message of that note has the precision
+
+$$
+J_i=a_i^2H_i^\top(R_i+s_i^2H_iH_i^\top)^{-1}H_i,\qquad s_i^2=1-a_i^2.
+$$
+
+**The messages are exact.** Prior once plus both messages agrees with conditioning in the dense joint law of $(y,y_1,y_2,e_1,e_2)$ in 2000 random models
+of dimension 1 to 4, up to a relative difference of 5e-14. In 1107 of them an expert sees fewer directions than $y$ has. Different times are no obstacle, as long as each message uses its own.
+
+The mistakes below are measured with scalar experts, $H_i=1$, $R_i=0.1$, and a unit prior. "Claimed/true" is the variance the combination states against the mean squared error it
+has on data from the model, "coverage" how often its 90 % interval contains $y$, KL the mean divergence of the exact posterior from the claimed one. All are computed from covariances;
+a simulation with 200,000 draws agrees with every coverage in the tables for the repeated prior, the wrong clock and the common copy.
+
+### The prior counted again
+
+An expert that sends its posterior sends the prior with it. Adding one such posterior to the prior and a likelihood counts the prior twice, adding two counts it three times.
+
+| $t$ | exact variance | twice: claimed/true, coverage, KL | three times: claimed/true, coverage, KL |
+|---|---|---|---|
+| 0.05 | 0.056 | 0.053/0.059, 88.2 %, 0.026 | 0.050/0.066, 85.1 %, 0.098 |
+| 0.3 | 0.241 | 0.194/0.269, 83.7 %, 0.086 | 0.162/0.321, 75.8 %, 0.291 |
+| 0.7 | 0.808 | 0.447/0.847, 76.8 %, 0.151 | 0.309/0.882, 67.0 %, 0.446 |
+| no evidence | 1 | 0.500/1, 75.5 % | 0.333/1, 65.8 % |
+
+The more noise, the less the evidence says and the more the extra prior matters. Dividing each posterior by the prior its expert was *trained* with repairs it exactly. If the experts were
+trained with the prior variances 0.5 and 2 and one divides by the intended prior of variance 1 instead, coverage falls to 89.3 % at $t=0.05$ and 83.1 % at $t=0.7$. A port therefore has to know which prior is in the message.
+
+### Matched by the number $t$
+
+Both experts are at the same $t$, but one message is computed with the integrated time of the other schedule.
+
+| $t$ | $u$ linear, cosine | cosine read as linear: claimed/true, coverage, KL | linear read as cosine: claimed/true, coverage, KL |
+|---|---|---|---|
+| 0.05 | 0.030, 0.006 | 0.063/0.057, 91.6 %, 0.008 | 0.051/0.057, 88.1 %, 0.008 |
+| 0.3 | 0.925, 0.231 | 0.470/0.309, 95.8 %, 0.163 | 0.162/0.305, 76.9 %, 0.243 |
+| 0.7 | 4.945, 1.579 | 0.987/0.931, 91.0 %, 0.072 | 0.684/0.901, 84.8 %, 0.075 |
+
+Assuming too much noise is cautious here, assuming too little is overconfident. The error is largest in the middle of the schedule. Matched by integrated time the formula is right again: the linear schedule at $t=0.3$ corresponds to the cosine one at $t=0.566$.
+
+### One noisy copy for both
+
+If both experts look at the *same* noisy $y$, the noise of the copy is common to both and adding the messages counts it as two independent errors. The right precision is $a^2/(r/2+s^2)$ for evidence noise $r$.
+
+| $u$ | $r$ | claimed/true | exact variance | coverage |
+|---|---|---|---|---|
+| 0.1 | 0.01 | 0.055/0.102 | 0.100 | 77.3 % |
+| 0.1 | 1 | 0.377/0.397 | 0.397 | 89.1 % |
+| 0.5 | 0.1 | 0.289/0.453 | 0.422 | 81.1 % |
+| 2 | 0.1 | 0.781/0.934 | 0.871 | 86.7 % |
+
+At a fixed $u$ it is worse the more precise the evidence is compared with the copy. The precision ratio alone does not order the rows: at $r=0.01$ coverage rises from 77.3 % at $u=0.1$ to 86.1 % at $u=2$, where the copy says little about $y$.
+Both clocks are equal in every row, and that does not help; what counts is whether the copies are independent.
+
+### Not covered
+
+Gaussian laws and frozen, exact experts, so the messages carry no score error. The sizes of the mistakes are for scalar experts with one value of $R$ in the first two tables. No reverse sampler was run.

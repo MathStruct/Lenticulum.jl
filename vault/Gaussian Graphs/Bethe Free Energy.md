@@ -220,8 +220,9 @@ Two consequences:
 - Free energies are comparable across graphs only when the same variables are clamped. A
   variable clamped in one graph and given a narrow Gaussian in another differs by an amount
   that grows without bound as the Gaussian narrows. Structure searches that compare free
-  energies ([[Finding a Factor Graph]], [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]])
-  must keep the data clamped in every candidate.
+  energies of graphs with data must keep the data clamped in every candidate. The score of [[Finding a Factor Graph]] and
+  [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]] is built differently: the free energy of the graph with *nothing*
+  clamped, in every candidate, is its log normaliser, and the energy of the data is added.
 - Factors that pass points on unclamped variables (`message = :point` of the diffusion factor)
   run at zero temperature inside a formula written for temperature one: the entropy term
   vanishes and what remains is the energy of [[Energy-Based Factor Graphs]] §3.2.

@@ -102,7 +102,9 @@ the displayed formula: $F_a=U_a-H_a$, so the variable entropy correction is posi
 **fitted** parameters, state free energy supplies no automatic parameter-count penalty;
 a normalised data likelihood needs its data-energy term as well. BIC helps in the example
 but does not remove the measured loopy normaliser bias. This differs from integrating
-parameters to obtain model evidence ([[Factor Graphs and Schemes]] §1).
+parameters to obtain model evidence ([[Factor Graphs and Schemes]] §1). The criterion can prefer a
+wrong graph for every large amount of data, with BIC too: a triangle loses to a path, proved in
+[[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]].
 
 ## 5. Edges of learned factors
 
