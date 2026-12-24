@@ -20,7 +20,7 @@ with its source; then its status changes and it stays listed.
 | # | Question | Area | Status |
 |---|---|---|---|
 | [[RQ-001 One Potential, Every Polarity]] | When does one smoothed data density give isolated, regular answers for every query direction, including directions with more free coordinates than the data's codimension? | analysis, geometry of densities | open |
-| [[RQ-002 Shift Deconvolution with Three or More Noise Draws]] | Does $\sum_j \gamma_j H(u + s_j) = \hat G(u)$ have a solution of polynomial size for $q \ge 3$ shifts? | analysis | partial, proposed smooth-target bound |
+| [[RQ-002 Shift Deconvolution with Three or More Noise Draws]] | Does $\sum_j \gamma_j H(u + s_j) = \hat G(u)$ have a solution of polynomial size for $q \ge 3$ shifts? | analysis | bounded for a fixed smooth target (proved in Lean); open in terms of the $C^k$ norm of the forcing |
 | [[RQ-003 When Local Gradients Are Exact]] | When do the gradient terms AutoBayes drops vanish, and how biased is local-gradient descent when they do not? | variational inference | open |
 | [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]] | Does adding factors that lower the Bethe free energy recover the true graph? | statistics | no, for exact Gaussian fits scored with Bethe (the ranking is proved in Lean, the greedy step argued and run); open for integrated parameters |
 | [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | Is there a local, message-based Fisher metric on loopy factor graphs? | information geometry | open |

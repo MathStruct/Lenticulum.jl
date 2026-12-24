@@ -206,9 +206,9 @@ translates; at least $\operatorname{diam}$ of $K$ along $v$). The bound is crude
 [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] gives two commensurate configurations with
 $q = 3$ and equal weights, one where the slab solution itself grows only linearly, one where a two-sided
 solution is bounded uniformly in $\sigma^\ast$.
-(**Conjecture / unverified expectation:** whether generic shift configurations with $q \ge 3$ admit
-another smooth inverse $H$ with polynomial $C^k$-norm growth as $\sigma^\ast \to 0$ is not proved here;
-Theorem 4 does not need it, since it uses the exact realisation of Proposition 3. The unshifted rescaling $H(u) = (\sum_{j=1}^q \gamma_j)^{-1}\hat G(u)$ has
+(For fixed distinct draws and a smooth $\hat G$ that does not change with $\sigma^\ast$ there is another smooth inverse $H$ whose
+$C^k$ norms stay bounded as $\sigma^\ast \to 0$, for every $k$: the same note, proved in Lean. Whether they can be bounded by the $C^k$ norm of $\hat G$ is open.
+Theorem 4 does not need this, since it uses the exact realisation of Proposition 3. The unshifted rescaling $H(u) = (\sum_{j=1}^q \gamma_j)^{-1}\hat G(u)$ has
 $\sum_j \gamma_j H(u + s_j) - \hat G(u) = (\sum_j \gamma_j)^{-1}\sum_j \gamma_j\,(\hat G(u + s_j) - \hat G(u))$, and with
 $\lvert s_j\rvert \le C\sigma^\ast$ and $\hat G$ $C^2$ on a neighbourhood of $K$, uniform continuity of $D^2\hat G$ makes this
 $o(1)$ in $C^2(K)$ as $\sigma^\ast \to 0$. That gives $\eta$-approximation without exact shift deconvolution
