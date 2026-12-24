@@ -197,7 +197,9 @@ def DenseC (m : ℕ) (𝒩 : Set (E → ℝ)) : Prop :=
     ∃ N ∈ 𝒩, ContDiff ℝ m N ∧ ∀ i ≤ m, ∀ x ∈ S, ‖iteratedFDeriv ℝ i (N - f) x‖ ≤ β
 
 /-- **Pinkus 1999, Theorem 4.1, as a statement**: one hidden layer with a `Cᵐ` activation that is not a
-polynomial is dense in `Cᵐ`. It is a hypothesis of the theorems below. -/
+polynomial is dense in `Cᵐ`. It is a hypothesis of the theorems below, and a theorem for finite-dimensional `E`
+(`pinkusDensity`). Finite dimension is needed: on `ℓ²`, for `m = 2` and the compact set `{0}`, the second derivative
+of a network vanishes in some direction, and that of `‖x‖²` is `2` in every direction. -/
 def PinkusDensity (m : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Prop :=
   ∀ s : ℝ → ℝ, ContDiff ℝ m s → (¬ ∃ p : Polynomial ℝ, ∀ x, s x = p.eval x) → DenseC m (shallowNets E s)
 

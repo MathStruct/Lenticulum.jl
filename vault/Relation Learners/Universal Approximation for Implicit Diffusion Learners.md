@@ -222,7 +222,7 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 
 > [!theorem] universal approximation of answers
 > Fix the nodes, $\lambda$, and the predictor's
-> time features $\varphi(t)$, with $\varphi(t^\ast) \ne \varphi(t_k)$ for the node levels $t_k \ne t^\ast$ of some level $t^\ast$.
+> time features $\varphi(t)$, with $\varphi(t^\ast) \ne \varphi(t_k)$ for the node levels $t_k \ne t^\ast$ of some node level $t^\ast$.
 > Let the network be $E_\theta(u, t) = N_\theta(u, \varphi(t))$ (resp. $\varepsilon_\theta(u, t) = N_\theta(u, \varphi(t))$) with
 > $N_\theta$ a one-hidden-layer network whose activation is $C^2$ (resp. $C^1$) and not a polynomial.
 > Let finitely many queries (polarities and precisions), each with compact data $Q$ and window $Y$,
@@ -258,7 +258,14 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 - **Proved in Lean**, and Pinkus' theorem with it (`pinkusDensity` in `lean/Lenticulum/Pinkus.lean`, for a
   $C^m$ activation; [[Formal Verification in Lean]]). The proof of Theorem 4 there
   uses only $\alpha^\ast \ne 0$ and $c_k > 0$: without $\alpha_k \le 1$ the constant becomes
-  $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$.
+  $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$ for energies and
+  $\sum_k w_k\lambda_k(1 + \lvert\alpha_k\rvert)$ for fields.
+- **The features need not separate a level** (an argument from the review of the Lean proof; neither in Lean nor
+  reviewed). Let all $\alpha_k > 0$ and $c_k > 0$. The map $E \mapsto \sum_k c_k E(\alpha_k z + \sigma_k\varepsilon_k)$ sends
+  polynomials of degree at most $d$ to such polynomials, and multiplies the part of top degree $j$ by
+  $\sum_k c_k\alpha_k^j > 0$. So it is onto, for every $d$. Polynomials are dense in $C^m$ on compact sets, so an $E$
+  that does not depend on $t$ gives a $U_E$ as close to $\Psi$ as required, and a network close to $E$ does too. The
+  theorem keeps the hypothesis, because its proof uses Proposition 3, which realises $\Psi$ exactly.
 - **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
   through its `input` function, and the embedding is the model's (`predictor.jl`). The sinusoidal
   features of the examples and tests ($(\sin 2\pi f t, \cos 2\pi f t)$ with $f \in \{1/2, 1, 2, \dots\}$, e.g.

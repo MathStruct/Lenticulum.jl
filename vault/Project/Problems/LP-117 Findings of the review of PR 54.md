@@ -85,6 +85,10 @@
 | 67 | The table row on §3–§4 leaves out hypotheses: nonempty sets of answers that vary continuously; critical orbits and the spanning condition | right; without continuity $F(0) = \{0\}$, $F(x) = \{1\}$ for $x > 0$ is a counterexample | [[Formal Verification in Lean]] |
 | 68 | "Averaging preserves degree" (older than V39) | right: it does not raise it, but can lower it | [[Universal Approximation Modulo Latent Symmetries]] §2 |
 | 69 | The older table row on §1–§4 says that derivatives and polynomials are not treated | right: out of date since V39 | it points to the new rows |
+| 70 | (V8, at `86a3088fd`) Theorem 4 says "of some level $t^\ast$" where the proof and Lean need a node level | right, though the conclusion holds without it when all $\alpha_k > 0$ | [[Universal Approximation for Implicit Diffusion Learners]] §4, with a remark; proving the remark is V42 |
+| 71 | The table rows on §5 leave out that every branch is $C^2$ on the whole space, that the window's radius is larger than the values, and $R > 1$ for the circle | right | [[Formal Verification in Lean]] |
+| 72 | The constant $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$ of the remark is for energies only | right: for fields the factor $\lvert\alpha_k\rvert$ is missing | [[Universal Approximation for Implicit Diffusion Learners]] §4 |
+| 73 | The docstring of `PinkusDensity` reads as true in every normed space | right: false on $\ell^2$ for $m = 2$ | that docstring |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
