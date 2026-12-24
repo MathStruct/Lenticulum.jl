@@ -577,6 +577,10 @@ A scheduler picks the block to update next from the current sample. Whether that
 
 ^prop-feedback
 
+Proved in Lean: 1 for any spaces (`lean/Lenticulum/FeedbackSchedules.lean`: `invariant_feedbackKernel`, `invariant_updateKernel`); 2 for any exact steps that compose, so that all paths agree (`IsRun.law_end`),
+and for Gaussian laws without that assumption (`lean/Lenticulum/GaussianFeedback.lean`: `exact_feedback`); 3 if the means along the run exist (`ancestral_feedback`). That the reverse kernels of independent block noise
+compose for every law of the data is not in Lean yet.
+
 The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
 
 So feedback is a danger for correctors and Gibbs updates, and harmless for the order in which block clocks run back.

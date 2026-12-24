@@ -22,9 +22,11 @@ import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
+import Lenticulum.FeedbackSchedules
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
+import Lenticulum.GaussianFeedback
 import Lenticulum.GaussianFit
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
