@@ -6,7 +6,7 @@
 >
 > Bibliography: [[Bibliography#^nguyen2020mixtures|Nguyen et al. 2020]] · [[Bibliography#^amos2017input|Amos et al. 2017]]
 >
-> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`
+> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `bench/switching_quadratics.jl` (§6–§7)
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -94,3 +94,64 @@ In [[Switching Constraint Factors]] take a residual $Az-b_i$, shared noise $Q$ a
 Apply the theorem to a distance target as in [[Uniform Approximation of Compact Relations]]. A threshold recovers the approximate set on $K$. This gives no guarantee that every desired point is a stable root, that the approximation is accurate outside $K$, or that branch probabilities are calibrated. For a common finite reference measure on $K$ with positive mass, an energy error $\epsilon$ bounds the ratio of normalised Gibbs densities at temperature $T$ between $e^{-2\epsilon/T}$ and $e^{2\epsilon/T}$ by bounding both numerator and partition function. A shrinking temperature makes this guarantee weaker.
 
 [[RQ-025 Branch Complexity of Switching Quadratics]] asks how many branches are really needed. [[Curvature of Soft Switches]] explains where negative curvature enters. [[Square-Root Factors and Gaussian Branches]] treats exact inference after fixing the switches.
+
+## 6. What a shared curvature costs
+
+Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $\lambda$, and $\epsilon$ is its largest error on a box $K$. A common offset is part of the $c_i$. Not in Lean, and not reviewed.
+
+> [!theorem] offsets, curvature limit and number of branches
+> 1. **Offsets.** For given centres and $\lambda$, the offsets $c_i^\ast=\max_K\bigl(f-\frac\lambda2\|\cdot-a_i\|^2\bigr)$, shifted together by half the remaining error, give the smallest possible $\epsilon$.
+> 2. **Limit.** Put $\varphi=f-\frac\lambda2\|\cdot\|^2$ and let $\hat\varphi$ be the smallest concave function above it. Every switch of curvature $\lambda$, hard or soft, has $\epsilon\ge\frac12\max(\hat\varphi-\varphi)$. Hard switches with enough branches come arbitrarily close.
+> 3. **Count.** Let $f$ be concave on a convex $U\subset K$. Each branch serves a part of $U$ of diameter at most $4\sqrt{\epsilon/\lambda}$, so $N\ge\dfrac{|U|}{\omega_d}\Bigl(\dfrac{\lambda}{4\epsilon}\Bigr)^{d/2}$, with $\omega_d$ the volume of the unit ball.
+>
+> > [!proof]
+> > 1. Let the switch $q$ with offsets $c_i$ have errors between $l$ and $u$. Then $q_i-l\ge f$ for every $i$, so $c_i-l\ge c_i^\ast$, and $f\le\min_i q_i^\ast\le q-l\le f+u-l$. The spread of the error is no larger than before.
+> > 2. The switch minus $\frac\lambda2\|\cdot\|^2$ is concave (§4). At a convex combination $z$ of points $z_j$ it is at least the combination of its values there, hence $\varphi(z)+\epsilon\ge\sum_j w_j\varphi(z_j)-\epsilon$. For the converse, $\hat\varphi$ is an infimum of affine functions, and an affine function plus $\frac\lambda2\|z\|^2$ is a branch. On a box $\hat\varphi$ is continuous, so finite minima converge uniformly by Dini's theorem. Shift by half the gap.
+> > 3. On $U$ the function $e=q_i-f$ is strongly convex with modulus $\lambda$, and $e\ge-\epsilon$ because $q_i$ is at least the switch. If the branch is the smallest one at $z$ and $w$, then $e\le\epsilon$ at both, so $-\epsilon\le e(\frac{z+w}2)\le\epsilon-\frac\lambda8\|z-w\|^2$. A set of diameter $D$ has volume at most $\omega_d(D/2)^d$. $\square$
+
+^thm-shared-curvature
+
+**The distance to a sphere needs $\epsilon^{-d}$ branches.** Let $f(z)=\bigl|\|z\|-1\bigr|$ on $[-\frac32,\frac32]^d$. Across the sphere $f$ has a kink of slope $\pm1$. By part 2 on a radial segment, $\epsilon\ge\frac1{4\lambda}$ for $\lambda\ge2$, and $\epsilon\ge\frac18$ below. So $\epsilon<\frac18$ forces $\lambda\ge\frac1{4\epsilon}$. Inside the ball $f$ is concave, and part 3 gives
+
+$$
+N\ \ge\ \Bigl(\frac{\lambda}{4\epsilon}\Bigr)^{d/2}\ \ge\ (4\epsilon)^{-d}.
+$$
+
+§3 needs $O(\epsilon^{-d})$ branches, so this is the right rate. The sphere has dimension $d-1$, but that does not help: the kink forces a large curvature, and because the curvature is shared, the flat parts of the energy need just as fine a net. For hard switches this points to branches with curvatures of their own (F35 in [[Backlog F Families]]).
+
+## 7. Measured (F30)
+
+`bench/switching_quadratics.jl`, 2026-12-24, Julia 1.12.7. Targets: the double well $(z^2-1)^2$ on $[-1.5,1.5]$, and on $[-1.5,1.5]^2$ the distance to the unit circle and to the crossing of the two axes, $\min(|x|,|y|)$. $\lambda$, starts and offset are chosen on training points; the errors are the largest on fresh points.
+
+**The limit for any number of branches** (part 2; lower bound from chords, upper bound from a dense grid of centres):
+
+| $\lambda$ | 2 | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|
+| double well | 0.481 | 0.331 | 0.145 | 0.012–0.013 | 0 |
+| circle | 0.125–0.157 | 0.062–0.100 | 0.031–0.060 | 0.016–0.042 | 0.007–0.026 |
+| crossing | 0.125–0.167 | 0.062–0.108 | 0.031–0.037 | 0.016–0.045 | 0.007–0.036 |
+
+**A finite number of branches:**
+
+| target | $N$ | net, best offsets | fitted from the net | fitted from three random starts | soft, $T=0.25$ |
+|---|---|---|---|---|---|
+| double well | 2 | 0.339 | 0.339 | 0.347–0.368 | 0.731 |
+| | 4 | 0.582 | 0.156 | 0.156–0.157 | 0.614 |
+| | 8 | 0.189 | 0.152 | 0.121–0.153 | 0.438 |
+| | 32 | 0.043 | 0.014 | 0.015–0.017 | 0.114 |
+| circle | 16 | 0.345 | 0.166 | 0.175–0.188 | 0.467 |
+| | 64 | 0.184 | 0.105 | 0.106–0.118 | 0.240 |
+| | 144 | 0.152 | 0.070 | 0.079–0.082 | 0.154 |
+| crossing | 16 | 0.453 | 0.164 | 0.164–0.253 | 0.469 |
+| | 64 | 0.227 | 0.091 | 0.097–0.117 | 0.222 |
+| | 144 | 0.157 | 0.078 | 0.073–0.092 | 0.138 |
+
+- **A product stays far off.** The best convex energy has error 0.5, 0.5 and 0.375 on the three targets, whatever the number of factors. A single quadratic has 0.55 to 0.78.
+- **Fitting the centres helps more than doubling the net.** 16 fitted centres beat a net of 64 on the circle and the crossing.
+- **Fits do get stuck.** For the double well with 2 and 4 branches an exhaustive search gives 0.334 and 0.148; the fits come within 0.01 of it, but some random starts do not. With 8 branches one random start finds 0.121, the net only 0.152, no better than with 4.
+- **On the circle the count bound asks for 29 branches** at the error and curvature reached with 144. So a factor of up to five is open, between the bound and the fit.
+- **Annealing costs little.** With $T\log N$ equal to the error of the hard switch, the soft one is between 0.035 better and 0.025 worse. Quadrature at the fixed temperature 0.25, on a regular net with weights read off the target, needs several times as many branches.
+- **Thresholded fibres.** The set where the switch is at most its error $\epsilon$ misses no answer, as §5 says, but is wide. With $N=144$ on the circle its worst point is a median 0.16 and at most 0.48 from a true answer, and 20 clamps outside the circle get an answer. On the crossing the fibre fills the whole segment near the crossing point (distance 1.5): there a small error of the energy does not bound the error of the fibre. At $\epsilon/4$ the set is empty for 224 of 242 clamps on the crossing, and for 15 of 162 on the circle.
+- **A curvature cap.** For $16z^2$ on $[-1.5,1.5]$ with $\lambda=16$ the bound of §4 is 9; the errors with 4 to 1024 branches fall from 22.5 to 9.05. With $\lambda=40$ they fall to 0.
+
+**Not covered.** Dimensions above two, branches with curvatures of their own, offsets fitted at a fixed temperature, and energies learned from samples instead of values.
