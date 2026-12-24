@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far three: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; and sets with infinitely many scales. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]] and [[RQ-018 Compatible Conditional Measures|RQ-018]]. So far four: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; and conditional laws given rare evidence. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -254,3 +254,83 @@ At the points evaluated the third column is at most 2 and the fourth at most $2\
 
 The models on the line know the truncated set and have a kink in every cell; nothing was learned from samples of the relation. One seed for the figure eight.
 Dimensions are compared for these sets only.
+
+## 4. Branch weights under rare evidence (F22)
+
+A joint table $p(x,y)$ and a model $q$ of it with total variation (TV) error $\delta$. The evidence $x$ has mass $m$, $y$ is one of two
+branches. Every support here is right except in the last experiment, so only the weights can be wrong.
+
+### The bound
+
+> [!proposition] conditional error
+> Let $p,q$ be probability measures with $|p(B)-q(B)|\le\delta$ for all events $B$, and let $p(A),q(A)>0$. Then
+>
+> $$
+> \operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le\frac{\delta}{\max(p(A),q(A))}.
+> $$
+>
+> If both conditional laws live on a set of diameter $D$, then $W_1\le D\,\delta/\max(p(A),q(A))$.
+>
+> > [!proof]
+> > Let $q(A)\le p(A)$, otherwise exchange the two. For every $B$,
+> >
+> > $$
+> > p(B\mid A)-q(B\mid A)\le\frac{p(A\cap B)-q(A\cap B)}{p(A)}\le\frac{\delta}{p(A)}.
+> > $$
+> >
+> > The complement of $B$ gives the other sign. $W_1$ is at most the diameter times TV. $\square$
+
+^prop-conditional
+
+[[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of $2\times2$ tables with
+entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws and $\delta/m$ is attained in 76,620.
+
+### Swapped weights
+
+One table with the evidence $x=1,2,\dots$ of masses $1/2,1/4,\dots$ and branch weights $(0.9,0.1)$. The model swaps them at one $x$. Exact values:
+
+| $m$ | joint $\delta$ | TV, ask $y$ | TV, ask $x$ given branch 1, 2 | $W_1$, branches at $\pm1$ | $W_1$, branches at $\pm m$ |
+|---|---|---|---|---|---|
+| $2^{-1}$ | 4.0e-1 | 0.8 | 4.0e-1, 4.0e-1 | 1.6 | 8.0e-1 |
+| $2^{-5}$ | 2.5e-2 | 0.8 | 2.8e-2, 1.9e-1 | 1.6 | 5.0e-2 |
+| $2^{-10}$ | 7.8e-4 | 0.8 | 8.7e-4, 7.7e-3 | 1.6 | 1.6e-3 |
+| $2^{-20}$ | 7.6e-7 | 0.8 | 8.5e-7, 7.6e-6 | 1.6 | 1.5e-6 |
+
+- **The joint error does not show it.** The swap attains the bound at every $m$: $0.8=\delta/m$. The support is right everywhere.
+- **Only one direction is wrong.** Asked for $x$ given a branch, the error falls with $m$, since the branches are not rare. A test in that direction finds nothing.
+- **Merging branches are harmless in $W_1$.** If the branches approach each other as fast as the evidence gets rare, $W_1=2\delta$. By the proposition $D(x)\le C\,m(x)$ for all $x$ gives
+  $W_1\le C\delta$ for every query at once. This is a uniform bound without a lower bound on $m$, for finite tables.
+
+### A fit that does it by itself
+
+Common evidence has the weights $(0.9,0.1)$, rare evidence of mass $m$ has $(0.1,0.9)$. The model has $x$ and $y$ independent, and the
+likelihood is maximised exactly (the product of the marginals).
+
+| $m$ | joint $\delta$ | KL divergence | TV given the common | TV given the rare | $\delta/m$ |
+|---|---|---|---|---|---|
+| $2^{-2}$ | 3.0e-1 | 2.9e-1 | 0.200 | 0.600 | 1.20 |
+| $2^{-7}$ | 1.2e-2 | 1.4e-2 | 0.006 | 0.794 | 1.59 |
+| $2^{-17}$ | 1.2e-5 | 1.3e-5 | 6e-6 | 0.800 | 1.60 |
+
+The likelihood gives up the rare evidence, at a cost that vanishes with $m$. In closed form $\delta=\tfrac85m(1-m)$ and the error given the rare evidence is $\tfrac45(1-m)$.
+
+### Tables from samples
+
+1000 tables fitted to 10,000 samples each of the table above, without a restriction on the model. The median joint error is 0.011.
+
+| expected samples at $x$ | evidence never seen | seen, a branch lost | median TV, likelihood | median TV, 1/2 added to each count | median $\delta/m$ |
+|---|---|---|---|---|---|
+| 5000 | 0 % | 0 % | 0.003 | 0.003 | 0.022 |
+| 312 | 0 % | 0 % | 0.011 | 0.011 | 0.35 |
+| 19.5 | 0 % | 13.5 % | 0.049 | 0.042 | 5.6 |
+| 4.9 | 0.5 % | 58.2 % | 0.100 | 0.050 | 22 |
+| 1.2 | 29.9 % | 61.4 % | 0.100 | 0.150 | 90 |
+| 0.6 | 55.7 % | 41.3 % | 0.100 | 0.400 | 179 |
+
+The medians for the likelihood leave out the tables that never saw the evidence. Here the bound is far too pessimistic: the errors spread over all evidence, and below about 80 samples it says nothing ($\delta/m>1$).
+TV and support miss different things. Losing the branch of weight 0.1 costs a TV of only 0.1. Adding 1/2 to every count keeps both branches always, and with 0.6 expected samples its weights
+are typically $(1/2,1/2)$, off by 0.4.
+
+### Not covered
+
+Two branches and finite tables. The three fits are closed-form or counts; no network was trained. Conditioning on a continuous variable, the open part of RQ-018, is not touched.
