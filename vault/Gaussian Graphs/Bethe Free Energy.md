@@ -152,7 +152,25 @@ loopy graphs too, where it is the gradient of $F_{\text{Bethe}}$ and not of $-\l
 potentials the beliefs do depend differentiably on $\theta$ near a fixed point at which the second derivative of
 $F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate (`exists_stationary_family`,
 `exists_hasDerivAt_betheFreeEnergy` in `lean/Lenticulum/BetheImplicit.lean`). Where it is degenerate, fixed
-points can merge or vanish, and the gradient need not exist. On a tree
+points can merge or vanish, and the gradient need not exist.
+
+**The sweep shows when this happens** (`not_betheNondegenerate_iff` in `lean/Lenticulum/BetheSpectrum.lean`, same
+setting). The second derivative is degenerate exactly when the linearised flooding sweep has the eigenvalue 1, with
+messages counted up to a constant factor, as normalised sweeps do. So a fixed point at which sweeps converge
+at a linear rate ([[Loopy Message Passing]], "Local convergence") is nondegenerate and has the gradient above, and an
+eigenvalue of `bench/bp_spectrum.jl` close to 1 is a warning for the gradient as well as for the rate. An
+eigenvalue below $-1$ makes sweeps diverge without making the gradient fail. Damping does not move the
+eigenvalue 1. The linearised sweep takes conditional means: with the messages in logarithms,
+
+$$
+\delta\mu_{f \to v}(t) = \sum_{w \in f,\, w \ne v} \mathbb E_{b_f}\bigl[\delta\mu_{w \to f}(x_w) \mid x_v = t\bigr], \qquad
+\delta\mu_{v \to f}(t) = \sum_{g \ni v,\, g \ne f} \delta\mu_{g \to v}(t) .
+$$
+
+Example: four binary variables, all six pairs coupled by $e^{J x_u x_v}$, no field. At the uniform beliefs both
+happen at $\tanh J = \tfrac12$ (checked numerically).
+
+On a tree
 where the table above says "yes" it is the gradient of $-\log p$. Where the table says "no"
 the beliefs are not stationary points of the reported free energy and the envelope argument
 does not apply; `fit_em` then need not descend.

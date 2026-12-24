@@ -2,6 +2,7 @@ import Lenticulum.AdjointError
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
+import Lenticulum.BetheSpectrum
 import Lenticulum.BetheStationary
 import Lenticulum.BetheTree
 import Lenticulum.BetheTreeFixed
