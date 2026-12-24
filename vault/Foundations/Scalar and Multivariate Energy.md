@@ -182,9 +182,15 @@ these rewritings as 2-cells they are not isomorphisms.
 **Side by side**, $c \otimes d$ pairs energies and entropies and adds the scalarisations. Each inversion sees its
 own marginal of the joint prior $\omega$. If both energies are integrable under these inversions,
 $\mathbf F^{c \otimes d}(\omega, (y, y')) = \bigl(\mathbf F^c(\omega_X, y), \mathbf F^d(\omega_{X'}, y')\bigr)$. Composing
-two such pairs is the same as pairing two composites, for every $\omega$ (proved for the lenses). Exact inversions stay
+two such pairs is the same as pairing two composites, for every $\omega$ (for games, if the averaged entropies are integrable). Exact inversions stay
 exact if $\omega$ is a product, and in general not otherwise: for two equal fair coins of which nothing is
-observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. This is why `TensorFactor` accepts
+observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. The error is a difference of mutual informations, with $\omega'$ the joint law of the
+outputs: if both inversions are exact at their marginals,
+$$
+I(\omega) = I(\omega') + \mathrm{KL}\bigl(\text{true joint law} \,\Vert\, \text{joint law with the paired inversion}\bigr)
+$$
+(proved in Lean, `mutualInfo_eq_add` in `lean/Lenticulum/TensorInformation.lean`). So the pair is exact precisely when the outputs keep all the mutual
+information of the inputs, if theirs is finite. For the two coins $I(\omega) = \log 2$ and $I(\omega') = 0$. This is why `TensorFactor` accepts
 explicit independent products only.
 
 ## 5. When scalarisation commutes with composition

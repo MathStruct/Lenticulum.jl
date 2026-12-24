@@ -21,7 +21,6 @@ judgements of difficulty are expectations, not measurements.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V34 | What V18 and the coherence laws leave open: the mutual information as the measure of the lax tensor (AutoBayes, the remark after the parallel composition of games) | proposed | — | low | [[Scalar and Multivariate Energy]] §4 | whiskering, pentagon, triangle and interchange for games are done |
 | V23 | What V19 and the case of several nodes leave open: hard inputs, as an observation with an atom or a conditional law; the stationarity of the Gaussian loss in $(m, A)$, to be compared with the Laplace covariance $J_{FF}^{-1}$ of `laplace_belief`; and nodes with $\sum_k c_k\varepsilon_k \ne 0$ | proposed | — | low | [[The Implicit Diffusion Factor as a Statistical Game]] §6 item 1; [[Formal Verification in Lean]] | the code uses hard inputs |
 
 ## The theory of PR 55

@@ -49,6 +49,7 @@ import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingFactors
 import Lenticulum.SymmetricImplicit
 import Lenticulum.SymmetricMinima
+import Lenticulum.TensorInformation
 import Lenticulum.Tweedie
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation

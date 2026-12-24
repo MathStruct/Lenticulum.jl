@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V34, the rest: the error of inverting two lenses side by side is the loss of mutual information, in Lean (`lean/Lenticulum/TensorInformation.lean`).
+
 V3: the stop-gradient field with an expectation over $(t, \varepsilon)$, in Lean (`lean/Lenticulum/ConservativeExpectation.lean`), with the condition the note left out.
 
 V21: chains and products with one network per factor, the derivative of the answer in the query, and the rate at the circle's branch points, in Lean (`lean/Lenticulum/ChainTargets.lean`).
