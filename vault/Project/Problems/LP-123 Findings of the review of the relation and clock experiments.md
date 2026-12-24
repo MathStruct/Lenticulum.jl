@@ -1,0 +1,16 @@
+#problem
+
+> **Status: answered (2026-12-24), not rechecked yet.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> on Julia 1.12.7 and 1.13.1. Six findings, all right.
+> Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
+
+> Sources: the review (2026-12-24), a comment on [PR 62](https://github.com/MathStruct/Lenticulum.jl/pull/62) by the maintainer's local session, which checked each point; `bench/tangent_intersection.jl`.
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1 | (F21) The common point of the perturbed functions can leave the box in $y$ | right, with the example $f=1+\min(x,0)$, $g=1-\max(x,0)$ | said in the proposition, the example is in the note |
+| 2 | (F21) "Half of the pairs lose the answer" is a limit for $\delta\to0$ and depends on the distribution | right: 36.3 % at $k=4$, $\delta=10^{-2}$ | limit and distribution named in the note and the done row |
+| 3 | (F21) `largest_accepted` does not end at the exact threshold | right: the exit needed `inner > 0`, and there $x=0$ is the only accepted point | an absolute tolerance, and an error after $10^6$ boxes; the example is asserted in the script |
+| 4 | (F21) `zero_set` misses roots between grid points, and the lost cases have no independent count | right: no root for $e=0$ and for $e=10^{-10}$ | without a sign change a bound on $\lvert e'\rvert$ proves that no root is left, or gives a point between the roots; both examples are asserted. The table did not change |
+| 5 | (F21) "Counting distinct returned points finds two answers" is not what is counted | right | the note says that 8 starts return both signs |
+| 6 | (F21) Convergence, the shares of certified answers and the slope of the singular value are not asserted | right | all three are, at smoke size too |

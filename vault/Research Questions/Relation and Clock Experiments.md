@@ -24,14 +24,18 @@ and $k=3,4$ are higher contacts. The only answer is $x=0$. Each factor is right 
 > |x-x^*|\le(2\delta/m)^{1/k}.
 > $$
 >
-> The same bound holds for every common point of two functions $\tilde f,\tilde g$ within $\delta$ of $f,g$. If
-> $f,g,\tilde f,\tilde g$ are continuous on an interval and $f-g$ takes a value above $2\delta$ and one below
-> $-2\delta$, such a common point exists. If $f-g\ge0$ everywhere, it can fail to exist for every $\delta>0$.
+> The same bound holds for every common point of two functions $\tilde f,\tilde g$ within $\delta$ of $f,g$; its
+> $y$ may lie up to $\delta$ outside the box. If $f,g,\tilde f,\tilde g$ are continuous on the interval of $x$ and
+> $f-g$ takes a value above $2\delta$ and one below $-2\delta$, such a common point exists. If $f-g\ge0$
+> everywhere, it can fail to exist for every $\delta>0$.
 >
 > > [!proof]
 > > The triangle inequality through $y$ gives $|f(x)-g(x)|\le2\delta$, and so does
 > > $\tilde f(x)=\tilde g(x)$. If $f-g$ passes $\pm2\delta$, then $\tilde f-\tilde g$ changes sign. If $f-g\ge0$, take
 > > $\tilde f=f+\delta$ and $\tilde g=g-\delta$; their difference is at least $2\delta$. $\square$
+
+The box in $y$ matters if the approximations must stay in it. On $[-1,1]^2$ the functions $f=1+\min(x,0)$ and
+$g=1-\max(x,0)$ meet in $(0,1)$. With $0.1$ added to both they meet only in $(0,1.1)$.
 
 ^prop-contact
 
@@ -55,8 +59,9 @@ the parabola, there is no answer. One is still accepted at $c=1.9\delta$ and non
 
 ### Exact zero sets of factors with an error
 
-Here each factor is a function with a random smooth error (four cosines, size at most $\delta$), and the two
-curves are intersected exactly. 4000 pairs per row, a pair of roots closer than 1/500 of the bound is missed:
+Here each factor is a function with a random smooth error, and the two curves are intersected exactly. The
+errors are independent sums of four cosines with random weights that add to $\delta$, frequencies in $[0,6]$ and
+uniform phases. 4000 pairs per row. An interval bound proves for each pair counted as lost that no root is left:
 
 | $k$ | $\delta$ | no answer left | median distance | largest distance over $(2\delta)^{1/k}$ |
 |---|---|---|---|---|
@@ -69,9 +74,10 @@ curves are intersected exactly. 4000 pairs per row, a pair of roots closer than 
 | 4 | $10^{-2}$ | 36.3 % | 2.7e-1 | 0.973 |
 | 4 | $10^{-6}$ | 49.0 % | 2.6e-2 | 0.959 |
 
-At even contact about half of the pairs lose the answer however small $\delta$ is, and nearly all the others have
-two. The share follows from the sign of the error, which is symmetric here; a fitted model may be biased to
-one side. The accepted sets keep the true answer in every case. So a tolerance protects against
+At even contact the share of pairs without an answer tends to one half as $\delta\to0$, and nearly all the others
+have two. In the limit only the sign of the error at $x=0$ counts, and this distribution is symmetric with no mass at
+0. For larger $\delta$ a pair with the wrong sign there can still have roots elsewhere, hence the 36.3 %. A fitted
+model may be biased to one side. The accepted sets keep the true answer in every case. So a tolerance protects against
 a lost answer, and a smaller $\delta$ alone does not.
 
 ### Retrieval
@@ -94,7 +100,7 @@ Every start converged. The singular value falls like $\sqrt{c}$ (slope 0.5000). 
 - **A small residual is not a small error.** At the tangency both solvers report success with an error of about
   $\sqrt{\text{tol}}$: the exponent $1/2$ again, now in the solver's tolerance.
 - **One answer looks like two.** At $c=0$ the starts end on both sides of the root, at distances up to 3.7e-5.
-  Counting distinct returned points finds two answers.
+  Among 8 starts both signs occur in 99 % (Newton) and 100 % (`Broyden`) of the groups, as for two separate roots.
 - **A local certificate notices it.** The Newton–Kantorovich test uses only the Jacobian and the residual at the
   returned point, and a Lipschitz constant of the Jacobian. It certified every answer for $c\ge2^{-28}$, with a radius
   that was never exceeded, and none at $c=0$. It assumes the exact factors: it says nothing about their error $\delta$.

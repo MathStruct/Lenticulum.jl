@@ -40,11 +40,15 @@ end
 Bracket the largest x in [-1, 1] for which some y has |y - c| <= δ and |y - x^k| <= δ. Returns
 `(inner, outer)`, or `nothing` if every box is excluded. The box with the largest right end is split
 first, so the first small box that is not excluded gives the outer bound; `inner` is an accepted point.
+The bracket is closed to `rtol`, or to `atol` when the largest accepted x is near 0; no result after
+`maxboxes` boxes is an error.
 """
-function largest_accepted(k, δ; c = 0.0, rtol = 1e-4)
+function largest_accepted(k, δ; c = 0.0, rtol = 1e-4, atol = rtol * δ, maxboxes = 10^6)
     boxes = [(-1.0, 1.0, -1.0, 1.0)]
     inner = -Inf
+    seen = 0
     while !isempty(boxes)
+        (seen += 1) > maxboxes && error("no bracket after ", maxboxes, " boxes: k = ", k, ", δ = ", δ, ", c = ", c)
         i = argmax(map(b -> b[2], boxes))
         a, b, l, h = boxes[i]
         boxes[i] = boxes[end]; pop!(boxes)
@@ -55,7 +59,7 @@ function largest_accepted(k, δ; c = 0.0, rtol = 1e-4)
         for x in (a, (a + b) / 2, b), y in (l, (l + h) / 2, h)
             abs(y - c) <= δ && abs(y - x^k) <= δ && (inner = max(inner, x))
         end
-        inner > 0 && b - inner <= rtol * inner && return (inner, b)
+        b - inner <= max(rtol * inner, atol) && return (inner, b)
         if hi - lo >= h - l                                   # the coordinate that blurs the constraint more
             m = (a + b) / 2; push!(boxes, (a, m, l, h), (m, b, l, h))
         else
@@ -85,39 +89,76 @@ function accepted_sets()
     for δ in δs, (factor, accepted) in ((1.9, true), (2.1, false))
         @assert (largest_accepted(2, δ; c = -factor * δ) !== nothing) == accepted
     end
+    # at the threshold itself x = 0 is the only accepted point (LP-123, 3)
+    lo, hi = largest_accepted(2, 0.0625; c = -0.125)
+    @assert lo == 0 && hi <= 1e-4 * 0.0625
     println("   line at y = -c below the parabola: accepted at c = 1.9δ, refused at c = 2.1δ, for every δ")
 end
 
 # ── 2. exact zero sets of factors with an error ──────────────────────────────────────────────────
-"A random smooth function with |e| <= δ on the line: cosines whose weights add to δ."
+"A random smooth function with |e| <= δ on the line, cosines whose weights add to δ, and a bound on |e'|."
 function random_error(rng, δ)
     w = rand(rng, 4); w ./= sum(w)
     ω, φ = 6 .* rand(rng, 4), 2π .* rand(rng, 4)
-    return x -> δ * sum(w[j] * cos(ω[j] * x + φ[j]) for j in 1:4)
+    return (x -> δ * sum(w[j] * cos(ω[j] * x + φ[j]) for j in 1:4)), δ * sum(w .* ω)
 end
 
 """
-Roots of x^k = e(x) with |e| <= 2δ, found as sign changes. They all lie in |x| <= (2δ)^(1/k), so the
-grid is scaled to that interval. A pair of roots closer than one grid cell is missed.
+A point of [a, b] with x^k <= e(x), or `nothing` if there is none: a cell is dropped when the least x^k on it
+exceeds the most e can be there, given |e'| <= L. Rounding is not accounted for.
 """
-function zero_set(k, e, δ, n)
-    s = (2δ)^(1 / k)
-    grid = range(-1.0, 1.0, n) .* s .* (1 + 1e-9)
+function nonpositive_point(k, e, L, a, b, depth = 0)
+    m = (a + b) / 2
+    m^k <= e(m) && return m
+    power_range(a, b, k)[1] > e(m) + L * (b - a) / 2 && return nothing
+    depth == 40 && error("undecided on [", a, ", ", b, "]")
+    p = nonpositive_point(k, e, L, a, m, depth + 1)
+    return p === nothing ? nonpositive_point(k, e, L, m, b, depth + 1) : p
+end
+
+"The sign change of g between a and b, by bisection."
+function bisect(g, a, b)
+    up = g(b) > 0
+    for _ in 1:60
+        m = (a + b) / 2
+        (g(m) > 0) == up ? (b = m) : (a = m)
+    end
+    return (a + b) / 2
+end
+
+"""
+Roots of x^k = e(x) with |e| <= 2δ and |e'| <= L. They all lie in |x| <= (2δ)^(1/k), so a grid of n points is
+scaled to that interval and its sign changes are returned. If there are none (k even), either
+`nonpositive_point` proves that there is no root, or it gives a point between two of them. When some sign
+change was found, further pairs closer than a cell may be missed.
+"""
+function zero_set(k, e, L, δ, n)
+    s = (2δ)^(1 / k) * (1 + 1e-9)
+    grid = range(-1.0, 1.0, n) .* s
     g = [x^k - e(x) for x in grid]
-    return [(grid[i] + grid[i + 1]) / 2 for i in 1:n-1 if (g[i] < 0) != (g[i + 1] < 0)]
+    roots = [(grid[i] + grid[i + 1]) / 2 for i in 1:n-1 if (g[i] < 0) != (g[i + 1] < 0)]
+    isempty(roots) || return roots
+    p = nonpositive_point(k, e, L, -s, s)
+    p === nothing && return roots
+    f = x -> x^k - e(x)
+    f(p) == 0 && return [p]
+    return [bisect(f, -s, p), bisect(f, p, s)]
 end
 
 function zero_sets(rng)
     trials, n = SMOKE ? (50, 200) : (4000, 1000)
+    # roots between two grid points (LP-123, 4)
+    @assert zero_set(2, x -> 0.0, 0.0, 0.01, 1000) == [0.0]
+    @assert zero_set(2, x -> 1e-10, 0.0, 0.01, 1000) ≈ [-1e-5, 1e-5]
     println("2. factors with random errors of size <= δ, curves intersected exactly, ", trials, " pairs each")
     println("   k  δ        lost     one     two    more   median |x|   largest |x| / (2δ)^(1/k)")
     for k in 1:4, δ in (SMOKE ? (1e-2,) : (1e-2, 1e-4, 1e-6))
         count = zeros(Int, 4)
         far = Float64[]
         for _ in 1:trials
-            e1, e2 = random_error(rng, δ), random_error(rng, δ)
+            (e1, L1), (e2, L2) = random_error(rng, δ), random_error(rng, δ)
             e = x -> e1(x) - e2(x)
-            roots = zero_set(k, e, δ, n)
+            roots = zero_set(k, e, L1 + L2, δ, n)
             count[min(length(roots), 3) + 1] += 1
             isempty(roots) || push!(far, maximum(abs, roots))
             isodd(k) && @assert !isempty(roots)               # the sign change of x^k survives
@@ -165,7 +206,7 @@ function retrieval(rng)
     println("3. y = c and y = x^k from ", starts, " random starts in [-1, 1]², stopped at |F| <= ", tol)
     println("   k  c        σ_min     solver   found   ± in 8      iterations   median error  largest error  certified")
     σs, cs = Float64[], Float64[]
-    for k in 1:2, c in (SMOKE ? (2.0^-4, 0.0) : (2.0^-2, 2.0^-6, 2.0^-10, 2.0^-16, 2.0^-22, 2.0^-28, 0.0))
+    for k in 1:2, c in (SMOKE ? (2.0^-4, 2.0^-8, 2.0^-16, 0.0) : (2.0^-2, 2.0^-6, 2.0^-10, 2.0^-16, 2.0^-22, 2.0^-28, 0.0))
         roots = k == 1 ? [c] : c == 0 ? [0.0] : [-sqrt(c), sqrt(c)]
         σ = svdvals(jacobian([roots[end], c], k))[2]
         k == 2 && 0 < c < 0.01 && (push!(σs, σ); push!(cs, c))
@@ -179,13 +220,16 @@ function retrieval(rng)
                     copy(u), report.converged, report.iterations
                 end
             end
-            good = [u for (u, ok, _) in out if ok]
+            @assert all(o -> o[2], out)                       # every start converges
+            good = [u for (u, _, _) in out]
             errors = [minimum(abs.(u[1] .- roots)) for u in good]
             # x² - c is F₁ - F₂, so |x² - c| <= √2 tol and the error is at most min(√(√2 tol), √2 tol/√c)
             bound = k == 1 ? sqrt(2) * tol : min(sqrt(sqrt(2) * tol), c == 0 ? Inf : sqrt(2) * tol / sqrt(c))
             @assert all(<=(bound * (1 + 1e-6) + 1e-15), errors)
             radius = [certified_radius(u, c, k) for u in good]
             @assert all(errors[i] <= radius[i] * (1 + 1e-6) + 1e-15 for i in eachindex(good))
+            # the certificate accepts every answer at a regular root and none at the tangency
+            @assert all(isfinite, radius) == (k == 1 || c > 0) && any(isfinite, radius) == (k == 1 || c > 0)
             # do 8 starts return answers of both signs? For c > 0 these are both roots, for c = 0 one root twice
             both = "-"
             if k == 2
@@ -198,7 +242,8 @@ function retrieval(rng)
                 100 * count(isfinite, radius) / length(good))
         end
     end
-    length(cs) > 1 && @printf("   slope of log σ_min against log c for the parabola, c < 0.01: %.4f\n", slope(cs, σs))
+    @printf("   slope of log σ_min against log c for the parabola, c < 0.01: %.4f\n", slope(cs, σs))
+    @assert abs(slope(cs, σs) - 1 / 2) < 1e-2
 end
 
 function main()
