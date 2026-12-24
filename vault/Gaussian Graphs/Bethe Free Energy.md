@@ -53,7 +53,21 @@ Bethe form are one computation written in two orders. `chain_free_energy` is the
 For finite discrete variables both steps are proved in Lean, for any factor graph without cycles, connected
 or not, and with potentials that may be 0 (`junction_tree` and `betheFreeEnergy_eq_neg_log` in
 `lean/Lenticulum/BetheTree.lean`; [[Formal Verification in Lean]]). The beliefs there are the exact marginals
-by definition; that the messages compute them is not part of the proof.
+by definition.
+
+**The messages compute them.** For finite discrete variables, potentials $> 0$ and a graph without cycles,
+also in Lean (`lean/Lenticulum/BetheTreeFixed.lean`):
+
+- the beliefs of every fixed point with positive messages are the exact marginals
+  (`beliefs_eq_marginals`), so its Bethe free energy is $-\log Z$;
+- flooding from any positive messages is at a fixed point after at most $2|E|$ sweeps
+  (`floodSweep_eq_marginals`). The bound is crude: the longest chain of messages that depend on each other is
+  enough.
+
+The first part compares two stationary points of $F_{\text{Bethe}}$. With $J_f$ and $J_v$ the symmetric
+divergences of their beliefs, $\sum_f J_f + \sum_v (1 - d_v) J_v = 0$; a marginal is closer than its table,
+$J_v \le J_f$, and on a graph without cycles the sum is then at least each single $J$
+(`le_countingSum`). So all are 0. On a loopy graph the last step fails, and there can be several fixed points.
 
 The total counting number is the Euler characteristic of the graph,
 

@@ -3,6 +3,7 @@ import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
 import Lenticulum.BetheStationary
 import Lenticulum.BetheTree
+import Lenticulum.BetheTreeFixed
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.DiffusionGame
