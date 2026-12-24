@@ -9,15 +9,16 @@
 
 ## Next, in this order
 
-1. **F32**: a learner on the symmetry fixtures.
-2. **F30**, then **F31**: switching quadratics.
-3. **F16**, **F17**, **F18**: exact switch overlays, an editable categorical relation, and frozen models exchanging beliefs.
-4. **F2**, then what needs it: the calibration benchmark.
+1. **F30**, then **F31**: switching quadratics.
+2. **F16**, **F17**, **F18**: exact switch overlays, an editable categorical relation, and frozen models exchanging beliefs.
+3. **F2**, then what needs it: the calibration benchmark.
+4. **F33** and **F34**, both from F32 and both changes to the library.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **F32** (2026-12-24, Daniel: "Start F32"; branch `claude/f32-symmetry-learner`; not reviewed). The library and trained networks on the symmetry fixtures: adapter `circle` (`bench/adversarial/circle.jl`, `families.jl`) and `bench/symmetry_learner.jl`; [[Small Adversarial Cases for Relational Models]] §4. On the exact energy F27 and L29 pass; F29, L28 and L30 miss where the curvature vanishes. A plain network keeps 3 to 8 isolated minima of the circle, a network of the squared radius keeps the orbit. The sensor as a factor of a graph misses both intersections, because a channel without evidence is anchored at 0. New rows F33 and F34. For a reviewer: whether the graph is set up as a user would set it up, and the tolerances for "minimum" and "distinct". Checks: the script in full (`-t 3`) and at smoke size, `bench/adversarial/runtests.jl` with and without `--families`, `check_notes.py`, the vault build. Not run: package suites (no library code changed), Julia 1.13, Lean.
 - **F26** (2026-12-24, next in the list; branch `claude/f26-feedback-schedules`; not reviewed). Schedules that look at the sample (`bench/feedback_schedules.jl`, standard library only), [[Relation and Clock Experiments]] §8. With exact reverse kernels of block clocks the choice of the next step may depend on the sample. With invariant kernels it can bias the law; choosing a block by the values of the other blocks only, with waiting counted, is safe. On a Gaussian pair none of the three feedback rules tried beats taking turns beyond the noise. For a reviewer: the three parts of the proposition. Checks: the script in full and at smoke size, `check_notes.py`, the vault build. Not run: package suites (no library code changed), Julia 1.13, Lean.
 - **F25** (2026-12-24, next in the list; branch `claude/f25-directional-order`, on top of F23; not reviewed). The order of two directional VP steps (`bench/directional_order.jl`, standard library only), [[Relation and Clock Experiments]] §7. Closed forms for the gaps of the mean (second order in the step) and the covariance (third order), zero for parallel and orthogonal directions. A stationary start hides the gap in the law of the end, not in the joint law with the start. Rounds of small steps remove it like $1/n$, symmetric ones like $1/n^2$. For a reviewer: the formula of the covariance gap. Checks: the script in full and at smoke size, `check_notes.py`, the vault build. Not run: package suites (no library code changed), Julia 1.13, Lean.
 - **F23** (2026-12-24, Daniel: "Watch PR 67, start F23"; branch `claude/f23-block-clock-paths`; not reviewed). Synchronous, staggered, alternating and held block clocks on a correlated Gaussian pair (`bench/block_clock_paths.jl`), [[Relation and Clock Experiments]] §6. With an exact denoiser the ancestral sampler has the exact conditional mean on every path and a covariance that is too small, least on the synchronous path. A predictor trained at equal clocks fails when the clocks differ, one trained at independent clocks does not. For a reviewer: the proposition on ancestral steps, and whether the training of the two predictors is a fair comparison. Checks: the script in full (`-t 4`) and at smoke size, `check_notes.py`, the vault build. Not run: package suites (no library code changed), Julia 1.13, Lean.

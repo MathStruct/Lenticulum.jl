@@ -45,7 +45,9 @@ in each continuous channel. A marginal that is not a point or a proper distribut
 belief-propagation node's `belief_free_energy` at its frozen belief (LP-020) and each mean-field
 node's `mean_field_energy` at the fixed marginals. By Theorem 2 a fixed point of the hybrid
 message passing is a stationary point of §1, so this is the derivative of the converged free
-energy (the envelope theorem).
+energy (the envelope theorem) wherever the converged beliefs depend differentiably on the parameters.
+Where the iteration switches between two fixed points it is the derivative along the current one: for a
+switch $k=\pm1$ with the logit $hk$ and $x\mid k\sim\mathcal N(\sqrt2k,1)$ on mean field, the lower of the two solutions has slopes $\pm0.9575$ at $h=0$.
 
 **§4. What still refuses.** Non-diagonal couplings and `adjoint = :implicit` (they differentiate
 through inference, written for belief propagation), and the sample buffer's residual moments
@@ -65,6 +67,7 @@ throws everywhere.
   $10^{-6}$, with reference differences, ForwardDiff and Zygote;
 - both average energies against Monte Carlo ($2 \cdot 10^5$ samples, within 5 standard errors),
   including a categorical outcome for the switching factor;
+- a mean-field node at two variables of one belief-propagation cluster: the free energy is *below* $-\log Z$, by 0.179;
 - a mean-field sum of two overlapping switches (each switch on belief propagation): the free
   energy is above the exact $-\log p(x)$ by 0.0233, against a KL of 0.0215 from the converged
   factorised posterior over the outcomes to the exact one (the rest is the switches' width
@@ -85,12 +88,14 @@ potential $f$ with $0<Z=\int f\,d\nu<\infty$ and a belief $q=\prod_jq_j$, where 
   the tree computes the marginals of that law.
 - **Linear-Gaussian factors.** The message is the density at the means of the other inputs, times a constant (`coordField_linear`), as in [[Switching Constraint Factors]] §6.
 
-The entropies and averages have to be finite. For **finite discrete variables**, positive potentials and positive, locally consistent beliefs, eq. (17) itself is covered
+The hypotheses in Lean: σ-finite reference measures, a strictly positive potential, and laws $q_j$ with densities; the entropies and averages have to be finite, for the update also under the *updated* belief. That does not
+follow from finiteness at the current one: for one block on $n\ge1$ with $\nu(n)=e^{-n}$ and $\log f(n)=n-2\log n$, the best law has mass proportional to $n^{-2}$ and infinite averages. For **finite discrete variables**, positive potentials and positive, locally consistent beliefs, eq. (17) itself is covered
 (`lean/Lenticulum/HybridFreeEnergy.lean`, `HybridStationary.lean`):
 
 - **Marginals.** If the belief-propagation nodes form a forest, the beliefs are the marginals of one law, $\prod_ab_a\prod_ib_i^{1-|N_{BP}(i)|}$ (`marginals_junctionLaw`).
 - **The bound for eq. (17).** If in addition no mean-field node has two variables in the same tree, $F_{BP,MF}$ is $\operatorname{KL}(q\,\|\,f/Z)-\log Z$ for that law $q$, so at least $-\log Z$
-  (`hybridFreeEnergy_eq`, `neg_log_le_hybridFreeEnergy`). With two variables in the same tree the average in eq. (17) is not the one under $q$, and the proof does not apply.
+  (`hybridFreeEnergy_eq`, `neg_log_le_hybridFreeEnergy`). With two variables in the same tree the average in eq. (17) is not the one under $q$, and **the bound can fail**:
+  for two binary variables with the belief-propagation factor $(9,1,1,9)$ and the mean-field factor $(1,9,9,1)$ the uniform messages are a fixed point with $F_{BP,MF}=-4.094<-\log Z=-3.584$.
 - **Theorem 2**, on any graph, with or without cycles: the positive stationary points of eq. (17) are the fixed points of the hybrid message passing (`isHybridStationary_iff_exists_isFixedPoint`).
   A mean-field node sends $\exp\mathbb E[\log f_a\mid x_i]$, and belief propagation treats the product of these messages as one more factor on $x_i$. This is what §3 relies on. That the converged
   beliefs depend differentiably on the parameters is not covered.

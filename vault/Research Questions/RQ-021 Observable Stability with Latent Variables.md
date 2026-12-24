@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-12-23).** Area: implicit differentiation. Related: [[Latent Variables and Identifiable Answers]].
+> **Status: open; the linear case with fixed rows is answered (2026-12-24).** Area: implicit differentiation. Related: [[Latent Variables and Identifiable Answers]].
 
 > Sources: original to this vault. The linked note gives the derivations and references.
 
@@ -16,6 +16,19 @@ A clamped graph with a parameterised residual, a readout and possibly rank-defic
 
 In linear least squares the readout must kill the null space. A compatible implicit tangent and an adjoint give a unique directional derivative at one representative.
 
+> [!proposition] appending factors is safe for a linear readout
+> Let $\min_h\|Ah-b\|^2$ determine $Ch$, one row $C$, that is $\ker A\subseteq\ker C$. Its gain to the data is $\|CA^+\|$. Append states $z$ and rows, $A'=\begin{pmatrix}A&0\\E&G\end{pmatrix}$ and $C'=(C\;\,0)$, with any $E$, $G$ and data. Then $C'$ is
+> determined, and $\|C'A'^+\|\le\|CA^+\|$.
+>
+> > [!proof]
+> > If $A'(h,z)=0$ then $Ah=0$, so $C'(h,z)=Ch=0$. For a determined readout $w=CA^+$ is the shortest row vector with $wA=C$. The padded $(w\;\,0)$ satisfies $(w\;\,0)A'=C'$, so the shortest solution for $A'$ is no longer than $w$. $\square$
+
+^prop-append
+
+So the certificate needs the old rows only and composes over any number of appended factors. It fails, and has to be renewed, when a row is removed or changed. It says nothing about the value, which new data may move,
+nor about gradients in the entries of $A$: these contain $h$ itself and can grow without bound at gain 1. Rounding also sees the size of $h$. [[Composition Experiments]] §13 has an example of each. The rows are
+whitened: the gain is per unit of noise.
+
 ## What would count as an answer
 
 Give a compositional test for constant-rank branches, including invariance across representatives and a threshold on readout sensitivity. Exhibit failures at rank changes.
@@ -26,6 +39,4 @@ A solver may reject a well-defined answer or silently return gradients that depe
 
 ## Leads
 
-L27 sweeps weak coupling and latent width. Compare null-space elimination with damping and a proper prior. Test a new sensor that sees the previously hidden difference.
-
-[[Backlog L Learning]] records the experiment design.
+L27 is done ([[Composition Experiments]] §13). Open: residuals that are not linear, where the rows change with the state, and a bound on the parameter gradient that uses the size of the hidden state.

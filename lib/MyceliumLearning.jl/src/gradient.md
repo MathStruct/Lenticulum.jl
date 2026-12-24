@@ -39,6 +39,23 @@ through `:gmres`. The `:krylov` spelling is an alias of `:gmres` for existing ca
 Both public drivers forward that choice. See [[graph_adjoint]] and
 `lib/MyceliumLearning.jl/test/graph_adjoint.jl`.
 
+## Keys with nothing to train (L33)
+
+`_envelope_gradient` returns zeros for a parameter key without active coordinates before it reads the
+factor's belief or differentiates its energy. Frozen hosts are the case this is for: the number of derivatives for
+one new factor does not grow with the number of frozen factors. Other work still does: the free-energy check
+below evaluates every factor, and the zeros of every frozen key are built.
+
+- Kept: a backend that a learnable factor refuses (`_check_factor_ad`) is refused when the factor is
+  frozen too, and the free energy must be finite.
+- Gone for such a key: the LP-020 warning about a factor without `factor_belief`, and any error its
+  belief or its derivative would raise. Neither concerns a gradient that is zero by definition.
+- A partly frozen key is differentiated whole and masked, as before.
+
+Test: `test/frozen_gradient.jl` compares fully and partly frozen random chains with the open graph, bit
+for bit, for finite differences, ForwardDiff and Zygote, and counts the evaluations at dual numbers.
+Times: `bench/appended_factor.jl work`, [[Composition Experiments]] §11.
+
 ## The free energy must be finite (I27)
 
 At fixed beliefs the envelope gradient reads only each factor's `belief_free_energy`: neither the

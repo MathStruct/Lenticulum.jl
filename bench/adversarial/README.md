@@ -57,6 +57,7 @@ They do not establish the corresponding general conjectures.
 | diffusion | RQ008, ring | Analytic mixture density at zero noise, then implicit roots on a discretised noisy circle |
 | solver | T1, T8, T11 | Multi-start Picard, Broyden and damped Picard |
 | categorical | T10, duplicate, impossible | Mycelium pooling with explicit prior correction and observation-ID deduplication in the adapter |
+| circle | F27, F29, L28, L29, L30 | The solver and the adjoint of VariationalDiffusion on the exact circle energy ([circle.jl](circle.jl)); three known misses, below |
 | table | T9, labels, correlation, deletion, copy, bridge | Exact TableFactor messages from joint counts or fitted coupling |
 
 For RQ008 the hard-envelope control has the opposite energy ordering. The ring
@@ -70,8 +71,8 @@ given the first symbol. Its reference conditions the observed counts directly.
 
 ## Latent symmetry experiments
 
-Run just these six without installing packages. The existing family adapters
-skip them until a learner implements the corresponding measurement contract.
+Run just these six without installing packages. With `--families`, the adapter `circle`
+measures five of them.
 
 ```sh
 julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
@@ -79,9 +80,17 @@ julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
 
 All six use the circle energy `(dot(h,h)-b)^2/4`. See [symmetry.jl](symmetry.jl)
 for the ordered measurements. The expected values are analytic.
-These are reference fixtures: they check the formulas and the harness. No Lenticulum
-learner or solver is measured yet (backlog row F32). The controls
+The reference checks the formulas and the harness. The controls
 each change one assumption and should all report `miss`.
+
+The adapter `circle` runs the solver, the stability test and the adjoint of
+VariationalDiffusion on the same energy, written down exactly. It passes F27 and L29 and
+misses three cases, which `runtests.jl` pins. In F29 and L30 the curvature vanishes at
+one value of `b`. There the default tolerance on the gradient leaves a radius of about 1e-3
+where the exact radius is zero. In L28 the answer at tangency lies about 1e-4 beside the
+tangent point for the same reason. F28 fits learners. Trained networks, the averaged
+network and the sensor as a factor of a graph are measured in
+[symmetry_learner.jl](../symmetry_learner.jl).
 
 | ID | Reference experiment | Deliberate mistake |
 |---|---|---|
