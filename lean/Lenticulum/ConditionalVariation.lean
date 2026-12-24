@@ -11,7 +11,7 @@ measures differ by at most `δ` on every event.
 
 * `cond_real_sub_le_max`: their conditionals on `A` differ by at most `δ / max (p A) (q A)` on every event.
 * `cond_real_sub_le`: with a cutoff `m > δ` on the mass of `A` under the first measure, by at most `δ / m`; the second conditional is then defined.
-* `cond_bound_attained`: the constant is the best one, for every `δ ≤ m ≤ 1`.
+* `cond_bound_attained`: the constant is the best one, for every `0 ≤ δ ≤ m ≤ 1` with `m > 0`.
 * `integral_cond_sub_le`: the integrals of a function whose values lie in an interval of length `D` differ by at most `D δ / max (p A) (q A)`. For Lipschitz functions
   with constant 1 on a set of diameter `D` this is the bound on `W₁` in its dual form.
 -/

@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 

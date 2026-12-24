@@ -283,7 +283,7 @@ branches. With swapped weights and in the fit without interaction every support 
 ^prop-conditional
 
 In Lean, `lean/Lenticulum/ConditionalVariation.lean`: `cond_real_sub_le_max`, for any two finite measures. `cond_bound_attained` attains the bound for every
-$0\le\delta\le m\le1$, with $p(A)=q(A)=m$ on three points. `integral_cond_sub_le` is the second statement in the dual form: the conditional expectations of a function whose values on
+$0\le\delta\le m\le1$ with $m>0$, with $p(A)=q(A)=m$ on three points. `integral_cond_sub_le` is the second statement in the dual form: the conditional expectations of a function whose values on
 $A$ lie in an interval of length $D$, such as a Lipschitz function with constant 1 on a set of diameter $D$, differ by at most $D\,\delta/\max(p(A),q(A))$.
 
 [[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of different $2\times2$ tables with
