@@ -30,7 +30,7 @@ on sets of sizes 1 to 3:
 The support is right in every pair. Regular fibres are not enough: on $\mathbb Z/3$ relate $x$ to $x$ and
 $x+1$. Every row and column has two entries, the relation composed with itself is everything, and the
 product of the kernels has rows $(1/4,1/2,1/4)$ up to order. Affine relations do work, with a proof in
-[[RQ-014 From Relations to Statistical Games|RQ-014]]. The tensor product is preserved in all 196 pairs of sizes 1 and 2.
+[[RQ-014 From Relations to Statistical Games|RQ-014]]. The tensor product is preserved in all 196 pairs of sizes 1 and 2; size 3 was not checked.
 
 **Inversions.** The Bayes inversions of $K(R)$ and $K(S)$ compose to that of $K(R)K(S)$ at every observation
 with positive evidence (1,088,685 checked, under three priors; 212,309 observations without evidence
@@ -71,7 +71,7 @@ reconnect a split tree is not in them.
 
 ## 4. Solvers for owned objectives (G15)
 
-On $[-1,1]^n$, 2,000 evaluations of the field for every method; the distance to the equilibrium:
+On $[-1,1]^n$, at most 2,000 evaluations of the field for every method (a run stops once its norm exceeds $10^{100}$); the distance to the equilibrium:
 
 | game | $\eta$ | descent | projected | extragradient |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ edits with weights 1 to 3, and the cached $x_1$ block was wrong in all of them. 
 $\kappa(K)<1$ and stationary law $\nu$,
 $\mathrm{TV}(\pi',\nu)\le\mathrm{TV}(\pi',\pi'K)/(1-\kappa(K))$: this is the residual bound of
 [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] for laws. It held in 1,458 checks, with equality in some. Each block alone has
-$\kappa=1$; only the sweep contracts. With coupling weights $(64,1,1,64)$, $\kappa=63/65$: 64 steps, bound 148.
+$\kappa=1$, while the sweep of both contracts. With coupling weights $(64,1,1,64)$, $\kappa=63/65$: 64 steps, bound 148.
 
 ## 6. Curvature bounds under edits (I39)
 
@@ -140,12 +140,12 @@ The metric step factorises once and Newton at every step. The times include the 
 A weight vector $w>0$ with $Kw\le qw$, $q<1$, for the gains $K$ of the single updates certifies flooding **and** every sequential order
 ([[Compositional Inference and Optimisation]] §6). Of 3,000 random rational maps with 2 to 6 coordinates:
 
-| sweep | certified | undecided, converges | undecided, diverges |
+| sweep | certified | undecided, converges | undecided, spectral radius at least 1 |
 |---|---|---|---|
 | flooding | 2,276 | 365 | 359 |
 | sequential | 2,276 | 365 | 359 |
 
-No certified map diverges. The equal columns are a coincidence: in 61 maps only flooding converges, and in 61 others only the
+No certified map has a radius of 1 or more. Radius 1 need not mean divergence: for $T=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ flooding alternates, while the sequential sweep is at a fixed point after one sweep. The equal columns are a coincidence: in 61 maps only flooding converges, and in 61 others only the
 sequential sweep. The gain matrix of the composed sequential sweep certifies 210 of the undecided ones, since it sees some cancellations. For the
 cancellation matrix of RQ-010, flooding reaches the answer in two sweeps while the sequential sweep has radius $0.806$.
 
@@ -166,24 +166,24 @@ The residual bound $\|x-Tx\|_w/(1-q)$ held at every step but was up to about 80 
 
 Scalar variables, proper priors, links $\tfrac w2(x_u-cx_v-r)^2$. The certificate is the vector $d$ of [[Loopy Message Passing#^thm-factorwise]];
 the inequality of a variable reads the links at that variable only. After every edit, the inequalities that were not read again were
-equal to a full rebuild bit for bit. "Read" counts evaluations when $1-q$ may halve; messages are counted until all means stay
-within $10^{-8}$ of a dense solve:
+equal to a full rebuild bit for bit. "Evaluated" counts evaluations of an inequality when $1-q$ may halve (two for a visit that raises $d$); messages are counted until all means stay
+within $10^{-8}$ of a dense solve, relative to the largest mean:
 
-| graph | edit | read | $q$ after | messages, warm | messages, fresh |
+| graph | edit | evaluated | $q$ after | messages, warm | messages, fresh |
 |---|---|---|---|---|---|
-| $14\times14$ grid, weak priors | append a leaf | 2 of 197 | 0.977 | 74,116 | 109,672 |
-| | close a long loop | 2 | 0.980 | 66,766 | 110,298 |
-| | weight shared by 4 links | 59 | 0.990 | 79,995 | 111,666 |
-| | weight of all others | 205 | 0.995 | 216,833 | 197,924 |
-| same, strong priors | append a leaf | 2 of 197 | 0.657 | 3,705 | 9,313 |
-| | weight of all others | 197 | 0.776 | 14,637 | 13,397 |
-| binary tree of 255, weak priors | append a leaf | 2 of 256 | 0.981 | 255 | 2,862 |
-| | close a long loop | 3 | 0.990 | 677 | 5,512 |
+| $14\times14$ grid, weak priors | append a leaf | 2 (of 197 rows) | 0.977 | 74,117 | 109,673 |
+| | close a long loop | 2 | 0.980 | 66,767 | 110,299 |
+| | weight shared by 4 links | 76 | 0.990 | 79,996 | 111,667 |
+| | weight of all others | 210 | 0.995 | 216,834 | 197,925 |
+| same, strong priors | append a leaf | 2 (of 197 rows) | 0.657 | 3,706 | 9,314 |
+| | weight of all others | 197 | 0.776 | 14,638 | 13,398 |
+| binary tree of 255, weak priors | append a leaf | 2 (of 256 rows) | 0.981 | 256 | 2,863 |
+| | close a long loop | 4 | 0.990 | 678 | 5,513 |
 
-- **The certificate stays local, the messages do not.** On the grids every message had to be computed again after every edit (changes below $10^{-12}$ are not passed on). On the tree
-  the appended leaf's own mean needs 2 messages, all means 255.
+- **The certificate stays local, the messages do not.** On the grids the queue computed all messages again after every edit, or all but one (changes below $10^{-12}$ are not passed on). On the tree
+  the appended leaf's own mean took 3 messages, all means 256. This is what this queue does, not a lower bound.
 - **Warm starts can lose.** After the change of the weight of nearly all links, fresh messages were cheaper on all three graphs.
-- **Keeping $q$ is expensive, relaxing it accumulates.** Repairing to the old $q$ took 1,404 evaluations for the weight of four links on the weak grid, against 59. But
+- **Keeping $q$ is expensive, relaxing it accumulates.** Repairing to the old $q$ took 2,066 evaluations for the weight of four links on the weak grid, against 76. But
   relaxed bounds drift: on the tree $q$ reached $0.9988$ before the last edits were undone.
 - **Every edit has to be checked, deletions too.** A shared weight touches the rows of all its links. Removing a link also removes its share of
   $\Lambda$: in the script's example of three variables the largest ratio goes from $0.909$ to $1.364$, although another $d$ still works.
@@ -227,7 +227,8 @@ the joint mode agree with the enumeration of all 1,024 sequences within $10^{-13
 | every 2nd | 4 | 64 | 62 |
 
 - **The order changes the work, not the largest table.** A switch can only be summed out once no state in reach depends on it. So the last state eliminated between
-  two clamps meets all $L$ switches between them, and every exact order forms a table of $2^L$ quadratics. Only a clamp, or an approximation, helps. Eliminating a switch first is refused: the result
+  two clamps meets all $L$ switches between them, and an elimination that goes by the structure of the graph forms a table of $2^L$ quadratics in every order. Only a clamp, or an approximation, helps. Special
+  coefficients can help too: if all $a_s=0$, the weights of the switches factorise and tables of 2 are enough. Eliminating a switch first is refused: the result
   would be a mixture.
 - **The determinant matters.** Without it the log evidence is off by $6.63$ and the switch marginals by up to $0.17$. The joint mode does not contain it.
 - **Joint mode and switch marginals are different queries.** The switches of the joint mode differ from the most probable switch sequence in 57 of 200 random chains. The mode prefers the
@@ -236,9 +237,9 @@ the joint mode agree with the enumeration of all 1,024 sequences within $10^{-13
 
 | $B$ | largest table | log evidence, median and largest error | last switch, largest error |
 |---|---|---|---|
-| 1 | 2 | 0.043, 0.12 | 0.028 |
-| 4 | 8 | 0.0079, 0.033 | 0.0086 |
-| 16 | 32 | 0.0021, 0.024 | 0.0062 |
+| 1 | 2 | 0.045, 0.12 | 0.028 |
+| 4 | 8 | 0.0091, 0.033 | 0.0086 |
+| 16 | 32 | 0.0026, 0.024 | 0.0062 |
 | 512 | 1,024 | exact | exact |
 
 The largest errors fall slowly and not always (last switch: $0.012$ at $B=8$). No bound of the error is known here.

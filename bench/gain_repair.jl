@@ -13,7 +13,7 @@
 # several links, change a weight shared by all. After each one:
 # - every row that was not invalidated equals its value in a full rebuild, bit for bit;
 # - messages by a queue, from the old messages (warm) and from flat ones (fresh): how many are
-#   evaluated until one queried mean, and all means, stay within 1e-8 of the dense solve.
+#   evaluated until one queried mean, and all means, stay within 1e-8 (relative to the largest |mean|) of the dense solve.
 #   julia bench/gain_repair.jl             (standard libraries only; LENTICULUM_SMOKE=true: a small grid)
 using LinearAlgebra: Symmetric, cholesky, eigvals
 using Printf: @printf, @sprintf
@@ -67,7 +67,10 @@ mutable struct Certificate
     q::Vector{Float64}        # the ratio of every row
 end
 
-"A certificate from nothing: (Λ - |A|) d = Λ1 solved densely. Also the best q there is."
+"""
+A certificate from nothing: (Λ - |A|) d = Λ1 solved densely. Its q is not the best one, which is the spectral radius of the
+row matrix K: K = [0 1/2; 1/4 0] gives 5/12, the best is 1/√8. Returns the certificate and K.
+"""
 function rebuild(m)
     n = length(m.prior)
     K = zeros(n, n)
@@ -82,20 +85,21 @@ end
 
 """
 Recompute the rows in `dirty` and raise d where one is above the target `goal`, as long as that is needed. Returns the
-number of evaluations and of rows evaluated, or `nothing` if more than `most` rows were evaluated.
+number of times a ratio was evaluated (twice for a visit that raises d) and of rows visited, or `nothing` after more than
+`most` visits.
 """
 function repair!(C, m, dirty; goal, most)
     queue, waiting = collect(Int, dirty), Set{Int}(dirty)
-    evaluated = 0
+    visits = evaluated = 0
     seen = Set{Int}()
     while !isempty(queue)
         x = popfirst!(queue); delete!(waiting, x)
-        evaluated += 1; push!(seen, x)
-        evaluated > most && return nothing
+        visits += 1; evaluated += 1; push!(seen, x)
+        visits > most && return nothing
         C.q[x] = ratio(m, C.d, x)
         C.q[x] <= goal && continue
         C.d[x] *= C.q[x] / goal * (1 + 1e-12)
-        C.q[x] = ratio(m, C.d, x)
+        C.q[x] = ratio(m, C.d, x); evaluated += 1
         for k in m.at[x]
             y = other(m, k, x)
             y in waiting || (push!(queue, y); push!(waiting, y))
@@ -129,7 +133,7 @@ mean(m, msgs, x) = (P = m.prior[x]; H = 0.0; for k in m.at[x]; p, h = get(msgs, 
 
 """
 Evaluate the messages in `dirty`, then those that read a changed one, until no change exceeds 1e-12 (relative). Returns
-the evaluations made when the queried mean, and when all means, last had an error above 1e-8, the total,
+the evaluations needed until the error of the queried mean, and of all means, stays below 1e-8 times the largest |mean|, the total,
 and the number of different messages evaluated.
 """
 function propagate!(msgs, m, dirty, query, exact)
@@ -138,7 +142,7 @@ function propagate!(msgs, m, dirty, query, exact)
     current = [mean(m, msgs, x) for x in 1:n]
     scale = maximum(abs, exact)
     wrong = Set(x for x in 1:n if abs(current[x] - exact[x]) > 1e-8scale)
-    count = one = all_ = 0
+    count = 0; one = Int(query in wrong); all_ = Int(!isempty(wrong))
     touched = Set{Tuple{Int,Int}}()
     while !isempty(queue)
         key = popfirst!(queue); delete!(waiting, key)
@@ -147,8 +151,8 @@ function propagate!(msgs, m, dirty, query, exact)
         old = get(msgs, key, (0.0, 0.0)); new = message(m, msgs, k, x)
         msgs[key] = new
         abs(mean(m, msgs, x) - exact[x]) > 1e-8scale ? push!(wrong, x) : delete!(wrong, x)
-        query in wrong && (one = count)
-        isempty(wrong) || (all_ = count)
+        query in wrong && (one = count + 1)
+        isempty(wrong) || (all_ = count + 1)
         if maximum(abs.(new .- old)) > 1e-12 * max(1.0, maximum(abs.(new)))
             for j in m.at[x]
                 next = (j, other(m, j, x))
@@ -198,8 +202,8 @@ function study(what, n, pairs, prior; centre, corners)
         maximum(first_.q), maximum(abs, eigvals(K)))
     msgs = Messages()
     propagate!(msgs, m, every(m), 1, dense(m))
-    @printf("  %-28s %4s %4s | %-22s | %-22s | %-21s | %-13s\n", "", "", "", "repair, q kept", "repair, 1 - q halved", "warm", "fresh")
-    @printf("  %-28s %4s %4s | %5s %6s %9s | %5s %6s %9s | %6s %6s %7s | %6s %6s\n", "edit", "rows", "bad", "eval.", "unread", "q",
+    @printf("  %-28s %4s %4s | %-22s | %-22s | %-25s | %-13s\n", "", "", "", "repair, q kept", "repair, 1 - q halved", "warm", "fresh")
+    @printf("  %-28s %4s %4s | %5s %6s %9s | %5s %6s %9s | %6s %6s %11s | %6s %6s\n", "edit", "rows", "bad", "eval.", "unread", "q",
         "eval.", "unread", "q", "one", "all", "touched", "one", "all")
     base = length(m.links)
     leaf = Link(n + 1, centre, 1.1, 0.5, :all)
@@ -230,8 +234,8 @@ function study(what, n, pairs, prior; centre, corners)
         exact = dense(m)
         warm = propagate!(msgs, m, renew(m, xs), query, exact)
         fresh = propagate!(Messages(), m, every(m), query, exact)
-        @printf("  %-28s %4d %4d | %s | %s | %6d %6d %3d %% | %6d %6d\n", name, length(xs), bad, cells..., warm.one, warm.all,
-            round(Int, 100warm.touched / 2length(m.links)), fresh.one, fresh.all)
+        @printf("  %-28s %4d %4d | %s | %s | %6d %6d %5d/%5d | %6d %6d\n", name, length(xs), bad, cells..., warm.one, warm.all,
+            warm.touched, 2length(m.links), fresh.one, fresh.all)
     end
 end
 

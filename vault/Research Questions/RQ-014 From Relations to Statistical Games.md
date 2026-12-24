@@ -25,7 +25,7 @@ Two-element sets already suffice. Let a point reach $u$ and $v$; the swap forces
 - On finite abelian groups with total **affine** relations (cosets of subgroups of $X\times Y$ with full projection to $X$) $K$ is a functor. The identity is affine, and affine relations compose to affine ones. All $S(y)$ have the same size. For $z\in(R\circ S)(x)$ the intermediate points $\{y: y\in R(x),\ z\in S(y)\}$ are a nonempty intersection of a coset of $\{b:(0,b)\in H_R\}$ and one of $\{b:(b,0)\in H_S\}$, where $H_R,H_S$ are the subgroups. Its size does not depend on $z$, so every reachable $z$ gets the same mass.
 - Constant out- and in-degrees do **not** suffice: on $\mathbb Z/3$ relate $x$ to $x$ and $x+1$, and compose the relation with itself.
 
-[[Composition Experiments]] §1 checks these on all relations of sizes 1 to 3.
+[[Composition Experiments]] §1 checks these on all relations of sizes 1 to 3, the tensor product on sizes 1 and 2.
 
 Functions with singleton fibres over their image have deterministic forward kernels, as do all total functions. Backward answers for a many-to-one function still depend on the prior. Zero-mass evidence requires an explicit policy.
 

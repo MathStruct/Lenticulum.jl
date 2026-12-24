@@ -79,7 +79,8 @@ $b(v)+\log a(v)/2-\log(2\pi)/2$. Dropping that determinant changes the branch
 weights in [[RQ-009 Calibrated Samples from an Energy in Every Polarity]].
 
 With switches that select Gaussians, the states between two clamps have to go before the switches between them. The last such
-state meets all $L$ of these switches, so every exact order forms a table of $2^L$ quadratics. The memory budget then decides
+state meets all $L$ of these switches, so an elimination that goes by the structure of the graph forms a table of $2^L$ quadratics
+in every order. (Coefficients can make the table factorise, for example transitions that do not depend on the state.) The memory budget then decides
 between exact elimination and an approximation, not between orders ([[Composition Experiments]] §10).
 
 A convergent message update can still give an incorrect variance. Check RQ006 in

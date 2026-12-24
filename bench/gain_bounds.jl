@@ -69,7 +69,7 @@ function random_maps(rng)
         for (sweep, X) in ((:flooding, T), (:sequential, S))
             ρ = radius(X)
             c === nothing || @assert ρ < 1
-            bump(sweep, c !== nothing ? :certified : ρ < 1 ? :converges : :diverges)
+            bump(sweep, c !== nothing ? :certified : ρ < 1 ? :converges : :radius1)
         end
         disagree .+= (radius(T) < 1 <= radius(S), radius(S) < 1 <= radius(T))
         # the gain of the composed sweep itself: |S| forgets fewer cancellations than K does
@@ -86,7 +86,7 @@ function random_maps(rng)
     println("random maps, 2 to 6 coordinates")
     for sweep in (:flooding, :sequential)
         println("  ", rpad(sweep, 11), " certified ", get(count_, (sweep, :certified), 0), ", undecided but converges ",
-            get(count_, (sweep, :converges), 0), ", undecided and diverges ", get(count_, (sweep, :diverges), 0),
+            get(count_, (sweep, :converges), 0), ", undecided with radius at least 1 ", get(count_, (sweep, :radius1), 0),
             sweep == :sequential ? "; of the undecided, $(get(count_, (sweep, :own), 0)) certified by the gain of the composed sweep" : "")
     end
     println("  only flooding converges in ", disagree[1], ", only the sequential sweep in ", disagree[2])

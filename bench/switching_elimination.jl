@@ -258,7 +258,7 @@ function main()
     println("\nbudget: components per current switch, forward pass over 20 chains of ", n, ", errors: median and largest")
     @printf("  %6s %6s %21s %21s %21s\n", "B", "peak", "log evidence", "p(last switch)", "mean of the last x")
     chains = [instance(Xoshiro(100 + k), n) for k in 1:(SMOKE ? 5 : 20)]; refs = enumerated.(chains)
-    middle(v) = sort(v)[cld(length(v), 2)]
+    middle(v) = (s = sort(v); (s[cld(length(v), 2)] + s[length(v)÷2+1]) / 2)
     for B in (1, 2, 4, 8, 16, 2^(n - 2))
         rs = budgeted.(chains, B)
         e = (abs.([r.logZ - o.logZ for (r, o) in zip(rs, refs)]), abs.([r.last - o.switches[end] for (r, o) in zip(rs, refs)]),

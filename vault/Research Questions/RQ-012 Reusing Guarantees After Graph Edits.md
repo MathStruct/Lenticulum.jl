@@ -47,8 +47,8 @@ are checked by enumeration in [[Composition Experiments]] §5 (I44).
 
 **Gaussian message passing.** The certificate $d$ of [[Loopy Message Passing#^thm-factorwise]] has one inequality per variable, which reads only the
 factors at that variable. So an edit invalidates the inequalities of the variables it touches and no others, also for a deletion, which can break one. A leaf $u$ with a proper prior,
-appended to $v$ by a nonnegative factor with shares $s_u,s_v>0$ and coupling $a$, never needs more: $a^2\le s_us_v$, and $d_u=|a|d_v/s_u$
-gives $|a|d_v=s_ud_u$ and $|a|d_u\le s_vd_v$, so the inequality at $v$ stays strict and the one at $u$ has the prior as slack. A weight shared by all factors
+appended to $v$ by a nonnegative factor with shares $s_u,s_v>0$ and coupling $a\ne0$, never needs more: $a^2\le s_us_v$, and $d_u=|a|d_v/s_u$
+gives $|a|d_v=s_ud_u$ and $|a|d_u\le s_vd_v$, so the inequality at $v$ stays strict and the one at $u$ has the prior as slack. For $a=0$ any $d_u>0$ works. A weight shared by all factors
 invalidates every inequality: an edit family that needs global work. The messages themselves can change everywhere after a local edit
 ([[Composition Experiments]] §8, I43).
 
