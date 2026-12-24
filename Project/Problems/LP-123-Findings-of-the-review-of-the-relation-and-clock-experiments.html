@@ -11,9 +11,9 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 5 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
-<p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>d7b28349d</code>: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at <code>987365c05</code>: 8 and 9, resolved in the recheck at <code>af18bba2a</code>. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at <code>10680227f</code>: 13–16, corrected; F24 at <code>ade85d96f</code>: 17–18, corrected.</strong> Codex reviewed F21 at <code>2642a148d</code>. The numbers hold,
+<p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>d7b28349d</code>: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at <code>987365c05</code>: 8 and 9, resolved in the recheck at <code>af18bba2a</code>. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at <code>10680227f</code>: 13–16, corrected; F24 at <code>ade85d96f</code>: 17–18, corrected; F23 at <code>a549fe60f</code>: 19–22, corrected; F25 at <code>bb628cfbb</code>: no finding.</strong> Codex reviewed F21 at <code>2642a148d</code>. The numbers hold,
 on Julia 1.12.7 and 1.13.1. Six findings, all right.
 Related: <a href="/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experiments" class="internal alias" data-slug="Research-Questions/Relation-and-Clock-Experiments">Relation and Clock Experiments</a>, <a href="/Lenticulum.jl/Research-Questions/RQ-017-Uniform-Answers-Under-Composition" class="internal alias" data-slug="Research-Questions/RQ-017-Uniform-Answers-Under-Composition">RQ-017 Uniform Answers Under Composition</a>.</p>
 </blockquote>
@@ -137,6 +137,30 @@ Related: <a href="/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experimen
 <td>(F24) RQ-019 names the perturbed training prior as future work</td>
 <td>right: it is in the second table of the script</td>
 <td>RQ-019</td>
+</tr>
+<tr>
+<td>19</td>
+<td>(F23, at <code>a549fe60f</code>) Training and evaluation of the predictors restart the same random stream, so training draws come back in the evaluation</td>
+<td>right; it hardly mattered: with separate streams the medians move by less than 0.02</td>
+<td>separate streams in <code>bench/block_clock_paths.jl</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>(F23) “Conditional mean” and “covariance” of the trained predictors are those of a linear fit, which hides a nonlinear bias</td>
+<td>right: the bias counts as variance. For the query at equal clocks the variance is 0.48, not 0.70, and the mean is off by 2.2 standard deviations. The conclusions hold</td>
+<td>several runs per start in the script; new tables in §6</td>
+</tr>
+<tr>
+<td>21</td>
+<td>(F23) “A predictor must be trained at the combinations it is asked at” is too strong: at <span class="katex" data-tex="\rho=0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> equal clocks suffice, and alternating paths survive</td>
+<td>right</td>
+<td>RQ-019 and <a href="/Lenticulum.jl/Relation-Learners/Local-Clocks-for-Diffusion-Factors" class="internal alias" data-slug="Relation-Learners/Local-Clocks-for-Diffusion-Factors">Local Clocks for Diffusion Factors</a></td>
+</tr>
+<tr>
+<td>22</td>
+<td>(F23) The means of the steps are affine, not linear, for a Gaussian that is not centred; the query starts at finite noise and holds <span class="katex" data-tex="x_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> at positive noise</td>
+<td>right; the exact values agree with the clean ones to three digits</td>
+<td>the proof and the text of the query</td>
 </tr>
 </tbody>
 </table></div></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
