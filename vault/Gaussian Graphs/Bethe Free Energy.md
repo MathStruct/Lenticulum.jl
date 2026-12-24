@@ -160,7 +160,9 @@ potentials, strictly differentiable at $\theta_0$, and a fixed point there at wh
 $F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate, there is a family of fixed points for the
 $\theta$ near $\theta_0$ that passes through it and is differentiable **at** $\theta_0$ (`exists_stationary_family`,
 `exists_hasDerivAt_betheFreeEnergy` in `lean/Lenticulum/BetheImplicit.lean`). Where it is degenerate, fixed
-points can merge or vanish, and the gradient need not exist.
+points can merge or vanish, and the gradient need not exist. If the potentials are $C^k$ in any number of parameters, $k\ge1$, so is
+the family, it is the only one near the fixed point, and the gradient holds at all nearby parameters, also with mean-field nodes
+(`exists_hybrid_family`, `contDiffAt_of_continuousAt` in `lean/Lenticulum/HybridImplicit.lean`; [[L-SPEC-005 The Hybrid Free Energy]]).
 
 **The sweep shows when this happens** (`not_betheNondegenerate_iff` in `lean/Lenticulum/BetheSpectrum.lean`, same
 setting). At a fixed point the second derivative is degenerate exactly when the linearised flooding sweep has the eigenvalue 1, with
