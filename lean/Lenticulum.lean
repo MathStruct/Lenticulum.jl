@@ -1,3 +1,4 @@
+import Lenticulum.AdjointError
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit

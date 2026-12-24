@@ -146,8 +146,28 @@ options, from most to least principled:
 | converged, stable | the adjoint (§2) is exact |
 | converged, **unstable** (saddle or maximum of $\mathcal E$) | do not backpropagate; the point is not in the relation. Restart inference, or anchor with $\rho_y > 0$ |
 | not converged, residual small | continue iterating from the current state (warm start), then backpropagate |
-| not converged, budget exhausted | backpropagate through the **unrolled** last $k$ steps (exact for the truncated map), or use **Jacobian-free** backpropagation (replace $J_{FF}^{-1}$ by the identity, as in JFB) as a descent direction |
+| not converged, budget exhausted | backpropagate through the **unrolled** last $k$ steps (exact for the truncated map), or use **Jacobian-free** backpropagation (replace $J_{FF}^{-1}$ by the identity, as in JFB), a descent direction under a condition (§9) |
 | no root at all (input outside the relation) | inference returns the nearest ridge point; the residual reports the distance |
+
+**What a tolerance costs** (in Lean: `norm_sub_root_le`, `norm_gradient_error_le` in
+`lean/Lenticulum/AdjointError.lean`). Let the computed answer $z$ have the residual
+$\delta = \lVert r_F(z)\rVert$, and the computed adjoint state the residual
+$\eta = \lVert J_{FF}^\top \lambda + \bar z_F\rVert$. If
+$\operatorname{sym}(J_{FF}) \succeq \mu > 0$ between $z$ and the root $z^\star$, then
+
+$$
+\lVert z - z^\star\rVert \le \frac{\delta}{\mu}, \qquad
+\lVert \hat G - G\rVert \;\le\; \Bigl(L_c + L_B \tfrac{M}{\mu}
+ + \tfrac{\lVert B\rVert}{\mu}\bigl(L_\ell + L_J \tfrac{M}{\mu}\bigr)\Bigr)\frac{\delta}{\mu}
+ + \frac{\lVert B\rVert}{\mu}\,\eta .
+$$
+
+Here $G$ is the gradient in all inputs, $B = \partial r_F / \partial(\text{inputs})$ at $z$,
+$M = \lVert \bar z_F\rVert$ at the root, and $L_J, L_B, L_\ell, L_c$ bound the change from $z^\star$ to $z$, per
+unit of distance, of $J_{FF}$, of $B$, of $\bar z_F$, and of the part of the gradient that does not go through
+$z_F$ (hard inputs). So both tolerances enter linearly, and near the edge of stability the one on the answer
+enters with $1/\mu^3$, the one on the linear solve with $1/\mu$. Pedregosa 2016 and Grazzi et al. 2020 have
+bounds of this kind for hyperparameters.
 
 The loss-side question ("what if inference *increased* the energy?") does not arise for the
 solver here: Newton steps are only taken where $\operatorname{sym}(J_{FF}) \succ 0$, with
@@ -219,9 +239,20 @@ truncated problem, the one smoothed at level $t_2$; that is just §2 with the sa
 
 **The price is bias.** With $J_f$ the forward's Jacobian and $J_b$ the one at the higher levels, the
 surrogate adjoint is $\lambda_b = -J_b^{-\top}\bar z_F$ instead of $\lambda = -J_f^{-\top}\bar z_F$: the
-gradient of a more smoothed problem than the one solved. It stays a descent direction while
-$J_b^{-1}J_f$ is close enough to the identity, the same kind of condition under which JFB
-(replacing $J^{-1}$ by $I$, §6) is a descent direction. Graduated smoothing is known to help
+gradient of a more smoothed problem than the one solved. It stays a descent direction while the bias is
+smaller than the gradient itself. With $\operatorname{sym}(J_f) \succeq \mu$,
+$\operatorname{sym}(J_b) \succeq \mu_b$ and $G = B^\top\lambda$ the exact gradient, it is enough that
+
+$$
+\lVert B\rVert \, \frac{\lVert J_b - J_f\rVert\,\lVert\bar z_F\rVert}{\mu\,\mu_b} \;<\; \lVert G\rVert
+$$
+
+(in Lean: `inner_surrogate_pos` in `lean/Lenticulum/AdjointError.lean`). That $J_b^{-1}J_f$ is close to the
+identity is **not** enough by itself, however close: for each $\varepsilon$ there are a symmetric $J_b$ within
+$\varepsilon$ of $J_f = I$ and a $B$ for which the surrogate points uphill (`surrogate_not_descent`). $B$ can
+suppress the direction in which the two adjoint states agree and amplify the one in which they differ.
+So the surrogate is least reliable near the end of training, where $\lVert G\rVert$ is small, and the same
+holds for JFB (replacing $J^{-1}$ by $I$, §6). Graduated smoothing is known to help
 non-convex optimisation (Gaussian homotopy, Mobahi & Fisher 2015), so a biased, smoother
 gradient might train *better*; that is the hypothesis.
 
