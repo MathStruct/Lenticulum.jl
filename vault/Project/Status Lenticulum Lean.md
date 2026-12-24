@@ -9,13 +9,21 @@
 
 ## Next, in this order
 
-1. The open rows of [[Backlog V Formal Verification]] from the comparison of 2026-12-24, in their order: V49, V50, V51.
+1. V50 of [[Backlog V Formal Verification]], the last row from the comparison of 2026-12-24.
 2. Then look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V51** (2026-12-24, branch `claude/lean-v51`, on top of `claude/lean-v49`, not reviewed): the gaps between the two orders of two directional steps ([[Relation and Clock Experiments]] §7) in Lean
+  (`lean/Lenticulum/StepOrder.lean`). The proof in the note had $p^2(2-p)$ where $p^3(2-p)$ is right; corrected, the proposition and its numbers were right. For a reviewer, definitions and
+  statements only: `stepMatrix`, `stepCov`, `lineProj`, `stepStrength`, `mean_gap`, `cov_gap`, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines`, `tendsto_mean_gap`,
+  `tendsto_cov_gap`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V49** (2026-12-24, branch `claude/lean-v49`, on top of `claude/lean-v52`, not reviewed): two propositions of [[Relation and Clock Experiments]] in Lean
+  (`lean/Lenticulum/ApproximateContact.lean`): what two approximate relations accept near a point of contact, and the thresholds for a model of a truncated relation. For a reviewer, statements only:
+  `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`, `accepted_truncated`, `accepted_of_subset`. Checks: `lake build`, the axiom check, `check_notes.py`,
+  the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V52** (2026-12-24, branch `claude/lean-v52`, on top of `claude/lean-v48`, not reviewed): the free energy of a graph with mean-field nodes as the code computes it, eq. (17) of Riegler et al.
   (2013), for finite discrete variables, in Lean (`lean/Lenticulum/HybridFreeEnergy.lean`, `HybridStationary.lean`): on a forest it is a divergence minus $\log Z$ if no mean-field node has two
   variables in the same tree, and on any graph its positive stationary points are the fixed points of the hybrid message passing (their Theorem 2). For a reviewer, definitions and statements

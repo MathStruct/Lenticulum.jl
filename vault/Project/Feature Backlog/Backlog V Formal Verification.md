@@ -18,15 +18,12 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The rows V49 to V51 come from comparing the propositions of the vault, and the promises in the docstrings of the packages, with the table of [[Formal Verification in Lean]]
-(2026-12-24; V47, the cost of a mixture reduction, and V48 and V52, mean-field nodes, are done).
+The row V50 comes from comparing the propositions of the vault, and the promises in the docstrings of the packages, with the table of [[Formal Verification in Lean]]
+(2026-12-24; V47, the cost of a mixture reduction, V48 and V52, mean-field nodes, V49, orders of contact, and V51, the order of two steps, are done).
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-
-| V49 | Order of contact of two approximate relations, and the thresholds of a truncated relation | proposed | – | S | [[Relation and Clock Experiments#^prop-contact\|Relation and Clock Experiments]], [[Relation and Clock Experiments#^prop-truncation\|the same, truncated relations]] | which answers a model with a known error may accept |
 | V50 | Ancestral steps with an exact Gaussian denoiser: exact conditional mean, covariance at most the exact one, on every path of the clocks | proposed | – | M | [[Relation and Clock Experiments#^prop-ancestral\|Relation and Clock Experiments]] | the only error of a sampler with block clocks and an exact denoiser |
-| V51 | The gaps of mean and covariance between the two orders of two projections | proposed | – | S | [[Relation and Clock Experiments#^prop-order-gap\|Relation and Clock Experiments]] | the closed forms measured in F25 |
 
 ## The theory of PR 55
 

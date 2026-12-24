@@ -39,6 +39,9 @@ $g=1-\max(x,0)$ meet in $(0,1)$. With $0.1$ added to both they meet only in $(0,
 
 ^prop-contact
 
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`), for any real order $k>0$. For the existence only
+$\tilde f$ and $\tilde g$ have to be continuous.
+
 The numbers $m$ and $k$ belong to the pair. Neither factor shows them alone: $y=x$ and $y=x^2$ both have one
 regular answer $y$ for every $x$.
 
@@ -210,6 +213,8 @@ false answers, depending on where $r$ lies between two scales (the slope alone g
 > > $R\subseteq R'$. Where $u\le\tau$, $d(\cdot,R)\le\tau+\epsilon+\rho$. $\square$
 
 ^prop-truncation
+
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `accepted_truncated`, `accepted_of_subset`), for any two sets with a finite Hausdorff distance; $u$ has to be within $\epsilon$ everywhere.
 
 The $n$-th step of the Cantor set contains it, and $\rho=3^{-n}/6$, half of the largest gap left out. The first $n$ branches of
 the sequence with 0 lie inside it, and $\rho=1/(2n)$, reached at $1/(2n)$ between 0 and $1/n$. Both agree with the largest difference of the two distance
@@ -495,9 +500,12 @@ The mean gap is the formula of [[Local Clocks for Diffusion Factors]] §4; the c
 >
 > > [!proof]
 > > The means are products of $I-pA$ and $I-qB$. The covariance of "$a$, then $b$" is $M_B(I-M_A^2)M_B+I-M_B^2=I-M_BM_A^2M_B$, so the gap is $M_AM_B^2M_A-M_BM_A^2M_B$. Insert $M_A^2=I-p(2-p)A$ and $M_B^2=I-q(2-q)B$ and
-> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^2(2-p)(BAB-ABA)=p^2(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
+> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^3(2-p)(BAB-ABA)=p^3(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
 
 ^prop-order-gap
+
+Proved in Lean (`lean/Lenticulum/StepOrder.lean`: `mean_gap`, `cov_gap` for any two orthogonal projections, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines` for lines, `tendsto_mean_gap`,
+`tendsto_cov_gap` for small times). The proof above had $p^2(2-p)$ for the factor at $u=v$; it is $p^3(2-p)$, as in the proposition.
 
 Both gaps agree with these formulas to 1.3e-15 for 5000 random pairs in dimension 2 to 6, half of them projectors onto random subspaces instead of lines. For subspaces $\|BA-AB\|$ is the largest $\tfrac12|\sin2\theta_i|$ over the principal angles (to 2e-13).
 
