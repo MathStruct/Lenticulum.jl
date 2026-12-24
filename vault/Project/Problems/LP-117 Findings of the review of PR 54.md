@@ -5,6 +5,7 @@
 > checked again and was right; all are fixed. A recheck of the fixes found two sentences to correct (12, 13) and nothing in the Lean statements. All are answered, except the follow-ups listed at the end.
 > A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
 > A third review, by Codex (`gpt-6.2-sol`), of V11, `run_margin`, V15, V16, V18, V24, V32, the first half of V33 and the two merges, at `8d6253da9`, found no wrong theorem; most findings are prose that claims more than the statement (24–35).
+> A fourth review, by Codex (`gpt-6.2-sol`), of V3, V21–V23 and V33–V41 at `fa9a43af8` (definitions, statements and prose), found no wrong theorem either; the findings are again prose that claims more than the statement (40–55).
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
@@ -53,6 +54,22 @@
 | 37 | (recheck) **V24:** the example is the parameter surrogate $B^\top\lambda_b$, but the sentence before names $\lambda_b$, of the opposite sign here; the descent direction is the negative surrogate | right: $B = -I$, and `inner_surrogate_pos` is about $B^\top\lambda_b$ | [[Backpropagation through Implicit Inference]] §9 |
 | 38 | (recheck) **V30:** "within any $N$ steps" is ambiguous | right: `hU` has one $N$ for the whole run | [[Loopy Message Passing]] |
 | 39 | (recheck) [[Backlog Done 2026-12]]: V33 called the operator the sweep at any locally consistent beliefs; V32 left out the positive variable beliefs of 28 | right | both entries |
+| 40 | (V3, V21–V23, V33–V41, at `fa9a43af8`) **V3:** the displayed potential can be infinite under the new condition; Lean's is relative to its value at $z = 0$ | right, by the reviewer's example: the weight is $1/t$ | [[Implicit Diffusion Learners]] §3 |
+| 41 | **V23:** the weights also have to be nonnegative; the free energy needs a density, second moments and an integrable log-density ratio | right: weights $2, -1$, scales $2, 1$ and data at 0 give $e^{z^2/4}$ | [[The Implicit Diffusion Factor as a Statistical Game]] §6, the Lean header, the table |
+| 42 | **V33:** "no fixed point at all" should be "no positive one" | right: $(0, 1)$ on every message is one | [[Bethe Free Energy]], the Lean header, the table |
+| 43 | **V21:** where the derivatives are evaluated: the learner's at its own answer, the target's at the target's; $\mu \sim \kappa$ is wrong as an asymptotic statement | right, by $y + xy$ and $y + xy - a$; $\mu/\kappa \to 2$ | [[Universal Approximation for Implicit Diffusion Learners]] §5, Lean, the table |
+| 44 | **V34:** two older rows of the table were out of date; `Game.whiskerRight` needs a measurability; the coherence laws are about lenses and compare the maps `fwd` | right | the table, [[Scalar and Multivariate Energy]] §4, the Lean header |
+| 45 | **V36:** the conditions on $A$ differ between the count, the nullity and definiteness | right: for $A = 0$, $U = W = 0$, $H = 0$ and $S = 1$ | the Lean header, the table, [[Backlog Done 2026-12]] |
+| 46 | **V22:** $M_i \succeq 0$ for the kernel and $m > 0$ for the minimum were left out; `metricStep_contracts` also holds for $m \le 0$, where nothing contracts | right | Lean, the table, [[Backlog Done 2026-12]] |
+| 47 | **V41:** the same for `projectedStep_contracts`, and the range of $\eta$ for the rotation | right: $g = \mathrm{id}$, $\eta = 3$ doubles distances | Lean, the table |
+| 48 | **V36:** the certificate is about the symmetric part of the computed $S$; `softPair_zero_le` needs $\lambda \ge 0$; the bound for one switch is `negCount_downdate_le` | right | Lean, the table |
+| 49 | **V22:** `exists_fixedPoint` needs a nonempty set, `exists_witness_iff` needs $K \ge 0$; the note's factor is 1 minus the largest $m$ | right | Lean, the table, [[Backlog Done 2026-12]] |
+| 50 | **V35:** the worst fibre error of the thickened example is not one | right: $1 + r$ at $x = r/2$ | [[Uniform Approximation of Compact Relations]] §3 |
+| 51 | **V37:** `exists_softSwitch` is for a finite-dimensional inner-product space | right | the table |
+| 52 | **V40:** `port_message` is a precision and an information only for $V > 0$; `reverse_comp` is a cancellation, not a statement on kernels | right | Lean, the table |
+| 53 | **V41:** `exists_affine` is for the whole space | right; `map_mean_of_pairs` is the statement on a convex set | [[RQ-015 Scalarisation Under Composition]], the table |
+| 54 | **V23:** the header names a theorem that does not exist | right: it is the second part of `averagedGame_loss` | the Lean header |
+| 55 | **V34:** `back_ae_unique` needs `MeasurableEq c.Latent` | right | the Lean header, [[Scalar and Multivariate Energy]] §4 |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

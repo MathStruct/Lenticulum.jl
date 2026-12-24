@@ -5,9 +5,10 @@ import Lenticulum.GameCategory
 
 `vault/Foundations/Scalar and Multivariate Energy.md` §4. `GameCategory.lean` has the unit and associativity laws as `Regrouping`s. Here:
 
-* `whiskerLeft`, `whiskerRight`: a regrouping of one part regroups the composite, for lenses and for games.
-* `whisker_exchange`, `assoc_natural`, `pentagon`, `triangle`: the coherence laws. Two regroupings count as equal if their maps `fwd` are, since `fwd`
-  determines `back` almost everywhere (`back_ae_unique`). In `triangle` the maps `back` do differ, off the support of the model.
+* `whiskerLeft`, `whiskerRight`: a regrouping of one part regroups the composite, for lenses and for games. `Game.whiskerRight` needs the entropy of the first
+  game to be measurable under the inversion of the regrouped second one.
+* `whisker_exchange`, `assoc_natural`, `pentagon`, `triangle`: the coherence laws, for lenses. Two regroupings count as equal if their maps `fwd` are, since `fwd`
+  determines `back` almost everywhere (`back_ae_unique`, for `MeasurableEq c.Latent`). In `triangle` the maps `back` do differ, off the support of the model.
 * `Game.interchange`: composing games side by side is putting composites side by side, up to regrouping.
 
 The unit laws only go from a lens to its composite with the identity (`GameCategory.lean`), so with these 2-cells the unit laws are not isomorphisms.

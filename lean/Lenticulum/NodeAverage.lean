@@ -10,9 +10,11 @@ product of powers of densities (`nodeDensity`). It is not normalised.
 
 * `nodePotential_eq_averagedPotential`: this `Φ` is the potential of the field over the nodes, up to a constant and the linear term `⟪∑ c ε, z⟫`,
   which vanishes for antithetic nodes.
-* `integrable_nodeDensity`: `e^{-Φ}` is integrable for any data law if the weights add up to at least 1.
-* `averagedGame_loss`, `neg_log_evidence_le_averagedGame`: with the prior `e^{-Φ} / Z` the loss is again a variational free energy. The mean query energy
-  minus the entropy is this loss minus `log Z` and the observation's constant. `Z` does not depend on the query.
+* `integrable_nodeDensity`: `e^{-Φ}` is integrable for any data law if the weights are nonnegative and add up to at least 1.
+* `averagedGame_loss`: with the prior `e^{-Φ} / Z` the loss is again a variational free energy, so at least the negative log-evidence, if the inversion has
+  a density, second moments and an integrable log-density ratio.
+* `averagedGame_loss_eq`: the mean query energy minus the entropy is this loss minus `log Z` and the observation's constant, if the inversion has second
+  moments. `Z` does not depend on the query.
 -/
 
 open MeasureTheory ProbabilityTheory InformationTheory Module

@@ -1,13 +1,14 @@
 import Lenticulum.BetheStationary
 
 /-!
-# Potentials with zeros can have no fixed point
+# Potentials with zeros can have no positive fixed point
 
 `vault/Gaussian Graphs/Bethe Free Energy.md`, "On a loopy graph". For positive potentials belief propagation always has a positive fixed point
 (`exists_isFixedPoint`). With zeros it need not, even if there are locally consistent beliefs that are positive wherever the potentials are.
 
 The example has two binary variables and two factors, both on the pair. Each factor forces `x = y`; one also prefers the value 1 by a factor of 2.
 Around the loop the odds of every message are doubled, so no positive messages reproduce themselves.
+Messages with zeros can: `(0, 1)` on every edge does.
 -/
 
 namespace Lenticulum.BetheNoFixed

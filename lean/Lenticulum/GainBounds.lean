@@ -11,9 +11,9 @@ two states apart: `d(T x i, T y i) ≤ ∑ j, K i j * d(x j, y j)`.
   identity in the other rows, and a sequential sweep has the product of its matrices.
 * `IsWitness K w q`: positive weights with `K w ≤ q w`. `IsGain.weightedDist_le`: then `T` contracts the largest `d(x i, y i) / w i`
   by `q`. `IsWitness.of_rows`: after an edit only the changed rows have to be tested again.
-* `exists_fixedPoint`: if `q < 1` and `T` maps a complete set into itself, it has exactly one fixed point there, every run
+* `exists_fixedPoint`: if `0 ≤ q < 1` and `T` maps a nonempty complete set into itself, it has exactly one fixed point there, every run
   from the set converges to it at the rate `q`, and the residual bounds the distance to it.
-* `exists_witness_iff`: a witness with `q < 1` exists if and only if all eigenvalues of `K` are inside the unit circle.
+* `exists_witness_iff`: for `K ≥ 0` a witness with `q < 1` exists if and only if all eigenvalues of `K` are inside the unit circle.
 * `nilpotent_pair`, `cancellation`: two maps that each have a witness and square to zero, with a composite that has the eigenvalue 4;
   and a map that squares to zero although the matrix of its absolute values has no witness.
 -/
@@ -185,7 +185,7 @@ theorem IsGain.weightedDist_le (h : IsGain s K T) (hw : IsWitness K w q) (hq : 0
     _ ≤ weightedDist w x y * (q * w i) := mul_le_mul_of_nonneg_left (hw.sum_le i) (weightedDist_nonneg _ _ _)
     _ = _ := by ring
 
-/-- **The guarantee.** A step with a witness `q < 1` that maps a complete set into itself has exactly one fixed point there. Every run
+/-- **The guarantee.** A step with a witness `0 ≤ q < 1` that maps a nonempty complete set into itself has exactly one fixed point there. Every run
 from the set converges to it at the rate `q`, and the residual over `1 - q` bounds the distance to it. -/
 theorem exists_fixedPoint (h : IsGain s K T) (hw : IsWitness K w q) (hq0 : 0 ≤ q) (hq : q < 1) (hs : IsComplete s) (hne : s.Nonempty)
     (hT : Set.MapsTo T s s) :
@@ -291,7 +291,7 @@ theorem exists_witness (hK : ∀ i j, 0 ≤ K i j) (hq : 0 < q) (h : Eigenvalues
     rw [h1, h2, h3]
     linarith [huN i]
 
-/-- **The test is sharp for the matrix of gains**: a witness with a rate below 1 exists if and only if all eigenvalues of `K` are
+/-- **The test is sharp for a matrix of gains `K ≥ 0`**: a witness with a rate below 1 exists if and only if all eigenvalues of `K` are
 inside the unit circle. -/
 theorem exists_witness_iff (hK : ∀ i j, 0 ≤ K i j) : (∃ w q, 0 ≤ q ∧ q < 1 ∧ IsWitness K w q) ↔ EigenvaluesBelow K 1 := by
   constructor

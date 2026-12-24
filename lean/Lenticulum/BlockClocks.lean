@@ -12,7 +12,8 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 one block get the same one.
 
 * `blockClock_comp`, `blockClock_comm`, `blockClock_zero`: the kernels add their times, so they commute.
-* `reverse_comp`: exact reverse steps compose to the exact reverse of the composite.
+* `reverse_comp`: the cancellation behind the composition of exact reverse steps: in Bayes' formula the density in the middle drops out. The reverse
+  kernels themselves are not constructed.
 * `diffuse_gaussian`, `product_gap`: diffusing the product of two experts is not the product of the diffused experts.
 * `port_law`, `port_message`: a noisy copy of a shared clean variable, and the message that it sends.
 * `order_gap`, `order_gap_example`: noise along overlapping directions depends on the order.
@@ -136,7 +137,7 @@ theorem blockClock_zero : blockClock (0 : ι → ℝ) = Kernel.id := by
     obtain ⟨i, hi⟩ := not_forall.mp h
     exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm
 
-/-- **Exact reverse steps compose.** The marginal `p₁` in the middle cancels. -/
+/-- **The cancellation behind composing exact reverse steps.** The marginal `p₁` in the middle cancels in Bayes' formula. -/
 theorem reverse_comp {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) (p₀ p₂ : ℝ) {p₁ K₁ K₂ : Y → ℝ} (h : ∀ y, p₁ y ≠ 0) :
     ∫ y, p₀ * K₁ y / p₁ y * (p₁ y * K₂ y / p₂) ∂μ = p₀ * (∫ y, K₁ y * K₂ y ∂μ) / p₂ := by
   rw [← integral_const_mul, ← integral_div]
@@ -182,7 +183,8 @@ theorem port_law {u : ℝ} (hu : 0 ≤ u) (y : ℝ) (r : ℝ≥0) :
   refine ⟨_, ?_, h⟩
   rw [NNReal.coe_add, NNReal.coe_mul, coe_var hu, NNReal.coe_mk]; ring
 
-/-- **The message of a port** as a function of the clean `y`: the precision `a² / V` and the information `a m / V`. -/
+/-- **The message of a port** as a function of the clean `y`: for `V > 0` the precision `a² / V` and the information `a m / V`. The
+identity itself needs no condition on `V`. -/
 theorem port_message (a m y V : ℝ) :
     Real.exp (-(m - a * y) ^ 2 / (2 * V)) = Real.exp (-m ^ 2 / (2 * V)) * Real.exp (a * m / V * y - a ^ 2 / V * y ^ 2 / 2) := by
   rw [← Real.exp_add]; congr 1; ring

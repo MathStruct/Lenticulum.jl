@@ -84,7 +84,7 @@ For a **single** polarity one can instead learn $d(y,R_P(x))$ on $D_P\times Y_P$
 
 In fact uniform fibre convergence of the **full** closed $r$-neighbourhoods $R^r$ as $r\downarrow0$ also implies the criterion. For $\|x-x'\|\le r$, $R_P(x')\subseteq (R^r)_P(x)$. Apply the uniform bound and interchange the two queries. This converse concerns thickening. An exact symbolic representation may handle discontinuities.
 
-For example take $R=([-1,1]\times\{0\})\cup\{(0,1)\}$. Its $r$-neighbourhood contains $(r/2,1)$ for $0<r<1$, yet the true answer there is just zero. Graph error vanishes while worst fibre error stays one. In Lean: `fibresContinuous_iff_isOpenMap`, `fibresContinuous_of_thickening`, `thickening_fails`.
+For example take $R=([-1,1]\times\{0\})\cup\{(0,1)\}$. Its $r$-neighbourhood contains $(r/2,1)$ for $0<r<1$, yet the true answer there is just zero. Graph error vanishes while the worst fibre error stays at least one (in the maximum metric it is $1 + r$ at $x = r/2$, and tends to one). In Lean: `fibresContinuous_iff_isOpenMap`, `fibresContinuous_of_thickening`, `thickening_fails`.
 
 ## 4. What survives composition?
 

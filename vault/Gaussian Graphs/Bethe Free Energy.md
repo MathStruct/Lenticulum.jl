@@ -136,9 +136,9 @@ $(1, 0)$ on one variable has the stationary belief $(1, 0)$, but no fixed point 
 messages need not be unique: two factors that both force $x = y$ determine only the product of their
 messages.
 
-**With zeros there may be no fixed point at all** (`lean/Lenticulum/BetheNoFixed.lean`). Take two binary variables and two factors that both force $x = y$; one has the
+**With zeros there may be no positive fixed point** (`lean/Lenticulum/BetheNoFixed.lean`). Take two binary variables and two factors that both force $x = y$; one has the
 values $1, 2$ at $x = y = 0, 1$, the other $1, 1$. The uniform law on $x = y$ is locally consistent and positive wherever the potentials are. But around the loop the
-odds of every message are doubled, so no positive messages reproduce themselves: the sweep pushes the belief to $x = y = 1$ for ever. By the equivalence above
+odds of every message are doubled, so no positive messages reproduce themselves: the sweep pushes the belief to $x = y = 1$ for ever. (All messages equal to $(0, 1)$, the limit, do reproduce themselves, but forbid the value 0.) By the equivalence above
 there is no stationary point with this support either. So existence is a theorem for positive potentials only. Gaussian variables are not covered.
 
 ## The gradient

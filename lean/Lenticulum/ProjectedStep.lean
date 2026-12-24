@@ -8,9 +8,10 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 `L`-Lipschitz on a nonempty closed convex set `C` of strategies. It need not be the gradient of one function.
 
 * `exists_projection`, `norm_sub_le_of_projection`: the nearest point of `C`, by its variational inequality, and that it is nonexpansive.
-* `projectedStep_contracts`: the step `P (x - η g x)` contracts by `√(1 - 2 η μ + η² L²)`.
+* `projectedStep_contracts`: for `η ≥ 0` the step `P (x - η g x)` has the Lipschitz constant `√(1 - 2 η μ + η² L²)`. It is below 1 only for
+  `0 < η < 2 μ / L²`: with `g = id` and `η = 3` the step doubles distances.
 * `exists_equilibrium`: for `0 < η < 2 μ / L²` it converges to the only solution of the variational inequality of `g` on `C`.
-* `extragradient_example`: the rotation `(y, -x)`, where the plain step grows and the extragradient step shrinks.
+* `extragradient_example`: the rotation `(y, -x)`, where the plain step grows and for `0 < η < 1` the extragradient step shrinks.
 -/
 
 open Filter Topology Lenticulum.GainBounds
@@ -45,7 +46,7 @@ theorem norm_sub_le_of_projection (hP : IsProjection C P) (x y : E) : ‖P x - P
   · rw [← h]; exact norm_nonneg _
   · exact le_of_mul_le_mul_right (by rwa [sq] at h4) h
 
-/-- **The projected step contracts.** -/
+/-- **The Lipschitz constant of the projected step.** The step contracts for `0 < η < 2 μ / L²`, which is not assumed. -/
 theorem projectedStep_contracts (hP : IsProjection C P) (hη : 0 ≤ η) (hmono : ∀ x ∈ C, ∀ y ∈ C, μ * ‖x - y‖ ^ 2 ≤ ⟪g x - g y, x - y⟫_ℝ)
     (hlip : ∀ x ∈ C, ∀ y ∈ C, ‖g x - g y‖ ≤ L * ‖x - y‖) {x y : E} (hx : x ∈ C) (hy : y ∈ C) :
     ‖P (x - η • g x) - P (y - η • g y)‖ ≤ √(1 - 2 * η * μ + η ^ 2 * L ^ 2) * ‖x - y‖ := by

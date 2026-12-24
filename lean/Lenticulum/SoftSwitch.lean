@@ -16,7 +16,7 @@ temperature `T > 0` to `softMin T f = -T log ∑ exp (-f i / T)`.
   the deviations of the branch gradients from their mean. The matrices are those of `SwitchInertia.lean`.
 * `negCount_hessian_le`: with branches of nonnegative curvature on average it has at most `K - 1` negative directions.
 * `softPair`: two equal parabolas at `±a` with curvature `l`. The curvature at the middle is `l - l² a² / T`
-  (`deriv_deriv_softPair_zero`); the middle is a global minimum if `l a² ≤ T` and a local maximum if `T < l a²`.
+  (`deriv_deriv_softPair_zero`); the middle is a global minimum if `0 ≤ l` and `l a² ≤ T`, and a local maximum if `T < l a²`.
 -/
 
 open Module ContinuousLinearMap Lenticulum.SwitchInertia
@@ -222,7 +222,7 @@ theorem deriv_deriv_softPair_zero {T : ℝ} (hT : T ≠ 0) (l a : ℝ) :
   refine HasDerivAt.deriv (h4.congr_deriv ?_)
   ring
 
-/-- **Above the threshold, and at it, the middle is a global minimum.** -/
+/-- **Above the threshold, and at it, the middle is a global minimum**, for `0 ≤ l`. -/
 theorem softPair_zero_le {T l : ℝ} (hT : 0 < T) (hl : 0 ≤ l) {a : ℝ} (h : l * a ^ 2 ≤ T) (x : ℝ) :
     softPair T l a 0 ≤ softPair T l a x := by
   rw [softPair_eq hT.ne', softPair_eq hT.ne']

@@ -175,7 +175,9 @@ every latent value. So $\cong$ has a direction: $c' \cong c$ need not hold. Then
   bicategory that AutoBayes mentions have to see the end points; bijections of the latent spaces alone
   give no unit law.
 
-The rewriting is preserved by composition on either side, and the coherence laws hold: pentagon, triangle, naturality of the bracket
+The rewriting is preserved by composition on either side. For games, rewriting the second one needs $(y, b) \mapsto \mathbf H^c(\pi, y)$ to be measurable under the new
+inversion of $d$ (`Game.whiskerRight`). The coherence laws hold for the lenses: pentagon, triangle, naturality of the bracket. They compare the maps from the old latent
+space to the new one, which determine the maps back almost everywhere if the diagonal of the old latent space is measurable
 (`lean/Lenticulum/GameCoherence.lean`). The unit laws remain one-directional, since the composite with an identity stores a second copy of an end point, so with
 these rewritings as 2-cells they are not isomorphisms.
 

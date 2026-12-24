@@ -8,7 +8,8 @@ import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 
 * Item 4: `sum_close`: the errors of the factors add, with the weights `‖π k‖` and `‖π k‖²`. `exists_chain_network`: so one network per factor
   is enough for a target `∑ Ψ_k(π_k z) + Ψ₀(z)`, where `π k` picks the coordinates of the factor `k`.
-* Item 1: `exists_answer_derivative`: the derivative of the answer in the query is close to that of the target's answer.
+* Item 1: `exists_answer_derivative`: the derivative of the answer in the query is close to that of the target's answer, if the derivatives of the
+  residual at the learner's answer are close to the target's at the target's answer.
   `answer_derivative_function` is the case of a function, `y = f x`.
 * Item 3: `circle_rate`: near the branch points of the circle the constant of regularity is `κ (2 - κ)`, attained.
 -/
@@ -151,7 +152,8 @@ theorem linear_answer_error {J₀ J : W →L[ℝ] W} {B₀ B L₀ L : X →L[ℝ
 variable [CompleteSpace X] [FiniteDimensional ℝ W]
 
 /-- **The derivative of the answer in the query.** `r` is the residual of the learner, with an answer `y₀` at `x₀`; `J` and `B` are its derivatives in
-the answer and in the query, within `δ` of those of the target, `J₀` and `B₀`. The target's answer has the derivative `L₀`, and `J₀` stretches by at
+the answer and in the query at `(x₀, y₀)`, within `δ` of `J₀` and `B₀`, those of the target at *its* answer. So `δ` also has to cover how far the target's
+derivatives move between the two answers: closeness at every single point is not enough. The target's answer has the derivative `L₀`, and `J₀` stretches by at
 least `μ > δ`. Then the learner's answer continues to a function `y` of the query, the only one near `(x₀, y₀)`, with a derivative within
 `δ (1 + ‖L₀‖) / (μ - δ)` of `L₀`. -/
 theorem exists_answer_derivative {r : X × W → W} {x₀ : X} {y₀ : W} {J₀ J : W →L[ℝ] W} {B₀ B L₀ : X →L[ℝ] W} {μ δ : ℝ}

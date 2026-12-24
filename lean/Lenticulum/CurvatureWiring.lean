@@ -14,8 +14,9 @@ shared state through affine ports `x ↦ A i x + b i`, and their energies add.
   `ker_stack`: the same for stacked rows. So parts that are flat in some direction can have a composite that is not.
 * `hasGradientAt_wired`, `hasFDerivAt_wiredGradient`, `wired_bounds`: gradient, Hessian and curvature bounds of the composite are assembled
   from those of the factors.
-* `metricStep_contracts`: if the Hessian lies between `m L` and `L`, the step `x - L⁻¹ ∇E(x)` contracts by `1 - m` in the norm
-  of `L`. The factor of the note, with the least eigenvalue of `L^{-1/2} M L^{-1/2}`, is the largest such `m`.
+* `metricStep_contracts`: if the Hessian lies between `m L` and `L`, the step `x - L⁻¹ ∇E(x)` moves two points to at most `1 - m`
+  times their distance in the norm of `L`, a contraction if `m > 0`. The least eigenvalue of `L^{-1/2} M L^{-1/2}` in the note is the largest such `m`,
+  and the note's factor is 1 minus it.
 * `exists_minimiser`: so for `m > 0` there is exactly one stationary point, it is the global minimum, and the steps converge to it.
 * `chain_eq_zero_iff`, `chain_translate`: three variables with an anchor have one minimiser, and without it a direction is free.
 -/
@@ -144,8 +145,8 @@ theorem metricNorm_add_le (hL : (L : E →ₗ[ℝ] E).IsSymmetric) (h0 : ∀ u, 
   rw [add_sq, metricNorm_sq h0, metricNorm_sq h0, metricNorm_sq h0, map_add, inner_add_left, inner_add_right, inner_add_right, h2]
   linarith
 
-/-- **The metric gradient step contracts by `1 - m`** in the norm of `L`, if the Hessian lies between `m L` and `L`. Here `P` is
-the inverse of `L`: an exact solve. -/
+/-- **The metric gradient step has the Lipschitz constant `1 - m`** in the norm of `L`, if the Hessian lies between `m L` and `L`. It contracts if
+`m > 0`, which is not assumed. Here `P` is the inverse of `L`: an exact solve. -/
 theorem metricStep_contracts (hL : (L : E →ₗ[ℝ] E).IsSymmetric) (h0 : ∀ u, 0 ≤ ⟪L u, u⟫_ℝ) (hP : ∀ v, L (P v) = v)
     (hg : ∀ x, HasFDerivAt g (H x) x) (hH : ∀ x, (H x : E →ₗ[ℝ] E).IsSymmetric) (hm : m ≤ 1)
     (hlow : ∀ x v, m * ⟪L v, v⟫_ℝ ≤ ⟪H x v, v⟫_ℝ) (hup : ∀ x v, ⟪H x v, v⟫_ℝ ≤ ⟪L v, v⟫_ℝ) (x y : E) :

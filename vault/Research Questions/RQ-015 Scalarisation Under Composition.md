@@ -18,7 +18,7 @@ Equality for every two-point mixture implies affinity on a convex domain by the 
 
 Let action A yield cost zero or two fairly and action B yield $1.2$ surely. For $\sigma(z)=z^2$ the expected scalar costs are $2,1.44$ and the scalarised mean costs are $1,1.44$. The preferred action reverses. A monotone nonlinear map need not be convex, as $\sqrt z$ on nonnegative costs shows.
 
-In Lean: `exists_affine`, `quadratic_gap` and `preference_reversal` in `lean/Lenticulum/Scalarisation.lean`.
+In Lean: `exists_affine` (on a whole vector space), `map_mean_of_pairs` (on a convex domain: equality for two-point laws gives equality for all finite laws), `quadratic_gap` and `preference_reversal` in `lean/Lenticulum/Scalarisation.lean`.
 
 ## What would count as an answer
 

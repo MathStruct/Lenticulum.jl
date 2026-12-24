@@ -12,14 +12,15 @@ import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 * `negCount T`: the largest dimension of a subspace on which `⟪T x, x⟫` is negative, Mathlib's `sigNeg`. For a
   symmetric `T` it is the number of negative eigenvalues (`negCount_eq_card`).
-* `negCount_le_finrank_range`, `negCount_sub_sum_le`: at most `K - 1` negative directions for a switch with `K`
+* `negCount_downdate_le`, `negCount_sub_sum_le`: for `A ≥ 0` at most `K - 1` negative directions for a switch with `K`
   branches, and at most the sum of these numbers for several switches.
 * `negCount_downdate`, `finrank_ker_downdate`, `posDef_downdate_iff`: `H` and `S` have the same number of negative
-  directions and the same nullity, and one is positive definite if and only if the other is.
+  directions if `A` is symmetric and `A ≥ 0`, and the same nullity if `A` is injective; if `A` is symmetric and `A > 0`, one is
+  positive definite if and only if the other is. For `A = 0`, `U = W = 0` only the first holds: `H = 0` and `S = 1`.
 * `downdate_ge_of_margin`: `S ≥ γ` gives `H ≥ γ A`. `downdate_solve`: a solve with `H` from one with `S`.
   `det_downdate`: `det H = det A * det S`.
 * `norm_switch_sub_le`, `negCount_eq_of_certificate`: from an approximate `W`, a bound on the error of `S`, and the
-  exact number of negative directions of `H` if no computed eigenvalue is within that bound of 0. The arithmetic is exact:
+  exact number of negative directions of `H` if no eigenvalue of the symmetric part of the computed `S` is within that bound of 0. The arithmetic is exact:
   rounding is not covered.
 -/
 
@@ -396,9 +397,9 @@ theorem negCount_mem_of_norm_sub_le {T T' : G →L[ℝ] G} (hT' : (T' : G →ₗ
     rw [LinearMap.id_apply, inner_sub_smul_id]
     linarith
 
-/-- **The certificate.** From approximate solves `W'`, let `β` be at least `‖U‖ ‖U - A W'‖ / μ`. If no eigenvalue of the computed
-switch matrix is within `β` of 0, the Hessian has as many negative directions as the computed matrix has negative
-eigenvalues. -/
+/-- **The certificate.** From approximate solves `W'`, let `β` be at least `‖U‖ ‖U - A W'‖ / μ`. If no eigenvalue of the
+symmetric part of the computed switch matrix is within `β` of 0, the Hessian has as many negative directions as that part has
+negative eigenvalues. -/
 theorem negCount_eq_of_certificate (hA : (A : E →ₗ[ℝ] E).IsSymmetric) {μ : ℝ} (hμ : 0 < μ)
     (hAμ : ∀ x, μ * ‖x‖ ^ 2 ≤ ⟪A x, x⟫_ℝ) (hW : ∀ y, A (W y) = U y) (W' : G →L[ℝ] E) {β : ℝ}
     (hβ : ‖U‖ * ‖U - A ∘L W'‖ / μ ≤ β) {n : ℕ} (hn : finrank ℝ G = n)
