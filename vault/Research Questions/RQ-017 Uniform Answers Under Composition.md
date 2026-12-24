@@ -26,6 +26,6 @@ A learner might fit every factor while losing an entire answer at a clamped quer
 
 ## Leads
 
-F19 and F20 compare neighbourhoods and polarity errors. F21 is done. Open: a Hölder error bound for more than two factors, and an order of contact read off the factors.
+F19–F21 are done ([[Relation and Clock Experiments]]): neighbourhoods and truncation, polarity errors, regular-root recovery. Open: a Hölder error bound for more than two factors, and an order of contact read off the factors.
 
 [[Backlog F Families]] records the experiment design.
