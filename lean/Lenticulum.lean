@@ -32,12 +32,15 @@ import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
+import Lenticulum.HybridFreeEnergy
+import Lenticulum.HybridStationary
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.InvariantPolynomials
 import Lenticulum.LevelHessian
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
+import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
 import Lenticulum.MixtureReduction

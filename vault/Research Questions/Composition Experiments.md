@@ -10,7 +10,7 @@
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
 > `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`
 
-Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
+Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl`, `bench/appended_factor.jl` and `bench/latent_edits.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
 
 ## 1. Relations to kernels (G13)
@@ -336,14 +336,14 @@ The library's `readout` and `readout_adjoint` ([[row_qr]] §6) against exact val
 | $10^{-8}$ | $10^{-16}$ | $0.24$ | $1$ | over $10^6$ |
 | $10^{-9}$ | $2\cdot10^{-17}$ | not positive definite | $1$ | over $10^6$ |
 
-  The errors are against the exact solution of the rounded rows; those of the data are not in them, and they enter with gain $1/\eta$. Damping has no bias at its limit but needs about $\lambda/\eta^2$ steps, while the sum is there after 2. Conjugate
+  The errors are against the exact solution of the rounded rows, with rows that pin the unused states added (rounding lets the difference see them a little, by $10^{-26}$ at $\eta=10^{-10}$); those of the data are not in them, and they enter with gain $1/\eta$. Damping has no bias at its limit but needs about $\lambda/\eta^2$ steps, while the sum is there after 2. Conjugate
   gradients with a relative residual of $10^{-10}$ stop after one step at $\eta\le10^{-9}$, with the difference entirely wrong and nothing reported.
 - **The sum still loses digits.** It is a difference of two entries of size $c/\eta$: at $\eta=10^{-10}$ its error is $4\cdot10^{-9}$, although no error of $c$ reaches it. Within $20\,u\,(1+c/\eta)$, $u$ the machine precision, in the whole sweep.
 - **Appending is safe, removing is not.** On 2889 random edits that append rows and states a determined readout stayed determined and its gain never grew, as [[RQ-021 Observable Stability with Latent Variables|RQ-021]] proves. Removing one row
   lost the readout 2792 times and raised its gain in 53 other cases.
 - **A cached reduction does not survive a sensor.** At $\eta=0$ the choice $h_1=h_2$ is exact for the sum. After a sensor $h_1=0.8$ it gives $1.12$ with slope $0.8$ in $b$, in place of $1$ and $1$.
-- **A small gain to the data does not bound a parameter gradient.** Let the first row be $a h_1+h_2=b$. At $a=1$ the derivative of the sum in $b$ is 1 for every $\eta$, and in $a$ it is $-h_1=-(b+c/\eta)/2$: $-0.5$ at $\eta=1$ and $-50.5$ at $\eta=10^{-4}$,
-  confirmed by differences within $10^{-8}$.
+- **A small gain to the data does not bound a parameter gradient.** Let the first row be $a h_1+h_2=b$. At $a=1$ the derivative of the sum in $b$ is 1 for every $\eta$, and in $a$ it is $-h_1=-(b+c/\eta)/2$: $-0.505$ at $\eta=1$ and $-50.5$ at $\eta=10^{-4}$,
+  confirmed by differences within $10^{-7}$ in $b$ and a relative $10^{-8}$ in $a$.
 
 Not covered: nonlinear residuals, states with a proper law, message passing, and rows whose own size differs by orders of magnitude.
 

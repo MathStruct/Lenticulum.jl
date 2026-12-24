@@ -214,6 +214,8 @@ $$
 \mu(k) \propto w_k \exp\bigl(-\tfrac12 (b_k - \bar s)^\top Q^{-1} (b_k - \bar s)\bigr).
 $$
 
+The normalised product of all messages arriving at a variable is the best update of its marginal with the others fixed; one factor's message alone is not. This is proved in Lean ([[L-SPEC-005 The Hybrid Free Energy]], "What is proved"), and so is the message to $x_t$ for one outcome.
+
 `LinearConstraintFactor` has the same rule with one outcome: its belief-propagation message with
 each input replaced by a point mass at its mean. A graph with the sum node on `MeanField()` and the
 block factors on belief propagation is the hybrid scheme of Riegler et al. (2013), and its
