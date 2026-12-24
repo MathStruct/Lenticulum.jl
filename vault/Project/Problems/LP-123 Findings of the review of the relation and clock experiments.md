@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24), not rechecked yet.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, answered, not rechecked yet.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -14,3 +14,6 @@
 | 4 | (F21) `zero_set` misses roots between grid points, and the lost cases have no independent count | right: no root for $e=0$ and for $e=10^{-10}$ | without a sign change a bound on $\lvert e'\rvert$ proves that no root is left, or gives a point between the roots; both examples are asserted. The table did not change |
 | 5 | (F21) "Counting distinct returned points finds two answers" is not what is counted | right | the note says that 8 starts return both signs |
 | 6 | (F21) Convergence, the shares of certified answers and the slope of the singular value are not asserted | right | all three are, at smoke size too |
+| 7 | (recheck of 4, at `d7b28349d`) The interval bound is evaluated in floating point, so "proves" is too strong | right: Codex built a constant error of $10^{-19}$ whose sign is lost to rounding; its replay with 256 bits confirmed all 11,216 pairs counted as lost | "evaluated in floating point" in the note; the script says so already |
+| 8 | (F20, at `987365c05`) At the threshold $\epsilon$ some true answers are refused, since $\epsilon$ is a maximum over points; `refused == 0` cannot fail | right: the largest $u$ on the fold is $0.034604$ (400 units) and $0.021594$ (1600), above the old $\epsilon$ | `bench/fibre_errors.jl` computes the maximum of $u$ on the relation from the sign changes of the units, and $\epsilon$ is at least that; compared with 200,001 other points. The figure eight of F19 had the same gap (at most 0.004 % of the curve), said in the note |
+| 9 | (F20) The 6 % of lost branches is a count on the grid of answers | right | every query is decided on its whole fibre, from the kinks of the units. 1600 units: 19 of 401 queries at $\epsilon/2$ (the reviewer's 22 belong to the old, smaller $\epsilon$); 224 and 293 with 400 and 100 units, as in the review |

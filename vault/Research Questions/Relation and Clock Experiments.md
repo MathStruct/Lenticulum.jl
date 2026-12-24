@@ -61,7 +61,7 @@ the parabola, there is no answer. One is still accepted at $c=1.9\delta$ and non
 
 Here each factor is a function with a random smooth error, and the two curves are intersected exactly. The
 errors are independent sums of four cosines with random weights that add to $\delta$, frequencies in $[0,6]$ and
-uniform phases. 4000 pairs per row. An interval bound proves for each pair counted as lost that no root is left:
+uniform phases. 4000 pairs per row. For each pair counted as lost an interval bound, evaluated in floating point, shows that no root is left:
 
 | $k$ | $\delta$ | no answer left | median distance | largest distance over $(2\delta)^{1/k}$ |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at `4eeaf1967`: 12–15, answered and rechecked at `c69a45e53`: 13–15 resolved, 12 corrected once more (16).** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
+> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at `4eeaf1967`: 12–15, answered and rechecked at `c69a45e53`: 13–15 resolved, 12 corrected once more (16). L26 was reviewed at `88ee7472f`: 17–19, answered and rechecked at `853b85501`: 17 and 18 resolved, one number of 19 corrected (20).** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
 > labels and counts that said something else than what was computed. All were right and are made.
 > Related: [[Composition Experiments]], [[Compositional Inference and Optimisation]], [[RQ-012 Reusing Guarantees After Graph Edits]], [[RQ-014 From Relations to Statistical Games]].
 
@@ -24,6 +24,10 @@
 | 14 | (L25) "Wires detached" cannot fail for the free energy, as the driver holds the beliefs fixed | right | said in [[Composition Experiments]] §11; a converged replay that follows the wires of the host, with those of the new factor cut, is compared as well |
 | 15 | (L25) "Bit for bit" is checked by one sum and one hash; the timing conclusions hold for one machine | right | predictions compared per record with `==`, parameters per key with `isequal`; the times are named as one machine's, with the reviewer's beside them |
 | 16 | (recheck of 12, at `c69a45e53`) The loop is an example, not a rule: a cut *can* be wrong there | right: at $\theta=0$ with the loss half the squared mean of $y$ both gradients are 0 | "can" and "in general" in [[RQ-011 Local Gradients After Graph Edits\|RQ-011]] and the done row |
+| 17 | (L26, at `88ee7472f`) "No claimed bound was exceeded" holds only up to rounding: the residual inside the solved set is set to 0, so a bound of 0 comes with an error of $10^{-16}$ | right | the computed residual is kept; "up to rounding" and the allowance of the check are in [[Composition Experiments]] §12 |
+| 18 | (L26) The products with $B$ for the gradient are not counted; the check of $v$ is charged in full also when it stops at the first failure | right | counted in all three methods (once at the end for the full adjoint and forward mode, per push for the pushes); the check is counted up to its first failure, 28 products per record without margin. No comparison changes |
+| 19 | (L26) The distribution of bound over error covers 12565 claims, not 27090; 12 is the larger of two quantiles | right | said in §12, one quantile per family; the script prints the number |
+| 20 | (recheck of 19, at `853b85501`) "90 % below 10 times" is not quite true of the first family: 89.6 % are | right: the quantiles are 10.1 and 11.7 | [[Composition Experiments]] §12 |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.
