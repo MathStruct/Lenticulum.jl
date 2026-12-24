@@ -208,8 +208,9 @@ as before. The relation’s own term is the finite limit of the noisy relation�
 <li>Free energies are comparable across graphs only when the same variables are clamped. A
 variable clamped in one graph and given a narrow Gaussian in another differs by an amount
 that grows without bound as the Gaussian narrows. Structure searches that compare free
-energies (<a href="/Lenticulum.jl/Structure-and-Regimes/Finding-a-Factor-Graph" class="internal alias" data-slug="Structure-and-Regimes/Finding-a-Factor-Graph">Finding a Factor Graph</a>, <a href="/Lenticulum.jl/Research-Questions/RQ-004-Is-the-Bethe-Criterion-Consistent-for-Structure-Learning" class="internal alias" data-slug="Research-Questions/RQ-004-Is-the-Bethe-Criterion-Consistent-for-Structure-Learning">RQ-004 Is the Bethe Criterion Consistent for Structure Learning</a>)
-must keep the data clamped in every candidate.</li>
+energies of graphs with data must keep the data clamped in every candidate. The score of <a href="/Lenticulum.jl/Structure-and-Regimes/Finding-a-Factor-Graph" class="internal alias" data-slug="Structure-and-Regimes/Finding-a-Factor-Graph">Finding a Factor Graph</a> and
+<a href="/Lenticulum.jl/Research-Questions/RQ-004-Is-the-Bethe-Criterion-Consistent-for-Structure-Learning" class="internal alias" data-slug="Research-Questions/RQ-004-Is-the-Bethe-Criterion-Consistent-for-Structure-Learning">RQ-004 Is the Bethe Criterion Consistent for Structure Learning</a> is built differently: the free energy of the graph with <em>nothing</em>
+clamped, in every candidate, is its log normaliser, and the energy of the data is added.</li>
 <li>Factors that pass points on unclamped variables (<code>message = :point</code> of the diffusion factor)
 run at zero temperature inside a formula written for temperature one: the entropy term
 vanishes and what remains is the energy of <a href="/Lenticulum.jl/Relation-Learners/Energy-Based-Factor-Graphs" class="internal alias" data-slug="Relation-Learners/Energy-Based-Factor-Graphs">Energy-Based Factor Graphs</a> §3.2.</li>
