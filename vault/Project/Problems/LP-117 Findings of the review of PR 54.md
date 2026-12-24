@@ -107,6 +107,8 @@
 | 86 | (V44) [[Bethe Free Energy]] says that the structure searches must keep the data clamped, but the score uses the free energy with nothing clamped, plus the energy of the data | right | that note |
 | 87 | (V44) RQ-004 still calls the question unknown, two references are stale, and the simulation has no script | right; the reviewer's and the local session's own runs give the same picture | those places; `bench/bethe_ranking.jl` |
 | 88 | (V45, at `b6356f0a3`) The notes and the module summary state the attainment for $0\le\delta\le m\le1$; at $m=0$ there is no conditional law | right; `cond_bound_attained` requires `0 < m`. Nothing wrong in the statements | $m>0$ in the three places |
+| 89 | (V46, at `987f8da3a`) [[Universal Approximation for Implicit Diffusion Learners]] §3 says that the norms stay bounded, without fixed weights; an energy's weights shrink like $(\sigma^\ast/\alpha^\ast)^2$ | right: with constant target and equal weights $\lVert H\rVert\ge(\alpha^\ast/\sigma^\ast)^2$. The Lean statements are right and answer RQ-002 for a fixed target | that note, the status of RQ-002 |
+| 90 | (V46) RQ-002 refers to a conjecture that the learner note no longer has, and `Status.md` calls the proof proposed | right | both places |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
