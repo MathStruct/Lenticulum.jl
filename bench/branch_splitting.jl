@@ -3,7 +3,8 @@
 # A walk of T steps from a known origin, seen with noise: x_t = x_{t-1} + b_t(k_t) + w_t, y_t = x_t + ε_t, one switch k_t with K_t
 # branches per step, w ~ N(0, q), ε ~ N(0, r). Eliminating x couples the switches, so the exact likelihood is a mixture over all
 # ∏ K_t assignments: that product is the peak table. In the increments u_t = y_t - y_{t-1} each assignment is the Gaussian
-# N(b(k), qI + rDD'), with D the difference matrix. EM is exact, by enumeration.
+# N(b(k), qI + rDD'), with D the difference matrix. The E-step is
+# exact, by enumeration; the M-step improves (q, r) by inner iterations and has a small ridge, so this is a generalised EM.
 #
 # split: start with one branch per step; propose for every branch the two centres of a clustering of its residuals, refit, take the
 #        proposal with the best validation score; stop when there is no gain (rule "any") or it is below two standard errors ("2 se"),
@@ -43,7 +44,7 @@ function normalise!(L)
 end
 scores(m, U) = normalise!(log_joint(m, U))
 
-"Exact EM. Offsets and weights in closed form; (q, r) by inner EM steps on the scatter in the eigenbasis of DD'."
+"Generalised EM. Offsets (with a tiny ridge towards the old ones) and weights in closed form; (q, r) by 20 inner EM steps on the scatter in the eigenbasis of DD'."
 function fit(m, U; most = 300, tol = 1e-6)
     ks = assignments(m); N = size(U, 2); at = cumsum([0; length.(m.b)]); last = -Inf
     for _ in 1:most
@@ -91,17 +92,17 @@ function merge_branches(m, t)
     B, Π = deepcopy(m.b), deepcopy(m.π); B[t] = b₂; Π[t] = π₂; return Model(B, Π, m.q, m.r)
 end
 
-"Returns the models under the rules \"any\" and \"2 se\", the proposals refused by the budget where a gain was still open, and the refits."
+"For the rules \"any\" and \"2 se\": the model, the proposals that the budget refused in the round where the rule stopped, and the refits until then."
 function grow(U, V, budget)
-    m = single(U); careful = nothing; refits = 0; refused = 0
+    m = single(U); careful = nothing; refits = 0
     while true
         proposals = [p for t in 1:T for j in eachindex(m.b[t]) for p in (split_branch(m, U, t, j),) if p !== nothing]
         inside = filter(p -> table(p) <= budget, proposals); refused = length(proposals) - length(inside)
         base = scores(m, V); fits = [fit(p, U) for p in inside]; refits += length(fits)
         gains = [scores(f, V) .- base for f in fits]
         k = isempty(fits) ? 0 : argmax(mean.(gains)); gain = k == 0 ? -Inf : mean(gains[k])
-        careful === nothing && (k == 0 || gain < 2std(gains[k]) / sqrt(size(V, 2))) && (careful = m)
-        gain > 0 || return m, careful, refused, refits
+        careful === nothing && (k == 0 || gain < 2std(gains[k]) / sqrt(size(V, 2))) && (careful = (; m, refused, refits))
+        gain > 0 || return (; m, refused, refits), careful
         m = fits[k]
     end
 end
@@ -161,9 +162,9 @@ function fixtures(seeds; N = 300)
         rows = Dict(r => NTuple{6,Float64}[] for r in RULES); seconds = 0.0
         for seed in 1:seeds
             U, V, H = data(Xoshiro(1000seed), b, how, N); top = mean(true_scores(b, how, H))
-            seconds += @elapsed begin; one = single(U); two = double(U); (any_, careful, _, r₁) = grow(U, V, 64); (merged, r₂) = shrink(U, V); known = fit(truth(b), U); end
+            seconds += @elapsed begin; one = single(U); two = double(U); (any_, careful) = grow(U, V, 64); (merged, r₂) = shrink(U, V); known = fit(truth(b), U); end
             base = mean(scores(one, H))
-            for (rule, m, refits) in zip(RULES, (one, two, any_, careful, merged, known), (0, 0, r₁, r₁, r₂, 0))
+            for (rule, m, refits) in zip(RULES, (one, two, any_.m, careful.m, merged, known), (0, 0, any_.refits, careful.refits, r₂, 0))
                 s = mean(scores(m, H)); push!(rows[rule], (top - s, s - base, recall(m, b), false_splits(m, b), table(m), refits))
             end
         end
@@ -176,10 +177,10 @@ function fixtures(seeds; N = 300)
 end
 function budgets(seeds; N = 300)
     b = with(2 => [-1.0, 1.0], 3 => [-1.0, 1.0], 5 => [-1.0, 1.0]); println("\n2. three forks (true table 8) under a budget, rule \"2 se\", ", seeds, " seeds")
-    println("   budget | below the truth   recall   table | seeds in which the budget refused proposals at the end")
+    println("   budget | below the truth   recall   table | seeds in which the budget refused proposals when the rule stopped")
     for budget in (1, 2, 4, 8, 16, 64)
         rows = map(1:seeds) do seed
-            U, V, H = data(Xoshiro(1000seed), b, :independent, N); _, m, refused, _ = grow(U, V, budget)
+            U, V, H = data(Xoshiro(1000seed), b, :independent, N); (; m, refused) = last(grow(U, V, budget))
             (mean(true_scores(b, :independent, H)) - mean(scores(m, H)), recall(m, b), table(m), refused > 0)
         end
         @printf("   %6d | %13.3f %10.2f %7.1f | %d\n", budget, (mean(getindex.(rows, i)) for i in 1:3)..., count(last, rows))
