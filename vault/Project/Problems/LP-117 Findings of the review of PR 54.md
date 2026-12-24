@@ -128,6 +128,7 @@
 | 107 | (V57) The docstring of `reduce_mixture` gives a bound that holds for the weights before renormalising; with the example of [[Mixture Belief]] 1.569 against a relative entropy of 1.614 | right; the note had it, the docstring not | docstring corrected |
 | 108 | (V57) `prune = 0` with two weights of zero divides by zero | not reproduced as a failure: the cost of that pair is NaN and never chosen; weights $(1,0,0)$ give $(1,0)$, in one and two dimensions, Float32 and Float64 | none |
 | 109 | (V57) The formula for the shift of the mean needs $0<r<1$ and finite means | right | said in the note |
+| 110 | (V58) The docstring says that the energy grows like $\frac{\lambda^4a^4}{12T^3}x^4$, but the coefficient can be 0 | right; the theorem is a limit and holds there | docstring: $+\,o(x^4)$ |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
