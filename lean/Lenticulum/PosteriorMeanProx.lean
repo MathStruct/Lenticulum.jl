@@ -12,7 +12,8 @@ denoiser that minimises the squared loss answers with the posterior mean of the 
   (Gribonval 2011).
 * `uniform_mode`, `uniform_mean_lt`: for data uniform on `[-1, 1]` the posterior mode, the proximal operator of the
   negative log-prior, is the end point `1` at every `x ≥ 1`. The posterior mean is always inside. So here `φ` is
-  not the negative log-prior, up to a factor or a constant. For a Gaussian prior it is, up to a constant.
+  not the negative log-prior, up to a factor or a constant. For a Gaussian prior it is `σ²` times
+  the negative log-density of the signal `α y`, up to a constant.
 -/
 
 open MeasureTheory ProbabilityTheory Module

@@ -238,7 +238,7 @@ $$
 The reason: a new message is an infimum of functions that are affine in the old ones, so a sweep is concave in the messages, and the gap between the two runs shrinks by $1 - \theta$ in every $k$ sweeps. Every $k \ge 1$ may be tried. For $k = 1$ there is always a
 $\theta \ge 1 - r$. On 30 random graphs with two-dimensional variables and weak priors 1 to 3 sweeps were needed; the first bound asked for 65 to 21069, the second for 2 to 114 with $k = 2$ and for at most 12 with the best $k \le 8$ (computed).
 
-The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j \ge 1$ sweeps. Then **every** start with nonnegative precisions and every order that renews each message within any $N$ steps is inside from step $jN$ on (`run_margin`).
+The simplest test needs no bound: run flooding from flat messages until $a d + \rho_f > 0$ wherever $\rho_f > 0$, in $j \ge 1$ sweeps. Then **every** start with nonnegative precisions and every order for which one fixed $N$ exists such that any $N$ consecutive steps renew every message is inside from step $jN$ on (`run_margin`).
 At least one round is needed also if all $\rho_f$ are zero: a message without a coupling can hold any linear term until it is renewed, and the test does not see it.
 
 **What the entry gives.** "A linear rate from step $n_0$ on", with some constant, says no more than a linear rate from the start, since a larger constant covers the first steps. The content is a bound with its constants. Let

@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-24: the review of V11, V15, V16, V18, V24, V32 and V33 answered (LP-117, 24–35); V15 (mathematics), V16, V18, V24, V32 and half of V33 done in Lean, on branches after PR 54; PR 54 (Lean: V2, V4, V11–V14, V17, V19, V25–V31) reconciled with `master`; `master`, `dev` and `dev-danielb` reconciled, with PR 55, I45 and I46; 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
+**Last updated:** 2026-12-24: PR 56 (the later Lean work) merged, and the recheck of its review answered (LP-117, 36–39); the review of V11, V15, V16, V18, V24, V32 and V33 answered (LP-117, 24–35); V15 (mathematics), V16, V18, V24, V32 and half of V33 done in Lean; PR 54 (Lean: V2, V4, V11–V14, V17, V19, V25–V31) reconciled with `master`; `master`, `dev` and `dev-danielb` reconciled, with PR 55, I45 and I46; 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
 
 **Theory proposals (2026-12-22).** [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] has a proposed contour proof for fixed smooth forcing. [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]] gives a proposed counterexample for exact fits scored with a Bethe partition. [[RQ-008 Overlays, Mixtures and Tropical Limits|RQ-008]] derives an exact sampler for a full-rank subclass. [[Backlog F Families]] F16–F18 are experiments to run. [[Exchanging Beliefs Between Frozen Models]] includes a synthetic Python reference for F18. [[Small Adversarial Cases for Relational Models]] collects analytic checks. The manual Julia suite in `bench/adversarial/` adds 29 fixtures and seven adapters, including a synthetic F18 fit. No package or CI change.
 
@@ -26,7 +26,7 @@
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | the maintainer's checkout. On 2026-12-24 `master`, `dev` and `dev-danielb` were brought to one commit |
-| `~/Code/CategoryTheory/Lenticulum.jl-i45` | `claude/reconcile-branches` | PR 55, I45, I46 and the reconciled note; merged, free for the next package |
+| `~/Code/CategoryTheory/Lenticulum.jl-i45` | detached, `d6177a15b` | used to review the Lean work; clean and merged, free for the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q48` | Q48 uncommitted, merged by patch since: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` | Q33 uncommitted, for a review that is done: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | `mistral/review-q11a` | only `scratch/` untracked |
@@ -35,9 +35,9 @@
 
 Resetting a helper's checkout: look at what is uncommitted first, then `git reset -q && git checkout -- . && git clean -fd lib`
 and `git switch -c <family>/<topic> dev-danielb`. `master`,
-`dev` and `dev-danielb` are the same since 2026-12-24. PR 54 (Lean, V2 to V31 without V15,
-V16, V18, V24) was merged into `master` on 2026-12-24 (`02782ceae`). The later Lean work, with small corrections to V11 and V30, is on
-`claude/lean-reconciled`.
+`dev` and `dev-danielb` were brought to one commit on 2026-12-24. PR 54 (Lean, V2 to V31 without V15,
+V16, V18, V24) was merged into `master` on 2026-12-24 (`02782ceae`). The later Lean work, with small corrections to V11 and V30,
+followed the same day with PR 56 (`19767d527`).
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -47,7 +47,7 @@ Running one Lenticulum test file alone: since Q49(b) (2026-12-21), `lib/Lenticul
 
 ## Done last
 
-- **Review of V11 and V15–V33** (2026-12-24, by Codex `gpt-6.2-sol`, definitions, statements and prose, each finding checked by Claude Opus 5.6; answered by a cloud session; branch `claude/lean-reconciled`). So V11, `run_margin`, V15, V16, V18, V24, V32 and the first half of V33 are reviewed by another family. No wrong theorem. Findings and answers: [[LP-117 Findings of the review of PR 54]], 24–35. In Lean only comments changed. The fixes themselves are not rechecked. Gates: `lake build`, `lean/AxiomCheck.lean`, `check_notes.py`, the vault build. No suite was run (one comment changed in a Julia example); the API docs were not built.
+- **Review of V11 and V15–V33** (2026-12-24, by Codex `gpt-6.2-sol`, definitions, statements and prose, each finding checked by Claude Opus 5.6; answered by a cloud session; branch `claude/lean-reconciled`). So V11, `run_margin`, V15, V16, V18, V24, V32 and the first half of V33 are reviewed by another family. No wrong theorem. Findings and answers: [[LP-117 Findings of the review of PR 54]], 24–39. In Lean only comments changed. Codex rechecked the fixes; its four further corrections (36–39) are made and not reviewed again. Gates: `lake build`, `lean/AxiomCheck.lean`, `check_notes.py`, the vault build. No suite was run (one comment changed in a Julia example); the API docs were not built.
 - **V16** (2026-12-24, Daniel: "continue implementing lean tasks throughout the night"; done by a cloud session; branch `claude/lean-v16`, on top of `claude/lean-v33`). Posterior mean and MAP denoiser are the proximal operators of different penalties ([[ProxDM and Proximal Alternatives]] §2). For a reviewer of another family, definitions and statements only, in `lean/Lenticulum/PosteriorMeanProx.lean`: `posteriorSignal`, `signalPenalty`, `isProx_posteriorSignal`, `signalPenalty_posteriorSignal`, `uniformLaw`, `uniform_mode`, `uniform_mean_lt`. Gates: `lake build`, `lean/AxiomCheck.lean`, `check_notes.py`, the vault build. No suite was run (no Julia code changed); the API docs were not built.
 - **V33, first half** (2026-12-24, Daniel: "continue implementing lean tasks throughout the night"; done by a cloud session; branch `claude/lean-v33`, on top of `claude/lean-v18`). When the gradient of the Bethe free energy can fail, in terms of the sweep ([[Bethe Free Energy]], "The gradient"). For a reviewer of another family, definitions and statements only, in `lean/Lenticulum/BetheSpectrum.lean`: `messageJacobian`, `IsConstantChange`, `HasUnitEigenvector`, `moved`, `hasDerivAt_log_floodSweep_fst`, `hasDerivAt_log_floodSweep_snd`, `not_betheNondegenerate_iff`. Gates: `lake build`, `lean/AxiomCheck.lean`, `check_notes.py`, the vault build. No suite was run (no Julia code changed); the API docs were not built.
 - **V18** (2026-12-24, Daniel: "continue implementing lean tasks throughout the night"; done by a cloud session; branch `claude/lean-v18`, on top of `claude/lean-v24`). The laws of composition for games ([[Scalar and Multivariate Energy]] §4). For a reviewer of another family, definitions and statements only, in `lean/Lenticulum/GameCategory.lean`: `BayesianLens.Regrouping`, `id`, `compId`, `idComp`, `assoc`, `margFst`, `margSnd`, `tensor`, `interchange`, `IsExactAt`, `IsExactAt.tensor`, `discard`, `equalCoins`, `not_isExact_tensor`, and `Game.Regrouping`, `Game.Regrouping.loss_eq`, `Game.id`, `Game.compId`, `Game.idComp`, `Game.assoc`, `Game.tensor`, `Game.loss_tensor`. Gates: `lake build`, `lean/AxiomCheck.lean`, `check_notes.py`, the vault build. No suite was run (no Julia code changed); the API docs were not built.
