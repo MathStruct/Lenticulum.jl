@@ -1,14 +1,14 @@
 #overview #comparison
 
-> Twelve small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Thirteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, and a bound for cuts in its backward pass. They test the claims of
-> [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 and §11 run the library.
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, and readouts under added states and sensors. They test the claims of
+> [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7, §11 and §13 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -318,7 +318,36 @@ The full adjoint and forward mode are iterated until they change by less than $\
 
 Not measured: wall time (choosing the largest residual is not counted, and the script scans all messages for it), other factor types, vector messages, and the error from messages that have not converged.
 
+## 13. Readouts under added states and sensors (L27)
+
+The control of [[Latent Variables and Identifiable Answers]] §2: one row $h_1+h_2=b$ and a weak sensor $\eta(h_1-h_2)=c$, with $b=1$, $c=0.01$, rotated together with unused states so that no kernel lies along a coordinate.
+The library's `readout` and `readout_adjoint` ([[row_qr]] §6) against exact values.
+
+- **Width alone does nothing here.** With 0 to 300 unused states and $\eta=0$ the sum is right to $4\cdot10^{-16}$, its gain to the data is 1, conjugate gradients need one step, and the difference is refused. A penalty on the null
+  directions leaves the sum alone. A prior of precision $\lambda=0.01$ on all states gives $2b/(2+\lambda)$, at any width.
+- **Weak coupling hurts the difference, not the sum.** The gain of the difference to $c$ is $1/\eta$, that of the sum 0. Relative error of the difference:
+
+| $\eta$ | QR (`readout`) | normal equations | prior $10^{-6}$ | damped steps, $\lambda=10^{-3}$, to $10^{-6}$ |
+|---|---|---|---|---|
+| $10^{-1}$ | $10^{-15}$ | $3\cdot10^{-14}$ | $5\cdot10^{-5}$ | 5 steps |
+| $10^{-3}$ | $10^{-16}$ | $2\cdot10^{-11}$ | $0.33$ | 6915 steps |
+| $10^{-4}$ | $3\cdot10^{-16}$ | $7\cdot10^{-10}$ | $0.98$ | 690783 steps |
+| $10^{-6}$ | $3\cdot10^{-17}$ | $2\cdot10^{-5}$ | $1$ | over $10^6$ |
+| $10^{-8}$ | $10^{-16}$ | $0.24$ | $1$ | over $10^6$ |
+| $10^{-9}$ | $2\cdot10^{-17}$ | not positive definite | $1$ | over $10^6$ |
+
+  The errors are against the exact solution of the rounded rows; those of the data are not in them, and they enter with gain $1/\eta$. Damping has no bias at its limit but needs about $\lambda/\eta^2$ steps, while the sum is there after 2. Conjugate
+  gradients with a relative residual of $10^{-10}$ stop after one step at $\eta\le10^{-9}$, with the difference entirely wrong and nothing reported.
+- **The sum still loses digits.** It is a difference of two entries of size $c/\eta$: at $\eta=10^{-10}$ its error is $4\cdot10^{-9}$, although no error of $c$ reaches it. Within $20\,u\,(1+c/\eta)$, $u$ the machine precision, in the whole sweep.
+- **Appending is safe, removing is not.** On 2889 random edits that append rows and states a determined readout stayed determined and its gain never grew, as [[RQ-021 Observable Stability with Latent Variables|RQ-021]] proves. Removing one row
+  lost the readout 2792 times and raised its gain in 53 other cases.
+- **A cached reduction does not survive a sensor.** At $\eta=0$ the choice $h_1=h_2$ is exact for the sum. After a sensor $h_1=0.8$ it gives $1.12$ with slope $0.8$ in $b$, in place of $1$ and $1$.
+- **A small gain to the data does not bound a parameter gradient.** Let the first row be $a h_1+h_2=b$. At $a=1$ the derivative of the sum in $b$ is 1 for every $\eta$, and in $a$ it is $-h_1=-(b+c/\eta)/2$: $-0.5$ at $\eta=1$ and $-50.5$ at $\eta=10^{-4}$,
+  confirmed by differences within $10^{-8}$.
+
+Not covered: nonlinear residuals, states with a proper law, message passing, and rows whose own size differs by orders of magnitude.
+
 ## What this does not show
 
-The cases are small, and the graphs of §6–§12 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
+The cases are small, and the graphs of §6–§13 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
 the number of messages is judged against the dense solution, which a user does not have. The open parts of the research questions stay open.
