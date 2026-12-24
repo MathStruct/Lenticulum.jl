@@ -17,7 +17,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/Shared-Solver-Layer</loc><lastmod>2026-11-25T20:49:19.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/Sharing-Types-with-RxInfer</loc><lastmod>2026-10-08T13:55:14.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/Solver-Caches</loc><lastmod>2026-11-27T18:31:37.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Design/Square-Root-Factors-and-Gaussian-Branches</loc><lastmod>2026-12-23T21:41:47.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Design/Square-Root-Factors-and-Gaussian-Branches</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/The-Structural-Gap-to-ModelingToolkit</loc><lastmod>2026-09-30T21:52:28.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/The-Type-Discipline-of-a-Factor-Graph</loc><lastmod>2026-11-10T10:22:23.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Design/Thread-Safety</loc><lastmod>2026-12-17T00:23:53.000Z</lastmod></url>
@@ -84,7 +84,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Composition-is-Elimination</loc><lastmod>2026-11-10T10:22:23.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Differential-Algebra-and-DAE-Factors</loc><lastmod>2026-11-10T10:22:23.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Fitting-is-a-Nullspace-Problem</loc><lastmod>2026-11-10T21:35:21.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Grassmann-Mixing-and-Pl%C3%BCcker-Coordinates</loc><lastmod>2026-12-24T20:05:55.637Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Grassmann-Mixing-and-Pl%C3%BCcker-Coordinates</loc><lastmod>2026-12-24T20:08:57.379Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Inference-as-Root-Finding</loc><lastmod>2026-11-10T21:35:21.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Open-Problems-in-Algebraic-Implicit-Learning</loc><lastmod>2026-11-10T10:22:23.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Parked/Families/Algebraic/Symbolic-Implicit-Learning</loc><lastmod>2026-11-10T10:22:23.000Z</lastmod></url>
@@ -114,7 +114,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-F-Families</loc><lastmod>2026-12-24T18:57:59.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-G-Decisions,-Control-and-Games</loc><lastmod>2026-12-24T08:47:56.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution</loc><lastmod>2026-12-24T20:02:29.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-L-Learning</loc><lastmod>2026-12-24T19:17:41.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-L-Learning</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-O-Out-of-Core-Graphs</loc><lastmod>2026-11-16T21:10:39.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-P-The-Three-Paths</loc><lastmod>2026-11-24T01:40:33.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering</loc><lastmod>2026-12-22T01:37:02.000Z</lastmod></url>
@@ -122,7 +122,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-T-Tooling</loc><lastmod>2026-11-28T21:31:09.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-U-Utility-Factors-and-Data</loc><lastmod>2026-11-29T14:44:27.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Backlog-V-Formal-Verification</loc><lastmod>2026-12-24T19:03:34.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog</loc><lastmod>2026-12-24T20:02:29.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-001-The-vault-build-uses-GNU-only-sed</loc><lastmod>2026-10-24T23:08:41.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-002-The-Jacobian-side-is-not-implemented</loc><lastmod>2026-11-16T20:48:38.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-003-SquaredNorm-does-not-check-its-metric</loc><lastmod>2026-10-24T23:08:41.000Z</lastmod></url>
@@ -201,8 +201,8 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-076-Findings-of-the-review-of-I1</loc><lastmod>2026-11-22T11:02:26.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-077-Findings-of-the-review-of-I30</loc><lastmod>2026-11-22T13:55:56.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-078-Findings-of-the-reviews-of-the-Mycelium-coverage-tests-and-the-Anderson-and-block-AD-fixes</loc><lastmod>2026-11-22T20:53:25.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-079-Findings-of-the-reviews-of-P14-W2-and-W3</loc><lastmod>2026-12-24T20:05:55.645Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-080-Findings-of-the-review-of-I31</loc><lastmod>2026-12-24T20:05:55.645Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-079-Findings-of-the-reviews-of-P14-W2-and-W3</loc><lastmod>2026-12-24T20:08:57.389Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-080-Findings-of-the-review-of-I31</loc><lastmod>2026-12-24T20:08:57.389Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-081-Findings-of-the-review-of-P14-W4</loc><lastmod>2026-11-23T11:07:27.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-082-Findings-of-the-reviews-of-P14-W5</loc><lastmod>2026-11-23T16:22:51.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-083-Findings-of-the-review-of-P37</loc><lastmod>2026-11-23T18:16:08.000Z</lastmod></url>
@@ -261,7 +261,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Specifications/L-SPEC-011-Plate-Edits</loc><lastmod>2026-11-10T18:39:10.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Specifications/Specifications</loc><lastmod>2026-11-04T23:01:31.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Status</loc><lastmod>2026-12-24T19:07:59.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Status-Lenticulum-1</loc><lastmod>2026-12-24T20:02:29.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Project/Status-Lenticulum-1</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Status-Lenticulum-2</loc><lastmod>2026-12-24T19:01:46.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Project/Status-Lenticulum-Lean</loc><lastmod>2026-12-24T19:03:34.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/README</loc><lastmod>2026-11-16T20:50:41.000Z</lastmod></url>
@@ -289,7 +289,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Relation-Learners/Universal-Approximation-Modulo-Latent-Symmetries</loc><lastmod>2026-12-24T14:40:09.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Relation-Learners/Universal-Approximation-for-Implicit-Diffusion-Learners</loc><lastmod>2026-12-24T19:07:59.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Relation-Learners/Why-Learned-Relations-Do-Not-Collapse</loc><lastmod>2026-11-10T21:35:21.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/Composition-Experiments</loc><lastmod>2026-12-24T20:02:29.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/Composition-Experiments</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-001-One-Potential,-Every-Polarity</loc><lastmod>2026-12-06T02:05:22.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-002-Shift-Deconvolution-with-Three-or-More-Noise-Draws</loc><lastmod>2026-12-24T19:07:59.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-003-When-Local-Gradients-Are-Exact</loc><lastmod>2026-12-23T20:25:18.000Z</lastmod></url>
@@ -315,7 +315,7 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-023-Approximating-Orbits-with-Finite-Learners</loc><lastmod>2026-12-23T12:55:22.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-024-Gradients-Across-Symmetry-Changes</loc><lastmod>2026-12-23T12:55:22.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-025-Branch-Complexity-of-Switching-Quadratics</loc><lastmod>2026-12-23T14:13:41.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors</loc><lastmod>2026-12-23T21:41:47.000Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors</loc><lastmod>2026-12-24T20:06:58.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-027-Curvature-Certificates-for-Soft-Switches</loc><lastmod>2026-12-24T20:02:29.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/RQ-028-Learning-Sparse-Switching-Graphs</loc><lastmod>2026-12-23T14:13:41.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experiments</loc><lastmod>2026-12-24T19:01:46.000Z</lastmod></url>
@@ -436,12 +436,12 @@
 <url><loc>https://mathstruct.org/Lenticulum.jl/lib/VariationalDiffusion.jl/report</loc><lastmod>2026-12-22T17:24:44.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/lib/VariationalDiffusion.jl/sampler</loc><lastmod>2026-12-13T18:41:33.000Z</lastmod></url>
 <url><loc>https://mathstruct.org/Lenticulum.jl/lib/VariationalDiffusion.jl/schedule</loc><lastmod>2026-12-13T18:41:33.000Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/Bethe-%E8%87%AA%E7%94%B1%E8%83%BD</loc><lastmod>2026-12-24T20:05:55.655Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91%E7%B4%A2%E5%BC%95</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E4%BB%8E%E8%BF%99%E9%87%8C%E5%BC%80%E5%A7%8B</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%86%85%E5%AE%B9%E5%9C%B0%E5%9B%BE</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%88%87%E6%8D%A2%E7%BA%A6%E6%9D%9F%E5%9B%A0%E5%AD%90</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%9B%A0%E5%AD%90%E5%9B%BE</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E9%9A%90%E5%BC%8F%E5%AD%A6%E4%B9%A0%E5%99%A8</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
-<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E9%9A%90%E5%BC%8F%E6%89%A9%E6%95%A3%E5%AD%A6%E4%B9%A0%E5%99%A8</loc><lastmod>2026-12-24T20:05:55.656Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/Bethe-%E8%87%AA%E7%94%B1%E8%83%BD</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91%E7%B4%A2%E5%BC%95</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E4%BB%8E%E8%BF%99%E9%87%8C%E5%BC%80%E5%A7%8B</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%86%85%E5%AE%B9%E5%9C%B0%E5%9B%BE</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%88%87%E6%8D%A2%E7%BA%A6%E6%9D%9F%E5%9B%A0%E5%AD%90</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E5%9B%A0%E5%AD%90%E5%9B%BE</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E9%9A%90%E5%BC%8F%E5%AD%A6%E4%B9%A0%E5%99%A8</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
+<url><loc>https://mathstruct.org/Lenticulum.jl/zh/%E9%9A%90%E5%BC%8F%E6%89%A9%E6%95%A3%E5%AD%A6%E4%B9%A0%E5%99%A8</loc><lastmod>2026-12-24T20:08:57.403Z</lastmod></url>
 </urlset>

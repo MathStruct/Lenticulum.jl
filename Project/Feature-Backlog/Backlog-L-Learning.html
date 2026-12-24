@@ -250,15 +250,6 @@ are explained in <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog
 <td>none of it exists as a loop here (L7’s <code>train!</code> drives inference sweeps of a graph). <code>Optimisers.jl</code> has a <code>Muon</code> rule; whether its settings are the paper’s is unchecked</td>
 </tr>
 <tr>
-<td>L31</td>
-<td>Learn Gaussian precisions from the same synthetic samples using triangular roots, bounded eigenvalues, rectangular residuals and diagonal plus low rank. Match initial precision where possible. Separate targets inside and outside each family. Check log likelihood, condition number, finite-difference gradient error, storage, training time and solve time under repeated eigenvalues and near rank loss.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors" class="internal alias" data-slug="Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors">RQ-026 Learning and Updating Square-Root Factors</a></td>
-<td>Compares training coordinates without hiding a change of model class.</td>
-</tr>
-<tr>
 <td>L32</td>
 <td>Start with one quadratic branch on a synthetic fork and a unimodal control. Split by residual clustering, refit and reject if validation gain is absent or the projected table budget is exceeded. Compare merges and fixed-count fits over seeds. Measure held-out log score, branch recall, false splits and peak table size by exact enumeration.</td>
 <td>proposed</td>
