@@ -15,7 +15,6 @@ judgements of difficulty are expectations, not measurements.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V8 | The density theorem itself, `PinkusDensity` in `lean/Lenticulum/UniversalApproximation.lean`, which would make the proved Theorem 4 (V7, done) unconditional. Check first whether Mathlib or another library has it by then | proposed | — | low | Pinkus 1999, Theorem 4.1 | a large piece of general approximation theory, useful beyond this repository |
 
 ## Games and factor graphs
 
@@ -34,4 +33,3 @@ needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or Mo
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V15 | An executable reference in Lean: sum-product on discrete trees over $\mathbb Q$, proved to give the marginals and $Z$, run on random trees to write cases that Mycelium's suite reads and compares with | proposed | — | low | [[Formal Verification in Lean]], "What a proof here does and does not give" | the nearest thing to verifying the Julia code: an oracle that is itself proved. The suites already compare with enumeration, so its gain is to be weighed first. The mathematics is done: on a graph without cycles belief propagation gives the marginals (`lean/Lenticulum/BetheTreeFixed.lean`, for real potentials $> 0$). Left: the program over $\mathbb Q$, its equality with that statement, and the reader in Mycelium's suite |

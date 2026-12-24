@@ -41,7 +41,10 @@ import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
+import Lenticulum.Pinkus
+import Lenticulum.PinkusOneDim
 import Lenticulum.PolynomialDensity
+import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets

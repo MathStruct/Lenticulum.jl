@@ -8,6 +8,12 @@
 
 ## 2026-12-24
 
+V42: Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] without time features that separate a level, in Lean (`lean/Lenticulum/PolynomialRealisation.lean`): the node sum maps the polynomials of degree less than $d$ onto themselves if no $\sum_k c_k\alpha_k^j$ vanishes.
+
+V15 dropped (Daniel, 2026-12-24), not built: a sum-product program over $\mathbb Q$, proved in Lean, as a reference for Mycelium's suite. The suite already compares with enumeration, the mathematics is proved in `lean/Lenticulum/BetheTreeFixed.lean`, and the Julia code would have stayed unproved.
+
+V8: Pinkus' density theorem in Lean (`lean/Lenticulum/PinkusOneDim.lean`, `Pinkus.lean`): networks with one hidden layer and a $C^m$ activation that is not a polynomial approximate every $C^m$ function and its derivatives up to order $m$, uniformly on compact sets. So Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] holds in Lean without a density hypothesis.
+
 V39, the rest: polynomials are dense in $C^m$ on compact sets, averaging over the group keeps the errors of all derivatives, and so the invariant polynomial of the two theorems of [[Universal Approximation Modulo Latent Symmetries]] exists, in Lean (`lean/Lenticulum/PolynomialDensity.lean`, `InvariantPolynomials.lean`).
 
 V23, the rest: hard inputs, stationary Gaussians against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). A stationary Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.
