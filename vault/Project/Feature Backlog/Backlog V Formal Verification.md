@@ -28,6 +28,20 @@ judgements of difficulty are expectations, not measurements.
 | V33 | What V32 left open: existence of a fixed point when potentials have zeros, finite discrete case (the relation between nondegeneracy and the eigenvalues of the sweep is done) | proposed | — | low | [[Bethe Free Energy]], "On a loopy graph" | tables with zeros can have no fixed point with positive messages |
 | V22 | **Composition lemmas in Lean.** For finite real blocks prove the stacked quadratic kernel is the intersection of the pulled-back kernels. Then derive weighted maximum-norm contraction from a positive gain witness and the residual bound on a complete invariant domain. Check the three-variable anchor example and nilpotent pair. Record hypotheses and axiom checks in [[Formal Verification in Lean]]. | proposed | — | medium | [[RQ-010 Composing Solver Guarantees\|RQ-010]] | verifies the rules behind I39 and I41 |
 
+## The theory of PR 55
+
+Proposed on 2026-12-24 after reading the notes that came with PR 55 (Daniel: "Do that!"). Not a row yet: the Morse–Bott lemma ([[Morse-Bott Critical Manifolds]]), which none of these
+needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] and [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]], whose arguments are to be read closely first.
+
+| id | feature | status | needs | priority | source | why |
+|---|---|---|---|---|---|---|
+| V35 | One sublevel set for several polarities: the inclusions and the fibre bound $2\epsilon + \omega_P(2\epsilon)$, under the density hypothesis; fibres vary continuously exactly when the projection is open; convergence of an intersection of outer approximations, and the counterexamples | proposed | — | medium | [[Uniform Approximation of Compact Relations]] §2–§4 | the note's main theorem, and the claim about composition that a graph of learned relations relies on |
+| V37 | Switching quadratics are dense in $C(K)$ with a hard minimum, and with a soft one at any fixed temperature; a fixed bound on the curvature excludes steeper targets; convex overlays stay convex | proposed | — | medium | [[Universal Approximation by Switching Quadratics]] §2–§4 | the expressiveness claim of path C; the second proof uses convolution with a Gaussian, the first is elementary |
+| V38 | The gradient of an invariant readout, $\nabla_\theta L - B^\top H^\dagger \nabla_h L$: first the bordered system and its error bound, then the $C^1$ continuation of the orbit | proposed | — | medium | [[Implicit Differentiation Modulo Latent Symmetries]] §1–§2 | extends V14 and V24 to a singular Hessian; the continuation needs a chart of the group action, or the assumption that infinitesimal generators span the kernel |
+| V39 | Sets of orbits by an invariant approximant, and persistence of a minimum orbit under a $C^2$-small invariant change | proposed | V38 | low | [[Universal Approximation Modulo Latent Symmetries]] §2–§4 | $C^2$ density of polynomials would be a hypothesis first |
+| V40 | Block clocks: the forward kernels compose and commute, the product of diffused experts is not the diffused product, and the gap between two orders of overlapping generators | proposed | — | low | [[Local Clocks for Diffusion Factors]] §2–§4 | short; keeps claims about schedules honest |
+| V41 | Small results: equality for every two-point law forces an affine scalarisation; the projected step of a strongly monotone Lipschitz field contracts; the conditional total variation bound $2\delta/m$ | proposed | — | low | [[RQ-015 Scalarisation Under Composition]]; [[Objectives and Owners in Statistical Games]] §4; [[Uniform Approximation of Compact Relations]] §5 | three independent facts that the notes use |
+
 ## The link to the code
 
 | id | feature | status | needs | priority | source | why |

@@ -30,7 +30,9 @@ import Lenticulum.PosteriorMeanProx
 import Lenticulum.RegularTargets
 import Lenticulum.ScheduledPropagation
 import Lenticulum.ShiftInversion
+import Lenticulum.SoftSwitch
 import Lenticulum.StatisticalGame
+import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingFactors
 import Lenticulum.Tweedie
 import Lenticulum.UninformativeStart
