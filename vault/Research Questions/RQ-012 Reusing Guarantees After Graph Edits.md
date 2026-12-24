@@ -45,6 +45,13 @@ above reads $\mathrm{TV}(\pi',\nu)\le\mathrm{TV}(\pi',\pi'K)/(1-\kappa)$. A Gibb
 through its conditional, so an edit of the likelihood of $x_1$ leaves the block of $x_2$ given $x_1$ valid. Both
 are checked by enumeration in [[Composition Experiments]] §5 (I44).
 
+**Gaussian message passing.** The certificate $d$ of [[Loopy Message Passing#^thm-factorwise]] has one inequality per variable, which reads only the
+factors at that variable. So an edit invalidates the inequalities of the variables it touches and no others, also for a deletion, which can break one. A leaf $u$ with a proper prior,
+appended to $v$ by a nonnegative factor with shares $s_u,s_v>0$ and coupling $a$, never needs more: $a^2\le s_us_v$, and $d_u=|a|d_v/s_u$
+gives $|a|d_v=s_ud_u$ and $|a|d_u\le s_vd_v$, so the inequality at $v$ stays strict and the one at $u$ has the prior as slack. A weight shared by all factors
+invalidates every inequality: an edit family that needs global work. The messages themselves can change everywhere after a local edit
+([[Composition Experiments]] §8, I43).
+
 ## What would count as an answer
 
 Specify an invalidation algorithm. Prove that each retained witness still certifies
@@ -60,7 +67,6 @@ a complete return sweep. Compare the cost for one query with the cost for all.
 
 ## Leads
 
-[[Backlog I Inference and Graph Execution]] I43 compares warm and cold plans,
-including deleting and restoring an anchor, a long-range link, and a shared
-parameter update. Recheck the bound in [[RQ-011 Local Gradients After Graph Edits]]
+I43 and I44 are done ([[Composition Experiments]] §5 and §8), for scalar variables and links between two of them. Open: wide factors and vector variables, a bound on the drift of
+$q$ over many edits, and a stopping rule for warm messages that does not know the answer. Recheck the bound in [[RQ-011 Local Gradients After Graph Edits]]
 after the forward dependencies change.

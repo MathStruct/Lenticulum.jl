@@ -3,7 +3,7 @@
 > **Status: open (2026-12-22).** Area: numerical analysis and graph composition. Can a solver
 > for a composite graph be checked using only the summaries of its parts?
 
-> Sources: original to this vault. [[Compositional Inference and Optimisation]] `2–6 gives the starting lemmas and sources. Related: [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], [[Composing Optimisers]].
+> Sources: original to this vault. [[Compositional Inference and Optimisation]] §2–§6 gives the starting lemmas and sources. Related: [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], [[Composing Optimisers]].
 
 ## Question
 
@@ -40,6 +40,10 @@ bounds can fail, as the two nilpotent maps in the design note show. Even the abs
 gain test can be conservative. The matrix with both rows $(0.6,-0.6)$ squares to
 zero while its entrywise absolute value has spectral radius $1.2$.
 
+Two summaries that compose without the hidden interior ([[Compositional Inference and Optimisation]] §4 and §6): the ratio $c$ with $M_i\succeq cL_i$ of every
+factor, which gives the rate $1-c$ for any wiring with $L\succ0$; and one weight vector for the gains of the single updates, which certifies every order of
+them. [[Composition Experiments]] §6–§7 measures both, and how often the second stays undecided.
+
 ## What would count as an answer
 
 Give a class of summaries closed under parallel wiring, identification and hiding.
@@ -58,4 +62,4 @@ argument connecting the message equations to the requested marginals or optimum.
 
 Compare diagonal gains with matrix inequalities $T^\top P T\preceq q^2P$ on linear
 blocks, $P\succ0$. Price tighter certificates by the fill they introduce. Start with
-[[Backlog I Inference and Graph Execution]] I39–I42 and [[Backlog V Formal Verification]] V22.
+[[Backlog I Inference and Graph Execution]] I40 and I42 (I39 and I41 are done) and [[Backlog V Formal Verification]] V22.

@@ -108,7 +108,14 @@ $$
 
 In scaled coordinates its derivative is symmetric between zero and
 $I-L^{-1/2}ML^{-1/2}$. Integrate the derivative on the segment between two
-points. This proves the bound for an exact metric solve. For quadratic factors
+points. This proves the bound for an exact metric solve.
+
+**A rate from the factors alone.** If $M_i\succeq c\,L_i$ for every factor with one $c>0$, then $M\succeq cL$, since pulling back and adding
+preserve the order. So whenever $L\succ0$ the factor is at most $1-c$, for every wiring, and an edit changes it only
+through the smallest $c$ of the factors present. That $L\succ0$ has to be checked again after an edit. One factor with $M_i=0\neq L_i$ makes this test
+undecided. Measured in [[Composition Experiments]] §6.
+
+For quadratic factors
 with $M=L$ this step already solves the global system. Measure factorisation cost
 before claiming an advantage. A cheaper block diagonal upper bound must still
 dominate the full Hessian. See [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]].
@@ -153,9 +160,15 @@ assemble their rows from the same old state. The two maps $(x,y)\mapsto(2y,0)$
 and $(x,y)\mapsto(0,2x)$ each square to zero. Their composition has an eigenvalue
 four. Individual convergence says little about feedback in different metrics.
 
+**One witness for every order.** The product is not needed for a certificate. Let row $i$ of $K$ bound the update of block $i$ alone,
+each block having one update, and let $Kw\le qw$ with $q<1$. If all errors satisfy $d_i\le w_i$, an update of block $i$ from the
+current state gives at most $(Kw)_i\le qw_i\le w_i$, so the other bounds stay valid. After every block has been
+updated once, in any order, all errors are at most $qw_i$. So the witness of flooding certifies each sequential sweep with
+the same $q$. The gain matrix of the composed sweep can still certify more, because it sees some cancellations ([[Composition Experiments]] §7).
+
 After a change to a fixed-size gain matrix, keep the old witness and test changed
-rows of $Kw\le qw$ if all other rows are provably unchanged. An edit early in a
-sequential sweep can change many later rows. Extend the witness for new variables
+rows of $Kw\le qw$ if all other rows are provably unchanged. In the product matrix of a sequential sweep an early edit
+can change many later rows; in the matrix of the single updates it changes only the rows of the blocks that read the edit. Extend the witness for new variables
 and recheck the domain. If the test fails, try a new witness or regroup the graph.
 Failure of a sufficient test leaves convergence undecided.
 
@@ -192,8 +205,8 @@ and cut further paths only with an independence argument or an error budget.
 ## 8. Where to start
 
 1. Compare exact elimination, curvature and gain checks on the same small edited graphs.
-   See [[RQ-010 Composing Solver Guarantees]] and [[Backlog I Inference and Graph Execution]] I39–I42.
+   See [[RQ-010 Composing Solver Guarantees]]. Curvature and gains (I39, I41) are done, [[Composition Experiments]] §6–§7; [[Backlog I Inference and Graph Execution]] I40 and I42 remain.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
    work in [[Backlog L Learning]] L25–L26.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
-   and I43; the sampling half (I44) is done, [[Composition Experiments]] §5. Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.
+   (I43 and I44, done: [[Composition Experiments]] §5 and §8). Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.

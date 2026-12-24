@@ -61,8 +61,8 @@ G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preser
 ## Compositional inference and optimisation
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
-Start with I39–I42 (solver rules) and L25 (one new factor in a frozen graph).
-I43 tests edit guarantees (I44, sampling, is done: [[Composition Experiments]]), L26 tests gradient cuts and V22 covers the
+I39, I41, I43 and I44 are done ([[Composition Experiments]]). Next: I40, I42 (solver rules) and L25 (one new factor in a frozen graph).
+L26 tests gradient cuts and V22 covers the
 first proof obligations. The numbers are stable across the sections above.
 
 ## What depends on what
@@ -71,7 +71,6 @@ The open rows that need another open row (every row not drawn here needs nothing
 
 ```mermaid
 graph LR
-  I41[Gain witnesses I41] --> I43[Edit repair I43]
   L25[Frozen host L25] --> L26[Gradient budget L26]
   F2[F2 calibration<br/>benchmark] --> F3[F3 calibration<br/>remedies]
   F2 --> F4[F4 posterior samplers]

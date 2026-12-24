@@ -1,14 +1,15 @@
 #overview #comparison
 
-> Five small experiments on what survives composition: relations turned into kernels, scalarisations
-> moved across an expectation, weighted potentials under edits, solvers for owned objectives, and Gibbs
-> blocks after an edit. Four are exact enumerations in fractions. They test the claims of
-> [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on toy cases and use no factor of the library.
+> Eight small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
+> blocks, curvature bounds, gain bounds for sweeps, and the repair of a certificate. They test the claims of
+> [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 runs the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
-> `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`
+> `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
+> `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`
 
-Each script needs only Julia's standard library (`julia bench/<name>.jl`), stops when a checked statement
+Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` needs `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
 
 ## 1. Relations to kernels (G13)
@@ -111,7 +112,82 @@ $\mathrm{TV}(\pi',\nu)\le\mathrm{TV}(\pi',\pi'K)/(1-\kappa(K))$: this is the res
 [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] for laws. It held in 1,458 checks, with equality in some. Each block alone has
 $\kappa=1$; only the sweep contracts. With coupling weights $(64,1,1,64)$, $\kappa=63/65$: 64 steps, bound 148.
 
+## 6. Curvature bounds under edits (I39)
+
+Chains and grids of links with curvature between integers $m_i$ and $\ell_i$, so $M\preceq\nabla^2E\preceq L$ exactly.
+
+- **Nullspace.** The components of the wiring without an anchor or a clamp give the nullity of $M$ in all ten cases (chain of 20
+  and $5\times5$ grid; anchor inserted, removed, a coordinate clamped, a link with $m=0$), as do the exact rank and the
+  eigenvalues. A lower bound kept from before the anchor's removal is rejected by exact elimination.
+- **Rate.** The largest ratio of the metric step over 500 pairs is $0.779$ on the chain, where the bound is $0.875$, and $0.738$ on the grid, where it is $0.823$.
+  The bound $1-\min_i m_i/\ell_i=0.875$ needs no matrix at all ([[Compositional Inference and Optimisation]] §4). It says nothing once
+  one $m_i$ is 0, although $M$ can still be positive definite, as on the grid.
+- **Diagonal metric.** The diagonal of $L$ does not dominate $L$ (it is short by a factor 2). The row sums of $|L|$ do, with bounds $0.9995$ and $0.9989$.
+
+Steps and time to a relative error of $10^{-8}$, one anchor, one machine:
+
+| variables | factorising $L$ | metric step | diagonal step | Newton |
+|---|---|---|---|---|
+| 100 | 0.04 ms | 19 steps, 0.1 ms | more than 20,000 | 5 steps, 0.3 ms |
+| 900 | 0.63 ms | 30 steps, 1.7 ms | more than 20,000 | 7 steps, 6.0 ms |
+| 3,600 | 2.4 ms | 44 steps, 14 ms | more than 20,000 | 7 steps, 30 ms |
+
+The metric step factorises once and Newton at every step. The times include the factorisations.
+
+## 7. Gain bounds for a sweep (I41)
+
+A weight vector $w>0$ with $Kw\le qw$, $q<1$, for the gains $K$ of the single updates certifies flooding **and** every sequential order
+([[Compositional Inference and Optimisation]] §6). Of 3,000 random rational maps with 2 to 6 coordinates:
+
+| sweep | certified | undecided, converges | undecided, diverges |
+|---|---|---|---|
+| flooding | 2,276 | 365 | 359 |
+| sequential | 2,276 | 365 | 359 |
+
+No certified map diverges. The equal columns are a coincidence: in 61 maps only flooding converges, and in 61 others only the
+sequential sweep. The gain matrix of the composed sequential sweep certifies 210 of the undecided ones, since it sees some cancellations. For the
+cancellation matrix of RQ-010, flooding reaches the answer in two sweeps while the sequential sweep has radius $0.806$.
+
+Mycelium's sweeps, precisions at their fixed point, where the linear terms follow a linear map:
+
+| graph | sweep | spectral radius | certified $q$ | largest ratio measured |
+|---|---|---|---|---|
+| divider, $R=(2,3)$ | flooding | 0.9347 | 0.9871 | 0.9765 |
+| | sequential | 0.8736 | 0.9722 with flooding's $w$ | 0.9231 |
+| divider, $R=(2,2)$ | flooding | 0.99984 | 0.99996 | 0.99992 |
+| four variables, factors of three | flooding | 1.1547 | undecided | – |
+
+On the divider the gain matrix has the same radius as the map, so taking absolute values loses nothing there. The radii agree with [[Composing Optimisers]] §4.
+The residual bound $\|x-Tx\|_w/(1-q)$ held at every step but was up to about 80 times too large for $R=(2,3)$. The factorwise certificate of
+[[Loopy Message Passing]] agrees in all three cases, and needs only the factors, not a sweep or its fixed point.
+
+## 8. Repairing a certificate after an edit (I43)
+
+Scalar variables, proper priors, links $\tfrac w2(x_u-cx_v-r)^2$. The certificate is the vector $d$ of [[Loopy Message Passing#^thm-factorwise]];
+the inequality of a variable reads the links at that variable only. After every edit, the inequalities that were not read again were
+equal to a full rebuild bit for bit. "Read" counts evaluations when $1-q$ may halve; messages are counted until all means stay
+within $10^{-8}$ of a dense solve:
+
+| graph | edit | read | $q$ after | messages, warm | messages, fresh |
+|---|---|---|---|---|---|
+| $14\times14$ grid, weak priors | append a leaf | 2 of 197 | 0.977 | 74,116 | 109,672 |
+| | close a long loop | 2 | 0.980 | 66,766 | 110,298 |
+| | weight shared by 4 links | 59 | 0.990 | 79,995 | 111,666 |
+| | weight of all others | 205 | 0.995 | 216,833 | 197,924 |
+| same, strong priors | append a leaf | 2 of 197 | 0.657 | 3,705 | 9,313 |
+| | weight of all others | 197 | 0.776 | 14,637 | 13,397 |
+| binary tree of 255, weak priors | append a leaf | 2 of 256 | 0.981 | 255 | 2,862 |
+| | close a long loop | 3 | 0.990 | 677 | 5,512 |
+
+- **The certificate stays local, the messages do not.** On the grids every message had to be computed again after every edit (changes below $10^{-12}$ are not passed on). On the tree
+  the appended leaf's own mean needs 2 messages, all means 255.
+- **Warm starts can lose.** After the change of the weight of nearly all links, fresh messages were cheaper on all three graphs.
+- **Keeping $q$ is expensive, relaxing it accumulates.** Repairing to the old $q$ took 1,404 evaluations for the weight of four links on the weak grid, against 59. But
+  relaxed bounds drift: on the tree $q$ reached $0.9988$ before the last edits were undone.
+- **Every edit has to be checked, deletions too.** A shared weight touches the rows of all its links. Removing a link also removes its share of
+  $\Lambda$: in the script's example of three variables the largest ratio goes from $0.909$ to $1.364$, although another $d$ still works.
+
 ## What this does not show
 
-The cases are toys: at most three elements, two binary variables, bilinear fields. No factor, message or gradient of the
-library is exercised. The open parts of the research questions stay open.
+The cases are small, and the graphs of §6–§8 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
+the number of messages is judged against the dense solution, which a user does not have. The open parts of the research questions stay open.
