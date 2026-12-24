@@ -48,6 +48,6 @@ For a small positive singular value $\sigma_j$ with left and right vectors $u_j,
 
 ## 4. After inserting a factor
 
-First clamp the requested ports. Compare the old and new rank, then perturb along the suspected null directions and inspect both loss and output. Eliminate a redundant block or choose a representative only after checking invariance. A new sensor can make an old symmetry observable, so invalidate the cached reduction after edits. Freezing parameter updates leaves these state equations unchanged. Cutting their derivatives may hide the problem.
+First clamp the requested ports. Compare the old and new rank, then perturb along the suspected null directions and inspect both loss and output. Eliminate a redundant block or choose a representative only after checking invariance. For linear rows that stay as they are, appended factors keep a determined readout determined and do not raise its gain ([[RQ-021 Observable Stability with Latent Variables#^prop-append|RQ-021]]). A new sensor can make an old symmetry observable, so invalidate the cached reduction after edits. Freezing parameter updates leaves these state equations unchanged. Cutting their derivatives may hide the problem.
 
 The useful physics analogy is gauge freedom when a whole transformation group preserves every relevant observation. Genuine uncertainty should be marginalised or reported. [[RQ-021 Observable Stability with Latent Variables]] tests the distinction.
