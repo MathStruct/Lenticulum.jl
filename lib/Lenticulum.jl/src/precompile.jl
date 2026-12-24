@@ -3,12 +3,13 @@
 # Measurements and how to switch it off: `precompile.md`.
 module Workload
 
+using Logging: NullLogger, with_logger
 using PrecompileTools: @compile_workload, @setup_workload
 using LenticulumCore: belief_cov, belief_mean, free_energy_gradient, scalar_free_energy
 using Mycelium: DataFactor, Emitting, GraphBuilder, as_plate, build, connect!, factor!, flooding_schedule, infer!, marginal,
     plate_schedule, replica_name, tree_schedule, variable!
 using MyceliumLearning: fit_em
-using ..Lenticulum: GaussianFactor, GaussianPrior, LinearConstraintFactor, RegimeFactor
+using ..Lenticulum: GaussianFactor, GaussianPrior, LinearConstraintFactor, RegimeFactor, _RANK_MEMO, _RANK_MEMO_LOCK
 
 # Observations as data and as tight priors, transitions, and one linear constraint.
 function chain(steps)
@@ -70,15 +71,21 @@ function first_gradient(ad)
     return free_energy_gradient(s, g, ps, st; ad)
 end
 
+function first_fit()
+    g, ps = regimes(4)
+    return fit_em(g, ps, (;); schedule = plate_schedule(g), iters = 2)
+end
+
 @setup_workload begin
     @compile_workload begin
         # an uninformed message warns on the first flooding sweep
-        Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        with_logger(NullLogger()) do
             first_gradient(nothing)
-            g, ps = regimes(4)
-            fit_em(g, ps, (;); schedule = plate_schedule(g), iters = 2)
+            first_fit()
         end
     end
+    # the rank memo of the workload's matrices would be stored in the package image
+    @lock _RANK_MEMO_LOCK empty!(_RANK_MEMO)
 end
 
 end # module Workload

@@ -4,7 +4,8 @@
 # The code runs through `invokelatest` after the packages are loaded; the time to compile this script's own functions is in the numbers.
 const MODE = isempty(ARGS) ? "none" : only(ARGS)
 MODE in ("none", "fd", "zygote", "em") || error("unknown mode $MODE")
-const USING = @elapsed @eval using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning
+const USING = @elapsed @eval using Lenticulum
+@eval using LenticulumCore, Mycelium, MyceliumLearning
 MODE in ("fd", "zygote") && @eval using ADTypes, DifferentiationInterface
 MODE == "fd" && @eval using ForwardDiff
 MODE == "zygote" && @eval using Zygote

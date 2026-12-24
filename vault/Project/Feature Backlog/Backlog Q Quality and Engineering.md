@@ -52,7 +52,7 @@ as a gate rather than a record.
    on CI), Q4 (element types) and Q19 (its test on every message path, with derivatives checked), Q7 (device-generic factors), Q8 (the GPU run), Q20 (Q7 on every message path), Q21 (the device tests on JLArrays 0.5), Q11 (the solver caches), Q12 (allocation budgets). Each later row is judged by them.
 2. Q2 and Q3 (Q2's typed store lowers Q12's sweep budget).
 3. Q9 is done (2026-12-01, [[LP-111 Findings of the review of Q9|LP-111]]); Q10a (the flooding sweep) is done (2026-12-02, [[LP-112 Findings of the review of Q10a|LP-112]]); Q28 (small dense kernels without LAPACK) is done (2026-12-21, [[LP-116 Findings of the reviews of Q28|LP-116]]); the rest of Q10 next.
-4. Q15 measured the compile problem (2026-12-24, [[precompile]]): on the paths measured 97 % of the first call was generic code, which a workload now covers. Q16 follows with I2.
+4. Q15 measured the compile problem (2026-12-24, [[precompile]]): on the paths measured a second graph of another structure took 97 % less time than the first; a workload now covers most of the first call. Q16 follows with I2.
 5. GPU execution ([[Parallelism and Compilation]] §8): I32 and I36 measure first, then I34; I35 after I2; I33 and Q26 where those measurements point.
 6. Gibbs sampling: I38 is done (2026-11-29: a sweep linear in $T$, 218× at $T = 200$), and Q27 (2026-11-29: the per-message costs, −39 % a sweep); I37 after I2.
 

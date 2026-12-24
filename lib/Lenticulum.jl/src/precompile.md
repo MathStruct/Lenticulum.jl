@@ -7,7 +7,7 @@
 ## What it runs
 
 `Workload.first_gradient(nothing)` builds a chain of two steps with Gaussian transitions and observations, data, a prior and a linear constraint. It runs a tree sweep and a flooding schedule, reads a marginal and the free energy, and takes the
-free-energy gradient without an AD package. `fit_em` then does two iterations on a plate of four rows with two regimes. Nothing is random and nothing is kept but the compiled code.
+free-energy gradient without an AD package. `fit_em` then does two iterations on a plate of four rows with two regimes. Nothing is random. The rank memo that the workload fills is emptied at its end, so that only compiled code is kept.
 
 ## What it saves
 
@@ -26,7 +26,7 @@ Seconds in a fresh process, Julia 1.13.4, 4 cores in a cloud container, one run 
 
 A pass is: build, tree sweep, marginal, free energy, gradient, flooding.
 
-- **The cost was generic code.** Without the workload a new structure takes 0.4 s after a first pass of 13.5 s, so 97 % of the first call did not come from the structure of the graph. On these paths there is little left for a compiled graph (Q16) to save on the first
+- **Most of the cost comes once per process.** Without the workload a new structure takes 0.4 s after a first pass of 13.5 s, 97 % less. The script's own functions are compiled by then too, so this is an upper bound for the share of the library's generic code. On these paths there is little left for a compiled graph (Q16) to save on the first
   call. `bench/structure_compile.md` measures another path, Zygote through `infer!` on longer chains, where the first call does grow with the graph; it was not measured again.
 - **The chain and the EM fit each cost about 30 s of precompilation** and 0.3 s of `using`. A second chain with `ExactCoupling` saved nothing measurable and was dropped.
 
