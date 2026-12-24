@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -20,3 +20,7 @@
 | 10 | (F19, at `af18bba2a`) "Halving the tolerance removes 23 %" of the false answers of the Cantor set is no fixed share | right: 25 % at $r=1/(6\cdot3^j)$, 20 % at $r=1/(9\cdot3^j)$, recomputed; 23 % follows from the slope alone | the range is in the note |
 | 11 | (F19) The done row says that a truncated model needs $\epsilon+\rho$ and loses branches at $\epsilon$; the proposition only says that $\epsilon+\rho$ suffices | right: $u=d(\cdot,K_n)-\rho$ with $\epsilon=\rho$ refuses nothing at $\epsilon$ | that row |
 | 12 | (F19) The tube for the sequence, $n=10$, 100 cells, is 0.66446, not 0.665 | right | 0.664 in the table |
+| 13 | (F22, at `10680227f`) The table from samples: only the median TV of the likelihood leaves out tables without the evidence, not the median $\delta/m$ | right: 89.5 over all tables, 91.2 over the others at 1.2 expected samples | said in the note |
+| 14 | (F22) "A test in the other direction finds nothing", but it finds an error of 0.4 at $m=1/2$ | right: the error only tends to 0 with $m$ | the note |
+| 15 | (F22) The exact check covers different tables, rows and columns, and mass in both; attained cases with $q(A)>p(A)$ are not counted | right | the note |
+| 16 | (F22) "Every support is right except in the last experiment" is false for the exact check; the done row says "swaps" for a limit; RQ-018 leaves out $\delta<m$ | right: at $m=1/4$ the fit gives $(0.7,0.3)$, not the swapped weights | the note, the done row, RQ-018 |
