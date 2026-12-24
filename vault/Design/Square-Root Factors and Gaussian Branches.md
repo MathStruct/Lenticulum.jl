@@ -118,6 +118,8 @@ So the switches get single and pairwise terms only, but between **all** pairs of
 
 **A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains the categorical one. The script checks this to $10^{-16}$.
 
+In Lean (`lean/Lenticulum/SwitchingChain.lean`): the law of the switches (`switch_law`, `switch_law_pairs`), for any linear coupling rows, and the special case (`categorical_chain`). The tokens are not in Lean.
+
 **Checks.** The marginal of the switches agrees with the integral over $h$ for every assignment, the gradient with finite differences, and every conditional with sums over whole strings.
 
 **Copy and parity,** 6 bits, fitted to the exact law, best of 6 starts. The values are the excess log loss of the whole string in nats; $\log2=0.693$ means that the rule was not found.

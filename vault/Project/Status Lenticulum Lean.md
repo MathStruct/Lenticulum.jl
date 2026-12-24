@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. V60, then V63 of [[Backlog V Formal Verification]]: the switching Gaussian chain of F31, and the gradient of the log evidence.
+1. V63 of [[Backlog V Formal Verification]]: the gradient of the log evidence.
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V60** (2026-12-25, branch `claude/lean-v60`, on top of `claude/lean-v62` and `master`, not reviewed): the switching Gaussian chain of F31 ([[Square-Root Factors and Gaussian Branches]] §6), in Lean
+  (`lean/Lenticulum/SwitchingChain.lean`). For a reviewer, definitions and statements only: `latentEnergy`, `IsMean`, `coupling`, `offset`, `offsets`, `switch_law`, `switch_law_pairs`, `categorical_chain`. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V62** (2026-12-25, branch `claude/lean-v62`, on top of `claude/lean-v59`, not reviewed): Gaussian branches through a QR factorisation ([[Square-Root Factors and Gaussian Branches]] §1–§4), in Lean
   (`lean/Lenticulum/SquareRootFactors.lean`). No theorem of that note was in Lean before. For a reviewer, definitions and statements only: `coords`, `residual`, `qrSolve`, `branchEnergy`, `smallMatrix`,
   `precision`, `lsq`, `qr_solve_unique`, `integral_branch`, `integral_branch_div`, `lintegral_branch_eq_top`, `map_sample`, `covariance_sample`, `lowRank_inv`, `lowRank_det`, `hasDerivAt_loss_lsq`. Checks:
