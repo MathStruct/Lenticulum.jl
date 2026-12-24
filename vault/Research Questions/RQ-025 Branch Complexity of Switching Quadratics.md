@@ -16,7 +16,7 @@ Compare hard minima and soft switches on compact domains. Vary curvature, temper
 
 A finite net gives uniform energy approximation. Gaussian smoothing and positive quadrature give density at fixed positive temperature when curvature can grow. A fixed curvature cap bounds midpoint curvature. Uniform value error alone does not control stationary points.
 
-For hard switches with a shared curvature $\lambda$ the smallest error for any number of branches is half the largest gap between $f-\frac\lambda2\|z\|^2$ and its concave envelope. The distance to a sphere in dimension $d$ needs at least $(4\epsilon)^{-d}$ branches for an error $\epsilon<\frac18$, and $O(\epsilon^{-d})$ suffice: the dimension of the space counts, not that of the set ([[Universal Approximation by Switching Quadratics]] §6, 2026-12-24, not reviewed).
+For hard switches with a shared curvature $\lambda$ the infimum of the error over any number of branches is half the largest gap between $f-\frac\lambda2\|z\|^2$ and its concave envelope. The distance to a sphere in dimension $d$ needs at least $(4\epsilon)^{-d}$ branches for an error $\epsilon<\frac18$, and $O(\epsilon^{-d})$ suffice: the dimension of the space counts, not that of the set ([[Universal Approximation by Switching Quadratics]] §6, 2026-12-24, not reviewed).
 
 ## What would count as an answer
 

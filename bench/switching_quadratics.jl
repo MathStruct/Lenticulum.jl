@@ -10,10 +10,13 @@
 #  - For given centres and λ the offsets c_i = max_z f(z) - λ/2 |z - a_i|² are optimal, up to the common offset.
 #  - Every switch of curvature λ, hard or soft, minus λ/2 |z|² is concave. So its error is at least half of the
 #    largest gap between f - λ/2 |z|² and one of its chords, for any number of branches.
+#    In one dimension this bound is the infimum; in higher ones the concave envelope takes the place of the chords.
 #  - Where f is concave, on a convex set U of the plane, each branch serves a set of diameter at most 4 sqrt(ε / λ).
 #    So a hard switch of error ε has at least λ |U| / (4π ε) branches.
 #
-# 1. That limit against λ: the lower bound, and a hard switch with centres on a dense grid.
+# "Seen" means the largest error on finitely many points, which may be too small. `uniform` bounds it on the whole square.
+#
+# 1. That limit against λ: the lower bound, and the error seen of a hard switch with centres on a dense grid.
 # 2. Error against the number of branches: a product, nets, fitted centres from a net and from random starts,
 #    an annealed soft switch, and Gaussian quadrature at fixed temperature.
 #    With the least number of branches that the fact above allows for the error and λ of the fit.
@@ -21,7 +24,7 @@
 # 4. A quadratic steeper than the curvature cap.
 #   julia -t 4 bench/switching_quadratics.jl     (standard library only; LENTICULUM_SMOKE=true: smaller)
 using LinearAlgebra: BLAS
-using Printf: @printf
+using Printf: @printf, @sprintf
 using Random: Xoshiro
 using Statistics: mean, median
 
@@ -75,6 +78,32 @@ function error_hard(p::Data, A, λ, c = best_offsets(p.y, distances(p.Z, A), λ)
     return score(hard(distances(p.Z, A), c, λ), p.y, hard(distances(p.X, A), c, λ), p.w)
 end
 
+"""
+The shift and a bound on |switch - shift - f| over the whole square, for f with Lipschitz constant 1. On a grid of
+spacing h every point z lies in a cell with corners g and within δ = h/√2 of the nearest one.
+ - Above: the branch that is smallest at g is above the switch at z, and grows by at most λ|g - a|δ + λδ²/2.
+ - Below: the switch minus λ/2 |z|² is concave, so it is at least its interpolation between the corners. This costs
+   λh²/4, and f differs from its own interpolation by at most 2δ.
+"""
+function uniform(f, A, c, λ, shift)
+    h = SMOKE ? 0.02 : 0.005
+    fine, δ = grid(2, h), h / sqrt(2)
+    parts = [Threads.@spawn bounds(fine[:, part], f, A, c, λ, δ) for part in Iterators.partition(axes(fine, 2), 5000)]
+    low, high = reduce(((a, b), (x, y)) -> (min(a, x), max(b, y)), fetch.(parts))
+    return max(high - shift, shift - low + λ * h^2 / 4 + 2δ)
+end
+function bounds(Z, f, A, c, λ, δ)
+    D = distances(Z, A)
+    low, high = Inf, -Inf
+    for k in axes(Z, 2)
+        q, i = findmin(j -> λ / 2 * D[k, j] + c[j], axes(A, 2))
+        e = q - f(view(Z, :, k))
+        low = min(low, e)
+        high = max(high, e + λ * sqrt(D[k, i]) * δ + λ * δ^2 / 2 + δ)
+    end
+    return (low, high)
+end
+
 # ── 1. the limit of the family ───────────────────────────────────────────────────────────────────
 "Half the largest gap between f - λ/2 |z|² and a chord, on lines parallel to the first axis."
 function lower_bound(f, d, λ)
@@ -103,7 +132,7 @@ function dense(p::Data, d, λ)
     return last(score(train, p.y, test, p.w))
 end
 function limits(sets)
-    println("1. error with any number of branches: lower bound, and a hard switch with dense centres")
+    println("1. error with any number of branches: lower bound, and the error seen of a hard switch with dense centres")
     @printf("   %-12s", "λ"); foreach(λ -> @printf("  %13g", λ), LAMBDAS); println()
     for ((name, d, f, _), p) in zip(TARGETS, sets)
         lows = fetch.([Threads.@spawn lower_bound(f, d, λ) for λ in LAMBDAS])
@@ -171,7 +200,7 @@ end
 
 """
 All pairs of centres (N = 2), and all symmetric quadruples ±a, ±b (N = 4), with spacing 0.02 for the double well: the
-best training error, to judge the fits by. For pairs it is the optimum up to the grid, for quadruples an upper bound.
+best on the training points of the fits. For pairs that is the optimum up to the spacing.
 """
 function exhaustive(y, Z, λ, N)
     a = N == 2 ? (-2:0.02:2) : (0:0.02:2)
@@ -179,32 +208,35 @@ function exhaustive(y, Z, λ, N)
     D, E = distances(Z, A), distances(Z, -A)
     q = (λ / 2) .* D .+ best_offsets(y, D, λ)' .- y
     N == 4 && (q = min.(q, (λ / 2) .* E .+ best_offsets(y, E, λ)' .- y))
-    best = Inf
+    best, pair = Inf, (1, 1)
     for i in axes(q, 2), j in i:size(q, 2)
         low, high = Inf, -Inf
         for k in axes(q, 1)
             e = min(q[k, i], q[k, j])
             low, high = min(low, e), max(high, e)
         end
-        best = min(best, (high - low) / 2)
+        (high - low) / 2 < best && ((best, pair) = ((high - low) / 2, (i, j)))
     end
-    return best
+    B = A[:, collect(pair)]
+    return N == 2 ? B : hcat(B, -B)
 end
 
 function branches(sets)
     println("2. smallest error over several λ, and the λ chosen")
     println("   net: offsets f(a_i); best offsets; centres fitted from the net; from random starts (range over the seeds)")
+    println("   then for the plane a bound on the uniform error of the switch fitted from the net, and the branches it needs at least")
     println("   annealed: the switch fitted from the net, T log N = its error. fixed: quadrature at T = 0.25")
     fits = Dict{Tuple{String,Int},Tuple{Matrix{Float64},Float64}}()
     for ((name, d, f, convex), p) in zip(TARGETS, sets)
         coarse = d == 1 ? grid(1, 0.01) : grid(2, SMOKE ? 0.15 : 0.1)
         yc = values(f, coarse)
-        one = minimum(λ -> error_hard(p, zeros(d, 1), λ), [0.01; LAMBDAS])[2]
+        one = minimum(λ -> error_hard(p, zeros(d, 1), λ), 0.01:(SMOKE ? 0.2 : 0.02):4)[2]
         @printf("   %-12s any convex energy (so any product) %.3f, one quadratic %.3f\n", name, convex, one)
         if d == 1
             for N in (2, 4)
-                e = fetch.([Threads.@spawn exhaustive(yc, coarse, λ, N) for λ in (SMOKE ? (4.0,) : (4.0, 8.0, 16.0))])
-                @printf("     N=%3d by exhaustive search: %.3f\n", N, minimum(e))
+                λs = SMOKE ? (4.0,) : (4.0, 8.0, 16.0)
+                e = minimum(fetch.([Threads.@spawn error_hard(p, exhaustive(yc, coarse, λ, N), λ) for λ in λs]))
+                @printf("     N=%3d by exhaustive search: %.3f, chosen and measured like the fits\n", N, e[2])
             end
         end
         for n in (SMOKE ? (d == 1 ? (4,) : (3,)) : d == 1 ? (2, 4, 8, 16, 32) : (3, 4, 6, 8, 12))
@@ -219,16 +251,17 @@ function branches(sets)
             offsets = minimum(λ -> (error_hard(p, A, λ)..., λ), LAMBDAS)[2:3]
             inside, e, λ, B = found[last(of(0))]
             least(ε, λ) = d == 1 ? 1 : ceil(Int, λ * CONCAVE_AREA[name] / (4π * ε))
-            @assert all(t -> N >= least(max(t[1], t[2]), t[3]), found)
             random = [first(of(s))[2] for s in seeds]
             D, Dx = distances(p.Z, B), distances(p.X, B)
             c = best_offsets(p.y, D, λ)
+            ε = d == 1 ? e : uniform(f, B, c, λ, middle(hard(D, c, λ) .- p.y))
+            @assert N >= least(ε, λ) && ε >= max(inside, e) - 1e-12
             T = e / log(N)
             annealed = last(score(soft(D, c, λ, T), p.y, soft(Dx, c, λ, T), p.w))
             @assert annealed <= 2e
             q = quadrature(p, d, f, n, 0.25)
-            @printf("     N=%3d  %.3f (%g)  %.3f (%g)  %.3f (%g)  %.3f–%.3f | at least %2d | annealed %.3f | fixed %.3f (%.3g)\n", N, plain...,
-                    offsets..., e, λ, extrema(random)..., least(max(inside, e), λ), annealed, q...)
+            @printf("     N=%3d  %.3f (%g)  %.3f (%g)  %.3f (%g)  %.3f–%.3f | %s | annealed %.3f | fixed %.3f (%.3g)\n", N, plain...,
+                    offsets..., e, λ, extrema(random)..., d == 1 ? "" : @sprintf("≤ %.3f, at least %2d", ε, least(ε, λ)), annealed, q...)
             fits[(name, N)] = (B, λ)
         end
     end
@@ -239,8 +272,8 @@ end
 true_fibre(name, x) = name == "circle" ? (abs(x) > 1 ? Float64[] : unique([sqrt(1 - x^2), -sqrt(1 - x^2)])) :
                       x == 0 ? collect(-R:0.005:R) : [0.0]
 """
-The set where the switch, shifted by its offset, is at most τ. Over the clamps of both polarities: where the
-set is empty although answers exist, the true answers with no point of the set within 0.1 (missed), and the distance
+The set where the switch, shifted by its offset, is at most τ, a multiple of the bound ε on its uniform error. Over the clamps of both polarities: where the
+set is empty although answers exist, the true answers with no point of the set within 0.1 (missed; a segment of answers counts once, if any of its points is), and the distance
 of the worst point of the set from the true answers (spurious).
 """
 function fibres(name, f, p::Data, A, λ, factor)
@@ -248,12 +281,7 @@ function fibres(name, f, p::Data, A, λ, factor)
     c = best_offsets(p.y, D, λ)
     e = hard(D, c, λ) .- p.y
     shift = middle(e)
-    # the largest error seen, on the training points, the fresh points and a finer grid
-    fine = grid(2, SMOKE ? 0.05 : 0.0125)
-    ε = max((maximum(e) - minimum(e)) / 2, maximum(abs, hard(distances(p.X, A), c, λ) .- shift .- p.w),
-            maximum(Iterators.partition(axes(fine, 2), 5000)) do part
-                maximum(abs, hard(distances(fine[:, part], A), c, λ) .- shift .- values(f, fine[:, part]))
-            end)
+    ε = uniform(f, A, c, λ, shift)
     ys = -R:0.005:R
     spurious = Float64[]
     lost = empty = none = 0
@@ -266,10 +294,10 @@ function fibres(name, f, p::Data, A, λ, factor)
             continue
         end
         far = [isempty(set) ? Inf : minimum(abs, set .- t) for t in truth]
-        # {f = 0} lies in {switch ≤ ε}, up to an error between the points on which ε was measured
+        # {f = 0} lies in {switch ≤ ε}, because ε bounds the error everywhere
         at = swap ? vcat(truth', fill(x, 1, length(truth))) : vcat(fill(x, 1, length(truth)), truth')
-        @assert maximum(hard(distances(at, A), c, λ)) - shift <= ε + 0.02
-        lost += count(>(0.1), length(truth) > 2 ? [minimum(far)] : far)
+        @assert maximum(hard(distances(at, A), c, λ)) - shift <= ε
+        lost += count(>(0.1), length(truth) > 2 ? [maximum(far)] : far)
         isempty(set) ? (none += 1) : push!(spurious, maximum(s -> minimum(abs, truth .- s), set))
     end
     @printf("   %-9s N=%3d λ=%-3g ε=%.3f τ=%.2fε | no answer: %d clamps, missed components %d of %d | spurious: median %.3f, largest %.3f, clamps above 0.2: %d of %d | answers where none exist: %d clamps\n",
