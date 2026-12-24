@@ -39,6 +39,9 @@ $g=1-\max(x,0)$ meet in $(0,1)$. With $0.1$ added to both they meet only in $(0,
 
 ^prop-contact
 
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`), for any real order $k>0$. For the existence only
+$\tilde f$ and $\tilde g$ have to be continuous.
+
 The numbers $m$ and $k$ belong to the pair. Neither factor shows them alone: $y=x$ and $y=x^2$ both have one
 regular answer $y$ for every $x$.
 
@@ -210,6 +213,8 @@ false answers, depending on where $r$ lies between two scales (the slope alone g
 > > $R\subseteq R'$. Where $u\le\tau$, $d(\cdot,R)\le\tau+\epsilon+\rho$. $\square$
 
 ^prop-truncation
+
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `accepted_truncated`, `accepted_of_subset`), for any two sets with a finite Hausdorff distance; $u$ has to be within $\epsilon$ everywhere.
 
 The $n$-th step of the Cantor set contains it, and $\rho=3^{-n}/6$, half of the largest gap left out. The first $n$ branches of
 the sequence with 0 lie inside it, and $\rho=1/(2n)$, reached at $1/(2n)$ between 0 and $1/n$. Both agree with the largest difference of the two distance

@@ -1,4 +1,5 @@
 import Lenticulum.AdjointError
+import Lenticulum.ApproximateContact
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
