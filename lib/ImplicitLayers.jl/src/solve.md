@@ -368,11 +368,11 @@ J^\top\dot\lambda=L_{zz}t-c_z,\qquad
 \nabla_u^2 L(z^*(u))v=-B^\top\dot\lambda-c_u.
 $$
 
-ForwardDiff builds the residual Jacobian, the scalar contracted residual Hessian
-and the loss Hessian, evaluated at one converged root. Only residuals and loss
-are differentiated twice; the root finder is never traced. This reference uses
-quadratic storage in state plus input plus parameter dimension and dense solves;
-it is unsuitable for large parameter trees. State and warm start are fixed and
+No Hessian is formed (L19). ForwardDiff builds $J$, and $Bv$ as one directional derivative. The curvature $c$ is the gradient of
+$\partial_\epsilon\,\lambda^\top r(z+\epsilon t,u+\epsilon v)$ at $\epsilon=0$, and the last line is one gradient in the selected coordinates of $u$ only. So an input
+direction costs about $2n$ coordinates of nested duals, and a parameter direction the number of parameters, each in chunks of up to 12. Only residuals and loss
+are differentiated twice; the root finder is never traced. The dense state Jacobian and its factorisation remain, and a pass over a large parameter tree is still
+forward mode: its cost is the number of parameters over 12 residual evaluations. State and warm start are fixed and
 carry no tangent. The HVP API itself has no higher-order rule.
 
 The direction may be any real vector: an integer basis vector is converted to

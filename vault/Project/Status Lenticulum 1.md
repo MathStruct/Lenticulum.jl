@@ -10,15 +10,16 @@
 ## Next, in this order
 
 1. **Q15**: first-call latency (the only row of high priority).
-2. **L19**: `deq_hvp` without the full Hessian.
-3. **L20**, then **U6**: minibatch scaling, and data at call time.
-4. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
-5. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
+2. **L20**, then **U6**: minibatch scaling, and data at call time.
+3. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
+4. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **L19** (2026-12-24, not reviewed): `deq_hvp` and `solve_input_hvp` differentiate along the direction and in the selected coordinates only ([[solve]], `lib/ImplicitLayers.jl/ext/ImplicitLayersForwardDiffExt.jl`). At 12 states 0.08 s and 648 MiB become 0.0001 s and 0.3 MiB for an input direction, 0.0012 s and 5 MiB for a parameter direction (`bench/deq_ift.md`). Test: `test/hvp_directional.jl`, 72 random cases against the old formula. Rest: a parameter
+  direction is still forward mode, one pass per 12 parameters. For a reviewer: the derivation in [[solve]]. Checks: CHECKS19
 - **L32** (2026-12-24, not reviewed): splitting and merging quadratic branches under a table budget (`bench/branch_splitting.jl`, standard libraries only), results in [[Composition Experiments]] §16. With a margin of two standard errors the splits find the true forks with almost no false ones. For a reviewer: the exact EM and the held-out comparison. Checks: the script in full and at smoke size, check_notes, the vault build.
   Not run: package suites (no library code).
 - **Follow-up of the reviews of I47 and L31** (2026-12-24; LP-122, 21–24 and 26–30): the certificate scales its input, so that its bound cannot underflow, and takes a common offset out of the energies, both with a check in the script; costs with $H$ formed inside the timer; product counts with residuals; the optimiser keeps its budget; wording in [[Composition Experiments]] §14–§15.
