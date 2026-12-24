@@ -15,8 +15,8 @@ shared state through affine ports `x ↦ A i x + b i`, and their energies add.
 * `hasGradientAt_wired`, `hasFDerivAt_wiredGradient`, `wired_bounds`: gradient, Hessian and curvature bounds of the composite are assembled
   from those of the factors.
 * `metricStep_contracts`: if the Hessian lies between `m L` and `L`, the step `x - L⁻¹ ∇E(x)` moves two points to at most `1 - m`
-  times their distance in the norm of `L`, a contraction if `m > 0`. The least eigenvalue of `L^{-1/2} M L^{-1/2}` in the note is the largest such `m`,
-  and the note's factor is 1 minus it.
+  times their distance in the norm of `L`, a contraction if `m > 0`. The least eigenvalue of `L^{-1/2} M L^{-1/2}` in the note is the largest `m`
+  with `m L ≤ M`, so the largest that the bound `M` certifies; the Hessian itself may allow a larger one. The note's factor is 1 minus it.
 * `exists_minimiser`: so for `m > 0` there is exactly one stationary point, it is the global minimum, and the steps converge to it.
 * `chain_eq_zero_iff`, `chain_translate`: three variables with an anchor have one minimiser, and without it a direction is free.
 -/

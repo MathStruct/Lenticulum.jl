@@ -70,6 +70,9 @@
 | 53 | **V41:** `exists_affine` is for the whole space | right; `map_mean_of_pairs` is the statement on a convex set | [[RQ-015 Scalarisation Under Composition]], the table |
 | 54 | **V23:** the header names a theorem that does not exist | right: it is the second part of `averagedGame_loss` | the Lean header |
 | 55 | **V34:** `back_ae_unique` needs `MeasurableEq c.Latent` | right | the Lean header, [[Scalar and Multivariate Energy]] §4 |
+| 56 | (recheck of 40, at `19740102b`) In the example $\Phi(z) = \Phi(0) = \infty$, so their difference is undefined; the theorem itself was not qualified | right: the integral of the difference is $z^2/2$ | [[Implicit Diffusion Learners]] §3: $\Phi_0$ is defined by that integral, the theorem names the condition |
+| 57 | (recheck of 49) The eigenvalue is the largest $m$ that the bound $M$ certifies, not the largest for the Hessian | right: $L = 1$, $M = \tfrac12$, $\nabla^2E = 1$ allows $m = 1$ | the header of `CurvatureWiring.lean`; the note was right |
+| 58 | (recheck of 45) "Equal inertia" claims equal positive counts too | right: $A = I_2$, $U = 0$ and one switch coordinate give 2 and 1 | the table, two docstrings of `SwitchInertia.lean` |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

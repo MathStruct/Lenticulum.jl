@@ -74,7 +74,8 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 
 > [!theorem] the stop-gradient field is conservative
 > If $\varepsilon_\theta = \varepsilon^\ast$ is the
-> optimal noise predictor, then
+> optimal noise predictor, and the expectation $\Phi$ is finite and may be differentiated under the integral sign (always so for finitely many
+> nodes; see below), then
 > $$
 > g(z) \;=\; \nabla_z\,\Phi(z), \qquad \Phi(z) \;=\; -\,\mathbb E_{t,\varepsilon}\Bigl[\lambda_t\tfrac{\sigma_t}{\alpha_t}\,\log p_t(\alpha_t z + \sigma_t\varepsilon)\Bigr],
 > $$
@@ -95,12 +96,13 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 At fixed nodes the theorem is proved in Lean, Tweedie's formula included, for any data law and a
 continuous optimal predictor. The integral over $(t, \varepsilon)$ needs a condition, since the gradient has to pass under it: an integrable bound on the terms
 on every ball. For data in a ball it holds if the weights $\lambda_t$ and $\lambda_t\alpha_t/\sigma_t$ are integrable over the levels, and then the theorem is proved in Lean too
-(`hasGradientAt_meanPotential_posteriorNoise`): [[Formal Verification in Lean]]. Under this condition the integral that defines $\Phi$ above can be infinite, so the potential
-there is relative to its value at $z = 0$:
+(`hasGradientAt_meanPotential_posteriorNoise`): [[Formal Verification in Lean]]. Under this condition the integral that defines $\Phi$ above can be infinite. The potential
+in Lean is therefore the integral of the difference to $z = 0$, which is finite and has the gradient $g$:
 $$
-\Phi(z) - \Phi(0) \;=\; -\,\mathbb E_{t,\varepsilon}\Bigl[\lambda_t\tfrac{\sigma_t}{\alpha_t}\bigl(\log p_t(\alpha_t z + \sigma_t\varepsilon) - \log p_t(\sigma_t\varepsilon)\bigr)\Bigr].
+\Phi_0(z) \;=\; -\,\mathbb E_{t,\varepsilon}\Bigl[\lambda_t\tfrac{\sigma_t}{\alpha_t}\bigl(\log p_t(\alpha_t z + \sigma_t\varepsilon) - \log p_t(\sigma_t\varepsilon)\bigr)\Bigr].
 $$
-Example: all data at 0, $t$ uniform on $(0, 1]$, $\alpha_t = \sqrt t$, $\sigma_t = 1$, $\lambda_t = 1/\sqrt t$. Both weights are integrable, but $\lambda_t\sigma_t/\alpha_t = 1/t$ is not.
+Example: all data at 0, $t$ uniform on $(0, 1]$, $\alpha_t = \sqrt t$, $\sigma_t = 1$, $\lambda_t = 1/\sqrt t$. Both weights are integrable, but $\lambda_t\sigma_t/\alpha_t = 1/t$ is not:
+$\Phi = \infty$ everywhere, while $\Phi_0(z) = \lVert z\rVert^2/2$. Where $\Phi$ is finite, $\Phi_0 = \Phi - \Phi(0)$. Below, $\Phi$ is taken to be finite, as it is for the nodes of the code; otherwise read $\Phi_0$.
 
 Consequences:
 

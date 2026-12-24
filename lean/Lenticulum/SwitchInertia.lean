@@ -200,7 +200,7 @@ theorem complete_square (hA : (A : E →ₗ[ℝ] E).IsSymmetric) (hW : ∀ y, A 
   rw [real_inner_comm x (U y), real_inner_comm (W y) (U y)]
   ring
 
-/-- **Equal inertia, the negative part.** -/
+/-- **Equal numbers of negative directions.** -/
 theorem negCount_downdate (hA : (A : E →ₗ[ℝ] E).IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪A x, x⟫_ℝ)
     (hW : ∀ y, A (W y) = U y) : negCount (downdate A U) = negCount (switch U W) := by
   refine le_antisymm (negCount_le_of_map (-(adjoint U : E →ₗ[ℝ] G)) fun x hx => ?_)
@@ -216,7 +216,7 @@ theorem negCount_downdate (hA : (A : E →ₗ[ℝ] E).IsSymmetric) (hpos : ∀ x
     change ⟪downdate A U (-(W y)), -(W y)⟫_ℝ < 0
     linarith
 
-/-- **Equal inertia, the null part.** -/
+/-- **Equal nullity.** -/
 theorem finrank_ker_downdate (hinj : ∀ x, A x = 0 → x = 0) (hW : ∀ y, A (W y) = U y) :
     finrank ℝ (LinearMap.ker (downdate A U : E →ₗ[ℝ] E)) = finrank ℝ (LinearMap.ker (switch U W : G →ₗ[ℝ] G)) := by
   have key : ∀ x, downdate A U x = 0 → W (adjoint U x) = x := fun x hx => by
