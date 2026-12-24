@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. V57, then V58 of [[Backlog V Formal Verification]]: pruned mixtures, and the quartic coefficient of the soft switch.
+1. V58 of [[Backlog V Formal Verification]]: the quartic coefficient of the soft switch.
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V57** (2026-12-24, branch `claude/lean-v57`, on top of `claude/lean-v56`, not reviewed): pruning a mixture moves its mean by the dropped weight times the distance between the means of the two parts, so by
+  any amount ([[Mixture Belief]]), in Lean (`lean/Lenticulum/MixtureReduction.lean`: `integral_prune_sub`, `exists_prune_mean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
+  Julia suite (no Julia code changed); the API docs were not built.
 - **V56** (2026-12-24, branch `claude/lean-v56`, on top of `claude/integrate-v53`, not reviewed): the converged beliefs of a graph with mean-field nodes depend smoothly on the parameters
   ([[L-SPEC-005 The Hybrid Free Energy]] §3), in Lean (`lean/Lenticulum/HybridImplicit.lean`), for finite discrete variables. For a reviewer, definitions and statements only: `hybridSlope`, `scopeFieldDeriv`,
   `hybridHessian`, `HybridNondegenerate`, `hybridGradient`, `hasDerivAt_hybridSlope`, `exists_hybrid_family`, `hasFDerivAt_hybridFreeEnergy`, `contDiffAt_of_continuousAt`. Checks: `lake build`, the
