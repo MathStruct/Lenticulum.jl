@@ -1,7 +1,7 @@
 #example #design
 
-> A small case for each of the first nine [[Research Questions]], plus checks for diffusion
-> and language relations. Each specifies a query and a result that can falsify an
+> A small case for each of the first nine [[Research Questions]], plus checks for diffusion,
+> language relations and the chip-firing rows (T12–T13). Each specifies a query and a result that can falsify an
 > implementation or an assumption. Passing a case never establishes the general theorem.
 
 > Sources: original to this vault (derived controls and proposed tests). The numerical triangle and the shift construction are in RQ-004 and RQ-002. The executable F18 checks are in `tools/frozen_bridge.py`. Related tests are in `lib/Lenticulum.jl/test/rq008.jl`.
@@ -120,6 +120,10 @@ examples isolate individual failure modes before fitting a neural model.
 | T9 | Choose `aaa` or `bbb` fairly and mask only the middle. | Exact ends agree surely. The product of observed bigrams gives agreement $1/2$. |
 | T10 | Give two agents the same 90/10 prior and no information. | Fusion stays at 90/10. Multiplication without prior correction gives $81/82$ for the first state. |
 | T11 | Iterate $y\mapsto 1-y$ from zero. | The unique fixed point is $1/2$ but iteration cycles. Half damping reaches it immediately. |
+| T12 | Fire a cycle graph with a sink to stabilization, then query the backward polarity: all initial configurations that stabilize to the observed stable one. | Forward: every legal firing order returns the same stable configuration (the abelian property). Backward: the preimage is a coset of the Laplacian lattice, and the recurrent configurations number $n$ (the critical group $\mathbb{Z}_n$, spanning trees by the matrix-tree theorem), so a single-answer solve in that direction is unfounded. |
+| T13 | One graph, two toppling thresholds, the active one chosen by the current configuration (endogenous switching); fire in two different legal orders. | The orders end in different stable configurations: confluence is gone, a point solve returns one of the answers unfounded, and a least-action odometer does not exist. |
+
+T12 and T13 (2026-12-24) are specified for the chip-firing rows F36–F37 of [[Backlog F Families]] and [[RQ-029 Confluence Under Switching]]. They are analytic cases; the manual suite has no query for them yet. T12 falsifies a single-valued reading of the sandpile relation in the backward polarity; T13 falsifies a functional reading of an endogenously switched sandpile.
 
 ## 3. Editable language models and F18
 
