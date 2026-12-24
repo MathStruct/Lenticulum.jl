@@ -26,6 +26,6 @@ Updating uncertain blocks first might reduce network calls but requires a distri
 
 ## Leads
 
-F25–F26 use directional kernels and a fair bit. Compare deterministic paths, random schedules independent of the sample and feedback schedules at equal cost.
+F25 is done ([[Relation and Clock Experiments]] §7): closed forms for the gaps of mean and covariance, a stationary start that hides them, and rounds of small steps that remove them. F26 uses a fair bit. Compare deterministic paths, random schedules independent of the sample and feedback schedules at equal cost.
 
 [[Backlog F Families]] records the experiment design.
