@@ -2,13 +2,27 @@
 
 > **This note is Lenticulum's own contribution, not the paper's.** AutoBayes has one
 > $[0,\infty]$-valued energy. We keep two, and adapt the chain rule accordingly.
-> Requested design constraint; here is the construction and its proof obligations.
+> Here is the construction, what is proved about it, and under which conditions.
 
 > Sources: original to this vault (design and analysis; no single paper). §6 and §8 compare with Karwowski, Nielsen & Staton, *Compositional Information Geometry of Probabilistic Programs*, arXiv:2610.17886, 2026 (Definition 19, Theorem 2, Proposition 8, Example 1), and Perrone, *Markov Categories and Entropy*, IEEE Trans. Inf. Theory 70(3), 2024 (Corollary 4.7). Decision: [[L-ADR-0003 Pointwise energy and free energy are separate levels]].
 >
 > Bibliography: [[Bibliography#^karwowski2026compositional|Karwowski et al. 2026]] · [[Bibliography#^perrone2024entropy|Perrone 2024]]
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens) · [Fisher Information Metric](https://mathstruct.org/CategoryTheory-ML-Wiki/Fisher-Information-Metric) · [Natural Gradient](https://mathstruct.org/CategoryTheory-ML-Wiki/Natural-Gradient) · [Information Geometry of Probabilistic Programs](https://mathstruct.org/CategoryTheory-ML-Wiki/Information-Geometry-of-Probabilistic-Programs) · [Entropy in a Markov Category](https://mathstruct.org/CategoryTheory-ML-Wiki/Entropy-in-a-Markov-Category)
+
+**The results at a glance.** $\mathbf F$ is the vector loss, $\sigma$ the scalarisation, and $(y,b)$ a draw of the downstream inversion.
+
+| claim | holds when | evidence |
+|---|---|---|
+| the vector losses obey the chain rule (§4) | the integrals exist | proof; Lean `Game.loss_comp`; random check |
+| scalarising commutes with composing (§5) | the losses integrable, and $\sigma_c$ linear and continuous, or $\mathbf F^c$ almost surely constant in $(y,b)$ | proof; Lean for the linear case; random check |
+| scalarising first gives at least as much (§5) | the losses integrable, $\sigma_c$ convex and continuous (at most as much if concave) | proof; Lean for the convex case; random check |
+| the gap is $\tfrac12\operatorname{tr}(M\operatorname{Cov}\mathbf F^c)$ (§5) | $\sigma_c=\tfrac12\lVert\cdot\rVert_M^2$, finite second moment | Lean for $M=I$; random check |
+| the gradients differ by the gradient of the gap (§6) | the sampling law fixed, derivative and mean exchangeable | derivation; random check |
+| $\mathbb E[J^\top J]$ is the Fisher metric (§6) | components are regular conditional log-densities, mean under the model | derivation; random check |
+| scalarisation is a (lax) morphism of games | not proved | [[RQ-015 Scalarisation Under Composition]] |
+
+The random checks are in `bench/adversarial/formulas.jl`.
 
 ## 1. What the paper does, and what it costs
 
@@ -44,17 +58,19 @@ on a vector residual. Both need the vector.
 >
 > The **direct sum** is $(E_1 \oplus E_2,\; K_1 \oplus K_2)$, with unit $(0, \{0\})$.
 
-$([0,\infty] \subseteq \mathbb{R})$ is the terminal-ish example. $\mathbb{R}^k$ with
-$K = \mathbb{R}^k$ (no order) or $K = \mathbb{R}^k_{\ge 0}$ (componentwise) are the ones we
-use. The cone exists so that "energy is non-negative" still means something and so that
-monotonicity of scalarisations is expressible. A residual does not fit it: it is signed, and
-$K = \mathbb{R}^k$ violates $K \cap -K = \{0\}$. §8 says what changes for such an energy.
+The paper's case is $(\mathbb{R}, [0,\infty))$, and $(\mathbb{R}^k, \mathbb{R}^k_{\ge 0})$ is the
+componentwise one. AutoBayes also allows the value $+\infty$. That is not a point of $E$, so here
+energies are finite where the averages below are taken. The cone exists so that "energy is
+non-negative" still means something and so that monotonicity of scalarisations is expressible. A
+residual in $\mathbb{R}^k$ does not fit the definition: it is signed, and taking $K = \mathbb{R}^k$
+(no order) violates $K \cap -K = \{0\}$. §8 says what changes for such an energy.
 
 > [!definition] scalarisation
 > A *scalarisation* of $(E,K)$ is a map
 > $\sigma : E \to \mathbb{R}$ with $\sigma(0) = 0$, $\sigma(K) \subseteq [0,\infty]$, and
-> $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone), and
-> **convex** otherwise.
+> $\sigma$ monotone for $\le_K$. It is **linear** if $\sigma \in K^*$ (the dual cone).
+> Convexity is a separate hypothesis in §5. A linear scalarisation is convex, but a nonlinear
+> one need not be: $\sqrt{x}$ is monotone and concave on the nonnegative half-line.
 
 Two scalarisations do all the work:
 
@@ -62,6 +78,10 @@ Two scalarisations do all the work:
 |---|---|---|
 | $\sigma_\lambda(e) = \langle \lambda, e\rangle$, $\lambda \in K^*$ | any | precision / temperature weighting; $\beta$-VAE; the $\rho$'s of [[ImplicitREDDiff]] |
 | $\sigma_{\|\cdot\|}(e) = \tfrac12\|e\|_M^2$ | $\mathbb{R}^k$ | least squares on a residual; $M$ a precision matrix |
+
+The second is a scalarisation in the wider sense of §8, for signed residuals. It is convex and
+vanishes at zero, but it is not monotone on $\mathbb{R}^k$ for the componentwise order: $-1 \le 0$
+while $\tfrac12 > 0$. On $\mathbb{R}^k_{\ge 0}$ it is monotone when $M$ has no negative entries.
 
 ## 3. The multivariate statistical game
 
@@ -82,6 +102,12 @@ Note the entropy is promoted to $E_c$ as well. It must be: otherwise $\mathbb{E}
 is a type error. In practice $\mathbf{H}^c$ is usually $H^c \cdot u$ for a fixed
 $u \in K_c$ — the entropy is scalar but has to be told *which coordinate it regularises*.
 That is not busywork: it is what lets you regularise one block of a factor and not another.
+
+**The sign of the entropy.** Asking for $\mathbf{H}^c \in K_c$ is right for discrete latents, where the
+entropy is nonnegative. A differential entropy can be negative, for example that of a narrow Gaussian,
+and so can a negative log-density used as an energy. Then the values lie in $E_c$ only. Nothing in §4
+and §5 uses the cone. The hypotheses there are integrability and, for the proposition, that $\sigma_c$ is
+linear, convex or concave where the values lie, and continuous. What is lost is the reading "energies are nonnegative".
 
 Recovering the paper: take $E_c = \mathbb{R}$, $K_c = [0,\infty)$, $\sigma_c = \mathrm{id}$.
 
@@ -104,14 +130,16 @@ evaluated at the pushforward prior — it just lands in a summand instead of bei
 
 ^thm-multivariate-chain-rule
 
-The energies and entropies are assumed integrable (proved in Lean: [[Formal Verification in Lean]]).
+Three integrals are assumed to exist: that of $\mathbf{l}^c$ under the composite inversion, and those
+of $\mathbf{l}^d$ and $\mathbf{H}^c$ under $d'_{c_*\pi}(z)$. The downstream entropy is a single value (proved in Lean, `Game.loss_comp`: [[Formal Verification in Lean]]).
 
 > [!proof]
-> Expand, using linearity of $\mathbb{E}$ and that the tuple's components are
-> independent:
+> Condition the upstream draw $(x,a)$ on the downstream draw $(y,b)$. They are in general
+> dependent: $(x,a) \sim c'_\pi(y)$ depends on $y$, and on $b$ only through $y$. Componentwise linearity and the
+> tower property give
 > $$
 > \mathbf{F}^{dc} = \mathop{\mathbb{E}}_{(x,a,y,b)}\bigl[\mathbf{l}^{dc}\bigr] - \mathbf{H}^{dc}
-> = \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
+> = \Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathop{\mathbb{E}}_{(x,a)\mid(y,b)}[\mathbf{l}^c] - \mathbf{H}^c\bigr],\;\; \mathop{\mathbb{E}}[\mathbf{l}^d] - \mathbf{H}^d\Bigr)
 > $$
 > which is the claim. $\square$
 
@@ -156,27 +184,48 @@ exact if $\omega$ is a product, and in general not otherwise: for two equal fair
 observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. This is why `TensorFactor` accepts
 explicit independent products only.
 
-## 5. How the two are related: scalarisation is lax
+## 5. When scalarisation commutes with composition
 
-> [!proposition]
-> Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above.
+> [!proposition] scalarisation and composition
+> Let $\sigma_{dc} = \sigma_c \oplus \sigma_d$ as above, and let $F^{dc}$ be the scalar loss
+> that the recursion of Theorem 23 gives for the scalar losses $F^c$ and $F^d$. Assume that
+> $\mathbf{F}^c$ and $\sigma_c(\mathbf{F}^c)$ are integrable under $d'_{c_*\pi}(z)$, and that $\sigma_c$ is
+> continuous (automatic for a linear or a finite convex map on $\mathbb{R}^k$).
 >
 > 1. If $\sigma_c$ is **linear**, then $\sigma_{dc} \circ \mathbf{F}^{dc} = F^{dc}$: the
->    scalar chain rule of Theorem 23 holds exactly, and scalarisation is a **strict
->    morphism of games**.
+>    scalar chain rule of Theorem 23 holds exactly for this composite. For the further
+>    coherence question see [[RQ-015 Scalarisation Under Composition]].
 > 2. If $\sigma_c$ is **convex**, then $\sigma_{dc} \circ \mathbf{F}^{dc} \le F^{dc}$, with
 >    $$
 >    F^{dc}(\pi,z) \;-\; \sigma_{dc}\bigl(\mathbf{F}^{dc}(\pi,z)\bigr) \;=\;
 >    \underbrace{\mathop{\mathbb{E}}_{(y,b)}\bigl[\sigma_c(\mathbf{F}^c)\bigr] - \sigma_c\Bigl(\mathop{\mathbb{E}}_{(y,b)}\bigl[\mathbf{F}^c\bigr]\Bigr)}_{\text{Jensen gap}} \;\ge\; 0
 >    $$
+> 3. If $\sigma_c$ is **concave** on a convex set containing the values of $\mathbf{F}^c$ and their mean,
+>    the inequality of 2 is reversed.
 
 ^prop-scalarisation
 
 > [!proof]
 > $\sigma_{dc}(\mathbf{F}^{dc}) = \sigma_c\bigl(\mathbb{E}[\mathbf{F}^c]\bigr) + \sigma_d(\mathbf{F}^d)$
-> by definition of $\sigma_{dc}$ and the theorem above, while Theorem 23 gives
+> by definition of $\sigma_{dc}$ and [[#^thm-multivariate-chain-rule]], while the scalar recursion gives
 > $F^{dc} = \mathbb{E}[\sigma_c(\mathbf{F}^c)] + \sigma_d(\mathbf{F}^d)$. Subtract; the
-> $\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality. $\square$
+> $\sigma_d$ terms cancel; linearity gives equality and Jensen gives the inequality,
+> applied to $-\sigma_c$ in the concave case. $\square$
+
+Parts 1 and 2 are proved in Lean, under the assumptions of the chain rule and these, for $\sigma_c$
+continuous and, in part 2, convex on all of $E_c$ (`scalarLoss_comp_of_linear`, `scalarLoss_comp_le_of_convex`: [[Formal Verification in Lean]]).
+A scalarisation that is neither convex nor concave can give either sign.
+
+Linearity is sufficient for equality, not necessary. Equality also holds when $\mathbf{F}^c$ is
+almost surely constant under the downstream inversion, for example when that inversion is a point
+mass. For a strictly convex $\sigma_c$ this is the only case. Equality for *every* downstream
+law forces $\sigma_c$ to be affine, hence linear since $\sigma_c(0)=0$ ([[RQ-015 Scalarisation Under Composition]]).
+
+**What this does not say.** Part 1 is an equality of losses for one composite. An earlier version
+called scalarisation a *strict morphism of games*, and *lax* in the convex case. That needs more:
+comparison maps with their direction, and unit and regrouping laws for them, which are not proved
+([[RQ-015 Scalarisation Under Composition]]). The laws of §4 are about composites of games; they say nothing about
+these maps. Below, "laxness" means the size of the gap.
 
 **The only place the two chain rules can disagree is $\sigma(\mathbb{E}[\cdot])$ versus
 $\mathbb{E}[\sigma(\cdot)]$** — i.e. the expectation over the *downstream* inversion. Nowhere
@@ -189,13 +238,17 @@ variance:
 
 $$F^{dc} \;=\; \sigma_{dc}\bigl(\mathbf{F}^{dc}\bigr) \;+\; \tfrac12 \operatorname{tr}\operatorname{Cov}_{(y,b)\sim d'_{c_*\pi}(z)}\bigl(\mathbf{F}^c(\pi,y)\bigr)$$
 
-So the multivariate composite is the **squared mean residual** and the scalar composite is
-the **mean squared residual**; the difference is the posterior variance of the upstream
-factor's loss. This is a genuine bias/variance decomposition of the composite objective,
+This needs a finite second moment of $\mathbf{F}^c$ (`jensenGap_sq_norm` in Lean). For $\sigma_c = \tfrac12\|\cdot\|_M^2$ with $M \succeq 0$ it is
+$\tfrac12\operatorname{tr}\bigl(M\operatorname{Cov}(\mathbf{F}^c)\bigr)$. A singular $M$ ignores the
+variance in its kernel.
+
+So, up to the factor $\tfrac12$, the multivariate composite has the **squared mean** of the upstream
+loss and the scalar composite its **mean square**; the difference is its variance under the downstream
+inversion. This is a genuine bias/variance decomposition of the composite objective,
 and the variance term is a first-class diagnostic: *how much does the downstream posterior
 disagree with itself about what the upstream factor should be doing?*
 
-> [!note] This mirrors Remark 26 exactly
+> [!note] Compare Remark 26
 > AutoBayes measures the laxness of the *tensor* by mutual information. We measure the
 > laxness of *scalarisation* by a variance. Both are "the amount of structure destroyed by
 > a projection, quantified". Report them; do not hide them.
@@ -213,38 +266,70 @@ $$\nabla_\theta F^c \;=\; \bigl(J^c_\theta\bigr)^{\!*}\, \mathrm{d}\sigma_c\bigl
 
 For $\sigma = \tfrac12\|\cdot\|^2$ this is the familiar $J^\top r$.
 
-**Composite.** By the multivariate chain rule, and keeping only the terms
-[Definition 29](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#parameterized-statistical-games-and-their-gradients) keeps:
+**Composite.** By the multivariate chain rule the full derivative is
 
 $$
 D_{(\theta,\varphi)}\mathbf{F}^{dc} \;=\;
 \begin{pmatrix}
-\mathbb{E}_{(y,b)}\bigl[J^c_\theta\bigr] & \ast_1 \\[4pt]
+\mathbb{E}_{(y,b)}\bigl[J^c_\theta\bigr] + \ast_0 & \ast_1 \\[4pt]
 \ast_2 & J^d_\varphi
 \end{pmatrix}
 \;:\; \Theta \times \Phi \longrightarrow E_c \oplus E_d
 $$
 
+- $\ast_0$: $\theta$ also moves the sampling distribution, because the downstream inversion
+  $d'_{c(\theta)_*\pi}(z)$ is taken at the pushforward prior. It is the derivative of
+  $\mathbb{E}_{(y,b)\sim d'_{c(\theta)_*\pi}(z)}[\mathbf{F}^c]$ with $\mathbf{F}^c$ held fixed;
 - $\ast_1 = D_\varphi \mathbb{E}_{(y,b)\sim d'(\cdot\,;\varphi)}[\mathbf{F}^c]$ — $\varphi$ moves the sampling distribution;
 - $\ast_2 = D_\theta \mathbf{F}^d(c(\theta)_*\pi, z; \varphi)$ — $\theta$ moves the pushforward prior.
 
-Definition 29 is the **block-diagonal** part. The laxness of the gradient assignment is
-unchanged by going multivariate; it is orthogonal to the scalarisation question. Good — the
-two approximations do not interact.
+[Definition 29](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#parameterized-statistical-games-and-their-gradients)
+keeps $\mathbb{E}[J^c_\theta]$ and $J^d_\varphi$ and drops the three starred terms. Which terms it drops does
+not change by going multivariate. (Earlier versions of this note left out $\ast_0$.)
+
+What the terms are worth does depend on when one scalarises. With the sampling distribution fixed,
+the kept block for $\theta$ is, before and after,
+
+$$
+\mathbb{E}_{(y,b)}\bigl[(J^c_\theta)^{*}\,\mathrm{d}\sigma_c(\mathbf{F}^c)\bigr]
+\qquad\text{and}\qquad
+\mathbb{E}_{(y,b)}\bigl[J^c_\theta\bigr]^{*}\,\mathrm{d}\sigma_c\bigl(\mathbb{E}_{(y,b)}[\mathbf{F}^c]\bigr).
+$$
+
+They are equal for a linear $\sigma_c$. Otherwise they differ by the $\theta$-gradient of the Jensen gap,
+for $\sigma_c=\tfrac12\|\cdot\|^2$ by $\sum_i\operatorname{Cov}(\nabla_\theta\mathbf{F}^c_i,\mathbf{F}^c_i)$.
+The dropped terms $\ast_0$ and $\ast_1$ differ in the same way, by the derivative of the gap through the
+sampling distribution. So the two approximations are independent for linear scalarisations and can
+interact for the others. They do not where $\mathbf{F}^c$ is the same for every $(y,b)$, also for nearby
+parameters, since the gap is then zero under every law. (An earlier version said that they never interact.)
 
 ### Why the Jacobian is the point
 
 Once you have $J^c_\theta$ rather than only $\nabla_\theta F^c$, you get for free:
 
-1. **Gauss–Newton / Levenberg–Marquardt.** $\nabla^2_\theta F \approx J^\top J$, positive
-   semidefinite by construction, no Hessian needed. $J^\top r$ alone cannot produce it —
-   **scalarising early destroys the metric, irrecoverably.**
-2. **The Fisher metric of Definition 27.** When $\mathbf{l}^c$ is the vector of per-component
-   log-density contributions, its Jacobian is the score and
-   $\mathcal{I}(\theta) = \mathbb{E}[s s^\top] = \mathbb{E}[J^\top J]$. The natural gradient
-   of the **Bayesian learning rule** is therefore available compositionally, from data the
-   multivariate energy already carries. This is the strongest single argument for the design.
-   "Compositionally" needs a caveat, which Karwowski, Nielsen & Staton make precise for
+1. **Gauss–Newton / Levenberg–Marquardt.** For $\sigma=\tfrac12\|\cdot\|_M^2$,
+   $\nabla^2_\theta F \approx J^\top M J$, positive semidefinite for $M\succeq0$, no second derivatives
+   of $\mathbf{F}$ needed. For another smooth convex $\sigma$ the metric is $J^\top(\nabla^2\sigma)J$. In both
+   cases the omitted term of the Hessian is $\sum_i \partial_i\sigma\,\nabla^2_\theta\mathbf{F}_i$, which vanishes at a perfect
+   fit $\mathbf{F}=0$ if $\mathrm{d}\sigma(0)=0$, as for a squared norm. $J^\top r$ alone cannot produce it —
+   **scalarising early loses the metric** (the Hessian of the scalar
+   loss equals it only where the omitted term below vanishes).
+2. **The Fisher metric of Definition 27.** Let the components of $\mathbf{l}^c$ be the *conditional*
+   negative log-densities $-\log p_\theta(a_i \mid a_{<i})$, and $J$ the Jacobian of $\mathbf{l}^c$ at one
+   draw. Its rows are $-s_i^\top$ and the score of the joint density is $s=\sum_i s_i$. Under the model at
+   $\theta$ each $s_i$ has mean zero given $a_{<i}$, so the cross terms vanish and
+   $$\mathcal{I}(\theta) = \mathbb{E}[s s^\top] = \sum_i\mathbb{E}[s_i s_i^\top] = \mathbb{E}[J^\top J].$$
+   Three conditions matter. The scores are square-integrable and each conditional normalisation can
+   be differentiated under the integral; for draws from $\mathrm{Uniform}(0,\theta)$ it cannot, and the
+   scores do not have mean zero. For another split of the log-density the last equality fails: two
+   equal halves give half the metric. And the mean is over the model of the pointwise $J^\top J$. Neither
+   the Jacobian $J^c_\theta$ of the averaged loss nor a mean under the posterior gives it in general. For
+   $a\sim\mathcal{N}(\mu(\theta),Q)$ with fixed $Q\succ0$ the metric is $(D\mu)^\top Q^{-1}D\mu$, with the
+   Jacobian of the mean, that is of the residual $a-\mu(\theta)$ up to sign.
+   With these conditions, and where the metric is invertible or its null directions are treated
+   explicitly, the natural gradient of the **Bayesian learning rule** can be assembled from
+   per-factor Jacobians, which a summed energy no longer has. This is the strongest single argument
+   for the design. "Compositionally" needs a caveat, which Karwowski, Nielsen & Staton make precise for
    probabilistic programs. There the metric of a composite is
    $g^{G \circ F} = g^F + F^\sharp g^G$ (their Proposition 8): the local Fisher metric plus the
    downstream metric pulled back, the same shape as the chain rule of §4. The assignment is a
@@ -252,15 +337,23 @@ Once you have $J^c_\theta$ rather than only $\nabla_\theta F^c$, you get for fre
    the distribution it defines (Example 1: randomness that is drawn and discarded still adds
    Fisher information). See the CT-ML wiki's
    [Information Geometry of Probabilistic Programs](https://mathstruct.org/CategoryTheory-ML-Wiki/Information-Geometry-of-Probabilistic-Programs).
-   None of this is implemented here yet ([[LP-002 The Jacobian side is not implemented]]).
+   In the code, `energy_jacobian` gives the pointwise Jacobian and `gauss_newton_metric` gives
+   $J^\top MJ$ for one factor whose pointwise scalarisation is a `SquaredNorm`, or becomes one with its
+   metric frozen at the point ([[energy]]). The composition of Fisher metrics is not implemented
+   ([[LP-002 The Jacobian side is not implemented]]).
 3. **The implicit function theorem.** For a residual factor $r_\theta(x) = 0$ split by
    [[Channels and Polarity|polarity]] into $x = (x_{obs}, x_{unobs})$,
    $$\frac{\partial x_{unobs}}{\partial x_{obs}} = -\Bigl(\frac{\partial r}{\partial x_{unobs}}\Bigr)^{-1}\frac{\partial r}{\partial x_{obs}}$$
-   which needs the square Jacobian block of the *vector* residual. A scalar energy cannot
-   even express the shape requirement $\dim E_c = \dim x_{unobs}$.
+   which needs $r$ continuously differentiable near a root and an invertible square Jacobian block of
+   the *vector* residual there. A scalar energy cannot
+   even express the shape requirement $\dim E_c = \dim x_{unobs}$. It has an implicit function theorem
+   of its own, for the stationarity condition $\nabla_{x_{unobs}}\Phi=0$, but that one needs
+   $\Phi$ twice continuously differentiable and an invertible Hessian block.
 4. **Post-hoc reweighting.** $\sigma_\lambda$ can be changed without recomposing the graph:
-   $\beta$-annealing, precision scheduling, curriculum weights, Pareto fronts. With the
-   scalar energy each $\lambda$ is a different graph.
+   $\beta$-annealing, precision scheduling, curriculum weights, Pareto fronts. A
+   scalar energy can take $\lambda$ as an argument, but its value for one $\lambda$ does not give that for
+   another, while a stored $\mathbf{F}$ does. The stored $\mathbf{F}$ is that of the beliefs it was
+   computed with: if inference depends on $\lambda$, the beliefs have to be computed again.
 
 ## 7. Interface consequences
 
@@ -272,7 +365,7 @@ pointwise_scalarisation(f[, p]) # -> its σ; default scalarisation(f)
 energy(f, x, a, y, ps, st)      # -> the pointwise vector 𝐥
 entropy(f, π, y, ps, st)        # -> the vector 𝐇, in E_f
 scalarise(σ, e)                 # -> Real
-islinear(σ)                     # -> Bool: strict vs lax composition (Prop. §5)
+islinear(σ)                     # -> Bool: sufficient test for equality (§5)
 scalar_energy(f, x, a, y, ps, st; polarity, σ)   # σ(𝐥), σ defaulting to the factor's
 scalar_free_energy(f, π, y, ps, st; polarity, σ) # σ(𝐅)
 ```
@@ -280,10 +373,10 @@ scalar_free_energy(f, π, y, ps, st; polarity, σ) # σ(𝐅)
 `p` is an optional polarity; without one, or for a factor that does not distinguish them, the
 answer is the polarity-free one. The two levels and the polarity argument are §8.
 
-`islinear` is not decoration: it is the trait that tells the composition machinery whether
-`scalarise ∘ compose == compose ∘ scalarise` may be assumed, and therefore whether the
-scalar loss can be accumulated eagerly (cheap) or must be deferred until the vector loss is
-assembled (correct). See [[energy]] for the implementation and its difficulties.
+`islinear` says whether `scalarise ∘ compose == compose ∘ scalarise` may be assumed, and therefore
+whether the scalar loss may be accumulated eagerly (cheap) without further checks. If it is
+false, waiting until the vector loss is assembled is the safe order, though the two can still agree (§5). Today only `jensen_gap` uses it, to return zero at once; no composition switches
+on it. See [[energy]] for the implementation and its difficulties.
 
 > [!important] A scalarisation is not a loss functional
 > `σ : E_c → ℝ` takes an energy **value**. LeCun's loss functionals take the energy
@@ -313,7 +406,10 @@ $$
 \mathrm{fit} \;=\; \mathop{\mathbb{E}}_{b_c}\bigl[\rho(r)\bigr] \;=\; \rho(\bar r) + \tfrac12\operatorname{tr}\bigl(Q^{-1}\operatorname{Cov}(r)\bigr),
 $$
 
-so $F_c = \mathbb{E}_{b_c}[\rho(r)] + \tfrac12\log\det(2\pi Q) - H(b_c)$: the free energy is
+so $F_c = \mathbb{E}_{b_c}[\rho(r)] + \tfrac12\log\det(2\pi Q) - H(b_c)$. For the affine factors this is exact.
+`NonlinearFactor` evaluates it for its local linear model, with the noise enlarged by the
+linearisation's residual covariance, so away from a point its fit approximates
+$\mathbb{E}[\rho(r)]$ ([[nonlinear]]). The free energy is
 built from the *scalarised* pointwise energy, not from the vector. The vector stays available
 for what needs it (§6: Jacobians, Gauss–Newton, the implicit function theorem). Tested: at a
 point, `scalar_energy` equals the fit summand for all four of Lenticulum's residual and
@@ -325,18 +421,18 @@ factor written against the paper needs neither.
 **A cone, or a minimum at zero.** A residual has no cone. What replaces monotonicity is a
 gauge: $\sigma \ge 0$ with $\sigma(e) = 0$ exactly at $e = 0$, so minimising the energy means
 bringing it to 0, coordinate signs irrelevant. Proposition §5 needs only that $\sigma$ is linear
-or convex, not the cone, so strictness and the Jensen gap carry over; non-negativity holds for
+or convex, not the cone, so the equality and the Jensen gap carry over; non-negativity holds for
 $\sigma \circ \mathbf{l}$, not for $\mathbf{l}$.
 
 **Which scalarisation, and its parameters.** A scalarisation is chosen like the $p$ of a norm:
 the factor supplies a default (for a residual factor the metric $Q^{-1}$, derived from the noise
 model), and `scalar_energy(...; σ)` and `scalar_free_energy(...; σ)` take another. The forks:
 
-- *linear or convex* — strict or lax composition, §5;
+- *linear or convex* — equality or Jensen bound, §5;
 - *the metric* $M$ of $\tfrac12\|r\|_M^2$ — every positive definite $M$ has the same zeros, so
   the exact solutions of a consistent system do not depend on it; when the equations cannot all
-  hold, $M$ decides the compromise (weighted least squares), and only a multiple of $Q^{-1}$ makes it
-  the maximum-likelihood one;
+  hold, $M$ decides the compromise (weighted least squares). A positive multiple of $Q^{-1}$ makes it the
+  maximum-likelihood one for Gaussian noise with $Q$ fixed; another metric does so only in special cases;
 - *the weights* $\lambda$ of $\langle \lambda, e\rangle$ on a graded energy — annealing and
   curricula (§6, "Post-hoc reweighting"), changed without recomposing the graph.
 - *the risk measure*, once the energy is uncertain — every scalarisation above takes an

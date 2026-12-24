@@ -30,7 +30,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | L | [[Backlog L Learning]] | M-steps, gradient semantics, `train!`, hyperparameters, and losses for energy factors |
 | U | [[Backlog U Utility Factors and Data]] | data loading and the small exact factors written by hand today (asked for 2026-11-05) |
 | G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games, beliefs over hypotheses (asked for 2026-11-16) |
-| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only) |
+| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only), exact switch overlays and editable categorical models (F16–F17), frozen models exchanging beliefs (F18), fibre and probability guarantees (F19–F22), diffusion clocks (F23–F26), switching quadratics (F30–F31), a learner on the symmetry fixtures (F32) |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 | V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22) |
@@ -42,12 +42,37 @@ section. A row that is done is removed from its section's note and written, with
 of the current month's done note under the day's heading. If the row is in the dependency graph
 below, mark it done there or remove it.
 
+## Switching quadratics
+
+[[Backlog F Families]] F30–F31 cover approximation and language modelling. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
+
+## Latent symmetries
+
+F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). F32 measures a learner on them. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
+
+## Relations, clocks and latent states
+
+[[Backlog F Families]] F19–F22 test graph, fibre and probability guarantees (RQ-017–018). F23–F26 compare block clocks, port calibration and scheduler bias (RQ-019–020). [[Backlog L Learning]] L27 tests latent sensitivity under graph edits (RQ-021).
+
+## Learners and statistical games
+
+[[Backlog G Decisions, Control and Games]] G12–G15 test potential preservation, probability assignments to relations, scalarisation and solver choice respectively. Each can start with finite examples from RQ-013 to RQ-016 before implementing the multiplayer interface proposed in [[Objectives and Owners in Statistical Games]].
+
+## Compositional inference and optimisation
+
+[[Compositional Inference and Optimisation]] links the open questions to experiments.
+Start with I39–I42 (solver rules) and L25 (one new factor in a frozen graph).
+I43–I44 test edit and sampling guarantees, L26 tests gradient cuts and V22 covers the
+first proof obligations. The numbers are stable across the sections above.
+
 ## What depends on what
 
 The open rows that need another open row (every row not drawn here needs nothing open):
 
 ```mermaid
 graph LR
+  I41[Gain witnesses I41] --> I43[Edit repair I43]
+  L25[Frozen host L25] --> L26[Gradient budget L26]
   F2[F2 calibration<br/>benchmark] --> F3[F3 calibration<br/>remedies]
   F2 --> F4[F4 posterior samplers]
   F2 --> L15[L15 time-independent<br/>energy]
@@ -117,4 +142,13 @@ F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3
 threshold of F3 (off-relation detection), which needs an energy network. The rest is done (I5, P1,
 P17, P18, P19, I18, P11, I6, I19, I20, I21, and the round trip and ridge residual of F3:
 [[Backlog Done 2026-11]]; the later measurements against RxInfer are in [[Benchmark against RxInfer]]).
-No order is proposed for the other open rows.
+No order is proposed for the other open rows, except the following.
+
+**Order of the rows from PR 55 (2026-12-23).** Daniel: go through all of them, the session proposes the order.
+
+1. **Gaussian linear algebra:** I45 (incremental QR, done 2026-12-23), then I46 (null spaces and gauges, done 2026-12-23). Closest to the existing code, with exact oracles. The later groups need their rank checks.
+2. **Latent states and symmetries:** L27, then F32, the first measurement of the library on the symmetry fixtures.
+3. **Switching quadratics:** I47, F30, L31.
+4. **Relations and probabilities:** F21, F20, F19, F22.
+5. **Diffusion clocks:** F24, F23, F25, F26. F24 and F25 are exact, F23 ends with a trained predictor.
+6. **Learned switch graphs:** L32, F31. The largest, and they use the results of group 3.

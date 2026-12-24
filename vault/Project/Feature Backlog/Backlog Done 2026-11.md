@@ -393,3 +393,35 @@ external reviews (LP-023); frozen paths inside cluster nodes; closed-form M-step
 SQUAREM-accelerated EM (`fit_em`), batched over plates; the message loop no longer specialised on
 the parameter tree; `validate_parameters`; beam search and final refit in
 `lib/Lenticulum.jl/examples/structure_clusters.jl`.
+
+## What was not run or left open
+
+Moved from [[Status]] on 2026-12-23, as recorded when each row was finished. Later rows may have covered some of it.
+
+- I38: Not run: Lenticulum's slow tier (no AD path), device tests, docs builds, VariationalDiffusion, ImplicitLayers, AlgebraicFactors, AdversarialFactors (none uses the sampler).
+- Minibatch loop in the backlog: Not checked: the SVI reference's metadata.
+- Gibbs sweep profiled: Not checked: the O(T) expectation of I38 (from the structure), other models than this chain, d > 2.
+- GPU parallelisation reviewed: Not checked: whether a tree schedule's `infer!` stops after one or two sweeps; whether a plate of the whole model works (I36); the reference for the iterated parallel smoother (I34).
+- Q24, VariationalDiffusion part: Not run: ImplicitLayers (does not depend on VariationalDiffusion), device tests (the sampler is host code), docs builds.
+- Q3b: Not run: the package suites on 1.12.7 (each file alone only, by Codex and Mistral), Lenticulum's slow tier (no AD path touched), CI.
+- Q3a: Not run: CUDA, the docs builds, Julia 1.12; the extensions whose triggers no suite loads (CUDA, Reactant) are checked nowhere. "One CI job per package" was already the matrix of `CI.yml`.
+- Q22: Not run: the other packages on CUDA, a benchmark comparison, the docs builds.
+- Q12: Not run: Lenticulum's slow tier (no AD path touched), Mycelium's suite (benchmark file only), CI.
+- Q11d: Not run: other suites (no other package changed), CUDA (device path unchanged), the docs builds (notes only).
+- Q21: Not run: CI (not pushed), the other packages on CUDA (no library code changed), the docs builds (notes only).
+- Q19: Not run: CUDA and the JLArrays device tests (Q20 takes the new paths to devices), Julia 1.12, the docs builds after part 2 (Codex built both on part 1).
+- Q8: Not run: the full GPU run after the last fixes (only the two packages they touched), VariationalDiffusion's device tests on CUDA (inline in its `runtests.jl`), the docs builds, Julia 1.12.
+- Q7: Not run: a hardware GPU (Q8), Julia 1.12, the docs builds after the session's note edits (Codex built both on its version). Open: 57 `_entry` reads, one device synchronisation each (Q8); the paths outside the row (Q20).
+- Q4: Not run: device tests, Julia 1.12, the docs builds after the session's note edits.
+- Q13: Not run: the workflow on GitHub (needs a push; Q18 calibrates the thresholds there), a full A/A after the fix, the package suites (no library code changed), the docs builds.
+- P42: Not run: VariationalDiffusion and ImplicitLayers after the fix (Codex ran them before; neither uses `KrylovJL`), a GPU, the API docs build.
+- P41: Not run: the dependent packages' suites (additive change), a GPU, the docs builds after the session's note edits (Codex ran both on its version).
+- P39: Not run: MyceliumLearning and Lenticulum (additive change to ImplicitSolvers), GPU (no CUDA device on Codex's run), the MNIST examples, the docs builds after the session's note edits (Codex ran both on its version).
+- P38: Not run: GPU device tests, the smoke runner, the docs builds after the session's note edits (Codex ran both on its version).
+- P37: Not run: the docs builds after the session's note edits (Codex ran both on its version), device tests with a GPU, the smoke runner (the benchmark's smoke run passed), the Docs workflow (not pushed).
+- I30: Not run: the docs builds, device tests (`_pin_coordinates_wide`'s device form is untested), the smoke runner.
+- LP-076 finding 2, and I30's design: Not run: the docs builds, device tests (Codex's point 3, device coordinates under a caller's ForwardDiff, untested).
+- I1, the AD paths: Not run: the docs builds, device tests (the rule's device form is untested), the smoke runner; the implicit adjoint and ForwardDiff's remainder were not profiled after the change.
+- I27, I28: Not run: the docs builds, device tests, the cost of the check (one forward pass of the free energy per gradient).
+- I17: Not run: the docs builds, device tests after the session's fixes (Codex ran them on its version), the full smoke runner (the new benchmark's smoke run passed), I16's `bench/zygote_scaling.jl` after the `_subtrees` fix.
+- I16: Not run: the docs builds, device tests, the full smoke runner.

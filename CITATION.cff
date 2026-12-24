@@ -3987,3 +3987,107 @@ references:
         given-names: "José M. F."
     year: 2016
     url: "https://arxiv.org/abs/1611.02010"
+  - type: generic
+    title: "A Compositional Framework for First-Order Optimization"
+    authors:
+      - family-names: "Hanks"
+        given-names: "Tyler"
+      - family-names: "Klawonn"
+        given-names: "Matthew"
+      - family-names: "Patterson"
+        given-names: "Evan"
+      - family-names: "Hale"
+        given-names: "Matthew"
+      - family-names: "Fairbanks"
+        given-names: "James"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.05711"
+  - type: article
+    title: "Differentiable Game Mechanics"
+    authors:
+      - family-names: "Letcher"
+        given-names: "Alistair"
+      - family-names: "Balduzzi"
+        given-names: "David"
+      - family-names: "Racanière"
+        given-names: "Sébastien"
+      - family-names: "Martens"
+        given-names: "James"
+      - family-names: "Foerster"
+        given-names: "Jakob"
+      - family-names: "Tuyls"
+        given-names: "Karl"
+      - family-names: "Graepel"
+        given-names: "Thore"
+    year: 2019
+    journal: "Journal of Machine Learning Research"
+    volume: "20"
+    issue: "84"
+    start: "1"
+    end: "40"
+    url: "https://arxiv.org/abs/1905.04926"
+  - type: generic
+    title: "The Morse-Bott Inequalities via Dynamical Systems"
+    authors:
+      - family-names: "Banyaga"
+        given-names: "Augustin"
+      - family-names: "Hurtubise"
+        given-names: "David E."
+    year: 2007
+    url: "https://arxiv.org/abs/0709.0959"
+  - type: generic
+    title: "Universal Approximations of Invariant Maps by Neural Networks"
+    authors:
+      - family-names: "Yarotsky"
+        given-names: "Dmitry"
+    year: 2018
+    url: "https://arxiv.org/abs/1804.10306"
+  - type: generic
+    title: "Non-Convex Bilevel Games with Critical Point Selection Maps"
+    authors:
+      - family-names: "Arbel"
+        given-names: "Michael"
+      - family-names: "Mairal"
+        given-names: "Julien"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.04888"
+  - type: article
+    title: "Square Root SAM: Simultaneous Localization and Mapping via Square Root Information Smoothing"
+    authors:
+      - family-names: "Dellaert"
+        given-names: "Frank"
+      - family-names: "Kaess"
+        given-names: "Michael"
+    year: 2006
+    journal: "The International Journal of Robotics Research"
+    volume: "25"
+    issue: "12"
+    doi: "10.1177/0278364906072768"
+  - type: conference-paper
+    title: "Input Convex Neural Networks"
+    authors:
+      - family-names: "Amos"
+        given-names: "Brandon"
+      - family-names: "Xu"
+        given-names: "Lei"
+      - family-names: "Kolter"
+        given-names: "J. Zico"
+    year: 2017
+    collection-title: "Proceedings of the 34th International Conference on Machine Learning"
+    volume: "70"
+    start: "146"
+    end: "155"
+    url: "https://proceedings.mlr.press/v70/amos17b.html"
+  - type: generic
+    title: "Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces"
+    authors:
+      - family-names: "Nguyen"
+        given-names: "TrungTin"
+      - family-names: "Chamroukhi"
+        given-names: "Faicel"
+      - family-names: "Nguyen"
+        given-names: "Hien D."
+      - family-names: "McLachlan"
+        given-names: "Geoffrey J."
+    year: 2020
+    url: "https://arxiv.org/abs/2008.09787"

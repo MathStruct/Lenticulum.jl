@@ -303,6 +303,14 @@
     "Wibisono, Andre; Wilson, Ashia C.; Jordan, Michael I. (2016). A Variational Perspective on Accelerated Methods in Optimization. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.1614734113",
     "Elidan, Gal; McGraw, Ian; Koller, Daphne (2006). Residual Belief Propagation: Informed Scheduling for Asynchronous Message Passing. Proceedings of the Twenty-Second Conference on Uncertainty in Artificial Intelligence (UAI). https://arxiv.org/abs/1206.6837",
     "Wainwright, Martin J.; Jaakkola, Tommi S.; Willsky, Alan S. (2003). Tree-Based Reparameterization Framework for Analysis of Sum-Product and Related Algorithms. IEEE Transactions on Information Theory. https://doi.org/10.1109/TIT.2003.810642",
-    "Du, Jian; Ma, Shaodan; Wu, Yik-Chung; Kar, Soummya; Moura, José M. F. (2016). Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation. https://arxiv.org/abs/1611.02010"
+    "Du, Jian; Ma, Shaodan; Wu, Yik-Chung; Kar, Soummya; Moura, José M. F. (2016). Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation. https://arxiv.org/abs/1611.02010",
+    "Hanks, Tyler; Klawonn, Matthew; Patterson, Evan; Hale, Matthew; Fairbanks, James (2024). A Compositional Framework for First-Order Optimization. https://arxiv.org/abs/2403.05711",
+    "Letcher, Alistair; Balduzzi, David; Racanière, Sébastien; Martens, James; Foerster, Jakob; Tuyls, Karl; Graepel, Thore (2019). Differentiable Game Mechanics. Journal of Machine Learning Research. https://arxiv.org/abs/1905.04926",
+    "Banyaga, Augustin; Hurtubise, David E. (2007). The Morse-Bott Inequalities via Dynamical Systems. https://arxiv.org/abs/0709.0959",
+    "Yarotsky, Dmitry (2018). Universal Approximations of Invariant Maps by Neural Networks. https://arxiv.org/abs/1804.10306",
+    "Arbel, Michael; Mairal, Julien (2022). Non-Convex Bilevel Games with Critical Point Selection Maps. https://arxiv.org/abs/2207.04888",
+    "Dellaert, Frank; Kaess, Michael (2006). Square Root SAM: Simultaneous Localization and Mapping via Square Root Information Smoothing. The International Journal of Robotics Research. https://doi.org/10.1177/0278364906072768",
+    "Amos, Brandon; Xu, Lei; Kolter, J. Zico (2017). Input Convex Neural Networks. Proceedings of the 34th International Conference on Machine Learning. https://proceedings.mlr.press/v70/amos17b.html",
+    "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787"
   ]
 }

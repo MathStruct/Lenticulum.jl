@@ -59,7 +59,7 @@ $$
    a convex quadratic minus a tropical polynomial in $y$. The error is $O(s \log s)$, dominated by
    $s \cdot \tfrac12 \log\det 2\pi s Q_0$. Measured: 0.035, $8.1 \cdot 10^{-4}$ and $1.3 \cdot 10^{-5}$ at $s = 10^{-2}, 10^{-4}, 10^{-6}$, that is $0.76$–$0.92\, s\lvert\log s\rvert$. The
    weights drop out of the limit; they set where the cells' boundaries lie at finite $s$.
-   So a switching factor *is* an overlay: a linear constraint plus a fixed concave, piecewise-linear
+   So the limiting energy is an overlay of a linear constraint and a concave piecewise-linear
    factor (minus a tropical polynomial), with learnable offsets $b_k$. The tropical hypersurface
    separates the regions each outcome wins.
 
@@ -118,3 +118,85 @@ $$
   the found roots, per query line and over the whole grid.
 - **Known not to work:** convex members alone (1). A product of experts with log-concave experts is
   unimodal.
+
+[[Universal Approximation by Switching Quadratics]] treats approximation at fixed and vanishing temperatures. [[Square-Root Factors and Gaussian Branches]] derives the branch integrals and [[Curvature of Soft Switches]] counts unstable directions after marginalising a switch.
+
+## An exact generative overlay (derivation, 2026-12-22)
+
+Consider several location switches with independent prior weights, shared noise across
+each switch's outcomes, and optional ordinary Gaussian constraints. Stack their
+whitened residuals as $Az-b(k)$, where $k$ lists the choices and
+$b(k)=b_0+\sum_i d_i(k_i)$. A fixed row can supply a prior. The target joint density
+is proportional to
+
+$$
+\left(\prod_i w_i(k_i)\right)\exp\left(-\tfrac12\|Az-b(k)\|^2\right).
+$$
+
+All weights are positive. Use Lebesgue measure on the continuous channels and counting
+measure on the switches. No hard constraints are included. A law for every polarity,
+including an empty clamp, requires $A$ to have full column rank. Otherwise the joint
+is constant along a null direction. A particular slice can still be proper.
+
+### Draw a switch assignment, then solve
+
+Clamp $z_C=c$, write $B=A_F$, $d=b(k)-A_Cc$, $J=B^\top B$ and assume $B$ has full
+column rank. Let $P=I-BJ^{-1}B^\top$. Orthogonal projection splits the squared residual
+into its minimum $\|Pd\|^2$ and the squared distance from the least-squares solution
+in the metric $J$. Integrating on the free coordinates therefore gives
+
+$$
+p(k\mid c)\ \propto\ \left(\prod_i w_i(k_i)\right)e^{-\|Pd\|^2/2},
+\qquad z_F\mid k,c\sim\mathcal N(J^{-1}B^\top d,J^{-1}).
+$$
+
+The omitted Gaussian volume is common to all assignments. For outcome-dependent
+coefficients or covariances retain the determinant of $J_k$ and the original Gaussian
+normalisers. Given a draw of $k$, draw fresh standard normal noise $\epsilon$ in the
+residual space and solve $B^\top(Bz_F-d-\epsilon)=0$. The solution has exactly the
+stated covariance. Use a QR factorisation in practice. Drawing the switches from their
+priors and then solving would miss the residual penalty. This supplies a case of
+[[RQ-009 Calibrated Samples from an Energy in Every Polarity]] where a random solve
+has the desired law by construction.
+
+### Which switches interact?
+
+Expanding the projected square gives a pairwise discrete model. For switches $i,j$
+the cross term in the energy is $d_i(k_i)^\top P d_j(k_j)$. Subtract each switch's
+reference offset from its choices and add it to $b_0$. With these centred choices
+the edge vanishes exactly when all the cross terms vanish. Even disjoint residual
+blocks can become coupled through the eliminated variables. A tree permits exact
+sum-product and conditional sampling from the resulting messages. In general the
+cost of discrete elimination depends exponentially on induced width. Recheck the
+edges after a clamp changes $B$.
+
+For an example take two scalar residuals $z-k_1,z-k_2$ with unit variance and
+independent fair signs $k_i=\pm1$ before observing the constraints. The free slice
+has $J=2$. Equal signs have residual energy zero and opposite signs have energy one.
+Thus agreement has probability $1/(1+e^{-1})$. At $z=0$ the two signs instead
+become independent and fair. An edit that fixes a variable can simplify inference.
+
+### What the tropical approximation keeps
+
+At positive temperature the exact smooth switch uses log-sum-exp. Replacing it by
+a maximum gives a different energy. For a common positive definite precision $J$,
+any energy of the form
+
+$$
+\tfrac12 z^\top Jz-\log\sum_k e^{a_k^\top z+c_k}
+$$
+
+is a proper shared-covariance Gaussian mixture by completing the square. Its means
+are $J^{-1}a_k$ and masses are proportional to
+$\exp(c_k+\tfrac12 a_k^\top J^{-1}a_k)$. In the hard maximum version each winning
+cell has a quadratic energy. An interior minimum occurs precisely when its own mean
+lies strictly inside the cell (merge identical terms first). Distinct active slopes
+cannot give a local minimum at a tie, since every active quadratic would have to
+be locally minimal there. For instance, the hard envelope of equal-variance Gaussians
+centred at $\pm a$ with equal weights has two minima for every $a>0$. For unit
+variance the smooth energy has derivative $z-a\tanh(az)$ and a unique minimum at
+zero for $0<a<1$. Thus counting cells does not count smooth modes.
+
+Use the hard version to propose assignments and the smooth model to score them.
+A positive **addition** of a convex max-affine term to a positive definite quadratic
+would instead leave a strictly convex energy. The sign matters.
