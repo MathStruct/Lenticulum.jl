@@ -42,6 +42,8 @@ import Lenticulum.StatisticalGame
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingFactors
+import Lenticulum.SymmetricImplicit
+import Lenticulum.SymmetricMinima
 import Lenticulum.Tweedie
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation

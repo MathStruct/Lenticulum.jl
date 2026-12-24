@@ -8,6 +8,10 @@
 
 ## 2026-12-24
 
+V38: implicit differentiation modulo a symmetry, in Lean ([[Implicit Differentiation Modulo Latent Symmetries]] §1–§2; `lean/Lenticulum/SymmetricImplicit.lean`). A critical orbit whose Hessian is singular only along the orbit continues with a $C^1$ representative, and an invariant readout has the gradient $\nabla_\theta L - B^\top H^\dagger \nabla_h L$; the bordered system and its error bound.
+
+V39, main part: approximation modulo a symmetry, in Lean ([[Universal Approximation Modulo Latent Symmetries]] §1–§4; `lean/Lenticulum/SymmetricMinima.lean`). The distance of orbits, averaging, invariant sets of answers, and persistence of a minimum orbit under a small invariant change. The $C^2$ density of polynomials stays open as V39.
+
 V35: one accepted set answers several polarities, in Lean ([[Uniform Approximation of Compact Relations]] §1–§4; `lean/Lenticulum/RelationApproximation.lean`). The fibre bound $2\epsilon + \omega_P(2\epsilon)$, continuous fibres exactly for open projections, convergence of intersected and projected outer approximations, and the counterexamples, with a new one: two constraints with continuous fibres whose intersection has none.
 
 V37: switching quadratics are dense, in Lean ([[Universal Approximation by Switching Quadratics]] §2–§5; `lean/Lenticulum/SwitchDensity.lean`). Hard minima, soft minima at any fixed temperature, the limits of convex parts and of a capped curvature, with an explicit error for the cap.

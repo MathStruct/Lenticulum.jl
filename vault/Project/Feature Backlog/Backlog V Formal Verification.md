@@ -34,8 +34,7 @@ needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or Mo
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V38 | The gradient of an invariant readout, $\nabla_\theta L - B^\top H^\dagger \nabla_h L$: first the bordered system and its error bound, then the $C^1$ continuation of the orbit | proposed | — | medium | [[Implicit Differentiation Modulo Latent Symmetries]] §1–§2 | extends V14 and V24 to a singular Hessian; the continuation needs a chart of the group action, or the assumption that infinitesimal generators span the kernel |
-| V39 | Sets of orbits by an invariant approximant, and persistence of a minimum orbit under a $C^2$-small invariant change | proposed | V38 | low | [[Universal Approximation Modulo Latent Symmetries]] §2–§4 | $C^2$ density of polynomials would be a hypothesis first |
+| V39 | What the session on V38 and V39 left open: averaging over the group keeps the errors of the first two derivatives, and polynomials are dense in $C^2$, which together give the invariant polynomial of the persistence theorem | proposed | — | low | [[Universal Approximation Modulo Latent Symmetries]] §2 | the persistence theorem itself is done for any close invariant energy |
 
 ## The link to the code
 

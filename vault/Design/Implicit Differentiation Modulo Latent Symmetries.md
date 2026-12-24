@@ -57,6 +57,8 @@ Gradients are columns. A minimum is useful for inference but the derivative argu
 
 ^thm-invariant-gradient
 
+In Lean: `exists_orbit_branch`, `readout_eq` and `hasGradientAt_readout` in `lean/Lenticulum/SymmetricImplicit.lean`. The proof there moves a nearby critical point to the slice without a group chart: take the point of its orbit nearest to $p$. At a nearest point $y$ the derivative along each generator gives $(y-p)^\top A_jy=0$, and since $A_j$ is skew this is $(A_jp)^\top(y-p)=0$, so $y$ is in the slice.
+
 **What is not new.** The state derivative $-H^\dagger B$ is equation (4) of Arbel and Mairal, transposed to the convention here, and their Proposition 4 has the resulting gradient of an outer objective, direct term minus pseudoinverse term. They prove it for the limit of a gradient flow started at a local minimiser of a Morse–Bott family, without assuming a symmetry. The assumption of a group action gives a shorter proof by the implicit function theorem, covers saddles and shows that an invariant readout has the same gradient for every representative.
 
 A loss that selects a particular angle violates the hypothesis. A solver initialisation or a training trajectory can select an angle, but the derivative of that selection requires additional information. See [[Latent Variables and Identifiable Answers]] for the general compatibility equations.
@@ -80,7 +82,7 @@ $$
 \frac{\|B\|}{\mu}\|P(H\hat w-\nabla_hL)\|.
 $$
 
-Indeed $B^\top$ kills the tangent error and the inverse normal Hessian has norm at most $1/\mu$. This bound concerns only the linear solve at an exact critical point. It excludes errors from the forward solve and from estimating the symmetry. A proposed implementation could use Hessian-vector products and project out known generators. For a positive normal Hessian one may solve on the normal space with conjugate gradients. The full bordered matrix is indefinite.
+Indeed $B^\top$ kills the tangent error and the inverse normal Hessian has norm at most $1/\mu$. In Lean: `bordered_existsUnique`, `bordered_multiplier`, `adjoint_error_le`. This bound concerns only the linear solve at an exact critical point. It excludes errors from the forward solve and from estimating the symmetry. A proposed implementation could use Hessian-vector products and project out known generators. For a positive normal Hessian one may solve on the normal space with conjugate gradients. The full bordered matrix is indefinite.
 
 ## 3. An analytic check
 
