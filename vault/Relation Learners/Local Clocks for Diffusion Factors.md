@@ -34,7 +34,7 @@ The zero-time kernel is the identity. Finite terminal time retains a nonzero sig
 | `ImplicitDiffusion` with `levels` | Each block follows the quadrature node or stays at a supplied level. `conditional_levels` holds fully clamped blocks near clean by default |
 | Reverse sampler with `clamp_level` | Fully held blocks use a fixed corruption level while free coordinates anneal. Partially clamped blocks use replacement |
 
-A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field at a candidate answer. They do not record a trajectory of noisy states. Supplying a time vector also requires a predictor trained for the relevant combinations; one trained at equal clocks fails on staggered and held ones ([[Relation and Clock Experiments]] §6).
+A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field at a candidate answer. They do not record a trajectory of noisy states. With a time vector the predictor should be trained at the relevant combinations. In general equal clocks do not determine it at the others: at $\rho=0.9$ one trained at equal clocks failed on staggered and held paths, though not on alternating ones ([[Relation and Clock Experiments]] §6). For independent coordinates equal clocks can suffice, since the exact predictor treats each coordinate alone.
 
 ## 2. Why block clocks commute
 

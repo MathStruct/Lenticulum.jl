@@ -26,6 +26,6 @@ A shared numerical time can mean different noise levels. An apparently confident
 
 ## Leads
 
-F24 is done for Gaussian experts ([[Relation and Clock Experiments]] §5): messages at different integrated times agree with dense conditioning. A port needs the integrated time, the training prior of the expert, and whether its noisy copy is its own; each mistake is measured there. Training priors of variance 0.5 and 2 with a fixed likelihood are part of it. F23 is done too (§6 there): with an exact denoiser the path of the block clocks changes only the covariance of the ancestral sampler, and a predictor must be trained at the combinations of clocks it is asked at. [[Backlog Done 2026-12]] records F24.
+F24 is done for Gaussian experts ([[Relation and Clock Experiments]] §5): messages at different integrated times agree with dense conditioning. A port needs the integrated time, the training prior of the expert, and whether its noisy copy is its own; each mistake is measured there. Training priors of variance 0.5 and 2 with a fixed likelihood are part of it. F23 is done too (§6 there): with an exact denoiser the path of the block clocks changes only the covariance of the ancestral sampler, and for a correlated pair a predictor trained only at equal clocks failed where the clocks were far apart. [[Backlog Done 2026-12]] records F24.
 
 [[Backlog F Families]] records the experiment design.
