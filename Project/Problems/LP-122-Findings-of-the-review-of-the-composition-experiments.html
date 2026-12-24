@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-122 Findings of the review of the composition experiments</span></nav><h1 class="article-title">LP-122 Findings of the review of the composition experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-122 Findings of the review of the composition experiments</span></nav><h1 class="article-title">LP-122 Findings of the review of the composition experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 8 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>cc4786f4c</code>: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at <code>4eeaf1967</code>: 12–15, answered and rechecked at <code>c69a45e53</code>: 13–15 resolved, 12 corrected once more (16). L26 was reviewed at <code>88ee7472f</code>: 17–19, answered and rechecked at <code>853b85501</code>: 17 and 18 resolved, one number of 19 corrected (20).</strong> Codex (<code>gpt-6.2-sol</code>, read-only) reviewed G12–G15, I39–I44 at <code>ef69006dc</code>. The results hold. Ten corrections: missing assumptions,
 labels and counts that said something else than what was computed. All were right and are made.
@@ -160,6 +160,66 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>(recheck of 19, at <code>853b85501</code>) “90 % below 10 times” is not quite true of the first family: 89.6 % are</td>
 <td>right: the quantiles are 10.1 and 11.7</td>
 <td><a href="/Lenticulum.jl/Research-Questions/Composition-Experiments" class="internal alias" data-slug="Research-Questions/Composition-Experiments">Composition Experiments</a> §12</td>
+</tr>
+<tr>
+<td>21</td>
+<td>(I47, at <code>a1dc0f0f0</code>) The certificate can certify a wrong sign: the product of the norms underflows before the division by <span class="katex" data-tex="\mu"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>, for entries near <span class="katex" data-tex="10^{-322}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">322</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td>right, reproduced</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>22</td>
+<td>(I47) A common offset of the energies of <span class="katex" data-tex="2^{60}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">60</span></span></span></span></span></span></span></span></span></span></span></span> turns the curvature <span class="katex" data-tex="0.717"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.717</span></span></span></span> into <span class="katex" data-tex="-3"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span></span></span></span>; the reference in 256 bits starts from the rounded <span class="katex" data-tex="A"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and <span class="katex" data-tex="U"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span></span></span></span></td>
+<td>right, reproduced; right up to <span class="katex" data-tex="2^{53}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">53</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>23</td>
+<td>(I47) “The small matrix saves nothing” for a dense base depends on leaving the construction of <span class="katex" data-tex="H"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span></span></span></span> out of the time</td>
+<td>not rechecked</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>24</td>
+<td>(I47) The table of the threshold has one count of products for two sides that differ, and leaves out the products of the residual</td>
+<td>not rechecked</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>25</td>
+<td>(I47) The overview does not say that <code>bench/latent_edits.jl</code> needs <code>--project=bench</code></td>
+<td>right</td>
+<td>corrected before this review</td>
+</tr>
+<tr>
+<td>26</td>
+<td>(L31, at <code>87d67a55f</code>) The start does change the order: on the target with repeated eigenvalues low rank needs 48 evaluations against 64 of spectral with one start, and misses the threshold in the median with the other</td>
+<td>right, reproduced</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>27</td>
+<td>(L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition</td>
+<td>right by the code</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>28</td>
+<td>(L31) The low-rank cases of the gradient table have the condition numbers 11, 2 and 51, not 10, 1 and 50</td>
+<td>not rechecked</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>29</td>
+<td>(L31) The best of five starts is neither the optimum of the low-rank family nor a proof of local optima</td>
+<td>right</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
+</tr>
+<tr>
+<td>30</td>
+<td>(L31) The numbers stored for the triangular factors count the triangle, not the dense array that holds it</td>
+<td>not rechecked</td>
+<td>answered in <code>6ba451a40</code> (#96), the answer not rechecked yet</td>
 </tr>
 </tbody>
 </table></div>
