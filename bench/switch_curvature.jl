@@ -17,10 +17,11 @@ using Random: Xoshiro, randn
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 negatives(M; tol = 0) = count(<(-tol), eigvals(Symmetric(M)))
 
-"One switch at the point x: branch energies (x - m_i)'Λ_i(x - m_i)/2 + c_i. Returns A and U. A common offset is taken out before it can swallow the differences."
+"One switch at the point x: branch energies (x - m_i)'Λ_i(x - m_i)/2 + c_i. Returns A and U. The energies are
+compared in 256 bits: large offsets would swallow their differences."
 function switch(x, Λs, ms, cs, T)
-    E = [dot(x - m, Λ * (x - m)) / 2 + (c - minimum(cs)) for (Λ, m, c) in zip(Λs, ms, cs)]
-    w = exp.(-(E .- minimum(E)) ./ T); p = w ./ sum(w)
+    E = [(r = big.(x) - big.(m); dot(r, big.(Λ) * r) / 2 + big(c)) for (Λ, m, c) in zip(Λs, ms, cs)]
+    w = exp.(-Float64.(E .- minimum(E)) ./ T); p = w ./ sum(w)
     G = reduce(hcat, [Λ * (x - m) for (Λ, m) in zip(Λs, ms)])
     return sum(p .* Λs), (G .- G * p) .* sqrt.(p ./ T)'
 end
@@ -156,7 +157,10 @@ function invalid()
         A, U = switch([1.0], [ones(1, 1), ones(1, 1)], [[2.0], [-2.0]], [offset, offset], 1.0); c, _ = decide(A, U, 1.0)
         @assert only(A - U * U') ≈ 1 - 4sech(2)^2 && c.negative == 0 && c.unresolved == 0
     end
-    println("   a common offset of 2^60 changes nothing")
+    # a far branch whose offset cancels most of its energy: it stays negligible
+    A, U = switch([1.0], fill(ones(1, 1), 3), [[2.0^31], [2.0], [-2.0]], [-2.0^60, 0.0, 0.0], 1.0); c, _ = decide(A, U, 1.0)
+    @assert only(A - U * U') ≈ 1 - 4sech(2)^2 && c.negative == 0 && c.unresolved == 0
+    println("   a common offset of 2^60, or one branch with offset -2^60, changes nothing")
     # one switch that chooses the centre of two factors, against two independent switches
     a, λ = 1.0, 1.0
     for T in (0.8, 1.5, 3.0)

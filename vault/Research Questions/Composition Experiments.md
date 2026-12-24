@@ -350,7 +350,7 @@ Not covered: nonlinear residuals, states with a proper law, message passing, and
 ## 14. The curvature of a soft switch (I47)
 
 [[Curvature of Soft Switches]] §2 replaces the signs of the eigenvalues of the Hessian $H=A-UU^\top$ by those of the small matrix $S=I-U^\top A^{-1}U$, with a bound $\|U\|\|R\|/\mu$ for approximate solves of residual $R$ and $A\succeq\mu I$. The script tests this without
-the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. The certificate is one for the $A$ and $U$ given; errors made in computing them from a model are outside it. A sign inside the bound is reported as unresolved.
+the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. The certificate is one for the $A$ and $U$ given; errors made in computing them from a model are outside it. The script compares the branch energies in 256 bits, so that large offsets do not swallow their differences. A sign inside the bound is reported as unresolved.
 
 **Through the threshold.** Two centres $\pm a$ with one Hessian $\Lambda$ in dimension 200: the sign changes at $T_0=a^\top\Lambda a$. Signs from conjugate gradients to a relative residual $\varepsilon$, the same on both sides:
 
@@ -415,7 +415,7 @@ Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Ga
 - **The spectral family costs the most evaluations and time** (36 to 130 ms against 1 to 8 on the first three targets). Its bound holds the condition number at $10^4$ or below, and the price is 47 nats on the target outside. There it also stops above its own optimum, which is known in closed form
   (the inverse sample covariance with its eigenvalues clipped; the sigmoid only approaches it): by 0.06 in the median and 2.7 at most.
 - **The low-rank family depends on the start:** one of four others was better by up to 0.56 nats. Whether the runs end in local optima, and whether the best of the five is the optimum, was not checked. For the full families the optimum is known, and they reached it.
-- **From a start with distinct eigenvalues** the triangular and rectangular families need about as many evaluations, and the spectral one 138, 68 and 216 on the first three targets. The low-rank one then stays 0.009 nats above its reference in the median on the target with two eigenvalues, so it never gets within $10^{-3}$.
+- **From a start with distinct eigenvalues** the triangular and rectangular families need about as many evaluations, and the spectral one 138, 68 and 216 on the first three targets. The low-rank one then stays 0.009 nats above its reference in the median on the target with two eigenvalues, so it misses $10^{-3}$ in the median.
 
 **Gradients.** At equal eigenvalues, and at condition numbers up to 51, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
 $n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity. (The low-rank family is tested at matrices of its own, $\lambda_{\min}I$ plus $\lambda_{\max}$ along two directions. At condition $10^8$ the counts depend on the cutoff for the rank and are not given here.)
@@ -441,7 +441,7 @@ Not covered: stochastic gradients and Adam, other ranks and shapes of $R$, other
 ## 16. Splitting quadratic branches (L32)
 
 A walk of six steps from a known origin is seen with noise: $x_t=x_{t-1}+b_t(k_t)+w_t$, $y_t=x_t+\varepsilon_t$, with a switch $k_t$ of $K_t$ branches at each step and variances 0.1 for both noises. Eliminating $x$ couples the switches, so the likelihood is a mixture over all $\prod K_t$ assignments; that product
-is the peak table. EM is exact, by enumeration, and does not use the library. 300 sequences for training, 300 for validation, 4000 held out, 10 seeds.
+is the peak table. The E-step is exact, by enumeration. The M-step solves for the offsets with a tiny ridge and improves the variances by 20 inner iterations, so it is a generalised EM. The library is not used. 300 sequences for training, 300 for validation, 4000 held out, 10 seeds.
 
 - **Split:** start with one branch per step. Propose for each branch the two centres of a two-means clustering of its residuals, refit all proposals within the budget (table at most 64), take the one with the best validation score. Rule *any* goes on while validation gains at all, rule *2 se* only while the gain is at least two standard errors.
 - **Merge:** start with two branches at every step, and merge the two closest branches of a step as long as validation does not lose.
@@ -457,14 +457,14 @@ Held-out score in nats per sequence below that of the true law, and in brackets 
 | one choice for two steps | 1.965 (1) | 0.639 (64) | 0.633 (16.6) | 0.632 (4) | 0.633 (20.8) | 0.632 (4) |
 
 - **With the margin of two standard errors** the splits found every true branch in all four fixtures with forks. There were no false splits without a fork, and 0 to 0.1 per seed with forks. The score is that of the true structure to within 0.001.
-- **Without the margin** validation accepts 2.7 to 4.9 false splits per seed. They cost little score, at most 0.005 nats, but the table grows 4 to 14 times in the fixtures above. One of many proposals wins by chance; so the margin matters for the inference cost, not for the score.
-- **Merging** leaves 2 to 3 false branches per seed and cannot find a third branch that its start does not have.
+- **Without the margin** validation accepts 2.7 to 4.9 false splits per seed. They cost little score, about 0.005 nats at most, but the table grows 4 to 14 times in the fixtures above. One of many proposals wins by chance; so the margin matters for the inference cost, not for the score.
+- **Merging** leaves 2.0 to 3.1 false branches per seed and cannot find a third branch that its start does not have.
 - **Heavy tails:** with Laplace steps and no fork, rule *any* gains 0.016 nats with a mean table of 33, as the branches imitate the tails. Rule *2 se* stays with one branch.
 - **A choice shared by two steps** is beyond this family: each step gets the right two branches, and 0.63 nats are missing, a little less than $\log 2=0.69$, the information in the second choice. More branches do not help. A split of the wiring would be needed, one switch with two ports.
 
-**A budget below the truth.** Three forks need a table of 8. Rule *2 se* with budgets 1, 2, 4 and 8 finds 0, 1, 2 and 3 of them, and the score is 1.44, 1.27, 0.94 and 0.03 nats below the truth. With budget 16 or 64 the table stays at 8.
+**A budget below the truth.** Three forks need a table of 8. Rule *2 se* with budgets 1, 2, 4 and 8 finds 0, 1, 2 and 3 of them, and the score is 1.44, 1.27, 0.94 and 0.03 nats below the truth. With budget 16 or 64 the table stays at 8, and no proposal was refused when the rule stopped.
 
-Every round refits all proposals: 36 to 65 refits per seed, against one for a fixed structure. Not covered: coefficients that differ by branch, longer walks where enumeration fails, an elimination order other than the full product, splits of shared switches, small samples, other margins than two standard errors, and the library's own `RegimeFactor`.
+Every round refits all proposals: 36 to 65 refits per seed with rule *any* and 6 to 31 with rule *2 se*, against one fit for a fixed structure. Not covered: coefficients that differ by branch, longer walks where enumeration fails, an elimination order other than the full product, splits of shared switches, small samples, other margins than two standard errors, and the library's own `RegimeFactor`.
 
 ## What this does not show
 
