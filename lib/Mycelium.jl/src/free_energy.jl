@@ -666,8 +666,9 @@ know when the two appear to disagree.
 mean-field nodes contribute [`mean_field_energy`](@ref) and the variable counting numbers
 count belief-propagation neighbours only. Its stationary points are the fixed points of the
 hybrid message passing (their Theorem 2). When the belief-propagation part is a forest and the
-mean-field nodes split it into independent clusters, it is ``\\mathrm{KL}(q \\| p) - \\log Z``
-for the factorised ``q``, an upper bound on ``-\\log Z``.
+mean-field nodes split it into independent clusters, with no mean-field node at two variables
+of one cluster, it is ``\\mathrm{KL}(q \\| p) - \\log Z``
+for the factorised ``q``, an upper bound on ``-\\log Z``. Otherwise it can be lower.
 
 Contrast [`chain_free_energy`](@ref), which follows AutoBayes Theorem 23 literally and is
 **schedule-dependent**.

@@ -48,7 +48,7 @@ below, mark it done there or remove it.
 
 ## Latent symmetries
 
-F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). F32 measures a learner on them. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
+F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). F32 (done 2026-12-24) measured the solver and trained networks on them and led to F33 and F34. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
 
 ## Relations, clocks and latent states
 
@@ -144,7 +144,7 @@ No order is proposed for the other open rows, except the following.
 **Order of the rows from PR 55 (2026-12-23).** Daniel: go through all of them, the session proposes the order.
 
 1. **Gaussian linear algebra:** I45 (incremental QR, done 2026-12-23), then I46 (null spaces and gauges, done 2026-12-23). Closest to the existing code, with exact oracles. The later groups need their rank checks.
-2. **Latent states and symmetries:** L27 (done 2026-12-24, [[Composition Experiments]] §13), then F32, the first measurement of the library on the symmetry fixtures.
+2. **Latent states and symmetries:** L27 (done 2026-12-24, [[Composition Experiments]] §13); F32, the first measurement of the library on the symmetry fixtures, done 2026-12-24 ([[Small Adversarial Cases for Relational Models]] §4), with F33 and F34 as its follow-ups.
 3. **Switching quadratics:** I47 (done 2026-12-24, [[Composition Experiments]] §14), F30, L31 (done 2026-12-24, §15).
 4. **Relations and probabilities:** F21, F20, F19 and F22, done 2026-12-24 ([[Relation and Clock Experiments]]).
 5. **Diffusion clocks:** F24 and F23 (done 2026-12-24, [[Relation and Clock Experiments]] §5–§6), F25 and F26 (done 2026-12-24, §7–§8).

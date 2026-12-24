@@ -1,4 +1,6 @@
 import Lenticulum.AdjointError
+import Lenticulum.AncestralSteps
+import Lenticulum.ApproximateContact
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
@@ -11,6 +13,7 @@ import Lenticulum.BetheTree
 import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.BlockClocks
+import Lenticulum.BlockReverse
 import Lenticulum.ChainTargets
 import Lenticulum.ConditionalVariation
 import Lenticulum.ConservativeExpectation
@@ -20,9 +23,11 @@ import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
+import Lenticulum.FeedbackSchedules
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
+import Lenticulum.GaussianFeedback
 import Lenticulum.GaussianFit
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
@@ -32,14 +37,19 @@ import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
+import Lenticulum.HybridFreeEnergy
+import Lenticulum.HybridStationary
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.InvariantPolynomials
 import Lenticulum.LevelHessian
+import Lenticulum.LinearReadout
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
+import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
+import Lenticulum.MixtureReduction
 import Lenticulum.MorseBott
 import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
@@ -62,6 +72,7 @@ import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
 import Lenticulum.SoftSwitch
 import Lenticulum.StatisticalGame
+import Lenticulum.StepOrder
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingFactors

@@ -18,6 +18,8 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
+The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27.
+
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 

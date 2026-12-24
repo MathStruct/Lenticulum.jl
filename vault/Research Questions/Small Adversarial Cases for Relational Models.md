@@ -149,4 +149,52 @@ julia bench/adversarial/run.jl F27 F28 F29 L28 L29 L30
 - **F28 and F29** test [[Universal Approximation Modulo Latent Symmetries]] and [[RQ-023 Approximating Orbits with Finite Learners]]. A sampled average of a tilted polynomial has radius error $0.1$ but full minimum-set Hausdorff error $2.1$. An invariant quadratic perturbation instead preserves all angles until the radius collapses. Check the slice hypotheses before applying the displacement bound.
 - **L29 and L30** test [[Implicit Differentiation Modulo Latent Symmetries]] and [[RQ-024 Gradients Across Symmetry Changes]]. Use a moving-angle lift as well as a fixed-angle lift. The squared radius is invariant but the first coordinate changes. At zero, $b\mapsto\max(b,0)$ and its square have the same underlying solution and different differentiability.
 
-These examples use explicit polynomial fits and small dense linear solves. They check the formulas, not the library: no Lenticulum learner or solver is measured (F32 in [[Backlog F Families]]). They do not measure training stability on a large graph.
+These examples use explicit polynomial fits and small dense linear solves. They check the formulas. What the library and a trained network do is measured next. Training stability on a large graph is not measured.
+
+### Measured on the library and on trained networks (F32)
+
+2026-12-24, Julia 1.12.7. Two parts: the adapter `circle` of the manual suite (`bench/adversarial/circle.jl`, `families.jl`), and `bench/symmetry_learner.jl`. Both run the solver and the adjoint of VariationalDiffusion (`implicit_infer`, `implicit_pullback`) on $E(h,b)=(\lvert h\rvert^2-b)^2/4$ with $b$ clamped. For L28 the adapter asks `implicit_roots` for all answers. The script calls `implicit_infer` once per start and applies thresholds of its own: two answers are distinct from a distance of 1e-3, and a point counts as a minimum if its curvature is above -1e-7.
+
+**The exact energy.** F27 and L29 pass. Three cases miss, and `runtests.jl` pins the misses:
+
+| case | measured | exact | why |
+|---|---|---|---|
+| F29, $b$ equal to the shift | radius 7e-4 | 0 | the curvature vanishes, so the gradient tolerance, $10^{-9}(1+\lVert z\rVert)$, allows a radius of about 1e-3 |
+| L30, left slope of $\lvert h\rvert^2$ at 0 | 0.005 | 0 | the same |
+| L28, tangent sensor | the answer lies 1e-4 beside the tangent point | the tangent point | the same; the rotation there already counts as broken |
+
+- **The library's stability flag is decided by rounding on an orbit.** It asks for a positive definite Hessian, and along the circle the curvature is zero. Of 64 correct answers it accepts 19 at $b=1$ and 64 at $b=0.25$.
+- **So is the refusal of the dense pullback.** At $b=1$ it refuses all 64 answers, because they are exact to rounding. At $b=0.25$ a residual radius error of 5e-11 hides the singularity, and it answers, correctly to 1e-10. The Krylov pullback (MINRES) and the system bordered with the tangent are right in both cases, to 1e-10, for the invariant readout $\lvert h\rvert^2$.
+
+**Trained networks.** A network with two hidden layers of 48 tanh units, 8000 Adam steps on energy values, three seeds, evaluation on a separate random stream. *Plain* sees $(h_1,h_2,b)$, *mean of $k$* averages the same trained network over $k$ rotations, *invariant* sees $(\lvert h\rvert^2,b)$. 64 starts around the circle; ranges over the seeds. "Uncovered" is the largest distance from a point of the true circle to an answer; 64 evenly spread answers leave 0.049 at $b=1$. The last column is the largest error of $d\lvert h\rvert^2/db$ (exact: 1) by the Krylov pullback.
+
+| $b$ | network | distinct answers | uncovered | radius error | derivative error |
+|---|---|---|---|---|---|
+| 1 | plain | 5–8 | 0.55–1.04 | 0.015–0.027 | 0.16–0.38 |
+| 1 | mean of 3 | 6 | 0.56–0.64 | 0.001–0.013 | 0.04–0.10 |
+| 1 | mean of 8 | 8 | 0.39 | 0.002–0.008 | 0.03–0.07 |
+| 1 | invariant | 64 | 0.05–0.06 | 0.001–0.005 | 0.02–0.05 |
+| 0.25 | plain | 3–4 | 0.47–0.58 | 0.018–0.056 | 0.13–0.41 |
+| 0.25 | mean of 3 | 3–6 | 0.27–0.49 | 0.015–0.022 | 0.05–0.30 |
+| 0.25 | mean of 8 | 8 | 0.19 | 0.006–0.067 | 0.19–0.28 |
+| 0.25 | invariant | 64 | 0.03–0.06 | 0.008–0.026 | 0.16–0.41 |
+
+- **The radius looks right while most of the circle is gone.** Without built-in invariance a handful of isolated minima remain. Averaging over $k$ rotations gives answers that repeat every $360/k$ degrees, not a circle.
+- **The residual bound holds** for every learned answer within 10 % of the true radius, as it must there. It says nothing about coverage.
+- **Small value errors do not give a good derivative.** The invariant network keeps the whole orbit, and its derivative is still off by 16 to 41 % at $b=0.25$. This is an error of the learned energy: pullback and bordered system agree on it. On the plain network the two can differ (0.38 against 0.15 in one case), because its minima are isolated and bordering removes a direction that does carry signal.
+- **Collapse comes at the wrong place.** The exact radius reaches 0 at $b=0$. The plain and averaged networks still have a radius of 0.11 to 0.34 there, and of 0.10 to 0.32 at $b=-0.05$. The invariant networks collapse too early: the first value of the sweep 0.1, 0.05, 0.02 without an orbit is 0.1, 0.02 and 0.05 for the three seeds.
+- **A sensor shows the loss.** With a sensor at 0 or 0.5 the invariant networks have both intersections (within 0.1) in all three seeds. The plain networks have one of two each time.
+
+**The sensor as a factor of a graph.** The exact energy as a `DiffusionFactor` on $x$, $y$ and $b$, a Gaussian sensor on $x$, inserted and removed with `remove_factor!`, on a tree schedule. **The default query does not return the intersections:**
+
+| message | sensor at 0.5 (intersections at $y=\pm0.87$) | after its deletion |
+|---|---|---|
+| point | $(0.5, 0)$ | $(0,0)$ |
+| Gaussian | `infer!` succeeds, but the marginal of $y$ is improper, with precision $-0.75$ | `infer!` refuses: the answer is not stable |
+| mixture | `infer!` refuses: without the anchor the component is improper | refuses, the same |
+
+With the sensor at 1 the Gaussian marginal has precision 0; at 0 Gaussian messages are refused as well. At 1.25, outside the circle, Gaussian and mixture messages give a proper answer beside it.
+
+This is a limit of what the graph asks by default, not a defect of the solver. A channel without evidence gets precision 1 around 0, and every marginal is read separately, so two symmetric answers could not appear in a point or one Gaussian anyway. With $x=c$ clamped, the Gaussian and mixture queries for $y$ are stationary where $y(y^2+c^2)=0$. Point messages use $\lambda=1$ in place of `density_lambda`, which scales the circle energy by $0.002$: they solve $y\,[1+0.001997\,(y^2+c^2-1)]=0$. Both have the one solution $y=0$. For the anchored point query $(0,0)$ is a proper minimum, with curvature $0.998$; for the circle energy alone it is a maximum. The factor alone, with precision 0 on $y$ and a start on either side, finds both points (backlog F33).
+
+**Not covered.** One architecture and one training length; training on gradients or on samples; more than two latent dimensions; loopy graphs.
