@@ -1,7 +1,7 @@
 #example #design
 
-> A small case for each of the first nine [[Research Questions]], plus checks for diffusion
-> and language relations. Each specifies a query and a result that can falsify an
+> A small case for each of the first nine [[Research Questions]], plus checks for diffusion,
+> language relations and the chip-firing rows (T12–T13). Each specifies a query and a result that can falsify an
 > implementation or an assumption. Passing a case never establishes the general theorem.
 
 > Sources: original to this vault (derived controls and proposed tests). The numerical triangle and the shift construction are in RQ-004 and RQ-002. The executable F18 checks are in `tools/frozen_bridge.py`. Related tests are in `lib/Lenticulum.jl/test/rq008.jl`.
@@ -120,6 +120,10 @@ examples isolate individual failure modes before fitting a neural model.
 | T9 | Choose `aaa` or `bbb` fairly and mask only the middle. | Exact ends agree surely. The product of observed bigrams gives agreement $1/2$. |
 | T10 | Give two agents the same 90/10 prior and no information. | Fusion stays at 90/10. Multiplication without prior correction gives $81/82$ for the first state. |
 | T11 | Iterate $y\mapsto 1-y$ from zero. | The unique fixed point is $1/2$ but iteration cycles. Half damping reaches it immediately. |
+| T12 | Fire a cycle graph with a sink to stabilization, then query the backward polarity: all initial configurations that stabilize to the observed stable one. | Forward: every legal firing order returns the same stable configuration (the abelian property). Backward: the preimage of $s$ is infinite, for example $s$ and $s+L\mathbf 1$, so a single-answer solve in that direction is unfounded. It lies in one coset of the lattice of the reduced Laplacian $L$ but is not the whole coset: on $C_3$ the configurations $(0,0)$ and $(1,1)=L(1,1)$ are both stable. There are $2^{n-1}$ stable configurations and $n$ cosets (the critical group $\mathbb{Z}_n$), with one recurrent configuration in each. |
+| T13 | Two sites $A,B$ and a sink. At threshold $t$ a firing removes $t$ chips, sends one to the other site and the rest to the sink. The configuration chooses $t$ (endogenous switching): $t=2$ if there are at least 4 chips in total, else $t=4$. Start from $(2,2)$ and fire $A$ or $B$ first. | $A$ first ends in $(0,3)$ and $B$ first in $(3,0)$, after one firing each: confluence is gone, a point solve returns one of the answers unfounded, and the firing counts $(1,0)$ and $(0,1)$ have no least one. Each fixed threshold is confluent. The outcome depends on the rule: with $t=3$ in place of 4 the ends differ, $(1,0)$ and $(0,1)$, but the firing counts agree; with $t=2$ above 2 chips and else 3, both orders end in $(1,1)$. |
+
+T12 and T13 (2026-12-24) are specified for the chip-firing rows F40–F41 of [[Backlog F Families]] and [[RQ-029 Confluence Under Switching]]. They are analytic cases; the manual suite has no query for them yet. T12 falsifies a single-valued reading of the sandpile relation in the backward polarity; T13 falsifies a functional reading of an endogenously switched sandpile in general, not for every rule. Both were enumerated by a script (all orders for T13, two orders on $C_3$ to $C_6$ for T12) that is not in the repository.
 
 ## 3. Editable language models and F18
 

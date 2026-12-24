@@ -483,8 +483,9 @@ with weight below `prune` (relative to the largest) are dropped; then, while the
 than `max_components`, the pair whose merge costs least is replaced by the single Gaussian
 with their combined weight, mean and covariance. The cost is Runnalls' upper bound on the
 Kullback–Leibler divergence the merge introduces,
-``\\tfrac12\\bigl[(w_i + w_j)\\log\\det\\Sigma_{ij} - w_i\\log\\det\\Sigma_i - w_j\\log\\det\\Sigma_j\\bigr]``.
-Merging preserves the mixture's overall mean and covariance exactly. Pruning and
+``\\tfrac12\\bigl[(w_i + w_j)\\log\\det\\Sigma_{ij} - w_i\\log\\det\\Sigma_i - w_j\\log\\det\\Sigma_j\\bigr]``,
+with the weights left after pruning, not renormalised: for the normalised mixture, divide it by
+their sum. Merging preserves the mixture's overall mean and covariance exactly. Pruning and
 renormalising changes total variation by at most the removed mass; moment changes need
 bounds on component locations and covariances and can be arbitrarily large.
 """

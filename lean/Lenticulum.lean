@@ -38,6 +38,7 @@ import Lenticulum.GaussianStationary
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
 import Lenticulum.HybridFreeEnergy
+import Lenticulum.HybridImplicit
 import Lenticulum.HybridStationary
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
