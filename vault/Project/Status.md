@@ -35,8 +35,9 @@
 
 Resetting a helper's checkout: look at what is uncommitted first, then `git reset -q && git checkout -- . && git clean -fd lib`
 and `git switch -c <family>/<topic> dev-danielb`. `master`,
-`dev` and `dev-danielb` are the same since 2026-12-24. The Lean work is in PR 54 (into `master`), which is
-not merged; `master` as of 2026-12-24 (`ffe4f6426`) is merged into its branch.
+`dev` and `dev-danielb` are the same since 2026-12-24. PR 54 (Lean, V2 to V31 without V15,
+V16, V18, V24) was merged into `master` on 2026-12-24 (`02782ceae`). The later Lean work, with small corrections to V11 and V30, is on
+`claude/lean-reconciled`.
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
