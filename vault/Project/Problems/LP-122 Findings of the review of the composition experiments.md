@@ -33,6 +33,11 @@
 | 23 | (I47) "The small matrix saves nothing" for a dense base depends on leaving the construction of $H$ out of the time | not rechecked | open, with Lenticulum 1 |
 | 24 | (I47) The table of the threshold has one count of products for two sides that differ, and leaves out the products of the residual | not rechecked | open, with Lenticulum 1 |
 | 25 | (I47) The overview does not say that `bench/latent_edits.jl` needs `--project=bench` | right | corrected before this review |
+| 26 | (L31, at `87d67a55f`) The start does change the order: on the target with repeated eigenvalues low rank needs 48 evaluations against 64 of spectral with one start, and misses the threshold in the median with the other | right, reproduced | open, with Lenticulum 1 |
+| 27 | (L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition | right by the code | open, with Lenticulum 1 |
+| 28 | (L31) The low-rank cases of the gradient table have the condition numbers 11, 2 and 51, not 10, 1 and 50 | not rechecked | open, with Lenticulum 1 |
+| 29 | (L31) The best of five starts is neither the optimum of the low-rank family nor a proof of local optima | right | open, with Lenticulum 1 |
+| 30 | (L31) The numbers stored for the triangular factors count the triangle, not the dense array that holds it | not rechecked | open, with Lenticulum 1 |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.
