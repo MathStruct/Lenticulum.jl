@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at `4eeaf1967`: 12–15, answered, not rechecked yet.** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
+> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at `4eeaf1967`: 12–15, answered and rechecked at `c69a45e53`: 13–15 resolved, 12 corrected once more (16).** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
 > labels and counts that said something else than what was computed. All were right and are made.
 > Related: [[Composition Experiments]], [[Compositional Inference and Optimisation]], [[RQ-012 Reusing Guarantees After Graph Edits]], [[RQ-014 From Relations to Statistical Games]].
 
@@ -23,6 +23,7 @@
 | 13 | (L25) Wrong detached gradients and replays would pass; one line prints `NaN`; every exception counts as an improper belief | right | detached arms: equal to the reference (leaf) or exactly 0; single cuts against the exact derivative with constant messages on the cut wire; every replay against its own central differences, with a gradient of 0 reported as such; only the refusal of an improper belief is caught |
 | 14 | (L25) "Wires detached" cannot fail for the free energy, as the driver holds the beliefs fixed | right | said in [[Composition Experiments]] §11; a converged replay that follows the wires of the host, with those of the new factor cut, is compared as well |
 | 15 | (L25) "Bit for bit" is checked by one sum and one hash; the timing conclusions hold for one machine | right | predictions compared per record with `==`, parameters per key with `isequal`; the times are named as one machine's, with the reviewer's beside them |
+| 16 | (recheck of 12, at `c69a45e53`) The loop is an example, not a rule: a cut *can* be wrong there | right: at $\theta=0$ with the loss half the squared mean of $y$ both gradients are 0 | "can" and "in general" in [[RQ-011 Local Gradients After Graph Edits\|RQ-011]] and the done row |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.
