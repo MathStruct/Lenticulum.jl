@@ -18,11 +18,11 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The row V53 was found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24). The rows of the comparison before, V47 to V52, are done.
+The rows V47 to V53, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done. V54 is what V53 left.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V53 | Schedules that look at the sample: invariant kernels chosen by weights that do not see their own block keep the law, and counting only the updates changes it to $\pi\sum_i w_i$; exact reverse steps chosen with feedback keep the law of the end; ancestral steps keep its mean | open | — | 2 | [[Relation and Clock Experiments#^prop-feedback\|Relation and Clock Experiments]] §8 | the samplers of several blocks may choose their clocks by the state; the statement says which choices are safe |
+| V54 | The reverse kernels of independent block noise compose for every law of the data, at every state: with this `IsRun.law_end` covers feedback for any law, not only Gaussian ones | open | — | 3 | [[Relation and Clock Experiments#^prop-feedback\|Relation and Clock Experiments]] §8, 2 | so far proved for Gaussian laws (`exactStep_comp`) and, for densities, as `reverse_comp`; a step that leaves some blocks alone has no density |
 
 ## The theory of PR 55
 
