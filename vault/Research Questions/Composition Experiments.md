@@ -1,14 +1,14 @@
 #overview #comparison
 
-> Fourteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Fifteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, and the curvature of soft switches. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, the curvature of soft switches, and coordinates for a learned precision. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7, §11 and §13 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`, `bench/precision_parameters.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl`, `bench/appended_factor.jl` and `bench/latent_edits.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -392,6 +392,51 @@ two factors share has to be summed once: at $T=1.5$ the curvature is $-0.67$, an
 So for a dense base that has to be factorised anyway, the small matrix saves nothing over a direct $LDL^\top$ of $H$. It pays when $A$ is sparse, or when its factor is reused and $m$ is small against $n$: with $m=128$ and $n=1000$ little is left of the gain on the dense base. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
 
 Not covered: a trajectory, on which $A$ changes with the responsibilities and its factor cannot simply be reused; a bound that includes rounding with a proof; compressed $U$; a region around the point.
+
+## 15. Coordinates for a learned precision (L31)
+
+Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Gaussian Branches]] §3) are fitted to the same samples from the same start, with L-BFGS and gradients written out by hand. The library is not used.
+
+- **triangular:** $LL^\top$, the diagonal of $L$ an exponential.
+- **spectral:** $V\Lambda V^\top$ with eigenvalues in $[10^{-2},10^2]$ through a sigmoid, and $V=V_0(I-K)^{-1}(I+K)$ for skew $K$.
+- **rectangular:** $R^\top R$ with $2n$ rows.
+- **low rank:** $D+BB^\top$ with two columns. This is a smaller model.
+
+**Training.** $n=12$, 240 samples, medians over 10 seeds. "Excess" is the loss in nats per sample above that of the inverse sample covariance, the best over all $J$; the triangular and the rectangular family reach it in every case. "Evaluations" counts losses until $10^{-3}$ above the best of the family itself.
+
+| target | excess, spectral | excess, low rank | evaluations: triangular | rectangular | spectral | low rank |
+|---|---|---|---|---|---|---|
+| eigenvalues in 0.1 to 10 | 0 | 2.3 | 20 | 19 | 198 | 56 |
+| two eigenvalues, six times each | 0 | 0.73 | 9 | 6 | 64 | 48 |
+| diagonal plus rank 2 | 0 | 0.094 | 30 | 13 | 201 | 15 |
+| smallest eigenvalue $10^{-4}$ | 47 | 23 | 484 | 354 | not within 3000 | 1388 |
+
+- **On a target inside the low-rank family** its fit is closer to the truth than that of the full families (KL 0.086 against 0.192), with 36 parameters instead of 78: the lower loss of the others there is overfitting.
+- **The spectral family costs the most evaluations and time** (36 to 130 ms against 1 to 8 on the first three targets). Its bound holds the condition number at $10^4$ or below, and the price is 47 nats on the target outside. There it also stops above its own optimum, which is known in closed form
+  (the inverse sample covariance with its eigenvalues clipped): by 0.06 in the median and 2.7 at most.
+- **The low-rank family has local optima:** other starts were better by up to 0.56 nats. For the full families the optimum is known, and they reached it.
+- A start with $n-2$ equal eigenvalues instead of distinct ones makes no difference that changes this order.
+
+**Gradients.** At equal eigenvalues, and at condition numbers up to 50, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
+$n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity.
+
+**Solves near rank loss.** $J=\delta I+BB^\top$ up to a factor in the diagonal, with $BB^\top$ of size 1; median relative error of $J^{-1}b$ computed from the parameters:
+
+| $\delta$ | triangular | rectangular (QR) | low rank | $J$ formed, then Cholesky |
+|---|---|---|---|---|
+| $10^{-1}$ | 2e-16 | 3e-16 | 1e-16 | 3e-16 |
+| $10^{-4}$ | 3e-16 | 6e-15 | 1e-16 | 2e-13 |
+| $10^{-8}$ | 2e-16 | 6e-13 | 1e-16 | 2e-9 |
+| $10^{-12}$ | 4e-16 | 6e-11 | 1e-16 | 2e-5 |
+
+These are errors for the $J$ that the stored parameters define. So a solve should start from the parameters and not from $J$.
+
+**Cost** at $n=256$, one BLAS thread, microseconds to prepare the factor from the parameters and for one solve: triangular 490 and 16, spectral 1800 and 14, rectangular 2300 and 12, low rank 4 and 2. Numbers stored for solves: 32,896, 65,792, 32,896 and 772; parameters: 32,896, 32,896, 131,072 and 768. The machine ran other tests.
+
+**A default follows for this setting:** the triangular root. It has no redundant direction, the fewest parameters of the full families, and accurate solves. Rectangular rows are as fast to train and are natural where the factor is a stack of residuals. The low-rank form is for large $n$ or few samples. If a bound on the condition number is needed, the spectral form gives it at a
+high price in training.
+
+Not covered: stochastic gradients and Adam, other ranks and shapes of $R$, other maps for $V$, larger $n$ in training, a mean or data that condition the factor, AD through the library, and parameters scaled by hand.
 
 ## What this does not show
 
