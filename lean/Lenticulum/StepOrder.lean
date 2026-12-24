@@ -85,7 +85,7 @@ theorem lineProj_mul_mul (a b : n → ℝ) : lineProj a * lineProj b * lineProj 
   rw [lineProj_mul, smul_mul_assoc, lineProj, vecMulVec_mul_vecMulVec, dotProduct_comm b a, vecMulVec_smul, smul_smul, sq]
 
 omit [DecidableEq n] in
-/-- **The gap of the means for two lines** at the angle `θ` has the length `|sin 2θ| / 2` for every unit vector `x = s a + r b` of their plane. The squares are stated. -/
+/-- **The commutator for two lines** at the angle `θ`, which is the gap of the means without the factor `p q`, has the length `|sin 2θ| / 2` for every unit vector `x = s a + r b` of their plane. The squares are stated. -/
 theorem norm_commutator_apply (ha : a ⬝ᵥ a = 1) (hb : b ⬝ᵥ b = 1) (hab : a ⬝ᵥ b = Real.cos θ) (s r : ℝ) :
     let x := s • a + r • b
     let d := (lineProj b * lineProj a - lineProj a * lineProj b) *ᵥ x

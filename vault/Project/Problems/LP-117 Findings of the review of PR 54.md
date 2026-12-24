@@ -118,6 +118,8 @@
 | 97 | (L33, at `05817d8e1`, merged with #80) "The gradient does not grow with the number of frozen factors" leaves out the zeros that are built for each frozen key | right; the gradients themselves are right | `gradient.md` |
 | 98 | (L27, at `b2483c9b9`, merged with #81) The reference for the rounded rows has pinning rows, a derivative is $-0.505$, the error bound of the gradients holds for one of them only, the command needs `--project=bench` | right; none changes a conclusion | [[Composition Experiments]] §13 |
 | 99 | (V52, at `3b486239b`) A fixed point alone does not make the frozen-belief gradient the derivative of the converged free energy: the beliefs have to vary differentiably with the parameters | right, with a mean-field switch whose lower solution has a cusp. The Lean statements are right and speak of fixed potentials | L-SPEC-005 §3, the docstring of `free_energy_gradient` |
+| 100 | (V49, at `176546071`) "Proved in Lean" includes the remark that the common point's $y$ may lie $\delta$ outside the box, which the theorems do not have | right; the remark follows directly from the error bound. The statements are right | [[Relation and Clock Experiments]] §1 |
+| 101 | (V51, at `dd31daec0`) The docstring of `norm_commutator_apply` calls the commutator's length the gap of the means, without the factor $pq$ | right; the note has it. The statements are right | the docstring |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

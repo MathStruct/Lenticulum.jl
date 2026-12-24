@@ -39,7 +39,7 @@ $g=1-\max(x,0)$ meet in $(0,1)$. With $0.1$ added to both they meet only in $(0,
 
 ^prop-contact
 
-Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`), for any real order $k>0$. For the existence only
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`), for any real order $k>0$; the remark on the box in $y$ is not part of it. For the existence only
 $\tilde f$ and $\tilde g$ have to be continuous.
 
 The numbers $m$ and $k$ belong to the pair. Neither factor shows them alone: $y=x$ and $y=x^2$ both have one
