@@ -215,7 +215,8 @@ the interface gives zero. The optimiser then sees no reason to train the new fac
 
 The proposed default is to freeze old parameters, retain necessary input derivatives
 and cut further paths only with an independence argument or an error budget.
-[[RQ-011 Local Gradients After Graph Edits]] gives a test for this last step.
+[[RQ-011 Local Gradients After Graph Edits]] gives a test for this last step, and says when the wires to the host can be detached
+exactly ([[Composition Experiments]] §11).
 
 ## 8. Where to start
 

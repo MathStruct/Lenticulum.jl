@@ -70,6 +70,17 @@ $s=(4,0)$ and $v=(1,2)$. The bound is four, exactly the lost gradient, although
 the Euclidean norm of $J$ exceeds one. A component with no directed path from
 the active parameter to the loss contributes zero in this linearisation.
 
+**When the wires to the host can be detached.** On a tree, let $f$ be the new factor. A message into $f$ is computed from the subtree behind its wire, which does not contain $f$, so it does
+not depend on $\theta$. Hence only the messages on the path from $f$ to the readout carry a derivative.
+
+- If the readout lies behind a wire that is not cut, and the cut wires lead elsewhere, detaching is exact. This is the case of a new leaf read at the leaf.
+- If the readout lies behind the cut wire, the gradient is 0, whatever the right one is.
+- For the Bethe free energy at a fixed point no path is needed: the derivative at fixed beliefs is the full one ([[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]), so all wires can be detached.
+  This is the case for a tree and for a loop, but in a loop it is not the gradient of $-\log p$.
+- With a loop through $f$ the messages into $f$ depend on $\theta$, and the first item fails.
+
+[[Composition Experiments]] §11 checks these on one chain with three edits.
+
 ## What would count as an answer
 
 Construct a cut selection procedure that meets tolerance $\epsilon$ and accounts
@@ -91,6 +102,6 @@ response can retain sensitivity even when all original parameters are frozen.
 
 ## Leads
 
-Start with [[Backlog L Learning]] L25 and L26. Separate gradient errors due to
+L25 is done ([[Composition Experiments]] §11); next is [[Backlog L Learning]] L26. Separate gradient errors due to
 stopping inference early, cutting paths and switching between solution branches.
 Measure wall time, touched blocks and memory including certificate maintenance.

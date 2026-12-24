@@ -61,8 +61,8 @@ G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preser
 ## Compositional inference and optimisation
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
-I39–I44 are done ([[Composition Experiments]]), and V22, the first proof obligations, too. Next: L25 (one new
-factor in a frozen graph), then L26 (gradient cuts). The numbers are stable across the sections above.
+I39–I44 are done ([[Composition Experiments]]), and V22, the first proof obligations, too. So is L25 (one new
+factor in a frozen graph). Next: L26 (gradient cuts). The numbers are stable across the sections above.
 
 ## What depends on what
 
@@ -70,7 +70,6 @@ The open rows that need another open row (every row not drawn here needs nothing
 
 ```mermaid
 graph LR
-  L25[Frozen host L25] --> L26[Gradient budget L26]
   F2[F2 calibration<br/>benchmark] --> F3[F3 calibration<br/>remedies]
   F2 --> F4[F4 posterior samplers]
   F2 --> L15[L15 time-independent<br/>energy]

@@ -1,16 +1,16 @@
 #overview #comparison
 
-> Ten small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Eleven small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, and elimination with switches. They test the claims of
-> [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 runs the library.
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, and the training of one appended factor. They test the claims of
+> [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 and §11 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`
 
-Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` needs `--project=bench`), stops when a checked statement
+Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
 
 ## 1. Relations to kernels (G13)
@@ -244,7 +244,40 @@ the joint mode agree with the enumeration of all 1,024 sequences within $10^{-13
 
 The largest errors fall slowly and not always (last switch: $0.012$ at $B=8$). No bound of the error is known here.
 
+## 11. Training an appended factor (L25)
+
+A frozen chain $x_1\to\dots\to x_5$ of scalar `GaussianFactor`s with sensors at its ends is edited three times. Each edit adds one factor $(A,b)$, which is trained and then
+frozen. The loss is the squared error of one posterior mean, over 16 records. Relative error of the gradient of the new parameters against central differences of the same computation:
+
+| edit, readout | all parameters or new only | wires to the host detached | host eliminated |
+|---|---|---|---|
+| new leaf $x_5\to$ out, read there | $3\cdot10^{-12}$ | $3\cdot10^{-12}$ | $3\cdot10^{-12}$ |
+| new input in $\to x_1$, read at $x_5$ | $9\cdot10^{-12}$ | **1** (gradient 0) | $9\cdot10^{-12}$ |
+| long link $x_1\to x_5$, read at $x_4$ | $2\cdot10^{-11}$ | **1** (gradient 0) | $2\cdot10^{-11}$ |
+
+- **Where the loss is read decides.** The argument is in [[RQ-011 Local Gradients After Graph Edits|RQ-011]]. The prediction itself is the same bit for bit with and without detached wires, so nothing in the forward
+  pass shows a gradient of 0. Trained by it, the parameters do not move; held-out loss $0.136$ and $0.161$, against $0.090$ and $0.053$ with the right gradient.
+- **In a loop a single cut is wrong too.** With only the wire to $x_1$ cut the error is $0.14$, with only the wire to $x_5$ cut $0.98$.
+- **A short replay has the right derivative of another function.** On the loop, 4, 8 and 16 sweeps agree with their own central differences within $10^{-10}$ and are $0.07$, $0.12$ and $0.02$ away from the converged gradient.
+  More sweeps are not always better.
+- **The free energy needs no derivative through the host.** With a sensor on every new leaf, `free_energy_gradient` at the fixed point agrees with central differences within $10^{-10}$ for all three edits, also with
+  the wires detached. On the loop this is the gradient of the Bethe free energy; that of $-\log p$ is $0.035$ away. Without a sensor on the leaf the evidence does not depend on the leaf's factor at all.
+- **Freezing works.** After 40 calls of `parameter_step` the old parameters were unchanged bit for bit.
+
+Work for one gradient and one record, prediction loss, new input (milliseconds; one machine, smallest of five, after compilation):
+
+| states | message updates, with a derivative | inference | Zygote, all | Zygote, new | ForwardDiff, new | host eliminated once, then per gradient |
+|---|---|---|---|---|---|---|
+| 4 | 26, 7 | 0.045 | 4.7 | 4.3 | 0.066 | 0.005, 0.002 |
+| 16 | 74, 31 | 0.12 | 10 | 10 | 0.14 | 0.020, 0.003 |
+| 64 | 266, 127 | 0.50 | 41 | 45 | 0.65 | 0.19, 0.003 |
+
+- Reverse mode saves nothing by differentiating the two new parameters only. Forward mode over them costs little more than inference. For the new leaf only 1 update of 260 carries a derivative, and neither uses that.
+- **`free_energy_gradient` saves nothing by freezing the host**: 3.3 ms with it frozen and 3.2 ms without, at 64 states. The driver differentiates every learnable factor and then sets the frozen coordinates to zero
+  ([[Backlog L Learning]] L33).
+- The eliminated host has to be computed again for every record and after every change inside it. The elimination here is dense and written in the script, not in the library.
+
 ## What this does not show
 
-The cases are small, and the graphs of §6–§10 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
+The cases are small, and the graphs of §6–§11 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
 the number of messages is judged against the dense solution, which a user does not have. The open parts of the research questions stay open.
