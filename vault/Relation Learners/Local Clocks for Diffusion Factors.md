@@ -34,7 +34,7 @@ The zero-time kernel is the identity. Finite terminal time retains a nonzero sig
 | `ImplicitDiffusion` with `levels` | Each block follows the quadrature node or stays at a supplied level. `conditional_levels` holds fully clamped blocks near clean by default |
 | Reverse sampler with `clamp_level` | Fully held blocks use a fixed corruption level while free coordinates anneal. Partially clamped blocks use replacement |
 
-A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field at a candidate answer. They do not record a trajectory of noisy states. Supplying a time vector also requires a predictor trained for the relevant combinations.
+A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field at a candidate answer. They do not record a trajectory of noisy states. Supplying a time vector also requires a predictor trained for the relevant combinations; one trained at equal clocks fails on staggered and held ones ([[Relation and Clock Experiments]] §6).
 
 ## 2. Why block clocks commute
 
@@ -95,7 +95,7 @@ $$
 =(1-e^{-u/2})(1-e^{-v/2})(BA-AB)x.
 $$
 
-This follows by multiplication. Choose $a=(1,0)$, $b=(1,1)/\sqrt2$ and $x=a$. Then $(BA-AB)x=(0,1/2)$ and the gap has norm asymptotic to $uv/8$. An invariant Gaussian start would conceal the discrepancy. Orthogonal or parallel projectors give zero.
+This follows by multiplication. Choose $a=(1,0)$, $b=(1,1)/\sqrt2$ and $x=a$. Then $(BA-AB)x=(0,1/2)$ and the gap has norm asymptotic to $uv/8$. An invariant Gaussian start would conceal the discrepancy. Orthogonal or parallel projectors give zero. The gap of the covariances, and measurements: [[Relation and Clock Experiments]] §7.
 
 For bounded generators a power series gives the analogous leading commutator term. For unbounded generators a formal bracket on test functions alone does not establish commuting semigroups. Compare the transition kernels or prove strong commutation under appropriate assumptions.
 
