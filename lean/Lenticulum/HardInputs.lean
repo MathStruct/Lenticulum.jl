@@ -15,7 +15,8 @@ clamped part `y`, its model the joint law of `x` and `y`, its energy minus the l
   `log p` and its own log-density are integrable under it. `hardGame_loss` alone is about the conditional law of `p`; `hardGame_loss_of_density` adds that `p`
   is the density of the model `J`, and then this is the conditional law of `J`.
 * `glue`, `clampedGame`, `clampedGame_loss`, `clampedGame_loss_eq`: the learner with several nodes, hard inputs on the coordinates `hard` and soft ones with
-  the precisions `ρ²`. The loss is the mean query energy of the completed configuration minus the entropy, up to constants.
+  the precisions `ρ²`. The loss is the mean query energy of the completed configuration minus the entropy, up to constants, for an inversion with second
+  moments (`clampedGame_loss_eq`); it is a variational free energy if the inversion also has a density and an integrable log-density (`clampedGame_loss`).
 * `clamped_bayes`: the exact inversion of `clampedGame` is the conditional law under the prior.
 * `clampedGame_gaussian`: with a Gaussian inversion on the free coordinates the loss is a `gaussianLoss`. `HardStationary.lean` has its stationary points.
 -/

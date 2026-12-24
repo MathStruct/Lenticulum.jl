@@ -209,7 +209,7 @@ theorem norm_iteratedFDeriv_section_le {g : X × E → ℝ} {k : ℕ} (hg : Cont
 
 /-- **The minimum orbits persist for an invariant polynomial.** Let `Ψ` be an invariant `C²` energy, and let every index `i` (a query, or a query and a
 branch) have a critical orbit of `Ψ (x i, ·)` at `p i`, with the curvature `μ` and the spanning condition of `exists_persistent_minimum` on the slice of
-radius `r`. The queries lie in a compact set, and the slices in a compact invariant one. Then for every `δ < μ r` one invariant polynomial has, for all `i`,
+radius `r`. The queries lie in a compact set, and the slices in a compact invariant one. Then for every `δ` with `0 < δ < μ r` one invariant polynomial has, for all `i`,
 exactly one critical orbit in the open tube of radius `r` around the old one. It is a minimum there, within `δ / μ`, and its Hessian is 0 only along the
 orbit. -/
 theorem exists_polynomial_persistent_minima [IsTopologicalGroup G] [ν.IsMulRightInvariant] (hρ : ∀ x, Continuous fun a => ρ a x)

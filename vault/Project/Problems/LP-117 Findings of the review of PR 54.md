@@ -6,7 +6,7 @@
 > A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
 > A third review, by Codex (`gpt-6.2-sol`), of V11, `run_margin`, V15, V16, V18, V24, V32, the first half of V33 and the two merges, at `8d6253da9`, found no wrong theorem; most findings are prose that claims more than the statement (24–35).
 > A fourth review, by Codex (`gpt-6.2-sol`), of V3, V21–V23 and V33–V41 at `fa9a43af8` (definitions, statements and prose), found no wrong theorem either; the findings are again prose that claims more than the statement (40–55).
-> A fifth review, by Codex, of the rest of V23 at `29c8bcfe3`, found no wrong theorem; one statement lacked the hypothesis that gives it its meaning, and five passages claimed too much (59–64).
+> A fifth review, by Codex, of the rest of V23 at `29c8bcfe3`, found no wrong theorem; one statement lacked the hypothesis that gives it its meaning, and five passages claimed too much (59–64). The recheck, with V39 reviewed at `6dff022bd`, again found no wrong theorem and led to 65–69.
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
@@ -80,6 +80,11 @@
 | 62 | Conditions for hard inputs missing in the header and the table: integrable slices, an inversion with a density and integrable logarithms; "no atoms" is for the learner with a free coordinate | right | the header of `HardInputs.lean`, the table, [[The Implicit Diffusion Factor as a Statistical Game]] §6 |
 | 63 | $W \ne 0$ missing for nodes whose noise does not cancel; "all of the above" also needs nonnegative weights with sum at least 1 | right: $c = (1, -1)$ with equal scales has $W = 0$ | the header of `NodeTilt.lean`, [[The Implicit Diffusion Factor as a Statistical Game]] §6 |
 | 64 | `gaussianLoss` is the loss only for $\det A \ne 0$ and an integrable energy | right: `Real.log 0 = 0` | its docstring |
+| 65 | (recheck of 62, at `6dff022bd`) The header of `HardInputs.lean` does not name the second moments of the inversion, nor the density and the integrable log-density for the free energy | right: a Cauchy inversion has no second moment | that header |
+| 66 | (V39, at `6dff022bd`) $\delta > 0$ missing for the persistence of minimum orbits | right: with $\delta = 0$ the energy $(h - e^x)^2/2$ on $[0, 1]$ has no such polynomial; the Lean statement has the hypothesis | the docstring of `exists_polynomial_persistent_minima`, [[Universal Approximation Modulo Latent Symmetries]] §4 |
+| 67 | The table row on §3–§4 leaves out hypotheses: nonempty sets of answers that vary continuously; critical orbits and the spanning condition | right; without continuity $F(0) = \{0\}$, $F(x) = \{1\}$ for $x > 0$ is a counterexample | [[Formal Verification in Lean]] |
+| 68 | "Averaging preserves degree" (older than V39) | right: it does not raise it, but can lower it | [[Universal Approximation Modulo Latent Symmetries]] §2 |
+| 69 | The older table row on §1–§4 says that derivatives and polynomials are not treated | right: out of date since V39 | it points to the new rows |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

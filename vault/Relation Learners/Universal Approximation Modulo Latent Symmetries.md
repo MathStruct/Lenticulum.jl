@@ -46,7 +46,7 @@ integral one, on the compact set of the differences $x-y$ that occur. By Stone�
 In Lean: `exists_polyFun_close` and `denseC_polyFun` in `lean/Lenticulum/PolynomialDensity.lean`, by the second proof; `average_derivatives` and `exists_invariant_polynomial` in
 `lean/Lenticulum/InvariantPolynomials.lean`, for every order $m$. The arithmetic network is not in Lean.
 
-Choose a box covering $K$ on which the target has that extension. Only $K$ must be invariant for the averaging estimate. Averaging a polynomial integrates finitely many coefficients and preserves degree. The result is a finite arithmetic network since $ab=((a+b)^2-(a-b)^2)/4$ with affine operations and squares. This is an existence result. Computing the invariant coefficients efficiently or realising the same class in a specific diffusion architecture needs a separate argument. Finite random group sampling generally loses exact invariance.
+Choose a box covering $K$ on which the target has that extension. Only $K$ must be invariant for the averaging estimate. Averaging a polynomial integrates finitely many coefficients and does not raise the degree. It can lower it: over $h \mapsto -h$ the average of $h^3+h^2$ is $h^2$. The result is a finite arithmetic network since $ab=((a+b)^2-(a-b)^2)/4$ with affine operations and squares. This is an existence result. Computing the invariant coefficients efficiently or realising the same class in a specific diffusion architecture needs a separate argument. Finite random group sampling generally loses exact invariance.
 
 ## 3. Compact sets of answers
 
@@ -79,7 +79,7 @@ Let $x$ range over compact $X$. For each $x$ choose one critical orbit of an inv
 At one nondegenerate minimum orbit the first two conditions hold on a sufficiently small slice by continuity and the rank of a spanning family at $p$. Uniform radii and gaps over queries are additional assumptions.
 
 > [!theorem] persistence of a minimum orbit
-> Choose an invariant polynomial $\widehat E$ by §2 with gradient error at most $\delta<\mu r$ and Hessian error at most $\mu/2$. For every query there is exactly one critical orbit in the open radius-$r$ tube about the selected orbit. Its orbit distance is at most $\delta/\mu$. It is a minimum with no extra Hessian kernel beyond the orbit tangents.
+> Choose an invariant polynomial $\widehat E$ by §2 with gradient error at most $\delta$, where $0<\delta<\mu r$, and Hessian error at most $\mu/2$. For every query there is exactly one critical orbit in the open radius-$r$ tube about the selected orbit. Its orbit distance is at most $\delta/\mu$. It is a minimum with no extra Hessian kernel beyond the orbit tangents.
 >
 > > [!proof]
 > > Write $e(z)=E(x,p+Qz)$ and similarly $\hat e$. The approximate slice Hessian is at least $\mu I/2$. On the boundary,
