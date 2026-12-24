@@ -578,8 +578,9 @@ A scheduler picks the block to update next from the current sample. Whether that
 ^prop-feedback
 
 Proved in Lean: 1 for any spaces (`lean/Lenticulum/FeedbackSchedules.lean`: `invariant_feedbackKernel`, `invariant_updateKernel`); 2 for any exact steps that compose, so that all paths agree (`IsRun.law_end`),
-and for Gaussian laws without that assumption (`lean/Lenticulum/GaussianFeedback.lean`: `exact_feedback`); 3 if the means along the run exist (`ancestral_feedback`). That the reverse kernels of independent block noise
-compose for every law of the data is not in Lean yet.
+and for independent block noise and every law of the data without that assumption (`lean/Lenticulum/BlockReverse.lean`: `reverse_exact`, `reverse_comp_apply`, `block_feedback`); 3 if the means along the run exist
+(`lean/Lenticulum/GaussianFeedback.lean`: `ancestral_feedback`). In 2 every coordinate is still noisy before each step; the last step may end at the clean state. The reverse kernel draws the clean state from its posterior and then
+the new state given both, so that exact steps compose at every state, not only at almost every one.
 
 The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
 
