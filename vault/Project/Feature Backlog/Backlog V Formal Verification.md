@@ -18,12 +18,11 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The row V50 comes from comparing the propositions of the vault, and the promises in the docstrings of the packages, with the table of [[Formal Verification in Lean]]
-(2026-12-24; V47, the cost of a mixture reduction, V48 and V52, mean-field nodes, V49, orders of contact, and V51, the order of two steps, are done).
+The row V53 was found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24). The rows of the comparison before, V47 to V52, are done.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V50 | Ancestral steps with an exact Gaussian denoiser: exact conditional mean, covariance at most the exact one, on every path of the clocks | proposed | – | M | [[Relation and Clock Experiments#^prop-ancestral\|Relation and Clock Experiments]] | the only error of a sampler with block clocks and an exact denoiser |
+| V53 | Schedules that look at the sample: invariant kernels chosen by weights that do not see their own block keep the law, and counting only the updates changes it to $\pi\sum_i w_i$; exact reverse steps chosen with feedback keep the law of the end; ancestral steps keep its mean | open | — | 2 | [[Relation and Clock Experiments#^prop-feedback\|Relation and Clock Experiments]] §8 | the samplers of several blocks may choose their clocks by the state; the statement says which choices are safe |
 
 ## The theory of PR 55
 

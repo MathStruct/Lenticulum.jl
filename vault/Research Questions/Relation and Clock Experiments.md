@@ -433,6 +433,10 @@ DDPM's ancestral step inserts the denoised state $\hat x_0=\mathbb E[x_0\mid x_u
 
 ^prop-ancestral
 
+Proved in Lean (`lean/Lenticulum/AncestralSteps.lean`: `ancestral_chain`), with a clock for every coordinate and any number of steps, as long as every clock still has noise before each step; the last
+step may end at the clean state. `denoise_exact`, `bridge_exact` and `exactStep_exact` say that the denoiser, the Gaussian $q(x_w\mid x_u,x_0)$ and the reverse kernel are the exact ones, and `exactStep_comp`
+that exact steps do not see the path.
+
 So with an exact denoiser the path changes only how much too narrow the answers are. Relative covariance error $\|V-V^*\|/\|V^*\|$ for $\rho=0.9$, computed exactly:
 
 | start | path | $n=8$ | $n=32$ | $n=128$ | $n=256$ |
