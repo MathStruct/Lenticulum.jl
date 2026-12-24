@@ -18,6 +18,7 @@ else
     @info "Skipping device tests; set LENTICULUM_DEVICE_TESTS=true to run them."
 end
 
+include("frozen_gradient.jl")
 include("sample_gradient.jl")
 include("em_cache.jl")          # Q11c review regression tests
 
