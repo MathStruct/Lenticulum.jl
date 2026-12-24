@@ -95,7 +95,7 @@ $$
 =(1-e^{-u/2})(1-e^{-v/2})(BA-AB)x.
 $$
 
-This follows by multiplication. Choose $a=(1,0)$, $b=(1,1)/\sqrt2$ and $x=a$. Then $(BA-AB)x=(0,1/2)$ and the gap has norm asymptotic to $uv/8$. An invariant Gaussian start would conceal the discrepancy. Orthogonal or parallel projectors give zero.
+This follows by multiplication. Choose $a=(1,0)$, $b=(1,1)/\sqrt2$ and $x=a$. Then $(BA-AB)x=(0,1/2)$ and the gap has norm asymptotic to $uv/8$. An invariant Gaussian start would conceal the discrepancy. Orthogonal or parallel projectors give zero. The gap of the covariances, and measurements: [[Relation and Clock Experiments]] §7.
 
 For bounded generators a power series gives the analogous leading commutator term. For unbounded generators a formal bracket on test functions alone does not establish commuting semigroups. Compare the transition kernels or prove strong commutation under appropriate assumptions.
 
