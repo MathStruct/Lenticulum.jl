@@ -10,7 +10,8 @@ the chain rule), and the parallel composition of lenses and games.
 * `Regrouping c c'`: the lens `c'` is `c` with its latent space rewritten, by a map that may also look at the two
   end points and can be undone. `Game.Regrouping` adds a linear equivalence of the energy spaces.
 * `compId`, `idComp`, `assoc`: the laws, for lenses and for games. The unit laws are **not** a renaming of the
-  latent space: composing with an identity stores a second copy of the end point there.
+  latent space: composing with an identity stores a second copy of the end point there. They go from the lens to the
+  composite only, since `back` has to undo `fwd` at every latent value.
 * `tensor`: two lenses, or games, side by side; `interchange`; `Game.loss_tensor`.
 * `isExactAt_tensor`, `not_isExact_tensor`: side by side, exact inversions are exact for independent priors, and in
   general not for others, since each inversion sees its own marginal only.
@@ -616,7 +617,7 @@ noncomputable def compId (d : Game X Y) : Regrouping d (d.comp (id X)) where
     rw [BayesianLens.push_id]
   scal_eq v := by change (0 : ℝ) + d.scal v = d.scal v; simp
 
-/-- **Left unit law** for games. -/
+/-- **Left unit law** for games. The averaged entropy is that at the point `y`, for which `{y}` has to be measurable. -/
 noncomputable def idComp [MeasurableSingletonClass Y] (c : Game X Y) : Regrouping c ((id Y).comp c) where
   toRegrouping := c.toBayesianLens.idComp
   onEnergy := (ContinuousLinearEquiv.prodUnique ℝ c.E PUnit.{u + 1}).symm

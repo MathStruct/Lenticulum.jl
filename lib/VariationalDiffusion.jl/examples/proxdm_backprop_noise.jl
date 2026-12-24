@@ -1,7 +1,7 @@
 # Backpropagating through proximal inference at a higher noise level than inference used.
 #
 # `Backpropagation through Implicit Inference.md` §9 asks whether the adjoint should be evaluated
-# at a noise level t_b above the forward's t_f: a biased gradient of a more smoothed problem, but
+# at a noise level t_b above the forward's t_f: a biased gradient, with the Jacobian of a more smoothed problem, but
 # better conditioned. This runs the question for ProxDM, where `prox_pullback` takes the noise
 # level as its own argument, on the §7 task: move the means of a ring mixture so that proximal
 # inference "x ↦ y" reproduces y = x² − 0.5, with gradients from the adjoint only.

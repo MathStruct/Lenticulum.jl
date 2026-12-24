@@ -12,8 +12,9 @@ each factor belief has the variable beliefs as its marginals.
 * `isStationary_iff_exists_isFixedPoint`: for potentials `> 0`, positive, locally consistent beliefs are a
   stationary point of `betheFreeEnergy` among the locally consistent ones if and only if they are the beliefs
   of a fixed point of belief propagation with positive messages.
-* `isStationary_iff_exists_isFixedPoint_of_nonneg`: the same for potentials with zeros, with the factor
-  beliefs positive exactly where the potentials are.
+* `isStationary_iff_exists_isFixedPoint_of_nonneg`: the same for potentials with zeros, none 0 throughout, with the
+  factor beliefs positive exactly where the potentials are and the variable beliefs positive everywhere. The
+  latter is needed: the potential `(1, 0)` on one variable has the stationary belief `(1, 0)`.
 * `IsFixedPoint.unique`: for potentials `> 0` that fixed point is unique, up to a constant factor on each
   message. With zeros it need not be: a factor that forces two variables to be equal sees only the product of
   their messages.
@@ -67,7 +68,9 @@ def IsStationary (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (
 
 /-- A positive fixed point of belief propagation. `toVar f v` is the message from the factor `f` to the
 variable `v` and `toFac f v` the one from `v` to `f`; only `v ∈ s f` matters. Each message is given by the
-others up to a constant factor, so any normalisation of the messages is allowed. -/
+others up to a constant factor, so any normalisation of the messages is allowed. The potentials are not
+restricted: a factor with an empty scope and the potential 0 satisfies this vacuously, although its belief cannot be
+normalised. The theorems exclude it, by `0 < ψ` or by asking for an entry that is not 0. -/
 structure IsFixedPoint (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (toVar toFac : F → ∀ v, X v → ℝ) :
     Prop where
   toVar_pos : ∀ f, ∀ v ∈ s f, ∀ t, 0 < toVar f v t

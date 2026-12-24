@@ -129,8 +129,10 @@ $v$. That changes the free energy by $r \log r$ in each of the $d_v$ factors and
 the variable, up to terms of order $r$; the sum is $r \log r < 0$. Whether a sweep reaches a fixed point, and
 which one, is a different question: there can be several, and not all are minima.
 
-**Potentials with zeros** (tables that forbid a combination). The equivalence holds with factor beliefs that
-are positive exactly where the potential is (`isStationary_iff_exists_isFixedPoint_of_nonneg`). Then the
+**Potentials with zeros** (tables that forbid a combination). The equivalence holds for factor beliefs that
+are positive exactly where the potential is and variable beliefs that are positive everywhere, if no potential is 0
+throughout (`isStationary_iff_exists_isFixedPoint_of_nonneg`). A value that is forbidden outright is not covered: the potential
+$(1, 0)$ on one variable has the stationary belief $(1, 0)$, but no fixed point with positive messages. Then the
 messages need not be unique: two factors that both force $x = y$ determine only the product of their
 messages. Existence is proved for positive potentials only. Gaussian variables are not covered.
 
@@ -149,17 +151,19 @@ $$
 that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables it is then
 proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in `lean/Lenticulum/BetheStationary.lean`), on
 loopy graphs too, where it is the gradient of $F_{\text{Bethe}}$ and not of $-\log Z$. With positive
-potentials the beliefs do depend differentiably on $\theta$ near a fixed point at which the second derivative of
-$F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate (`exists_stationary_family`,
+potentials, strictly differentiable at $\theta_0$, and a fixed point there at which the second derivative of
+$F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate, there is a family of fixed points for the
+$\theta$ near $\theta_0$ that passes through it and is differentiable **at** $\theta_0$ (`exists_stationary_family`,
 `exists_hasDerivAt_betheFreeEnergy` in `lean/Lenticulum/BetheImplicit.lean`). Where it is degenerate, fixed
 points can merge or vanish, and the gradient need not exist.
 
 **The sweep shows when this happens** (`not_betheNondegenerate_iff` in `lean/Lenticulum/BetheSpectrum.lean`, same
-setting). The second derivative is degenerate exactly when the linearised flooding sweep has the eigenvalue 1, with
+setting). At a fixed point the second derivative is degenerate exactly when the linearised flooding sweep has the eigenvalue 1, with
 messages counted up to a constant factor, as normalised sweeps do. So a fixed point at which sweeps converge
 at a linear rate ([[Loopy Message Passing]], "Local convergence") is nondegenerate and has the gradient above, and an
 eigenvalue of `bench/bp_spectrum.jl` close to 1 is a warning for the gradient as well as for the rate. An
-eigenvalue below $-1$ makes sweeps diverge without making the gradient fail. Damping does not move the
+eigenvalue below $-1$ makes sweeps diverge and by itself says nothing about the gradient: 1 can be an eigenvalue at the same fixed point,
+so that still has to be checked. Damping does not move the
 eigenvalue 1. The linearised sweep takes conditional means: with the messages in logarithms,
 
 $$
@@ -167,7 +171,11 @@ $$
 \delta\mu_{v \to f}(t) = \sum_{g \ni v,\, g \ne f} \delta\mu_{g \to v}(t) .
 $$
 
-Example: four binary variables, all six pairs coupled by $e^{J x_u x_v}$, no field. At the uniform beliefs both
+The Lean theorem speaks of this operator at any positive, locally consistent beliefs. It is the linearised sweep only at messages that give
+these beliefs. Example: all potentials 1 on the six pairs of four binary variables, uniform variable beliefs, and pair tables with $\tfrac38$ on the diagonal and
+$\tfrac18$ off it. The operator has the eigenvalue 1, but with these potentials no messages give these beliefs, and the sweep itself is constant up to factors.
+
+Example: four binary variables, all six pairs coupled by $e^{J x_u x_v}$, no field. At the fixed point with uniform beliefs of the single variables both
 happen at $\tanh J = \tfrac12$ (checked numerically).
 
 On a tree

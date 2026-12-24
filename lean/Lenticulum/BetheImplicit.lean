@@ -8,7 +8,7 @@ Vault note: `Bethe Free Energy`, "The gradient". The setting is that of `BetheSt
 `> 0` that depend on one real parameter.
 
 * `exists_stationary_family`: a positive stationary point that is `BetheNondegenerate` continues to a family of
-  positive stationary points, differentiable in the parameter.
+  positive stationary points for nearby parameters, differentiable at the parameter it starts from.
 * `exists_hasDerivAt_betheFreeEnergy`: along that family the derivative of the Bethe free energy is that of the
   energies at fixed beliefs. This is the envelope theorem without a hypothesis on the beliefs' derivative.
 
@@ -91,7 +91,7 @@ theorem exists_implicit_of_forms {T ι : Type*} [NormedAddCommGroup T] [NormedSp
   simpa [h0] using this
 
 omit [DecidableEq F] in
-/-- **A nondegenerate stationary point continues to a differentiable family of stationary points.** -/
+/-- **A nondegenerate stationary point continues to a family of stationary points, differentiable at `r₀`.** -/
 theorem exists_stationary_family {ψ : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {dψ : ∀ f, (∀ v : s f, X v) → ℝ} {r₀ : ℝ}
     (hψ : ∀ f a, HasStrictDerivAt (fun r => ψ r f a) (dψ f a) r₀) (hψ0 : ∀ f a, 0 < ψ r₀ f a)
     (hF : ∀ f a, 0 < bF f a) (hV : ∀ v t, 0 < bV v t) (hb : LocallyConsistent s bF bV)

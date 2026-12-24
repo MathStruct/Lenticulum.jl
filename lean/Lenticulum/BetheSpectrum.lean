@@ -13,6 +13,9 @@ import Lenticulum.BetheTreeFixed
 * `not_betheNondegenerate_iff`: at positive, locally consistent beliefs this is so exactly where the second
   derivative of the Bethe free energy is degenerate on the tangent directions.
 
+`messageJacobian` is defined from factor beliefs alone. It is the linearised sweep at messages that induce them, for example at
+a fixed point. Beliefs that no messages induce are allowed in `not_betheNondegenerate_iff`, and there it says nothing about a sweep.
+
 A kernel direction `d` of the second derivative has Lagrange multipliers `l`. They are the change of the messages to
 the factors, and `dV / bV - l` that of the messages to the variables.
 -/
@@ -185,7 +188,8 @@ theorem sum_split_factor (x : F → ∀ v, X v → ℝ) {f : F} {v : V} (hv : v 
   ext g; simp [and_comm]
 
 /-- **Degenerate means eigenvalue 1.** At positive and locally consistent beliefs the second derivative of the Bethe
-free energy has a kernel on the tangent directions if and only if the linearised sweep has the eigenvalue 1. -/
+free energy has a kernel on the tangent directions if and only if `messageJacobian`, at a fixed point the linearised sweep, has the
+eigenvalue 1. -/
 theorem not_betheNondegenerate_iff [∀ v, Nonempty (X v)] (hψ : ∀ f a, 0 < ψ f a) (hF : ∀ f a, 0 < bF f a)
     (hV : ∀ v t, 0 < bV v t) (hc : LocallyConsistent s bF bV) :
     ¬ BetheNondegenerate s ψ bF bV ↔ HasUnitEigenvector s bF := by

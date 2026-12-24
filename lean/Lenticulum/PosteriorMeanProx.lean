@@ -1,7 +1,7 @@
 import Lenticulum.Tweedie
 
 /-!
-# The posterior mean is a proximal operator, but not that of the negative log-prior
+# The posterior mean is a proximal operator, in general not that of the negative log-prior
 
 `vault/Relation Learners/ProxDM and Proximal Alternatives.md` §2. A noised point is `x = α y + σ ε`, and the
 denoiser that minimises the squared loss answers with the posterior mean of the signal `α y`.
@@ -11,8 +11,8 @@ denoiser that minimises the squared loss answers with the posterior mean of the 
 * `isProx_posteriorSignal`: the posterior mean is the only minimiser of `½‖x - u‖² + φ(u)`, for every data law
   (Gribonval 2011).
 * `uniform_mode`, `uniform_mean_lt`: for data uniform on `[-1, 1]` the posterior mode, the proximal operator of the
-  negative log-prior, is the end point `1` at every `x ≥ 1`. The posterior mean is always inside. So `φ` is not the
-  negative log-prior, up to a factor or a constant.
+  negative log-prior, is the end point `1` at every `x ≥ 1`. The posterior mean is always inside. So here `φ` is
+  not the negative log-prior, up to a factor or a constant. For a Gaussian prior it is, up to a constant.
 -/
 
 open MeasureTheory ProbabilityTheory Module
@@ -144,7 +144,7 @@ theorem isProx_posteriorSignal (hσ : 0 < σ) (x : E) {u : E} (hu : u ≠ poster
   rw [← EReal.coe_add, EReal.coe_lt_coe_iff]
   linarith
 
-/-! ### It is not the negative log-prior -/
+/-! ### In general it is not the negative log-prior -/
 
 /-- The uniform law on `[-1, 1]`. -/
 noncomputable def uniformLaw : Measure ℝ := (2⁻¹ : ℝ≥0∞) • volume.restrict (Set.Icc (-1) 1)

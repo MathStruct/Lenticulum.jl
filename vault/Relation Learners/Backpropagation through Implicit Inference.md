@@ -238,9 +238,11 @@ truncated problem, the one smoothed at level $t_2$; that is just §2 with the sa
   the backward pass should never go lower than $t_2$, and going higher is a regulariser.
 
 **The price is bias.** With $J_f$ the forward's Jacobian and $J_b$ the one at the higher levels, the
-surrogate adjoint is $\lambda_b = -J_b^{-\top}\bar z_F$ instead of $\lambda = -J_f^{-\top}\bar z_F$: the
-gradient of a more smoothed problem than the one solved. It stays a descent direction while the bias is
-smaller than the gradient itself. With $\operatorname{sym}(J_f) \succeq \mu$,
+surrogate adjoint is $\lambda_b = -J_b^{-\top}\bar z_F$ instead of $\lambda = -J_f^{-\top}\bar z_F$. It
+uses the Jacobian of a more smoothed problem at the answer of the one solved, and in general it is **not the gradient
+of anything**: for $r_f(z, \theta) = z - \theta$, $J_b = \operatorname{diag}(1, 2)$ and $\ell(z) = z_1 z_2$ it is
+$(\theta_2, \theta_1/2)$, whose curl is $-\tfrac12$. So "surrogate gradient" is only a name, and what can be asked
+at each $\theta$ is its angle to the exact gradient. It is a descent direction there while the bias is smaller than the gradient itself. With $\operatorname{sym}(J_f) \succeq \mu$,
 $\operatorname{sym}(J_b) \succeq \mu_b$ and $G = B^\top\lambda$ the exact gradient, it is enough that
 
 $$
@@ -253,8 +255,9 @@ $\varepsilon$ of $J_f = I$ and a $B$ for which the surrogate points uphill (`sur
 suppress the direction in which the two adjoint states agree and amplify the one in which they differ.
 So the surrogate is least reliable near the end of training, where $\lVert G\rVert$ is small, and the same
 holds for JFB (replacing $J^{-1}$ by $I$, §6). Graduated smoothing is known to help
-non-convex optimisation (Gaussian homotopy, Mobahi & Fisher 2015), so a biased, smoother
-gradient might train *better*; that is the hypothesis.
+non-convex optimisation (Gaussian homotopy, Mobahi & Fisher 2015), so a biased
+backward pass with a smoother Jacobian might train *better*; that is the hypothesis, and Gaussian homotopy, which follows true
+gradients, does not prove it.
 
 **Related work.** Nothing found that does exactly this (forward at $t_2$, adjoint at $t_3$, and a
 study of $t_3 - t_2$); every ingredient exists separately:
