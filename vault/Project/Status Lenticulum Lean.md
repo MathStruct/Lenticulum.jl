@@ -9,13 +9,18 @@
 
 ## Next, in this order
 
-1. **V46**: the proposed answer to RQ-002. Read the argument closely first. If it has a gap, write down where, in [[RQ-002 Shift Deconvolution with Three or More Noise Draws]].
-2. Then look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
+1. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V46** (2026-12-24, branch `claude/lean-v46`, on top of `claude/lean-v45`, not reviewed): the proposed answer to
+  [[RQ-002 Shift Deconvolution with Three or More Noise Draws]] has no gap and is proved in Lean (`lean/Lenticulum/ShiftSymbol.lean`, `ExponentialIntegral.lean`,
+  `ShiftDeconvolution.lean`): for a fixed smooth target the equation has solutions whose derivatives stay bounded as the shifts shrink. The note's status changed from open to answered for that
+  case; please check the wording, and the new remark that a nonzero sum of the weights is needed. For a reviewer, definitions and statements only: `circleRadius`, `shiftSymbol`, `shiftCoeff`,
+  `exists_radius`, `contDiff_exp_integral`, `waveForm`, `GoodRadius`, `shiftSolution`, `exists_shift_solution`, `exists_shift_solution_of_smooth`. Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V45** (2026-12-24, branch `claude/lean-v45`, not reviewed): the bound on conditional laws without the factor 2, in Lean (`lean/Lenticulum/ConditionalVariation.lean`): the
   error is at most $\delta/\max(p(A),q(A))$, this is attained for every $\delta\le m\le1$ with $m>0$, and the integrals of a function with values in an interval of length $D$ differ by $D$
   times that ([[Relation and Clock Experiments]] §4). `cond_real_sub_le` now says $\delta/m$. For a reviewer, statements only: `cond_real_sub_le_max`, `cond_real_sub_le`,
@@ -28,4 +33,4 @@ Nothing yet.
 
 ## Questions
 
-None yet.
+- **Merging** (2026-12-24): this session's permission mode refuses the merge into `master`. Its pull requests stay open until the orchestrator or Daniel merges them.

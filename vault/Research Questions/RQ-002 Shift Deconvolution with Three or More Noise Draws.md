@@ -1,10 +1,10 @@
 #open-problem
 
-> **Status: open (2026-10-24).** Area: analysis, difference equations · Prerequisites: Fourier analysis on $\mathbb R^n$, $C^k$ norms · Related: [[Universal Approximation for Implicit Diffusion Learners]] §3, [[Implicit Diffusion Learners]].
+> **Status: answered for a fixed smooth target, fixed weights and a fixed draw shape: the norms stay bounded (proved in Lean, 2026-12-24; statements reviewed). Open: a bound by the $C^k$ norm of the forcing alone.** Area: analysis, difference equations · Prerequisites: Fourier analysis on $\mathbb R^n$, $C^k$ norms · Related: [[Universal Approximation for Implicit Diffusion Learners]] §3, [[Implicit Diffusion Learners]].
 >
 > Sources: original to this vault (from [[Universal Approximation for Implicit Diffusion Learners]] §3).
 
-> **Update (2026-12-22).** The final section proposes a uniform local bound for fixed smooth forcing and fixed draw shape. The same-norm question remains open.
+> **Update (2026-12-24).** The uniform local bound of the section "A contour construction for fixed draws" is proved. The same-norm question remains open.
 
 ## Question
 
@@ -40,8 +40,8 @@ pair with the zero draw, $(-\varepsilon, 0, \varepsilon)$, is commensurate for e
 
 - $q = 2$: explicit alternating solution, linear growth (the note, §3).
 - $q \ge 3$, equal weights: the slab recurrence has amplification factor $q - 1$ per slab of width
-  $\asymp \sigma^\ast$, giving the exponential bound; whether it is attained is **open** (the note marks
-  this as a conjecture).
+  $\asymp \sigma^\ast$, giving an exponential bound for that solution; whether it is attained is **open**. Other solutions
+  can stay bounded (the contour construction below).
 - **Commensurate shifts, equal weights: the exponential bound is crude.** Divide by the common
   weight $\gamma$, so the weights are $1$ and the forcing is $\hat G/\gamma$ (written $\hat G$ below; every bound
   carries the factor $1/\gamma$, and is uniform in $\sigma^\ast$ only if $\hat G/\gamma$ is bounded in $C^k$ uniformly). Write $T$ for the
@@ -94,7 +94,7 @@ one-sided solution grows only linearly on a compact set. A finite-window estimat
 from a global inverse estimate. Mean-periodic functions and convolution equations (Schwartz) are the
 classical setting.
 
-## A contour construction for fixed draws (proposed proof, 2026-12-22)
+## A contour construction for fixed draws (2026-12-22, proved in Lean 2026-12-24)
 
 For a fixed smooth target the slab estimate can be avoided. The cost of the following
 argument is extra derivatives on the right. It leaves open a uniform estimate using
@@ -164,3 +164,23 @@ set. The right side is independent of $h$. This estimate is for a chosen smooth
 extension. It gives no uniform control for draw shapes approaching collisions,
 vanishing total weight, or a family of targets whose higher derivatives diverge.
 A one-sided or globally bounded inverse would be a different problem.
+
+### What is proved in Lean
+
+The argument was read closely and has no gap. `exists_shift_solution_of_smooth` in `lean/Lenticulum/ShiftDeconvolution.lean` says: for distinct $a_j$ and real weights with
+$\sum_j\gamma_j\ne0$ there is $h_0>0$, depending on these only, such that for every real smooth $f$ and every bounded set $K$ there are smooth $H_h$, $0<h\le h_0$, with
+
+$$
+\sum_j\gamma_jH_h(u+ha_j)=f(u)\quad(u\in K),\qquad \sup_{0<h\le h_0}\ \sup_{\lVert u\rVert\le R}\lVert D^kH_h(u)\rVert<\infty\quad\text{for all }k,R .
+$$
+
+`exists_shift_solution` is the same for a complex Schwartz function, with the equation on the whole space. Three things are simpler or more general than above:
+
+- **Positive weights are not needed**, only a nonzero sum. It is needed: for $f=1$ and $\sum_j\gamma_j=0$ a family bounded in $C^1$ near $K$ has $\sum_j\gamma_jH_h(u+ha_j)=O(h)$.
+- **Low frequencies are the circle of radius 0.** There $m_\xi(0)$ is bounded below, so one formula covers all frequencies. Both cases together say
+  $1\le C(1+\lvert\xi\rvert)^{q-1}\min_{|z|=\rho(\xi)}\lvert m_\xi(z)\rvert$, a bound without $h$ (`exists_radius`).
+- **The circle bound needs no maximum of minima.** The sum $\sum_i\lvert P(z_i)\rvert$ over points $z_i$ on the $q$ circles is continuous in $(P,z)$ and vanishes only for $P=0$,
+  so it has a positive minimum over the normalised polynomials (`exists_circle`).
+
+One family $H_h$ serves all $k$ and $R$. The bound contains $\int(1+\lvert\xi\rvert)^{k+q-1}\lvert\widehat g\rvert\,d\xi$, so it costs derivatives of the target: this is why the question with the
+$C^k$ norm of the forcing on the right stays open. So does a rate for $h_0$ and the constant as two draws approach each other, which matters for random draws.
