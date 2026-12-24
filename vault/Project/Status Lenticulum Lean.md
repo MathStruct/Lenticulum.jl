@@ -9,13 +9,17 @@
 
 ## Next, in this order
 
-1. V55 of [[Backlog V Formal Verification]]: appended factors and linear readouts. It is the only labelled statement of the vault without a row in the table (compared on 2026-12-24).
+1. No row of [[Backlog V Formal Verification]] is open, and every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 2. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V55** (2026-12-24, branch `claude/lean-v55`, on top of `claude/lean-v54`, not reviewed): appended factors and linear readouts ([[RQ-021 Observable Stability with Latent Variables]]) in Lean
+  (`lean/Lenticulum/LinearReadout.lean`). For a reviewer, definitions and statements only: `IsReadoutMap`, `appendRows`, `exists_isReadoutMap_iff`, `IsReadoutMap.unique`, `IsReadoutMap.norm_le`,
+  `IsReadoutMap.eq_of_isMin`, `append_determined`, `append_gain_le`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs
+  were not built.
 - **V54** (2026-12-24, branch `claude/lean-v54`, on top of `claude/lean-v53`, not reviewed): the reverse kernels of independent block noise for any law of the data, in Lean
   (`lean/Lenticulum/BlockReverse.lean`): they invert the diffusion, compose at every state, and may be chosen with feedback ([[Relation and Clock Experiments]] §8, part 2). For a reviewer,
   definitions and statements only: `Step`, `noiseVar`, `noisyWeight`, `cleanWeight`, `bridgeVar`, `likelihood`, `evidence`, `posterior`, `bridge`, `reverse`, `diffusion`, `reverse_exact`,

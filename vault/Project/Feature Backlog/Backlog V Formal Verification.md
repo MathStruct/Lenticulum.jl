@@ -18,11 +18,10 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done. V55 came with L27.
+The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V55 | Appended factors cannot make a determined linear readout undetermined, nor raise its gain to the data | open | — | 2 | [[RQ-021 Observable Stability with Latent Variables#^prop-append\|RQ-021]] | the certificate for edits of latent graphs rests on it (L27) |
 
 ## The theory of PR 55
 
