@@ -1,13 +1,14 @@
 #overview #comparison
 
-> Eight small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Ten small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, and the repair of a certificate. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, and elimination with switches. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 runs the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
-> `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`
+> `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` needs `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -187,7 +188,62 @@ within $10^{-8}$ of a dense solve:
 - **Every edit has to be checked, deletions too.** A shared weight touches the rows of all its links. Removing a link also removes its share of
   $\Lambda$: in the script's example of three variables the largest ratio goes from $0.909$ to $1.364$, although another $d$ still works.
 
+## 9. Consensus ADMM from local MAP queries (I40)
+
+A chain of 9 variables with quadratic links $w=2$ and data terms of weight $0.7$, quadratic or absolute, one of them an outlier. References: a dense solve, and all
+$3^9$ sign patterns with the optimality conditions. Sweeps until the relative error of $x$ is below $10^{-8}$:
+
+| data terms | links as | $\rho=0.1$ | $\rho=1$ | $\rho=10$ |
+|---|---|---|---|---|
+| quadratic | 8 factors | 462 | 73 | 746 |
+| quadratic | 1 factor | 218 | 55 | 535 |
+| absolute | 8 factors | 1,192 | 140 | 1,082 |
+| absolute | 1 factor | 1,389 | 151 | 871 |
+
+- Every grouping and every $\rho$ has the same limit, as regrouping requires. The number of sweeps changes by a factor of up to 10 with $\rho$. Larger local problems
+  do not always need fewer sweeps.
+- On the scalar problem $\tfrac12(x-y)^2+\tfrac12|x|$ the error against the soft threshold is below $2\cdot10^{-12}$.
+- It is no competitor to elimination where that is possible: the cheapest quadratic run costs about 6,000 multiplications in local solves, one dense solve about 400.
+
+Outside the guarantee:
+
+- **Contradictory clamps** $x=0$ and $x=1$: the dual residual is 0 from the second sweep on, the primal one stays at $1/\sqrt2$ and the dual variables grow by $1/\sqrt2$ per sweep. A stop on
+  the dual residual alone would accept $x=\tfrac12$.
+- **Inexact local answers**: errors of $10^{-2}$ and $10^{-4}$ in every answer leave relative errors of $2\cdot10^{-3}$ and $3\cdot10^{-5}$ in $x$; with
+  errors $1/k^2$ it is $8\cdot10^{-9}$ after 5,000 sweeps.
+- **Posterior means in place of local MAP** for the absolute terms: both residuals fall below $10^{-9}$, at a wrong answer that depends on $\rho$ (relative error
+  $0.21$, $0.12$, $0.043$ for $\rho=0.1,1,10$). The posterior mean belongs to another penalty than the MAP ([[ProxDM and Proximal Alternatives]] §2). No residual shows this.
+
+## 10. Elimination with switches (I42)
+
+A chain of 11 scalar states and 10 binary switches that select its linear dynamics and noise. Some states are clamped, every $k$-th. Evidence, switch marginals, state means and
+the joint mode agree with the enumeration of all 1,024 sequences within $10^{-13}$, for three orders:
+
+| clamped | largest table | sum of tables, left to right | sum, every second state first |
+|---|---|---|---|
+| none | 1,024 | 5,116 | 3,250 |
+| every 5th | 32 | 280 | 226 |
+| every 3rd | 8 | 90 | 90 |
+| every 2nd | 4 | 64 | 62 |
+
+- **The order changes the work, not the largest table.** A switch can only be summed out once no state in reach depends on it. So the last state eliminated between
+  two clamps meets all $L$ switches between them, and every exact order forms a table of $2^L$ quadratics. Only a clamp, or an approximation, helps. Eliminating a switch first is refused: the result
+  would be a mixture.
+- **The determinant matters.** Without it the log evidence is off by $6.63$ and the switch marginals by up to $0.17$. The joint mode does not contain it.
+- **Joint mode and switch marginals are different queries.** The switches of the joint mode differ from the most probable switch sequence in 57 of 200 random chains. The mode prefers the
+  switch with the small noise (share $0.95$ against $0.77$), whose density is higher at its peak.
+- **A budget.** A forward pass that merges the lightest components beyond $B$ per switch, 20 chains without clamps:
+
+| $B$ | largest table | log evidence, median and largest error | last switch, largest error |
+|---|---|---|---|
+| 1 | 2 | 0.043, 0.12 | 0.028 |
+| 4 | 8 | 0.0079, 0.033 | 0.0086 |
+| 16 | 32 | 0.0021, 0.024 | 0.0062 |
+| 512 | 1,024 | exact | exact |
+
+The largest errors fall slowly and not always (last switch: $0.012$ at $B=8$). No bound of the error is known here.
+
 ## What this does not show
 
-The cases are small, and the graphs of §6–§8 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
+The cases are small, and the graphs of §6–§10 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
 the number of messages is judged against the dense solution, which a user does not have. The open parts of the research questions stay open.

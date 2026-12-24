@@ -62,4 +62,5 @@ argument connecting the message equations to the requested marginals or optimum.
 
 Compare diagonal gains with matrix inequalities $T^\top P T\preceq q^2P$ on linear
 blocks, $P\succ0$. Price tighter certificates by the fill they introduce. Start with
-[[Backlog I Inference and Graph Execution]] I40 and I42 (I39 and I41 are done) and [[Backlog V Formal Verification]] V22.
+[[Backlog V Formal Verification]] V22. The experiments I39–I42 are done ([[Composition Experiments]] §6, §7, §9, §10). Open after them: an error
+bound for merged switch components, and a test that tells a wrong local answer from a right one when all residuals vanish.

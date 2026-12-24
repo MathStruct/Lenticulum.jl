@@ -61,7 +61,7 @@ G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preser
 ## Compositional inference and optimisation
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
-I39, I41, I43 and I44 are done ([[Composition Experiments]]). Next: I40, I42 (solver rules) and L25 (one new factor in a frozen graph).
+I39–I44 are done ([[Composition Experiments]]). Next: L25 (one new factor in a frozen graph).
 L26 tests gradient cuts and V22 covers the
 first proof obligations. The numbers are stable across the sections above.
 

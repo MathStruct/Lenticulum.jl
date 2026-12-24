@@ -78,6 +78,10 @@ Integrating the Boltzmann weight gives effective energy
 $b(v)+\log a(v)/2-\log(2\pi)/2$. Dropping that determinant changes the branch
 weights in [[RQ-009 Calibrated Samples from an Energy in Every Polarity]].
 
+With switches that select Gaussians, the states between two clamps have to go before the switches between them. The last such
+state meets all $L$ of these switches, so every exact order forms a table of $2^L$ quadratics. The memory budget then decides
+between exact elimination and an approximation, not between orders ([[Composition Experiments]] §10).
+
 A convergent message update can still give an incorrect variance. Check RQ006 in
 [[Small Adversarial Cases for Relational Models]]. For infeasible evidence report
 the contradiction. For unknown convergence report the stopping reason and residual.
@@ -143,7 +147,8 @@ Under proper closed convex objectives, existence of a primal-dual saddle point
 and exact subproblem solves, the standard two-block result gives vanishing primal
 residual and convergence of objective values to the optimum (Boyd et al. §3.2).
 A learned denoiser, a local stationary point or a posterior mean does not by itself
-meet the first line. Keep these substitutions in a separate experimental arm.
+meet the first line. Keep these substitutions in a separate experimental arm. With posterior means both residuals vanished
+at a wrong answer that depends on $\rho$ ([[Composition Experiments]] §9).
 
 ## 6. Feedback, schedules and edits
 
@@ -205,7 +210,7 @@ and cut further paths only with an independence argument or an error budget.
 ## 8. Where to start
 
 1. Compare exact elimination, curvature and gain checks on the same small edited graphs.
-   See [[RQ-010 Composing Solver Guarantees]]. Curvature and gains (I39, I41) are done, [[Composition Experiments]] §6–§7; [[Backlog I Inference and Graph Execution]] I40 and I42 remain.
+   See [[RQ-010 Composing Solver Guarantees]]. I39–I42 are done: [[Composition Experiments]] §6, §7, §9 and §10.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
    work in [[Backlog L Learning]] L25–L26.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
