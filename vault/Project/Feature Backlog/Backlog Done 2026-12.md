@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V44: the Bethe criterion is not consistent (`lean/Lenticulum/GaussianFit.lean`, `BetheStructure.lean`, `BetheStructureCounterexample.lean`): Gaussian data from a triangle for which the Bethe score prefers a path for all large samples, with any penalty of size $o(N)$; and matched beliefs, which fail in the other direction ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]).
+
 V39, the rest: polynomials are dense in $C^m$ on compact sets, averaging over the group keeps the errors of all derivatives, and so the invariant polynomial of the two theorems of [[Universal Approximation Modulo Latent Symmetries]] exists, in Lean (`lean/Lenticulum/PolynomialDensity.lean`, `InvariantPolynomials.lean`).
 
 V23, the rest: hard inputs, stationary Gaussians against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). A stationary Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.

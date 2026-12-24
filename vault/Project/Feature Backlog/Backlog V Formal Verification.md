@@ -25,7 +25,7 @@ judgements of difficulty are expectations, not measurements.
 ## The theory of PR 55
 
 Proposed on 2026-12-24 after reading the notes that came with PR 55 (Daniel: "Do that!"). Not a row yet: the Morse–Bott lemma ([[Morse-Bott Critical Manifolds]]), which none of these
-needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] and [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]], whose arguments are to be read closely first.
+needs, and the proposed answer in [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]], whose argument is to be read closely first. The answer in [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]] is done (V44).
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|

@@ -5,6 +5,8 @@ import Lenticulum.BetheImplicit
 import Lenticulum.BetheNoFixed
 import Lenticulum.BetheSpectrum
 import Lenticulum.BetheStationary
+import Lenticulum.BetheStructure
+import Lenticulum.BetheStructureCounterexample
 import Lenticulum.BetheTree
 import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
@@ -20,6 +22,7 @@ import Lenticulum.DiffusionGame
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
+import Lenticulum.GaussianFit
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
