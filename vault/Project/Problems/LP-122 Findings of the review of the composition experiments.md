@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11).** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
+> **Status: answered (2026-12-24) and rechecked by Codex at `cc4786f4c`: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at `4eeaf1967`: 12–15, answered, not rechecked yet.** Codex (`gpt-6.2-sol`, read-only) reviewed G12–G15, I39–I44 at `ef69006dc`. The results hold. Ten corrections: missing assumptions,
 > labels and counts that said something else than what was computed. All were right and are made.
 > Related: [[Composition Experiments]], [[Compositional Inference and Optimisation]], [[RQ-012 Reusing Guarantees After Graph Edits]], [[RQ-014 From Relations to Statistical Games]].
 
@@ -19,6 +19,10 @@
 | 9 | "Only the sweep contracts" is wrong: the random scan ($\kappa=0.8$) and the independent refresh ($\kappa=0$) contract too | right | "each block alone has $\kappa=1$, while the sweep of both contracts" |
 | 10 | [[RQ-014 From Relations to Statistical Games\|RQ-014]]: the tensor product is checked on sizes 1 and 2 only | right | said in RQ-014 and §1 |
 | 11 | (recheck of 1) With $a_s=0$ only the likelihood factorises: the switches of the script have a Markov prior, so the weights of two neighbours have rank 2, and tables of 2 are not enough | right: the example passed on in 1 had independent switches. A forward sum with tables of 4 agrees with the enumeration for 8 Markov switches (scratch computation) | [[Composition Experiments]] §10; the statement in [[Compositional Inference and Optimisation]] §3 was right |
+| 12 | (L25, at `4eeaf1967`) The rule for detaching leaves out assumptions: no direct term, one readout, fixed evidence, a tree; for the free energy stationarity, a differentiable branch and a fixed set of admissible beliefs. The done row is too short | right: in a loop of two unit links the cut gives $0.2764$ in place of $1/5$ (now in the script, both against the dense solve) | conditions, the direct term and the loop in [[RQ-011 Local Gradients After Graph Edits\|RQ-011]]; done row corrected. The direct term and the hard constraint $x=\theta$ are arguments only, not run |
+| 13 | (L25) Wrong detached gradients and replays would pass; one line prints `NaN`; every exception counts as an improper belief | right | detached arms: equal to the reference (leaf) or exactly 0; single cuts against the exact derivative with constant messages on the cut wire; every replay against its own central differences, with a gradient of 0 reported as such; only the refusal of an improper belief is caught |
+| 14 | (L25) "Wires detached" cannot fail for the free energy, as the driver holds the beliefs fixed | right | said in [[Composition Experiments]] §11; a converged replay that follows the wires of the host, with those of the new factor cut, is compared as well |
+| 15 | (L25) "Bit for bit" is checked by one sum and one hash; the timing conclusions hold for one machine | right | predictions compared per record with `==`, parameters per key with `isequal`; the times are named as one machine's, with the reviewer's beside them |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.
