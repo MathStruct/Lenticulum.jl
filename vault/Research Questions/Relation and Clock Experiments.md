@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]], [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]] and [[RQ-020 Order and Adaptivity of Diffusion Clocks|RQ-020]]. So far seven: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; two diffusion experts with different noise schedules; the path of two block clocks; and the order of two directional steps. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]], [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]] and [[RQ-020 Order and Adaptivity of Diffusion Clocks|RQ-020]]. So far eight: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; two diffusion experts with different noise schedules; the path of two block clocks; the order of two directional steps; and schedules that look at the sample. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`, `bench/block_clock_paths.jl`, `bench/directional_order.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`, `bench/block_clock_paths.jl`, `bench/directional_order.jl`, `bench/feedback_schedules.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -545,3 +545,79 @@ The plain orders converge like $1/n$, the symmetric one like $1/n^2$: the usual 
 ### Not covered
 
 Forward steps with exact kernels only: no reverse steps, no learned score, no data law other than Gaussians. Schedules that look at the sample are F26.
+
+## 8. Schedules that look at the sample (F26)
+
+A scheduler picks the block to update next from the current sample. Whether that biases the result depends on what an update promises.
+
+> [!proposition] feedback with invariant kernels and with reverse kernels
+> 1. **Invariant kernels.** Let $K_i$ change only block $i$ and preserve $\pi$. Update block $i$ with a probability $w_i(x_{-i})$ that does not depend on the block's own value, $\sum_iw_i\le1$, and else do nothing. Then $\pi$ is preserved. If only the updates are
+>    counted, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
+> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step. The choice of the next step may depend on the current sample, the past and independent
+>    randomness. The law of the end given the start is the exact one.
+> 3. **Ancestral steps.** For a Gaussian law and the exact denoiser the ancestral steps of §6 keep the exact conditional mean of the end given the start under every choice as in 2.
+>
+> > [!proof]
+> > 1. $K_i$ leaves $x_{-i}$ alone, so $\int\pi(dx)\,w_i(x_{-i})K_i(x,\cdot)=w_i\,\pi$. Waiting contributes $(1-\sum_iw_i)\,\pi$. The sum is $\pi$. The chain of updates has the kernel $\sum_iw_iK_i/\sum_iw_i$; put $\pi\sum_iw_i$ in front of it.
+> > 2. Let $h(x,u)$ be the exact conditional expectation of $f(x_{\text{end}})$ given the state $x$ at the clocks $u$. For every admissible step $u\to w$, $h(x,u)=\int K_{u\to w}(x,dy)\,h(y,w)$ (§6: all paths agree). So $h$ along the run is a martingale however the step is chosen, and its last
+> >    value is $f(x_{\text{end}})$.
+> > 3. The same with $f(x)=x$. Then $h$ is linear in $x$, and an ancestral step has the exact conditional mean. $\square$
+
+^prop-feedback
+
+So feedback is a danger for correctors and Gibbs updates, and harmless for the order in which block clocks run back.
+
+### Exact checks
+
+- **A fair bit.** Always keep, always flip, and a coin leave it fair. Flipping exactly the ones gives 0 always, flipping exactly the zeros gives 1.
+- **Two correlated bits, Gibbs updates,** 2000 random laws and policies, total variation (TV) of the stationary law from the target:
+
+| choice of the block | TV |
+|---|---|
+| independent coin | below 1e-11 |
+| depends on the state | mean 0.19, up to 0.66 |
+| rule of the proposition, with waiting | below 1e-15 |
+| the same, only updates counted | mean 0.12, up to 0.42 |
+| the same, each state weighted by $1/\sum_iw_i$ | below 1e-13 |
+
+- **Two bits, block noise, exact reverse kernels,** 300 random feedback policies, enumerated: the end has the law of the data, to 2e-16.
+
+### A Gaussian pair with Gibbs updates
+
+Correlation 0.9, start at $(3,3)$, 200,000 chains. Length of the mean and relative error of the covariance (exact: 1, 1, 0.9):
+
+| schedule | 8 calls | 32 calls | 256 calls | last covariance: var, var, cov |
+|---|---|---|---|---|
+| in turns | 1.93, 0.219 | 0.156, 0.004 | 0.001, 0.001 | 1.00, 1.00, 0.90 |
+| independent coin | 2.82, 0.392 | 0.821, 0.011 | 0.003, 0.002 | 1.00, 1.00, 0.90 |
+| block with the larger residual | 1.28, 0.563 | 0.001, 0.947 | 0.001, 0.949 | 0.10, 0.10, 0.00 |
+| block with the smaller residual | 4.59, 0.822 | 6.01, 0.647 | 10.4, 0.670 | 0.53, 0.53, 0.13 |
+| rule, 256 rounds (142 calls) | | | 0.011, 0.001 | 1.00, 1.00, 0.90 |
+| rule, stopped at 256 calls | | | 0.004, 0.511 | 1.49, 1.49, 1.39 |
+
+"Residual" is $|x_i-\rho x_j|$, the distance from what the other block predicts. The rule updates block $i$ more often when the *other* block is far from 0.
+
+- **Repairing the most surprising block looks fastest and is wrong.** Its mean is right after 32 calls, sooner than any other. The variances end at a tenth of the target and the correlation is lost. A test on the mean alone would prefer it.
+- **The opposite choice does not settle within 256 calls;** its mean still moves away.
+- **With the rule, a fixed budget of calls brings the bias back.** Stop at a number of rounds, waits included, or weight the samples.
+- **In turns is the fastest correct schedule here.**
+
+### A Gaussian pair with block clocks
+
+Correlation 0.9, from $t=0.3$ to $t=10^{-3}$, one clock per call, ancestral steps with the exact denoiser, 400,000 samples. Relative error of the conditional covariance around the exact conditional mean, and the calls for an error of 0.05 by interpolation. Repeated runs differ by a few thousandths, so the calls are uncertain by about 10 %.
+
+| next clock | $n=8$ | $n=32$ | $n=128$ | $n=256$ | calls for 0.05 |
+|---|---|---|---|---|---|
+| in turns | 0.747 | 0.263 | 0.071 | 0.036 | 184 |
+| independent coin | 0.762 | 0.274 | 0.074 | 0.036 | 187 |
+| larger change by the denoiser | 0.748 | 0.263 | 0.073 | 0.040 | 199 |
+| smaller change by the denoiser | 0.775 | 0.310 | 0.089 | 0.047 | 241 |
+| larger value | 0.767 | 0.300 | 0.085 | 0.043 | 221 |
+
+The deviation from the exact conditional mean is uncorrelated with the start, up to 0.0034, for every schedule. Feedback introduces no bias in the mean, but gains nothing either: no rule beats taking turns beyond the noise.
+
+**True uncertainty gives no feedback here.** The posterior covariance of a Gaussian does not depend on the sample, so a schedule driven by it is fixed in advance. The rules above use substitutes that do depend on the sample.
+
+### Not covered
+
+Symmetric pairs of one correlation in the two simulations. The part on reverse kernels needs them exact, or a Gaussian law with the exact denoiser; with a trained denoiser the choice of the path decides which of its errors enter. Laws whose uncertainty does depend on the sample, such as mixtures, are where feedback could save calls; that was not measured.
