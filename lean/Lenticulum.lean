@@ -36,6 +36,8 @@ import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
+import Lenticulum.MorseBott
+import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt

@@ -8,6 +8,7 @@
 > A fourth review, by Codex (`gpt-6.2-sol`), of V3, V21–V23 and V33–V41 at `fa9a43af8` (definitions, statements and prose), found no wrong theorem either; the findings are again prose that claims more than the statement (40–55).
 > A fifth review, by Codex, of the rest of V23 at `29c8bcfe3`, found no wrong theorem; one statement lacked the hypothesis that gives it its meaning, and five passages claimed too much (59–64). The recheck, with V39 reviewed at `6dff022bd`, again found no wrong theorem and led to 65–69.
 > A sixth review, by Codex, of V8 at `86a3088fd`, found no wrong statement and led to 70–73; the recheck, with V42 at `fedf88f4b`, again found none and led to 74–77.
+> A seventh review, by Codex, of V43 at `e1a402249`, found no wrong statement and led to 78–82.
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
@@ -94,6 +95,11 @@
 | 75 | (V42, at `fedf88f4b`) The table gives the energy condition $\sum_k c_k\alpha_k^j \ne 0$ for fields too | right: with $\alpha = (1, -2)$, $c = (1, 1)$, $w = (2, 1)$ only the field's sum vanishes, at $j = 1$ | [[Formal Verification in Lean]] |
 | 76 | (V42) The header of `PolynomialRealisation.lean` says that exact realisation needs a separated level | right: $\Psi = z^2$, $c = (1, 1)$, $\alpha = (1, 1/2)$ is realised by $\tfrac45u^2$ without one | that header: the proof uses such a level |
 | 77 | (V42) Positive weights and $\alpha_k > 0$ suffice only with at least one node | right | the note, the table and the header |
+| 78 | (V43, at `e1a402249`) The header of `MorseBott.lean` leaves out the condition $L\,d(h, M) \le \mu$ | right: $E = x^2/2 - x^3/6$, $M = \{0\}$, $\mu = L = 1$, $R = 2$ has zero residual at distance 2 | that header; the theorem and the note have the condition |
+| 79 | (V43) $H = Dr^\top Dr$ at zero residual needs regularity of $r$ | right: $r = x + x^2\sin(1/x)$ has $r'(0) = 1$, and $r^2/2$ has no second derivative at 0 | $C^1$ near the point in [[Morse-Bott Critical Manifolds]] §4; the docstring and the table say what Lean differentiates |
+| 80 | (V43) The docstrings of the normal form leave out the class of the slice chart, $M \cap W$, and that `exists_smooth_chart` needs a neighbourhood | right | those docstrings, the table |
+| 81 | (V43) The note gives the readout estimate hypotheses that it does not use | right: it needs only $M$ compact and nonempty | the note, §3 |
+| 82 | (V43) The backlog still lists the Morse–Bott lemma as not a row yet | right | [[Backlog V Formal Verification]] |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V43: Morse–Bott critical manifolds in Lean (`lean/Lenticulum/MorseBott.lean`, `MorseBottNormalForm.lean`): the Morse–Bott lemma of [[Morse-Bott Critical Manifolds]], and the bounds on the distance to the critical set by the residual, with the circle example in every dimension.
+
 V42: Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] without time features that separate a level, in Lean (`lean/Lenticulum/PolynomialRealisation.lean`): the node sum maps the polynomials of degree less than $d$ onto themselves if no $\sum_k c_k\alpha_k^j$ vanishes.
 
 V15 dropped (Daniel, 2026-12-24), not built: a sum-product program over $\mathbb Q$, proved in Lean, as a reference for Mycelium's suite. The suite already compares with enumeration, the mathematics is proved in `lean/Lenticulum/BetheTreeFixed.lean`, and the Julia code would have stayed unproved.
