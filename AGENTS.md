@@ -49,7 +49,8 @@ merge it, or whether to go on: the answer is yes.
    and the vault build. A task whose checks fail is not merged. Say in the pull request what was not run.
 4. **Merge it yourself** into `master`, with a merge commit, as soon as these checks pass. Wait neither for a review nor for the CI. If
    `master` has moved and conflicts, merge `master` into your branch first. Never force-push, and leave `dev`,
-   `dev-danielb` and the branches of other sessions alone.
+   `dev-danielb` and the branches of other sessions alone. If your session is not allowed to merge, do not work around it: leave the pull request
+   open and go on with the next task; the orchestrator merges it. Work that needs an open pull request starts from its branch.
 5. **Update your own status note** in the same pull request, and continue with the next task. In it: what was done
    and with which checks, "not reviewed", what is next, and questions for Daniel or the orchestrator.
    A question does not stop you: write it down, choose the sensible default or take another task.

@@ -28,7 +28,6 @@ answer in [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-0
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V45 | The error of a conditional law is at most $\delta/\max(p(A),q(A))$; `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean` has $2\delta/m$ | proposed | — | medium | [[Relation and Clock Experiments]] §4 (F22) | the sharp constant, with the proof written down |
 | V46 | The proposed answer to [[RQ-002 Shift Deconvolution with Three or More Noise Draws\|RQ-002]]: read the argument, then prove it or name the gap | proposed | — | medium | RQ-002 | an open question of the vault with a proposed proof that nobody has checked |
 
 ## The link to the code

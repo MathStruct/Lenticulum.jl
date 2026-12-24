@@ -106,4 +106,4 @@ $$
 \operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le \delta/m.
 $$
 
-Divide by the larger of $p(A)$ and $q(A)$: [[Relation and Clock Experiments#^prop-conditional|proof]], where a swap of the weights attains the bound. Until 2026-12-24 this note had $2\delta/m$; that weaker form is the one in Lean, for any two finite measures: `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean`. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].
+Divide by the larger of $p(A)$ and $q(A)$: [[Relation and Clock Experiments#^prop-conditional|proof]], where a swap of the weights attains the bound. Until 2026-12-24 this note had $2\delta/m$. In Lean, for any two finite measures: `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean`. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].

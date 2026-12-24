@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]] and [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]]. So far five: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; and two diffusion experts with different noise schedules. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]], [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]] and [[RQ-020 Order and Adaptivity of Diffusion Clocks|RQ-020]]. So far eight: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; two diffusion experts with different noise schedules; the path of two block clocks; the order of two directional steps; and schedules that look at the sample. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`, `bench/block_clock_paths.jl`, `bench/directional_order.jl`, `bench/feedback_schedules.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -282,6 +282,10 @@ branches. With swapped weights and in the fit without interaction every support 
 
 ^prop-conditional
 
+In Lean, `lean/Lenticulum/ConditionalVariation.lean`: `cond_real_sub_le_max`, for any two finite measures. `cond_bound_attained` attains the bound for every
+$0\le\delta\le m\le1$ with $m>0$, with $p(A)=q(A)=m$ on three points. `integral_cond_sub_le` is the second statement in the dual form: the conditional expectations of a function whose values on
+$A$ lie in an interval of length $D$, such as a Lipschitz function with constant 1 on a set of diameter $D$, differ by at most $D\,\delta/\max(p(A),q(A))$.
+
 [[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of different $2\times2$ tables with
 entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws given a row or a column that has mass in both.
 It is attained in 76,620 of those with $q(A)\le p(A)$ (the others are not counted).
@@ -396,3 +400,226 @@ Both clocks are equal in every row, and that does not help; what counts is wheth
 ### Not covered
 
 Gaussian laws and frozen, exact experts, so the messages carry no score error. The sizes of the mistakes are for scalar experts with one value of $R$ in the first two tables. No reverse sampler was run.
+
+## 6. The path of two block clocks (F23)
+
+A pair $(x_1,x_2)$ with unit variances and correlation $\rho$, each coordinate with its own VP clock. The reverse run goes from equal times
+$(U,U)$ to $(u_{\min},u_{\min})$, the time $t=10^{-3}$. Four paths with the same number $n$ of denoiser calls, in steps uniform in $\log(\alpha/\sigma)$:
+
+- **synchronous:** both clocks take $n$ steps together;
+- **staggered:** $x_2$ follows $n/4$ steps behind $x_1$, each takes $3n/4$ steps;
+- **alternating:** the clocks take turns, $n/2$ steps each;
+- **held:** $x_1$ goes all the way while $x_2$ stays at $U$, then $x_2$ goes.
+
+**Exact kernels.** With exact reverse kernels the law of the end given the start is the same on all paths, to 2.3e-15 ($\rho$ from 0 to 0.99, 8 and 32 steps). This is the exact reverse check of [[Local Clocks for Diffusion Factors]] §2.
+
+### The usual step with the exact denoiser
+
+DDPM's ancestral step inserts the denoised state $\hat x_0=\mathbb E[x_0\mid x_u]$ in the Gaussian $q(x_w\mid x_u,x_0)$ and samples each coordinate independently.
+
+> [!proposition] mean and covariance of ancestral steps
+> Let the clean law be Gaussian and the denoiser exact. On every path of the block clocks the composed ancestral steps have the exact conditional mean of the end given the start. Their conditional covariance is at most the exact one, in the
+> order of positive semidefinite matrices.
+>
+> > [!proof]
+> > For one step $u\to w$, $x_w=Px_u+Qx_0+\zeta$ with $P,Q$ diagonal and $\zeta$ independent of $(x_u,x_0)$ with diagonal covariance $D$. The exact kernel has mean $Px_u+Q\,\mathbb E[x_0\mid x_u]$, which is the mean of
+> > the ancestral step, and covariance $D+Q\operatorname{Cov}(x_0\mid x_u)Q^\top$, while the step has $D$. The exact reverse chain is Markov. In both chains the means are affine maps, the same ones, with linear parts $M_k$, and the covariances obey $V_{k+1}=M_kV_kM_k^\top+C_k$, with $C_k$ larger
+> > in the exact chain. Induction gives both claims. $\square$
+
+^prop-ancestral
+
+So with an exact denoiser the path changes only how much too narrow the answers are. Relative covariance error $\|V-V^*\|/\|V^*\|$ for $\rho=0.9$, computed exactly:
+
+| start | path | $n=8$ | $n=32$ | $n=128$ | $n=256$ |
+|---|---|---|---|---|---|
+| $t=1$ | synchronous | 0.618 | 0.248 | 0.071 | 0.037 |
+| | staggered | 0.691 | 0.311 | 0.093 | 0.048 |
+| | alternating | 0.632 | 0.295 | 0.087 | 0.045 |
+| | held | 0.752 | 0.417 | 0.136 | 0.071 |
+| $t=0.3$ | synchronous | 0.603 | 0.206 | 0.056 | 0.028 |
+| | staggered | 0.630 | 0.225 | 0.062 | 0.032 |
+| | alternating | 0.747 | 0.261 | 0.073 | 0.037 |
+| | held | 0.776 | 0.314 | 0.091 | 0.047 |
+
+- **Synchronous is best at equal calls** in this norm in every case computed ($\rho=0,0.5,0.9,0.99$, both starts, $n$ from 8 to 256). It is no theorem: with only 4 calls, $\rho=0.9$ and $t=1$, alternating has 0.652 and synchronous 0.738. The other paths spend a call on one block. For $\rho=0$ the held path with $2n$ calls is exactly the synchronous one with $n$.
+- **The error halves when $n$ doubles**, on every path, for large $n$. It is an error of the step's variance, not of the denoiser.
+- **Correlation can be off as well.** Alternating from $t=1$ with 32 calls gives 0.934 instead of 0.900, the other three paths 0.900.
+
+### A trained denoiser
+
+A `NoisePredictor` with one noise block per coordinate, two hidden layers of width 64, 2500 Adam steps with batches of 512 at $\rho=0.9$. One version sees *equal* clocks in training, one *independent* clocks, uniform in $\log(\alpha/\sigma)$. 32 calls, 5000 starts with 16 runs each, from random numbers not used in training; medians of three trainings. "Mean" is the
+rms error of the conditional mean in units of the exact posterior's standard deviation, "cov" the error of the conditional covariance, averaged over the starts.
+
+| start | path | exact denoiser: cov | equal clocks: mean, cov | independent clocks: mean, cov |
+|---|---|---|---|---|
+| $t=0.3$ | synchronous | 0.206 | 0.027, 0.215 | 0.038, 0.204 |
+| | staggered | 0.225 | 0.300, 0.463 | 0.039, 0.243 |
+| | alternating | 0.261 | 0.046, 0.251 | 0.039, 0.269 |
+| | held | 0.314 | 0.544, 0.628 | 0.042, 0.337 |
+| $t=1$ | synchronous | 0.248 | 0.002, 0.261 | 0.003, 0.267 |
+| | staggered | 0.311 | 0.267, 0.557 | 0.016, 0.299 |
+| | alternating | 0.295 | 0.010, 0.208 | 0.005, 0.315 |
+| | held | 0.417 | 0.623, 0.734 | 0.025, 0.421 |
+
+- **The mean separates the two errors.** By the proposition the exact denoiser has no error of the mean on any path, so such an error comes from the denoiser, never from the path or the step size.
+- **Trained at equal clocks, the model fails where the clocks differ.** The network sees both times, but was never shown unequal ones. Alternating keeps the clocks one step apart and survives.
+- **Trained at independent clocks, it works on every path.** Its covariance error is that of the exact denoiser, up to 0.03. On the synchronous path both versions are equally good; at this size nothing is lost by the harder task.
+
+**The query needs the unequal clocks.** To ask for $x_1$ given a clean $x_2$, the clock of $x_2$ stays at $t=10^{-3}$ while $x_1$ comes down from $t=1$. The exact answer has slope 0.900 and variance 0.190, to three digits those of a clean $x_2$.
+
+| denoiser | slope | rms error of the mean | conditional variance |
+|---|---|---|---|
+| exact, 32 calls | 0.900 | 0 | 0.143 |
+| independent clocks | 0.874 (0.872–0.884) | 0.066 (0.042–0.071) | 0.155 (0.151–0.157) |
+| equal clocks | 1.654 (1.556–1.746) | 2.166 (1.654–2.772) | 0.484 (0.468–0.534) |
+
+The slope is that of the best line through the origin. The mean of the model trained at equal clocks is far from a line as well.
+
+### Not covered
+
+One Gaussian pair, one network size and one training budget, three seeds. Only DDPM's step was measured, no deterministic sampler and no step with a corrected variance. The mean of the ancestral step is exact for Gaussian laws; for other laws the composed mean need not be.
+
+## 7. The order of two directional steps (F25)
+
+A VP step along the unit vector $a$ for the time $u$ diffuses that direction only: $x\mapsto\mathcal N(M_Ax,\,I-M_A^2)$ with $M_A=I-pA$, $A=aa^\top$, $p=1-e^{-u/2}$. The same with $b$, $v$, $B$, $q$. Let $\theta$ be the angle between $a$ and $b$.
+The mean gap is the formula of [[Local Clocks for Diffusion Factors]] §4; the covariance gap is new here.
+
+> [!proposition] gaps between the two orders
+> Start at a point $x$ and take "$a$, then $b$" minus "$b$, then $a$". The gap of the means is $pq\,(BA-AB)x$ and the gap of the covariances is
+>
+> $$
+> -pq\big[(q-p)(AB+BA)+p(2-q)ABA-q(2-p)BAB\big].
+> $$
+>
+> For lines, $\|BA-AB\|=\tfrac12|\sin2\theta|$, and the mean gap has the same length for every unit vector $x$ in the plane of $a$ and $b$. For $u=v\to0$ the mean gap is $\tfrac18u^2|\sin2\theta|$ to leading order and the covariance gap has Frobenius norm $\tfrac{\sqrt2}4u^3\cos^2\theta\,|\sin\theta|$.
+>
+> > [!proof]
+> > The means are products of $I-pA$ and $I-qB$. The covariance of "$a$, then $b$" is $M_B(I-M_A^2)M_B+I-M_B^2=I-M_BM_A^2M_B$, so the gap is $M_AM_B^2M_A-M_BM_A^2M_B$. Insert $M_A^2=I-p(2-p)A$ and $M_B^2=I-q(2-q)B$ and
+> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^2(2-p)(BAB-ABA)=p^2(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
+
+^prop-order-gap
+
+Both gaps agree with these formulas to 1.3e-15 for 5000 random pairs in dimension 2 to 6, half of them projectors onto random subspaces instead of lines. For subspaces $\|BA-AB\|$ is the largest $\tfrac12|\sin2\theta_i|$ over the principal angles (to 2e-13).
+
+| angle | $u=v$ | mean gap for $\lvert x\rvert=1$ | covariance gap |
+|---|---|---|---|
+| 0°, 90° | any | 0 | 0 |
+| 1° | 1 | 0.0027 | 0.0024 |
+| 15° | 1 | 0.039 | 0.033 |
+| 45° | 0.01 | 1.2e-5 | 1.2e-7 |
+| 45° | 0.1 | 1.2e-3 | 1.1e-4 |
+| 45° | 1 | 0.077 | 0.049 |
+| 45° | 4 | 0.374 | 0.367 |
+| 75° | 1 | 0.039 | 0.009 |
+
+For small steps the order shows in the mean first. The covariance gap is one order smaller, so a test on covariances alone sees much less.
+
+### What a stationary start hides
+
+$W_2$ between the laws of the end under the two orders, angle 45°, $u=v=1$:
+
+| start | $W_2$ | gap of the cross-covariance with the start |
+|---|---|---|
+| the point $(2,0)$ | 0.158 | |
+| $\mathcal N(0,0.5I)$ | 0.014 | 0.039 |
+| $\mathcal N(0,0.9I)$ | 0.0025 | 0.070 |
+| $\mathcal N(0,I)$ | 0 | 0.077 |
+| $\mathcal N(0,1.1I)$ | 0.0024 | 0.085 |
+| $\mathcal N(0,4I)$ | 0.047 | 0.310 |
+
+From $\mathcal N(0,\kappa I)$ the end has the covariance $I+(\kappa-1)M_BM_A^2M_B$, so the difference of the orders carries the factor $\kappa-1$ and vanishes at the stationary law. The joint law of start and end still differs there:
+its gap $\kappa\,pq\,(BA-AB)$ is not small. A test of order dependence should therefore start at fixed points, or compare start and end together. A simulation with $10^6$ draws agrees for the point and for the stationary start.
+
+### Many small steps
+
+Total times 2 and 2 at 45°, split in $n$ rounds, start $(1,0)$. $W_2$ between the two orders, and to the diffusion along both directions at once, whose mean map is $e^{-(uA+vB)/2}$:
+
+| $n$ | $a$ first to $b$ first | $a$ first to both at once | symmetric rounds $a/2,b,a/2$ to both at once |
+|---|---|---|---|
+| 1 | 0.226 | 0.108 | 0.0234 |
+| 4 | 0.055 | 0.027 | 0.0015 |
+| 32 | 0.0069 | 0.0034 | 2.3e-5 |
+
+The plain orders converge like $1/n$, the symmetric one like $1/n^2$: the usual orders of Lie and Strang splitting. Order dependence of oblique clocks is a splitting error that finer rounds remove.
+
+### Not covered
+
+Forward steps with exact kernels only: no reverse steps, no learned score, no data law other than Gaussians. Schedules that look at the sample are F26.
+
+## 8. Schedules that look at the sample (F26)
+
+A scheduler picks the block to update next from the current sample. Whether that biases the result depends on what an update promises.
+
+> [!proposition] feedback with invariant kernels and with reverse kernels
+> 1. **Invariant kernels.** Let $K_i$ change only block $i$ and preserve $\pi$. Update block $i$ with a probability $w_i(x_{-i})$ that does not depend on the block's own value, $\sum_iw_i\le1$, and else do nothing. Then $\pi$ is preserved. If only the updates are
+>    counted, and $\sum_iw_i>0$ holds $\pi$-almost everywhere, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
+> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step. The choice of the next step may depend on the current sample, the past and independent
+>    randomness. The law of the end given the start is the exact one.
+> 3. **Ancestral steps.** For a Gaussian law and the exact denoiser the ancestral steps of §6 keep the exact conditional mean of the end given the start under every choice as in 2.
+>
+> > [!proof]
+> > 1. $K_i$ leaves $x_{-i}$ alone, so $\int\pi(dx)\,w_i(x_{-i})K_i(x,\cdot)=w_i\,\pi$. Waiting contributes $(1-\sum_iw_i)\,\pi$. The sum is $\pi$. The chain of updates has the kernel $\sum_iw_iK_i/\sum_iw_i$; put $\pi\sum_iw_i$ in front of it.
+> > 2. Let $h(x,u)$ be the exact conditional expectation of $f(x_{\text{end}})$ given the state $x$ at the clocks $u$. For every admissible step $u\to w$, $h(x,u)=\int K_{u\to w}(x,dy)\,h(y,w)$ (§6: all paths agree). So $h$ along the run is a martingale however the step is chosen, and its last
+> >    value is $f(x_{\text{end}})$.
+> > 3. The same with $f(x)=x$. Then $h$ is affine in $x$, and an ancestral step has the exact conditional mean. $\square$
+
+^prop-feedback
+
+The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
+
+So feedback is a danger for correctors and Gibbs updates, and harmless for the order in which block clocks run back.
+
+### Exact checks
+
+- **A fair bit.** Always keep, always flip, and a coin leave it fair. Flipping exactly the ones gives 0 always, flipping exactly the zeros gives 1.
+- **Two correlated bits, Gibbs updates,** 2000 random laws and policies, total variation (TV) of the stationary law from the target:
+
+| choice of the block | TV |
+|---|---|
+| independent coin | below 1e-11 |
+| depends on the state | mean 0.19, up to 0.66 |
+| rule of the proposition, with waiting | below 1e-14 |
+| the same, only updates counted | mean 0.12, up to 0.42 |
+| the same, each state weighted by $1/\sum_iw_i$ | below 1e-13 |
+
+- **Two bits, block noise, exact reverse kernels,** 300 random feedback policies, enumerated: the end has the law of the data, to 2e-16.
+
+### A Gaussian pair with Gibbs updates
+
+Correlation 0.9, start at $(3,3)$, 200,000 chains. Length of the mean and relative error of the covariance (exact: 1, 1, 0.9):
+
+| schedule | 8 calls | 32 calls | 256 calls | last covariance: var, var, cov |
+|---|---|---|---|---|
+| in turns | 1.93, 0.219 | 0.156, 0.004 | 0.001, 0.001 | 1.00, 1.00, 0.90 |
+| independent coin | 2.82, 0.392 | 0.821, 0.011 | 0.003, 0.002 | 1.00, 1.00, 0.90 |
+| block with the larger residual | 1.28, 0.563 | 0.001, 0.947 | 0.001, 0.949 | 0.10, 0.10, 0.00 |
+| block with the smaller residual | 4.59, 0.822 | 6.01, 0.647 | 10.4, 0.670 | 0.53, 0.53, 0.13 |
+| rule, 256 rounds (142 calls) | | | 0.011, 0.001 | 1.00, 1.00, 0.90 |
+| rule, stopped at 256 calls | | | 0.004, 0.511 | 1.49, 1.49, 1.39 |
+
+"Residual" is $|x_i-\rho x_j|$, the distance from what the other block predicts. The rule updates block $i$ more often when the *other* block is far from 0.
+
+- **Repairing the most surprising block looks fastest and is wrong.** Its mean is right after 32 calls, sooner than any other. The variances end at a tenth of the target and the correlation is lost. A test on the mean alone would prefer it.
+- **The opposite choice does not settle within 256 calls;** its mean still moves away.
+- **With the rule, a fixed budget of calls brings the bias back.** Stop at a number of rounds, waits included. Weights $1/\sum_iw_i$ repair the stationary law of the counted chain, not its law after a fixed number of calls, even from a start in $\pi$: for two independent fair bits with $w_1=\tfrac12$ where the second bit is 0, else 0, and $w_2=\tfrac12$, one counted update gives that bit the weighted probability $5/11$ of being 0.
+- **In turns is the fastest correct schedule here.**
+
+### A Gaussian pair with block clocks
+
+Correlation 0.9, from $t=0.3$ to $t=10^{-3}$, one clock per call, ancestral steps with the exact denoiser, 400,000 samples. Relative error of the conditional covariance around the exact conditional mean, and the calls for an error of 0.05 by interpolation. Repeated runs differ by a few thousandths, so the calls are uncertain by about 10 %.
+
+| next clock | $n=8$ | $n=32$ | $n=128$ | $n=256$ | calls for 0.05 |
+|---|---|---|---|---|---|
+| in turns | 0.747 | 0.263 | 0.071 | 0.036 | 184 |
+| independent coin | 0.762 | 0.274 | 0.074 | 0.036 | 187 |
+| larger change by the denoiser | 0.748 | 0.263 | 0.073 | 0.040 | 199 |
+| smaller change by the denoiser | 0.775 | 0.310 | 0.089 | 0.047 | 241 |
+| larger value | 0.767 | 0.300 | 0.085 | 0.043 | 221 |
+
+The deviation $r$ from the exact conditional mean shows no dependence on the start $(x_1,x_2)$: for every schedule $|\mathbb E[rf]|$ is at most 0.0034 standard deviations of the exact answer, for $f=1$, $x_1$, $x_2$ and $|x_1|-|x_2|$, which is sampling noise. Feedback introduces no bias in the mean, but gains nothing visible either: none of the three rules beats taking turns beyond the noise. Other rules may win by a little.
+
+**True uncertainty gives no feedback here.** The posterior covariance of a Gaussian does not depend on the sample, so a schedule driven by it is fixed in advance. The rules above use substitutes that do depend on the sample.
+
+### Not covered
+
+Symmetric pairs of one correlation in the two simulations. The part on reverse kernels needs them exact, or a Gaussian law with the exact denoiser; with a trained denoiser the choice of the path decides which of its errors enter. Laws whose uncertainty does depend on the sample, such as mixtures, are where feedback could save calls; that was not measured.
