@@ -12,6 +12,7 @@ Vault note: `The Implicit Diffusion Factor as a Statistical Game`, §2. The lear
 Both entropies are `0`. That is a choice: the Shannon entropy of a Dirac inversion is `-∞`
 (`klDiv_dirac_eq_top`), so the loss below is a generalised free energy and not a bound on the evidence.
 The observation kernel `obs` and the prior law stay parameters that the energies are not derived from.
+`GaussianGame.lean` has the version with Shannon's entropy and all parts tied together.
 Julia: `implicit_infer`, `implicit_energy` (`lib/VariationalDiffusion.jl/src`).
 -/
 
@@ -37,10 +38,10 @@ noncomputable def priorGame (π : ProbabilityMeasure Z) (Φ : Z → ℝ) : Game 
   entropy _ _ := 0
   scal := id
 
-/-- An observation without latent space: any energy, any inversion, entropy `0`. -/
+/-- An observation without latent space: any energy, any inversion, any entropy, `0` by default. -/
 noncomputable def pureGame (obs : Kernel Z W) [IsMarkovKernel obs]
-    (inv : ProbabilityMeasure Z → Kernel W Z) [∀ π, IsMarkovKernel (inv π)] (l : Z → W → ℝ) :
-    Game Z W where
+    (inv : ProbabilityMeasure Z → Kernel W Z) [∀ π, IsMarkovKernel (inv π)] (l : Z → W → ℝ)
+    (H : ProbabilityMeasure Z → W → ℝ := fun _ _ => 0) : Game Z W where
   Latent := Unit
   model := obs.map fun w => ((), w)
   markovModel := Kernel.IsMarkovKernel.map _ (by fun_prop)
@@ -48,7 +49,7 @@ noncomputable def pureGame (obs : Kernel Z W) [IsMarkovKernel obs]
   markovInv _ := Kernel.IsMarkovKernel.map _ (by fun_prop)
   E := ℝ
   energy p w := l p.1 w
-  entropy _ _ := 0
+  entropy := H
   scal := id
 
 theorem push_priorGame (π : ProbabilityMeasure Z) (Φ : Z → ℝ) (π₀ : ProbabilityMeasure Unit) :
@@ -60,32 +61,33 @@ theorem push_priorGame (π : ProbabilityMeasure Z) (Φ : Z → ℝ) (π₀ : Pro
   rw [lintegral_const, lintegral_map (by fun_prop) (by fun_prop)]
   simp
 
-/-- The loss of prior and observation is the pair of the two mean energies under the inversion. -/
+/-- The loss of prior and observation is the pair of the two mean energies under the inversion, the second
+less the entropy. -/
 theorem loss_pureGame_comp_priorGame [MeasurableSingletonClass Z] (π : ProbabilityMeasure Z) (Φ : Z → ℝ)
     (obs : Kernel Z W) [IsMarkovKernel obs]
     (inv : ProbabilityMeasure Z → Kernel W Z) [∀ π, IsMarkovKernel (inv π)] (l : Z → W → ℝ)
-    (π₀ : ProbabilityMeasure Unit) (w : W)
+    (H : ProbabilityMeasure Z → W → ℝ) (π₀ : ProbabilityMeasure Unit) (w : W)
     (hΦ : Integrable Φ (inv π w)) (hl : Integrable (fun z => l z w) (inv π w)) :
-    ((pureGame obs inv l).comp (priorGame π Φ)).loss π₀ w =
-      (∫ z, Φ z ∂inv π w, ∫ z, l z w ∂inv π w) := by
+    ((pureGame obs inv l H).comp (priorGame π Φ)).loss π₀ w =
+      (∫ z, Φ z ∂inv π w, ∫ z, l z w ∂inv π w - H π w) := by
   have hp : (priorGame π Φ).push π₀ = π := push_priorGame π Φ π₀
   have hm : Measurable fun z : Z => (z, ()) := by fun_prop
-  have hinv : ∀ π, (pureGame obs inv l).inv π w = (inv π w).map fun z => (z, ()) := fun π =>
+  have hinv : ∀ π, (pureGame obs inv l H).inv π w = (inv π w).map fun z => (z, ()) := fun π =>
     Kernel.map_apply _ hm w
   have hem : MeasurableEmbedding fun z : Z => (z, ()) :=
     (MeasurableEquiv.prodPUnit.{_, 0} (α := Z)).symm.measurableEmbedding
-  have h := Game.loss_comp (pureGame obs inv l) (priorGame π Φ) π₀ w ?_ ?_ ?_
+  have h := Game.loss_comp (pureGame obs inv l H) (priorGame π Φ) π₀ w ?_ ?_ ?_
   · refine h.trans ?_
     rw [hp]
     refine Prod.ext ?_ ?_
-    · change ∫ yb, vectorLoss _ _ _ yb.1 ∂(pureGame obs inv l).inv π w = _
+    · change ∫ yb, vectorLoss _ _ _ yb.1 ∂(pureGame obs inv l H).inv π w = _
       rw [hinv]
       refine (hem.integral_map _).trans (integral_congr_ae (Filter.Eventually.of_forall fun z => ?_))
       change ∫ _, Φ z ∂(Measure.dirac ((), ())) - (0 : ℝ) = Φ z
       simp
-    · change ∫ yb, l yb.1 w ∂(pureGame obs inv l).inv π w - (0 : ℝ) = _
-      rw [hinv, sub_zero]
-      exact hem.integral_map _
+    · change ∫ yb, l yb.1 w ∂(pureGame obs inv l H).inv π w - H π w = _
+      rw [hinv]
+      exact congrArg (· - H π w) (hem.integral_map _)
   · let e : (Z × Unit) × Unit × Unit ≃ᵐ Unit × Unit × Z × Unit :=
       { toFun := fun p => (p.2.1, p.2.2, p.1)
         invFun := fun p => (p.2.2, p.1, p.2.1)
@@ -100,7 +102,7 @@ theorem loss_pureGame_comp_priorGame [MeasurableSingletonClass Z] (π : Probabil
     rw [Measure.compProd_const]
     exact (hem.integrable_map_iff (g := fun p : Z × Unit => Φ p.1) |>.2 hΦ).comp_fst _
   · rw [hp]
-    change Integrable (fun yb : Z × Unit => l yb.1 w) ((pureGame obs inv l).inv π w)
+    change Integrable (fun yb : Z × Unit => l yb.1 w) ((pureGame obs inv l H).inv π w)
     rw [hinv]
     exact hem.integrable_map_iff.2 hl
   · exact integrable_const (0 : ℝ)
@@ -129,7 +131,8 @@ theorem scalarLoss_diffusionGame (hΦ : Integrable Φ (inv π z₀))
     (hc : Integrable (fun z => 1 / 2 * ∑ i, ρ i ^ 2 * (z i - z₀ i) ^ 2) (inv π z₀)) :
     (diffusionGame π Φ ρ obs inv).scalarLoss π₀ z₀ = ∫ z, queryEnergy Φ ρ z₀ z ∂inv π z₀ := by
   have h := loss_pureGame_comp_priorGame π Φ obs inv
-    (fun z z₀ => 1 / 2 * ∑ i, ρ i ^ 2 * (z i - z₀ i) ^ 2) π₀ z₀ hΦ hc
+    (fun z z₀ => 1 / 2 * ∑ i, ρ i ^ 2 * (z i - z₀ i) ^ 2) (fun _ _ => 0) π₀ z₀ hΦ hc
+  rw [sub_zero] at h
   refine (congrArg (fun e : ℝ × ℝ => e.1 + e.2) h).trans ?_
   exact (integral_add hΦ hc).symm
 

@@ -44,19 +44,25 @@ smallest" precise.
 
 > [!lemma] closure
 > Let a factor with a discrete channel $k$ and continuous channels $z$ have
-> potentials $\psi(k, \cdot)$. Its messages to the continuous channels, for every categorical message
-> on $k$ and every Gaussian message on the others, are finite mixtures of (possibly improper,
-> canonical) Gaussians if and only if each $\psi(k, \cdot)$ is a finite sum of exponentials of
-> (possibly degenerate) quadratics in $z$.
+> potentials $\psi(k, \cdot)$. If each $\psi(k, \cdot)$ is a finite sum of exponentials
+> $\exp(-q(z))$ of quadratic polynomials with a positive semidefinite (possibly degenerate) quadratic part, then its
+> messages to the continuous channels, for every categorical message on $k$ and every proper Gaussian
+> message on the others, are finite mixtures of (possibly improper, canonical) Gaussians. For a factor
+> with a single continuous channel the converse holds too.
 >
 > > [!proof]
-> > If so, every product with Gaussians and every Gaussian integral stays in that form, and
-> > the sum over $k$ is finite. Conversely, with $z$ the only continuous channel and the message on $k$
-> > a point mass at one outcome, the message is $\psi(k, \cdot)$ itself. $\square$
+> > Every product with Gaussians stays in that form, and so does every Gaussian integral, by
+> > completing the square; the sum over $k$ is finite. Conversely, with $z$ the only continuous channel and the
+> > message on $k$ a point mass at one outcome, the message is $\psi(k, \cdot)$ itself. $\square$
 
 ^lem-closure
 
-A factor with one Gaussian site per outcome is therefore the general closed case, up to splitting
+The quadratic part must not be indefinite: for $\exp(+z_2^2)$ and a broad Gaussian message on $z_2$ the integral
+diverges. With several continuous channels the converse is **false** for equality at every point and Gaussian inputs of full rank: $\psi(x, y) = 1 + \mathbf 1_{(0,0)}(x, y)$ sends
+a constant message to each channel, because one point has no mass, and it is discontinuous, so it is no finite sum of
+sites. For continuous $\psi$, or equality almost everywhere, the question is open.
+
+A factor with one Gaussian site per outcome is therefore the general closed case for one channel, up to splitting
 outcomes. A normalised softmax gate $p(k \mid z)$ is outside the family (its normaliser is not a sum
 of Gaussian sites); an unnormalised log-linear gate $\exp(a_k^\top z)$ is inside it.
 
@@ -129,8 +135,10 @@ $$
 > \;\underbrace{-\,H(q) - H(x \mid k)}_{\text{negentropy}},
 > $$
 >
-> every term in closed form. It is a KL divergence only when $f$ is normalisable (all $A$ invertible):
-> then $F = \mathrm{KL}(b \,\|\, f / Z_f) - \log Z_f$.
+> every term in closed form. It is a KL divergence only when $f$ is normalisable, that is when
+> $x \mapsto \sum_i A_i x_i$ is injective on all free continuous channels **together**:
+> then $F = \mathrm{KL}(b \,\|\, f / Z_f) - \log Z_f$ with $Z_f = \sum_k \int f(k, x)\,dx$, a divergence **up to a shift**; $F$ itself can be negative.
+> Here $w_k > 0$ (drop outcomes of weight zero), and $b(x \mid k)$ needs second moments and a finite entropy.
 >
 > > [!proof]
 > > $-\log f = \tfrac12 r_k^\top Q^{-1} r_k + \tfrac12\log\det 2\pi Q - \log w_k$, its expectation under the
@@ -138,6 +146,10 @@ $$
 > > entropy. With $Z_f < \infty$, Gibbs' inequality gives the KL form. $\square$
 
 ^prop-free-energy
+
+Two free channels as wide as the constraint already make $f$ flat along $A_1 x_1 = -A_2 x_2$, even if both matrices are
+invertible. So for most factors in a graph $F$ is not a divergence, and has no lower bound
+$-\log Z_f$ of its own. A clamped channel does not count as free.
 
 On a tree with exact messages the graph's Bethe free energy is $-\log p(\text{data})$. The tests check
 this for a categorical prior, the factor and clamped data, against the mixture's log-density. The
@@ -150,16 +162,20 @@ are clamped.
 > [!proposition]
 > A graph of switching constraint factors with outcomes $k_1, \dots, k_L$ ($K_l$ states
 > each), any linear-Gaussian factors and Gaussian priors, has a joint over its continuous variables
-> that is a finite Gaussian mixture with at most $\prod_l K_l$ components. Conversely every
-> $K$-component Gaussian mixture is one switching factor (with per-outcome covariances in the general
-> form).
+> that is a finite Gaussian mixture with at most $\prod_l K_l$ components, if its total mass is finite. Conversely every
+> $K$-component mixture of Gaussians with nonsingular covariances is one switching factor (with per-outcome
+> covariances in the general form).
 >
 > > [!proof]
 > > For each configuration of the outcomes the joint is a product of Gaussian potentials,
 > > Gaussian by Proposition 1, weighted by $\prod_l w_{l,k_l}$ times its normaliser. Summing over
-> > configurations gives the mixture. $\square$
+> > configurations gives the mixture. Conversely take $A_k = I$, $b_k = m_k$, $Q_k = \Sigma_k$. $\square$
 
 ^prop-mixtures
+
+A component with a singular covariance has no density, so with $Q_k \succ 0$ it is not one factor; it needs an
+exact constraint in the graph. The propositions and the lemma of §1, §4 and §5 are proved in Lean
+(`lean/Lenticulum/GaussianSites.lean`, `lean/Lenticulum/SwitchingFactors.lean`, [[Formal Verification in Lean]]).
 
 So **composition buys parameter efficiency, not a larger class.** $L$ binary switches give up to $2^L$
 components from $O(L)$ parameters, but arranged: with switches feeding a sum node,

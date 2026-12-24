@@ -94,6 +94,21 @@ need not converge ([[Loopy Message Passing]], [[Composing Optimisers]]). For Gau
 the means at a fixed point are exact and the variances are not (Weiss & Freeman 2001;
 `test/runtests.jl`, "acausal and loopy").
 
+For finite discrete variables this is proved in Lean, for any factor graph with potentials $> 0$
+(`isStationary_iff_exists_isFixedPoint` in `lean/Lenticulum/BetheStationary.lean`). Call beliefs
+*locally consistent* when each sums to 1 and $\sum_{x_f \setminus x_v} b_f(x_f) = b_v(x_v)$ for every
+variable $v$ of every factor $f$. They need not be the marginals of any joint law.
+
+- Positive, locally consistent beliefs are a stationary point of $F_{\text{Bethe}}$ among the locally
+  consistent ones if and only if they are the beliefs of a fixed point of belief propagation with positive
+  messages.
+- The beliefs determine that fixed point up to a constant factor on each message (`IsFixedPoint.unique`).
+
+The logarithms of the messages $\mu_{v \to f}$ are the Lagrange multipliers of the consistency equations.
+"Stationary" is meant within those equations: the derivative in other directions need not vanish. The
+theorem does not say that a fixed point exists, that a sweep reaches one, or that it is a minimum, and it
+does not cover potentials that are 0 somewhere (hard constraints) or Gaussian variables.
+
 ## The gradient
 
 At a fixed point the beliefs are stationary, so the derivative of $F_{\text{Bethe}}$ in the
@@ -105,7 +120,11 @@ $$
 $$
 
 `free_energy_gradient` computes this (`factor_belief`, `belief_free_energy`;
-[[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]). On a tree
+[[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]). The step needs beliefs
+that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables and
+positive potentials it is then proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in
+`lean/Lenticulum/BetheStationary.lean`), on loopy graphs too, where it is the gradient of
+$F_{\text{Bethe}}$ and not of $-\log Z$. On a tree
 where the table above says "yes" it is the gradient of $-\log p$. Where the table says "no"
 the beliefs are not stationary points of the reported free energy and the envelope argument
 does not apply; `fit_em` then need not descend.

@@ -82,7 +82,8 @@ whose prior cannot be divided out sends posteriors, not likelihoods.
 
 ### (A) The game's gradient: block-diagonal, generative
 
-Definition 29 differentiates the loss with the inversion **held fixed**, i.e. the
+Lenticulum differentiates the loss with the inversion **held fixed**, which is stricter than AutoBayes' Definition 29
+([[RQ-003 When Local Gradients Are Exact]]): the
 `DiagonalCoupling` of [[Factors are Parameterized Statistical Games]]:
 
 $$
@@ -98,7 +99,7 @@ completed data. It learns the *whole* relation, because it fits a density.
 ### (B) The Lagrangian of the original sketch: exact through the inversion, discriminative
 
 Differentiating a downstream loss $\ell(z^\star(\theta))$ *through* inference keeps the term
-Definition 29 drops: the dependence of the inversion on $\theta$ (Remark 30's laxness). The
+that the frozen gradient of (A) drops: the dependence of the inversion on $\theta$. The
 adjoint of [[Backpropagation through Implicit Inference]] computes it exactly. This is
 supervised implicit learning, the way a DEQ is trained.
 
@@ -131,7 +132,11 @@ prior energy, and would contribute an entropy if its inversion were Gaussian.
 
 1. **A Gaussian inversion.** Keep $\sigma > 0$ in RED-Diff's variational family, iterate on
    $(\mu, \Sigma)$, and $H(q)$ becomes finite. The Laplace approximation $\Sigma = J_{FF}^{-1}$ at
-   $z^\star$ is already computed by the adjoint, so a first version costs nothing extra.
+   $z^\star$ is already computed by the adjoint, so a first version costs nothing extra. In theory this is
+   settled for one noise-free node and soft inputs: with a Gaussian inversion the loss is a variational
+   free energy, $\mathrm{KL}(q \,\Vert\, \text{posterior}) - \log(\text{evidence})$, for the data law smoothed at
+   $\sigma/\alpha$ (proved in Lean, [[Formal Verification in Lean]]). The iteration on $(\mu, \Sigma)$ is not
+   implemented.
 2. ~~**A scalar loss for learned networks**~~ — done for energy-parametrised networks:
    with $\varepsilon_\theta = \sigma_t\nabla_x E_\theta$ the field is the gradient of
    `implicit_energy`, exactly ([[energy_network]]). A network that outputs $\varepsilon$ directly still

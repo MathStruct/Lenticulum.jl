@@ -92,6 +92,9 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 > Averaging over nodes or integrating over $(t, \varepsilon)$ commutes with $\nabla_z$, and the
 > $-\lambda_t\varepsilon$ term does not depend on $z$. $\square$
 
+At fixed nodes the theorem is proved in Lean, Tweedie's formula included, for any data law and a
+continuous optimal predictor; the integral over $(t, \varepsilon)$ is not: [[Formal Verification in Lean]].
+
 Consequences:
 
 1. **The scalar and the vector energy are one object.** Inference minimises
@@ -129,10 +132,15 @@ $$
 $$
 
 whose minimisers are $\operatorname{prox}^{P^2}_{\Phi}(z_0)$ restricted to the clamp: the
-**proximal operator of the smoothed log-prior in the metric $P^2$**. $\Phi$ is not convex, so the
+**proximal operator of the smoothed log-prior in the metric $P^2$**. $\Phi$ is in general not convex, so the
 proximal operator can be set-valued and a root need not be a minimiser; the stable roots (§5) are
 strict local minimisers, and the solver returns the one its start leads to. (If $\Phi$ is convex, every
-root is a global minimiser; proved in Lean, [[Formal Verification in Lean]].) This makes
+root is a global minimiser. It is convex when the data law is log-concave, a Gaussian or a uniform law
+on a convex set for instance. That condition is sufficient and not necessary: data on a curve are in general not
+log-concave, but enough smoothing can restore convexity. For the uniform law on the unit circle the Hessian of $\Phi$ at one node of unit quadrature weight, with $s = \sigma/\alpha$ and the weight $\lambda s^2$ of §3, is
+$\lambda s^2 \bigl(s^{-2}I - s^{-4}\operatorname{Cov}(Y \mid X = x)\bigr) \succeq \lambda (1 - s^{-2})I$, where $X = Y + s\varepsilon$ and $x$ is the point of evaluation, so $\Phi$ is convex for $s > 1$. The log-concave case is
+proved in Lean, for nonnegative node weights and $\alpha_k, \sigma_k > 0$; it is about an answer that exists, and gives at most one under anchoring:
+[[Formal Verification in Lean]].) This makes
 precise the slogan of [[The Diffusion Family]] ("a statistical game whose inversion is a
 proximal operator") and connects it to [[ProxDM and Proximal Alternatives]]. ProxDM *learns* a
 prox; here the prox is induced by a learned score.

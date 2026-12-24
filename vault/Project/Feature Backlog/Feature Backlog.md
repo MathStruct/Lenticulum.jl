@@ -134,9 +134,6 @@ graph LR
   L23[L23 multi-branch<br/>exploration] --> F9f
   L24 --> F9f
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
-  V2[V2 Tweedie's<br/>formula] --> V3[V3 field with<br/>expectations]
-  V2 --> V16[V16 MMSE and MAP<br/>denoisers]
-  V2 --> V19[V19 Gaussian<br/>inversion game]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4, F11 (with the D-curve added there) and L15.

@@ -1,0 +1,44 @@
+#problem
+
+> **Status: closed (2026-12-23).** Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
+> wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
+> checked again and was right; all are fixed. A recheck of the fixes found two sentences to correct (12, 13) and nothing in the Lean statements. All are answered, except the follow-ups listed at the end.
+> A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
+> Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
+
+> Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`); AutoBayes,
+> arXiv:2503.18608, Definitions 20 and 27–29, read again; scratch computations of the answering session. Code: `lean/Lenticulum/`.
+>
+> Bibliography: [[Bibliography#^stclere2025autobayes|St Clere Smithe & Perin 2025]]
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1 | **V17:** `localGradient` was called AutoBayes' Definition 29, but it freezes each game's own inversion, which Definition 29 does not. Exact inversions make the frozen operator exact and not Definition 29: $-\tfrac38$ against $-0.272$ on a binary example | right; recomputed by differences | renamed to `frozenLocalGradient`; [[RQ-003 When Local Gradients Are Exact]] tells the two apart; the example is proved in Lean; four other notes corrected |
+| 2 | **V26:** "damping $0.2$ is enough" is wrong for Mycelium's `damping` | right: radius $1.033$ at $0.2$, and the run diverges. The session had damped the whole round trip, while flooding damps the factor messages only | the note gives $0.5$, with the radii |
+| 3 | **V19, V13:** second moments do not make the entropy finite; the summaries left that condition out | right | all three conditions stated in the Lean headers and in [[Formal Verification in Lean]] |
+| 4 | **V4:** "not for data on a curve" is wrong as an exclusion: on the circle $\Phi$ is convex for smoothing above $1$ | right, by the Hessian | [[Implicit Diffusion Learners]] §4 corrected |
+| 5 | **V26:** `precisions_converge` does not apply to `triples`, whose factors do not vanish at zero; `exact_of_fixed` does not take a fixed point of `step` | right | said in Lean and in the note, with the missing steps |
+| 6 | **V13:** `freeEnergy_eq_kl` was a bare identity for any $Z_f$; the free energy is a **shifted** divergence; the converse of the closure lemma for several channels is false at single points | right | the identity is now `freeEnergy_eq_shift`, and `freeEnergy_eq_kl` has the hypotheses; the counterexample is in [[Switching Constraint Factors]] |
+| 7 | **V12:** half log-odds, not log-odds; $J$ symmetric with a zero diagonal | right | said in Lean and in the note |
+| 8 | **V27:** without priors an uninformative start can stay flat although the matrix condition holds; the practical guidance left the start out | right, by hand | example and restriction in the note, the guidance and V28 |
+| 9 | **V27:** the convention for stored messages, the clause for zero rows in `Start`, "enters the range" | right: the run of one factor with unit priors stays at $-\tfrac12$ | convention in the Lean header; the remark on the uninformative start rewritten |
+| 10 | **V27:** what a step reads, the pairs without a coupling, bounded gaps | right | said in Lean and in the note |
+| 11 | **V27:** `StaysNonneg` concerns the quadratic part only; the damping example lacked its units and linear terms | right | wording changed; prior precisions, linear terms and radii given |
+| 12 | (recheck of the fixes at `76551329f`) **V4:** the circle's Hessian lacked the node's weight $\lambda s^2$ | right, also by differences; the conclusion for $s > 1$ stands | [[Implicit Diffusion Learners]] §4 |
+| 13 | (recheck) **V27:** "positive semidefinite with the same weights" does not say what one sweep needs: one vector $d$ that makes every factor diagonally dominant | right: in the reviewer's example the bound fails after one and two sweeps | condition and example in [[Loopy Message Passing]] |
+| 14 | (V28–V31, at `df792b139`) **V29:** `exact_of_step_fixed` asks for equal functions; a fixed point of the Gaussian parameters gives equality up to a constant for each message, and sometimes no constants give more | right, by hand and by numbers | `exact_of_step_fixed_up_to_const`; `step_quad_of_fixed` and `isMean_of_fixed` for the parameters (`GaussianFixed.lean`); the example is in [[Loopy Message Passing]] |
+| 15 | **V28, V30:** a schedule may skip the pairs without a coupling only if nothing is stored there | right: a stored value stays in the mean | said in the note and in the header of `ScheduledPropagation.lean` |
+| 16 | **V28, V30:** `flat` has precision zero, but its physical linear term is the factor's own, so it is not flat | right; only its precisions are used | described as the comparison state in both files |
+| 17 | **V30, V31:** the bounds certify the entry into the range; "the rate from step $n$ on" with free constants says nothing | right: a larger constant covers the first steps | note and Lean texts reworded; `mean_error_le`, `mean_error_le_of_margin` bound the error with an explicit rate; the gain test for vectors spelled out |
+| 18 | **V29:** `IsMean` and `Dominant` cover nonsymmetric systems, where the solution is not a Gaussian mean | right, by the example | said in Lean and in the note |
+| 19 | **V29:** "no weight makes the means bounded" holds for some starts, not all | right: with zero linear terms they stay zero | "for all starts" |
+| 20 | **V29:** the exact posterior is stationary "only" with the prior added | right: a uniform prior adds a constant | [[RQ-003 When Local Gradients Are Exact]] |
+| 21 | (recheck at `51bb2ba41`) **V29:** the general fixed-point theorem gives a stationary point of the joint, but was titled "exact means" | right: in the example on two variables with one factor the expectations are $-0.146$ and $-0.238$ (integrated again) | titles and texts of `MinSumFixed.lean` and `exact_of_fixed`; the note |
+| 22 | (recheck) **V31:** the note's test and error bound need $j \ge 1$; $S$ uses the exact solution | right, by the example of one unary factor | said in the note and in Lean |
+| 23 | (recheck) **V28, V30, V31:** the scalar header still called precision zero the uninformative start; the convergence statements do not return the entry into the range | right | reworded; `run_margin` is the entry for the actual run |
+
+Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
+damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
+
+Left for V28, all done since (V29 has since done Definition 29 and the link from a fixed point of `step` to `exact_of_fixed`; V30 the rest): Definition 29 as an operator on games; the two links between `step` and the statements of V26; existence and uniqueness of the exact mean as part of V27's
+corollary is not stated either, but follows from the condition.

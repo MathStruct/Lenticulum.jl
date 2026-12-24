@@ -117,7 +117,7 @@ solve). A known limit is recorded as `@test_broken`, not only in a note.
 under `vault/Project/Problems/` (LP-023 and LP-024 are the model): each finding, whether it was
 right, what was done, and the test that shows it. A finding is a claim until a test reproduces
 it; one that cannot be reproduced is recorded as such, not fixed. The test of a fix stays as its
-regression test.
+regression test. Of the Lean files a reviewer reads the definitions and the statements, not the proofs.
 
 **Feature backlog.** `vault/Project/Feature Backlog/` is kept current without being asked:
 `Feature Backlog.md` is the index (conventions, the dependency graph), each section has its own

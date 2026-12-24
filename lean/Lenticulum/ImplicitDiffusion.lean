@@ -8,7 +8,8 @@ Vault note: `Implicit Diffusion Learners`, §3 (Theorem, the stop-gradient field
 (`lib/VariationalDiffusion.jl/src/implicit.jl`).
 
 The nodes are fixed and finite, which is what the code evaluates. Tweedie's formula is the hypothesis
-`hε`: the predictor is the exact one, `ε_θ(x, t_k) = -σ_k ∇log p_{t_k}(x)`.
+`hε`: the predictor is the exact one, `ε_θ(x, t_k) = -σ_k ∇log p_{t_k}(x)`. It is proved for optimal
+predictors in `Tweedie.lean`.
 -/
 
 open scoped InnerProductSpace
