@@ -9,8 +9,10 @@ import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
+import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
+import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame

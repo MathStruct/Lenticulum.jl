@@ -62,8 +62,8 @@ F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). 
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
 Start with I39–I42 (solver rules) and L25 (one new factor in a frozen graph).
-I43–I44 test edit and sampling guarantees, L26 tests gradient cuts and V22 covers the
-first proof obligations. The numbers are stable across the sections above.
+I43–I44 test edit and sampling guarantees, L26 tests gradient cuts and V22 (done)
+covers the first proof obligations. The numbers are stable across the sections above.
 
 ## What depends on what
 

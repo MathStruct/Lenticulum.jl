@@ -98,6 +98,8 @@ constant shift. Since $v^\top Mv=\sum_i\|M_i^{1/2}A_i v\|^2$, the nullspace is
 the intersection of the local pulled-back nullspaces. The energy
 $((x-y)^2+(y-z)^2+(z-1)^2)/2$ has one minimiser $(1,1,1)$ although each term
 alone leaves two directions free. Deleting the anchor restores translation symmetry.
+In Lean: `ker_pullback`, `ker_stack`, `wired_bounds`, `pullback_comp` and the example in
+`lean/Lenticulum/CurvatureWiring.lean`.
 
 If $M\succ0$, then $T(x)=x-L^{-1}\nabla E(x)$ contracts in $\|v\|_L^2=v^\top Lv$
 with factor at most
@@ -108,7 +110,10 @@ $$
 
 In scaled coordinates its derivative is symmetric between zero and
 $I-L^{-1/2}ML^{-1/2}$. Integrate the derivative on the segment between two
-points. This proves the bound for an exact metric solve. For quadratic factors
+points. This proves the bound for an exact metric solve. In Lean the factor is $1-m$ for any $0<m\le1$
+with $mL\preceq\nabla^2E\preceq L$, of which the eigenvalue above is the largest that $M$ certifies
+(`metricStep_contracts`). The steps then converge to the only stationary point, the global
+minimum (`exists_minimiser`). For quadratic factors
 with $M=L$ this step already solves the global system. Measure factorisation cost
 before claiming an advantage. A cheaper block diagonal upper bound must still
 dominate the full Hessian. See [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]].
@@ -145,16 +150,20 @@ distances obey $d_i(Tx,Ty)\le\sum_j K_{ij}d_j(x,y)$ for $K\ge0$. Find $w>0$
 and $0\le q<1$ with $Kw\le qw$. Taking the maximum of $d_i/w_i$ proves contraction.
 If the spectral radius of $K$ is below one, $w=(I-K)^{-1}\mathbf1$ works by the
 nonnegative geometric series. The residual divided by $1-q$ bounds distance to
-the unique fixed point in that norm.
+the unique fixed point in that norm. In Lean: `IsGain.weightedDist_le` and `exists_fixedPoint` in
+`lean/Lenticulum/GainBounds.lean`. A witness with $q<1$ exists exactly when the spectral radius of $K$ is
+below one (`exists_witness_iff`), so the test loses nothing beyond the step from the map to $K$.
 
 For a sequential sweep, multiply the single-update gain matrices in execution
 order. Each retains identity rows for untouched blocks. For parallel updates,
 assemble their rows from the same old state. The two maps $(x,y)\mapsto(2y,0)$
 and $(x,y)\mapsto(0,2x)$ each square to zero. Their composition has an eigenvalue
-four. Individual convergence says little about feedback in different metrics.
+four. Individual convergence says little about feedback in different metrics. The product rule and
+this example are in Lean too (`isGain_sweep`, `isGain_update`, `nilpotent_pair`). Each map alone has a
+witness with rate $1/2$, but no weights serve both below 1.
 
 After a change to a fixed-size gain matrix, keep the old witness and test changed
-rows of $Kw\le qw$ if all other rows are provably unchanged. An edit early in a
+rows of $Kw\le qw$ if all other rows are provably unchanged (`IsWitness.of_rows`). An edit early in a
 sequential sweep can change many later rows. Extend the witness for new variables
 and recheck the domain. If the test fails, try a new witness or regroup the graph.
 Failure of a sufficient test leaves convergence undecided.
@@ -196,4 +205,4 @@ and cut further paths only with an independence argument or an error budget.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
    work in [[Backlog L Learning]] L25–L26.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
-   and I43–I44. Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.
+   and I43–I44. The curvature and gain rules are formalised (V22, see [[Formal Verification in Lean]]).
