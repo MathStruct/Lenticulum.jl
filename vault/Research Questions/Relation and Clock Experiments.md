@@ -258,7 +258,7 @@ Dimensions are compared for these sets only.
 ## 4. Branch weights under rare evidence (F22)
 
 A joint table $p(x,y)$ and a model $q$ of it with total variation (TV) error $\delta$. The evidence $x$ has mass $m$, $y$ is one of two
-branches. Every support here is right except in the last experiment, so only the weights can be wrong.
+branches. With swapped weights and in the fit without interaction every support is right, so only the weights can be wrong.
 
 ### The bound
 
@@ -282,8 +282,9 @@ branches. Every support here is right except in the last experiment, so only the
 
 ^prop-conditional
 
-[[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of $2\times2$ tables with
-entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws and $\delta/m$ is attained in 76,620.
+[[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of different $2\times2$ tables with
+entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws given a row or a column that has mass in both.
+It is attained in 76,620 of those with $q(A)\le p(A)$ (the others are not counted).
 
 ### Swapped weights
 
@@ -297,7 +298,7 @@ One table with the evidence $x=1,2,\dots$ of masses $1/2,1/4,\dots$ and branch w
 | $2^{-20}$ | 7.6e-7 | 0.8 | 8.5e-7, 7.6e-6 | 1.6 | 1.5e-6 |
 
 - **The joint error does not show it.** The swap attains the bound at every $m$: $0.8=\delta/m$. The support is right everywhere.
-- **Only one direction is wrong.** Asked for $x$ given a branch, the error falls with $m$, since the branches are not rare. A test in that direction finds nothing.
+- **Only one direction is wrong.** Asked for $x$ given a branch, the error falls with $m$, since the branches are not rare. A test in that direction sees less and less of the swap.
 - **Merging branches are harmless in $W_1$.** If the branches approach each other as fast as the evidence gets rare, $W_1=2\delta$. By the proposition $D(x)\le C\,m(x)$ for all $x$ gives
   $W_1\le C\delta$ for every query at once. This is a uniform bound without a lower bound on $m$, for finite tables.
 
@@ -327,7 +328,7 @@ The likelihood gives up the rare evidence, at a cost that vanishes with $m$. In 
 | 1.2 | 29.9 % | 61.4 % | 0.100 | 0.150 | 90 |
 | 0.6 | 55.7 % | 41.3 % | 0.100 | 0.400 | 179 |
 
-The medians for the likelihood leave out the tables that never saw the evidence. Here the bound is far too pessimistic: the errors spread over all evidence, and below about 80 samples it says nothing ($\delta/m>1$).
+The median TV of the likelihood leaves out the tables that never saw the evidence; the other two medians are over all 1000. Here the bound is far too pessimistic: the errors spread over all evidence, and below about 80 samples it says nothing ($\delta/m>1$).
 TV and support miss different things. Losing the branch of weight 0.1 costs a TV of only 0.1. Adding 1/2 to every count keeps both branches always, and with 0.6 expected samples its weights
 are typically $(1/2,1/2)$, off by 0.4.
 
@@ -389,7 +390,8 @@ If both experts look at the *same* noisy $y$, the noise of the copy is common to
 | 0.5 | 0.1 | 0.289/0.453 | 0.422 | 81.1 % |
 | 2 | 0.1 | 0.781/0.934 | 0.871 | 86.7 % |
 
-It is worst where the evidence is much more precise than the copy. Equal clocks do not help; what counts is whether the copies are independent.
+At a fixed $u$ it is worse the more precise the evidence is compared with the copy. The precision ratio alone does not order the rows: at $r=0.01$ coverage rises from 77.3 % at $u=0.1$ to 86.1 % at $u=2$, where the copy says little about $y$.
+Both clocks are equal in every row, and that does not help; what counts is whether the copies are independent.
 
 ### Not covered
 

@@ -6,7 +6,8 @@ Instructions for AI coding agents working in this repository. Humans: see
 ## Read this first
 
 `vault/Project/Status.md` says where the work stands: the branch, what is next and with which
-facts, what is open. Read it after this file; update it before a session ends.
+facts, what is open. Read it after this file; update it before a session ends (a cloud session updates its own
+status note instead, see below).
 
 The author moved fast and did not check everything. Much of the code and many of the notes were
 written quickly, a lot of it with AI agents, and not all of it has been reviewed by a person.
@@ -29,6 +30,38 @@ own and target `dev`. The restructured repository (`refactor`, November 2026) is
 `dev-danielb`; `master` follows when the maintainer merges it. An agent working in the
 maintainer's checkout commits its work to `dev-danielb` at the end of each task, without being
 asked, once the task's gates pass (see Commits); it does not push or merge unless asked.
+
+## The cloud sessions (Daniel, 2026-12-24, until further notice)
+
+This section holds for the sessions "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean". Where it
+differs from the rest of this file, it takes precedence. Do not stop to ask whether to open a pull request, whether to
+merge it, or whether to go on: the answer is yes.
+
+1. **Take the next task** from the list in your own status note: [[Status Lenticulum 1]], [[Status Lenticulum 2]] or
+   [[Status Lenticulum Lean]] (`vault/Project/`). Only take a task whose *needs* are done and that nobody else has: look
+   first whether an open pull request or another session's status note already names it. When your list is empty, take
+   an open row of your sections of the [[Feature Backlog]] in the same way. When no such row is left, say so in your
+   status note and stop.
+2. **One task, one branch, one pull request.** Start the branch from the current `origin/master` and open the
+   pull request against `master`, with the row's id in the title.
+3. **Run the checks of what you touched** before the pull request: the suites of the changed packages and of those that depend on
+   them, or `lake build` and the axiom check, or the script in full and at smoke size; for notes, `docs/site/check_notes.py`
+   and the vault build. A task whose checks fail is not merged. Say in the pull request what was not run.
+4. **Merge it yourself** into `master`, with a merge commit, as soon as these checks pass. Wait neither for a review nor for the CI. If
+   `master` has moved and conflicts, merge `master` into your branch first. Never force-push, and leave `dev`,
+   `dev-danielb` and the branches of other sessions alone.
+5. **Update your own status note** in the same pull request, and continue with the next task. In it: what was done
+   and with which checks, "not reviewed", what is next, and questions for Daniel or the orchestrator.
+   A question does not stop you: write it down, choose the sensible default or take another task.
+
+**To avoid conflicts**, edit neither `Status.md`, nor another session's status note, nor the done notes, nor the problem log. Remove
+the finished row from its section of the backlog and write its done line in your status note. The orchestrator moves it on.
+
+**The orchestrator** is the session "Lenticulum Arch" on Daniel's computer. It has Codex review what was merged,
+writes the findings into the problem notes, corrects small ones itself and puts larger ones at the top of your list. It
+keeps `Status.md`, brings `dev` and `dev-danielb` to `master`, stops CI runs that a change does not need,
+and runs what needs a GPU: write "GPU" and the command into your status note. If Codex has no allowance left, work stays
+merged and is marked as unreviewed. Read your list again before each task.
 
 ## Parallel work
 
