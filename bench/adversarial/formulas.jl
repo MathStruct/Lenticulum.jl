@@ -1,7 +1,7 @@
 # Random checks of formulas in the vault, against finite differences or dense
 # solves. Included by runtests.jl. Standard library only. They test the notes:
 #   Local Clocks for Diffusion Factors, Square-Root Factors and Gaussian Branches,
-#   Curvature of Soft Switches, Scalar and Multivariate Energy §4-5, Uniform Approximation of Compact Relations §5.
+#   Curvature of Soft Switches, Scalar and Multivariate Energy §4-6, Uniform Approximation of Compact Relations §5.
 using LinearAlgebra, Random, Test
 
 random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
@@ -153,6 +153,67 @@ random_spd(rng, n) = (a = randn(rng, n, n); Symmetric(a*a' + .1I))
         @test dependent > 90
         @test wrong_prior > 90
         @test curved > 90
+    end
+
+    @testset "gradient of the scalarisation gap" begin
+        # F[y] = A[y]θ + sin.(B[y]θ) under a fixed law ν: the two scalar gradients differ by the
+        # gradient of tr(Cov F)/2.
+        differ = moved = 0
+        for _ in 1:50
+            k, n, ny = rand(rng, 1:3), 3, 4
+            ν = normalize(randexp(rng, ny), 1)
+            A, B = ([randn(rng, k, n) for _ in 1:ny] for _ in 1:2)
+            θ, v = randn(rng, n), randn(rng, n)
+            F(θ) = [A[y]*θ + sin.(B[y]*θ) for y in 1:ny]
+            J = [A[y] + cos.(B[y]*θ) .* B[y] for y in 1:ny]
+            f = F(θ)
+            first_ = sum(ν[y]*J[y]'*f[y] for y in 1:ny)
+            last_ = sum(ν .* J)'*sum(ν .* f)
+            variance(g, m) = sum(ν[y]*sum(abs2, g[y]-m) for y in 1:ny)
+            gap(θ) = variance(F(θ), sum(ν .* F(θ)))/2
+            h = 1e-5
+            @test dot(first_-last_, v) ≈ (gap(θ+h*v)-gap(θ-h*v))/2h rtol=1e-6 atol=1e-7
+            differ += norm(first_-last_) > 1e-3*norm(first_)
+            # The law moves with θ too: the mean loss then has the extra term ∗₀.
+            W = randn(rng, ny, n)
+            law(θ) = normalize(exp.(W*θ .- maximum(W*θ)), 1)
+            p = law(θ)
+            kept = sum(p .* J)*v
+            star = sum(p[y]*dot(W[y,:]-W'*p, v)*f[y] for y in 1:ny)
+            numeric = (sum(law(θ+h*v) .* F(θ+h*v)) - sum(law(θ-h*v) .* F(θ-h*v)))/2h
+            @test kept + star ≈ numeric rtol=1e-6 atol=1e-7
+            moved += !isapprox(kept, numeric; rtol=1e-3)
+        end
+        @test differ > 45
+        @test moved > 45        # without ∗₀ the derivative misses
+    end
+
+    @testset "Fisher metric from conditional log-densities" begin
+        # a₁, then a₂ given a₁, categorical with logits linear in a shared θ.
+        softmax(u) = normalize(exp.(u .- maximum(u)), 1)
+        averaged = 0
+        for _ in 1:50
+            n, k = 4, 3
+            A, B, θ = randn(rng, k, n), [randn(rng, k, n) for _ in 1:k], randn(rng, n)
+            unit(i) = [Float64(i == j) for j in 1:k]
+            # Probability, energies and their Jacobian for each (a₁, a₂).
+            function outcomes(θ)
+                p, q = softmax(A*θ), [softmax(B[i]*θ) for i in 1:k]
+                [(p[i]*q[i][j], -[log(p[i]), log(q[i][j])],
+                  -hcat(A'*(unit(i)-p), B[i]'*(unit(j)-q[i]))') for i in 1:k for j in 1:k]
+            end
+            joint(θ) = [log(w) for (w, _, _) in outcomes(θ)]
+            h = 1e-5
+            scores = reduce(hcat, [(joint(θ+h*e)-joint(θ-h*e))/2h for e in eachcol(Matrix(1.0I, n, n))])
+            law = outcomes(θ)
+            fisher = sum(law[i][1]*scores[i,:]*scores[i,:]' for i in eachindex(law))
+            @test sum(w*J'*J for (w, _, J) in law) ≈ fisher rtol=1e-6
+            # Control: the Jacobian of the averaged energies, whose law moves with θ, misses it.
+            mean(θ) = sum(w*l for (w, l, _) in outcomes(θ))
+            D = reduce(hcat, [(mean(θ+h*e)-mean(θ-h*e))/2h for e in eachcol(Matrix(1.0I, n, n))])
+            averaged += !isapprox(D'*D, fisher; rtol=1e-3)
+        end
+        @test averaged == 50
     end
 
     @testset "conditional total variation" begin

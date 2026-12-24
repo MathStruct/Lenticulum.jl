@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Last updated:** 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
+**Last updated:** 2026-12-24: `master`, `dev` and `dev-danielb` reconciled, with PR 55, I45 and I46; 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
 
 **Theory proposals (2026-12-22).** [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] has a proposed contour proof for fixed smooth forcing. [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]] gives a proposed counterexample for exact fits scored with a Bethe partition. [[RQ-008 Overlays, Mixtures and Tropical Limits|RQ-008]] derives an exact sampler for a full-rank subclass. [[Backlog F Families]] F16–F18 are experiments to run. [[Exchanging Beliefs Between Frozen Models]] includes a synthetic Python reference for F18. [[Small Adversarial Cases for Relational Models]] collects analytic checks. The manual Julia suite in `bench/adversarial/` adds 29 fixtures and seven adapters, including a synthetic F18 fit. No package or CI change.
 
@@ -25,8 +25,8 @@
 
 | checkout | branch | state |
 |---|---|---|
-| `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | the maintainer's checkout. `origin/dev-danielb` is contained in `dev` and `master` (2026-12-23); the local branch may be behind it |
-| `~/Code/CategoryTheory/Lenticulum.jl-i45` | `codex/compact-relations-local-clocks`, then `claude/i45-incremental-qr`, then `claude/i46-null-spaces` | PR 55 into `dev`, I45 on top of it, and I46 on top of that (checked out) |
+| `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | the maintainer's checkout. On 2026-12-24 `master`, `dev` and `dev-danielb` were brought to one commit |
+| `~/Code/CategoryTheory/Lenticulum.jl-i45` | `claude/reconcile-branches` | PR 55, I45, I46 and the reconciled note; merged, free for the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q48` | Q48 uncommitted, merged by patch since: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` | Q33 uncommitted, for a review that is done: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | `mistral/review-q11a` | only `scratch/` untracked |
@@ -34,8 +34,9 @@
 | `~/Code/CategoryTheory/Lenticulum.jl-claude` | `claude/neon-review` | only `scratch/` untracked |
 
 Resetting a helper's checkout: look at what is uncommitted first, then `git reset -q && git checkout -- . && git clean -fd lib`
-and `git switch -c <family>/<topic> dev-danielb`. `dev` and `master` have each a few commits the other lacks. The Lean
-work is in PR 54 (into `master`), which conflicts with PR 55 in generated bibliography files and backlog lists.
+and `git switch -c <family>/<topic> dev-danielb`. `master`,
+`dev` and `dev-danielb` are the same since 2026-12-24. The Lean work is in PR 54 (into `master`), which is
+not merged: it conflicts with them in generated bibliography files, backlog lists, the problem log and this note.
 
 Pushing: a plain `git push origin dev-danielb` works from every shell (`~/.ssh/config` maps
 `github.com` to the `mathstruct` key). If GitHub itself rejects the key, push over HTTPS with `gh`'s
@@ -45,6 +46,7 @@ Running one Lenticulum test file alone: since Q49(b) (2026-12-21), `lib/Lenticul
 
 ## Done last
 
+- **One note, one history** (2026-12-24, Daniel: "reconcile all these", and one note with everything correct from both versions; done by the session, Claude Opus 5.6, the note reviewed by Codex `gpt-6.2-sol` with a recheck, [[LP-121 One note from two versions of Scalar and Multivariate Energy|LP-121]]). PR 55 with I45 and I46 on top, and [[Scalar and Multivariate Energy]] from the versions of `master` and `dev`, with five shared errors corrected. Gates: `bench/adversarial/runtests.jl`, the vault build, `check_notes.py`, and CI on PR 55 before the branches moved. Not run: Lean (no Lean file changed), CUDA.
 - **I46** (2026-12-23, Daniel: "Do I46!"; done by the session, Claude Opus 5.6, reviewed by Codex `gpt-6.2-sol` with two rechecks, [[LP-120 Findings of the review of I46|LP-120]]; branch `claude/i46-null-spaces` on top of I45). `determined`, `readout`, `readout_adjoint` and `least_norm_solution` on `RowQR` (internal; [[row_qr]] §6), tests in `lib/LenticulumCore.jl/test/row_qr.jl`, measurements `bench/gauges.jl`. No factor uses it yet. Gates: the suites of LenticulumCore and its seven dependants pass (Lenticulum: the fast tier, whose three shards had loaded the version before the last rescaling of these unused functions; the others ran on the final code), the type audit, the vault build (before the last timings went into the note), the benchmark and its smoke run. Not run: Lenticulum's slow tier (no AD path touched), device tests, CUDA, Julia 1.12, the API docs, CI.
 - **I45** (2026-12-23, Daniel: "start implement the next non lean task", Codex only for review; done by the session, Claude Opus 5.6, reviewed by Codex `gpt-6.2-sol` with a recheck, [[LP-119 Findings of the review of I45|LP-119]]; branch `claude/i45-incremental-qr` on top of PR 55). `LenticulumCore.RowQR` (internal; `lib/LenticulumCore.jl/src/row_qr.jl`, [[row_qr]]), tests `lib/LenticulumCore.jl/test/row_qr.jl`, measurements `bench/row_qr.jl`. No factor uses it yet. Gates: the suites of all eight packages that hold or depend on it pass (Lenticulum: the fast tier; the dependants ran beside the last fixes to this unused internal file, LenticulumCore on the final code), the type audit, the vault build, the benchmark and its smoke run. Not run: Lenticulum's slow tier (no AD path touched), device tests, CUDA, Julia 1.12, the API docs, CI. Learned: `cmd; echo; tail` hides a failing suite's exit code; look for "tests passed" in the log.
 - **Proofs as callouts** (2026-12-23, Daniel: "Convert the proofs in both repos"; done by a cloud session, not reviewed by another family; branch `claude/sharp-cannon-8yw2cq`). The 12 proofs of [[Scalar and Multivariate Energy]], [[Switching Constraint Factors]], [[Implicit Diffusion Learners]], [[Universal Approximation for Implicit Diffusion Learners]] and [[Finding a Factor Graph]] are `> [!proof]` (`vault/Start Here.md`), which the website shows open and lets a reader fold. Their wording is as before. The Chinese translations keep their old form. Gates: the vault build, `check_notes.py`. No suite was run (no Julia code changed); the API docs were not built.
