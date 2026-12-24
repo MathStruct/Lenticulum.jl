@@ -146,7 +146,7 @@ An **effect system** annotates a computation with what it does beyond returning 
 |---|---|
 | `isexact(inversion)` | whether this backward pass is exact or approximate |
 | `AbstractGradientCoupling` — `Diagonal`, `Pathwise`, `ScoreFunction`, `Exact` | **which terms of the true Jacobian this edge drops** |
-| `islinear(scalarisation)` | whether composing energies is strict or lax |
+| `islinear(scalarisation)` | whether scalarising commutes with composing (sufficient, not necessary: [[Scalar and Multivariate Energy#^prop-scalarisation]]) |
 | `jensen_gap`, `chain_rule_defect` | *how much* laxness |
 
 `AbstractGradientCoupling` is the striking one. Its docstring says Definition 29 composes

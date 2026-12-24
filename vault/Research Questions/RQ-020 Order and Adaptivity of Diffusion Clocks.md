@@ -1,0 +1,31 @@
+#open-problem
+
+> **Status: open (2026-12-23).** Area: Markov kernels. Related: [[Local Clocks for Diffusion Factors]].
+
+> Sources: original to this vault. The linked note gives the derivations and references.
+
+## Question
+
+When can a scheduler select the next block from current uncertainty without biasing the requested law?
+
+## Setting
+
+Compare deterministic paths with identical endpoints, then allow the current sample to affect the path. Separate forward corruption from reverse inference.
+
+## What is known
+
+Independent block kernels commute. Oblique directional VP kernels can disagree in conditional mean. State-dependent selection can break invariance even when all candidate kernels preserve the law.
+
+## What would count as an answer
+
+Give a verifiable path-independence or correction rule with explicit assumptions. Bound discretisation and score error separately from genuine order dependence.
+
+## Why it matters here
+
+Updating uncertain blocks first might reduce network calls but requires a distributional check.
+
+## Leads
+
+F25–F26 use directional kernels and a fair bit. Compare deterministic paths, random schedules independent of the sample and feedback schedules at equal cost.
+
+[[Backlog F Families]] records the experiment design.

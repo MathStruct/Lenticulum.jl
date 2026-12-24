@@ -4,6 +4,8 @@
 >
 > Sources: original to this vault (from [[Universal Approximation for Implicit Diffusion Learners]] §3).
 
+> **Update (2026-12-22).** The final section proposes a uniform local bound for fixed smooth forcing and fixed draw shape. The same-norm question remains open.
+
 ## Question
 
 Given a smooth function $\hat G$ on a compact set $K \subset \mathbb R^n$, shifts
@@ -91,3 +93,74 @@ bounded, while for $0, s, 2s$ the symbol vanishes on the real axis ($\xi s = 2\p
 one-sided solution grows only linearly on a compact set. A finite-window estimate can differ
 from a global inverse estimate. Mean-periodic functions and convolution equations (Schwartz) are the
 classical setting.
+
+## A contour construction for fixed draws (proposed proof, 2026-12-22)
+
+For a fixed smooth target the slab estimate can be avoided. The cost of the following
+argument is extra derivatives on the right. It leaves open a uniform estimate using
+only the $C^k$ norm of the forcing.
+
+Take $s_j=h a_j$ for fixed distinct real vectors $a_j$, fixed positive weights and
+$0<h\le 1$. Combine repeated draws first. Extend the target by a fixed smooth compactly
+supported function $g$ agreeing with it on a neighbourhood of $K$. Write
+$g(u)=\int \widehat g(\xi)e^{i\xi\cdot u}\,d\xi$ with the inversion constant absorbed
+in the transform. For every fixed $k$ there is an exact smooth solution on real space
+with **bounded** $C^k(K_s)$ norm as $h\downarrow0$. The solution may grow at infinity.
+
+### A circle for each frequency
+
+Choose a real unit vector $v$ for which $b_j=v\cdot a_j$ are distinct. For each $\xi$ put
+
+$$
+m_\xi(z)=\sum_j c_j e^{h b_j z},\qquad
+c_j=\gamma_j e^{ih\xi\cdot a_j}.
+$$
+
+There is a constant $C>0$ such that, for all sufficiently small $h$ and every $\xi$,
+at least one of $q$ fixed distinct radii in $[1,2]$ satisfies
+
+$$
+\min_{|z|=r}|m_\xi(z)|\ge C h^{q-1}.
+$$
+
+Indeed the first $q$ Taylor coefficients are the Vandermonde matrix $(b_j^\ell)$
+applied to $c$, followed by row scalings $h^\ell/\ell!$ for $0\le\ell<q$.
+Their largest modulus $D$ is at least a constant times $h^{q-1}$ by invertibility
+and the fixed moduli of $c_j$. Divide the Taylor polynomial by $D$. Polynomials of
+degree at most $q-1$ with maximum coefficient modulus one form a compact set.
+On it the continuous function $\max_r\min_{|z|=r}|P(z)|$ has positive minimum,
+since a nonzero polynomial cannot have a root on all $q$ circles. The Taylor
+remainder on the radius-two disk is uniformly $O(h^q)$ before division. This proves
+the bound. Choose the radius maximising the circle minimum, breaking ties by index,
+a measurable choice.
+
+### Invert one plane wave at a time
+
+For high frequencies define
+
+$$
+B_\xi(u)=\frac{1}{2\pi i}\oint_{|z|=r}
+\frac{e^{i\xi\cdot u+z v\cdot u}}{m_\xi(z)}\frac{dz}{z}.
+$$
+
+The contour is positively oriented. Translating $u$ by $h a_j$, weighting and summing
+**cancels the denominator on the circle**. The resulting integral equals
+$e^{i\xi\cdot u}$ by Cauchy's formula. Zeros inside the circle cause no problem since
+the formula is applied after cancellation.
+
+For $h|\xi|\le\delta$ with $\delta$ small and fixed, use the simpler
+$B_\xi(u)=e^{i\xi\cdot u}/m_\xi(0)$. Here the real part of the denominator is at
+least half the total weight. Set $H(u)=\operatorname{Re}\int \widehat g(\xi) B_\xi(u)\,d\xi$
+for real $g$. On any fixed ball containing all $K_s$, differentiation of order at most
+$k$ costs a constant times $(1+|\xi|)^k$ and, on the high part only, $h^{1-q}$.
+There $h^{1-q}\le (|\xi|/\delta)^{q-1}$. Consequently
+
+$$
+\|H\|_{C^k(K_s)}\le C_k\int (1+|\xi|)^{k+q-1}|\widehat g(\xi)|\,d\xi .
+$$
+
+Rapid decay justifies differentiation and the finite translation sum on each compact
+set. The right side is independent of $h$. This estimate is for a chosen smooth
+extension. It gives no uniform control for draw shapes approaching collisions,
+vanishing total weight, or a family of targets whose higher derivatives diverge.
+A one-sided or globally bounded inverse would be a different problem.
