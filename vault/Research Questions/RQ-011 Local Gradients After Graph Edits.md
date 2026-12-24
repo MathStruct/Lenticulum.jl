@@ -107,6 +107,7 @@ response can retain sensitivity even when all original parameters are frozen.
 
 ## Leads
 
-L25 is done ([[Composition Experiments]] §11); next is [[Backlog L Learning]] L26. Separate gradient errors due to
+L25 and L26 are done ([[Composition Experiments]] §11, §12). On scalar Gaussian graphs the weighted residual guides the expansion
+well, and the bound held in every case, up to rounding; its certificate pays only when it is shared by several gradients. Open: other factor types, vector messages and wall time in the library. Separate gradient errors due to
 stopping inference early, cutting paths and switching between solution branches.
 Measure wall time, touched blocks and memory including certificate maintenance.

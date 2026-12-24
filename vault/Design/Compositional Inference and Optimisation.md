@@ -223,6 +223,6 @@ exactly ([[Composition Experiments]] §11).
 1. Compare exact elimination, curvature and gain checks on the same small edited graphs.
    See [[RQ-010 Composing Solver Guarantees]]. I39–I42 are done: [[Composition Experiments]] §6, §7, §9 and §10.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
-   work in [[Backlog L Learning]] L25–L26.
+   work. L25 and L26 are done: [[Composition Experiments]] §11 and §12.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
    (I43 and I44, done: [[Composition Experiments]] §5 and §8). The curvature and gain rules are formalised (V22, see [[Formal Verification in Lean]]).

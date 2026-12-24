@@ -62,7 +62,7 @@ G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preser
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
 I39–I44 are done ([[Composition Experiments]]), and V22, the first proof obligations, too. So is L25 (one new
-factor in a frozen graph). Next: L26 (gradient cuts). The numbers are stable across the sections above.
+factor in a frozen graph) and L26 (gradient cuts). The numbers are stable across the sections above.
 
 ## What depends on what
 
