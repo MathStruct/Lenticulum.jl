@@ -1,0 +1,105 @@
+#overview #comparison
+
+> Small experiments on how errors of single factors show up in the answers of the wired relation, for
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far one: a line that crosses a line, or touches a
+> parabola. The experiments on solvers, games and edits are in [[Composition Experiments]].
+
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`
+
+The script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
+are from 2026-12-24, Julia 1.12.7.
+
+## 1. Transverse and tangent intersections (F21)
+
+Two factors on $[-1,1]^2$: the line $y=0$ and the curve $y=x^k$. For $k=1$ they cross, for $k=2$ they touch,
+and $k=3,4$ are higher contacts. The only answer is $x=0$. Each factor is right up to a vertical error $\delta$.
+
+### The bound
+
+> [!proposition] order of contact
+> Let the factors be $y=f(x)$ and $y=g(x)$ on a box, let $x^*$ be the only common point, and suppose
+> $|f(x)-g(x)|\ge m|x-x^*|^k$ with $m>0$. If some $y$ has $|y-f(x)|\le\delta$ and $|y-g(x)|\le\delta$, then
+>
+> $$
+> |x-x^*|\le(2\delta/m)^{1/k}.
+> $$
+>
+> The same bound holds for every common point of two functions $\tilde f,\tilde g$ within $\delta$ of $f,g$. If
+> $f,g,\tilde f,\tilde g$ are continuous on an interval and $f-g$ takes a value above $2\delta$ and one below
+> $-2\delta$, such a common point exists. If $f-g\ge0$ everywhere, it can fail to exist for every $\delta>0$.
+>
+> > [!proof]
+> > The triangle inequality through $y$ gives $|f(x)-g(x)|\le2\delta$, and so does
+> > $\tilde f(x)=\tilde g(x)$. If $f-g$ passes $\pm2\delta$, then $\tilde f-\tilde g$ changes sign. If $f-g\ge0$, take
+> > $\tilde f=f+\delta$ and $\tilde g=g-\delta$; their difference is at least $2\delta$. $\square$
+
+^prop-contact
+
+The numbers $m$ and $k$ belong to the pair. Neither factor shows them alone: $y=x$ and $y=x^2$ both have one
+regular answer $y$ for every $x$.
+
+### Accepted sets
+
+A search over boxes with interval bounds brackets the largest accepted $|x|$ to a relative width of
+$10^{-4}$ without using the formula.
+
+| $\delta$ | $k=1$ | $k=2$ | $k=3$ | $k=4$ |
+|---|---|---|---|---|
+| $2^{-4}$ | 1.250e-1 | 3.536e-1 | 5.000e-1 | 5.946e-1 |
+| $2^{-12}$ | 4.883e-4 | 2.210e-2 | 7.875e-2 | 1.487e-1 |
+| $2^{-20}$ | 1.908e-6 | 1.381e-3 | 1.240e-2 | 3.716e-2 |
+| slope of log error over 17 halvings | 1.0000 | 0.5000 | 0.3333 | 0.2500 |
+
+The expected slopes are $1/k$, and $(2\delta)^{1/k}$ lies in every bracket. If the line is moved to $y=-c$, below
+the parabola, there is no answer. One is still accepted at $c=1.9\delta$ and none at $c=2.1\delta$, for all 17 tolerances.
+
+### Exact zero sets of factors with an error
+
+Here each factor is a function with a random smooth error (four cosines, size at most $\delta$), and the two
+curves are intersected exactly. 4000 pairs per row, a pair of roots closer than 1/500 of the bound is missed:
+
+| $k$ | $\delta$ | no answer left | median distance | largest distance over $(2\delta)^{1/k}$ |
+|---|---|---|---|---|
+| 1 | $10^{-2}$ | 0 % | 3.9e-3 | 0.885 |
+| 1 | $10^{-6}$ | 0 % | 4.1e-7 | 0.935 |
+| 2 | $10^{-2}$ | 48.4 % | 7.0e-2 | 0.939 |
+| 2 | $10^{-6}$ | 50.5 % | 6.4e-4 | 0.931 |
+| 3 | $10^{-2}$ | 0 % | 1.6e-1 | 0.965 |
+| 3 | $10^{-6}$ | 0 % | 7.4e-3 | 0.947 |
+| 4 | $10^{-2}$ | 36.3 % | 2.7e-1 | 0.973 |
+| 4 | $10^{-6}$ | 49.0 % | 2.6e-2 | 0.959 |
+
+At even contact about half of the pairs lose the answer however small $\delta$ is, and nearly all the others have
+two. The share follows from the sign of the error, which is symmetric here; a fitted model may be biased to
+one side. The accepted sets keep the true answer in every case. So a tolerance protects against
+a lost answer, and a smaller $\delta$ alone does not.
+
+### Retrieval
+
+Now the factors are exact, and only the solver errs. The line $y=c$ meets $y=x^2$ in $\pm\sqrt c$, which merge as
+$c\to0$. 2000 random starts per row, stopped at $|F|\le10^{-9}$ (the default `atol` of ImplicitSolvers'
+`Tolerance`), Newton's method and the library's `Broyden`:
+
+| $c$ | smallest singular value | median iterations | median error | largest error | certified |
+|---|---|---|---|---|---|
+| $2^{-2}$ | 6.2e-1 | 4 / 11 | 1.8e-13 / 3.0e-11 | 1.0e-9 / 1.3e-9 | 100 % |
+| $2^{-10}$ | 4.4e-2 | 7 / 16 | 7.0e-11 / 1.4e-9 | 1.6e-8 / 2.2e-8 | 100 % |
+| $2^{-22}$ | 6.9e-4 | 12 / 23 | 6.4e-8 / 2.3e-7 | 1.0e-6 / 1.4e-6 | 100 % |
+| $2^{-28}$ | 8.6e-5 | 14 / 25 | 1.9e-6 / 3.9e-6 | 7.7e-6 / 1.3e-5 | 100 % |
+| $0$ | 0 | 14 / 25 | 2.3e-5 / 2.5e-5 | 3.2e-5 / 3.7e-5 | 0 % |
+
+Every start converged. The singular value falls like $\sqrt{c}$ (slope 0.5000). On the crossing lines it is
+0.62 for every $c$, and no error exceeds $10^{-9}$.
+
+- **A small residual is not a small error.** At the tangency both solvers report success with an error of about
+  $\sqrt{\text{tol}}$: the exponent $1/2$ again, now in the solver's tolerance.
+- **One answer looks like two.** At $c=0$ the starts end on both sides of the root, at distances up to 3.7e-5.
+  Counting distinct returned points finds two answers.
+- **A local certificate notices it.** The Newton–Kantorovich test uses only the Jacobian and the residual at the
+  returned point, and a Lipschitz constant of the Jacobian. It certified every answer for $c\ge2^{-28}$, with a radius
+  that was never exceeded, and none at $c=0$. It assumes the exact factors: it says nothing about their error $\delta$.
+
+### Not covered
+
+Two factors in the plane, made by hand and not trained. No other polarity than "find $(x,y)$", no contact along a
+curve, no intersection of more than two factors. The certificate ignores rounding.
