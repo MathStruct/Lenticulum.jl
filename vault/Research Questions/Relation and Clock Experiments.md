@@ -282,6 +282,10 @@ branches. With swapped weights and in the fit without interaction every support 
 
 ^prop-conditional
 
+In Lean, `lean/Lenticulum/ConditionalVariation.lean`: `cond_real_sub_le_max`, for any two finite measures. `cond_bound_attained` attains the bound for every
+$0\le\delta\le m\le1$ with $m>0$, with $p(A)=q(A)=m$ on three points. `integral_cond_sub_le` is the second statement in the dual form: the conditional expectations of a function whose values on
+$A$ lie in an interval of length $D$, such as a Lipschitz function with constant 1 on a set of diameter $D$, differ by at most $D\,\delta/\max(p(A),q(A))$.
+
 [[Uniform Approximation of Compact Relations]] §5 had $2\delta/m$ with $m\le p(A)$. The factor 2 is not needed, and 1 is the best constant: over all pairs of different $2\times2$ tables with
 entries $k/8$ and $2\times3$ tables with entries $k/6$, in exact fractions, the bound holds for all 900,082 conditional laws given a row or a column that has mass in both.
 It is attained in 76,620 of those with $q(A)\le p(A)$ (the others are not counted).
@@ -419,7 +423,7 @@ DDPM's ancestral step inserts the denoised state $\hat x_0=\mathbb E[x_0\mid x_u
 >
 > > [!proof]
 > > For one step $u\to w$, $x_w=Px_u+Qx_0+\zeta$ with $P,Q$ diagonal and $\zeta$ independent of $(x_u,x_0)$ with diagonal covariance $D$. The exact kernel has mean $Px_u+Q\,\mathbb E[x_0\mid x_u]$, which is the mean of
-> > the ancestral step, and covariance $D+Q\operatorname{Cov}(x_0\mid x_u)Q^\top$, while the step has $D$. The exact reverse chain is Markov. In both chains the means are linear maps $M_k$, the same ones, and the covariances obey $V_{k+1}=M_kV_kM_k^\top+C_k$, with $C_k$ larger
+> > the ancestral step, and covariance $D+Q\operatorname{Cov}(x_0\mid x_u)Q^\top$, while the step has $D$. The exact reverse chain is Markov. In both chains the means are affine maps, the same ones, with linear parts $M_k$, and the covariances obey $V_{k+1}=M_kV_kM_k^\top+C_k$, with $C_k$ larger
 > > in the exact chain. Induction gives both claims. $\square$
 
 ^prop-ancestral
@@ -437,37 +441,39 @@ So with an exact denoiser the path changes only how much too narrow the answers 
 | | alternating | 0.747 | 0.261 | 0.073 | 0.037 |
 | | held | 0.776 | 0.314 | 0.091 | 0.047 |
 
-- **Synchronous is best at equal calls** in every case computed ($\rho=0,0.5,0.9,0.99$, both starts, $n$ from 8 to 256). The other paths spend a call on one block. For $\rho=0$ the held path with $2n$ calls is exactly the synchronous one with $n$.
+- **Synchronous is best at equal calls** in this norm in every case computed ($\rho=0,0.5,0.9,0.99$, both starts, $n$ from 8 to 256). It is no theorem: with only 4 calls, $\rho=0.9$ and $t=1$, alternating has 0.652 and synchronous 0.738. The other paths spend a call on one block. For $\rho=0$ the held path with $2n$ calls is exactly the synchronous one with $n$.
 - **The error halves when $n$ doubles**, on every path, for large $n$. It is an error of the step's variance, not of the denoiser.
 - **Correlation can be off as well.** Alternating from $t=1$ with 32 calls gives 0.934 instead of 0.900, the other three paths 0.900.
 
 ### A trained denoiser
 
-A `NoisePredictor` with one noise block per coordinate, two hidden layers of width 64, 2500 Adam steps with batches of 512 at $\rho=0.9$. One version sees *equal* clocks in training, one *independent* clocks, uniform in $\log(\alpha/\sigma)$. 32 calls, 40,000 samples; medians of three trainings. "Mean" is the
-rms error of the conditional mean in units of the exact posterior's standard deviation.
+A `NoisePredictor` with one noise block per coordinate, two hidden layers of width 64, 2500 Adam steps with batches of 512 at $\rho=0.9$. One version sees *equal* clocks in training, one *independent* clocks, uniform in $\log(\alpha/\sigma)$. 32 calls, 5000 starts with 16 runs each, from random numbers not used in training; medians of three trainings. "Mean" is the
+rms error of the conditional mean in units of the exact posterior's standard deviation, "cov" the error of the conditional covariance, averaged over the starts.
 
-| start | path | exact denoiser: mean, cov | equal clocks: mean, cov | independent clocks: mean, cov |
+| start | path | exact denoiser: cov | equal clocks: mean, cov | independent clocks: mean, cov |
 |---|---|---|---|---|
-| $t=0.3$ | synchronous | 0.004, 0.202 | 0.032, 0.221 | 0.037, 0.207 |
-| | staggered | 0.005, 0.224 | 0.298, 0.459 | 0.025, 0.245 |
-| | alternating | 0.006, 0.259 | 0.042, 0.264 | 0.038, 0.266 |
-| | held | 0.004, 0.309 | 0.545, 0.627 | 0.029, 0.334 |
-| $t=1$ | synchronous | 0.005, 0.256 | 0.009, 0.259 | 0.007, 0.265 |
-| | staggered | 0.001, 0.314 | 0.267, 0.559 | 0.020, 0.304 |
-| | alternating | 0.002, 0.304 | 0.014, 0.213 | 0.010, 0.316 |
-| | held | 0.004, 0.411 | 0.623, 0.734 | 0.023, 0.415 |
+| $t=0.3$ | synchronous | 0.206 | 0.027, 0.215 | 0.038, 0.204 |
+| | staggered | 0.225 | 0.300, 0.463 | 0.039, 0.243 |
+| | alternating | 0.261 | 0.046, 0.251 | 0.039, 0.269 |
+| | held | 0.314 | 0.544, 0.628 | 0.042, 0.337 |
+| $t=1$ | synchronous | 0.248 | 0.002, 0.261 | 0.003, 0.267 |
+| | staggered | 0.311 | 0.267, 0.557 | 0.016, 0.299 |
+| | alternating | 0.295 | 0.010, 0.208 | 0.005, 0.315 |
+| | held | 0.417 | 0.623, 0.734 | 0.025, 0.421 |
 
-- **The mean separates the two errors.** By the proposition an error of the mean beyond sampling noise (first column) comes from the denoiser, never from the path or the step size.
+- **The mean separates the two errors.** By the proposition the exact denoiser has no error of the mean on any path, so such an error comes from the denoiser, never from the path or the step size.
 - **Trained at equal clocks, the model fails where the clocks differ.** The network sees both times, but was never shown unequal ones. Alternating keeps the clocks one step apart and survives.
 - **Trained at independent clocks, it works on every path.** Its covariance error is that of the exact denoiser, up to 0.03. On the synchronous path both versions are equally good; at this size nothing is lost by the harder task.
 
-**The query needs the unequal clocks.** To ask for $x_1$ given a clean $x_2$, the clock of $x_2$ stays at $t=10^{-3}$ while $x_1$ comes down from $t=1$. The exact answer has slope 0.9 and variance 0.19.
+**The query needs the unequal clocks.** To ask for $x_1$ given a clean $x_2$, the clock of $x_2$ stays at $t=10^{-3}$ while $x_1$ comes down from $t=1$. The exact answer has slope 0.900 and variance 0.190, to three digits those of a clean $x_2$.
 
-| denoiser | slope | variance |
-|---|---|---|
-| exact, 32 calls | 0.901 | 0.143 |
-| independent clocks | 0.874 (0.872–0.886) | 0.155 (0.151–0.156) |
-| equal clocks | 1.649 (1.553–1.746) | 0.702 (0.583–1.370) |
+| denoiser | slope | rms error of the mean | conditional variance |
+|---|---|---|---|
+| exact, 32 calls | 0.900 | 0 | 0.143 |
+| independent clocks | 0.874 (0.872–0.884) | 0.066 (0.042–0.071) | 0.155 (0.151–0.157) |
+| equal clocks | 1.654 (1.556–1.746) | 2.166 (1.654–2.772) | 0.484 (0.468–0.534) |
+
+The slope is that of the best line through the origin. The mean of the model trained at equal clocks is far from a line as well.
 
 ### Not covered
 

@@ -16,7 +16,8 @@
 #    clocks, from samples. Also the query x_1 given a clean x_2.
 #
 # Errors. mean: rms error of E[end | start] over starts, divided by the exact posterior's rms standard
-# deviation. cov: ‖V - V*‖ / ‖V*‖ for the covariance V of the end given the start.
+# deviation. cov: ‖V - V*‖ / ‖V*‖ for the covariance V of the end given the start (its mean over starts).
+# For the trained predictors both come from several runs per start, with random numbers not used in training.
 #   julia -t 4 --project=bench bench/block_clock_paths.jl     (LENTICULUM_SMOKE=true: smaller)
 using LinearAlgebra: BLAS, Diagonal, I, Symmetric, cholesky, eigvals, norm, tr
 using Printf: @printf, @sprintf
@@ -169,7 +170,7 @@ function train(ρ, clocks, seed)
     end
     return (X, u) -> denoise(p, X, repeat(time_of.([u...]), 1, size(X, 2)), ps, st)[1]
 end
-exact_model(ρ) = (X, u) -> Float32.(correlation(ρ) * gains(u) / marginal(correlation(ρ), u)) * X
+exact_model(Σ) = (X, u) -> Float32.(Σ * gains(u) / marginal(Σ, u)) * X
 
 "Runs the ancestral steps along the path p from the columns X."
 function run_path(rng, model, p, X)
@@ -182,62 +183,62 @@ function run_path(rng, model, p, X)
     return X
 end
 
-"Mean and covariance error of the ends given the starts, by linear regression."
-function measured(Σ, p, X0, X1)
-    X, Y = Float64.(X0), Float64.(X1)
-    X = X .- mean(X; dims = 2)
-    centre = mean(Y; dims = 2)
-    M = ((Y .- centre) * X') / Symmetric(X * X')
-    R = Y .- centre .- M * X
-    M★, V★ = reverse_kernel(Σ, p[1], p[end])
-    shift = norm(centre .- M★ * mean(Float64.(X0); dims = 2)) / sqrt(tr(V★))
-    return hypot(mean_error(M, M★, V★, marginal(Σ, p[1])), shift), cov_error(R * R' / size(X, 2), V★)
+"""
+N starts with K runs each, from a random stream of its own: the rms error of the conditional mean (in units of the
+exact standard deviation), the mean conditional covariance, and the ends. The exact denoiser, whose conditional
+mean is exact, runs on the same noise, so the error of the mean is estimated from the difference of the two.
+"""
+function conditional(model, Σ, p, seed; N = SMOKE ? 100 : 5000, K = SMOKE ? 5 : 16)
+    X = repeat(Float32.(cholesky(marginal(Σ, p[1])).L) * randn(Xoshiro(10_000 + seed), Float32, 2, N), 1, K)
+    ends(m) = Float64.(run_path(Xoshiro(20_000 + seed), m, p, X))
+    Y = ends(model)
+    d = reshape(Y .- ends(exact_model(Σ)), 2, N, K)
+    bias, y = mean(d; dims = 3), reshape(Y, 2, N, K)
+    noise = sum(abs2, d .- bias) / (N * K * (K - 1))        # what sampling adds to the squared bias
+    R = reshape(y .- mean(y; dims = 3), 2, :)
+    V★ = reverse_kernel(Σ, p[1], p[end])[2]
+    return sqrt(max(sum(abs2, bias) / N - noise, 0) / tr(V★)), R * R' / (N * (K - 1)), Y
 end
 
 spread(v) = @sprintf("%.3f (%.3f-%.3f)", median(v), minimum(v), maximum(v))
 
 "One row of the table: one start and one path, the exact denoiser and all trained models."
-function path_row(models, ρ, t, kind, n, N)
+function path_row(models, ρ, t, kind, n)
     Σ = correlation(ρ)
     p = path(kind, integrated_beta(VP, t), n)
-    L = Float32.(cholesky(marginal(Σ, p[1])).L)
-    function errors(model, seed)
-        rng = Xoshiro(seed)
-        X = L * randn(rng, Float32, 2, N)
-        return measured(Σ, p, X, run_path(rng, model, p, X))
-    end
-    exact = errors(exact_model(ρ), 1)
-    law = cov_error(ancestral_law(Σ, p)[2], reverse_kernel(Σ, p[1], p[end])[2])
-    @assert abs(exact[2] - law) < 8 / sqrt(N) && exact[1] < 8 / sqrt(N)
+    V★ = reverse_kernel(Σ, p[1], p[end])[2]
+    law = ancestral_law(Σ, p)[2]
+    @assert cov_error(conditional(exact_model(Σ), Σ, p, 0)[2], law) < (SMOKE ? 0.4 : 0.03)    # the sampler has the computed law
+    errors(model, seed) = ((m, V, _) = conditional(model, Σ, p, seed); (m, cov_error(V, V★)))
     fitted = [[errors(model, s) for (s, model) in enumerate(ms)] for ms in models]
-    return @sprintf("   %.1f      %-11s  %.3f    %.3f    %s", t, kind, exact..., join((spread(getindex.(v, j)) for v in fitted for j in 1:2), "  "))
+    return @sprintf("   %.1f      %-11s  %.3f             %s", t, kind, cov_error(law, V★), join((spread(getindex.(v, j)) for v in fitted for j in 1:2), "  "))
 end
 
-"Slope and variance of x_1 given a clean x_2, whose clock stays at t = 1e-3 while x_1 comes from t = 1."
-function query(model, ρ, seed, n, N)
-    rng = Xoshiro(seed)
-    p = [(u, UMIN) for u in grid(integrated_beta(VP, 1.0), n)]
-    X = Float32.(cholesky(marginal(correlation(ρ), p[1])).L) * randn(rng, Float32, 2, N)
-    Y = Float64.(run_path(rng, model, p, X))
-    @assert isapprox(Y[2, :], X[2, :]; rtol = 1e-5)             # held means held
-    slope = sum(Y[1, :] .* Y[2, :]) / sum(abs2, Y[2, :])
-    return slope, mean(abs2, Y[1, :] .- slope .* Y[2, :])
+"x_1 given a clean x_2, whose clock stays at t = 1e-3 while x_1 comes from t = 1: slope, error of the mean, variance."
+function query(model, Σ, p, seed)
+    err, V, Y = conditional(model, Σ, p, seed)
+    @assert V[2, 2] < 1e-8                                    # held means held
+    return sum(Y[1, :] .* Y[2, :]) / sum(abs2, Y[2, :]), err, V[1, 1]
 end
 
 function trained()
-    ρ, n, N, seeds = 0.9, 32, SMOKE ? 500 : 40_000, SMOKE ? 1 : 3
+    ρ, n, seeds = 0.9, 32, SMOKE ? 1 : 3
     clocks = (:equal, :independent)
     tasks = [[Threads.@spawn(train(ρ, c, s)) for s in 1:seeds] for c in clocks]
     models = [map(fetch, ts) for ts in tasks]
-    println("3. ρ = ", ρ, ", ", n, " calls, ", N, " samples; median over ", seeds, " trainings (smallest to largest)")
+    println("3. ρ = ", ρ, ", ", n, " calls; median over ", seeds, " trainings (smallest to largest)")
     println("   start t  path         exact denoiser    trained at equal clocks                        trained at independent clocks")
-    println("                         mean     cov      mean                    cov                    mean                    cov")
-    foreach(println, map(fetch, [Threads.@spawn(path_row(models, ρ, t, kind, n, N)) for t in STARTS for kind in PATHS]))
-    println("   query: x_1 given a clean x_2; exact slope and variance ", round.((ρ, 1 - ρ^2); digits = 3))
-    @printf("   exact denoiser: slope %.3f, variance %.3f\n", query(exact_model(ρ), ρ, 1, n, N)...)
+    println("                         cov               mean                    cov                    mean                    cov")
+    foreach(println, map(fetch, [Threads.@spawn(path_row(models, ρ, t, kind, n)) for t in STARTS for kind in PATHS]))
+    Σ = correlation(ρ)
+    p = [(u, UMIN) for u in grid(integrated_beta(VP, 1.0), n)]
+    M★, V★ = reverse_kernel(Σ, p[1], p[end])
+    M, V = ancestral_law(Σ, p)
+    @printf("   query: x_1 given a clean x_2; exact slope %.3f and variance %.3f; exact denoiser: slope %.3f, variance %.3f\n",
+        M★[1, 2], V★[1, 1], M[1, 2], V[1, 1])
     for (c, ms) in zip(clocks, models)
-        r = [query(model, ρ, s, n, N) for (s, model) in enumerate(ms)]
-        println("   trained at ", c, " clocks: slope ", spread(first.(r)), ", variance ", spread(last.(r)))
+        q = [query(model, Σ, p, s) for (s, model) in enumerate(ms)]
+        println("   trained at ", c, " clocks: slope ", spread(getindex.(q, 1)), ", error of the mean ", spread(getindex.(q, 2)), ", variance ", spread(getindex.(q, 3)))
     end
 end
 
