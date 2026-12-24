@@ -1,14 +1,14 @@
 #overview #comparison
 
-> Eleven small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Twelve small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, and the training of one appended factor. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, and a bound for cuts in its backward pass. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7 and §11 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -282,7 +282,41 @@ These are times of one chain on one machine. The review measured 1.69 ms against
   ([[Backlog L Learning]] L33).
 - The eliminated host has to be computed again for every record and after every change inside it. The elimination here is dense and written in the script, not in the library.
 
+## 12. A bound on the error of a backward cut (L26)
+
+The bound of [[RQ-011 Local Gradients After Graph Edits|RQ-011]], tried on scalar Gaussian belief propagation written in the script (not the library). The unknowns are the linear term and the precision of each message.
+With the absolute values of the entries in place of block norms, a vector $v\ge b+|J|v$ gives the bound $v^\top|r|$ for any candidate $\hat\lambda$ with residual $r$. A candidate $\hat g$ is accepted when
+$v^\top|r|\le\varepsilon(\|\hat g\|-v^\top|r|)$, which implies a relative error of at most $\varepsilon$. $v$ is found by iteration and its inequality is checked. Two ways to a candidate: grow the set of
+messages whose adjoint is solved exactly, from those of the new factor by the largest $v^\top|r|$ outside; or push one residual at a time into $\hat\lambda$, the largest first.
+
+Edits of §11, and an 8 × 8 grid with one long link. Work is counted in products of a 2 × 2 block with a vector (a product with a 2 × 2 matrix counts as two):
+
+| edit, tolerance | messages | grown set | smallest radius that passes | least by enumeration (true error, bound) | pushes | $v$ | full adjoint | forward mode |
+|---|---|---|---|---|---|---|---|---|
+| new leaf, all three | 10 | 2 | 2 | 1, 1 | 1 | 0 | 15 | 0 |
+| new input, all three | 12 | 6 | 10 | 5, 5 | 5 | 20 | 20 | 40 |
+| long link, $10^{-2}$ | 14 | 10 | 14 | 9, 10 | 19 | 112 | 145 | 344 |
+| long link, $10^{-4}$ | 14 | 10 | 14 | 10, 10 | 36 | 112 | 265 | 536 |
+| grid, strong priors, $10^{-2}$ | 226 | 30 | 98 | – | 46 | 2162 | 463 | 756 |
+| grid, strong priors, $10^{-4}$ | 226 | 116 | 202 | – | 383 | 2162 | 1807 | 2516 |
+| grid, weak priors, $10^{-2}$ | 226 | 217 | 218 | – | 2101 | 4422 | 4519 | 4776 |
+| grid, weak priors, $10^{-4}$ | 226 | 226 | 226 | – | 4809 | 4422 | 10395 | 16076 |
+
+The full adjoint and forward mode are iterated until they change by less than $\varepsilon/10$, without a guarantee.
+
+- **No claimed bound was exceeded**, in 27090 claims on 3870 random graphs of 4 to 7 variables, nor in the table. Exact gradients there come from the solved adjoint, which agrees with differences of the dense solution.
+  The bound is a median of 3 times the error; 90 % lie below 12 times, the worst at 1568 times.
+- **Growing by the weighted residual beats a radius** and is at most one message above the least set the bound accepts. It keeps both messages of the new factor from the start, which explains that one.
+- **A certificate for one gradient does not pay on the grid.** Finding $v$ costs more than the whole adjoint with strong priors, and with weak ones between 0.4 and 1.0 times as much, before any push. It is forward mode with absolute values, so this is not a surprise.
+- **One certificate for many gradients does.** Take the largest $|J|$ and $b$ over 8 records, with a margin of 5 %. At $\varepsilon=10^{-3}$, per record: 270 for $v$, 176 for the pushes and 226 to check the inequality, against 903 for the full
+  adjoint (strong priors); 638, 3523 and 226 against 7118 (weak). Over 10 training steps $v$ then never had to be found again; without the margin, at every step.
+- **How local the gradient is depends on the model.** With weak priors even an error of $10^{-2}$ needs nearly all messages.
+- **Fallback.** With proper priors and links, none of 2000 random graphs lacked a certificate. This is expected, as such models are walk-summable [@malioutov2006walksums], but the step from there to $|J|$ is not proved here. With one
+  norm per block 82 did. With one link of negative precision (the whole still positive definite) 115 of 2000 did not converge in 2000 sweeps, and 15 of the other 1885 had no certificate (0.8 %; 293 with block norms). These need the full pass.
+
+Not measured: wall time (choosing the largest residual is not counted, and the script scans all messages for it), other factor types, vector messages, and the error from messages that have not converged.
+
 ## What this does not show
 
-The cases are small, and the graphs of §6–§11 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
+The cases are small, and the graphs of §6–§12 have scalar variables. The certificates are checked in floating point in §8, with a margin of $10^{-6}$. Evaluations are counted, not timed, in §8, and
 the number of messages is judged against the dense solution, which a user does not have. The open parts of the research questions stay open.
