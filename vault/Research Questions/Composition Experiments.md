@@ -350,19 +350,19 @@ Not covered: nonlinear residuals, states with a proper law, message passing, and
 ## 14. The curvature of a soft switch (I47)
 
 [[Curvature of Soft Switches]] §2 replaces the signs of the eigenvalues of the Hessian $H=A-UU^\top$ by those of the small matrix $S=I-U^\top A^{-1}U$, with a bound $\|U\|\|R\|/\mu$ for approximate solves of residual $R$ and $A\succeq\mu I$. The script tests this without
-the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. A sign inside the bound is reported as unresolved.
+the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. The certificate is one for the $A$ and $U$ given; errors made in computing them from a model are outside it. A sign inside the bound is reported as unresolved.
 
 **Through the threshold.** Two centres $\pm a$ with one Hessian $\Lambda$ in dimension 200: the sign changes at $T_0=a^\top\Lambda a$. Signs from conjugate gradients to a relative residual $\varepsilon$, the same on both sides:
 
 | $\lvert T/T_0-1\rvert$ | $\varepsilon=10^{-2}$ | $10^{-4}$ | $10^{-8}$ | $10^{-12}$ | products with $A$, refined until decided |
 |---|---|---|---|---|---|
-| $10^{-1}$ | unresolved | right | right | right | 60 |
-| $10^{-2}$ | unresolved | right | right | right | 112 |
-| $10^{-4}$ | unresolved | unresolved | right | right | 254 |
-| $10^{-8}$ | unresolved | unresolved | unresolved | right | 696 |
-| $10^{-12}$ and 0 | unresolved | unresolved | unresolved | unresolved | gives up after 1700 |
+| $10^{-1}$ | unresolved | right | right | right | 64 |
+| $10^{-2}$ | unresolved | right | right | right | 118 |
+| $10^{-4}$ | unresolved | unresolved | right | right | 264 |
+| $10^{-8}$ | unresolved | unresolved | unresolved | right | 714 below, 712 above |
+| $10^{-12}$ and 0 | unresolved | unresolved | unresolved | unresolved | gives up after 1752 to 1756 |
 
-Each refinement starts from zero, so the last column can be improved.
+The products include those for the residual of each refinement. Each refinement starts from zero, so the last column can be improved.
 
 **Random models.** 2000 models in dimension 2 to 10 with 1 to 4 switches of 2 to 5 branches, against the signs of $S$ in 256 bits, which agree with those of $H$ in all of them:
 
@@ -378,18 +378,18 @@ The bound is cautious: at $10^{-1}$ it leaves 1109 models open, although the pla
 **Outside the assumptions.** For $E_\pm=\pm x$ the base is 0 and $H=-1/T$. The pseudoinverse gives $S=I$ and misses the negative direction; that $U$ does not vanish on $\ker A$ shows it. A prior of $10^{-3}$ makes the test valid, and it finds the direction. A switch that
 two factors share has to be summed once: at $T=1.5$ the curvature is $-0.67$, and $+0.67$ if each factor gets a switch of its own.
 
-**Cost.** Milliseconds, one BLAS thread, best of three; two runs agree within about 20 %, on a machine that was running other tests. $m$ is the number of columns of $U$; the check of the residual, $m$ products with $A$, is not in the times.
+**Cost.** Milliseconds, one BLAS thread, best of three, on a machine that was running other tests; two runs differ by up to about 40 %. $m$ is the number of columns of $U$. The direct way forms $H$ and factorises it. The small matrix is timed with the residual of its check, $m$ products with $A$ (first run):
 
-| base | $n$ | $m$ | $LDL^\top$ of $H$ | $A$ factorised, then $S$ | $S$, factor of $A$ at hand |
+| base | $n$ | $m$ | $H$ and its $LDL^\top$ | $A$ factorised, $S$, residual | factor of $A$ at hand: $S$, residual |
 |---|---|---|---|---|---|
-| dense | 400 | 16 | 1.3 | 1.7 | 0.40 |
-| dense | 1000 | 2 | 11 | 13 | 0.73 |
-| dense | 1000 | 16 | 13 | 15 | 1.7 |
-| dense | 1000 | 128 | 13 | 23 | 10 |
-| tridiagonal | 1000 | 16 | 11 | 0.09 | 0.09 |
-| tridiagonal | 1000 | 128 | 13 | 2.2 | 2.0 |
+| dense | 400 | 16 | 2.0 | 2.0 | 0.69 |
+| dense | 1000 | 2 | 17 | 14 | 1.3 |
+| dense | 1000 | 16 | 17 | 14 | 2.3 |
+| dense | 1000 | 128 | 19 | 28 | 16 |
+| tridiagonal | 1000 | 16 | 16 | 0.12 | 0.10 |
+| tridiagonal | 1000 | 128 | 19 | 2.3 | 2.3 |
 
-So for a dense base that has to be factorised anyway, the small matrix saves nothing over a direct $LDL^\top$ of $H$. It pays when $A$ is sparse, or when its factor is reused and $m$ is small against $n$: with $m=128$ and $n=1000$ little is left of the gain on the dense base. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
+So for a dense base that has to be factorised anyway, the two ways are close: the small matrix is a little faster at few columns and slower at many. An earlier version of this section left out the time to form $H$ and gave the direct way the advantage. The small matrix pays clearly when $A$ is sparse, or when its factor is reused and $m$ is small against $n$. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
 
 Not covered: a trajectory, on which $A$ changes with the responsibilities and its factor cannot simply be reused; a bound that includes rounding with a proof; compressed $U$; a region around the point.
 
@@ -402,7 +402,7 @@ Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Ga
 - **rectangular:** $R^\top R$ with $2n$ rows.
 - **low rank:** $D+BB^\top$ with two columns. This is a smaller model.
 
-**Training.** $n=12$, 240 samples, medians over 10 seeds. "Excess" is the loss in nats per sample above that of the inverse sample covariance, the best over all $J$; the triangular and the rectangular family reach it in every case. "Evaluations" counts losses until $10^{-3}$ above the best of the family itself.
+**Training.** $n=12$, 240 samples, medians over 10 seeds, from a start with $n-2$ equal eigenvalues. "Excess" is the loss in nats per sample above that of the inverse sample covariance, the best over all $J$; the triangular and the rectangular family reach it in every case. "Evaluations" counts losses, those of the line search included, until $10^{-3}$ above the best of the family itself. For the low-rank family the best of five starts stands in for it.
 
 | target | excess, spectral | excess, low rank | evaluations: triangular | rectangular | spectral | low rank |
 |---|---|---|---|---|---|---|
@@ -413,12 +413,12 @@ Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Ga
 
 - **On a target inside the low-rank family** its fit is closer to the truth than that of the full families (KL 0.086 against 0.192), with 36 parameters instead of 78: the lower loss of the others there is overfitting.
 - **The spectral family costs the most evaluations and time** (36 to 130 ms against 1 to 8 on the first three targets). Its bound holds the condition number at $10^4$ or below, and the price is 47 nats on the target outside. There it also stops above its own optimum, which is known in closed form
-  (the inverse sample covariance with its eigenvalues clipped): by 0.06 in the median and 2.7 at most.
-- **The low-rank family has local optima:** other starts were better by up to 0.56 nats. For the full families the optimum is known, and they reached it.
-- A start with $n-2$ equal eigenvalues instead of distinct ones makes no difference that changes this order.
+  (the inverse sample covariance with its eigenvalues clipped; the sigmoid only approaches it): by 0.06 in the median and 2.7 at most.
+- **The low-rank family depends on the start:** one of four others was better by up to 0.56 nats. Whether the runs end in local optima, and whether the best of the five is the optimum, was not checked. For the full families the optimum is known, and they reached it.
+- **From a start with distinct eigenvalues** the triangular and rectangular families need about as many evaluations, and the spectral one 138, 68 and 216 on the first three targets. The low-rank one then stays 0.009 nats above its reference in the median on the target with two eigenvalues, so it never gets within $10^{-3}$.
 
-**Gradients.** At equal eigenvalues, and at condition numbers up to 50, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
-$n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity.
+**Gradients.** At equal eigenvalues, and at condition numbers up to 51, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
+$n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity. (The low-rank family is tested at matrices of its own, $\lambda_{\min}I$ plus $\lambda_{\max}$ along two directions. At condition $10^8$ the counts depend on the cutoff for the rank and are not given here.)
 
 **Solves near rank loss.** $J=\delta I+BB^\top$ up to a factor in the diagonal, with $BB^\top$ of size 1; median relative error of $J^{-1}b$ computed from the parameters:
 
@@ -431,7 +431,7 @@ $n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 o
 
 These are errors for the $J$ that the stored parameters define. So a solve should start from the parameters and not from $J$.
 
-**Cost** at $n=256$, one BLAS thread, microseconds to prepare the factor from the parameters and for one solve: triangular 490 and 16, spectral 1800 and 14, rectangular 2300 and 12, low rank 4 and 2. Numbers stored for solves: 32,896, 65,792, 32,896 and 772; parameters: 32,896, 32,896, 131,072 and 768. The machine ran other tests.
+**Cost** at $n=256$, one BLAS thread, microseconds to prepare the factor from the parameters and for one solve: triangular 490 and 16, spectral 1800 and 14, rectangular 2300 and 12, low rank 4 and 2. Numbers needed for solves: 32,896 (a triangle, which the script holds in a dense array of 65,536), 65,792, 32,896 (likewise) and 772; parameters: 32,896, 32,896, 131,072 and 768. The machine ran other tests.
 
 **A default follows for this setting:** the triangular root. It has no redundant direction, the fewest parameters of the full families, and accurate solves. Rectangular rows are as fast to train and are natural where the factor is a stack of residuals. The low-rank form is for large $n$ or few samples. If a bound on the condition number is needed, the spectral form gives it at a
 high price in training.

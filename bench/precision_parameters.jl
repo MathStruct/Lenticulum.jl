@@ -7,7 +7,7 @@
 #
 # The loss per sample is -(log det J - tr(J S))/2 with the sample covariance S; its gradients are written out by hand
 # (`vault/Design/Square-Root Factors and Gaussian Branches.md` §3). Known optima: S⁻¹ for the full families, S⁻¹ with its
-# eigenvalues clipped to [m, M] for the spectral one. For the low-rank one the best of several starts is reported.
+# eigenvalues clipped to [m, M] for the spectral one. For the low-rank one the best of five starts stands in; whether it is the optimum of the family is not known.
 #   julia bench/precision_parameters.jl [gradients] [training] [solves]     (standard libraries only; LENTICULUM_SMOKE=true: small)
 using LinearAlgebra: BLAS, Diagonal, I, LowerTriangular, Symmetric, UpperTriangular, cholesky, cond, diag, dot, eigen, eigvals, isposdef, logdet, lu, norm, qr, svdvals, tr
 using Printf: @printf, @sprintf
@@ -86,7 +86,8 @@ end
 
 """
 L-BFGS (memory 10) with a weak Wolfe line search by bisection. Stops at a gradient below `tol` or without progress. Returns θ, the loss,
-the number of losses with gradients, and that number when the loss first came within `near` of `goal`.
+the number of losses evaluated (every trial of a line search counts, with or without a gradient; at most `most`), and that number when the loss
+first came within `near` of `goal`. When a line search ends without a Wolfe step, its last point with sufficient decrease is taken.
 """
 function train(f, θ, S; goal = -Inf, near = 1e-3, tol = 1e-7, most = 3000)
     ℓ, g = loss_gradient(f, θ, S); s, y = Vector{Float64}[], Vector{Float64}[]; calls = 1; reached = ℓ - goal <= near ? 1 : 0
@@ -97,7 +98,7 @@ function train(f, θ, S; goal = -Inf, near = 1e-3, tol = 1e-7, most = 3000)
         for i in eachindex(s); q += (α[i] - dot(y[i], q) / dot(s[i], y[i])) * s[i]; end
         slope = -dot(g, q); slope < 0 || (q = copy(g); slope = -dot(g, g)); t, lo, hi = 1.0, 0.0, Inf; found = false
         θ₂, ℓ₂, g₂ = θ, ℓ, g
-        for _ in 1:40
+        for _ in 1:min(40, most - calls)
             θ₂ = θ - t * q; ℓ₂ = loss(f, θ₂, S); calls += 1
             if !(ℓ₂ <= ℓ + 1e-4t * slope)
                 hi = t
@@ -133,6 +134,7 @@ end
 
 function gradients()
     println("1. gradients, n = 6: largest relative error against central differences in 256 bits, and directions of θ that do not move J")
+    println("   (low rank: its own J = λmin I + λmax along two directions, so another condition number)")
     println("   at J             condition of J | ", join(rpad.(string.(NAMES), 24)))
     n = 6; rng = Xoshiro(31); S = (X = randn(rng, n, 40); X * X' / 40)
     for (label, λ) in (("spread", collect(range(0.5, 5, n))), ("all equal", fill(2.0, n)), ("small 1e-2·2", [2LOW; ones(n - 1)]), ("small 1e-8", [1e-8; ones(n - 1)]))
@@ -223,7 +225,7 @@ function solves()
         end
         @printf("   %-10.0e %s\n", δ, join([isempty(e) ? rpad("-", 14) : rpad(@sprintf("%.0e", median(e)), 14) for e in errors]))
     end
-    println("\n4. microseconds, one BLAS thread, best of five: preparing the factor from the parameters / one solve; numbers stored for solves")
+    println("\n4. microseconds, one BLAS thread, best of five: preparing the factor from the parameters / one solve; numbers needed for solves (the script holds triangles in dense arrays)")
     for n in (SMOKE ? (8, 32) : (8, 64, 256)), name in NAMES
         rng = Xoshiro(n); d = ones(n); B = 0.3randn(rng, n, RANK); f, θ = name == :lowrank ? start_low(d, B) : start(name, Matrix(Diagonal(d)) + B * B'); b = randn(rng, n)
         F = setup(f, θ); prepare = best(() -> setup(f, θ)); one = best(() -> apply(f, F, b))

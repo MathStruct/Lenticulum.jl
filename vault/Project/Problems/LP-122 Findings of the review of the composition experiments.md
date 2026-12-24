@@ -28,16 +28,16 @@
 | 18 | (L26) The products with $B$ for the gradient are not counted; the check of $v$ is charged in full also when it stops at the first failure | right | counted in all three methods (once at the end for the full adjoint and forward mode, per push for the pushes); the check is counted up to its first failure, 28 products per record without margin. No comparison changes |
 | 19 | (L26) The distribution of bound over error covers 12565 claims, not 27090; 12 is the larger of two quantiles | right | said in §12, one quantile per family; the script prints the number |
 | 20 | (recheck of 19, at `853b85501`) "90 % below 10 times" is not quite true of the first family: 89.6 % are | right: the quantiles are 10.1 and 11.7 | [[Composition Experiments]] §12 |
-| 21 | (I47, at `a1dc0f0f0`) The certificate can certify a wrong sign: the product of the norms underflows before the division by $\mu$, for entries near $10^{-322}$ | right, reproduced | open, with Lenticulum 1 |
-| 22 | (I47) A common offset of the energies of $2^{60}$ turns the curvature $0.717$ into $-3$; the reference in 256 bits starts from the rounded $A$ and $U$ | right, reproduced; right up to $2^{53}$ | open, with Lenticulum 1 |
-| 23 | (I47) "The small matrix saves nothing" for a dense base depends on leaving the construction of $H$ out of the time | not rechecked | open, with Lenticulum 1 |
-| 24 | (I47) The table of the threshold has one count of products for two sides that differ, and leaves out the products of the residual | not rechecked | open, with Lenticulum 1 |
+| 21 | (I47, at `a1dc0f0f0`) The certificate can certify a wrong sign: the product of the norms underflows before the division by $\mu$, for entries near $10^{-322}$ | right, reproduced | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 22 | (I47) A common offset of the energies of $2^{60}$ turns the curvature $0.717$ into $-3$; the reference in 256 bits starts from the rounded $A$ and $U$ | right, reproduced; right up to $2^{53}$ | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 23 | (I47) "The small matrix saves nothing" for a dense base depends on leaving the construction of $H$ out of the time | not rechecked | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 24 | (I47) The table of the threshold has one count of products for two sides that differ, and leaves out the products of the residual | not rechecked | answered in `6ba451a40` (#96), the answer not rechecked yet |
 | 25 | (I47) The overview does not say that `bench/latent_edits.jl` needs `--project=bench` | right | corrected before this review |
-| 26 | (L31, at `87d67a55f`) The start does change the order: on the target with repeated eigenvalues low rank needs 48 evaluations against 64 of spectral with one start, and misses the threshold in the median with the other | right, reproduced | open, with Lenticulum 1 |
-| 27 | (L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition | right by the code | open, with Lenticulum 1 |
-| 28 | (L31) The low-rank cases of the gradient table have the condition numbers 11, 2 and 51, not 10, 1 and 50 | not rechecked | open, with Lenticulum 1 |
-| 29 | (L31) The best of five starts is neither the optimum of the low-rank family nor a proof of local optima | right | open, with Lenticulum 1 |
-| 30 | (L31) The numbers stored for the triangular factors count the triangle, not the dense array that holds it | not rechecked | open, with Lenticulum 1 |
+| 26 | (L31, at `87d67a55f`) The start does change the order: on the target with repeated eigenvalues low rank needs 48 evaluations against 64 of spectral with one start, and misses the threshold in the median with the other | right, reproduced | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 27 | (L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition | right by the code | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 28 | (L31) The low-rank cases of the gradient table have the condition numbers 11, 2 and 51, not 10, 1 and 50 | not rechecked | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 29 | (L31) The best of five starts is neither the optimum of the low-rank family nor a proof of local optima | right | answered in `6ba451a40` (#96), the answer not rechecked yet |
+| 30 | (L31) The numbers stored for the triangular factors count the triangle, not the dense array that holds it | not rechecked | answered in `6ba451a40` (#96), the answer not rechecked yet |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.
