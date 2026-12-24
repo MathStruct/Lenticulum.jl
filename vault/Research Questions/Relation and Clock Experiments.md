@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]] and [[RQ-018 Compatible Conditional Measures|RQ-018]]. So far four: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; sets with infinitely many scales; and conditional laws given rare evidence. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]] and [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]]. So far five: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; and two diffusion experts with different noise schedules. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -334,3 +334,63 @@ are typically $(1/2,1/2)$, off by 0.4.
 ### Not covered
 
 Two branches and finite tables. The three fits are closed-form or counts; no network was trained. Conditioning on a continuous variable, the open part of RQ-018, is not touched.
+
+## 5. Two experts with different noise schedules (F24)
+
+Two frozen Gaussian experts share a clean latent $y$. Expert $i$ sees its own noisy copy $y_i=a_iy+\xi_i$ at the integrated time $u_i$ and has
+evidence $e_i=H_iy_i+\text{noise}$ of covariance $R_i$. One runs on the linear VP schedule with the default rates of `VPSDE()`, the other on the cosine schedule
+$a=\cos(\pi t/2)$. These are the port clocks of [[Local Clocks for Diffusion Factors]] §3, and with a matrix $H_i$ the message of that note has the precision
+
+$$
+J_i=a_i^2H_i^\top(R_i+s_i^2H_iH_i^\top)^{-1}H_i,\qquad s_i^2=1-a_i^2.
+$$
+
+**The messages are exact.** Prior once plus both messages agrees with conditioning in the dense joint law of $(y,y_1,y_2,e_1,e_2)$ in 2000 random models
+of dimension 1 to 4, up to a relative difference of 5e-14. In 1107 of them an expert sees fewer directions than $y$ has. Different times are no obstacle, as long as each message uses its own.
+
+The mistakes below are measured with scalar experts, $H_i=1$, $R_i=0.1$, and a unit prior. "Claimed/true" is the variance the combination states against the mean squared error it
+has on data from the model, "coverage" how often its 90 % interval contains $y$, KL the mean divergence of the exact posterior from the claimed one. All are computed from covariances;
+a simulation with 200,000 draws agrees with every coverage in the tables for the repeated prior, the wrong clock and the common copy.
+
+### The prior counted again
+
+An expert that sends its posterior sends the prior with it. Adding one such posterior to the prior and a likelihood counts the prior twice, adding two counts it three times.
+
+| $t$ | exact variance | twice: claimed/true, coverage, KL | three times: claimed/true, coverage, KL |
+|---|---|---|---|
+| 0.05 | 0.056 | 0.053/0.059, 88.2 %, 0.026 | 0.050/0.066, 85.1 %, 0.098 |
+| 0.3 | 0.241 | 0.194/0.269, 83.7 %, 0.086 | 0.162/0.321, 75.8 %, 0.291 |
+| 0.7 | 0.808 | 0.447/0.847, 76.8 %, 0.151 | 0.309/0.882, 67.0 %, 0.446 |
+| no evidence | 1 | 0.500/1, 75.5 % | 0.333/1, 65.8 % |
+
+The more noise, the less the evidence says and the more the extra prior matters. Dividing each posterior by the prior its expert was *trained* with repairs it exactly. If the experts were
+trained with the prior variances 0.5 and 2 and one divides by the intended prior of variance 1 instead, coverage falls to 89.3 % at $t=0.05$ and 83.1 % at $t=0.7$. A port therefore has to know which prior is in the message.
+
+### Matched by the number $t$
+
+Both experts are at the same $t$, but one message is computed with the integrated time of the other schedule.
+
+| $t$ | $u$ linear, cosine | cosine read as linear: claimed/true, coverage, KL | linear read as cosine: claimed/true, coverage, KL |
+|---|---|---|---|
+| 0.05 | 0.030, 0.006 | 0.063/0.057, 91.6 %, 0.008 | 0.051/0.057, 88.1 %, 0.008 |
+| 0.3 | 0.925, 0.231 | 0.470/0.309, 95.8 %, 0.163 | 0.162/0.305, 76.9 %, 0.243 |
+| 0.7 | 4.945, 1.579 | 0.987/0.931, 91.0 %, 0.072 | 0.684/0.901, 84.8 %, 0.075 |
+
+Assuming too much noise is cautious here, assuming too little is overconfident. The error is largest in the middle of the schedule. Matched by integrated time the formula is right again: the linear schedule at $t=0.3$ corresponds to the cosine one at $t=0.566$.
+
+### One noisy copy for both
+
+If both experts look at the *same* noisy $y$, the noise of the copy is common to both and adding the messages counts it as two independent errors. The right precision is $a^2/(r/2+s^2)$ for evidence noise $r$.
+
+| $u$ | $r$ | claimed/true | exact variance | coverage |
+|---|---|---|---|---|
+| 0.1 | 0.01 | 0.055/0.102 | 0.100 | 77.3 % |
+| 0.1 | 1 | 0.377/0.397 | 0.397 | 89.1 % |
+| 0.5 | 0.1 | 0.289/0.453 | 0.422 | 81.1 % |
+| 2 | 0.1 | 0.781/0.934 | 0.871 | 86.7 % |
+
+It is worst where the evidence is much more precise than the copy. Equal clocks do not help; what counts is whether the copies are independent.
+
+### Not covered
+
+Gaussian laws and frozen, exact experts, so the messages carry no score error. The sizes of the mistakes are for scalar experts with one value of $R$ in the first two tables. No reverse sampler was run.

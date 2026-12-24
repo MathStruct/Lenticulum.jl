@@ -26,6 +26,6 @@ A shared numerical time can mean different noise levels. An apparently confident
 
 ## Leads
 
-F23–F24 compare exact Gaussian conditioning with held blocks and noisy ports. Then perturb the training prior while keeping the likelihood fixed.
+F24 is done for Gaussian experts ([[Relation and Clock Experiments]] §5): messages at different integrated times agree with dense conditioning. A port needs the integrated time, the training prior of the expert, and whether its noisy copy is its own; each mistake is measured there. F23 compares held blocks. Then perturb the training prior while keeping the likelihood fixed.
 
 [[Backlog F Families]] records the experiment design.
