@@ -9,19 +9,18 @@
 
 ## Next, in this order
 
-1. **F23**: synchronous, held and staggered clocks on a correlated Gaussian pair.
-2. **F25**: the order of two directional steps.
-3. **F26**: feedback schedules with a fair bit.
-4. **F32**: a learner on the symmetry fixtures.
-5. **F30**, then **F31**: switching quadratics.
-6. **F16**, **F17**, **F18**: exact switch overlays, an editable categorical relation, and frozen models exchanging beliefs.
-7. **F2**, then what needs it: the calibration benchmark.
+1. **F25**: the order of two directional steps.
+2. **F26**: feedback schedules with a fair bit.
+3. **F32**: a learner on the symmetry fixtures.
+4. **F30**, then **F31**: switching quadratics.
+5. **F16**, **F17**, **F18**: exact switch overlays, an editable categorical relation, and frozen models exchanging beliefs.
+6. **F2**, then what needs it: the calibration benchmark.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
-Nothing yet.
+- **F23** (2026-12-24, Daniel: "Watch PR 67, start F23"; branch `claude/f23-block-clock-paths`; not reviewed). Synchronous, staggered, alternating and held block clocks on a correlated Gaussian pair (`bench/block_clock_paths.jl`), [[Relation and Clock Experiments]] §6. With an exact denoiser the ancestral sampler has the exact conditional mean on every path and a covariance that is too small, least on the synchronous path. A predictor trained at equal clocks fails when the clocks differ, one trained at independent clocks does not. For a reviewer: the proposition on ancestral steps, and whether the training of the two predictors is a fair comparison. Checks: the script in full (`-t 4`) and at smoke size, `check_notes.py`, the vault build. Not run: package suites (no library code changed), Julia 1.13, Lean.
 
 ## For a GPU
 
@@ -29,4 +28,4 @@ Nothing yet.
 
 ## Questions
 
-None yet.
+- For Daniel: may this session merge its own pull requests? Until he says so to the session itself, it opens them and leaves the merge to the orchestrator.
