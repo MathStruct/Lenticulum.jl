@@ -91,6 +91,10 @@ def IsExact (c : BayesianLens X Y) : Prop :=
   ∀ π : ProbabilityMeasure X, (c.push π : Measure Y) ⊗ₘ c.inv π =
     ((π : Measure X) ⊗ₘ c.model).map fun p => (p.2.2, p.1, p.2.1)
 
+/-- The inversion is Bayes' rule for this prior. `IsExact` asks it for all of them. -/
+def IsExactAt (c : BayesianLens X Y) (π : ProbabilityMeasure X) : Prop :=
+  (c.push π : Measure Y) ⊗ₘ c.inv π = ((π : Measure X) ⊗ₘ c.model).map fun p => (p.2.2, p.1, p.2.1)
+
 theorem lintegral_push (c : BayesianLens X Y) (π : ProbabilityMeasure X) {f : Y → ℝ≥0∞}
     (hf : Measurable f) :
     ∫⁻ y, f y ∂(c.push π : Measure Y) = ∫⁻ x, ∫⁻ q, f q.2 ∂c.model x ∂(π : Measure X) := by

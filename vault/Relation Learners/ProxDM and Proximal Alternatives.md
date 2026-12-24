@@ -4,9 +4,9 @@
 > achieve a prox."* This note is what that alternative is, and how the whole family of
 > diffusion-based inverse solvers sorts itself.
 
-> Sources: original to this vault (design and analysis); Fang, Díaz, Buchanan & Sulam, *Beyond Scores: Proximal Diffusion Models*, [arXiv:2507.08956](https://arxiv.org/abs/2507.08956); code: `proxdm.jl` ([[proxdm]])
+> Sources: original to this vault (design and analysis); Fang, Díaz, Buchanan & Sulam, *Beyond Scores: Proximal Diffusion Models*, [arXiv:2507.08956](https://arxiv.org/abs/2507.08956); Gribonval, *Should Penalized Least Squares Regression be Interpreted as Maximum A Posteriori Estimation?* (2011); code: `proxdm.jl` ([[proxdm]]), `lean/Lenticulum/PosteriorMeanProx.lean`
 >
-> Bibliography: [[Bibliography#^fang2025proxdm|Fang et al. 2025]]
+> Bibliography: [[Bibliography#^fang2025proxdm|Fang et al. 2025]] · [[Bibliography#^gribonval2011map|Gribonval 2011]]
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -45,6 +45,25 @@ and the classical splitting story is: if your objective is $g(x) + h(x)$ with $h
 alternate a gradient step on $h$ with a prox step on $g$. Plug-and-play replaces
 $\mathrm{prox}_{\tau g}$ — the "denoising" half — with an off-the-shelf denoiser, on the
 observation that a good denoiser *behaves like* the prox of a good image prior.
+
+**Which prox a denoiser is depends on how it was trained.** Let $v = y + \sigma\varepsilon$ with $y$ from the prior $p$.
+Two denoisers are in use, and they are the proximal operators of two different functions:
+
+- the **MAP denoiser** (the posterior mode, what proximal matching trains, §4) is the prox of $-\sigma^2\log p$;
+- the **posterior mean** (what the squared loss trains) is the prox of another penalty,
+
+$$
+\varphi(u) \;=\; \sup_v\ \Bigl\{ -\sigma^2 \log p_\sigma(v) - \tfrac12\lVert v-u\rVert^2 \Bigr\},
+\qquad \mathbb E[y \mid v] \;=\; \arg\min_u\ \Bigl\{ \tfrac12\lVert v-u\rVert^2 + \varphi(u) \Bigr\},
+$$
+
+  with $p_\sigma$ the density of $v$. The minimiser is unique, and nothing is assumed of the prior (Gribonval 2011; in
+  Lean `isProx_posteriorSignal` in `lean/Lenticulum/PosteriorMeanProx.lean`). $\varphi$ may be $\infty$.
+
+They agree for a Gaussian prior, where mean and mode are the same. In general they do not. For $p$ uniform on
+$[-1, 1]$ the MAP denoiser is the projection, so it answers $1$ for every $v \ge 1$; the posterior mean is less than $1$
+for every $v$ (`uniform_mode`, `uniform_mean_lt`). So "a good denoiser behaves like a prox" is true of a network
+trained with the squared loss too, but the prior it stands for is not $p$.
 
 RED-Diff is a member of this family in spirit but not in form. It does **not** compute a prox;
 it computes a *gradient* of a regulariser and takes an ordinary descent step. The

@@ -262,7 +262,7 @@ struct's bounds are part of it), so Julia never prefers it and silently calls th
 ## 8. Experiment: backpropagating at a higher noise level
 
 [[Backpropagation through Implicit Inference]] §9 asks whether the adjoint should be taken at
-a noise level $t_b$ above the forward's $t_f$: the gradient of a more smoothed problem, biased
+a noise level $t_b$ above the forward's $t_f$: the Jacobian of a more smoothed problem at the same answer, biased
 but better conditioned, with graduated smoothing as the hoped-for benefit. `prox_pullback`
 takes the noise level as its own argument, so the surrogate is one call with `t = t_b`. Away
 from $t_f$ the fixed-point equation no longer holds at $w$, so the result is not the gradient of

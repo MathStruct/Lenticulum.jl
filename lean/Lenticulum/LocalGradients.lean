@@ -82,11 +82,6 @@ variable {X Y Z A B : Type}
   [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
   [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
 
-/-- The inversion is Bayes' rule for this prior. `IsExact` asks it for all of them. -/
-def BayesianLens.IsExactAt {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (c : BayesianLens X Y)
-    (π : ProbabilityMeasure X) : Prop :=
-  (c.push π : Measure Y) ⊗ₘ c.inv π = ((π : Measure X) ⊗ₘ c.model).map fun p => (p.2.2, p.1, p.2.1)
-
 /-- The free-energy game of a finite model `m(a, y | x)` with an inversion `r`: the energy is
 `-log m(a, y | x)` and the entropy is Shannon's entropy of the inversion. The prior is not in the energy;
 it comes in through `priorGame`. -/
