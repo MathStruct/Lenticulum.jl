@@ -128,6 +128,34 @@ $$E_G \;=\; \bigoplus_{f \in \mathrm{Factors}(G)} E_f$$
 factor by that factor's own residual coordinates. Per-factor loss attribution is not a
 feature bolted on for logging; it is what the composite loss *is*, before you collapse it.
 
+### Identities, brackets, and games side by side
+
+In Lean: `lean/Lenticulum/GameCategory.lean`.
+
+**The laws hold up to rewriting the latent space, and this changes no loss.** Write $c \cong c'$ if
+$c'$ is $c$ with its latent variable replaced by a function of it, together with a linear equivalence of the
+energy spaces that respects $\sigma$. Then, if the energy is integrable, $\mathbf F$ is the same up to that equivalence, and $F$ is the same.
+
+- $(e \diamond d) \diamond c \cong e \diamond (d \diamond c)$, by moving a bracket: $E_c \oplus (E_d \oplus E_e)$
+  against $(E_c \oplus E_d) \oplus E_e$. The averaged entropies have to be integrable.
+- $d \diamond \mathrm{id} \cong d$ and $\mathrm{id} \diamond c \cong c$, where $\mathrm{id}$ passes its input on, with
+  zero energy and entropy. **This is not a renaming of the latent space.** The composite stores a second
+  copy of $x$ (or of $y$) there, since every composition makes the shared variable latent. The new latent variable
+  is a function of the old one *and the end point*, and undoes only almost surely. So the 2-cells of the
+  bicategory that AutoBayes mentions have to see the end points; bijections of the latent spaces alone
+  give no unit law.
+
+What is not checked: that $\cong$ is preserved by composition on either side, and the coherence of these rewritings
+(pentagon and triangle).
+
+**Side by side**, $c \otimes d$ pairs energies and entropies and adds the scalarisations. Each inversion sees its
+own marginal of the joint prior $\omega$, so
+$\mathbf F^{c \otimes d}(\omega, (y, y')) = \bigl(\mathbf F^c(\omega_X, y), \mathbf F^d(\omega_{X'}, y')\bigr)$. Composing
+two such pairs is the same as pairing two composites, for every $\omega$ (proved for the lenses). Exact inversions stay
+exact if $\omega$ is a product, and in general not otherwise: for two equal fair coins of which nothing is
+observed, $c^\dagger \otimes d^\dagger$ answers with two independent coins. This is why `TensorFactor` accepts
+explicit independent products only.
+
 ## 5. How the two are related: scalarisation is lax
 
 > [!proposition]
