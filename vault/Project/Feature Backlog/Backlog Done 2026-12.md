@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V43: Morse–Bott critical manifolds in Lean (`lean/Lenticulum/MorseBott.lean`, `MorseBottNormalForm.lean`): the Morse–Bott lemma of [[Morse-Bott Critical Manifolds]], and the bounds on the distance to the critical set by the residual, with the circle example in every dimension.
+
 L26: a bound on the error of a backward cut (`bench/backward_cut.jl`, standard libraries only), results in [[Composition Experiments]] §12. On scalar Gaussian belief propagation no claimed bound was exceeded beyond rounding (27090 claims on random graphs); growing the retained set by the weighted residual needs fewer messages than a radius. A certificate for one gradient costs about as much as the full adjoint or more; one shared by 8 records, with a margin of 5 %, pays, its check included. Without a certificate: 0 of 2000 graphs with proper links, 15 of 1885 with one link of negative precision. Reviewed by Codex, [[LP-122 Findings of the review of the composition experiments|LP-122]], rows 17–19; wall time not measured. No library code changed, so no package suite was run for it.
 
 L25: training one appended factor in a frozen graph (`bench/appended_factor.jl`, runs the library), results in [[Composition Experiments]] §11, the condition for detaching in [[RQ-011 Local Gradients After Graph Edits|RQ-011]]. Detaching the wires to the host is exact for the free energy at a fixed point, and on a tree for a readout on the new side; it gives a gradient of 0 for a readout behind the cut (conditions in RQ-011). In a loop it can be wrong. Freezing saves no time in `free_energy_gradient` (new row L33). Reviewed by Codex, [[LP-122 Findings of the review of the composition experiments|LP-122]], rows 12–15. No library code changed, so no package suite was run.

@@ -53,6 +53,11 @@ Differentiating $\nabla E=0$ along a curve in $M$ gives the inclusion from right
 
 The coordinates are local and need not preserve distances. The lemma also shows that no extra critical points occur sufficiently close to the given point. A global frame of the normal bundle is unnecessary.
 
+In Lean ([[Formal Verification in Lean]]): `morseBott_lemma` in `lean/Lenticulum/MorseBottNormalForm.lean`, for an energy of class
+$C^{n+2}$ and coordinates of class $C^n$, $n \ge 1$, with the statement on critical points. The proof there replaces the elimination by a smooth
+square root: near $J = A(p)$ every symmetric $A$ is $R^\top J R$ with $R = (J^{-1}A)^{1/2}$ near the identity, so $w = Rz$, before a
+fixed linear change that gives the signs.
+
 ## 3. What a small residual certifies
 
 Suppose $M$ is compact without boundary in Euclidean space and the least singular value of the normal Hessian is at least $\mu>0$. Choose a small tube where a nearest point $p$ exists and the Hessian is $L$-Lipschitz along normal segments. Write $h=p+n$ and $r=\|n\|=d(h,M)$. Minimising distance gives $n\perp T_pM$. Integration along the segment yields
@@ -69,6 +74,10 @@ E(h)-E(p)\ge \mu r^2/2-Lr^3/6\ge\mu r^2/3.
 $$
 
 A Lipschitz readout constant on $M$ inherits the distance bound multiplied by its Lipschitz constant. If the readout varies along $M$, even an exact root leaves that ambiguity unresolved.
+
+In Lean: `infDist_le_of_residual`, `infDist_le_of_approx_residual`, `energy_ge_infDist_sq` and `readout_le_of_infDist` in
+`lean/Lenticulum/MorseBott.lean`. They need only a compact set $M$ of zeros such that the kernel of $H(p)$ consists of velocities of curves in $M$, not
+that $M$ is a manifold. `sphere_isMorseBott` is the example of §1 in every dimension.
 
 ## 4. Which flat directions should survive?
 
