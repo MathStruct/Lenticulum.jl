@@ -16,6 +16,8 @@ Compare hard minima and soft switches on compact domains. Vary curvature, temper
 
 A finite net gives uniform energy approximation. Gaussian smoothing and positive quadrature give density at fixed positive temperature when curvature can grow. A fixed curvature cap bounds midpoint curvature. Uniform value error alone does not control stationary points.
 
+For hard switches with a shared curvature $\lambda$ the infimum of the error over any number of branches is half the largest gap between $f-\frac\lambda2\|z\|^2$ and its concave envelope. The distance to a sphere in dimension $d$ needs at least $(4\epsilon)^{-d}$ branches for an error $\epsilon<\frac18$, and $O(\epsilon^{-d})$ suffice: the dimension of the space counts, not that of the set ([[Universal Approximation by Switching Quadratics]] §6, 2026-12-24, not reviewed).
+
 ## What would count as an answer
 
 Give upper and lower bounds on branch count under explicit geometric hypotheses. Identify sufficient derivative or margin bounds for recovering clamped branches. Distinguish representational error from error due to fitting.
@@ -26,4 +28,4 @@ A universal learner whose switch count grows with ambient covering number may lo
 
 ## Leads
 
-F30 in [[Backlog F Families]] compares analytic nets with fitted switches and a fixed-curvature negative control. Relate the results to [[RQ-017 Uniform Answers Under Composition]].
+F30 compared analytic nets with fitted switches and a fixed-curvature negative control ([[Universal Approximation by Switching Quadratics]] §7). Open: the same count for soft switches at a fixed temperature, for branches with their own curvatures (F35 in [[Backlog F Families]]), and margin conditions under which clamped answers are recovered. Relate the results to [[RQ-017 Uniform Answers Under Composition]].

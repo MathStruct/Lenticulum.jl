@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding; F26 at `ab8c05c84`: 23–26, corrected; F32 at `bf7a01aa2`: 27–31, answered by the session "Lenticulum 2" (`893070620`); the answers were reviewed, 29 corrected once more.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding; F26 at `ab8c05c84`: 23–26, corrected; F32 at `bf7a01aa2`: 27–31, answered by the session "Lenticulum 2" (`893070620`); the answers were reviewed, 29 corrected once more; F30 at `bf013f8e2`: 32–35, answered (`ffb3bba94`) and rechecked, all resolved.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -39,3 +39,7 @@
 | 29 | (F32) The pinned misses can hide new failures: the right slope of L30 and the certified displacement of F29 are not checked | right, and more entries were affected | all right entries are pinned; the first pin of L30's right slope allowed 0.02, now 0.0011, which follows from the solver's tolerance |
 | 30 | (F32) The sensor count counts answers near an intersection, not distinct intersections | right | the script counts intersections |
 | 31 | (F32) The learner does not call `implicit_roots`; the README's gradient cutoff leaves out the scaling | right | §4 and the README |
+| 32 | (F30, at `bf013f8e2`) "The set where the switch is at most its error misses no answer" uses a measured error; true answers lie above it, and the assertion allowed 0.02 more | right | the script bounds the error between grid points and uses the bound; rechecked by Codex |
+| 33 | (F30) Largest errors on a grid are given as uniform errors, also in the count of branches | right | the text says "largest error seen"; the count uses the bound, at least 24 branches instead of 29; rechecked |
+| 34 | (F30) RQ-025 says minimum where only an infimum is guaranteed; the chord formula holds in one dimension | right | corrected, with the example $\lambda z^2/2-z^4$ |
+| 35 | (F30) Training error against fresh-point error, and "a quarter of the branches" in general | right | both on fresh points; the sizes compared are named |

@@ -10,16 +10,16 @@
 # 3. What the certificate does not cover: a singular base, and one switch counted as two.
 # 4. Time and memory against an eigendecomposition and an LDL' of H.
 #   julia bench/switch_curvature.jl [threshold] [random] [invalid] [cost]     (standard libraries only; LENTICULUM_SMOKE=true: small)
-using LinearAlgebra: BLAS, I, SymTridiagonal, Symmetric, bunchkaufman, cholesky, dot, eigvals, ldlt, norm, pinv
+using LinearAlgebra: BLAS, I, SymTridiagonal, Symmetric, bunchkaufman, cholesky, dot, eigvals, ldlt, mul!, norm, pinv
 using Printf: @printf
 using Random: Xoshiro, randn
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 negatives(M; tol = 0) = count(<(-tol), eigvals(Symmetric(M)))
 
-"One switch at the point x: branch energies (x - m_i)'Λ_i(x - m_i)/2 + c_i. Returns A and U."
+"One switch at the point x: branch energies (x - m_i)'Λ_i(x - m_i)/2 + c_i. Returns A and U. A common offset is taken out before it can swallow the differences."
 function switch(x, Λs, ms, cs, T)
-    E = [dot(x - m, Λ * (x - m)) / 2 + c for (Λ, m, c) in zip(Λs, ms, cs)]
+    E = [dot(x - m, Λ * (x - m)) / 2 + (c - minimum(cs)) for (Λ, m, c) in zip(Λs, ms, cs)]
     w = exp.(-(E .- minimum(E)) ./ T); p = w ./ sum(w)
     G = reduce(hcat, [Λ * (x - m) for (Λ, m) in zip(Λs, ms)])
     return sum(p .* Λs), (G .- G * p) .* sqrt.(p ./ T)'
@@ -42,19 +42,23 @@ end
 """
 Signs of the eigenvalues of S from approximate solves: how many are certified negative, positive, or unresolved. The bound is
 that of the note plus an allowance for rounding in forming S and R, `20 n eps` times the sizes involved. The allowance is a rule of thumb, no proof.
+A, U and μ are first scaled by powers of two so that μ is about 1, which leaves S as it is and keeps the bound from underflowing.
+The statement is about the A and U given: errors made in computing them from a model are not in the bound.
 """
 function certificate(A, U, W, μ)
-    n = size(A, 1); R = U - A * W; M = U' * W; Ŝ = I - (M + M') / 2; u = eps(eltype(W))
+    k = -(exponent(μ) ÷ 2); A, U, W, μ = ldexp.(A, 2k), ldexp.(U, k), ldexp.(W, -k), ldexp(μ, 2k)
+    n, m = size(U); R = U - A * W; M = U' * W; Ŝ = I - (M + M') / 2; u = eps(eltype(W))
     rounding = 20n * u * (1 + norm(U) * norm(W) + norm(U) * (norm(U) + norm(A) * norm(W)) / μ)
-    bound = norm(U) * norm(R) / μ + rounding                 # Frobenius norms, at least the spectral ones
-    σ = eigvals(Symmetric(Ŝ))
-    return (; negative = count(<(-bound), σ), positive = count(>(bound), σ), unresolved = count(s -> abs(s) <= bound, σ), bound, σ)
+    bound = norm(U) * (norm(R) / μ) + rounding               # Frobenius norms, at least the spectral ones
+    isfinite(bound) && all(isfinite, Ŝ) || return (; negative = 0, positive = 0, unresolved = m, bound = Inf, σ = fill(NaN, m))
+    σ = eigvals(Symmetric(Ŝ)); negative, positive = count(<(-bound), σ), count(>(bound), σ)
+    return (; negative, positive, unresolved = m - negative - positive, bound, σ)
 end
 "Solve again, each time to a tenth of the tolerance and from zero, until every sign is certified; at most `most` times."
 function decide(A, U, μ; tol = 1e-2, most = 14)
     products = 0
     for k in 0:most
-        W, n = solve(A, U, max(tol / 10.0^k, 1e-15)); products += n
+        W, n = solve(A, U, max(tol / 10.0^k, 1e-15)); products += n + size(U, 2)          # the residual is computed again
         c = certificate(A, U, W, μ)
         (c.unresolved == 0 || k == most) && return c, products
     end
@@ -145,6 +149,14 @@ function invalid()
             @assert c.unresolved == 0 && c.negative == (H < 0)
         end
     end
+    # LP-122: the bound must not underflow, and a common offset must not change the answer
+    a = 2.0^-1070; u = nextfloat(sqrt(a / 2)); U = [u -u]; c = certificate(fill(a, 1, 1), U, 0.1 .* U ./ a, a); wrong = big(a) - 2big(u)^2 < 0
+    println("   A = 2^-1070 with a rough solve: H negative ", wrong, ", certified positive ", c.positive, " of 2, unresolved ", c.unresolved); @assert wrong && c.positive < 2
+    for offset in (0.0, 2.0^60)
+        A, U = switch([1.0], [ones(1, 1), ones(1, 1)], [[2.0], [-2.0]], [offset, offset], 1.0); c, _ = decide(A, U, 1.0)
+        @assert only(A - U * U') ≈ 1 - 4sech(2)^2 && c.negative == 0 && c.unresolved == 0
+    end
+    println("   a common offset of 2^60 changes nothing")
     # one switch that chooses the centre of two factors, against two independent switches
     a, λ = 1.0, 1.0
     for T in (0.8, 1.5, 3.0)
@@ -160,18 +172,19 @@ function cost()
     BLAS.set_num_threads(1)
     best(f) = (f(); minimum(@elapsed(f()) for _ in 1:3))
     println("\n4. milliseconds, one BLAS thread, best of three; m columns in U")
-    println("   base          n     m  | eigenvalues of H    LDL' of H  | A factorised, S    A already factorised, S")
+    println("   base          n     m  | H formed: eigenvalues      LDL'  | A factorised, S   with residual  | A already factorised, S   with residual")
     for (kind, ns) in (("dense", SMOKE ? (50,) : (100, 400, 1000)), ("tridiagonal", SMOKE ? (50,) : (100, 1000, 3000))), n in ns, m in (2, 16, 128)
         m < n || continue
         kind == "tridiagonal" && n == 3000 && m > 16 && continue
         rng = Xoshiro(n + m); U = randn(rng, n, m) ./ sqrt(n)
         A = kind == "dense" ? (B = randn(rng, n, n); B * B' / n + I) : SymTridiagonal(fill(3.0, n), fill(-1.0, n - 1))
-        H = Matrix(A) - U * U'; fac(A) = kind == "dense" ? cholesky(Symmetric(A)) : ldlt(A); F = fac(A)
+        hessian() = (H = Matrix(A); mul!(H, U, U', -1, 1)); H = hessian(); fac(A) = kind == "dense" ? cholesky(Symmetric(A)) : ldlt(A); F = fac(A)
         small(F) = negatives(I - U' * (F \ U))
-        eig = n <= 1000 ? best(() -> negatives(H)) : NaN
-        direct = best(() -> bunchkaufman(Symmetric(H))); fresh = best(() -> small(fac(A))); reuse = best(() -> small(F))
-        n <= 1000 && @assert small(F) == negatives(H)
-        @printf("   %-12s %4d  %4d  | %12.3f  %14.3f    | %12.3f  %18.3f\n", kind, n, m, 1e3eig, 1e3direct, 1e3fresh, 1e3reuse)
+        checked(F) = (W = F \ U; norm(U - A * W) < 1e-8 ? negatives(I - U' * W) : -1)
+        eig = n <= 1000 ? best(() -> negatives(hessian())) : NaN; direct = best(() -> bunchkaufman(Symmetric(hessian())))
+        fresh, fresh_checked, reuse, reuse_checked = best(() -> small(fac(A))), best(() -> checked(fac(A))), best(() -> small(F)), best(() -> checked(F))
+        n <= 1000 && @assert small(F) == checked(F) == negatives(H)
+        @printf("   %-12s %4d  %4d  | %20.3f  %8.3f  | %15.3f  %14.3f  | %23.3f  %14.3f\n", kind, n, m, (1e3 .* (eig, direct, fresh, fresh_checked, reuse, reuse_checked))...)
     end
     println("   memory beyond A: n m numbers for W and m² for S, against n² for H")
 end

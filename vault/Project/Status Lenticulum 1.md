@@ -10,17 +10,22 @@
 ## Next, in this order
 
 1. **Q15**: first-call latency (the only row of high priority).
-2. **L31**, then **L32**: parameterisations of Gaussian precisions, and splitting a quadratic branch.
-3. **L19**: `deq_hvp` without the full Hessian.
-4. **L20**, then **U6**: minibatch scaling, and data at call time.
-5. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
-6. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
+2. **L19**: `deq_hvp` without the full Hessian.
+3. **L20**, then **U6**: minibatch scaling, and data at call time.
+4. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
+5. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
-- **I47** (2026-12-24, not reviewed): the switch-space test for negative curvature with its residual bound (`bench/switch_curvature.jl`, standard libraries only), results in [[Composition Experiments]] §14. No false certificate on 2000 random models at five tolerances; near the threshold the sign stays unresolved. A dense base that has to be factorised anyway saves nothing. For a reviewer: the allowance for rounding, which
+- **L32** (2026-12-24, not reviewed): splitting and merging quadratic branches under a table budget (`bench/branch_splitting.jl`, standard libraries only), results in [[Composition Experiments]] §16. With a margin of two standard errors the splits find the true forks with almost no false ones. For a reviewer: the exact EM and the held-out comparison. Checks: the script in full and at smoke size, check_notes, the vault build.
+  Not run: package suites (no library code).
+- **Follow-up of the reviews of I47 and L31** (2026-12-24; LP-122, 21–24 and 26–30): the certificate scales its input, so that its bound cannot underflow, and takes a common offset out of the energies, both with a check in the script; costs with $H$ formed inside the timer; product counts with residuals; the optimiser keeps its budget; wording in [[Composition Experiments]] §14–§15.
+  Checks: both scripts in full and at smoke size, check_notes, the vault build.
+- **L31** (2026-12-24, reviewed): triangular, bounded-spectral, rectangular and low-rank coordinates for a learned precision (`bench/precision_parameters.jl`, standard libraries only), results in [[Composition Experiments]] §15. Default: the triangular root. For a reviewer: is the comparison fair to the spectral form (Cayley map, sigmoid)? Checks: the script in full and at smoke size, check_notes,
+  the vault build. Not run: package suites (no library code). The times were taken while other tests ran.
+- **I47** (2026-12-24, reviewed): the switch-space test for negative curvature with its residual bound (`bench/switch_curvature.jl`, standard libraries only), results in [[Composition Experiments]] §14. No false certificate on 2000 random models at five tolerances; near the threshold the sign stays unresolved. For a dense base that has to be factorised anyway the two ways take about the same time. For a reviewer: the allowance for rounding, which
   is a rule of thumb. Checks: the script in full and at smoke size, check_notes, the vault build. Not run: package suites (no library code). The times were taken while other tests ran.
 - **L27** (2026-12-24, not reviewed): readouts of least-squares graphs under added states and sensors (`bench/latent_edits.jl`, runs the library's `readout`), results in [[Composition Experiments]] §13. Appended factors keep a determined readout determined and never raise its gain to the data (short proof in
   [[RQ-021 Observable Stability with Latent Variables|RQ-021]], 2889 random edits); removing a row can do both. For a reviewer: that proposition. Checks: the script in full and at smoke size, check_notes, the vault build. Not run: package suites (no library code).
