@@ -85,7 +85,15 @@ potential $f$ with $0<Z=\int f\,d\nu<\infty$ and a belief $q=\prod_jq_j$, where 
   the tree computes the marginals of that law.
 - **Linear-Gaussian factors.** The message is the density at the means of the other inputs, times a constant (`coordField_linear`), as in [[Switching Constraint Factors]] §6.
 
-The entropies and averages have to be finite. Not in Lean: that eq. (17), written with the marginals of a cluster, is this $F$ (true when each cluster is a tree), and Theorem 2 of Riegler et al. (V52).
+The entropies and averages have to be finite. For **finite discrete variables**, positive potentials and positive, locally consistent beliefs, eq. (17) itself is covered
+(`lean/Lenticulum/HybridFreeEnergy.lean`, `HybridStationary.lean`):
+
+- **Marginals.** If the belief-propagation nodes form a forest, the beliefs are the marginals of one law, $\prod_ab_a\prod_ib_i^{1-|N_{BP}(i)|}$ (`marginals_junctionLaw`).
+- **The bound for eq. (17).** If in addition no mean-field node has two variables in the same tree, $F_{BP,MF}$ is $\operatorname{KL}(q\,\|\,f/Z)-\log Z$ for that law $q$, so at least $-\log Z$
+  (`hybridFreeEnergy_eq`, `neg_log_le_hybridFreeEnergy`). With two variables in the same tree the average in eq. (17) is not the one under $q$, and the proof does not apply.
+- **Theorem 2**, on any graph, with or without cycles: the positive stationary points of eq. (17) are the fixed points of the hybrid message passing (`isHybridStationary_iff_exists_isFixedPoint`).
+  A mean-field node sends $\exp\mathbb E[\log f_a\mid x_i]$, and belief propagation treats the product of these messages as one more factor on $x_i$. This is what §3 relies on. That the converged
+  beliefs depend differentiably on the parameters is not covered.
 
 ## Open
 
