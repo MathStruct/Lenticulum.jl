@@ -82,7 +82,7 @@ $$
 J_i=\frac{a_i^2}{r_i+s_i^2},\qquad h_i=\frac{a_i m_i}{r_i+s_i^2}.
 $$
 
-Add these to the clean prior once. A frozen posterior message may already contain the training prior. Recover a likelihood ratio only where that prior has support and the observation model justifies it. Reusing the same evidence twice violates conditional independence. See [[Exchanging Beliefs Between Frozen Models]] and [[RQ-019 Calibrating Local Diffusion Clocks]].
+Add these to the clean prior once. A frozen posterior message may already contain the training prior. Recover a likelihood ratio only where that prior has support and the observation model justifies it. Reusing the same evidence twice violates conditional independence. Measurements of these mistakes, and the message for matrix observations: [[Relation and Clock Experiments]] §5. See [[Exchanging Beliefs Between Frozen Models]] and [[RQ-019 Calibrating Local Diffusion Clocks]].
 
 ## 4. Overlapping generators
 

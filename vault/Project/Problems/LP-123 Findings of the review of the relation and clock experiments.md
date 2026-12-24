@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -24,3 +24,5 @@
 | 14 | (F22) "A test in the other direction finds nothing", but it finds an error of 0.4 at $m=1/2$ | right: the error only tends to 0 with $m$ | the note |
 | 15 | (F22) The exact check covers different tables, rows and columns, and mass in both; attained cases with $q(A)>p(A)$ are not counted | right | the note |
 | 16 | (F22) "Every support is right except in the last experiment" is false for the exact check; the done row says "swaps" for a limit; RQ-018 leaves out $\delta<m$ | right: at $m=1/4$ the fit gives $(0.7,0.3)$, not the swapped weights | the note, the done row, RQ-018 |
+| 17 | (F24, at `ade85d96f`) With one common copy the miscalibration is not simply "worst where the evidence is much more precise than the copy" | right: at $r=0.01$ the ratio $s^2/r$ rises from 9.5 to 86.5 between $u=0.1$ and $u=2$, and coverage improves from 77.3 % to 86.1 % | the note: true at a fixed $u$ only |
+| 18 | (F24) RQ-019 names the perturbed training prior as future work | right: it is in the second table of the script | RQ-019 |
