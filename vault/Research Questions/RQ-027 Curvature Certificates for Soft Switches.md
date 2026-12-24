@@ -26,4 +26,4 @@ A negative direction may separate two valid explanations. Treating it as a numer
 
 ## Leads
 
-I47 in [[Backlog I Inference and Graph Execution]] uses the analytic temperature threshold and compares with a dense eigensolve. See [[RQ-010 Composing Solver Guarantees]].
+I47 is done ([[Composition Experiments]] §14): no false certificate on 2000 random models, unresolved signs near the threshold, and a gain in time only where the factor of the base is reused or sparse. Open: rounding with a proof, a trajectory on which the base changes, a region around the iterate. See [[RQ-010 Composing Solver Guarantees]].

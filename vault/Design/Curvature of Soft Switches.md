@@ -99,4 +99,4 @@ A singular base needs special care. If $v\in\ker A$, then $v^\top H v=-\|U^\top 
 3. For certified positive curvature reuse the base solve with the correction. For a negative direction use a safeguarded step or inspect explicit switch assignments. For an unresolved sign refine the solves or fall back to a direct inertia calculation.
 4. Recompute responsibilities after the step. The certificate is pointwise. It cannot certify a global basin, the discrete optimum or the curvature of the entire training objective.
 
-The method needs one base solve per retained column, storage for $W$ and a small dense factorisation. A cheap base solve and small effective rank are both important. [[RQ-027 Curvature Certificates for Soft Switches]] proposes a crossover test against direct factorisation.
+The method needs one base solve per retained column, storage for $W$ and a small dense factorisation. A cheap base solve and small effective rank are both important. Measured ([[Composition Experiments]] §14): for a dense base without a factor at hand, a direct factorisation of $H$ is as fast.

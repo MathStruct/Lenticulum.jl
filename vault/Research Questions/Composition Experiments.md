@@ -1,14 +1,14 @@
 #overview #comparison
 
-> Thirteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Fourteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, and readouts under added states and sensors. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, and the curvature of soft switches. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7, §11 and §13 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl`, `bench/appended_factor.jl` and `bench/latent_edits.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -346,6 +346,52 @@ The library's `readout` and `readout_adjoint` ([[row_qr]] §6) against exact val
   confirmed by differences within $10^{-7}$ in $b$ and a relative $10^{-8}$ in $a$.
 
 Not covered: nonlinear residuals, states with a proper law, message passing, and rows whose own size differs by orders of magnitude.
+
+## 14. The curvature of a soft switch (I47)
+
+[[Curvature of Soft Switches]] §2 replaces the signs of the eigenvalues of the Hessian $H=A-UU^\top$ by those of the small matrix $S=I-U^\top A^{-1}U$, with a bound $\|U\|\|R\|/\mu$ for approximate solves of residual $R$ and $A\succeq\mu I$. The script tests this without
+the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. A sign inside the bound is reported as unresolved.
+
+**Through the threshold.** Two centres $\pm a$ with one Hessian $\Lambda$ in dimension 200: the sign changes at $T_0=a^\top\Lambda a$. Signs from conjugate gradients to a relative residual $\varepsilon$, the same on both sides:
+
+| $\lvert T/T_0-1\rvert$ | $\varepsilon=10^{-2}$ | $10^{-4}$ | $10^{-8}$ | $10^{-12}$ | products with $A$, refined until decided |
+|---|---|---|---|---|---|
+| $10^{-1}$ | unresolved | right | right | right | 60 |
+| $10^{-2}$ | unresolved | right | right | right | 112 |
+| $10^{-4}$ | unresolved | unresolved | right | right | 254 |
+| $10^{-8}$ | unresolved | unresolved | unresolved | right | 696 |
+| $10^{-12}$ and 0 | unresolved | unresolved | unresolved | unresolved | gives up after 1700 |
+
+Each refinement starts from zero, so the last column can be improved.
+
+**Random models.** 2000 models in dimension 2 to 10 with 1 to 4 switches of 2 to 5 branches, against the signs of $S$ in 256 bits, which agree with those of $H$ in all of them:
+
+| $\varepsilon$ | all signs certified | some unresolved | false certificates | wrong count without the bound |
+|---|---|---|---|---|
+| $10^{-1}$ | 891 | 1109 | 0 | 25 |
+| $10^{-2}$ | 1523 | 477 | 0 | 1 |
+| $10^{-4}$ | 1997 | 3 | 0 | 0 |
+| $10^{-8}$ | 2000 | 0 | 0 | 0 |
+
+The bound is cautious: at $10^{-1}$ it leaves 1109 models open, although the plain signs are wrong in only 25 of the 2000.
+
+**Outside the assumptions.** For $E_\pm=\pm x$ the base is 0 and $H=-1/T$. The pseudoinverse gives $S=I$ and misses the negative direction; that $U$ does not vanish on $\ker A$ shows it. A prior of $10^{-3}$ makes the test valid, and it finds the direction. A switch that
+two factors share has to be summed once: at $T=1.5$ the curvature is $-0.67$, and $+0.67$ if each factor gets a switch of its own.
+
+**Cost.** Milliseconds, one BLAS thread, best of three; two runs agree within about 20 %, on a machine that was running other tests. $m$ is the number of columns of $U$; the check of the residual, $m$ products with $A$, is not in the times.
+
+| base | $n$ | $m$ | $LDL^\top$ of $H$ | $A$ factorised, then $S$ | $S$, factor of $A$ at hand |
+|---|---|---|---|---|---|
+| dense | 400 | 16 | 1.3 | 1.7 | 0.40 |
+| dense | 1000 | 2 | 11 | 13 | 0.73 |
+| dense | 1000 | 16 | 13 | 15 | 1.7 |
+| dense | 1000 | 128 | 13 | 23 | 10 |
+| tridiagonal | 1000 | 16 | 11 | 0.09 | 0.09 |
+| tridiagonal | 1000 | 128 | 13 | 2.2 | 2.0 |
+
+So for a dense base that has to be factorised anyway, the small matrix saves nothing over a direct $LDL^\top$ of $H$. It pays when $A$ is sparse, or when its factor is reused and $m$ is small against $n$: with $m=128$ and $n=1000$ little is left of the gain on the dense base. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
+
+Not covered: a trajectory, on which $A$ changes with the responsibilities and its factor cannot simply be reused; a bound that includes rounding with a proof; compressed $U$; a region around the point.
 
 ## What this does not show
 
