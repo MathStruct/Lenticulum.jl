@@ -7,9 +7,9 @@
 # 1. The frozen doubler and the quadratic boundary of RQ-011, by the library.
 # 2. Prediction loss, per edit: all parameters differentiated, the new ones only, the wires between the new factor
 #    and the host detached, and the host eliminated exactly. The forward values must be identical, the references are central
-#    differences of the same computation. Then training by each gradient, with checksums of the old parameters.
+#    differences of the same computation. Then training by each gradient.
 # 3. Free energy: at a fixed point the gradient of a factor needs its own belief only, so nothing is lost by
-#    detaching. A replay that is too short is another function. Training by `parameter_step` with a frozen host.
+#    detaching; a converged replay with only those wires cut agrees. A replay that is too short is another function. Training by `parameter_step` with a frozen host, whose parameters must stay equal.
 # 4. Work against the size of the host: message updates that carry a derivative, time and allocations.
 #   julia --project=bench bench/appended_factor.jl          (LENTICULUM_SMOKE=true: small hosts, few steps)
 # Nearly all of the time is compilation. Parts can be run alone: examples, prediction, evidence, work.
@@ -115,6 +115,25 @@ function compressed_mean(c, θ, v)
     return ((Λ + c.reduced[1]) \ (h + c.reduced[2]))[findfirst(==(v), c.keep)]
 end
 
+"""
+The exact mean of `v` when the messages on the wires `cut` of `new` are constants: each such wire gets its own copy
+of the variable, and both ends the message that arrives there in the converged store `s`, as a sensor.
+"""
+function cut_mean(m, g, s, record, links, new, cut, v)
+    sensors, values_ = copy(m.sensors), collect(Float64, record)
+    copies = Dict(w => Symbol(w, :_copy) for w in cut)
+    for (i, e) in enumerate(g.edges)
+        w = g.variables[e.variable].name
+        g.factors[e.factor].name === new && w in cut || continue
+        for (at, b) in ((copies[w], s.to_factor[i].belief), (w, s.to_variable[i].belief))
+            b isa TrivialBelief && continue
+            push!(sensors, (at, 1 / only(b.Λ))); push!(values_, only(b.η) / only(b.Λ))
+        end
+    end
+    links_ = [l[1] === new ? (new, get(copies, l[2], l[2]), get(copies, l[3], l[3]), l[4]) : l for l in m.links]
+    return dense_mean(Model(links_, sensors), values_, links, v)
+end
+
 # --- 1. the two examples of RQ-011 ------------------------------------------------------------------------
 
 function examples()
@@ -144,6 +163,15 @@ function examples()
     held = ForwardDiff.derivative(θ -> (stale + θ) / 2, 1.0)
     @printf("  quadratic boundary: x* = %.6f, derivative %.6f, with the interior held %.6f\n", boundary(1.0), d, held)
     @assert boundary(1.0) ≈ 2 / 3 && d ≈ 2 / 3 && held ≈ 1 / 2 && (stale + 1) / 2 ≈ boundary(1.0)
+    # a loop, read on the new side of the cut: x, y ~ N(0, 1), y = x + ε, and the new link y = x + b + ε′ with its wire to x cut
+    m = Model([(:old, :x, :y, 1.0), (:new, :x, :y, 1.0)], [(:x, 1.0), (:y, 1.0)]); record = [0.0, 0.0]
+    links(b) = (old = weights([1.0, 0.0]), new = weights([1.0, b]))
+    read_(cut) = (g = graph(m, record; new = :new, cut); ForwardDiff.derivative(b -> first(predict(m, g, parameters(m, links(b)), :y)), 0.0))
+    d, z = read_(()), read_((:x,))
+    g = graph(m, record); _, s = predict(m, g, parameters(m, links(0.0)), :y)
+    @printf("  two links in a loop:             derivative %.6f, wire to x cut %.6f\n", d, z)
+    @assert d ≈ 1 / 5 && only(central(b -> dense_mean(m, record, links(only(b)), :y), [0.0])) ≈ d
+    @assert isapprox(z, only(central(b -> cut_mean(m, g, s, record, links(only(b)), :new, (:x,), :y), [0.0])); rtol = 1e-6) && abs(z - d) > 0.05
 end
 
 # --- the three edits --------------------------------------------------------------------------------------
@@ -220,25 +248,38 @@ function prediction(n, steps)
             ("host eliminated", θ -> forward(small, θ))]
         all_ === nothing && popfirst!(arms)
         for (what, f) in arms
-            e = rel(f(θ0), reference)
+            grad = f(θ0); e = rel(grad, reference)
             @printf("    %-26s %.1e\n", what, e)
-            what == "host wire detached" || @assert e < 1e-6
+            # a detached leaf has the full gradient; the other two readouts lie behind the cut
+            @assert what == "host wire detached" && new !== :output ? iszero(grad) : e < 1e-6
         end
-        @assert loss(θ0) == loss(θ0, detached) && isapprox(small(θ0), loss(θ0); rtol = 1e-9)
+        one_by_one(gs) = [first(predict(m, g, ps(θ0), v)) for g in gs]
+        @assert one_by_one(whole) == one_by_one(detached)
+        @assert isapprox(small(θ0), loss(θ0); rtol = 1e-9)
         if !istree(m)
             for wire in host
                 gs = [graph(m, r; new, cut = (wire,)) for (r, _) in train]
-                @printf("    only the wire to %-10s%.1e\n", string(wire, " cut"), rel(forward(q -> loss(q, gs), θ0), reference))
+                stores = [last(predict(m, g, ps(θ0), v)) for g in gs]
+                oracle(θ) = sum((cut_mean(m, g, s, r, links(θ), new, (wire,), v) - y)^2 for (g, s, (r, y)) in zip(gs, stores, train)) / 2length(train)
+                grad, own = forward(q -> loss(q, gs), θ0), central(oracle, θ0)
+                @printf("    only the wire to %-10s%.1e, against the oracle with constant messages %.1e\n", string(wire, " cut"), rel(grad, reference), rel(grad, own))
+                @assert rel(grad, own) < 1e-6 && rel(grad, reference) > 1e-2 && one_by_one(gs) == one_by_one(whole)
             end
             for sweeps in (2, 4, 8, 16)
-                short = forward(q -> loss(q; sweeps), θ0)
-                @printf("    replay of %2d sweeps         %.1e, against its own differences %.1e\n", sweeps, rel(short, reference), rel(short, central(q -> loss(q; sweeps), θ0)))
+                short, own = forward(q -> loss(q; sweeps), θ0), central(q -> loss(q; sweeps), θ0)
+                if iszero(short)
+                    @assert iszero(own)
+                    @printf("    replay of %2d sweeps         gradient 0, as its own differences: the parameters have not reached the readout\n", sweeps)
+                else
+                    @assert rel(short, own) < 1e-6
+                    @printf("    replay of %2d sweeps         %.1e, against its own differences %.1e\n", sweeps, rel(short, reference), rel(short, own))
+                end
             end
         end
         down, up, both, total = carrying(m, graph(m, train[1][1]; new), new, v)
         cutdown = carrying(m, graph(m, train[1][1]; new, cut = host), new, v)[3]
         println("    message updates per sweep: ", total, "; read by the loss ", up, ", changed by the new factor ", down, ", both ", both, "; both after detaching ", cutdown)
-        before = hash(flat(trained)); final = Dict{String,Vector{Float64}}()
+        final = Dict{String,Vector{Float64}}()
         for (what, f) in arms[end-2:end]
             θ = copy(θ0)
             for _ in 1:steps
@@ -248,7 +289,7 @@ function prediction(n, steps)
             @printf("    trained, %-20s held-out loss %.4f\n", what, dense(θ, held))
         end
         @printf("    %-29s %.4f before, %.4f at the generating parameters\n", "", dense(θ0, held), dense(TRUTH[new], held))
-        @assert hash(flat(trained)) == before && isapprox(final["new only"], final["host eliminated"]; rtol = 1e-6)
+        @assert isapprox(final["new only"], final["host eliminated"]; rtol = 1e-6)
         trained = links(final["new only"])
     end
 end
@@ -273,9 +314,10 @@ function free_energies(n, steps)
         link = only(l for l in m.links if l[1] === new)
         println("  ", new, istree(m) ? "" : @sprintf(" (a loop: the reference is the Bethe free energy; the gradient of -log p is %.1e away)", rel(central(exact, θ0), reference)))
         istree(m) && @assert bethe(θ0) ≈ exact(θ0) && rel(reference, central(exact, θ0)) < 1e-6
-        for (what, kw, options) in (("at the fixed point", (;), (;)), ("  detached from the host", (; cut = link[2:3]), (;)),
+        for (what, kw, options) in (("at the fixed point", (;), (;)), ("  wires detached", (; cut = link[2:3]), (;)),
                 ("implicit adjoint", (; coupling = ExactCoupling()), (; adjoint = :implicit)),
-                ("replay, converged", (; coupling = ExactCoupling()), (; nsweeps = istree(m) ? 1 : 200)))
+                ("replay, converged", (; coupling = ExactCoupling()), (; nsweeps = istree(m) ? 1 : 200)),
+                ("  wires detached", (; coupling = ExactCoupling(), cut = link[2:3]), (; nsweeps = istree(m) ? 1 : 200)))
             g = graph(m, record; new, kw...); _, s = predict(m, g, p, :x1)
             grad = isempty(options) ? free_energy_gradient(s, g, p, blank(p); ad = AutoForwardDiff()) :
                 free_energy_gradient(s, g, p, blank(p); ad = AutoForwardDiff(), schedule = schedule_of(m, g), options...)
@@ -286,21 +328,29 @@ function free_energies(n, steps)
         end
         open_ = graph(m, record; new, coupling = ExactCoupling())
         for nsweeps in (1, 3, 6, 12)
-            text = try
-                grad = free_energy_gradient(MessageStore(open_), open_, p, blank(p); ad = AutoForwardDiff(), schedule = flooding_schedule(open_), nsweeps)
-                @sprintf("%.1e", rel(flat(grad[new]), reference))
+            grad = try
+                free_energy_gradient(MessageStore(open_), open_, p, blank(p); ad = AutoForwardDiff(), schedule = flooding_schedule(open_), nsweeps)[new]
             catch e
-                "refused ($(nameof(typeof(e)))): a belief is still improper"
+                e isa ArgumentError && occursin("needs a proper belief", e.msg) || rethrow()
+                nothing
+            end
+            # the value of the same replay
+            replayed(θ) = (q = ps(θ); t = last(infer!(open_, flooding_schedule(open_), q, blank(q); maxsweeps = nsweeps, tol = 0.0)); first(scalar_free_energy(t, open_, q, blank(q))))
+            text = if grad === nothing
+                "refused: a belief is still improper"
+            else
+                own = central(replayed, θ0); @assert rel(flat(grad), own) < 1e-6
+                @sprintf("%.1e, against its own differences %.1e", rel(flat(grad), reference), rel(flat(grad), own))
             end
             @printf("    replay of %2d flooding sweeps %s\n", nsweeps, text)
         end
-        q = p; g = graph(m, record; new); before = hash(flat(Base.structdiff(q, NamedTuple{(new,)})))
+        q = p; g = graph(m, record; new); before = deepcopy(p)
         os = nothing; start = bethe(θ0)
         for _ in 1:steps
             _, s = predict(m, g, q, :x1)
             q, _, os = parameter_step(s, g, q, blank(q); ad = AutoForwardDiff(), rule = GradientDescent(0.02), optimiser_state = os)
         end
-        @assert hash(flat(Base.structdiff(q, NamedTuple{(new,)}))) == before && q[new] != p[new]
+        @assert all(k -> isequal(q[k], before[k]) == (k !== new), keys(before))
         @printf("    %d steps with a frozen host: %.4f → %.4f, old parameters bitwise unchanged\n", steps, start, bethe(flat(q[new])))
     end
 end

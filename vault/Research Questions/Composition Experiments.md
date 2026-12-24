@@ -255,14 +255,17 @@ frozen. The loss is the squared error of one posterior mean, over 16 records. Re
 | new input in $\to x_1$, read at $x_5$ | $9\cdot10^{-12}$ | **1** (gradient 0) | $9\cdot10^{-12}$ |
 | long link $x_1\to x_5$, read at $x_4$ | $2\cdot10^{-11}$ | **1** (gradient 0) | $2\cdot10^{-11}$ |
 
-- **Where the loss is read decides.** The argument is in [[RQ-011 Local Gradients After Graph Edits|RQ-011]]. The prediction itself is the same bit for bit with and without detached wires, so nothing in the forward
+- **Where the loss is read decides.** The argument is in [[RQ-011 Local Gradients After Graph Edits|RQ-011]]. The prediction of every record is equal (`==`) with and without detached wires, so nothing in the forward
   pass shows a gradient of 0. Trained by it, the parameters do not move; held-out loss $0.136$ and $0.161$, against $0.090$ and $0.053$ with the right gradient.
-- **In a loop a single cut is wrong too.** With only the wire to $x_1$ cut the error is $0.14$, with only the wire to $x_5$ cut $0.98$.
+- **In a loop a single cut is wrong too.** With only the wire to $x_1$ cut the error is $0.14$, with only the wire to $x_5$ cut $0.98$. Both agree within $10^{-9}$ with
+  the exact derivative of the graph in which the messages on the cut wire are constants. In the loop of two links in RQ-011 a cut gives $0.2764$ in place of $1/5$, although the readout is on the new side.
 - **A short replay has the right derivative of another function.** On the loop, 4, 8 and 16 sweeps agree with their own central differences within $10^{-10}$ and are $0.07$, $0.12$ and $0.02$ away from the converged gradient.
+  After 2 sweeps the gradient is 0: the parameters have not reached the readout.
   More sweeps are not always better.
-- **The free energy needs no derivative through the host.** With a sensor on every new leaf, `free_energy_gradient` at the fixed point agrees with central differences within $10^{-10}$ for all three edits, also with
-  the wires detached. On the loop this is the gradient of the Bethe free energy; that of $-\log p$ is $0.035$ away. Without a sensor on the leaf the evidence does not depend on the leaf's factor at all.
-- **Freezing works.** After 40 calls of `parameter_step` the old parameters were unchanged bit for bit.
+- **The free energy needs no derivative through the host.** With a sensor on every new leaf, `free_energy_gradient` at the fixed point agrees with central differences within $10^{-10}$ for all three edits. This supports the envelope gradient;
+  detaching wires cannot change it, since that driver holds the beliefs fixed anyway. A converged replay that does follow the other wires, with those of the new factor detached, agrees as well, although the library warns that such mixed graphs
+  give another gradient in general. On the loop this is the gradient of the Bethe free energy; that of $-\log p$ is $0.035$ away. Without a sensor on the leaf the evidence does not depend on the leaf's factor at all.
+- **Freezing works.** After 40 calls of `parameter_step` the old parameters were equal (`isequal`) to those before, and the new ones were not.
 
 Work for one gradient and one record, prediction loss, new input (milliseconds; one machine, smallest of five, after compilation):
 
@@ -271,6 +274,8 @@ Work for one gradient and one record, prediction loss, new input (milliseconds; 
 | 4 | 26, 7 | 0.045 | 4.7 | 4.3 | 0.066 | 0.005, 0.002 |
 | 16 | 74, 31 | 0.12 | 10 | 10 | 0.14 | 0.020, 0.003 |
 | 64 | 266, 127 | 0.50 | 41 | 45 | 0.65 | 0.19, 0.003 |
+
+These are times of one chain on one machine. The review measured 1.69 ms against 1.66 ms for the last comparison below on another.
 
 - Reverse mode saves nothing by differentiating the two new parameters only. Forward mode over them costs little more than inference. For the new leaf only 1 update of 260 carries a derivative, and neither uses that.
 - **`free_energy_gradient` saves nothing by freezing the host**: 3.3 ms with it frozen and 3.2 ms without, at 64 states. The driver differentiates every learnable factor and then sets the frozen coordinates to zero
