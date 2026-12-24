@@ -9,16 +9,24 @@
 
 ## Next, in this order
 
-1. V54 of [[Backlog V Formal Verification]]: the reverse kernels of block noise compose for every law of the data.
-2. Then look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
+1. No row of [[Backlog V Formal Verification]] is open, and every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
+2. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V55** (2026-12-24, branch `claude/lean-v55`, on top of `claude/lean-v54`, not reviewed): appended factors and linear readouts ([[RQ-021 Observable Stability with Latent Variables]]) in Lean
+  (`lean/Lenticulum/LinearReadout.lean`). For a reviewer, definitions and statements only: `IsReadoutMap`, `appendRows`, `exists_isReadoutMap_iff`, `IsReadoutMap.unique`, `IsReadoutMap.norm_le`,
+  `IsReadoutMap.eq_of_isMin`, `append_determined`, `append_gain_le`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs
+  were not built.
+- **V54** (2026-12-24, branch `claude/lean-v54`, on top of `claude/lean-v53`, not reviewed): the reverse kernels of independent block noise for any law of the data, in Lean
+  (`lean/Lenticulum/BlockReverse.lean`): they invert the diffusion, compose at every state, and may be chosen with feedback ([[Relation and Clock Experiments]] §8, part 2). For a reviewer,
+  definitions and statements only: `Step`, `noiseVar`, `noisyWeight`, `cleanWeight`, `bridgeVar`, `likelihood`, `evidence`, `posterior`, `bridge`, `reverse`, `diffusion`, `reverse_exact`,
+  `reverse_comp_apply`, `block_feedback`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V53** (2026-12-24, branch `claude/lean-v53`, on top of `claude/lean-v50`, not reviewed): schedules that look at the sample ([[Relation and Clock Experiments]] §8) in Lean
   (`lean/Lenticulum/FeedbackSchedules.lean`, `GaussianFeedback.lean`): invariant kernels chosen by weights that do not see their own block, the law when only updates are counted, exact reverse steps
-  and ancestral steps with clocks chosen from the past. Exact steps for a law that is not Gaussian need V54. For a reviewer, definitions and statements only: `feedbackKernel`, `updateKernel`, `IsRun`,
+  and ancestral steps with clocks chosen from the past. Exact steps for a law that is not Gaussian are V54. For a reviewer, definitions and statements only: `feedbackKernel`, `updateKernel`, `IsRun`,
   `exactKernel`, `ancestralKernel`, `invariant_feedbackKernel`, `invariant_updateKernel`, `IsRun.integral_eq`, `IsRun.condExp_eq`, `IsRun.law_end`, `exact_feedback`, `ancestral_feedback`.
   Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V50** (2026-12-24, branch `claude/lean-v50`, on top of `claude/lean-v51`, not reviewed): ancestral steps with an exact denoiser ([[Relation and Clock Experiments]] §6) in Lean

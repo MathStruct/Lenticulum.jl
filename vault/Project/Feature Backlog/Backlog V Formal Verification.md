@@ -18,11 +18,10 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The rows V47 to V53, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done. V54 is what V53 left.
+The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V54 | The reverse kernels of independent block noise compose for every law of the data, at every state: with this `IsRun.law_end` covers feedback for any law, not only Gaussian ones | open | — | 3 | [[Relation and Clock Experiments#^prop-feedback\|Relation and Clock Experiments]] §8, 2 | so far proved for Gaussian laws (`exactStep_comp`) and, for densities, as `reverse_comp`; a step that leaves some blocks alone has no density |
 
 ## The theory of PR 55
 
