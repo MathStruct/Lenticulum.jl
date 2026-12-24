@@ -26,6 +26,7 @@ import Lenticulum.MinSumFixed
 import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
+import Lenticulum.PosteriorMeanProx
 import Lenticulum.RegularTargets
 import Lenticulum.ScheduledPropagation
 import Lenticulum.ShiftInversion

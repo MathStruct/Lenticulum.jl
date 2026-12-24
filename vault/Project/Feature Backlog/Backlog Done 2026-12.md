@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V16: the two denoisers told apart, in Lean (`lean/Lenticulum/PosteriorMeanProx.lean`). The posterior mean is the proximal operator of an explicit penalty, for every data law (Gribonval 2011). That penalty is not the negative log-prior: for data uniform on $[-1, 1]$ the MAP denoiser reaches the end point and the posterior mean never does. [[ProxDM and Proximal Alternatives]] §2 now says which prox each training loss gives. The statements are not reviewed by another family; no Julia code changed.
+
 V33, first half: the Bethe free energy is degenerate at positive, locally consistent beliefs exactly when the linearised flooding sweep has the eigenvalue 1, with messages up to a constant factor (`not_betheNondegenerate_iff` in `lean/Lenticulum/BetheSpectrum.lean`). [[Bethe Free Energy]], "The gradient", says what this means for the gradient. Existence with zeros in the potentials stays open under V33. The statements are not reviewed by another family; no Julia code changed.
 
 V18: identity games, associativity and the parallel composition, in Lean (`lean/Lenticulum/GameCategory.lean`). The unit and associativity laws hold up to a rewriting of the latent and energy spaces that leaves the loss unchanged. The unit laws need rewritings that look at the end points, since composing with an identity stores a second copy of one in the latent space. Side by side, losses are paired, the interchange law holds for the lenses, and exact inversions are exact for independent priors but not in general (counterexample: two equal coins). Left open as V34: whiskering and coherence. The statements are not reviewed by another family; no Julia code changed.

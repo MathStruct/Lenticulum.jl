@@ -18,7 +18,6 @@ judgements of difficulty are expectations, not measurements.
 | V3 | The conservative field with the expectation over $(t, \varepsilon)$ in place of finite nodes: differentiation under the integral, with the integrability it needs | proposed | — | low | [[Implicit Diffusion Learners]] §3 | the note says averaging "commutes with $\nabla_z$" without a condition; the code uses finite nodes |
 | V8 | The density theorem itself, `PinkusDensity` in `lean/Lenticulum/UniversalApproximation.lean`, which would make the proved Theorem 4 (V7, done) unconditional. Check first whether Mathlib or another library has it by then | proposed | — | low | Pinkus 1999, Theorem 4.1 | a large piece of general approximation theory, useful beyond this repository |
 | V21 | What V20 left of §5: chains and products of learners (item 4, "the errors add"), the derivative of the answer in the query (item 1), and the rate $\mu \sim \kappa$ near the circle's branch points (item 3) | proposed | — | low | [[Universal Approximation for Implicit Diffusion Learners]] §5 | item 4 is what `examples/chain.jl` relies on |
-| V16 | The two denoisers told apart: the posterior mean is the proximal operator of *some* penalty (Gribonval 2011; not in `refs.bib`, statement to be checked), which in general is not the negative log-prior, whose proximal operator is the MAP denoiser | proposed | — | low | [[ProxDM and Proximal Alternatives]] §4 | the two readings of "a diffusion model's inversion is a proximal operator" are easily confused |
 
 ## Games and factor graphs
 
