@@ -78,15 +78,22 @@ if "--families" in ARGS
                     @test r.actual ≈ [.5,inv(sqrt(5))] atol=1e-8
                 end
                 @test r.status == ((name,r.id) in known_misses ? :miss : :pass)
-                # Where the curvature vanishes, a gradient tolerance of 1e-9 leaves a radius of about 1e-3.
+                # Where the curvature vanishes, the gradient tolerance leaves a radius of about 1e-3.
+                # The entries that are right are pinned too, so that a known miss cannot hide a new one.
                 if name == "circle" && r.id == :F29
                     @test r.actual[[1,2,4,5]] == [2,0,1,1]
+                    @test r.actual[3] ≈ r.expected[3] atol=1e-8
                     @test 1e-5 < r.actual[6] < 2e-3
                 elseif name == "circle" && r.id == :L28
                     # The answer at tangency lies beside the tangent point, so the broken tangent is seen at once.
                     @test r.actual == [2,1,0,2,0,1,5,0,1]
                 elseif name == "circle" && r.id == :L30
                     @test 1e-4 < r.actual[1] < 2e-2
+                    @test abs(r.actual[1]-r.expected[1]) > 1e-8
+                    # The radius at zero enters both slopes, and its fourth power those of the square.
+                    @test r.actual[1]+r.actual[2] ≈ sum(r.expected[1:2]) atol=2e-2
+                    @test r.actual[3:4] ≈ r.expected[3:4] atol=1e-6
+                    @test r.actual[5:7] ≈ r.expected[5:7] atol=2e-6
                     @test r.actual[8:9] == [0,1]
                 end
             end

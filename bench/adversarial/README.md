@@ -86,7 +86,8 @@ each change one assumption and should all report `miss`.
 The adapter `circle` runs the solver, the stability test and the adjoint of
 VariationalDiffusion on the same energy, written down exactly. It passes F27 and L29 and
 misses three cases, which `runtests.jl` pins. In F29 and L30 the curvature vanishes at
-one value of `b`. There the default tolerance on the gradient leaves a radius of about 1e-3
+one value of `b`. There the default tolerance on the gradient, 1e-9 times one plus the norm of the
+state, leaves a radius of about 1e-3
 where the exact radius is zero. In L28 the answer at tangency lies about 1e-4 beside the
 tangent point for the same reason. F28 fits learners. Trained networks, the averaged
 network and the sensor as a factor of a graph are measured in
