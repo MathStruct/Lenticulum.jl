@@ -32,8 +32,8 @@ form in which that answer can be passed to a neighbouring factor
   price of exactness.
 - **Reduction**: `reduce_mixture` drops negligible components and merges pairs into single
   Gaussians with the same weight, mean and covariance, choosing the pair whose merge costs least
-  by Runnalls' bound on the Kullback–Leibler divergence. The overall mean and covariance are
-  preserved exactly.
+  by Runnalls' bound on the Kullback–Leibler divergence. The merges preserve the overall
+  mean and covariance exactly; dropping components does not.
 - **Projection**: `moment_match` gives the single Gaussian with the mixture's mean and
   covariance, the projection step of expectation propagation.
 - **Entropy**: no closed form; `variable_entropy` is not defined for mixtures.
@@ -57,8 +57,10 @@ form in which that answer can be passed to a neighbouring factor
 
 ^prop-merge
 
-For one pair this is Runnalls' cost, the one `reduce_mixture` minimises greedily. **So the sum of the costs of all merges bounds the relative entropy of the whole reduction**, although relative
+For one pair this is Runnalls' cost, the one `reduce_mixture` minimises greedily. **So the sum of the costs of all merges bounds the relative entropy of all merges together**, although relative
 entropy has no triangle inequality. `reduce_mixture` does not return this sum. The bound says nothing about the best choice of pairs, and it does not cover the pruning before it.
+After pruning, `reduce_mixture` scores the pairs with the weights that are left, without renormalising. That does not change its choices, but for the normalised mixture the sum has to be divided by the
+mass kept: weights $(0.34,0.34,0.32)$, means $(-10,10,40)$, variances 1, with the third component dropped, give the cost 1.569, the bound $1.569/0.68=2.308$ and the relative entropy 1.614.
 
 > [!proposition] projection
 > Let $p$ be any law with second moments, mean $m$ and covariance $\Sigma\succ0$. For every Gaussian $N'$ with nonsingular covariance

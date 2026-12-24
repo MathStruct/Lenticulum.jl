@@ -23,10 +23,10 @@ The rows V48 to V51 come from comparing the propositions of the vault, and the p
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V48 | Mean-field nodes: the message $\exp\mathbb E_q[\log f]$ is the best update of one marginal with the others fixed, and the merged free energy is $\operatorname{KL}(q\Vert p)-\log Z$ for a factorised $q$, so at least $-\log Z$ | proposed | – | M | [[L-SPEC-005 The Hybrid Free Energy]], docstring of `bethe_free_energy` | the library promises an upper bound on $-\log Z$ |
+| V48 | Mean-field nodes: the normalised product of the messages $\exp\mathbb E_q[\log f]$ of all factors at a variable is the best update of its marginal with the others fixed. If the belief-propagation part is a forest and the mean-field nodes split it into independent clusters, the merged free energy is $\operatorname{KL}(q\Vert p)-\log Z$ for the factorised $q$, so at least $-\log Z$. Without these conditions it can be lower: a loopy triangle of spins with the factors $1-xy/2$ has $-\log8<-\log7$ at uniform messages | proposed | – | M | [[L-SPEC-005 The Hybrid Free Energy]], docstring of `bethe_free_energy` | the library promises an upper bound on $-\log Z$ under these conditions |
 | V49 | Order of contact of two approximate relations, and the thresholds of a truncated relation | proposed | – | S | [[Relation and Clock Experiments#^prop-contact\|Relation and Clock Experiments]], [[Relation and Clock Experiments#^prop-truncation\|the same, truncated relations]] | which answers a model with a known error may accept |
 | V50 | Ancestral steps with an exact Gaussian denoiser: exact conditional mean, covariance at most the exact one, on every path of the clocks | proposed | – | M | [[Relation and Clock Experiments#^prop-ancestral\|Relation and Clock Experiments]] | the only error of a sampler with block clocks and an exact denoiser |
-| V51 | The gaps of mean and covariance between the two orders of two projections | proposed | – | S | [[Relation and Clock Experiments#^prop-order-gap\|Relation and Clock Experiments]] | used by the schedules of F25 and F26 |
+| V51 | The gaps of mean and covariance between the two orders of two projections | proposed | – | S | [[Relation and Clock Experiments#^prop-order-gap\|Relation and Clock Experiments]] | the closed forms measured in F25 |
 
 ## The theory of PR 55
 

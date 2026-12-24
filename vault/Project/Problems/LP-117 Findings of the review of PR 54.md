@@ -109,6 +109,9 @@
 | 88 | (V45, at `b6356f0a3`) The notes and the module summary state the attainment for $0\le\delta\le m\le1$; at $m=0$ there is no conditional law | right; `cond_bound_attained` requires `0 < m`. Nothing wrong in the statements | $m>0$ in the three places |
 | 89 | (V46, at `987f8da3a`) [[Universal Approximation for Implicit Diffusion Learners]] §3 says that the norms stay bounded, without fixed weights; an energy's weights shrink like $(\sigma^\ast/\alpha^\ast)^2$ | right: with constant target and equal weights $\lVert H\rVert\ge(\alpha^\ast/\sigma^\ast)^2$. The Lean statements are right and answer RQ-002 for a fixed target | that note, the status of RQ-002 |
 | 90 | (V46) RQ-002 refers to a conjecture that the learner note no longer has, and `Status.md` calls the proof proposed | right | both places |
+| 91 | (V47, at `70a64b587`) The summed costs do not bound the relative entropy of the normalised mixture once components were pruned, because `reduce_mixture` keeps the weights that are left | right: KL 1.614 against the cost 1.569 in an example, recomputed; dividing by the mass kept repairs it. The Lean statements are right, for the unnormalised measures | [[Mixture Belief]] |
+| 92 | (V47) Row V48 leaves out the conditions of the docstring (forest, independent clusters) and calls one factor's message the best update of a marginal | right: $-\log8<-\log7$ on a loopy triangle | that row |
+| 93 | (V47) The older summary in [[Mixture Belief]] says that the overall moments are preserved although components are dropped; V51 names F26, which does not use the formulas | right | both places |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
