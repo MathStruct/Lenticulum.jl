@@ -7,6 +7,8 @@ import Lenticulum.BetheStationary
 import Lenticulum.BetheTree
 import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
+import Lenticulum.BlockClocks
+import Lenticulum.ConditionalVariation
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.CurvatureWiring
@@ -29,11 +31,15 @@ import Lenticulum.MultivariateGame
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
 import Lenticulum.PosteriorMeanProx
+import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
+import Lenticulum.RelationApproximation
+import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.ShiftInversion
 import Lenticulum.SoftSwitch
 import Lenticulum.StatisticalGame
+import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingFactors
 import Lenticulum.Tweedie

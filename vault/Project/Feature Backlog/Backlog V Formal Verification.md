@@ -34,12 +34,8 @@ needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or Mo
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V35 | One sublevel set for several polarities: the inclusions and the fibre bound $2\epsilon + \omega_P(2\epsilon)$, under the density hypothesis; fibres vary continuously exactly when the projection is open; convergence of an intersection of outer approximations, and the counterexamples | proposed | — | medium | [[Uniform Approximation of Compact Relations]] §2–§4 | the note's main theorem, and the claim about composition that a graph of learned relations relies on |
-| V37 | Switching quadratics are dense in $C(K)$ with a hard minimum, and with a soft one at any fixed temperature; a fixed bound on the curvature excludes steeper targets; convex overlays stay convex | proposed | — | medium | [[Universal Approximation by Switching Quadratics]] §2–§4 | the expressiveness claim of path C; the second proof uses convolution with a Gaussian, the first is elementary |
 | V38 | The gradient of an invariant readout, $\nabla_\theta L - B^\top H^\dagger \nabla_h L$: first the bordered system and its error bound, then the $C^1$ continuation of the orbit | proposed | — | medium | [[Implicit Differentiation Modulo Latent Symmetries]] §1–§2 | extends V14 and V24 to a singular Hessian; the continuation needs a chart of the group action, or the assumption that infinitesimal generators span the kernel |
 | V39 | Sets of orbits by an invariant approximant, and persistence of a minimum orbit under a $C^2$-small invariant change | proposed | V38 | low | [[Universal Approximation Modulo Latent Symmetries]] §2–§4 | $C^2$ density of polynomials would be a hypothesis first |
-| V40 | Block clocks: the forward kernels compose and commute, the product of diffused experts is not the diffused product, and the gap between two orders of overlapping generators | proposed | — | low | [[Local Clocks for Diffusion Factors]] §2–§4 | short; keeps claims about schedules honest |
-| V41 | Small results: equality for every two-point law forces an affine scalarisation; the projected step of a strongly monotone Lipschitz field contracts; the conditional total variation bound $2\delta/m$ | proposed | — | low | [[RQ-015 Scalarisation Under Composition]]; [[Objectives and Owners in Statistical Games]] §4; [[Uniform Approximation of Compact Relations]] §5 | three independent facts that the notes use |
 
 ## The link to the code
 
