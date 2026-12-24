@@ -46,7 +46,7 @@ belief-propagation node's `belief_free_energy` at its frozen belief (LP-020) and
 node's `mean_field_energy` at the fixed marginals. By Theorem 2 a fixed point of the hybrid
 message passing is a stationary point of §1, so this is the derivative of the converged free
 energy (the envelope theorem) wherever the converged beliefs depend differentiably on the parameters
-(for discrete variables they do near a nondegenerate fixed point, see "What is proved").
+(for discrete variables they do near a nondegenerate fixed point, if they are continuous there, see "What is proved").
 Where the iteration switches between two fixed points it is the derivative along the current one: for a
 switch $k=\pm1$ with the logit $hk$ and $x\mid k\sim\mathcal N(\sqrt2k,1)$ on mean field, the lower of the two solutions has slopes $\pm0.9575$ at $h=0$.
 
@@ -103,7 +103,7 @@ follow from finiteness at the current one: for one block on $n\ge1$ with $\nu(n)
   have no kernel at a positive stationary point. Then the point continues to a $C^k$ family of stationary points, the only ones near it (`exists_hybrid_family`). So converged beliefs that are continuous in the parameters
   there are $C^k$, and at all nearby parameters the derivative of their free energy is that of the potentials at fixed beliefs (`contDiffAt_of_continuousAt`).
 - **The condition can fail.** For two binary variables $\pm1$ joined by one mean-field node $Jx_1x_2$ the free energy in the means is $-Jm_1m_2-H(m_1)-H(m_2)$. At $m=0$ its second derivative has the diagonal 1 and the entry $-J$ beside it, so it
-  is degenerate at $J=1$. There the solution $m=0$ splits into three: at $J=1.05$ the iteration ends at $m\approx0.371$. (By hand and on a computer, not in Lean.)
+  is degenerate at $J=1$. There the solution $m=0$ splits into three: at $J=1.05$ the other two are $m\approx\pm0.371$, and the iteration ends at one of them from equal means that are not zero; from $m=0$ it stays there. (By hand and on a computer, not in Lean.)
 
 ## Open
 

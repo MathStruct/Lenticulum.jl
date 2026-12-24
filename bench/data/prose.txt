@@ -1,0 +1,108 @@
+On a convex domain, positive semidefiniteness (PSD) of that Hessian is equivalent to convexity by restriction
+to lines. Positive definiteness (PD) implies strict convexity. On all of Euclidean space the resulting
+quadratic lower bound gives existence and uniqueness of a minimiser. On an open bounded domain the infimum
+might lie on the missing boundary. On a convex open set containing zero, symmetry gives a potential A PSD
+matrix of parameters alone gives no such guarantee. The same convexity claim without derivatives follows from
+Jensen's inequality. Take two nearly optimal witnesses, interpolate them with the same weights as their
+queries, apply joint convexity and send the optimality errors to zero. Consequently any nonempty set of global
+minima is convex. Its midpoint exceeds the average of its endpoints by one. Convexity in a designated output
+alone need not survive a change of polarity. A conditional normaliser depending on the remaining inputs also
+changes the energy. The net size can still grow exponentially with dimension. A constant target follows from
+the first proof. This gives smooth approximants but changes the temperature as the net grows. Retain that
+constant for absolute energy comparisons. A softmax removes a common logit offset, so use a separate scalar if
+the energy level itself matters. Changing temperature while holding the offsets fixed requires rescaling both
+logits and precision. A shrinking temperature makes this guarantee weaker. The price is the paper's trade:
+memory for tractability — the latent space of a deep composite is the product of all intermediate spaces. For
+a vector readout apply the argument componentwise, or after pairing with an output cotangent. A minimum is
+useful for inference but the derivative argument also holds for a saddle. A loss that selects a particular
+angle violates the hypothesis. A solver initialisation or a training trajectory can select an angle, but the
+derivative of that selection requires additional information. A large multiplier is a warning that the readout
+or computed tangent basis needs inspection. An incomplete basis can leave the system singular. This bound
+concerns only the linear solve at an exact critical point. It excludes errors from the forward solve and from
+estimating the symmetry. A proposed implementation could use Hessian-vector products and project out known
+generators. For a positive normal Hessian one may solve on the normal space with conjugate gradients. A
+pointwise orthogonality test alone does not establish invariance along an orbit. Both procedures assume a
+fixed forward solution. Adding a regulariser to the forward model is a separate change. The quadratic forms
+are nonnegative, so their sum vanishes exactly when both vanish. Taking square roots of the matrices proves
+the claim. Embed local blocks in global coordinates before intersecting. A shifted solution requires
+recomputing the test. A cached gauge choice can discard one of them. The linear test cannot guarantee a
+symmetry. Detaching its messages can change the kernel. A batched message representation, the remaining step
+to the speed target, was decided in and the docs list "no parameter sharing between factor nodes" as a gap.
+recurrences for Hermitian systems, including indefinite ones, and checks the true residual. Each is a sanity
+check for the claim that Lenticulum's graph-level vocabulary — priors, clamps, exposed parameters — covers the
+standard algorithms without special machinery. The inversion trivialises (the "prior" is a deterministic
+sample), the regulariser may not, and the loss depends only on parameters and paired data. No example needs a
+new node type; each is a choice of which wires are clamped, exposed or latent. The Jacobian in the hidden
+states is block lower triangular with identities on its diagonal. Products of layer Jacobians in its inverse
+can still amplify errors. An implicit graph may lack the triangular structure entirely. This follows by
+subtracting any two solutions. A disconnected latent is the simplest zero column. Even if every variable
+touches a factor, duplicated columns can leave an invisible difference. A penalty solely on the null direction
+avoids that bias here. For Lebesgue measure the zero-coupling Gibbs integral diverges along the difference. A
+proper prior, a compact domain or a measure on the quotient needs to be specified. A normalised independent
+prior integrates to one even if its latent is never observed. A flat tangent at one point alone does not
+establish a symmetry. In finite dimensions this is equivalent to adjoint solvability. This calculation assumes
+a differentiable branch. It cannot prove one exists or that the derivative agrees across distinct
+representatives. At rank changes even a pseudoinverse may jump. Track both couplings before rejecting a large
+state. Compare the old and new rank, then perturb along the suspected null directions and inspect both loss
+and output. Eliminate a redundant block or choose a representative only after checking invariance. A new
+sensor can make an old symmetry observable, so invalidate the cached reduction after edits. Freezing parameter
+updates leaves these state equations unchanged. Cutting their derivatives may hide the problem. The useful
+physics analogy is gauge freedom when a whole transformation group preserves every relevant observation.
+Genuine uncertainty should be marginalised or reported. The old latent variable has to be a function of the
+new one and the end points, for The other direction fails in general: the copy equals the end point only The
+rewriting is preserved by composition on either side. The coherence laws hold for the lenses: pentagon,
+triangle, naturality of the bracket. They compare the maps from the old latent space to the new one, which
+determine the maps back almost everywhere if the diagonal of the old latent space is measurable The unit laws
+remain one-directional, since the composite with an identity stores a second copy of an end point, so with So
+the pair is exact precisely when the outputs keep all the mutual information of the inputs, if theirs is
+finite. Absorb constant positive weights into their offsets. Every strictly negative subspace intersects that
+kernel trivially. A state-dependent gating probability must be differentiated inside its effective branch
+energy. The convex-branch assumption may then fail. Below the threshold the origin is a maximum despite two
+strictly convex branches. Removing it as a gauge would change the model. The eigenvalues themselves need not
+agree. This proves the downdate form of the Woodbury identity without forming any inverse. The Newton step
+then needs a descent or trust-region check. Near a zero eigenvalue report uncertainty rather than trusting its
+floating-point sign. Eigenvalues farther from zero than this bound have certified signs in exact arithmetic
+with exact residuals. Account for rounding separately in a verified implementation. This can be much smaller
+than the joint assignment count. A shared switch must be summed once using the combined branch energies. The
+outcome of eliminating continuous latents first can also couple switches. A nonzero value reveals genuine
+negative curvature. Restrict to its orthogonal complement for the test. Clamp evidence, whiten the residuals
+and determine whether the restricted base admits a positive lower bound. For certified positive curvature
+reuse the base solve with the correction. For a negative direction use a safeguarded step or inspect explicit
+switch assignments. For an unresolved sign refine the solves or fall back to a direct inertia calculation.
+Recompute responsibilities after the step. It cannot certify a global basin, the discrete optimum or the
+curvature of the entire training objective. A cheap base solve and small effective rank are both important.
+inversions, and only the second one's loss bounds the evidence. The bound is for inversions with a density,
+second moments and a finite entropy, and the posterior attains it if the data law has second moments. That a
+Dirac has infinite loss is the convention of the The paper names the two expensive steps: pushforward priors
+(marginalisation — Mycelium's job, by message passing) and expectations under the inversions (sampling or
+conjugacy). In Lenticulum that choice is where factors and composite factors sit in the graph — a graph
+annotation, not a rewrite. AdversarialFactors and AlgebraicFactors received only an inventory. A root finder
+can return a maximum with zero residual. The distance from the minimum now scales as the cube root of the
+gradient norm. This is a useful failure case for a linear error estimate. Equality means that the Hessian
+restricted to the normal space is invertible. This restriction may have negative eigenvalues. An isolated
+nondegenerate critical point is the zero-dimensional case. The coordinates are local and need not preserve
+distances. The lemma also shows that no extra critical points occur sufficiently close to the given point. A
+global frame of the normal bundle is unnecessary. The proof there replaces the elimination by a smooth A group
+preserving both energy and readout generates invisible tangent directions. Check that they span the entire
+Hessian kernel before treating the whole minimum manifold as a single answer. A discrete symmetry can identify
+several isolated minima without producing a single tangent direction. A tiny smooth perturbation can therefore
+destroy most representatives. This covers sharing coordinates and clamping values. Requiring each member to
+have full rank would force the difference sensor to invent information about the origin. Otherwise
+translations along its kernel leave the energy unchanged, making the Lebesgue integral infinite. Use
+Householder transformations on the augmented right-hand side to obtain the residual without constructing the
+projector. A joint MAP assignment maximises the negative minimum energy. This example specifies unnormalised
+potentials. With fixed ports and clamping, one QR factorisation therefore serves all assignments of such
+members. Their right-hand sides and residual costs still differ. Use the actual normalisers before comparing
+evidence. The learned factor parameters describe a relation. A QR or Cholesky factor of the assembled system
+also depends on the query and graph version. Changing only a right-hand side preserves the factorisation.
+Appending rows permits retriangularisation of the old triangle stacked with the new rows. Indeed the old
+orthogonal transformation leaves the appended rows untouched. Retain the transformed right-hand side and
+residual norm for evidence. Refactor if a downdate cannot certify it. This includes the residual term for
+inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of
+its log normaliser. Freezing an old parameter does not detach its state contribution. Sparse original wiring
+need not imply sparse discrete interactions after elimination. A branch solve being exact does not establish
+an efficient global sampler. For nonlinear convex members Gaussian formulas cease to apply, even when the
+branch minimiser remains unique. maps for particular first-order methods. With switches that select Gaussians,
+the states between two clamps have to go before the switches between them. (Coefficients can make the table
+factorise, for example transitions that do not depend on the state.) The memory budget then decides Keep these
+substitutions in a separate experimental arm.

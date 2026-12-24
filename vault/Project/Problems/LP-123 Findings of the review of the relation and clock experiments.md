@@ -43,3 +43,8 @@
 | 33 | (F30) Largest errors on a grid are given as uniform errors, also in the count of branches | right | the text says "largest error seen"; the count uses the bound, at least 24 branches instead of 29; rechecked |
 | 34 | (F30) RQ-025 says minimum where only an infimum is guaranteed; the chord formula holds in one dimension | right | corrected, with the example $\lambda z^2/2-z^4$ |
 | 35 | (F30) Training error against fresh-point error, and "a quarter of the branches" in general | right | both on fresh points; the sizes compared are named |
+| 36 | (F31, at `58c09a701`) The column "largest table" gives $K^2$ and $K$ for the baselines, but the script enumerates $K^L$ for them too | right by the review; the small sizes are what elimination would need | open, with Lenticulum 2 |
+| 37 | (F31) "Not better at equal parameters": on the last and the first token the switching chain is ahead by 0.006 and 0.003 at $K=4$ | right as numbers; all gaps are within the spread between starts | open, with Lenticulum 2 |
+| 38 | (F31) "With the first choice most chains stayed at the unigram loss": three of six in the reviewer's rerun | not rechecked | open, with Lenticulum 2 |
+| 39 | (F31) Two calibration errors differ from a run, and the bins split ties | see the log of the orchestrator's run; the ties not rechecked | open, with Lenticulum 2 |
+| 40 | (F31) The parameter counts include offsets that cancel without a coupling, 12 of 193 | right by the review | open, with Lenticulum 2 |

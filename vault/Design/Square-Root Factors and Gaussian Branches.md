@@ -6,7 +6,7 @@
 >
 > Bibliography: [[Bibliography#^dellaert2006sam|Dellaert & Kaess 2006]]
 >
-> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `lib/LenticulumCore.jl/src/small_cholesky.jl`. `bench/adversarial/formulas.jl` checks the evidence, the adjoint and the low-rank inverse on random instances.
+> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `lib/LenticulumCore.jl/src/small_cholesky.jl`. `bench/switching_chain.jl` is the experiment of §6. `bench/adversarial/formulas.jl` checks the evidence, the adjoint and the low-rank inverse on random instances.
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
@@ -99,3 +99,57 @@ In Lean (`lean/Lenticulum/SquareRootFactors.lean`): the kernel of stacked rows (
 With $m$ independent $K$-way switches, enumeration has $K^m$ assignments. Integrating out a shared continuous state generally couples the switches through the residual projector in §2. Sparse original wiring need not imply sparse discrete interactions after elimination. A branch solve being exact does not establish an efficient global sampler. For nonlinear convex members Gaussian formulas cease to apply, even when the branch minimiser remains unique.
 
 [[RQ-026 Learning and Updating Square-Root Factors]] covers storage, training and updates. [[RQ-028 Learning Sparse Switching Graphs]] asks how to allocate branches without exhausting the inference budget. [[Universal Approximation by Switching Quadratics]] separates existence from cost.
+
+## 6. A switching chain on strings, measured (F31)
+
+`bench/switching_chain.jl` (2026-12-24). Position $t$ has a switch $k_t\in\{1,\dots,K\}$, a latent $h_t\in\mathbb R^n$ and a token drawn from row $k_t$ of a table. The energy is
+
+$$
+\sum_t u_t(k_t)+\tfrac12\sum_t\|h_t-b_t(k_t)\|^2+\tfrac12\sum_t\|R_th_{t+1}-F_th_t\|^2.
+$$
+
+With $J$ the precision of $h$ and $\beta(k)$ the stacked offsets, integrating $h$ out gives, as in §2,
+
+$$
+\log p(k)=-\sum_t\big(u_t(k_t)+\tfrac12\|b_t(k_t)\|^2\big)+\tfrac12\beta(k)^\top J^{-1}\beta(k)+\text{const}.
+$$
+
+So the switches get single and pairwise terms only, but between **all** pairs of positions. The script enumerates the $K^L$ assignments. A missing token sums out, because each emission row sums to one.
+
+**A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains the categorical one. The script checks this to $10^{-16}$.
+
+**Checks.** The marginal of the switches agrees with the integral over $h$ for every assignment, the gradient with finite differences, and every conditional with sums over whole strings.
+
+**Copy and parity,** 6 bits, fitted to the exact law, best of 6 starts. The values are the excess log loss of the whole string in nats; $\log2=0.693$ means that the rule was not found.
+
+| model | parameters | largest table | copy (last = first) | even parity |
+|---|---|---|---|---|
+| bigram | 11 | 4 | 0.693 | 0.693 |
+| no coupling, $K=4$ | 90 | 4 | 0.693 | 0.693 |
+| switching, $K=2$, $n=1$ | 40 | 64 | 0.000 | 0.693 |
+| switching, $K=4$, $n=2$ | 130 | 4096 | 0.000 | 0.693 |
+| categorical, $K=2$ | 33 | 4 | 0.693 | 0.693 |
+| categorical, $K=4$ | 117 | 16 | 0.001 | 0.693 |
+
+- **Copy is learned through the coupling.** Without it the loss stays at $\log2$. Not every start succeeds: 2 of 6 for switching with $K=2$, $n=1$, all 6 with $K=4$, $n=2$, 3 of 6 for the categorical chain with $K=4$. The categorical chain with $K=2$ can represent copy, by carrying the first bit in its switch, but no start found it.
+- **Parity is not learned by any model, although two can represent it.** With parameters set by hand the switching chain with $K=4$, $n=2$ and the categorical one with $K=4$ have an excess below $10^{-6}$. So this is a failure of training from random starts.
+
+**Characters.** Windows of 5 from 11344 characters of these notes (`bench/data/prose.txt`; 27 symbols), split in order into training, validation and test. Of 6 starts the one with the best validation loss counts. Test log loss in nats per character:
+
+| model | parameters | largest table | window | last | first | middle | calibration error |
+|---|---|---|---|---|---|---|---|
+| unigram | 26 | 27 | 2.854 | 2.854 | 2.853 | 2.854 | 0.020 |
+| bigram | 728 | 729 | 2.482 | 2.390 | 2.388 | 1.965 | 0.035 |
+| no coupling, $K=6$ | 193 | 6 | 2.853 | 2.853 | 2.851 | 2.852 | 0.020 |
+| switching, $K=4$, $n=2$ | 135 | 1024 | 2.687 | 2.641 | 2.642 | 2.428 | 0.033 |
+| categorical, $K=4$ | 134 | 16 | 2.686 | 2.647 | 2.645 | 2.420 | 0.047 |
+| switching, $K=6$, $n=1$ | 189 | 7776 | 2.774 | 2.759 | 2.757 | 2.647 | 0.031 |
+| switching, $K=6$, $n=3$ | 217 | 7776 | 2.614 | 2.550 | 2.548 | 2.228 | 0.025 |
+| categorical, $K=6$ | 216 | 36 | 2.608 | 2.535 | 2.531 | 2.210 | 0.032 |
+
+- **At equal parameters the switching chain is not better than the categorical one.** The gaps, 0.001 and 0.006, are smaller than the spread between starts (about 0.1).
+- **It costs far more.** Its table grows like $K^L$, that of the categorical chain stays at $K^2$.
+- **The coupling does the work.** Without it the loss is that of the unigram model.
+- **The bigram is best** at every query, with more than three times the parameters.
+
+**Limits.** One short text, one split, windows of 5, at most 6 switches, and 1000 training steps. The start and the step size were chosen on the validation text for $K=4$; with the first choice most switching chains stayed at the unigram loss, so all these numbers include the training. The "largest table" is that of full enumeration. An approximate elimination was not tried.
