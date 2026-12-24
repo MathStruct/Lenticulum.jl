@@ -9,13 +9,19 @@
 
 ## Next, in this order
 
-1. V50 of [[Backlog V Formal Verification]], the last row from the comparison of 2026-12-24.
+1. V53 of [[Backlog V Formal Verification]]: schedules that look at the sample.
 2. Then look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V50** (2026-12-24, branch `claude/lean-v50`, on top of `claude/lean-v51`, not reviewed): ancestral steps with an exact denoiser ([[Relation and Clock Experiments]] §6) in Lean
+  (`lean/Lenticulum/AncestralSteps.lean`): on every path of the clocks the exact mean of the end given the start, and at most the exact covariance. New on the way: Bayes' rule and composition for
+  affine Gaussian kernels with matrices, and that exact reverse steps do not see the path. For a reviewer, definitions and statements only: `affineGaussian`, `noisyLaw`, `diffuse`, `denoised`,
+  `denoiseCov`, `bridgeNoisy`, `bridgeClean`, `bridgeCov`, `stepGain`, `stepShift`, `exactCov`, `ancestralStep`, `exactStep`, `IsStep`, `ancestralChain`, `gaussian_bayes`, `affineGaussian_comp`,
+  `denoise_exact`, `bridge_exact`, `exactStep_exact`, `exactStep_comp`, `ancestral_chain`. A second comparison of the vault's statements with the table found one without a row, now V53.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V51** (2026-12-24, branch `claude/lean-v51`, on top of `claude/lean-v49`, not reviewed): the gaps between the two orders of two directional steps ([[Relation and Clock Experiments]] §7) in Lean
   (`lean/Lenticulum/StepOrder.lean`). The proof in the note had $p^2(2-p)$ where $p^3(2-p)$ is right; corrected, the proposition and its numbers were right. For a reviewer, definitions and
   statements only: `stepMatrix`, `stepCov`, `lineProj`, `stepStrength`, `mean_gap`, `cov_gap`, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines`, `tendsto_mean_gap`,
