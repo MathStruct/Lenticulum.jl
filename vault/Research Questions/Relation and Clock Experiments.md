@@ -191,8 +191,8 @@ $K=\{0\}\cup\{1/k:k\ge1\}$. In the last two $x$ plays no part and $K$ has length
 | Cantor set | $2r+\sum_n2^{n-1}\min(3^{-n},2r)$ | 0.369 | $1-\log2/\log3=0.369$ |
 
 A gap $g$ of $K$ contributes $\min(g,2r)$, which gives both sums. The expected slope is $1-D$ with $D$ the box dimension of $K$,
-by the definition of $D$ through the length of tubes. For the Cantor set, halving the tolerance removes only 23 % of the
-false answers, although every one of them is within $r$ of a true one.
+by the definition of $D$ through the length of tubes. For the Cantor set, halving a small tolerance removes only 20 to 25 % of the
+false answers, depending on where $r$ lies between two scales (the slope alone gives 23 %), although every one of them is within $r$ of a true one.
 
 ### Truncation
 
@@ -226,7 +226,7 @@ $\epsilon$ is the exact maximum up to rounding, not a sampled one.
 | Cantor | 3 | 1000 | 4.1e-4 | 6.2e-3 | 0.402 | 0.402 | 0.507 | 0 |
 | Cantor | 5 | 1000 | 5.1e-4 | 6.9e-4 | 0.208 | 0.208 | 0.274 | 0 |
 | Cantor | 9 | 100,000 | 5.1e-6 | 8.5e-6 | 0.040 | 0.040 | 0.053 | 0 |
-| sequence | 10 | 100 | 5.2e-3 | 5.0e-2 | 0.665 | 0.665 | 0.942 | 128 |
+| sequence | 10 | 100 | 5.2e-3 | 5.0e-2 | 0.665 | 0.664 | 0.942 | 128 |
 | sequence | 10 | 1000 | 5.0e-4 | 5.0e-2 | 0.636 | 0.636 | 0.904 | 1,395 |
 | sequence | 100 | 1000 | 6.4e-4 | 5.0e-3 | 0.212 | 0.213 | 0.301 | 1,112 |
 | sequence | 1000 | 100,000 | 7.6e-6 | 5.0e-4 | 0.064 | 0.064 | 0.090 | 107,429 |

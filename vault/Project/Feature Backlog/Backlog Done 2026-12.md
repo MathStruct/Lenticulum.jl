@@ -8,6 +8,14 @@
 
 ## 2026-12-24
 
+V43: Morse–Bott critical manifolds in Lean (`lean/Lenticulum/MorseBott.lean`, `MorseBottNormalForm.lean`): the Morse–Bott lemma of [[Morse-Bott Critical Manifolds]], and the bounds on the distance to the critical set by the residual, with the circle example in every dimension.
+
+V42: Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] without time features that separate a level, in Lean (`lean/Lenticulum/PolynomialRealisation.lean`): the node sum maps the polynomials of degree less than $d$ onto themselves if no $\sum_k c_k\alpha_k^j$ vanishes.
+
+V15 dropped (Daniel, 2026-12-24), not built: a sum-product program over $\mathbb Q$, proved in Lean, as a reference for Mycelium's suite. The suite already compares with enumeration, the mathematics is proved in `lean/Lenticulum/BetheTreeFixed.lean`, and the Julia code would have stayed unproved.
+
+V8: Pinkus' density theorem in Lean (`lean/Lenticulum/PinkusOneDim.lean`, `Pinkus.lean`): networks with one hidden layer and a $C^m$ activation that is not a polynomial approximate every $C^m$ function and its derivatives up to order $m$, uniformly on compact sets. So Theorem 4 of [[Universal Approximation for Implicit Diffusion Learners]] holds in Lean without a density hypothesis.
+
 V39, the rest: polynomials are dense in $C^m$ on compact sets, averaging over the group keeps the errors of all derivatives, and so the invariant polynomial of the two theorems of [[Universal Approximation Modulo Latent Symmetries]] exists, in Lean (`lean/Lenticulum/PolynomialDensity.lean`, `InvariantPolynomials.lean`).
 
 V23, the rest: hard inputs, stationary Gaussians against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). A stationary Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.
@@ -20,7 +28,7 @@ I40, I42: consensus ADMM from local MAP queries (`bench/consensus_admm.jl`) and 
 
 F22: branch weights under rare evidence (`bench/rare_evidence.jl`, standard libraries only), results in [[Relation and Clock Experiments]] §4. The conditional error is at most $\delta/\max(p(A),q(A))$, half of the bound the vault had, and swapped weights attain it. The best independent model swaps the weights of rare evidence by itself, at a joint error that vanishes with its mass. Not reviewed yet. No library code changed, so no package suite was run.
 
-F19: a figure eight, a Cantor set and a converging sequence (`bench/rough_relations.jl`, standard libraries only), results in [[Relation and Clock Experiments]] §3. The falsely accepted length of a tube falls like $r^{1-D}$ with $D$ the box dimension: slopes 0.369 (Cantor) and 0.500 (sequence). A model fitted to a truncated set needs the threshold $\epsilon+\rho$, $\rho$ the omitted scale ($3^{-n}/6$ and $1/(2n)$); with $\epsilon$ alone it refuses true branches if the truncation lies inside the set. Not reviewed yet. No library code changed, so no package suite was run.
+F19: a figure eight, a Cantor set and a converging sequence (`bench/rough_relations.jl`, standard libraries only), results in [[Relation and Clock Experiments]] §3. The falsely accepted length of a tube falls like $r^{1-D}$ with $D$ the box dimension: slopes 0.369 (Cantor) and 0.500 (sequence). For a model fitted to a truncated set the threshold $\epsilon+\rho$ always suffices, $\rho$ the omitted scale ($3^{-n}/6$ and $1/(2n)$); $\epsilon$ alone suffices if the truncation contains the set, and refused true branches in all seven fits to the sequence, which is cut from inside. Reviewed by Codex, [[LP-123 Findings of the review of the relation and clock experiments|LP-123]], rows 10–12. No library code changed, so no package suite was run.
 
 F20: one distance network asked in both directions (`bench/fibre_errors.jl`, standard libraries only), results in [[Relation and Clock Experiments]] §2. For exact tubes the bound $r+\omega(r)$ is attained; evenly spaced queries miss the extra answer as soon as $r<1/n$. Fitted networks stay within $2\epsilon+\omega(2\epsilon)$ at the queries asked. With $\epsilon$ at least the exact maximum of the network on the relation nothing is missed; at $\epsilon/2$ the best one loses a branch of the fold in 19 of 401 queries. Reviewed by Codex, [[LP-123 Findings of the review of the relation and clock experiments|LP-123]], rows 8–9. No library code changed, so no package suite was run.
 

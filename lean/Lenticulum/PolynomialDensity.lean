@@ -142,16 +142,18 @@ theorem smoothing_derivatives {g : ℕ → E → ℝ} (hg : ∀ n, Continuous (g
     rw [← norm_iteratedFDeriv_fderiv, h2]
     exact hn x hx
 
-/-- There are polynomial kernels for which smoothing converges, uniformly on `K`. -/
-theorem exists_polynomial_kernels {K S : Set E} (hK : IsCompact K) (hS : IsCompact S) : ∃ g : ℕ → E → ℝ, (∀ n, g n ∈ polyFun E) ∧
+/-- There are kernels in a class `𝒬`, uniformly dense on compact sets, for which smoothing converges, uniformly on `K`. -/
+theorem exists_kernels {𝒬 : Set (E → ℝ)} (hqc : ∀ q ∈ 𝒬, Continuous q)
+    (hd : ∀ φ : E → ℝ, Continuous φ → ∀ S : Set E, IsCompact S → ∀ ε > 0, ∃ q ∈ 𝒬, ∀ x ∈ S, |q x - φ x| ≤ ε)
+    {K S : Set E} (hK : IsCompact K) (hS : IsCompact S) : ∃ g : ℕ → E → ℝ, (∀ n, g n ∈ 𝒬) ∧
     ∀ (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] (f : E → F), Continuous f → HasCompactSupport f → tsupport f ⊆ S →
       ∀ ε > 0, ∀ᶠ n in atTop, ∀ x ∈ K, ‖smoothing μ f (g n) x - f x‖ ≤ ε := by
   have hr : ∀ n : ℕ, (0 : ℝ) < 1 / (n + 1) := fun n => Nat.one_div_pos_of_nat
   let φ : ℕ → ContDiffBump (0 : E) := fun n => ⟨1 / (n + 1) / 2, 1 / (n + 1), half_pos (hr n), half_lt_self (hr n)⟩
   have hφc : ∀ n, Continuous ((φ n).normed μ) := fun n => (φ n).continuous_normed
-  choose g hgP hg using fun n => exists_polyFun_near (hφc n) (hK.prod hS |>.image continuous_sub) (hr n)
+  choose g hgP hg using fun n => hd _ (hφc n) _ (hK.prod hS |>.image continuous_sub) _ (hr n)
   refine ⟨g, hgP, fun F _ _ _ f hf hc hfS ε hε => ?_⟩
-  have hgc : ∀ n, Continuous (g n) := fun n => (contDiff_polyFun (hgP n) (m := 0)).continuous
+  have hgc : ∀ n, Continuous (g n) := fun n => hqc _ (hgP n)
   have hint : ∀ a : E → ℝ, Continuous a → Integrable (fun y => a y • f y) μ := fun a ha =>
     (ha.smul hf).integrable_of_hasCompactSupport (hc.smul_left (f := a))
   have hI : 0 ≤ ∫ y, ‖f y‖ ∂μ := integral_nonneg fun _ => norm_nonneg _
@@ -182,21 +184,32 @@ theorem exists_polynomial_kernels {K S : Set E} (hK : IsCompact K) (hS : IsCompa
     _ ≤ ε := by linarith
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The approximation of a function with compact support. -/
-theorem exists_polyFun_close_of_hasCompactSupport {m : ℕ} {f : E → ℝ} (hf : ContDiff ℝ m f) (hc : HasCompactSupport f) {K : Set E} (hK : IsCompact K)
-    {ε : ℝ} (hε : 0 < ε) : ∃ u ∈ polyFun E, ∀ k ≤ m, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (u - f) x‖ ≤ ε := by
+/-- **From uniform density to density in `Cᵐ`.** If a class of continuous functions is uniformly dense on compact sets, and closed under smoothing a
+function of compact support with a kernel in the class, it approximates such functions with their derivatives up to order `m`. -/
+theorem exists_close_of_smoothing {𝒬 : Set (E → ℝ)} (hqc : ∀ q ∈ 𝒬, Continuous q)
+    (hd : ∀ φ : E → ℝ, Continuous φ → ∀ S : Set E, IsCompact S → ∀ ε > 0, ∃ q ∈ 𝒬, ∀ x ∈ S, |q x - φ x| ≤ ε)
+    (hs : ∀ [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure] (f : E → ℝ), Continuous f → HasCompactSupport f →
+      ∀ q ∈ 𝒬, smoothing μ f q ∈ 𝒬) {m : ℕ} {f : E → ℝ} (hf : ContDiff ℝ m f) (hc : HasCompactSupport f) {K : Set E} (hK : IsCompact K)
+    {ε : ℝ} (hε : 0 < ε) : ∃ u ∈ 𝒬, ∀ k ≤ m, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (u - f) x‖ ≤ ε := by
   letI : MeasurableSpace E := borel E
   haveI : BorelSpace E := ⟨rfl⟩
   let μ : Measure E := Measure.addHaar
-  obtain ⟨g, hgP, hg⟩ := exists_polynomial_kernels (μ := μ) hK hc
-  have hgc : ∀ n, Continuous (g n) := fun n => (contDiff_polyFun (hgP n) (m := 0)).continuous
+  obtain ⟨g, hgP, hg⟩ := exists_kernels (μ := μ) hqc hd hK hc
+  have hgc : ∀ n, Continuous (g n) := fun n => hqc _ (hgP n)
   have h1 : ∀ᶠ n in atTop, ∀ k ∈ Finset.range (m + 1), ∀ x ∈ K, ‖iteratedFDeriv ℝ k (smoothing μ f (g n) - f) x‖ ≤ ε :=
     (Finset.eventually_all _).mpr fun k hk =>
       smoothing_derivatives hgc hg k ℝ f (hf.of_le (by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))) hc subset_rfl ε hε
   obtain ⟨n, hn⟩ := h1.exists
-  refine ⟨smoothing μ f (g n), ?_, fun k hk => hn k (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))⟩
+  exact ⟨smoothing μ f (g n), hs μ f hf.continuous hc _ (hgP n), fun k hk => hn k (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))⟩
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- Polynomials approximate a function with compact support. -/
+theorem exists_polyFun_close_of_hasCompactSupport {m : ℕ} {f : E → ℝ} (hf : ContDiff ℝ m f) (hc : HasCompactSupport f) {K : Set E} (hK : IsCompact K)
+    {ε : ℝ} (hε : 0 < ε) : ∃ u ∈ polyFun E, ∀ k ≤ m, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (u - f) x‖ ≤ ε := by
+  refine exists_close_of_smoothing (fun q hq => (contDiff_polyFun hq (m := 0)).continuous) (fun φ hφ S hS ε hε => exists_polyFun_near hφ hS hε)
+    (fun μ _ f hf hc q hq => ?_) hf hc hK hε
   have h2 := integral_mem_polyFun (T := E) (ν := μ) (w := f) (M := fun _ => .id ℝ E) (v := fun y => -y)
-    (fun c hc' => (hf.continuous.mul hc').integrable_of_hasCompactSupport hc.mul_right) (fun x => continuous_const) continuous_neg (hgP n)
+    (fun c hc' => (hf.mul hc').integrable_of_hasCompactSupport hc.mul_right) (fun x => continuous_const) continuous_neg hq
   convert h2 using 2 with x
   simp [smoothing, sub_eq_add_neg, mul_comm]
 

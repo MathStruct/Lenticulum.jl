@@ -7,8 +7,8 @@ import Lenticulum.ShiftInversion
 Vault note: `Universal Approximation for Implicit Diffusion Learners`, §4, Theorem 4. Julia:
 `implicit_infer`, `field_nodes`, `implicit_energy` (`lib/VariationalDiffusion.jl/src`).
 
-The density of one-hidden-layer networks in `Cᵐ` (Pinkus 1999, Theorem 4.1) is **not proved here**: it is
-the hypothesis `PinkusDensity`, a closed statement. Everything else is.
+The density of one-hidden-layer networks in `Cᵐ` (Pinkus 1999, Theorem 4.1) is the hypothesis `PinkusDensity`
+here. It is proved in `Pinkus.lean` (`pinkusDensity`), with the theorems of this file without the hypothesis.
 
 The theorem is about expressiveness: parameters exist. It says nothing about training.
 -/
@@ -197,7 +197,9 @@ def DenseC (m : ℕ) (𝒩 : Set (E → ℝ)) : Prop :=
     ∃ N ∈ 𝒩, ContDiff ℝ m N ∧ ∀ i ≤ m, ∀ x ∈ S, ‖iteratedFDeriv ℝ i (N - f) x‖ ≤ β
 
 /-- **Pinkus 1999, Theorem 4.1, as a statement**: one hidden layer with a `Cᵐ` activation that is not a
-polynomial is dense in `Cᵐ`. It is a hypothesis of the theorems below. -/
+polynomial is dense in `Cᵐ`. It is a hypothesis of the theorems below, and a theorem for finite-dimensional `E`
+(`pinkusDensity`). Finite dimension is needed: on `ℓ²`, for `m = 2` and the compact set `{0}`, the second derivative
+of a network vanishes in some direction, and that of `‖x‖²` is `2` in every direction. -/
 def PinkusDensity (m : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Prop :=
   ∀ s : ℝ → ℝ, ContDiff ℝ m s → (¬ ∃ p : Polynomial ℝ, ∀ x, s x = p.eval x) → DenseC m (shallowNets E s)
 
@@ -323,18 +325,16 @@ variable {K : Type*} [Fintype K] {T : Type*} [NormedAddCommGroup T] [NormedSpace
   (hlevel : ∀ k, τ k = τ k₀ → α k = α k₀ ∧ σ k = σ k₀)
   {J : Type*} [Finite J] (q : J → Query V) {η : ℝ} (hη : 0 < η)
 
-include hc hα hlevel
-
-/-- **The approximation step**: on a compact set some network's node energy has its gradient within `β` of the gradient of `Ψ`, and
-so has the derivative of the gradient. -/
-theorem exists_energy_close {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ 2 Ψ) {C : Set V}
-    (hCc : IsCompact C) {β : ℝ} (hβ : 0 < β) :
+omit [HasContDiffBump T] in
+/-- **The approximation step for a target that is realised**: if the node energy of some `C²` function is `Ψ` near a compact set, that of some network has its
+gradient within `β` of the gradient of `Ψ` there, and so has the derivative of the gradient. The weights and the schedule are arbitrary. -/
+theorem exists_energy_close_of_realisation {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ 2 Ψ) {C : Set V}
+    (hCc : IsCompact C) {E : V × T → ℝ} (hE : ContDiff ℝ 2 E) (hreal : ∀ᶠ z in 𝓝ˢ C, nodeEnergy c α σ e τ l E z = Ψ z) {β : ℝ} (hβ : 0 < β) :
     ∃ N ∈ 𝒩, ContDiff ℝ 2 N ∧ ContDiff ℝ 1 (gradient (nodeEnergy c α σ e τ l N)) ∧
       ∀ z ∈ C, ‖gradient (nodeEnergy c α σ e τ l N) z - gradient Ψ z‖ ≤ β ∧
         ‖fderiv ℝ (gradient (nodeEnergy c α σ e τ l N)) z - fderiv ℝ (gradient Ψ) z‖ ≤ β := by
   have hgrad : ContDiff ℝ 1 (gradient Ψ) :=
     (InnerProductSpace.toDual ℝ V).symm.contDiff.comp (hΨ.fderiv_right (by norm_num))
-  obtain ⟨E, hE, -, hreal⟩ := exists_energy_realisation (n := 2) c α σ hc e τ k₀ hlevel hCc hα l hΨ
   set M := ∑ k, |c k * α k| * (1 + |α k|) with hM
   have hM0 : 0 ≤ M := Finset.sum_nonneg fun k _ => by positivity
   set S := ⋃ k, nodeInput α σ e τ k '' C with hS
@@ -388,6 +388,18 @@ theorem exists_energy_close {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩
       rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
     exact close_of_eventuallyEq hcd hgrad hev
       (nodeSum_small (fun k => c k * α k) α σ e τ hDc (by positivity) hb) hle
+
+include hc hα hlevel
+
+/-- **The approximation step**: on a compact set some network's node energy has its gradient within `β` of the gradient of `Ψ`, and
+so has the derivative of the gradient. -/
+theorem exists_energy_close {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ 2 Ψ) {C : Set V}
+    (hCc : IsCompact C) {β : ℝ} (hβ : 0 < β) :
+    ∃ N ∈ 𝒩, ContDiff ℝ 2 N ∧ ContDiff ℝ 1 (gradient (nodeEnergy c α σ e τ l N)) ∧
+      ∀ z ∈ C, ‖gradient (nodeEnergy c α σ e τ l N) z - gradient Ψ z‖ ≤ β ∧
+        ‖fderiv ℝ (gradient (nodeEnergy c α σ e τ l N)) z - fderiv ℝ (gradient Ψ) z‖ ≤ β := by
+  obtain ⟨E, hE, -, hreal⟩ := exists_energy_realisation (n := 2) c α σ hc e τ k₀ hlevel hCc hα l hΨ
+  exact exists_energy_close_of_realisation c α σ e τ h𝒩 l hΨ hCc hE hreal hβ
 
 include hη in
 /-- **Theorem 4 for energy networks**, for any class of networks that is dense in `C²`: some network's
@@ -462,6 +474,34 @@ theorem exists_vector_net {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     rw [← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero] at this
     simpa [ContinuousLinearMap.norm_smulRight_apply] using this
 
+omit [HasContDiffBump T] in
+/-- The approximation step for a field that is realised. The weights and the schedule are arbitrary. -/
+theorem exists_field_close_of_realisation {𝒩 : Set (EuclideanSpace ℝ ι × T → ℝ)} (h𝒩 : DenseC 1 𝒩)
+    {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (hg : ContDiff ℝ 1 g) {C : Set (EuclideanSpace ℝ ι)} (hCc : IsCompact C)
+    {E : EuclideanSpace ℝ ι × T → EuclideanSpace ℝ ι} (hE' : ContDiff ℝ 1 E)
+    (hreal : ∀ᶠ z in 𝓝ˢ C, nodeField w α σ e (fun k u => E (u, τ k)) z = g z) {β : ℝ} (hβ : 0 < β) :
+    ∃ N ∈ vectorNets 𝒩 ι, ContDiff ℝ 1 (nodeField w α σ e fun k u => N (u, τ k)) ∧
+      ∀ z ∈ C, ‖nodeField w α σ e (fun k u => N (u, τ k)) z - g z‖ ≤ β ∧
+        ‖fderiv ℝ (nodeField w α σ e fun k u => N (u, τ k)) z - fderiv ℝ g z‖ ≤ β := by
+  set M := ∑ k, |w k| * (1 + |α k|) with hM
+  have hM0 : 0 ≤ M := Finset.sum_nonneg fun k _ => by positivity
+  obtain ⟨N, hN, hNc, hNd⟩ := exists_vector_net h𝒩 hE' (S := ⋃ k, nodeInput α σ e τ k '' C)
+    (isCompact_iUnion fun k => hCc.image (contDiff_nodeInput α σ e τ k (n := 0)).continuous)
+    (β := β / (M + 1)) (by positivity)
+  have hcd : ContDiff ℝ 1 (nodeField w α σ e fun k u => N (u, τ k)) :=
+    ContDiff.sum fun k _ => ((hNc.comp (contDiff_nodeInput α σ e τ k)).sub contDiff_const).const_smul _
+  refine ⟨N, hN, hcd, fun z hz => ?_⟩
+  have hev : ∀ᶠ z' in 𝓝 z, nodeField w α σ e (fun k u => N (u, τ k)) z' - g z' =
+      ∑ k, w k • (N - E) (nodeInput α σ e τ k z') := by
+    filter_upwards [Filter.Eventually.filter_mono (nhds_le_nhdsSet hz) hreal] with z' hz'
+    rw [← hz', nodeField, nodeField, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [← smul_sub, sub_sub_sub_cancel_right]; rfl
+  have hle : β / (M + 1) * M ≤ β := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
+  exact close_of_eventuallyEq hcd hg hev (nodeSum_small w α σ e τ (hNc.sub hE') (by positivity)
+    fun k => hNd _ (mem_iUnion_of_mem k (mem_image_of_mem _ hz))) hle
+
 include hw hα hlevel hη
 
 /-- **Theorem 4 for noise predictors**: the target is any `C¹` vector field, gradient or not. -/
@@ -473,25 +513,8 @@ theorem exists_field_network {𝒩 : Set (EuclideanSpace ℝ ι × T → ℝ)} (
   set C := ⋃ j, (q j).window with hC
   have hCc : IsCompact C := isCompact_iUnion fun j => (q j).isCompact_window
   obtain ⟨E, hE, -, hreal⟩ := exists_field_realisation (n := 1) w α σ hw e τ k₀ hlevel hCc hα hg
-  have hE' : ContDiff ℝ 1 E := hE
-  set M := ∑ k, |w k| * (1 + |α k|) with hM
-  have hM0 : 0 ≤ M := Finset.sum_nonneg fun k _ => by positivity
-  obtain ⟨N, hN, hNc, hNd⟩ := exists_vector_net h𝒩 hE' (S := ⋃ k, nodeInput α σ e τ k '' C)
-    (isCompact_iUnion fun k => hCc.image (contDiff_nodeInput α σ e τ k (n := 0)).continuous)
-    (β := β / (M + 1)) (by positivity)
-  have hcd : ContDiff ℝ 1 (nodeField w α σ e fun k u => N (u, τ k)) :=
-    ContDiff.sum fun k _ => ((hNc.comp (contDiff_nodeInput α σ e τ k)).sub contDiff_const).const_smul _
-  refine ⟨N, hN, hclose _ hcd fun z hz => ?_⟩
-  have hev : ∀ᶠ z' in 𝓝 z, nodeField w α σ e (fun k u => N (u, τ k)) z' - g z' =
-      ∑ k, w k • (N - E) (nodeInput α σ e τ k z') := by
-    filter_upwards [Filter.Eventually.filter_mono (nhds_le_nhdsSet hz) hreal] with z' hz'
-    rw [← hz', nodeField, nodeField, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← smul_sub, sub_sub_sub_cancel_right]; rfl
-  have hle : β / (M + 1) * M ≤ β := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
-  exact close_of_eventuallyEq hcd hg hev (nodeSum_small w α σ e τ (hNc.sub hE') (by positivity)
-    fun k => hNd _ (mem_iUnion_of_mem k (mem_image_of_mem _ hz))) hle
+  obtain ⟨N, hN, hcd, h⟩ := exists_field_close_of_realisation w α σ e τ h𝒩 hg hCc hE hreal hβ
+  exact ⟨N, hN, hclose _ hcd h⟩
 
 omit hη in
 theorem exists_field_network_of_pinkus (hη : 0 < η) (hP : PinkusDensity 1 (EuclideanSpace ℝ ι × T))
