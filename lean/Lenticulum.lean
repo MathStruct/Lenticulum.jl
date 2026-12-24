@@ -68,6 +68,7 @@ import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
+import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol

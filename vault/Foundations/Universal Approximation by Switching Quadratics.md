@@ -97,7 +97,7 @@ Apply the theorem to a distance target as in [[Uniform Approximation of Compact 
 
 ## 6. What a shared curvature costs
 
-Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $\lambda$, and $\epsilon$ is the supremum of its error on a box $K$. A common offset is part of the $c_i$. Not in Lean, and not reviewed.
+Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $\lambda$, and $\epsilon$ is the supremum of its error on a box $K$. A common offset is part of the $c_i$.
 
 > [!theorem] offsets, curvature limit and number of branches
 > 1. **Offsets.** For given centres and $\lambda$, the offsets $c_i^\ast=\max_K\bigl(f-\frac\lambda2\|\cdot-a_i\|^2\bigr)$, shifted together by half the remaining error, give the smallest possible $\epsilon$.
@@ -107,9 +107,12 @@ Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $
 > > [!proof]
 > > 1. Let the switch $q$ with offsets $c_i$ have errors between $l$ and $u$. Then $q_i-l\ge f$ for every $i$, so $c_i-l\ge c_i^\ast$, and $f\le\min_i q_i^\ast\le q-l\le f+u-l$. The spread of the error is no larger than before.
 > > 2. The switch minus $\frac\lambda2\|\cdot\|^2$ is concave (§4). At a convex combination $z$ of points $z_j$ it is at least the combination of its values there, hence $\varphi(z)+\epsilon\ge\sum_j w_j\varphi(z_j)-\epsilon$. For the converse, $\hat\varphi$ is an infimum of affine functions, and an affine function plus $\frac\lambda2\|z\|^2$ is a branch. On a box $\hat\varphi$ is continuous, so finite minima converge uniformly by Dini's theorem. Shift by half the gap.
-> > 3. On $U$ the function $e=q_i-f$ is strongly convex with modulus $\lambda$, and $e\ge-\epsilon$ because $q_i$ is at least the switch. If the branch is the smallest one at $z$ and $w$, then $e\le\epsilon$ at both, so $-\epsilon\le e(\frac{z+w}2)\le\epsilon-\frac\lambda8\|z-w\|^2$. A set of diameter $D$ has volume at most $\omega_d(D/2)^d$. $\square$
+> > 3. On $U$ the function $e=q_i-f$ is strongly convex with modulus $\lambda$, and $e\ge-\epsilon$ because $q_i$ is at least the switch. If the branch is the smallest one at $z$, then $e(z)\le\epsilon$. So all these $z$ lie in the ball of radius $2\sqrt{\epsilon/\lambda}$ around the point where $e$ is smallest on $\bar U$, since there $e(z)\ge\min e+\frac\lambda2\|z-z^\ast\|^2$. Its volume is $\omega_d(4\epsilon/\lambda)^{d/2}$. $\square$
 
 ^thm-shared-curvature
+
+In Lean (`lean/Lenticulum/SharedCurvature.lean`): `best_offsets`; `error_limit_iff` on any compact convex set, `gap_soft`, `quartic_not_attained`; `cell_subset_ball`, `volume_le_branches`; `sphere_branches` for the bound below. There the limit reads: errors arbitrarily close to
+$\epsilon$ are possible exactly when a concave function lies between $\varphi$ and $\varphi+2\epsilon$. The smallest concave function $\hat\varphi$ is then such a function, so this is part 2.
 
 **The distance to a sphere needs $\epsilon^{-d}$ branches.** Let $f(z)=\bigl|\|z\|-1\bigr|$ on $[-\frac32,\frac32]^d$. Across the sphere $f$ has a kink of slope $\pm1$. By part 2 on a radial segment, $\epsilon\ge\frac1{4\lambda}$ for $\lambda\ge2$, and $\epsilon\ge\frac18$ below. So $\epsilon<\frac18$ forces $\lambda\ge\frac1{4\epsilon}$. Inside the ball $f$ is concave, and part 3 gives
 
