@@ -29,7 +29,6 @@ needs, and the proposed answers in [[RQ-002 Shift Deconvolution with Three or Mo
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V39 | What the session on V38 and V39 left open: averaging over the group keeps the errors of the first two derivatives, and polynomials are dense in $C^2$, which together give the invariant polynomial of the persistence theorem | proposed | — | low | [[Universal Approximation Modulo Latent Symmetries]] §2 | the persistence theorem itself is done for any close invariant energy |
 
 ## The link to the code
 

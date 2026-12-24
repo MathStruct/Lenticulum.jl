@@ -30,6 +30,7 @@ import Lenticulum.HardInputs
 import Lenticulum.HardStationary
 import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
+import Lenticulum.InvariantPolynomials
 import Lenticulum.LevelHessian
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
@@ -40,6 +41,7 @@ import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
+import Lenticulum.PolynomialDensity
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
