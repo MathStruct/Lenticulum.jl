@@ -71,9 +71,10 @@ mass kept: weights $(0.34,0.34,0.32)$, means $(-10,10,40)$, variances 1, with th
 
 ^prop-projection
 
-**Pruning** components of total weight $r$ and renormalising changes the probability of every event by at most $r$. The mean can move by any amount, because the dropped component may be far away.
+**Pruning** components of total weight $r$ and renormalising changes the probability of every event by at most $r$. The mean can move by any amount, because the dropped component may be far away:
+it moves by $r\,\lVert m_{\text{kept}}-m_{\text{dropped}}\rVert$, with the means of the two parts.
 
-All three are proved in Lean (`lean/Lenticulum/MixtureReduction.lean`: `klDiv_merge_le`, `klDiv_merge_pair_le`, `IsMerge.comp`, `klDiv_eq_add_of_hasMoments`, `abs_prune_sub_le`;
+All three are proved in Lean (`lean/Lenticulum/MixtureReduction.lean`: `klDiv_merge_le`, `klDiv_merge_pair_le`, `IsMerge.comp`, `klDiv_eq_add_of_hasMoments`, `abs_prune_sub_le`, `integral_prune_sub`, `exists_prune_mean`;
 [[Formal Verification in Lean]]).
 
 Related: [[Beliefs]], [[Belief Algebra]], [[Gaussian Belief]], [[Categorical Belief]],

@@ -13,7 +13,8 @@ import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 * Runnalls' bound for any grouping of the components (`klDiv_merge_le`), which adds up over several merges (`IsMerge.comp`), and the
   code's formula for a pair (`isMerge_pair`);
 * a merge keeps the mean and the second moments of the mixture (`integral_merge`, `integral_merge_mul`);
-* dropping components and renormalising changes no probability by more than the dropped mass (`abs_prune_sub_le`).
+* dropping components and renormalising changes no probability by more than the dropped mass (`abs_prune_sub_le`), but it can move the mean by any amount
+  (`integral_prune_sub`, `exists_prune_mean`).
 -/
 
 open MeasureTheory ProbabilityTheory InformationTheory Matrix
@@ -564,5 +565,23 @@ theorem abs_prune_sub_le {α : Type*} [MeasurableSpace α] (μ ν : Measure α) 
   rw [d4, abs_le]
   rw [d4] at b2
   constructor <;> nlinarith
+
+/-- **Pruning moves the mean** by the dropped weight times the distance between the mean of the dropped part `ν` and the mean of the kept part `μ`. -/
+theorem integral_prune_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] {μ ν : Measure E} {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1)
+    (hμ : Integrable id μ) (hν : Integrable id ν) :
+    ∫ x, x ∂μ - ∫ x, x ∂(ENNReal.ofReal (1 - r) • μ + ENNReal.ofReal r • ν) = r • (∫ x, x ∂μ - ∫ x, x ∂ν) := by
+  have a1 : Integrable (fun x : E => x) (ENNReal.ofReal (1 - r) • μ) := hμ.smul_measure ENNReal.ofReal_ne_top
+  have a2 : Integrable (fun x : E => x) (ENNReal.ofReal r • ν) := hν.smul_measure ENNReal.ofReal_ne_top
+  rw [integral_add_measure a1 a2, integral_smul_measure, integral_smul_measure, ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal h0]
+  module
+
+/-- **The mean can move by any amount,** however small the dropped weight `r`: here both components have the variance 1. -/
+theorem exists_prune_mean {r : ℝ} (h0 : 0 < r) (h1 : r ≤ 1) (m M : ℝ) :
+    ∃ m', ∫ x, x ∂gaussianReal m 1 - ∫ x, x ∂(ENNReal.ofReal (1 - r) • gaussianReal m 1 + ENNReal.ofReal r • gaussianReal m' 1) = M := by
+  refine ⟨m - M / r, ?_⟩
+  have hi : ∀ m : ℝ, Integrable id (gaussianReal m 1) := fun m => (memLp_id_gaussianReal 1).integrable le_rfl
+  rw [integral_prune_sub h0.le h1 (hi _) (hi _), integral_id_gaussianReal, integral_id_gaussianReal, smul_eq_mul]
+  field_simp
+  ring
 
 end Lenticulum
