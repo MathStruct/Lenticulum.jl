@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far two: a line that crosses a line, or touches a
-> parabola, and one distance network asked in both directions. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far three: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; and sets with infinitely many scales. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -138,34 +138,119 @@ but only if one knows where to put it.
 ### A fitted network
 
 One network per relation, with random ReLU units and output weights fitted to the distance by least squares.
-Both directions of the fold ask the same network. $\epsilon$ is the largest error over every point evaluated, so the bound is checked at those points only; the true
-maximum may be larger. 400 evenly spaced queries and a few probes (the ends, the middle, and for the extra answer
-$\pm\epsilon/4$ to $\pm2\epsilon$). Worst wrong answer at the threshold $\epsilon$:
+Both directions of the fold ask the same network. 400 evenly spaced queries and a few probes (the ends, the middle, and for the
+extra answer $\pm\epsilon/4$ to $\pm2\epsilon$). Three things are exact up to rounding, because $u$ is piecewise linear:
+
+- the largest value of $u$ on the relation (piecewise quadratic along the fold), so the threshold $\epsilon$ refuses no true answer at all;
+- the accepted set of each query, from the values of $u$ at the kinks of all units on its fibre;
+- hence the worst wrong answer and the lost branches of each query asked.
+
+The number $\epsilon$ itself is the larger of that maximum and the largest error at the points evaluated. Elsewhere in the box the error may be larger, so
+the bound is checked at the queries asked and not proved for all. Worst wrong answer at the threshold $\epsilon$:
 
 | units | $\epsilon$ (fold) | fold, ask $y$ | bound | fold, ask $x$ | bound | $\epsilon$ (extra) | extra answer | bound |
 |---|---|---|---|---|---|---|---|---|
-| 100 | 6.5e-2 | 0.370 | 0.490 | 0.283 | 0.373 | 1.1e-1 | 1.142 | 1.219 |
-| 400 | 3.5e-2 | 0.290 | 0.332 | 0.127 | 0.202 | 3.8e-2 | 1.040 | 1.075 |
-| 1600 | 2.1e-2 | 0.170 | 0.250 | 0.085 | 0.127 | 1.8e-2 | 1.020 | 1.036 |
+| 100 | 6.49e-2 | 0.372 | 0.490 | 0.285 | 0.373 | 1.10e-1 | 1.143 | 1.219 |
+| 400 | 3.46e-2 | 0.292 | 0.332 | 0.129 | 0.203 | 3.75e-2 | 1.042 | 1.075 |
+| 1600 | 2.16e-2 | 0.172 | 0.251 | 0.086 | 0.128 | 1.80e-2 | 1.020 | 1.036 |
 
 Asked for $y$, the worst query of the fold is the merger $x=0$ each time, and the evenly spaced queries alone report 0.337,
-0.257 and 0.155. The error of the extra answer stays above 1 while $\epsilon$ falls by a factor of 6.
+0.258 and 0.157. The error of the extra answer stays above 1 while $\epsilon$ falls by a factor of 6.
 
 **Missed answers.** At the threshold $\epsilon$ none is missed. A lower threshold makes the worst wrong answer smaller, and loses true ones.
-The fold with 1600 units:
+The fold with 1600 units, 401 queries for $y$ and 403 for $x$:
 
 | threshold | ask | worst wrong | true answers refused | queries with no answer | one of two branches lost |
 |---|---|---|---|---|---|
-| $\epsilon$ | $y$ | 0.170 | 0 % | 0 % | 0 % |
-| $\epsilon/2$ | $y$ | 0.068 | 15.9 % | 0 % | 6.2 % |
-| $\epsilon/4$ | $y$ | 0.037 | 84.6 % | 51.5 % | 88.7 % |
-| $\epsilon/2$ | $x$ | 0.054 | 21.3 % | 9.9 % | – |
-| $\epsilon/4$ | $x$ | 0.027 | 85.9 % | 76.4 % | – |
+| $\epsilon$ | $y$ | 0.172 | 0 % | 0 % | 0 of 401 |
+| $\epsilon/2$ | $y$ | 0.069 | 15.2 % | 0 % | 19 of 401 |
+| $\epsilon/4$ | $y$ | 0.037 | 83.9 % | 49.0 % | 177 of 205 |
+| $\epsilon/2$ | $x$ | 0.055 | 20.6 % | 9.2 % | – |
+| $\epsilon/4$ | $x$ | 0.028 | 85.4 % | 75.7 % | – |
 
-The last column counts among the queries that have an accepted answer. At $\epsilon/2$ every query gets an answer, none is further than
-0.068 from a true one, and still 6 % of the queries lose a whole branch. A score of the wrong answers alone does not show that.
+The last column counts among the queries with two true answers and an accepted one. At $\epsilon/2$ every query gets an answer, none is further than
+0.069 from a true one, and still 5 % of the queries lose a whole branch. A score of the wrong answers alone does not show that.
 
 ### Not covered
 
 Only output weights are fitted; no gradient training, one seed, two relations in the plane. Queries without any
-true answer are not asked. The largest error of the network is measured, not proved.
+true answer are not asked. The largest error of the network in the box is measured, not proved.
+
+## 3. A figure eight, a Cantor set and a converging sequence (F19)
+
+The sublevel theorem asks for no smoothness. How much does a model accept that is no answer? Three relations:
+the figure eight $(\cos t,\sin t\cos t)$, asked for $y$; and $[0,1]\times K$ asked whether $y\in K$, for $K$ the Cantor set and for
+$K=\{0\}\cup\{1/k:k\ge1\}$. In the last two $x$ plays no part and $K$ has length 0, so all accepted length is false.
+
+### Exact tubes
+
+| relation | falsely accepted length at radius $r$ | slope measured, $r=2^{-4}$ to $2^{-24}$ | expected |
+|---|---|---|---|
+| figure eight | $2r$, beyond the two ends $x=\pm1$ | – | 1 |
+| sequence $1/k$ | $2r+\sum_k\min(\tfrac1{k(k+1)},2r)$ | 0.500 | $1/2$ |
+| Cantor set | $2r+\sum_n2^{n-1}\min(3^{-n},2r)$ | 0.369 | $1-\log2/\log3=0.369$ |
+
+A gap $g$ of $K$ contributes $\min(g,2r)$, which gives both sums. The expected slope is $1-D$ with $D$ the box dimension of $K$,
+by the definition of $D$ through the length of tubes. For the Cantor set, halving the tolerance removes only 23 % of the
+false answers, although every one of them is within $r$ of a true one.
+
+### Truncation
+
+> [!proposition] a model of a truncated relation
+> Let $R,R'$ be nonempty and compact with Hausdorff distance at most $\rho$, and let $|u-d(\cdot,R')|\le\epsilon$. Then
+>
+> $$
+> R\subseteq\{u\le\epsilon+\rho\}\subseteq\{d(\cdot,R)\le2(\epsilon+\rho)\}.
+> $$
+>
+> If $R\subseteq R'$, the threshold $\epsilon$ is enough, and it accepts nothing beyond distance $2\epsilon+\rho$.
+>
+> > [!proof]
+> > The triangle inequality gives $|d(\cdot,R)-d(\cdot,R')|\le\rho$. On $R$ therefore $u\le\rho+\epsilon$, and $u\le\epsilon$ if
+> > $R\subseteq R'$. Where $u\le\tau$, $d(\cdot,R)\le\tau+\epsilon+\rho$. $\square$
+
+^prop-truncation
+
+The $n$-th step of the Cantor set contains it, and $\rho=3^{-n}/6$, half of the largest gap left out. The first $n$ branches of
+the sequence with 0 lie inside it, and $\rho=1/(2n)$, reached at $1/(2n)$ between 0 and $1/n$. Both agree with the largest difference of the two distance
+functions over the kinks of a much finer set, to a relative $10^{-6}$ ($n$ up to 10 and up to 1000).
+
+### Fitted models on the line
+
+A ReLU network with evenly spaced kinks, fitted by least squares to the distance to $K_n$. Its error is piecewise linear, so
+$\epsilon$ is the exact maximum up to rounding, not a sampled one.
+
+| set | $n$ | cells | $\epsilon$ | $\rho$ | accepted at $\epsilon+\rho$ | exact tube at $\epsilon+\rho$ | at $2(\epsilon+\rho)$ | answers refused at $\epsilon$ |
+|---|---|---|---|---|---|---|---|---|
+| Cantor | 3 | 100 | 5.0e-3 | 6.2e-3 | 0.478 | 0.476 | 0.624 | 0 |
+| Cantor | 3 | 1000 | 4.1e-4 | 6.2e-3 | 0.402 | 0.402 | 0.507 | 0 |
+| Cantor | 5 | 1000 | 5.1e-4 | 6.9e-4 | 0.208 | 0.208 | 0.274 | 0 |
+| Cantor | 9 | 100,000 | 5.1e-6 | 8.5e-6 | 0.040 | 0.040 | 0.053 | 0 |
+| sequence | 10 | 100 | 5.2e-3 | 5.0e-2 | 0.665 | 0.665 | 0.942 | 128 |
+| sequence | 10 | 1000 | 5.0e-4 | 5.0e-2 | 0.636 | 0.636 | 0.904 | 1,395 |
+| sequence | 100 | 1000 | 6.4e-4 | 5.0e-3 | 0.212 | 0.213 | 0.301 | 1,112 |
+| sequence | 1000 | 100,000 | 7.6e-6 | 5.0e-4 | 0.064 | 0.064 | 0.090 | 107,429 |
+
+- **The bounds hold** in all 14 fits: no answer is refused at $\epsilon+\rho$, and none is accepted beyond $2(\epsilon+\rho)$ (the
+  farthest is at $1.14(\epsilon+\rho)$). The accepted length is close to that of the exact tube of radius $\epsilon+\rho$, and falls with the slopes 0.372 and 0.501.
+- **Both errors have to fall.** Ten times more cells at the same $n$ make $\epsilon$ smaller by 10 and the accepted length by 4 % (sequence, $n=10$) to 16 % (Cantor, $n=3$).
+- **The side of the truncation matters.** The Cantor steps lie outside the set, and the threshold $\epsilon$ alone loses nothing. The sequence is cut from inside. There
+  $\epsilon$ alone refuses true branches, and the better the fit to the truncated target, the more: 128 become 1,395.
+
+### The figure eight
+
+Random ReLU units in the plane, as in §2; $\epsilon$ is the largest error over 160,801 grid points and 20,001 on the curve, so it is measured, not proved.
+At 200,000 other points of the curve at most 0.004 % are refused at this $\epsilon$: between the points the error is a little larger.
+
+| units | $\epsilon$ | farthest accepted over $\epsilon$ | accepted beyond $\lvert x\rvert=1$ by | curve refused at $\epsilon/2$ |
+|---|---|---|---|---|
+| 100 | 9.4e-2 | 1.74 | 0.125 | 26.5 % |
+| 400 | 4.1e-2 | 1.61 | 0.047 | 53.6 % |
+| 1600 | 2.0e-2 | 1.81 | 0.027 | 50.5 % |
+
+At the points evaluated the third column is at most 2 and the fourth at most $2\epsilon$, by the choice of $\epsilon$. The crossing needs no special treatment.
+
+### Not covered
+
+The models on the line know the truncated set and have a kink in every cell; nothing was learned from samples of the relation. One seed for the figure eight.
+Dimensions are compared for these sets only.

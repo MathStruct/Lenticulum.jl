@@ -9,11 +9,12 @@
 # 1. Exact tubes {d <= r}: worst error over all queries, both directions, against the bound; what grids
 #    of queries report, and the query r/2 for the extra answer.
 # 2. A network with random ReLU features and fitted output weights, one per relation. ε is the largest
-#    error over every point evaluated here. Wrong answers and missed answers are reported separately,
+#    error over every point evaluated here, and at least the exact maximum of u on the relation, so that
+#    no true answer at all is refused at ε. A query is decided on its whole fibre, not on a grid. Wrong answers and missed answers are reported separately,
 #    also for thresholds below ε.
 #   julia -t auto bench/fibre_errors.jl     (standard library only; LENTICULUM_SMOKE=true: smaller)
 using LinearAlgebra: I, Symmetric, cholesky
-using Printf: @printf
+using Printf: @printf, @sprintf
 using Random: Xoshiro
 using Statistics: mean
 
@@ -125,74 +126,138 @@ function fit(rng, distance, xs, ys, width; n = SMOKE ? 40 : 160)
     return Network(W, c)
 end
 
-"For each query: the answers looked at (a grid and the true ones), the model's values, the truth."
-function scan(u, distance, d, queries, m)
-    err = 0.0
-    rows = map(queries) do q
-        truth = d.truth(q)
-        answers = vcat(collect(range(d.a..., m)), truth)
-        points = [d.point(q, a) for a in answers]
-        v = u(columns(points))
-        err = max(err, maximum(abs(v[i] - distance(points[i]...)) for i in eachindex(v)))
-        (; q, truth, answers, v)
+"""
+Largest u on the relation, exact up to rounding. `curves` gives the relation as pieces (x(t), y(t)) for t in
+[-1, 1], each coordinate p t² + q t + r. A unit is a quadratic in t there, so u is one between the sign
+changes of the units, and its maximum lies at such a point or at a vertex between two of them.
+"""
+function largest_on(u, curves)
+    best = -Inf
+    for ((p1, q1, r1), (p2, q2, r2)) in curves
+        at(t) = (p1 * t^2 + q1 * t + r1, p2 * t^2 + q2 * t + r2)
+        breaks = [-1.0, 1.0]
+        for (a, b, c) in eachrow(u.W)
+            A, B, C = a * p1 + b * p2, a * q1 + b * q2, a * r1 + b * r2 + c
+            Δ = B^2 - 4A * C
+            Δ < 0 && continue
+            s = -(B + copysign(sqrt(Δ), B)) / 2                 # stable for small A
+            for t in (s / A, C / s)
+                -1 < t < 1 && push!(breaks, t)
+            end
+        end
+        sort!(breaks)
+        mids = [(breaks[i] + breaks[i + 1]) / 2 for i in 1:length(breaks)-1]
+        v, m = u(columns(at.(breaks))), u(columns(at.(mids)))
+        vertices = Float64[]
+        for i in eachindex(mids)
+            α, β = v[i] + v[i + 1] - 2m[i], v[i + 1] - v[i]      # u = m + β s / 2 + α s² / 2 for s in [-1, 1]
+            α < 0 && abs(β) < -2α && push!(vertices, mids[i] - β / 2α * (breaks[i + 1] - breaks[i]) / 2)
+        end
+        best = max(best, maximum(v), maximum(m))
+        isempty(vertices) || (best = max(best, maximum(u(columns(at.(vertices))))))
     end
-    return rows, err
+    return best
 end
 
 """
-Accept u <= τ. `wrong`: the farthest accepted answer from the truth, and its query. `refused`: share of
-true answers that are refused; `missed`: the farthest true answer from the accepted ones, over the
-queries with an accepted answer; `empty`: share of queries without one. `lost`: among the queries with
-two true answers and an accepted one, the share in which every accepted answer is nearer to the same true one.
+For each query q: u on the whole fibre. It is linear between the kinks of the units, so its values at the
+kinks, the ends, the true answers and their middle decide everything below. The second value is the
+largest error at those points.
+"""
+function scan(u, distance, d, queries)
+    err = zeros(length(queries))
+    rows = map(enumerate(queries)) do (k, q)
+        truth = unique(d.truth(q) .+ 0.0)
+        z0, z1 = d.point(q, 0.0), d.point(q, 1.0)
+        kinks = map(eachrow(u.W)) do (a, b, c)
+            f0, f1 = a * z0[1] + b * z0[2] + c, a * z1[1] + b * z1[2] + c
+            f0 / (f0 - f1)
+        end
+        answers = sort!([filter(a -> d.a[1] < a < d.a[2], kinks); d.a...; truth; mean(truth)])
+        points = [d.point(q, a) for a in answers]
+        v = u(columns(points))
+        err[k] = maximum(abs(v[i] - distance(points[i]...)) for i in eachindex(v))
+        (; q, truth, answers, v)
+    end
+    return rows, maximum(err)
+end
+
+"The accepted points that matter: accepted entries of `answers`, and where u crosses τ between two entries."
+function accepted(answers, v, τ)
+    S = answers[v .<= τ]
+    for i in 1:length(v)-1
+        (v[i] <= τ) != (v[i + 1] <= τ) && push!(S, answers[i] + (answers[i + 1] - answers[i]) * (τ - v[i]) / (v[i + 1] - v[i]))
+    end
+    return S
+end
+
+"""
+Accept u <= τ, on whole fibres. `wrong`: the farthest accepted answer from the truth, and its query. `refused`:
+share of true answers that are refused; `missed`: the farthest true answer from the accepted ones, over the
+queries with an accepted answer; `empty`: share of queries without one. `lost`: among the `double` queries with
+two true answers and an accepted one, those where every accepted answer is nearer to the same true one.
 """
 function score(rows, τ)
     wrong, at, missed = 0.0, NaN, 0.0
     refused = total = empty = double = lost = 0
     for (; q, truth, answers, v) in rows
-        S = answers[v .<= τ]
-        nt = length(truth)
-        total += nt
-        refused += count(>(τ), @view v[end-nt+1:end])
+        S = accepted(answers, v, τ)
+        total += length(truth)
+        refused += count(b -> v[searchsortedfirst(answers, b)] > τ, truth)
         isempty(S) && (empty += 1; continue)
-        if nt == 2 && truth[1] != truth[2]
+        if length(truth) == 2
             double += 1
-            lost += !(any(a -> abs(a - truth[1]) <= abs(a - truth[2]), S) && any(a -> abs(a - truth[2]) <= abs(a - truth[1]), S))
+            middle = mean(truth)
+            lost += !(any(<=(middle), S) && any(>=(middle), S))
         end
         e = maximum(minimum(abs(a - b) for b in truth) for a in S)
         e > wrong && ((wrong, at) = (e, q))
         missed = max(missed, maximum(minimum(abs(a - b) for a in S) for b in truth))
     end
-    return (; wrong, at, refused = refused / total, missed, empty = empty / length(rows), lost = double < 10 ? NaN : lost / double)
+    return (; wrong, at, refused = refused / total, missed, empty = empty / length(rows), double, lost)
 end
 
+const LINE_AND_POINT = (((0.0, 1.0, 0.0), (0.0, 0.0, 0.0)), ((0.0, 0.0, 0.0), (0.0, 0.0, 1.0)))
+const PARABOLA = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),)
+
 function networks(rng)
-    nq, m = SMOKE ? (20, 101) : (400, 1001)
-    println("2. fitted networks, ", nq, " queries at midpoints and the probes, answers on a grid of ", m)
-    println("   direction     units  ε         threshold  worst wrong  bound     at query   grid only   refused  missed    empty   branch lost")
-    for (distance, xs, ys, ds) in ((fold_distance, (-0.25, 1.25), (-1.25, 1.25), (FOLD_Y, FOLD_X)),
-                                   (extra_distance, (-1.0, 1.0), (-0.5, 1.5), (EXTRA_Y,)))
+    nq = SMOKE ? 20 : 400
+    println("2. fitted networks, ", nq, " queries at midpoints and the probes, whole fibres")
+    println("   direction     units  threshold  worst wrong  bound   at query   midpoints   refused  missed  empty   branch lost")
+    for (distance, xs, ys, ds, curves) in ((fold_distance, (-0.25, 1.25), (-1.25, 1.25), (FOLD_Y, FOLD_X), PARABOLA),
+                                           (extra_distance, (-1.0, 1.0), (-0.5, 1.5), (EXTRA_Y,), LINE_AND_POINT))
         for width in (SMOKE ? (50,) : (100, 400, 1600))
             u = fit(rng, distance, xs, ys, width)
-            box = vec([(x, y) for x in range(xs..., SMOKE ? 101 : 601), y in range(ys..., SMOKE ? 101 : 601)])
+            n = SMOKE ? 101 : 601
+            box = vec([(x, y) for x in range(xs..., n), y in range(ys..., n)])
             ε0 = maximum(abs.(u(columns(box)) .- [distance(p...) for p in box]))
-            ε = ε0
+            onR = largest_on(u, curves)
+            # against evenly spaced points of the relation that are used nowhere else
+            ts = range(-1, 1, SMOKE ? 1001 : 200_001)
+            R = distance === fold_distance ? [(t^2, t) for t in ts] : [(t, 0.0) for t in ts]
+            sampled = maximum(u(columns(R)))
+            @assert sampled <= onR + 1e-10
+            ε = max(ε0, onR)
             scans = map(ds) do d
                 # probes: the ends and the middle, and for the extra answer radii down from 2ε
                 probes = d === EXTRA_Y ? [0.0; [s * f * ε0 for s in (-1, 1) for f in (0.25, 0.5, 1.0, 2.0)]] : [d.q..., 0.0]
-                grid, e1 = scan(u, distance, d, midpoints(d.q..., nq), m)
-                extra, e2 = scan(u, distance, d, unique(probes), m)
-                ε = max(ε, (1 + 1e-9) * e1, (1 + 1e-9) * e2)      # above rounding
+                grid, e1 = scan(u, distance, d, midpoints(d.q..., nq))
+                extra, e2 = scan(u, distance, d, unique(probes))
+                ε = max(ε, e1, e2)
                 (d, grid, extra)
             end
+            ε *= 1 + 1e-9                                      # above rounding
+            @printf("   ε = %.6f; largest u on the relation: %.6f, on %d points of it: %.6f\n", ε, onR, length(ts), sampled)
             for (d, grid, extra) in scans, f in (1.0, 0.5, 0.25)
                 all = score([grid; extra], f * ε)
                 bound = 2ε + d.ω(2ε)
-                if f == 1.0      # the theorem, at the points looked at
-                    d === EXTRA_Y && @assert all.wrong >= 1        # a query beside x = 0 gets the extra answer
+                if f == 1.0
+                    d === EXTRA_Y && @assert all.wrong >= 1    # a query beside x = 0 gets the extra answer
                     @assert all.refused == 0 && all.empty == 0 && all.wrong <= bound * (1 + 1e-9)
                 end
-                @printf("   %-13s %-6d %.2e  %.2f ε     %.3f        %.3f     %+.4f    %.3f       %4.1f%%    %.3f     %4.1f%%   %s\n", d.name, width, ε, f,
-                    all.wrong, bound, all.at, score(grid, f * ε).wrong, 100 * all.refused, all.missed, 100 * all.empty, isnan(all.lost) ? "-" : string(round(100 * all.lost; digits = 1), "%"))
+                branch = all.double < 10 ? "-" : @sprintf("%d of %d", all.lost, all.double)
+                @printf("   %-13s %-6d %.2f ε     %.4f       %.3f   %+.4f    %.4f      %4.1f%%    %.3f   %4.1f%%   %s\n", d.name, width, f,
+                    all.wrong, bound, all.at, score(grid, f * ε).wrong, 100 * all.refused, all.missed, 100 * all.empty, branch)
             end
         end
     end
