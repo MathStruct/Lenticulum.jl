@@ -500,9 +500,12 @@ The mean gap is the formula of [[Local Clocks for Diffusion Factors]] §4; the c
 >
 > > [!proof]
 > > The means are products of $I-pA$ and $I-qB$. The covariance of "$a$, then $b$" is $M_B(I-M_A^2)M_B+I-M_B^2=I-M_BM_A^2M_B$, so the gap is $M_AM_B^2M_A-M_BM_A^2M_B$. Insert $M_A^2=I-p(2-p)A$ and $M_B^2=I-q(2-q)B$ and
-> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^2(2-p)(BAB-ABA)=p^2(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
+> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^3(2-p)(BAB-ABA)=p^3(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
 
 ^prop-order-gap
+
+Proved in Lean (`lean/Lenticulum/StepOrder.lean`: `mean_gap`, `cov_gap` for any two orthogonal projections, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines` for lines, `tendsto_mean_gap`,
+`tendsto_cov_gap` for small times). The proof above had $p^2(2-p)$ for the factor at $u=v$; it is $p^3(2-p)$, as in the proposition.
 
 Both gaps agree with these formulas to 1.3e-15 for 5000 random pairs in dimension 2 to 6, half of them projectors onto random subspaces instead of lines. For subspaces $\|BA-AB\|$ is the largest $\tfrac12|\sin2\theta_i|$ over the principal angles (to 2e-13).
 
