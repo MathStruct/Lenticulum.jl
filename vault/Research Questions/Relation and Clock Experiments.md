@@ -39,6 +39,9 @@ $g=1-\max(x,0)$ meet in $(0,1)$. With $0.1$ added to both they meet only in $(0,
 
 ^prop-contact
 
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`), for any real order $k>0$; the remark on the box in $y$ is not part of it. For the existence only
+$\tilde f$ and $\tilde g$ have to be continuous.
+
 The numbers $m$ and $k$ belong to the pair. Neither factor shows them alone: $y=x$ and $y=x^2$ both have one
 regular answer $y$ for every $x$.
 
@@ -210,6 +213,8 @@ false answers, depending on where $r$ lies between two scales (the slope alone g
 > > $R\subseteq R'$. Where $u\le\tau$, $d(\cdot,R)\le\tau+\epsilon+\rho$. $\square$
 
 ^prop-truncation
+
+Proved in Lean (`lean/Lenticulum/ApproximateContact.lean`: `accepted_truncated`, `accepted_of_subset`), for any two sets with a finite Hausdorff distance; $u$ has to be within $\epsilon$ everywhere.
 
 The $n$-th step of the Cantor set contains it, and $\rho=3^{-n}/6$, half of the largest gap left out. The first $n$ branches of
 the sequence with 0 lie inside it, and $\rho=1/(2n)$, reached at $1/(2n)$ between 0 and $1/n$. Both agree with the largest difference of the two distance
@@ -428,6 +433,10 @@ DDPM's ancestral step inserts the denoised state $\hat x_0=\mathbb E[x_0\mid x_u
 
 ^prop-ancestral
 
+Proved in Lean (`lean/Lenticulum/AncestralSteps.lean`: `ancestral_chain`), with a clock for every coordinate and any number of steps, as long as every clock still has noise before each step; the last
+step may end at the clean state. `denoise_exact`, `bridge_exact` and `exactStep_exact` say that the denoiser, the Gaussian $q(x_w\mid x_u,x_0)$ and the reverse kernel are the exact ones, and `exactStep_comp`
+that exact steps do not see the path.
+
 So with an exact denoiser the path changes only how much too narrow the answers are. Relative covariance error $\|V-V^*\|/\|V^*\|$ for $\rho=0.9$, computed exactly:
 
 | start | path | $n=8$ | $n=32$ | $n=128$ | $n=256$ |
@@ -495,9 +504,12 @@ The mean gap is the formula of [[Local Clocks for Diffusion Factors]] §4; the c
 >
 > > [!proof]
 > > The means are products of $I-pA$ and $I-qB$. The covariance of "$a$, then $b$" is $M_B(I-M_A^2)M_B+I-M_B^2=I-M_BM_A^2M_B$, so the gap is $M_AM_B^2M_A-M_BM_A^2M_B$. Insert $M_A^2=I-p(2-p)A$ and $M_B^2=I-q(2-q)B$ and
-> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^2(2-p)(BAB-ABA)=p^2(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
+> > expand. For lines $BA-AB=\cos\theta\,(ba^\top-ab^\top)$ is $\cos\theta\sin\theta$ times a rotation by a right angle in the plane. With $u=v$ the covariance gap is $p^3(2-p)(BAB-ABA)=p^3(2-p)\cos^2\theta\,(B-A)$, and $\|B-A\|_F=\sqrt2|\sin\theta|$. Now $p\approx u/2$. $\square$
 
 ^prop-order-gap
+
+Proved in Lean (`lean/Lenticulum/StepOrder.lean`: `mean_gap`, `cov_gap` for any two orthogonal projections, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines` for lines, `tendsto_mean_gap`,
+`tendsto_cov_gap` for small times). The proof above had $p^2(2-p)$ for the factor at $u=v$; it is $p^3(2-p)$, as in the proposition.
 
 Both gaps agree with these formulas to 1.3e-15 for 5000 random pairs in dimension 2 to 6, half of them projectors onto random subspaces instead of lines. For subspaces $\|BA-AB\|$ is the largest $\tfrac12|\sin2\theta_i|$ over the principal angles (to 2e-13).
 
@@ -553,7 +565,7 @@ A scheduler picks the block to update next from the current sample. Whether that
 > [!proposition] feedback with invariant kernels and with reverse kernels
 > 1. **Invariant kernels.** Let $K_i$ change only block $i$ and preserve $\pi$. Update block $i$ with a probability $w_i(x_{-i})$ that does not depend on the block's own value, $\sum_iw_i\le1$, and else do nothing. Then $\pi$ is preserved. If only the updates are
 >    counted, and $\sum_iw_i>0$ holds $\pi$-almost everywhere, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
-> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step. The choice of the next step may depend on the current sample, the past and independent
+> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step: draw the clean state from its posterior, then the new state given both. The choice of the next step may depend on the current sample, the past and independent
 >    randomness. The law of the end given the start is the exact one.
 > 3. **Ancestral steps.** For a Gaussian law and the exact denoiser the ancestral steps of §6 keep the exact conditional mean of the end given the start under every choice as in 2.
 >
@@ -564,6 +576,12 @@ A scheduler picks the block to update next from the current sample. Whether that
 > > 3. The same with $f(x)=x$. Then $h$ is affine in $x$, and an ancestral step has the exact conditional mean. $\square$
 
 ^prop-feedback
+
+Proved in Lean: 1 for any spaces (`lean/Lenticulum/FeedbackSchedules.lean`: `invariant_feedbackKernel`, `invariant_updateKernel`); 2 for any exact steps that compose, so that all paths agree (`IsRun.law_end`),
+and for independent block noise and every law of the data without that assumption (`lean/Lenticulum/BlockReverse.lean`: `reverse_exact`, `reverse_comp_apply`, `block_feedback`); 3 if the means along the run exist
+(`lean/Lenticulum/GaussianFeedback.lean`: `ancestral_feedback`). In 2 every coordinate is still noisy before each step; the last step may end at the clean state. The reverse kernel draws the clean state from its posterior and then
+the new state given both, so that exact steps compose at every state, not only at almost every one. This matters: a kernel changed on a null set of each fixed step is still a Bayesian inverse, but a choice that looks at the sample can
+always hit that set. The Lean statements have a fixed number of steps.
 
 The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
 

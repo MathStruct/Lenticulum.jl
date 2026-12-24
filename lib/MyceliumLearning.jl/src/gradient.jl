@@ -73,7 +73,7 @@ A factor without `factor_belief` is differentiated at fixed incoming messages in
 agrees when those messages are points; otherwise that is not the free-energy
 gradient, and a warning says so. A [`MeanField`](@ref) node's term is differentiated at the fixed
 marginals of its variables, which is the envelope gradient of the merged free energy at a fixed
-point of the hybrid message passing; non-diagonal couplings, `adjoint = :implicit` and
+point of the hybrid message passing, where the converged beliefs vary smoothly with the parameters; non-diagonal couplings, `adjoint = :implicit` and
 sampling refuse such nodes. Bethe variable corrections are
 constant with respect to parameters at fixed beliefs. Exact for the default linear
 scalarisations, as the envelope argument is about the summed free energy. Nonlearnable subtrees receive

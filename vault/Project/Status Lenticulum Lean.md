@@ -9,12 +9,57 @@
 
 ## Next, in this order
 
-1. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
+1. No row of [[Backlog V Formal Verification]] is open, and every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
+2. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V55** (2026-12-24, branch `claude/lean-v55`, on top of `claude/lean-v54`, not reviewed): appended factors and linear readouts ([[RQ-021 Observable Stability with Latent Variables]]) in Lean
+  (`lean/Lenticulum/LinearReadout.lean`). For a reviewer, definitions and statements only: `IsReadoutMap`, `appendRows`, `exists_isReadoutMap_iff`, `IsReadoutMap.unique`, `IsReadoutMap.norm_le`,
+  `IsReadoutMap.eq_of_isMin`, `append_determined`, `append_gain_le`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs
+  were not built.
+- **V54** (2026-12-24, branch `claude/lean-v54`, on top of `claude/lean-v53`, not reviewed): the reverse kernels of independent block noise for any law of the data, in Lean
+  (`lean/Lenticulum/BlockReverse.lean`): they invert the diffusion, compose at every state, and may be chosen with feedback ([[Relation and Clock Experiments]] §8, part 2). For a reviewer,
+  definitions and statements only: `Step`, `noiseVar`, `noisyWeight`, `cleanWeight`, `bridgeVar`, `likelihood`, `evidence`, `posterior`, `bridge`, `reverse`, `diffusion`, `reverse_exact`,
+  `reverse_comp_apply`, `block_feedback`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V53** (2026-12-24, branch `claude/lean-v53`, on top of `claude/lean-v50`, not reviewed): schedules that look at the sample ([[Relation and Clock Experiments]] §8) in Lean
+  (`lean/Lenticulum/FeedbackSchedules.lean`, `GaussianFeedback.lean`): invariant kernels chosen by weights that do not see their own block, the law when only updates are counted, exact reverse steps
+  and ancestral steps with clocks chosen from the past. Exact steps for a law that is not Gaussian are V54. For a reviewer, definitions and statements only: `feedbackKernel`, `updateKernel`, `IsRun`,
+  `exactKernel`, `ancestralKernel`, `invariant_feedbackKernel`, `invariant_updateKernel`, `IsRun.integral_eq`, `IsRun.condExp_eq`, `IsRun.law_end`, `exact_feedback`, `ancestral_feedback`.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V50** (2026-12-24, branch `claude/lean-v50`, on top of `claude/lean-v51`, not reviewed): ancestral steps with an exact denoiser ([[Relation and Clock Experiments]] §6) in Lean
+  (`lean/Lenticulum/AncestralSteps.lean`): on every path of the clocks the exact mean of the end given the start, and at most the exact covariance. New on the way: Bayes' rule and composition for
+  affine Gaussian kernels with matrices, and that exact reverse steps do not see the path. For a reviewer, definitions and statements only: `affineGaussian`, `noisyLaw`, `diffuse`, `denoised`,
+  `denoiseCov`, `bridgeNoisy`, `bridgeClean`, `bridgeCov`, `stepGain`, `stepShift`, `exactCov`, `ancestralStep`, `exactStep`, `IsStep`, `ancestralChain`, `gaussian_bayes`, `affineGaussian_comp`,
+  `denoise_exact`, `bridge_exact`, `exactStep_exact`, `exactStep_comp`, `ancestral_chain`. A second comparison of the vault's statements with the table found one without a row, now V53.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V51** (2026-12-24, branch `claude/lean-v51`, on top of `claude/lean-v49`, not reviewed): the gaps between the two orders of two directional steps ([[Relation and Clock Experiments]] §7) in Lean
+  (`lean/Lenticulum/StepOrder.lean`). The proof in the note had $p^2(2-p)$ where $p^3(2-p)$ is right; corrected, the proposition and its numbers were right. For a reviewer, definitions and
+  statements only: `stepMatrix`, `stepCov`, `lineProj`, `stepStrength`, `mean_gap`, `cov_gap`, `norm_commutator_apply`, `cov_gap_lines`, `frobenius_lines`, `tendsto_mean_gap`,
+  `tendsto_cov_gap`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V49** (2026-12-24, branch `claude/lean-v49`, on top of `claude/lean-v52`, not reviewed): two propositions of [[Relation and Clock Experiments]] in Lean
+  (`lean/Lenticulum/ApproximateContact.lean`): what two approximate relations accept near a point of contact, and the thresholds for a model of a truncated relation. For a reviewer, statements only:
+  `abs_sub_le_of_contact`, `abs_sub_le_of_common`, `exists_common_point`, `no_common_point`, `accepted_truncated`, `accepted_of_subset`. Checks: `lake build`, the axiom check, `check_notes.py`,
+  the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V52** (2026-12-24, branch `claude/lean-v52`, on top of `claude/lean-v48`, not reviewed): the free energy of a graph with mean-field nodes as the code computes it, eq. (17) of Riegler et al.
+  (2013), for finite discrete variables, in Lean (`lean/Lenticulum/HybridFreeEnergy.lean`, `HybridStationary.lean`): on a forest it is a divergence minus $\log Z$ if no mean-field node has two
+  variables in the same tree, and on any graph its positive stationary points are the fixed points of the hybrid message passing (their Theorem 2). For a reviewer, definitions and statements
+  only: `withUnary`, `unaryTables`, `withNode`, `junctionLaw`, `productBelief`, `hybridFreeEnergy`, `hybridWeight`, `marginals_junctionLaw`, `hybridFreeEnergy_eq`, `neg_log_le_hybridFreeEnergy`,
+  `scopeField`, `nodeMessage`, `IsHybridStationary`, `isHybridStationary_iff_exists_isFixedPoint`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no
+  Julia code changed); the API docs were not built.
+- **V48** (2026-12-24, branch `claude/lean-v48`, on top of `claude/lean-v47`, not reviewed): mean-field nodes in Lean (`lean/Lenticulum/MeanFieldNodes.lean`): the free energy of a product
+  belief is a divergence minus $\log Z$, the update of one block is the best one with the others fixed, and the message of a linear-Gaussian factor needs only means.
+  [[L-SPEC-005 The Hybrid Free Energy]] has a new section "What is proved". The step from the marginals of a cluster to its joint law, and Theorem 2 of Riegler et al., are V52. For a
+  reviewer, definitions and statements only: `meanFieldEnergy`, `coordField`, `bestBlock`, `meanFieldEnergy_eq`, `meanFieldEnergy_eq_neg_log_iff`, `meanFieldEnergy_update_le`, `coordField_sum`,
+  `coordField_const`, `coordField_linear`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V47** (2026-12-24, branch `claude/lean-v47`, on top of `claude/integrate-v46`, not reviewed): what `reduce_mixture` and `moment_match` promise, in Lean
+  (`lean/Lenticulum/MixtureReduction.lean`): Runnalls' bound for any groups of components, it adds up over successive merges, the moments stay, the projection onto Gaussians is the closest one, and
+  pruning changes no probability by more than the dropped mass. [[Mixture Belief]] has a new section with the propositions; that the costs add up is new there, please check the wording. The
+  rows V48 to V51 were new. For a reviewer, definitions and statements only: `HasMoments`, `gaussianMix`, `IsMerge`, `mergeCost`, `pairMean`, `pairCov`, `mergeInto`, `klDiv_add_le`,
+  `toReal_klDiv_gaussian`, `klDiv_eq_add_of_hasMoments`, `klDiv_merge_le`, `klDiv_merge_pair_le`, `IsMerge.comp`, `abs_prune_sub_le`. Checks: `lake build`, the axiom check, `check_notes.py`,
+  the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V46** (2026-12-24, branch `claude/lean-v46`, on top of `claude/lean-v45`, not reviewed): the proposed answer to
   [[RQ-002 Shift Deconvolution with Three or More Noise Draws]] has no gap and is proved in Lean (`lean/Lenticulum/ShiftSymbol.lean`, `ExponentialIntegral.lean`,
   `ShiftDeconvolution.lean`): for a fixed smooth target the equation has solutions whose derivatives stay bounded as the shifts shrink. The note's status changed from open to answered for that

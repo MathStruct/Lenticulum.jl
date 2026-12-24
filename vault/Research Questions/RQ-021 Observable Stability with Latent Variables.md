@@ -25,6 +25,9 @@ In linear least squares the readout must kill the null space. A compatible impli
 
 ^prop-append
 
+Proved in Lean (`lean/Lenticulum/LinearReadout.lean`: `append_determined`, `append_gain_le`), for readouts with any number of rows and the operator norm. There $CA^+$ is the one map $W$ with $WA=C$ that ignores data orthogonal to the
+range of $A$ (`exists_isReadoutMap_iff`, `IsReadoutMap.unique`); every least-squares state has the readout $Wb$ (`IsReadoutMap.eq_of_isMin`).
+
 So the certificate needs the old rows only and composes over any number of appended factors. It fails, and has to be renewed, when a row is removed or changed. It says nothing about the value, which new data may move,
 nor about gradients in the entries of $A$: these contain $h$ itself and can grow without bound at gain 1. Rounding also sees the size of $h$. [[Composition Experiments]] §13 has an example of each. The rows are
 whitened: the gain is per unit of noise.

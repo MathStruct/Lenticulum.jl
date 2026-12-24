@@ -67,6 +67,40 @@ end
         return g, ps, init, sweep
     end
 
+    # u, v ~ N(0, 1), observed u - v = 0 with variance 0.1 on belief propagation (a tree) and u + v = 0 with variance 1
+    # on mean field. The mean-field node touches two variables of one cluster and averages over the product of their
+    # marginals, so the merged free energy is no upper bound: it is below -log Z (LP-117, 94).
+    @testset "no bound when a mean-field node touches two variables of one cluster" begin
+        b = GraphBuilder()
+        foreach(v -> variable!(b, v, 1), (:u, :v, :d, :y))
+        factor!(b, :pu, GaussianPrior(:u, 0.0, 1.0)); factor!(b, :pv, GaussianPrior(:v, 0.0, 1.0))
+        factor!(b, :diff, LinearConstraintFactor((d = 1, u = 1, v = 1), 1; noise = 0.1))
+        factor!(b, :sum, LinearConstraintFactor((y = 1, u = 1, v = 1), 1; noise = 1.0); rule = MeanField())
+        factor!(b, :dd, DataFactor(:d, [0.0])); factor!(b, :dy, DataFactor(:y, [0.0]))
+        connect!(b, :pu, :u, :u); connect!(b, :pv, :v, :v)
+        connect!(b, :diff, :u, :u); connect!(b, :diff, :v, :v); connect!(b, :diff, :d, :d; direction = Absorbing())
+        connect!(b, :sum, :u, :u); connect!(b, :sum, :v, :v); connect!(b, :sum, :y, :y; direction = Absorbing())
+        connect!(b, :dd, :d, :d; direction = Emitting()); connect!(b, :dy, :y, :y; direction = Emitting())
+        g = build(b)
+        one_(x) = fill(x, 1, 1)
+        ps = merge(LuxCore.initialparameters(Xoshiro(0), g),
+                   (diff = (A = (d = one_(1.0), u = one_(-1.0), v = one_(1.0)), c = [0.0]),
+                    sum = (A = (y = one_(1.0), u = one_(-1.0), v = one_(-1.0)), c = [0.0])))
+        to_v(f, ch) = MessageTask(mf_edge(g, f, ch), :to_variable)
+        to_f(f, ch) = MessageTask(mf_edge(g, f, ch), :to_factor)
+        init = [to_v(:dd, :d), to_f(:diff, :d), to_v(:dy, :y), to_v(:pu, :u), to_v(:pv, :v)]
+        sweep = [to_v(:sum, :u), to_v(:sum, :v), to_f(:diff, :u), to_f(:diff, :v), to_v(:diff, :u), to_v(:diff, :v), to_f(:pu, :u), to_f(:pv, :v)]
+        s, report = mf_run(g, ps, init, sweep)
+        @test report.converged
+        # by hand: the precision of (u, v) is the priors', the difference's and a unit from each mean-field message
+        S = inv([2.0 0.0; 0.0 2.0] + [1.0 -1.0; -1.0 1.0] / 0.1)
+        energy = tr(S) / 2 + log(2π) + (S[1, 1] + S[2, 2] - 2S[1, 2]) / 0.2 + log(2π * 0.1) / 2 + tr(S) / 2 + log(2π) / 2
+        F = first(LenticulumCore.scalar_free_energy(s, g, ps, NamedTuple()))
+        @test F ≈ energy - logdet(2π * ℯ * S) / 2 atol = 1e-10
+        nlp = -mf_lognormal([0.0, 0.0], zeros(2), [2.1 0.0; 0.0 3.0])
+        @test F < nlp - 0.17
+    end
+
     @testset "naive mean field: the closed form, the bound, and descent" begin
         g, ps, init, sweep = sum_graph(MeanField())
         c = only(ps.lc.c)

@@ -42,9 +42,9 @@ Both public drivers forward that choice. See [[graph_adjoint]] and
 ## Keys with nothing to train (L33)
 
 `_envelope_gradient` returns zeros for a parameter key without active coordinates before it reads the
-factor's belief or differentiates its energy. Frozen hosts are the case this is for: the gradient of one
-new factor does not grow with the number of frozen factors, apart from the free-energy check below, which
-still evaluates every factor.
+factor's belief or differentiates its energy. Frozen hosts are the case this is for: the number of derivatives for
+one new factor does not grow with the number of frozen factors. Other work still does: the free-energy check
+below evaluates every factor, and the zeros of every frozen key are built.
 
 - Kept: a backend that a learnable factor refuses (`_check_factor_ad`) is refused when the factor is
   frozen too, and the free energy must be finite.

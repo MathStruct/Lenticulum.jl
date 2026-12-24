@@ -1,16 +1,16 @@
 #overview #comparison
 
-> Fifteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Sixteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, the curvature of soft switches, and coordinates for a learned precision. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, the curvature of soft switches, coordinates for a learned precision, and splitting branches. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7, §11 and §13 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`, `bench/precision_parameters.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`, `bench/precision_parameters.jl`, `bench/branch_splitting.jl`
 
-Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
+Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl`, `bench/appended_factor.jl` and `bench/latent_edits.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
 
 ## 1. Relations to kernels (G13)
@@ -336,33 +336,33 @@ The library's `readout` and `readout_adjoint` ([[row_qr]] §6) against exact val
 | $10^{-8}$ | $10^{-16}$ | $0.24$ | $1$ | over $10^6$ |
 | $10^{-9}$ | $2\cdot10^{-17}$ | not positive definite | $1$ | over $10^6$ |
 
-  The errors are against the exact solution of the rounded rows; those of the data are not in them, and they enter with gain $1/\eta$. Damping has no bias at its limit but needs about $\lambda/\eta^2$ steps, while the sum is there after 2. Conjugate
+  The errors are against the exact solution of the rounded rows, with rows that pin the unused states added (rounding lets the difference see them a little, by $10^{-26}$ at $\eta=10^{-10}$); those of the data are not in them, and they enter with gain $1/\eta$. Damping has no bias at its limit but needs about $\lambda/\eta^2$ steps, while the sum is there after 2. Conjugate
   gradients with a relative residual of $10^{-10}$ stop after one step at $\eta\le10^{-9}$, with the difference entirely wrong and nothing reported.
 - **The sum still loses digits.** It is a difference of two entries of size $c/\eta$: at $\eta=10^{-10}$ its error is $4\cdot10^{-9}$, although no error of $c$ reaches it. Within $20\,u\,(1+c/\eta)$, $u$ the machine precision, in the whole sweep.
 - **Appending is safe, removing is not.** On 2889 random edits that append rows and states a determined readout stayed determined and its gain never grew, as [[RQ-021 Observable Stability with Latent Variables|RQ-021]] proves. Removing one row
   lost the readout 2792 times and raised its gain in 53 other cases.
 - **A cached reduction does not survive a sensor.** At $\eta=0$ the choice $h_1=h_2$ is exact for the sum. After a sensor $h_1=0.8$ it gives $1.12$ with slope $0.8$ in $b$, in place of $1$ and $1$.
-- **A small gain to the data does not bound a parameter gradient.** Let the first row be $a h_1+h_2=b$. At $a=1$ the derivative of the sum in $b$ is 1 for every $\eta$, and in $a$ it is $-h_1=-(b+c/\eta)/2$: $-0.5$ at $\eta=1$ and $-50.5$ at $\eta=10^{-4}$,
-  confirmed by differences within $10^{-8}$.
+- **A small gain to the data does not bound a parameter gradient.** Let the first row be $a h_1+h_2=b$. At $a=1$ the derivative of the sum in $b$ is 1 for every $\eta$, and in $a$ it is $-h_1=-(b+c/\eta)/2$: $-0.505$ at $\eta=1$ and $-50.5$ at $\eta=10^{-4}$,
+  confirmed by differences within $10^{-7}$ in $b$ and a relative $10^{-8}$ in $a$.
 
 Not covered: nonlinear residuals, states with a proper law, message passing, and rows whose own size differs by orders of magnitude.
 
 ## 14. The curvature of a soft switch (I47)
 
 [[Curvature of Soft Switches]] §2 replaces the signs of the eigenvalues of the Hessian $H=A-UU^\top$ by those of the small matrix $S=I-U^\top A^{-1}U$, with a bound $\|U\|\|R\|/\mu$ for approximate solves of residual $R$ and $A\succeq\mu I$. The script tests this without
-the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. A sign inside the bound is reported as unresolved.
+the library. To the bound it adds an allowance for rounding, $20nu$ times the sizes involved, which is a rule of thumb and not proved. The certificate is one for the $A$ and $U$ given; errors made in computing them from a model are outside it. A sign inside the bound is reported as unresolved.
 
 **Through the threshold.** Two centres $\pm a$ with one Hessian $\Lambda$ in dimension 200: the sign changes at $T_0=a^\top\Lambda a$. Signs from conjugate gradients to a relative residual $\varepsilon$, the same on both sides:
 
 | $\lvert T/T_0-1\rvert$ | $\varepsilon=10^{-2}$ | $10^{-4}$ | $10^{-8}$ | $10^{-12}$ | products with $A$, refined until decided |
 |---|---|---|---|---|---|
-| $10^{-1}$ | unresolved | right | right | right | 60 |
-| $10^{-2}$ | unresolved | right | right | right | 112 |
-| $10^{-4}$ | unresolved | unresolved | right | right | 254 |
-| $10^{-8}$ | unresolved | unresolved | unresolved | right | 696 |
-| $10^{-12}$ and 0 | unresolved | unresolved | unresolved | unresolved | gives up after 1700 |
+| $10^{-1}$ | unresolved | right | right | right | 64 |
+| $10^{-2}$ | unresolved | right | right | right | 118 |
+| $10^{-4}$ | unresolved | unresolved | right | right | 264 |
+| $10^{-8}$ | unresolved | unresolved | unresolved | right | 714 below, 712 above |
+| $10^{-12}$ and 0 | unresolved | unresolved | unresolved | unresolved | gives up after 1752 to 1756 |
 
-Each refinement starts from zero, so the last column can be improved.
+The products include those for the residual of each refinement. Each refinement starts from zero, so the last column can be improved.
 
 **Random models.** 2000 models in dimension 2 to 10 with 1 to 4 switches of 2 to 5 branches, against the signs of $S$ in 256 bits, which agree with those of $H$ in all of them:
 
@@ -378,18 +378,18 @@ The bound is cautious: at $10^{-1}$ it leaves 1109 models open, although the pla
 **Outside the assumptions.** For $E_\pm=\pm x$ the base is 0 and $H=-1/T$. The pseudoinverse gives $S=I$ and misses the negative direction; that $U$ does not vanish on $\ker A$ shows it. A prior of $10^{-3}$ makes the test valid, and it finds the direction. A switch that
 two factors share has to be summed once: at $T=1.5$ the curvature is $-0.67$, and $+0.67$ if each factor gets a switch of its own.
 
-**Cost.** Milliseconds, one BLAS thread, best of three; two runs agree within about 20 %, on a machine that was running other tests. $m$ is the number of columns of $U$; the check of the residual, $m$ products with $A$, is not in the times.
+**Cost.** Milliseconds, one BLAS thread, best of three, on a machine that was running other tests; two runs differ by up to about 40 %. $m$ is the number of columns of $U$. The direct way forms $H$ and factorises it. The small matrix is timed with the residual of its check, $m$ products with $A$ (first run):
 
-| base | $n$ | $m$ | $LDL^\top$ of $H$ | $A$ factorised, then $S$ | $S$, factor of $A$ at hand |
+| base | $n$ | $m$ | $H$ and its $LDL^\top$ | $A$ factorised, $S$, residual | factor of $A$ at hand: $S$, residual |
 |---|---|---|---|---|---|
-| dense | 400 | 16 | 1.3 | 1.7 | 0.40 |
-| dense | 1000 | 2 | 11 | 13 | 0.73 |
-| dense | 1000 | 16 | 13 | 15 | 1.7 |
-| dense | 1000 | 128 | 13 | 23 | 10 |
-| tridiagonal | 1000 | 16 | 11 | 0.09 | 0.09 |
-| tridiagonal | 1000 | 128 | 13 | 2.2 | 2.0 |
+| dense | 400 | 16 | 2.0 | 2.0 | 0.69 |
+| dense | 1000 | 2 | 17 | 14 | 1.3 |
+| dense | 1000 | 16 | 17 | 14 | 2.3 |
+| dense | 1000 | 128 | 19 | 28 | 16 |
+| tridiagonal | 1000 | 16 | 16 | 0.12 | 0.10 |
+| tridiagonal | 1000 | 128 | 19 | 2.3 | 2.3 |
 
-So for a dense base that has to be factorised anyway, the small matrix saves nothing over a direct $LDL^\top$ of $H$. It pays when $A$ is sparse, or when its factor is reused and $m$ is small against $n$: with $m=128$ and $n=1000$ little is left of the gain on the dense base. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
+So for a dense base that has to be factorised anyway, the two ways are close: the small matrix is a little faster at few columns and slower at many. An earlier version of this section left out the time to form $H$ and gave the direct way the advantage. The small matrix pays clearly when $A$ is sparse, or when its factor is reused and $m$ is small against $n$. Storage beyond $A$ is $nm+m^2$ numbers against $n^2$.
 
 Not covered: a trajectory, on which $A$ changes with the responsibilities and its factor cannot simply be reused; a bound that includes rounding with a proof; compressed $U$; a region around the point.
 
@@ -402,7 +402,7 @@ Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Ga
 - **rectangular:** $R^\top R$ with $2n$ rows.
 - **low rank:** $D+BB^\top$ with two columns. This is a smaller model.
 
-**Training.** $n=12$, 240 samples, medians over 10 seeds. "Excess" is the loss in nats per sample above that of the inverse sample covariance, the best over all $J$; the triangular and the rectangular family reach it in every case. "Evaluations" counts losses until $10^{-3}$ above the best of the family itself.
+**Training.** $n=12$, 240 samples, medians over 10 seeds, from a start with $n-2$ equal eigenvalues. "Excess" is the loss in nats per sample above that of the inverse sample covariance, the best over all $J$; the triangular and the rectangular family reach it in every case. "Evaluations" counts losses, those of the line search included, until $10^{-3}$ above the best of the family itself. For the low-rank family the best of five starts stands in for it.
 
 | target | excess, spectral | excess, low rank | evaluations: triangular | rectangular | spectral | low rank |
 |---|---|---|---|---|---|---|
@@ -413,12 +413,12 @@ Four parameterisations of a Gaussian precision $J$ ([[Square-Root Factors and Ga
 
 - **On a target inside the low-rank family** its fit is closer to the truth than that of the full families (KL 0.086 against 0.192), with 36 parameters instead of 78: the lower loss of the others there is overfitting.
 - **The spectral family costs the most evaluations and time** (36 to 130 ms against 1 to 8 on the first three targets). Its bound holds the condition number at $10^4$ or below, and the price is 47 nats on the target outside. There it also stops above its own optimum, which is known in closed form
-  (the inverse sample covariance with its eigenvalues clipped): by 0.06 in the median and 2.7 at most.
-- **The low-rank family has local optima:** other starts were better by up to 0.56 nats. For the full families the optimum is known, and they reached it.
-- A start with $n-2$ equal eigenvalues instead of distinct ones makes no difference that changes this order.
+  (the inverse sample covariance with its eigenvalues clipped; the sigmoid only approaches it): by 0.06 in the median and 2.7 at most.
+- **The low-rank family depends on the start:** one of four others was better by up to 0.56 nats. Whether the runs end in local optima, and whether the best of the five is the optimum, was not checked. For the full families the optimum is known, and they reached it.
+- **From a start with distinct eigenvalues** the triangular and rectangular families need about as many evaluations, and the spectral one 138, 68 and 216 on the first three targets. The low-rank one then stays 0.009 nats above its reference in the median on the target with two eigenvalues, so it never gets within $10^{-3}$.
 
-**Gradients.** At equal eigenvalues, and at condition numbers up to 50, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
-$n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity.
+**Gradients.** At equal eigenvalues, and at condition numbers up to 51, the relative error against central differences in 256 bits is below $2\cdot10^{-14}$ in all four. The formulas divide by no gap between eigenvalues. At condition $10^8$ the error is $3\cdot10^{-9}$ to $9\cdot10^{-9}$. Directions that do not move $J$ to first order, for
+$n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 of 18 for low rank (the rotation of the two columns), and for the spectral one a direction per pair of equal eigenvalues, so 15 of 21 at a multiple of the identity. (The low-rank family is tested at matrices of its own, $\lambda_{\min}I$ plus $\lambda_{\max}$ along two directions. At condition $10^8$ the counts depend on the cutoff for the rank and are not given here.)
 
 **Solves near rank loss.** $J=\delta I+BB^\top$ up to a factor in the diagonal, with $BB^\top$ of size 1; median relative error of $J^{-1}b$ computed from the parameters:
 
@@ -431,12 +431,40 @@ $n=6$: none of 21 for the triangular root, 51 of 72 for the rectangular one, 1 o
 
 These are errors for the $J$ that the stored parameters define. So a solve should start from the parameters and not from $J$.
 
-**Cost** at $n=256$, one BLAS thread, microseconds to prepare the factor from the parameters and for one solve: triangular 490 and 16, spectral 1800 and 14, rectangular 2300 and 12, low rank 4 and 2. Numbers stored for solves: 32,896, 65,792, 32,896 and 772; parameters: 32,896, 32,896, 131,072 and 768. The machine ran other tests.
+**Cost** at $n=256$, one BLAS thread, microseconds to prepare the factor from the parameters and for one solve: triangular 490 and 16, spectral 1800 and 14, rectangular 2300 and 12, low rank 4 and 2. Numbers needed for solves: 32,896 (a triangle, which the script holds in a dense array of 65,536), 65,792, 32,896 (likewise) and 772; parameters: 32,896, 32,896, 131,072 and 768. The machine ran other tests.
 
 **A default follows for this setting:** the triangular root. It has no redundant direction, the fewest parameters of the full families, and accurate solves. Rectangular rows are as fast to train and are natural where the factor is a stack of residuals. The low-rank form is for large $n$ or few samples. If a bound on the condition number is needed, the spectral form gives it at a
 high price in training.
 
 Not covered: stochastic gradients and Adam, other ranks and shapes of $R$, other maps for $V$, larger $n$ in training, a mean or data that condition the factor, AD through the library, and parameters scaled by hand.
+
+## 16. Splitting quadratic branches (L32)
+
+A walk of six steps from a known origin is seen with noise: $x_t=x_{t-1}+b_t(k_t)+w_t$, $y_t=x_t+\varepsilon_t$, with a switch $k_t$ of $K_t$ branches at each step and variances 0.1 for both noises. Eliminating $x$ couples the switches, so the likelihood is a mixture over all $\prod K_t$ assignments; that product
+is the peak table. EM is exact, by enumeration, and does not use the library. 300 sequences for training, 300 for validation, 4000 held out, 10 seeds.
+
+- **Split:** start with one branch per step. Propose for each branch the two centres of a two-means clustering of its residuals, refit all proposals within the budget (table at most 64), take the one with the best validation score. Rule *any* goes on while validation gains at all, rule *2 se* only while the gain is at least two standard errors.
+- **Merge:** start with two branches at every step, and merge the two closest branches of a step as long as validation does not lose.
+
+Held-out score in nats per sequence below that of the true law, and in brackets the mean table:
+
+| truth | one branch | two everywhere | split, any | split, 2 se | merge | true structure, fitted |
+|---|---|---|---|---|---|---|
+| no fork | 0.016 (1) | 0.037 (64) | 0.021 (13.9) | 0.016 (1) | 0.021 (12) | 0.016 (1) |
+| two forks at $\pm1$ | 1.337 (1) | 0.037 (64) | 0.034 (32.4) | 0.029 (4.4) | 0.031 (22.4) | 0.029 (4) |
+| two forks at $\pm0.6$ | 0.363 (1) | 0.036 (64) | 0.032 (33) | 0.028 (4.4) | 0.030 (18.4) | 0.027 (4) |
+| three-way fork and fork | 1.827 (1) | 0.444 (64) | 0.037 (38.2) | 0.033 (6.6) | 0.444 (30.4) | 0.033 (6) |
+| one choice for two steps | 1.965 (1) | 0.639 (64) | 0.633 (16.6) | 0.632 (4) | 0.633 (20.8) | 0.632 (4) |
+
+- **With the margin of two standard errors** the splits found every true branch in all four fixtures with forks. There were no false splits without a fork, and 0 to 0.1 per seed with forks. The score is that of the true structure to within 0.001.
+- **Without the margin** validation accepts 2.7 to 4.9 false splits per seed. They cost little score, at most 0.005 nats, but the table grows 4 to 14 times in the fixtures above. One of many proposals wins by chance; so the margin matters for the inference cost, not for the score.
+- **Merging** leaves 2 to 3 false branches per seed and cannot find a third branch that its start does not have.
+- **Heavy tails:** with Laplace steps and no fork, rule *any* gains 0.016 nats with a mean table of 33, as the branches imitate the tails. Rule *2 se* stays with one branch.
+- **A choice shared by two steps** is beyond this family: each step gets the right two branches, and 0.63 nats are missing, a little less than $\log 2=0.69$, the information in the second choice. More branches do not help. A split of the wiring would be needed, one switch with two ports.
+
+**A budget below the truth.** Three forks need a table of 8. Rule *2 se* with budgets 1, 2, 4 and 8 finds 0, 1, 2 and 3 of them, and the score is 1.44, 1.27, 0.94 and 0.03 nats below the truth. With budget 16 or 64 the table stays at 8.
+
+Every round refits all proposals: 36 to 65 refits per seed, against one for a fixed structure. Not covered: coefficients that differ by branch, longer walks where enumeration fails, an elimination order other than the full product, splits of shared switches, small samples, other margins than two standard errors, and the library's own `RegimeFactor`.
 
 ## What this does not show
 

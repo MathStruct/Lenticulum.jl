@@ -91,7 +91,9 @@ if "--families" in ARGS
                     @test 1e-4 < r.actual[1] < 2e-2
                     @test abs(r.actual[1]-r.expected[1]) > 1e-8
                     # The radius at zero enters both slopes, and its fourth power those of the square.
-                    @test r.actual[1]+r.actual[2] ≈ sum(r.expected[1:2]) atol=2e-2
+                    # It cancels in the sum of the slopes. What remains is the error of h'h at b = 1e-4, at most
+                    # the gradient tolerance 1e-9 over the radius 1e-2, divided by the step 1e-4: 1e-3.
+                    @test r.actual[1]+r.actual[2] ≈ sum(r.expected[1:2]) atol=1.1e-3
                     @test r.actual[3:4] ≈ r.expected[3:4] atol=1e-6
                     @test r.actual[5:7] ≈ r.expected[5:7] atol=2e-6
                     @test r.actual[8:9] == [0,1]
