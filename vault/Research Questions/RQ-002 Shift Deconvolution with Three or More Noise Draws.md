@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: answered for a fixed smooth target and a fixed draw shape: the norms stay bounded (proved in Lean, 2026-12-24, not reviewed). Open: a bound by the $C^k$ norm of the forcing alone.** Area: analysis, difference equations · Prerequisites: Fourier analysis on $\mathbb R^n$, $C^k$ norms · Related: [[Universal Approximation for Implicit Diffusion Learners]] §3, [[Implicit Diffusion Learners]].
+> **Status: answered for a fixed smooth target, fixed weights and a fixed draw shape: the norms stay bounded (proved in Lean, 2026-12-24; statements reviewed). Open: a bound by the $C^k$ norm of the forcing alone.** Area: analysis, difference equations · Prerequisites: Fourier analysis on $\mathbb R^n$, $C^k$ norms · Related: [[Universal Approximation for Implicit Diffusion Learners]] §3, [[Implicit Diffusion Learners]].
 >
 > Sources: original to this vault (from [[Universal Approximation for Implicit Diffusion Learners]] §3).
 
@@ -40,8 +40,8 @@ pair with the zero draw, $(-\varepsilon, 0, \varepsilon)$, is commensurate for e
 
 - $q = 2$: explicit alternating solution, linear growth (the note, §3).
 - $q \ge 3$, equal weights: the slab recurrence has amplification factor $q - 1$ per slab of width
-  $\asymp \sigma^\ast$, giving the exponential bound; whether it is attained is **open** (the note marks
-  this as a conjecture).
+  $\asymp \sigma^\ast$, giving an exponential bound for that solution; whether it is attained is **open**. Other solutions
+  can stay bounded (the contour construction below).
 - **Commensurate shifts, equal weights: the exponential bound is crude.** Divide by the common
   weight $\gamma$, so the weights are $1$ and the forcing is $\hat G/\gamma$ (written $\hat G$ below; every bound
   carries the factor $1/\gamma$, and is uniform in $\sigma^\ast$ only if $\hat G/\gamma$ is bounded in $C^k$ uniformly). Write $T$ for the
