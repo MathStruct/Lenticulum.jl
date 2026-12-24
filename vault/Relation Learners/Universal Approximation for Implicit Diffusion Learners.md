@@ -276,7 +276,7 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
 
 ## 5. Which relations are regular targets
 
-The theorem is about targets with regular answers. Which relations have one? Items 1 to 3 are proved in Lean
+The theorem is about targets with regular answers. Which relations have one? The items are proved in Lean
 ([[Formal Verification in Lean]] says what of them is not).
 
 1. **Functions.** For $y = f(x)$, $f \in C^2$ on a compact $D$, take $\Psi = \tfrac12\lvert y - f(x)\rvert^2$ and
@@ -284,7 +284,9 @@ The theorem is about targets with regular answers. Which relations have one? Ite
    its interior, the learner's single answer approximates $f$ uniformly on $D$. **Universal
    approximation of functions is the special case of one branch.** Since Theorem 4 makes
    $U_\theta$ close to $\Psi$ in $C^2$, mixed derivatives included, the implicit function theorem also
-   makes the derivative of the answer, $\partial_x y$, close to $f'$.
+   makes the derivative of the answer, $\partial_x y$, close to $f'$. For a general target the learner's derivatives at its own answer have to be
+   compared with the target's at the target's answer (`exists_answer_derivative` in `lean/Lenticulum/ChainTargets.lean`). For $r_0 = y + xy$ and $r = r_0 - a$ the
+   derivatives agree at every point, but at $x = 0$ those of the answers are $0$ and $-a$.
 2. **Finitely many branches with $d_y = 1$.** For disjoint branches $f_1 < \dots < f_q$ over $D$, take
    $\Psi = \tfrac12\prod_i(y - f_i(x))^2$. The fibre derivative is a polynomial of degree $2q - 1$ with
    $2q - 1$ simple real roots: the minima $f_i$ (with $\Psi_{yy} = \prod_{j\ne i}(f_i - f_j)^2 > 0$) and one
@@ -293,12 +295,13 @@ The theorem is about targets with regular answers. Which relations have one? Ite
    large.
 3. **The circle away from its branch points.** $\Psi = \tfrac14(x^2 + y^2 - 1)^2$, query $x \to y$,
    $D = [-1+\kappa, 1-\kappa]$. The answers $y = \pm\sqrt{1 - x^2}$ are stable with $\Psi_{yy} = 2y^2 \ge 2\kappa(2-\kappa)$,
-   and $y = 0$ is unstable with $\Psi_{yy} = x^2 - 1 < 0$. Then $\mu \sim \kappa$, so the guarantee
+   and $y = 0$ is unstable with $\Psi_{yy} = x^2 - 1 < 0$. The best constant for all answers is $\mu = \kappa(2-\kappa)$, from $y = 0$. Then $\kappa \le \mu \le 2\kappa$, with $\mu/\kappa \to 2$ as $\kappa \to 0$, so the guarantee
    $2\delta/\mu$ degrades as the query approaches $x = \pm1$. This is T3 made quantitative. The same
    $\Psi$ serves the query $y \to x$.
 4. **Chains and products.** A [[product]] of learners, one per factor, reaches every
    target of the factorised form $\sum_k\Psi_k(x_{k-1}, x_k) - \sum_k\Psi_{S,k}(x_k)$. Apply Theorem 4 to each
-   factor; the errors add. `examples/chain.jl` shows such chains of three to five relations
+   factor; the errors add, each weighted with $\lVert\pi_k\rVert$ (values) and $\lVert\pi_k\rVert^2$ (derivatives) of the map $\pi_k$ that picks the
+   factor's coordinates, so with 1. The target of the whole chain has to be regular; this does not follow from the factors. `examples/chain.jl` shows such chains of three to five relations
    ([[product]] §4).
 
 ## 6. What the theorem does not say

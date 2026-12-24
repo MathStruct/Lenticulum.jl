@@ -30,4 +30,4 @@ An edit could remove a valid scalar optimisation route while leaving a monotone 
 
 ## Leads
 
-[[Backlog G Decisions, Control and Games]] G12 compares incremental propagation with a dense weighted symmetry check. Begin with the triangle and test deletion and reinsertion.
+G12 ([[Composition Experiments]] §3) compared incremental propagation with a dense check, scalar players only: they agree on 18,000 random edits, deletions and parallel interactions included. Matrix-valued blocks and eliminated latents are untested.

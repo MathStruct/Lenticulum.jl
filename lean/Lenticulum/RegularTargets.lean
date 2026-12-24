@@ -9,7 +9,7 @@ applies to them. For a function this is universal approximation in the usual sen
 
 For the branches the note counts critical points with Rolle's theorem and orders the branches. Here the
 second derivative at a critical point off the branches is computed from `P'/P = ∑ 1/(y - f_i)`, and the
-branches only have to be distinct. Item 4 of §5 (chains and products) is not treated.
+branches only have to be distinct. Item 4 of §5 (chains and products) is in `ChainTargets.lean`.
 -/
 
 open Metric Set Filter Topology

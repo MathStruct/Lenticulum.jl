@@ -66,6 +66,8 @@ This directed choice of query domains ignores any extra queries admitted by $S$.
 
 ^thm-sublevel
 
+In Lean: `accepted_bounds`, `fibre_error_le` and, for all polarities at once, `exists_accepted_of_continuous` in `lean/Lenticulum/RelationApproximation.lean`. There $K\supseteq R$ can be any set on which the density holds.
+
 A Lipschitz fibre map with constant $L$ yields $2(1+L)\epsilon$. The fold $x=y^2$ on $[-1,1]$ in $y$ gives $\omega(r)\le\sqrt r$ in the inverse direction since $|\sqrt x-\sqrt{x'}|\le\sqrt{|x-x'|}$. Both branches merge at zero. No regular inverse is required. A constant Cantor fibre has $\omega=0$ despite infinitely many components.
 
 For a **single** polarity one can instead learn $d(y,R_P(x))$ on $D_P\times Y_P$. Its change is bounded by $\|y-y'\|+d_H(R_P(x),R_P(x'))$, so the same proof gives $2\epsilon$ directly. That target depends on the polarity.
@@ -82,13 +84,13 @@ For a **single** polarity one can instead learn $d(y,R_P(x))$ on $D_P\times Y_P$
 
 In fact uniform fibre convergence of the **full** closed $r$-neighbourhoods $R^r$ as $r\downarrow0$ also implies the criterion. For $\|x-x'\|\le r$, $R_P(x')\subseteq (R^r)_P(x)$. Apply the uniform bound and interchange the two queries. This converse concerns thickening. An exact symbolic representation may handle discontinuities.
 
-For example take $R=([-1,1]\times\{0\})\cup\{(0,1)\}$. Its $r$-neighbourhood contains $(r/2,1)$ for $0<r<1$, yet the true answer there is just zero. Graph error vanishes while worst fibre error stays one.
+For example take $R=([-1,1]\times\{0\})\cup\{(0,1)\}$. Its $r$-neighbourhood contains $(r/2,1)$ for $0<r<1$, yet the true answer there is just zero. Graph error vanishes while the worst fibre error stays at least one (in the maximum metric it is $1 + r$ at $x = r/2$, and tends to one). In Lean: `fibresContinuous_iff_isOpenMap`, `fibresContinuous_of_thickening`, `thickening_fails`.
 
 ## 4. What survives composition?
 
 Take finitely many closed constraints $R_i$ on coordinate subsets of a compact product. Pull them back to that product. Replace each by an outer approximation as in §2 with errors tending to zero. Let $C$ be their intersection and $C_n$ the approximate intersection.
 
-If $C$ is nonempty then $C_n\to C$ in Hausdorff distance. Indeed $C\subseteq C_n$. A sequence of points in $C_n$ bounded away from $C$ would have a convergent subsequence satisfying every exact constraint, a contradiction. If $C$ is empty the same argument gives eventual infeasibility. Projecting out private variables cannot increase the graph error because coordinate projection is 1-Lipschitz. Apply §2's nearest-point argument to the projected composite if its fibres are continuous. Individual continuity alone gives no such guarantee.
+If $C$ is nonempty then $C_n\to C$ in Hausdorff distance. Indeed $C\subseteq C_n$. A sequence of points in $C_n$ bounded away from $C$ would have a convergent subsequence satisfying every exact constraint, a contradiction. If $C$ is empty the same argument gives eventual infeasibility. Projecting out private variables cannot increase the graph error because coordinate projection is 1-Lipschitz. Apply §2's nearest-point argument to the projected composite if its fibres are continuous. Individual continuity alone gives no such guarantee. For instance the answers $\{0,1\}$ and $\{0,1-|x|\}$ both vary continuously on $[-1,1]$, but they meet in the relation $R$ at the end of §3, and the intersection of their neighbourhoods keeps a fibre error of at least one. In Lean: `tendsto_composite`, `eventually_composite_eq_empty`, `tendsto_fibre_composite`, `composition_fails`.
 
 Tangency spoils a linear rate. Intersect $y=0$ with $y=x^2$ using vertical tolerances $\delta$. Then $|x|\le\sqrt{2\delta}$, attained at $y=\delta$. Compare [[RQ-017 Uniform Answers Under Composition]].
 
@@ -104,4 +106,4 @@ $$
 \operatorname{TV}(p(\cdot\mid A),q(\cdot\mid A))\le 2\delta/m.
 $$
 
-For any event $B$, add and subtract $q(A\cap B)/p(A)$. The numerator error contributes at most $\delta/m$ and the denominator change at most $|p(A)-q(A)|/p(A)$. Take the supremum over $B$. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].
+For any event $B$, add and subtract $q(A\cap B)/p(A)$. The numerator error contributes at most $\delta/m$ and the denominator change at most $|p(A)-q(A)|/p(A)$. Take the supremum over $B$. In Lean, for any two finite measures: `cond_real_sub_le` in `lean/Lenticulum/ConditionalVariation.lean`. This controls all positive-mass queries above the cutoff at once. Point conditioning on continuous variables requires different assumptions, as in [[RQ-018 Compatible Conditional Measures]].

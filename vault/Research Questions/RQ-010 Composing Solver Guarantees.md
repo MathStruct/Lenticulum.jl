@@ -3,7 +3,7 @@
 > **Status: open (2026-12-22).** Area: numerical analysis and graph composition. Can a solver
 > for a composite graph be checked using only the summaries of its parts?
 
-> Sources: original to this vault. [[Compositional Inference and Optimisation]] `2–6 gives the starting lemmas and sources. Related: [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], [[Composing Optimisers]].
+> Sources: original to this vault. [[Compositional Inference and Optimisation]] §2–§6 gives the starting lemmas and sources. Related: [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], [[Composing Optimisers]].
 
 ## Question
 
@@ -38,7 +38,16 @@ infima agree, and for nonnegative densities the iterated integrals agree.
 For feedback a common contraction metric suffices. Separate metrics without transfer
 bounds can fail, as the two nilpotent maps in the design note show. Even the absolute
 gain test can be conservative. The matrix with both rows $(0.6,-0.6)$ squares to
-zero while its entrywise absolute value has spectral radius $1.2$.
+zero while its entrywise absolute value has spectral radius $1.2$. Both examples and the gain test are
+proved in Lean (`lean/Lenticulum/GainBounds.lean`, `cancellation` for the matrix), as is the curvature rule of the
+design note (`lean/Lenticulum/CurvatureWiring.lean`). Of the elimination
+above, Lean has the completed square and that integrating a variable out of a Gaussian site gives a site
+(`exists_schur`, `exists_marginal_site` in `lean/Lenticulum/GaussianSites.lean`), but neither the block formulas for
+$S$ and the information vector nor elimination in stages.
+
+Two summaries that compose without the hidden interior ([[Compositional Inference and Optimisation]] §4 and §6): the ratio $c$ with $M_i\succeq cL_i$ of every
+factor, which gives the rate $1-c$ for any wiring with $L\succ0$; and one weight vector for the gains of the single updates, which certifies every order of
+them. [[Composition Experiments]] §6–§7 measures both, and how often the second stays undecided.
 
 ## What would count as an answer
 
@@ -58,4 +67,5 @@ argument connecting the message equations to the requested marginals or optimum.
 
 Compare diagonal gains with matrix inequalities $T^\top P T\preceq q^2P$ on linear
 blocks, $P\succ0$. Price tighter certificates by the fill they introduce. Start with
-[[Backlog I Inference and Graph Execution]] I39–I42 and [[Backlog V Formal Verification]] V22.
+[[Backlog V Formal Verification]] V22. The experiments I39–I42 are done ([[Composition Experiments]] §6, §7, §9, §10). Open after them: an error
+bound for merged switch components, and a test that tells a wrong local answer from a right one when all residuals vanish.

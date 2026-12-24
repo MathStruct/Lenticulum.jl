@@ -323,18 +323,17 @@ variable {K : Type*} [Fintype K] {T : Type*} [NormedAddCommGroup T] [NormedSpace
   (hlevel : ∀ k, τ k = τ k₀ → α k = α k₀ ∧ σ k = σ k₀)
   {J : Type*} [Finite J] (q : J → Query V) {η : ℝ} (hη : 0 < η)
 
-include hc hα hlevel hη
+include hc hα hlevel
 
-/-- **Theorem 4 for energy networks**, for any class of networks that is dense in `C²`: some network's
-learner has, for every query, answers matching those of the target energy `Ψ` within `η`. -/
-theorem exists_energy_network {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ}
-    (hΨ : ContDiff ℝ 2 Ψ) (hr : ∀ j, (q j).Regular (gradient Ψ)) :
-    ∃ N ∈ 𝒩, ∀ j, (q j).AnswersMatch (gradient Ψ) (gradient (nodeEnergy c α σ e τ l N)) η := by
+/-- **The approximation step**: on a compact set some network's node energy has its gradient within `β` of the gradient of `Ψ`, and
+so has the derivative of the gradient. -/
+theorem exists_energy_close {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ 2 Ψ) {C : Set V}
+    (hCc : IsCompact C) {β : ℝ} (hβ : 0 < β) :
+    ∃ N ∈ 𝒩, ContDiff ℝ 2 N ∧ ContDiff ℝ 1 (gradient (nodeEnergy c α σ e τ l N)) ∧
+      ∀ z ∈ C, ‖gradient (nodeEnergy c α σ e τ l N) z - gradient Ψ z‖ ≤ β ∧
+        ‖fderiv ℝ (gradient (nodeEnergy c α σ e τ l N)) z - fderiv ℝ (gradient Ψ) z‖ ≤ β := by
   have hgrad : ContDiff ℝ 1 (gradient Ψ) :=
     (InnerProductSpace.toDual ℝ V).symm.contDiff.comp (hΨ.fderiv_right (by norm_num))
-  obtain ⟨β, hβ, hclose⟩ := exists_close_queries q hgrad hr hη
-  set C := ⋃ j, (q j).window with hC
-  have hCc : IsCompact C := isCompact_iUnion fun j => (q j).isCompact_window
   obtain ⟨E, hE, -, hreal⟩ := exists_energy_realisation (n := 2) c α σ hc e τ k₀ hlevel hCc hα l hΨ
   set M := ∑ k, |c k * α k| * (1 + |α k|) with hM
   have hM0 : 0 ≤ M := Finset.sum_nonneg fun k _ => by positivity
@@ -351,7 +350,7 @@ theorem exists_energy_network {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 �
     rw [this]
     exact (ContDiff.sum fun k _ => ((contDiff_partialGrad hNc').comp
       (contDiff_nodeInput α σ e τ k)).const_smul _).sub contDiff_const
-  refine ⟨N, hN, hclose _ hcd fun z hz => ?_⟩
+  refine ⟨N, hN, hNc', hcd, fun z hz => ?_⟩
   · -- near `z` the target is the learner of `E`, so the difference is the node sum of `∇_u (N - E)`
     set D : V × T → V := fun x => partialGradL V T (fderiv ℝ (N - E) x) with hD
     have hDc : ContDiff ℝ 1 D := contDiff_partialGrad (hNc'.sub hE')
@@ -390,7 +389,19 @@ theorem exists_energy_network {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 �
     exact close_of_eventuallyEq hcd hgrad hev
       (nodeSum_small (fun k => c k * α k) α σ e τ hDc (by positivity) hb) hle
 
-omit hη in
+include hη in
+/-- **Theorem 4 for energy networks**, for any class of networks that is dense in `C²`: some network's
+learner has, for every query, answers matching those of the target energy `Ψ` within `η`. -/
+theorem exists_energy_network {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC 2 𝒩) (l : V) {Ψ : V → ℝ}
+    (hΨ : ContDiff ℝ 2 Ψ) (hr : ∀ j, (q j).Regular (gradient Ψ)) :
+    ∃ N ∈ 𝒩, ∀ j, (q j).AnswersMatch (gradient Ψ) (gradient (nodeEnergy c α σ e τ l N)) η := by
+  have hgrad : ContDiff ℝ 1 (gradient Ψ) :=
+    (InnerProductSpace.toDual ℝ V).symm.contDiff.comp (hΨ.fderiv_right (by norm_num))
+  obtain ⟨β, hβ, hclose⟩ := exists_close_queries q hgrad hr hη
+  obtain ⟨N, hN, -, hN1, h⟩ := exists_energy_close c α σ hc e τ k₀ hα hlevel h𝒩 l hΨ
+    (isCompact_iUnion fun j => (q j).isCompact_window) hβ
+  exact ⟨N, hN, hclose _ hN1 h⟩
+
 /-- A `Cᵐ` activation and Pinkus' theorem give the class of networks. -/
 theorem exists_energy_network_of_pinkus (hη : 0 < η) (hP : PinkusDensity 2 (V × T)) {s : ℝ → ℝ}
     (hs : ContDiff ℝ 2 s) (hs' : ¬ ∃ p : Polynomial ℝ, ∀ x, s x = p.eval x) (l : V) {Ψ : V → ℝ}

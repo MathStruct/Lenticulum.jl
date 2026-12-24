@@ -78,6 +78,11 @@ Integrating the Boltzmann weight gives effective energy
 $b(v)+\log a(v)/2-\log(2\pi)/2$. Dropping that determinant changes the branch
 weights in [[RQ-009 Calibrated Samples from an Energy in Every Polarity]].
 
+With switches that select Gaussians, the states between two clamps have to go before the switches between them. The last such
+state meets all $L$ of these switches, so an elimination that goes by the structure of the graph forms a table of $2^L$ quadratics
+in every order. (Coefficients can make the table factorise, for example transitions that do not depend on the state.) The memory budget then decides
+between exact elimination and an approximation, not between orders ([[Composition Experiments]] §10).
+
 A convergent message update can still give an incorrect variance. Check RQ006 in
 [[Small Adversarial Cases for Relational Models]]. For infeasible evidence report
 the contradiction. For unknown convergence report the stopping reason and residual.
@@ -98,6 +103,8 @@ constant shift. Since $v^\top Mv=\sum_i\|M_i^{1/2}A_i v\|^2$, the nullspace is
 the intersection of the local pulled-back nullspaces. The energy
 $((x-y)^2+(y-z)^2+(z-1)^2)/2$ has one minimiser $(1,1,1)$ although each term
 alone leaves two directions free. Deleting the anchor restores translation symmetry.
+In Lean: `ker_pullback`, `ker_stack`, `wired_bounds`, `pullback_comp` and the example in
+`lean/Lenticulum/CurvatureWiring.lean`.
 
 If $M\succ0$, then $T(x)=x-L^{-1}\nabla E(x)$ contracts in $\|v\|_L^2=v^\top Lv$
 with factor at most
@@ -108,7 +115,17 @@ $$
 
 In scaled coordinates its derivative is symmetric between zero and
 $I-L^{-1/2}ML^{-1/2}$. Integrate the derivative on the segment between two
-points. This proves the bound for an exact metric solve. For quadratic factors
+points. This proves the bound for an exact metric solve. In Lean the factor is $1-m$ for any $0<m\le1$
+with $mL\preceq\nabla^2E\preceq L$, of which the eigenvalue above is the largest that $M$ certifies
+(`metricStep_contracts`). The steps then converge to the only stationary point, the global
+minimum (`exists_minimiser`).
+
+**A rate from the factors alone.** If $M_i\succeq c\,L_i$ for every factor with one $c>0$, then $M\succeq cL$, since pulling back and adding
+preserve the order. So whenever $L\succ0$ the factor is at most $1-c$, for every wiring, and an edit changes it only
+through the smallest $c$ of the factors present. That $L\succ0$ has to be checked again after an edit. One factor with $M_i=0\neq L_i$ makes this test
+undecided. Measured in [[Composition Experiments]] §6.
+
+For quadratic factors
 with $M=L$ this step already solves the global system. Measure factorisation cost
 before claiming an advantage. A cheaper block diagonal upper bound must still
 dominate the full Hessian. See [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]].
@@ -136,7 +153,8 @@ Under proper closed convex objectives, existence of a primal-dual saddle point
 and exact subproblem solves, the standard two-block result gives vanishing primal
 residual and convergence of objective values to the optimum (Boyd et al. §3.2).
 A learned denoiser, a local stationary point or a posterior mean does not by itself
-meet the first line. Keep these substitutions in a separate experimental arm.
+meet the first line. Keep these substitutions in a separate experimental arm. With posterior means both residuals vanished
+at a wrong answer that depends on $\rho$ ([[Composition Experiments]] §9).
 
 ## 6. Feedback, schedules and edits
 
@@ -145,17 +163,27 @@ distances obey $d_i(Tx,Ty)\le\sum_j K_{ij}d_j(x,y)$ for $K\ge0$. Find $w>0$
 and $0\le q<1$ with $Kw\le qw$. Taking the maximum of $d_i/w_i$ proves contraction.
 If the spectral radius of $K$ is below one, $w=(I-K)^{-1}\mathbf1$ works by the
 nonnegative geometric series. The residual divided by $1-q$ bounds distance to
-the unique fixed point in that norm.
+the unique fixed point in that norm. In Lean: `IsGain.weightedDist_le` and `exists_fixedPoint` in
+`lean/Lenticulum/GainBounds.lean`. A witness with $q<1$ exists exactly when the spectral radius of $K$ is
+below one (`exists_witness_iff`), so the test loses nothing beyond the step from the map to $K$.
 
 For a sequential sweep, multiply the single-update gain matrices in execution
 order. Each retains identity rows for untouched blocks. For parallel updates,
 assemble their rows from the same old state. The two maps $(x,y)\mapsto(2y,0)$
 and $(x,y)\mapsto(0,2x)$ each square to zero. Their composition has an eigenvalue
-four. Individual convergence says little about feedback in different metrics.
+four. Individual convergence says little about feedback in different metrics. The product rule and
+this example are in Lean too (`isGain_sweep`, `isGain_update`, `nilpotent_pair`). Each map alone has a
+witness with rate $1/2$, but no weights serve both below 1.
+
+**One witness for every order.** The product is not needed for a certificate. Let row $i$ of $K$ bound the update of block $i$ alone,
+each block having one update, and let $Kw\le qw$ with $q<1$. If all errors satisfy $d_i\le w_i$, an update of block $i$ from the
+current state gives at most $(Kw)_i\le qw_i\le w_i$, so the other bounds stay valid. After every block has been
+updated once, in any order, all errors are at most $qw_i$. So the witness of flooding certifies each sequential sweep with
+the same $q$. The gain matrix of the composed sweep can still certify more, because it sees some cancellations ([[Composition Experiments]] §7).
 
 After a change to a fixed-size gain matrix, keep the old witness and test changed
-rows of $Kw\le qw$ if all other rows are provably unchanged. An edit early in a
-sequential sweep can change many later rows. Extend the witness for new variables
+rows of $Kw\le qw$ if all other rows are provably unchanged (`IsWitness.of_rows`). In the product matrix of a sequential sweep an early edit
+can change many later rows; in the matrix of the single updates it changes only the rows of the blocks that read the edit. Extend the witness for new variables
 and recheck the domain. If the test fails, try a new witness or regroup the graph.
 Failure of a sufficient test leaves convergence undecided.
 
@@ -192,8 +220,8 @@ and cut further paths only with an independence argument or an error budget.
 ## 8. Where to start
 
 1. Compare exact elimination, curvature and gain checks on the same small edited graphs.
-   See [[RQ-010 Composing Solver Guarantees]] and [[Backlog I Inference and Graph Execution]] I39–I42.
+   See [[RQ-010 Composing Solver Guarantees]]. I39–I42 are done: [[Composition Experiments]] §6, §7, §9 and §10.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
    work in [[Backlog L Learning]] L25–L26.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
-   and I43–I44. Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.
+   (I43 and I44, done: [[Composition Experiments]] §5 and §8). The curvature and gain rules are formalised (V22, see [[Formal Verification in Lean]]).

@@ -12,7 +12,7 @@ The family notes keep their own ledgers of open points; the ones that are self-c
 questions are lifted here and linked back:
 [[Open Problems in Implicit Diffusion Learning]], [[Open Problems in Algebraic Implicit Learning]].
 
-For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]].
+For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]]. What the first experiments on composition found is in [[Composition Experiments]].
 
 A question gets an answer by a proof, a counterexample, or a measurement, recorded in its note
 with its source; then its status changes and it stays listed.

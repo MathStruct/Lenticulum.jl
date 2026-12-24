@@ -56,6 +56,8 @@ Choose a box covering $K$ on which the target has that extension. Only $K$ must 
 
 ^thm-orbit-sets
 
+In Lean: `exists_invariant_accepted` in `lean/Lenticulum/SymmetricMinima.lean`, for the average of a function from any uniformly dense class.
+
 The result needs no smooth quotient, even at a point with extra symmetry. It supplies no conditioning bound on a root.
 
 ## 4. Stable minima as orbits
@@ -87,6 +89,8 @@ At one nondegenerate minimum orbit the first two conditions hold on a sufficient
 > > Every point of the open tube has a nearest point $gp$ on the old orbit. The displacement is normal there, so applying $g^{-1}$ places it in the slice ball. A critical point must therefore belong to the orbit of $p+Qz_*$. The orbit minimises throughout the tube. At a critical point the Hessian kills group tangents by differentiation along the orbit. Positive definiteness on the complementary slice and the spanning property exclude any other kernel. $\square$
 
 ^thm-orbit-persistence
+
+In Lean: `exists_persistent_minimum`, for one query and any invariant energy within these errors on the slice.
 
 No continuous global choice of $p_x$ or $Q_x$ was used. Apply the result to disjoint tubes for several branches. To exclude extra critical points on a compact remainder require a separate lower bound $\|\nabla_h E\|>\delta$ there. Saddle orbits and collisions need other arguments.
 

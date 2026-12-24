@@ -52,6 +52,8 @@ A positive `tmin` is only approximately clean. Quadrature nodes evaluate a field
 
 ^prop-clocks-commute
 
+In Lean: `blockClock_comp`, `blockClock_comm` and, for the checks below, `product_gap`, `port_law`, `port_message` and `order_gap` in `lean/Lenticulum/BlockClocks.lean`.
+
 A deterministic nondecreasing path $u_i(s)$ with absolutely continuous coordinates gives a one-parameter process with rates $\dot u_i(s)$. A zero rate holds that block. Decreasing a clock requires reversal or conditioning. Negative variance cannot implement it.
 
 **Exact reverse check.** Fix the clean joint law and a deterministic path. Reverse each edge using the Bayesian inverse under its actual incoming marginal. For two steps the intermediate marginal cancels in Bayes' formula,

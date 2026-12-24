@@ -118,7 +118,8 @@ to the second. The new field has $S=\mu I$ while retaining the rotation. More
 generally for a $\mu$-strongly monotone, $L$-Lipschitz field the projected forward
 step on a nonempty closed convex set contracts with factor at most
 $\sqrt{1-2\eta\mu+\eta^2 L^2}$ when $0<\eta<2\mu/L^2$. Expand the squared distance
-before projection and use nonexpansiveness. This supplies a solver guarantee
+before projection and use nonexpansiveness (in Lean: `projectedStep_contracts` and
+`exists_equilibrium` in `lean/Lenticulum/ProjectedStep.lean`). This supplies a solver guarantee
 without constructing a common scalar objective.
 
 ## 5. What can disappear under composition?

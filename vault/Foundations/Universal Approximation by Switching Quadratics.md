@@ -35,6 +35,8 @@ Each quadratic form in a direction $v$ is nonnegative by evaluating the member o
 
 Consequently any nonempty set of global minima is convex. The energy $(z^2-1)^2$ on $[-1,1]$ cannot even be approximated uniformly within error strictly below $1/2$ by convex energies. Its midpoint exceeds the average of its endpoints by one. A convex approximant with error $\epsilon$ could account for at most $2\epsilon$.
 
+In Lean: `convexOn_overlay`, `convexOn_partialMin`, `double_well_error` in `lean/Lenticulum/SwitchDensity.lean`.
+
 These statements concern affine wiring and **joint** convexity. Convexity in a designated output alone need not survive a change of polarity. A conditional normaliser depending on the remaining inputs also changes the energy. For example, an arbitrary nonlinear $g$ can enter $\|y-g(x)\|^2$ while leaving the $y$ Hessian constant.
 
 ## 3. Hard switches
@@ -52,7 +54,7 @@ These statements concern affine wiring and **joint** convexity. Convexity in a d
 
 ^thm-hard-switches
 
-For an $L$-Lipschitz target with $L>0$, the lower error is at most $L^2/(2\lambda)$ by minimising $\lambda s^2/2-Ls$. The upper error is at most $Lr+\lambda r^2/2$. Thus $\lambda=L^2/\epsilon$ and $r=\epsilon/(2L)$ suffice. The net size can still grow exponentially with dimension. A constant target follows from the first proof.
+For an $L$-Lipschitz target with $L>0$, the lower error is at most $L^2/(2\lambda)$ by minimising $\lambda s^2/2-Ls$. The upper error is at most $Lr+\lambda r^2/2$. Thus $\lambda=L^2/\epsilon$ and $r=\epsilon/(2L)$ suffice. The net size can still grow exponentially with dimension. A constant target follows from the first proof. In Lean: `exists_hardSwitch`, `hardSwitch_lipschitz`.
 
 ## 4. Soft switches at two temperature regimes
 
@@ -83,7 +85,7 @@ Use §3 at half the tolerance and choose $T\log N<\epsilon/2$. This gives smooth
 
 ^thm-fixed-temperature
 
-**Why curvature must be allowed to change.** For both constructions $E(z)-\lambda\|z\|^2/2$ is concave, being a minimum of affine functions or a negative log-sum-exp of affine functions with positive temperature. This property survives uniform limits on a convex compact domain. A fixed upper curvature cap therefore excludes even steeper convex quadratics. Increasing the branch count alone cannot remove that restriction.
+**Why curvature must be allowed to change.** For both constructions $E(z)-\lambda\|z\|^2/2$ is concave, being a minimum of affine functions or a negative log-sum-exp of affine functions with positive temperature. This property survives uniform limits on a convex compact domain. A fixed upper curvature cap therefore excludes even steeper convex quadratics. Increasing the branch count alone cannot remove that restriction. Explicitly, with curvatures of at most $\Lambda$ the error against $\tfrac m2\|z\|^2$ is at least $(m-\Lambda)\|x-y\|^2/16$ for any $x,y$ in the convex domain, by comparing the midpoint with the ends. In Lean: `exists_softSwitch` for the theorem, `cap_hard`, `cap_soft` and `error_of_cap` for the cap.
 
 ## 5. Realisation and scope
 
