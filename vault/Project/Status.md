@@ -7,6 +7,10 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
+**Who works on what.** Three cloud sessions work through their own lists: [[Status Lenticulum 1]] (the library), [[Status Lenticulum 2]] (experiments
+with relations and diffusion) and [[Status Lenticulum Lean]]. They merge their own pull requests, and a review follows (`AGENTS.md`, "The cloud sessions"). This note is kept by the
+orchestrator, the local session "Lenticulum Arch".
+
 **Last updated:** 2026-12-24: V44 done (the Bethe criterion can prefer a wrong graph, in Lean); V43 done (Morse–Bott critical manifolds, in Lean); V42 done (Theorem 4 without separating time features, in Lean), V15 dropped; the review of V8 answered (LP-117, 70–73), row V42 added; V8 done (Pinkus' density theorem, in Lean); V39 done (invariant polynomials, in Lean); the reviews of V23 and V39 answered (LP-117, 59–69); V23 done (hard inputs, stationary Gaussians, nodes whose noise does not cancel, in Lean); G12–G15 and I39–I44 done and reviewed (LP-122), merged with the Lean work V3, V21–V23 and V33–V41; the review of V3, V21–V23 and V33–V41 answered (LP-117, 40–55); V34 done (mutual information, in Lean); V3, V21, V33 and parts of V34 and V23 done (in Lean); V38 and most of V39 done (symmetries, in Lean); V35, V37, V40, V41 done (theory of PR 55, in Lean); V22 done (composition of solver guarantees, in Lean); V36 done (the curvature of soft switches, in Lean), rows V35 and V37–V41 added; PR 56 (the later Lean work) merged, and the recheck of its review answered (LP-117, 36–39); the review of V11, V15, V16, V18, V24, V32 and V33 answered (LP-117, 24–35); V15 (mathematics), V16, V18, V24, V32 and half of V33 done in Lean; PR 54 (Lean: V2, V4, V11–V14, V17, V19, V25–V31) reconciled with `master`; `master`, `dev` and `dev-danielb` reconciled, with PR 55, I45 and I46; 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
 
 **Theory proposals (2026-12-22).** [[RQ-002 Shift Deconvolution with Three or More Noise Draws|RQ-002]] has a proposed contour proof for fixed smooth forcing. [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-004]] gives a proposed counterexample for exact fits scored with a Bethe partition. [[RQ-008 Overlays, Mixtures and Tropical Limits|RQ-008]] derives an exact sampler for a full-rank subclass. [[Backlog F Families]] F16–F18 are experiments to run. [[Exchanging Beliefs Between Frozen Models]] includes a synthetic Python reference for F18. [[Small Adversarial Cases for Relational Models]] collects analytic checks. The manual Julia suite in `bench/adversarial/` adds 29 fixtures and seven adapters, including a synthetic F18 fit. No package or CI change.
@@ -26,8 +30,8 @@
 | checkout | branch | state |
 |---|---|---|
 | `~/Code/CategoryTheory/Lenticulum.jl` | `dev-danielb` | the maintainer's checkout. On 2026-12-24 `master`, `dev` and `dev-danielb` were brought to one commit |
-| `~/Code/CategoryTheory/Lenticulum.jl-i45` | detached | read-only reviews of the Lean branches |
-| `~/Code/CategoryTheory/Lenticulum.jl-review` | `claude/integrate-2026-12-24` | merges the experiments (LP-122) with the Lean work after PR 56 |
+| `~/Code/CategoryTheory/Lenticulum.jl-i45` | `claude/integrate-*` | the orchestrator's merges and corrections |
+| `~/Code/CategoryTheory/Lenticulum.jl-review` | detached | read-only reviews, and runs of the scripts under review |
 | `~/Code/CategoryTheory/Lenticulum.jl-codex` | `codex/q48` | Q48 uncommitted, merged by patch since: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-gemini` | `gemini/review-q33` | Q33 uncommitted, for a review that is done: reset before the next package |
 | `~/Code/CategoryTheory/Lenticulum.jl-glm` | `mistral/review-q11a` | only `scratch/` untracked |
