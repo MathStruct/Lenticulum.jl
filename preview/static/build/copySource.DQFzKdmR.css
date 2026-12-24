@@ -1,0 +1,1 @@
+.copy-source{border:1px solid var(--ms-line);background:var(--light);border-radius:8px;display:flex;position:absolute;overflow:hidden;& button{font:.72rem var(--codeFont);color:var(--tertiary);cursor:pointer;background:0 0;border:none;padding:.2rem .6rem;&.preferred,&:hover{color:var(--dark)}&.done:after{content:" ✓"}&:disabled{cursor:default;text-decoration:line-through}}}
