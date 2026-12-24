@@ -112,7 +112,25 @@ Gaussian message takes 0.36× the time, the Gaussian mean and log partition 0.54
 0.77–0.79×, the steady grid sweep 0.80–0.82×, the chain gradients 0.70–0.85×.
 
 `regime/plate_fit_em` takes 1.20× and 1.23× in the full suite, but 0.97× alone and 0.92–1.00× after the cases of Lenticulum, MyceliumLearning
-or Mycelium only. The cause is not known. `regime/mstep` gave 1.17× and 0.68× in the full suite and 0.98× alone, so its value there
+or Mycelium only. **The time goes into Julia's method lookup, not into the plate code** (profile with native frames, same day). Median of one call, ms:
+
+| in a fresh process, after the cases of | before Q28 | after Q28 |
+|---|---|---|
+| nothing | 1.80 | 1.74 |
+| ImplicitSolvers | 1.76 | 1.72 |
+| LenticulumCore | 1.83 | 1.75 |
+| MyceliumLearning | not run | 1.89 |
+| Mycelium and MyceliumLearning | not run | 2.83 |
+| these four packages | 2.09 | 2.79 |
+| the four packages loaded, their cases not run | 1.75 | 1.73 |
+
+A full garbage collection changes nothing. Per call, the lookup of methods at run time (`jl_lookup_generic_`) takes 0.60 ms alone and 1.56 ms after the four packages,
+of which 0.81 ms is a search in the cache of signatures already seen (`lookup_leafcache`); before Q28 it is 0.66 and 0.84 ms. The plate path dispatches at run time often,
+so its time depends on what else the process has run. Why this cache is slower to search after Q28 was not examined; collisions in its hash table would explain it. For a
+user the case alone counts, and there Q28 costs nothing. Fewer dispatches at run time in the plate path are row Q52 of the backlog. The scripts are `after.jl` and `profile.jl` in
+`~/.cache/lenticulum/plate-1224/` on that machine.
+
+`regime/mstep` gave 1.17× and 0.68× in the full suite and 0.98× alone, so its value there
 is not reliable.
 
 ## Not measured

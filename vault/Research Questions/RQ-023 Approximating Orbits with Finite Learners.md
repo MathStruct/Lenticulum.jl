@@ -28,4 +28,4 @@ One accurate representative may look successful despite loss of all other equiva
 
 F28 compares exact and sampled averages. F29 drives the normal gap to zero. Connect these tests to [[RQ-017 Uniform Answers Under Composition]].
 
-[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments.
+[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments, and measurements on trained networks (F32): a plain network keeps 3 to 8 isolated minima of the circle, its mean over 8 rotations keeps 8, a network of $\lvert h\rvert^2$ keeps the orbit but lets it collapse too early.

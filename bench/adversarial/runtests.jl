@@ -66,7 +66,9 @@ if "--families" in ARGS
     @testset "repository adapter measurements" begin
         expected = Dict("bp"=>[:RQ006], "regime"=>[:RQ008,:RQ009], "switching"=>[:RQ008],
                         "categorical"=>[:T10,:duplicate,:impossible], "solver"=>[:T1,:T8,:T11],
-                        "table"=>[:T9,:labels,:correlation,:deletion,:copy,:bridge], "diffusion"=>[:RQ008,:ring])
+                        "table"=>[:T9,:labels,:correlation,:deletion,:copy,:bridge], "diffusion"=>[:RQ008,:ring],
+                        "circle"=>[:F27,:F29,:L28,:L29,:L30])
+        known_misses = [("bp",:RQ006),("circle",:F29),("circle",:L28),("circle",:L30)]
         @test keys(families) == keys(expected)
         for (name, f) in families
             rows = filter(r->r.status!=:skip,evaluate(f))
@@ -74,9 +76,27 @@ if "--families" in ARGS
             for r in rows
                 if name == "bp"
                     @test r.actual ≈ [.5,inv(sqrt(5))] atol=1e-8
-                    @test r.status == :miss
-                else
-                    @test r.status == :pass
+                end
+                @test r.status == ((name,r.id) in known_misses ? :miss : :pass)
+                # Where the curvature vanishes, the gradient tolerance leaves a radius of about 1e-3.
+                # The entries that are right are pinned too, so that a known miss cannot hide a new one.
+                if name == "circle" && r.id == :F29
+                    @test r.actual[[1,2,4,5]] == [2,0,1,1]
+                    @test r.actual[3] ≈ r.expected[3] atol=1e-8
+                    @test 1e-5 < r.actual[6] < 2e-3
+                elseif name == "circle" && r.id == :L28
+                    # The answer at tangency lies beside the tangent point, so the broken tangent is seen at once.
+                    @test r.actual == [2,1,0,2,0,1,5,0,1]
+                elseif name == "circle" && r.id == :L30
+                    @test 1e-4 < r.actual[1] < 2e-2
+                    @test abs(r.actual[1]-r.expected[1]) > 1e-8
+                    # The radius at zero enters both slopes, and its fourth power those of the square.
+                    # It cancels in the sum of the slopes. What remains is the error of h'h at b = 1e-4, at most
+                    # the gradient tolerance 1e-9 over the radius 1e-2, divided by the step 1e-4: 1e-3.
+                    @test r.actual[1]+r.actual[2] ≈ sum(r.expected[1:2]) atol=1.1e-3
+                    @test r.actual[3:4] ≈ r.expected[3:4] atol=1e-6
+                    @test r.actual[5:7] ≈ r.expected[5:7] atol=2e-6
+                    @test r.actual[8:9] == [0,1]
                 end
             end
         end

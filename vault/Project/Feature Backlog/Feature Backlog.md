@@ -44,11 +44,11 @@ below, mark it done there or remove it.
 
 ## Switching quadratics
 
-[[Backlog F Families]] F30–F31 cover approximation and language modelling. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
+[[Backlog F Families]] F31 covers language modelling; F30, approximation, is done (2026-12-24, [[Universal Approximation by Switching Quadratics]] §6–§7) and led to F35. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
 
 ## Latent symmetries
 
-F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). F32 measures a learner on them. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
+F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). F32 (done 2026-12-24) measured the solver and trained networks on them and led to F33 and F34. Run them from [[Small Adversarial Cases for Relational Models]] §4. RQ-022 to RQ-024 remain open. Start with [[Morse-Bott Critical Manifolds]].
 
 ## Relations, clocks and latent states
 
@@ -144,8 +144,8 @@ No order is proposed for the other open rows, except the following.
 **Order of the rows from PR 55 (2026-12-23).** Daniel: go through all of them, the session proposes the order.
 
 1. **Gaussian linear algebra:** I45 (incremental QR, done 2026-12-23), then I46 (null spaces and gauges, done 2026-12-23). Closest to the existing code, with exact oracles. The later groups need their rank checks.
-2. **Latent states and symmetries:** L27 (done 2026-12-24, [[Composition Experiments]] §13), then F32, the first measurement of the library on the symmetry fixtures.
-3. **Switching quadratics:** I47 (done 2026-12-24, [[Composition Experiments]] §14), F30, L31 (done 2026-12-24, §15).
+2. **Latent states and symmetries:** L27 (done 2026-12-24, [[Composition Experiments]] §13); F32, the first measurement of the library on the symmetry fixtures, done 2026-12-24 ([[Small Adversarial Cases for Relational Models]] §4), with F33 and F34 as its follow-ups.
+3. **Switching quadratics:** I47 (done 2026-12-24, [[Composition Experiments]] §14), F30 (done 2026-12-24, [[Universal Approximation by Switching Quadratics]] §7), L31 (done 2026-12-24, [[Composition Experiments]] §15).
 4. **Relations and probabilities:** F21, F20, F19 and F22, done 2026-12-24 ([[Relation and Clock Experiments]]).
 5. **Diffusion clocks:** F24 and F23 (done 2026-12-24, [[Relation and Clock Experiments]] §5–§6), F25 and F26 (done 2026-12-24, §7–§8).
 6. **Learned switch graphs:** L32, F31. The largest, and they use the results of group 3.
