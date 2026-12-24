@@ -552,7 +552,7 @@ A scheduler picks the block to update next from the current sample. Whether that
 
 > [!proposition] feedback with invariant kernels and with reverse kernels
 > 1. **Invariant kernels.** Let $K_i$ change only block $i$ and preserve $\pi$. Update block $i$ with a probability $w_i(x_{-i})$ that does not depend on the block's own value, $\sum_iw_i\le1$, and else do nothing. Then $\pi$ is preserved. If only the updates are
->    counted, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
+>    counted, and $\sum_iw_i>0$ holds $\pi$-almost everywhere, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
 > 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step. The choice of the next step may depend on the current sample, the past and independent
 >    randomness. The law of the end given the start is the exact one.
 > 3. **Ancestral steps.** For a Gaussian law and the exact denoiser the ancestral steps of §6 keep the exact conditional mean of the end given the start under every choice as in 2.
@@ -561,9 +561,11 @@ A scheduler picks the block to update next from the current sample. Whether that
 > > 1. $K_i$ leaves $x_{-i}$ alone, so $\int\pi(dx)\,w_i(x_{-i})K_i(x,\cdot)=w_i\,\pi$. Waiting contributes $(1-\sum_iw_i)\,\pi$. The sum is $\pi$. The chain of updates has the kernel $\sum_iw_iK_i/\sum_iw_i$; put $\pi\sum_iw_i$ in front of it.
 > > 2. Let $h(x,u)$ be the exact conditional expectation of $f(x_{\text{end}})$ given the state $x$ at the clocks $u$. For every admissible step $u\to w$, $h(x,u)=\int K_{u\to w}(x,dy)\,h(y,w)$ (§6: all paths agree). So $h$ along the run is a martingale however the step is chosen, and its last
 > >    value is $f(x_{\text{end}})$.
-> > 3. The same with $f(x)=x$. Then $h$ is linear in $x$, and an ancestral step has the exact conditional mean. $\square$
+> > 3. The same with $f(x)=x$. Then $h$ is affine in $x$, and an ancestral step has the exact conditional mean. $\square$
 
 ^prop-feedback
+
+The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
 
 So feedback is a danger for correctors and Gibbs updates, and harmless for the order in which block clocks run back.
 
@@ -576,7 +578,7 @@ So feedback is a danger for correctors and Gibbs updates, and harmless for the o
 |---|---|
 | independent coin | below 1e-11 |
 | depends on the state | mean 0.19, up to 0.66 |
-| rule of the proposition, with waiting | below 1e-15 |
+| rule of the proposition, with waiting | below 1e-14 |
 | the same, only updates counted | mean 0.12, up to 0.42 |
 | the same, each state weighted by $1/\sum_iw_i$ | below 1e-13 |
 
@@ -599,7 +601,7 @@ Correlation 0.9, start at $(3,3)$, 200,000 chains. Length of the mean and relati
 
 - **Repairing the most surprising block looks fastest and is wrong.** Its mean is right after 32 calls, sooner than any other. The variances end at a tenth of the target and the correlation is lost. A test on the mean alone would prefer it.
 - **The opposite choice does not settle within 256 calls;** its mean still moves away.
-- **With the rule, a fixed budget of calls brings the bias back.** Stop at a number of rounds, waits included, or weight the samples.
+- **With the rule, a fixed budget of calls brings the bias back.** Stop at a number of rounds, waits included. Weights $1/\sum_iw_i$ repair the stationary law of the counted chain, not its law after a fixed number of calls, even from a start in $\pi$: for two independent fair bits with $w_1=\tfrac12$ where the second bit is 0, else 0, and $w_2=\tfrac12$, one counted update gives that bit the weighted probability $5/11$ of being 0.
 - **In turns is the fastest correct schedule here.**
 
 ### A Gaussian pair with block clocks
@@ -614,7 +616,7 @@ Correlation 0.9, from $t=0.3$ to $t=10^{-3}$, one clock per call, ancestral step
 | smaller change by the denoiser | 0.775 | 0.310 | 0.089 | 0.047 | 241 |
 | larger value | 0.767 | 0.300 | 0.085 | 0.043 | 221 |
 
-The deviation from the exact conditional mean is uncorrelated with the start, up to 0.0034, for every schedule. Feedback introduces no bias in the mean, but gains nothing either: no rule beats taking turns beyond the noise.
+The deviation $r$ from the exact conditional mean shows no dependence on the start $(x_1,x_2)$: for every schedule $|\mathbb E[rf]|$ is at most 0.0034 standard deviations of the exact answer, for $f=1$, $x_1$, $x_2$ and $|x_1|-|x_2|$, which is sampling noise. Feedback introduces no bias in the mean, but gains nothing visible either: none of the three rules beats taking turns beyond the noise. Other rules may win by a little.
 
 **True uncertainty gives no feedback here.** The posterior covariance of a Gaussian does not depend on the sample, so a schedule driven by it is fixed in advance. The rules above use substitutes that do depend on the sample.
 

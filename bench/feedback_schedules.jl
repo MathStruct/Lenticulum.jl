@@ -46,7 +46,7 @@ stationary(K) = [(K' - I)[1:3, :]; ones(1, 4)] \ [0, 0, 0, 1.0]
 
 function two_bits(rng)
     trials = SMOKE ? 20 : 2000
-    worst = zeros(4)                                           # rule, tilted law, reweighted, fixed random
+    worst = zeros(4)                                           # stationary laws: rule, tilted law, reweighted, fixed random
     biased = Float64[]; counted = Float64[]
     for _ in 1:trials
         π = 0.05 .+ rand(rng, 4); π ./= sum(π)
@@ -59,7 +59,7 @@ function two_bits(rng)
         g = rand(rng, 2, 2) ./ 2
         w1, w2 = [g[1, x[2]+1] for x in BITS], [g[2, x[1]+1] for x in BITS]
         L = w1 .* K[1] + w2 .* K[2] + Diagonal(1 .- w1 .- w2)
-        worst[1] = max(worst[1], norm(π' * L - π'))
+        worst[1] = max(worst[1], tv(stationary(L), π))
         s = w1 + w2
         J = (w1 ./ s) .* K[1] + (w2 ./ s) .* K[2]               # only the updates are counted
         ν = stationary(J)
@@ -262,7 +262,7 @@ function gaussian_clocks(rng)
         ("smaller change", (rng, i, j, x, x̂) -> abs(x̂[1] - x[1]) < abs(x̂[2] - x[2]) ? 1 : 2),
         ("larger value", (rng, i, j, x, x̂) -> abs(x[1]) >= abs(x[2]) ? 1 : 2))
     println("5. Gaussian pair, ρ = ", ρ, ", block clocks from t = 0.3, one clock per call, exact denoiser, ", N, " samples")
-    println("   relative error of the conditional covariance at n calls; drift: largest correlation of the deviation from the exact conditional mean with 1, x1, x2, |x1| - |x2|")
+    println("   relative error of the conditional covariance at n calls; drift: largest |E[r f]| / (exact sd of r), r the deviation from the exact conditional mean, f = 1, x1, x2, |x1| - |x2|")
     println("   schedule              ", join((@sprintf("n = %-5d", n) for n in calls), ""), " calls for 0.05   drift")
     jobs = [(s, n, rand(rng, UInt)) for s in schedules, n in calls]
     out = map(fetch, [Threads.@spawn clocked(Xoshiro(seed), Σ, n, s[2], N) for (s, n, seed) in jobs])
