@@ -1,12 +1,12 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far one: a line that crosses a line, or touches a
-> parabola. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]]. So far two: a line that crosses a line, or touches a
+> parabola, and one distance network asked in both directions. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`
 
-The script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
+Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
 
 ## 1. Transverse and tangent intersections (F21)
@@ -109,3 +109,63 @@ Every start converged. The singular value falls like $\sqrt{c}$ (slope 0.5000). 
 
 Two factors in the plane, made by hand and not trained. No other polarity than "find $(x,y)$", no contact along a
 curve, no intersection of more than two factors. The certificate ignores rounding.
+
+## 2. The worst query of a distance network (F20)
+
+A model $u$ within $\epsilon$ of the distance to a relation $R$ accepts $\{u\le\epsilon\}$. By
+[[Uniform Approximation of Compact Relations#^thm-sublevel|the sublevel theorem]] every true answer is then
+accepted, and the worst accepted answer of a query is at most $2\epsilon+\omega(2\epsilon)$ from a true one. Two relations:
+
+- the **fold** $x=y^2$, $|y|\le1$: asked for $y$ it has two answers that merge, $\omega(r)=\sqrt r$; asked for $x$ it has one, $\omega(r)=2r-r^2$ (for $r\le1$);
+- the **extra answer** $[-1,1]\times\{0\}\cup\{(0,1)\}$: asked for $y$ the answers jump at $x=0$, and $\omega(r)=1$ for every $r>0$.
+
+### Exact tubes
+
+For the exact tube $\{d\le r\}$ the bound is $r+\omega(r)$, and it is attained in all three directions: at $x=0$ by
+$y=\sqrt r+r$, at $y=1$ by $x=(1-r)^2-r$, and for the extra answer at $x=r/2$ by $y=1+r$. Worst errors:
+
+| $r=2^{-16}$ | at the worst query | 10 queries | 100 | 1000 |
+|---|---|---|---|---|
+| fold, ask $y$ | 3.92e-3 | 4.9e-5 | 1.2e-4 | 3.6e-4 |
+| fold, ask $x$ | 4.58e-5 | 4.3e-5 | 4.5e-5 | 4.6e-5 |
+| extra answer | 1.000 | 1.5e-5 | 1.5e-5 | 1.5e-5 |
+
+The grids are $n$ evenly spaced queries at the midpoints of $n$ cells. They are nearly right where the answers are Lipschitz.
+At the fold's merger they are too small by a factor of 11 with 1000 queries. The extra answer is wrong for the
+queries $0<|x|\le r$ only. The grids see it exactly when $r\ge1/n$, for all 14 radii down to $2^{-16}$. A query at $r/2$ finds it at once,
+but only if one knows where to put it.
+
+### A fitted network
+
+One network per relation, with random ReLU units and output weights fitted to the distance by least squares.
+Both directions of the fold ask the same network. $\epsilon$ is the largest error over every point evaluated, so the bound is checked at those points only; the true
+maximum may be larger. 400 evenly spaced queries and a few probes (the ends, the middle, and for the extra answer
+$\pm\epsilon/4$ to $\pm2\epsilon$). Worst wrong answer at the threshold $\epsilon$:
+
+| units | $\epsilon$ (fold) | fold, ask $y$ | bound | fold, ask $x$ | bound | $\epsilon$ (extra) | extra answer | bound |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 6.5e-2 | 0.370 | 0.490 | 0.283 | 0.373 | 1.1e-1 | 1.142 | 1.219 |
+| 400 | 3.5e-2 | 0.290 | 0.332 | 0.127 | 0.202 | 3.8e-2 | 1.040 | 1.075 |
+| 1600 | 2.1e-2 | 0.170 | 0.250 | 0.085 | 0.127 | 1.8e-2 | 1.020 | 1.036 |
+
+Asked for $y$, the worst query of the fold is the merger $x=0$ each time, and the evenly spaced queries alone report 0.337,
+0.257 and 0.155. The error of the extra answer stays above 1 while $\epsilon$ falls by a factor of 6.
+
+**Missed answers.** At the threshold $\epsilon$ none is missed. A lower threshold makes the worst wrong answer smaller, and loses true ones.
+The fold with 1600 units:
+
+| threshold | ask | worst wrong | true answers refused | queries with no answer | one of two branches lost |
+|---|---|---|---|---|---|
+| $\epsilon$ | $y$ | 0.170 | 0 % | 0 % | 0 % |
+| $\epsilon/2$ | $y$ | 0.068 | 15.9 % | 0 % | 6.2 % |
+| $\epsilon/4$ | $y$ | 0.037 | 84.6 % | 51.5 % | 88.7 % |
+| $\epsilon/2$ | $x$ | 0.054 | 21.3 % | 9.9 % | – |
+| $\epsilon/4$ | $x$ | 0.027 | 85.9 % | 76.4 % | – |
+
+The last column counts among the queries that have an accepted answer. At $\epsilon/2$ every query gets an answer, none is further than
+0.068 from a true one, and still 6 % of the queries lose a whole branch. A score of the wrong answers alone does not show that.
+
+### Not covered
+
+Only output weights are fitted; no gradient training, one seed, two relations in the plane. Queries without any
+true answer are not asked. The largest error of the network is measured, not proved.
