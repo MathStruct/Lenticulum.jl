@@ -101,6 +101,6 @@ For bounded generators a power series gives the analogous leading commutator ter
 
 ## 5. Adaptive schedules need a separate check
 
-Even a choice between invariant kernels can bias a law. On a fair bit both identity and flip preserve fairness. Choose identity at zero and flip at one. The result is always zero. A scheduler depending on the current sample therefore needs its own invariance or path-weight argument. A schedule fixed by external evidence can instead be analysed conditional on that evidence.
+Even a choice between invariant kernels can bias a law. On a fair bit both identity and flip preserve fairness. Choose identity at zero and flip at one. The result is always zero. A scheduler depending on the current sample therefore needs its own invariance or path-weight argument. A schedule fixed by external evidence can instead be analysed conditional on that evidence. For exact reverse kernels of block clocks the choice of the next step may depend on the sample; for invariant kernels there is a rule: [[Relation and Clock Experiments#^prop-feedback|proof and measurements]].
 
 [[RQ-020 Order and Adaptivity of Diffusion Clocks]] asks how to distinguish true order dependence from score error and numerical error. Test the exact finite-dimensional cases before using a learned scheduler.
