@@ -8,6 +8,8 @@
 
 ## 2026-12-24
 
+V23, the rest: hard inputs, the best Gaussian against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). The best Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.
+
 I40, I42: consensus ADMM from local MAP queries (`bench/consensus_admm.jl`) and exact elimination in a switching chain by three orders and with a budget (`bench/switching_elimination.jl`), results in [[Composition Experiments]] §9 and §10. With posterior means in place of the local MAP both ADMM residuals vanish at a wrong answer. Elimination by the structure of the graph forms a table of $2^L$ quadratics for the $L$ switches between two clamps, in every order. Reviewed by Codex, [[LP-122 Findings of the review of the composition experiments|LP-122]]. No library code changed, so no package suite was run.
 
 I39, I41, I43: certificates of solvers under wiring and edits, results in [[Composition Experiments]] §6–§8. `bench/curvature_wiring.jl` (I39), `bench/gain_bounds.jl` (I41, runs Mycelium's sweeps), `bench/gain_repair.jl` (I43). New in [[Compositional Inference and Optimisation]]: a contraction factor from the factors alone (§4), and one weight vector that certifies every order of the updates (§6); in [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]]: which inequalities an edit of a Gaussian graph invalidates. Reviewed by Codex, [[LP-122 Findings of the review of the composition experiments|LP-122]]. No library code changed, so no package suite was run.

@@ -66,15 +66,14 @@ theorem noisedDensity_le {t : ℝ} (ht : 0 < t) (z : E) : noisedDensity μ 1 t z
   have h := integral_mono (integrable_gaussianDensity_sub (μ := μ) (α := 1) ht z) (integrable_const _) fun y => gaussianDensity_le ht (z - (1 : ℝ) • y)
   simpa [noisedDensity] using h
 
-/-- **`e^{-Φ}` is integrable** if the weights are nonnegative and add up to at least 1. The data law is arbitrary. -/
-theorem integrable_nodeDensity (hs : ∀ k, 0 < s k) (hw : ∀ k, 0 ≤ w k) (hW : 1 ≤ ∑ k, w k) : Integrable (nodeDensity μ w s b) := by
+/-- `e^{-Φ}` is at most a multiple of a mixture of the densities of the nodes, if the weights are nonnegative and add up to at least 1. -/
+theorem exists_nodeDensity_le (hs : ∀ k, 0 < s k) (hw : ∀ k, 0 ≤ w k) (hW : 1 ≤ ∑ k, w k) :
+    ∃ D : ℝ, ∀ z, nodeDensity μ w s b z ≤ D * ∑ k, w k / (∑ k, w k) * noisedDensity μ 1 (s k) (z + b k) := by
   set S := ∑ k, w k with hS
   have hS0 : 0 < S := one_pos.trans_le hW
   set C : K → ℝ := fun k => ((√(2 * Real.pi) * s k) ^ finrank ℝ E)⁻¹ with hC
-  have hsum : Integrable fun z => ∑ k, w k / S * noisedDensity μ 1 (s k) (z + b k) :=
-    integrable_finsetSum _ fun k _ => ((integrable_noisedDensity (hs k)).comp_add_right (b k)).const_mul _
-  refine (hsum.const_mul (∏ k, C k ^ (w k * (1 - 1 / S)))).mono' (continuous_nodeDensity hs).aestronglyMeasurable (.of_forall fun z => ?_)
-  rw [Real.norm_of_nonneg (nodeDensity_pos hs z).le, nodeDensity]
+  refine ⟨∏ k, C k ^ (w k * (1 - 1 / S)), fun z => ?_⟩
+  rw [nodeDensity]
   have hp : ∀ k, 0 < noisedDensity μ 1 (s k) (z + b k) := fun k => noisedDensity_pos (hs k) _
   have h1 : ∀ k, noisedDensity μ 1 (s k) (z + b k) ^ w k =
       noisedDensity μ 1 (s k) (z + b k) ^ (w k * (1 - 1 / S)) * noisedDensity μ 1 (s k) (z + b k) ^ (w k / S) := fun k => by
@@ -90,6 +89,15 @@ theorem integrable_nodeDensity (hs : ∀ k, 0 < s k) (hw : ∀ k, 0 ≤ w k) (hW
     · exact noisedDensity_le (hs k) _
   · exact Real.geom_mean_le_arith_mean_weighted _ _ _ (fun k _ => div_nonneg (hw k) hS0.le)
       (by rw [← Finset.sum_div, div_self hS0.ne']) fun k _ => (hp k).le
+
+/-- **`e^{-Φ}` is integrable** if the weights are nonnegative and add up to at least 1. The data law is arbitrary. -/
+theorem integrable_nodeDensity (hs : ∀ k, 0 < s k) (hw : ∀ k, 0 ≤ w k) (hW : 1 ≤ ∑ k, w k) : Integrable (nodeDensity μ w s b) := by
+  obtain ⟨D, hD⟩ := exists_nodeDensity_le (μ := μ) (b := b) hs hw hW
+  have hsum : Integrable fun z => ∑ k, w k / (∑ k, w k) * noisedDensity μ 1 (s k) (z + b k) :=
+    integrable_finsetSum _ fun k _ => ((integrable_noisedDensity (hs k)).comp_add_right (b k)).const_mul _
+  refine (hsum.const_mul D).mono' (continuous_nodeDensity hs).aestronglyMeasurable (.of_forall fun z => ?_)
+  rw [Real.norm_of_nonneg (nodeDensity_pos hs z).le]
+  exact hD z
 
 /-- The normalising constant `Z`. -/
 noncomputable def nodeMass (μ : Measure E) (w s : K → ℝ) (b : K → E) : ℝ := ∫ z, nodeDensity μ w s b z
