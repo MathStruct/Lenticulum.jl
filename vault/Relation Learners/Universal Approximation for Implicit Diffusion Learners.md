@@ -260,12 +260,14 @@ shifts $\sigma, 2\sigma, 3\sigma$ with equal weights and $\hat G(u) = u^2$ give 
   uses only $\alpha^\ast \ne 0$ and $c_k > 0$: without $\alpha_k \le 1$ the constant becomes
   $\sum_k c_k\lvert\alpha_k\rvert(1 + \lvert\alpha_k\rvert)$ for energies and
   $\sum_k w_k\lambda_k(1 + \lvert\alpha_k\rvert)$ for fields.
-- **The features need not separate a level** (an argument from the review of the Lean proof; neither in Lean nor
-  reviewed). Let all $\alpha_k > 0$ and $c_k > 0$. The map $E \mapsto \sum_k c_k E(\alpha_k z + \sigma_k\varepsilon_k)$ sends
-  polynomials of degree at most $d$ to such polynomials, and multiplies the part of top degree $j$ by
-  $\sum_k c_k\alpha_k^j > 0$. So it is onto, for every $d$. Polynomials are dense in $C^m$ on compact sets, so an $E$
-  that does not depend on $t$ gives a $U_E$ as close to $\Psi$ as required, and a network close to $E$ does too. The
-  theorem keeps the hypothesis, because its proof uses Proposition 3, which realises $\Psi$ exactly.
+- **The features need not separate a level**, if $\sum_k c_k\alpha_k^j \ne 0$ for every $j \ge 0$; all $c_k > 0$ and
+  $\alpha_k > 0$ suffice. The map $E \mapsto \sum_k c_k E(\alpha_k z + \sigma_k\varepsilon_k)$ sends polynomials of degree at
+  most $d$ to such polynomials, and multiplies the part of top degree $j$ by $\sum_k c_k\alpha_k^j$. So it is onto,
+  for every $d$. Polynomials are dense in $C^m$ on compact sets, so an $E$ that does not depend on $t$ gives a
+  $U_E$ as close to $\Psi$ as required, and a network close to $E$ does too. For fields use $w_k\lambda_k$ in place of
+  $c_k$, and each coordinate by itself. In Lean: `exists_energy_network_blind`, `exists_field_network_blind` in
+  `lean/Lenticulum/PolynomialRealisation.lean`. The proof above keeps the hypothesis, because it uses Proposition 3,
+  which realises $\Psi$ exactly.
 - **Time features.** The package does not choose $\varphi$: `NoisePredictor` passes $t$ to the model
   through its `input` function, and the embedding is the model's (`predictor.jl`). The sinusoidal
   features of the examples and tests ($(\sin 2\pi f t, \cos 2\pi f t)$ with $f \in \{1/2, 1, 2, \dots\}$, e.g.
