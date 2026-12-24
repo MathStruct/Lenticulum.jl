@@ -19,6 +19,7 @@ import Lenticulum.CountingNumbers
 import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
+import Lenticulum.ExponentialIntegral
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
@@ -56,7 +57,9 @@ import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
+import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
+import Lenticulum.ShiftSymbol
 import Lenticulum.SoftSwitch
 import Lenticulum.StatisticalGame
 import Lenticulum.SwitchDensity
