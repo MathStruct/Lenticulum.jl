@@ -1,14 +1,14 @@
 #overview #comparison
 
-> Fifteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
+> Sixteen small experiments on what survives composition and edits: relations turned into kernels, scalarisations
 > moved across an expectation, weighted potentials, solvers for owned objectives, Gibbs
-> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, the curvature of soft switches, and coordinates for a learned precision. They test the claims of
+> blocks, curvature bounds, gain bounds for sweeps, the repair of a certificate, consensus ADMM, elimination with switches, the training of one appended factor, a bound for cuts in its backward pass, readouts under added states and sensors, the curvature of soft switches, coordinates for a learned precision, and splitting branches. They test the claims of
 > [[RQ-010 Composing Solver Guarantees|RQ-010]] and [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]] on small cases. Only §7, §11 and §13 run the library.
 
 > Sources: original to this vault; code: `bench/relation_kernels.jl`, `bench/scalarisation_order.jl`,
 > `bench/potential_wiring.jl`, `bench/owned_solvers.jl`, `bench/sampler_composition.jl`,
 > `bench/curvature_wiring.jl`, `bench/gain_bounds.jl`, `bench/gain_repair.jl`,
-> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`, `bench/precision_parameters.jl`
+> `bench/consensus_admm.jl`, `bench/switching_elimination.jl`, `bench/appended_factor.jl`, `bench/backward_cut.jl`, `bench/latent_edits.jl`, `bench/switch_curvature.jl`, `bench/precision_parameters.jl`, `bench/branch_splitting.jl`
 
 Each script needs only Julia's standard library (`julia bench/<name>.jl`; `bench/gain_bounds.jl` and `bench/appended_factor.jl` need `--project=bench`), stops when a checked statement
 fails, and runs at small size in `bench/smoke.jl`. The numbers are from 2026-12-24, Julia 1.13.4.
@@ -437,6 +437,34 @@ These are errors for the $J$ that the stored parameters define. So a solve shoul
 high price in training.
 
 Not covered: stochastic gradients and Adam, other ranks and shapes of $R$, other maps for $V$, larger $n$ in training, a mean or data that condition the factor, AD through the library, and parameters scaled by hand.
+
+## 16. Splitting quadratic branches (L32)
+
+A walk of six steps from a known origin is seen with noise: $x_t=x_{t-1}+b_t(k_t)+w_t$, $y_t=x_t+\varepsilon_t$, with a switch $k_t$ of $K_t$ branches at each step and variances 0.1 for both noises. Eliminating $x$ couples the switches, so the likelihood is a mixture over all $\prod K_t$ assignments; that product
+is the peak table. EM is exact, by enumeration, and does not use the library. 300 sequences for training, 300 for validation, 4000 held out, 10 seeds.
+
+- **Split:** start with one branch per step. Propose for each branch the two centres of a two-means clustering of its residuals, refit all proposals within the budget (table at most 64), take the one with the best validation score. Rule *any* goes on while validation gains at all, rule *2 se* only while the gain is at least two standard errors.
+- **Merge:** start with two branches at every step, and merge the two closest branches of a step as long as validation does not lose.
+
+Held-out score in nats per sequence below that of the true law, and in brackets the mean table:
+
+| truth | one branch | two everywhere | split, any | split, 2 se | merge | true structure, fitted |
+|---|---|---|---|---|---|---|
+| no fork | 0.016 (1) | 0.037 (64) | 0.021 (13.9) | 0.016 (1) | 0.021 (12) | 0.016 (1) |
+| two forks at $\pm1$ | 1.337 (1) | 0.037 (64) | 0.034 (32.4) | 0.029 (4.4) | 0.031 (22.4) | 0.029 (4) |
+| two forks at $\pm0.6$ | 0.363 (1) | 0.036 (64) | 0.032 (33) | 0.028 (4.4) | 0.030 (18.4) | 0.027 (4) |
+| three-way fork and fork | 1.827 (1) | 0.444 (64) | 0.037 (38.2) | 0.033 (6.6) | 0.444 (30.4) | 0.033 (6) |
+| one choice for two steps | 1.965 (1) | 0.639 (64) | 0.633 (16.6) | 0.632 (4) | 0.633 (20.8) | 0.632 (4) |
+
+- **With the margin of two standard errors** the splits found every true branch in all four fixtures with forks. There were no false splits without a fork, and 0 to 0.1 per seed with forks. The score is that of the true structure to within 0.001.
+- **Without the margin** validation accepts 2.7 to 4.9 false splits per seed. They cost little score, at most 0.005 nats, but the table grows 4 to 14 times in the fixtures above. One of many proposals wins by chance; so the margin matters for the inference cost, not for the score.
+- **Merging** leaves 2 to 3 false branches per seed and cannot find a third branch that its start does not have.
+- **Heavy tails:** with Laplace steps and no fork, rule *any* gains 0.016 nats with a mean table of 33, as the branches imitate the tails. Rule *2 se* stays with one branch.
+- **A choice shared by two steps** is beyond this family: each step gets the right two branches, and 0.63 nats are missing, a little less than $\log 2=0.69$, the information in the second choice. More branches do not help. A split of the wiring would be needed, one switch with two ports.
+
+**A budget below the truth.** Three forks need a table of 8. Rule *2 se* with budgets 1, 2, 4 and 8 finds 0, 1, 2 and 3 of them, and the score is 1.44, 1.27, 0.94 and 0.03 nats below the truth. With budget 16 or 64 the table stays at 8.
+
+Every round refits all proposals: 36 to 65 refits per seed, against one for a fixed structure. Not covered: coefficients that differ by branch, longer walks where enumeration fails, an elimination order other than the full product, splits of shared switches, small samples, other margins than two standard errors, and the library's own `RegimeFactor`.
 
 ## What this does not show
 

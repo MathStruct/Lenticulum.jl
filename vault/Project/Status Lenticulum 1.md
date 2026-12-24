@@ -10,16 +10,17 @@
 ## Next, in this order
 
 1. **Q15**: first-call latency (the only row of high priority).
-2. **L32**: splitting a quadratic branch.
-3. **L19**: `deq_hvp` without the full Hessian.
-4. **L20**, then **U6**: minibatch scaling, and data at call time.
-5. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
-6. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
+2. **L19**: `deq_hvp` without the full Hessian.
+3. **L20**, then **U6**: minibatch scaling, and data at call time.
+4. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
+5. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **L32** (2026-12-24, not reviewed): splitting and merging quadratic branches under a table budget (`bench/branch_splitting.jl`, standard libraries only), results in [[Composition Experiments]] §16. With a margin of two standard errors the splits find the true forks with almost no false ones. For a reviewer: the exact EM and the held-out comparison. Checks: the script in full and at smoke size, check_notes, the vault build.
+  Not run: package suites (no library code).
 - **Follow-up of the reviews of I47 and L31** (2026-12-24; LP-122, 21–24 and 26–30): the certificate scales its input, so that its bound cannot underflow, and takes a common offset out of the energies, both with a check in the script; costs with $H$ formed inside the timer; product counts with residuals; the optimiser keeps its budget; wording in [[Composition Experiments]] §14–§15.
   Checks: both scripts in full and at smoke size, check_notes, the vault build.
 - **L31** (2026-12-24, reviewed): triangular, bounded-spectral, rectangular and low-rank coordinates for a learned precision (`bench/precision_parameters.jl`, standard libraries only), results in [[Composition Experiments]] §15. Default: the triangular root. For a reviewer: is the comparison fair to the spectral form (Cayley map, sigmoid)? Checks: the script in full and at smoke size, check_notes,

@@ -16,6 +16,8 @@ Use small shared-coefficient Gaussian switches and local overlays. Specify an el
 
 Each assignment with full column rank gives a Gaussian integral. Eliminating a continuous separator can couple initially independent switches. The universal approximation result places no useful bound on the induced discrete width.
 
+L32 (done 2026-12-24, [[Composition Experiments]] §16) split branches on walks of six steps. With a margin of two standard errors in validation the true branches were found with almost no false ones; without the margin the score hardly changed, but the table grew 4 to 14 times. A choice shared by two steps is not found by splitting branches.
+
 ## What would count as an answer
 
 The rows L32 and F31 are done when their measurements are recorded. The question is answered by the general rule below, which they inform.
@@ -28,4 +30,4 @@ This tests a non-diffusion candidate for LenticulumLM where inference can be che
 
 ## Leads
 
-L32 in [[Backlog L Learning]] measures adaptive branch allocation. F31 in [[Backlog F Families]] tests token conditionals. Use [[RQ-008 Overlays, Mixtures and Tropical Limits]] for the exact small-model oracle.
+L32 is done, see above. F31 in [[Backlog F Families]] tests token conditionals. Use [[RQ-008 Overlays, Mixtures and Tropical Limits]] for the exact small-model oracle.
