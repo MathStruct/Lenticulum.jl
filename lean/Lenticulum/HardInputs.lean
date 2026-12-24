@@ -10,8 +10,10 @@ import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 observation with noise, so it has no density given the full configuration. The game is therefore one on the free coordinates `x` alone: its output is the
 clamped part `y`, its model the joint law of `x` and `y`, its energy minus the log of the joint density, and its exact inversion the conditional law.
 
-* `hardGame`, `hard_bayes`, `hardGame_loss`: for any joint law with a positive density `p(x, y)`. The loss is the relative entropy to the conditional law
-  minus `log p(y)`, with `p(y) = ∫ p(x, y) dx` the density of the clamped part.
+* `hardGame`, `hard_bayes`, `hardGame_loss`: for any joint law with a positive density `p(x, y)` that is integrable in `x` for every `y`. The loss is the
+  relative entropy to the conditional law minus `log p(y)`, with `p(y) = ∫ p(x, y) dx` the density of the clamped part, if the inversion has a density and
+  `log p` and its own log-density are integrable under it. `hardGame_loss` alone is about the conditional law of `p`; `hardGame_loss_of_density` adds that `p`
+  is the density of the model `J`, and then this is the conditional law of `J`.
 * `glue`, `clampedGame`, `clampedGame_loss`, `clampedGame_loss_eq`: the learner with several nodes, hard inputs on the coordinates `hard` and soft ones with
   the precisions `ρ²`. The loss is the mean query energy of the completed configuration minus the entropy, up to constants.
 * `clamped_bayes`: the exact inversion of `clampedGame` is the conditional law under the prior.
@@ -78,7 +80,8 @@ theorem hard_bayes [NeZero ν] {J : Measure (X × Y)} {p : X → Y → ℝ} (hp 
 variable [StandardBorelSpace Y] [Nonempty Y]
 
 /-- **The game of a hard input.** The model is the joint law `J` of the free part `x` and the clamped part `y`, drawn as `x` and then `y` given `x`. The
-energy is `-log p(x, y)`, with `p` the density of `J`, and the entropy is Shannon's. -/
+energy is `-log p(x, y)` and the entropy is Shannon's. `p` is meant to be the density of `J`; the definition does not ask for it, `hardGame_loss_of_density`
+does. -/
 noncomputable def hardGame (ν : Measure X) (J : ProbabilityMeasure (X × Y)) (p : X → Y → ℝ) (inv : ProbabilityMeasure X → Kernel Y X)
     [∀ π, IsMarkovKernel (inv π)] : Game Unit Y :=
   variationalGame ν ⟨(J : Measure (X × Y)).fst, inferInstance⟩ (fun _ => 1) (J : Measure (X × Y)).condKernel p inv
@@ -94,8 +97,8 @@ theorem hardGame_loss_eq (h2 : Integrable (fun x => Real.log (p x y)) (q y)) :
   refine (scalarLoss_variationalGame_eq (ν := ν) (p := fun _ => (1 : ℝ)) (ℓ := p) _ _ (fun _ => q) π₀ y (by simp) h2).trans ?_
   simp
 
-/-- **With hard inputs the loss is a variational free energy**: the relative entropy to the conditional law, minus the log-density of the clamped part. It
-bounds minus that log-density, with equality for the conditional law only. -/
+/-- The loss is the relative entropy to the conditional law of `p`, minus the log of `∫ p(x, y) dx`. It bounds minus that logarithm, with equality for this
+conditional law only. Nothing here ties `p` to the model `J`; see `hardGame_loss_of_density`. -/
 theorem hardGame_loss [NeZero ν] (hp : Measurable (Function.uncurry p)) (hp0 : ∀ x y, 0 < p x y) (hi : ∀ y, Integrable (fun x => p x y) ν)
     (hq : q y ≪ ν) (h2 : Integrable (fun x => Real.log (p x y)) (q y)) (h3 : Integrable (llr (q y) ν) (q y)) :
     (hardGame ν J p fun _ => q).scalarLoss π₀ y = (klDiv (q y) (conditionalLaw ν p y)).toReal - Real.log (clampedDensity ν p y) ∧
@@ -110,6 +113,18 @@ theorem hardGame_loss [NeZero ν] (hp : Measurable (Function.uncurry p)) (hp0 : 
   exact ⟨scalarLoss_variationalGame _ _ (fun _ => q) π₀ y measurable_const hp (fun _ => one_pos) hp0 he hq h1 h2 h3,
     neg_log_evidence_le_scalarLoss _ _ (fun _ => q) π₀ y measurable_const hp (fun _ => one_pos) hp0 he hq h1 h2 h3,
     scalarLoss_eq_neg_log_evidence_iff _ _ (fun _ => q) π₀ y measurable_const hp (fun _ => one_pos) hp0 he hq h1 h2 h3⟩
+
+/-- **With hard inputs the loss is a variational free energy.** If `p` is the density of the model `J`, then `clampedDensity` is the density of the clamped
+part, `conditionalLaw` is the conditional law of `J`, and the loss is the relative entropy to it minus the log of that density. -/
+theorem hardGame_loss_of_density [NeZero ν] (hp : Measurable (Function.uncurry p)) (hp0 : ∀ x y, 0 < p x y) (hi : ∀ y, Integrable (fun x => p x y) ν)
+    (hJ : (J : Measure (X × Y)) = (ν.prod lam).withDensity fun q => ENNReal.ofReal (p q.1 q.2))
+    (hq : q y ≪ ν) (h2 : Integrable (fun x => Real.log (p x y)) (q y)) (h3 : Integrable (llr (q y) ν) (q y)) :
+    ((J : Measure (X × Y)).snd = lam.withDensity (fun y => ENNReal.ofReal (clampedDensity ν p y)) ∧
+      (J : Measure (X × Y)).snd ⊗ₘ conditionalLaw ν p = (J : Measure (X × Y)).map Prod.swap) ∧
+    (hardGame ν J p fun _ => q).scalarLoss π₀ y = (klDiv (q y) (conditionalLaw ν p y)).toReal - Real.log (clampedDensity ν p y) ∧
+      -Real.log (clampedDensity ν p y) ≤ (hardGame ν J p fun _ => q).scalarLoss π₀ y ∧
+      ((hardGame ν J p fun _ => q).scalarLoss π₀ y = -Real.log (clampedDensity ν p y) ↔ q y = conditionalLaw ν p y) :=
+  ⟨hard_bayes hp hp0 hi hJ, hardGame_loss J q π₀ y hp hp0 hi hq h2 h3⟩
 
 end General
 

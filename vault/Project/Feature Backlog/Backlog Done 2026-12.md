@@ -8,7 +8,7 @@
 
 ## 2026-12-24
 
-V23, the rest: hard inputs, the best Gaussian against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). The best Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.
+V23, the rest: hard inputs, stationary Gaussians against the Laplace covariance, and nodes whose noise does not cancel, in Lean (`lean/Lenticulum/HardInputs.lean`, `GaussianStationary.lean`, `LevelHessian.lean`, `HardStationary.lean`, `NodeTilt.lean`). A stationary Gaussian's precision is the mean of $J_{FF}$ over the Gaussian, `laplace_belief`'s is its value at the answer.
 
 I40, I42: consensus ADMM from local MAP queries (`bench/consensus_admm.jl`) and exact elimination in a switching chain by three orders and with a budget (`bench/switching_elimination.jl`), results in [[Composition Experiments]] §9 and §10. With posterior means in place of the local MAP both ADMM residuals vanish at a wrong answer. Elimination by the structure of the graph forms a table of $2^L$ quadratics for the $L$ switches between two clamps, in every order. Reviewed by Codex, [[LP-122 Findings of the review of the composition experiments|LP-122]]. No library code changed, so no package suite was run.
 

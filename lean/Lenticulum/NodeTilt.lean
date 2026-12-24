@@ -8,9 +8,9 @@ import Mathlib.MeasureTheory.Measure.Tilted
 potential of the field has a linear term `-⟪v, z⟫`, `v = ∑ c ε` (`nodePotential_eq_averagedPotential`).
 
 * `nodeDensity_mul_exp`: the factor `e^{⟪v, z⟫}` is, up to a constant, a change of the data law and of the shifts: the data law is tilted by
-  `e^{⟪v, y⟫ / W}`, with `W` the sum of the weights, and the node `k` is shifted by `-s_k² v / W`.
-* `nodePotential_eq_tilted`: so the potential of the field is an `averagedPotential` for the tilted data law, up to a constant, and all of `NodeAverage.lean`
-  applies to it. The condition is that `e^{⟪v, y⟫ / W}` is integrable under the data law, as it is for bounded data.
+  `e^{⟪v, y⟫ / W}`, with `W ≠ 0` the sum of the weights, and the node `k` is shifted by `-s_k² v / W`.
+* `nodePotential_eq_tilted`: so the potential of the field is an `averagedPotential` for the tilted data law, up to a constant, and
+  `NodeAverage.lean` applies to it, with its own conditions on the weights. The conditions here are that `W ≠ 0` and that `e^{⟪v, y⟫ / W}` is integrable under the data law, as it is for bounded data.
 * `integrable_tilt_iff`: for one node of weight 1 the condition is necessary: otherwise `e^{-Φ}` is not integrable and there is no prior.
 -/
 

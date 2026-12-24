@@ -141,18 +141,20 @@ prior energy, and would contribute an entropy if its inversion were Gaussian.
    implemented. Three additions, all proved in Lean ([[Formal Verification in Lean]]):
    - *Hard inputs.* Take the game on the free coordinates $x$ alone, with the clamped part $y$ as its output and the joint density $p(x, y)$ in the energy.
      The loss is then $\mathrm{KL}(q \,\Vert\, p(\cdot \mid y)) - \log p(y)$. In terms of the learner it is the mean query energy of the completed
-     configuration minus $H(q)$, up to constants, which is what the clamp in the code amounts to.
-   - *The best Gaussian is not the Laplace approximation.* For data in a ball, $\mathcal N(\mu, \Sigma)$ is a stationary point of the loss if and only if
+     configuration minus $H(q)$, up to constants, which is what the clamp in the code amounts to. The conditions on $q$ are the same as above, and one coordinate
+     at least is free.
+   - *A stationary Gaussian is not the Laplace approximation, in general.* For data in a ball, $\mathcal N(\mu, \Sigma)$ is a stationary point of the loss if and only if
      $$
      \mathbb E_q[\nabla_F \mathcal E] = 0 \quad\text{and}\quad \Sigma^{-1} = \mathbb E_q[J_{FF}] .
      $$
      `laplace_belief` has $\nabla_F\mathcal E(z^\star) = 0$ and $\Sigma^{-1} = J_{FF}(z^\star)$ instead. The two agree if $J_{FF}$ is constant. If $J_{FF}$ has
      the Lipschitz constant $M$, the precisions differ by at most $M(\lVert\mu - z^\star\rVert + \lVert A\rVert\sqrt{n})$, with $\Sigma = AA^\top$ and $n$ the number of free coordinates. Where the curvature in a
-     direction is largest at $z^\star$, the Laplace precision in that direction is too large. So the iteration on $(\mu, \Sigma)$ averages the gradient and
-     $J_{FF}$ over samples of $q$; the first version above is its start, not its limit.
-   - *Nodes with $v = \sum_k c_k\varepsilon_k \ne 0$.* The linear term is a change of the data law: with $W$ the sum of the node weights, $\Phi$ is, up to a
+     direction $v$ is strictly larger at $z^\star$ than elsewhere, the Laplace precision $v^\top\Sigma^{-1}v$ is too large; the marginal variances can still compare the other way. So the
+     iteration on $(\mu, \Sigma)$ would average the gradient and $J_{FF}$ over samples of $q$, and could start from the first version above. That it converges is not
+     proved, nor that a stationary Gaussian is the best one: for data at $\pm4$ and scale 1 there is one at $\mu = 0$ with a larger loss than $\mathcal N(4, 1)$.
+   - *Nodes with $v = \sum_k c_k\varepsilon_k \ne 0$.* The linear term is a change of the data law: with $W \ne 0$ the sum of the node weights, $\Phi$ is, up to a
      constant, the potential for the data law tilted by $e^{\langle v, y\rangle / W}$, with node $k$ shifted by a further $-(\sigma_k/\alpha_k)^2 v / W$.
-     All of the above then holds for the tilted law. It needs $e^{\langle v, y\rangle / W}$ to be integrable under the data law, as it is for bounded data;
+     If the weights are nonnegative and add up to at least 1, all of the above then holds for the tilted law. It needs $e^{\langle v, y\rangle / W}$ to be integrable under the data law, as it is for bounded data;
      for one node of weight 1, $e^{-\Phi}$ is not integrable otherwise.
 2. ~~**A scalar loss for learned networks**~~ — done for energy-parametrised networks:
    with $\varepsilon_\theta = \sigma_t\nabla_x E_\theta$ the field is the gradient of

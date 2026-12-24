@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
-# The best Gaussian answer and the Laplace covariance
+# Stationary Gaussian answers and the Laplace covariance
 
 `vault/Relation Learners/The Implicit Diffusion Factor as a Statistical Game.md` §6, item 1. With the inversion `N(m, A Aᵀ)` the loss of the
 learner is `gaussianLoss f m A = E f(m + A u) - log |det A|` up to constants, with `f` the query energy (`HardInputs.lean`). Here `f` is any
@@ -17,7 +17,10 @@ function with a continuous and bounded Hessian `H`.
 * `isStationaryGaussian_of_forall_le`: a minimum over all `m` and all invertible `A` is stationary.
 * `isStationaryGaussian_iff_of_const`: for a constant Hessian the two agree.
 * `norm_precision_sub_le`: in general they differ by at most `M (‖m - z‖ + ‖A‖ √n)`, if the Hessian is `M`-Lipschitz.
-* `precision_lt_of_curvature_lt`: where the curvature is largest at the answer, the Laplace approximation is too narrow.
+* `precision_lt_of_curvature_lt`: if the curvature in a direction is strictly larger at the answer than at every other point, the Laplace precision in that
+  direction is larger than that of a stationary Gaussian.
+
+A stationary point need not be a minimum, and none need exist.
 -/
 
 open MeasureTheory ProbabilityTheory Module Matrix Filter Topology
@@ -90,7 +93,8 @@ local notation "𝓥" => EuclideanSpace ℝ ι
 local notation "𝔤" => stdGaussian (EuclideanSpace ℝ ι)
 local notation "𝓛" => toEuclideanCLM (n := ι) (𝕜 := ℝ)
 
-/-- The mean energy under `N(m, A Aᵀ)` minus the entropy, up to a constant. -/
+/-- The mean energy under `N(m, A Aᵀ)` minus the entropy, up to a constant, if `det A ≠ 0` and the energy is integrable. For `det A = 0` the formula stays
+finite, since `Real.log 0 = 0`, and is not the loss. -/
 noncomputable def gaussianLoss (f : 𝓥 → ℝ) (m : 𝓥) (A : Matrix ι ι ℝ) : ℝ := ∫ u, f (m + 𝓛 A u) ∂𝔤 - Real.log |A.det|
 
 /-- The derivative along every line through `(m, A)` is 0. -/
@@ -259,7 +263,7 @@ theorem integral_inner_gradient (hHc : Continuous H) (A K : Matrix ι ι ℝ) :
     refine (mul_le_mul h1 ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right h3 (norm_nonneg _))) (norm_nonneg _) (norm_nonneg _)).trans ?_
     exact le_of_eq (by ring)
 
-/-- **The best Gaussian answer.** `(m, A)` is stationary if and only if the mean gradient under `N(m, A Aᵀ)` is 0 and the precision `(A Aᵀ)⁻¹` is the
+/-- **Stationary Gaussian answers.** `(m, A)` is stationary if and only if the mean gradient under `N(m, A Aᵀ)` is 0 and the precision `(A Aᵀ)⁻¹` is the
 mean Hessian under `N(m, A Aᵀ)`. -/
 theorem isStationaryGaussian_iff (hHc : Continuous H) (hA : A.det ≠ 0) :
     IsStationaryGaussian f m A ↔ ∫ u, g (m + 𝓛 A u) ∂𝔤 = 0 ∧ ∫ u, H (m + 𝓛 A u) ∂𝔤 = 𝓛 (A * Aᵀ)⁻¹ := by
@@ -333,7 +337,7 @@ theorem isStationaryGaussian_of_forall_le (hH : ∀ z, HasFDerivAt g (H z) z) (h
     simpa using hmin _ _ ht
   rwa [h2.hasDerivAt_eq_zero h1] at h1
 
-/-- **For a constant Hessian** (a Gaussian posterior) the best Gaussian answer is the Laplace approximation: the zero of the gradient, and the inverse
+/-- **For a constant Hessian** (as for a Gaussian posterior) the stationary Gaussians are the Laplace approximations: the zero of the gradient, and the inverse
 Hessian there. -/
 theorem isStationaryGaussian_iff_of_const {H₀ : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι} (h0 : ∀ z, H z = H₀) (hA : A.det ≠ 0) :
     IsStationaryGaussian f m A ↔ g m = 0 ∧ H₀ = 𝓛 (A * Aᵀ)⁻¹ := by
@@ -391,8 +395,9 @@ theorem norm_precision_sub_le {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ x y, ‖H x - 
     simp only [integral_const, probReal_univ, one_smul]
     gcongr
 
-/-- **Where the curvature is largest at the answer, the Laplace approximation is too narrow**: if in the direction `v` the curvature at `z` exceeds that at
-every other point, the precision of the best Gaussian is smaller than the Hessian at `z`. -/
+/-- **Where the curvature is strictly largest at the answer, the Laplace precision is too large**: if in the direction `v` the curvature at `z` exceeds that at
+every other point, the precision of a stationary Gaussian in that direction is smaller than the Hessian at `z`. This compares the quadratic forms at `v`; the
+marginal variance in a direction can go the other way. -/
 theorem precision_lt_of_curvature_lt [Nonempty ι] (hHc : Continuous H) (hA : A.det ≠ 0) (hs : IsStationaryGaussian f m A) (z v : EuclideanSpace ℝ ι)
     (hlt : ∀ x ≠ z, ⟪H x v, v⟫_ℝ < ⟪H z v, v⟫_ℝ) : ⟪𝓛 (A * Aᵀ)⁻¹ v, v⟫_ℝ < ⟪H z v, v⟫_ℝ := by
   have hHi : Integrable (fun u => H (m + 𝓛 A u)) 𝔤 :=

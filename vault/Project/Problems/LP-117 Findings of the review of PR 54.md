@@ -6,6 +6,7 @@
 > A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
 > A third review, by Codex (`gpt-6.2-sol`), of V11, `run_margin`, V15, V16, V18, V24, V32, the first half of V33 and the two merges, at `8d6253da9`, found no wrong theorem; most findings are prose that claims more than the statement (24–35).
 > A fourth review, by Codex (`gpt-6.2-sol`), of V3, V21–V23 and V33–V41 at `fa9a43af8` (definitions, statements and prose), found no wrong theorem either; the findings are again prose that claims more than the statement (40–55).
+> A fifth review, by Codex, of the rest of V23 at `29c8bcfe3`, found no wrong theorem; one statement lacked the hypothesis that gives it its meaning, and five passages claimed too much (59–64).
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
 > Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
@@ -73,6 +74,12 @@
 | 56 | (recheck of 40, at `19740102b`) In the example $\Phi(z) = \Phi(0) = \infty$, so their difference is undefined; the theorem itself was not qualified | right: the integral of the difference is $z^2/2$ | [[Implicit Diffusion Learners]] §3: $\Phi_0$ is defined by that integral, the theorem names the condition |
 | 57 | (recheck of 49) The eigenvalue is the largest $m$ that the bound $M$ certifies, not the largest for the Hessian | right: $L = 1$, $M = \tfrac12$, $\nabla^2E = 1$ allows $m = 1$ | the header of `CurvatureWiring.lean`; the note was right |
 | 58 | (recheck of 45) "Equal inertia" claims equal positive counts too | right: $A = I_2$, $U = 0$ and one switch coordinate give 2 and 1 | the table, two docstrings of `SwitchInertia.lean` |
+| 59 | (V23, the rest, at `29c8bcfe3`) `hardGame_loss` does not say that $p$ is the density of the model $J$ | right, by the reviewer's example on two binary variables | new corollary `hardGame_loss_of_density` with that hypothesis; the docstrings of `hardGame` and `hardGame_loss` |
+| 60 | "Largest" has to be strictly largest, and "too narrow" is about precision, not marginal variance | right: a constant Hessian; the statement compares $v^\top\Sigma^{-1}v$ | the header and docstring of `precision_lt_of_curvature_lt`, the table, [[The Implicit Diffusion Factor as a Statistical Game]] §6 |
+| 61 | "Its start, not its limit" and "the best Gaussian" are not proved | right: with a constant Hessian Laplace is the limit; for data at $\pm4$ and scale 1 the stationary Gaussian at 0 has a loss larger by 1.18 than $\mathcal N(4, 1)$ (computed again) | [[The Implicit Diffusion Factor as a Statistical Game]] §6, the header and docstrings of `GaussianStationary.lean`, the table |
+| 62 | Conditions for hard inputs missing in the header and the table: integrable slices, an inversion with a density and integrable logarithms; "no atoms" is for the learner with a free coordinate | right | the header of `HardInputs.lean`, the table, [[The Implicit Diffusion Factor as a Statistical Game]] §6 |
+| 63 | $W \ne 0$ missing for nodes whose noise does not cancel; "all of the above" also needs nonnegative weights with sum at least 1 | right: $c = (1, -1)$ with equal scales has $W = 0$ | the header of `NodeTilt.lean`, [[The Implicit Diffusion Factor as a Statistical Game]] §6 |
+| 64 | `gaussianLoss` is the loss only for $\det A \ne 0$ and an integrable energy | right: `Real.log 0 = 0` | its docstring |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
