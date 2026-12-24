@@ -120,8 +120,11 @@
 | 99 | (V52, at `3b486239b`) A fixed point alone does not make the frozen-belief gradient the derivative of the converged free energy: the beliefs have to vary differentiably with the parameters | right, with a mean-field switch whose lower solution has a cusp. The Lean statements are right and speak of fixed potentials | L-SPEC-005 §3, the docstring of `free_energy_gradient` |
 | 100 | (V49, at `176546071`) "Proved in Lean" includes the remark that the common point's $y$ may lie $\delta$ outside the box, which the theorems do not have | right; the remark follows directly from the error bound. The statements are right | [[Relation and Clock Experiments]] §1 |
 | 101 | (V51, at `dd31daec0`) The docstring of `norm_commutator_apply` calls the commutator's length the gap of the means, without the factor $pq$ | right; the note has it. The statements are right | the docstring |
+| 102 | (V53, at `80a813ccf`) Part 2 of the proposition on feedback says "the exact reverse kernel", which is determined only up to null sets of each fixed step. A choice that looks at the sample can always hit such a set, and then the end has the wrong law | right, with two Gaussian coordinates as the example. The Lean statement asks for composition at every state, and V54 proves it for the kernel that draws the clean state first | [[Relation and Clock Experiments]] §8 names this kernel |
+| 103 | (V53) The row V54 says more of `reverse_comp` than it proves, an integral identity | right | the row is gone with V54 |
+| 104 | (V53) "Finitely many steps" is broader than the Lean statements, which fix the number | right for Lean; the proof in the note covers a random, bounded number | said below the proposition |
 
-The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning.
+The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

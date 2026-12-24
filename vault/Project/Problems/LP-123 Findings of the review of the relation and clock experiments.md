@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding; F26 at `ab8c05c84`: 23–26, corrected; F32 at `bf7a01aa2`: 27–31, with the session "Lenticulum 2".** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding; F26 at `ab8c05c84`: 23–26, corrected; F32 at `bf7a01aa2`: 27–31, answered by the session "Lenticulum 2" (`893070620`); the answers were reviewed, 29 corrected once more.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -34,8 +34,8 @@
 | 24 | (F26) "Unless a block is chosen by the other blocks only" reads as a necessary condition, and "no feedback rule beats taking turns" as a statement on all rules | right: a choice by the own value can preserve the law, and a rule exists that wins in the fifth digit | the status note, §8 |
 | 25 | (F26) The "drift" is a scaled cross-moment, not a correlation | right | the script's heading and §8 |
 | 26 | (F26) The table's row for the rule gives a one-step residual in the Euclidean norm under the heading TV | right | the script computes the TV of the stationary law |
-| 27 | (F32, at `bf7a01aa2`) The equation given for the missed intersections is not the one of a point message, which has $\lambda=1$; the origin is a minimum of that query, not of the circle energy | plausible, not rechecked | open, with Lenticulum 2 |
-| 28 | (F32) "Refused" mixes a belief that is improper, where only `belief_mean` throws, with a mixture component rejected during inference | plausible, not rechecked | open, with Lenticulum 2 |
-| 29 | (F32) The pinned misses can hide new failures: the right slope of L30 and the certified displacement of F29 are not checked | plausible, not rechecked | open, with Lenticulum 2 |
-| 30 | (F32) The sensor count counts answers near an intersection, not distinct intersections | plausible, not rechecked | open, with Lenticulum 2 |
-| 31 | (F32) The learner does not call `implicit_roots`; the README's gradient cutoff leaves out the scaling | plausible, not rechecked | open, with Lenticulum 2 |
+| 27 | (F32, at `bf7a01aa2`) The equation given for the missed intersections is not the one of a point message, which has $\lambda=1$; the origin is a minimum of that query, not of the circle energy | right | [[Small Adversarial Cases for Relational Models]] §4 tells the two queries apart |
+| 28 | (F32) "Refused" mixes a belief that is improper, where only `belief_mean` throws, with a mixture component rejected during inference | right | the script tells an improper marginal from a refusal, §4 has a table |
+| 29 | (F32) The pinned misses can hide new failures: the right slope of L30 and the certified displacement of F29 are not checked | right, and more entries were affected | all right entries are pinned; the first pin of L30's right slope allowed 0.02, now 0.0011, which follows from the solver's tolerance |
+| 30 | (F32) The sensor count counts answers near an intersection, not distinct intersections | right | the script counts intersections |
+| 31 | (F32) The learner does not call `implicit_roots`; the README's gradient cutoff leaves out the scaling | right | §4 and the README |

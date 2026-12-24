@@ -565,7 +565,7 @@ A scheduler picks the block to update next from the current sample. Whether that
 > [!proposition] feedback with invariant kernels and with reverse kernels
 > 1. **Invariant kernels.** Let $K_i$ change only block $i$ and preserve $\pi$. Update block $i$ with a probability $w_i(x_{-i})$ that does not depend on the block's own value, $\sum_iw_i\le1$, and else do nothing. Then $\pi$ is preserved. If only the updates are
 >    counted, and $\sum_iw_i>0$ holds $\pi$-almost everywhere, the chain preserves the law proportional to $\pi\sum_iw_i$ instead.
-> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step. The choice of the next step may depend on the current sample, the past and independent
+> 2. **Reverse kernels.** Let the clocks of independent block noise run back from given times to given times in finitely many steps, each with the exact reverse kernel of the step: draw the clean state from its posterior, then the new state given both. The choice of the next step may depend on the current sample, the past and independent
 >    randomness. The law of the end given the start is the exact one.
 > 3. **Ancestral steps.** For a Gaussian law and the exact denoiser the ancestral steps of §6 keep the exact conditional mean of the end given the start under every choice as in 2.
 >
@@ -580,7 +580,8 @@ A scheduler picks the block to update next from the current sample. Whether that
 Proved in Lean: 1 for any spaces (`lean/Lenticulum/FeedbackSchedules.lean`: `invariant_feedbackKernel`, `invariant_updateKernel`); 2 for any exact steps that compose, so that all paths agree (`IsRun.law_end`),
 and for independent block noise and every law of the data without that assumption (`lean/Lenticulum/BlockReverse.lean`: `reverse_exact`, `reverse_comp_apply`, `block_feedback`); 3 if the means along the run exist
 (`lean/Lenticulum/GaussianFeedback.lean`: `ancestral_feedback`). In 2 every coordinate is still noisy before each step; the last step may end at the clean state. The reverse kernel draws the clean state from its posterior and then
-the new state given both, so that exact steps compose at every state, not only at almost every one.
+the new state given both, so that exact steps compose at every state, not only at almost every one. This matters: a kernel changed on a null set of each fixed step is still a Bayesian inverse, but a choice that looks at the sample can
+always hit that set. The Lean statements have a fixed number of steps.
 
 The rule in 1 is sufficient, not necessary: some choices that look at the block's own value preserve $\pi$ too, for instance refreshing one of two independent fair bits, the first with probability 0.2 if they agree and 0.8 if not.
 

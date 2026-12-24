@@ -54,6 +54,10 @@ merge it, or whether to go on: the answer is yes.
 5. **Update your own status note** in the same pull request, and continue with the next task. In it: what was done
    and with which checks, "not reviewed", what is next, and questions for Daniel or the orchestrator.
    A question does not stop you: write it down, choose the sensible default or take another task.
+6. **Watch your pull requests, but do not wait for them.** Before each new task look at all of yours that are open, and at the ones merged
+   since you last looked: comments, failed checks, conflicts with `master`. Fix what concerns your work first, on the same branch, or in
+   a new pull request if it is merged already. Then go on with the next task. If the orchestrator has put your
+   commits into a pull request of its own (`claude/integrate-…`), leave yours as it is; it closes when that one is merged.
 
 **To avoid conflicts**, edit neither `Status.md`, nor another session's status note, nor the done notes, nor the problem log. Remove
 the finished row from its section of the backlog and write its done line in your status note. The orchestrator moves it on.
