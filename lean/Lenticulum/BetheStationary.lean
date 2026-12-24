@@ -5,23 +5,28 @@ import Lenticulum.BetheTree
 
 Vault note: `Bethe Free Energy`, "On a loopy graph" and "The gradient" (Yedidia, Freeman & Weiss 2005).
 
-Any factor graph, with cycles or not, with finitely many variables with finitely many values, and
-potentials `ψ f > 0`. The beliefs `bF f`, `bV v` are free tables, not marginals of one law; they are
-`LocallyConsistent` when each sums to 1 and each factor belief has the variable beliefs as its marginals.
+Any factor graph, with cycles or not, with finitely many variables with finitely many values. The beliefs
+`bF f`, `bV v` are free tables, not marginals of one law; they are `LocallyConsistent` when each sums to 1 and
+each factor belief has the variable beliefs as its marginals.
 
-* `isStationary_iff_exists_isFixedPoint`: positive, locally consistent beliefs are a stationary point of
-  `betheFreeEnergy` among the locally consistent ones if and only if they are the beliefs of a fixed point of
-  belief propagation with positive messages.
-* `IsFixedPoint.unique`: that fixed point is unique, up to a constant factor on each message.
+* `isStationary_iff_exists_isFixedPoint`: for potentials `> 0`, positive, locally consistent beliefs are a
+  stationary point of `betheFreeEnergy` among the locally consistent ones if and only if they are the beliefs
+  of a fixed point of belief propagation with positive messages.
+* `isStationary_iff_exists_isFixedPoint_of_nonneg`: the same for potentials with zeros, with the factor
+  beliefs positive exactly where the potentials are.
+* `IsFixedPoint.unique`: for potentials `> 0` that fixed point is unique, up to a constant factor on each
+  message. With zeros it need not be: a factor that forces two variables to be equal sees only the product of
+  their messages.
 * `hasDerivAt_betheFreeEnergy_of_isStationary`: the envelope theorem. Along a differentiable family of
-  stationary points only the potentials contribute to the derivative.
+  locally consistent beliefs, at a stationary point only the potentials contribute to the derivative.
 
-Nothing is said about whether a sweep converges, or whether a stationary point is a minimum.
+Nothing is said about whether a sweep converges, or whether a stationary point is a minimum. That a fixed
+point exists is in `BetheExistence.lean`.
 -/
 
 namespace Lenticulum
 
-open Finset
+open Finset Filter Topology
 
 variable {F V : Type*} [Fintype F] [Fintype V] [DecidableEq F] [DecidableEq V]
   {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
@@ -39,16 +44,23 @@ structure LocallyConsistent (s : F → Finset V) (bF : ∀ f, (∀ v : s f, X v)
   sum_var : ∀ v, ∑ t, bV v t = 1
   marginal : ∀ f (v : s f) t, tableMarginal (bF f) v t = bV v t
 
-/-- The directions in which locally consistent beliefs can move: the same equations with 0 for 1. -/
-structure IsTangent (s : F → Finset V) (dF : ∀ f, (∀ v : s f, X v) → ℝ) (dV : ∀ v, X v → ℝ) : Prop where
+/-- The potentials are nonnegative and the factor beliefs are positive exactly where the potentials are. -/
+def SameSupport (s : F → Finset V) (ψ bF : ∀ f, (∀ v : s f, X v) → ℝ) : Prop :=
+  ∀ f a, (0 < ψ f a ∧ 0 < bF f a) ∨ (ψ f a = 0 ∧ bF f a = 0)
+
+/-- The directions in which locally consistent beliefs can move: the same equations with 0 for 1, and no
+change where a potential is 0. -/
+structure IsTangent (s : F → Finset V) (ψ dF : ∀ f, (∀ v : s f, X v) → ℝ) (dV : ∀ v, X v → ℝ) : Prop where
+  support : ∀ f a, ψ f a = 0 → dF f a = 0
   sum_factor : ∀ f, ∑ a, dF f a = 0
   sum_var : ∀ v, ∑ t, dV v t = 0
   marginal : ∀ f (v : s f) t, tableMarginal (dF f) v t = dV v t
 
-/-- The Bethe free energy has the derivative 0 along every line of locally consistent beliefs. -/
+/-- The Bethe free energy has the derivative 0 along every line of locally consistent beliefs that are 0
+where the potentials are. -/
 def IsStationary (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (bF : ∀ f, (∀ v : s f, X v) → ℝ)
     (bV : ∀ v, X v → ℝ) : Prop :=
-  ∀ dF dV, IsTangent s dF dV →
+  ∀ dF dV, IsTangent s ψ dF dV →
     HasDerivAt (fun r : ℝ => betheFreeEnergy s ψ (bF + r • dF) (bV + r • dV)) 0 0
 
 /-! ### Belief propagation -/
@@ -89,50 +101,70 @@ noncomputable def betheSlope (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v
     ∑ v, ∑ t, dV v t * ((1 - (factorDegree s v : ℝ)) * (Real.log (bV v t) + 1))
 
 omit [DecidableEq F] [∀ v, DecidableEq (X v)] in
-/-- The derivative when beliefs and potentials move together. -/
+/-- The derivative when beliefs and potentials move together. An entry of a factor belief is positive, with
+a positive potential, or stays 0. -/
 theorem hasDerivAt_betheFreeEnergy {ψ : ℝ → ∀ f, (∀ v : s f, X v) → ℝ}
     {bF : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {bV : ℝ → ∀ v, X v → ℝ} {dψ dF : ∀ f, (∀ v : s f, X v) → ℝ}
     {dV : ∀ v, X v → ℝ} {r : ℝ} (hψ : ∀ f a, HasDerivAt (fun r => ψ r f a) (dψ f a) r)
     (hF : ∀ f a, HasDerivAt (fun r => bF r f a) (dF f a) r)
     (hV : ∀ v t, HasDerivAt (fun r => bV r v t) (dV v t) r)
-    (hψ0 : ∀ f a, 0 < ψ r f a) (hF0 : ∀ f a, 0 < bF r f a) (hV0 : ∀ v t, 0 < bV r v t) :
+    (hF0 : ∀ f a, (0 < ψ r f a ∧ 0 < bF r f a) ∨ ∀ᶠ q in 𝓝 r, bF q f a = 0) (hV0 : ∀ v t, 0 < bV r v t) :
     HasDerivAt (fun r => betheFreeEnergy s (ψ r) (bF r) (bV r))
       (betheSlope s (ψ r) (bF r) (bV r) dF dV + ∑ f, ∑ a, bF r f a * -(dψ f a / ψ r f a)) r := by
-  have h1 : ∀ f, HasDerivAt
-      (fun r => ∑ a, bF r f a * -Real.log (ψ r f a) - entropy (bF r f))
-      (∑ a, (dF f a * -Real.log (ψ r f a) + bF r f a * -(dψ f a / ψ r f a)) -
-        ∑ a, (-Real.log (bF r f a) - 1) * dF f a) r := fun f =>
-    (HasDerivAt.fun_sum fun a _ => (hF f a).mul ((hψ f a).log (hψ0 f a).ne').neg).sub
-      (HasDerivAt.fun_sum fun a _ => HasDerivAt.comp (h₂ := Real.negMulLog) r
-        (Real.hasDerivAt_negMulLog (hF0 f a).ne') (hF f a))
+  have h1 : ∀ f a, HasDerivAt
+      (fun r => bF r f a * -Real.log (ψ r f a) - Real.negMulLog (bF r f a))
+      (dF f a * (Real.log (bF r f a) - Real.log (ψ r f a) + 1) + bF r f a * -(dψ f a / ψ r f a)) r := by
+    intro f a
+    rcases hF0 f a with ⟨hp, hb⟩ | h0
+    · refine (((hF f a).mul ((hψ f a).log hp.ne').neg).sub
+        (HasDerivAt.comp (h₂ := Real.negMulLog) r (Real.hasDerivAt_negMulLog hb.ne') (hF f a))).congr_deriv ?_
+      simp only [Pi.neg_apply]
+      ring
+    · have hd : dF f a = 0 := (hF f a).unique ((hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq h0)
+      rw [hd, h0.self_of_nhds, zero_mul, zero_mul, add_zero]
+      refine (hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq ?_
+      filter_upwards [h0] with q hq
+      simp [hq]
   have h2 : ∀ v, HasDerivAt (fun r => (1 - (factorDegree s v : ℝ)) * -entropy (bV r v))
       ((1 - (factorDegree s v : ℝ)) * -∑ t, (-Real.log (bV r v t) - 1) * dV v t) r := fun v =>
     (HasDerivAt.fun_sum fun t _ =>
       HasDerivAt.comp (h₂ := Real.negMulLog) r
         (Real.hasDerivAt_negMulLog (hV0 v t).ne') (hV v t)).neg.const_mul _
-  refine ((HasDerivAt.fun_sum fun f (_ : f ∈ univ) => h1 f).add
-    (HasDerivAt.fun_sum fun v (_ : v ∈ univ) => h2 v)).congr_deriv (Eq.symm ?_)
+  have h3 := (HasDerivAt.fun_sum fun f (_ : f ∈ univ) => HasDerivAt.fun_sum fun a (_ : a ∈ univ) => h1 f a).add
+    (HasDerivAt.fun_sum fun v (_ : v ∈ univ) => h2 v)
+  have hfun : (fun r => betheFreeEnergy s (ψ r) (bF r) (bV r)) = fun r =>
+      ∑ f, ∑ a, (bF r f a * -Real.log (ψ r f a) - Real.negMulLog (bF r f a)) +
+        ∑ v, (1 - (factorDegree s v : ℝ)) * -entropy (bV r v) := by
+    funext q
+    simp only [betheFreeEnergy, entropy, sum_sub_distrib]
+  rw [hfun]
+  refine h3.congr_deriv (Eq.symm ?_)
   rw [betheSlope, add_right_comm, ← sum_add_distrib]
   congr 1
-  · refine sum_congr rfl fun f _ => ?_
-    rw [← sum_add_distrib, ← sum_sub_distrib]
-    exact sum_congr rfl fun a _ => by ring
+  · exact sum_congr rfl fun f _ => by rw [← sum_add_distrib]
   · refine sum_congr rfl fun v _ => ?_
     rw [← sum_neg_distrib, mul_sum]
     exact sum_congr rfl fun t _ => by ring
 
 omit [DecidableEq F] in
-theorem isStationary_iff_slope (hψ : ∀ f a, 0 < ψ f a) (hF : ∀ f a, 0 < bF f a) (hV : ∀ v t, 0 < bV v t) :
-    IsStationary s ψ bF bV ↔ ∀ dF dV, IsTangent s dF dV → betheSlope s ψ bF bV dF dV = 0 := by
-  refine forall₂_congr fun dF dV => imp_congr_right fun _ => ?_
+/-- The derivative along a line of beliefs. -/
+theorem hasDerivAt_line (hF : SameSupport s ψ bF) (hV : ∀ v t, 0 < bV v t)
+    {dF : ∀ f, (∀ v : s f, X v) → ℝ} {dV : ∀ v, X v → ℝ} (hd : IsTangent s ψ dF dV) :
+    HasDerivAt (fun r : ℝ => betheFreeEnergy s ψ (bF + r • dF) (bV + r • dV)) (betheSlope s ψ bF bV dF dV) 0 := by
   have h := hasDerivAt_betheFreeEnergy (s := s) (ψ := fun _ => ψ) (dψ := fun _ _ => 0)
     (bF := fun r => bF + r • dF) (bV := fun r => bV + r • dV) (dF := dF) (dV := dV) (r := 0)
     (fun f a => hasDerivAt_const _ _)
     (fun f a => by simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (dF f a)).const_add (bF f a))
     (fun v t => by simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (dV v t)).const_add (bV v t))
-    hψ (by simpa using hF) (by simpa using hV)
-  simp only [zero_smul, add_zero, zero_div, neg_zero, mul_zero, sum_const_zero] at h
-  exact ⟨fun h' => h.unique h', fun h' => h' ▸ h⟩
+    (fun f a => (hF f a).imp (by simp) fun h0 => .of_forall fun q => by simp [h0.2, hd.support f a h0.1])
+    (by simpa using hV)
+  simpa only [zero_smul, add_zero, zero_div, neg_zero, mul_zero, sum_const_zero] using h
+
+omit [DecidableEq F] in
+theorem isStationary_iff_slope (hF : SameSupport s ψ bF) (hV : ∀ v t, 0 < bV v t) :
+    IsStationary s ψ bF bV ↔ ∀ dF dV, IsTangent s ψ dF dV → betheSlope s ψ bF bV dF dV = 0 :=
+  forall₂_congr fun _ _ => imp_congr_right fun hd =>
+    ⟨fun h => (hasDerivAt_line hF hV hd).unique h, fun h => h ▸ hasDerivAt_line hF hV hd⟩
 
 /-! ### Lagrange multipliers -/
 
@@ -152,7 +184,7 @@ theorem sum_edges (g : F → V → ℝ) : ∑ f, ∑ v : s f, g f v = ∑ v, ∑
 structure IsMultiplier (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ)
     (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) (γ : F → ℝ) (δ : V → ℝ) (l : F → ∀ v, X v → ℝ) :
     Prop where
-  factor : ∀ f a, Real.log (bF f a) - Real.log (ψ f a) + 1 = γ f + ∑ v : s f, l f v (a v)
+  factor : ∀ f a, ψ f a ≠ 0 → Real.log (bF f a) - Real.log (ψ f a) + 1 = γ f + ∑ v : s f, l f v (a v)
   var : ∀ v t, (1 - (factorDegree s v : ℝ)) * (Real.log (bV v t) + 1) = δ v - ∑ f with v ∈ s f, l f v t
 
 omit [DecidableEq F] in
@@ -189,66 +221,91 @@ theorem sum_multipliers (γ : F → ℝ) (δ : V → ℝ) (l : F → ∀ v, X v 
 omit [DecidableEq F] in
 theorem IsMultiplier.slope_eq_zero {γ : F → ℝ} {δ : V → ℝ} {l : F → ∀ v, X v → ℝ}
     (h : IsMultiplier s ψ bF bV γ δ l) {dF : ∀ f, (∀ v : s f, X v) → ℝ} {dV : ∀ v, X v → ℝ}
-    (hd : IsTangent s dF dV) : betheSlope s ψ bF bV dF dV = 0 := by
-  simp only [betheSlope, h.factor, h.var]
+    (hd : IsTangent s ψ dF dV) : betheSlope s ψ bF bV dF dV = 0 := by
+  have h1 : ∀ f a, dF f a * (Real.log (bF f a) - Real.log (ψ f a) + 1) =
+      dF f a * (γ f + ∑ v : s f, l f v (a v)) := by
+    intro f a
+    by_cases h0 : ψ f a = 0
+    · rw [hd.support f a h0, zero_mul, zero_mul]
+    · rw [h.factor f a h0]
+  simp only [betheSlope, h1, h.var]
   rw [sum_multipliers]
   simp [hd.sum_factor, hd.sum_var, hd.marginal]
 
 /-- The linear equations of `IsTangent`, one functional for each. -/
-noncomputable def constraint (s : F → Finset V) (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :
-    F ⊕ V ⊕ (Σ f, Σ v : s f, X v) → ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) →ₗ[ℝ] ℝ
-  | .inl f => { toFun := fun d => ∑ a, d.1 f a
-                map_add' := fun _ _ => by simp [sum_add_distrib]
-                map_smul' := fun _ _ => by simp [mul_sum] }
-  | .inr (.inl v) => { toFun := fun d => ∑ t, d.2 v t
-                       map_add' := fun _ _ => by simp [sum_add_distrib]
-                       map_smul' := fun _ _ => by simp [mul_sum] }
-  | .inr (.inr e) => { toFun := fun d => tableMarginal (d.1 e.1) e.2.1 e.2.2 - d.2 e.2.1 e.2.2
-                       map_add' := fun _ _ => by
-                        simp only [tableMarginal, Prod.fst_add, Prod.snd_add, Pi.add_apply, ite_add_zero,
-                          sum_add_distrib]
-                        ring
-                       map_smul' := fun _ _ => by simp [tableMarginal, mul_sum, mul_sub] }
+noncomputable def constraint (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) :
+    F ⊕ V ⊕ (Σ f, Σ v : s f, X v) ⊕ (Σ f, ∀ v : s f, X v) → ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) →ₗ[ℝ] ℝ
+  | .inl f =>
+    { toFun := fun d => ∑ a, d.1 f a
+      map_add' := fun _ _ => by simp [sum_add_distrib]
+      map_smul' := fun _ _ => by simp [mul_sum] }
+  | .inr (.inl v) =>
+    { toFun := fun d => ∑ t, d.2 v t
+      map_add' := fun _ _ => by simp [sum_add_distrib]
+      map_smul' := fun _ _ => by simp [mul_sum] }
+  | .inr (.inr (.inl e)) =>
+    { toFun := fun d => tableMarginal (d.1 e.1) e.2.1 e.2.2 - d.2 e.2.1 e.2.2
+      map_add' := fun _ _ => by
+        simp only [tableMarginal, Prod.fst_add, Prod.snd_add, Pi.add_apply, ite_add_zero, sum_add_distrib]
+        ring
+      map_smul' := fun _ _ => by simp [tableMarginal, mul_sum, mul_sub] }
+  | .inr (.inr (.inr e)) =>
+    { toFun := fun d => if ψ e.1 e.2 = 0 then d.1 e.1 e.2 else 0
+      map_add' := fun _ _ => by split_ifs <;> simp
+      map_smul' := fun _ _ => by split_ifs <;> simp }
 
 omit [DecidableEq F] in
-theorem exists_isMultiplier (h : ∀ dF dV, IsTangent s dF dV → betheSlope s ψ bF bV dF dV = 0) :
+theorem exists_isMultiplier (h : ∀ dF dV, IsTangent s ψ dF dV → betheSlope s ψ bF bV dF dV = 0) :
     ∃ γ δ l, IsMultiplier s ψ bF bV γ δ l := by
   let K : ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) →ₗ[ℝ] ℝ :=
     { toFun := fun d => betheSlope s ψ bF bV d.1 d.2
       map_add' := fun _ _ => by simp only [betheSlope, Prod.fst_add, Prod.snd_add, Pi.add_apply, add_mul,
                                   sum_add_distrib]; ring
       map_smul' := fun _ _ => by simp [betheSlope, mul_sum, mul_add, mul_assoc] }
-  have hK : K ∈ Submodule.span ℝ (Set.range (constraint s X)) := by
+  have hK : K ∈ Submodule.span ℝ (Set.range (constraint s ψ)) := by
     refine mem_span_of_iInf_ker_le_ker fun d hd => ?_
     rw [Submodule.mem_iInf] at hd
-    exact h d.1 d.2 ⟨fun f => hd (.inl f), fun v => hd (.inr (.inl v)),
-      fun f v t => sub_eq_zero.mp (hd (.inr (.inr ⟨f, v, t⟩)))⟩
+    refine h d.1 d.2 ⟨fun f a h0 => ?_, fun f => hd (.inl f), fun v => hd (.inr (.inl v)),
+      fun f v t => sub_eq_zero.mp (hd (.inr (.inr (.inl ⟨f, v, t⟩))))⟩
+    have h1 : (if ψ f a = 0 then d.1 f a else 0) = 0 := hd (.inr (.inr (.inr ⟨f, a⟩)))
+    rwa [ite_eq_left h0] at h1
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hK
   set γ : F → ℝ := fun f => c (.inl f)
   set δ : V → ℝ := fun v => c (.inr (.inl v))
-  set l : F → ∀ v, X v → ℝ := fun f v t => if h : v ∈ s f then c (.inr (.inr ⟨f, ⟨v, h⟩, t⟩)) else 0
-  have hl : ∀ f (v : s f) t, l f v t = c (.inr (.inr ⟨f, v, t⟩)) := fun f v t => by simp [l]
-  have key : ∀ dF dV, betheSlope s ψ bF bV dF dV =
+  set l : F → ∀ v, X v → ℝ := fun f v t => if h : v ∈ s f then c (.inr (.inr (.inl ⟨f, ⟨v, h⟩, t⟩))) else 0
+  have hl : ∀ f (v : s f) t, l f v t = c (.inr (.inr (.inl ⟨f, v, t⟩))) := fun f v t => by simp [l]
+  have key : ∀ dF dV, (∀ f a, ψ f a = 0 → dF f a = 0) → betheSlope s ψ bF bV dF dV =
       ∑ f, ∑ a, dF f a * (γ f + ∑ v : s f, l f v (a v)) +
         ∑ v, ∑ t, dV v t * (δ v - ∑ f with v ∈ s f, l f v t) := by
-    intro dF dV
+    intro dF dV hsupp
     rw [sum_multipliers]
+    have h0 : ∑ f, ∑ a, c (.inr (.inr (.inr ⟨f, a⟩))) * (if ψ f a = 0 then dF f a else 0) = 0 :=
+      sum_eq_zero fun f _ => sum_eq_zero fun a _ => by
+        split_ifs with h0
+        · rw [hsupp f a h0, mul_zero]
+        · rw [mul_zero]
     have := (LinearMap.congr_fun hc (dF, dV)).symm
     rw [LinearMap.sum_apply] at this
     simp only [Fintype.sum_sum_type, Fintype.sum_sigma] at this
     simp only [hl, add_assoc]
-    exact this
+    have e : betheSlope s ψ bF bV dF dV = ∑ f, c (.inl f) * ∑ a, dF f a +
+        (∑ v, c (.inr (.inl v)) * ∑ t, dV v t +
+          (∑ f, ∑ v : s f, ∑ t, c (.inr (.inr (.inl ⟨f, v, t⟩))) * (tableMarginal (dF f) v t - dV v t) +
+            ∑ f, ∑ a, c (.inr (.inr (.inr ⟨f, a⟩))) * (if ψ f a = 0 then dF f a else 0))) := this
+    rw [e, h0, add_zero]
   -- the gap itself is a direction, and along it the two sides differ by the sum of its squares
-  set eF : ∀ f, (∀ v : s f, X v) → ℝ := fun f a =>
+  set eF : ∀ f, (∀ v : s f, X v) → ℝ := fun f a => if ψ f a = 0 then 0 else
     (Real.log (bF f a) - Real.log (ψ f a) + 1) - (γ f + ∑ v : s f, l f v (a v)) with heF
   set eV : ∀ v, X v → ℝ := fun v t => (1 - (factorDegree s v : ℝ)) * (Real.log (bV v t) + 1) -
     (δ v - ∑ f with v ∈ s f, l f v t) with heV
   have h0 : ∑ f, ∑ a, eF f a * eF f a + ∑ v, ∑ t, eV v t * eV v t = 0 := by
-    have := key eF eV
+    have := key eF eV fun f a h0 => by simp [heF, h0]
     rw [betheSlope] at this
     have e1 : ∑ f, ∑ a, eF f a * eF f a = ∑ f, ∑ a, eF f a * (Real.log (bF f a) - Real.log (ψ f a) + 1) -
         ∑ f, ∑ a, eF f a * (γ f + ∑ v : s f, l f v (a v)) := by
-      simp only [← sum_sub_distrib, ← mul_sub]; rfl
+      simp only [← sum_sub_distrib, ← mul_sub]
+      refine sum_congr rfl fun f _ => sum_congr rfl fun a _ => ?_
+      by_cases h0 : ψ f a = 0 <;> simp [heF, h0]
     have e2 : ∑ v, ∑ t, eV v t * eV v t =
         ∑ v, ∑ t, eV v t * ((1 - (factorDegree s v : ℝ)) * (Real.log (bV v t) + 1)) -
         ∑ v, ∑ t, eV v t * (δ v - ∑ f with v ∈ s f, l f v t) := by
@@ -257,10 +314,12 @@ theorem exists_isMultiplier (h : ∀ dF dV, IsTangent s dF dV → betheSlope s �
   have hF0 : ∀ f, 0 ≤ ∑ a, eF f a * eF f a := fun f => sum_nonneg fun a _ => mul_self_nonneg _
   have hV0 : ∀ v, 0 ≤ ∑ t, eV v t * eV v t := fun v => sum_nonneg fun t _ => mul_self_nonneg _
   have h1 := (add_eq_zero_iff_of_nonneg (sum_nonneg fun f _ => hF0 f) (sum_nonneg fun v _ => hV0 v)).mp h0
-  refine ⟨γ, δ, l, fun f a => ?_, fun v t => ?_⟩
+  refine ⟨γ, δ, l, fun f a h0 => ?_, fun v t => ?_⟩
   · have h2 := (sum_eq_zero_iff_of_nonneg fun f _ => hF0 f).mp h1.1 f (mem_univ f)
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp
-      ((sum_eq_zero_iff_of_nonneg fun a _ => mul_self_nonneg _).mp h2 a (mem_univ a)))
+    have h3 := mul_self_eq_zero.mp
+      ((sum_eq_zero_iff_of_nonneg fun a _ => mul_self_nonneg _).mp h2 a (mem_univ a))
+    simp only [heF, ite_eq_right h0] at h3
+    exact sub_eq_zero.mp h3
   · have h2 := (sum_eq_zero_iff_of_nonneg fun v _ => hV0 v).mp h1.2 v (mem_univ v)
     exact sub_eq_zero.mp (mul_self_eq_zero.mp
       ((sum_eq_zero_iff_of_nonneg fun t _ => mul_self_nonneg _).mp h2 t (mem_univ t)))
@@ -307,7 +366,7 @@ theorem tableMarginal_messages {A : Finset V} (φ : (∀ v : A, X v) → ℝ) (m
 omit [Fintype V] in
 /-- The messages of a stationary point. -/
 theorem IsMultiplier.exists_isFixedPoint {γ : F → ℝ} {δ : V → ℝ} {l : F → ∀ v, X v → ℝ}
-    (h : IsMultiplier s ψ bF bV γ δ l) (hψ : ∀ f a, 0 < ψ f a) (hF : ∀ f a, 0 < bF f a)
+    (h : IsMultiplier s ψ bF bV γ δ l) (hF : SameSupport s ψ bF)
     (hV : ∀ v t, 0 < bV v t) (hb : LocallyConsistent s bF bV) :
     ∃ toVar toFac, IsFixedPoint s ψ toVar toFac ∧ bF = factorBeliefOf s ψ toFac ∧
       bV = varBeliefOf s toVar := by
@@ -316,9 +375,12 @@ theorem IsMultiplier.exists_isFixedPoint {γ : F → ℝ} {δ : V → ℝ} {l : 
   have hfac0 : ∀ f v t, 0 < toFac f v t := fun f v t => Real.exp_pos _
   have hbF : ∀ f a, bF f a = Real.exp (γ f - 1) * (ψ f a * ∏ v : s f, toFac f v (a v)) := by
     intro f a
-    rw [← Real.exp_log (hF f a), ← Real.exp_log (hψ f a), ← Real.exp_sum, ← Real.exp_add, ← Real.exp_add]
+    rcases hF f a with ⟨hp, hb0⟩ | ⟨hp, hb0⟩
+    swap
+    · rw [hp, hb0, zero_mul, mul_zero]
+    rw [← Real.exp_log hb0, ← Real.exp_log hp, ← Real.exp_sum, ← Real.exp_add, ← Real.exp_add]
     congr 1
-    linarith [h.factor f a]
+    linarith [h.factor f a hp.ne']
   have hbV : ∀ v t, ∏ f with v ∈ s f, toVar f v t =
       Real.exp ((1 - (factorDegree s v : ℝ)) - δ v) * bV v t := by
     intro v t
@@ -361,9 +423,24 @@ section FixedPoint
 variable {toVar toFac : F → ∀ v, X v → ℝ}
 
 omit [Fintype V] in
-theorem IsFixedPoint.factorBeliefOf_pos (h : IsFixedPoint s ψ toVar toFac) (hψ : ∀ f a, 0 < ψ f a) (f : F)
-    (a : ∀ v : s f, X v) : 0 < factorBeliefOf s ψ toFac f a :=
-  normalised_pos (fun a => mul_pos (hψ f a) (prod_pos fun (v : s f) _ => h.toFac_pos f v v.2 (a v))) a
+theorem IsFixedPoint.prod_toFac_pos (h : IsFixedPoint s ψ toVar toFac) (f : F) (a : ∀ v : s f, X v) :
+    0 < ∏ v : s f, toFac f v (a v) := prod_pos fun (v : s f) _ => h.toFac_pos f v v.2 (a v)
+
+omit [Fintype V] in
+/-- The sum that normalises a factor belief is positive. -/
+theorem IsFixedPoint.sum_weight_pos (h : IsFixedPoint s ψ toVar toFac) (hψ : ∀ f a, 0 ≤ ψ f a)
+    (hne : ∀ f, ∃ a, ψ f a ≠ 0) (f : F) : 0 < ∑ a : ∀ v : s f, X v, ψ f a * ∏ v : s f, toFac f v (a v) := by
+  obtain ⟨a, ha⟩ := hne f
+  exact sum_pos' (fun a _ => mul_nonneg (hψ f a) (h.prod_toFac_pos f a).le)
+    ⟨a, mem_univ a, mul_pos ((hψ f a).lt_of_ne' ha) (h.prod_toFac_pos f a)⟩
+
+omit [Fintype V] in
+theorem IsFixedPoint.sameSupport (h : IsFixedPoint s ψ toVar toFac) (hψ : ∀ f a, 0 ≤ ψ f a)
+    (hne : ∀ f, ∃ a, ψ f a ≠ 0) : SameSupport s ψ (factorBeliefOf s ψ toFac) := by
+  intro f a
+  rcases (hψ f a).eq_or_lt with h0 | h0
+  · exact .inr ⟨h0.symm, by simp [factorBeliefOf, normalised, ← h0]⟩
+  · exact .inl ⟨h0, div_pos (mul_pos h0 (h.prod_toFac_pos f a)) (h.sum_weight_pos hψ hne f)⟩
 
 omit [Fintype V] in
 theorem IsFixedPoint.varBeliefOf_pos (h : IsFixedPoint s ψ toVar toFac) (v : V) (t : X v) :
@@ -390,9 +467,11 @@ theorem IsFixedPoint.exists_mul_eq [∀ v, Nonempty (X v)] (h : IsFixedPoint s �
 
 omit [Fintype V] in
 theorem IsFixedPoint.locallyConsistent [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ toVar toFac)
-    (hψ : ∀ f a, 0 < ψ f a) : LocallyConsistent s (factorBeliefOf s ψ toFac) (varBeliefOf s toVar) := by
-  have hF : ∀ f, ∑ a, factorBeliefOf s ψ toFac f a = 1 := fun f =>
-    sum_normalised fun a => mul_pos (hψ f a) (prod_pos fun (v : s f) _ => h.toFac_pos f v v.2 (a v))
+    (hψ : ∀ f a, 0 ≤ ψ f a) (hne : ∀ f, ∃ a, ψ f a ≠ 0) :
+    LocallyConsistent s (factorBeliefOf s ψ toFac) (varBeliefOf s toVar) := by
+  have hF : ∀ f, ∑ a, factorBeliefOf s ψ toFac f a = 1 := fun f => by
+    simp only [factorBeliefOf, normalised, ← sum_div]
+    exact div_self (h.sum_weight_pos hψ hne f).ne'
   have hV : ∀ v, ∑ t, varBeliefOf s toVar v t = 1 := fun v =>
     sum_normalised fun t => prod_pos fun f hf => h.toVar_pos f v (mem_filter.mp hf).2 t
   refine ⟨hF, hV, fun f v t => ?_⟩
@@ -426,7 +505,7 @@ theorem IsFixedPoint.locallyConsistent [∀ v, Nonempty (X v)] (h : IsFixedPoint
 
 omit [Fintype V] in
 theorem IsFixedPoint.isMultiplier [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ toVar toFac)
-    (hψ : ∀ f a, 0 < ψ f a) :
+    (hψ : ∀ f a, 0 ≤ ψ f a) (hne : ∀ f, ∃ a, ψ f a ≠ 0) :
     ∃ γ δ, IsMultiplier s ψ (factorBeliefOf s ψ toFac) (varBeliefOf s toVar) γ δ
       fun f v t => Real.log (toFac f v t) := by
   have hk : ∀ f v, ∃ k, v ∈ s f → 0 < k ∧ ∀ t, toVar f v t * toFac f v t = k * varBeliefOf s toVar v t := by
@@ -438,13 +517,10 @@ theorem IsFixedPoint.isMultiplier [∀ v, Nonempty (X v)] (h : IsFixedPoint s ψ
   choose k hk using hk
   refine ⟨fun f => 1 - Real.log (∑ a : ∀ w : s f, X w, ψ f a * ∏ w : s f, toFac f w (a w)),
     fun v => (1 - (factorDegree s v : ℝ)) + ∑ f with v ∈ s f, Real.log (k f v) -
-      Real.log (∑ t, ∏ g with v ∈ s g, toVar g v t), fun f a => ?_, fun v t => ?_⟩
-  · have hm : ∀ a : ∀ w : s f, X w, 0 < ψ f a * ∏ w : s f, toFac f w (a w) := fun a =>
-      mul_pos (hψ f a) (prod_pos fun (v : s f) _ => h.toFac_pos f v v.2 (a v))
-    rw [factorBeliefOf, normalised,
-      Real.log_div (hm a).ne' (sum_pos (fun a _ => hm a) ⟨a, mem_univ a⟩).ne',
-      Real.log_mul (hψ f a).ne' (prod_pos fun (v : s f) _ => h.toFac_pos f v v.2 (a v)).ne',
-      Real.log_prod fun (v : s f) _ => (h.toFac_pos f v v.2 (a v)).ne']
+      Real.log (∑ t, ∏ g with v ∈ s g, toVar g v t), fun f a h0 => ?_, fun v t => ?_⟩
+  · have hm := h.prod_toFac_pos f a
+    rw [factorBeliefOf, normalised, Real.log_div (mul_ne_zero h0 hm.ne') (h.sum_weight_pos hψ hne f).ne',
+      Real.log_mul h0 hm.ne', Real.log_prod fun (v : s f) _ => (h.toFac_pos f v v.2 (a v)).ne']
     ring
   · have hm : ∀ t, 0 < ∏ g with v ∈ s g, toVar g v t := fun t =>
       prod_pos fun g hg => h.toVar_pos g v (mem_filter.mp hg).2 t
@@ -521,21 +597,36 @@ end FixedPoint
 
 /-! ### The theorems -/
 
+/-- **Fixed points of belief propagation are the stationary points of the Bethe free energy**, for potentials
+that may be 0 in some entries: variable beliefs positive, factor beliefs positive where the potentials are. -/
+theorem isStationary_iff_exists_isFixedPoint_of_nonneg [∀ v, Nonempty (X v)] (hψ : ∀ f a, 0 ≤ ψ f a)
+    (hne : ∀ f, ∃ a, ψ f a ≠ 0) :
+    (SameSupport s ψ bF ∧ (∀ v t, 0 < bV v t) ∧ LocallyConsistent s bF bV ∧ IsStationary s ψ bF bV) ↔
+      ∃ toVar toFac, IsFixedPoint s ψ toVar toFac ∧ bF = factorBeliefOf s ψ toFac ∧
+        bV = varBeliefOf s toVar := by
+  constructor
+  · rintro ⟨hF, hV, hb, hst⟩
+    obtain ⟨γ, δ, l, h⟩ := exists_isMultiplier ((isStationary_iff_slope hF hV).mp hst)
+    exact h.exists_isFixedPoint hF hV hb
+  · rintro ⟨toVar, toFac, h, rfl, rfl⟩
+    obtain ⟨γ, δ, hm⟩ := h.isMultiplier hψ hne
+    exact ⟨h.sameSupport hψ hne, h.varBeliefOf_pos, h.locallyConsistent hψ hne,
+      (isStationary_iff_slope (h.sameSupport hψ hne) h.varBeliefOf_pos).mpr
+        fun _ _ hd => hm.slope_eq_zero hd⟩
+
+omit [Fintype F] [Fintype V] [DecidableEq F] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
+theorem sameSupport_iff_of_pos (hψ : ∀ f a, 0 < ψ f a) : SameSupport s ψ bF ↔ ∀ f a, 0 < bF f a :=
+  forall₂_congr fun f a => by simp [hψ f a, (hψ f a).ne']
+
 /-- **Fixed points of belief propagation are the interior stationary points of the Bethe free energy**
 (Yedidia, Freeman & Weiss 2005), on any factor graph with positive potentials. -/
 theorem isStationary_iff_exists_isFixedPoint [∀ v, Nonempty (X v)] (hψ : ∀ f a, 0 < ψ f a) :
     ((∀ f a, 0 < bF f a) ∧ (∀ v t, 0 < bV v t) ∧ LocallyConsistent s bF bV ∧ IsStationary s ψ bF bV) ↔
       ∃ toVar toFac, IsFixedPoint s ψ toVar toFac ∧ bF = factorBeliefOf s ψ toFac ∧
         bV = varBeliefOf s toVar := by
-  constructor
-  · rintro ⟨hF, hV, hb, hst⟩
-    obtain ⟨γ, δ, l, h⟩ := exists_isMultiplier ((isStationary_iff_slope hψ hF hV).mp hst)
-    exact h.exists_isFixedPoint hψ hF hV hb
-  · rintro ⟨toVar, toFac, h, rfl, rfl⟩
-    obtain ⟨γ, δ, hm⟩ := h.isMultiplier hψ
-    exact ⟨h.factorBeliefOf_pos hψ, h.varBeliefOf_pos, h.locallyConsistent hψ,
-      (isStationary_iff_slope hψ (h.factorBeliefOf_pos hψ) h.varBeliefOf_pos).mpr
-        fun _ _ hd => hm.slope_eq_zero hd⟩
+  rw [← sameSupport_iff_of_pos hψ]
+  exact isStationary_iff_exists_isFixedPoint_of_nonneg (fun f a => (hψ f a).le)
+    fun f => ⟨fun _ => Classical.arbitrary _, (hψ f _).ne'⟩
 
 omit [DecidableEq F] in
 /-- **The envelope theorem.** For locally consistent beliefs that depend differentiably on a parameter and
@@ -545,26 +636,26 @@ theorem hasDerivAt_betheFreeEnergy_of_isStationary {ψ : ℝ → ∀ f, (∀ v :
     {dV : ∀ v, X v → ℝ} {r : ℝ} (hψ : ∀ f a, HasDerivAt (fun r => ψ r f a) (dψ f a) r)
     (hF : ∀ f a, HasDerivAt (fun r => bF r f a) (dF f a) r)
     (hV : ∀ v t, HasDerivAt (fun r => bV r v t) (dV v t) r)
-    (hψ0 : ∀ f a, 0 < ψ r f a) (hF0 : ∀ f a, 0 < bF r f a) (hV0 : ∀ v t, 0 < bV r v t)
-    (hb : ∀ r, LocallyConsistent s (bF r) (bV r)) (hst : IsStationary s (ψ r) (bF r) (bV r)) :
+    (hF0 : ∀ f a, (0 < ψ r f a ∧ 0 < bF r f a) ∨ (ψ r f a = 0 ∧ ∀ᶠ q in 𝓝 r, bF q f a = 0))
+    (hV0 : ∀ v t, 0 < bV r v t) (hb : ∀ᶠ q in 𝓝 r, LocallyConsistent s (bF q) (bV q)) (hst : IsStationary s (ψ r) (bF r) (bV r)) :
     HasDerivAt (fun r => betheFreeEnergy s (ψ r) (bF r) (bV r))
       (∑ f, ∑ a, bF r f a * -(dψ f a / ψ r f a)) r := by
-  have hd : IsTangent s dF dV := by
-    refine ⟨fun f => ?_, fun v => ?_, fun f v t => ?_⟩
-    · have h := HasDerivAt.fun_sum fun a (_ : a ∈ univ) => hF f a
-      simp only [(hb _).sum_factor] at h
-      exact h.unique (hasDerivAt_const _ _)
-    · have h := HasDerivAt.fun_sum fun t (_ : t ∈ univ) => hV v t
-      simp only [(hb _).sum_var] at h
-      exact h.unique (hasDerivAt_const _ _)
+  have hconst : ∀ {g : ℝ → ℝ} {g' c : ℝ}, HasDerivAt g g' r → (∀ᶠ q in 𝓝 r, g q = c) → g' = 0 :=
+    fun h h0 => h.unique ((hasDerivAt_const r _).congr_of_eventuallyEq h0)
+  have hd : IsTangent s (ψ r) dF dV := by
+    refine ⟨fun f a h0 => ?_, fun f => ?_, fun v => ?_, fun f v t => ?_⟩
+    · exact hconst (hF f a) ((hF0 f a).resolve_left fun h => h.1.ne' h0).2
+    · exact hconst (HasDerivAt.fun_sum fun a (_ : a ∈ univ) => hF f a) (hb.mono fun q h => h.sum_factor f)
+    · exact hconst (HasDerivAt.fun_sum fun t (_ : t ∈ univ) => hV v t) (hb.mono fun q h => h.sum_var v)
     · have h : HasDerivAt (fun r => tableMarginal (bF r f) v t) (tableMarginal (dF f) v t) r := by
         refine HasDerivAt.fun_sum fun a _ => ?_
         split_ifs
         · exact hF f a
         · exact hasDerivAt_const _ _
-      simp only [(hb _).marginal] at h
-      exact h.unique (hV v t)
-  have h := hasDerivAt_betheFreeEnergy hψ hF hV hψ0 hF0 hV0
-  rwa [(isStationary_iff_slope hψ0 hF0 hV0).mp hst dF dV hd, zero_add] at h
+      exact h.unique ((hV v t).congr_of_eventuallyEq (hb.mono fun q h => h.marginal f v t))
+  have h := hasDerivAt_betheFreeEnergy hψ hF hV (fun f a => (hF0 f a).imp_right And.right) hV0
+  have hs : SameSupport s (ψ r) (bF r) := fun f a =>
+    (hF0 f a).imp_right fun h => ⟨h.1, h.2.self_of_nhds⟩
+  rwa [(isStationary_iff_slope hs hV0).mp hst dF dV hd, zero_add] at h
 
 end Lenticulum

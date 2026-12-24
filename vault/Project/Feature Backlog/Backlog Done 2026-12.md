@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-24
+
+V32, what V11 had left, in Lean, three parts. (1) Existence (`lean/Lenticulum/BetheExistence.lean`): on every factor graph with finitely many values and positive potentials the Bethe free energy has a global minimum among locally consistent beliefs, all of them are positive, and so belief propagation has a fixed point with positive messages (`exists_isFixedPoint`). (2) Dependence on a parameter (`BetheImplicit.lean`): a nondegenerate fixed point continues to a differentiable family, along which the envelope gradient holds without a hypothesis on the beliefs' derivative (`exists_hasDerivAt_betheFreeEnergy`). (3) Potentials with zeros (`BetheStationary.lean`): the equivalence of V11 with factor beliefs positive exactly where the potential is; the messages need not be unique then. Stated in [[Bethe Free Energy]]. Left: V33. The definitions and statements are not reviewed by another family; no Julia code changed.
+
 ## 2026-12-23
 
 V11: the fixed points of belief propagation are the stationary points of the Bethe free energy, in Lean (`lean/Lenticulum/BetheStationary.lean`), on any factor graph with finitely many values and potentials $> 0$. Positive, locally consistent beliefs are stationary among the locally consistent ones if and only if they are the beliefs of a positive fixed point (`isStationary_iff_exists_isFixedPoint`), which is unique up to a constant on each message (`IsFixedPoint.unique`). Also the envelope theorem behind `free_energy_gradient`, with differentiable beliefs as a hypothesis (`hasDerivAt_betheFreeEnergy_of_isStationary`). Stated in [[Bethe Free Energy]]. A scratch run agreed (20 random loopy graphs: gradient along the consistent directions below 1e-14, envelope derivative against finite differences within 1e-9). Left: V32. The definitions and statements are not reviewed by another family; no Julia code changed.

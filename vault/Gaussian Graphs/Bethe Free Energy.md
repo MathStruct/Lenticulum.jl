@@ -105,9 +105,20 @@ variable $v$ of every factor $f$. They need not be the marginals of any joint la
 - The beliefs determine that fixed point up to a constant factor on each message (`IsFixedPoint.unique`).
 
 The logarithms of the messages $\mu_{v \to f}$ are the Lagrange multipliers of the consistency equations.
-"Stationary" is meant within those equations: the derivative in other directions need not vanish. The
-theorem does not say that a fixed point exists, that a sweep reaches one, or that it is a minimum, and it
-does not cover potentials that are 0 somewhere (hard constraints) or Gaussian variables.
+"Stationary" is meant within those equations: the derivative in other directions need not vanish.
+
+**Such a fixed point always exists** (`exists_isFixedPoint` in `lean/Lenticulum/BetheExistence.lean`, same
+setting). $F_{\text{Bethe}}$ has a global minimum among the locally consistent beliefs, which form a compact
+set, and every global minimum has positive beliefs (`pos_of_isMinOn`), so it is a fixed point. The reason
+for the positivity: if $b_v(t) = 0$, move a fraction $r$ of the mass of $v$ to the value $t$ in all factors of
+$v$. That changes the free energy by $r \log r$ in each of the $d_v$ factors and by $(1 - d_v)\, r \log r$ at
+the variable, up to terms of order $r$; the sum is $r \log r < 0$. Whether a sweep reaches a fixed point, and
+which one, is a different question: there can be several, and not all are minima.
+
+**Potentials with zeros** (tables that forbid a combination). The equivalence holds with factor beliefs that
+are positive exactly where the potential is (`isStationary_iff_exists_isFixedPoint_of_nonneg`). Then the
+messages need not be unique: two factors that both force $x = y$ determine only the product of their
+messages. Existence is proved for positive potentials only. Gaussian variables are not covered.
 
 ## The gradient
 
@@ -121,10 +132,13 @@ $$
 
 `free_energy_gradient` computes this (`factor_belief`, `belief_free_energy`;
 [[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]). The step needs beliefs
-that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables and
-positive potentials it is then proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in
-`lean/Lenticulum/BetheStationary.lean`), on loopy graphs too, where it is the gradient of
-$F_{\text{Bethe}}$ and not of $-\log Z$. On a tree
+that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables it is then
+proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in `lean/Lenticulum/BetheStationary.lean`), on
+loopy graphs too, where it is the gradient of $F_{\text{Bethe}}$ and not of $-\log Z$. With positive
+potentials the beliefs do depend differentiably on $\theta$ near a fixed point at which the second derivative of
+$F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate (`exists_stationary_family`,
+`exists_hasDerivAt_betheFreeEnergy` in `lean/Lenticulum/BetheImplicit.lean`). Where it is degenerate, fixed
+points can merge or vanish, and the gradient need not exist. On a tree
 where the table above says "yes" it is the gradient of $-\log p$. Where the table says "no"
 the beliefs are not stationary points of the reported free energy and the envelope argument
 does not apply; `fit_em` then need not descend.

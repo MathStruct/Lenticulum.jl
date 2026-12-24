@@ -1,4 +1,6 @@
 import Lenticulum.BeliefPropagation
+import Lenticulum.BetheExistence
+import Lenticulum.BetheImplicit
 import Lenticulum.BetheStationary
 import Lenticulum.BetheTree
 import Lenticulum.ConvexPotential
