@@ -26,6 +26,6 @@ Updating uncertain blocks first might reduce network calls but requires a distri
 
 ## Leads
 
-F25 is done ([[Relation and Clock Experiments]] §7): closed forms for the gaps of mean and covariance, a stationary start that hides them, and rounds of small steps that remove them. F26 uses a fair bit. Compare deterministic paths, random schedules independent of the sample and feedback schedules at equal cost.
+F25 is done ([[Relation and Clock Experiments]] §7): closed forms for the gaps of mean and covariance, a stationary start that hides them, and rounds of small steps that remove them. F26 is done (§8 there), with a rule and proof for each kind of kernel: with exact reverse kernels the choice may depend on the sample; with invariant kernels a block may be chosen by the values of the other blocks only, with waiting counted. Open: laws whose uncertainty depends on the sample, and trained denoisers. Compare deterministic paths, random schedules independent of the sample and feedback schedules at equal cost.
 
 [[Backlog F Families]] records the experiment design.

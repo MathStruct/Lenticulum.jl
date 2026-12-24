@@ -1,6 +1,6 @@
 #problem
 
-> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding.** Codex reviewed F21 at `2642a148d`. The numbers hold,
+> **Status: answered (2026-12-24) and rechecked by Codex at `d7b28349d`: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at `987365c05`: 8 and 9, resolved in the recheck at `af18bba2a`. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at `10680227f`: 13–16, corrected; F24 at `ade85d96f`: 17–18, corrected; F23 at `a549fe60f`: 19–22, corrected; F25 at `bb628cfbb`: no finding; F26 at `ab8c05c84`: 23–26, corrected.** Codex reviewed F21 at `2642a148d`. The numbers hold,
 > on Julia 1.12.7 and 1.13.1. Six findings, all right.
 > Related: [[Relation and Clock Experiments]], [[RQ-017 Uniform Answers Under Composition]].
 
@@ -30,3 +30,7 @@
 | 20 | (F23) "Conditional mean" and "covariance" of the trained predictors are those of a linear fit, which hides a nonlinear bias | right: the bias counts as variance. For the query at equal clocks the variance is 0.48, not 0.70, and the mean is off by 2.2 standard deviations. The conclusions hold | several runs per start in the script; new tables in §6 |
 | 21 | (F23) "A predictor must be trained at the combinations it is asked at" is too strong: at $\rho=0$ equal clocks suffice, and alternating paths survive | right | RQ-019 and [[Local Clocks for Diffusion Factors]] |
 | 22 | (F23) The means of the steps are affine, not linear, for a Gaussian that is not centred; the query starts at finite noise and holds $x_2$ at positive noise | right; the exact values agree with the clean ones to three digits | the proof and the text of the query |
+| 23 | (F26, at `ab8c05c84`) Weighting by $1/\sum_iw_i$ repairs the stationary law, not the law at a fixed budget of calls; the counted chain needs $\sum_iw_i>0$ | right: $5/11$ instead of $1/2$ in an example with two fair bits | the proposition and the advice in §8 |
+| 24 | (F26) "Unless a block is chosen by the other blocks only" reads as a necessary condition, and "no feedback rule beats taking turns" as a statement on all rules | right: a choice by the own value can preserve the law, and a rule exists that wins in the fifth digit | the status note, §8 |
+| 25 | (F26) The "drift" is a scaled cross-moment, not a correlation | right | the script's heading and §8 |
+| 26 | (F26) The table's row for the rule gives a one-step residual in the Euclidean norm under the heading TV | right | the script computes the TV of the stationary law |
