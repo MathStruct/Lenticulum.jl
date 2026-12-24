@@ -44,11 +44,15 @@
 | 28 | **V11:** with zeros in the potentials the variable beliefs have to be positive, and no potential 0 throughout | right, by the potential $(1, 0)$ on one variable | [[Bethe Free Energy]], the Lean header, the table |
 | 29 | **V32:** the family of fixed points is differentiable at the base parameter, not shown to be near it | right | the note, Lean and the table |
 | 30 | **V18:** `Game.idComp` needs `MeasurableSingletonClass Y` | right | said in the note, in Lean and in the table |
-| 31 | **V16:** "not the negative log-prior" should be "in general not" | right: for a Gaussian prior the two differ by a constant | Lean header and table |
+| 31 | **V16:** "not the negative log-prior" should be "in general not" | right: for a Gaussian prior the penalty is $\sigma^2$ times the negative log-density of the signal, up to a constant (the factor was missing at first, 36) | Lean header and table |
 | 32 | **V33:** an eigenvalue below $-1$ does not exclude the eigenvalue 1; "uniform beliefs" are uniform for single variables | right: two copies of the example, with $\tanh J = \tfrac34$ and $\tfrac12$, have both (recomputed) | [[Bethe Free Energy]] |
 | 33 | **V11:** `IsFixedPoint` holds vacuously for a zero factor with an empty scope | right; the theorems exclude it | remark at the definition |
 | 34 | **V30:** "every order" means every order that renews each message within $N$ steps | right, `hU` of `run_margin` | [[Loopy Message Passing]] |
-| 35 | Project notes: V23 still called V22 "a row on `dev`"; the `Status.md` row of the `Lenticulum.jl-i45` worktree is out of date | right for V23; the worktree is on Daniel's computer and could not be looked at | V23 corrected; the worktree row is left to a session on that computer |
+| 35 | Project notes: V23 still called V22 "a row on `dev`"; the `Status.md` row of the `Lenticulum.jl-i45` worktree is out of date | right for V23; the worktree is on Daniel's computer and could not be looked at | V23 corrected; the worktree row corrected with 36–39 |
+| 36 | (recheck of the answers, at `d6177a15b`) **V16:** the new sentence on a Gaussian prior left out the factor $\sigma^2$ | right: for the prior $N(0, 1)$ and signal $\alpha y$ the penalty is $\sigma^2u^2/(2\alpha^2)$ up to a constant (computed for four pairs of $\alpha$, $\sigma$) | Lean header; 31 above |
+| 37 | (recheck) **V24:** the example is the parameter surrogate $B^\top\lambda_b$, but the sentence before names $\lambda_b$, of the opposite sign here; the descent direction is the negative surrogate | right: $B = -I$, and `inner_surrogate_pos` is about $B^\top\lambda_b$ | [[Backpropagation through Implicit Inference]] §9 |
+| 38 | (recheck) **V30:** "within any $N$ steps" is ambiguous | right: `hU` has one $N$ for the whole run | [[Loopy Message Passing]] |
+| 39 | (recheck) [[Backlog Done 2026-12]]: V33 called the operator the sweep at any locally consistent beliefs; V32 left out the positive variable beliefs of 28 | right | both entries |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.

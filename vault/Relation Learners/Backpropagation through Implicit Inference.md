@@ -238,12 +238,14 @@ truncated problem, the one smoothed at level $t_2$; that is just §2 with the sa
   the backward pass should never go lower than $t_2$, and going higher is a regulariser.
 
 **The price is bias.** With $J_f$ the forward's Jacobian and $J_b$ the one at the higher levels, the
-surrogate adjoint is $\lambda_b = -J_b^{-\top}\bar z_F$ instead of $\lambda = -J_f^{-\top}\bar z_F$. It
+surrogate adjoint is $\lambda_b = -J_b^{-\top}\bar z_F$ instead of $\lambda = -J_f^{-\top}\bar z_F$, and
+the surrogate for the gradient $G = B^\top\lambda$ is $G_b = B^\top\lambda_b$, with $B = \partial r_f/\partial\theta$. It
 uses the Jacobian of a more smoothed problem at the answer of the one solved, and in general it is **not the gradient
-of anything**: for $r_f(z, \theta) = z - \theta$, $J_b = \operatorname{diag}(1, 2)$ and $\ell(z) = z_1 z_2$ it is
-$(\theta_2, \theta_1/2)$, whose curl is $-\tfrac12$. So "surrogate gradient" is only a name, and what can be asked
-at each $\theta$ is its angle to the exact gradient. It is a descent direction there while the bias is smaller than the gradient itself. With $\operatorname{sym}(J_f) \succeq \mu$,
-$\operatorname{sym}(J_b) \succeq \mu_b$ and $G = B^\top\lambda$ the exact gradient, it is enough that
+of anything**: for $r_f(z, \theta) = z - \theta$, $J_b = \operatorname{diag}(1, 2)$ and $\ell(z) = z_1 z_2$ (so $B = -I$),
+$G_b = (\theta_2, \theta_1/2)$, whose curl is $-\tfrac12$. So "surrogate gradient" is only a name, and what can be asked
+at each $\theta$ is its angle to the exact gradient. A step along $-G_b$ goes downhill there while the
+bias is smaller than the gradient itself. With $\operatorname{sym}(J_f) \succeq \mu$,
+$\operatorname{sym}(J_b) \succeq \mu_b$ it is enough for $\langle G_b, G\rangle > 0$ that
 
 $$
 \lVert B\rVert \, \frac{\lVert J_b - J_f\rVert\,\lVert\bar z_F\rVert}{\mu\,\mu_b} \;<\; \lVert G\rVert
