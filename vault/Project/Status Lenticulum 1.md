@@ -9,21 +9,22 @@
 
 ## Next, in this order
 
-1. **L33**: skip frozen factors in the envelope gradient.
-2. **Q15**: first-call latency (the only row of high priority).
-3. **L27**: unused states and weak difference sensors.
-4. **I47**: two quadratic centres through the curvature threshold.
-5. **L31**, then **L32**: parameterisations of Gaussian precisions, and splitting a quadratic branch.
-6. **L19**: `deq_hvp` without the full Hessian.
-7. **L20**, then **U6**: minibatch scaling, and data at call time.
-8. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
-9. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
+1. **Q15**: first-call latency (the only row of high priority).
+2. **L27**: unused states and weak difference sensors.
+3. **I47**: two quadratic centres through the curvature threshold.
+4. **L31**, then **L32**: parameterisations of Gaussian precisions, and splitting a quadratic branch.
+5. **L19**: `deq_hvp` without the full Hessian.
+6. **L20**, then **U6**: minibatch scaling, and data at call time.
+7. **S6**: structure scores beyond BIC. The Bethe score can prefer a wrong graph for every large amount of data ([[RQ-004 Is the Bethe Criterion Consistent for Structure Learning]]), so compare with the exact score on small graphs.
+8. **L3**, **L7**, **L8**, **S3**, **S4**, **S5**, **I14**, **I36**: medium priority, in any order.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
-Nothing yet.
+- **L33** (2026-12-24, not reviewed): the envelope gradient skips parameter keys without active coordinates (`_envelope_gradient`, `lib/MyceliumLearning.jl/src/gradient.jl`; [[gradient]]). Zeros are returned before the factor's belief and derivative are computed; refused backends and the check of the
+  free energy stay, the LP-020 warning is no longer given for a frozen factor. Test: `lib/MyceliumLearning.jl/test/frozen_gradient.jl`; times in [[Composition Experiments]] §11. Checks: the suites of MyceliumLearning and ImplicitLayers with their JLArrays device tests, AlgebraicFactors, Lenticulum's fast tier (three shards) and
+  slow tier (four shards), the type audit of MyceliumLearning, check_notes, the vault build. Not run: CUDA, the API docs build.
 
 ## For a GPU
 

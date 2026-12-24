@@ -278,8 +278,9 @@ Work for one gradient and one record, prediction loss, new input (milliseconds; 
 These are times of one chain on one machine. The review measured 1.69 ms against 1.66 ms for the last comparison below on another.
 
 - Reverse mode saves nothing by differentiating the two new parameters only. Forward mode over them costs little more than inference. For the new leaf only 1 update of 260 carries a derivative, and neither uses that.
-- **`free_energy_gradient` saves nothing by freezing the host**: 3.3 ms with it frozen and 3.2 ms without, at 64 states. The driver differentiates every learnable factor and then sets the frozen coordinates to zero
-  ([[Backlog L Learning]] L33).
+- **`free_energy_gradient` gained nothing from a frozen host until L33**: 3.3 ms with it frozen and 3.2 ms without, at 64 states, as every learnable factor was differentiated and the frozen coordinates then set to zero. It now skips a key without
+  active coordinates ([[gradient]], "Keys with nothing to train"). The same script afterwards, in ms, open → frozen: 0.21 → 0.13 at 4 states, 0.66 → 0.21 at 16 and 3.0 → 0.74 at 64 (new leaf); 0.22 → 0.11, 0.68 → 0.20 and 3.2 → 0.92 (new input).
+  The rest still grows with the host: the check of the free energy evaluates every factor.
 - The eliminated host has to be computed again for every record and after every change inside it. The elimination here is dense and written in the script, not in the library.
 
 ## 12. A bound on the error of a backward cut (L26)

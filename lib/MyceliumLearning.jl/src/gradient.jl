@@ -156,19 +156,21 @@ function _envelope_gradient(s, g, ps, st; ad = nothing, ε = 1e-6)
         nodes = [g.factors[i] for i in groups[key]]
         f = first(nodes)
         p = _subtree(psi, key)
-        if !LenticulumCore.islearnable(f.factor)
+        learnable = LenticulumCore.islearnable(f.factor)
+        stf = learnable ? _subtree(sti, key) : nothing
+        learnable && LenticulumCore._check_factor_ad(ad, f.factor, stf)    # refused also when frozen
+        indices = _active_indices(f, p)
+        # Nothing to train: zeros without the factor's belief or a derivative (L33).
+        if isempty(indices)
             θ = LenticulumCore._flatten(p)
             return LenticulumCore._unflatten(zero(θ), p)
         end
-        stf = _subtree(sti, key)
-        LenticulumCore._check_factor_ad(ad, f.factor, stf)
         items, rest = _row_items(s, g, rows, key, p, stf, nodes)
         append!(items, map(h -> _gradient_item(h, h.rule isa MeanField ? marginals_into(s, g, h.id) :
                                                                   messages_into(s, g, h.id), p, stf), rest))
         grad = length(items) == 1 ?
             LenticulumCore._parameter_gradient(ad, only(items)[1], p, only(items)[2], only(items)[3], stf; ε) :
             LenticulumCore._parameter_gradient(ad, _tied_scalar, p, items, stf; ε)
-        indices = _active_indices(f, p)
         θ = LenticulumCore._flatten(grad)
         return LenticulumCore._unflatten(_mask_gradient(θ, indices), p)
     end
