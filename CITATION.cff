@@ -2352,6 +2352,18 @@ references:
     start: "2278"
     end: "2324"
     doi: "10.1109/5.726791"
+  - type: article
+    title: "Should Penalized Least Squares Regression be Interpreted as Maximum A Posteriori Estimation?"
+    authors:
+      - family-names: "Gribonval"
+        given-names: "Rémi"
+    year: 2011
+    journal: "IEEE Transactions on Signal Processing"
+    volume: "59"
+    issue: "5"
+    start: "2405"
+    end: "2410"
+    doi: "10.1109/TSP.2011.2107908"
   - type: conference-paper
     title: "Hyperparameter Optimization with Approximate Gradient"
     authors:

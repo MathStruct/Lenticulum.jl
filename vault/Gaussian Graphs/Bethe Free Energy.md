@@ -53,7 +53,21 @@ Bethe form are one computation written in two orders. `chain_free_energy` is the
 For finite discrete variables both steps are proved in Lean, for any factor graph without cycles, connected
 or not, and with potentials that may be 0 (`junction_tree` and `betheFreeEnergy_eq_neg_log` in
 `lean/Lenticulum/BetheTree.lean`; [[Formal Verification in Lean]]). The beliefs there are the exact marginals
-by definition; that the messages compute them is not part of the proof.
+by definition.
+
+**The messages compute them.** For finite discrete variables, potentials $> 0$ and a graph without cycles,
+also in Lean (`lean/Lenticulum/BetheTreeFixed.lean`):
+
+- the beliefs of every fixed point with positive messages are the exact marginals
+  (`beliefs_eq_marginals`), so its Bethe free energy is $-\log Z$;
+- flooding from any positive messages is at a fixed point after at most $2|E|$ sweeps
+  (`floodSweep_eq_marginals`). The bound is crude: the longest chain of messages that depend on each other is
+  enough.
+
+The first part compares two stationary points of $F_{\text{Bethe}}$. With $J_f$ and $J_v$ the symmetric
+divergences of their beliefs, $\sum_f J_f + \sum_v (1 - d_v) J_v = 0$; a marginal is closer than its table,
+$J_v \le J_f$, and on a graph without cycles the sum is then at least each single $J$
+(`le_countingSum`). So all are 0. On a loopy graph the last step fails, and there can be several fixed points.
 
 The total counting number is the Euler characteristic of the graph,
 
@@ -105,9 +119,22 @@ variable $v$ of every factor $f$. They need not be the marginals of any joint la
 - The beliefs determine that fixed point up to a constant factor on each message (`IsFixedPoint.unique`).
 
 The logarithms of the messages $\mu_{v \to f}$ are the Lagrange multipliers of the consistency equations.
-"Stationary" is meant within those equations: the derivative in other directions need not vanish. The
-theorem does not say that a fixed point exists, that a sweep reaches one, or that it is a minimum, and it
-does not cover potentials that are 0 somewhere (hard constraints) or Gaussian variables.
+"Stationary" is meant within those equations: the derivative in other directions need not vanish.
+
+**Such a fixed point always exists** (`exists_isFixedPoint` in `lean/Lenticulum/BetheExistence.lean`, same
+setting). $F_{\text{Bethe}}$ has a global minimum among the locally consistent beliefs, which form a compact
+set, and every global minimum has positive beliefs (`pos_of_isMinOn`), so it is a fixed point. The reason
+for the positivity: if $b_v(t) = 0$, move a fraction $r$ of the mass of $v$ to the value $t$ in all factors of
+$v$. That changes the free energy by $r \log r$ in each of the $d_v$ factors and by $(1 - d_v)\, r \log r$ at
+the variable, up to terms of order $r$; the sum is $r \log r < 0$. Whether a sweep reaches a fixed point, and
+which one, is a different question: there can be several, and not all are minima.
+
+**Potentials with zeros** (tables that forbid a combination). The equivalence holds for factor beliefs that
+are positive exactly where the potential is and variable beliefs that are positive everywhere, if no potential is 0
+throughout (`isStationary_iff_exists_isFixedPoint_of_nonneg`). A value that is forbidden outright is not covered: the potential
+$(1, 0)$ on one variable has the stationary belief $(1, 0)$, but no fixed point with positive messages. Then the
+messages need not be unique: two factors that both force $x = y$ determine only the product of their
+messages. Existence is proved for positive potentials only. Gaussian variables are not covered.
 
 ## The gradient
 
@@ -121,10 +148,37 @@ $$
 
 `free_energy_gradient` computes this (`factor_belief`, `belief_free_energy`;
 [[LP-020 The fixed-message parameter gradient is not the free-energy gradient]]). The step needs beliefs
-that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables and
-positive potentials it is then proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in
-`lean/Lenticulum/BetheStationary.lean`), on loopy graphs too, where it is the gradient of
-$F_{\text{Bethe}}$ and not of $-\log Z$. On a tree
+that depend differentiably on $\theta$ and stay locally consistent. For finite discrete variables it is then
+proved in Lean (`hasDerivAt_betheFreeEnergy_of_isStationary` in `lean/Lenticulum/BetheStationary.lean`), on
+loopy graphs too, where it is the gradient of $F_{\text{Bethe}}$ and not of $-\log Z$. With positive
+potentials, strictly differentiable at $\theta_0$, and a fixed point there at which the second derivative of
+$F_{\text{Bethe}}$ along the locally consistent directions is nondegenerate, there is a family of fixed points for the
+$\theta$ near $\theta_0$ that passes through it and is differentiable **at** $\theta_0$ (`exists_stationary_family`,
+`exists_hasDerivAt_betheFreeEnergy` in `lean/Lenticulum/BetheImplicit.lean`). Where it is degenerate, fixed
+points can merge or vanish, and the gradient need not exist.
+
+**The sweep shows when this happens** (`not_betheNondegenerate_iff` in `lean/Lenticulum/BetheSpectrum.lean`, same
+setting). At a fixed point the second derivative is degenerate exactly when the linearised flooding sweep has the eigenvalue 1, with
+messages counted up to a constant factor, as normalised sweeps do. So a fixed point at which sweeps converge
+at a linear rate ([[Loopy Message Passing]], "Local convergence") is nondegenerate and has the gradient above, and an
+eigenvalue of `bench/bp_spectrum.jl` close to 1 is a warning for the gradient as well as for the rate. An
+eigenvalue below $-1$ makes sweeps diverge and by itself says nothing about the gradient: 1 can be an eigenvalue at the same fixed point,
+so that still has to be checked. Damping does not move the
+eigenvalue 1. The linearised sweep takes conditional means: with the messages in logarithms,
+
+$$
+\delta\mu_{f \to v}(t) = \sum_{w \in f,\, w \ne v} \mathbb E_{b_f}\bigl[\delta\mu_{w \to f}(x_w) \mid x_v = t\bigr], \qquad
+\delta\mu_{v \to f}(t) = \sum_{g \ni v,\, g \ne f} \delta\mu_{g \to v}(t) .
+$$
+
+The Lean theorem speaks of this operator at any positive, locally consistent beliefs. It is the linearised sweep only at messages that give
+these beliefs. Example: all potentials 1 on the six pairs of four binary variables, uniform variable beliefs, and pair tables with $\tfrac38$ on the diagonal and
+$\tfrac18$ off it. The operator has the eigenvalue 1, but with these potentials no messages give these beliefs, and the sweep itself is constant up to factors.
+
+Example: four binary variables, all six pairs coupled by $e^{J x_u x_v}$, no field. At the fixed point with uniform beliefs of the single variables both
+happen at $\tanh J = \tfrac12$ (checked numerically).
+
+On a tree
 where the table above says "yes" it is the gradient of $-\log p$. Where the table says "no"
 the beliefs are not stationary points of the reported free energy and the envelope argument
 does not apply; `fit_em` then need not descend.

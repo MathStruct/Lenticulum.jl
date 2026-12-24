@@ -1,12 +1,13 @@
 #problem
 
-> **Status: closed (2026-12-23).** Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
+> **Status: closed (2026-12-24).** Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 > wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
 > checked again and was right; all are fixed. A recheck of the fixes found two sentences to correct (12, 13) and nothing in the Lean statements. All are answered, except the follow-ups listed at the end.
 > A second review, of V28–V31 at `df792b139`, found no wrong theorem either, but one that was too narrow and one that said less than the note (14–20); all are fixed. A recheck at `51bb2ba41` found no error in the new Lean statements and led to 21–23.
+> A third review, by Codex (`gpt-6.2-sol`), of V11, `run_margin`, V15, V16, V18, V24, V32, the first half of V33 and the two merges, at `8d6253da9`, found no wrong theorem; most findings are prose that claims more than the statement (24–35).
 > Related: [[Backlog V Formal Verification]] (V28), [[RQ-003 When Local Gradients Are Exact]], [[Loopy Message Passing]].
 
-> Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`); AutoBayes,
+> Sources: three comments on GitHub PR 54 by Daniel (2026-12-23, headed "Codex"; at `047e8a2af` for all but V27, at `8e9640550` for V27, the recheck at `76551329f`), and the comment of 2026-12-24 on V11 and the later work; AutoBayes,
 > arXiv:2503.18608, Definitions 20 and 27–29, read again; scratch computations of the answering session. Code: `lean/Lenticulum/`.
 >
 > Bibliography: [[Bibliography#^stclere2025autobayes|St Clere Smithe & Perin 2025]]
@@ -36,6 +37,18 @@
 | 21 | (recheck at `51bb2ba41`) **V29:** the general fixed-point theorem gives a stationary point of the joint, but was titled "exact means" | right: in the example on two variables with one factor the expectations are $-0.146$ and $-0.238$ (integrated again) | titles and texts of `MinSumFixed.lean` and `exact_of_fixed`; the note |
 | 22 | (recheck) **V31:** the note's test and error bound need $j \ge 1$; $S$ uses the exact solution | right, by the example of one unary factor | said in the note and in Lean |
 | 23 | (recheck) **V28, V30, V31:** the scalar header still called precision zero the uninformative start; the convergence statements do not return the entry into the range | right | reworded; `run_margin` is the entry for the actual run |
+| 24 | (V11 and the later work, at `8d6253da9`) **V24:** the surrogate gradient was called "the gradient of a more smoothed problem"; it need not be a gradient | right: the reviewer's field $(\theta_2, \theta_1/2)$ has curl $-\tfrac12$ (recomputed) | [[Backpropagation through Implicit Inference]] §9, [[proxdm]] §8 and a comment in its example |
+| 25 | **V18:** the unit laws were written in the wrong direction | right: `back` must undo `fwd` at every latent value | [[Scalar and Multivariate Energy]] §4 and the Lean header; $\cong$ is now said to have a direction |
+| 26 | **V18:** the loss of games side by side needs integrable energies | right, `loss_tensor` | said in the note |
+| 27 | **V33:** `messageJacobian` is the linearised sweep only at messages that induce the beliefs | right: in the reviewer's example the operator has the eigenvalue 1, the sweep only 0 (recomputed) | said in the note, with the example, in Lean and in [[Formal Verification in Lean]] |
+| 28 | **V11:** with zeros in the potentials the variable beliefs have to be positive, and no potential 0 throughout | right, by the potential $(1, 0)$ on one variable | [[Bethe Free Energy]], the Lean header, the table |
+| 29 | **V32:** the family of fixed points is differentiable at the base parameter, not shown to be near it | right | the note, Lean and the table |
+| 30 | **V18:** `Game.idComp` needs `MeasurableSingletonClass Y` | right | said in the note, in Lean and in the table |
+| 31 | **V16:** "not the negative log-prior" should be "in general not" | right: for a Gaussian prior the two differ by a constant | Lean header and table |
+| 32 | **V33:** an eigenvalue below $-1$ does not exclude the eigenvalue 1; "uniform beliefs" are uniform for single variables | right: two copies of the example, with $\tanh J = \tfrac34$ and $\tfrac12$, have both (recomputed) | [[Bethe Free Energy]] |
+| 33 | **V11:** `IsFixedPoint` holds vacuously for a zero factor with an empty scope | right; the theorems exclude it | remark at the definition |
+| 34 | **V30:** "every order" means every order that renews each message within $N$ steps | right, `hU` of `run_margin` | [[Loopy Message Passing]] |
+| 35 | Project notes: V23 still called V22 "a row on `dev`"; the `Status.md` row of the `Lenticulum.jl-i45` worktree is out of date | right for V23; the worktree is on Daniel's computer and could not be looked at | V23 corrected; the worktree row is left to a session on that computer |
 
 Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.
