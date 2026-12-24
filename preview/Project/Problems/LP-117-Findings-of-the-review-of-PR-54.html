@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 19 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 22 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: closed (2026-12-24).</strong> Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
@@ -591,8 +591,93 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>right</td>
 <td>both places</td>
 </tr>
+<tr>
+<td>91</td>
+<td>(V47, at <code>70a64b587</code>) The summed costs do not bound the relative entropy of the normalised mixture once components were pruned, because <code>reduce_mixture</code> keeps the weights that are left</td>
+<td>right: KL 1.614 against the cost 1.569 in an example, recomputed; dividing by the mass kept repairs it. The Lean statements are right, for the unnormalised measures</td>
+<td><a href="/Lenticulum.jl/preview/Gaussian-Graphs/Beliefs/Mixture-Belief" class="internal alias" data-slug="Gaussian-Graphs/Beliefs/Mixture-Belief">Mixture Belief</a></td>
+</tr>
+<tr>
+<td>92</td>
+<td>(V47) Row V48 leaves out the conditions of the docstring (forest, independent clusters) and calls one factor’s message the best update of a marginal</td>
+<td>right: <span class="katex" data-tex="-\log8<-\log7"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span></span></span></span> on a loopy triangle</td>
+<td>that row</td>
+</tr>
+<tr>
+<td>93</td>
+<td>(V47) The older summary in <a href="/Lenticulum.jl/preview/Gaussian-Graphs/Beliefs/Mixture-Belief" class="internal alias" data-slug="Gaussian-Graphs/Beliefs/Mixture-Belief">Mixture Belief</a> says that the overall moments are preserved although components are dropped; V51 names F26, which does not use the formulas</td>
+<td>right</td>
+<td>both places</td>
+</tr>
+<tr>
+<td>94</td>
+<td>(V48, at <code>b6c5f6def</code>) The merged free energy can be below <span class="katex" data-tex="-\log Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span> although the belief-propagation part is a forest, if a mean-field node touches two variables of one tree</td>
+<td>right: <span class="katex" data-tex="-4.094<-3.584"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4.094</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3.584</span></span></span></span> for two binary variables, recomputed; in the library a Gaussian graph gives <span class="katex" data-tex="2.579<2.758"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">2.579</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.758</span></span></span></span>. V52 has the condition; the docstring of <code>bethe_free_energy</code> left it unclear</td>
+<td><a href="/Lenticulum.jl/preview/Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy" class="internal alias" data-slug="Project/Specifications/L-SPEC-005-The-Hybrid-Free-Energy">L-SPEC-005 The Hybrid Free Energy</a>, the docstring; the test “no bound when a mean-field node touches two variables of one cluster”</td>
+</tr>
+<tr>
+<td>95</td>
+<td>(V48) The notes leave out hypotheses of the update: positive potential, densities, integrability at the updated belief</td>
+<td>right, with an example in which the best law has infinite averages</td>
+<td>L-SPEC-005, <a href="/Lenticulum.jl/preview/Design/Formal-Verification-in-Lean" class="internal alias" data-slug="Design/Formal-Verification-in-Lean">Formal Verification in Lean</a></td>
+</tr>
+<tr>
+<td>96</td>
+<td>(V48) The switching note calls the update of a marginal best without saying that it is the product of all messages at the variable</td>
+<td>right</td>
+<td>that note</td>
+</tr>
+<tr>
+<td>97</td>
+<td>(L33, at <code>05817d8e1</code>, merged with #80) “The gradient does not grow with the number of frozen factors” leaves out the zeros that are built for each frozen key</td>
+<td>right; the gradients themselves are right</td>
+<td><code>gradient.md</code></td>
+</tr>
+<tr>
+<td>98</td>
+<td>(L27, at <code>b2483c9b9</code>, merged with #81) The reference for the rounded rows has pinning rows, a derivative is <span class="katex" data-tex="-0.505"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.505</span></span></span></span>, the error bound of the gradients holds for one of them only, the command needs <code>--project=bench</code></td>
+<td>right; none changes a conclusion</td>
+<td><a href="/Lenticulum.jl/preview/Research-Questions/Composition-Experiments" class="internal alias" data-slug="Research-Questions/Composition-Experiments">Composition Experiments</a> §13</td>
+</tr>
+<tr>
+<td>99</td>
+<td>(V52, at <code>3b486239b</code>) A fixed point alone does not make the frozen-belief gradient the derivative of the converged free energy: the beliefs have to vary differentiably with the parameters</td>
+<td>right, with a mean-field switch whose lower solution has a cusp. The Lean statements are right and speak of fixed potentials</td>
+<td>L-SPEC-005 §3, the docstring of <code>free_energy_gradient</code></td>
+</tr>
+<tr>
+<td>100</td>
+<td>(V49, at <code>176546071</code>) “Proved in Lean” includes the remark that the common point’s <span class="katex" data-tex="y"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> may lie <span class="katex" data-tex="\delta"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span></span></span></span> outside the box, which the theorems do not have</td>
+<td>right; the remark follows directly from the error bound. The statements are right</td>
+<td><a href="/Lenticulum.jl/preview/Research-Questions/Relation-and-Clock-Experiments" class="internal alias" data-slug="Research-Questions/Relation-and-Clock-Experiments">Relation and Clock Experiments</a> §1</td>
+</tr>
+<tr>
+<td>101</td>
+<td>(V51, at <code>dd31daec0</code>) The docstring of <code>norm_commutator_apply</code> calls the commutator’s length the gap of the means, without the factor <span class="katex" data-tex="pq"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">pq</span></span></span></span></td>
+<td>right; the note has it. The statements are right</td>
+<td>the docstring</td>
+</tr>
+<tr>
+<td>102</td>
+<td>(V53, at <code>80a813ccf</code>) Part 2 of the proposition on feedback says “the exact reverse kernel”, which is determined only up to null sets of each fixed step. A choice that looks at the sample can always hit such a set, and then the end has the wrong law</td>
+<td>right, with two Gaussian coordinates as the example. The Lean statement asks for composition at every state, and V54 proves it for the kernel that draws the clean state first</td>
+<td><a href="/Lenticulum.jl/preview/Research-Questions/Relation-and-Clock-Experiments" class="internal alias" data-slug="Research-Questions/Relation-and-Clock-Experiments">Relation and Clock Experiments</a> §8 names this kernel</td>
+</tr>
+<tr>
+<td>103</td>
+<td>(V53) The row V54 says more of <code>reverse_comp</code> than it proves, an integral identity</td>
+<td>right</td>
+<td>the row is gone with V54</td>
+</tr>
+<tr>
+<td>104</td>
+<td>(V53) “Finitely many steps” is broader than the Lean statements, which fix the number</td>
+<td>right for Lean; the proof in the note covers a random, bounded number</td>
+<td>said below the proposition</td>
+</tr>
 </tbody>
 </table></div>
+<p>The review of V50 (at <code>268b16d7a</code>, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at <code>34ae62623</code>, reverse block noise for any law) and V55 (at <code>449b9475d</code>, appended factors and linear readouts) found none either.</p>
 <p>Confirmed by the reviewer: the signs and definitions of V2, V14, V25 and the Gaussian elimination in V27 (12 small graphs, against a dense solve), and the graph on which no
 damping helps; for V31 the bounds 493 and 3, and the counts 3, 6, 10, 13, 20.</p>
 <p>Left for V28, all done since (V29 has since done Definition 29 and the link from a fixed point of <code>step</code> to <code>exact_of_fixed</code>; V30 the rest): Definition 29 as an operator on games; the two links between <code>step</code> and the statements of V26; existence and uniqueness of the exact mean as part of V27’s

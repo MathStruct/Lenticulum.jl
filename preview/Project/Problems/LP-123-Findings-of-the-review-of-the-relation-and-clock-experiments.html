@@ -11,9 +11,9 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 8 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
-<p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>d7b28349d</code>: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at <code>987365c05</code>: 8 and 9, resolved in the recheck at <code>af18bba2a</code>. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at <code>10680227f</code>: 13–16, corrected; F24 at <code>ade85d96f</code>: 17–18, corrected; F23 at <code>a549fe60f</code>: 19–22, corrected; F25 at <code>bb628cfbb</code>: no finding; F26 at <code>ab8c05c84</code>: 23–26, corrected.</strong> Codex reviewed F21 at <code>2642a148d</code>. The numbers hold,
+<p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>d7b28349d</code>: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at <code>987365c05</code>: 8 and 9, resolved in the recheck at <code>af18bba2a</code>. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at <code>10680227f</code>: 13–16, corrected; F24 at <code>ade85d96f</code>: 17–18, corrected; F23 at <code>a549fe60f</code>: 19–22, corrected; F25 at <code>bb628cfbb</code>: no finding; F26 at <code>ab8c05c84</code>: 23–26, corrected; F32 at <code>bf7a01aa2</code>: 27–31, answered by the session “Lenticulum 2” (<code>893070620</code>); the answers were reviewed, 29 corrected once more; F30 at <code>bf013f8e2</code>: 32–35, answered (<code>ffb3bba94</code>) and rechecked, all resolved.</strong> Codex reviewed F21 at <code>2642a148d</code>. The numbers hold,
 on Julia 1.12.7 and 1.13.1. Six findings, all right.
 Related: <a href="/Lenticulum.jl/preview/Research-Questions/Relation-and-Clock-Experiments" class="internal alias" data-slug="Research-Questions/Relation-and-Clock-Experiments">Relation and Clock Experiments</a>, <a href="/Lenticulum.jl/preview/Research-Questions/RQ-017-Uniform-Answers-Under-Composition" class="internal alias" data-slug="Research-Questions/RQ-017-Uniform-Answers-Under-Composition">RQ-017 Uniform Answers Under Composition</a>.</p>
 </blockquote>
@@ -185,6 +185,60 @@ Related: <a href="/Lenticulum.jl/preview/Research-Questions/Relation-and-Clock-E
 <td>(F26) The table’s row for the rule gives a one-step residual in the Euclidean norm under the heading TV</td>
 <td>right</td>
 <td>the script computes the TV of the stationary law</td>
+</tr>
+<tr>
+<td>27</td>
+<td>(F32, at <code>bf7a01aa2</code>) The equation given for the missed intersections is not the one of a point message, which has <span class="katex" data-tex="\lambda=1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>; the origin is a minimum of that query, not of the circle energy</td>
+<td>right</td>
+<td><a href="/Lenticulum.jl/preview/Research-Questions/Small-Adversarial-Cases-for-Relational-Models" class="internal alias" data-slug="Research-Questions/Small-Adversarial-Cases-for-Relational-Models">Small Adversarial Cases for Relational Models</a> §4 tells the two queries apart</td>
+</tr>
+<tr>
+<td>28</td>
+<td>(F32) “Refused” mixes a belief that is improper, where only <code>belief_mean</code> throws, with a mixture component rejected during inference</td>
+<td>right</td>
+<td>the script tells an improper marginal from a refusal, §4 has a table</td>
+</tr>
+<tr>
+<td>29</td>
+<td>(F32) The pinned misses can hide new failures: the right slope of L30 and the certified displacement of F29 are not checked</td>
+<td>right, and more entries were affected</td>
+<td>all right entries are pinned; the first pin of L30’s right slope allowed 0.02, now 0.0011, which follows from the solver’s tolerance</td>
+</tr>
+<tr>
+<td>30</td>
+<td>(F32) The sensor count counts answers near an intersection, not distinct intersections</td>
+<td>right</td>
+<td>the script counts intersections</td>
+</tr>
+<tr>
+<td>31</td>
+<td>(F32) The learner does not call <code>implicit_roots</code>; the README’s gradient cutoff leaves out the scaling</td>
+<td>right</td>
+<td>§4 and the README</td>
+</tr>
+<tr>
+<td>32</td>
+<td>(F30, at <code>bf013f8e2</code>) “The set where the switch is at most its error misses no answer” uses a measured error; true answers lie above it, and the assertion allowed 0.02 more</td>
+<td>right</td>
+<td>the script bounds the error between grid points and uses the bound; rechecked by Codex</td>
+</tr>
+<tr>
+<td>33</td>
+<td>(F30) Largest errors on a grid are given as uniform errors, also in the count of branches</td>
+<td>right</td>
+<td>the text says “largest error seen”; the count uses the bound, at least 24 branches instead of 29; rechecked</td>
+</tr>
+<tr>
+<td>34</td>
+<td>(F30) RQ-025 says minimum where only an infimum is guaranteed; the chord formula holds in one dimension</td>
+<td>right</td>
+<td>corrected, with the example <span class="katex" data-tex="\lambda z^2/2-z^4"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">λ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>35</td>
+<td>(F30) Training error against fresh-point error, and “a quarter of the branches” in general</td>
+<td>right</td>
+<td>both on fresh points; the sizes compared are named</td>
 </tr>
 </tbody>
 </table></div></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
