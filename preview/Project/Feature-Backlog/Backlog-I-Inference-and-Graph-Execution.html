@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Backlog I Inference and Graph Execution · Lenticulum</title><meta name="description" content="overview Section I of the Feature Backlog: compilation, execution plans, schedules, batching, and inference as dynamics on the free energy."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Backlog I Inference and Graph Execution · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="overview Section I of the Feature Backlog: compilation, execution plans, schedules, batching, and inference as dynamics on the free energy."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/katex.min.Q4i9EWW6.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/math.CWahApS_.css"><script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Backlog I Inference and Graph Execution · Lenticulum</title><meta name="description" content="overview Section I of the Feature Backlog: compilation, execution plans, schedules, batching, and inference as dynamics on the free energy."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Backlog I Inference and Graph Execution · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="overview Section I of the Feature Backlog: compilation, execution plans, schedules, batching, and inference as dynamics on the free energy."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/katex.min.j6WwxY66.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/math.CWahApS_.css"><script>
       // as in src/client/choices.ts, before the first paint
       document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
       if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog I Inference and Graph Execution</span></nav><h1 class="article-title">Backlog I Inference and Graph Execution</h1><p class="content-meta"><time datetime="2026-12-23">23 Dec 2026</time>, 13 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog I Inference and Graph Execution</span></nav><h1 class="article-title">Backlog I Inference and Graph Execution</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 11 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Section I of the <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: compilation, execution plans, schedules, batching, and inference as dynamics on the free energy. Open rows only; a row that is
 done moves to <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Done-2026-11" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-11">Backlog Done 2026-11</a> with its id. Status, priority, ids and the column <em>needs</em>
@@ -198,60 +198,6 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>dynamic dispatch of every kind is 11.3 % of a Gibbs sweep (<code>bench/gibbs_profile.jl</code>, <span class="katex" data-tex="T = 200"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span></span></span></span>) and 2.7–2.9 % of a flooding sweep (Q2, <code>blocks.md</code>). The store is a part of that, and a typed store is also what a device array of messages needs (I35)</td>
 </tr>
 <tr>
-<td>I39</td>
-<td><strong>Curvature under wiring.</strong> Assemble matrix bounds on anchored chains and grids. Insert and remove an anchor, clamp a coordinate and permute the factors. Compare the predicted nullspace with dense eigenvalues and the metric contraction bound with measured steps. Include factorisation cost. Reject a positive lower bound after loss of rank.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Research-Questions/RQ-010-Composing-Solver-Guarantees" class="internal alias" data-slug="Research-Questions/RQ-010-Composing-Solver-Guarantees">RQ-010</a></td>
-<td>detects uniqueness gained or lost on composition</td>
-</tr>
-<tr>
-<td>I40</td>
-<td><strong>Compile two-block consensus ADMM.</strong> Group local copies and shared coordinates. Compare quadratic and absolute-value factors with dense solves and the scalar soft threshold. Sweep penalty over 0.1, 1 and 10. Record objective gap, primal and dual residuals, sweeps and work. Include contradictory clamps and an inexact local solve outside the guarantee.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Design/Compositional-Inference-and-Optimisation" class="internal alias" data-slug="Design/Compositional-Inference-and-Optimisation">Compositional Inference and Optimisation</a> §5</td>
-<td>tests local MAP as an optimisation primitive</td>
-</tr>
-<tr>
-<td>I41</td>
-<td><strong>Gain bounds for a full sweep.</strong> Compare flooding and sequential updates on the nilpotent pair, cancellation matrix and divider graph. Compare the gain witness with the true linear iteration spectrum and observed residual ratios. Count inconclusive bounds separately. A certified divergent linear map falsifies the checker.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Research-Questions/RQ-010-Composing-Solver-Guarantees" class="internal alias" data-slug="Research-Questions/RQ-010-Composing-Solver-Guarantees">RQ-010</a></td>
-<td>distinguishes stability of parts from stability of feedback</td>
-</tr>
-<tr>
-<td>I42</td>
-<td><strong>Eliminate a tractable interior.</strong> On a small switching chain compare two elimination orders and a mixed plan against enumeration plus Gaussian integration. Vary separator width and memory budget. Check evidence, marginals and joint mode separately. Omit the determinant as a negative control and record peak table size.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Research-Questions/RQ-010-Composing-Solver-Guarantees" class="internal alias" data-slug="Research-Questions/RQ-010-Composing-Solver-Guarantees">RQ-010</a></td>
-<td>checks query semantics across solver boundaries</td>
-</tr>
-<tr>
-<td>I43</td>
-<td><strong>Repair a plan after edits.</strong> Using I41 witnesses, append a leaf, close a loop, change a shared weight and reverse the edits. Compare warm and fresh solves for one query and all marginals. Check each reused inequality against a full rebuild. Record touched messages, invalidated rows and cost including the checks.</td>
-<td>proposed</td>
-<td>I41</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits" class="internal alias" data-slug="Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits">RQ-012</a></td>
-<td>tests whether verification stays local</td>
-</tr>
-<tr>
-<td>I44</td>
-<td><strong>Sampler composition.</strong> Enumerate transition matrices for two binary Gibbs blocks. Check target invariance by multiplication and total variation contraction by maximum pairwise row distance before and after a likelihood edit. Include identity and stale independent refresh kernels. Compare mixing time to the bound when available.</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/preview/Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits" class="internal alias" data-slug="Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits">RQ-012</a></td>
-<td>catches fast mixing to the wrong posterior</td>
-</tr>
-<tr>
 <td>I47</td>
 <td>Sweep two quadratic centres through the analytic curvature threshold by varying temperature. Compare dense inertia with the switch Schur complement and its residual certificate. Vary dimension, branch count, shared switches and solve tolerance. Record unresolved signs, false certificates, total solve time and memory. Include a singular base with opposite linear slopes.</td>
 <td>proposed</td>
@@ -263,4 +209,4 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </tbody>
 </table></div></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
-  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/Design/Compositional-Inference-and-Optimisation">Compositional Inference and Optimisation</a><p>See RQ-010 Composing Solver Guarantees and <b>Backlog I Inference and Graph Execution</b> I39–I42.</p></li><li><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a><p>I · <b>Backlog I Inference and Graph Execution</b> · compilation, execution plans, schedules, batching, and inference as dynamics on the free energy</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-010-Composing-Solver-Guarantees">RQ-010 Composing Solver Guarantees</a><p>Start with <b>Backlog I Inference and Graph Execution</b> I39–I42 and Backlog V Formal Verification V22.</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits">RQ-012 Reusing Guarantees After Graph Edits</a><p><b>Backlog I Inference and Graph Execution</b> I43–I44 compare warm and cold plans, including deleting and restoring an anchor, a long-range link, and a shared parameter update.</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors">RQ-026 Learning and Updating Square-Root Factors</a><p>Also backlog work: I45, I46 (<b>Backlog I Inference and Graph Execution</b>) and L31 (Backlog L Learning).</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-027-Curvature-Certificates-for-Soft-Switches">RQ-027 Curvature Certificates for Soft Switches</a><p>I47 in <b>Backlog I Inference and Graph Execution</b> uses the analytic temperature threshold and compares with a dense eigensolve.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopySource.astro_astro_type_script_index_0_lang.DtvxlgS8.js"></script></body></html>
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a><p>I · <b>Backlog I Inference and Graph Execution</b> · compilation, execution plans, schedules, batching, and inference as dynamics on the free energy</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors">RQ-026 Learning and Updating Square-Root Factors</a><p>Also backlog work: I45, I46 (<b>Backlog I Inference and Graph Execution</b>) and L31 (Backlog L Learning).</p></li><li><a href="/Lenticulum.jl/preview/Research-Questions/RQ-027-Curvature-Certificates-for-Soft-Switches">RQ-027 Curvature Certificates for Soft Switches</a><p>I47 in <b>Backlog I Inference and Graph Execution</b> uses the analytic temperature threshold and compares with a dense eigensolve.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopySource.astro_astro_type_script_index_0_lang.DtvxlgS8.js"></script></body></html>
