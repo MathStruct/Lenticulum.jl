@@ -59,3 +59,7 @@
 | 49 | (F17) The work table leaves out the scan of all links in each leaf | right by the review | open, with Lenticulum 2 |
 | 50 | (F17) The tied comparison is at approximately equal budgets, without the boundary parameters | the counts agree with the orchestrator's run | open, with Lenticulum 2 |
 | 51 | (F17) The edit statistics depend on the version of Julia (ids from unordered keys) | 53 refused queries on 1.13.1, the note says 45 | open, with Lenticulum 2 |
+| 52 | (F18, at `4ba8f70ad`) At few pairs the comparison of rank 2 with the full table mixes rank and regularisation: only the full table has pseudo-counts chosen on held-out pairs | right by the review | open, with Lenticulum 2 |
+| 53 | (F18) The checks for removing the table and for repeated queries cannot fail | right by the review | open, with Lenticulum 2 |
+| 54 | (F18) Calibration is given for one direction only | right | open, with Lenticulum 2 |
+| 55 | (F18) The rows for shuffled pairs differ on Julia 1.13.1 | reproduced; the conclusion is the same | open, with Lenticulum 2 |
