@@ -31,6 +31,14 @@ answer in [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-0
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 
+## Latent energies and joint embeddings
+
+Asked for by Daniel on 2026-12-24 (a discussion of JEPAs, in Vibe): what must hold before an energy on a learned embedding defines a distribution on data.
+
+| id | feature | status | needs | priority | source | why |
+|---|---|---|---|---|---|---|
+| V57 | **When a latent energy induces a proper density on data space.** State the change of variables for an energy $E_\theta$ on $z = \varphi_\theta(x)$: the density on $x$ exists only through the pullback (a $-\log\lvert\det \partial \varphi_\theta\rvert$ term), which is F14's distinction between its *Boltzmann* and *volume-tracked* laws for a residual $r_\theta$, now for an encoder map; injectivity almost everywhere and the measure of the fibres at the remaining points are the hypotheses to state. The experimental half is F37 | proposed | — | low | Daniel, 2026-12-24 (a discussion of JEPAs, in Vibe) | the vault claim behind F36 and L33, that a latent energy carries an implicit prior, needs this statement; nothing in the vault states it for an encoder |
+
 ## The link to the code
 
 | id | feature | status | needs | priority | source | why |

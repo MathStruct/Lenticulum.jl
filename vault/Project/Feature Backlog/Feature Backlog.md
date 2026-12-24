@@ -27,13 +27,13 @@ moves to the done note with its id, and a new row takes the next free number of 
 | I | [[Backlog I Inference and Graph Execution]] | compilation, execution plans, schedules, batching, and inference as dynamics on the free energy |
 | O | [[Backlog O Out-of-Core Graphs]] | a graph kept in a store and loaded where a query reaches; planned as its own package |
 | S | [[Backlog S Structure Search and Editing]] | edits, moves, gates, scores and a search driver |
-| L | [[Backlog L Learning]] | M-steps, gradient semantics, `train!`, hyperparameters, and losses for energy factors |
+| L | [[Backlog L Learning]] | M-steps, gradient semantics, `train!`, hyperparameters, and losses for energy factors; the training and collapse of joint-embedding energies (L33) |
 | U | [[Backlog U Utility Factors and Data]] | data loading and the small exact factors written by hand today (asked for 2026-11-05) |
 | G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games, beliefs over hypotheses (asked for 2026-11-16) |
-| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only), exact switch overlays and editable categorical models (F16–F17), frozen models exchanging beliefs (F18), fibre and probability guarantees (F19–F22), diffusion clocks (F23–F26), switching quadratics (F30–F31), a learner on the symmetry fixtures (F32) |
+| F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only), exact switch overlays and editable categorical models (F16–F17), frozen models exchanging beliefs (F18), fibre and probability guarantees (F19–F22), diffusion clocks (F23–F26), switching quadratics (F30–F31), a learner on the symmetry fixtures (F32); joint-embedding energies read as factors (F36–F39) |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
-| V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22) |
+| V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22); latent energies (V57) |
 
 Done rows: [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
 
@@ -63,6 +63,10 @@ G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preser
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
 I39–I44 are done ([[Composition Experiments]]), and V22, the first proof obligations, too. So is L25 (one new
 factor in a frozen graph) and L26 (gradient cuts). The numbers are stable across the sections above.
+
+## Joint-embedding energies
+
+[[Backlog F Families]] F36–F39 (2026-12-24) read a JEPA as a Lenticulum factor: one energy on a joint embedding, the encoders part of the factor, the polarity chosen at query time, so the reasons F9 was demoted (one-way conditioning, unrolled descent) do not apply. [[Backlog L Learning]] L33 trains it four ways and asks which one makes collapse explicit; [[Backlog V Formal Verification]] V57 states the density question behind it. Proposed order: F37 and L33 first, they reuse the F11/F12 benchmarks and their decision gates; F36 is the only row that would change the library; F38 and F39 are a baseline and an extension. The LenticulumLM item of the same discussion (denoising token embeddings with the readout through a frozen embedding table, against F31) belongs to that repository's backlog.
 
 ## What depends on what
 
@@ -131,6 +135,15 @@ graph LR
   L23[L23 multi-branch<br/>exploration] --> F9f
   L24 --> F9f
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
+  I15 --> F36[F36 joint-embedding<br/>energy factor]
+  L14[L14 NCE and<br/>absolute level] --> F36
+  L13[L13 energy<br/>discrepancy] --> L33[L33 collapse vs<br/>reference training]
+  L14 --> L33
+  F36 --> L33
+  F36 --> F37[F37 latent vs data<br/>calibration]
+  F12 --> F37
+  F15a --> F38[F38 masked-latent<br/>prediction baseline]
+  F18[F18 frozen models<br/>exchanging beliefs] --> F39[F39 target encoder<br/>as frozen source]
 ```
 
 F2 is *partial*; its present problems (circle, lemniscate, rings) suffice for F3, F4, F11 (with the D-curve added there) and L15.
