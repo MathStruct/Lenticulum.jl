@@ -15,17 +15,14 @@ judgements of difficulty are expectations, not measurements.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V3 | The conservative field with the expectation over $(t, \varepsilon)$ in place of finite nodes: differentiation under the integral, with the integrability it needs | proposed | — | low | [[Implicit Diffusion Learners]] §3 | the note says averaging "commutes with $\nabla_z$" without a condition; the code uses finite nodes |
 | V8 | The density theorem itself, `PinkusDensity` in `lean/Lenticulum/UniversalApproximation.lean`, which would make the proved Theorem 4 (V7, done) unconditional. Check first whether Mathlib or another library has it by then | proposed | — | low | Pinkus 1999, Theorem 4.1 | a large piece of general approximation theory, useful beyond this repository |
-| V21 | What V20 left of §5: chains and products of learners (item 4, "the errors add"), the derivative of the answer in the query (item 1), and the rate $\mu \sim \kappa$ near the circle's branch points (item 3) | proposed | — | low | [[Universal Approximation for Implicit Diffusion Learners]] §5 | item 4 is what `examples/chain.jl` relies on |
 
 ## Games and factor graphs
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V34 | What V18 left open: regrouping is preserved by composition on either side (whiskering), the coherence laws of a bicategory (pentagon, triangle), the interchange law for games (V18 has it for the lenses), and the mutual information as the measure of the lax tensor (AutoBayes, the remark after the parallel composition of games) | proposed | — | low | [[Scalar and Multivariate Energy]] §4 | V18 has the unit and associativity laws, but not yet a bicategory |
-| V23 | What V19 left open: several nodes, where $\Phi$ is a weighted average of negative log-densities and $e^{-\Phi}$ has to be normalised (and shown integrable) before the loss bounds an evidence; hard inputs, as an observation with an atom or a conditional law; and the stationarity of the Gaussian loss in $(m, A)$, to be compared with the Laplace covariance $J_{FF}^{-1}$ of `laplace_belief`. | proposed | — | low | [[The Implicit Diffusion Factor as a Statistical Game]] §6 item 1; [[Formal Verification in Lean]] | the code uses several nodes and hard inputs |
-| V33 | What V32 left open: existence of a fixed point when potentials have zeros, finite discrete case (the relation between nondegeneracy and the eigenvalues of the sweep is done) | proposed | — | low | [[Bethe Free Energy]], "On a loopy graph" | tables with zeros can have no fixed point with positive messages |
+| V34 | What V18 and the coherence laws leave open: the mutual information as the measure of the lax tensor (AutoBayes, the remark after the parallel composition of games) | proposed | — | low | [[Scalar and Multivariate Energy]] §4 | whiskering, pentagon, triangle and interchange for games are done |
+| V23 | What V19 and the case of several nodes leave open: hard inputs, as an observation with an atom or a conditional law; the stationarity of the Gaussian loss in $(m, A)$, to be compared with the Laplace covariance $J_{FF}^{-1}$ of `laplace_belief`; and nodes with $\sum_k c_k\varepsilon_k \ne 0$ | proposed | — | low | [[The Implicit Diffusion Factor as a Statistical Game]] §6 item 1; [[Formal Verification in Lean]] | the code uses hard inputs |
 
 ## The theory of PR 55
 

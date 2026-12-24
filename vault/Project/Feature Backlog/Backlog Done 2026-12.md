@@ -8,6 +8,16 @@
 
 ## 2026-12-24
 
+V3: the stop-gradient field with an expectation over $(t, \varepsilon)$, in Lean (`lean/Lenticulum/ConservativeExpectation.lean`), with the condition the note left out.
+
+V21: chains and products with one network per factor, the derivative of the answer in the query, and the rate at the circle's branch points, in Lean (`lean/Lenticulum/ChainTargets.lean`).
+
+V33, answered in the negative: with zeros in the potentials belief propagation can have no positive fixed point, although positive locally consistent beliefs exist (`lean/Lenticulum/BetheNoFixed.lean`).
+
+V34, main part: regrouping inside composites, the coherence laws, and interchange for games, in Lean (`lean/Lenticulum/GameCoherence.lean`). The mutual information stays open as V34.
+
+V23, first part: the learner's game with several nodes, in Lean (`lean/Lenticulum/NodeAverage.lean`). Hard inputs and the stationarity of the Gaussian loss stay open as V23.
+
 V38: implicit differentiation modulo a symmetry, in Lean ([[Implicit Differentiation Modulo Latent Symmetries]] §1–§2; `lean/Lenticulum/SymmetricImplicit.lean`). A critical orbit whose Hessian is singular only along the orbit continues with a $C^1$ representative, and an invariant readout has the gradient $\nabla_\theta L - B^\top H^\dagger \nabla_h L$; the bordered system and its error bound.
 
 V39, main part: approximation modulo a symmetry, in Lean ([[Universal Approximation Modulo Latent Symmetries]] §1–§4; `lean/Lenticulum/SymmetricMinima.lean`). The distance of orbits, averaging, invariant sets of answers, and persistence of a minimum orbit under a small invariant change. The $C^2$ density of polynomials stays open as V39.

@@ -175,8 +175,9 @@ every latent value. So $\cong$ has a direction: $c' \cong c$ need not hold. Then
   bicategory that AutoBayes mentions have to see the end points; bijections of the latent spaces alone
   give no unit law.
 
-What is not checked: that $\cong$ is preserved by composition on either side, and the coherence of these rewritings
-(pentagon and triangle).
+The rewriting is preserved by composition on either side, and the coherence laws hold: pentagon, triangle, naturality of the bracket
+(`lean/Lenticulum/GameCoherence.lean`). The unit laws remain one-directional, since the composite with an identity stores a second copy of an end point, so with
+these rewritings as 2-cells they are not isomorphisms.
 
 **Side by side**, $c \otimes d$ pairs energies and entropies and adds the scalarisations. Each inversion sees its
 own marginal of the joint prior $\omega$. If both energies are integrable under these inversions,

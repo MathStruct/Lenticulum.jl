@@ -135,7 +135,8 @@ prior energy, and would contribute an entropy if its inversion were Gaussian.
    $z^\star$ is already computed by the adjoint, so a first version costs nothing extra. In theory this is
    settled for one noise-free node and soft inputs: with a Gaussian inversion the loss is a variational
    free energy, $\mathrm{KL}(q \,\Vert\, \text{posterior}) - \log(\text{evidence})$, for the data law smoothed at
-   $\sigma/\alpha$ (proved in Lean, [[Formal Verification in Lean]]). The iteration on $(\mu, \Sigma)$ is not
+   $\sigma/\alpha$ (proved in Lean, [[Formal Verification in Lean]]). With several nodes the same holds for the prior $e^{-\Phi}/Z$, if the node weights add up to at
+   least 1, as with `density_lambda`, and $\sum_k c_k\varepsilon_k = 0$. $Z$ does not depend on the query, so the minimiser is not affected. The iteration on $(\mu, \Sigma)$ is not
    implemented.
 2. ~~**A scalar loss for learned networks**~~ — done for energy-parametrised networks:
    with $\varepsilon_\theta = \sigma_t\nabla_x E_\theta$ the field is the gradient of

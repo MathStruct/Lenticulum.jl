@@ -93,7 +93,9 @@ into $\lambda_t$; and the residual is not squared inside the expectation.
 > $-\lambda_t\varepsilon$ term does not depend on $z$. $\square$
 
 At fixed nodes the theorem is proved in Lean, Tweedie's formula included, for any data law and a
-continuous optimal predictor; the integral over $(t, \varepsilon)$ is not: [[Formal Verification in Lean]].
+continuous optimal predictor. The integral over $(t, \varepsilon)$ needs a condition, since the gradient has to pass under it: an integrable bound on the terms
+on every ball. For data in a ball it holds if the weights $\lambda_t$ and $\lambda_t\alpha_t/\sigma_t$ are integrable over the levels, and then the theorem is proved in Lean too
+(`hasGradientAt_meanPotential_posteriorNoise`): [[Formal Verification in Lean]].
 
 Consequences:
 

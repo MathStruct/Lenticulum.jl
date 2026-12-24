@@ -2,13 +2,16 @@ import Lenticulum.AdjointError
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
+import Lenticulum.BetheNoFixed
 import Lenticulum.BetheSpectrum
 import Lenticulum.BetheStationary
 import Lenticulum.BetheTree
 import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.BlockClocks
+import Lenticulum.ChainTargets
 import Lenticulum.ConditionalVariation
+import Lenticulum.ConservativeExpectation
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.CurvatureWiring
@@ -16,6 +19,7 @@ import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
+import Lenticulum.GameCoherence
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
@@ -28,6 +32,7 @@ import Lenticulum.LogConcave
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
 import Lenticulum.MultivariateGame
+import Lenticulum.NodeAverage
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
 import Lenticulum.PosteriorMeanProx
