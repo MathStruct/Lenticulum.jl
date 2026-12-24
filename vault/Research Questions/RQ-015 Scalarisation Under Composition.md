@@ -28,4 +28,4 @@ An owner may need a second moment as a message even when another owner needs onl
 
 ## Leads
 
-[[Backlog G Decisions, Control and Games]] G14 compares both bracketings with direct enumeration and tests whether sufficient statistics restore the original decision.
+G14 ([[Composition Experiments]] §2) compared the placements of $\sigma$ with direct enumeration: the decision reverses at the root, the second moment restores it, and the half-gap condition was never violated on 4,410 small problems.

@@ -40,6 +40,11 @@ posterior from $(0.9,0.1)$ to $(0.1,0.9)$ it still contracts, yet its invariant
 law is wrong by $0.8$. Conversely the identity kernel preserves both targets but
 cannot mix. Check invariance and contraction independently.
 
+For a cached kernel $K$ with contraction $\kappa<1$ in total variation and stationary law $\nu$, the bound
+above reads $\mathrm{TV}(\pi',\nu)\le\mathrm{TV}(\pi',\pi'K)/(1-\kappa)$. A Gibbs block depends on the target only
+through its conditional, so an edit of the likelihood of $x_1$ leaves the block of $x_2$ given $x_1$ valid. Both
+are checked by enumeration in [[Composition Experiments]] §5 (I44).
+
 ## What would count as an answer
 
 Specify an invalidation algorithm. Prove that each retained witness still certifies
@@ -55,7 +60,7 @@ a complete return sweep. Compare the cost for one query with the cost for all.
 
 ## Leads
 
-[[Backlog I Inference and Graph Execution]] I43–I44 compare warm and cold plans,
+[[Backlog I Inference and Graph Execution]] I43 compares warm and cold plans,
 including deleting and restoring an anchor, a long-range link, and a shared
 parameter update. Recheck the bound in [[RQ-011 Local Gradients After Graph Edits]]
 after the forward dependencies change.

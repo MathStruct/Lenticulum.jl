@@ -196,4 +196,4 @@ and cut further paths only with an independence argument or an error budget.
 2. Fit one new link at a time with a frozen host. Measure both gradient bias and saved
    work in [[Backlog L Learning]] L25–L26.
 3. Stress invalidation and sampling separately in [[RQ-012 Reusing Guarantees After Graph Edits]]
-   and I43–I44. Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.
+   and I43; the sampling half (I44) is done, [[Composition Experiments]] §5. Formalise the curvature and gain rules in [[Backlog V Formal Verification]] V22.

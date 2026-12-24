@@ -56,13 +56,13 @@ F27–F29 and L28–L30 exist as reference fixtures ([[Backlog Done 2026-12]]). 
 
 ## Learners and statistical games
 
-[[Backlog G Decisions, Control and Games]] G12–G15 test potential preservation, probability assignments to relations, scalarisation and solver choice respectively. Each can start with finite examples from RQ-013 to RQ-016 before implementing the multiplayer interface proposed in [[Objectives and Owners in Statistical Games]].
+G12–G15 (done 2026-12-24, [[Composition Experiments]]) tested potential preservation, probability assignments to relations, scalarisation and solver choice on finite examples from RQ-013 to RQ-016, before implementing the multiplayer interface proposed in [[Objectives and Owners in Statistical Games]].
 
 ## Compositional inference and optimisation
 
 [[Compositional Inference and Optimisation]] links the open questions to experiments.
 Start with I39–I42 (solver rules) and L25 (one new factor in a frozen graph).
-I43–I44 test edit and sampling guarantees, L26 tests gradient cuts and V22 covers the
+I43 tests edit guarantees (I44, sampling, is done: [[Composition Experiments]]), L26 tests gradient cuts and V22 covers the
 first proof obligations. The numbers are stable across the sections above.
 
 ## What depends on what

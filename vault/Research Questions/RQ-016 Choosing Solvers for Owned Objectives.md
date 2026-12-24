@@ -28,4 +28,4 @@ A successful numerical solve of a detached field may answer the wrong game. The 
 
 ## Leads
 
-[[Backlog G Decisions, Control and Games]] G15 compares descent, projected forward steps and extragradient. Use G12's incompatible loop as an additional case once available.
+G15 ([[Composition Experiments]] §4) compared descent, projected forward steps and extragradient, G12's incompatible loop included. Which method wins depends on $\mu$, $L$ and the step. A selection rule with an undecided outcome is not written.

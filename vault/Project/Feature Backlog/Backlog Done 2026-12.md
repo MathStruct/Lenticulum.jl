@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-24
+
+G12–G15, I44: five small experiments for [[RQ-012 Reusing Guarantees After Graph Edits|RQ-012]] to [[RQ-016 Choosing Solvers for Owned Objectives|RQ-016]], results in [[Composition Experiments]]. Scripts, standard library only, run weekly by `bench/smoke.jl`: `bench/potential_wiring.jl` (G12), `bench/relation_kernels.jl` (G13), `bench/scalarisation_order.jl` (G14), `bench/owned_solvers.jl` (G15), `bench/sampler_composition.jl` (I44). New in [[RQ-014 From Relations to Statistical Games|RQ-014]]: uniform kernels compose on affine relations of finite abelian groups (proof), not on relations with regular fibres (counterexample), and the impossibility argument already holds on two-element sets. Not reviewed by another family. No library code changed, so no package suite was run.
+
 ## 2026-12-23
 
 V11: the fixed points of belief propagation are the stationary points of the Bethe free energy, in Lean (`lean/Lenticulum/BetheStationary.lean`), on any factor graph with finitely many values and potentials $> 0$. Positive, locally consistent beliefs are stationary among the locally consistent ones if and only if they are the beliefs of a positive fixed point (`isStationary_iff_exists_isFixedPoint`), which is unique up to a constant on each message (`IsFixedPoint.unique`). Also the envelope theorem behind `free_energy_gradient`, with differentiable beliefs as a hypothesis (`hasDerivAt_betheFreeEnergy_of_isStationary`). Stated in [[Bethe Free Energy]]. A scratch run agreed (20 random loopy graphs: gradient along the consistent directions below 1e-14, envelope derivative against finite differences within 1e-9). Left: V32. The definitions and statements are not reviewed by another family; no Julia code changed.
