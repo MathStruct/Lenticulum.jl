@@ -28,4 +28,4 @@ An old reduction may exclude a new solution or identify states that the newly at
 
 F27 checks local distance estimates. L28 invalidates a cached tangent basis after a sensor edit. Compare with [[RQ-012 Reusing Guarantees After Graph Edits]] and [[Implicit Differentiation Modulo Latent Symmetries]].
 
-[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments.
+[[Small Adversarial Cases for Relational Models]] §4 gives the manual Julia experiments, and measurements of the library (F32): on the exact circle the solver's stability flag is decided by rounding, and a sensor in a graph does not find the intersections.
