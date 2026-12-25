@@ -43,6 +43,8 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F45, [[Exchanging Beliefs Between Frozen Models]] §7 | `b4ef8b584` | the orchestrator followed the proposition. For a reviewer: the EM with likelihoods instead of states (`climb`) |
 | F46, `examples/redundant_arm.jl` and its note | `48a6101ff` | the orchestrator read the note, the law, its gradient and the metric along the curve, and ran the script |
 | F47, a mixture as evidence (`_mixture_evidence`), and the corrected weights in `_divide_evidence` | `dee67b41e` | the orchestrator read the library change and the test, and compared Float32 with Float64 (Q54). For a reviewer: the log mass with points among the components |
+| Q54, default tolerances in Float32 (`_resolve_tolerance`, `_prox_tolerance`, `_narrow`) | `036e66209` | the orchestrator read the change and repeated the eight failing cases: they agree with Float64 |
+| V61, `LatentDensity.lean` and [[Energies on Embeddings]] | `1ca8602f5` | the orchestrator read the statements and the note, and checked the example with two branches by hand. For a reviewer: `untracked_law` needs a determinant without zeros on the data, which §1 of the note does not say |
 
 ## Branches and worktrees
 
