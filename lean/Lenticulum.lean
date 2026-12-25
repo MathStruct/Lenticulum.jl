@@ -39,6 +39,7 @@ import Lenticulum.FisherGaussian
 import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
 import Lenticulum.FisherLoopy
+import Lenticulum.FisherMaps
 import Lenticulum.FisherPrecision
 import Lenticulum.FisherTree
 import Lenticulum.Flattening
