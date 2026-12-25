@@ -43,8 +43,27 @@
 | 33 | (F30) Largest errors on a grid are given as uniform errors, also in the count of branches | right | the text says "largest error seen"; the count uses the bound, at least 24 branches instead of 29; rechecked |
 | 34 | (F30) RQ-025 says minimum where only an infimum is guaranteed; the chord formula holds in one dimension | right | corrected, with the example $\lambda z^2/2-z^4$ |
 | 35 | (F30) Training error against fresh-point error, and "a quarter of the branches" in general | right | both on fresh points; the sizes compared are named |
-| 36 | (F31, at `58c09a701`) The column "largest table" gives $K^2$ and $K$ for the baselines, but the script enumerates $K^L$ for them too | right by the review; the small sizes are what elimination would need | open, with Lenticulum 2 |
-| 37 | (F31) "Not better at equal parameters": on the last and the first token the switching chain is ahead by 0.006 and 0.003 at $K=4$ | right as numbers; all gaps are within the spread between starts | open, with Lenticulum 2 |
-| 38 | (F31) "With the first choice most chains stayed at the unigram loss": three of six in the reviewer's rerun | not rechecked | open, with Lenticulum 2 |
-| 39 | (F31) Two calibration errors differ from a run, and the bins split ties | see the log of the orchestrator's run; the ties not rechecked | open, with Lenticulum 2 |
-| 40 | (F31) The parameter counts include offsets that cancel without a coupling, 12 of 193 | right by the review | open, with Lenticulum 2 |
+| 36 | (F31, at `58c09a701`) The column "largest table" gives $K^2$ and $K$ for the baselines, but the script enumerates $K^L$ for them too | right by the review; the small sizes are what elimination would need | answered in `c5362ded6` (#117), rechecked by Codex |
+| 37 | (F31) "Not better at equal parameters": on the last and the first token the switching chain is ahead by 0.006 and 0.003 at $K=4$ | right as numbers; all gaps are within the spread between starts | answered in `c5362ded6` (#117), rechecked by Codex |
+| 38 | (F31) "With the first choice most chains stayed at the unigram loss": three of six in the reviewer's rerun | not rechecked | answered in the note in `c5362ded6` (#117); the script still says "most" |
+| 39 | (F31) Two calibration errors differ from a run, and the bins split ties | see the log of the orchestrator's run; the ties not rechecked | answered in `c5362ded6` (#117), rechecked by Codex |
+| 40 | (F31) The parameter counts include offsets that cancel without a coupling, 12 of 193 | right by the review | answered in `c5362ded6` (#117), rechecked by Codex |
+| 41 | (F16, at `1e1ac9016`) The sampler drops cross terms below $10^{-10}$, so its law can differ slightly from the target, by $9.4\cdot10^{-12}$ in the example | right by reading the code; the example not rerun | the threshold is relative since `c5362ded6` (#117), see 57 |
+| 42 | (F16) The status row calls medians a maximum: "by up to half a standard deviation" | right, one median is 0.58 | answered in `c5362ded6` (#117), rechecked by Codex |
+| 43 | (F16) Two bounds are just below the measured maxima, $3.34\cdot10^{-15}$ and 2.343 standard errors | the first is 3.3e-15 in the orchestrator's run, the second 2.3 | answered in `c5362ded6` (#117), rechecked by Codex |
+| 44 | (F16) The expected total variation is a normal approximation | right; the same at the digits given | answered in `c5362ded6` (#117), rechecked by Codex |
+| 45 | (F16) "Elimination saves nothing with all variables free" holds for the table, not for the time | 13 ms for the routing reproduced, the enumeration's 62 ms not | answered in `c5362ded6` (#117), rechecked by Codex |
+| 46 | (F17, at `c70259da7`) With strictly positive boundaries, as the note asks, five states are not enough for the names; at least seven | plausible, not checked by the orchestrator | answered in `c5362ded6` (#117), rechecked by Codex |
+| 47 | (F17) A link of a position with itself changes the law: mass 3 instead of 9 in the example | right by reading the code | answered in `c5362ded6` (#117), rechecked by Codex |
+| 48 | (F17) The tree does not scale: at $L=256$ it underflows to "impossible" or gives NaN | right by the review | each node carries a scale since `c5362ded6` (#117), see 58 |
+| 49 | (F17) The work table leaves out the scan of all links in each leaf | right by the review | answered in `c5362ded6` (#117), rechecked by Codex |
+| 50 | (F17) The tied comparison is at approximately equal budgets, without the boundary parameters | the counts agree with the orchestrator's run | answered in `c5362ded6` (#117), rechecked by Codex |
+| 51 | (F17) The edit statistics depend on the version of Julia (ids from unordered keys) | 53 refused queries on 1.13.1, the note says 45 | answered in `c5362ded6` (#117), rechecked by Codex |
+| 52 | (F18, at `4ba8f70ad`) At few pairs the comparison of rank 2 with the full table mixes rank and regularisation: only the full table has pseudo-counts chosen on held-out pairs | right by the review | answered in `c5362ded6` (#117), rechecked by Codex |
+| 53 | (F18) The checks for removing the table and for repeated queries cannot fail | right by the review | answered in `c5362ded6` (#117), rechecked by Codex |
+| 54 | (F18) Calibration is given for one direction only | right | answered in `c5362ded6` (#117), rechecked by Codex |
+| 55 | (F18) The rows for shuffled pairs differ on Julia 1.13.1 | reproduced; the conclusion is the same | answered in `c5362ded6` (#117), rechecked by Codex |
+| 56 | (F18, at `c5362ded6`) The exchange divides a belief by a stored message; with a zero in the message, as from the table of hard matching, this gives NaN | right by reading the code | open, with Lenticulum 2 |
+| 57 | (F16) The relative threshold can drop a cross term of size 1 if offsets are around $10^7$; then the law is wrong, 0.25 instead of 0.475 in the example | not rerun | open, with Lenticulum 2 |
+| 58 | (F17) The leaves have no scale of their own, so a first product with entries around $10^{\pm200}$ still leaves the range | not rerun | open, with Lenticulum 2 |
+| 59 | (F31) The note has $-u$ in the law of the switches, the script $+u$ | right by reading the code; a convention, $u$ is learned | open, with Lenticulum 2 |

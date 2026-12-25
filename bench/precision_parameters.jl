@@ -99,11 +99,11 @@ function train(f, θ, S; goal = -Inf, near = 1e-3, tol = 1e-7, most = 3000)
         slope = -dot(g, q); slope < 0 || (q = copy(g); slope = -dot(g, g)); t, lo, hi = 1.0, 0.0, Inf; found = false
         θ₂, ℓ₂, g₂ = θ, ℓ, g
         for _ in 1:min(40, most - calls)
-            θ₂ = θ - t * q; ℓ₂ = loss(f, θ₂, S); calls += 1
-            if !(ℓ₂ <= ℓ + 1e-4t * slope)
+            trial = θ - t * q; ℓt = loss(f, trial, S); calls += 1
+            if !(ℓt <= ℓ + 1e-4t * slope)
                 hi = t
             else
-                ℓ₂, g₂ = loss_gradient(f, θ₂, S); found = true
+                θ₂ = trial; (ℓ₂, g₂) = loss_gradient(f, θ₂, S); found = true          # kept if later trials fail
                 -dot(g₂, q) < 0.9slope ? (lo = t) : break
             end
             t = isfinite(hi) ? (lo + hi) / 2 : 2t

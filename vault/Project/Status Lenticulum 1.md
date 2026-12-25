@@ -19,6 +19,8 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **Second follow-up of the reviews of I47, L31 and L32** (2026-12-25, not reviewed; LP-122, the rests of 22, 26 and 27, and 31–34): `bench/switch_curvature.jl` compares branch energies in 256 bits, with a check at offsets that differ by $2^{60}$; `bench/precision_parameters.jl` keeps the last accepted point when a later trial fails; `bench/branch_splitting.jl` reports refused proposals and refits per rule;
+  wording in [[Composition Experiments]] §14–§16 (a miss "in the median", generalised EM). No number in the tables changed. Checks: the three scripts in full and at smoke size, check_notes, the vault build. Not run: package suites (no library code).
 - **L32** (2026-12-24, not reviewed): splitting and merging quadratic branches under a table budget (`bench/branch_splitting.jl`, standard libraries only), results in [[Composition Experiments]] §16. With a margin of two standard errors the splits find the true forks with almost no false ones. For a reviewer: the exact EM and the held-out comparison. Checks: the script in full and at smoke size, check_notes, the vault build.
   Not run: package suites (no library code).
 - **Follow-up of the reviews of I47 and L31** (2026-12-24; LP-122, 21–24 and 26–30): the certificate scales its input, so that its bound cannot underflow, and takes a common offset out of the energies, both with a check in the script; costs with $H$ formed inside the timer; product counts with residuals; the optimiser keeps its budget; wording in [[Composition Experiments]] §14–§15.

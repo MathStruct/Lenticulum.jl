@@ -128,6 +128,17 @@
 | 107 | (V57) The docstring of `reduce_mixture` gives a bound that holds for the weights before renormalising; with the example of [[Mixture Belief]] 1.569 against a relative entropy of 1.614 | right; the note had it, the docstring not | docstring corrected |
 | 108 | (V57) `prune = 0` with two weights of zero divides by zero | not reproduced as a failure: the cost of that pair is NaN and never chosen; weights $(1,0,0)$ give $(1,0)$, in one and two dimensions, Float32 and Float64 | none |
 | 109 | (V57) The formula for the shift of the mean needs $0<r<1$ and finite means | right | said in the note |
+| 110 | (V58) The docstring says that the energy grows like $\frac{\lambda^4a^4}{12T^3}x^4$, but the coefficient can be 0 | right; the theorem is a limit and holds there | docstring: $+\,o(x^4)$ |
+| 111 | (V59) "Soft switches have the same limit, at every temperature": only the lower bound holds. For $\frac12z^2-\lvert z\rvert$ on $[-1,1]$ with $\lambda=T=1$ every soft switch has an error of at least 0.0949, two hard branches are exact | right, checked by hand; the theorem states the bound only | comment and [[Universal Approximation by Switching Quadratics]] §6 corrected, with the example |
+| 112 | (V59) §6 does not say $\lambda>0$ | right | said |
+| 113 | (V59) The proof of the count takes a minimum on $\bar U$, which exists only if $f$ is continuous | right for the note; Lean does without the minimum | continuity on $K$ said in §6 |
+| 114 | (V59) `bestOffset` and `bestGap` are 0 on unbounded sets, by the convention for `sSup` | right; the hypotheses of `best_offsets` exclude it for the offsets | said in the comments |
+| 115 | (V64) The table of proofs has a Lean theorem, `append_determined`, in the column for Julia and tests | right | `readout`, with its test |
+| 116 | (V63) The table of proofs says that `log_evidence_adjoint` returns the gradients in rows, offsets and cost; it returns the first two | right | corrected |
+| 117 | (V65) [[Why Learned Relations Do Not Collapse]] §2: the likelihood of a fixed data set is bounded below unless the fit is exact. Not so: a learned covariance collapses if the residuals lie in a proper subspace | right, by hand; the claim is older than V65 | corrected, with the example |
+| 118 | (V65) Normalised factors do not make the graph normalised: two factors on one observed variable | right | condition added |
+| 119 | (V65) The rule for scaling leaves out the offset | right; the Lean theorem has it | corrected |
+| 120 | (V66) The fused belief needs $p(x,y)>0$, not only that each observation is possible | right | said |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

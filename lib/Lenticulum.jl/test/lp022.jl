@@ -52,7 +52,7 @@ end
     G = free_energy_gradient(s, g, l22_ps(rel(1.0, -a, c)), NamedTuple(); ad = AutoForwardDiff()).rel
     @test only(G.A.y) ≈ sum(r .^ 2) / Q rtol = 1e-8
     @test abs(only(G.A.x)) < 1e-8 * L22_N && abs(only(G.c)) < 1e-8 * L22_N
-    # with learnable noise there is no lower bound: A → cA, Q → c²Q changes F by N m log c
+    # with learnable noise there is no lower bound: A → cA, b → cb, Q → c²Q changes F by N m log c
     fr = RegimeFactor((y = 1, x = 1), 1, 1; noise = Q, learn_noise = true)
     gr = l22_graph(fr, x, y)
     prr(scale) = (A = (y = fill(scale, 1, 1, 1), x = fill(-a * scale, 1, 1, 1)), b = fill(c * scale, 1, 1), logw = [0.0],

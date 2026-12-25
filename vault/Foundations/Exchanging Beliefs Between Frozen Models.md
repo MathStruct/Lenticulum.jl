@@ -44,6 +44,8 @@ $$
 p(j\mid x,y)\propto s_j\frac{r_j}{\rho_j}.
 $$
 
+This needs $p(x,y)>0$. With zeros in $C$ both observations can be possible alone and impossible together; then every weight is 0 and there is no posterior.
+
 Thus a posterior and a factor message have different uses. With a shared binary state,
 prior $(0.9,0.1)$ and two uninformative observations, multiplying posteriors gives
 $(81/82,1/82)$. The corrected result stays at the prior. If both local priors are
@@ -89,6 +91,10 @@ have identical marginals. They give opposite answers to a point query. No compar
 of those marginals distinguishes the two worlds. A single noiseless paired state
 suffices if these are the only two candidates. In general request paired examples,
 shared anchors or an independently justified structural restriction.
+
+In Lean (`lean/Lenticulum/BeliefExchange.lean`): the predictive belief and both fusion formulas of §2 (`predictive_eq`, `fused_eq`, `fused_own_priors`), and of this section that an update never lowers the
+likelihood (`em_monotone`), that a positive table it does not change is a global maximum (`em_fixed_max`), the first update from a product prior (`em_product`), injectivity (`table_injective`) and the two
+tables with equal marginals (`unpaired`). Not in Lean: that the updates converge.
 
 ## 4. A reproducible check
 
