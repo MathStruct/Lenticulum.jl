@@ -25,6 +25,14 @@ orchestrator, the local session "Lenticulum Arch".
 
 **Switching quadratics (2026-12-23).** [[Universal Approximation by Switching Quadratics]], [[Square-Root Factors and Gaussian Branches]] and [[Curvature of Soft Switches]] give proofs and proposed solver checks. RQ-025–028 link to F30–F31, I45–I47 and L31–L32. These experiments remain proposals. The review of these three groups of notes (PR 55) is [[LP-118 Findings of the review of PR 55]]. `master` (PR 52, PR 53) is merged into the branch of PR 55, and the two versions of [[Scalar and Multivariate Energy]] are reconciled there.
 
+## Waiting for a review
+
+Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then work is merged without a review by another model family, and listed here. Of the work since 2026-12-24 these are reviewed: V8, V42 to V60, V62 to V83, F2, F16 to F26, F30 to F32, I47, L19, L20, L27, L31 to L33, Q15. The rows of #101 (joint-embedding energies) are not.
+
+| what | commit | state |
+|---|---|---|
+| V84, `FreeEnergyFacts.lean` and [[Energies and Entropies]] | `8415d4904` | the orchestrator (the same family) read the statements; the whole note, with its tables, still to be compared with the code |
+
 ## Branches and worktrees
 
 | checkout | branch | state |
