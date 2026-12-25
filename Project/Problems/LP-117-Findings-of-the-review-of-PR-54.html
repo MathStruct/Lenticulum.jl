@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 25 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 26 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: closed (2026-12-24).</strong> Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
@@ -770,6 +770,78 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>(V66) The fused belief needs <span class="katex" data-tex="p(x,y)>0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>, not only that each observation is possible</td>
 <td>right</td>
 <td>said</td>
+</tr>
+<tr>
+<td>121</td>
+<td>(V67, at <code>41119d471</code>) The degree <span class="katex" data-tex="d^L"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span></span></span></span></span></span></span></span> is stated as a general lower bound and as a count of parameters; <span class="katex" data-tex="y=x^2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> with <span class="katex" data-tex="y=z^2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> gives <span class="katex" data-tex="x^2=z^2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>, of degree 2</td>
+<td>right, by hand; older than V67</td>
+<td>corrected by the author in <code>011e9a03b</code>, with <code>folded_squares</code></td>
+</tr>
+<tr>
+<td>122</td>
+<td>(V67) The rank bound is one for composed linear maps, not for relations</td>
+<td>right, by hand</td>
+<td>corrected in <code>011e9a03b</code>, with <code>compose_top</code></td>
+</tr>
+<tr>
+<td>123</td>
+<td>(V67) The comparison of root counts leaves out the field and the branches</td>
+<td>right by the review</td>
+<td>corrected in <code>011e9a03b</code></td>
+</tr>
+<tr>
+<td>124</td>
+<td>(V67) The elimination ideal is mixed up with the ideal of the real projection</td>
+<td>right by the review</td>
+<td>corrected in <code>011e9a03b</code></td>
+</tr>
+<tr>
+<td>125</td>
+<td>(V67) The summaries leave out “nonzero”</td>
+<td>right</td>
+<td>corrected in <code>011e9a03b</code></td>
+</tr>
+<tr>
+<td>126</td>
+<td>(V68) <a href="/Lenticulum.jl/Gaussian-Graphs/Beliefs/Gaussian-Belief" class="internal alias" data-slug="Gaussian-Graphs/Beliefs/Gaussian-Belief">Gaussian Belief</a>: <code>combine</code> is called associative, but the flag <code>improper</code> can depend on the order if a precision is negative, and floating-point sums do</td>
+<td>right by the code; older than V68</td>
+<td>said in the note</td>
+</tr>
+<tr>
+<td>127</td>
+<td>(V68) A flat direction needs <span class="katex" data-tex="\eta\in\operatorname{range}\Lambda"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mop"><span class="mord mathrm">range</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Λ</span></span></span></span></td>
+<td>right</td>
+<td>said, with an example</td>
+</tr>
+<tr>
+<td>128</td>
+<td>(V68) “Not in Lean: precisions with a negative eigenvalue”: <code>lintegral_site_ne_top_iff</code> covers them</td>
+<td>right by the review</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>129</td>
+<td>(V69) <a href="/Lenticulum.jl/Relation-Learners/Deterministic-Relaxation" class="internal alias" data-slug="Relation-Learners/Deterministic-Relaxation">Deterministic Relaxation</a> §3 calls every anchored root a proximal step; it can be a maximum of the objective</td>
+<td>right, the second derivative <span class="katex" data-tex="-0.08"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.08</span></span></span></span> checked by hand; older than V69</td>
+<td>corrected, with the example</td>
+</tr>
+<tr>
+<td>130</td>
+<td>(V69) §2: the potential for fixed nodes leaves out the linear term of the control variate</td>
+<td>right; Lean and <code>energy_network.jl</code> have it</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>131</td>
+<td>(V69) §3: a trained denoiser need not be the score of a density</td>
+<td>right</td>
+<td>said</td>
+</tr>
+<tr>
+<td>132</td>
+<td>(V69) The test cited for <span class="katex" data-tex="10^{-9}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span></span> has the tolerance <span class="katex" data-tex="10^{-8}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td>right by the review</td>
+<td>corrected</td>
 </tr>
 </tbody>
 </table></div>
