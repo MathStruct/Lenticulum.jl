@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 32 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 33 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: closed (2026-12-24).</strong> Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
@@ -949,25 +949,25 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>150</td>
 <td>(V74) <a href="/Lenticulum.jl/Gaussian-Graphs/Acausal-Composition-is-a-Hypergraph-Category" class="internal alias" data-slug="Gaussian-Graphs/Acausal-Composition-is-a-Hypergraph-Category">Acausal Composition is a Hypergraph Category</a> §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance <span class="katex" data-tex="1/(4\pi)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">4</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mclose">)</span></span></span></span> have a normalised product</td>
 <td>right, by hand</td>
-<td>open, with Lenticulum Lean</td>
+<td>corrected in V83: §4, §5 and the summary; <code>integral_gaussian_sq_eq_one_iff</code> in Lean</td>
 </tr>
 <tr>
 <td>151</td>
 <td>(V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives <span class="katex" data-tex="x_1=x_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
 <td>right, by hand</td>
-<td>open, with Lenticulum Lean</td>
+<td>corrected in V83: §4 names <code>ExtendedGaussian</code> for hard directions; <code>potential_eq_indicator_iff</code> in Lean</td>
 </tr>
 <tr>
 <td>152</td>
 <td>(V74) <code>SpiderRelations.lean</code> names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated</td>
 <td>right by the review; the table and the note say so</td>
-<td>open, with Lenticulum Lean</td>
+<td>V83: the header of the module says what is not stated; <code>compose_tensor</code>, <code>tensor_wire</code>, <code>merge_assoc</code>, <code>merge_comm</code>, <code>unit_merge</code>, <code>copy_delete</code>, <code>snake'</code> added</td>
 </tr>
 <tr>
 <td>153</td>
 <td>(V74) §2: <code>combine</code> also works for categorical beliefs and potentials, and the spider at degree three has three legs</td>
-<td>not checked</td>
-<td>open, with Lenticulum Lean</td>
+<td>right, read in the code</td>
+<td>corrected in V83, §2 and §7</td>
 </tr>
 <tr>
 <td>154</td>
@@ -1110,6 +1110,42 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <tr>
 <td>177</td>
 <td>(V81) §2, §3: “any limit is the objective’s” ignores the bound of <span class="katex" data-tex="2^L"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span></span></span></span></span></span></span></span> components; the gaps are fitted, not proved optima</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>178</td>
+<td>(V82) <a href="/Lenticulum.jl/Gaussian-Graphs/Belief-Algebra" class="internal alias" data-slug="Gaussian-Graphs/Belief-Algebra">Belief Algebra</a> §2: the weights of a fused mixture are normalised again and need components with positive evidence; tempering needs a positive <span class="katex" data-tex="p"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span></td>
+<td>right, read in Lean</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>179</td>
+<td>(V82) The catalogue calls the logic factors and the switch not built, and the rows on Gaussians not proved; <code>TableFactor</code>, <code>SwitchingConstraintFactor</code> and <code>GaussianSites.lean</code> have them</td>
+<td>right, read in the code (the switch found by the orchestrator)</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>180</td>
+<td>(V82) The backward message of an addition is a correlation, not a deconvolution</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>181</td>
+<td>(V83) <a href="/Lenticulum.jl/Gaussian-Graphs/Acausal-Composition-is-a-Hypergraph-Category" class="internal alias" data-slug="Gaussian-Graphs/Acausal-Composition-is-a-Hypergraph-Category">Acausal Composition is a Hypergraph Category</a> §4: <code>logpartition</code> of the result is not the discarded factor; the log partitions of the inputs have to be subtracted, and an improper belief has none</td>
+<td>right, by hand</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>182</td>
+<td>(V83) §7: <code>combine</code> does not refuse every contradiction (a Dirac against a potential or samples, two disjoint potentials)</td>
+<td>right, read in the code</td>
+<td>corrected; the behaviour is not changed</td>
+</tr>
+<tr>
+<td>183</td>
+<td>(V83) §4, §5: a singular precision is flat along its kernel only if <span class="katex" data-tex="\eta"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span></span></span></span> has no part there; the bookkeeping begins at degree two, not three</td>
 <td>right</td>
 <td>corrected</td>
 </tr>
