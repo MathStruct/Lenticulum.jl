@@ -98,8 +98,9 @@ graph with cycles has no topological order.
 | `spanning_tree_schedule(g)` | loopy graphs — a spanning tree's two sweeps per iteration; same fixed points as flooding, often far fewer sweeps, no guarantees |
 | `AndersonSchedule(sched; m = 3)` | slow convergence — mixes the last sweeps of `sched`; same fixed points; best around `spanning_tree_schedule` |
 | `sweep_spectrum(store, g, sched, ps, st)` | why convergence is slow — the eigenvalues of one sweep at the fixed point: the rate, and whether damping, momentum or mixing would help |
-| `graph_batch(graphs)` | many separate problems of one structure, solved together as one graph |
 | `forward_backward_schedule(g)` | chains — this is the Kalman/RTS smoother |
+
+`graph_batch(graphs)` joins many separate problems of one structure into one graph, and `plate_schedule(gb, schedule)` lifts a schedule of the first to all.
 
 `istree(g)` tells you which you are entitled to. If it is `true`, use `tree_schedule` and the
 answer is exact. If it is `false` you are running loopy belief propagation, and
