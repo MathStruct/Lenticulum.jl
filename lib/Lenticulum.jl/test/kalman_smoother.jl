@@ -76,6 +76,27 @@ end
         [km_error(exact, kalman_smoother(; m32..., method = :scan, refine)) for refine in 0:1]
     end
     @test maximum(last, errors) < 0.03 && all(e -> e[1] > 20e[2], errors)          # measured: 0.16 to 4.0 without, up to 0.011 with
+    # several precise observations against P0 = I in Float32: the sequential one is accurate, the scan is accurate or warns (or throws)
+    seen = zeros(Int, 3)                                    # accurate, warned, threw
+    for seed in 1:4, (d, p) in ((8, 4), (5, 2), (8, 1)), (q, r) in ((1e-4, 1e-4), (1e-6, 1e-4), (1e-6, 1e-6), (1e-8, 1e-6))        # variances
+        s = km_to(v -> Float32.(v), km_model(Xoshiro(seed), d, p, 200; q, r)); exact = kalman_smoother(; km_to(v -> Float64.(v), s)...)
+        x = kalman_smoother(; s...); @test eltype(x.cov) == Float32 && km_error(exact, x) < 0.02
+        logger = Test.TestLogger()
+        x = try
+            Base.CoreLogging.with_logger(() -> kalman_smoother(; s..., method = :scan), logger)
+        catch e
+            @test e isa ArgumentError && occursin("Float32", e.msg); nothing
+        end
+        seen[x === nothing ? 3 : isempty(logger.logs) ? 1 : 2] += 1
+        x === nothing || isempty(logger.logs) && @test km_error(exact, x) < 0.05
+    end
+    @test seen[1] >= 10 && seen[2] >= 10
+    # no noise and a stable A: the covariances fall below the smallest normal number
+    A = 0.99 * Matrix(qr(randn(Xoshiro(1), 2, 2)).Q)
+    for T in (Float32, Float64), method in (:scan, :sequential)
+        x = kalman_smoother(; A = T.(A), Q = zeros(T, 2, 2), H = T[1 0.5], R = T[0.5;;], y = randn(Xoshiro(2), T, 1, 10_000), m0 = zeros(T, 2), P0 = T[1 0; 0 1], method)
+        @test all(v -> all(isfinite, v), x) && maximum(abs, x.cov[:, :, end]) < 1e-30
+    end
     m = km_model(Xoshiro(1), 2, 1, 6; varying = true); F(b, method) = kalman_smoother(; m..., b = reshape(b, 2, 5), method).logZ
     g = ForwardDiff.gradient(b -> F(b, :scan), vec(m.b)); @test g ≈ ForwardDiff.gradient(b -> F(b, :sequential), vec(m.b))
     h = 1e-5; e = [i == 3 for i in 1:10]; @test g[3] ≈ (F(vec(m.b) + h * e, :scan) - F(vec(m.b) - h * e, :scan)) / 2h rtol = 1e-6
