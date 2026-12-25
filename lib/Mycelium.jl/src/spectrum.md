@@ -35,6 +35,6 @@ On eight random loopy graphs of scalar variables, the squared eigenvalues of a f
 of the library does half of that round). The measured decay of a perturbation follows the radius for flooding, damped flooding, a sequential and a spanning-tree order on vector variables. On the divider of
 [[Composing Optimisers]] §4.1 it gives $\rho=0.9347$ for flooding ($R_1=2$, $R_2=3$) and $0.6667=\rho^6$ for the spanning-tree order.
 
-On JLArrays the spectra of a ring of vector variables, alone and as three replicas of a plate, equal those on the host: in `Float64` to $10^{-7}$, in `Float32` to 3% (`test/device_spectrum.jl`; not run on CUDA yet).
+On JLArrays the spectra of a ring of vector variables, alone and as three replicas of a plate, equal those on the host: in `Float64` to $10^{-7}$, in `Float32` to 3% (`test/device_spectrum.jl`; it passes on CUDA too, 2026-12-25).
 
 Not covered: expectation propagation (the code path is the same, but no test runs it), graphs with more than a few hundred coordinates.

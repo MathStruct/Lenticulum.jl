@@ -55,9 +55,12 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V93, `LoopWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `07e845f71` | the orchestrator read the statements, recomputed the table of covers and summed the words up to length 9 on 12 random models: the formula holds to $10^{-8}$ |
 | V94, `GraphWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `390b1e80b` | the orchestrator read the definitions and statements, and compared the sum over walks with the exact covariance on 510 random models on three graphs with loops ($10^{-14}$) and on 271 trees. For a reviewer: what is new beside the works that the note names |
 | V95, `GraphExistence.lean`, `SmallCouplings.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `6f7ddf191` | the orchestrator read the definitions and statements, and ran 600 random models with small couplings and 600 sums of edge terms: no violation. For a reviewer: the comparison with earlier work, of which only abstracts were read |
+| V96, `GraphMeans.lean`, `SmallMeans.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `57e4896af` | the orchestrator read the definitions and statements, and ran 400 random models with small couplings (means exact to 3e-15) and the diverging example |
+| V97, `SmallBounds.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `680ee28b6` | the orchestrator read the definitions and statements, and compared all four bounds with 500 random models: none exceeded, largest ratio 0.93 |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
+| F12 (b), `clean_sampling.jl` ([[clean_energy]], "Sampling") | `640cfa1cc` | the orchestrator ran the first version in full and showed that its lead on products came from `smc` in the baseline; corrected by the session, whose new run was not repeated |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
@@ -71,6 +74,11 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | S3, `collapsed_em_step` ([[collapsed_em]]) | `cdcff6fe9` | the orchestrator followed the derivation and compared Float32 with Float64 on 15 models |
 | S5, `edge_diagnostics` ([[edge_diagnostics]]) | `041519c9a` | the orchestrator read the code and the bound |
 | S4, `edge_gates` ([[edge_gates]]) | `cc7e57fda` | the orchestrator followed the ratio of densities, and compared Float32 and Float64 with BigFloat on 10 posteriors |
+| Q26, first part: fewer reads from a device in a batched sweep ([[plates]]) | `da1da292c` | the orchestrator read the change and timed it on CUDA: 12 to 23 % less per sweep for most sizes ([[graph_batch]]) |
+| Q51, switches and clusters in the precompile workload (`precompile.md`) | `c0e6f4ac8` | the orchestrator read it; the seconds were not measured again |
+| S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
+| U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
+| I48, `sweep_spectrum` on device arrays ([[spectrum]]) | `4e203cef0` | the orchestrator read the change and ran its test on CUDA (48 pass) |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees

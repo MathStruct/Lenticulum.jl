@@ -126,8 +126,15 @@ theorem exists_cavity (h : Dominant s t σ r x) : ∃ w, Cavity s t σ r x w := 
 /-- The steps of the scalar model, as matrices over the variables. -/
 noncomputable def scalarStep (s t : ι → I) (r : ι → ℝ) (w : ι × Bool → ℝ) (l : ι × Bool) : Matrix I I ℂ := fun u v => if u = start s t l ∧ v = start s t (bar l) then ((r l.1 / w l : ℝ) : ℂ) else 0
 
-/-- **The steps of the scalar model contract.** -/
-theorem contracting_scalar (h : Dominant s t σ r x) {w : ι × Bool → ℝ} (hw : Cavity s t σ r x w) : Contracting (scalarStep s t r w) := by
+/-- The precision of the belief of the scalar model. -/
+noncomputable def scalarBelief (s t : ι → I) (σ : I → ℝ) (r : ι → ℝ) (w : ι × Bool → ℝ) (v : I) : ℝ := σ v - ∑ l, (if start s t l = v then r l.1 ^ 2 / w (bar l) else 0)
+
+omit [Fintype I] [DecidableEq ι] in
+/-- Weights for the steps of the scalar model: what is left of `x` where a step ends, and what the steps from a variable add up to. -/
+theorem exists_end_weights (h : Dominant s t σ r x) {w : ι × Bool → ℝ} (hw : Cavity s t σ r x w) :
+    ∃ ρ : ι × Bool → ℝ, (∀ l, 0 < ρ l) ∧ (∀ l, ρ l + r l.1 / w (bar l) * ρ (bar l) = x (start s t (bar l))) ∧
+      ∀ v, scalarBelief s t σ r w v * ∑ l, (if start s t l = v then r l.1 / w l * ρ l else 0) =
+        scalarBelief s t σ r w v * x v - (σ v * x v - ∑ l : ι × Bool, (if start s t l = v then r l.1 * x (start s t (bar l)) else 0)) := by
   have hw0 := hw.pos h
   obtain ⟨τ, hτ⟩ : ∃ τ : ι × Bool → ℝ, τ = fun l => r l.1 / w l := ⟨_, rfl⟩
   have hτ0 : ∀ l, 0 ≤ τ l := fun l => by rw [hτ]; exact div_nonneg (h.size _) (hw0 l).le
@@ -164,7 +171,10 @@ theorem contracting_scalar (h : Dominant s t σ r x) {w : ι × Bool → ℝ} (h
     rw [hρ]; simp only [bar_bar]
     rw [mul_comm (τ (bar l)) (τ l)]
     rw [mul_div_assoc', ← add_div, div_eq_iff h1]; ring
-  have hall : ∀ v, b v * ∑ l, (if start s t l = v then τ l * ρ l else 0) < b v * x v := fun v => by
+  have hbb : ∀ v, scalarBelief s t σ r w v = b v := fun v => by rw [scalarBelief, hb]; simp only [hrτ]
+  refine ⟨ρ, hρ0, fun l => by have := hback l; rw [hτ] at this; exact this, fun v => ?_⟩
+  rw [hbb]
+  have hall : b v * ∑ l, (if start s t l = v then τ l * ρ l else 0) = b v * x v - (σ v * x v - ∑ l : ι × Bool, (if start s t l = v then r l.1 * x (start s t (bar l)) else 0)) := by
     rw [Finset.mul_sum]
     have h1 : ∑ l, b v * (if start s t l = v then τ l * ρ l else 0) =
         ∑ l : ι × Bool, (if start s t l = v then r l.1 * x (start s t (bar l)) else 0) - (∑ l : ι × Bool, (if start s t l = v then r l.1 * τ (bar l) else 0)) * x v := by
@@ -174,14 +184,21 @@ theorem contracting_scalar (h : Dominant s t σ r x) {w : ι × Bool → ℝ} (h
       · subst hl; rw [hstep]; ring
       · ring
     rw [h1, hb]; simp only []
-    have := h.dominant v
-    linarith
+    ring
+  rw [hτ] at hall
+  exact hall
+
+/-- **The steps of the scalar model contract.** -/
+theorem contracting_scalar (h : Dominant s t σ r x) {w : ι × Bool → ℝ} (hw : Cavity s t σ r x w) : Contracting (scalarStep s t r w) := by
+  have hw0 := hw.pos h
+  obtain ⟨ρ, hρ0, hback', hall'⟩ := exists_end_weights h hw
+  obtain ⟨τ, hτ⟩ : ∃ τ : ι × Bool → ℝ, τ = fun l => r l.1 / w l := ⟨_, rfl⟩
+  have hτ0 : ∀ l, 0 ≤ τ l := fun l => by rw [hτ]; exact div_nonneg (h.size _) (hw0 l).le
+  have hback : ∀ l, ρ l + τ (bar l) * ρ (bar l) = x (start s t (bar l)) := fun l => by rw [hτ]; exact hback' l
+  have hall : ∀ v, scalarBelief s t σ r w v * ∑ l, (if start s t l = v then τ l * ρ l else 0) < scalarBelief s t σ r w v * x v := fun v => by
+    rw [hτ]; simp only []; rw [hall' v]; linarith [h.dominant v]
   have hstrict : ∀ l, ∑ l', (if l' = bar l then 0 else if start s t l' = start s t (bar l) then τ l' * ρ l' else 0) < ρ l := fun l => by
-    have h1 : 0 < b (start s t (bar l)) := by
-      rw [hbw, bar_bar]
-      have h2 : w (bar l) * τ (bar l) = r l.1 := by rw [hτ]; exact mul_div_cancel₀ _ (hw0 _).ne'
-      have h3 : w (bar l) - r (bar l).1 * τ l = w (bar l) * (1 - τ l * τ (bar l)) := by change _ - r l.1 * τ l = _; rw [← h2]; ring
-      rw [h3]; exact mul_pos (hw0 _) (hD l)
+    have h1 : 0 < scalarBelief s t σ r w (start s t (bar l)) := hw.belief _
     have h2 := lt_of_mul_lt_mul_left (hall (start s t (bar l))) h1.le
     have h3 := Finset.add_sum_erase Finset.univ (fun l' => if start s t l' = start s t (bar l) then τ l' * ρ l' else 0) (Finset.mem_univ (bar l))
     simp only [ite_true] at h3

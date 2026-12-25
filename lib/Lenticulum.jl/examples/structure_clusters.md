@@ -167,6 +167,11 @@ reaches **BIC 1 299.14**, the fit from the generating parameters, in 29 s (media
 $(3, 2)$ at 1 299.14 in 692 s, against $(3, 2)$ at 1 299.17 in 1 121 s for the greedy search with gradient
 steps the same day.
 
+**Run again on 2026-12-25, $k = 2$ misses the generating structure:** (1, 1) (2, 0) → (2, 1) (1, 2) → (2, 2) (3, 1) → (2, 3) (3, 2) → (3, 3) (4, 2), and it ends at
+$(3, 3)$, BIC 1 336.72, with 143 fits. The refit does not improve this, since it keeps the structure. $(3, 2)$ was in the beam, but its fit there was a local optimum at 1 438.47; from the generating parameters, and
+from two of four random starts, it reaches 1 299.14. The library's `structure_search` and the loop written out before it give the same numbers, so the change came earlier (the cause was not looked for). So the table above is
+one outcome of the warm starts and not a property of the beam. A search that refits every kept structure from several starts would have found $(3, 2)$ here (not run).
+
 ## What it shows
 
 1. **All four moves run on one graph.** Splits and merges change the number of states of the

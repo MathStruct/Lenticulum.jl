@@ -55,7 +55,7 @@ The cause was a comparison of every replica's noise and prior in every sweep, a 
 
 | T | d | n | type | before Q56 | with Q56 | with Q26 too | CPU, one thread, now |
 |---|---|---|---|---|---|---|---|
-| 5 | 8 | 1000 | `Float32` | 344 | 25.0 | not reported | 1.9 |
+| 5 | 8 | 1000 | `Float32` | 344 | 25.0 | 19.9 | 1.9 |
 | 5 | 64 | 4000 | `Float32` | 1382 | 63.3 | 55.6 | 42 to 45 |
 | 5 | 128 | 1000 | `Float32` | 408 | 35.8 | 28.4 | 34.6 |
 | 20 | 8 | 1000 | `Float64` | | 111 | 86 | |

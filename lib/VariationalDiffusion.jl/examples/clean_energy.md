@@ -46,11 +46,61 @@ question is which **loss** gives the branches their weights. Everything is read 
 2. **The energies are near the best possible likelihood:** within 0.03 of the law for all contrastive losses. Energy discrepancy is the closest, by a small margin.
 3. **Their shares beat those of the denoising energy** of [[energy_shares]] (0.095 and 0.104) on both laws. NCE against a fitted mixture has a mean TV of 0.016 and 0.012 over both seeds. That is below the bar from there (0.047 and 0.025, with samples), and
    below equal weights on the D-curve.
-4. **NCE also learns the absolute level:** $\log Z$ is within 0.16 of 0 with broad noise and within 0.02 with the mixture. The other two losses leave it free.
+4. **NCE also learns the absolute level:** $\log Z$ is within 0.16 of 0 with broad noise and within 0.02 with the mixture. The other two losses leave it free, so their $\log Z$ has no
+   meaning. For ED it is not even reproducible: on a second machine it was 10.2 and 5.0 on the D-curve and 7.1 and 24.0 on the circles, with the same likelihoods, weights and shares.
+   The gradient of ED in the constant is zero up to rounding (about 6e-8 in a separate check), and Adam scales it up to visible steps (0.07 in 1000 steps there).
+   For the score it is exactly zero, and $\log Z$ came out the same.
 5. **On the circles the weight of the rare circle still varies** between seeds and losses, by a fifth. In the law it is 0.1.
+
+## Sampling (F12 (b), measured 2026-12-25)
+
+`examples/clean_sampling.jl` (about 15 minutes on 4 threads, most of it training) takes the energies trained by *NCE mix* and draws from $e^{-E}$ times some evidence, on both laws with two seeds:
+
+- **clamps:** the 11 queries of [[energy_shares]];
+- **product:** the law times the relation $y=x$, with width 0.05;
+- **soft evidence:** $x\sim\mathcal N(0.5,0.3^2)$, which `implicit_sample` refuses.
+
+Two samplers. **Importance:** 10000 draws from the fitted mixture *given the evidence*, in closed form, with a tenth from the broad reference, weighted by the energy. **Tempering:** sequential Monte
+Carlo with 1000 chains from the reference $\mathcal N(0,1.5^2I)$, with adaptive temperatures and MALA moves, repeated 5 times. The baseline is the energy network with noise levels, 1000 samples: `resample = 3` for clamps, and
+`ProductRelation` with 3 MALA moves per level for the product, without and with `smc`, repeated 5 times.
+
+Mean TV of the branch shares from the law:
+
+| | energy itself | importance | tempering | network with noise levels | the same with `smc` |
+|---|---|---|---|---|---|
+| D-curve, clamps | 0.015 | 0.016 | 0.035 | 0.039 | |
+| D-curve, product | 0.020 | 0.024 | 0.028 | 0.025 | 0.233 |
+| D-curve, soft evidence | 0.006 | 0.006 | 0.028 | refused | |
+| circles, clamps | 0.012 | 0.013 | 0.029 | 0.021 | |
+| circles, product | 0.022 | 0.024 | 0.062 | 0.019 | 0.067 |
+| circles, soft evidence | 0.006 | 0.012 | 0.050 | refused | |
+
+With 10 moves instead of 3, without `smc`, the network has 0.039 and 0.019 on the products.
+
+| | importance | tempering | network with noise levels |
+|---|---|---|---|
+| evaluations of the network per query | 10000 | 45000 to 72000 | about 800000 (clamps), 1400000 (product) |
+| seconds per query | 0.03 to 0.8 | 0.4 to 2 | 6 (clamps), 18 to 19 (product) |
+| mean error of the log evidence | 0.01 to 0.05 | 0.04 to 0.08 | not available |
+
+A value and a gradient count as two evaluations; those of the noise levels are counted from the steps, not measured. The times were taken with four queries at once.
+
+1. **The gate of X3 is passed on these laws.** Importance sampling has a mean TV of 0.006 to 0.024: better than the network with noise levels on clamps, level with it on the product, and at about a hundredth of the evaluations.
+2. **On the product the clean energy is not more accurate, only cheaper.** The network with noise levels keeps the weights there if `smc` is off. With `smc` it follows its energies at low noise, which have
+   lost the weights ([[energy_shares]]): the outer circle then gets almost nothing instead of 0.05. The first version of this note compared only with `smc = true` and claimed a lead on products. That was wrong; the orchestrator's review found it.
+3. **Soft evidence is no special case,** and `implicit_sample` refuses it.
+4. **The fitted mixture is a good proposal in the plane.** On average 17 to 47 % of the draws are effective, 6 % in the worst query ($x=1.5$ on the circles).
+5. **The evidence comes with it.** The estimated log density of $x$ separates the range of the law from values outside it perfectly (AUROC 1.000 for all four networks).
+6. **Tempering varies from run to run.** The TV of one run lies between 0.000 and 0.155; one run per query says little.
+
+The first run of the tempering was wrong: a closure overwrote the log density of the chains before the acceptance test, and the log evidence was off by 2 to 17. The script now
+checks both samplers on a Gaussian with known answers before it starts.
 
 ## Not covered
 
+- **More dimensions, for the samplers too.** The effective part of the proposals falls with the dimension wherever the mixture is a poor fit (backlog F53).
+
 - **Two dimensions only.** NCE against broad noise gets hard when data and noise are easy to tell apart, which is the usual case in many dimensions; this was not tested.
-- **No sampling.** Whether such an energy can be sampled as well as a diffusion model, its products with other relations and soft evidence are part (b) of F12.
+- One product and one soft observation. The shape within a branch was not measured, only the shares and the evidence.
+- For the baseline, one step size of the correctors (0.5).
 - One network size, one training length and one setting of each loss. The losses cost different amounts per step, and this was not evened out.
