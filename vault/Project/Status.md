@@ -61,6 +61,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V99, `CoverLimit.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `46aa63afa` | the orchestrator read the definitions and statements, and ran random covers of three graphs, up to 900 copies |
 | V100, `Margin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `1b3367e50` | the orchestrator read the definitions and statements, and tested 180 random models on five graphs, with 45 further fixed points |
 | V101, `CoverSpectrum.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `7ce40f664` | the orchestrator read the definitions and statements, and ran random covers of eight random models with a margin; none had an eigenvalue below the cut, so that case is tested only by the table of the note |
+| V102, `NoMargin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `fcd1b0a18` | the orchestrator read the definitions and statements, and compared the table at the threshold with the exact spectrum of the infinite tree |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
