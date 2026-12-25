@@ -96,9 +96,37 @@ A value and a gradient count as two evaluations; those of the noise levels are c
 The first run of the tempering was wrong: a closure overwrote the log density of the chains before the acceptance test, and the log evidence was off by 2 to 17. The script now
 checks both samplers on a Gaussian with known answers before it starts.
 
+## More dimensions (F53, measured 2026-12-25)
+
+`examples/clean_dimensions.jl` (about 25 minutes on 4 threads) puts the 90/10 circles into $d$ dimensions: $u$ in the plane on the circles, $m$ free coordinates $h\sim\mathcal N(0,I)$, and $d-2-m$ coordinates
+$\sin(a_i^\top(u,h)+b_i)$ with noise 0.05. The data lie near surfaces of dimension $1+m$, and the density is known. The energy is that of a fitted mixture with $K$ components plus a network (two layers of 128), trained by NCE on fresh
+data with that mixture as the noise. The mixture is fitted to 20000 points. Queries: $u_1$ clamped at 0 and 0.6, soft evidence on $u_1$, and for $m=0$, $d\ge4$ two of the sines clamped; two seeds. $u_1=1.5$, where there is little data, is listed apart.
+
+With $K=32$; nats below the log-likelihood of the law, mean TV of the shares, and the smallest effective part of 10000 proposals:
+
+| $d$ | $m$ | below the law: mixture, energy | TV: mixture alone, energy | effective | TV at $u_1=1.5$: mixture, energy |
+|---|---|---|---|---|---|
+| 2 | 0 | 0.015, 0.014 | 0.013, 0.013 | 0.999 | 0.061, 0.058 |
+| 4 | 0 | 0.301, 0.223 | 0.057, 0.028 | 0.871 | 0.030, 0.105 |
+| 8 | 0 | 0.345, 0.248 | 0.045, 0.021 | 0.783 | 0.114, 0.056 |
+| 16 | 0 | 0.868, 0.619 | 0.021, 0.021 | 0.107 | 0.109, 0.157 |
+| 32 | 0 | 1.666, 1.244 | 0.031, 0.036 | 0.595 | 0.153, 0.110 |
+| 8 | 2 | 4.6, 2.4 | 0.037, 0.024 | 0.015 | 0.015, 0.133 |
+| 16 | 4 | 20.7, 15.6 | 0.033, 0.163 | 0.000 | 0.008, 0.091 |
+| 32 | 8 | 57.6, 53.7 | 0.043, 0.060 | 0.003 | 0.029, 0.059 |
+
+1. **The gate is not passed.** It asked for a TV below 0.03 and an effective part above 1 %. Near closed curves this nearly holds, up to 32 dimensions; with 4 or 8 free directions it fails.
+2. **What counts is the dimension of the surface, not of the space.** 32 Gaussians cover two curves in $\mathbb R^{32}$, but not a surface of dimension 5.
+3. **The likelihood improves in every case, the shares do not.** With 4 and 8 free directions the mixture alone has better shares than the energy trained on top of it.
+4. **Another sampler does not repair it.** Few effective draws make the shares noisy, so for $m>0$, $K=32$ the energy was also sampled by 1000 chains tempered from the mixture given the evidence, three runs per query. Single runs have a TV between 0.01
+   and 0.32 and do not agree with each other. So these numbers do not separate the error of the energy from that of the samplers. That the energy is 16 and 54 nats below the law shows that it is itself far off.
+5. **With 8 components** the proposals already fail near curves: the effective part falls below 1 % from $d=4$ on at $u_1=1.5$, and from $d=8$ on at the other queries.
+
+So a clean-energy factor does not go into the library for now. This says nothing about the other uses of the losses L13 (energies of other factors) and L14 (the constant of a network with noise levels).
+
 ## Not covered
 
-- **More dimensions, for the samplers too.** The effective part of the proposals falls with the dimension wherever the mixture is a poor fit (backlog F53).
+- **Other noise.** A noise distribution that covers a surface of several dimensions, such as a normalising flow or the samples of a diffusion model (backlog F54). Also not measured: a larger network, more data, independent Metropolis steps (X4 of RQ-009), and the network with noise levels on the law of "More dimensions".
 
 - **Two dimensions only.** NCE against broad noise gets hard when data and noise are easy to tell apart, which is the usual case in many dimensions; this was not tested.
 - One product and one soft observation. The shape within a branch was not measured, only the shares and the evidence.
