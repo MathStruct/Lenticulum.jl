@@ -54,23 +54,24 @@ answer.
   gives the law of $E$, hence every risk measure of it. Exact, but the message size grows with the
   support of $S$ (derivation, after Codex's review).
 - **Donsker–Varadhan**: for $p$ a probability law, $q' \ll p$, and $E$ with $\mathbb E_p e^{\beta E} < \infty$,
-  $\rho_\beta(E) = \sup_{q'} \bigl(\mathbb E_{q'} E - \tfrac1\beta \mathrm{KL}(q' \| p)\bigr)$, attained at $q' \propto p\,e^{\beta E}$. Restricting
+  $\rho_\beta(E) = \sup_{q'} \bigl(\mathbb E_{q'} E - \tfrac1\beta \mathrm{KL}(q' \| p)\bigr)$, the supremum over those $q'$ for which $\mathbb E_{q'}E$ and the divergence are finite. It is attained at $q' \propto p\,e^{\beta E}$ if this is one of them. Restricting
   $q'$ to a factorised family gives a lower bound, the variational counterpart of the tilted
   partition function above.
 - **Heavy tails**: if the total $E$ has a heavier-than-exponential right tail, $\rho_\beta(E) = +\infty$ for
   every $\beta > 0$. A single heavy-tailed part suffices when the other parts are bounded below; in
   general parts can cancel ($E_1 = T$, $E_2 = -T$). CVaR is finite when $\mathbb E E^+ < \infty$.
 
-**Additive bounds on any graph** (2026-12-25). For the exact law $q$, and with no assumption on the dependence of the parts:
+**Additive bounds on any graph** (2026-12-25). For the exact law $q$, and with no assumption on the dependence of the parts, which are integrable:
 
 - *Entropic risk.* For all shares $c_a>0$ with $\sum_ac_a=1$, Hölder's inequality gives
   $$\sum_a\mathbb E_qE_a\;\le\;\rho_\beta\Bigl(\sum_aE_a\Bigr)\;\le\;\sum_a\rho_{\beta/c_a}(E_a).$$
   Each term on the right needs only the marginal of $q$ on one factor, at a higher level. The bound is attained if every part is its share of one variable, $E_a=c_aZ$.
-- *CVaR from the entropic risk.* $\mathrm{CVaR}_\alpha(E)\le\rho_\beta(E)+\frac1\beta\log\frac1{1-\alpha}$ for every $\beta>0$. On a tree the right side is exact message passing without larger messages.
+- *CVaR from the entropic risk.* $\mathrm{CVaR}_\alpha(E)\le\rho_\beta(E)+\frac1\beta\log\frac1{1-\alpha}$ for every $\beta>0$. On a tree the right side is exact message passing without larger messages. The best bound
+  over $\beta$ is the entropic value at risk (Ahmadi-Javid 2012, [doi:10.1007/s10957-011-9968-2](https://doi.org/10.1007/s10957-011-9968-2)).
 
 Two limits. The marginals have to be the exact ones, and on a loopy graph belief propagation gives approximations, so with those the bounds are not certified. And the upper bound is loose: on 300 random four-cycles of binary
 variables with exact marginals, $\beta=\frac12$ and the best of 300 random choices of the shares, it exceeded the risk by a median of 1.9 times the distance of the risk from the mean (a script that is not in the
-repository).
+repository). Codex repeated it with standard normal potentials and energies and got 1.94 to 1.99, but the number depends on the energies: 0.9 with energies five times as large, 4.0 with the negative log-potentials as energies.
 
 In Lean (`lean/Lenticulum/RiskBounds.lean`): `mean_le_risk`, `risk_sum_le`, `risk_share`, `risk_add_of_indep`, `risk_not_additive`, `risk_eq_log_ratio`; `mean_le_cvar`, `cvar_add_le`, `cvar_sum_le`,
 `cvar_le_risk`. Not in Lean: the Bethe estimate, the chain with accumulated cost, Donsker–Varadhan and the statement on heavy tails.
@@ -96,7 +97,7 @@ which of them makes sense for heavy-tailed energies.
   tilted model has precision $\Sigma^{-1} - \beta M$ with the sparsity of the original graph, so it is
   again a Gaussian graph on the same edges (proper while $\Sigma^{-1} - \beta M \succ 0$). Its partition
   function, hence $\rho_\beta$, is a log-determinant; for a centred $x \sim \mathcal N(0, \Sigma)$ and $E = \tfrac12 x^\top M x$,
-  $\mathbb E e^{\beta E} = \det(I - \beta\,\Sigma^{1/2} M \Sigma^{1/2})^{-1/2}$. On loops, Gaussian BP gives exact means when it
+  $\mathbb E e^{\beta E} = \det(I - \beta\,\Sigma^{1/2} M \Sigma^{1/2})^{-1/2}$ if the matrix is positive definite, and $+\infty$ otherwise (the determinant alone does not show it). On loops, Gaussian BP gives exact means when it
   converges but not exact log-determinants, which makes this the cleanest place to measure the
   loopy estimate's error.
 - **Risk-sensitive control** has the entropic risk of a quadratic cost on a chain (risk-sensitive

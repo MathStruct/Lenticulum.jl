@@ -178,6 +178,11 @@
 | 157 | (V76) The note calls the implicit graph adjoint a design and the replay undamped; the library has both, for the free energy and with damping | right, read in the code | corrected |
 | 158 | (V77) [[RQ-013 Potential Games Under Wiring]]: the local condition does have a counterpart for scalar players, couplings of the same sign | right, by hand | corrected |
 | 159 | (V77) For scalar players the cycle test is the classical one for symmetrisable matrices, Kolmogorov's criterion | right | said in the note |
+| 160 | (V78) [[RQ-007 Risk Scalarisations and Local Decomposition]]: the determinant formula needs $I-\beta\Sigma^{1/2}M\Sigma^{1/2}$ positive definite; for $\Sigma=M=I_2$, $\beta=2$ the determinant is 1 and the moment infinite | right, by hand | corrected |
+| 161 | (V78) The lower bound by the means needs integrable parts (a Cauchy variable and its negative) | right | corrected |
+| 162 | (V78) Donsker–Varadhan: the supremum must leave out laws for which the objective is undefined | right | corrected |
+| 163 | (V78) The bound on the CVaR is known through the entropic value at risk | right | cited |
+| 164 | (V78) The CVaR could be $-\infty$ under the stated condition | withdrawn in the review itself | nothing to do |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
