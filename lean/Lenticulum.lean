@@ -78,6 +78,7 @@ import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
+import Lenticulum.SwitchingChain
 import Lenticulum.SwitchingFactors
 import Lenticulum.SymmetricImplicit
 import Lenticulum.SymmetricMinima

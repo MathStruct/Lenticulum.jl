@@ -18,11 +18,10 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27. V56 to V58 are gaps that the notes themselves name (Daniel: "Add all three"); V56, the smooth dependence of converged beliefs with mean-field nodes, V57, pruned mixtures, and V58, the quartic coefficient of the soft switch, are done. V59, the cost of a shared curvature, came with F30 and is done. V62, Gaussian branches through a QR factorisation, is done; V61 is a row from elsewhere.
+The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27. V56 to V58 are gaps that the notes themselves name (Daniel: "Add all three"); V56, the smooth dependence of converged beliefs with mean-field nodes, V57, pruned mixtures, and V58, the quartic coefficient of the soft switch, are done. V59, the cost of a shared curvature, came with F30 and is done. V60, the switching chain, and V62, Gaussian branches through a QR factorisation, are done; V61 is a row from elsewhere.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V60 | A switching Gaussian chain: the law of the switches after the latents are integrated out, and the categorical chain as a special case | open | F31 | 3 | [[Square-Root Factors and Gaussian Branches]] §6 (with F31) | the comparison of the two chains rests on it; so far checked in numbers only |
 | V63 | The gradient of the log evidence of a Gaussian branch in its rows and offsets | open | — | 2 | [[Square-Root Factors and Gaussian Branches]] §4 | `log_evidence_adjoint` of `RowQR` returns it; the note only mentions that the normaliser has to be differentiated |
 
 ## The theory of PR 55
