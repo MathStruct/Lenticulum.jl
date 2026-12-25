@@ -168,10 +168,10 @@
 | 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | corrected in V75, completed by the orchestrator |
 | 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | corrected in V75, completed by the orchestrator |
 | 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | corrected in V75 |
-| 150 | (V74) [[Acausal Composition is a Hypergraph Category]] §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance $1/(4\pi)$ have a normalised product | right, by hand | open, with Lenticulum Lean |
-| 151 | (V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives $x_1=x_2$ | right, by hand | open, with Lenticulum Lean |
-| 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | open, with Lenticulum Lean |
-| 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | not checked | open, with Lenticulum Lean |
+| 150 | (V74) [[Acausal Composition is a Hypergraph Category]] §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance $1/(4\pi)$ have a normalised product | right, by hand | corrected in V83: §4, §5 and the summary; `integral_gaussian_sq_eq_one_iff` in Lean |
+| 151 | (V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives $x_1=x_2$ | right, by hand | corrected in V83: §4 names `ExtendedGaussian` for hard directions; `potential_eq_indicator_iff` in Lean |
+| 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | V83: the header of the module says what is not stated; `compose_tensor`, `tensor_wire`, `merge_assoc`, `merge_comm`, `unit_merge`, `copy_delete`, `snake'` added |
+| 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | right, read in the code | corrected in V83, §2 and §7 |
 | 154 | (V75) Six small gaps left in [[The Regulariser and the Loss]], [[Composing Optimisers]] and `bench/bp_spectrum.jl`; `pair_confluent_iff` agrees with 2,592 enumerated rules | right | corrected |
 | 155 | (V76) [[Backward Signatures]] §3.3: convergence of the forward sweeps does not give convergence of the adjoint sweeps; $T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ has $J=-1$ at its limit | right, by hand | corrected |
 | 156 | (V76) A tree gives $J^n=0$ only without damping, and one sweep is enough only for a schedule that passes every message in order | right, by hand | corrected, also in the comment in Lean |
@@ -196,6 +196,12 @@
 | 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
 | 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
 | 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
+| 178 | (V82) [[Belief Algebra]] §2: the weights of a fused mixture are normalised again and need components with positive evidence; tempering needs a positive $p$ | right, read in Lean | corrected |
+| 179 | (V82) The catalogue calls the logic factors and the switch not built, and the rows on Gaussians not proved; `TableFactor`, `SwitchingConstraintFactor` and `GaussianSites.lean` have them | right, read in the code (the switch found by the orchestrator) | corrected |
+| 180 | (V82) The backward message of an addition is a correlation, not a deconvolution | right | corrected |
+| 181 | (V83) [[Acausal Composition is a Hypergraph Category]] §4: `logpartition` of the result is not the discarded factor; the log partitions of the inputs have to be subtracted, and an improper belief has none | right, by hand | corrected |
+| 182 | (V83) §7: `combine` does not refuse every contradiction (a Dirac against a potential or samples, two disjoint potentials) | right, read in the code | corrected; the behaviour is not changed |
+| 183 | (V83) §4, §5: a singular precision is flat along its kernel only if $\eta$ has no part there; the bookkeeping begins at degree two, not three | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

@@ -25,8 +25,12 @@ A factor sends a different message for each choice of output, which is Lenticulu
 | polarity | message | operation on beliefs |
 |---|---|---|
 | $x, y \to z$ | $p_z = p_x * p_y$ | convolution |
-| $z, y \to x$ | $p_x(x) = \int p_z(x + y)\,p_y(y)\,dy$ | deconvolution (correlation) |
+| $z, y \to x$ | $p_x(x) = \int p_z(x + y)\,p_y(y)\,dy$ | correlation: convolution with the reflected $p_y$ |
 | $z, x \to y$ | the same, with $x$ and $y$ swapped | |
+
+Backwards is not the inverse of forwards. The message to $x$ is again a convolution, of $p_z$ with the reflected $p_y$, so for Gaussians the variances add in every row: adding $y$ and then taking it away returns
+the mean of $x$ and its variance plus twice the variance of $y$. In Lean (`lean/Lenticulum/BeliefOperations.lean`): `toSummand_eq`, `gaussian_toSum`, `gaussian_toSummand`, `gaussian_round_trip`, and
+`evidence_eq`: the readings share one evidence.
 
 The "operation" is one relation; the three operations on beliefs are its three readings.
 That is the same move the implicit learners make for learned relations, applied to the
@@ -38,16 +42,22 @@ building blocks.
 |---|---|---|---|---|---|---|
 | **identification** $x = y$ | equality node; the copy map of a Markov category | product of the incoming beliefs | exact | absorbing | needs densities | implicit: a variable node *is* an equality node |
 | **fusion** (pooling) | the variable node | product of densities, normalised | add $(\eta, \Lambda)$ | absorbing | importance reweighting | `combine`: Gaussian, Dirac, Trivial, categorical; samples reweighted by any density; mixtures componentwise ([[Beliefs]]) |
-| **addition**, linear maps $z = Ax + By$ | linear factor | convolution / deconvolution | exact | shift | pairwise sums (forward) | Gaussian through the linear factors only |
+| **addition**, linear maps $z = Ax + By$ | linear factor | convolution / correlation | exact | shift | pairwise sums (forward) | Gaussian through the linear factors only |
 | **deterministic function** $z = f(x)$ | function factor | forward: pushforward; backward: inversion | linearised or unscented | exact | exact forward | forward `pushforward`; backward is the implicit learners' job |
-| **mixture** | factor with a categorical switch $s$, $p(x \mid s)$ | weighted sum of components | a Gaussian mixture | a weighted point set | union with weights | `MixtureBelief` ([[Mixture Belief]]): density, products, `reduce_mixture`; the switch factor itself is not built |
+| **mixture** | factor with a categorical switch $s$, $p(x \mid s)$ | weighted sum of components | a Gaussian mixture | a weighted point set | union with weights | `MixtureBelief` ([[Mixture Belief]]): density, products, `reduce_mixture`; the switch is `SwitchingConstraintFactor` |
 | **marginalisation** | delete a wire (the delete map) | integrate out | drop blocks | drop coordinates | drop coordinates | Gaussian only, inside the linear-Gaussian code |
 | **conditioning** | clamp | restrict and renormalise | Schur complement | | reweight | Gaussian only |
-| **logic**: implication, AND, OR, XOR | factor on Bernoulli variables | discrete sum-product | | | | beliefs exist ([[Categorical Belief]]); the logic factors are not built |
+| **logic**: implication, AND, OR, XOR | factor on Bernoulli variables | discrete sum-product | | | | a `TableFactor` with the truth table (`-Inf` for the impossible rows) sends these messages, normalised; no factors with names of their own |
 | **projection onto a family** | moment matching | the nearest Gaussian in $\mathrm{KL}(p \Vert q)$ | identity | degenerate | sample moments | `moment_match` for samples and Gaussian mixtures; an EP outcome factor is not built |
 | **tempering** $p^\alpha$, **division** $p/q$ | power EP, cavity distributions, counting numbers | scale / subtract natural parameters | exact | | | missing as operations; `counting_number` in `Mycelium` already assumes them |
 | **composition with a kernel** | transition factor (a random walk in time) | Chapman–Kolmogorov | exact for linear-Gaussian | | propagate particles | Gaussian through the linear factors |
 | **max instead of sum** | the semiring | max-product: MAP rather than marginals | same algebra, different meaning | natural | | not a separate mode; point inference already behaves this way |
+
+More entries of the table in Lean (same file). Fusing a mixture fuses each component and multiplies its weight by its evidence, after which the weights are normalised again (`fuse_mixture`; no component may have evidence zero, such components drop out). Two contradictory Diracs have the product zero (`fuse_contradictory`).
+Two powers $p^\alpha$ and $p^{1-\alpha}$ of a positive $p$ fuse to $p$, for every real $\alpha$ (`fuse_temper`). For a Gaussian, integrating a variable out and maximising over it agree up to a constant (`sum_eq_max`); for tables the most probable pair and
+the most probable value can differ (`max_ne_sum`). The messages of AND, OR and XOR are `gate_and`, `gate_or`, `gate_xor`. The factor of an implication gives modus ponens and modus tollens with degrees, and a
+certain conclusion says nothing about the premise (`imply_messages`, `imply_certain`). For Gaussians, marginalisation, conditioning and fusion with a site are in `lean/Lenticulum/GaussianSites.lean`
+(`isGaussian_marginal`, `isGaussian_section`, `isGaussian_tilt`). Not in Lean: the remaining rows, and fusion of general densities on continuous spaces.
 
 ## 3. The categorical reading
 
