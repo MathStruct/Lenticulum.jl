@@ -59,6 +59,18 @@ end
     data = (Q = [0.1 0.0; 0.0 0.1], R = [0.2;;], y = randn(Xoshiro(2), 1, 12), m0 = zeros(2), P0 = [1.0 0.0; 0.0 1.0], start = zeros(2, 12)); ch = Array(c); fh = X -> 0.9 .* X .+ 0.3 .* sin.(X) .+ ch[:, 1:size(X, 2)]
     dev, host = smooth_trajectory(f, h; map(JLArray, data)...), smooth_trajectory(fh, h; data...)
     @test dev.mean isa JLArray && dev.report.converged && Array(dev.mean) ≈ host.mean && Array(dev.cov) ≈ host.cov && dev.logZ ≈ host.logZ
+    # the start by an extended Kalman filter: exact filtered means for a linear model, and the steps passed to the functions
+    rng = Xoshiro(5); m = tr_model(rng, 3, 2, 8; bend = 0.0); c = (Q = stack([tr_pd(rng, 3, 0.1k) for k in 1:7]), R = stack([tr_pd(rng, 2, 0.1k) for k in 1:8]), m.data.y, m.data.m0, m.data.P0)
+    u, v = randn(rng, 3, 7), randn(rng, 2, 8); A, H = randn(rng, 3, 3) / 2, randn(rng, 2, 3); f, h = (X, ks) -> A * X .+ u[:, ks], (X, ks) -> H * X .+ v[:, ks]
+    k = kalman_smoother(; A, H, c.Q, c.R, c.m0, c.P0, b = u, y = c.y - v)
+    @test Mycelium._extended_filter(Float64, f, h, Mycelium.column_jacobian, c.Q, c.R, c.y, c.m0, c.P0) ≈ k.filtered_mean
+    s = smooth_trajectory(f, h; c...); @test s.report.converged && s.mean ≈ k.mean && s.cov ≈ k.cov && s.logZ ≈ k.logZ
+    for seed in 1:8                                         # nonlinear: an optimum at least as good as the one near the truth, up to the tolerance
+        m = tr_model(Xoshiro(seed), 2, 2, 30; T = seed > 4 ? Float32 : Float64, bend = 0.2); fs, hs = (X, ks) -> size(X, 2) == 29 ? m.f(X) : m.f(hcat(repeat(X, 1, first(ks) - 1), X))[:, end:end], m.h
+        a, b = smooth_trajectory(fs, hs; m.data...), smooth_trajectory(fs, hs; m.data..., start = m.truth)
+        @test a.report.converged && eltype(a.mean) == eltype(m.data.y) && a.report.objective[end] <= b.report.objective[end] * (1 + 1e-4)
+    end
+    @test_throws "give a start for device arrays" smooth_trajectory(f, h; map(JLArray, c)...)
     # a start from which full steps overshoot: every accepted step lowers the objective
     q = X -> 5 .* atan.(3 .* X); bad = (Q = [1e-2;;], R = [1e-2;;], y = fill(1.0, 1, 4), m0 = [3.0], P0 = [100.0;;], start = fill(3.0, 1, 4)); s = smooth_trajectory(X -> X, q; bad...)
     @test s.report.converged && all(diff(s.report.objective) .<= 1e-9) && isapprox(q(s.mean), bad.y; rtol = 1e-2)

@@ -24,34 +24,36 @@ of 200 random models from far starts, 9 were not done after 50 iterations, with 
 **The end.** A full step moves no state by more than `tol` standard deviations, or $\delta^\top\Lambda\delta$ is below 16 rounding errors of $E$. In `Float32` the second rule is the usual one; the trajectories were then within 0.012 standard deviations of those in `Float64`
 (60 random models of 40 steps, both methods).
 
+**The start.** By default the means of an extended Kalman filter, which linearises each step at the best state known when it is reached, in `Float64` for `Float32` inputs.
+
 ## Implementation
 
-- `f` and `h` act on matrices with a column per step, so one call evaluates the whole trajectory, also on a device. Time-dependent coefficients are arrays that the functions close over.
+- `f` and `h` act on matrices with a column per step, so one call evaluates the whole trajectory, also on a device. For time-dependent coefficients they take the steps of the columns as a second argument.
 - The Jacobians are $d$ passes with dual numbers, one per state coordinate, since columns do not interact. Pass `jacobian` for hand-written ones.
 - `cov`, `cross` and `logZ` belong to the linearised model at the result (Laplace's approximation with the Gauss–Newton matrix).
 
 ## Measurements
 
-`bench/trajectory.jl`, 2026-12-25, one CPU thread: a vehicle with 4 states, the distance to a beacon and one coordinate observed with noise 0.1. "near" starts at the true trajectory plus noise of 0.3; the errors are root mean squares against the true position.
+`bench/trajectory.jl`, 2026-12-25, one CPU thread: a vehicle with 4 states, the distance to a beacon and one coordinate observed with noise 0.1. "dead reckoning" starts at the model without noise, "filter" at the default start; the errors are root mean squares against the true position. Test suites ran at the same time.
 
-| N | start | type | method | iterations | converged | ms | rms error of the position | of the start |
+| N | start | type | method | iterations | converged | ms | rms error of the position | of dead reckoning |
 |---|---|---|---|---|---|---|---|---|
-| 1000 | dead reckoning | Float64 | sequential | 8 | true | 95.7 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float64 | scan | 8 | true | 105.6 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | sequential | 4 | true | 76.6 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | scan | 4 | true | 84.2 | 0.092 | 1.91 |
-| 1000 | near | Float64 | sequential | 7 | true | 124.2 | 0.092 | 0.43 |
-| 1000 | near | Float64 | scan | 7 | true | 132.8 | 0.092 | 0.43 |
-| 1000 | near | Float32 | sequential | 3 | true | 52.9 | 0.092 | 0.43 |
-| 1000 | near | Float32 | scan | 3 | true | 60.4 | 0.092 | 0.43 |
-| 10000 | near | Float64 | sequential | 11 | true | 1835.7 | 0.088 | 0.42 |
-| 10000 | near | Float64 | scan | 11 | true | 1785.4 | 0.088 | 0.42 |
-| 10000 | near | Float32 | sequential | 4 | true | 699.3 | 0.088 | 0.42 |
-| 10000 | near | Float32 | scan | 4 | true | 787.1 | 0.088 | 0.42 |
+| 1000 | dead reckoning | Float64 | sequential | 8 | true | 151.0 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float64 | scan | 8 | true | 161.7 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | sequential | 4 | true | 60.0 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | scan | 4 | true | 85.2 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | sequential | 7 | true | 131.7 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | scan | 7 | true | 142.7 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | sequential | 2 | true | 36.7 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | scan | 2 | true | 58.7 | 0.092 | 1.91 |
+| 10000 | dead reckoning | Float64 | scan | 30 | false | 7462.6 | 13.413 | 9.40 |
+| 10000 | filter | Float64 | sequential | 11 | true | 1635.6 | 0.088 | 9.40 |
+| 10000 | filter | Float64 | scan | 11 | true | 2409.7 | 0.088 | 9.40 |
 
 ## Limits
 
-- Local: the result depends on `start`, and Gauss–Newton can stall far away. With dead reckoning over $N=10^4$ steps as the start (off by 9.4) it had not converged after 100 iterations and was off by 13; `report.converged` was false. Row I52 is a better start and damping.
+- Local: the result depends on `start`, and Gauss–Newton can stall far away; `report.converged` is then false. Over $N=10^4$ steps from dead reckoning (off by 9.4) it stalled at 13.4. Levenberg–Marquardt damping, tried in a prototype (an extra observation $\delta_k\approx0$ with covariance $P_0/\lambda$, 60 iterations), stalled at the same place and was not kept.
+- The filter for the start runs in sequence on the host; for device arrays `start` must be given.
 - $Q$ and $R$ must be positive definite, unlike in `kalman_smoother`, since $E$ needs their inverses.
 - No sigma points, no robust noise, no states on a manifold (angles are plain numbers).
 - No derivative through the iteration. Not run on CUDA; the device path is tested on JLArrays.
