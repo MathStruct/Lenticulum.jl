@@ -32,7 +32,9 @@ function implicit_solution(f::DiffusionFactor, p::LenticulumCore.Polarity, input
 end
 
 _factor_solve(prox::ImplicitProx, f::DiffusionFactor, z₀, ρ, ps, st) =
-    implicit_infer(_implicit_model(f), z₀, ρ, ps, st; z_init = z₀, _solver_kwargs(prox)...)
+    _implicit_solve_factor(prox, _implicit_model(f), z₀, ρ, ps, st)
+_implicit_solve_factor(prox, m, z₀, ρ, ps, st) =
+    implicit_infer(m, z₀, ρ, ps, st; z_init = z₀, _solver_kwargs(prox, m, z₀, ps)...)
 
 function _implicit_model(f::DiffusionFactor)
     _warn_uncalibrated(f.prox, f.predictor)
@@ -119,7 +121,7 @@ end
 function _polarity_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
     z₀ = assemble_state(f, inputs, π, p)
     ρ, hard = precision_vector(f, p)
-    ρ = promote_type(eltype(ρ), eltype(z₀)).(ρ)
+    ρ = _narrow(eltype(z₀), promote_type(eltype(ρ), eltype(z₀)).(ρ))     # Float32 beliefs stay Float32 (Q54)
     ρ[hard] .= Inf
     return (z₀, ρ)
 end
@@ -203,14 +205,13 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     m = _implicit_model(f)
     r = _target_ranges(f, target)
     if prox.message === :mixture
-        mix, st = implicit_mixture(m, z₀, ρ, ps, st; coords = r, linsolve = prox.linsolve,
-                                   tol = prox.tol, maxiters = prox.maxiters, step = prox.step,
-                                   nstarts = prox.nstarts, spread = prox.spread)
+        comps, logw, st = _factor_components(prox, m, z₀, ρ, ps, st, r)
+        mix = _weighted(comps, logw)
         beliefs && _check_width(mix.components, prox.spread)
         likelihood || return (mix, st)
         return (_divide_evidence(mix, z₀[r], ρ[r] .^ 2, beliefs), st)
     end
-    sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init = z₀, _solver_kwargs(prox)...)
+    sol, st = _implicit_solve_factor(prox, m, z₀, ρ, ps, st)
     (sol.converged && sol.stable) || throw(ArgumentError(
         "this message needs a converged, stable answer (converged = $(sol.converged), stable = $(sol.stable))"))
     prox.message === :point && return (LenticulumCore.DiracBelief(sol.z[r]), st)
@@ -218,6 +219,49 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     beliefs && _check_width((post,), prox.spread)
     likelihood || return (post, st)
     return (_divide_evidence(post, z₀[r], ρ[r] .^ 2), st)
+end
+
+# The Gaussians of all answers to a factor's query and their log masses, not normalised. Known symmetries that the
+# evidence breaks too weakly to select a point go through the orbit without that evidence (F50, `orbits.md` §5).
+function _factor_components(prox, m, z₀, ρ, ps, st, r)
+    generators = _kept_generators(prox.generators, z₀, ρ)
+    roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators)
+    broken = _softly_broken(prox.generators, z₀, ρ)
+    if !isempty(broken) && (isempty(roots) || any(s -> _long_arc(m, s, ρ, ps, st, broken), roots))
+        return _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
+    end
+    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ, ps, st, r, prox.linsolve, generators)
+    return (comps, logw, st)
+end
+_factor_roots(prox, m, z₀, ρ, ps, st, generators) =
+    implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
+                   step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
+_some_answer(roots) = isempty(roots) ? throw(ArgumentError(
+    "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
+
+function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
+    moved = vec(any(!iszero, reduce(hcat, broken); dims = 2))
+    ρ₀ = ifelse.(moved, zero(eltype(ρ)), ρ)                       # a broken generator moves no clamped coordinate
+    generators = _kept_generators(prox.generators, z₀, ρ₀)
+    roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators)
+    free = findall(!isinf, ρ)
+    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ₀, ps, st, free, prox.linsolve, generators)
+    s = findall(i -> moved[i] && ρ[i] > 0, free)
+    out = map(c -> _times_evidence(c, s, z₀[free[s]], ρ[free[s]], indexin(r, free)), comps)
+    return (map(first, out), logw .+ map(last, out), st)
+end
+
+# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, and the log of its mass.
+function _times_evidence(b, s, z, ρ, pos)
+    μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
+    W = ρ .* Σ[s, :]
+    F = LinearAlgebra.cholesky(Symmetric(I + W[:, s] .* ρ'))
+    d = ρ .* (z .- μ[s])
+    a = F.L \ W
+    e = F.L \ d
+    mean = μ .+ a' * e
+    cov = Σ .- a' * a
+    return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2)
 end
 
 # --- mixtures as evidence (F47) ---
@@ -241,15 +285,11 @@ function _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; l
     parts = map(vec(collect(choices))) do choice
         parts_in = merge(inputs, NamedTuple{mixed}(map(first, Base.front(choice))))
         z₀, ρ = _belief_problem(f, p, parts_in, first(last(choice)); message = likelihood)
-        roots, _ = implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = prox.tol, maxiters = prox.maxiters,
-                                  step = prox.step, nstarts = prox.nstarts, spread = prox.spread)
-        isempty(roots) && throw(ArgumentError(
-            "no stable answer found for one component of the evidence, so its weight is unknown; try more starts or a larger spread"))
-        comps, logw = _laplace_components(m, roots, z₀, ρ, ps, st, r, prox.linsolve)
+        comps, logw, _ = _factor_components(prox, m, z₀, ρ, ps, st, r)
         (; comps, logw = logw .+ sum(last, choice), z₀, ρ)
     end
     logw = reduce(vcat, map(q -> q.logw, parts))
-    mix = LenticulumCore.MixtureBelief(reduce(vcat, map(q -> q.comps, parts)), exp.(logw .- maximum(logw)))
+    mix = _weighted(reduce(vcat, map(q -> q.comps, parts)), logw)
     _check_width(mix.components, prox.spread)
     likelihood || return (mix, st)
     q = first(parts)                                       # the target's own evidence is the same in all of them
@@ -257,7 +297,7 @@ function _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; l
 end
 _alternatives(b, nm) = [(c, w + _log_normaliser(c, nm)) for (c, w) in zip(b.components, b.logw) if w > -Inf]
 # log of the density's normaliser, without the factors 2π, which cancel against those of the Laplace mass
-_log_normaliser(::LenticulumCore.DiracBelief, nm) = 0.0
+_log_normaliser(b::LenticulumCore.DiracBelief, nm) = zero(float(eltype(b.value)))
 function _log_normaliser(b::LenticulumCore.GaussianBelief, nm)
     LenticulumCore.isproper(b) || throw(ArgumentError("a component of the mixture on :$nm is improper and has no weight"))
     return LinearAlgebra.logdet(LinearAlgebra.cholesky(Symmetric(Matrix(b.Λ)))) / 2
@@ -276,8 +316,14 @@ function _divide_evidence(mix, z, D, beliefs)
     end
     logw = map((w, msg, post) -> w + LenticulumCore.logpartition(msg) - LenticulumCore.logpartition(post),
                mix.logw, comps, mix.components)
-    return LenticulumCore.MixtureBelief(comps, exp.(logw .- maximum(logw)))      # normalises the weights
+    return _weighted(comps, logw)
 end
+# the mixture of `comps` with these log weights, normalised, in the components' type
+_weighted(comps, logw) = LenticulumCore.MixtureBelief(comps, _narrow(eltype(first(comps).η), exp.(logw .- maximum(logw))))
+# to T where both are plain floats; a dual number stays one
+_narrow(::Type{T}, x::AbstractArray{<:AbstractFloat}) where {T<:AbstractFloat} = T.(x)
+_narrow(::Type, x) = x
+
 _divide_evidence(b::LenticulumCore.GaussianBelief, z, D) =
     LenticulumCore.GaussianBelief(b.η .- D .* z, Matrix(b.Λ) .- Diagonal(D))
 

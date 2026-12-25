@@ -57,6 +57,7 @@ import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.InvariantPolynomials
 import Lenticulum.LatentAnswers
+import Lenticulum.LatentDensity
 import Lenticulum.LearnedLoss
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
@@ -112,5 +113,6 @@ import Lenticulum.UniformLift
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame
+import Lenticulum.VectorLoop
 import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart
