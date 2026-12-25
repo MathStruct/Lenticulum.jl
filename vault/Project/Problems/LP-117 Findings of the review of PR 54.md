@@ -139,6 +139,11 @@
 | 118 | (V65) Normalised factors do not make the graph normalised: two factors on one observed variable | right | condition added |
 | 119 | (V65) The rule for scaling leaves out the offset | right; the Lean theorem has it | corrected |
 | 120 | (V66) The fused belief needs $p(x,y)>0$, not only that each observation is possible | right | said |
+| 121 | (V67, at `41119d471`) The degree $d^L$ is stated as a general lower bound and as a count of parameters; $y=x^2$ with $y=z^2$ gives $x^2=z^2$, of degree 2 | right, by hand; older than V67 | corrected by the author in `011e9a03b`, with `folded_squares` |
+| 122 | (V67) The rank bound is one for composed linear maps, not for relations | right, by hand | corrected in `011e9a03b`, with `compose_top` |
+| 123 | (V67) The comparison of root counts leaves out the field and the branches | right by the review | corrected in `011e9a03b` |
+| 124 | (V67) The elimination ideal is mixed up with the ideal of the real projection | right by the review | corrected in `011e9a03b` |
+| 125 | (V67) The summaries leave out "nonzero" | right | corrected in `011e9a03b` |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
