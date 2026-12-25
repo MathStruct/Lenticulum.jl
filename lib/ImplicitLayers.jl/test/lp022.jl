@@ -42,7 +42,7 @@ LuxCore.initialstates(::AbstractRNG, ::LP22Cell) = NamedTuple()
     Ffit, s, ps = F(fit)
     @test Ffit ≈ sum((z .- 2 .* x .- 0.3) .^ 2) / 2 rtol = 1e-10
     @test first(F(ident)) == 0.0 < Ffit                           # every pair on the relation
-    # the gradient at the generating relation points towards it (−Σ rᵢ zᵢ in W)
+    # the gradient in W at the generating relation is −Σ rᵢ zᵢ; its sign depends on the sample
     G = free_energy_gradient(s, g, ps, NamedTuple(); ad = AutoForwardDiff()).deq
     r = z .- 2 .* x .- 0.3
     @test only(G.W) ≈ -sum(r .* z) rtol = 1e-8

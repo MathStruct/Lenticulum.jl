@@ -44,6 +44,8 @@ $$
 p(j\mid x,y)\propto s_j\frac{r_j}{\rho_j}.
 $$
 
+This needs $p(x,y)>0$. With zeros in $C$ both observations can be possible alone and impossible together; then every weight is 0 and there is no posterior.
+
 Thus a posterior and a factor message have different uses. With a shared binary state,
 prior $(0.9,0.1)$ and two uninformative observations, multiplying posteriors gives
 $(81/82,1/82)$. The corrected result stays at the prior. If both local priors are
@@ -89,6 +91,10 @@ have identical marginals. They give opposite answers to a point query. No compar
 of those marginals distinguishes the two worlds. A single noiseless paired state
 suffices if these are the only two candidates. In general request paired examples,
 shared anchors or an independently justified structural restriction.
+
+In Lean (`lean/Lenticulum/BeliefExchange.lean`): the predictive belief and both fusion formulas of §2 (`predictive_eq`, `fused_eq`, `fused_own_priors`), and of this section that an update never lowers the
+likelihood (`em_monotone`), that a positive table it does not change is a global maximum (`em_fixed_max`), the first update from a product prior (`em_product`), injectivity (`table_injective`) and the two
+tables with equal marginals (`unpaired`). Not in Lean: that the updates converge.
 
 ## 4. A reproducible check
 
@@ -148,20 +154,20 @@ is the independence baseline.
 
 ## 6. Measured on models trained apart (F18)
 
-`bench/frozen_models.jl` (2026-12-25), standard library only. The world is still synthetic: an entity has a hidden pair of classes, 3 and 4 of them, with a fixed joint table. View $x$ has four symbols that depend on the first class, view $y$ four that depend on the second. Model A is a latent class model fitted by EM to 20000 views $x$, model B to 20000 views $y$ of other entities, each with its own labels. The entities of A come with **another mixture of classes** than the pairs, so its training prior is wrong for them. Then both are frozen, and only the table is fitted. All views can be listed, so the errors below are exact. The values are medians over 12 worlds.
+`bench/frozen_models.jl` (2026-12-25), standard library only. The world is still synthetic: an entity has a hidden pair of classes, 3 and 4 of them, with a fixed joint table. View $x$ has four symbols that depend on the first class, view $y$ four that depend on the second. Model A is a latent class model fitted by EM to 20000 views $x$, model B to 20000 views $y$ of other entities, each with its own labels. The entities of A come with **another mixture of classes** than the pairs, so its training prior is wrong for them. Then both are frozen, and only the table is fitted. All views can be listed, so the errors below are exact. The values are medians over 12 worlds, on Julia 1.12.7; the random draws, and with them the small numbers for few pairs, can differ between versions.
 
 Gain in log loss over the best answer that ignores the other view, in bits, for $x\to y$ and $y\to x$. The best possible is 0.297 both ways.
 
 | pairs | full table | rank 2 | hard matching | independent | shuffled pairs |
 |---|---|---|---|---|---|
-| 10 | 0.006, −0.080 | −0.208, −0.086 | −1.444, −0.192 | −0.031, −0.100 | −0.052, −0.122 |
-| 30 | 0.150, 0.134 | 0.013, 0.040 | −0.801, −0.078 | −0.041, −0.038 | −0.017, −0.109 |
-| 100 | 0.246, 0.247 | 0.118, 0.121 | −0.306, 0.059 | −0.014, −0.013 | −0.019, −0.052 |
-| 1000 | 0.290, 0.291 | 0.182, 0.182 | −0.293, 0.071 | −0.004, −0.003 | −0.009, −0.006 |
-| 10000 | 0.293, 0.294 | 0.189, 0.189 | −0.280, 0.072 | −0.003, −0.002 | 0.001, 0.002 |
+| 10 | 0.006, −0.080 | −0.006, −0.086 | −1.444, −0.192 | −0.031, −0.100 | −0.052, −0.113 |
+| 30 | 0.150, 0.134 | 0.049, 0.034 | −0.801, −0.078 | −0.041, −0.038 | −0.007, −0.112 |
+| 100 | 0.246, 0.247 | 0.134, 0.129 | −0.306, 0.059 | −0.014, −0.013 | −0.005, −0.039 |
+| 1000 | 0.290, 0.291 | 0.177, 0.178 | −0.293, 0.071 | −0.004, −0.003 | 0.003, 0.009 |
+| 10000 | 0.293, 0.294 | 0.189, 0.189 | −0.280, 0.072 | −0.003, −0.002 | −0.001, 0.000 |
 
-- **One table serves both directions.** With 100 pairs it has about five sixths of the possible gain. With 10000 the mean total variation of $p(y\mid x)$ is 0.031, and that of the worst view 0.090. The full table is pulled towards the product of the priors by pseudo counts, whose number is chosen on a quarter of the pairs; without that few pairs would overfit.
-- **Hard matching** sends each state of the sender to the one it meets most often. It loses in the direction where one class goes with two on the other side, however many pairs there are. Its calibration error is 0.06, that of the full table 0.005.
+- **One table serves both directions.** With 100 pairs it has about five sixths of the possible gain. With 10000 the mean total variation of $p(y\mid x)$ is 0.031, and that of the worst view 0.090. The full table and the one of rank 2 are pulled towards the product of the priors by pseudo counts, whose number is chosen on a quarter of the pairs, for both alike.
+- **Hard matching** sends each state of the sender to the one it meets most often. It loses in the direction where one class goes with two on the other side, however many pairs there are. Its calibration error with 10000 pairs is 0.057 and 0.058 in the two directions, that of the full table 0.005 in both.
 - **Rank 2** is too small for a table of rank 3.
 - **Shuffling the pairs removes the gain.**
 - **States of the sender** (10000 pairs): with 6 states instead of 3 nothing is lost (0.292, 0.291). With 2 states the gain falls to 0.178 and 0.052, with one it is gone (−0.003, −0.558). The large loss backwards is that of the frozen decoder of A, which describes the mixture it was trained on.
@@ -179,7 +185,7 @@ Gain in log loss over the best answer that ignores the other view, in bits, for 
 
 So fusing pays, and each of the errors of §2 costs something. The two mistakes with a prior are small here because these priors are not far from uniform.
 
-**Checks.** Relabelled private states change no answer beyond $10^{-16}$. The parameters have the same checksum before and after. With the table removed B gives its own answer again, to $3\cdot10^{-16}$. A repeated query gives the same answer if each message is computed from the sender's own evidence. If instead the two posteriors are multiplied back and forth, the entropy of the belief of B falls from 0.935 bits to 0.000 after 20 rounds without any new evidence.
+**Checks.** Relabelled private states change no answer beyond $10^{-16}$. The parameters have the same checksum before and after. For the exchange the messages are stored, as in a graph, and each is computed without what came from its recipient. After 1 and after 51 exchanges both beliefs agree with the joint of the two states to $2\cdot10^{-16}$. When the table is deleted and the messages are cleared, both return to the models alone. If the messages were left, at least one belief would be off by 0.021 or more. If instead the two beliefs are multiplied back and forth, the entropy of the belief of B falls from 0.877 bits to 0.000 after 20 rounds without any new evidence.
 
 **Not covered.** Learned states of real models, views that depend on each other beyond the two classes, and a model that is wrong about its own view. The continuous control of §5, item 5, is row F45.
 

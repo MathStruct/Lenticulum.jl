@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. V63 of [[Backlog V Formal Verification]]: the gradient of the log evidence.
+1. New rows for derivations without Lean proofs, for example [[Depth in Implicit Learning]] and [[Deterministic Relaxation]].
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,21 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V66** (2026-12-25, branch `claude/lean-v66`, on top of `claude/lean-v65`, not reviewed): exchanging beliefs between frozen models ([[Exchanging Beliefs Between Frozen Models]] §2, §3), in Lean
+  (`lean/Lenticulum/BeliefExchange.lean`). For a reviewer, definitions and statements only: `posterior`, `predictive`, `mix`, `em`, `predictive_eq`, `fused_eq`, `fused_own_priors`, `em_monotone`,
+  `em_fixed_max`, `em_product`, `table_injective`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V65** (2026-12-25, branch `claude/lean-v65`, on top of `claude/lean-v64`, not reviewed): when a learned relation collapses ([[Why Learned Relations Do Not Collapse]] §1–§3), in Lean
+  (`lean/Lenticulum/RelationCollapse.lean`). Corrected: the note, `deq.md` and a test comment said that the gradient in $W$ of a DEQ with an observed state points to the identity cell. The measured gradient is
+  +0.62, so descent in that coordinate first moves away; the whole line to the identity cell does go down (`toward_identity`). For a reviewer, definitions and statements only: `residualEnergy`,
+  `constraintLoss`, `cellLoss`, `scale_noise`, `normalised_conditional`, `crossEntropy_ge`, `hasDerivAt_loglinear`, `toward_identity`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (one test comment changed); the API docs were not built.
+- **V64** (2026-12-25, branch `claude/lean-v64`, on top of `claude/lean-v63`, not reviewed): unique readouts, the control with two variables and the gradient at a singular Jacobian
+  ([[Latent Variables and Identifiable Answers]] §1–§3), in Lean (`lean/Lenticulum/LatentAnswers.lean`). For a reviewer, definitions and statements only: `IsLeastSquares`, `control`, `layers_bijective`,
+  `readout_unique_iff`, `control_ridge`, `control_mass`, `quartic_mass`, `tangent_loss_const_iff`, `hasDerivAt_loss_branch`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V63** (2026-12-25, branch `claude/lean-v63`, on top of `claude/lean-v60`, not reviewed): the gradient of the log evidence of a Gaussian branch ([[Square-Root Factors and Gaussian Branches]] §4), in Lean
+  (`lean/Lenticulum/GaussianEvidence.lean`). It agrees with `log_evidence_adjoint` of `RowQR`, by reading the code. For a reviewer, definitions and statements only: `mat`, `exists_qr`, `log_evidence_eq`,
+  `hasDerivAt_log_evidence`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V60** (2026-12-25, branch `claude/lean-v60`, on top of `claude/lean-v62` and `master`, not reviewed): the switching Gaussian chain of F31 ([[Square-Root Factors and Gaussian Branches]] §6), in Lean
   (`lean/Lenticulum/SwitchingChain.lean`). For a reviewer, definitions and statements only: `latentEnergy`, `IsMean`, `coupling`, `offset`, `offsets`, `switch_law`, `switch_law_pairs`, `categorical_chain`. Checks:
   `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.

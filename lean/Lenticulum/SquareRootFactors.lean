@@ -282,13 +282,13 @@ theorem precision_lsq (h : IsUnit (precision R)) (d : F) : precision R (lsq R d)
   rw [Ring.mul_inverse_cancel _ h]
   rfl
 
-/-- **Training through a branch.** The rows `R` and the offsets `d` move along curves with the derivatives `R'` and `d'`, and `R` has full column rank. If `g` is
-the gradient of a loss at the answer and `Rᵀ R w = g`, the loss moves by `⟪R w, d'⟫ - ⟪e, R' w⟫ - ⟪R w, R' x⟫` with the residual `e = R x - d`. So the gradients
-are `R w` for the offsets and `-e wᵀ - (R w) xᵀ` for the rows. -/
-theorem hasDerivAt_loss_lsq {R : ℝ → E →L[ℝ] F} {R' : E →L[ℝ] F} {d : ℝ → F} {d' : F} {t : ℝ} (hR : HasDerivAt R R' t) (hd : HasDerivAt d d' t)
-    (hinj : ∀ x, R t x = 0 → x = 0) {loss : E → ℝ} {g w : E} (hg : HasGradientAt loss g (lsq (R t) (d t))) (hw : precision (R t) w = g) :
-    HasDerivAt (fun q => loss (lsq (R q) (d q)))
-      (⟪R t w, d'⟫_ℝ - ⟪R t (lsq (R t) (d t)) - d t, R' w⟫_ℝ - ⟪R t w, R' (lsq (R t) (d t))⟫_ℝ) t := by
+/-- The answer is differentiable along curves of rows and offsets, and its derivative solves the differentiated normal equations. -/
+theorem exists_hasDerivAt_lsq {R : ℝ → E →L[ℝ] F} {R' : E →L[ℝ] F} {d : ℝ → F} {d' : F} {t : ℝ} (hR : HasDerivAt R R' t) (hd : HasDerivAt d d' t)
+    (hinj : ∀ x, R t x = 0 → x = 0) :
+    HasDerivAt (fun q => precision (R q)) (ContinuousLinearMap.adjoint R' ∘L R t + ContinuousLinearMap.adjoint (R t) ∘L R') t ∧
+    ∃ x', HasDerivAt (fun q => lsq (R q) (d q)) x' t ∧
+      (ContinuousLinearMap.adjoint R' ∘L R t + ContinuousLinearMap.adjoint (R t) ∘L R') (lsq (R t) (d t)) + precision (R t) x' =
+        ContinuousLinearMap.adjoint R' (d t) + ContinuousLinearMap.adjoint (R t) d' := by
   have hu := isUnit_precision hinj
   have hA : HasDerivAt (fun q => ContinuousLinearMap.adjoint (R q)) (ContinuousLinearMap.adjoint R') t := by
     let A : (E →L[ℝ] F) →L[ℝ] (F →L[ℝ] E) := LinearMap.toContinuousLinearMap
@@ -309,7 +309,17 @@ theorem hasDerivAt_loss_lsq {R : ℝ → E →L[ℝ] F} {R' : E →L[ℝ] F} {d 
   -- the derivative of the normal equations
   have hev : ∀ᶠ q in 𝓝 t, precision (R q) (lsq (R q) (d q)) = ContinuousLinearMap.adjoint (R q) (d q) :=
     (hJ.continuousAt.eventually (Units.isOpen.mem_nhds hu)).mono fun q hq => precision_lsq hq _
-  have h1 := ((hJ.clm_apply hx').congr_of_eventuallyEq (hev.mono fun _ h => h.symm)).unique hb
+  refine ⟨hJ, x', hx', ?_⟩
+  exact ((hJ.clm_apply hx').congr_of_eventuallyEq (hev.mono fun _ h => h.symm)).unique hb
+
+/-- **Training through a branch.** The rows `R` and the offsets `d` move along curves with the derivatives `R'` and `d'`, and `R` has full column rank. If `g` is
+the gradient of a loss at the answer and `Rᵀ R w = g`, the loss moves by `⟪R w, d'⟫ - ⟪e, R' w⟫ - ⟪R w, R' x⟫` with the residual `e = R x - d`. So the gradients
+are `R w` for the offsets and `-e wᵀ - (R w) xᵀ` for the rows. -/
+theorem hasDerivAt_loss_lsq {R : ℝ → E →L[ℝ] F} {R' : E →L[ℝ] F} {d : ℝ → F} {d' : F} {t : ℝ} (hR : HasDerivAt R R' t) (hd : HasDerivAt d d' t)
+    (hinj : ∀ x, R t x = 0 → x = 0) {loss : E → ℝ} {g w : E} (hg : HasGradientAt loss g (lsq (R t) (d t))) (hw : precision (R t) w = g) :
+    HasDerivAt (fun q => loss (lsq (R q) (d q)))
+      (⟪R t w, d'⟫_ℝ - ⟪R t (lsq (R t) (d t)) - d t, R' w⟫_ℝ - ⟪R t w, R' (lsq (R t) (d t))⟫_ℝ) t := by
+  obtain ⟨-, x', hx', h1⟩ := exists_hasDerivAt_lsq hR hd hinj
   have h2 : ⟪g, x'⟫_ℝ = ⟪w, precision (R t) x'⟫_ℝ := by
     rw [← hw, precision, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left,
       ContinuousLinearMap.adjoint_inner_right]

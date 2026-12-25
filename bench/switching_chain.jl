@@ -5,7 +5,8 @@
 #     Σ_t u_t(k_t) + ½ Σ_t |h_t - b_t(k_t)|² + ½ Σ_t |R_t h_{t+1} - F_t h_t|².
 # The coefficients of h do not depend on the switches. So integrating h out leaves
 #     log p(k) = Σ_t [-u_t - ½ |b_t(k_t)|²] + ½ β(k)' J⁻¹ β(k) + const,    β(k) = (b_1(k_1), …, b_L(k_L)),
-# only single and pairwise terms, but between all pairs of positions. All K^L assignments are enumerated.
+# only single and pairwise terms, but between all pairs of positions. All K^L assignments are enumerated,
+# for the baselines too; the tables printed are those that an elimination along the string would need.
 #
 # Against it: a categorical chain (free tables between neighbouring switches, the same emissions and training), a
 # bigram model, and the same chain without the coupling (F = R = 0, so independent switches).
@@ -55,6 +56,7 @@ end
 "Free parameters: the scale of a softmax column and of a table does not count."
 function count_parameters(s::Spec, θ)
     n = sum(length, values(θ)) - size(θ[:e], 2) * size(θ[:e], 3) - s.L
+    s.kind == :independent && (n -= length(θ[:b]))             # without a coupling the offsets cancel
     return s.kind == :categorical ? n - size(θ[:w], 3) : n
 end
 
@@ -234,7 +236,10 @@ function query_losses(prob, X, w, V)
         -sum(w[j] * log(q[X[t, j], j]) for j in axes(X, 2))
     end
 end
-"Expected calibration error of the most probable token, ten bins of equal count, over the three queries."
+"""
+Expected calibration error of the most probable token over the three queries. Ten bins of about equal count; equal
+confidences stay in one bin, so the value does not depend on the order of the strings.
+"""
 function calibration(prob, X, V)
     confidence, right = Float64[], Bool[]
     for (t, given) in queries(size(X, 1))
@@ -244,9 +249,18 @@ function calibration(prob, X, V)
             push!(confidence, c); push!(right, v == X[t, j])
         end
     end
-    order = sortperm(confidence)
-    return sum(p -> length(p) / length(order) * abs(mean(confidence[p]) - mean(right[p])),
-               Iterators.partition(order, cld(length(order), 10)))
+    order, error, from = sortperm(confidence), 0.0, 1
+    N = length(order)
+    while from <= N
+        to = min(N, from + cld(N, 10) - 1)
+        while to < N && confidence[order[to+1]] - confidence[order[to]] < 1e-9
+            to += 1
+        end
+        p = order[from:to]
+        error += length(p) / N * abs(mean(confidence[p]) - mean(right[p]))
+        from = to + 1
+    end
+    return error
 end
 
 "First-order Markov model with add-α counts. Missing tokens are summed out along the chain."
@@ -361,7 +375,7 @@ end
 
 function binary()
     println("2. strings of 6 bits, the exact law as training data: excess log loss in nats")
-    println("   whole string | last from the others, first from the others, middle from the others | parameters | largest table")
+    println("   whole string | last from the others, first from the others, middle from the others | parameters | largest table that elimination needs")
     L = 6
     X = strings(2, L)
     seeds = 1:(SMOKE ? 2 : 6)
@@ -409,7 +423,7 @@ function characters()
     train, valid, test = windows(1:cuts[1]), windows(cuts[1]+1:cuts[2]), windows(cuts[2]+1:N)
     @printf("3. prose as %d characters of 27, windows of %d: %d for training, %d for validation, %d for the test\n",
             N, L, size(train, 2), size(valid, 2), size(test, 2))
-    println("   test log loss in nats per character: whole window | last, first, middle | calibration error | training loss | parameters | largest table")
+    println("   test log loss in nats per character: whole window | last, first, middle | calibration error | training loss | parameters | largest table that elimination needs")
     wt = fill(1 / size(test, 2), size(test, 2))
     full(prob, Y) = -mean(log.(prob(Y))) / L
     function row(label, prob, n, table)
