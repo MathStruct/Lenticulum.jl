@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 26 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 28 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: closed (2026-12-24).</strong> Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
@@ -842,6 +842,108 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>(V69) The test cited for <span class="katex" data-tex="10^{-9}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span></span> has the tolerance <span class="katex" data-tex="10^{-8}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span></span></td>
 <td>right by the review</td>
 <td>corrected</td>
+</tr>
+<tr>
+<td>133</td>
+<td>(V70) <a href="/Lenticulum.jl/Research-Questions/RQ-008-Overlays,-Mixtures-and-Tropical-Limits" class="internal alias" data-slug="Research-Questions/RQ-008-Overlays,-Mixtures-and-Tropical-Limits">RQ-008 Overlays, Mixtures and Tropical Limits</a> item 1: convex overlays cannot represent a mixture. A log-concave mixture they can</td>
+<td>right, by hand; older than V70</td>
+<td>corrected, with an example</td>
+</tr>
+<tr>
+<td>134</td>
+<td>(V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives</td>
+<td>right by the review</td>
+<td>said</td>
+</tr>
+<tr>
+<td>135</td>
+<td>(V70) The collapse at <span class="katex" data-tex="A=0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> needs <span class="katex" data-tex="c=0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> too</td>
+<td>right</td>
+<td>said</td>
+</tr>
+<tr>
+<td>136</td>
+<td>(V70) With two equal terms the tropical hypersurface is the whole space</td>
+<td>right</td>
+<td>“for distinct terms”</td>
+</tr>
+<tr>
+<td>137</td>
+<td>(V71) The summary of <code>least_action</code> says that the counts of a legal order are the least that stabilise; that holds if the order stabilises</td>
+<td>right</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>138</td>
+<td>(V71, found by the orchestrator after the review) The second inequality of <code>steady_pair</code>, <span class="katex" data-tex="m\le2t&#x27;"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord">2</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span>, is not needed. For <span class="katex" data-tex="t\ne t&#x27;"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> in <span class="katex" data-tex="2,\dots,5"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span></span></span></span> and <span class="katex" data-tex="m\le12"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> exactly the 54 of 144 rules with <span class="katex" data-tex="m\le t+1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> have one end and one count vector from every start with up to 7 chips per site</td>
+<td>enumerated by a script outside the repository, not proved</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>139</td>
+<td>(V72) <a href="/Lenticulum.jl/Gaussian-Graphs/Composing-Optimisers" class="internal alias" data-slug="Gaussian-Graphs/Composing-Optimisers">Composing Optimisers</a> §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one</td>
+<td>not checked by the orchestrator; older than V72</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>140</td>
+<td>(V72) Heavy ball and mirror steps need a step that is not 0</td>
+<td>right</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>141</td>
+<td>(V72) §4: the real interval needs <span class="katex" data-tex="\lvert\beta\rvert<1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, the claim on momentum <span class="katex" data-tex="0\le\beta<1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>; relaxation can slow or fail for complex modes</td>
+<td>right, recomputed</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>142</td>
+<td>(V72) §4.4: <span class="katex" data-tex="r/(1-\rho)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span> bounds the error only in a norm in which the map contracts by <span class="katex" data-tex="\rho"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span></span></span></span></td>
+<td>right by the example</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>143</td>
+<td>(V72) §4.1: <code>bench/bp_spectrum.jl</code> charges the residual schedule for the old scan of all tasks</td>
+<td>not checked</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>144</td>
+<td>(V73) Row L8 and <a href="/Lenticulum.jl/Structure-and-Regimes/The-Regulariser-and-the-Loss" class="internal alias" data-slug="Structure-and-Regimes/The-Regulariser-and-the-Loss">The Regulariser and the Loss</a>: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior</td>
+<td>right, by hand</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>145</td>
+<td>(V73) §5: the hypergradient leaves out the response of the belief <span class="katex" data-tex="b^\ast"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span></span></span></span>, unless <span class="katex" data-tex="F"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span> is already minimised over it</td>
+<td>right, by hand</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>146</td>
+<td>(V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal</td>
+<td>right, by hand</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>147</td>
+<td>(V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence</td>
+<td>right by the review</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>148</td>
+<td>(V73) §2: with a hyperprior the joint gives MAP for <span class="katex" data-tex="\lambda"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span>, not type-II maximum likelihood</td>
+<td>right by the review</td>
+<td>open, with Lenticulum Lean</td>
+</tr>
+<tr>
+<td>149</td>
+<td>(V73) The comment of <code>hypergradient</code> promises a derivative in a neighbourhood; the theorem has it at the point</td>
+<td>right by the review</td>
+<td>open, with Lenticulum Lean</td>
 </tr>
 </tbody>
 </table></div>
