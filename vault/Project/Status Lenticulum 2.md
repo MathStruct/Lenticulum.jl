@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. **F12**, a loss that sees the weights between branches (with L13, L14, L16), from F11.
+1. **F12** (b), sampling, composition and soft evidence with a clean energy; it decides whether L13 and L14 go into the library.
 2. **F49**, orbits that are surfaces, from F48.
 3. What needed F2: **F4** and **F4a** to **F4g**.
 
@@ -17,6 +17,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **F12 (a)** (2026-12-25, next in the list; branch `claude/f12-clean-energy`, on top of F3; not reviewed). `clean_energy.jl` and its note: one energy without a noise level, trained by score matching, energy discrepancy and NCE with the same network and data. The contrastive losses keep the 10 % circle and come within 0.03 of the best likelihood; score matching gives the circle no weight. NCE learns the absolute level too. For a reviewer: `train_clean` (the four losses) and `score_clean`. Checks: the script in full (about 20 minutes) and at smoke size, check_notes, the vault build. Not run: package suites (no library code), the sliced estimator of score matching.
 - **F3** (2026-12-25, next in the list; branch `claude/f3-energy-threshold`, on top of F51; not reviewed). The energy threshold, the last open part, on energy networks with three seeds (`energy_threshold.jl`, [[calibration]]). It finds 67 of 72 queries outside the range, the ridge residual all; on the two circles it rejects many true points of the rare circle. No function in the library. For a reviewer: `run_relation`. Checks: the script in full (5.5 minutes) and at smoke size, check_notes, the vault build. Not run: package suites (no library code).
 - **F51** (2026-12-25, from F11; branch `claude/f51-smc-level`, on top of F11 (b); not reviewed). Weights of `smc` at high noise only: this repairs `smc` with a learned energy, but is hardly better than `resample = 3`, and the weights do not show the level at which to stop. No option in the library; a warning in the docstring and in [[sampler]] §4. Also corrected after the orchestrator's reading of F11 (b): the D-curve does not show that the field carries the shares. For a reviewer: `hybrid` in `smc_level.jl`. Checks: the script in full (12 minutes) and at smoke size, with both ends compared to `implicit_sample`; check_notes, the vault build. Not run: products of energies, package suites (a docstring only).
 - **F11 (b)** (2026-12-25, next in the list; branch `claude/f11-learned-shares`, from `master`; not reviewed). `energy_shares.jl` and its note, in the examples of `VariationalDiffusion.jl`: the shares of a learned energy by quadrature, and what the samplers make of them. The energy loses the 10 % circle at low noise, the field still samples it, and `smc` follows the wrong energy. So the missing ring is a defect of the training. New row F51. For a reviewer: `second_part` and `losses`, on which the statement about the noise levels rests. Checks: the script in full (9 minutes) and at smoke size, `check_notes.py`, the vault build; the first run without the table of levels gave the same numbers. Not run: the held clamp, `RegimeFactor` itself, package suites (examples and notes only), Julia 1.13.
