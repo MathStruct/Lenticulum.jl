@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. New rows for derivations without Lean proofs, for example [[Latent Variables and Identifiable Answers]] and [[Why Learned Relations Do Not Collapse]].
+1. New rows for derivations without Lean proofs, for example [[Why Learned Relations Do Not Collapse]].
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V64** (2026-12-25, branch `claude/lean-v64`, on top of `claude/lean-v63`, not reviewed): unique readouts, the control with two variables and the gradient at a singular Jacobian
+  ([[Latent Variables and Identifiable Answers]] §1–§3), in Lean (`lean/Lenticulum/LatentAnswers.lean`). For a reviewer, definitions and statements only: `IsLeastSquares`, `control`, `layers_bijective`,
+  `readout_unique_iff`, `control_ridge`, `control_mass`, `quartic_mass`, `tangent_loss_const_iff`, `hasDerivAt_loss_branch`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
 - **V63** (2026-12-25, branch `claude/lean-v63`, on top of `claude/lean-v60`, not reviewed): the gradient of the log evidence of a Gaussian branch ([[Square-Root Factors and Gaussian Branches]] §4), in Lean
   (`lean/Lenticulum/GaussianEvidence.lean`). It agrees with `log_evidence_adjoint` of `RowQR`, by reading the code. For a reviewer, definitions and statements only: `mat`, `exists_qr`, `log_evidence_eq`,
   `hasDerivAt_log_evidence`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
