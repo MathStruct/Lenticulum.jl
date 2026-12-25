@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V84** (2026-12-25, branch `claude/lean-v84`, on top of `claude/lean-v83`, not reviewed): the facts behind the tables of [[Energies and Entropies]], in Lean (`lean/Lenticulum/FreeEnergyFacts.lean`). For
+  a reviewer, definitions and statements only: `freeEnergy`, `gibbs`, `freeEnergy_eq_iff`, `freeEnergy_min_tendsto`, `predictive_cancels`, `copy_divergence`, `copy_divergence_top`. Checks: `lake build`, the
+  axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V83** (2026-12-25, branch `claude/lean-v83`, on top of `claude/lean-v82`, not reviewed): the four open points of the review of V74 (LP-117, rows 150–153). For a reviewer: `compose_tensor`,
   `merge_assoc`, `integral_gaussian_sq_eq_one_iff`, `potential_eq_indicator_iff`, and §§2, 4, 5 and 7 of [[Acausal Composition is a Hypergraph Category]]. Checks: `lake build`, the axiom check,
   `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
