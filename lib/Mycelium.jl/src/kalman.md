@@ -60,7 +60,7 @@ Times on one CPU thread, in ms, `Float64`, while test suites ran:
 | 20000 | 2 | 51.4 | 162.5 |
 
 Checked on CUDA by the orchestrator (RTX 3080, `Float32`, 2026-12-25), here with $q$ and $r$ as standard deviations. Before the last changes: within $6\cdot10^{-4}$ of `Float64` for $q=0.001,r=0.5$ and $q=0.3,r=0.01$. After them, one random model per case,
-18 cases with $q$ from 0.3 to $10^{-4}$, $r$ from 0.5 to $10^{-3}$, $d=2,5,8$ and up to four observations per step: 11 within 0.005 posterior standard deviations and without a warning, 6 with a warning (errors 0.01 to $4\cdot10^8$), 1 error; no large error without a warning. With $Q=0$ and a decaying state the results
+18 cases with $q$ from 0.3 to $10^{-4}$, $r$ from 0.5 to $10^{-3}$, $d=2,5,8$ and up to four observations per step: 10 within 0.005 posterior standard deviations and without a warning, 7 with a warning (errors 0.01 to $4\cdot10^8$), 1 error; no large error without a warning. With $Q=0$ and a decaying state the results
 are finite; for $N=1000$ the means are off by 0.3 standard deviations without a warning, which is $4\cdot10^{-6}$ in absolute terms. Times before the last changes, in ms (sequential / scan on one thread / GPU): $d=2$, $N=10^5$: 1057 / 292 / 67;
 $d=8$, $N=10^5$: 2800 / 4497 / 302; $d=8$, $N=1000$: 19 / 33 / 42.
 
