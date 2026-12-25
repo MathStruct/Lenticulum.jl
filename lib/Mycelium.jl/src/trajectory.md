@@ -21,10 +21,13 @@ $-E'(x)\delta=\delta^\top\Lambda\delta$, with $\Lambda$ the posterior precision 
 **Line search.** The step is halved until $E$ falls by $10^{-4}$ of what the slope promises; then the minimum of the parabola through both values and the slope is tried too. Without the parabola a full step that overshoots is accepted again and again:
 of 200 random models from far starts, 9 were not done after 50 iterations, with it 3 (at most 74 were needed).
 
-**The end.** A full step moves no state by more than `tol` standard deviations, or $\delta^\top\Lambda\delta$ is below 16 rounding errors of $E$. In `Float32` the second rule is the usual one; the trajectories were then within 0.012 standard deviations of those in `Float64`
-(60 random models of 40 steps, both methods).
+**The end.** A full step moves no state by more than `tol` standard deviations, or $\delta^\top\Lambda\delta$ is below the rounding error of $E$, estimated from its size and from that of the states against the noise. In `Float32` the second rule is the usual one. A slope that is positive beyond
+that error ends the iteration without convergence.
 
 **The start.** By default the means of an extended Kalman filter, which linearises each step at the best state known when it is reached, in `Float64` for `Float32` inputs.
+
+**`Float32`.** The scan in `Float32` loses covariances where the noise is far below $P_0$ ([[kalman]]), and no cheap check of the result found every such case. So it takes the steps in `Float32` until nothing more is to be gained, and goes on in `Float64` until that is so again,
+usually for one or two solves. Without this, scans at noise deviations of 0.001 were off by up to 2.8 standard deviations (the orchestrator found the fault); with it all 640 runs of both methods ($d$ = 4, 6; noise variances $10^{-4}$ to $10^{-6}$) were within 0.0023 of `Float64`.
 
 ## Implementation
 
@@ -38,21 +41,22 @@ of 200 random models from far starts, 9 were not done after 50 iterations, with 
 
 | N | start | type | method | iterations | converged | ms | rms error of the position | of dead reckoning |
 |---|---|---|---|---|---|---|---|---|
-| 1000 | dead reckoning | Float64 | sequential | 8 | true | 151.0 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float64 | scan | 8 | true | 161.7 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | sequential | 4 | true | 60.0 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | scan | 4 | true | 85.2 | 0.092 | 1.91 |
-| 1000 | filter | Float64 | sequential | 7 | true | 131.7 | 0.092 | 1.91 |
-| 1000 | filter | Float64 | scan | 7 | true | 142.7 | 0.092 | 1.91 |
-| 1000 | filter | Float32 | sequential | 2 | true | 36.7 | 0.092 | 1.91 |
-| 1000 | filter | Float32 | scan | 2 | true | 58.7 | 0.092 | 1.91 |
-| 10000 | dead reckoning | Float64 | scan | 30 | false | 7462.6 | 13.413 | 9.40 |
-| 10000 | filter | Float64 | sequential | 11 | true | 1635.6 | 0.088 | 9.40 |
-| 10000 | filter | Float64 | scan | 11 | true | 2409.7 | 0.088 | 9.40 |
+| 1000 | dead reckoning | Float64 | sequential | 7 | true | 141.6 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float64 | scan | 7 | true | 128.6 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | sequential | 4 | true | 65.1 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | scan | 4 | true | 76.5 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | sequential | 6 | true | 133.8 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | scan | 6 | true | 132.3 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | sequential | 2 | true | 49.4 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | scan | 2 | true | 61.6 | 0.092 | 1.91 |
+| 10000 | dead reckoning | Float64 | scan | 30 | false | 5964.1 | 13.413 | 9.40 |
+| 10000 | filter | Float64 | sequential | 9 | true | 1825.9 | 0.088 | 9.40 |
+| 10000 | filter | Float64 | scan | 9 | true | 2044.1 | 0.088 | 9.40 |
 
 ## Limits
 
 - Local: the result depends on `start`, and Gauss–Newton can stall far away; `report.converged` is then false. Over $N=10^4$ steps from dead reckoning (off by 9.4) it stalled at 13.4. Levenberg–Marquardt damping, tried in a prototype (an extra observation $\delta_k\approx0$ with covariance $P_0/\lambda$, 60 iterations), stalled at the same place and was not kept.
+- For `Float32` arrays the device must support `Float64`.
 - The filter for the start runs in sequence on the host; for device arrays `start` must be given.
 - $Q$ and $R$ must be positive definite, unlike in `kalman_smoother`, since $E$ needs their inverses.
 - No sigma points, no robust noise, no states on a manifold (angles are plain numbers).

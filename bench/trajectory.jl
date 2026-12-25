@@ -7,7 +7,7 @@
 using Mycelium, ForwardDiff, LinearAlgebra, Random, Printf
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
-const dt = 0.1
+const dt = 0.1f0                                             # Float32, so that drive keeps the type of the states
 drive(X) = vcat(X[1:1, :] .+ dt .* X[4:4, :] .* cos.(X[3:3, :]), X[2:2, :] .+ dt .* X[4:4, :] .* sin.(X[3:3, :]), X[3:3, :] .+ 0.03f0, X[4:4, :])
 sense(X) = vcat(sqrt.((X[1:1, :] .- 3) .^ 2 .+ (X[2:2, :] .+ 2) .^ 2 .+ 1), X[2:2, :])
 function vehicle(rng, N; T = Float64)
