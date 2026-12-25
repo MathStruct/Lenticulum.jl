@@ -76,6 +76,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | Q51, switches and clusters in the precompile workload (`precompile.md`) | `c0e6f4ac8` | the orchestrator read it; the seconds were not measured again |
 | S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
 | U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
+| I48, `sweep_spectrum` on device arrays ([[spectrum]]) | `4e203cef0` | the orchestrator read the change and ran its test on CUDA (48 pass) |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
