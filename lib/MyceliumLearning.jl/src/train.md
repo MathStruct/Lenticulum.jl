@@ -37,3 +37,26 @@ Condition (O): $(s,\theta)$ is a fixed point of the rule exactly when the gradie
 
 These are necessary conditions tried at two gradients, not a proof, and say nothing about convergence. AlgebraicFactors' `Retracted` works on matrices of a manifold, where only
 the tangential part of the gradient counts: `check = false`.
+
+## A start for every point (U7)
+
+By default the messages of the replicas are cleared before each batch, since they belong to other points. With `remember = :id` each point's messages are kept
+under its number and given to the replica that holds the point next, one epoch later. The parameters have moved since, so it is a start and not a result: with enough sweeps
+the training is the same as without, when the messages converge to one fixed point. Where there are several, the start can decide which.
+
+`bench/remembered_starts.jl`, 2026-12-25: factor analysis with two tied latent variables, a loop in each of 20 replicas, 200 points, 30 epochs. *Trained to* is the free energy per point at converged messages on
+all the data (it starts at 11.86). One run on a shared machine, so the times are rough.
+
+| sweeps per step | from nothing: trained to | ms per step, batched / one by one | from the point's own: trained to | ms per step, batched / one by one |
+|---|---|---|---|---|
+| 1 | 7.458 | 1.1 / 2.5 | 5.009 | 4.9 / 5.8 |
+| 2 | 4.917 | 1.2 / 8.2 | 4.868 | 5.2 / 6.1 |
+| 5 | 4.976 | 1.4 / 8.0 | 4.868 | 6.4 / 7.8 |
+| 20 | 4.868 | 2.2 / 17.4 | 4.868 | 11.8 / 17.9 |
+
+- **It saves sweeps**: 2 remembered sweeps train as well as 20 from nothing.
+- **It saves time only where a sweep is expensive**: message by message it is about 3 times faster here. With sweeps batched over the plate it is *slower*: replicas that start alike share one precision matrix in all
+  their messages, those from different batches do not, and each sweep then works per replica. There, use more sweeps from nothing.
+- With a weaker tie (noise 1 instead of 0.1) one remembered sweep is worth two from nothing, and 5 sweeps give the same result with both.
+
+Not measured: mean field, mixtures, device arrays. The messages are kept as they are, so the memory grows with the number of points.

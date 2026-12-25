@@ -143,3 +143,51 @@ end
         keep && @test !(r.free_energies ≈ dl_cleared)       # it makes a difference on this loop
     end
 end
+
+# a loop inside every replica: z and v with two constraints between them, so that a start from nothing needs many sweeps
+function dl_loop(n; weight = 1)
+    b = GraphBuilder()
+    plate!(b, :pts, n; weight) do p, i
+        variable!(p, :x, 2); foreach(v -> variable!(p, v, 1), (:z, :v))
+        factor!(p, :data, InputFactor(:y, i)); connect!(p, :data, :y, :x; direction = Emitting())
+        factor!(p, :lik, LinearConstraintFactor((x = 2, z = 1), 2; noise = 0.5)); connect!(p, :lik, :x, :x; direction = Absorbing()); connect!(p, :lik, :z, :z)
+        for (k, v) in ((:pz, :z), (:pv, :v)); factor!(p, k, GaussianPrior(:x, 0.3, 1.0)); connect!(p, k, :x, v); end
+        for k in (:c1, :c2); factor!(p, k, LinearConstraintFactor((s = 1, t = 1), 1; noise = 0.7)); connect!(p, k, :s, :z); connect!(p, k, :t, :v); end
+    end
+    return build(b)
+end
+dl_plates(h) = (es = Set(only(plates(h)).edges[:, 1]); plate_schedule(h, [t for t in all_tasks(h) if t.edge in es]))        # replica 1's tasks, for all
+
+@testset "remember: every point starts from its own messages (random)" begin
+    ad = AutoForwardDiff()
+    for (seed, N, n) in ((1, 7, 3), (2, 6, 3), (3, 5, 4)), sched in (dl_plates, h -> SequentialSchedule(all_tasks(h))), sweeps in (1, 2)
+        rng = Xoshiro(seed); X = randn(rng, 2, N); g = dl_loop(n; weight = N // n)
+        ps0, st0 = LuxCore.initialparameters(rng, g), LuxCore.initialstates(rng, g); steps = 3cld(N, n) + 1
+        seen = Vector{Int}[]; loader = DataLoader((data = X, id = 1:N); batchsize = n, shuffle = true, rng = Xoshiro(seed))
+        it = Iterators.map(b -> (push!(seen, collect(b.id)); b), loader)
+        r = train!(g, ps0, st0; schedule = sched(g), sweeps, steps, data = it, ad, remember = :id)
+        ps, os, Fs, held = ps0, nothing, Float64[], Dict{Tuple{Int,Symbol,Symbol},Any}()
+        for ids in seen[1:steps]                     # by hand: the messages under (point, factor, channel)
+            h = dl_loop(length(ids); weight = N // length(ids)); s = MessageStore(h); st = with_data(h, LuxCore.initialstates(rng, h); data = X[:, ids])
+            name(e) = (m = match(r"^(.*)\[(\d+)\]$", String(h.factors[e.factor].name)); (ids[parse(Int, m[2])], Symbol(m[1]), e.channel))
+            for (i, e) in enumerate(h.edges); haskey(held, name(e)) && ((s.to_variable[i], s.to_factor[i]) = held[name(e)]); end
+            for _ in 1:sweeps; _, st = sweep!(s, h, sched(h), ps, st); end
+            for (i, e) in enumerate(h.edges); held[name(e)] = (s.to_variable[i], s.to_factor[i]); end
+            push!(Fs, first(scalar_free_energy(s, h, ps, st)))
+            ps, _, os = parameter_step(s, h, ps, st; ad, optimiser_state = os)
+        end
+        @test r.free_energies ≈ Fs rtol = 1e-10
+        @test LenticulumCore._flatten(r.ps) ≈ LenticulumCore._flatten(ps) rtol = 1e-10
+        # the same batches without it differ, unless the sweeps suffice for a start from nothing
+        batches = [(data = X[:, i], id = i) for i in seen[1:steps]]
+        run(sweeps; kw...) = train!(g, ps0, st0; schedule = sched(g), sweeps, steps, data = batches, ad, remember = :id, kw...)
+        cold(sweeps) = train!(g, ps0, st0; schedule = sched(g), sweeps, steps, data = [(data = b.data,) for b in batches], ad)
+        @test !(cold(sweeps).free_energies ≈ r.free_energies)
+        seed == 1 && @test run(60).free_energies ≈ cold(60).free_energies rtol = 1e-9
+    end
+    g = dl_loop(2); ps, st = LuxCore.initialparameters(Xoshiro(1), g), LuxCore.initialstates(Xoshiro(1), g); X = randn(Xoshiro(1), 2, 2)
+    go(; kw...) = train!(g, ps, st; schedule = dl_plates(g), steps = 1, ad, kw...)
+    @test_throws "needs `data`" go(remember = :id)
+    @test_throws "no entry :id" go(data = [(data = X,)], remember = :id)
+    @test_throws "3 numbers" go(data = [(data = X, id = 1:3)], remember = :id)
+end
