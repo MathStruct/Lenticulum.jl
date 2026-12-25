@@ -1,6 +1,7 @@
 import Lenticulum.Flattening
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Linear relations as a hypergraph category
@@ -9,11 +10,15 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 by `Flattening.compose`.
 
 * `compose_assoc`, `id_compose`, `compose_id`: they form a category. `copy_merge`, `frobenius_left`, `frobenius_right`, `merge_unit`, `copy_comm`: the copying
-  structure is a special commutative Frobenius algebra. `snake`: so wires can be bent.
+  structure is a special commutative Frobenius algebra. `snake`, `snake'`: so wires can be bent. `compose_tensor`, `tensor_wire`: the tensor is a functor.
 * `spider`: a connected wiring of junctions relates its legs exactly as one junction does.
 * `through_fuse`, `through_iff_annihilates`, `copy_add`: the adding structure of currents, its duality with the copying one, and how the two interact.
 * `delete_natural_iff`, `copy_natural_iff`, `map_iff`: the relations for which deleting and copying are natural are exactly the linear maps.
-* `merge_normalised_iff`: merging two finite distributions gives a distribution only if both are the same point mass.
+* `merge_normalised_iff`: merging two finite distributions gives a distribution only if both are the same point mass. `integral_gaussian_sq_eq_one_iff`: for densities this is
+  false. `potential_eq_indicator_iff`: a quadratic potential is not a relation.
+
+The laws are stated as equations between submodules, and there is no instance of a category here. Not stated: the coherence of the tensor (associator, unitors, symmetry), that the
+four operations of `X × Y` are those of `X` and `Y` side by side, those of the monoidal unit, and that wirings act as a functor.
 -/
 
 open Finset
@@ -53,6 +58,21 @@ theorem compose_assoc (R : Submodule ℝ (W × X)) (S : Submodule ℝ (X × Y)) 
 theorem id_compose (R : Submodule ℝ (X × Y)) : compose (wire X) R = R := by ext ⟨x, y⟩; simp [mem_compose]
 
 theorem compose_id (R : Submodule ℝ (X × Y)) : compose R (wire Y) = R := by ext ⟨x, y⟩; simp [mem_compose]
+
+/-- **Side by side and one after the other** can be exchanged: the tensor is a functor. -/
+theorem compose_tensor {W' Y' : Type*} [AddCommGroup W'] [Module ℝ W'] [AddCommGroup Y'] [Module ℝ Y'] (R : Submodule ℝ (W × X)) (S : Submodule ℝ (Y × Z))
+    (R' : Submodule ℝ (X × W')) (S' : Submodule ℝ (Z × Y')) : compose (tensor R S) (tensor R' S') = tensor (compose R R') (compose S S') := by
+  ext ⟨⟨w, y⟩, ⟨w', y'⟩⟩
+  simp only [mem_compose, Prod.exists, mem_tensor]
+  constructor
+  · rintro ⟨x, z, ⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨x, h1, h3⟩, z, h2, h4⟩
+  · rintro ⟨⟨x, h1, h3⟩, z, h2, h4⟩; exact ⟨x, z, ⟨h1, h2⟩, h3, h4⟩
+
+theorem tensor_wire : tensor (wire X) (wire Y) = wire (X × Y) := by ext ⟨⟨x, y⟩, ⟨x', y'⟩⟩; simp
+
+/-- Reading backwards reverses the order. -/
+theorem converse_compose (R : Submodule ℝ (X × Y)) (S : Submodule ℝ (Y × Z)) : converse (compose R S) = compose (converse S) (converse R) := by
+  ext ⟨z, x⟩; simp only [mem_converse, mem_compose, and_comm]
 
 /-! ### Copying and merging -/
 
@@ -121,6 +141,23 @@ theorem frobenius_right : compose (compose (tensor (copy X) (wire X)) (converse 
 /-- The unit: merging with a wire that constrains nothing changes nothing. -/
 theorem merge_unit (x y : X) : (∃ z, (PUnit.unit, z) ∈ unit X ∧ ((x, z), y) ∈ merge X) ↔ (x, y) ∈ wire X := by simp [eq_comm]
 
+/-- The unit on the other side. -/
+theorem unit_merge (x y : X) : (∃ z, (PUnit.unit, z) ∈ unit X ∧ ((z, x), y) ∈ merge X) ↔ (x, y) ∈ wire X := by simp [eq_comm]
+
+/-- The counit, on both sides: copying a wire and ending one copy changes nothing. -/
+theorem copy_delete (x y : X) : ((∃ z, (x, (y, z)) ∈ copy X ∧ (z, PUnit.unit) ∈ delete X) ↔ (x, y) ∈ wire X) ∧
+    ((∃ z, (x, (z, y)) ∈ copy X ∧ (z, PUnit.unit) ∈ delete X) ↔ (x, y) ∈ wire X) := by simp
+
+/-- Merging is commutative and associative. -/
+theorem merge_comm {x y z : X} : ((x, y), z) ∈ merge X ↔ ((y, x), z) ∈ merge X := by rw [mem_merge, mem_merge, and_comm]
+
+theorem merge_assoc : compose (compose (assoc X X X) (tensor (merge X) (wire X))) (merge X) = compose (tensor (wire X) (merge X)) (merge X) := by
+  ext ⟨⟨a, ⟨b, c⟩⟩, d⟩
+  simp only [mem_compose, Prod.exists, mem_tensor, mem_wire, mem_merge, mem_assoc]
+  constructor
+  · rintro ⟨x, y, ⟨p, q, r, ⟨⟨rfl, rfl⟩, rfl⟩, ⟨rfl, rfl⟩, rfl⟩, rfl, rfl⟩; exact ⟨_, _, ⟨rfl, rfl, rfl⟩, rfl, rfl⟩
+  · rintro ⟨x, y, ⟨rfl, rfl, rfl⟩, rfl, rfl⟩; exact ⟨_, _, ⟨_, _, _, ⟨⟨rfl, rfl⟩, rfl⟩, ⟨rfl, rfl⟩, rfl⟩, rfl, rfl⟩
+
 /-- Copying is commutative and associative. -/
 theorem copy_comm {x y z : X} : (x, (y, z)) ∈ copy X ↔ (x, (z, y)) ∈ copy X := by rw [mem_copy, mem_copy, and_comm]
 
@@ -143,6 +180,13 @@ def cup (X : Type*) [AddCommGroup X] [Module ℝ X] : Submodule ℝ (PUnit × (X
 
 /-- **A wire bent twice is straight.** -/
 theorem snake (x y : X) : (∃ a b c, (x = a ∧ (PUnit.unit, (b, c)) ∈ cup X) ∧ (PUnit.unit, (a, b)) ∈ cup X ∧ y = c) ↔ (x, y) ∈ wire X := by
+  simp only [mem_cup, mem_wire]
+  constructor
+  · rintro ⟨a, b, c, ⟨rfl, rfl⟩, rfl, rfl⟩; rfl
+  · rintro rfl; exact ⟨_, _, _, ⟨rfl, rfl⟩, rfl, rfl⟩
+
+/-- The same with the bend on the other side. -/
+theorem snake' (x y : X) : (∃ a b c, (x = c ∧ (PUnit.unit, (a, b)) ∈ cup X) ∧ (PUnit.unit, (b, c)) ∈ cup X ∧ y = a) ↔ (x, y) ∈ wire X := by
   simp only [mem_cup, mem_wire]
   constructor
   · rintro ⟨a, b, c, ⟨rfl, rfl⟩, rfl, rfl⟩; rfl
@@ -265,6 +309,46 @@ theorem merge_normalised_iff {κ : Type*} [Fintype κ] [DecidableEq κ] {p q : �
     refine ⟨j, point p hp hp1 j ?_, hq'⟩
     simpa [hq', Pi.single_apply] using h
   · rintro ⟨j, rfl, rfl⟩; simp [Pi.single_apply]
+
+open MeasureTheory ProbabilityTheory in
+/-- **For densities the product can be normalised by accident**: two equal centred Gaussians have a product with the integral `1 / √(4πv)`. -/
+theorem integral_gaussian_sq {v : NNReal} (hv : v ≠ 0) : ∫ x, gaussianPDFReal 0 v x * gaussianPDFReal 0 v x = (Real.sqrt (4 * Real.pi * v))⁻¹ := by
+  have hv' : (0 : ℝ) < v := by exact_mod_cast pos_iff_ne_zero.2 hv
+  have h : ∀ x, gaussianPDFReal 0 v x * gaussianPDFReal 0 v x = (2 * Real.pi * v)⁻¹ * Real.exp (-(v : ℝ)⁻¹ * x ^ 2) := fun x => by
+    rw [gaussianPDFReal, mul_mul_mul_comm, ← Real.exp_add, ← mul_inv, Real.mul_self_sqrt (by positivity)]
+    congr 2; field_simp; ring
+  simp only [h]
+  rw [integral_const_mul, integral_gaussian, div_inv_eq_mul]
+  have hp := Real.pi_pos
+  have h1 : Real.sqrt (4 * Real.pi * v) = 2 * Real.sqrt (Real.pi * v) := by
+    rw [show 4 * Real.pi * v = 2 ^ 2 * (Real.pi * v) by ring, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+  have h2 : Real.sqrt (Real.pi * v) * Real.sqrt (Real.pi * v) = Real.pi * v := Real.mul_self_sqrt (by positivity)
+  have h3 : 0 < Real.sqrt (Real.pi * v) := Real.sqrt_pos.2 (by positivity)
+  rw [h1, eq_comm, inv_eq_iff_eq_inv, eq_comm]
+  field_simp
+  nlinarith
+
+open MeasureTheory ProbabilityTheory in
+/-- It is one exactly for `v = 1 / (4π)`. So `merge_normalised_iff` does not hold for densities. -/
+theorem integral_gaussian_sq_eq_one_iff {v : NNReal} (hv : v ≠ 0) : ∫ x, gaussianPDFReal 0 v x * gaussianPDFReal 0 v x = 1 ↔ (v : ℝ) = 1 / (4 * Real.pi) := by
+  have := Real.pi_pos
+  rw [integral_gaussian_sq hv, inv_eq_one, Real.sqrt_eq_one, eq_div_iff (by positivity), mul_comm]
+
+/-- **A finite quadratic potential is a relation only if it says nothing.** `exp (-q)` is the indicator of a set only for `q = 0` and the whole space. So a singular precision is
+not a linear relation, and no quadratic gives the constraint `x₁ = x₂`. -/
+theorem potential_eq_indicator_iff {E : Type*} (q : E → ℝ) (R : Set E) : (∀ x, Real.exp (-q x) = R.indicator 1 x) ↔ (∀ x, q x = 0) ∧ R = Set.univ := by
+  constructor
+  · intro h
+    have hR : ∀ x, x ∈ R := fun x => by
+      by_contra hx
+      have := h x
+      rw [Set.indicator_of_notMem hx] at this
+      exact (Real.exp_pos _).ne' this
+    refine ⟨fun x => ?_, Set.eq_univ_of_forall hR⟩
+    have := h x
+    rw [Set.indicator_of_mem (hR x), Pi.one_apply, Real.exp_eq_one_iff] at this
+    linarith
+  · rintro ⟨h, rfl⟩ x; simp [h x]
 
 /-- **No proper belief is a unit** for the addition of precisions, and merging a belief with itself doubles the precision: `b ⊗ b` is not a copy of `b`. -/
 theorem no_proper_unit {n : Type*} [Finite n] [Nonempty n] {P : Matrix n n ℝ} (hP : P.PosDef) (Q : Matrix n n ℝ) : P + Q ≠ Q ∧ P + P ≠ P := by

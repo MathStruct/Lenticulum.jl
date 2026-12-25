@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V83** (2026-12-25, branch `claude/lean-v83`, on top of `claude/lean-v82`, not reviewed): the four open points of the review of V74 (LP-117, rows 150–153). For a reviewer: `compose_tensor`,
+  `merge_assoc`, `integral_gaussian_sq_eq_one_iff`, `potential_eq_indicator_iff`, and §§2, 4, 5 and 7 of [[Acausal Composition is a Hypergraph Category]]. Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V82** (2026-12-25, branch `claude/lean-v82`, on top of `claude/lean-v81`, not reviewed): operations on beliefs as messages of factors ([[Belief Algebra]] §§1–2), in Lean
   (`lean/Lenticulum/BeliefOperations.lean`). For a reviewer, definitions and statements only: `toSum`, `toSummand`, `fuse`, `gateOut`, `implyTo`, `implyFrom`, `evidence_eq`, `toSummand_eq`,
   `gaussian_round_trip`, `fuse_mixture`, `sum_eq_max`, `max_ne_sum`. The note now says that the backward message of an addition is not an inverse. Checks: `lake build`, the axiom check, `check_notes.py`, the

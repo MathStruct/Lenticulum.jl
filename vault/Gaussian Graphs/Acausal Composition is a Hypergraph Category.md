@@ -9,8 +9,8 @@
 > the difference between bending one wire and joining $d$ of them.
 >
 > The payoff is a justification of `beliefs.jl` that is stronger than the numerical one:
-> **improper Gaussian beliefs are not a convenience, they are what makes acausal composition
-> possible at all.**
+> **improper Gaussian beliefs are not a convenience: without them the merge has no unit.** Hard
+> constraints need a further belief type (§4).
 
 > Sources: Fong & Spivak, *Hypergraph Categories*, [arXiv:1806.08304](https://arxiv.org/abs/1806.08304); Fong, *The Algebra of Open and Interconnected Systems*, [arXiv:1609.05382](https://arxiv.org/abs/1609.05382); Baez & Courser, *Structured Cospans*; Stein & Samuelson, *A Category for Unifying Gaussian Probability and Nondeterminism*, CALCO 2023, [arXiv:2204.14024](https://arxiv.org/abs/2204.14024); Stein, Zanasi, Piedeleu & Samuelson, *Graphical Quadratic Algebra*, [arXiv:2403.02284](https://arxiv.org/abs/2403.02284); Bonchi, Sobociński & Zanasi, *Interacting Hopf Algebras*; Fritz, *A synthetic approach to Markov kernels, conditional independence and theorems on sufficient statistics*; Di Lavore, Román & Sobociński, *Partial Markov Categories*, [arXiv:2502.03477](https://arxiv.org/abs/2502.03477); code: `beliefs.jl`
 >
@@ -110,13 +110,14 @@ This is not decoration. It makes two pieces of `Mycelium` into named categorical
 |---|---|
 | `combine(a, b)` | the multiplication $\mu$ |
 | `TrivialBelief()`, the unit of `combine` | the unit $\eta$ |
-| `marginal(store, g, v)` — fold `combine` over all $d$ incident edges | the $d$-legged spider at $v$ |
-| `excluded_marginal(store, g, v, e)` — fold over $d-1$ of them | the $(d{-}1)$-spider, one leg left open |
+| `marginal(store, g, v)` — fold `combine` over all $d$ incident edges | the spider at $v$ with $d$ legs in, and one more for the readout |
+| `excluded_marginal(store, g, v, e)` — fold over $d-1$ of them | the $d$-legged spider: $d-1$ legs in, and the edge $e$ out |
 
 `messages.md`'s claim that `combine` is "the hardest operation in the package" is, in this
 light, the statement that **the Frobenius multiplication is the hard part of being a
-hypergraph category** — and for most belief representations it is unavailable, which
-is why `combine` throws for everything but Gaussians and Diracs.
+hypergraph category**. It is exact for Gaussians, extended Gaussians, Diracs, categorical beliefs
+and log-potentials. Samples can only be reweighted by a belief with a density, and two sample
+beliefs cannot be merged at all, so `combine` throws there.
 
 ## 3. Where the vault already was: compact closed $\subsetneq$ hypergraph
 
@@ -147,8 +148,11 @@ repository.
 \mathcal{N}(Ax+b,\Sigma)$ is a morphism in a *Markov* category: it has copy and delete, and
 delete is natural because every kernel is normalised. But there is no $\mu$ — **you cannot
 merge two probability wires.** Merging means "these two are equal", and conditioning two
-independent Gaussians to be equal produces an *unnormalised* density. Normalisation is exactly
-what obstructs the Frobenius multiplication.
+independent Gaussians to be equal gives a product of densities whose integral is in general not one.
+It can be one by accident: for two centred Gaussians of the same variance $v$ it is $1/\sqrt{4\pi v}$, which is $1$
+at $v=1/(4\pi)$ (`integral_gaussian_sq_eq_one_iff` in Lean). What obstructs the multiplication is that no
+normalised kernel $X\otimes X\to X$ does this for all inputs: the event $x_1=x_2$ has probability zero for
+continuous variables, and conditioning on it needs a likelihood that is normalised afterwards.
 
 The fix, worked out by Stein and Samuelson, is to enlarge the category:
 
@@ -176,8 +180,13 @@ grounds — pooling becomes addition, and rank-deficient likelihoods become repr
 categorical statement is stronger and subsumes both:
 
 > [!important] The canonical form is what makes Gaussians a hypergraph category
-> - $\Lambda$ singular is an **improper belief**, i.e. a linear relation rather than a
->   distribution. Admitting these is the completion that makes $\mu$ exist.
+> - $\Lambda$ singular is an **improper belief**, flat along $\ker\Lambda$, and no distribution. Admitting
+>   these gives $\mu$ its unit. It is not a linear relation: $\Lambda=\operatorname{diag}(1,0)$, $\eta=0$ is the
+>   potential $e^{-x_1^2/2}$, positive everywhere. Only $\Lambda=0$, $\eta=0$ is a relation, the one that constrains nothing
+>   (`potential_eq_indicator_iff` in Lean).
+> - A **hard constraint** such as $x_1=x_2$ is a relation that no finite $(\eta,\Lambda)$ gives. The library has
+>   `DiracBelief` for the case with every direction hard, and `ExtendedGaussian` for flat, hard and Gaussian
+>   directions in one belief, after Stein and Samuelson.
 > - `combine` being *addition of canonical parameters* is $\mu$ being **unnormalised**. In
 >   moment form there is no such operation; in canonical form it is $+$, total and
 >   associative.
@@ -188,12 +197,12 @@ categorical statement is stronger and subsumes both:
 >   message passing rather than a detail of it.
 >
 > `beliefs.jl` was written for numerical reasons and landed on the right object for
-> structural ones. The improper beliefs are not a tolerated degeneracy; they are half the
-> category.
+> structural ones. The improper beliefs are not a tolerated degeneracy; they are one half of what
+> the category adds to Gaussians, and the hard constraints are the other.
 
 This also explains, after the fact, why `LinearConstraintFactor` cost so little to add
-(`constraint.md`): the belief type was already the acausal one. Nothing new was needed on the
-belief side, because canonical-form Gaussians *are* Gaussian relations.
+(`constraint.md`): a softened constraint is a potential with a singular precision, which the belief
+type already held. An exact one is a message of `ExtendedGaussian`.
 
 > [!note] As a type discipline, this is neither linear nor cartesian
 > Linear types forbid duplication; cartesian ones allow duplication and deletion; a Frobenius
@@ -216,9 +225,10 @@ acausal models are different subjects.
 | composition needs | a direction | nothing |
 
 You cannot have both naturally: naturality of delete is what forces normalisation, and
-normalisation is what forbids merge. Lenticulum sits on the right-hand column and pays the
-price in bookkeeping — every message is unnormalised, and the partition function is tracked by
-hand through the free energy. **That is not an implementation shortcut; it is the cost of
+normalisation is what forbids merge. (Proved for finite distributions only; for densities see §4.)
+Lenticulum sits on the right-hand column and pays the price in bookkeeping — a message is known up to a
+factor. Where `combine` can, it normalises the result, as for categorical beliefs, and discards that factor; the
+partition function is tracked separately through the free energy. **That is not an implementation shortcut; it is the cost of
 letting a variable have degree three.**
 
 Work reconciling the two — *partial Markov categories*, and the conditioning-as-comb
@@ -226,10 +236,11 @@ constructions — is the current research answer, and it is the right place to l
 [[Bethe Free Energy]]'s normaliser bookkeeping starts to hurt.
 
 In Lean (`lean/Lenticulum/SpiderRelations.lean`), for linear relations between real vector spaces: the category (`compose_assoc`, `id_compose`, `compose_id`), the special commutative Frobenius structure of
-§2 (`copy_merge`, `frobenius_left`, `frobenius_right`, `merge_unit`, `copy_comm`, `copy_assoc`), a wire bent twice (`snake`), and the spider theorem for every connected wiring (`spider`). For through variables:
+§2 (`copy_merge`, `frobenius_left`, `frobenius_right`, `merge_unit`, `unit_merge`, `copy_delete`, `copy_comm`, `copy_assoc`, `merge_comm`, `merge_assoc`), the tensor as a functor (`compose_tensor`, `tensor_wire`),
+a wire bent twice, in both orientations (`snake`, `snake'`), and the spider theorem for every connected wiring (`spider`). For through variables:
 two nodes joined by a wire are one node (`through_fuse`), the currents of a node sum to zero exactly if they do no work against a common potential (`through_iff_annihilates`), and `copy_add`. For the table above:
 deleting and copying are both natural exactly for the graphs of linear maps (`delete_natural_iff`, `copy_natural_iff`, `map_iff`), and the merge of two finite distributions is normalised only if both are the same
-point mass (`merge_normalised_iff`). Not in Lean: Gaussian relations as a category (only linear relations, without noise), the completeness of Graphical Quadratic Algebra, decorated cospans, the compatibility with
+point mass (`merge_normalised_iff`); for densities that is false (`integral_gaussian_sq_eq_one_iff`). Not in Lean: the coherence of the tensor and wirings as a functor, Gaussian relations as a category (only linear relations, without noise), the completeness of Graphical Quadratic Algebra, decorated cospans, the compatibility of the four operations with
 $\otimes$, and that `combine` implements $\mu$.
 
 ## 6. Decorated cospans: where the graph itself lives
@@ -281,10 +292,10 @@ to its interface, presented as one factor.
 
 Specific gaps:
 
-1. **`combine` is only a $\mu$ for Gaussians and Diracs.** For every other belief type it
-   throws. So Lenticulum is a hypergraph category on the Gaussian fragment and a partial
-   mess elsewhere — which is the same conclusion `messages.md` §1 reaches from the other
-   direction.
+1. **`combine` is a partial $\mu$.** It is exact for Gaussians, extended Gaussians, categorical
+   beliefs on one support, log-potentials and Diracs, and refuses contradictions. Mixtures grow under it,
+   samples are reweighted, and two sample beliefs have no product. `messages.md` §1 reaches the same
+   conclusion from the other direction.
 2. **Marginals do not represent a copied state.** The special axiom $\mu\delta = 1$ holds for
    potentials: $\delta$ applied to a state $b$ is the joint on $X \times X$ supported on the
    diagonal, and merging that joint gives $b$ back. What `combine(b, b)` computes is something
