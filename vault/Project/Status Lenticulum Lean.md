@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V109: the convergence of the potentials of Gaussian belief propagation without small couplings, at a fixed point with positive beliefs ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V110: a condition on the joint precision alone for the means of Gaussian belief propagation to converge with some damping ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +19,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V110** (2026-12-25, branch `claude/lean-v110`, on top of `claude/lean-v109`, not reviewed): when the means of Gaussian belief propagation converge, and two models with a positive definite joint precision where they do not
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/MeanConvergence.lean`) and `bench/bp_means_diverge.jl`. For a reviewer, definitions and statements only: `homog`, `damp`, `means_iff`, `damped_iff`, `own`,
+  `coupling`, `whole_pair`, `precisions_converge`, `four`, `ten`, and the paragraph "When the means converge" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the new script in full and at smoke size. The Julia
+  suites were not run (no package changed); the API docs were not built.
 - **V109** (2026-12-25, branch `claude/lean-v109`, on top of `claude/lean-v108`, not reviewed): the Fisher metric for parameters in the linear maps of a Gaussian factor graph, and how it compares with the Gauss–Newton metric
   ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherMaps.lean`). For a reviewer, definitions and statements only: `seenCov`, `entry`, `moved`, `pushed`, `source`, `difference`, `gauss`,
   `canonical_fisher`, `model_fisher`, `metric_local`, `loopy_seen`, `loopy_columns`, `le_twice`, `sharp`, `gauge`, `unfitted`, and the paragraph "Parameters in the linear maps" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the

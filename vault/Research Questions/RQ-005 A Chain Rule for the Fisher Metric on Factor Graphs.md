@@ -142,13 +142,14 @@ clamped to zero. The estimate for $g\,c$ is $B^\top(\mu-\nu)$, with the means $\
 - **One fixed point is enough.** If propagation without the data has a fixed point with positive precisions, the precision messages converge from zero in both runs, and the potentials then have exactly one fixed point in each run (`loopy_exists`). Clamping
   keeps the certificate for this (`upper_clamp`). [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] says when there is such a fixed point. One case is a joint precision that is a sum of positive semidefinite terms of the edges and positive
   definite terms of the variables, under the conditions of `upper_of_pairs`.
-- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the convergence of the potentials is not proved, only that their fixed point exists and is unique.
+- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the fixed point of the potentials exists and is unique, but the potentials can diverge, for some
+  models with every damping ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], "When the means converge").
 
 In Lean (`lean/Lenticulum/FisherLoopy.lean`). On 60 random graphs with four variables of one or two components and two independent loops, with random components observed, both runs converged, and the estimate was exact to $4\cdot10^{-12}$ (relative; the
 script is not in the repository).
 
 **What this answers.** For linear Gaussian graphs with parameters in the offsets of the residuals, the exact metric can be computed from messages, with loops and hidden variables, as a map on vectors and not as a sum of blocks of the factors. A natural-gradient
-step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Parameters in $W$ and in $A$ follow. Open are discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
+step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Parameters in $W$ and in $A$ follow. Open are discrete variables beyond the cases above. For larger couplings the potentials need not converge.
 
 **Parameters in the precisions** (2026-12-25, not reviewed). Now the precision $W$ of the residuals depends on the parameters too, and $A$ stays fixed. A parameter $a$ moves $W$ by the symmetric matrix $W_a$ and the offsets $f$ by $f_a$. Let $H$ pick the
 observed components, $\Lambda=A^\top WA$, and $\mu$ the mean of the variables without the data. The *visible covariance* of the residuals is
@@ -186,7 +187,8 @@ $$g_{ab}=\tfrac12\operatorname{tr}(M_a\,D\,M_b\,D)+b_a^\top D\,b_b ,$$
   - There is no bound from below. A rotation of the residuals does not change the model, so the exact metric is zero in this direction, and the Gauss–Newton metric is not (`gauge`).
 
 In Lean (`lean/Lenticulum/FisherMaps.lean`). On random graphs with up to five variables the formula agreed with finite differences to $4\cdot10^{-8}$ (relative), and the largest ratio of the two metrics with zero mean residuals was 1.998 (the script is not in
-the repository). The model is the normalized one: its partition function depends on $A$ and $W$, and the factor two comes from it. Open for Gaussian graphs is the convergence of the potentials without small couplings.
+the repository). The model is the normalized one: its partition function depends on $A$ and $W$, and the factor two comes from it. The potentials need not converge without small couplings:
+[[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], "When the means converge", has the condition and two examples.
 
 ## What would count as an answer
 
