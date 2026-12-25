@@ -1095,7 +1095,7 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
     # Undamped, one tree sweep is exact when no message reads the target's cavity. Damping keeps
     # part of each stored message, so from a warm start one sweep is not the fixed point: iterate
     # and check like any schedule.
-    if sched isa TreeSchedule && iszero(damping) && _tree_exact(g)
+    if sched isa Union{TreeSchedule,ChainSchedule} && iszero(damping) && _tree_exact(g)
         _, st = sweep!(s, g, sched, ps, st; damping)
         why = _inexact_reasons(s, g)
         isempty(why) && return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true), st
