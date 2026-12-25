@@ -16,6 +16,9 @@ Start with a fixed orthogonal action on latent coordinates and a compact query f
 
 Polynomial averaging gives existence under the stated extension hypothesis. A uniform gradient error controls displacement on a transverse slice if the approximate energy stays invariant and its slice Hessian stays positive. A small tilt can remove the entire circle of minima except one point.
 
+In Lean (`lean/Lenticulum/OrbitCollapse.lean`): for the sphere of minima above and a linear tilt $\epsilon\langle u,h\rangle$ with *any* $\epsilon>0$ there is at most one global minimiser (`tilted_unique`). For every invariant
+energy a minimiser of the tilted one points exactly against the tilt (`tilted_direction`), so the error of the approximation bounds how deep the wrong minima are, not how many points are lost.
+
 ## What would count as an answer
 
 Bound width or degree and derivative errors in terms of target regularity, the action and the gap. If invariance is approximate, state which guarantee survives for approximate stationary sets and which fails for exact minima.

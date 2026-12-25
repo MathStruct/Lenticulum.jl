@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V79** (2026-12-25, branch `claude/lean-v79`, on top of `claude/lean-v78`, not reviewed): the examples of RQ-012, RQ-022, RQ-023 and RQ-024 on edits and symmetry, in Lean
+  (`lean/Lenticulum/OrbitCollapse.lean`). For a reviewer, definitions and statements only: `energy`, `IsMin`, `isMin_iff`, `readout_not_differentiable`, `tilted_direction`, `tilted_unique`, `sum_kernel`,
+  `tangent_sensor`, `dist_fixed_le`, `stale_kernel`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V78** (2026-12-25, branch `claude/lean-v78`, on top of `claude/lean-v77`, not reviewed): local bounds for the entropic risk and the CVaR of a sum of dependent energies
   ([[RQ-007 Risk Scalarisations and Local Decomposition]]), in Lean (`lean/Lenticulum/RiskBounds.lean`). For a reviewer, definitions and statements only: `risk`, `cvar`, `risk_sum_le`, `cvar_sum_le`, `cvar_le_risk`. Checks: `lake build`, the axiom
   check, `check_notes.py`, the vault build, and the bounds on 300 random four-cycles by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
