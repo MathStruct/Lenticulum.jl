@@ -155,6 +155,8 @@
 | 134 | (V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives | right by the review | said |
 | 135 | (V70) The collapse at $A=0$ needs $c=0$ too | right | said |
 | 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
+| 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | open, with Lenticulum Lean |
+| 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | open, with Lenticulum Lean |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
