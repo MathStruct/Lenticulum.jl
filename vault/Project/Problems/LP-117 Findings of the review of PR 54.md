@@ -151,6 +151,10 @@
 | 130 | (V69) §2: the potential for fixed nodes leaves out the linear term of the control variate | right; Lean and `energy_network.jl` have it | corrected |
 | 131 | (V69) §3: a trained denoiser need not be the score of a density | right | said |
 | 132 | (V69) The test cited for $10^{-9}$ has the tolerance $10^{-8}$ | right by the review | corrected |
+| 133 | (V70) [[RQ-008 Overlays, Mixtures and Tropical Limits]] item 1: convex overlays cannot represent a mixture. A log-concave mixture they can | right, by hand; older than V70 | corrected, with an example |
+| 134 | (V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives | right by the review | said |
+| 135 | (V70) The collapse at $A=0$ needs $c=0$ too | right | said |
+| 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
