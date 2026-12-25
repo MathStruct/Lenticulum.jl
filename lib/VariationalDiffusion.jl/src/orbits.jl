@@ -106,21 +106,32 @@ function _stable_across(ls::KrylovSolve, m, z, ρ, ps, st, U)
 end
 _probe_size(S, n, T) = (v = randn(Random.Xoshiro(1), T, n); n == 0 ? one(T) : T(_lift_size(norm(S(v)) / norm(v))))
 
-# Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |r|/|z| and rounding,
-# with either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57).
+# Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |Br|/|Bz| and rounding, with
+# either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57). B is unknown and |Bz| can be much smaller than |z|, for
+# a small circle beside a large fixed part. So the residual is first brought down to rounding, and the bound leaves room for a small |Bz|.
 function _check_flat(ls, m, sol, z₀, ρ, ps, st, generators, loose)
     free = .!isinf.(ρ)
     T = float(eltype(sol.z))
-    x = T.(sol.z[free])
-    isempty(x) && return nothing
-    U = _with_directions(orbit_tangents(m, sol.z, z₀, ρ, ps, st, generators), [T.(A[free, free] * x) for A in loose])
+    any(free) || return nothing
+    ϵ = _arith_eps(m, sol.z, ps)
+    z, r = _to_rounding(ls, m, sol, z₀, ρ, ps, st, ϵ)
+    x = T.(z[free])
+    U = _with_directions(orbit_tangents(m, z, z₀, ρ, ps, st, generators), [T.(A[free, free] * x) for A in loose])
     size(U, 2) == length(x) && return nothing
-    λ, σ = _lowest_curvature(ls, m, sol.z, ρ, ps, st, U)
-    turning = norm(x) > T(1e-3) * (1 + norm(sol.z)) ? 2 * norm(first(implicit_residual(m, sol.z, z₀, ρ, ps, st))[free]) / norm(x) : zero(T)
-    abs(λ) > turning + 20 * _arith_eps(m, sol.z, ps) * σ || throw(ArgumentError(
+    λ, σ = _lowest_curvature(ls, m, z, ρ, ps, st, U)
+    turning = norm(x) > T(1e-3) * (1 + norm(z)) ? 2 * r / norm(x) : zero(T)
+    abs(λ) > turning + max(50 * ϵ, 1e-12) * σ || throw(ArgumentError(
         "an answer can move in a direction that no generator gives, so its weight is unknown: a symmetry is missing from `generators`, " *
         "or a coordinate is not determined by the query"))
     return nothing
+end
+# the answer solved on until its residual is rounding, and the residual there; the answer itself if that does not improve it
+function _to_rounding(ls, m, sol, z₀, ρ, ps, st, ϵ)
+    free = .!isinf.(ρ)
+    residual(z) = norm(first(implicit_residual(m, z, z₀, ρ, ps, st))[free])
+    better, = _implicit_solve(m, z₀, ρ, ps, st, sol.z, 4 * ϵ, 5, 0.05, ls, :trust_region, nothing)
+    r₀, r = residual(sol.z), residual(better.z)
+    return r < r₀ ? (better.z, r) : (sol.z, r₀)
 end
 function _with_directions(U::Matrix{T}, vs) where {T}
     isempty(vs) && return U

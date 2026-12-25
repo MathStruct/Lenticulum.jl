@@ -39,10 +39,12 @@ All with an `ArgumentError`.
 | soft evidence breaks the symmetry | $DA=AD$ and $ADz_0=0$ with $D=\operatorname{diag}\rho^2$ |
 | the relation does not have the symmetry | $J_{FF}Az=Ar(z)$ at the answer, which holds at every $z$ for a symmetry |
 | the readout changes along the orbit | $U^\top\bar z_F\ne0$ |
-| an answer can move in a direction that no generator gives (F57) | a curvature $\lvert\lambda\rvert\le 2\lVert r\rVert/\lVert z_F\rVert+20\,\epsilon\,\lVert J\rVert$ across $U$; in `implicit_roots`, and so in `implicit_mixture` and a factor |
+| an answer can move in a direction that no generator gives (F57) | a curvature $\lvert\lambda\rvert\le 2\lVert r\rVert/\lVert z_F\rVert+\max(50\,\epsilon,10^{-12})\,\lVert J\rVert$ across $U$, after the answer is solved on until $r$ is rounding; in `implicit_roots`, and so in `implicit_mixture` and a factor |
 
-The bound in the last row is that of a rotation $B$ that was forgotten: $J_{FF}Bz=Br$, so its direction has a curvature of at most $\lVert r\rVert/\lVert z_F\rVert$, and rounding. Without this test the sign of the rounding decided: either the answer had a wrong
-weight, or it was dropped while the other answers stayed. A coordinate that the query does not determine is refused in the same way. A real curvature below the bound is refused too, in Float32 one of about $2\cdot10^{-6}$ of the largest. A factor
+For a rotation $B$ that was forgotten, $J_{FF}Bz=Br$, so its direction has a curvature of at most $\lVert Br\rVert/\lVert Bz\rVert$, and rounding. $B$ is not known, and $\lVert Bz\rVert$ is only the part of $z$ that $B$ moves, which can be much smaller than $\lVert z\rVert$: a small circle beside a large
+fixed part. So the answer is first solved on until its residual is rounding, at most five steps. Measured on 20 pairs of circles each, the curvature is then at most $4\epsilon\lVert J\rVert$ for a radius of a tenth of the other, $25\epsilon$ for a hundredth and $330\epsilon$ for a thousandth. So in Float32 a forgotten circle much smaller than a hundredth can still pass. And in Float32 a circle of about a hundredth can be refused although its generator is given, because a movement that small counts as none.
+Without this test the sign of the rounding decided: either the answer had a wrong
+weight, or it was dropped while the other answers stayed. A coordinate that the query does not determine is refused in the same way. A real curvature below the bound is refused too, in Float32 one of about $6\cdot10^{-6}$ of the largest. A factor
 leaves out the directions of the rotations that its evidence breaks, since weak evidence is handled by §5. Without `generators` nothing is tested, and `implicit_infer` alone does not test it either.
 
 The evidence is tested on its own because one point is not enough: a sensor tangent to a circle agrees with the
@@ -98,7 +100,7 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
   The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
 
-Tests: `test/f57_flat_directions.jl`: spheres with too few generators, from many starts, in both types. `test/f52_torus.jl`. Random energies with two tori and a single point: masses and covariance agree with quadrature to 1 %, the density to 20 %. Area, moments and distance for five tori, among them a skew lattice and one of three directions. A factor on a torus with
+Tests: `test/f57_flat_directions.jl`: spheres with too few generators, from many starts, and a small circle beside a larger one or a large fixed part, in both types. `test/f52_torus.jl`. Random energies with two tori and a single point: masses and covariance agree with quadrature to 1 %, the density to 20 %. Area, moments and distance for five tori, among them a skew lattice and one of three directions. A factor on a torus with
 evidence of precision 0 to 10, in Float32 too. `test/f49_orbit_spheres.jl`. Random energies with two spheres and a single point: the masses agree with quadrature to 1 %, the covariance to 1 %, the density to 25 % in random directions.
 Area, moments and distance for a vector, two parallel vectors, a rod without a direction and one with it. A factor on a sphere with evidence of precision 0 to 100: variances within 10 % of quadrature, in Float32 too. `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
 posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
