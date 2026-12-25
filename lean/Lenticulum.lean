@@ -48,6 +48,7 @@ import Lenticulum.GaussianInversion
 import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
+import Lenticulum.GraphWords
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
 import Lenticulum.HybridFreeEnergy
