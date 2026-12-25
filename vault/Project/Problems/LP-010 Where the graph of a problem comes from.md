@@ -20,7 +20,7 @@ The 2026-10-26 decision is carried out in [[Finding a Factor Graph]] and
 Gaussian factors and Mycelium's graph machinery). It samples a known sparse Gaussian
 chain, refits single-edge proposals and scores normalised data likelihoods using BP/Bethe;
 the comparator is a small ADMM graphical lasso with exact refitted BIC selection.
-`lib/Lenticulum.jl/test/structure_search.jl` checks true-chain recovery on a separate six-variable sample,
+`lib/Lenticulum.jl/test/gaussian_structure_search.jl` checks true-chain recovery on a separate six-variable sample,
 forest scores against dense integration, a nonzero loop error and glasso KKT conditions.
 
 The note records the complete penalised trajectory and precision/recall. Its eight-variable

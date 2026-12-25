@@ -425,7 +425,7 @@ function _defer!(d::_DeviceResiduals, x, y = nothing)
     end
     d.used += 1
     slot = reshape(view(d.buffer, d.used:d.used), ntuple(_ -> 1, ndims(x)))
-    y === nothing ? Base.mapreducedim!(identity, max, slot, x) : Base.mapreducedim!(abs, max, slot, x .- y)
+    y === nothing ? maximum!(slot, x; init = false) : maximum!(abs, slot, x .- y; init = false)
     return 0.0
 end
 _deferred_distance!(d, a, b) = _block_residual(a, b)

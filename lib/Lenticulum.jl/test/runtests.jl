@@ -1283,7 +1283,7 @@ slow_include("learnable_noise.jl")
 
 fast_include("game_composition.jl")
 
-fast_include("structure_search.jl")
+fast_include("gaussian_structure_search.jl")
 
 fast_include("hierarchical_models.jl")
 
@@ -1326,6 +1326,7 @@ fast_include("evidence.jl")
 fast_include("schedule_other_graph.jl")   # Q55
 fast_include("shared_relations.jl")       # Q56
 fast_include("map_noise.jl")              # L2
+fast_include("glue.jl")                   # U5
 fast_include("collapsed_em.jl")           # S3
 fast_include("edge_diagnostics.jl")       # S5
 fast_include("edge_gates.jl")             # S4

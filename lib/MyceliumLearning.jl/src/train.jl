@@ -86,6 +86,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
     tol >= 0 || throw(ArgumentError("train!: tol must not be negative"))
     tol > 0 && data !== nothing && length(data) > 1 && throw(ArgumentError(
         "train!: with several batches a small step is no sign of convergence; use a callback instead of tol"))
+    _check_parameter_keys(g, ps)
     keys_ = Tuple(k for k in parameter_keys(g) if !isempty(_active_indices(_key_node(g, k), _subtree(ps, k))))
     isempty(keys_) && throw(ArgumentError("train!: the graph has no free parameters"))
     trained(p) = map(k -> _gather_active(LenticulumCore._flatten(_subtree(p, k)), _active_indices(_key_node(g, k), _subtree(p, k))), keys_)
@@ -108,7 +109,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
             points = batch[1]
             if remember !== nothing
                 haskey(points, remember) || throw(ArgumentError("train!: the batches have no entry :$remember"))
-                ids, points = points[remember], Base.structdiff(points, NamedTuple{(remember,)})
+                ids, points = points[remember], points[filter(!=(remember), keys(points))]
             end
             now = _for_batch!(smaller, whole, points)
             _clear_batch!(now, last, points, keep_outside)

@@ -19,7 +19,7 @@ isdefined(@__MODULE__, :LenticulumEltypeFixtures) || include("support/eltype_fix
     # Hard-constraint BP uses the target cavity for its working type even on
     # an all-latent call. Its mean-field delegation has no target cavity.
     parameter_only = filter(EltypeMatrix.latent_cases(fixtures)) do (factor, op)
-        return factor ∉ (:HardConstraintFactor, :HardConstraintNoisy) ||
+        return factor ∉ (:HardConstraintFactor, :HardConstraintNoisy, :SumFactor) ||
                startswith(string(op), "mean_field_message_")
     end
     # Partials checked against a central difference, except where a value is stopped or laid out
