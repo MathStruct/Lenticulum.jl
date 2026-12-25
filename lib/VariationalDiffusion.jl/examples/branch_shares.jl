@@ -184,4 +184,4 @@ function main()
     # the quadrature against the small-noise formula, and the points of the closed form against the curves
     @assert SMOKE || (maximum(r -> r.formula, rows) < 0.002 && maximum(r -> r.discrete, rows) < 0.005)
 end
-main()
+@isdefined(SHARES_SETUP_ONLY) || main()                       # `energy_shares.jl` includes the laws and the metric
