@@ -60,6 +60,7 @@ import Lenticulum.LatentAnswers
 import Lenticulum.LearnedLoss
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
+import Lenticulum.LocalClocks
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.LoopVariance

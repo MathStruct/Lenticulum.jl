@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V89** (2026-12-25, branch `claude/lean-v89`, on top of `claude/lean-v88`, not reviewed): scalar Gaussian messages from factors with their own noise times
+  ([[RQ-019 Calibrating Local Diffusion Clocks]]), in Lean (`lean/Lenticulum/LocalClocks.lean`). For a reviewer, definitions and statements only: `smooth`, `clean`, `clean_sum`, `smooth_add_lt`,
+  `smoothed_mean_iff`, `clean_error_le`, `posterior_count`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V88** (2026-12-25, branch `claude/lean-v88`, on top of `claude/lean-v87`, not reviewed): what a small projected residual says about the possible gain of a player
   ([[RQ-016 Choosing Solvers for Owned Objectives]]), in Lean (`lean/Lenticulum/ResidualCertificate.lean`). For a reviewer, definitions and statements only: `residual`, `improvement_le`, `improvement_ge`,
   `nash_of_residuals`, `nonconvex_example`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
