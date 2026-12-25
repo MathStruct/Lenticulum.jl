@@ -127,13 +127,28 @@ components, and the factors join at most two variables, so that the graph of the
   any graph (`separator`), if the covariances inside the separator are known.
 - **The metric times a vector needs no path and no tree.** $g\,c=B^\top(\mu-\nu)$, where $\mu$ is the mean for the potential $Bc$ without data and $\nu$ the mean for the same potential with the observed components clamped to zero (`metric_mulVec`). These are
   two runs of propagation. On a graph with loops the means of Gaussian propagation are exact at every fixed point with positive beliefs (`exact_means` in `lean/Lenticulum/GraphMeans.lean`), although the variances are not. So wherever both runs converge
-  to such points, the exact metric times a vector follows from messages, with loops too. A natural-gradient step then needs no stored metric: conjugate gradients solve $g\,d=-\nabla$ from such products. The combination with `exact_means` is not a
-  theorem in Lean; that file works over the complex numbers.
+  to such points, the exact metric times a vector follows from messages, with loops too. A natural-gradient step then needs no stored metric: conjugate gradients solve $g\,d=-\nabla$ from such products. The next paragraph states this as one theorem.
 
 In Lean (`lean/Lenticulum/FisherTree.lean`). In 500 random trees with up to seven variables of one to three components the products and the metric agree with the inverse matrices. On 60 random graphs with six variables and eight edges, two of the variables
 observed, the metric times a vector from loopy propagation agrees with the exact one to $4\cdot10^{-13}$ (relative), while its variances are wrong by up to 18 percent (scripts not in the repository).
 
 Not covered: such a chain rule for discrete hidden variables. For one observation the score and the conditional covariance come from messages on a tree. The metric also needs the mean over all observations, and for this no message formula is known here.
+
+**The exact metric from loopy propagation** (2026-12-25, not reviewed). The setting is again that of "Linear Gaussian graphs", with some components observed exactly and the others hidden. The precision $\Lambda=A^\top WA$ is that of a graph whose edges
+join two variables each, with any number of loops. For a vector $c$, propagation runs twice with the potential $Bc$, $B=A^\top WJ$, which each factor computes from its own parameters: once on the whole graph, and once with the observed components
+clamped to zero. The estimate for $g\,c$ is $B^\top(\mu-\nu)$, with the means $\mu$ and $\nu$ of the two runs.
+
+- **At fixed points the estimate is exact**, with any number of loops, although the variances of propagation are wrong there. Both fixed points need nonnegative messages and positive beliefs (`loopy_metric`).
+- **One fixed point is enough.** If propagation without the data has a fixed point with positive precisions, the precision messages converge from zero in both runs, and the potentials then have exactly one fixed point in each run (`loopy_exists`). Clamping
+  keeps the certificate for this (`upper_clamp`). [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] says when there is such a fixed point. One case is a joint precision that is a sum of positive semidefinite terms of the edges and positive
+  definite terms of the variables, under the conditions of `upper_of_pairs`.
+- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the convergence of the potentials is not proved, only that their fixed point exists and is unique.
+
+In Lean (`lean/Lenticulum/FisherLoopy.lean`). On 60 random graphs with four variables of one or two components and two independent loops, with random components observed, both runs converged, and the estimate was exact to $4\cdot10^{-12}$ (relative; the
+script is not in the repository).
+
+**What this answers.** For linear Gaussian graphs with parameters in the offsets of the residuals, the exact metric can be computed from messages, with loops and hidden variables, as a map on vectors and not as a sum of blocks of the factors. A natural-gradient
+step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Open are parameters in $A$ and $W$, discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
 
 ## What would count as an answer
 

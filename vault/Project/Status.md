@@ -66,6 +66,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V104, `FisherHidden.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `29680a813` | the orchestrator read the definitions and statements, and compared the formulas and bounds with enumeration for 300 random models each |
 | V105, `FisherGaussian.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `e1095a01e` | the orchestrator read the definitions and statements, and tested them on 500 random models; the experiment of the note was not repeated |
 | V106, `FisherTree.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `d799f7d18` | the orchestrator read the definitions and statements, and tested them on up to 400 random trees; the runs of loopy propagation in the note were not repeated |
+| V107, `FisherLoopy.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `c45e7f693` | the orchestrator read the definitions and statements, and ran loopy propagation of its own on 300 random graphs |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
