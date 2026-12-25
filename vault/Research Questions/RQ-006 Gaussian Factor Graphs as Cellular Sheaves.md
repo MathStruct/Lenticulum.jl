@@ -115,7 +115,7 @@ converged to positive definite beliefs in exactly the 582 loops where all sample
 
 In Lean: `lean/Lenticulum/SeveralLoops.lean`, with the names above. Not in Lean: the first item for general graphs, the remarks on walks, the vectors with both signs and the unitary matrices. The table is from a script that is not in the
 repository. A second one found the phases above propagation on the complete graph with four vertices and on two triangles with a common edge, for one random choice of scalar couplings each. Open: a condition for the
-existence of a fixed point on a general graph.
+existence of a fixed point on a general graph (see the end of this section).
 
 **Several loops with small couplings: a sum over words** (2026-12-25, not reviewed). Take loops through one variable. A *word* is a list of loops with directions. It is *reduced* if a loop is never followed at once by the same loop
 in the other direction. Let $B$ be the precision of the belief at a fixed point, $V_l$ the cavity precision and $R_l$ the coupling in the direction $l$, with the transport $T_l=-V_l^{-1}R_l$. Put a unitary matrix $U_l$ of size $N$ on each loop.
@@ -130,15 +130,63 @@ $$\sum_{w\ \text{reduced}} T_w\,B^{-1}\cdot\tfrac1N\operatorname{tr}U_w ,$$
   words have trace zero. A model with permutations on its loops is a finite cover of the graph. So the covariance of propagation is the limit of exact covariances on finite covers, averaged over the copies of the variable. The covers do not depend on
   the model.
 
-*Small* means here: with $b$ loops, the absolute values in each row of each $T_l$ sum to at most $q$, and $2bq<1$. This makes the sum over words converge absolutely. It is a condition on the fixed point and not sharp. An example is $S=1$ with
-two loops of coupling $2/13$, where the variance of propagation is $39/35$ (`small_example`). The three rows of the table above do not satisfy it, but the covers came close to propagation there too. For the example, with the groups
+*Small* means here: with $b$ loops, the absolute values in each row of each $T_l$ sum to at most $q$, and $2bq<1$. This makes the sum over words converge absolutely, which is all that the theorems use (`Summing`). It is a condition on the fixed point and not sharp. An example is $S=1$ with
+two loops of coupling $2/13$, where the variance of propagation is $39/35$ (`small_example`). The three rows of the table above do not satisfy it, but they satisfy the better condition of the next paragraph. For the example, with the groups
 $\mathrm{SL}_2(\mathbb Z/p)$ and the matrices $\begin{pmatrix}1&2\\0&1\end{pmatrix}$, $\begin{pmatrix}1&0\\2&1\end{pmatrix}$:
 
 | copies | $1$ | $24$ | $120$ | $336$ | $1320$ | propagation | average over phases |
 |---|---|---|---|---|---|---|---|
 | variance | $0.619048$ | $1.093213$ | $1.113984$ | $1.114368$ | $1.114285$ | $1.114286$ | $1.122379$ |
 
-In Lean: `lean/Lenticulum/LoopWords.lean`, with the names above. Not in Lean: graphs that are not loops through one variable, Haar unitary matrices, couplings beyond the bound, and the table, which is from a script that is not in the repository.
+In Lean: `lean/Lenticulum/LoopWords.lean`, with the names above. Not in Lean: Haar unitary matrices, and the table, which is from a script that is not in the repository.
+
+**Graphs** (2026-12-25, not reviewed). *All of the last paragraph holds on every graph*, with variables of any sizes, several edges between two variables, and edges from a variable to itself.
+
+- **A graph is a set of loops through one variable** (`GraphFixed.bouquet`). Take the list of all variables as one variable. An edge from $s$ to $t$ becomes a loop, whose coupling has the single nonzero block $(s,t)$. A fixed point on the graph
+  gives a fixed point for these loops.
+- **Words become walks** (`walk_of_ne_zero`). The product along a word is zero unless each step starts where the last one ended.
+- **The error of propagation** (`graph_error`). Let $J$ be the joint precision and $B_v$ the precision of the belief at $v$. Then
+$$(J^{-1})_{vv}-B_v^{-1}=\sum_{w} T_w\,B_v^{-1},$$
+  where $w$ runs over the nonempty walks from $v$ to $v$ that never go back at once along the edge they came from. If there is no such walk, as on a tree, propagation is exact at $v$ (`exact_of_no_walk`).
+- **The limit** (`graph_tendsto`, `graph_covers`). The covariance of propagation at each variable is the limit of the exact covariances on finite covers of the graph, averaged over the copies. The permutations depend only on the set of edges.
+
+**When the sum converges** (`Contracting`, `Contracting.summing`). It is enough that there are positive weights, one for each step and index, that shrink by a factor below $1$ with each step that does not go back. This is a condition on the matrix
+with the absolute values of the entries of the $T_l$, from each step to the steps that can follow it. By hand, it says that this matrix has a spectral radius below $1$. For the three rows of the table the radius is $0.926$, $0.821$ and $0.901$. An
+example in Lean is the complete graph with four scalar variables, $1$ on the diagonal and all couplings $2/9$. There the beliefs have the precision $5/6$ (`complete_example`), so the variance of propagation is $1.2$. The exact one is
+$1.11429$, and random covers with $1000$ copies gave $1.19991$, the mean of five.
+
+*Known before.* Covariances as sums over walks, and belief propagation in these terms: Malioutov, Johnson and Willsky, [Walk-Sums and Belief Propagation in Gaussian Graphical Models](https://jmlr.org/papers/v7/malioutov06a.html), 2006. Walks that do
+not go back, for the determinant: Johnson, Chernyak and Chertkov, [Orbit-Product Representation and Correction of Gaussian Belief Propagation](https://arxiv.org/abs/0904.3769), 2009. Graph covers for quadratic functions: Ruozzi and Tatikonda,
+[Message-Passing Algorithms for Quadratic Minimization](https://arxiv.org/abs/1212.0171), 2012. A short search did not find the error of the covariance or the limit of covers in this form. The papers were not read in full, so whether they are new is open.
+
+In Lean: `lean/Lenticulum/GraphWords.lean`, with the names above. Not in Lean: the spectral radius, the numbers for the table and the random covers, which are from scripts that are not in the repository. When a fixed point exists is the next paragraph. Open: what
+happens if the sum does not converge absolutely.
+
+**When a graph has a fixed point** (2026-12-25, not reviewed). Matrices are compared in the Loewner order: $X\preceq Y$ if $Y-X$ is positive semidefinite. A *message* is here what an edge takes from the precision of a variable, so
+$B_v=S_v-\sum(\text{messages into }v)$.
+
+- **Larger messages give larger messages** (`next_mono`), as long as the beliefs stay positive definite.
+- **A certificate** (`Upper`) is a choice of positive semidefinite messages that leaves positive definite beliefs and that one step of propagation does not make larger.
+- **Convergence** (`messages_converge`). With a certificate, the messages that start at zero increase to a fixed point. It is the least one, so its beliefs have the largest precisions.
+- **Existence** (`exists_fixed_iff`). There is a fixed point with positive definite precisions *if and only if* there is a certificate.
+- **A certificate from the edges** (`upper_of_pairs`). It is enough that the joint precision is a sum of one positive semidefinite term for each edge, with positive definite diagonal blocks, and a positive definite term for each variable.
+
+A fixed point still needs no model: for the four variables with $17$ and $-6$ from above the certificate is the fixed point itself, and the messages from zero go to $4$ (by a script).
+
+**Small couplings suffice for everything** (`small_couplings`, `small_covers`). Take numbers $\sigma_v$ with $S_v\succeq\sigma_v$ and $r_e\ge\lVert R_e\rVert$ (operator norm), and positive weights $x_v$ with
+$$\sum_{e\text{ from }v\text{ to }u} r_e\,x_u<\sigma_v\,x_v\qquad\text{for every }v,$$
+  where $e$ runs over the edges at $v$ in both directions, and an edge from $v$ to itself counts twice. Then propagation from zero messages converges, the sum over words converges absolutely, and the covariances of propagation are the limit of
+the exact ones on finite covers. *Nothing else is assumed.* The proof compares with the scalar model with the numbers $\sigma_v$ and $r_e$. On the complete graph with four variables and $\sigma=1$ the condition holds for all couplings of norm
+below $1/3$ (`complete_dominant`). It is sufficient, not necessary.
+
+**Uniqueness** (`beliefs_unique`). Two fixed points of the same model whose sums over words converge absolutely have the same beliefs, since both are the limit on the same covers.
+
+*Known before.* For scalar variables: walk-summable models, which include the diagonally dominant ones (Malioutov, Johnson and Willsky, as above). For vector variables: Du, Ma, Wu, Kar and Moura,
+[Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation](https://jmlr.org/papers/v18/16-556.html), 2018, show that the precisions of the messages converge to a unique limit for linear measurements with Gaussian noise. Only the abstracts
+were read. So the convergence is not claimed as new.
+
+In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$, the means, and the speed of convergence. A script that is not in the repository found no
+violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. Open: a condition on $J$ alone that is necessary and sufficient.
 
 ## What would count as an answer
 

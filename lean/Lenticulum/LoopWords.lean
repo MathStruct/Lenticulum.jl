@@ -9,7 +9,8 @@ import Mathlib.LinearAlgebra.Matrix.Permutation
 /-!
 # The words behind Gaussian belief propagation with several loops
 
-`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `SeveralLoops.lean`. The setting is several loops through one variable, with small transports. A word is
+`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `SeveralLoops.lean`. The setting is several loops through one variable, whose sum over words converges absolutely (`Summing`; `Small.summing` for small
+transports). A word is
 a list of loops with directions, and it is reduced if it never goes back at once along the loop it came from.
 
 * `mul_words`: a sum over the reduced words inverts `S + ∑ a l`, in any complete topological ring.
@@ -211,20 +212,25 @@ theorem along_kronecker (T : ι × Bool → Matrix n n ℂ) (U : ι × Bool → 
     | cons l w ih => rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, mul_kronecker_mul]
   · rw [along, along, ite_eq_right hw, ite_eq_right hw, zero_kronecker]
 
-variable {S B : Matrix n n ℂ} {R V V' : ι → Matrix n n ℂ} {U : ι → Matrix p p ℂ} {q : ℝ}
+/-- The sum over the reduced words converges absolutely. -/
+def Summing (T : ι × Bool → Matrix n n ℂ) : Prop := ∀ i j, Summable fun w => ‖along T w i j‖
 
 omit [DecidableEq ι] in
-theorem summable_along (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Small R V V' q) : Summable (along fun l => turn R V V' l ⊗ₖ unit U l) := by
+theorem Small.summing {R V V' : ι → Matrix n n ℂ} {q : ℝ} (hq : Small R V V' q) : Summing (turn R V V') := fun i j =>
+  Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun w => (Finset.single_le_sum (f := fun j => ‖along (turn R V V') w i j‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ j)).trans
+    (along_row_le hq.1 hq.2.2 w i)) (summable_pow_length hq.1 hq.2.1)
+
+variable {S B : Matrix n n ℂ} {R V V' : ι → Matrix n n ℂ} {U : ι → Matrix p p ℂ}
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem summable_along {T : ι × Bool → Matrix n n ℂ} (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing T) : Summable (along fun l => T l ⊗ₖ unit U l) := by
   refine Pi.summable.2 fun x => Pi.summable.2 fun y => ?_
-  refine Summable.of_norm_bounded (summable_pow_length hq.1 hq.2.1) fun w => ?_
+  refine Summable.of_norm_bounded (hq x.1 y.1) fun w => ?_
   rw [along_kronecker, kroneckerMap_apply, norm_mul]
-  have h1 := (Finset.single_le_sum (f := fun j => ‖along (turn R V V') w x.1 j‖) (fun j _ => norm_nonneg _) (Finset.mem_univ y.1)).trans (along_row_le hq.1 hq.2.2 w x.1)
-  have h2 := entry_norm_bound_of_unitary (prod_mem hU w) x.2 y.2
-  calc _ ≤ q ^ w.length * 1 := mul_le_mul h1 h2 (norm_nonneg _) (pow_nonneg hq.1 _)
-    _ = _ := mul_one _
+  exact mul_le_of_le_one_right (norm_nonneg _) (entry_norm_bound_of_unitary (prod_mem hU w) x.2 y.2)
 
 /-- **The exact covariance is a sum over reduced words**, for all unitary matrices on the loops. -/
-theorem twisted_inverse (h : Bouquet S R V V' B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Small R V V' q) :
+theorem twisted_inverse (h : Bouquet S R V V' B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing (turn R V V')) :
     (twisted S R U)⁻¹ = (∑' w, along (fun l => turn R V V' l ⊗ₖ unit U l) w) * (B⁻¹ ⊗ₖ 1) := by
   refine inv_eq_right_inv ?_
   set C : ι × Bool → Matrix n n ℂ := fun l => bif l.2 then V' l.1 else V l.1 with hC
@@ -269,7 +275,7 @@ theorem average_kronecker (T : Matrix n n ℂ) (W : Matrix p p ℂ) (i j : n) : 
   simp only [average, kroneckerMap_apply, ← Finset.mul_sum, trace, diag_apply]; ring
 
 /-- **The trace formula.** The empty word contributes the covariance of belief propagation, and every other word its normalised trace. -/
-theorem trace_formula (h : Bouquet S R V V' B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Small R V V' q) (i j : n) :
+theorem trace_formula (h : Bouquet S R V V' B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing (turn R V V')) (i j : n) :
     average (twisted S R U)⁻¹ i j = ∑' w, (along (turn R V V') w * B⁻¹) i j * ((Fintype.card p : ℂ)⁻¹ * (w.map (unit U)).prod.trace) := by
   have hs := (summable_along hU hq).hasSum.mul_right (B⁻¹ ⊗ₖ (1 : Matrix p p ℂ))
   rw [← twisted_inverse h hU hq] at hs
@@ -296,7 +302,7 @@ theorem norm_trace_le (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (w : List (ι × 
 end Matrices
 
 /-- **The limit is belief propagation**, if the normalised traces of all nonempty reduced words vanish. -/
-theorem tendsto_belief {n : Type*} [Fintype n] [DecidableEq n] {S B : Matrix n n ℂ} {R V V' : ι → Matrix n n ℂ} {q : ℝ} (h : Bouquet S R V V' B) (hq : Small R V V' q)
+theorem tendsto_belief {n : Type*} [Fintype n] [DecidableEq n] {S B : Matrix n n ℂ} {R V V' : ι → Matrix n n ℂ} (h : Bouquet S R V V' B) (hq : Summing (turn R V V'))
     {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ} (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ)
     (ht : ∀ w : List (ι × Bool), FreeGroup.IsReduced w → w ≠ [] → Tendsto (fun N => (Fintype.card (p N) : ℂ)⁻¹ * (w.map (unit (U N))).prod.trace) atTop (𝓝 0)) (i j : n) :
     Tendsto (fun N => average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := by
@@ -304,8 +310,7 @@ theorem tendsto_belief {n : Type*} [Fintype n] [DecidableEq n] {S B : Matrix n n
   simp only [trace_formula h (hU _) hq]
   have e : B⁻¹ i j = ∑' w : List (ι × Bool), if w = [] then B⁻¹ i j else 0 := (tsum_ite_eq [] fun _ => B⁻¹ i j).symm
   rw [e]
-  set c := ∑ k, ‖B⁻¹ k j‖ with hc
-  refine tendsto_tsum_of_dominated_convergence ((summable_pow_length (L := ι × Bool) hq.1 hq.2.1).mul_right c) (fun w => ?_) (Eventually.of_forall fun N w => ?_)
+  refine tendsto_tsum_of_dominated_convergence (summable_sum fun k (_ : k ∈ Finset.univ) => (hq i k).mul_right ‖B⁻¹ k j‖) (fun w => ?_) (Eventually.of_forall fun N w => ?_)
   · by_cases hw : w = []
     · subst hw
       rw [ite_eq_left rfl]
@@ -319,10 +324,7 @@ theorem tendsto_belief {n : Type*} [Fintype n] [DecidableEq n] {S B : Matrix n n
   · rw [norm_mul]
     refine (mul_le_of_le_one_right (norm_nonneg _) (norm_trace_le (hU N) w)).trans ?_
     rw [Matrix.mul_apply]
-    calc _ ≤ ∑ k, ‖along (turn R V V') w i k‖ * ‖B⁻¹ k j‖ := (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => norm_mul_le _ _)
-      _ ≤ ∑ k, ‖along (turn R V V') w i k‖ * c := Finset.sum_le_sum fun k _ =>
-          mul_le_mul_of_nonneg_left (Finset.single_le_sum (f := fun k => ‖B⁻¹ k j‖) (fun k _ => norm_nonneg _) (Finset.mem_univ k)) (norm_nonneg _)
-      _ ≤ _ := by rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right (along_row_le hq.1 hq.2.2 w i) (Finset.sum_nonneg fun k _ => norm_nonneg _)
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => norm_mul_le _ _)
 
 /-! ### Finite covers -/
 
@@ -416,12 +418,12 @@ end Regular
 /-- **Belief propagation is the limit of finite covers.** There are permutations of finite sets, the same for all models with loops in `ι`, such that the exact covariances of the covers, averaged over
 the copies of the variable, converge to the covariance of belief propagation. -/
 theorem exists_covers (ι : Type u) [Fintype ι] [DecidableEq ι] : ∃ (p : ℕ → Type u) (_ : ∀ N, Fintype (p N)) (_ : ∀ N, DecidableEq (p N)) (σ : ∀ N, ι → Equiv.Perm (p N)),
-    ∀ (n : Type) [Fintype n] [DecidableEq n] (S B : Matrix n n ℂ) (R V V' : ι → Matrix n n ℂ) (q : ℝ), Bouquet S R V V' B → Small R V V' q → ∀ i j,
+    ∀ (n : Type) [Fintype n] [DecidableEq n] (S B : Matrix n n ℂ) (R V V' : ι → Matrix n n ℂ), Bouquet S R V V' B → Summing (turn R V V') → ∀ i j,
       Tendsto (fun N => average (twisted S R fun i => (σ N i).permMatrix ℂ)⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := by
   classical
   choose G hG hf g hg using fun K => exists_group (ι := ι) K
   let hF : ∀ N, Fintype (G N) := fun N => Fintype.ofFinite _
-  refine ⟨G, hF, fun N => Classical.decEq _, fun N i => Equiv.mulLeft (g N i)⁻¹, fun n _ _ S B R V V' q h hq i j => ?_⟩
+  refine ⟨G, hF, fun N => Classical.decEq _, fun N i => Equiv.mulLeft (g N i)⁻¹, fun n _ _ S B R V V' h hq i j => ?_⟩
   refine tendsto_belief (U := fun N i => regular (g N i)) h hq (fun N i => regular_mem _) (fun w hw h0 => ?_) i j
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_ge_atTop w.length] with N hN

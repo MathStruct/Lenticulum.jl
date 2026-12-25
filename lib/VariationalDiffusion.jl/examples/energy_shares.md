@@ -96,5 +96,5 @@ energy over both seeds (measured 2026-12-25, 12 minutes on 4 threads):
 ## Not covered
 
 One network size, one training length and one weighting of the noise levels; larger networks or more training at low noise were not tried.
-The held clamp of the sampler (`clamp_level`) and `RegimeFactor` itself were not run: the mixtures are fitted in the script. Another
-loss was not tested (F12).
+The held clamp of the sampler (`clamp_level`) and `RegimeFactor` itself were not run: the mixtures are fitted in the script. Other
+losses are in [[clean_energy]].

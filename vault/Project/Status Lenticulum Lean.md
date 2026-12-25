@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V93: the sum over words for general graphs, and when a fixed point exists there ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V95: the means of Gaussian belief propagation on a graph, for small couplings: that they converge and are exact ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +18,16 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V95** (2026-12-25, branch `claude/lean-v95`, on top of `claude/lean-v94`, not reviewed): when Gaussian belief propagation on a graph has a fixed point, and small couplings
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/GraphExistence.lean`, `lean/Lenticulum/SmallCouplings.lean`). For a reviewer, definitions and statements only:
+  `Messages`, `load`, `atStart`, `atEnd`, `next`, `Upper`, `messages_converge`, `fixed_of_messages`, `exists_fixed_iff`, `upper_of_pairs`, `Dominant`, `Cavity`, `small_couplings`, `small_covers`,
+  `beliefs_unique`, `complete_dominant`, and the paragraphs from "When a graph has a fixed point" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no
+  Julia code changed); the API docs were not built.
+- **V94** (2026-12-25, branch `claude/lean-v94`, on top of `claude/lean-v93`, not reviewed): the sum over words for Gaussian belief propagation on graphs ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/GraphWords.lean`; in `LoopWords.lean` the hypothesis `Small` is replaced by the weaker `Summing`). For a reviewer, definitions and statements only: `Summing`, `Contracting`, `inc`,
+  `join`, `GraphFixed`, `with'`, `joint`, `steps`, `step_along`, `step_against`, `GraphFixed.bouquet`, `Walk`, `walk_of_ne_zero`, `graph_formula`, `graph_error`, `exact_of_no_walk`, `graph_tendsto`,
+  `graph_covers`, `complete_example`, and the paragraph "Graphs" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs
+  were not built.
 - **V93** (2026-12-25, branch `claude/lean-v93`, not reviewed): Gaussian belief propagation with several loops and small couplings as a sum over words ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`lean/Lenticulum/LoopWords.lean`). For a reviewer, definitions and statements only: `along`, `mul_words`, `turn`, `twisted`, `Small`, `average`, `twisted_inverse`, `trace_formula`, `tendsto_belief`,
   `exists_group`, `exists_covers`, `small_example`, and the paragraph "Several loops with small couplings" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia
