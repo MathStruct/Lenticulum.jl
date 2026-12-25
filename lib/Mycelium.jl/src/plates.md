@@ -231,7 +231,7 @@ sequential schedules, a reused inference cache, and stochastic EM.
 
 ## What it does not do
 
-- A batch must have the plate's size. A smaller last batch needs a mask (U1).
+- A batch must have the size of the plate. `train!` runs a smaller one on `first_replicas` (`train.md` of MyceliumLearning).
 - Batched messages only as `blocks.md` describes: Gaussian blocks with a shared precision, points,
   and per-replica `VectorBlock`s for everything else.
 - No nested plates, no plate over a sub-plate, no plates of different sizes sharing a template.
