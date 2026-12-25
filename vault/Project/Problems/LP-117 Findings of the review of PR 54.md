@@ -123,6 +123,11 @@
 | 102 | (V53, at `80a813ccf`) Part 2 of the proposition on feedback says "the exact reverse kernel", which is determined only up to null sets of each fixed step. A choice that looks at the sample can always hit such a set, and then the end has the wrong law | right, with two Gaussian coordinates as the example. The Lean statement asks for composition at every state, and V54 proves it for the kernel that draws the clean state first | [[Relation and Clock Experiments]] §8 names this kernel |
 | 103 | (V53) The row V54 says more of `reverse_comp` than it proves, an integral identity | right | the row is gone with V54 |
 | 104 | (V53) "Finitely many steps" is broader than the Lean statements, which fix the number | right for Lean; the proof in the note covers a random, bounded number | said below the proposition |
+| 105 | (V56) L-SPEC-005 §3 leaves out that the converged beliefs must be continuous in the parameters: with two nondegenerate minima the lower one can jump | right; the Lean theorem and the summary below it have the condition | said in §3 |
+| 106 | (V56) "The iteration ends at $m\approx0.371$" depends on the start: $-0.371$ or $0$ are possible | right | corrected |
+| 107 | (V57) The docstring of `reduce_mixture` gives a bound that holds for the weights before renormalising; with the example of [[Mixture Belief]] 1.569 against a relative entropy of 1.614 | right; the note had it, the docstring not | docstring corrected |
+| 108 | (V57) `prune = 0` with two weights of zero divides by zero | not reproduced as a failure: the cost of that pair is NaN and never chosen; weights $(1,0,0)$ give $(1,0)$, in one and two dimensions, Float32 and Float64 | none |
+| 109 | (V57) The formula for the shift of the mean needs $0<r<1$ and finite means | right | said in the note |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

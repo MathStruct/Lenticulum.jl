@@ -18,10 +18,11 @@ judgements of difficulty are expectations, not measurements.
 
 ## Games and factor graphs
 
-The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27.
+The rows V47 to V54, found by comparing the statements of the vault with the table of [[Formal Verification in Lean]] (2026-12-24), are done, and so is V55, which came with L27. V56 to V58 are gaps that the notes themselves name (Daniel: "Add all three"); V56, the smooth dependence of converged beliefs with mean-field nodes, and V57, pruned mixtures, are done.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
+| V58 | The quartic coefficient of the soft switch at its threshold | open | — | 3 | [[Curvature of Soft Switches]] | the only part of the pair of branches not in Lean; it makes the minimum there flat |
 
 ## The theory of PR 55
 
@@ -30,6 +31,14 @@ answer in [[RQ-004 Is the Bethe Criterion Consistent for Structure Learning|RQ-0
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
+
+## Latent energies and joint embeddings
+
+Asked for by Daniel on 2026-12-24 (a discussion of JEPAs, in Vibe): what must hold before an energy on a learned embedding defines a distribution on data.
+
+| id | feature | status | needs | priority | source | why |
+|---|---|---|---|---|---|---|
+| V59 | **When a latent energy induces a proper density on data space.** State the change of variables for an energy $E_\theta$ on $z = \varphi_\theta(x)$: the density on $x$ exists only through the pullback (a $-\log\lvert\det \partial \varphi_\theta\rvert$ term), which is F14's distinction between its *Boltzmann* and *volume-tracked* laws for a residual $r_\theta$, now for an encoder map; injectivity almost everywhere and the measure of the fibres at the remaining points are the hypotheses to state. The experimental half is F37 | proposed | — | low | Daniel, 2026-12-24 (a discussion of JEPAs, in Vibe) | the vault claim behind F36 and L34, that a latent energy carries an implicit prior, needs this statement; nothing in the vault states it for an encoder |
 
 ## The link to the code
 
