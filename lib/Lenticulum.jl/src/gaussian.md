@@ -64,7 +64,7 @@ pointwise residual geometry via `pointwise_energyspace` and `pointwise_scalarisa
 `log_diagonal` and packed strict `lower` entries of the precision Cholesky:
 $Q^{-1}=LL^\top$, $\log\det Q=-2\sum_i\log L_{ii}$ before flooring.
 `learn_noise=:diagonal` stores only `noise.log_precision`, the logs of the diagonal
-precisions. `noise` supplies the initial covariance, exactly reconstructed at setup;
+precisions; `learn_noise=:isotropic` one entry for all dimensions (L8, [[m_steps]]). `noise` supplies the initial covariance, exactly reconstructed at setup;
 a full covariance with off-diagonal entries is rejected in diagonal mode.
 `GaussianPrior(:x, μ, Σ; learn_noise=...)` uses the same options for `Σ`, keeping `μ`
 fixed. `noise_covariance(f, ps)` reads the current covariance; struct fields remain the
@@ -102,7 +102,9 @@ inversion $c^\dagger_\pi(y)$ as the **posterior** (including $\pi$). `GaussianFa
   noiseless linear equality constraints require a non-zero regulariser `Q = εI` (see
   `LinearConstraintFactor` in [[constraint]]).
 - **The prior mean is fixed.** Covariance learning does not make `GaussianPrior.μ` a parameter.
-- **CPU AD coverage.** ForwardDiff and Zygote are tested; device and higher-order AD are not established.
+- **AD coverage.** ForwardDiff and Zygote are tested on the CPU, and on device arrays for the parameter gradient of the free energy at fixed
+  beliefs (`free_energy_gradient`, `test/device_gradients.jl`, Q53); a replay of the messages on a device and higher-order AD are not
+  established. Device finite differences are refused.
 
 ## 6. Implementation difficulties
 

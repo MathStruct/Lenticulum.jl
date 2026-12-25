@@ -122,7 +122,7 @@ Four independent levels, in increasing order of what they would cost to obtain:
 | **across sibling subtrees** | in `tree_schedule`, independent branches | no: the schedule is two flat lists (`TreeSchedule.inward`, `.outward`) | I35 |
 | **across junction-tree cliques** | independent cliques of a triangulated graph | no junction tree exists | I10 |
 | **across the replicas of a plate** | one template, $n$ copies | yes, as message blocks, one template task for all replicas (`blocks.md`); on the CPU only, never timed on a GPU | I32 |
-| **across a batch of graphs** | same topology, different data | not as such; a plate whose template is the whole model may already give it (unchecked) | I36 |
+| **across a batch of graphs** | same topology, different data | yes, `graph_batch` ([[graph_batch]]): a plate whose template is the whole model; 4 to 8 times a loop on one CPU thread for 100 and more small chains, not timed on a GPU | I32 |
 
 The first is free: `FloodingSchedule` is already double-buffered, so `sweep!`'s loop over
 independent tasks is a `Threads.@threads` away once §2's store is typed. Nothing conceptual is

@@ -416,7 +416,7 @@ function _switch_free_energy(f::SwitchingConstraintFactor, q, rbar, Cr, Hx, ps)
     lw = _logweights(ps, q, rbar, Cr, Hx)
     Qr = CQ \ rbar
     ks = [k for k in 1:f.K if _entry(q, k) > 0]
-    fit = (tr(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
+    fit = (_trace(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 - sum(_entry(q, k) * _entry(lw, k) for k in ks)
     Hq = -sum(_entry(q, k) * log(_entry(q, k)) for k in ks)
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -Hq - Hx))
@@ -748,7 +748,7 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:SwitchingConstraintF
     Rf = reshape(R, f.m, :)
     quad = reshape(vec(sum(Rf .* (CQ \ Rf); dims = 1)), f.K, n)     # rₖᵢᵀQ⁻¹rₖᵢ
     lw = _logweights(ps, Q)
-    fit = (tr(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
+    fit = (_trace(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 .- vec(sum(b.q .* ifelse.(b.q .> 0, lw, zero(eltype(lw))); dims = 1))
     T = eltype(b.q)
     floor = convert(T, floatmin(typeof(LenticulumCore.stop_gradient(zero(T)))))

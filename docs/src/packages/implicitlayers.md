@@ -104,8 +104,8 @@ This dedicated second-order adjoint computes a flat Hessian-vector product of
 root iterations. `wrt=:x` selects inputs; `:joint` selects input followed by
 flattened parameters and includes mixed blocks. The loss may depend on input and
 parameters only through the solved state. Only `DenseIFT()`, CPU real floating
-point arrays and `AutoForwardDiff()` are supported. Storage is quadratic in the
-combined state/input/parameter dimension. Unsupported backend selections raise
+point arrays and `AutoForwardDiff()` are supported. The state Jacobian is dense.
+The parameters are differentiated in forward mode, and only if `wrt` selects them. Unsupported backend selections raise
 `ArgumentError`; arbitrary nesting of the first-order solve rules is unsupported.
 The tests compare linear products to the closed-form solve, nonlinear scalar
 second derivatives, and finite differences of first-order IFT gradients.

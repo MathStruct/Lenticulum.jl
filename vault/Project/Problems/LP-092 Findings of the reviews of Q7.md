@@ -100,7 +100,7 @@ constructor storage defects. Mixture log density, EP projection, EP division, an
 coordinate pinning already matched the CPU in their JLArray probes. The mixture log-density
 broadcast now aligns storage, and EP avoids per-component device reads and the host precision
 check. The diagonal Gaussian score replay matches the CPU. The dense replay remains a
-broken test because reverse AD reaches the dense device Cholesky. On CUDA and on JLArrays 0.5
+broken test because reverse AD reaches the dense device Cholesky (it passes since Q53). On CUDA and on JLArrays 0.5
 seven more host paths showed, fixed in [[LP-095 Findings of the CUDA run and the review of Q20|LP-095]].
 
 ## The benchmark: four CPU slowdowns (session)

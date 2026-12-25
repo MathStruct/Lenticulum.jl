@@ -31,13 +31,21 @@ const SHARD_UNITS = [
     (["regime_plate.jl"], 187, 372),
     (["cluster_flat.jl"], 105, 0),
     (["gh15_nonlinear_tree.jl"], 2, 0),
+    (["sweep_spectrum.jl", "graph_batch.jl"], 100, 0),
     (["em.jl", "gaussian_oracle.jl", "solver_caches.jl", "i3_spanning_trees.jl"], 93, 0),  # em_lines_*, GaussianOracle
     (["validate_parameters.jl"], 1, 0),
     (["rq008.jl"], 1, 0),
+    (["precompile_workload.jl"], 30, 0),
     (["overlay.jl"], 25, 0),
     (["structure_edits.jl"], 4, 0),
     (["mean_field_free_energy.jl"], 60, 0),
     (["plates.jl"], 275, 0),
+    (["input_data.jl"], 300, 0),                                            # measured in a cloud session
+    (["structure_scores.jl"], 130, 0),
+    (["train.jl"], 70, 0),
+    (["data_loader.jl"], 110, 0),
+    (["evidence.jl"], 130, 0),
+    (["plate_weights.jl"], 150, 0),                                         # measured in a cloud session
     (["schedule_other_graph.jl"], 75, 0),
     (["shared_relations.jl"], 105, 0),
     (["plate_block_duals.jl"], 9, 0),
@@ -64,6 +72,7 @@ const SHARD_UNITS = [
     (["lp091.jl"], 5, 0),
     (["device_arrays.jl"], 225, 0),
     (["device_graphs.jl"], 0, 78),
+    (["device_gradients.jl"], 0, 400),                                        # measured in a cloud session
     (["lp092.jl"], 21, 0),
     (["lp094.jl"], 34, 0),
     (["lp113.jl"], 31, 0),

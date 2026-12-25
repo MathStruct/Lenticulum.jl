@@ -288,7 +288,7 @@ end
 
 Cluster the plate factors `factors` (template names) of every replica of `plate` into one node
 per replica, `replica_name(name, i)`, tied (all read `params`). The new graph keeps the plate,
-with the cluster nodes in it, so plate schedules group their messages and the batched cluster
+with its weight and the cluster nodes in it, so plate schedules group their messages and the batched cluster
 methods (`factor_messages`, `factor_beliefs`) share the work that does not depend on the replica.
 Inside each node the variables carry their template names (`:z`, not `Symbol("z[3]")`): those are
 its channels, the same in every replica, and the names `cluster_marginal` takes. The graph must
@@ -303,7 +303,7 @@ function cluster(g::FactorGraph, plate::Symbol, name::Symbol, factors::AbstractV
     end
     groups = [replica_name(name, i) => [replica_name(f, i) for f in factors] for i in 1:pl.n]
     gc = _cluster(build(_copy_builder(g)), groups, params, renames)
-    return as_plate(gc, plate, pl.n)
+    return as_plate(gc, plate, pl.n; pl.weight)
 end
 
 # `renames[k]`: graph variable name => the name inside cluster k (its channel), or `nothing`.
@@ -1072,7 +1072,7 @@ function belief_free_energy(c::ClusterFactor, b::FrozenClusterBelief, ps, st)
                 G = reduce(hcat, [isempty(chs) ? _zeros_like(b.M, eltype(b.M), m, length(b.offset[v])) : reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) for ch in chs])
                                   for (v, chs) in zip(b.free, feeds)])
                 R = R .+ G * b.M[:, idx]
-                tr = sum(map(κ -> wκ[κ] * LinearAlgebra.tr(CQ \ (G * b.Σ[κ] * G')), eachindex(wκ)))
+                tr = sum(map(κ -> wκ[κ] * LenticulumCore._trace(CQ \ (G * b.Σ[κ] * G')), eachindex(wκ)))
             end
             quad = vec(sum(R .* (CQ \ R); dims = 1))
             ((sum(b.q[idx] .* quad) + tr) / 2, sum(wκ) * (logdet(CQ) + m * LenticulumCore._log2π(promote_type(eltype(F.C), eltype(F.Q), eltype(b.q)))) / 2)
