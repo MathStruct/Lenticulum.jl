@@ -58,6 +58,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V96, `GraphMeans.lean`, `SmallMeans.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `57e4896af` | the orchestrator read the definitions and statements, and ran 400 random models with small couplings (means exact to 3e-15) and the diverging example |
 | V97, `SmallBounds.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `680ee28b6` | the orchestrator read the definitions and statements, and compared all four bounds with 500 random models: none exceeded, largest ratio 0.93 |
 | V98, `GraphTrees.lean`, `RegularGraphs.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `36126b521` | the orchestrator read the definitions and statements, built the trees independently (1224 cases, 321 not positive, all agree with propagation) and tried the threshold on four regular graphs. For a reviewer: the comparison with earlier work, of which only search results were read |
+| V99, `CoverLimit.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `46aa63afa` | the orchestrator read the definitions and statements, and ran random covers of three graphs, up to 900 copies |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
@@ -83,6 +84,9 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
 | I48, `sweep_spectrum` on device arrays ([[spectrum]]) | `4e203cef0` | the orchestrator read the change and ran its test on CUDA (48 pass) |
 | L2, MAP noise in `em_step`, `per_replica` ([[m_steps]] §3) | `fd3271950` | the orchestrator derived the four formulas again |
+| U5, `SumFactor` and `FunctionFactor` ([[glue]]) | `7ca1b75ca` | the orchestrator read the code |
+| L1, L6: the warning about unnormalised relations sees pins; missing parameter keys are refused | `fd0c2ee76` | the orchestrator read the change |
+| S9, `structure_search(…; refit_rounds = true)` ([[structure_search]]) | `ab52fd39a` | the orchestrator read the change |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
