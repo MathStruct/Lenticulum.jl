@@ -104,6 +104,9 @@ A diffusion is a chain of reverse kernels. Three results place the switching fac
   unconditioned variant of Sohl-Dickstein et al. (2015, App. B.4) and Ho et al. (2020, §2). Maximising
   it fits each step to the *data's own* noised reverse conditional, independently. It rewards a chain
   for following the forward process's marginals, not for reaching $q_0$ some other way.
+  In Lean (`lean/Lenticulum/ChainBound.lean`), for Markov chains on any standard Borel space, with divergences that may be infinite: the divergence of the paths is this sum (`klDiv_path`), it bounds the
+  divergence of the laws of the data (`klDiv_end_le`), a chain that is best at every step is best for the whole (`klDiv_path_le_of_steps`), and the sum vanishes exactly if the chain starts in $q_T$ and has
+  the reverse kernels of $q$ (`klDiv_path_eq_zero_iff`). So a chain that reaches $q_0$ another way has a positive term. The entropy $\mathbb E\log q_0$, which does not depend on $p$, is not in the Lean statements.
 - **The class is larger than the bound lets it be.** A chain of $L$ two-outcome kernels with constant
   gates and offset steps has *exactly* the additive model's $2^L$-component marginal (design note
   Proposition 10). So chains of few-outcome kernels can represent product grids, and any limit found
