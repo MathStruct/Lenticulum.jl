@@ -1330,6 +1330,7 @@ fast_include("lp018.jl")
 fast_include("lp018_interop.jl")
 fast_include("lp019_interop.jl")
 fast_include("gaussian_oracle.jl")
+fast_include("sweep_spectrum.jl")         # I14
 fast_include("solver_caches.jl")          # Q11c: needs GaussianOracle (above) and em.jl's fixtures
 fast_include("allocations.jl")            # Q12: allocation budgets of the inner kernels
 fast_include("jet.jl")                    # Q3: JET on kernels and entry points

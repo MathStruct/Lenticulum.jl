@@ -31,6 +31,7 @@ const SHARD_UNITS = [
     (["regime_plate.jl"], 187, 372),
     (["cluster_flat.jl"], 105, 0),
     (["gh15_nonlinear_tree.jl"], 2, 0),
+    (["sweep_spectrum.jl"], 45, 0),
     (["em.jl", "gaussian_oracle.jl", "solver_caches.jl", "i3_spanning_trees.jl"], 93, 0),  # em_lines_*, GaussianOracle
     (["validate_parameters.jl"], 1, 0),
     (["rq008.jl"], 1, 0),

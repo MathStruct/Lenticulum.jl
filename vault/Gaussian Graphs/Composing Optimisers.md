@@ -420,7 +420,7 @@ The choices multiply: the state (θ, m, b) × the schedule × the stack of modif
 hyperparameters (α, β, $m$, temperature) × nesting tolerances. Each claim so far was tried on one
 graph. Three consequences:
 
-1. **A spectral diagnostic first.** Report the leading eigenvalues of the linearised sweep at a
+1. **A spectral diagnostic first** (done: `sweep_spectrum`, [[spectrum]])**.** Report the leading eigenvalues of the linearised sweep at a
    fixed point (exact for Gaussian means; by finite differences or AD of `sweep!` otherwise). It
    says before any tuning whether momentum, damping or Anderson should help, and it can be
    checked against the observed iteration counts.
