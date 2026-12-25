@@ -287,7 +287,7 @@ end
 
 The averaged moment statistics of stochastic EM on minibatches, for [`em_step!`](@ref): step ``t``
 mixes the batch's statistics in with rate ``\\gamma_t = t^{-\\mathrm{decay}}``,
-``\\bar s_t = \\bar s_{t-1} + \\gamma_t(\\hat s_t - \\bar s_{t-1})`` (Delyon, Lavielle & Moulines 1999). The first
+``\\bar s_t = \\bar s_{t-1} + \\gamma_t(\\hat s_t - \\bar s_{t-1})`` (Cappé & Moulines 2009). The first
 step takes its batch whole. `decay` must lie in ``(1/2, 1]``, so that ``\\sum\\gamma_t = \\infty`` and
 ``\\sum\\gamma_t^2 < \\infty``. A decay near 1/2 forgets the start sooner, one near 1 averages more.
 
@@ -298,8 +298,9 @@ mutable struct RunningStatistics
     t::Int
     statistics::Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}
     function RunningStatistics(; decay::Real = 0.7)
-        0.5 < decay <= 1 || throw(ArgumentError("RunningStatistics: decay must lie in (1/2, 1]; got $decay"))
-        return new(decay, 0, Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}())
+        κ = Float64(decay)                                # the value used is the one checked
+        0.5 < κ <= 1 || throw(ArgumentError("RunningStatistics: decay must lie in (1/2, 1] as a Float64; got $decay"))
+        return new(κ, 0, Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}())
     end
 end
 Base.show(io::IO, r::RunningStatistics) = print(io, "RunningStatistics(decay = ", r.decay, ", after ", r.t, " steps)")

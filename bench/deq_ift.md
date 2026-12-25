@@ -53,7 +53,7 @@ cache for `KrylovSystem` would save under 0.3 % of the bytes; it was not made.
 
 ## `deq_hvp` along the direction (L19)
 
-2026-12-24, Julia 1.13.4, one BLAS thread, a cloud machine that was running other tests; minimum of three runs after a warm-up, MiB of one run. Before is the full Hessian, run on the same machine. The script now times both rows; the numbers above are from another machine.
+2026-12-24, Julia 1.13.4, one BLAS thread, a cloud machine that was running other tests; minimum of three runs after a warm-up, MiB of one run (the script as committed takes ten). Before is the full Hessian, run on the same machine. The script now times both rows; the numbers above are from another machine.
 
 | n | `wrt` | before s | after s | before MiB | after MiB |
 |---:|---|---:|---:|---:|---:|
@@ -66,7 +66,7 @@ cache for `KrylovSystem` would save under 0.3 % of the bytes; it was not made.
 | 32 | `:ps` | not measured | 0.037 | not measured | 226 |
 | 64 | `:ps` | not measured | 0.53 | not measured | 3,465 |
 
-An input direction no longer touches the parameters. A parameter direction still needs one forward-mode pass per 12 parameters (8,256 of them at $n = 64$); reverse mode over the residual would remove that factor.
+For an input direction the parameters are still flattened, copied and evaluated with, but as constants: nothing is differentiated in their coordinates. A parameter direction still needs one forward-mode pass per 12 parameters (8,256 of them at $n = 64$); reverse mode over the residual would remove that factor.
 
 ## Not measured
 

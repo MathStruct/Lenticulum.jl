@@ -159,8 +159,17 @@ function plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight::Rea
 end
 function _plate_weight_value(weight)
     isfinite(weight) && weight > 0 || throw(ArgumentError("a plate's weight must be positive and finite; got $weight"))
-    w = weight isa AbstractFloat ? rationalize(Int, weight) : Rational{Int}(weight)
-    w > 0 || throw(ArgumentError("a plate's weight $weight is too small for a Rational{Int}"))
+    w = try
+        weight isa AbstractFloat ? rationalize(Int, weight) : Rational{Int}(weight)
+    catch err
+        err isa Union{InexactError,OverflowError} ? 0 // 1 : rethrow()
+    end
+    # The converted value is the one used: it must be a positive finite number, equal to `weight` up to rounding, and
+    # 1 (no weight at all) only for 1.
+    exact, tol = weight isa AbstractFloat ? (rationalize(BigInt, weight; tol = 0), 4eps(typeof(weight))) : (big(Rational(weight)), 0)
+    close = !iszero(w) && isfinite(w) && abs(big(w) / exact - 1) <= tol
+    close && (isone(w) == isone(weight)) || throw(ArgumentError(
+        "a plate's weight $weight cannot be held as a Rational{Int}; give it as one, such as `N//B`"))
     return w
 end
 """
