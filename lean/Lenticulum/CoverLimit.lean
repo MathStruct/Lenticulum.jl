@@ -320,17 +320,17 @@ theorem exists_remainder (h : Bouquet S R V V' B) : ∃ c c' : ι × Bool → Ma
   simp only [hk]
   rw [← sum_kron, ← sub_kron, ← sub_kron, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_assoc]
 
-/-- **The limit of the covers.** Let the squares of the words be summable. If the normalised traces of the nonempty reduced words vanish, and the exact covariances exist and have bounded mean squares, then their averages over
-the copies tend to the covariance of belief propagation. -/
-theorem cover_limit (h : Bouquet S R V V' B) (hq : Squares (turn R V V')) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {C : ℝ}
-    (hC : ∀ᶠ N in atTop, IsUnit (twisted S R (U N)).det ∧ ∑ x, ∑ y, ‖(twisted S R (U N))⁻¹ x y‖ ^ 2 ≤ C * Fintype.card (p N)) (i j : n) :
-    Tendsto (fun N => average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := by
+/-- **An approximate inverse from finitely many words.** If the squares of the words can be summed and the traces vanish, then for every `ε` the words up to some length invert the joint precisions of large covers up to a mean square
+error `ε`. Their own mean squares have a bound that does not depend on `ε`, and their averages over the copies tend to the covariance of propagation. -/
+theorem exists_approx (h : Bouquet S R V V' B) (hq : Squares (turn R V V')) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) : ∃ M : ℝ, 0 ≤ M ∧ ∀ ε : ℝ, 0 < ε →
+    ∃ X : ∀ N, Matrix (n × p N) (n × p N) ℂ, (∀ᶠ N in atTop, (Fintype.card (p N) : ℝ)⁻¹ * sq (X N) ≤ M ∧ (Fintype.card (p N) : ℝ)⁻¹ * sq (twisted S R (U N) * X N - 1) ≤ ε) ∧
+      ∀ i j, Tendsto (fun N => average (X N) i j) atTop (𝓝 (B⁻¹ i j)) := by
   obtain ⟨c, c', hc⟩ := exists_remainder h
   obtain ⟨T, hT⟩ : ∃ T, T = turn R V V' := ⟨_, rfl⟩
   rw [← hT] at hc hq
   have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
   -- the truncated sums
-  have hZ : ∀ k, Tendsto (fun N => average ((∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1)) i j) atTop (𝓝 (B⁻¹ i j)) := fun k => by
+  have hZ : ∀ k i j, Tendsto (fun N => average ((∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1)) i j) atTop (𝓝 (B⁻¹ i j)) := fun k i j => by
     have e1 : ∀ N, average ((∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1)) i j =
         ∑ a ∈ Finset.range (k + 2), ∑ w ∈ words (ι × Bool) a, (along T w * B⁻¹) i j * ((Fintype.card (p N) : ℂ)⁻¹ * (w.map (unit (U N))).prod.trace) := fun N => by
       rw [Finset.sum_mul, average_sum]
@@ -383,41 +383,62 @@ theorem cover_limit (h : Bouquet S R V V' B) (hq : Squares (turn R V V')) (hU : 
     have h1 := (tendsto_finsetSum Finset.univ fun l _ => (((hg0.comp (tendsto_add_atTop_nat 2)).const_mul (sq (c l))).add ((hg0.comp (tendsto_add_atTop_nat 1)).const_mul (sq (c' l)))).const_mul 2).const_mul
       ((Finset.univ : Finset (ι × Bool)).card : ℝ)
     simpa using h1
-  have hE : ∀ k, ∀ᶠ N in atTop, ‖average (twisted S R (U N))⁻¹ i j - average ((∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1)) i j‖ ^ 2 ≤ |C| * b k N := fun k => by
-    filter_upwards [hC] with N hN
-    obtain ⟨E, hEd⟩ : ∃ E, E = ∑ l, ((c l ⊗ₖ (1 : Matrix (p N) (p N) ℂ)) * (sector (fun l => T l ⊗ₖ unit (U N) l) (k + 2) l * (B⁻¹ ⊗ₖ 1)) + (c' l ⊗ₖ 1) * (sector (fun l => T l ⊗ₖ unit (U N) l) (k + 1) l * (B⁻¹ ⊗ₖ 1))) := ⟨_, rfl⟩
-    have h1 := hc (hU N) k
-    rw [← hEd] at h1
-    have h2 : (∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1) = (twisted S R (U N))⁻¹ + (twisted S R (U N))⁻¹ * E := by
-      have h3 := congrArg (fun M => (twisted S R (U N))⁻¹ * M) h1
-      simp only [] at h3
-      rwa [← Matrix.mul_assoc, nonsing_inv_mul _ hN.1, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one] at h3
-    have h3 : average (twisted S R (U N))⁻¹ i j - average ((twisted S R (U N))⁻¹ + (twisted S R (U N))⁻¹ * E) i j = -average ((twisted S R (U N))⁻¹ * E) i j := by
-      simp only [average, Matrix.add_apply, Finset.sum_add_distrib]; ring
-    rw [h2, h3, norm_neg]
-    refine (average_mul_le _ _ i j).trans (mul_le_mul ?_ ?_ (mul_nonneg (by positivity) (sq_nonneg' _)) (abs_nonneg _))
-    · rw [inv_mul_le_iff₀ (hp N), mul_comm]
-      exact hN.2.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (hp N).le)
-    · rw [hb, hEd]
-      refine (mul_le_mul_of_nonneg_left (sq_sum_le _ _) (inv_nonneg.2 (hp N).le)).trans ?_
-      rw [mul_left_comm, Finset.mul_sum]
-      refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => ?_) (Nat.cast_nonneg _)
-      refine (mul_le_mul_of_nonneg_left ((sq_add_le _ _).trans (mul_le_mul_of_nonneg_left (add_le_add (sq_kron_mul_le _ _) (sq_kron_mul_le _ _)) two_pos.le)) (inv_nonneg.2 (hp N).le)).trans (le_of_eq ?_)
-      ring
-  -- the limit
+  have hs2 : Summable fun w => sq (along T w) := summable_sum fun x _ => summable_sum fun y _ => hq x y
+  have hM0 : 0 ≤ (∑' w, sq (along T w)) * sq B⁻¹ := mul_nonneg (tsum_nonneg fun _ => sq_nonneg' _) (sq_nonneg' _)
+  refine ⟨(∑' w, sq (along T w)) * sq B⁻¹ + 1, by linarith, fun ε hε => ?_⟩
+  obtain ⟨k, hk⟩ := (hG.eventually (gt_mem_nhds hε)).exists
+  have h1 : (Finset.univ : Finset (ι × Bool)).card * ∑ l, 2 * (sq (c l) * s (k + 2) l + sq (c' l) * s (k + 1) l) < ε := by
+    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_left ?_ two_pos.le) (Nat.cast_nonneg _)) hk
+    exact add_le_add (mul_le_mul_of_nonneg_left (hs _ _) (sq_nonneg' _)) (mul_le_mul_of_nonneg_left (hs _ _) (sq_nonneg' _))
+  refine ⟨fun N => (∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1), ?_, hZ k⟩
+  -- the mean square of the truncated sum
+  have h2 : ∃ F : Finset (List (ι × Bool)), ∀ N, (∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1) = ∑ w ∈ F, (along T w * B⁻¹) ⊗ₖ (w.map (unit (U N))).prod := by
+    classical
+    refine ⟨(Finset.range (k + 2)).biUnion (words (ι × Bool)), fun N => ?_⟩
+    rw [Finset.sum_biUnion fun a _ b _ hab => Finset.disjoint_left.2 fun w hw hw' => hab ((length_words hw).symm.trans (length_words hw')), Finset.sum_mul]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [sphere, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    rw [along_kronecker, ← mul_kronecker_mul, Matrix.mul_one]
+  obtain ⟨F, hF⟩ := h2
+  have h3 := tendsto_squares hU ht F (fun w => along T w * B⁻¹) fun w hw => by simp [along, hw]
+  have h4 : ∑ w ∈ F, sq (along T w * B⁻¹) < (∑' w, sq (along T w)) * sq B⁻¹ + 1 := by
+    have h5 : ∑ w ∈ F, sq (along T w * B⁻¹) ≤ (∑ w ∈ F, sq (along T w)) * sq B⁻¹ := by rw [Finset.sum_mul]; exact Finset.sum_le_sum fun w _ => sq_mul_le _ _
+    have h6 := mul_le_mul_of_nonneg_right (hs2.sum_le_tsum F fun _ _ => sq_nonneg' _) (sq_nonneg' B⁻¹)
+    linarith
+  filter_upwards [h3.eventually (gt_mem_nhds h4), (hbT k).eventually (gt_mem_nhds h1)] with N hN hN'
+  refine ⟨by rw [hF]; exact hN.le, le_trans ?_ hN'.le⟩
+  rw [hc (hU N) k, add_sub_cancel_left, hb]
+  refine (mul_le_mul_of_nonneg_left (sq_sum_le _ _) (inv_nonneg.2 (hp N).le)).trans ?_
+  rw [mul_left_comm, Finset.mul_sum]
+  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => ?_) (Nat.cast_nonneg _)
+  refine (mul_le_mul_of_nonneg_left ((sq_add_le _ _).trans (mul_le_mul_of_nonneg_left (add_le_add (sq_kron_mul_le _ _) (sq_kron_mul_le _ _)) two_pos.le)) (inv_nonneg.2 (hp N).le)).trans (le_of_eq ?_)
+  ring
+
+/-- **The limit of the covers.** Let the squares of the words be summable. If the normalised traces of the nonempty reduced words vanish, and the exact covariances exist and have bounded mean squares, then their averages over
+the copies tend to the covariance of belief propagation. -/
+theorem cover_limit (h : Bouquet S R V V' B) (hq : Squares (turn R V V')) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {C : ℝ}
+    (hC : ∀ᶠ N in atTop, IsUnit (twisted S R (U N)).det ∧ ∑ x, ∑ y, ‖(twisted S R (U N))⁻¹ x y‖ ^ 2 ≤ C * Fintype.card (p N)) (i j : n) :
+    Tendsto (fun N => average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := by
+  have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
+  obtain ⟨M, -, hX⟩ := exists_approx h hq hU ht
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hδ : 0 < (ε / 2) ^ 2 / (|C| + 1) := by positivity
-  obtain ⟨k, hk⟩ := (hG.eventually (gt_mem_nhds hδ)).exists
-  have h1 : (Finset.univ : Finset (ι × Bool)).card * ∑ l, 2 * (sq (c l) * s (k + 2) l + sq (c' l) * s (k + 1) l) < (ε / 2) ^ 2 / (|C| + 1) := by
-    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_left ?_ two_pos.le) (Nat.cast_nonneg _)) hk
-    exact add_le_add (mul_le_mul_of_nonneg_left (hs _ _) (sq_nonneg' _)) (mul_le_mul_of_nonneg_left (hs _ _) (sq_nonneg' _))
-  obtain ⟨N₀, hN⟩ := eventually_atTop.1 (((hbT k).eventually (gt_mem_nhds h1)).and ((hE k).and ((hZ k).eventually (Metric.ball_mem_nhds _ (half_pos hε)))))
+  obtain ⟨X, hX1, hX2⟩ := hX _ hδ
+  obtain ⟨N₀, hN⟩ := eventually_atTop.1 (hC.and (hX1.and ((hX2 i j).eventually (Metric.ball_mem_nhds _ (half_pos hε)))))
   refine ⟨N₀, fun N hN' => ?_⟩
-  obtain ⟨h2, h3, h4⟩ := hN N hN'
-  have h5 : ‖average (twisted S R (U N))⁻¹ i j - average ((∑ j ∈ Finset.range (k + 2), sphere (fun l => T l ⊗ₖ unit (U N) l) j) * (B⁻¹ ⊗ₖ 1)) i j‖ < ε / 2 := by
-    refine lt_of_pow_lt_pow_left₀ 2 (by positivity) (h3.trans_lt ?_)
-    calc |C| * b k N ≤ |C| * ((ε / 2) ^ 2 / (|C| + 1)) := mul_le_mul_of_nonneg_left h2.le (abs_nonneg _)
+  obtain ⟨h1, ⟨-, h3⟩, h4⟩ := hN N hN'
+  have h2 : average (twisted S R (U N))⁻¹ i j - average (X N) i j = -average ((twisted S R (U N))⁻¹ * (twisted S R (U N) * X N - 1)) i j := by
+    rw [Matrix.mul_sub, ← Matrix.mul_assoc, nonsing_inv_mul _ h1.1, Matrix.one_mul, Matrix.mul_one]
+    simp only [average, Matrix.sub_apply, Finset.sum_sub_distrib]; ring
+  have h5 : ‖average (twisted S R (U N))⁻¹ i j - average (X N) i j‖ < ε / 2 := by
+    refine lt_of_pow_lt_pow_left₀ 2 (by positivity) ?_
+    rw [h2, norm_neg]
+    calc _ ≤ |C| * ((ε / 2) ^ 2 / (|C| + 1)) := by
+          refine (average_mul_le _ _ i j).trans (mul_le_mul ?_ h3 (mul_nonneg (by positivity) (sq_nonneg' _)) (abs_nonneg _))
+          rw [inv_mul_le_iff₀ (hp N), mul_comm]
+          exact h1.2.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (hp N).le)
       _ < (|C| + 1) * ((ε / 2) ^ 2 / (|C| + 1)) := mul_lt_mul_of_pos_right (lt_add_one _) hδ
       _ = (ε / 2) ^ 2 := by have : |C| + 1 ≠ 0 := by positivity
                             field_simp

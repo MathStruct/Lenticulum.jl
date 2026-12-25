@@ -281,7 +281,36 @@ shrink under a step, and moving the cavity precisions a little along these weigh
 *At the threshold* of a regular graph, $\sigma=2\sqrt q\,r$, there is no margin, since below it there is no fixed point (`regular_fixed_iff`). So the squares cannot be summed there, and `graph_limit` does not apply. This step is by hand.
 
 In Lean: `lean/Lenticulum/Margin.lean`, with the names above. A script that is not in the repository computed the growth factor of the squares for $16$ random complex models on four small graphs, with blocks of size one and two: always below $1$, at most $0.961$, $0.725$
-and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. Open: whether the limit still holds without a margin, and which covers satisfy the condition on them.
+and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. Open: whether the limit still holds without a margin. Which covers satisfy the condition on them is the next paragraph.
+
+**Which covers have the limit** (2026-12-25, not reviewed). Take a model with a margin $\delta$, and any covers whose normalised word traces vanish. Let $J_N$ be the joint precision with $N$ copies. It need not be positive definite or invertible.
+
+- **Few eigenvalues are small** (`graph_few_low`): for every $c<\delta$, the number of eigenvalues of $J_N$ below $c$, divided by $N$, tends to zero.
+- **Without them the limit always holds** (`graph_cut_limit`): for $0<c<\delta$, invert $J_N$ on the eigenvectors with eigenvalue at least $c$ and put zero on the others. The averages over the copies tend to the covariances of propagation.
+- **With them it holds if they contribute nothing in the mean** (`graph_low_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}\to0$. This is so if all $|\lambda|\ge g_N$ and the share of the eigenvalues below $c$, divided by
+  $g_N$, tends to zero (`graph_gap_limit`).
+
+So the only thing that can go wrong on a cover is a few eigenvalues very close to zero.
+
+*The proof.* For each $t<\delta$ the model with the diagonal $S-t$ has summable squares (`squares_of_margin`), so finitely many words give an approximate inverse of $J_N-t$ whose mean square is bounded by some $M_t$ (`exists_approx`). Then at most about $2M_th^2N$
+eigenvalues lie within $h$ of $t$ (`low_step`). So the limiting share of the eigenvalues below $t$, as a function of $t$, has the derivative zero for all $t<\delta$. It is constant there, and it is zero far to the left, since the mean squares of $J_N$ are bounded.
+
+*Random covers, by hand and with a theorem that is not in Lean.* Bordenave and Collins (Annals of Mathematics 190, 2019, [arXiv:1801.00876](https://arxiv.org/abs/1801.00876); only the abstract and search results read) show that independent random permutations, on the
+vectors orthogonal to the constant one, are asymptotically strongly free with probability tending to one. If this applies here with the matrices $R_i$ as coefficients, all eigenvalues below $c$ come from the vectors that are constant over the copies. Those are eigenvalues of the
+joint precision of the graph itself, a fixed finite number. So the condition holds with probability tending to one whenever the joint precision of the graph is invertible.
+
+*Measured*, by a script that is not in the repository: the complete graph with four variables, one random cover each, $c$ half the margin, the variance of the first variable averaged over the copies:
+
+| $\sigma$, coupling | copies | eigenvalues below $c$, per copy | without them | all | propagation |
+|---|---|---|---|---|---|
+| $17$, $-6$ | $200$ | $0.0050$ | $0.1973$ | $0.1960$ | $0.2$ |
+| $17$, $-6$ | $800$ | $0.0025$ | $0.2010$ | $0.2458$ | $0.2$ |
+| $17.5$, $-6$ | $800$ | $0.0013$ | $0.1318$ | $0.1312$ | $0.1319$ |
+| $18$, $6$ | $800$ | $0$ | $0.1110$ | $0.1110$ | $0.1111$ |
+
+In the second row one eigenvalue close to zero moves the full average; the margin is only about $0.03$ there.
+
+In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. Open: random covers in Lean, and the limit without a margin.
 
 ## What would count as an answer
 
