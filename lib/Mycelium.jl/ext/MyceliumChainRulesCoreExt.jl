@@ -21,6 +21,7 @@ ChainRulesCore.@non_differentiable Mycelium._check_tied_state(g, st)
 ChainRulesCore.@non_differentiable Mycelium._energy_rows(s, g)
 ChainRulesCore.@non_differentiable Mycelium._has_rows(s, g)
 ChainRulesCore.@non_differentiable Mycelium._node_weights(g)
+ChainRulesCore.@non_differentiable Mycelium._input_value(f, st)     # data in the state is constant (U6)
 ChainRulesCore.@non_differentiable Mycelium._node_weight(W, kind, id)
 ChainRulesCore.@non_differentiable Mycelium._mark!(mask, ids)     # bookkeeping of the row paths (P20)
 # A plate row's state write-back (P24): the primal writes it (with `push!` for a key without one, a

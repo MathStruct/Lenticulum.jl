@@ -143,6 +143,121 @@ function factor_messages(fs::AbstractVector{<:DataFactor}, ::Symbol, _, ::NamedT
     return PointBlock(reduce(hcat, [f.value for f in fs])), st
 end
 
+"""
+    InputFactor(channel, index = nothing)
+
+An observation whose value is not in the graph but given at each call, in the state tree: the entry
+`(value = X,)` under the node's parameter key, which [`with_data`](@ref) writes and checks. With an
+`index` the node observes column `index` of a matrix `X`, or element `index` of a vector (of vectors, of
+class indices, …); without one, `X` itself. In every other respect it is a [`DataFactor`](@ref) of that value: arity
+one, emitting only, not learnable, energy `0`.
+
+In a [`plate!`](@ref), `factor!(p, :data, InputFactor(:x, i))` lets all replicas read one entry `:data`, so
+a new batch is a new state and the graph, its schedules and its compiled code are used again.
+"""
+struct InputFactor <: LenticulumCore.AbstractLenticulumFactor
+    channel::Symbol
+    index::Union{Nothing,Int}
+end
+InputFactor(channel::Symbol) = InputFactor(channel, nothing)
+
+LenticulumCore.channels(f::InputFactor) = (LenticulumCore.Channel(f.channel, nothing),)
+LenticulumCore.supported_polarities(f::InputFactor) =
+    (_polarity((f.channel,), (LenticulumCore.Unobserved(),)),)
+LenticulumCore.supports_polarity(f::InputFactor, p::LenticulumCore.Polarity) =
+    keys(p) == (f.channel,) && p[f.channel] isa LenticulumCore.Unobserved
+LenticulumCore.islearnable(::InputFactor) = false
+
+# The factors that observe their variable.
+const _Observation = Union{DataFactor,InputFactor}
+
+_input_entry(f::InputFactor, st) = st isa NamedTuple && haskey(st, :value) ? st.value : throw(ArgumentError(
+    "an InputFactor on channel :$(f.channel) has no data; give it with `with_data(g, st; key = value)`"))
+_input_item(X, ::Nothing) = X
+_input_item(X::AbstractMatrix, i::Int) = X[:, i]
+_input_item(X::AbstractVector, i::Int) = X[i]
+# Data is a constant: no tangent reaches the state (`MyceliumChainRulesCoreExt`).
+_input_value(f::InputFactor, st) = _input_item(_input_entry(f, st), f.index)
+
+factor_message(f::InputFactor, ::Symbol, _, _, _, ps, st) =
+    (LenticulumCore.DiracBelief(_input_value(f, st)), st)
+local_free_energy(::InputFactor, _, ps, st) = (false, st)
+local_free_energies(fs::AbstractVector{<:InputFactor}, ::NamedTuple, ps, st) = (falses(length(fs)), st)
+function factor_messages(fs::AbstractVector{<:InputFactor}, ::Symbol, _, ::NamedTuple, ::AbstractVector, ps, st)
+    X = _input_entry(first(fs), st)
+    if X isa AbstractMatrix{<:Real} && all(f -> f.index !== nothing, fs)
+        # copied, so that a caller who refills `X` does not change stored messages
+        whole = length(fs) == size(X, 2) && all(((i, f),) -> f.index == i, enumerate(fs))
+        return PointBlock(whole ? copy(X) : X[:, [f.index::Int for f in fs]]), st
+    end
+    return belief_block([LenticulumCore.DiracBelief(_input_value(f, st)) for f in fs]), st
+end
+
+# The parameter keys whose nodes read their data from the state.
+_input_keys(g) = Set{Symbol}(f.params for f in g.factors if f.factor isa InputFactor)
+# Whether a state holds nothing but data: what evolves (Lux state, optimiser state) is then empty.
+function _only_data(g, st)
+    st isa NamedTuple || return _empty_graph_state(st)
+    inputs = _input_keys(g)
+    return all(k -> k in inputs || _empty_graph_state(getfield(st, k)), keys(st))
+end
+
+"""
+    with_data(g, st; key = X, ...) -> st′
+
+The state `st` with the data of the [`InputFactor`](@ref)s that read `key`: `st′[key] = (value = X,)`. `X`
+is a matrix with one column per index (`d × n` for a plate of `n`), a vector with one element per index, or
+for nodes without an index the observed value itself. The number of columns or elements must be the largest
+index, and vectors must have the dimension their variable declares; otherwise this throws.
+
+`X` is not copied into the state. Give new data as a new array and a new state rather than by refilling `X`:
+schedules that keep memory between calls compare the state by identity.
+
+```julia
+st = LuxCore.initialstates(rng, g)
+for X in batches
+    st = with_data(g, st; data = X)
+    _, _, st, store = infer!(g, sched, ps, st)
+    ps, st, opt = parameter_step(store, g, ps, st; ad, optimiser_state = opt)
+end
+```
+"""
+function with_data(g, st; data...)
+    entries = map(keys(data)) do key
+        nodes = [f for f in g.factors if f.params === key && f.factor isa InputFactor]
+        isempty(nodes) && throw(ArgumentError(
+            "with_data: no InputFactor reads :$key; the keys that take data are $(sort!(collect(_input_keys(g))))"))
+        X = data[key]
+        _check_input(g, key, nodes, X)
+        return (value = X,)
+    end
+    old = st === nothing ? NamedTuple() : st
+    return merge(old, NamedTuple{Tuple(keys(data))}(Tuple(entries)))
+end
+
+function _check_input(g, key, nodes, X)
+    indices = [f.factor.index for f in nodes if f.factor.index !== nothing]
+    if !isempty(indices)
+        length(indices) == length(nodes) || throw(ArgumentError(
+            "with_data: the nodes that read :$key are partly indexed; give the others a key of their own"))
+        X isa Union{AbstractMatrix,AbstractVector} || throw(ArgumentError(
+            "with_data: :$key is read by index, so it must be a matrix or a vector; got a $(typeof(X))"))
+        minimum(indices) >= 1 || throw(ArgumentError("with_data: :$key is read at index $(minimum(indices))"))
+        n = X isa AbstractMatrix ? size(X, 2) : length(X)
+        n == maximum(indices) || throw(DimensionMismatch(
+            "with_data: :$key has $n $(X isa AbstractMatrix ? "columns" : "elements"), but its nodes read $(maximum(indices))"))
+    end
+    for f in nodes, e in g.edges_of_factor[f.id]
+        v = g.variables[g.edges[e].variable]
+        v.space isa Integer || continue
+        d = X isa AbstractMatrix && f.factor.index !== nothing ? size(X, 1) :
+            (x = _input_item(X, f.factor.index); x isa AbstractVector ? length(x) : nothing)
+        d === nothing || d == v.space || throw(DimensionMismatch(
+            "with_data: :$key gives $d values to variable :$(v.name) of dimension $(v.space)"))
+    end
+    return nothing
+end
+
 # =========================================================================== #
 # Prior
 # =========================================================================== #
@@ -460,9 +575,10 @@ local_free_energy(::OptimiserFactor, _, ps, st) = (false, st)
 # Game quantities for structural sources and the terminal loss. A sink has no inferred
 # variables: game_y supplies all its channels as point observations.
 LenticulumCore.energy(::DataFactor, x, a, y, ps, st) = (0.0, st)
+LenticulumCore.energy(::InputFactor, x, a, y, ps, st) = (0.0, st)
 LenticulumCore.energy(f::PriorFactor, x, a, y, ps, st) = (f.nlogp(x), st)
 LenticulumCore.energy(::RelayFactor, x, a, y, ps, st) = (0.0, st)
-for T in (DataFactor, RelayFactor)
+for T in (DataFactor, InputFactor, RelayFactor)
     @eval begin
         LenticulumCore.free_energy(::$T, π, y, ps, st) = (0.0, st)
         LenticulumCore.entropy(::$T, π, y, ps, st) = (0.0, st)
@@ -484,10 +600,10 @@ for op in (:free_energy, :entropy)
 end
 
 # A point, a fixed belief and a copy are their exact messages (`exact_messages`, P13).
-exact_messages(::DataFactor) = true
+exact_messages(::_Observation) = true
 exact_messages(::PriorFactor) = true
 exact_messages(::RelayFactor) = true
-repeatable_messages(::Union{DataFactor,PriorFactor,RelayFactor}) = true
+repeatable_messages(::Union{DataFactor,InputFactor,PriorFactor,RelayFactor}) = true
 
 Adapt.@adapt_structure DataFactor
 Adapt.@adapt_structure PriorFactor

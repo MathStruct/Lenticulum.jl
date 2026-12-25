@@ -280,7 +280,7 @@ end
 # with a channel on a variable that a `DataFactor` observes; inside a cluster node, the clustered
 # factors whose channels reach such a boundary variable.
 function _unnormalised_nodes(g::FactorGraph)
-    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa DataFactor for ei in g.edges_of_factor[fn.id])
+    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa _Observation for ei in g.edges_of_factor[fn.id])
     isempty(data) && return Symbol[]
     names = Symbol[]
     for fn in g.factors
