@@ -17,6 +17,16 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V81** (2026-12-25, branch `claude/lean-v81`, on top of `claude/lean-v80` with `origin/master` merged in, not reviewed): the evidence bound of a chain splits into its steps
+  ([[Composing Stochastic Factors]] §2, the diffusion reading), in Lean (`lean/Lenticulum/ChainBound.lean`). For a reviewer, definitions and statements only: `Path`, `last`, `pathLaw`, `stateLaw`,
+  `klDiv_path`, `klDiv_end_le`, `klDiv_path_le_of_steps`, `klDiv_path_eq_zero_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API
+  docs were not built.
+- **V80** (2026-12-25, branch `claude/lean-v80`, on top of `claude/lean-v79`, not reviewed): what measurements add to a factor graph and what they do not ([[Composing Stochastic Factors]] §2), in Lean
+  (`lean/Lenticulum/BornJoint.lean`). For a reviewer, definitions and statements only: `quad`, `zeroSet`, `born_marginal`, `rank_one_zero`, `cover_circle`, `product_not_circle`, `amplitude_circle`. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V79** (2026-12-25, branch `claude/lean-v79`, on top of `claude/lean-v78`, not reviewed): the examples of RQ-012, RQ-022, RQ-023 and RQ-024 on edits and symmetry, in Lean
+  (`lean/Lenticulum/OrbitCollapse.lean`). For a reviewer, definitions and statements only: `energy`, `IsMin`, `isMin_iff`, `readout_not_differentiable`, `tilted_direction`, `tilted_unique`, `sum_kernel`,
+  `tangent_sensor`, `dist_fixed_le`, `stale_kernel`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V78** (2026-12-25, branch `claude/lean-v78`, on top of `claude/lean-v77`, not reviewed): local bounds for the entropic risk and the CVaR of a sum of dependent energies
   ([[RQ-007 Risk Scalarisations and Local Decomposition]]), in Lean (`lean/Lenticulum/RiskBounds.lean`). For a reviewer, definitions and statements only: `risk`, `cvar`, `risk_sum_le`, `cvar_sum_le`, `cvar_le_risk`. Checks: `lake build`, the axiom
   check, `check_notes.py`, the vault build, and the bounds on 300 random four-cycles by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.

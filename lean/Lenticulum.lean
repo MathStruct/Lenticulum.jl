@@ -16,7 +16,9 @@ import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
+import Lenticulum.BornJoint
 import Lenticulum.CanonicalGaussian
+import Lenticulum.ChainBound
 import Lenticulum.ChainTargets
 import Lenticulum.ChipFiring
 import Lenticulum.ComposingModifiers
@@ -66,6 +68,7 @@ import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
+import Lenticulum.OrbitCollapse
 import Lenticulum.OverlayTropical
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform

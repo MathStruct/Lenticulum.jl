@@ -183,6 +183,19 @@
 | 162 | (V78) Donsker–Varadhan: the supremum must leave out laws for which the objective is undefined | right | corrected |
 | 163 | (V78) The bound on the CVaR is known through the entropic value at risk | right | cited |
 | 164 | (V78) The CVaR could be $-\infty$ under the stated condition | withdrawn in the review itself | nothing to do |
+| 165 | (V79) [[RQ-023 Approximating Orbits with Finite Learners]]: that a tilted minimiser points against the tilt holds for functions of the norm, not for every invariant energy; it can also be 0 | right, by hand | corrected, with the example |
+| 166 | (V79) [[RQ-024 Gradients Across Symmetry Changes]]: dimension 0 is excluded, and two sentences on the pseudoinverse disagree | right | corrected |
+| 167 | (V79) RQ-023: the tilt leaves one minimum, but not on the circle | right, by hand | corrected |
+| 168 | (V80) [[Composing Stochastic Factors]] §2, §4: products of measurements add exact zeros "but not density"; shown is only that they have no circle of zeros, density in two dimensions is open | right | corrected |
+| 169 | (V80) The heading of `product_not_circle` speaks of every graph of measurements; it holds for quadratics in $(1,z)$ | right | corrected |
+| 170 | (V80) A rank-one outcome vanishes on a hyperplane only if $a\ne0$ | right, by hand | corrected in the note and in Lean |
+| 171 | (V80) The spectral construction has no joint for all its queries together; one query has one | right, by hand | corrected |
+| 172 | (V80) On orthogonal noisy lines the spectral measurement is not exact: slopes $\pm1$ instead of $\pm200/201$ | right, by hand | corrected |
+| 173 | (V81) The comment of `klDiv_path_eq_zero_iff` gives the condition for divergence zero as the condition for equality in the bound of the end; two chains of independent bits have equality with other kernels | right, by hand | corrected |
+| 174 | (V81) [[Composing Stochastic Factors]] §3: the neural reference was trained by the simple loss, not by the bound, and 0.009 is the importance-weighted score | right, read in the experiment's note | corrected |
+| 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
+| 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
+| 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
