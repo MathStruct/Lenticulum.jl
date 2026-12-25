@@ -67,23 +67,24 @@ _implicit_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π; me
 
 # The precisions of `evidence = :belief` (F33). A precision Λᵢᵢ enters the clamp ½(ρᵢ(z-z₀)ᵢ)² as ρᵢ = √Λᵢᵢ.
 function _belief_problem(f::DiffusionFactor{names}, p::LenticulumCore.Polarity, inputs, π; message::Bool) where {names}
-    z₀ = assemble_state(f, inputs, π, p)
+    points, prior_point = _points(f.prox, inputs, π)
+    z₀ = assemble_state(f, points, prior_point, p)
     ρ = zero(z₀)
     unobs = LenticulumCore.unobserved_channels(p)
-    prior_ranges = _prior_ranges(f, unobs, _point(π))
+    prior_ranges = _prior_ranges(f, unobs, _point(prior_point))
     for nm in names
         r = getfield(blockranges(f), nm)
         b = _get(inputs, nm)
         if p[nm] isa LenticulumCore.Observed
-            _point(b) === nothing && throw(ArgumentError(
+            _point(_get(points, nm)) === nothing && throw(ArgumentError(
                 "channel :$nm is observed, but its $(nameof(typeof(b))) has no mean to use as evidence"))
             ρ[r] .= _root_precision(b, eachindex(r), nm, false)
         elseif nm in unobs
-            s = eachindex(r)
-            if _point(b) === nothing                       # as in assemble_state, the prior fills the gap
-                b, s = π, getfield(prior_ranges, nm)
+            s, point = eachindex(r), _point(_get(points, nm))
+            if point === nothing                           # as in assemble_state, the prior fills the gap
+                b, s, point = π, getfield(prior_ranges, nm), _point(prior_point)
             end
-            _point(b) === nothing || b isa LenticulumCore.DiracBelief || (ρ[r] .= _root_precision(b, s, nm, message))
+            point === nothing || b isa LenticulumCore.DiracBelief || (ρ[r] .= _root_precision(b, s, nm, message))
         end
     end
     return (z₀, ρ)
@@ -91,10 +92,28 @@ end
 _root_precision(::LenticulumCore.DiracBelief, s, nm, diagonal_only) = Inf
 function _root_precision(b, s, nm, diagonal_only)
     Λ = Matrix(b.Λ)
-    off = maximum(abs(Λ[i, j]) / sqrt(Λ[i, i] * Λ[j, j]) for i in s, j in axes(Λ, 2) if i != j; init = 0.0)
-    diagonal_only || off <= 1e-12 || throw(ArgumentError(
+    w = sqrt.(max.(LinearAlgebra.diag(Λ), 0))              # `_anchor` refuses negative precisions
+    tol = 100 * eps(float(eltype(Λ)))
+    # without a division, since a flat coordinate has w = 0
+    diagonal_only || all(i == j || abs(Λ[i, j]) <= tol * w[i] * w[j] for i in s, j in axes(Λ, 2)) || throw(ArgumentError(
         "the belief on channel :$nm is correlated; the solver takes one precision per coordinate"))
-    return [sqrt(Λ[i, i]) for i in s]
+    return w[s]
+end
+
+# what `assemble_state` reads: with `evidence = :belief` an improper Gaussian has a point too
+_points(prox, inputs, π) = _from_beliefs(prox) ? (map(_anchor, inputs), _anchor(π)) : (inputs, π)
+
+# The belief as a point for `assemble_state`. A Gaussian that is flat in some direction has no mean, but it is
+# evidence: each coordinate is centred at ηᵢ/Λᵢᵢ, and at 0 where it is flat, where its precision 0 multiplies it.
+_anchor(b) = b
+function _anchor(b::LenticulumCore.GaussianBelief)
+    mean = _mean_or_nothing(b)
+    mean === nothing || return LenticulumCore.DiracBelief(mean)
+    d = LinearAlgebra.diag(Matrix(b.Λ))
+    all(>=(0), d) || throw(ArgumentError("a belief with a negative precision cannot be used as evidence"))
+    all(i -> d[i] > 0 || iszero(b.η[i]), eachindex(d)) || throw(ArgumentError(
+        "a belief that is linear in a coordinate, without a precision, cannot be used as evidence"))
+    return LenticulumCore.DiracBelief(map((h, l) -> l > 0 ? h / l : zero(h / one(l)), b.η, d))
 end
 
 function _polarity_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
@@ -141,12 +160,13 @@ function implicit_factor_pullback(f::DiffusionFactor{names}, p::LenticulumCore.P
         zbar[getfield(rs, k)] .= _vec(v)
     end
     b = _factor_pullback(f.prox, f, sol, z₀, ρ, zbar, ps, st)
+    points, prior = _points(f.prox, inputs, π)
     blocks_in = NamedTuple{names}(map(names) do nm
-        _point(_get(inputs, nm)) === nothing ? nothing : b.z₀[getfield(rs, nm)]
+        _point(_get(points, nm)) === nothing ? nothing : b.z₀[getfield(rs, nm)]
     end)
     blocks_ρ = NamedTuple{names}(map(nm -> sum(b.ρ[getfield(rs, nm)]), names))   # one precision per channel
     unobs = LenticulumCore.unobserved_channels(p)
-    prior_point = _point(π)
+    prior_point = _point(prior)
     prior_cot = prior_point === nothing ? nothing : zeros(eltype(b.z₀), length(prior_point))
     if prior_cot !== nothing
         prior_ranges = _prior_ranges(f, unobs, prior_point)

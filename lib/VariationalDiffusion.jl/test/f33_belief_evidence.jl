@@ -177,6 +177,66 @@ LuxCore.initialstates(::AbstractRNG, ::CircleEnergy) = NamedTuple()
         @test z.value ≈ [1.0] atol = 1e-6                              # the prior's point is the start only
     end
 
+    @testset "Gaussian evidence that is flat in some direction" begin
+        root(Λ) = VariationalDiffusion._root_precision(GaussianBelief(zeros(eltype(Λ), size(Λ, 1)), Λ), axes(Λ, 1), :x, false)
+        @test root([4.0 0.0; 0.0 0.0]) == [2, 0]
+        @test root(zeros(2, 2)) == [0, 0]
+        for T in (Float32, Float64)                                    # rounding of a rotation and back
+            c, s = cosd(T(30)), sind(T(30))
+            Q = [c -s; s c]
+            Λ = Q' * (Q * Diagonal(T[2, 3]) * Q') * Q
+            @test root(Λ) ≈ sqrt.(T[2, 3])
+            @test eltype(root(Λ)) == T
+            @test_throws "correlated" root(T[2 1e-3; 1e-3 3])
+        end
+        @test_throws "correlated" root([4.0 1e-3; 1e-3 0.0])
+
+        # random relations in a graph, against the dense joint: x is evidence of precision (w, 0) or (0, 0)
+        rng = Xoshiro(36)
+        for observed in (true, false), w in (0.0, 0.7, 5.0), T in (Float32, Float64)
+            A = randn(rng, 3, 3)
+            Σ = A * A' ./ 3 + 0.3I
+            t, λ, m = 0.3, 2.0, randn(rng)
+            δ = T == Float32 ? 1e-4 : 1e-8                          # the solver works in the evidence's type
+            f = DiffusionFactor((x = 2, y = 1), NoisePredictor(AnalyticEps(SCHED, Σ), SCHED);
+                                prox = ImplicitProx(one_node(t, 3); λ, message = :gaussian, tol = T == Float32 ? 1e-5 : 1e-12, evidence = :belief))
+            J = λ * sigma(SCHED, t)^2 * inv(Symmetric(alpha(SCHED, t)^2 * Σ + sigma(SCHED, t)^2 * I))
+            flat = GaussianBelief(T[w * m, 0], T[w 0; 0 0])
+            w32, η32 = Float64(flat.Λ[1, 1]), Float64(flat.η[1])
+            post = inv(Symmetric(J + Diagonal([w32, 0, 0])))
+            z = post * [η32, 0, 0]
+            if observed
+                b = GraphBuilder()
+                foreach((v, d) -> variable!(b, v, d), (:x, :y), (2, 1))
+                factor!(b, :relation, f)
+                factor!(b, :sensor, PriorFactor(:x, flat, _ -> 0))
+                foreach(v -> connect!(b, :relation, v, v), (:x, :y))
+                connect!(b, :sensor, :x, :x)
+                g = build(b)
+                q, = infer!(g, tree_schedule(g), LuxCore.setup(Xoshiro(0), g)...)
+                @test belief_mean(q[:y]) ≈ z[3:3] atol = δ
+                @test belief_cov(q[:y]) ≈ post[3:3, 3:3] rtol = δ
+                @test belief_mean(q[:x]) ≈ z[1:2] atol = δ
+                @test belief_cov(q[:x]) ≈ post[1:2, 1:2] rtol = δ
+            else                                                       # as the target's own evidence
+                ps, st = LuxCore.setup(Xoshiro(0), f)
+                p = Polarity((x = U, y = L))
+                lens, = LenticulumCore.assemble(f, p, ps, st)
+                own, = LenticulumCore.invert(lens, flat, (;), ps, st)
+                @test belief_mean(own) ≈ z[1:2] atol = δ
+                @test belief_cov(own) ≈ post[1:2, 1:2] rtol = δ
+                g = implicit_factor_pullback(f, p, (;), flat, (x = [1.0, 0.0],), ps, st)
+                @test g.prior ≈ [w32 * post[1, 1], 0] atol = δ                 # dz/d(anchor) = ΣD
+            end
+        end
+        f = DiffusionFactor((x = 2, y = 1), NoisePredictor(AnalyticEps(SCHED, Matrix(1.0I, 3, 3)), SCHED);
+                            prox = ImplicitProx(one_node(0.3, 3); λ = 2.0, message = :gaussian, evidence = :belief))
+        ps, st = LuxCore.setup(Xoshiro(0), f)
+        message(b) = Mycelium.factor_message(f, :y, Polarity((x = O, y = U)), (x = b,), TrivialBelief(), ps, st)
+        @test_throws "negative" message(GaussianBelief([1.0, 0.0], [4.0 0.0; 0.0 -1.0]))
+        @test_throws "linear" message(GaussianBelief([1.0, 1.0], [4.0 0.0; 0.0 0.0]))
+    end
+
     @testset "the pullback uses the beliefs' precisions" begin
         pred = NoisePredictor(AnalyticEps(SCHED, [1.0 0.6; 0.6 1.0]), SCHED)
         f = DiffusionFactor((x = 1, y = 1), pred; prox = ImplicitProx(one_node(0.3, 2); λ = 2.0, tol = 1e-13, evidence = :belief))

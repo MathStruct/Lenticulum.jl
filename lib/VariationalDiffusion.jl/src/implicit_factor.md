@@ -148,6 +148,7 @@ reads the precisions from the beliefs instead (F33). The default stays `:polarit
 | no belief | precision 1 around 0 | free |
 | Gaussian belief, observed | hard clamp at its mean | its own precision |
 | Gaussian belief on the target | precision 1 around its mean | its own precision |
+| Gaussian belief, flat in some coordinates | no evidence | free there, its own precision elsewhere |
 | `DiracBelief`, observed | hard clamp | hard clamp |
 | `DiracBelief` on the target | precision 1 around it | starting point only |
 
