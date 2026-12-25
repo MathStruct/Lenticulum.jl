@@ -60,6 +60,7 @@ import Lenticulum.LatentAnswers
 import Lenticulum.LearnedLoss
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
+import Lenticulum.LocalClocks
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.LoopVariance
@@ -86,6 +87,7 @@ import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.RelationCollapse
+import Lenticulum.ResidualCertificate
 import Lenticulum.RiskBounds
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
@@ -106,6 +108,7 @@ import Lenticulum.SymmetricImplicit
 import Lenticulum.SymmetricMinima
 import Lenticulum.TensorInformation
 import Lenticulum.Tweedie
+import Lenticulum.UniformLift
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame

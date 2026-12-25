@@ -17,6 +17,16 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V89** (2026-12-25, branch `claude/lean-v89`, on top of `claude/lean-v88`, not reviewed): scalar Gaussian messages from factors with their own noise times
+  ([[RQ-019 Calibrating Local Diffusion Clocks]]), in Lean (`lean/Lenticulum/LocalClocks.lean`). For a reviewer, definitions and statements only: `smooth`, `clean`, `clean_sum`, `smooth_add_lt`,
+  `smoothed_mean_iff`, `clean_error_le`, `posterior_count`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V88** (2026-12-25, branch `claude/lean-v88`, on top of `claude/lean-v87`, not reviewed): what a small projected residual says about the possible gain of a player
+  ([[RQ-016 Choosing Solvers for Owned Objectives]]), in Lean (`lean/Lenticulum/ResidualCertificate.lean`). For a reviewer, definitions and statements only: `residual`, `improvement_le`, `improvement_ge`,
+  `nash_of_residuals`, `nonconvex_example`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V87** (2026-12-25, branch `claude/lean-v87`, on top of `claude/lean-v86`, not reviewed): which finite relations lift functorially to stochastic matrices
+  ([[RQ-014 From Relations to Statistical Games]]), in Lean (`lean/Lenticulum/UniformLift.lean`). For a reviewer, definitions and statements only: `Lift`, `uniform`, `Affine`, `no_functorial_lift`,
+  `no_lift_maps_affine`, `uniform_affine_comp`, `uniform_not_comp`, and the new paragraph "No class contains both" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
+  Julia suite (no Julia code changed); the API docs were not built.
 - **V86** (2026-12-25, branch `claude/lean-v86`, on top of `claude/lean-v85`, not reviewed): the variances of Gaussian belief propagation on a single loop
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/LoopVariance.lean`). For a reviewer, definitions and statements only: `ports`, `Good`, `energies`, `exact`, `leftward`,
   `rightward`, `Fixed`, `holonomy`, `precision_sq`, `exists_fixed`, `compare`, and the new part of the note, also whether the formula is known. Checks: `lake build`, the axiom check, `check_notes.py`, the
