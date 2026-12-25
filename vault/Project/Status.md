@@ -70,6 +70,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F53, `clean_dimensions.jl` ([[clean_energy]], "More dimensions") | `a5ac32ad2` | the orchestrator read the script and ran it in full: the same conclusion; with free directions the shares differ from run to run (added to the note) |
 | F4f, `implicit_sample(…; twisted = true)` ([[sampler]] §6) | `825a85d36` | the orchestrator followed the gradient, the weight and the last step, and ran the example in Float64 (the table of the note) and in Float32 (the same accuracy) |
 | F55, hard clamps with `twisted = true` ([[sampler]] §6) | `15549d13b` | the orchestrator derived the weight of the last step again, and compared five random models with the exact posterior in Float32 and Float64 |
+| F52, a torus of answers ([[orbits]]) | `2dbc21c86` | the orchestrator compared the area of 488 random tori with the exact one, and corrected the tolerance of the frequencies in Float32, where 107 were wrong |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |

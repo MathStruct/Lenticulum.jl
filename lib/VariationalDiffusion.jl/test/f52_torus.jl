@@ -131,6 +131,20 @@ LuxCore.initialstates(::AbstractRNG, ::StiffTorus) = NamedTuple()
         end
     end
 
+    # Whole frequencies N in a random basis: [0, 2π)ʳ covers the orbit as often as the greatest common divisor of the r×r minors says. In Float32 the tolerance
+    # of the orbits is 0.0035, and its root is too coarse for the lattice: it took 107 of 488 such tori for a wrong one without a warning.
+    @testset "how often full turns cover the orbit, $T" for T in (Float64, Float32)
+        for (N, cover) in (([3 1 3 2; -3 0 2 0], 1), ([-3 -2 -1; -2 3 3], 1), ([1 0 0 1; 0 1 0 1; 0 0 2 1], 1), ([1 1; 1 -1], 2), ([2 0 2; 0 3 3], 6))
+            r, m = size(N)
+            rng = Xoshiro(530)
+            Ls = [sum(turn(2m, 2j - 1, 2j, Float64(N[i, j])) for j in 1:m) for i in 1:r]
+            z = 0.3 .+ rand(rng, 2m)
+            torus = VD._torus(Matrix{T}[T.(A) for A in mixed(rng, Ls)], T.(z), 10 * sqrt(eps(T)))
+            volume(As, x) = (D = reduce(hcat, [A * x for A in As]); sqrt(det(Float64.(D' * D))))
+            @test volume(torus.A, T.(z)) ≈ volume(Ls, z) / cover rtol = 1e-3
+        end
+    end
+
     @testset "a factor with evidence of precision $w on a torus" for w in (0.0, 0.1, 10.0)
         for T in (Float64, Float32)
             s = VPSDE(βmin = T(0.1), βmax = T(20))
