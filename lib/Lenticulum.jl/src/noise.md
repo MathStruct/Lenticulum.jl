@@ -71,7 +71,7 @@ declared density coordinates, not the mode of a transformed parameter density.
 
 Each local free energy charges one noise-prior density. If callers share one noise
 parameter across independent observations, they must arrange to count that prior
-once per dataset (or weight its contribution accordingly). Repeating a regularised
+once per dataset (or weight its contribution accordingly); `per_replica(prior, N)` does this for $N$ tied factors ([[m_steps]] §3). Repeating a regularised
 local energy $N$ times also repeats the prior $N$ times. The MLE batch test has no prior;
 the MAP tests use one observation and count the prior once.
 

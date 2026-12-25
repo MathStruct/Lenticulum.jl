@@ -344,7 +344,7 @@ other than `1:K` in order are refused (`Mycelium._check_positional`, also used b
 ## 16. Cluster forms of the Gaussian factors (2026-11-05)
 
 `cluster_form` now covers `GaussianFactor` (residual $y - Ax - b$, the $y$ coefficient the identity) and
-`GaussianPrior` with learned noise, through `noise_covariance`; a noise prior is refused. The
+`GaussianPrior` with learned noise, through `noise_covariance`; a noise prior is the log-weight of the only outcome. The
 M-steps are in `m_steps.md` §3.
 
 ## Zygote through the cavity free energy (P23, 2026-11-16)
