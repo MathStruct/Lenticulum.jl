@@ -41,6 +41,7 @@ const SHARD_UNITS = [
     (["input_data.jl"], 300, 0),                                            # measured in a cloud session
     (["structure_scores.jl"], 130, 0),
     (["train.jl"], 70, 0),
+    (["evidence.jl"], 130, 0),
     (["plate_weights.jl"], 150, 0),                                         # measured in a cloud session
     (["plate_block_duals.jl"], 9, 0),
     (["zygote_cavity.jl"], 0, 526),

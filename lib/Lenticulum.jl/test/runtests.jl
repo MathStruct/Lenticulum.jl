@@ -1320,6 +1320,7 @@ fast_include("plate_weights.jl")
 fast_include("input_data.jl")
 fast_include("structure_scores.jl")
 fast_include("train.jl")
+fast_include("evidence.jl")
 fast_include("plate_block_duals.jl")
 slow_include("zygote_cavity.jl")
 

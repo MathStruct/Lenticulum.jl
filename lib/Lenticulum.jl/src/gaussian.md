@@ -64,7 +64,7 @@ pointwise residual geometry via `pointwise_energyspace` and `pointwise_scalarisa
 `log_diagonal` and packed strict `lower` entries of the precision Cholesky:
 $Q^{-1}=LL^\top$, $\log\det Q=-2\sum_i\log L_{ii}$ before flooring.
 `learn_noise=:diagonal` stores only `noise.log_precision`, the logs of the diagonal
-precisions. `noise` supplies the initial covariance, exactly reconstructed at setup;
+precisions; `learn_noise=:isotropic` one entry for all dimensions (L8, [[m_steps]]). `noise` supplies the initial covariance, exactly reconstructed at setup;
 a full covariance with off-diagonal entries is rejected in diagonal mode.
 `GaussianPrior(:x, μ, Σ; learn_noise=...)` uses the same options for `Σ`, keeping `μ`
 fixed. `noise_covariance(f, ps)` reads the current covariance; struct fields remain the
