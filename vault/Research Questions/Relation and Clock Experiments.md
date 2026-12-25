@@ -650,7 +650,7 @@ $$
 u^\top M_{a_1}M_{a_2}\cdots M_{a_L}v,
 $$
 
-with nonnegative $S\times S$ tables $M_a$ and nonnegative $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. A link of a position with itself is refused. The product is kept in a segment tree, each node with a scale of its own, so queries on long strings neither underflow nor overflow; checked for $L=256$ with tables of size $10^{-200}$ and $10^{200}$. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
+with nonnegative $S\times S$ tables $M_a$ and nonnegative $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. A link of a position with itself is refused. The product is kept in a segment tree, each node with a scale of its own, so a common size of the tables neither underflows nor overflows; checked for $L=256$ with tables of size $10^{-200}$ and $10^{200}$. Entries of one table that drift apart can still underflow: with $M=\operatorname{diag}(1,0.01)$, $u=v=(0,1)$ and $L=256$ the only path is lost (LP-123, row 60). A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
 
 ### How many states a repetition needs
 

@@ -63,7 +63,11 @@
 | 53 | (F18) The checks for removing the table and for repeated queries cannot fail | right by the review | answered in `c5362ded6` (#117), rechecked by Codex |
 | 54 | (F18) Calibration is given for one direction only | right | answered in `c5362ded6` (#117), rechecked by Codex |
 | 55 | (F18) The rows for shuffled pairs differ on Julia 1.13.1 | reproduced; the conclusion is the same | answered in `c5362ded6` (#117), rechecked by Codex |
-| 56 | (F18, at `c5362ded6`) The exchange divides a belief by a stored message; with a zero in the message, as from the table of hard matching, this gives NaN | right by reading the code | open, with Lenticulum 2 |
-| 57 | (F16) The relative threshold can drop a cross term of size 1 if offsets are around $10^7$; then the law is wrong, 0.25 instead of 0.475 in the example | not rerun | open, with Lenticulum 2 |
-| 58 | (F17) The leaves have no scale of their own, so a first product with entries around $10^{\pm200}$ still leaves the range | not rerun | open, with Lenticulum 2 |
-| 59 | (F31) The note has $-u$ in the law of the switches, the script $+u$ | right by reading the code; a convention, $u$ is learned | open, with Lenticulum 2 |
+| 56 | (F18, at `c5362ded6`) The exchange divides a belief by a stored message; with a zero in the message, as from the table of hard matching, this gives NaN | right by reading the code | fixed by Lenticulum 2 (`67a3bf1e3`), rechecked by Codex |
+| 57 | (F16) The relative threshold can drop a cross term of size 1 if offsets are around $10^7$; then the law is wrong, 0.25 instead of 0.475 in the example | not rerun | fixed by Lenticulum 2 (`67a3bf1e3`), rechecked by Codex |
+| 58 | (F17) The leaves have no scale of their own, so a first product with entries around $10^{\pm200}$ still leaves the range | not rerun | fixed by Lenticulum 2 (`67a3bf1e3`), rechecked by Codex |
+| 59 | (F31) The note has $-u$ in the law of the switches, the script $+u$ | right by reading the code; a convention, $u$ is learned | fixed by Lenticulum 2 (`67a3bf1e3`), rechecked by Codex |
+| 60 | (F17, at `74759b418`) One scale per segment keeps the largest entry only: with $M=\operatorname{diag}(1,0.01)$, $u=v=(0,1)$ and 256 positions the only path has log mass $-1178.9$, but the script gives $-\infty$ and calls the evidence impossible | right by arithmetic ($10^{-512}$ is below the range of Float64) | said in the note; the script is open, with Lenticulum 2 |
+| 61 | (F2) The note says that `smc` brings the shares near those of exact draws on three laws; on the two circles they stay at 0.024 | right, same numbers in the orchestrator's run | corrected |
+| 62 | (F2) `calibration.md` says that all its relations are measured; the lemniscate is not | right | corrected |
+| 63 | (F2) At smoke size the header still names 1000 draws | right | corrected |

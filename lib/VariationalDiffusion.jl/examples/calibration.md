@@ -9,7 +9,7 @@ both reviews of 2026-11-04 ([[LP-023 Findings of the external reviews of 2026-11
 far the stable roots of a learned relation are from the relation, how many are spurious, and how
 many branches are recalled.
 
-The probabilities of the branches, on these relations and two more, are measured in [[branch_shares]].
+The probabilities of the branches, on the circle, the two circles and two more relations, are measured in [[branch_shares]].
 
 ## Question
 

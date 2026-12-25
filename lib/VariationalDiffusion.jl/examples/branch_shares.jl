@@ -164,7 +164,7 @@ function main()
     seeds = 1:(SMOKE ? 1 : 2)
     rows = reduce(vcat, fetch.([Threads.@spawn run_law(k, seeds) for k in eachindex(LAWS)]))
     println("total variation of the branch shares (and the part of the samples farther than $τ from every branch)")
-    println("  clamp: exact shares, lowest branch first | formula | exact field: plain, resample = 3, smc, noise of 1000 exact draws | learned, per seed | roots with equal weights, per seed | equal")
+    println("  clamp: exact shares, lowest branch first | formula | exact field: plain, resample = 3, smc, noise of $(SMOKE ? 10 : 1000) exact draws | learned, per seed | roots with equal weights, per seed | equal")
     show2((s, off), p) = @sprintf("%.3f (%.2f)", tv(s, p), off)
     for r in rows
         @printf("  %-11s %s=%5.2f: %-27s | %.3f | %s, %s, %s, %.3f | %s | %s | %.3f\n", r.law, r.c == 1 ? "x" : "y", r.v, join([@sprintf("%.3f", x) for x in r.p], " "),

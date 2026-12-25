@@ -57,8 +57,10 @@ Single queries, with the part of the samples off the branches in brackets:
 1. **Replacement is biased even with the exact field.** Where the slice is oblique to the curve, many samples do
    not reach a branch: 60 % at $x=0.8$ on the D-curve, still 38 % with three resamplings. On the pitchfork
    the shares themselves are wrong by 0.07 to 0.15.
-2. **`smc` removes most of it** with the same number of steps as plain replacement, but it needs an energy. The shares come near those of exact
-   draws on three laws, and to 0.033 against 0.018 on the pitchfork. At $x=0.9$ on the D-curve 25 % of the
+2. **`smc` removes most of it** with the same number of steps as plain replacement, but it needs an energy. On the D-curve and the pitchfork the shares improve, from 0.046 to
+   0.014 and from 0.135 to 0.033 (exact draws: 0.012 and 0.018). On the circle replacement is already as good as exact draws. On the two circles the
+   shares do not improve (0.024 for both, exact draws 0.015), but fewer samples miss the branches: at $x=1.5$ almost none instead of 77 %. The
+   shares alone do not show this, since a sample far from every branch still counts for the nearest. At $x=0.9$ on the D-curve 25 % of the
    samples are still off the branches. A run with more samples or steps was not made.
 3. **Roots with equal weights say nothing about probability.** On the two circles they are wrong by 0.33. On the
    symmetric queries they are right by symmetry. The circle alone therefore hides this error.
