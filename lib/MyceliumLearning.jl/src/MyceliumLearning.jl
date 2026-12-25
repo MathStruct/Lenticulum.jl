@@ -34,7 +34,7 @@ using Mycelium: Mycelium
 import Mycelium:
     Absorbing, AbstractMessageStore, BeliefPropagation, ClusterFactor, ClusterForm,
     FactorGraph, FloodingSchedule, ForwardBackwardSchedule, FrozenClusterBelief,
-    FrozenClusterBeliefs, GibbsSampler, GradientDescent, MeanField, Message, MessageStore,
+    FrozenClusterBeliefs, GibbsSampler, GradientDescent, InputFactor, MeanField, Message, MessageStore,
     MessageTask, ResidualSchedule, SampleBuffer, SequentialSchedule, TreeSchedule, _EnergyRow,
     _active_indices, _beliefs_scalar, _check_energy_edges, _energy_rows,
     _factor_nodes, _factor_parameters, _gather_active, _indexed, _inputs, _key_groups, _key_node,
@@ -42,11 +42,11 @@ import Mycelium:
     _node_weight, _node_weights, _Observation, _only_data, _variable_term, _weigh_terms, _without_factors,
     all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,
     belief_logdensity, can_absorb, can_emit, check_legal, cluster_form, damp, emits,
-    excluded_marginal, factor_belief, factor_beliefs, factor_free_energies, factor_message,
+    excluded_marginal, first_replicas, factor_belief, factor_beliefs, factor_free_energies, factor_message,
     factornode, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,
     mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, reinit!, reset!,
     resolve_polarity, rule_get, rule_put, sample_weights,
-    step!, sweep!, tasks, uses_cavity, with_data
+    step!, sweep!, tasks, transfer, uses_cavity, with_data
 
 include("gradient.jl")
 include("gradient_couplings.jl")
