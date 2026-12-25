@@ -44,4 +44,16 @@ function Mycelium._flat_factor(J::AbstractMatrix{ForwardDiff.Dual{Tg,V,P}}, C) w
     K = U0' * J * U0
     return Mycelium._Flat(U, LenticulumCore._symmetric_cholesky((K + K') / 2), N)
 end
+struct TrajectoryTag end
+# Columns are independent, so one pass per coordinate gives that column of every Jacobian; broadcasts of duals also run on a device.
+function Mycelium.column_jacobian(f, X::AbstractMatrix{T}) where {T}
+    d, n = size(X)
+    parts = map(1:d) do i
+        e = copyto!(similar(X, T, d, 1), reshape([T(j == i) for j in 1:d], d, 1))
+        Y = f(ForwardDiff.Dual{TrajectoryTag}.(X, e))
+        eltype(Y) <: ForwardDiff.Dual ? (y -> ForwardDiff.partials(y, 1)).(Y) : fill!(similar(Y), 0)
+    end
+    m = size(parts[1], 1)
+    return reshape(reduce(vcat, parts), m, d, n)
+end
 end

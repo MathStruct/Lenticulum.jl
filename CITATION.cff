@@ -1283,6 +1283,20 @@ references:
     start: "299"
     end: "306"
     url: "https://arxiv.org/abs/1905.13002"
+  - type: conference-paper
+    title: "Parallel Iterated Extended and Sigma-point Kalman Smoothers"
+    authors:
+      - family-names: "Yaghoobi"
+        given-names: "Fatemeh"
+      - family-names: "Corenflos"
+        given-names: "Adrien"
+      - family-names: "Hassan"
+        given-names: "Sakira"
+      - family-names: "Särkkä"
+        given-names: "Simo"
+    year: 2021
+    collection-title: "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    url: "https://arxiv.org/abs/2102.00514"
   - type: article
     title: "Distilling Free-Form Natural Laws from Experimental Data"
     authors:
