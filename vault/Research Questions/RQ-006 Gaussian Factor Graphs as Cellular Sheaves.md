@@ -370,7 +370,31 @@ depend on $h$. If $J$ is invertible, the map has exactly one fixed point, and th
 So converged precisions with positive beliefs do not show that the means converge, and if they do not, damping may not repair it. Whether they converge can be computed from $L$ before any data is known.
 
 In Lean: `lean/Lenticulum/MeanConvergence.lean`, with the names above. `bench/bp_means_diverge.jl` checks the two fixed points and eigenvectors in rational arithmetic and has the random models. Not covered: damping of the precisions and the potentials together from
-the start, other schedules than flooding, and a condition on $J$ alone.
+the start, and other schedules than flooding. A condition on $J$ alone is the next paragraph.
+
+**A condition on $J$ for damping** (2026-12-25, not reviewed). Let all variables be scalars and scale $J$ to ones on the diagonal. Write $c_{uv}=\lvert J_{uv}\rvert$ for $u\neq v$. Let $M$ be the matrix with
+
+$$M_{vv}=1-\sum_{w\neq v}\tfrac12c_{wv}(1+2c_{wv}),\qquad M_{uv}=\tfrac12J_{uv}(1-2c_{uv}).$$
+
+Assume that every $c_{uv}$ is at most $\tfrac7{20}$, that for each variable the squares of its couplings, without any one of them, add up to at most $\tfrac14$, and that $M$ is positive definite. Then (`damping`):
+
+- $J$ is positive definite, and the messages for the precisions converge from zero to a fixed point with positive beliefs;
+- for every data the potentials have exactly one fixed point, where the means are exact, and with every small damping they converge to it from every start.
+
+*Idea of the proof.* The second assumption bounds the messages for the precisions by $2J_{uv}^2$, so every cavity precision is between $\tfrac12$ and $1$. Suppose that the sweep of the potentials has an eigenvalue $z$ with $\operatorname{Re}z\ge1$. Eliminating the
+messages of its eigenvector leaves an equation for the vector $m$ of the means. The real part of $m^*(\dots)m=0$ is $m^*Mm$ plus one term for each pair of variables. Each of these terms is nonnegative (`pair_bound`), where $c\le\tfrac7{20}$ is used, so $m=0$,
+and the eigenvector is zero (`eigen_re`).
+
+- **What it covers.** If each row of $J$ is diagonally dominant and no $c_{uv}$ is above $\tfrac12$, then $M$ is positive definite (`mix_dominant`); the first two assumptions have to be checked separately. The four variables with $43$ and $15$ from above meet all three.
+  They are not walk-summable, and without damping their means diverge. So the condition reaches models where damping is needed.
+- **What it does not cover.** It is sufficient, not necessary, and it does not contain walk-summability: one variable coupled to $100$ others with $0.05$ each is walk-summable, and $M$ is not positive definite. The ten variables from above violate the second and the
+  third assumption, as they must violate one.
+- **Random models** (`bench/bp_damping_condition.jl`, three to eight variables, no coupling above $0.4$). With mixed signs $17\,653$ of $20\,000$ met the condition, $4$ of them not walk-summable. With all couplings positive and of similar size $14\,500$ of $20\,000$ met
+  it; $1372$ of these were not walk-summable, and all $1372$ diverged without damping. No model that met the condition had an eigenvalue with a real part of one or more. The largest was $0.70$, so the condition is not sharp there. Damping also worked for $2179$ and $1046$ models
+  that did not meet it.
+
+In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: components with more than one
+dimension, how small the damping has to be, and whether $\tfrac7{20}$ and $\tfrac14$ can be raised.
 
 ## What would count as an answer
 
