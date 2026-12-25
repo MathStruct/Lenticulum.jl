@@ -157,6 +157,11 @@
 | 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
 | 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | open, with Lenticulum Lean |
 | 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | open, with Lenticulum Lean |
+| 139 | (V72) [[Composing Optimisers]] §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one | not checked by the orchestrator; older than V72 | open, with Lenticulum Lean |
+| 140 | (V72) Heavy ball and mirror steps need a step that is not 0 | right | open, with Lenticulum Lean |
+| 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | open, with Lenticulum Lean |
+| 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | open, with Lenticulum Lean |
+| 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | open, with Lenticulum Lean |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
