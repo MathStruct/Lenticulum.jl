@@ -358,6 +358,6 @@ A branch on a device number makes the host wait for the device. After Q56 the nu
 | rank of a coefficient | singular values back to the device, then two reads | they stay on the host: one transfer |
 | product of two Gaussian blocks | whether either precision is zero | only asked beside an improper message |
 
-Of the 125, 75 are the pivots of 25 Cholesky factorisations of $3\times3$ matrices, one read per column. CUDA's factorisation reads twice whatever the size, so the number there should be about 100 (not counted on CUDA; no time measured yet). The others are 25 tests of symmetry, 14 ranks, 10 tests whether an input is zero and the residual.
+Of the 125, 75 are the pivots of 25 Cholesky factorisations of $3\times3$ matrices, one read per column. CUDA's factorisation reads twice whatever the size, so the number there should be about 100 (not counted on CUDA; the times are in [[graph_batch]]: 12 to 23 % less per sweep). The others are 25 tests of symmetry, 14 ranks, 10 tests whether an input is zero and the residual.
 A sweep with damping, a relative tolerance, or messages that are not batched still reads each residual, and the free energy (247 reads here, 298 before) was not worked on.
 Test: `test/device_transfers.jl` of Lenticulum fixes the number and compares messages and residuals with the host.

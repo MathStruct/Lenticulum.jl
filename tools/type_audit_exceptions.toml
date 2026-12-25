@@ -57,6 +57,7 @@
 "closure probe.ps" = "the residual schedule's probe captures the `@nospecialize` tree of `_residual_sweep!`; it calls `_step!`, itself `@nospecialize` in it"
 
 [MyceliumLearning]
+"StructureSearch.path" = "the names of the moves are values of the caller, of any type; written once per round of a structure search and never read by it"
 "EMCache.ps" = "`reinit!` replaces the parameters with any tree; read once per EM iteration, as `InferenceCache.ps`"
 "EMCache.st" = "as `ps`"
 "EMCache.Fs" = "the free-energy trace, of the element type the run produces"
