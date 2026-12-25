@@ -109,7 +109,7 @@ one until the gradient is below $10^{-9}$, and at most 2000 steps. The exact met
 
 With $f_a=\sinh\theta_a$ the steps with the local metric diverged in 2 of 40 cases, and those with the exact metric in none. So the statements for a linear $f$ do not carry over to every nonlinear one.
 
-Not covered for Gaussian graphs: parameters in $A$ or in $W$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+Not covered for Gaussian graphs: parameters in $A$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 
 **A chain rule on Gaussian trees, with hidden variables** (2026-12-25, not reviewed). The setting is that of "Linear Gaussian graphs". Some components of $x$ are observed exactly, the others are hidden. A variable may have several
 components, and the factors join at most two variables, so that the graph of the variables can be a tree.
@@ -148,7 +148,25 @@ In Lean (`lean/Lenticulum/FisherLoopy.lean`). On 60 random graphs with four vari
 script is not in the repository).
 
 **What this answers.** For linear Gaussian graphs with parameters in the offsets of the residuals, the exact metric can be computed from messages, with loops and hidden variables, as a map on vectors and not as a sum of blocks of the factors. A natural-gradient
-step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Open are parameters in $A$ and $W$, discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
+step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Open are parameters in $A$ (those in $W$ follow), discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
+
+**Parameters in the precisions** (2026-12-25, not reviewed). Now the precision $W$ of the residuals depends on the parameters too, and $A$ stays fixed. A parameter $a$ moves $W$ by the symmetric matrix $W_a$ and the offsets $f$ by $f_a$. Let $H$ pick the
+observed components, $\Lambda=A^\top WA$, and $\mu$ the mean of the variables without the data. The *visible covariance* of the residuals is
+$$Q=A\Lambda^{-1}H^\top(H\Lambda^{-1}H^\top)^{-1}H\Lambda^{-1}A^\top ,$$
+the covariance of $Ax$ without the data minus the one with the data.
+
+- **The metric.** With $u_a=W_a(f-A\mu)+Wf_a$,
+$$g_{ab}=\tfrac12\operatorname{tr}(W_a\,Q\,W_b\,Q)+u_a^\top Q\,u_b .$$
+  This follows from the definition as the mean of a product of two scores (`model_fisher`). It uses the fourth moments of a Gaussian vector (`GaussianMoments.lean`, `quad_quad`). For precisions that are one number per factor the first term contains only the
+  squares of the entries of $Q$.
+- **Messages give it exactly**, with any number of loops. Each column of $Q$ is a metric for offsets, so two runs of propagation give it at their fixed points (`loopy_spread`), under the hypotheses of `loopy_metric`. This costs two runs of the potentials for
+  each component of the residuals; the precision messages are the same for all of them. The variances of loopy propagation are not used, and they would be wrong.
+- **The local metric is never smaller.** A factor whose residual were observed itself would have $W^{-1}$ in place of $Q$. For every direction $X$ of the precision, $\operatorname{tr}(XQXQ)\le\operatorname{tr}(XW^{-1}XW^{-1})$ (`local_le`).
+- **It is exact without redundancy**: if everything is observed and there are as many residuals as variables, $Q=W^{-1}$ (`spread_exact`). For one loop of differences with variances $q_r$, anchored at one variable, $Q$ differs from $W^{-1}$ by $q_rq_s/\sum q$
+  for two residuals of the loop (`loop_spread`), the same rank-one correction as for the offsets.
+
+In Lean (`lean/Lenticulum/FisherPrecision.lean`, `lean/Lenticulum/GaussianMoments.lean`). On 300 random graphs with up to five variables the formula agreed with finite differences of the mean and the precision of the observation to $3\cdot10^{-7}$ (relative; the
+script is not in the repository). Not covered: parameters in $A$.
 
 ## What would count as an answer
 

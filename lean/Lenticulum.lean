@@ -39,6 +39,7 @@ import Lenticulum.FisherGaussian
 import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
 import Lenticulum.FisherLoopy
+import Lenticulum.FisherPrecision
 import Lenticulum.FisherTree
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
@@ -51,6 +52,7 @@ import Lenticulum.GaussianFit
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
+import Lenticulum.GaussianMoments
 import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
