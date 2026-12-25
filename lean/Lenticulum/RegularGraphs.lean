@@ -96,6 +96,32 @@ theorem quadratic_of_fixed [Nonempty I] (hd : ∀ v, (Finset.univ.filter fun l :
   have h8 : (σ - q * (r ^ 2 / W l)) * W l = σ * W l - q * r ^ 2 := by have := (hW0 l).ne'; field_simp
   rw [h8] at h7; nlinarith
 
+omit [DecidableEq ι] in
+/-- **The fixed point of a regular graph**, with the larger solution `w` of the quadratic equation as the cavity precision of every step. -/
+theorem regular_fixed (hd : ∀ v, (Finset.univ.filter fun l : ι × Bool => start s t l = v).card = q + 1) (hc : ∀ i, ‖c i‖ = r) (hr : 0 < r) {w : ℝ} (hw0 : 0 < w) (h5 : r < w) (h3 : w ^ 2 + q * r ^ 2 = σ * w) :
+    GraphFixed (m := fun _ : I => Fin 1) (fun _ => num σ) s t (fun i => num (c i)) (fun _ => num (w : ℂ)) (fun _ => num (w : ℂ)) fun _ => num ((w - r ^ 2 / w : ℝ) : ℂ) := by
+  have hs : ∀ v, (∑ l : ι × Bool, if start s t l = v then r ^ 2 / w else 0) = (q + 1) * (r ^ 2 / w) := fun v => by
+    rw [← Finset.sum_filter, Finset.sum_const, hd, nsmul_eq_mul]; push_cast; ring
+  have hb : σ - (q + 1) * (r ^ 2 / w) = w - r ^ 2 / w := by have := hw0.ne'; field_simp; linarith
+  have hl : ∀ v, num (σ : ℂ) - load (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) v = num ((w - r ^ 2 / w : ℝ) : ℂ) := fun v => by
+    rw [load_scalar, hs, ← hb, num, num, ← sub_smul, ← Complex.ofReal_sub]
+  have e : num ((w - r ^ 2 / w : ℝ) : ℂ) + ((r ^ 2 / w : ℝ) : ℂ) • 1 = num (w : ℂ) := by rw [num, num, ← add_smul, ← Complex.ofReal_add, sub_add_cancel]
+  have h1 : atStart (m := fun _ : I => Fin 1) (fun _ => num σ) (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) = fun _ => num (w : ℂ) := by funext i; rw [atStart, hl]; exact e
+  have h2 : atEnd (m := fun _ : I => Fin 1) (fun _ => num σ) (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) = fun _ => num (w : ℂ) := by funext i; rw [atEnd, hl]; exact e
+  have h4 : ((fun _ => num σ : ∀ _ : I, Matrix (Fin 1) (Fin 1) ℂ) - load (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w)) = fun _ => num ((w - r ^ 2 / w : ℝ) : ℂ) := funext hl
+  have h6 : (0 : Matrix (Fin 1) (Fin 1) ℂ) ≤ ((r ^ 2 / w : ℝ) : ℂ) • 1 := nonneg_iff_posSemidef.2 (VectorLoop.posDef_smul_one (by positivity)).posSemidef
+  have h7 := fixed_of_messages (m := fun _ : I => Fin 1) (s := s) (t := t) (S := fun _ => num σ) (R := fun i => num (c i)) (x := scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) ?_
+    ⟨fun _ => h6, fun _ => h6⟩ fun v => ?_
+  · rwa [h1, h2, h4] at h7
+  · refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · have h7 := (num_conj (hc i) hw0).1
+      rw [← congrFun h2 i] at h7; exact h7
+    · have h7 := (num_conj (hc i) hw0).2
+      rw [← congrFun h1 i] at h7; exact h7
+  · rw [hl]
+    refine VectorLoop.posDef_smul_one (sub_pos.2 ?_)
+    rw [div_lt_iff₀ hw0]; nlinarith
+
 /-- **Regular graphs.** With `q + 1 ≥ 3` edges at each variable, the diagonal `σ` and couplings of absolute value `r`, there is a fixed point with positive precisions if and only if `4 q r ^ 2 ≤ σ ^ 2`. The number of
 variables, the phases of the couplings and the way the edges are placed do not matter. -/
 theorem regular_fixed_iff [Nonempty I] (hq : 2 ≤ q) (hσ : 0 < σ) (hr : 0 < r) (hd : ∀ v, (Finset.univ.filter fun l : ι × Bool => start s t l = v).card = q + 1) (hc : ∀ i, ‖c i‖ = r) :
@@ -117,28 +143,7 @@ theorem regular_fixed_iff [Nonempty I] (hq : 2 ≤ q) (hσ : 0 < σ) (hr : 0 < r
         refine lt_of_pow_lt_pow_left₀ 2 (by linarith) ?_
         nlinarith [mul_pos hr hr]
       linarith
-    have hs : ∀ v, (∑ l : ι × Bool, if start s t l = v then r ^ 2 / w else 0) = (q + 1) * (r ^ 2 / w) := fun v => by
-      rw [← Finset.sum_filter, Finset.sum_const, hd, nsmul_eq_mul]; push_cast; ring
-    have hb : σ - (q + 1) * (r ^ 2 / w) = w - r ^ 2 / w := by have := hw0.ne'; field_simp; linarith
-    have hl : ∀ v, num (σ : ℂ) - load (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) v = num ((w - r ^ 2 / w : ℝ) : ℂ) := fun v => by
-      rw [load_scalar, hs, ← hb, num, num, ← sub_smul, ← Complex.ofReal_sub]
-    have hcav : ∀ i, atStart (fun _ => num σ) (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) i = num (w : ℂ) ∧
-        atEnd (fun _ => num σ) (scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w) i = num (w : ℂ) := fun i => by
-      have e : num ((w - r ^ 2 / w : ℝ) : ℂ) + ((r ^ 2 / w : ℝ) : ℂ) • 1 = num (w : ℂ) := by rw [num, num, ← add_smul, ← Complex.ofReal_add, sub_add_cancel]
-      constructor
-      · rw [atStart, hl]; exact e
-      · rw [atEnd, hl]; exact e
-    refine (exists_fixed_iff (m := fun _ : I => Fin 1) (s := s) (t := t) (S := fun _ => num σ) (R := fun i => num (c i))).2 ⟨scalarMessages (fun _ : I => Fin 1) s t (fun _ => r) fun _ => w, ⟨?_, fun v => ?_, le_of_eq ?_⟩⟩
-    · have h6 : (0 : Matrix (Fin 1) (Fin 1) ℂ) ≤ ((r ^ 2 / w : ℝ) : ℂ) • 1 := nonneg_iff_posSemidef.2 (VectorLoop.posDef_smul_one (by positivity)).posSemidef
-      exact ⟨fun _ => h6, fun _ => h6⟩
-    · rw [hl]
-      refine VectorLoop.posDef_smul_one (sub_pos.2 ?_)
-      rw [div_lt_iff₀ hw0]; nlinarith
-    · refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
-      · have h7 := (num_conj (hc i) hw0).1
-        rw [← (hcav i).2] at h7; exact h7
-      · have h7 := (num_conj (hc i) hw0).2
-        rw [← (hcav i).1] at h7; exact h7
+    exact ⟨_, _, _, regular_fixed hd hc hr hw0 h5 h3⟩
 
 /-! ### Positivity of the joint precision does not decide -/
 
