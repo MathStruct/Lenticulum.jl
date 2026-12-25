@@ -742,7 +742,8 @@ warns once that its covariances are off by that ratio.
 - `:belief` — from the beliefs. A channel without a belief is free, a Gaussian belief counts with its
   own precision, and a `DiracBelief` is a hard clamp (on the target it is only the starting point).
   Precisions written into the polarity are not read. A belief the solver cannot use as evidence throws:
-  one without a mean, or one correlated within a channel. Answers that are not stable throw as well.
+  one without a mean, or one correlated within a channel. A `MixtureBelief` is evidence too if `message = :mixture`
+  and the predictor has an energy: the query runs once for each of its components. Answers that are not stable throw as well.
 
 With `:belief` a mixture message may have components that are improper once the target's own evidence
 is divided out. Weights are then undefined, and the message is the one of expectation propagation:

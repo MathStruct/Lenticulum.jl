@@ -194,6 +194,11 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     prox.message === :point && !beliefs &&
         return invoke(_target_belief, Tuple{Any,DiffusionFactor,Any,Any,Any,Any,Any,Any},
                       prox, f, p, inputs, π, ps, st, target; likelihood)
+    if beliefs
+        mixed = _mixture_channels(p, inputs)
+        own = !likelihood && π isa LenticulumCore.MixtureBelief     # a message leaves the target's own evidence out
+        (isempty(mixed) && !own) || return _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; likelihood)
+    end
     z₀, ρ = _implicit_problem(f, p, inputs, π; message = likelihood)
     m = _implicit_model(f)
     r = _target_ranges(f, target)
@@ -215,6 +220,50 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     return (_divide_evidence(post, z₀[r], ρ[r] .^ 2), st)
 end
 
+# --- mixtures as evidence (F47) ---
+
+_mixture_channels(p, inputs::NamedTuple) = filter(keys(inputs)) do nm
+    inputs[nm] isa LenticulumCore.MixtureBelief && !(p[nm] isa LenticulumCore.Latent)
+end
+_mixture_channels(p, inputs) = ()
+
+# With evidence Σₖ wₖ Eₖ the answer is Σₖ wₖ Zₖ pₖ, where pₖ is the answer to Eₖ alone and Zₖ its evidence. So the query runs
+# once for every choice of components, and the Laplace masses of all answers are compared, each with the normaliser of
+# its Eₖ. A barrier, since the types of the beliefs in a mixture are not known in the caller.
+function _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; likelihood)
+    prox.message === :mixture || throw(ArgumentError(
+        "a mixture as evidence has several answers: it needs an ImplicitProx with message = :mixture, got :$(prox.message)"))
+    m = _implicit_model(f)
+    _has_energy(m) || throw(ArgumentError(
+        "a mixture as evidence needs a predictor with an energy: without one its components cannot be weighed against each other"))
+    r = _target_ranges(f, target)
+    choices = Iterators.product(map(nm -> _alternatives(inputs[nm], nm), mixed)..., own ? _alternatives(π, :prior) : ((π, false),))
+    parts = map(vec(collect(choices))) do choice
+        parts_in = merge(inputs, NamedTuple{mixed}(map(first, Base.front(choice))))
+        z₀, ρ = _belief_problem(f, p, parts_in, first(last(choice)); message = likelihood)
+        roots, _ = implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = prox.tol, maxiters = prox.maxiters,
+                                  step = prox.step, nstarts = prox.nstarts, spread = prox.spread)
+        isempty(roots) && throw(ArgumentError(
+            "no stable answer found for one component of the evidence, so its weight is unknown; try more starts or a larger spread"))
+        comps, logw = _laplace_components(m, roots, z₀, ρ, ps, st, r, prox.linsolve)
+        (; comps, logw = logw .+ sum(last, choice), z₀, ρ)
+    end
+    logw = reduce(vcat, map(q -> q.logw, parts))
+    mix = LenticulumCore.MixtureBelief(reduce(vcat, map(q -> q.comps, parts)), exp.(logw .- maximum(logw)))
+    _check_width(mix.components, prox.spread)
+    likelihood || return (mix, st)
+    q = first(parts)                                       # the target's own evidence is the same in all of them
+    return (_divide_evidence(mix, q.z₀[r], q.ρ[r] .^ 2, true), st)
+end
+_alternatives(b, nm) = [(c, w + _log_normaliser(c, nm)) for (c, w) in zip(b.components, b.logw) if w > -Inf]
+# log of the density's normaliser, without the factors 2π, which cancel against those of the Laplace mass
+_log_normaliser(::LenticulumCore.DiracBelief, nm) = 0.0
+function _log_normaliser(b::LenticulumCore.GaussianBelief, nm)
+    LenticulumCore.isproper(b) || throw(ArgumentError("a component of the mixture on :$nm is improper and has no weight"))
+    return LinearAlgebra.logdet(LinearAlgebra.cholesky(Symmetric(Matrix(b.Λ)))) / 2
+end
+_log_normaliser(b, nm) = throw(ArgumentError("a component of the mixture on :$nm is a $(nameof(typeof(b))); only Gaussians and points can be evidence"))
+
 # The mixture with the evidence N(z, D⁻¹) divided out of every component. A barrier: the mixture's type is
 # not inferred in the caller.
 function _divide_evidence(mix, z, D, beliefs)
@@ -227,7 +276,7 @@ function _divide_evidence(mix, z, D, beliefs)
     end
     logw = map((w, msg, post) -> w + LenticulumCore.logpartition(msg) - LenticulumCore.logpartition(post),
                mix.logw, comps, mix.components)
-    return LenticulumCore.MixtureBelief(Val(:log), comps, logw)
+    return LenticulumCore.MixtureBelief(comps, exp.(logw .- maximum(logw)))      # normalises the weights
 end
 _divide_evidence(b::LenticulumCore.GaussianBelief, z, D) =
     LenticulumCore.GaussianBelief(b.η .- D .* z, Matrix(b.Λ) .- Diagonal(D))
