@@ -33,6 +33,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 |---|---|---|
 | V84, `FreeEnergyFacts.lean` and [[Energies and Entropies]] | `8415d4904` | the orchestrator (the same family) read the statements; the whole note, with its tables, still to be compared with the code |
 | V85, `FisherLoop.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `e0d37c457` | the orchestrator read the statements and recomputed the four formulas from the definition, by enumeration for 500 random couplings, to $5\cdot10^{-12}$ (finite differences) |
+| V86, `LoopVariance.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `02ae08e62` | the orchestrator read the statements and ran flooding to its fixed point on 1500 random loops of 3 to 8 variables with both signs proper: $B^2=P_+P_-$ to $6\cdot10^{-13}$, the direction of the error right in all. Open: whether the formula is known in the literature |
 
 ## Branches and worktrees
 
