@@ -113,5 +113,6 @@ import Lenticulum.UniformLift
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame
+import Lenticulum.VectorLoop
 import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart
