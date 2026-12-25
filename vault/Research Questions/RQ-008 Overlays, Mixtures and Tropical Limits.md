@@ -209,8 +209,8 @@ The reference integrates $z$ separately for every assignment from the original e
 
 - **Exactness.** On 200 random graphs (3 or 4 variables, 4 or 5 switches with 2 or 3
   outcomes) and all 2360 clamps the total variation between the two laws of the
-  assignments is at most $3.4\cdot10^{-15}$. Cross terms below $10^{-13}$ of the size of the
-  offsets count as zero. Conditional means and covariances agree
+  assignments is at most $3.4\cdot10^{-15}$. A cross term counts as zero only if it is
+  below $10^{-13}$ of the size of the offsets and below $10^{-12}$. Conditional means and covariances agree
   to $7\cdot10^{-15}$.
 - **Samples.** 100000 draws on each of 12 graphs have a total variation of 0.0082 from
   the exact law. Exact draws are expected to have about 0.0084 (normal approximation). No mean is off by more
