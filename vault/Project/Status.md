@@ -51,6 +51,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F11 (b), `examples/energy_shares.jl` and its note | `c9316250f` | the orchestrator read the script and followed the exact noise predictor, the smallest loss and the weights by noise level |
 | V91, `VectorLoopFixed.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `643db2dc5` | the orchestrator read the statements; on 8946 random loops propagation gave positive definite beliefs exactly where all sampled phases were positive definite |
 | V92, `SeveralLoops.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3774b0c41` | the orchestrator read the statements and recomputed the table; 3000 random pairs of loops agree with both statements on the averages |
+| V93, `LoopWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `07e845f71` | the orchestrator read the statements, recomputed the table of covers and summed the words up to length 9 on 12 random models: the formula holds to $10^{-8}$ |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
