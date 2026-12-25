@@ -102,7 +102,9 @@ inversion $c^\dagger_\pi(y)$ as the **posterior** (including $\pi$). `GaussianFa
   noiseless linear equality constraints require a non-zero regulariser `Q = εI` (see
   `LinearConstraintFactor` in [[constraint]]).
 - **The prior mean is fixed.** Covariance learning does not make `GaussianPrior.μ` a parameter.
-- **CPU AD coverage.** ForwardDiff and Zygote are tested; device and higher-order AD are not established.
+- **AD coverage.** ForwardDiff and Zygote are tested on the CPU, and on device arrays for the parameter gradient of the free energy at fixed
+  beliefs (`free_energy_gradient`, `test/device_gradients.jl`, Q53); a replay of the messages on a device and higher-order AD are not
+  established. Device finite differences are refused.
 
 ## 6. Implementation difficulties
 

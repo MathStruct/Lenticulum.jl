@@ -1356,6 +1356,7 @@ fast_include("q27_message_costs.jl")
 fast_include("lp091.jl")
 fast_include("device_arrays.jl")
 slow_include("device_graphs.jl")
+slow_include("device_gradients.jl")   # Q53
 fast_include("lp092.jl")
 fast_include("lp094.jl")
 fast_include("lp113.jl")   # Q31: the Lenticulum findings of the Gemini Neon review, and ML-H10

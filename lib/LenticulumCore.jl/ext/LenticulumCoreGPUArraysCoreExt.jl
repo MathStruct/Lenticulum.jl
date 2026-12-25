@@ -206,6 +206,7 @@ function Base.inv(C::DeviceCholesky)
     return (X + X') / 2
 end
 
+LC._trace(::AbstractGPUArray, A) = sum(LC._device_diag(A))
 LinearAlgebra.logdet(C::DeviceCholesky) = 2 * sum(log, LC._device_diag(C.L))
 LC._device_diag(A::AbstractGPUArray{T,2}) where {T} =
     vec(A)[1:(size(A, 1) + 1):(1 + (min(size(A)...) - 1) * (size(A, 1) + 1))]

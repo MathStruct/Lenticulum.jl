@@ -87,7 +87,6 @@ end
     @testset "ScoreFunctionCoupling replay" begin
         estimate(g, ps) = free_energy_gradient(MessageStore(g), g, ps, (;);
             ad = AutoZygote(), schedule = forward_backward_schedule(g), rng = Xoshiro(19), nsamples = 3)
-        broken = Dict(:dense => "Reverse AD through the dense device Cholesky is unavailable")
         for (name, source, q) in ((:diagonal, Q20ScoreSource{true}(), [1.0, 1.0]),
                                   (:dense, Q20ScoreSource{false}(), [1.0 0.0; 0.0 1.0]))
             g = q20_score_graph(source)
@@ -99,13 +98,7 @@ end
                     DeviceMatrix.device_agrees((out.value, out.standard_error), (ref.value, ref.standard_error), 1e-10) &&
                     DeviceMatrix.on_device((out.value, out.standard_error))
             end
-            if haskey(broken, name)
-                @testset "$(broken[name])" begin
-                    @test_broken agrees()
-                end
-            else
-                @test agrees()
-            end
+            @testset "$name" begin @test agrees() end
         end
     end
     @testset "scale-shift parameters" begin

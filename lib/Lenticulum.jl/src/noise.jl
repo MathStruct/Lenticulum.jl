@@ -170,7 +170,7 @@ function _noise_penalty(p::WishartPrecisionPrior, P, logdetQ)
     scale = _on_device(_device_leaf(P), _at_eltype(T, p.scale))
     loggamma_d = d * (d - 1) * log(oftype(ν, π)) / 4 +
                  sum(SpecialFunctions.loggamma((ν + 1 - j) / 2) for j in 1:d)
-    return (tr(_symmetric_solve(scale, P)) + (ν - d - 1) * logdetQ + ν * d * log(oftype(ν, 2)) +
+    return (_trace(_symmetric_solve(scale, P)) + (ν - d - 1) * logdetQ + ν * d * log(oftype(ν, 2)) +
             ν * _symmetric_logdet(scale)) / 2 + loggamma_d
 end
 function _noise_penalty(p::LogNormalVariancePrior, P, logdetQ)
