@@ -121,7 +121,8 @@ $-\lvert J_{ij} \rvert$ off it, is positive definite. The graphs of the theorem 
 
 What it does not say:
 
-- **The variances are not exact** on a graph with loops, although they converge ([[Bethe Free Energy]]).
+- **The variances are not exact** on a graph with loops, although they converge ([[Bethe Free Energy]]). For a single loop of scalar variables the error has a closed form
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]): the precision is the geometric mean of the exact ones for the two signs of the loop.
 - **The rate can be poor.** It tends to $1$ as the priors get weak: the divider with equal resistors and priors of
   variance $10^4$ has radius $0.99984$ ([[Composing Optimisers]] §4.1).
 - **For vector variables, and for factors on three or more variables, the means can diverge**: see the next section.
