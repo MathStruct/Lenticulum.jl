@@ -55,7 +55,7 @@ as a gate rather than a record.
 2. Q2 and Q3 (Q2's typed store lowers Q12's sweep budget).
 3. Q9 is done (2026-12-01, [[LP-111 Findings of the review of Q9|LP-111]]); Q10a (the flooding sweep) is done (2026-12-02, [[LP-112 Findings of the review of Q10a|LP-112]]); Q28 (small dense kernels without LAPACK) is done (2026-12-21, [[LP-116 Findings of the reviews of Q28|LP-116]]); the rest of Q10 next.
 4. Q15 measures the compile problem; Q16 follows with I2.
-5. GPU execution ([[Parallelism and Compilation]] §8): I32 and I36 measure first, then I34; I35 after I2; I33 and Q26 where those measurements point.
+5. GPU execution ([[Parallelism and Compilation]] §8): I32 measures first (also `graph_batch`, I36), then I34; I35 after I2; I33 and Q26 where those measurements point.
 6. Gibbs sampling: I38 is done (2026-11-29: a sweep linear in $T$, 218× at $T = 200$), and Q27 (2026-11-29: the per-message costs, −39 % a sweep); I37 after I2.
 
 Q14 and Q17 can run at any time, Q17 with P40 first.
