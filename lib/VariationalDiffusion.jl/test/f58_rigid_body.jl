@@ -52,7 +52,7 @@ end
         orbit = VD._orbit_of(z, trues(n), given, tol)
         @test orbit isa VD._Body
         @test orbit.spin == (name == "a quaternion")
-        @test VD._symmetry_order(orbit, z, tol) == order
+        @test VD._symmetry_order(orbit, z, Matrix{T}(100I, n, n)) == order
         D = reduce(hcat, [A * z for A in Ls])
         volume = 8π^2 * (orbit.spin ? 2 : 1) * sqrt(det(Float64.(D' * D))) / order
         name == "a quaternion" && @test volume ≈ 2π^2 * norm(z)^3 rtol = 1e-5
@@ -61,7 +61,7 @@ end
         B = randn(rng, T, n, n)
         J = (I - U * U') * (B * B' + 60I) * (I - U * U')
         J = (J + J') / 2
-        Σ, logmass = VD._orbit_mass(J, orbit, z, tol)
+        Σ, logmass = VD._orbit_mass(J, orbit, z)
         Q = nullspace(Matrix(U'))
         @test logmass ≈ log(volume) - 3log(2π) / 2 - logdet(Symmetric(Float64.(Q' * J * Q))) / 2 rtol = (T == Float64 ? 1e-8 : 1e-4)
         @test Σ ≈ Q * inv(Symmetric(Q' * J * Q)) * Q' rtol = (T == Float64 ? 1e-10 : 1e-3)
@@ -86,6 +86,40 @@ end
         end
     end
 
+    # the size of the second part and the width across the orbit decide, not the type
+    @testset "nearly symmetric: $name, seed $seed" for (name, part, first_order, last_order) in (
+            ("a biaxial tensor and a weak vector", Diagonal(T[1, 0.2, -1.2]), 4, 1), ("a rod and a weak vector along it", Diagonal(T[-1, -1, 2]), :half, :sphere),
+            ("a rod and a weak tensor", Diagonal(T[-1, -1, 2]), :sphere, :body)), seed in 1:8
+        rng = Xoshiro(seed)
+        G = exp(sum(rotation(rng) .* space))
+        tensor_ = name == "a rod and a weak tensor"
+        Ls = tensor_ ? [cat(spin2(A), spin2(A), A; dims = (1, 2)) for A in space] : [both(spin2(A), A) for A in space]
+        weak = name == "a biaxial tensor and a weak vector" ? G * normalize(randn(rng, T, 3)) : G[:, 3]
+        answer(e) = tensor_ ? [normalize(tensor(G * part * G')); e .* tensor(G * Diagonal(T[1, -1, 0]) * G') ./ sqrt(T(2)); G[:, 3]] :
+                              [normalize(tensor(G * part * G')); e .* weak]
+        function count_(e, width)
+            z = answer(T(e))
+            orbit = VD._orbit_of(z, trues(length(z)), Ls, tol)
+            axes_ = orbit isa VD._Body ? orbit.L : orbit.L[1:2]
+            U = svd(reduce(hcat, [A * z for A in axes_])).U
+            J = Matrix(Symmetric((I - U * U') ./ T(width)^2))
+            VD._orbit_mass(J, orbit, z)                          # throws if the orbit overlaps itself
+            return orbit isa VD._Body ? (last_order == :body ? :body : VD._symmetry_order(orbit, z, J)) : orbit.half ? :half : :sphere
+        end
+        @test count_(0, 0.1) == first_order
+        @test count_(1e-7, 0.1) == first_order
+        @test count_(0.05, 0.002) == last_order
+        @test count_(0.03, 0.001) == last_order
+        for e in (0.05, 0.1)
+            @test_throws ArgumentError count_(e, 0.1)
+        end
+        # never a wrong count in silence
+        for e in (1e-4, 1e-3, 1e-2, 0.03), width in (0.01, 0.1)
+            c = try count_(e, width) catch err; err isa ArgumentError ? :refused : rethrow() end
+            @test c == :refused || c == (e / width < 0.2 ? first_order : last_order)
+        end
+    end
+
     @testset "some coordinates of an orbit: $name" for (name, Ls, z, pos, most) in (
         ("a point of a body lies on a sphere", [both(A, A) for A in space], T[1, 0.2, -0.3, 0.1, 0.8, 0.4], 4:6, 1000),
         ("one circle of a torus", [turn(5, 1, 2), turn(5, 3, 4)], T[1, 0.2, -0.3, 0.6, 0.4], [3], 100),
@@ -100,7 +134,7 @@ end
         B = randn(rng, T, n, n)
         J = (I - U * U') * (B * B' + 60I) * (I - U * U')
         orbit = VD._orbit_of(z, trues(n), Ls, tol)
-        Σ, = VD._orbit_mass((J + J') / 2, orbit, z, tol)
+        Σ, = VD._orbit_mass((J + J') / 2, orbit, z)
         comps, logw = VD._marginal_gaussians(Ls, z, Σ, pos, tol)
         @test length(comps) <= most
         @test sum(exp, logw) ≈ 1

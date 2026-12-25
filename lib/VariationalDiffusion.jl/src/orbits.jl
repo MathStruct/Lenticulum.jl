@@ -106,21 +106,32 @@ function _stable_across(ls::KrylovSolve, m, z, ρ, ps, st, U)
 end
 _probe_size(S, n, T) = (v = randn(Random.Xoshiro(1), T, n); n == 0 ? one(T) : T(_lift_size(norm(S(v)) / norm(v))))
 
-# Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |r|/|z| and rounding,
-# with either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57).
+# Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |Br|/|Bz| and rounding, with
+# either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57). B is unknown and |Bz| can be much smaller than |z|, for
+# a small circle beside a large fixed part. So the residual is first brought down to rounding, and the bound leaves room for a small |Bz|.
 function _check_flat(ls, m, sol, z₀, ρ, ps, st, generators, loose)
     free = .!isinf.(ρ)
     T = float(eltype(sol.z))
-    x = T.(sol.z[free])
-    isempty(x) && return nothing
-    U = _with_directions(orbit_tangents(m, sol.z, z₀, ρ, ps, st, generators), [T.(A[free, free] * x) for A in loose])
+    any(free) || return nothing
+    ϵ = _arith_eps(m, sol.z, ps)
+    z, r = _to_rounding(ls, m, sol, z₀, ρ, ps, st, ϵ)
+    x = T.(z[free])
+    U = _with_directions(orbit_tangents(m, z, z₀, ρ, ps, st, generators), [T.(A[free, free] * x) for A in loose])
     size(U, 2) == length(x) && return nothing
-    λ, σ = _lowest_curvature(ls, m, sol.z, ρ, ps, st, U)
-    turning = norm(x) > T(1e-3) * (1 + norm(sol.z)) ? 2 * norm(first(implicit_residual(m, sol.z, z₀, ρ, ps, st))[free]) / norm(x) : zero(T)
-    abs(λ) > turning + 20 * _arith_eps(m, sol.z, ps) * σ || throw(ArgumentError(
+    λ, σ = _lowest_curvature(ls, m, z, ρ, ps, st, U)
+    turning = norm(x) > T(1e-3) * (1 + norm(z)) ? 2 * r / norm(x) : zero(T)
+    abs(λ) > turning + max(50 * ϵ, 1e-12) * σ || throw(ArgumentError(
         "an answer can move in a direction that no generator gives, so its weight is unknown: a symmetry is missing from `generators`, " *
         "or a coordinate is not determined by the query"))
     return nothing
+end
+# the answer solved on until its residual is rounding, and the residual there; the answer itself if that does not improve it
+function _to_rounding(ls, m, sol, z₀, ρ, ps, st, ϵ)
+    free = .!isinf.(ρ)
+    residual(z) = norm(first(implicit_residual(m, z, z₀, ρ, ps, st))[free])
+    better, = _implicit_solve(m, z₀, ρ, ps, st, sol.z, 4 * ϵ, 5, 0.05, ls, :trust_region, nothing)
+    r₀, r = residual(sol.z), residual(better.z)
+    return r < r₀ ? (better.z, r) : (sol.z, r₀)
 end
 function _with_directions(U::Matrix{T}, vs) where {T}
     isempty(vs) && return U
@@ -334,7 +345,8 @@ function _sphere(lifts::Vector{Matrix{T}}, small::Vector{Matrix{T}}, z::Vector{T
     (closed && abs(c) > sqrt(tol)) || throw(ArgumentError("the generators that move this answer do not form the rotations of space"))
     L = [M ./ c for M in lifts]
     F = LinearAlgebra.svd(_columns([M * z for M in L]))
-    F.S[3] <= sqrt(tol) * F.S[1] || return _body(L)
+    near = min(sqrt(tol), T(1e-3))                             # what is only near is refused in `_orbit_measure`, which knows the width
+    F.S[3] <= near * F.S[1] || return _body(L)
     # turn the axes so that the third one keeps z
     R = Matrix(F.V)
     LinearAlgebra.det(R) < 0 && (R[:, 1] .*= -1)
@@ -342,7 +354,7 @@ function _sphere(lifts::Vector{Matrix{T}}, small::Vector{Matrix{T}}, z::Vector{T
     E1, E3 = LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* turned[1])), LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* turned[3]))
     V1, V3 = Matrix(E1.vectors), Matrix(E3.vectors)
     opposite = _turn(V1, E1.values, T(π)) * z
-    return _Sphere(turned, V1, E1.values, V3, E3.values, norm(turned[1] * z), norm(opposite .- z) <= sqrt(tol) * norm(z),
+    return _Sphere(turned, V1, E1.values, V3, E3.values, norm(turned[1] * z), norm(opposite .- z) <= near * norm(z),
                    ceil(Int, maximum(abs, E3.values) - sqrt(tol)))
 end
 _turn(V, ω, t) = real.((V .* transpose(cis.(-t .* ω))) * V')
@@ -369,11 +381,24 @@ function _euler_angles(B::_Body{T}, n) where {T}
     turns = B.spin ? 4n : 2n
     return [(T(π) * i / n, T(π) * (j + T(0.5)) / n, T(π) * k / n) for i in 0:(2n - 1), j in 0:(n - 1), k in 0:(turns - 1)]
 end
-# The number of rotations that keep z: of all g near which |gz - z| is small, those that Newton's method moves to gz = z. As quaternions.
-function _symmetry_order(B::_Body{T}, z, tol) where {T}
+# Is the image of z with the displacement Δ, across the orbit, the same point? J is the curvature. Far below one width the two sheets of the orbit are one,
+# and several widths apart they are two. In between they overlap, and neither count gives the mass.
+function _same_point(J, Δ::Vector{T}, z) where {T}
+    d = norm(Δ)
+    d <= 100 * eps(T) * norm(z) && return true
+    d > T(0.75) * norm(z) && return false
+    s = sqrt(max(dot(Δ, J, Δ), zero(T)))
+    s < T(0.2) && return true
+    s > 4 || throw(ArgumentError(
+        "a rotation almost keeps this answer: its image is only $(round(s; sigdigits = 2)) widths away, so the orbit overlaps itself and its weight is " *
+        "unknown; if the symmetry is exact, use a smaller `tol`"))
+    return false
+end
+# The number of rotations that keep z: of all g near which |gz - z| is small, Newton's method finds the nearest images.
+function _symmetry_order(B::_Body{T}, z, J) where {T}
     half(q, i, a) = _times(q, ntuple(j -> j == 1 ? cos(a / 2) : j == i + 1 ? sin(a / 2) : zero(T), 4))
     one_ = (one(T), zero(T), zero(T), zero(T))
-    found = [one_]
+    found, order = [one_], 1
     n = 4 * B.top + 4
     angles = _euler_angles(B, n)
     first_ = [_turn(B.V3, B.ω3, T(π) * k / n) * z for k in 0:((B.spin ? 4n : 2n) - 1)]
@@ -385,11 +410,14 @@ function _symmetry_order(B::_Body{T}, z, tol) where {T}
             x = _turned(B, α, w)
             norm(x .- z) <= T(0.75) * norm(z) || continue
             q = _refine(B, half(half(half(one_, 3, α), 1, β), 3, γ), x, z)
-            norm(_rotation(B, q) * z .- z) <= sqrt(tol) * norm(z) || continue
-            any(p -> _same_rotation(p, q, B.spin), found) || push!(found, q)
+            any(p -> _same_rotation(p, q, B.spin), found) && continue
+            back = _rotation(B, (q[1], -q[2], -q[3], -q[4])) * z       # z - g⁻¹z is orthogonal to the orbit at z if gz is a nearest point
+            _is_nearest(B, z, back) || continue
+            push!(found, q)
+            order += _same_point(J, z .- back, z)
         end
     end
-    return length(found)
+    return order
 end
 _turned(B, α, w) = real.(B.V3 * (cis.(-α .* B.ω3) .* (B.V3' * w)))
 _times((a, b, c, d), (e, f, g, h)) = (a * e - b * f - c * g - d * h, a * f + b * e + c * h - d * g, a * g - b * h + c * e + d * f, a * h + b * g - c * f + d * e)
@@ -411,6 +439,7 @@ function _refine(B::_Body, q, x, z)
     end
     return q
 end
+_is_nearest(B, z, y) = all(M -> abs(dot(M * z, y)) <= oftype(norm(z), 1e-3) * norm(M * z) * norm(z), B.L)
 # the distance of y from the orbit of z
 function _orbit_distance(B::_Body{T}, z, y) where {T}
     n = 4 * B.top + 4
@@ -459,8 +488,8 @@ function _climb_angle(S, x::Vector{T}, y) where {T}
     N = _columns([M' * y for M in S.L])
     H = -(N' * D)                                              # -yᵀLᵢLⱼx
     E = LinearAlgebra.eigen(Symmetric((H .+ H') ./ 2))
-    g = E.vectors' * (D' * y)
-    small = sqrt(eps(T)) * max(E.values[3], eps(T))
+    g = E.vectors' * (D' * (y .- x))                           # D'x = 0; without it the step loses digits
+    small = 100 * eps(T) * max(E.values[3], eps(T))
     return E.vectors * map((a, λ) -> λ > small ? a / λ : zero(T), g, E.values)
 end
 
@@ -482,7 +511,7 @@ function _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, genera
         A === nothing && return _laplace_components(m, [r], z₀, ρ, ps, st, coords, linsolve)
         J = prior_jacobian(m, r.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
         tol = _orbit_tol(m, r.z, ps)
-        Σ, logmass = _orbit_mass((J .+ J') ./ 2, A, r.z[free], tol)
+        Σ, logmass = _orbit_mass((J .+ J') ./ 2, A, r.z[free])
         comps, shares = _marginal_gaussians([Matrix{eltype(Σ)}(G[free, free]) for G in generators], r.z[free], Σ, pos, tol)
         E = _has_energy(m) ? _query_energy(m, r.z, z₀, ρ, ps, st) : zero(logmass)
         # without an energy every answer has the same weight, an orbit too
@@ -493,8 +522,8 @@ end
 
 # The covariance across the orbit of z, 0 along it, and the log of the orbit's mass relative to e^{-E}, with the factor (2π)^{n/2} left out as for a
 # single answer.
-function _orbit_mass(J, C, z::Vector{T}, tol) where {T}
-    D, logvolume = _orbit_measure(C, z, tol)
+function _orbit_mass(J, C, z::Vector{T}) where {T}
+    D, logvolume = _orbit_measure(C, z, J)
     F = LinearAlgebra.svd(D)
     U, r = F.U, size(D, 2)
     σ = _lift_size(LinearAlgebra.opnorm(J, 1))
@@ -502,11 +531,28 @@ function _orbit_mass(J, C, z::Vector{T}, tol) where {T}
     Σ = inv(H) .- (U * U') ./ σ
     return (Matrix(Symmetric(Σ)), logvolume + sum(log, F.S) - (LinearAlgebra.logdet(H) - r * log(σ) + r * log(2 * T(π))) / 2)
 end
-# tangents at z, and the log volume of the parameters they belong to
-_orbit_measure(C::_Torus{T}, z, tol) where {T} = (_columns([A * z for A in C.A]), length(C.A) * log(2 * T(π)))
-_orbit_measure(S::_Sphere{T}, z, tol) where {T} = (_columns([S.L[1] * z, S.L[2] * z]), log(4 * T(π) / (S.half ? 2 : 1)))
-_orbit_measure(B::_Body{T}, z, tol) where {T} =
-    (_columns([A * z for A in B.L]), log(8 * T(π)^2 * (B.spin ? 2 : 1) / _symmetry_order(B, z, tol)))
+# tangents at z, and the log volume of the parameters they belong to; J is the curvature
+_orbit_measure(C::_Torus{T}, z, J) where {T} = (_columns([A * z for A in C.A]), length(C.A) * log(2 * T(π)))
+function _orbit_measure(S::_Sphere{T}, z, J) where {T}
+    _same_point(J, _ring(S.V3, S.ω3, z), z) || throw(ArgumentError(_ALMOST_A_ROD))
+    opposite = _turn(S.V1, S.ω1, T(π)) * z
+    _same_point(J, opposite .- z, z) == S.half || throw(ArgumentError(
+        "the image of this answer under a half turn is near, but not equal, for the width across the orbit; if the symmetry is exact, use a smaller `tol`"))
+    return (_columns([S.L[1] * z, S.L[2] * z]), log(4 * T(π) / (S.half ? 2 : 1)))
+end
+function _orbit_measure(B::_Body{T}, z, J) where {T}
+    D = _columns([A * z for A in B.L])
+    v = LinearAlgebra.svd(D).V[:, 3]
+    E = LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* (v[1] .* B.L[1] .+ v[2] .* B.L[2] .+ v[3] .* B.L[3])))
+    _same_point(J, _ring(Matrix(E.vectors), E.values, z), z) && throw(ArgumentError(_ALMOST_A_ROD))
+    return (D, log(8 * T(π)^2 * (B.spin ? 2 : 1) / _symmetry_order(B, z, J)))
+end
+const _ALMOST_A_ROD = "the rotations about one axis move this answer by less than the width across the orbit, but they do move it, so its weight is unknown; if the symmetry is exact, use a smaller `tol`"
+# the largest displacement of z by the turns about one axis
+function _ring(V, ω::Vector{T}, z) where {T}
+    moves = [_turn(V, ω, T(π) * k / 6) * z .- z for k in 1:6]
+    return moves[argmax(map(norm, moves))]
+end
 
 # The Gaussians along the orbit on the coordinates `pos` only. What the generators do to these coordinates happens in the smallest subspace that contains them
 # and that the generators keep. There the orbit can be smaller: that of one point of a body is a sphere. The rotations that keep the answer there still
@@ -538,7 +584,7 @@ function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol) where {T}
     end
     return M
 end
-_orbit_components(J, C, z, pos) = ((Σ, logmass) = _orbit_mass(J, C, z, _orbit_tol(z)); (comps, logw) = _gaussians_along(C, z, Σ, Matrix{eltype(z)}(I, length(z), length(z))[pos, :]); (comps, logmass, logw))
+_orbit_components(J, C, z, pos) = ((Σ, logmass) = _orbit_mass(J, C, z); (comps, logw) = _gaussians_along(C, z, Σ, Matrix{eltype(z)}(I, length(z), length(z))[pos, :]); (comps, logmass, logw))
 _orbit_tol(z) = 10 * sqrt(eps(eltype(z)))
 
 # the smallest width across the orbit
