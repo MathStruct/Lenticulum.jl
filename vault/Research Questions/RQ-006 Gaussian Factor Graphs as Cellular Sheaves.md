@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-10-24); answered for a single loop of scalar variables (2026-12-25, not reviewed).** Area: applied topology, numerical linear algebra · Prerequisites: cellular sheaves, Gaussian belief propagation · Related: [[LP-012 Factor graphs and schemes]], [[Loopy Message Passing]], [[The Linear Gaussian Chain]].
+> **Status: open (2026-10-24); answered for a single loop, of scalar and of vector variables (2026-12-25, not reviewed).** Area: applied topology, numerical linear algebra · Prerequisites: cellular sheaves, Gaussian belief propagation · Related: [[LP-012 Factor graphs and schemes]], [[Loopy Message Passing]], [[The Linear Gaussian Chain]].
 >
 > Sources: Hansen & Ghrist, *Toward a Spectral Theory of Cellular Sheaves*, J. Appl. Comput. Topol. 3, 2019; Malioutov, Johnson & Willsky, *Walk-Sums and Belief Propagation in Gaussian Graphical Models*, JMLR 7, 2006; the question is original to this vault.
 >
@@ -53,6 +53,33 @@ In Lean (`lean/Lenticulum/LoopVariance.lean`): the elimination (`energies_isLeas
 the error (`compare`). There $P_+$ is defined by the least energy for a fixed value of the cut variable, which for a Gaussian is the marginal precision. Not in Lean: that the iteration converges to this fixed point, and
 the sheaf itself. A script (not in the repository) compared 3000 random loops of 3 to 8 variables with the inverse of $J$: the largest relative difference of $B^2$ and $P_+P_-$ was $10^{-15}$, and the direction of the error
 was right in all of them. Weiss and Freeman ([[Bibliography#^weiss2001gaussian|2001]]) describe the error by the unwrapped loop; whether the formula above is in the literature was only searched briefly.
+
+**One loop of vector variables** (2026-12-25, not reviewed). The entries are now matrices. Cut the loop at a variable with the diagonal block $D$. Eliminating the others leaves $-x^*Px-z^*Qz+2\operatorname{Re}x^*Rz$, and
+the exact precision is $S+R+R^*$ with $S=D-P-Q$. Multiply one edge by a phase $e^{i\theta}$. This gives the exact precision
+
+$$
+H(\theta)=S+e^{i\theta}R+e^{-i\theta}R^*,\qquad H(0)\text{ the given loop},\quad H(\pi)\text{ with one sign flipped}.
+$$
+
+**Propagation averages over all phases.** At a fixed point with positive definite cavity precisions and a positive definite belief precision $B$,
+
+$$
+B^{-1}=\frac1{2\pi}\int_0^{2\pi}H(\theta)^{-1}\,d\theta .
+$$
+
+- **Why.** The messages do not change with the phase, so propagation cannot see it. With the cavity precision $V$ and the *transport* $A=-V^{-1}R^*$ once around the loop one has
+  $H(\theta)=(1-e^{-i\theta}A)^*\,V\,(1-e^{-i\theta}A)$ and $V^{-1}=B^{-1}-AB^{-1}A^*$. So
+  $H(\theta)^{-1}=B^{-1}+F(e^{-i\theta})+F(e^{-i\theta})^*$ with $F(w)=wA(1-wA)^{-1}B^{-1}$, which is analytic on the closed disc and vanishes at $0$. Its average is zero.
+- **Scalars.** The average of $1/(S+2r\cos\theta)$ is $1/\sqrt{S^2-4r^2}$, the geometric mean from above. For vectors two signs are not enough: the geometric mean fails, for the determinants as well.
+- **The error** is $H(0)^{-1}-B^{-1}=A(1-A)^{-1}B^{-1}$ plus its adjoint. It can have both signs at once: propagation can be too certain in one direction and not certain enough in another, for the same variable.
+- **It can be exact although every edge couples.** Take three variables in the plane with the diagonal blocks $190$, $2$, $2$, the edges $3$ and $1$, and the third edge $15$ times a rotation with the cosine $-\tfrac35$. The belief precision and the
+  exact one are both $16$, and $52$ after flipping a sign. So for vectors exact variances do not show that the loop is harmless; for scalars they did.
+- **The sheaf reading.** The phases are the characters of the group $\mathbb Z$ of turns around the loop. Propagation works on the unwrapped loop, and the average picks the part that has made no net turn.
+
+In Lean (`lean/Lenticulum/VectorLoop.lean`), for blocks of one common size with complex entries: the elimination (`energies_isLeast`, `exact_isLeast`, `ports_phase`), the messages (`leftward_eq`, `rightward_eq`), the average
+(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: that a fixed point exists, that the iteration converges, blocks of different sizes, the errors
+with both signs, and the last item. A script (not in the repository) ran propagation on 1902 random loops of 3 to 5 variables with up to 3 components. The average over 512 phases agreed with it to a relative $3\cdot10^{-15}$. Weiss and Freeman
+unwrap the loop, and the literature knows averages over graph covers; a brief search did not find this formula.
 
 ## What would count as an answer
 
