@@ -197,7 +197,7 @@ violation of convergence, order and positivity in $120$ random models with a cer
 - **Without the condition the means can diverge although the covariances converge.** For the four variables with $17$ and $-6$ from above and a random $h$, the messages for the precisions converge, but the largest mean was $108$ after $20$ steps,
   $3\cdot10^4$ after $40$ and $4\cdot10^9$ after $80$. The solution of $J\mu=h$ is below $1$. So converged covariances do not show that the means converge.
 
-In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: the divergence, which is from a script that is not in the repository. The speed of convergence is the next paragraph. In the same script the means of $60$
+In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: this divergence, which is from a script that is not in the repository. That example has no positive definite $J$; "When the means converge" below has examples in Lean with one. The speed of convergence is the next paragraph. In the same script the means of $60$
 random models with small couplings agreed with the exact ones to $10^{-15}$ (relative).
 
 **The speed, and the size of the error** (2026-12-25, not reviewed). Measure the couplings by one number $\theta<1$: there are weights $x_v>0$ and bounds $S_v\ge\sigma_v$, $\lVert R_e\rVert\le r_e$ such that at each variable
@@ -353,6 +353,24 @@ bound $0.0914$.
 
 In Lean: `lean/Lenticulum/RandomWalks.lean` and `lean/Lenticulum/RandomCovers.lean`, with the names above; there the number of copies is written $N+1$. **Not proved:** that the covariances of random covers are bounded in the mean with probability tending to one. With a margin this should follow from the theorem of
 Bordenave and Collins, if the joint precision of the graph itself is invertible (see "Which covers have the limit"). At the threshold it is open.
+
+**When the means converge** (2026-12-25, not reviewed). Hold the messages for the precisions at a fixed point with positive beliefs. One sweep of the messages for the potentials is then an affine map. Its linear part $L$ is the sweep for $h=0$; it does not
+depend on $h$. If $J$ is invertible, the map has exactly one fixed point, and there the means are exact.
+
+- **The condition.** The potentials converge from every start if and only if all eigenvalues of $L$ are smaller than one in absolute value (`means_iff`). With the damping $\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ they converge from every start for some
+  $\eta>0$ if and only if all eigenvalues of $L$ have a real part below one, and then they do for every small $\eta$ (`damped_iff`).
+- **A positive definite $J$ with converging precisions is not enough** (`four`). Take four variables with $43$ on the diagonal of $J$ and $15$ off it. The messages for the precisions converge from zero to $9$, with the beliefs $16$. But $L$ has the
+  eigenvalue $-\tfrac65$, so without damping the means diverge from almost every start. All eigenvalues have a real part of at most $\tfrac35$, so every small damping makes them converge.
+- **Damping does not always help** (`ten`). Take ten variables in five pairs, with $4908$ on the diagonal, $1430$ between partners and $-784$ between all others. $J$ is positive definite, and the messages for the precisions converge from zero to $715$ between
+  partners and $256$ between the others, with the beliefs $2145$. But $L$ has the eigenvalue $\tfrac87$: the message $-7$ between partners and $2$ between the others grows by this factor in each sweep. So the means do not converge from every start for any
+  damping $\eta>0$.
+- **How often.** In $20\,000$ random models with three to six variables and a positive definite $J$ the precisions converged in $18\,262$. Among these the means diverged without damping in $34$, and in none for every damping. So such models are rare in this
+  family. The ten variables were found by a search that looked for them.
+
+So converged precisions with positive beliefs do not show that the means converge, and if they do not, damping may not repair it. Whether they converge can be computed from $L$ before any data is known.
+
+In Lean: `lean/Lenticulum/MeanConvergence.lean`, with the names above. `bench/bp_means_diverge.jl` checks the two fixed points and eigenvectors in rational arithmetic and has the random models. Not covered: damping of the precisions and the potentials together from
+the start, other schedules than flooding, and a condition on $J$ alone.
 
 ## What would count as an answer
 
