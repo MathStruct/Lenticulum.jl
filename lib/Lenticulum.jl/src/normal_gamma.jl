@@ -34,6 +34,8 @@ _ng_fields(b::NormalGammaBelief) = (b.ν, b.κ, b.m, b.S)
 _ng_moments(b::NormalGammaBelief) = (b.m, b.κ, b.ν .+ eltype(b.ν)(0.5), b.S ./ 2)
 
 LenticulumCore.dimension(b::NormalGammaBelief) = length(b.ν)
+LenticulumCore._device_leaf(b::NormalGammaBelief) = _device_leaf(b.ν)
+Adapt.adapt_structure(to, b::NormalGammaBelief) = _ng(map(v -> Adapt.adapt(to, v), _ng_fields(b))...)
 LenticulumCore.isuninformative(b::NormalGammaBelief) = all(v -> all(iszero, v), _ng_fields(b))
 LenticulumCore.isproper(b::NormalGammaBelief) = all(>(0), b.κ) && ((_, _, a, r) = _ng_moments(b); all(>(0), a) && all(>(0), r))
 _ng_proper(b, who) = isproper(b) ? _ng_moments(b) : throw(ArgumentError("$who: the NormalGammaBelief is improper; give the shared mean and variance a prior, or more observations"))
@@ -43,9 +45,11 @@ Base.show(io::IO, b::NormalGammaBelief) = isproper(b) ? ((m, κ, a, r) = _ng_mom
 
 function Mycelium.combine(a::NormalGammaBelief, b::NormalGammaBelief)
     length(a.ν) == length(b.ν) || throw(DimensionMismatch("NormalGammaBeliefs of dimensions $(length(a.ν)) and $(length(b.ν))"))
+    device = _first_device((a, b)); a, b = _ng_on(device, a), _ng_on(device, b)
     κ = a.κ .+ b.κ; w = b.κ ./ ifelse.(iszero.(κ), one(eltype(κ)), κ); Δ = b.m .- a.m
     return _ng(a.ν .+ b.ν, κ, a.m .+ w .* Δ, a.S .+ b.S .+ a.κ .* w .* Δ .^ 2)
 end
+_ng_on(device, b) = device === nothing ? b : _ng(map(v -> _on_device(device, v), _ng_fields(b))...)
 # the density to a power
 _ng_power(b::NormalGammaBelief, α) = _ng(α .* b.ν, α .* b.κ, one(α) .* b.m, α .* b.S)
 Mycelium.belief_distance(a::NormalGammaBelief, b::NormalGammaBelief) = length(a.ν) == length(b.ν) ?
@@ -63,6 +67,7 @@ function _ng_logintegral(b::NormalGammaBelief)
 end
 # E_b[log m], for m's unnormalised density
 function _ng_expected_log(m::NormalGammaBelief, b::NormalGammaBelief)
+    m = _ng_on(_device_leaf(b), m)
     μ, κ, a, r = _ng_proper(b, "the free energy")
     Eλ = a ./ r                                             # E λ(μ − c)² = E λ · (E μ − c)² + 1/κ
     return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (μ - m.m)^2 + inv(κ)) + m.S * Eλ) / 2)
@@ -129,12 +134,12 @@ end
 function _shared_observation(f::SharedNormalFactor, x::LenticulumCore.DiracBelief, like)
     v = _vec(x.value); length(v) == f.dim || throw(DimensionMismatch("SharedNormalFactor of dimension $(f.dim) observes a value of length $(length(v))"))
     T = like isa NormalGammaBelief ? promote_type(float(eltype(v)), eltype(like.ν)) : float(eltype(v)); v = T.(v)
-    return _ng(fill!(similar(v), T(0.5)), fill!(similar(v), one(T)), v, fill!(similar(v), zero(T)))
+    return _ng(zero.(v) .+ T(0.5), zero.(v) .+ one(T), v, zero.(v))
 end
 _shared_observation(f::SharedNormalFactor, x, like) = _no_information(x) ? nothing : throw(ArgumentError(
     "SharedNormalFactor: :$(f.channels[1]) must be observed or unknown; a $(nameof(typeof(x))) on it has no conjugate message to the shared mean and variance"))
 
-Mycelium.factor_message(f::NormalGammaPrior, ::Symbol, polarity, inputs, prior, ps, st) = (f.belief, st)
+Mycelium.factor_message(f::NormalGammaPrior, ::Symbol, polarity, inputs, prior, ps, st) = (_ng_on(_first_device((prior,)), f.belief), st)
 function Mycelium.factor_message(f::SharedNormalFactor, target::Symbol, polarity, inputs, prior, ps, st)
     x, shared = f.channels
     if target === shared
@@ -146,7 +151,7 @@ function Mycelium.factor_message(f::SharedNormalFactor, target::Symbol, polarity
     (_no_information(b) || !isproper(b)) && return LenticulumCore.TrivialBelief(), st
     v = shared_moments(b).variance; κ = b.κ
     all(isfinite, v) || return LenticulumCore.TrivialBelief(), st
-    return Gaussian(b.m, Matrix(Diagonal(v .* (1 .+ inv.(κ))))), st
+    return Gaussian(b.m, _eye(v, eltype(v), f.dim) .* (v .* (1 .+ inv.(κ)))), st
 end
 
 # −log ∫ of the factor times the incoming message, plus the expected log of the message: ⟨−log f⟩ − H at the factor's belief

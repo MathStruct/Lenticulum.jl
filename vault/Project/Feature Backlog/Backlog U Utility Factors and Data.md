@@ -13,4 +13,3 @@ written by hand, from `LinearConstraintFactor`s with selection matrices or from 
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| U4 | Shared plate statistics: a constructor for a plate whose replicas share mean and scale variables ($x_i \sim \mathcal N(\mu, \sigma^2)$), the probabilistic reading of batchnorm's batch statistics | proposed | — | low | Daniel, 2026-11-05 | expressible today (`lib/Lenticulum.jl/examples/hierarchical_models.jl`); the posterior over $\mu, \sigma$ replaces running averages at test time. Not batchnorm's forward pass, which couples every replica through a non-local factor and is no density |
