@@ -41,7 +41,7 @@ end
 
 function passes(steps)
     times = Pair{String,Float64}[]
-    timed(f, name) = (t = @elapsed (r = f()); push!(times, name => t); r)
+    timed(f, name) = (t = @elapsed (r = Base.invokelatest(f)); push!(times, name => t); r)
     if MODE == "em"
         g, ps = timed(() -> regimes(steps), "build")
         timed(() -> fit_em(g, ps, (;); schedule = plate_schedule(g), iters = 2), "fit_em")

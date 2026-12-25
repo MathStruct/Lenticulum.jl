@@ -9,12 +9,13 @@
 
 ## Next, in this order
 
-1. **Q51**, then other open rows of the sections above.
+1. **S7** with **S2** (the structure-search driver), then **I48**, **U7** and other open rows of the sections above.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **Q51**, most of it (2026-12-25, not reviewed, branch `claude/q51-first-call-rest` on top of Q26): the first inference with switches takes 0.4 s instead of 6, with a cluster 1.8 instead of 10 ([[precompile]]). Test: `precompile_workload.jl`, the free energy against an enumeration of the switches. DEQs, flows and diffusion cannot be helped inside the library; the note has a recipe and its times. The times were taken while suites ran.
 - **Q26**, first part (2026-12-25, not reviewed, branch `claude/q26-host-round-trips` on top of S4): a batched device sweep reads from the device 125 times instead of 365 in an example of 34 groups ([[plates]]). Test: `device_transfers.jl`. Counted on JLArrays only. The row stays open for the rest. **The row was the orchestrator's** (see above); I took it by mistake and found no branch or pull request for it. The branch is the last of the stack and nothing is built on it, so it can be dropped.
 - **S4** (2026-12-25, not reviewed, branch `claude/s4-gated-edges` on top of S5): `edge_gates`, the posterior over a gate per candidate edge from one Gaussian inference with all edges open ([[edge_gates]]). Exact on linear-Gaussian trees, all sets up to 16 edges, a sampler above. Test: `edge_gates.jl`, against the dense evidence of every submodel. In `bench/edge_gates.jl` the averaged weights are closer to the truth than least squares, ridge and BIC when some edges are absent; as yes/no decisions the gates are wrong more often than BIC there. Rest: S8.
 - **S5** (2026-12-25, not reviewed, branch `claude/s5-edge-diagnostics` on top of S3): `edge_diagnostics`: usage, gain when used, value, net value against its cost, and bootstrap stability of each edge ([[edge_diagnostics]]). The value holds the other parameters, so it is an upper bound of the gain over a refit. Test: `edge_diagnostics.jl`, against densities written out. The bootstrap does not refit.
