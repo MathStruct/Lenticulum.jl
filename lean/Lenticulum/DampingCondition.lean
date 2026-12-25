@@ -89,6 +89,48 @@ theorem quotient_bounds {X Y u : ℝ} (hX : 1 ≤ X) (hY : 0 ≤ Y) (hu : 0 ≤ 
       have h2 := mul_nonneg hu (by positivity : 0 ≤ t ^ 2 + 4 * t)
       nlinarith
 
+/-- The two poles `r` and `-r` of `(1 - r ^ 2) / (z ^ 2 - r ^ 2)`, for `z = x + 1 + y i` and `N = x ^ 2 + y ^ 2`. -/
+theorem split {r x y N : ℝ} {z g : ℂ} (hzz : z = ⟨x + 1, y⟩) (hN : N = x ^ 2 + y ^ 2) (d1 : 0 < N + 2 * (1 - r) * x + (1 - r) ^ 2) (d2 : 0 < N + 2 * (1 + r) * x + (1 + r) ^ 2) (hg : g = ((1 - r ^ 2 : ℝ) : ℂ) / (z ^ 2 - (r ^ 2 : ℝ))) :
+    (g * z).re = 1 - ((1 + r) * (N + (1 - r) * x) / (N + 2 * (1 - r) * x + (1 - r) ^ 2) + (1 - r) * (N + (1 + r) * x) / (N + 2 * (1 + r) * x + (1 + r) ^ 2)) / 2 ∧
+      r * (1 - g.re) = ((1 + r) * (N + (1 - r) * x) / (N + 2 * (1 - r) * x + (1 - r) ^ 2) - (1 - r) * (N + (1 + r) * x) / (N + 2 * (1 + r) * x + (1 + r) ^ 2)) / 2 ∧
+      g.re = (1 - r ^ 2) * ((x + 1) ^ 2 - y ^ 2 - r ^ 2) / (((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2) ∧ 0 < ((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2 := by
+  have s1 : Complex.normSq (z - r) = N + 2 * (1 - r) * x + (1 - r) ^ 2 := by rw [hzz, Complex.normSq_apply, hN]; simp; ring
+  have s2 : Complex.normSq (z + r) = N + 2 * (1 + r) * x + (1 + r) ^ 2 := by rw [hzz, Complex.normSq_apply, hN]; simp; ring
+  have z1 : z - r ≠ 0 := fun h => by rw [h, map_zero] at s1; linarith
+  have z2 : z + r ≠ 0 := fun h => by rw [h, map_zero] at s2; linarith
+  have z3 : z ^ 2 - ((r ^ 2 : ℝ) : ℂ) = (z - r) * (z + r) := by push_cast; ring
+  obtain ⟨E, hE⟩ : ∃ E, E = (1 + r) * (N + (1 - r) * x) / (N + 2 * (1 - r) * x + (1 - r) ^ 2) := ⟨_, rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F, F = (1 - r) * (N + (1 + r) * x) / (N + 2 * (1 + r) * x + (1 + r) ^ 2) := ⟨_, rfl⟩
+  have p1 : (((1 - r ^ 2 : ℝ) : ℂ) / (z - r)).re = 1 + r - E := by
+    rw [re_div, s1, hE, eq_sub_iff_add_eq, ← add_div, div_eq_iff d1.ne', hzz]; simp; ring
+  have p2 : (((1 - r ^ 2 : ℝ) : ℂ) / (z + r)).re = 1 - r - F := by
+    rw [re_div, s2, hF, eq_sub_iff_add_eq, ← add_div, div_eq_iff d2.ne', hzz]; simp; ring
+  have g1 : (g * z).re = 1 - (E + F) / 2 := by
+    have e : g * z = ((1 / 2 : ℝ) : ℂ) * (((1 - r ^ 2 : ℝ) : ℂ) / (z - r) + ((1 - r ^ 2 : ℝ) : ℂ) / (z + r)) := by rw [hg, z3]; field_simp; push_cast; ring
+    rw [e, Complex.re_ofReal_mul, Complex.add_re, p1, p2]; ring
+  have g2 : r * (1 - g.re) = (E - F) / 2 := by
+    have e : ((r : ℝ) : ℂ) * g = ((1 / 2 : ℝ) : ℂ) * (((1 - r ^ 2 : ℝ) : ℂ) / (z - r) - ((1 - r ^ 2 : ℝ) : ℂ) / (z + r)) := by rw [hg, z3]; field_simp; push_cast; ring
+    have e2 : r * g.re = ((r : ℂ) * g).re := (Complex.re_ofReal_mul _ _).symm
+    rw [mul_sub, e2, e, Complex.re_ofReal_mul, Complex.sub_re, p1, p2]; ring
+  rw [← hE, ← hF]
+  have hgr : g.re = (1 - r ^ 2) * ((x + 1) ^ 2 - y ^ 2 - r ^ 2) / (((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2) := by
+    rw [hg, re_div, hzz, Complex.normSq_apply]; congr 1
+    · simp [pow_two]
+    · simp [pow_two]; ring
+  have hD : 0 < ((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2 := by
+    have : Complex.normSq (z ^ 2 - ((r ^ 2 : ℝ) : ℂ)) = ((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2 := by
+      rw [hzz, Complex.normSq_apply]; simp [pow_two]; ring
+    rw [← this, Complex.normSq_pos, z3]; exact mul_ne_zero z1 z2
+  exact ⟨g1, g2, hgr, hD⟩
+
+/-- The determinant of one pair, through `E` and `F`. -/
+theorem pair_det {c p q r W E F : ℝ} (hr2 : r ^ 2 = p * q) (g2 : r * W = (E - F) / 2) :
+    8 * c * r * ((((1 + 2 * c) / 2 - W * p) * ((1 + 2 * c) / 2 - W * q)) - (1 - (E + F) / 2 - (1 - 2 * c) / 2) ^ 2) =
+      (1 + 2 * c) * ((2 * c + r) ^ 2 * F - (2 * c - r) ^ 2 * E) - 8 * c * r * (E * F) + 2 * (1 + 2 * c) * (r * W) * (4 * c ^ 2 + r ^ 2 - 2 * c * (p + q)) := by
+  have e1 : ((1 + 2 * c) / 2 - W * p) * ((1 + 2 * c) / 2 - W * q) = ((1 + 2 * c) / 2) ^ 2 - (1 + 2 * c) / 2 * W * (p + q) + (r * W) ^ 2 := by rw [mul_pow, hr2]; ring
+  have e2 : 8 * c * r * ((1 + 2 * c) / 2 * W * (p + q)) = 2 * (1 + 2 * c) * (r * W) * (2 * c * (p + q)) := by ring
+  rw [e1, mul_sub, mul_add, mul_sub, e2, g2]; ring
+
 /-- **One pair**: `c` is the size of the coupling, `p` and `q` are the ratios of the two directions, and `z` has a real part of at least one. -/
 theorem pair_bound {c p q : ℝ} {z : ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (hp : c ≤ p) (hp2 : p ≤ 2 * c) (hq : c ≤ q) (hq2 : q ≤ 2 * c) (hz : 1 ≤ z.re) {g : ℂ} (hg : g = ((1 - p * q : ℝ) : ℂ) / (z ^ 2 - (p * q : ℝ))) :
     0 ≤ (1 + 2 * c) / 2 - (1 - g.re) * p ∧ 0 ≤ (1 + 2 * c) / 2 - (1 - g.re) * q ∧
@@ -112,34 +154,12 @@ theorem pair_bound {c p q : ℝ} {z : ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (hp
   have b0 : 0 < 1 - r := by linarith
   have d1 : 0 < N + 2 * (1 - r) * x + (1 - r) ^ 2 := by positivity
   have d2 : 0 < N + 2 * (1 + r) * x + (1 + r) ^ 2 := by positivity
-  have s1 : Complex.normSq (z - r) = N + 2 * (1 - r) * x + (1 - r) ^ 2 := by rw [hzz, Complex.normSq_apply, hN]; simp; ring
-  have s2 : Complex.normSq (z + r) = N + 2 * (1 + r) * x + (1 + r) ^ 2 := by rw [hzz, Complex.normSq_apply, hN]; simp; ring
-  have z1 : z - r ≠ 0 := fun h => by rw [h, map_zero] at s1; linarith
-  have z2 : z + r ≠ 0 := fun h => by rw [h, map_zero] at s2; linarith
-  have z3 : z ^ 2 - ((r ^ 2 : ℝ) : ℂ) = (z - r) * (z + r) := by push_cast; ring
+  obtain ⟨g1, g2, hgr, hD⟩ := split hzz hN d1 d2 hg
   obtain ⟨E, hE⟩ : ∃ E, E = (1 + r) * (N + (1 - r) * x) / (N + 2 * (1 - r) * x + (1 - r) ^ 2) := ⟨_, rfl⟩
   obtain ⟨F, hF⟩ : ∃ F, F = (1 - r) * (N + (1 + r) * x) / (N + 2 * (1 + r) * x + (1 + r) ^ 2) := ⟨_, rfl⟩
-  have p1 : (((1 - r ^ 2 : ℝ) : ℂ) / (z - r)).re = 1 + r - E := by
-    rw [re_div, s1, hE, eq_sub_iff_add_eq, ← add_div, div_eq_iff d1.ne', hzz]; simp; ring
-  have p2 : (((1 - r ^ 2 : ℝ) : ℂ) / (z + r)).re = 1 - r - F := by
-    rw [re_div, s2, hF, eq_sub_iff_add_eq, ← add_div, div_eq_iff d2.ne', hzz]; simp; ring
-  have g1 : (g * z).re = 1 - (E + F) / 2 := by
-    have e : g * z = ((1 / 2 : ℝ) : ℂ) * (((1 - r ^ 2 : ℝ) : ℂ) / (z - r) + ((1 - r ^ 2 : ℝ) : ℂ) / (z + r)) := by rw [hg, z3]; field_simp; push_cast; ring
-    rw [e, Complex.re_ofReal_mul, Complex.add_re, p1, p2]; ring
-  have g2 : r * (1 - g.re) = (E - F) / 2 := by
-    have e : ((r : ℝ) : ℂ) * g = ((1 / 2 : ℝ) : ℂ) * (((1 - r ^ 2 : ℝ) : ℂ) / (z - r) - ((1 - r ^ 2 : ℝ) : ℂ) / (z + r)) := by rw [hg, z3]; field_simp; push_cast; ring
-    have e2 : r * g.re = ((r : ℂ) * g).re := (Complex.re_ofReal_mul _ _).symm
-    rw [mul_sub, e2, e, Complex.re_ofReal_mul, Complex.sub_re, p1, p2]; ring
+  rw [← hE, ← hF] at g1 g2
   -- bounds for `g`
   obtain ⟨W, hW⟩ : ∃ W, W = 1 - g.re := ⟨_, rfl⟩
-  have hgr : g.re = (1 - r ^ 2) * ((x + 1) ^ 2 - y ^ 2 - r ^ 2) / (((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2) := by
-    rw [hg, re_div, hzz, Complex.normSq_apply]; congr 1
-    · simp [pow_two]
-    · simp [pow_two]; ring
-  have hD : 0 < ((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2 := by
-    have : Complex.normSq (z ^ 2 - ((r ^ 2 : ℝ) : ℂ)) = ((x + 1) ^ 2 - y ^ 2 - r ^ 2) ^ 2 + 4 * (x + 1) ^ 2 * y ^ 2 := by
-      rw [hzz, Complex.normSq_apply]; simp [pow_two]; ring
-    rw [← this, Complex.normSq_pos, z3]; exact mul_ne_zero z1 z2
   have hr4 : r ^ 2 < 1 := by nlinarith
   have hq := quotient_bounds (X := (x + 1) ^ 2) (Y := y ^ 2) (u := r ^ 2) (by nlinarith) (sq_nonneg y) (sq_nonneg r) hr4 hD
   rw [← hgr] at hq
@@ -161,11 +181,7 @@ theorem pair_bound {c p q : ℝ} {z : ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (hp
       generalize N + 2 * (1 + r) * x + (1 + r) ^ 2 = b at *
       field_simp
     rw [e]; exact div_nonneg (sub_nonneg.2 h) (by positivity)
-  have k3 : 8 * c * r * ((((1 + 2 * c) / 2 - W * p) * ((1 + 2 * c) / 2 - W * q)) - (1 - (E + F) / 2 - (1 - 2 * c) / 2) ^ 2) =
-      (1 + 2 * c) * ((2 * c + r) ^ 2 * F - (2 * c - r) ^ 2 * E) - 8 * c * r * (E * F) + 2 * (1 + 2 * c) * (r * W) * (4 * c ^ 2 + r ^ 2 - 2 * c * (p + q)) := by
-    have e1 : ((1 + 2 * c) / 2 - W * p) * ((1 + 2 * c) / 2 - W * q) = ((1 + 2 * c) / 2) ^ 2 - (1 + 2 * c) / 2 * W * (p + q) + (r * W) ^ 2 := by rw [mul_pow, hr2]; ring
-    have e2 : 8 * c * r * ((1 + 2 * c) / 2 * W * (p + q)) = 2 * (1 + 2 * c) * (r * W) * (2 * c * (p + q)) := by ring
-    rw [e1, mul_sub, mul_add, mul_sub, e2, g2]; ring
+  have k3 := pair_det (c := c) hr2 g2
   have k4 : 0 ≤ 2 * (1 + 2 * c) * (r * W) * (4 * c ^ 2 + r ^ 2 - 2 * c * (p + q)) := mul_nonneg (by positivity) (sub_nonneg.2 k1)
   have k5 := nonneg_of_mul_nonneg_right (k3 ▸ add_nonneg k2 k4) (by positivity : 0 < 8 * c * r)
   rw [g1]; linarith
@@ -292,12 +308,14 @@ theorem pair_form {j p q w t : ℝ} {k : ℂ} (hP : 0 ≤ (1 + 2 * |j|) / 2 - w 
     nlinarith [mul_le_mul_of_nonneg_left h1 (abs_nonneg j)]
   exact add_nonneg (key _ _) (key _ _)
 
-/-- **No eigenvalue of the sweep has a real part of one or more**, at a fixed point `X` of the precisions with cavity precisions between one half and one. -/
-theorem eigen_re {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (hX : ∀ u v, u ≠ v → stepX J X u v = X u v)
-    (hP : ∀ u v, u ≠ v → 1 / 2 ≤ cavity J X u v ∧ cavity J X u v ≤ 1) (hM : (mix J).PosDef)
-    {z : ℂ} {V : I → I → ℂ} (hV : ∀ u v, u ≠ v → stepV J X V u v = z * V u v) (h0 : ∃ u v, u ≠ v ∧ V u v ≠ 0) : z.re < 1 := by
-  by_contra hz
-  rw [not_lt] at hz
+/-- **An eigenvector of the sweep is zero** if the inequality for one pair holds for its eigenvalue `z`, at a fixed point `X` of the precisions with cavity precisions between one half and one. -/
+theorem no_eigen {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (hX : ∀ u v, u ≠ v → stepX J X u v = X u v)
+    (hP : ∀ u v, u ≠ v → 1 / 2 ≤ cavity J X u v ∧ cavity J X u v ≤ 1) (hM : (mix J).PosDef) {z : ℂ} (hz : ∀ s : ℝ, 0 ≤ s → s < 1 → z ^ 2 ≠ (s : ℂ))
+    (hb : ∀ c p q : ℝ, 0 < c → c ≤ 7 / 20 → c ≤ p → p ≤ 2 * c → c ≤ q → q ≤ 2 * c → ∀ g : ℂ, g = ((1 - p * q : ℝ) : ℂ) / (z ^ 2 - (p * q : ℝ)) →
+      0 ≤ (1 + 2 * c) / 2 - (1 - g.re) * p ∧ 0 ≤ (1 + 2 * c) / 2 - (1 - g.re) * q ∧ ((g * z).re - (1 - 2 * c) / 2) ^ 2 ≤ ((1 + 2 * c) / 2 - (1 - g.re) * p) * ((1 + 2 * c) / 2 - (1 - g.re) * q))
+    {V : I → I → ℂ} (hV : ∀ u v, u ≠ v → stepV J X V u v = z * V u v) : ∀ u v, u ≠ v → V u v = 0 := by
+  by_contra h0
+  push Not at h0
   have hs : ∀ u v, J u v = J v u := fun u v => congrFun (congrFun hJ v) u
   obtain ⟨u₀, v₀, huv₀, hV₀⟩ := h0
   have hother : ∀ v : I, ∃ w, w ≠ v := fun v => by
@@ -339,12 +357,7 @@ theorem eigen_re {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (
   have m1 : ∀ v, N v = β v * m v := fun v => by rw [hm]; simp only; rw [mul_div_cancel₀]; exact_mod_cast (β0 v).ne'
   obtain ⟨g, hg⟩ : ∃ g : I → I → ℂ, g = fun u v => ((1 - p u v * p v u : ℝ) : ℂ) / (z ^ 2 - (p u v * p v u : ℝ)) := ⟨_, rfl⟩
   have gs : ∀ u v, g u v = g v u := fun u v => by rw [hg]; simp only [mul_comm (p u v)]
-  have z2 : ∀ u v, u ≠ v → z ^ 2 - ((p u v * p v u : ℝ) : ℂ) ≠ 0 := fun u v h h2 => by
-    have h3 : ‖z ^ 2‖ = |p u v * p v u| := by rw [sub_eq_zero.1 h2, Complex.norm_real, Real.norm_eq_abs]
-    rw [norm_pow, abs_of_nonneg (mul_nonneg ((abs_nonneg _).trans (p1 u v h).1) ((abs_nonneg _).trans (p1 v u h.symm).1))] at h3
-    have h4 := hz.trans (Complex.re_le_norm z)
-    have := pq u v h
-    nlinarith
+  have z2 : ∀ u v, u ≠ v → z ^ 2 - ((p u v * p v u : ℝ) : ℂ) ≠ 0 := fun u v h => sub_ne_zero.2 (hz _ (mul_nonneg ((abs_nonneg _).trans (p1 u v h).1) ((abs_nonneg _).trans (p1 v u h.symm).1)) (pq u v h))
   -- the messages as functions of `m`
   have a1 : ∀ u v, u ≠ v → z * V u v = -((J u v / cavity J X u v : ℝ) : ℂ) * (N u - V v u) := fun u v h => by
     rw [← hV u v h, stepV, hN]; simp only; rw [others_sum (fun w => V w u) (Ne.symm h), add_sub_cancel_left]
@@ -416,7 +429,7 @@ theorem eigen_re {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (
     have h2 := p1 u v huv
     have h3 := p1 v u huv.symm
     rw [hs v u] at h3
-    have h4 := pair_bound (abs_pos.2 hj) (hc u v huv) h2.1 h2.2 h3.1 h3.2 hz (g := g u v) (by rw [hg])
+    have h4 := hb _ _ _ (abs_pos.2 hj) (hc u v huv) h2.1 h2.2 h3.1 h3.2 (g u v) (by rw [hg])
     exact pair_form h4.1 h4.2.1 rfl h4.2.2 (m u) (m v)
   have : 0 < ∑ v, (Complex.normSq (m v) + ∑ u ∈ rest v, (-((1 - (g u v).re) * (|J u v| * p u v) * Complex.normSq (m v)) + J u v * (g u v * z * (m u * star (m v))).re)) := by
     refine (add_pos_of_pos_of_nonneg hform hpair).trans_eq ?_
@@ -426,6 +439,19 @@ theorem eigen_re {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (
     congr 1
     exact Finset.sum_congr rfl fun u _ => by ring
   linarith
+
+/-- **No eigenvalue of the sweep has a real part of one or more**, at a fixed point `X` of the precisions with cavity precisions between one half and one. -/
+theorem eigen_re {X : I → I → ℝ} (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (hX : ∀ u v, u ≠ v → stepX J X u v = X u v)
+    (hP : ∀ u v, u ≠ v → 1 / 2 ≤ cavity J X u v ∧ cavity J X u v ≤ 1) (hM : (mix J).PosDef)
+    {z : ℂ} {V : I → I → ℂ} (hV : ∀ u v, u ≠ v → stepV J X V u v = z * V u v) (h0 : ∃ u v, u ≠ v ∧ V u v ≠ 0) : z.re < 1 := by
+  by_contra hz
+  rw [not_lt] at hz
+  obtain ⟨u, v, huv, h⟩ := h0
+  refine h (no_eigen hJ h1 hc hX hP hM (fun s hs hs1 h2 => ?_) (fun c p q h2 h3 h4 h5 h6 h7 g hg => pair_bound h2 h3 h4 h5 h6 h7 hz hg) hV u v huv)
+  have h3 : ‖z ^ 2‖ = s := by rw [h2, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs]
+  rw [norm_pow] at h3
+  have h4 := hz.trans (Complex.re_le_norm z)
+  nlinarith
 
 /-! ### The theorem -/
 
@@ -466,14 +492,11 @@ theorem msg_exists {x : Messages (fun _ : I => Unit) src dst} (h0 : 0 ≤ x) {Y 
     · exact le (hY.1 ⟨(v, u), h2⟩)
     · exact absurd (le_antisymm (not_lt.1 h2) (not_lt.1 h)) huv
 
-/-- **A condition on the joint precision for damped belief propagation.** `J` has ones on the diagonal, no coupling is larger than `7 / 20`, and the squares of the couplings of a variable, without any one of them,
-add up to at most `1 / 4`. If `mix J` is
-positive definite, then `J` is, the precisions converge from zero to a fixed point `x` with positive beliefs, for every data the potentials have one fixed point, and with every small damping they converge to it from every start. -/
-theorem damping (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (h2 : ∀ u v, u ≠ v → ∑ w ∈ others u v, J w u ^ 2 ≤ 1 / 4) (hM : (mix J).PosDef) :
-    J.PosDef ∧ ∃ x : Messages (fun _ : I => Unit) src dst, Tendsto (fun k => (next (own J) (coupling J))^[k] 0) atTop (𝓝 x) ∧ next (own J) (coupling J) x = x ∧ 0 ≤ x ∧ (∀ v, (own J v - load x v).PosDef) ∧
-      ∀ h, ∃! ν, nextPot (own J) (coupling J) h x ν = ν ∧ ∃ η₀ > 0, ∀ η : ℝ, 0 < η → η < η₀ → ∀ κ, Tendsto (fun k => (damp η (nextPot (own J) (coupling J) h x))^[k] κ) atTop (𝓝 ν) := by
+/-- The fixed point of the precisions under the first two assumptions of `damping`: its messages are at most twice the squares of the couplings. -/
+theorem fixed_point (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (h2 : ∀ u v, u ≠ v → ∑ w ∈ others u v, J w u ^ 2 ≤ 1 / 4) :
+    ∃ X : I → I → ℝ, Tendsto (fun k => (next (own J) (coupling J))^[k] 0) atTop (𝓝 (msg X)) ∧ next (own J) (coupling J) (msg X) = msg X ∧ 0 ≤ msg X ∧ (∀ v, (own J v - load (msg X) v).PosDef) ∧ (∀ u v, u ≠ v → stepX J X u v = X u v) ∧
+      (∀ u v, 0 ≤ X u v) ∧ (∀ u v, u ≠ v → X u v ≤ 2 * J u v ^ 2) ∧ (∀ v, 0 < J v v - ∑ w ∈ Finset.univ.filter fun w => w ≠ v, X w v) ∧ ∀ u v, u ≠ v → 1 / 2 ≤ cavity J X u v ∧ cavity J X u v ≤ 1 := by
   have hs : ∀ u v, J u v = J v u := fun u v => congrFun (congrFun hJ v) u
-  have hpos := pos_of_mix hJ h1 hM
   have sq : ∀ u v, u ≠ v → J u v ^ 2 ≤ 49 / 400 := fun u v h => by
     have := hc u v h
     rw [← sq_abs]; nlinarith [abs_nonneg (J u v)]
@@ -513,17 +536,27 @@ theorem damping (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v �
     rcases lt_or_gt_of_ne h with h3 | h3
     · exact inj (congrFun (congrArg Prod.snd hx1) ⟨(u, v), h3⟩)
     · exact inj (congrFun (congrArg Prod.fst hx1) ⟨(v, u), h3⟩)
+  refine ⟨X, hx, hx1, hx2, hx3, hX, X0, fun u v h => (XY u v h).trans_eq (by rw [hY]), b1 X XY, fun u v h => ⟨c1 X XY u v h, ?_⟩⟩
+  rw [cavity, h1]; linarith [Finset.sum_nonneg fun w (_ : w ∈ others u v) => X0 w u]
+
+/-- **A condition on the joint precision for damped belief propagation.** `J` has ones on the diagonal, no coupling is larger than `7 / 20`, and the squares of the couplings of a variable, without any one of them,
+add up to at most `1 / 4`. If `mix J` is
+positive definite, then `J` is, the precisions converge from zero to a fixed point `x` with positive beliefs, for every data the potentials have one fixed point, and with every small damping they converge to it from every start. -/
+theorem damping (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (h2 : ∀ u v, u ≠ v → ∑ w ∈ others u v, J w u ^ 2 ≤ 1 / 4) (hM : (mix J).PosDef) :
+    J.PosDef ∧ ∃ x : Messages (fun _ : I => Unit) src dst, Tendsto (fun k => (next (own J) (coupling J))^[k] 0) atTop (𝓝 x) ∧ next (own J) (coupling J) x = x ∧ 0 ≤ x ∧ (∀ v, (own J v - load x v).PosDef) ∧
+      ∀ h, ∃! ν, nextPot (own J) (coupling J) h x ν = ν ∧ ∃ η₀ > 0, ∀ η : ℝ, 0 < η → η < η₀ → ∀ κ, Tendsto (fun k => (damp η (nextPot (own J) (coupling J) h x))^[k] κ) atTop (𝓝 ν) := by
+  have hpos := pos_of_mix hJ h1 hM
+  obtain ⟨X, hx, hx1, hx2, hx3, hX, X0, -, hb, hP⟩ := fixed_point hJ h1 hc h2
   refine ⟨hpos, msg X, hx, hx1, hx2, hx3, fun h => ?_⟩
-  obtain ⟨ν, hν, hu⟩ := (potentials_unique hpos hX X0 (b1 X XY)).2.2.2 h
+  obtain ⟨ν, hν, hu⟩ := (potentials_unique hpos hX X0 hb).2.2.2 h
   refine ⟨ν, ⟨hν, (damped_iff hν).1.2 fun z hz => ?_⟩, fun κ hκ => hu κ hκ.1⟩
   obtain ⟨w, hw⟩ := hz.exists_hasEigenvector
   obtain ⟨V, rfl⟩ := pmsg_surjective w
   have h5 : pmsg (stepV J X V) = pmsg fun u v => z * V u v := by rw [← homog_msg hJ]; exact hw.apply_eq_smul
-  refine eigen_re hJ h1 hc hX (fun u v h => ⟨c1 X XY u v h, ?_⟩) hM (V := V) (fun u v h => pmsg_injective h5 u v h) ?_
-  · rw [cavity, h1]; linarith [Finset.sum_nonneg fun w (_ : w ∈ others u v) => X0 w u]
-  · by_contra h6
-    push Not at h6
-    exact hw.2 (pmsg_congr (V' := fun _ _ => 0) h6)
+  refine eigen_re hJ h1 hc hX hP hM (V := V) (fun u v h => pmsg_injective h5 u v h) ?_
+  by_contra h6
+  push Not at h6
+  exact hw.2 (pmsg_congr (V' := fun _ _ => 0) h6)
 
 end Condition
 
