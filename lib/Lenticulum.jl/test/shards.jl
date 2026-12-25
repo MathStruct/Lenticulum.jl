@@ -38,6 +38,7 @@ const SHARD_UNITS = [
     (["structure_edits.jl"], 4, 0),
     (["mean_field_free_energy.jl"], 60, 0),
     (["plates.jl"], 275, 0),
+    (["schedule_other_graph.jl"], 75, 0),
     (["plate_block_duals.jl"], 9, 0),
     (["zygote_cavity.jl"], 0, 526),
     (["lp020.jl"], 62, 0),
