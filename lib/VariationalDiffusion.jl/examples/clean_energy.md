@@ -122,6 +122,10 @@ With $K=32$; nats below the log-likelihood of the law, mean TV of the shares, an
    and 0.32 and do not agree with each other. So these numbers do not separate the error of the energy from that of the samplers. That the energy is 16 and 54 nats below the law shows that it is itself far off.
 5. **With 8 components** the proposals already fail near curves: the effective part falls below 1 % from $d=4$ on at $u_1=1.5$, and from $d=8$ on at the other queries.
 
+**A second full run on another machine** (the orchestrator's, the same day, same seeds) gives the same rows for $m=0$: TV of the energy within 0.005, likelihoods within 0.02 nats. For $m>0$ the likelihoods agree to 0.4 nats, but the
+shares do not: with $K=32$ the energy has a TV of 0.114, 0.221 and 0.058 for $m=2,4,8$ instead of 0.024, 0.163 and 0.060, and a smallest effective part of 0.000, 0.000 and 0.004. So the row $d=8$, $m=2$ above was a lucky run: already with 2 free
+directions the shares are not reliable, and there too the mixture alone (0.039) was better.
+
 So a clean-energy factor does not go into the library for now. This says nothing about the other uses of the losses L13 (energies of other factors) and L14 (the constant of a network with noise levels).
 
 ## Not covered
