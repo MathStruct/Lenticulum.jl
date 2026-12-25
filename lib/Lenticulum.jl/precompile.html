@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>precompile · Lenticulum</title><meta name="description" content="implementation A workload that runs two small graphs while Lenticulum is precompiled, so that the first inference, free energy, gradient and EM fit of a session find their code compiled (Q15)."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="precompile · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="implementation A workload that runs two small graphs while Lenticulum is precompiled, so that the first inference, free energy, gradient and EM fit of a session find their code compiled (Q15)."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/lib/Lenticulum.jl/precompile"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.Clz6J79c.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BJztJ1wW.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.CsAJnHmZ.css"></head><body data-slug="lib/Lenticulum.jl/precompile"><div class="page"><div class="left sidebar"><div class="page-title"><a class="wordmark integral" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="reader" data-action="reader" aria-label="Reader mode" title="Reader mode"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/lib/AdversarialFactors.jl/">AdversarialFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/AlgebraicFactors.jl/">AlgebraicFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/ImplicitLayers.jl/">ImplicitLayers.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/ImplicitSolvers.jl/">ImplicitSolvers.jl</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/lib/Lenticulum.jl/">Lenticulum.jl</a></summary><ul><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/beliefs">beliefs</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/composition">composition</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/constraint">constraint</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/coupling">coupling</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/exposure">exposure</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/gaussian">gaussian</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/hard_constraint">hard_constraint</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/Lenticulum">Lenticulum</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/LenticulumChainRulesCoreExt">LenticulumChainRulesCoreExt</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/LenticulumForwardDiffExt">LenticulumForwardDiffExt</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/likelihood">likelihood</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/m_steps">m_steps</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/noise">noise</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/nonlinear">nonlinear</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/precompile" aria-current="page">precompile</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/regime">regime</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/scale_shift">scale_shift</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/split">split</a></li><li><a href="/Lenticulum.jl/lib/Lenticulum.jl/switching">switching</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/LenticulumCore.jl/">LenticulumCore.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/Mycelium.jl/">Mycelium.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/MyceliumLearning.jl/">MyceliumLearning.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/VariationalDiffusion.jl/">VariationalDiffusion.jl</a></summary><ul></ul></details></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/lib/">lib</a><a href="/Lenticulum.jl/lib/Lenticulum.jl/">Lenticulum.jl</a><span aria-current="page">precompile</span></nav><h1 class="article-title">precompile</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 3 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/implementation">implementation</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
+<blockquote>
+<p>A workload that runs two small graphs while Lenticulum is precompiled, so that the first inference, free energy, gradient and EM fit of a session find their code compiled (Q15).</p>
+</blockquote>
+<blockquote>
+<p>Sources: code: <code>precompile.jl</code> (submodule <code>Workload</code>); test: <code>test/precompile_workload.jl</code>; measurements: <code>bench/first_call.jl</code>; <a href="https://github.com/JuliaLang/PrecompileTools.jl" class="external">PrecompileTools<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></p>
+</blockquote>
+<h2 id="what-it-runs">What it runs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-it-runs" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><code>Workload.first_gradient(nothing)</code> builds a chain of two steps with Gaussian transitions and observations, data, a prior and a linear constraint. It runs a tree sweep and a flooding schedule, reads a marginal and the free energy, and takes the
+free-energy gradient without an AD package. <code>fit_em</code> then does two iterations on a plate of four rows with two regimes. Nothing is random. The rank memo that the workload fills is emptied at its end, so that only compiled code is kept.</p>
+<h2 id="what-it-saves">What it saves<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-it-saves" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Seconds in a fresh process, Julia 1.13.4, 4 cores in a cloud container, one run each (2026-12-24). The graphs of the script are other ones than those of the workload.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th></th>
+<th>without</th>
+<th>with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>using Lenticulum</code></td>
+<td>0.15</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>first pass, gradient without AD</td>
+<td>13.5</td>
+<td>1.1</td>
+</tr>
+<tr>
+<td>first pass, ForwardDiff</td>
+<td>18.2</td>
+<td>9.4</td>
+</tr>
+<tr>
+<td>first pass, Zygote</td>
+<td>29.5</td>
+<td>21.7</td>
+</tr>
+<tr>
+<td>first <code>fit_em</code>, building the plate included</td>
+<td>28.0</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>a second graph of another structure</td>
+<td>0.4</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>precompiling Lenticulum alone</td>
+<td>1.8</td>
+<td>about 60</td>
+</tr>
+<tr>
+<td>size of its cache, MB</td>
+<td>2</td>
+<td>70</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pass is: build, tree sweep, marginal, free energy, gradient, flooding.</p>
+<ul>
+<li><strong>Most of the cost comes once per process.</strong> Without the workload a new structure takes 0.4 s after a first pass of 13.5 s, 97 % less. The script’s own functions are compiled by then too, so this is an upper bound for the share of the library’s generic code. On these paths there is little left for a compiled graph (Q16) to save on the first
+call. <code>bench/structure_compile.md</code> measures another path, Zygote through <code>infer!</code> on longer chains, where the first call does grow with the graph; it was not measured again.</li>
+<li><strong>The chain and the EM fit each cost about 30 s of precompilation</strong> and 0.3 s of <code>using</code>. A second chain with <code>ExactCoupling</code> saved nothing measurable and was dropped.</li>
+</ul>
+<h2 id="with-an-ad-package">With an AD package<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#with-an-ad-package" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Loading ForwardDiff or Zygote brings code that this workload has not seen, and part of what it cached has to be compiled again. An extension of Lenticulum cannot help: while an extension is precompiled, Julia loads only extensions of the same parent
+package, so the AD methods in LenticulumCore’s extensions are missing, and the workload fails there (tried). A package of the user can do it:</p>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">module</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Startup</span></span>
+<span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">using</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> DifferentiationInterface, Lenticulum, PrecompileTools, Zygote</span></span>
+<span data-line=""><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">@compile_workload</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Lenticulum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">Workload</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">first_gradient</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">AutoZygote</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">())</span></span>
+<span data-line=""><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">end</span></span></code></pre></figure>
+<p>With <code>using Startup</code> the first pass takes 1.2 s with Zygote and 1.1 s with ForwardDiff. That package had both backends, was precompiled in 1 min 45 s, and loads in 1.6 s, the AD packages included. Better still is a workload with the user’s own graph.</p>
+<h2 id="switching-it-off">Switching it off<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#switching-it-off" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Every change in Lenticulum or a package below it runs the workload again. While developing, put this into <code>LocalPreferences.toml</code> beside the active project, which must have Lenticulum among its dependencies:</p>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="toml" data-theme="github-light github-dark"><code data-language="toml" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Lenticulum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">precompile_workload = </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span></span></code></pre></figure>
+<p>If the workload throws, <code>using Lenticulum</code> fails. So it holds only calls that the test suite covers.</p></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#what-it-runs">What it runs</a></li><li><a href="#what-it-saves">What it saves</a></li><li><a href="#with-an-ad-package">With an AD package</a></li><li><a href="#switching-it-off">Switching it off</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering">Backlog Q Quality and Engineering</a><p>Q15 has measured part of it: on inference, free energy, envelope gradient and EM a new structure costs 0.4 s or less once the generic code is compiled (<b>precompile</b>).</p></li><li><a href="/Lenticulum.jl/Design/Engineering-Standard">Engineering Standard</a><p>exists (Q13); <code>bench/structure_compile.jl</code> and <code>jit_latency.jl</code> join it with Q51 (open); Lenticulum has a precompile workload (Q15, <b>precompile</b>)</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
