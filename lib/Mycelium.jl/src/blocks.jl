@@ -210,7 +210,8 @@ function combine_blocks(a::GaussianBlock, b::GaussianBlock)
     n = nreplicas(a)
     if _shared(a) && _shared(b)
         Λ = a.Λ + b.Λ
-        za, zb = all(iszero, a.Λ), all(iszero, b.Λ)
+        # a zero precision matters only beside an improper one (on a device each test is a read, Q26)
+        zb, za = any(a.improper) && all(iszero, b.Λ), any(b.improper) && all(iszero, a.Λ)
         improper = [(a.improper[i] && zb) || (b.improper[i] && za) for i in 1:n]
     else
         Λ = [_precision(a, i) + _precision(b, i) for i in 1:n]
@@ -401,6 +402,42 @@ end
 function block_relative_residual(a::BeliefBlock, b::BeliefBlock, atol, rtol)
     nreplicas(a) == nreplicas(b) || return Inf
     return maximum(i -> relative_residual(replica(a, i), replica(b, i), atol, rtol), 1:nreplicas(a); init = 0.0)
+end
+
+# The residuals of one sweep that are still on a device (Q26): entry `i ≤ used` of `buffer` is the largest
+# |difference| of one array. They are read together at the end of the sweep instead of one by one.
+mutable struct _DeviceResiduals
+    buffer::Any
+    used::Int
+    const capacity::Int
+end
+_DeviceResiduals(groups::Int) = _DeviceResiduals(nothing, 0, 2groups)
+_gather(d::_DeviceResiduals) = d.used == 0 ? 0.0 : Float64(maximum(Array(view(d.buffer, 1:d.used))))
+
+# Defer max |x − y|, or max x without `y`; the value now if it cannot be deferred.
+function _defer!(d::_DeviceResiduals, x, y = nothing)
+    T = eltype(x)
+    if d.buffer === nothing && T <: AbstractFloat
+        d.buffer = fill!(similar(_device_leaf(x), T, d.capacity), zero(T))
+    end
+    if d.used == d.capacity || eltype(d.buffer) !== T || !(y === nothing || eltype(y) === T)
+        return y === nothing ? maximum(x; init = 0.0) : _maxabsdiff(x, y)
+    end
+    d.used += 1
+    slot = reshape(view(d.buffer, d.used:d.used), ntuple(_ -> 1, ndims(x)))
+    y === nothing ? Base.mapreducedim!(identity, max, slot, x) : Base.mapreducedim!(abs, max, slot, x .- y)
+    return 0.0
+end
+_deferred_distance!(d, a, b) = _block_residual(a, b)
+function _deferred_distance!(d, a::GaussianBlock, b::GaussianBlock)
+    _RELATIVE_TOL[] === nothing && size(a.η) == size(b.η) && _shared(a) && _shared(b) && a.Λ isa AbstractMatrix && size(a.Λ) == size(b.Λ) &&
+        _device_leaf(a.η) !== nothing && _device_leaf(a.Λ) !== nothing || return _block_residual(a, b)
+    return max(_defer!(d, a.η, b.η), a.Λ === b.Λ ? 0.0 : _defer!(d, a.Λ, b.Λ))
+end
+function _deferred_distance!(d, a::PointBlock, b::PointBlock)
+    a.X === b.X && return 0.0
+    _RELATIVE_TOL[] === nothing && size(a.X) == size(b.X) && _device_leaf(a.X) !== nothing || return _block_residual(a, b)
+    return _defer!(d, sqrt.(sum(abs2, a.X .- b.X; dims = 1)))
 end
 
 # The residual a plate sweep reports for one block (`_residual` in messages.jl).

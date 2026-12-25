@@ -503,6 +503,7 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::PlateSchedule, @nospecia
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     s.iteration += 1
     maxres = 0.0
+    later = _DeviceResiduals(length(sched.groups))
     ps, st = _indexed(ps), _statebuffer(st)
     # The plans hold the block row numbers of `MessageStore(g)` (P22): a store numbered otherwise
     # runs the groups without them.
@@ -510,14 +511,14 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::PlateSchedule, @nospecia
     for (grp, plan0) in zip(sched.groups, planned ? _plans_for(sched, g) : sched.plans)
         plan = planned ? plan0 : nothing
         res, st = length(grp) == 1 ? _step_each!(s, g, grp, ps, st, damping) :
-                  plan isa _CavityPlan ? (_step_cavity!(s, g, grp, plan), st) :
+                  plan isa _CavityPlan ? (_step_cavity!(s, g, grp, plan, later), st) :
                   _to_factor_group(g, grp) ? (_step_to_factor_group!(s, g, grp), st) :
-                  plan isa _GroupPlan ? _step_planned!(s, g, grp, plan, ps, st, damping) :
+                  plan isa _GroupPlan ? _step_planned!(s, g, grp, plan, ps, st, damping, later) :
                   _batchable(s, g, grp) ? _step_group!(s, g, grp, ps, st, damping) :
                   _step_each!(s, g, grp, ps, st, damping)
         maxres = max(maxres, res)
     end
-    return maxres, _tree(st)
+    return max(maxres, _gather(later)), _tree(st)
 end
 
 function _step_each!(s, g, grp, ps, st, damping)
@@ -567,7 +568,7 @@ end
 # A cavity group on blocks: the combine of the other rows at each member's variable, one block
 # operation per row. Falls back to the per-edge path when a variable is pinned or a row is
 # partly filled.
-function _step_cavity!(s, g, grp, plan::_CavityPlan)
+function _step_cavity!(s, g, grp, plan::_CavityPlan, later)
     _has_rows(s, g) && (isempty(s.pins) || !any(t -> _pin(s, g.edges[t.edge].variable) !== nothing, grp)) ||
         return _step_to_factor_group!(s, g, grp)
     acc = TrivialBlock(length(grp))
@@ -578,7 +579,7 @@ function _step_cavity!(s, g, grp, plan::_CavityPlan)
         acc = combine_blocks(acc, b)
     end
     old = _row_block(s.to_factor, plan.target)
-    res = old isa BeliefBlock ? _block_residual(old, acc) : Inf
+    res = old isa BeliefBlock ? _deferred_distance!(later, old, acc) : Inf
     _set_block!(s.to_factor, plan.target, acc, s.iteration)
     return res
 end
@@ -650,9 +651,9 @@ _informative_input(s, e) = has_to_factor(s, e) && !LenticulumCore.isuninformativ
 # A group with a `_GroupPlan`: availability is read through the plan's edges, the polarity is
 # resolved and checked on the first member only (the plan holds one layout of channels and
 # directions, and one factor type), and the inputs are gathered without searching edges.
-function _step_planned!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping)
+function _step_planned!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping, later)
     if _has_rows(s, g) && all(!=(0), plan.rows)
-        r = _step_blocks!(s, g, grp, plan, ps, st, damping)
+        r = _step_blocks!(s, g, grp, plan, ps, st, damping, later)
         r === nothing || return r
     end
     # expectation propagation is batched on blocks only; otherwise each message goes through `step!`
@@ -684,7 +685,7 @@ end
 
 # The planned group on blocks: inputs are the rows' blocks, the result is one block for the target
 # row. Returns `nothing` (nothing done) when a row is partly filled or partly uninformative.
-function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping)
+function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping, later)
     n, nc = length(grp), length(plan.channels)
     blocks = Vector{Any}(nothing, nc)
     mask = falses(nc)
@@ -729,7 +730,7 @@ function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecia
     end
     r = plan.rows[plan.target]
     old = _row_block(s.to_variable, r)
-    res = old isa BeliefBlock ? _block_residual(old, out) : Inf
+    res = old isa BeliefBlock ? _deferred_distance!(later, old, out) : Inf
     _set_block!(s.to_variable, r, out, s.iteration)
     return res, st
 end

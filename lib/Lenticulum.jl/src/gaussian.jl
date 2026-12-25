@@ -341,10 +341,13 @@ end
 # The singular spectrum of a row or column has just its Euclidean norm.
 # This covers scalar rank checks with generic arithmetic. Larger decompositions
 # still use LinearAlgebra's SVD.
+# The values decide a rank on the host, so they stay there (Q26).
+_host_svdvals(::Nothing, V) = LinearAlgebra.svdvals(V)
+_host_svdvals(_, V) = LinearAlgebra.svdvals(LenticulumCore._host_values(_matrix(V)))
 function _value_svdvals(A)
     V = LenticulumCore.stop_gradient(A)
     return !(eltype(V) <: LinearAlgebra.BlasFloat) && min(size(V)...) == 1 ?
-        [LinearAlgebra.norm(V)] : _host_spectral(LinearAlgebra.svdvals, V)
+        [LinearAlgebra.norm(V)] : _host_svdvals(_device_leaf(V), V)
 end
 
 function _scalar_or_eigen(S)

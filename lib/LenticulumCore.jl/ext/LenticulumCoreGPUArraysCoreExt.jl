@@ -210,8 +210,12 @@ LC._trace(::AbstractGPUArray, A) = sum(LC._device_diag(A))
 LinearAlgebra.logdet(C::DeviceCholesky) = 2 * sum(log, LC._device_diag(C.L))
 LC._device_diag(A::AbstractGPUArray{T,2}) where {T} =
     vec(A)[1:(size(A, 1) + 1):(1 + (min(size(A)...) - 1) * (size(A, 1) + 1))]
-LC._nearly_symmetric(A::AbstractGPUArray{T,2}) where {T} =
-    maximum(abs, A .- A'; init = zero(T)) <= sqrt(eps(Float32)) * maximum(abs, A; init = zero(T))
+# Both maxima stay on the device, so the answer is one read (Q26).
+function LC._nearly_symmetric(A::AbstractGPUArray{T,2}) where {T}
+    isempty(A) && return true
+    asymmetry, scale = maximum(abs, A .- A'; dims = (1, 2)), maximum(abs, A; dims = (1, 2))
+    return only(Array(asymmetry .<= sqrt(eps(Float32)) .* scale))
+end
 LC._check_symmetric(A::AbstractGPUArray{T,2}, name) where {T} =
     LC._nearly_symmetric(A) || throw(ArgumentError("$name is not symmetric"))
 LC._symmetric_part(A::AbstractGPUArray{T,2}) where {T} = A .+ (A' .- A) ./ 2
@@ -221,6 +225,11 @@ function LC._precision_factor(A::AbstractGPUArray{T,2}) where {T}
 end
 LC._precision_isproper(A::AbstractGPUArray{T,2}) where {T} =
     LC._nearly_symmetric(A) && LinearAlgebra.issuccess(LC._symmetric_cholesky(LC._symmetric_part(A); check = false))
+function LC._proper_factor(A::AbstractGPUArray{T,2}) where {T}
+    LC._nearly_symmetric(A) || return nothing
+    C = LC._symmetric_cholesky(LC._symmetric_part(A); check = false)
+    return LinearAlgebra.issuccess(C) ? C : nothing
+end
 function LC._chol(A::AbstractGPUArray{T,2}, name) where {T}
     LC._check_symmetric(A, name)
     C = LC._symmetric_cholesky(LC._symmetric_part(A); check = false)

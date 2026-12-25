@@ -154,6 +154,9 @@ built with `improper = true`, otherwise whether `Λ` is positive definite. `beli
 `belief_cov`, `variable_entropy` and `belief_logdensity` all require this.
 """
 isproper(b::GaussianBelief) = !b.improper && _precision_isproper(b.Λ)
+# The factor of a device precision, or `nothing` where `_precision_isproper` is false: one factorisation for a caller that
+# asks and then solves (Q26). `nothing` for host matrices, whose callers take their usual path.
+_proper_factor(M) = nothing
 _precision_isproper(M) = _nearly_symmetric(M) && isposdef(_symmetric_part(M))
 function _precision_isproper(M::Matrix{T}) where {T<:_SmallFloat}
     _nearly_symmetric(M) || return false

@@ -645,6 +645,10 @@ _block_parts(::Nothing, d, n, T = Float64) = _block_parts(Mycelium.TrivialBlock(
 _block_parts(b::Mycelium.PointBlock, d, n, T = Float64) = size(b.X, 1) == d ? (b.X, _zeros_like(b.X, float(eltype(b.X)), d, d), nothing) : nothing
 function _block_parts(b::Mycelium.GaussianBlock, d, n, T = float(eltype(b.η)))
     b.Λ isa AbstractMatrix && size(b.Λ, 1) == d || return nothing
+    if _device_leaf(b.Λ) !== nothing && !any(b.improper)
+        P = LenticulumCore._proper_factor(b.Λ)            # one factorisation instead of three (Q26)
+        P === nothing || return (LenticulumCore._precision_solve(P, b.η), inv(P), nothing)
+    end
     all(iszero, b.Λ) && return all(iszero, b.η) ? _block_parts(Mycelium.TrivialBlock(n), d, n, float(promote_type(T, eltype(b.η), eltype(b.Λ)))) : nothing
     b1 = Mycelium.replica(b, 1)
     all(==(b.improper[1]), b.improper) && isproper(b1) || return nothing

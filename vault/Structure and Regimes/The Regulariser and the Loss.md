@@ -223,7 +223,7 @@ $\theta$ lacks (BIC today). Three ways to make it sharper, all from §2 and §5:
   the target observed minus that with it free is normalised in the target ([[structure_scores]]).
 
 And the outer problem's own structure, a beam of inner solutions, is what
-`lib/Lenticulum.jl/examples/structure_clusters.jl` already runs by hand.
+`lib/Lenticulum.jl/examples/structure_clusters.jl` runs, with the library's `structure_search` ([[structure_search]]).
 
 ## 7. What exists, and what would be built
 

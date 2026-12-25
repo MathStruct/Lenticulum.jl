@@ -39,7 +39,7 @@ On 24 random graphs (trees; loopy graphs stopped after 7 sweeps, not converged; 
 - **Building the batch costs more than one solve.** Building the single graphs is not in the table. The batch pays when it is solved repeatedly, as in training. For new data in the same structure change the data at call time (U6) instead of building again.
 - Not measured: several threads.
 
-**On a GPU it was slower than one CPU thread at every size measured** (RTX 3080, 35856da03, orchestrator's run, 2026-12-25; one sweep in `Float32`, ms; the results agree with the host to $7\cdot10^{-7}$):
+**On a GPU the batch is faster than one CPU thread only for large states** (second table). Before Q56 it was slower at every size measured (RTX 3080, 35856da03, orchestrator's run, 2026-12-25; one sweep in `Float32`, ms; the results agree with the host to $7\cdot10^{-7}$):
 
 | T | d | n | CPU | GPU | GPU, one factor per plan |
 |---|---|---|---|---|---|
@@ -51,4 +51,14 @@ On 24 random graphs (trees; loopy graphs stopped after 7 sweeps, not converged; 
 | 5 | 64 | 4000 | 332 | 1382 | 58.9 |
 | 5 | 128 | 1000 | 331 | 408 | 34.3 |
 
-The cause was a comparison of every replica's noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it ([[plates]], "One object for identical replicas"), and the table has not been measured again since. The rest, about 1 ms per group, is the row Q26.
+The cause was a comparison of every replica's noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it ([[plates]], "One object for identical replicas"). The rest was about 1 ms per group; Q26 removed two thirds of its reads from the device ([[plates]], "Reads from a device in a sweep"). Again on the same GPU, orchestrator's runs of 2026-12-25 while other suites ran, so rough, ms per sweep:
+
+| T | d | n | type | before Q56 | with Q56 | with Q26 too | CPU, one thread, now |
+|---|---|---|---|---|---|---|---|
+| 5 | 8 | 1000 | `Float32` | 344 | 25.0 | not reported | 1.9 |
+| 5 | 64 | 4000 | `Float32` | 1382 | 63.3 | 55.6 | 42 to 45 |
+| 5 | 128 | 1000 | `Float32` | 408 | 35.8 | 28.4 | 34.6 |
+| 20 | 8 | 1000 | `Float64` | | 111 | 86 | |
+| 5 | 64 | 500 | `Float64` | | 43.6 | 33.7 | |
+
+Q56 made the CPU up to 9 times faster as well. So the GPU leads only at $d=128$, by a factor 1.2; for small states it stays far behind.
