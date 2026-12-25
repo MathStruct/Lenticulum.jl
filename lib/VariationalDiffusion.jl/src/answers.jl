@@ -29,10 +29,15 @@ and otherwise in the order found. There is no guarantee that every stable answer
 more starts and a larger `spread` find more.
 
 With `generators`, the known symmetries of the query ([`implicit_infer`](@ref)), two points of one orbit are the same
-answer. Only one generator may move an answer: its orbit is then a closed curve.
+answer. The orbit may be a closed curve, a torus or a sphere (`orbits.md` §5). If a solution can also move in a direction that no generator
+gives, it throws an `ArgumentError`: a symmetry is missing, or a coordinate is not determined at all.
 """
-function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::Integer = 16, spread = 1.0,
-                        starts = nothing, rng::AbstractRNG = Random.Xoshiro(0), unique_tol = 1e-3, generators = (), kwargs...)
+implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; kwargs...) = _implicit_roots(m, z₀, ρ, ps, st, (); kwargs...)
+
+# `loose`: rotations that the evidence breaks, perhaps too weakly to be seen in the curvature. A direction they give may be flat (F50).
+function _implicit_roots(m, z₀, ρ, ps, st, loose; nstarts::Integer = 16, spread = 1.0,
+                         starts = nothing, rng::AbstractRNG = Random.Xoshiro(0), unique_tol = 1e-3, generators = (),
+                         linsolve::AbstractLinearSolve = DenseSolve(), kwargs...)
     free = .!isinf.(ρ)
     inits = if starts === nothing
         perturbed() = (z = float.(copy(z₀)); z[free] .+= spread .* randn(rng, count(free)); z)
@@ -40,7 +45,7 @@ function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::
     else
         collect(starts)
     end
-    found, st = _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators; kwargs...)
+    found, st = _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators, loose, linsolve; kwargs...)
     roots = [r for r in found]                                   # concrete element type
     _has_energy(m) && length(roots) > 1 || return (roots, st)
     energies = _root_energies(m, roots, z₀, ρ, ps, st)
@@ -48,10 +53,11 @@ function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::
 end
 
 # barriers, so that the state reassigned across starts is not captured (Q25)
-function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators; kwargs...)
+function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators, loose, linsolve; kwargs...)
     roots = ImplicitSolution[]
     for z_init in inits
-        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, generators, kwargs...)
+        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, generators, linsolve, kwargs...)
+        sol.converged && !isempty(generators) && _check_flat(linsolve, m, sol, z₀, ρ, ps, st, generators, loose)
         (sol.converged && sol.stable) || continue
         _near_any(roots, sol.z, unique_tol) && continue
         isempty(generators) || (_on_known_orbit(roots, sol.z, .!isinf.(ρ), generators, unique_tol, _orbit_tol(m, sol.z, ps)) && continue)

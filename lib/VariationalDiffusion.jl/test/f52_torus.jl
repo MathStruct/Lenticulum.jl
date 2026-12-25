@@ -158,15 +158,9 @@ LuxCore.initialstates(::AbstractRNG, ::StiffTorus) = NamedTuple()
         two(f) = Matrix{Float64}[turn(6, 1, 2) + turn(6, 5, 6, f), turn(6, 3, 4)]
         @test_throws "does not close" VD._orbit_of(ones(6), trues(6), two(sqrt(2)), 1e-7)
         @test VD._orbit_of(ones(6), trues(6), two(1.5), 1e-7) isa VD._Torus
-        # A known limit: the answers are a sphere in four dimensions, and the torus through one of them leaves a flat direction. Whether that is
-        # noticed is decided by rounding; it should always throw (`orbits.md` §6).
+        # the answers are a sphere in four dimensions, and the torus through one of them leaves a flat direction
         ball = ImplicitDiffusion(NoisePredictor(EnergyNetwork(StiffSphere(α, 5.0)), SCHED; ad = AutoForwardDiff()), FieldNodes([t₀], zeros(4, 1), [1.0]); λ = (α / σ)^2)
         ps, st = LuxCore.setup(Xoshiro(0), ball.predictor)
-        @test_broken try
-            implicit_mixture(ball, [1.0, 0.1, 0.2, 0.5], zeros(4), ps, st; generators = (turn(4, 1, 2), turn(4, 3, 4)), nstarts = 1)
-            false
-        catch e
-            e isa ArgumentError
-        end
+        @test_throws "no generator gives" implicit_mixture(ball, [1.0, 0.1, 0.2, 0.5], zeros(4), ps, st; generators = (turn(4, 1, 2), turn(4, 3, 4)), nstarts = 1)
     end
 end

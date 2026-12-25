@@ -106,6 +106,39 @@ function _stable_across(ls::KrylovSolve, m, z, ρ, ps, st, U)
 end
 _probe_size(S, n, T) = (v = randn(Random.Xoshiro(1), T, n); n == 0 ? one(T) : T(_lift_size(norm(S(v)) / norm(v))))
 
+# Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |r|/|z| and rounding,
+# with either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57).
+function _check_flat(ls, m, sol, z₀, ρ, ps, st, generators, loose)
+    free = .!isinf.(ρ)
+    T = float(eltype(sol.z))
+    x = T.(sol.z[free])
+    isempty(x) && return nothing
+    U = _with_directions(orbit_tangents(m, sol.z, z₀, ρ, ps, st, generators), [T.(A[free, free] * x) for A in loose])
+    size(U, 2) == length(x) && return nothing
+    λ, σ = _lowest_curvature(ls, m, sol.z, ρ, ps, st, U)
+    turning = norm(x) > T(1e-3) * (1 + norm(sol.z)) ? 2 * norm(first(implicit_residual(m, sol.z, z₀, ρ, ps, st))[free]) / norm(x) : zero(T)
+    abs(λ) > turning + 20 * _arith_eps(m, sol.z, ps) * σ || throw(ArgumentError(
+        "an answer can move in a direction that no generator gives, so its weight is unknown: a symmetry is missing from `generators`, " *
+        "or a coordinate is not determined by the query"))
+    return nothing
+end
+function _with_directions(U::Matrix{T}, vs) where {T}
+    isempty(vs) && return U
+    F = LinearAlgebra.svd(hcat(U, _columns([norm(v) > 0 ? v ./ norm(v) : v for v in vs])))
+    return F.U[:, F.S .> sqrt(eps(T))]
+end
+# the smallest curvature across the directions U, and the size of the curvature
+function _lowest_curvature(ls::DenseSolve, m, z, ρ, ps, st, U)
+    J = prior_jacobian(m, z, ps, st; coords = .!isinf.(ρ)) .+ Diagonal(ρ[.!isinf.(ρ)] .^ 2)
+    S = (J .+ J') ./ 2
+    return (LinearAlgebra.eigmin(Symmetric(_lift(S, U))), LinearAlgebra.opnorm(S, 1))
+end
+function _lowest_curvature(ls::KrylovSolve, m, z, ρ, ps, st, U)
+    op = _free_operators(m, z, ρ, ps, st)
+    σ = _probe_size(op.S, op.n, op.T)
+    return (_lambda_min(_lift(op.S, σ, U), op.n, ls, op.T), σ)
+end
+
 function _across_orbit(ls, m, sol, z₀, ρ, ps, st, generators)
     U = orbit_tangents(m, sol.z, z₀, ρ, ps, st, generators)
     return ImplicitSolution(sol.z, sol.residual, sol.iters, sol.converged, _stable_across(ls, m, sol.z, ρ, ps, st, U))
