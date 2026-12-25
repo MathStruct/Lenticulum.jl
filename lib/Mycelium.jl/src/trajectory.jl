@@ -32,7 +32,8 @@ coefficients they take a second argument, the steps `ks` of the columns: `(X, ks
 on the host and calls the functions with single columns; for device arrays `start` must be given.
 
 Every step is a Gauss–Newton step for the negative log posterior, halved until that falls enough and corrected by a parabola along it. It ends when a full step changes no state by more than `tol` posterior standard deviations
-(in `Float32` at least 1e-3), or the objective by no more than its rounding error: `report.step` says how far the last step was. `cov` and `cross` are the covariances of the model linearised at the result and `logZ` its ``\\log p(y)``: approximations, exact for linear `f` and `h`.
+(in `Float32` at least 1e-3), or the objective by no more than its rounding error: `report.step` says how far the last step was.
+For `Float32` inputs the scan takes its last solves in `Float64`, which the device must support; the result is `Float32`. `cov` and `cross` are the covariances of the model linearised at the result and `logZ` its ``\\log p(y)``: approximations, exact for linear `f` and `h`.
 `jacobian(f, X)` gives the Jacobians, by default through ForwardDiff, which must be loaded then.
 """
 function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0::AbstractMatrix, start::Union{Nothing,AbstractMatrix} = nothing, method::Symbol = :auto,
@@ -59,43 +60,74 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
     end
     energy(r) = (dot3(W0, r[1], r[1]) + dot3(WQ, r[2], r[2]) + dot3(WR, r[3], r[3])) / 2
     X = T.(start); r = residuals(X); E = energy(r); isfinite(E) || throw(ArgumentError("smooth_trajectory: the objective is not finite at the start"))
-    trace = [T(E)]; step = T(Inf); reason = "maxiter reached"; converged = false; iterations = 0
-    solve_(X, r) = (A = jacobian(X -> f(X, 1:N-1), X[:, 1:N-1]); H = jacobian(X -> h(X, 1:N), X); (A, H, kalman_smoother(; A, Q, H, R, b = r[2], y = r[3], m0 = vec(r[1]), P0, method, refine = 0)))
-    A, H, s = solve_(X, r)
-    for outer iterations in 1:maxiter
-        D = s.mean
+    trace = [T(E)]; step = T(Inf); reason = ""; converged = false; iterations = 0
+    # The scan loses covariances in Float32 where the noise is far below P0 (`kalman.md`). It takes the steps in Float32 until nothing more is to be gained, then goes on in Float64.
+    narrow = eps(T) > 1e-10 && (method === :scan || _device_leaf(X) !== nothing); wide = narrow ? Float64 : T
+    function linear_solve(X, r)
+        A = jacobian(X -> f(X, 1:N-1), X[:, 1:N-1]); H = jacobian(X -> h(X, 1:N), X)
+        smoother(W) = map(v -> T.(v), kalman_smoother(; A = W.(A), Q = W.(Q), H = W.(H), R = W.(R), b = W.(r[2]), y = W.(r[3]), m0 = W.(vec(r[1])), P0 = W.(P0), method, refine = 0))
+        narrow || return A, H, smoother(wide)
+        try
+            return A, H, smoother(T)
+        catch e
+            e isa ArgumentError || rethrow()                 # a covariance that rounding made indefinite
+            narrow = false; return A, H, smoother(wide)
+        end
+    end
+    A, H, s = linear_solve(X, r); weight_ = max(maximum(abs, WQ), maximum(abs, WR))
+    while true
+        D = s.mean; stop = nothing; accepted = false
         sd = sqrt.(max.(_columns_diag(s.cov), floatmin(T))); step = maximum(abs.(D) ./ sd)
-        if !(step > tol)
-            converged = isfinite(step); reason = converged ? "a full step is below tol" : "the step is not finite"
-            iterations -= 1; break
-        end
-        # the slope of the objective along D
+        # the slope of the objective along D: −slope is the square of the step in the metric of the posterior precision, twice what the step can gain
         slope = -(dot3(W0, r[1], D[:, 1:1]) + dot3(WQ, r[2], D[:, 2:N] .- _kalman_apply(A, D[:, 1:N-1])) + dot3(WR, r[3], _kalman_apply(H, D)))
-        # −slope is the square of the step in the metric of the posterior precision, twice what the step can gain
-        if -slope <= 16eps(T) * abs(E)
-            converged = true; reason = "a full step changes the objective by less than rounding"; iterations -= 1; break
+        # the rounding error of the objective: of its sum, and of residuals that are small differences of states
+        noise = eps(T) * max(16abs(E), max(maximum(abs, X), maximum(abs, y)) * sqrt(2abs(E) * weight_))
+        if !isfinite(step) || !isfinite(slope)
+            stop = (false, "the step is not finite")
+        elseif step <= tol
+            stop = (true, "a full step is below tol")
+        elseif slope > noise
+            stop = (false, "the Gauss–Newton direction leads uphill, by rounding")
+        elseif -slope <= noise
+            stop = (true, "a full step changes the objective by less than rounding")
+        elseif iterations == maxiter
+            stop = (false, "maxiter reached")
         end
-        t = one(T); accepted = false
-        for _ in 1:30
-            X2 = X .+ t .* D; r2 = residuals(X2); E2 = energy(r2)
-            if E2 <= E + T(1e-4) * t * slope + 8eps(T) * abs(E)            # the last term: at the optimum the change is below rounding
-                # the minimum of the parabola through both values and the slope: without it a full step that overshoots is taken again and again
-                bend = E2 - E - t * slope; u = -slope * t^2 / (2bend)
-                if bend > 1000eps(T) * abs(E) && abs(u - t) > t / 10
-                    X3 = X .+ u .* D; r3 = residuals(X3); E3 = energy(r3)
-                    E3 < E2 && ((X2, r2, E2) = (X3, r3, E3))
-                end
-                X, r, E, accepted = X2, r2, E2, true
-                break
-            end
-            t /= 2
+        if stop === nothing
+            X, r, E, accepted = _trajectory_step(residuals, energy, X, r, E, D, slope, noise)
+            accepted || (stop = (false, "no step along the Gauss–Newton direction lowers the objective"))
         end
-        accepted || (reason = "no step along the Gauss–Newton direction lowers the objective"; iterations -= 1; break)
-        push!(trace, E); A, H, s = solve_(X, r)
+        if accepted
+            iterations += 1; push!(trace, E)
+        elseif narrow
+            narrow = false
+        else
+            converged, reason = stop; break
+        end
+        A, H, s = linear_solve(X, r)
     end
     # the Gaussian of the linearised model at X; at convergence its mean is X up to `tol`
     converged && (X = X .+ s.mean)
     return (mean = X, cov = s.cov, cross = s.cross, logZ = s.logZ, report = TrajectoryReport{T}(converged, iterations, trace, step, reason))
+end
+
+# the line search along D
+function _trajectory_step(residuals, energy, X, r, E::T, D, slope, noise) where {T}
+    t = one(T)
+    for _ in 1:30
+        X2 = X .+ t .* D; r2 = residuals(X2); E2 = energy(r2)
+        if E2 <= E + T(1e-4) * t * slope + noise / 2                       # the last term: at the optimum the change is below rounding
+            # the minimum of the parabola through both values and the slope: without it a full step that overshoots is taken again and again
+            bend = E2 - E - t * slope; u = -slope * t^2 / (2bend)
+            if bend > 60noise && abs(u - t) > t / 10
+                X3 = X .+ u .* D; r3 = residuals(X3); E3 = energy(r3)
+                E3 < E2 && return X3, r3, E3, true
+            end
+            return X2, r2, E2, true
+        end
+        t /= 2
+    end
+    return X, r, E, false
 end
 
 # f(X, ks) for a function of the states, or of the states and the steps of their columns

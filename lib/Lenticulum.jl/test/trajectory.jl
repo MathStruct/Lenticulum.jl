@@ -70,6 +70,18 @@ end
         a, b = smooth_trajectory(fs, hs; m.data...), smooth_trajectory(fs, hs; m.data..., start = m.truth)
         @test a.report.converged && eltype(a.mean) == eltype(m.data.y) && a.report.objective[end] <= b.report.objective[end] * (1 + 1e-4)
     end
+    # Float32 on noise far below P0, where a scan in Float32 alone is wrong by up to several standard deviations
+    sds(C) = stack([sqrt.(max.(diag(C[:, :, k]), 0)) for k in axes(C, 3)]); seen = 0
+    for seed in 1:12, (d, p) in ((4, 2), (6, 3))
+        a, b = tr_model(Xoshiro(seed), d, p, 50; T = Float32, q = 1e-6, r = 1e-6, bend = 0.2), tr_model(Xoshiro(seed), d, p, 50; q = 1e-6, r = 1e-6, bend = 0.2)
+        o = smooth_trajectory(b.f, b.h; map(v -> Float64.(v), a.data)..., start = b.truth); o.report.converged || continue
+        off(x) = max(maximum(abs, (x.mean - o.mean) ./ sds(o.cov)), maximum(abs, sds(x.cov) ./ sds(o.cov) .- 1))
+        for method in (:scan, :sequential)
+            x = smooth_trajectory(a.f, a.h; a.data..., start = a.truth, method); seen += 1
+            @test x.report.converged && eltype(x.cov) == Float32 && off(x) < 0.02
+        end
+    end
+    @test seen > 30
     @test_throws "give a start for device arrays" smooth_trajectory(f, h; map(JLArray, c)...)
     # a start from which full steps overshoot: every accepted step lowers the objective
     q = X -> 5 .* atan.(3 .* X); bad = (Q = [1e-2;;], R = [1e-2;;], y = fill(1.0, 1, 4), m0 = [3.0], P0 = [100.0;;], start = fill(3.0, 1, 4)); s = smooth_trajectory(X -> X, q; bad...)
