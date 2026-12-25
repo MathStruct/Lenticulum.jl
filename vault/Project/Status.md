@@ -50,6 +50,8 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F11 (a), `bench/solve_sampler.jl` and [[RQ-009 Calibrated Samples from an Energy in Every Polarity]] | `4d2593a96` | the orchestrator read the script, derived the weight R / abs(∂r/∂u) again and reproduced the summary |
 | F11 (b), `examples/energy_shares.jl` and its note | `c9316250f` | the orchestrator read the script and followed the exact noise predictor, the smallest loss and the weights by noise level |
 | V91, `VectorLoopFixed.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `643db2dc5` | the orchestrator read the statements; on 8946 random loops propagation gave positive definite beliefs exactly where all sampled phases were positive definite |
+| V92, `SeveralLoops.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3774b0c41` | the orchestrator read the statements and recomputed the table; 3000 random pairs of loops agree with both statements on the averages |
+| F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
