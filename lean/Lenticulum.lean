@@ -62,6 +62,7 @@ import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
+import Lenticulum.LoopVariance
 import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
