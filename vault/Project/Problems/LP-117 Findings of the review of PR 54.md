@@ -147,6 +147,10 @@
 | 126 | (V68) [[Gaussian Belief]]: `combine` is called associative, but the flag `improper` can depend on the order if a precision is negative, and floating-point sums do | right by the code; older than V68 | said in the note |
 | 127 | (V68) A flat direction needs $\eta\in\operatorname{range}\Lambda$ | right | said, with an example |
 | 128 | (V68) "Not in Lean: precisions with a negative eigenvalue": `lintegral_site_ne_top_iff` covers them | right by the review | corrected |
+| 129 | (V69) [[Deterministic Relaxation]] §3 calls every anchored root a proximal step; it can be a maximum of the objective | right, the second derivative $-0.08$ checked by hand; older than V69 | corrected, with the example |
+| 130 | (V69) §2: the potential for fixed nodes leaves out the linear term of the control variate | right; Lean and `energy_network.jl` have it | corrected |
+| 131 | (V69) §3: a trained denoiser need not be the score of a density | right | said |
+| 132 | (V69) The test cited for $10^{-9}$ has the tolerance $10^{-8}$ | right by the review | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
