@@ -105,13 +105,13 @@ With $m$ independent $K$-way switches, enumeration has $K^m$ assignments. Integr
 `bench/switching_chain.jl` (2026-12-24). Position $t$ has a switch $k_t\in\{1,\dots,K\}$, a latent $h_t\in\mathbb R^n$ and a token drawn from row $k_t$ of a table. The energy is
 
 $$
-\sum_t u_t(k_t)+\tfrac12\sum_t\|h_t-b_t(k_t)\|^2+\tfrac12\sum_t\|R_th_{t+1}-F_th_t\|^2.
+-\sum_t u_t(k_t)+\tfrac12\sum_t\|h_t-b_t(k_t)\|^2+\tfrac12\sum_t\|R_th_{t+1}-F_th_t\|^2.
 $$
 
 With $J$ the precision of $h$ and $\beta(k)$ the stacked offsets, integrating $h$ out gives, as in §2,
 
 $$
-\log p(k)=-\sum_t\big(u_t(k_t)+\tfrac12\|b_t(k_t)\|^2\big)+\tfrac12\beta(k)^\top J^{-1}\beta(k)+\text{const}.
+\log p(k)=\sum_t\big(u_t(k_t)-\tfrac12\|b_t(k_t)\|^2\big)+\tfrac12\beta(k)^\top J^{-1}\beta(k)+\text{const}.
 $$
 
 So the switches get single and pairwise terms only, but between **all** pairs of positions. The script enumerates the $K^L$ assignments. A missing token sums out, because each emission row sums to one.

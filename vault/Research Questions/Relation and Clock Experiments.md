@@ -650,7 +650,7 @@ $$
 u^\top M_{a_1}M_{a_2}\cdots M_{a_L}v,
 $$
 
-with nonnegative $S\times S$ tables $M_a$ and nonnegative $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. A link of a position with itself is refused. The product is kept in a segment tree, each node with a scale of its own, so long strings neither underflow nor overflow. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
+with nonnegative $S\times S$ tables $M_a$ and nonnegative $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. A link of a position with itself is refused. The product is kept in a segment tree, each node with a scale of its own, so queries on long strings neither underflow nor overflow; checked for $L=256$ with tables of size $10^{-200}$ and $10^{200}$. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
 
 ### How many states a repetition needs
 
@@ -689,7 +689,7 @@ Strings have length 6. The fits use 1000 strings for training and 1000 for valid
 
 300 random edits of the fitted names model with $S=4$: links inserted, moved and deleted (at most three at a time), positions clamped and freed. After each edit the mass and one conditional are compared with the sum over all $5^6$ strings.
 
-- The largest relative error of the mass is $9.4\cdot10^{-15}$, of a conditional $3.3\cdot10^{-15}$. In 72 queries the evidence was impossible, and all were refused.
+- The largest relative error of the mass is $1.4\cdot10^{-14}$, of a conditional $4.1\cdot10^{-15}$. In 72 queries the evidence was impossible, and all were refused.
 - **Deletion restores every probability bit for bit,** also after a clamp that made the evidence impossible in between, because a link is never written into the tables. The linked law itself could not give the old one back: in the example it keeps 0.27 of the mass, and the strings with different symbols are gone.
 - **Samples,** drawn one conditional at a time with one link and one clamp: 20000 strings have a total variation of 0.0315 and 0.0319 from the exact law in two different orders. Exact draws have 0.0327 on average.
 
