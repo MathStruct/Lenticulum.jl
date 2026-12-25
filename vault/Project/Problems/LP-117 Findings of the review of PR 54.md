@@ -199,6 +199,9 @@
 | 178 | (V82) [[Belief Algebra]] §2: the weights of a fused mixture are normalised again and need components with positive evidence; tempering needs a positive $p$ | right, read in Lean | corrected |
 | 179 | (V82) The catalogue calls the logic factors and the switch not built, and the rows on Gaussians not proved; `TableFactor`, `SwitchingConstraintFactor` and `GaussianSites.lean` have them | right, read in the code (the switch found by the orchestrator) | corrected |
 | 180 | (V82) The backward message of an addition is a correlation, not a deconvolution | right | corrected |
+| 181 | (V83) [[Acausal Composition is a Hypergraph Category]] §4: `logpartition` of the result is not the discarded factor; the log partitions of the inputs have to be subtracted, and an improper belief has none | right, by hand | corrected |
+| 182 | (V83) §7: `combine` does not refuse every contradiction (a Dirac against a potential or samples, two disjoint potentials) | right, read in the code | corrected; the behaviour is not changed |
+| 183 | (V83) §4, §5: a singular precision is flat along its kernel only if $\eta$ has no part there; the bookkeeping begins at degree two, not three | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

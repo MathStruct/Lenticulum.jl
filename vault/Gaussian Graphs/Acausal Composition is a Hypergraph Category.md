@@ -171,6 +171,7 @@ Now compare `beliefs.jl`:
 struct GaussianBelief{V,M} <: LenticulumCore.AbstractBelief
     η::V      # information vector
     Λ::M      # precision — MAY BE SINGULAR OR ZERO, and that is not an error
+    improper::Bool    # added later: declared improper
 end
 ```
 
@@ -179,8 +180,8 @@ form cannot represent this at all."* The note argues for canonical form on two n
 grounds — pooling becomes addition, and rank-deficient likelihoods become representable. The
 categorical statement is stronger and subsumes both:
 
-> [!important] The canonical form is what makes Gaussians a hypergraph category
-> - $\Lambda$ singular is an **improper belief**, flat along $\ker\Lambda$, and no distribution. Admitting
+> [!important] The canonical form supplies the merge and its unit for potentials
+> - $\Lambda$ singular is an **improper belief**, no distribution, and flat along $\ker\Lambda$ if $\eta$ has no part there (otherwise it grows like $e^{\eta x}$). Admitting
 >   these gives $\mu$ its unit. It is not a linear relation: $\Lambda=\operatorname{diag}(1,0)$, $\eta=0$ is the
 >   potential $e^{-x_1^2/2}$, positive everywhere. Only $\Lambda=0$, $\eta=0$ is a relation, the one that constrains nothing
 >   (`potential_eq_indicator_iff` in Lean).
@@ -192,7 +193,8 @@ categorical statement is stronger and subsumes both:
 >   associative.
 > - `uninformative(n) = GaussianBelief(zeros(n), zeros(n,n))` is the Frobenius **unit**
 >   $\eta$: the relation that constrains nothing.
-> - `logpartition(b)` is the normaliser that $\mu$ discards, carried separately — which is
+> - `combine` returns the belief alone and discards the scale. For proper beliefs it can be recovered: the log overlap is
+>   `logpartition` of the result minus those of the two inputs. An improper belief has no `logpartition`. That is
 >   why the free-energy bookkeeping of [[Bethe Free Energy]] is a distinct concern from
 >   message passing rather than a detail of it.
 >
@@ -229,7 +231,7 @@ normalisation is what forbids merge. (Proved for finite distributions only; for 
 Lenticulum sits on the right-hand column and pays the price in bookkeeping — a message is known up to a
 factor. Where `combine` can, it normalises the result, as for categorical beliefs, and discards that factor; the
 partition function is tracked separately through the free energy. **That is not an implementation shortcut; it is the cost of
-letting a variable have degree three.**
+merging messages at a variable at all**, which begins with two of them.
 
 Work reconciling the two — *partial Markov categories*, and the conditioning-as-comb
 constructions — is the current research answer, and it is the right place to look when
@@ -293,7 +295,8 @@ to its interface, presented as one factor.
 Specific gaps:
 
 1. **`combine` is a partial $\mu$.** It is exact for Gaussians, extended Gaussians, categorical
-   beliefs on one support, log-potentials and Diracs, and refuses contradictions. Mixtures grow under it,
+   beliefs on one support, log-potentials and Diracs. It refuses contradictory categorical beliefs and Diracs, but not every contradiction: a Dirac
+   wins against a potential or samples that give its point no weight, and two log-potentials with disjoint supports give the potential zero. Mixtures grow under it,
    samples are reweighted, and two sample beliefs have no product. `messages.md` §1 reaches the same
    conclusion from the other direction.
 2. **Marginals do not represent a copied state.** The special axiom $\mu\delta = 1$ holds for
