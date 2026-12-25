@@ -92,6 +92,7 @@ import Lenticulum.ResidualCertificate
 import Lenticulum.RiskBounds
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
+import Lenticulum.SeveralLoops
 import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion

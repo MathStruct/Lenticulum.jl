@@ -64,6 +64,9 @@ product ([[product]] §5). With `smc` the clamped coordinates follow $\alpha_u z
 on the circle above, clamped at $x = 0.3$, it gives the upper branch 0.75 without RePaint's
 resampling (a test).
 
+With a learned energy `smc` gives the branches the weights of that energy, and denoising may leave these wrong at low noise.
+In [[energy_shares]] a circle with 10 % of the mass was lost in this way, while `resample = 3` kept it.
+
 ## 5. Held clamps and guidance
 
 For a predictor with noise blocks ([[predictor]] §6), `clamp_level = tmin` holds every fully
