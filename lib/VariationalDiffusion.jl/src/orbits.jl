@@ -67,6 +67,28 @@ function _kept_generators(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
     end
 end
 
+# The generators that only soft evidence breaks: they move no clamped coordinate.
+function _softly_broken(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
+    isempty(generators) && return generators
+    kept, clamped = _kept_generators(generators, z₀, ρ), isinf.(ρ)
+    return filter(A -> !(A in kept) && norm(A[clamped, :]) <= 10 * sqrt(eps(T)) * norm(A), generators)
+end
+
+# Does an answer lie on a long arc, so that Laplace's approximation along the orbit is wrong? Its angle under a generator
+# has the deviation √(v'Σv)/|v|² for v = Az, times the fastest frequency. At 0.15 the error is a few percent.
+function _long_arc(m, sol, ρ, ps, st, generators)
+    free = .!isinf.(ρ)
+    J = prior_jacobian(m, sol.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+    F = LinearAlgebra.cholesky(Symmetric((J .+ J') ./ 2); check = false)
+    LinearAlgebra.issuccess(F) || return true
+    tol = _orbit_tol(m, sol.z, ps)
+    return any(generators) do A
+        v = A[free, free] * sol.z[free]
+        norm(v) > tol * norm(A) * (1 + norm(sol.z)) || return false
+        return sqrt(dot(v, F \ v)) / sum(abs2, v) * LinearAlgebra.opnorm(A) > 0.15
+    end
+end
+
 # J with the tangents U lifted by σ, so that it is regular exactly if J is regular across the orbit.
 _lift(J::AbstractMatrix, U) = J .+ _lift_size(LinearAlgebra.opnorm(Matrix(J), 1)) .* (U * U')
 _lift(apply, σ, U) = v -> apply(v) .+ σ .* (U * (U' * v))

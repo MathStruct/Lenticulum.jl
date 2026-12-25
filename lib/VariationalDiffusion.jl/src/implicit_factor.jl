@@ -205,10 +205,8 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     m = _implicit_model(f)
     r = _target_ranges(f, target)
     if prox.message === :mixture
-        mix, st = implicit_mixture(m, z₀, ρ, ps, st; coords = r, linsolve = prox.linsolve,
-                                   tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters, step = prox.step,
-                                   nstarts = prox.nstarts, spread = prox.spread,
-                                   generators = _kept_generators(prox.generators, z₀, ρ))
+        comps, logw, st = _factor_components(prox, m, z₀, ρ, ps, st, r)
+        mix = _weighted(comps, logw)
         beliefs && _check_width(mix.components, prox.spread)
         likelihood || return (mix, st)
         return (_divide_evidence(mix, z₀[r], ρ[r] .^ 2, beliefs), st)
@@ -221,6 +219,49 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     beliefs && _check_width((post,), prox.spread)
     likelihood || return (post, st)
     return (_divide_evidence(post, z₀[r], ρ[r] .^ 2), st)
+end
+
+# The Gaussians of all answers to a factor's query and their log masses, not normalised. Known symmetries that the
+# evidence breaks too weakly to select a point go through the orbit without that evidence (F50, `orbits.md` §5).
+function _factor_components(prox, m, z₀, ρ, ps, st, r)
+    generators = _kept_generators(prox.generators, z₀, ρ)
+    roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators)
+    broken = _softly_broken(prox.generators, z₀, ρ)
+    if !isempty(broken) && (isempty(roots) || any(s -> _long_arc(m, s, ρ, ps, st, broken), roots))
+        return _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
+    end
+    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ, ps, st, r, prox.linsolve, generators)
+    return (comps, logw, st)
+end
+_factor_roots(prox, m, z₀, ρ, ps, st, generators) =
+    implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
+                   step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
+_some_answer(roots) = isempty(roots) ? throw(ArgumentError(
+    "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
+
+function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
+    moved = vec(any(!iszero, reduce(hcat, broken); dims = 2))
+    ρ₀ = ifelse.(moved, zero(eltype(ρ)), ρ)                       # a broken generator moves no clamped coordinate
+    generators = _kept_generators(prox.generators, z₀, ρ₀)
+    roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators)
+    free = findall(!isinf, ρ)
+    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ₀, ps, st, free, prox.linsolve, generators)
+    s = findall(i -> moved[i] && ρ[i] > 0, free)
+    out = map(c -> _times_evidence(c, s, z₀[free[s]], ρ[free[s]], indexin(r, free)), comps)
+    return (map(first, out), logw .+ map(last, out), st)
+end
+
+# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, and the log of its mass.
+function _times_evidence(b, s, z, ρ, pos)
+    μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
+    W = ρ .* Σ[s, :]
+    F = LinearAlgebra.cholesky(Symmetric(I + W[:, s] .* ρ'))
+    d = ρ .* (z .- μ[s])
+    a = F.L \ W
+    e = F.L \ d
+    mean = μ .+ a' * e
+    cov = Σ .- a' * a
+    return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2)
 end
 
 # --- mixtures as evidence (F47) ---
@@ -244,12 +285,7 @@ function _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; l
     parts = map(vec(collect(choices))) do choice
         parts_in = merge(inputs, NamedTuple{mixed}(map(first, Base.front(choice))))
         z₀, ρ = _belief_problem(f, p, parts_in, first(last(choice)); message = likelihood)
-        generators = _kept_generators(prox.generators, z₀, ρ)
-        roots, _ = implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
-                                  step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
-        isempty(roots) && throw(ArgumentError(
-            "no stable answer found for one component of the evidence, so its weight is unknown; try more starts or a larger spread"))
-        comps, logw = _answer_components(m, roots, z₀, ρ, ps, st, r, prox.linsolve, generators)
+        comps, logw, _ = _factor_components(prox, m, z₀, ρ, ps, st, r)
         (; comps, logw = logw .+ sum(last, choice), z₀, ρ)
     end
     logw = reduce(vcat, map(q -> q.logw, parts))
