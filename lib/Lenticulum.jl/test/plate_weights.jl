@@ -111,6 +111,15 @@ end
     for w in (0, -1, Inf, NaN, 1e-30)
         @test_throws ArgumentError pw_graph(X, 1:2, 1, DiagonalCoupling(), true; weight = w)
     end
+    # the value checked is the one stored: neither 1//0, nor a weight that silently becomes 1 (none)
+    value = Mycelium._plate_weight_value
+    for w in (1e30, 1e-30, 1.0 + eps(), 1.0f0 - eps(1.0f0) / 2, big(2)^70, 1 // big(2)^70)
+        @test_throws ArgumentError value(w)
+    end
+    for w in (7.5, 60000 / 128, 0.1, 2.0f0 / 3, 1 / 3, Float64(π), 1e15, 1.0, 1, big(7) // 2, 60000 // 128)
+        @test value(w) isa Rational{Int} && isapprox(value(w), w; rtol = w isa AbstractFloat ? 4eps(typeof(w)) : 0)
+    end
+    @test value(7.5) === 15 // 2 && value(60000 / 128) === 1875 // 4 && value(0.1) === 1 // 10
     function shared(weight)
         b = GraphBuilder(); variable!(b, :mu, 1)
         factor!(b, :pm, GaussianPrior(:mu, 0.0, 1.0)); connect!(b, :pm, :mu, :mu)
@@ -201,12 +210,13 @@ end
     @test minimum(alone[49:end]) > 5 * maximum(ds[(end - 23):end])
     # refusals, which leave the average as it was
     @test_throws ArgumentError RunningStatistics(decay = 0.5)
+    @test_throws ArgumentError RunningStatistics(decay = big(1) // 2 + big(1) // big(2)^60)      # 1/2 as a Float64
     before = r.statistics
     frozen = GraphBuilder(); variable!(frozen, :x, 1); factor!(frozen, :pr, GaussianPrior(:x, 0.0, 1.0)); connect!(frozen, :pr, :x, :x)
     gn = build(frozen)
     @test_throws ArgumentError em_step!(r, MessageStore(gn), gn, (pr = NamedTuple(),), NamedTuple())
     @test r.statistics === before && r.t == 60 * length(batches)
-    # `fit_em` on a weighted batch reports the scaled free energy
+    # the free energy of a weighted batch is the scaled one
     w1, w3 = pw_fa_graph(Y, 1:B), pw_fa_graph(Y, 1:B; weight = 3)
     F1, F3 = (first(scalar_free_energy(pw_estep(g, ps0), g, ps0, NamedTuple())) for g in (w1, w3))
     @test F3 ≈ 3F1 rtol = 1e-10
