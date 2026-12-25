@@ -15,6 +15,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **I49** (2026-12-25, not reviewed, branch `claude/i49-iterated-smoother` on top of I50): `smooth_trajectory`, the most probable trajectory of a nonlinear state-space model by Gauss–Newton steps that are Kalman smoothers ([[trajectory]]). Test: `trajectory.jl`, against the dense Gauss–Newton matrix and the gradient by ForwardDiff, also in `Float32` and on JLArrays; 3 mutants caught. From a poor start over $10^4$ steps it does not converge, and says so (row I52).
 - **I50** (2026-12-25, not reviewed, branch `claude/i50-kalman-covariance` on top of I34; the orchestrator's proposal): `kalman_smoother`, filter and smoother in covariance form from $A, b, Q, H, R$, as a scan or sequentially ([[kalman]]). On the host it is accurate in `Float32` throughout (it computes in `Float64`); the scan is, or it warns, in the 840 runs of [[kalman]]; `smooth_chain` is off by up to 20 standard deviations in the same table. The orchestrator's two findings (NaN for $Q=0$ and a stable $A$; wrong without a warning for several precise observations) are fixed, each with a test; row I51 is new. `smooth_chain` now warns when digits are lost. Test: `kalman_smoother.jl`, against the joint covariance in BigFloat. For a reviewer: the refinement of the means.
 - **I34** (2026-12-25, not reviewed, branch `claude/i34-chain-scan` on top of S9): `smooth_chain` (arrays, host or device) and `chain_schedule` (a tree with a long chain) smooth a linear-Gaussian chain in $O(\log N)$ batched steps ([[chain]]). Test: `chain_schedule.jl`, against the dense joint (evidence in BigFloat) and every message of the tree schedule on random graphs. On one CPU thread the array form equals a sequential smoother at $d = 2$ and is 4 to 5 times slower at $d = 8$. The nonlinear extension is row I49.
 - **L6** (2026-12-25, not reviewed, branch `claude/l1-l6-checks` on top of U5): `propagate!` (so `infer!`, `solve!`), `fit_em` and `train!` refuse a parameter tree that lacks a node's key ([[passing]]). Names and sizes stay with `validate_parameters`, which has to initialise every parameter.
@@ -71,7 +72,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## For a GPU
 
-GPU: `kalman_smoother` once more on CUDA after the two fixes (the $Q=0$ case, $N=10^4$, and whether the warning appears for $d=8$, four observations, $r=10^{-6}$ as a variance).
+GPU: `smooth_trajectory` in `Float32` with `CuArray`s: the vehicle of `bench/trajectory.jl`, data and start moved with `cu`, against the CPU table in [[trajectory]].
 
 GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
 

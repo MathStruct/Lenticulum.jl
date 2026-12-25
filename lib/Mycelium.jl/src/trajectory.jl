@@ -31,11 +31,11 @@ coefficients they close over arrays with a column per step. `y` is (p, N); `Q` a
 `method`. `start` (d, N) is the first trajectory; the result depends on it if there are several optima.
 
 Every step is a Gauss–Newton step for the negative log posterior, halved until that falls enough and corrected by a parabola along it. It ends when a full step changes no state by more than `tol` posterior standard deviations
-(in `Float32` at least 1e-3). `cov` and `cross` are the covariances of the model linearised at the result and `logZ` its ``\\log p(y)``: approximations, exact for linear `f` and `h`.
+(in `Float32` at least 1e-3), or the objective by no more than its rounding error: `report.step` says how far the last step was. `cov` and `cross` are the covariances of the model linearised at the result and `logZ` its ``\\log p(y)``: approximations, exact for linear `f` and `h`.
 `jacobian(f, X)` gives the Jacobians, by default through ForwardDiff, which must be loaded then.
 """
 function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0::AbstractMatrix, start::AbstractMatrix, method::Symbol = :auto,
-                           jacobian = column_jacobian, maxiter::Integer = 50, tol::Real = 1e-6)
+                           jacobian = column_jacobian, maxiter::Integer = 100, tol::Real = 1e-6)
     d, N = size(start); p = size(y, 1)
     N >= 2 && size(y, 2) == N && length(m0) == d && size(P0) == (d, d) || throw(DimensionMismatch(
         "smooth_trajectory: start has size $(size(start)), y $(size(y)), m0 $(size(m0)) and P0 $(size(P0)); needs (d, N), (p, N), (d,), (d, d) with N ≥ 2"))
@@ -65,6 +65,10 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
         end
         # the slope of the objective along D
         slope = -(dot3(W0, r[1], D[:, 1:1]) + dot3(WQ, r[2], D[:, 2:N] .- _kalman_apply(A, D[:, 1:N-1])) + dot3(WR, r[3], _kalman_apply(H, D)))
+        # −slope is the square of the step in the metric of the posterior precision, twice what the step can gain
+        if -slope <= 16eps(T) * abs(E)
+            converged = true; reason = "a full step changes the objective by less than rounding"; iterations -= 1; break
+        end
         t = one(T); accepted = false
         for _ in 1:30
             X2 = X .+ t .* D; r2 = residuals(X2); E2 = energy(r2)
@@ -87,5 +91,3 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
     converged && (X = X .+ s.mean)
     return (mean = X, cov = s.cov, cross = s.cross, logZ = s.logZ, report = TrajectoryReport{T}(converged, iterations, trace, step, reason))
 end
-# the diagonals of (d, d, n) as (d, n)
-_columns_diag(C) = (d = size(C, 1); reshape(C, d * d, size(C, 3))[1:d+1:d*d, :])
