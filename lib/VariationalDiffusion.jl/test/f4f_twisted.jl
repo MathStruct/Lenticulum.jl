@@ -1,4 +1,4 @@
-# F4f: samples under soft evidence (the twisted diffusion sampler), against the exact posterior of Gaussian mixtures.
+# F4f, F55: samples under soft evidence (the twisted diffusion sampler), against the exact posterior of Gaussian mixtures.
 @testset "F4f: samples under soft evidence" begin
     # the posterior of Σ wₖ N(μₖ, s² I) times exp(-½ Σ ρᵢ²(xᵢ - yᵢ)²), component by component
     function posterior(w, μ, s, y, ρ)
@@ -74,12 +74,36 @@
         @test vec(mean(Z; dims = 2)) ≈ vec(mean(W; dims = 2)) atol = 0.1
     end
 
+    @testset "hard clamps, d = $d, trial $trial" for d in (2, 4), trial in 1:4
+        rng = Xoshiro(200d + trial)
+        K, s = 4, 0.15
+        μ = randn(rng, d, K)
+        μ[1, 2] = μ[1, 1] + 0.2                        # two components share the clamp
+        w = normalize(0.3 .+ rand(rng, K), 1)
+        mix = GaussianMixtureEps(SCHED, μ; s, weights = w)
+        m = ImplicitDiffusion(NoisePredictor(mix, SCHED), nodes(d); batched = iseven(trial))
+        ps, st = LuxCore.setup(Xoshiro(0), mix)
+        # the first coordinate clamped where the data are, one more with soft evidence when trial > 2; a clamp far outside
+        # the data needs many more chains (`sampler.md` §6)
+        ρ = [Inf; [i == 2 && trial > 2 ? 1.5 : 0.0 for i in 2:d]]
+        y = [μ[1, 1] + s * randn(rng); 0.5 .* randn(rng, d - 1)]
+        # exact: the clamp is the limit of a very sharp Gaussian, which leaves N(μ₁ₖ; y₁, s²) in the weights
+        l = [log(w[k]) - (y[1] - μ[1, k])^2 / (2s^2) - sum(ρ[2:end] .^ 2 .* (y[2:end] .- μ[2:end, k]) .^ 2 ./ (1 .+ ρ[2:end] .^ 2 .* s^2)) / 2 for k in 1:K]
+        p = exp.(l .- maximum(l)); p ./= sum(p)
+        V = 1 ./ (1 / s^2 .+ ρ[2:end] .^ 2)
+        c = V .* (μ[2:end, :] ./ s^2 .+ ρ[2:end] .^ 2 .* y[2:end])
+        Z, _ = implicit_sample(m, y, ρ, ps, st; n = 4000, steps = 200, twisted = true, rng = Xoshiro(trial))
+        @test all(==(y[1]), Z[1, :])
+        C = Diagonal(V) + sum(p[k] .* (c[:, k] .- c * p) * (c[:, k] .- c * p)' for k in 1:K)
+        @test vec(mean(Z[2:end, :]; dims = 2)) ≈ c * p atol = 0.1
+        @test cov(Z[2:end, :]') ≈ C atol = 0.1 * (1 + norm(C))
+    end
+
     @testset "what is refused" begin
         mix = GaussianMixtureEps(SCHED, [-1.0 1.0]; s = 0.2)
         m = ImplicitDiffusion(NoisePredictor(mix, SCHED), nodes(1))
         ps, st = LuxCore.setup(Xoshiro(0), mix)
         @test_throws "twisted = true" implicit_sample(m, [0.3], [1.0], ps, st)
-        @test_throws "large finite" implicit_sample(m, [0.3], [Inf], ps, st; twisted = true)
         @test_throws "does not combine" implicit_sample(m, [0.3], [1.0], ps, st; twisted = true, resample = 1)
         @test_throws "not a product" implicit_sample(ProductRelation(m, m), [0.3], [1.0], (ps, ps), (st, st); twisted = true)
     end

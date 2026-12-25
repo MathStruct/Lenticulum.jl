@@ -32,3 +32,19 @@ for d in (SMOKE ? (2,) : (2, 8, 32)), ρ in (SMOKE ? (3.0,) : (1.0, 3.0, 10.0, 1
     r = [case(d, ρ, n, steps, k) for k in 1:(SMOKE ? 2 : 10)]
     @printf("%2d %5.0f %5d %4d | %.3f %.2f %.2f %.2f %.2f\n", d, ρ, n, steps, (mean(getindex.(r, i)) for i in 1:5)...)
 end
+
+# A hard clamp outside the data: two components of weights 0.3 and 0.7 at x = ±δ s, clamped at x = 0, so the shares stay 0.3 and 0.7. The other
+# coordinates tell the components apart.
+function far_clamp(δ, n, runs)
+    d = 4
+    μ = [-δ*s δ*s; -ones(d - 1) ones(d - 1)]
+    mix = GaussianMixtureEps(sch, μ; s, weights = [0.3, 0.7])
+    m = ImplicitDiffusion(NoisePredictor(mix, sch), FieldNodes([0.01], zeros(d, 1), [1.0]))
+    ps, st = LuxCore.setup(Xoshiro(0), mix)
+    q = [mean(<(0), first(implicit_sample(m, zeros(d), [Inf; zeros(d - 1)], ps, st; n, steps = SMOKE ? 5 : 200, twisted = true, rng = Xoshiro(r)))[2, :]) for r in 1:runs]
+    return mean(q), sqrt(mean(abs2, q .- 0.3))
+end
+println("a hard clamp δ standard deviations from both components: share of the first (exact 0.3), its error (root mean square over runs)")
+for δ in (SMOKE ? (1,) : (0, 1, 2, 3, 4, 6)), n in (SMOKE ? (20,) : (1000, 8000))
+    @printf("%d %5d | %.3f %.3f\n", δ, n, far_clamp(δ, n, SMOKE ? 2 : 10)...)
+end
