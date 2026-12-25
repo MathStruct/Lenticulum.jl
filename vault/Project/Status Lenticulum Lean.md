@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. No row of [[Backlog V Formal Verification]] is open.
+1. V60 of [[Backlog V Formal Verification]]: the switching Gaussian chain of F31.
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V59** (2026-12-25, branch `claude/lean-v59`, on top of `claude/lean-v58` and `master`, not reviewed): what a shared curvature costs ([[Universal Approximation by Switching Quadratics]] §6, from F30), in Lean
+  (`lean/Lenticulum/SharedCurvature.lean`). The proof of the number of branches now uses a ball around the smallest value; before, it used a bound on the volume of a set of given diameter, which is a theorem of
+  its own. For a reviewer, definitions and statements only: `bestOffset`, `bestGap`, `tilt`, `ConcaveGap`, `best_offsets`, `error_limit_iff`, `gap_soft`, `quartic_not_attained`, `volume_le_branches`,
+  `sphere_branches`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V58** (2026-12-25, branch `claude/lean-v58`, on top of `claude/lean-v57`, not reviewed): the quartic coefficient of two equal parabolas joined by a soft switch ([[Curvature of Soft Switches]]), in Lean
   (`lean/Lenticulum/SoftSwitch.lean`: `tendsto_softPair_quartic`, `tendsto_log_cosh`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed);
   the API docs were not built.

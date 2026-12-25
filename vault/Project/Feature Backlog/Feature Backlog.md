@@ -33,7 +33,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only), exact switch overlays and editable categorical models (F16–F17), frozen models exchanging beliefs (F18), fibre and probability guarantees (F19–F22), diffusion clocks (F23–F26), switching quadratics (F30–F31), a learner on the symmetry fixtures (F32); joint-embedding energies read as factors (F36–F39) |
 | T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
-| V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22); latent energies (V59) |
+| V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22); latent energies (V61) |
 
 Done rows: [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
 
@@ -66,7 +66,7 @@ factor in a frozen graph) and L26 (gradient cuts). The numbers are stable across
 
 ## Joint-embedding energies
 
-[[Backlog F Families]] F36–F39 (2026-12-24) read a JEPA as a Lenticulum factor: one energy on a joint embedding, the encoders part of the factor, the polarity chosen at query time, so the reasons F9 was demoted (one-way conditioning, unrolled descent) do not apply. [[Backlog L Learning]] L34 trains it four ways and asks which one makes collapse explicit; [[Backlog V Formal Verification]] V59 states the density question behind it. Proposed order: F37 and L34 first, they reuse the F11/F12 benchmarks and their decision gates; F36 is the only row that would change the library; F38 and F39 are a baseline and an extension. The LenticulumLM item of the same discussion (denoising token embeddings with the readout through a frozen embedding table, against F31) belongs to that repository's backlog.
+[[Backlog F Families]] F36–F39 (2026-12-24) read a JEPA as a Lenticulum factor: one energy on a joint embedding, the encoders part of the factor, the polarity chosen at query time, so the reasons F9 was demoted (one-way conditioning, unrolled descent) do not apply. [[Backlog L Learning]] L34 trains it four ways and asks which one makes collapse explicit; [[Backlog V Formal Verification]] V61 states the density question behind it. Proposed order: F37 and L34 first, they reuse the F11/F12 benchmarks and their decision gates; F36 is the only row that would change the library; F38 and F39 are a baseline and an extension. The LenticulumLM item of the same discussion (denoising token embeddings with the readout through a frozen embedding table, against F31) belongs to that repository's backlog.
 
 ## What depends on what
 

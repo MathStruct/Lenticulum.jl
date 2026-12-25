@@ -1,10 +1,10 @@
 #overview #comparison
 
 > Small experiments on how errors of single factors show up in the answers of the wired relation, for
-> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]], [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]] and [[RQ-020 Order and Adaptivity of Diffusion Clocks|RQ-020]]. So far eight: a line that crosses a line, or touches a
-> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; two diffusion experts with different noise schedules; the path of two block clocks; the order of two directional steps; and schedules that look at the sample. The experiments on solvers, games and edits are in [[Composition Experiments]].
+> [[RQ-017 Uniform Answers Under Composition|RQ-017]], [[RQ-018 Compatible Conditional Measures|RQ-018]], [[RQ-019 Calibrating Local Diffusion Clocks|RQ-019]] and [[RQ-020 Order and Adaptivity of Diffusion Clocks|RQ-020]]. So far nine: a line that crosses a line, or touches a
+> parabola; one distance network asked in both directions; sets with infinitely many scales; conditional laws given rare evidence; two diffusion experts with different noise schedules; the path of two block clocks; the order of two directional steps; schedules that look at the sample; and a relation on strings whose factors are edited. The experiments on solvers, games and edits are in [[Composition Experiments]].
 
-> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`, `bench/block_clock_paths.jl`, `bench/directional_order.jl`, `bench/feedback_schedules.jl`
+> Sources: original to this vault; code: `bench/tangent_intersection.jl`, `bench/fibre_errors.jl`, `bench/rough_relations.jl`, `bench/rare_evidence.jl`, `bench/port_clocks.jl`, `bench/block_clock_paths.jl`, `bench/directional_order.jl`, `bench/feedback_schedules.jl`, `bench/editable_strings.jl`
 
 Each script stops when a checked statement fails and runs at small size in `bench/smoke.jl`. The numbers
 are from 2026-12-24, Julia 1.12.7.
@@ -641,3 +641,64 @@ The deviation $r$ from the exact conditional mean shows no dependence on the sta
 ### Not covered
 
 Symmetric pairs of one correlation in the two simulations. The part on reverse kernels needs them exact, or a Gaussian law with the exact denoiser; with a trained denoiser the choice of the path decides which of its errors enter. Laws whose uncertainty does depend on the sample, such as mixtures, are where feedback could save calls; that was not measured.
+
+## 9. A relation on strings with factors that are edited (F17)
+
+`bench/editable_strings.jl`. A string $a_1\dots a_L$ over $V$ symbols has the weight
+
+$$
+u^\top M_{a_1}M_{a_2}\cdots M_{a_L}v,
+$$
+
+with nonnegative $S\times S$ tables $M_a$ and positive $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. The product is kept in a segment tree. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
+
+### How many states a repetition needs
+
+> [!proposition] states and cuts
+> Fix a position $t<L$. The matrix of weights, with the prefixes $a_1\dots a_t$ as rows and the suffixes as columns, is a product of an $\cdot\times S$ and an $S\times\cdot$ matrix. So its rank is at most $S$.
+
+- **Names:** five symbols, two of them fillers; exactly one of three names occurs, and exactly twice. A prefix of length 3 has seen no name, one of the three once, or a pair. These five classes allow disjoint sets of suffixes, so $S\ge5$. Five states suffice.
+- **Copies:** a word of two letters out of three, three times in a row. The nine words allow different suffixes after position 3, so $S\ge9$. Nine states suffice, holding the last two letters.
+
+Strings have length 6. The fits use 1000 strings for training and 1000 for validation; of 6 starts the one with the best validation loss counts. The loss is the expectation over all strings, in bits above the entropy (9.492 and 2.971):
+
+| names | table entries | excess | copies | table entries | excess |
+|---|---|---|---|---|---|
+| $S=1$ | 5 | 3.189 | $S=1$ | 3 | 5.944 |
+| $S=3$ | 45 | 1.544 | $S=3$ | 27 | 3.120 |
+| $S=4$ | 80 | 0.844 | $S=7$ | 147 | 0.989 |
+| $S=5$ | 125 | 0.015 | $S=9$ | 243 | 1.053 |
+| $S=6$ | 180 | 0.015 | $S=11$ | 363 | 0.155 |
+| tied, $S=5$, rank 4 | 120 | 0.682 | tied, $S=9$, rank 2 | 168 | 1.961 |
+| tied, $S=6$, rank 3 | 123 | 0.690 | tied, $S=11$, rank 2 | 248 | 1.956 |
+| | | | $S=1$ and four links | 3 | 0.001 |
+
+- **The names need the five states of the bound,** and with five the fit comes close. Three of 6 starts do.
+- **Tables tied through token vectors,** $M_a=\sum_rE_{ar}G_r$ with nonnegative $E,G$, do worse at the same number of entries. For $S=5$, rank 4 this is the training: the two fillers may share a table, so rank 4 can represent the names. With rank 3 the three names cannot each have a table that differs from the others and from the fillers in an independent way.
+- **For the copies the training falls short too:** nine states could represent them, and the fits do not get there.
+- **With four links one state is enough.** This is no fair race, since the links are given and not learned. It shows what a link saves when the places are known.
+
+### Edits
+
+300 random edits of the fitted names model with $S=4$: links inserted, moved and deleted (at most three at a time), positions clamped and freed. After each edit the mass and one conditional are compared with the sum over all $5^6$ strings.
+
+- The largest relative error of the mass is $9.5\cdot10^{-16}$, of a conditional $3.9\cdot10^{-16}$. In 45 queries the evidence was impossible, and all were refused.
+- **Deletion restores every probability bit for bit,** also after a clamp that made the evidence impossible in between, because a link is never written into the tables. The linked law itself could not give the old one back: in the example it keeps 0.27 of the mass, and the strings with different symbols are gone.
+- **Samples,** drawn one conditional at a time with one link and one clamp: 20000 strings have a total variation of 0.0315 and 0.0319 from the exact law in two different orders. Exact draws have 0.0327 on average.
+
+### Work
+
+Multiplications to clamp a middle position, with $S=4$, $V=5$, and entries of the largest table:
+
+| links | clamp, $L=16$ | $L=256$ | rebuild, $L=256$ | largest table |
+|---|---|---|---|---|
+| none | 256 | 512 | 16320 | 16 |
+| one, from end to end | 768 | 1024 | 20160 | 80 |
+| three, one after the other | 768 | 512 | 18624 | 80 |
+| a word of three letters copied | 16128 | 16384 | 123072 | 2000 |
+
+An edit recomputes one path of the tree, so its work grows with $\log L$. Links open at the same place multiply: $k$ of them give tables of $S^2V^k$ entries. Links one after the other do not.
+
+### Not covered
+
+Strings longer than 6 in the comparison with enumeration; for long strings an edited tree is compared with a new one. Learning where the links belong, links with a strength, and more than one training sample.
