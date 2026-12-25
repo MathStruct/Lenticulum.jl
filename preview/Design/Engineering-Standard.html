@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Design/">Design</a><span aria-current="page">Engineering Standard</span></nav><h1 class="article-title">Engineering Standard</h1><p class="content-meta"><time datetime="2026-12-22">22 Dec 2026</time>, 14 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/design">design</a></li><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/engineering">engineering</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/design" class="tag-link internal alias" data-slug="tags/design">design</a> <a href="/Lenticulum.jl/preview/tags/engineering" class="tag-link internal alias" data-slug="tags/engineering">engineering</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Design/">Design</a><span aria-current="page">Engineering Standard</span></nav><h1 class="article-title">Engineering Standard</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 14 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/design">design</a></li><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/engineering">engineering</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/design" class="tag-link internal alias" data-slug="tags/design">design</a> <a href="/Lenticulum.jl/preview/tags/engineering" class="tag-link internal alias" data-slug="tags/engineering">engineering</a></p>
 <blockquote>
 <p>The bar every package of the repository is held to, written down (Q1). The bar has five criteria:
 types usable for dispatch, independence from the AD backend, independence from the array type,
@@ -277,7 +277,7 @@ them; until then the criterion is the standard but not a gate.</p>
 <td>C5</td>
 <td>first-call latency: every package’s <code>using</code> and the first gradient, query and <code>fit_em</code>, in fresh processes (<code>benchmark/latency.jl</code>)</td>
 <td>Q13’s job</td>
-<td>exists (Q13); <code>bench/structure_compile.jl</code> and <code>jit_latency.jl</code> join it with Q15 (open)</td>
+<td>exists (Q13); <code>bench/structure_compile.jl</code> and <code>jit_latency.jl</code> join it with Q51 (open); Lenticulum has a precompile workload (Q15, <a href="/Lenticulum.jl/preview/lib/Lenticulum.jl/precompile" class="internal" data-slug="lib/Lenticulum.jl/precompile">precompile</a>)</td>
 </tr>
 <tr>
 <td>C5</td>
@@ -366,7 +366,7 @@ note (<code>AGENTS.md</code>).</p>
 <ul>
 <li><strong>Which Krylov backend is the default</strong> (P40). This note only says how the decision is made
 (Dependencies, item 2).</li>
-<li><strong>How the graph is compiled ahead of time</strong> (Q16, Sophia). C1–C3 make it possible; Q15 measures first.</li>
+<li><strong>How the graph is compiled ahead of time</strong> (Q16, Sophia). C1–C3 make it possible; Q15 measured first (<a href="/Lenticulum.jl/preview/lib/Lenticulum.jl/precompile" class="internal" data-slug="lib/Lenticulum.jl/precompile">precompile</a>).</li>
 <li><strong>Whether a flag blocks a merge</strong> (Q18 calibrated the thresholds; blocking is the maintainer’s decision).</li>
 <li><strong>The minimum Julia version</strong> stays 1.12 (<code>Weekly.yml</code>, <code>oldest</code>).</li>
 </ul>

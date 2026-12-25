@@ -212,8 +212,8 @@ The full contract, setup costs and final residual policy are in <a href="/Lentic
 blocks in input-then-parameter order. The result is a flat vector in the selected
 coordinates. A dedicated second-order adjoint differentiates residuals and loss
 twice at one root; no solver trajectory is differentiated. Only dense CPU real
-ForwardDiff residual/ loss derivatives are supported, with quadratic storage in
-the combined coordinates. The reverse polarity uses <code>solve_input_hvp</code> below.
+ForwardDiff residual/ loss derivatives are supported. The derivatives are taken along the direction and in the
+selected coordinates only (L19, <a href="/Lenticulum.jl/preview/lib/ImplicitLayers.jl/solve" class="internal" data-slug="lib/ImplicitLayers.jl/solve">solve</a>); the dense state Jacobian remains. The reverse polarity uses <code>solve_input_hvp</code> below.
 Krylov HVPs and arbitrary AD nesting remain unsupported. Unsupported backend selections and detected
 nested primitive derivatives throw <code>ArgumentError</code>; use the dedicated API.</p>
 <p><code>test/solver_numerics.jl</code> compares reverse derivatives to the closed form above,
