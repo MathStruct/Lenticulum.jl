@@ -18,6 +18,7 @@ import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
 import Lenticulum.BornJoint
 import Lenticulum.CanonicalGaussian
+import Lenticulum.ChainBound
 import Lenticulum.ChainTargets
 import Lenticulum.ChipFiring
 import Lenticulum.ComposingModifiers

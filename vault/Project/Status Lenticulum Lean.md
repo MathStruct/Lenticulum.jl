@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V81** (2026-12-25, branch `claude/lean-v81`, on top of `claude/lean-v80` with `origin/master` merged in, not reviewed): the evidence bound of a chain splits into its steps
+  ([[Composing Stochastic Factors]] §2, the diffusion reading), in Lean (`lean/Lenticulum/ChainBound.lean`). For a reviewer, definitions and statements only: `Path`, `last`, `pathLaw`, `stateLaw`,
+  `klDiv_path`, `klDiv_end_le`, `klDiv_path_le_of_steps`, `klDiv_path_eq_zero_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API
+  docs were not built.
 - **V80** (2026-12-25, branch `claude/lean-v80`, on top of `claude/lean-v79`, not reviewed): what measurements add to a factor graph and what they do not ([[Composing Stochastic Factors]] §2), in Lean
   (`lean/Lenticulum/BornJoint.lean`). For a reviewer, definitions and statements only: `quad`, `zeroSet`, `born_marginal`, `rank_one_zero`, `cover_circle`, `product_not_circle`, `amplitude_circle`. Checks:
   `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
