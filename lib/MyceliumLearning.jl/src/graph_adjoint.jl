@@ -146,7 +146,7 @@ end
 function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweeps, tol,
         linear_solver, linear_tol, linear_maxiter, rng, nsamples, return_state)
     _check_schedule_ad(ad)
-    _empty_graph_state(st) || throw(ArgumentError("implicit graph adjoints require empty factor state; evolving Lux state is not part of this fixed-point equation"))
+    _only_data(g, st) || throw(ArgumentError("implicit graph adjoints require empty factor state; evolving Lux state is not part of this fixed-point equation"))
     LenticulumCore._flatten(ps) isa Vector{<:AbstractFloat} || throw(ArgumentError(
         "implicit graph adjoints require CPU real floating parameters; device coordinate packing is unsupported"))
     schedule isa Union{SequentialSchedule,TreeSchedule,ForwardBackwardSchedule,FloodingSchedule,ResidualSchedule} ||
@@ -180,7 +180,7 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     converged = false
     for _ in 1:maxsweeps
         res, nextstate = sweep!(store, g, schedule, ps, st; damping)
-        _empty_graph_state(nextstate) || throw(ArgumentError(
+        _only_data(g, nextstate) || throw(ArgumentError(
             "implicit graph messages must preserve empty factor state"))
         if res <= tol
             converged = true

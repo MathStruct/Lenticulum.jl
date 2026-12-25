@@ -56,12 +56,12 @@ function main()
             t, bytes = measure(() -> DI.jacobian(solved, ad, x, ctx...))
             @printf("| %d | %s | %s | %d | %.4f | %.2f |\n", n, name, label, n, t, bytes / 2^20)
         end
-        # `deq_hvp` forms the full Hessian over (z, x, θ), about 2n² + 3n coordinates, so it is
-        # timed at the smallest size only (23.6 s and 181 GB at n = 32 before Q11d).
-        if ift isa DenseIFT && n == first(sizes)
-            direction = randn(Xoshiro(5), n)
-            t, bytes = measure(() -> deq_hvp(loss, f, x, ps, st, direction; wrt = :x, ad = AutoForwardDiff()))
-            @printf("| %d | %s | %s | %d | %.4f | %.2f |\n", n, name, "deq_hvp", 3, t, bytes / 2^20)
+        # In the direction and the selected coordinates only (L19); over the parameters, about 2n², up to n = 64.
+        ift isa DenseIFT && for wrt in (:x, :ps)
+            wrt === :ps && n > 64 && continue
+            direction = randn(Xoshiro(5), wrt === :x ? n : 2n^2 + n)
+            t, bytes = measure(() -> deq_hvp(loss, f, x, ps, st, direction; wrt, ad = AutoForwardDiff()))
+            @printf("| %d | %s | %s | %d | %.4f | %.2f |\n", n, name, "deq_hvp $wrt", 3, t, bytes / 2^20)
         end
         flush(stdout)
     end

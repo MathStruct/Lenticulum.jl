@@ -45,6 +45,7 @@ function _row_items(s, g, rows, key, p, stf, nodes)
     covered = Set{Int}()
     for row in rows
         row.keys === nothing && g.factors[first(row.fids)].params === key || continue
+        any(h -> h.id == first(row.fids), nodes) || continue      # a row of another weight
         msgs = _row_messages(s, row)
         msgs === nothing && continue
         factors = [g.factors[i].factor for i in row.fids]
@@ -147,11 +148,12 @@ function _uses_coupled_driver(g, adjoint, schedule)
 end
 
 # The free-energy gradient at the store's beliefs (LP-020): each factor's term differentiated at
-# its fixed belief, tied nodes summed.
+# its fixed belief, tied nodes summed, each times the weight of its plate (L20).
 function _envelope_gradient(s, g, ps, st; ad = nothing, ε = 1e-6)
     keys_ = parameter_keys(g)
     # The groups, the rows and the trees' key positions once, not per key (I5).
     groups, rows, psi, sti = _key_groups(g), _energy_rows(s, g), _indexed(ps), _indexed(st)
+    W = _node_weights(g)
     grads = map(keys_) do key
         nodes = [g.factors[i] for i in groups[key]]
         f = first(nodes)
@@ -165,16 +167,27 @@ function _envelope_gradient(s, g, ps, st; ad = nothing, ε = 1e-6)
             θ = LenticulumCore._flatten(p)
             return LenticulumCore._unflatten(zero(θ), p)
         end
-        items, rest = _row_items(s, g, rows, key, p, stf, nodes)
-        append!(items, map(h -> _gradient_item(h, h.rule isa MeanField ? marginals_into(s, g, h.id) :
-                                                                  messages_into(s, g, h.id), p, stf), rest))
-        grad = length(items) == 1 ?
-            LenticulumCore._parameter_gradient(ad, only(items)[1], p, only(items)[2], only(items)[3], stf; ε) :
-            LenticulumCore._parameter_gradient(ad, _tied_scalar, p, items, stf; ε)
-        θ = LenticulumCore._flatten(grad)
+        # One derivative per weight: all of a key's nodes have the same one unless the key is read
+        # inside and outside a weighted plate.
+        weights = unique!([_node_weight(W, :factors, h.id) for h in nodes])
+        θ = mapreduce(+, weights) do w
+            of_w = length(weights) == 1 ? nodes : [h for h in nodes if _node_weight(W, :factors, h.id) == w]
+            _weigh_vector(w, LenticulumCore._flatten(_key_gradient(s, g, rows, key, p, stf, of_w, ad, ε)))
+        end
         return LenticulumCore._unflatten(_mask_gradient(θ, indices), p)
     end
     return NamedTuple{keys_}(grads)
+end
+
+_weigh_vector(w, θ) = isone(w) ? θ : w .* θ
+# The gradient of the summed terms of `nodes`, which all read `key`.
+function _key_gradient(s, g, rows, key, p, stf, nodes, ad, ε)
+    items, rest = _row_items(s, g, rows, key, p, stf, nodes)
+    append!(items, map(h -> _gradient_item(h, h.rule isa MeanField ? marginals_into(s, g, h.id) :
+                                                              messages_into(s, g, h.id), p, stf), rest))
+    return length(items) == 1 ?
+        LenticulumCore._parameter_gradient(ad, only(items)[1], p, only(items)[2], only(items)[3], stf; ε) :
+        LenticulumCore._parameter_gradient(ad, _tied_scalar, p, items, stf; ε)
 end
 
 """
@@ -267,7 +280,7 @@ end
 # with a channel on a variable that a `DataFactor` observes; inside a cluster node, the clustered
 # factors whose channels reach such a boundary variable.
 function _unnormalised_nodes(g::FactorGraph)
-    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa DataFactor for ei in g.edges_of_factor[fn.id])
+    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa _Observation for ei in g.edges_of_factor[fn.id])
     isempty(data) && return Symbol[]
     names = Symbol[]
     for fn in g.factors

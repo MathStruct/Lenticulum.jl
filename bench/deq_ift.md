@@ -47,10 +47,26 @@ cache for `KrylovSystem` would save under 0.3 % of the bytes; it was not made.
 - The saving is the $n - 1$ refactorisations per Jacobian chunk and per reverse Jacobian; it grows
   with $n$, since the factorisation is $O(n^3)$ and the residual Jacobian under ForwardDiff is
   formed in chunks of 12 partials.
-- `deq_hvp` does not move: it is dominated by `FD.hessian` over all of $(z, x, \theta)$, about
-  $2n^2 + 3n$ coordinates for this cell, whatever `wrt` is. At $n = 32$ it took 23.6 s and 181 GB
-  (one run before Q11d, killed at $n = 64$); the benchmark times it at $n = 12$ only. Not a solver
-  cost; a backlog row (L-section) records it.
+- `deq_hvp` did not move with Q11d: it was dominated by `FD.hessian` over all of $(z, x, \theta)$, about
+  $2n^2 + 3n$ coordinates for this cell, whatever `wrt` was. At $n = 32$ it took 23.6 s and 181 GB
+  (one run before Q11d, killed at $n = 64$). L19 replaced it, see below.
+
+## `deq_hvp` along the direction (L19)
+
+2026-12-24, Julia 1.13.4, one BLAS thread, a cloud machine that was running other tests; minimum of three runs after a warm-up, MiB of one run (the script as committed takes ten). Before is the full Hessian, run on the same machine. The script now times both rows; the numbers above are from another machine.
+
+| n | `wrt` | before s | after s | before MiB | after MiB |
+|---:|---|---:|---:|---:|---:|
+| 12 | `:x` | 0.080 | 0.00008 | 648 | 0.30 |
+| 16 | `:x` | 0.46 | not measured | 3,340 | not measured |
+| 32 | `:x` | not measured | 0.0012 | not measured | 4.2 |
+| 64 | `:x` | not measured | 0.012 | not measured | 31 |
+| 128 | `:x` | not measured | 0.054 | not measured | 237 |
+| 12 | `:ps` | 0.079 | 0.0012 | 648 | 5.2 |
+| 32 | `:ps` | not measured | 0.037 | not measured | 226 |
+| 64 | `:ps` | not measured | 0.53 | not measured | 3,465 |
+
+For an input direction the parameters are still flattened, copied and evaluated with, but as constants: nothing is differentiated in their coordinates. A parameter direction still needs one forward-mode pass per 12 parameters (8,256 of them at $n = 64$); reverse mode over the residual would remove that factor.
 
 ## Not measured
 

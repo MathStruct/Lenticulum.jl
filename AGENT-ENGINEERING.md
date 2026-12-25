@@ -49,3 +49,5 @@ Each package has its own `Project.toml` and `test/`. Dependencies go one way:
   environment: it caps JLArrays at 0.3.
 - Since Julia 1.12 the main thread is in the `:interactive` pool; a busy task spawned there can
   starve it (`bench/jit_latency.jl`).
+- Lenticulum runs a workload while it is precompiled (about 60 s after every change in it or a package below it). To switch it off
+  while developing, see `lib/Lenticulum.jl/src/precompile.md`. If a call in the workload throws, `using Lenticulum` fails.

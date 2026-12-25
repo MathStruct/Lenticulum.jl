@@ -194,7 +194,7 @@ function Mycelium.local_free_energy(f::HardConstraintFactor{names}, msgs, ps, st
         if size(Qh, 2) == 0
             r̄, Cr, H = _reduced_residual_statistics(G, c, canon, Q)
             Qi = _spd_inv(Q, "Q")
-            fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+            fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
             complexity = _gaussian_log_normaliser(Q, "Q")
             return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
         end
@@ -250,7 +250,7 @@ function Mycelium.local_free_energy(f::HardConstraintFactor{names}, msgs, ps, st
     end
     r̄ = soft.G * s̄ .- soft.c
     fit = sum(abs2.(r̄) ./ soft.d) / 2
-    Cs === nothing || (fit += tr((soft.G' * (soft.G ./ soft.d)) * Cs) / 2)
+    Cs === nothing || (fit += _trace((soft.G' * (soft.G ./ soft.d)) * Cs) / 2)
     complexity += sum(log.((2 * eltype(soft.d)(π)) .* soft.d)) / 2
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end

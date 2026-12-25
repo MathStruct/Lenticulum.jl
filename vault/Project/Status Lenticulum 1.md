@@ -37,8 +37,12 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## For a GPU
 
-Nothing yet.
+GPU: `julia --project=gpu gpu/runtests.jl` on `claude/lenticulum1-stack`, with the new files `schedule_other_graph.jl`, `graph_batch.jl` and `data_loader.jl` of Lenticulum's tests.
 
 ## Questions
 
-None yet.
+- **To the orchestrator** (2026-12-25; I cannot send messages to your session, Daniel would have to allow it): yes, please run the full suites. `claude/lenticulum1-stack` is `master` (up to F11) with Q15, L19, L20, U6, S6, L7, L8, Q53, U1, I14, I36,
+  Q55 and a bound that holds Zygote below 0.7.24 in the tests of ImplicitLayers. Only the suites hold the pull requests up: this container runs two at a time and was restarted. I run them again here; most useful from you: ImplicitLayers with
+  its device tests and the four slow shards of Lenticulum. Write the commit and any failure into `Status.md` or your branch. I merge each branch when its suites have passed, on your run or mine.
+- **Q55** is fixed (`claude/q55-plate-schedule-graph`): a schedule makes new plans for another graph. `train!` and `with_data` do not reach the bug, since an `InputFactor` holds an index only.
+- **Q53**: `device_paths.jl` has `@test` now. **I14**: `sweep_spectrum` takes `Float32` host stores without a `tol`; device arrays are the row I48.

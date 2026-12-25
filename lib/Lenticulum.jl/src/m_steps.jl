@@ -152,6 +152,8 @@ function _noise_from_cov(c, Q)
     Q = _matrix(Q)
     primal = LenticulumCore.stop_gradient(zero(eltype(Q)))
     floor = oftype(primal, LenticulumCore.stop_gradient(c.floor))
+    # one variance for all dimensions: their mean is the maximiser
+    c.isotropic && return (noise = (log_precision = -log.(max.(_mean_entry(_device_diag(Q)), floor)),),)
     c.diagonal && return (noise = (log_precision = -log.(max.(_device_diag(Q), floor)),),)
     E = _eigen(Symmetric(Q))
     return _noise_parameters(c, _matrix(Symmetric(E.vectors * Diagonal(max.(E.values, floor)) * E.vectors')))

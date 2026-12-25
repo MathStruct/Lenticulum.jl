@@ -65,6 +65,7 @@ import Lenticulum.LocalClocks
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.LoopVariance
+import Lenticulum.LoopWords
 import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed

@@ -47,6 +47,13 @@ function _add!(a::MomentStats, b::MomentStats)
     return a
 end
 
+# times a plate's weight, in place
+function _scale!(a::MomentStats, w)
+    isone(w) && return a
+    a.n .*= w; a.m .*= w; a.S .*= w
+    return a
+end
+
 """
     m_step(factor, stats::MomentStats, ps, frozen) -> parameters or nothing
 
@@ -169,8 +176,11 @@ computed as a one-factor cluster, `as_cluster`). Run inference to convergence fi
 beliefs this is one step of EM and does not increase the free energy (`em.md`).
 """
 function em_step(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
+    return _m_steps(moment_statistics(s, g, ps, st), ps)
+end
+function _m_steps(statistics, @nospecialize(ps))
     out = ps
-    for ((nk, fk), (f, stats, frozen)) in moment_statistics(s, g, ps, st)
+    for ((nk, fk), (f, stats, frozen)) in statistics
         frozen === :all && continue
         old = fk === nothing ? _subtree(out, nk) : _subtree(_subtree(out, nk), fk)
         new = m_step(f, stats, old, frozen)
@@ -190,9 +200,11 @@ parameterisation with constraints the factors' [`m_step`](@ref) do not know): a 
 `(factor, stats::MomentStats, frozen)`, pooled over tied nodes and plate replicas. Only factors
 with an `m_step` method are included. A plate row of cluster nodes whose replicas share their
 structure is read from its stacked beliefs at once (`batched = false` takes every node alone).
+The statistics of a weighted `Plate`'s replicas are multiplied by its weight.
 """
 function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); batched::Bool = true)
     acc = Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}()      # (node key, factor key) => (factor, stats, frozen)
+    W = _node_weights(g)
     covered = Set{Int}()
     pinned = _frozen_keys(g)                  # a key tied to a frozen factor is pinned for every node
     # plate rows of cluster nodes, or of factors whose batched beliefs are a one-factor cluster's
@@ -209,7 +221,7 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
         B = factor_beliefs(cs, msgs, psn, _subtree(st, f1.params))
         B isa FrozenClusterBeliefs || continue
         if alone
-            _push_stats!(acc, (f1.params, nothing), f1.factor, _moment_stats(as_cluster(f1.factor), 1, cluster_form(f1.factor, psn), B),
+            _push_stats!(acc, (f1.params, nothing), f1.factor, _scale!(_moment_stats(as_cluster(f1.factor), 1, cluster_form(f1.factor, psn), B), _node_weight(W, :factors, f1.id)),
                          LenticulumCore._freeze_paths(f1.freeze))
             union!(covered, row.fids)
             continue
@@ -218,7 +230,7 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
         for (i, f) in enumerate(c.factors)
             k = c.keys[i]
             LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(f1.freeze, k)) || continue
-            _push_stats!(acc, (f1.params, k), f, _moment_stats(c, i, cluster_form(f, _subtree(psn, k)), B), _inner_freeze(f1.freeze, k))
+            _push_stats!(acc, (f1.params, k), f, _scale!(_moment_stats(c, i, cluster_form(f, _subtree(psn, k)), B), _node_weight(W, :factors, f1.id)), _inner_freeze(f1.freeze, k))
         end
         union!(covered, row.fids)
     end
@@ -235,14 +247,14 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
                 k = c.keys[i]
                 LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(fn.freeze, k)) || continue
                 F = cluster_form(f, _subtree(psn, k))
-                _push_stats!(acc, (fn.params, k), f, _moment_stats(c, i, F, b), _inner_freeze(fn.freeze, k))
+                _push_stats!(acc, (fn.params, k), f, _scale!(_moment_stats(c, i, F, b), _node_weight(W, :factors, fn.id)), _inner_freeze(fn.freeze, k))
             end
         elseif _has_m_step(fn.factor, psn, LenticulumCore._freeze_paths(fn.freeze))
             b = factor_belief(fn.factor, messages_into(s, g, fn.id), psn, stn)
             b isa FrozenClusterBelief || continue
             c = as_cluster(fn.factor)
             F = cluster_form(fn.factor, psn)
-            _push_stats!(acc, (fn.params, nothing), fn.factor, _moment_stats(c, 1, F, b),
+            _push_stats!(acc, (fn.params, nothing), fn.factor, _scale!(_moment_stats(c, 1, F, b), _node_weight(W, :factors, fn.id)),
                          LenticulumCore._freeze_paths(fn.freeze))
         end
     end
@@ -266,6 +278,72 @@ function _push_stats!(acc, key, f, stats, frozen)
     else
         acc[key] = (f, stats, frozen)
     end
+end
+
+# --- Stochastic EM (L20) -----------------------------------------------------------------
+
+"""
+    RunningStatistics(; decay = 0.7)
+
+The averaged moment statistics of stochastic EM on minibatches, for [`em_step!`](@ref): step ``t``
+mixes the batch's statistics in with rate ``\\gamma_t = t^{-\\mathrm{decay}}``,
+``\\bar s_t = \\bar s_{t-1} + \\gamma_t(\\hat s_t - \\bar s_{t-1})`` (Cappé & Moulines 2009). The first
+step takes its batch whole. `decay` must lie in ``(1/2, 1]``, so that ``\\sum\\gamma_t = \\infty`` and
+``\\sum\\gamma_t^2 < \\infty``. A decay near 1/2 forgets the start sooner, one near 1 averages more.
+
+Not safe to use from several tasks at once; give each task its own.
+"""
+mutable struct RunningStatistics
+    const decay::Float64
+    t::Int
+    statistics::Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}
+    function RunningStatistics(; decay::Real = 0.7)
+        κ = Float64(decay)                                # the value used is the one checked
+        0.5 < κ <= 1 || throw(ArgumentError("RunningStatistics: decay must lie in (1/2, 1] as a Float64; got $decay"))
+        return new(κ, 0, Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}())
+    end
+end
+Base.show(io::IO, r::RunningStatistics) = print(io, "RunningStatistics(decay = ", r.decay, ", after ", r.t, " steps)")
+
+# a + γ(b − a) in new arrays, in the element type of the two
+function _mix(a::MomentStats, b::MomentStats, γ)
+    (a.channels == b.channels && a.dims == b.dims && length(a.n) == length(b.n)) || throw(ArgumentError(
+        "em_step!: a batch has other channels or outcomes than the batches before it"))
+    T = promote_type(eltype(a.n), eltype(b.n))
+    mix(x, y) = x .+ T(γ) .* (y .- x)
+    return MomentStats(a.channels, a.dims, mix(a.n, b.n), mix(a.m, b.m), mix(a.S, b.S))
+end
+
+"""
+    em_step!(running::RunningStatistics, store, g, ps, st) -> ps′
+
+One step of stochastic EM: the [`moment_statistics`](@ref) of the batch in `g` under the store's
+messages are mixed into `running`, and the M-step maximises for the running average. Run inference on
+the batch at `ps` first. Give the batch's plate the weight ``N/B`` (`Mycelium.plate!`), so that the
+average stands for the ``N`` points of the dataset; every batch's graph must have the same learned
+factors. Unlike [`em_step`](@ref), a step may increase the free energy. `running` is unchanged if the
+batch does not fit it or the M-step throws.
+"""
+function em_step!(r::RunningStatistics, s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
+    batch = moment_statistics(s, g, ps, st)
+    new = empty(r.statistics)
+    if r.t == 0
+        merge!(new, batch)
+    else
+        keys(batch) == keys(r.statistics) || throw(ArgumentError(
+            "em_step!: this batch learns $(sort!(collect(keys(batch)); by = string)), the batches before it " *
+            "$(sort!(collect(keys(r.statistics)); by = string))"))
+        γ = (r.t + 1)^(-r.decay)
+        for (key, (f, stats, frozen)) in batch
+            f0, stats0, _ = r.statistics[key]
+            isequal(m_step_signature(f0), m_step_signature(f)) || throw(ArgumentError(
+                "em_step!: the factor under $key differs in fixed structure from that of the batches before it"))
+            new[key] = (f, _mix(stats0, stats, γ), frozen)
+        end
+    end
+    out = _m_steps(new, ps)
+    r.statistics, r.t = new, r.t + 1
+    return out
 end
 
 # An extrapolated point can leave the domain (a covariance that is not positive definite); that is

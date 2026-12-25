@@ -27,8 +27,8 @@ The linear-Gaussian conditional ``p(y \\mid x) = \\mathcal{N}(y;\\ Ax + b,\\ Q)`
 `noise` is the initial covariance `Q`: a matrix, a vector of variances, or a scalar
 variance. By default it is fixed and parameters are `(A, b)`. With `learn_noise=true`
 (or `:full`), `ps.noise` stores a precision Cholesky's `log_diagonal` and packed strict
-`lower` entries; `:diagonal` stores only `log_precision`. The initial covariance must
-be diagonal in diagonal mode. Use [`noise_covariance`](@ref) to read the current value.
+`lower` entries; `:diagonal` stores only `log_precision`, one per dimension, and `:isotropic` a single one for
+all dimensions. The initial covariance must have that form. Use [`noise_covariance`](@ref) to read the current value.
 
 Train noise with `free_energy` / `local_free_energy`, which include the Gaussian
 normaliser. The residual `energy` and its quadratic `scalar_energy` omit it: minimising
@@ -654,7 +654,7 @@ _gaussian_log_normaliser(Q, name) =
 # (fit, complexity, negentropy) from the residual's mean and covariance under the factor
 # belief and that belief's entropy; shared with the exposed-parameter rules (`exposure.jl`).
 function _graded_free_energy(f::GaussianFactor, r̄, Cr, H, Qi, logdetQ)
-    fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+    fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
     Q = _covariance_at(f.Q, fit, H, Qi)
     complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Q") :
         (f.nout * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Qi, logdetQ)
@@ -695,7 +695,9 @@ when the inversion is exact that equals ``-\\log p_{c_*\\pi}(y)`` on the nose. T
 is the project's main correctness test.
 
 The mean `μ` stays fixed. Covariance learning is opt-in with the same `learn_noise`,
-`noise_prior` and `eigenvalue_floor` options as [`GaussianFactor`](@ref). Its existing
+`noise_prior` and `eigenvalue_floor` options as [`GaussianFactor`](@ref). As a prior of weights that are a variable of the graph, a learned
+covariance is chosen by the evidence: `:isotropic` learns one regularisation strength, `:diagonal` one per weight
+(`m_steps.md`, "Hyperparameters by the evidence"). Its existing
 pointwise energy is the normalised negative log-density, including the normaliser for
 both fixed and learned covariance. A noise hyperprior is charged only in free energy. Both fixed and learned covariances must
 match the mean's dimension, with `DimensionMismatch` on a shape mismatch.
@@ -836,7 +838,7 @@ function Mycelium.local_free_energy(f::GaussianPrior, msgs, ps, st)
         G, c, canon = _reduced_relation(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), length(f.μ)),)),
                                         μ, msgs, NamedTuple{(f.channel,)}((length(f.μ),)), (f.channel,))
         r̄, Cr, H = _reduced_residual_statistics(G, c, canon, Q)
-        fit = (r̄' * (Λ0 * r̄) + tr(Λ0 * Cr)) / 2
+        fit = (r̄' * (Λ0 * r̄) + _trace(Λ0 * Cr)) / 2
         return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
     end
     if incoming isa LenticulumCore.DiracBelief
@@ -847,7 +849,7 @@ function Mycelium.local_free_energy(f::GaussianPrior, msgs, ps, st)
     ηi, Λi = _on_device(_device_leaf(Q), _canon(incoming, length(f.μ), float(promote_type(eltype(f.μ), eltype(Λ0)))))
     m, Σb, H = _posterior_statistics(f.noise_learning, Λ0 * μ + ηi, Λ0 + Λi)
     d = m .- μ
-    fit = (d' * (Λ0 * d) + tr(Λ0 * Σb)) / 2
+    fit = (d' * (Λ0 * d) + _trace(Λ0 * Σb)) / 2
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end
 
@@ -1024,7 +1026,7 @@ function _frozen_residuals(blocks, r0, b::FrozenGaussianBeliefs)
 end
 
 # ½(rᵢᵀ W rᵢ + tr(W C)) for every column rᵢ of R.
-_column_fits(R, W, C) = (vec(sum(R .* (W * R); dims = 1)) .+ tr(W * C)) ./ 2
+_column_fits(R, W, C) = (vec(sum(R .* (W * R); dims = 1)) .+ _trace(W * C)) ./ 2
 
 _gaussian_blocks(f::GaussianFactor, ps) = NamedTuple{(f.in_channel, f.out_channel)}(
     (-ps.A, _eye(ps.A, eltype(ps.A), f.nout)))
@@ -1126,7 +1128,7 @@ function Mycelium.belief_free_energy(f::GaussianPrior, b::FrozenGaussianBelief, 
     complexity = f.noise_learning === nothing ? _gaussian_log_normaliser(Q, "Σ") :
         (n * LenticulumCore._log2π(typeof(logdetQ)) + logdetQ) / 2 + _noise_penalty(f.noise_learning.prior, Λ0, logdetQ)
     W = _device_leaf(Λ0) === nothing ? Λ0 : _matrix(Λ0)
-    fit = (r̄' * (W * r̄) + tr(W * Cr)) / 2
+    fit = (r̄' * (W * r̄) + _trace(W * Cr)) / 2
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(b.H))), st
 end
 

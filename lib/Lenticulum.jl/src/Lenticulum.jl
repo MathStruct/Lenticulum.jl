@@ -37,6 +37,7 @@ turned out to be wrong; see `The Gaussian Factor.md` §"What this caught".
   side is chosen by a discrete outcome, closed form in every direction; see `switching.md`.
 - `coupling.jl` — [`coupling_weights`](@ref): each factor's coupling strength, as default weights
   for `spanning_tree_schedule`; see `coupling.md`.
+- `precompile.jl` — small graphs that run while the package is precompiled; see `precompile.md`.
 """
 module Lenticulum
 
@@ -52,7 +53,7 @@ using SpecialFunctions: SpecialFunctions
 using LenticulumCore: GaussianBelief, Gaussian, uninformative, belief_mean, belief_cov, isproper,
     logpartition, dimension, _chol, _spd_inv, _improper_check, ExtendedGaussian
 
-using LenticulumCore: _first_device, _device_leaf, _on_device, _eye, _matrix,
+using LenticulumCore: _first_device, _device_leaf, _on_device, _eye, _matrix, _trace,
     _host_spectral, _eigen, _eigvals, _entry, _only_entry, _triangular_inverse, _symmetric_cholesky,
     _symmetric_solve, _symmetric_inv, _symmetric_logdet, _dense_inv, _device_diag
 
@@ -107,5 +108,7 @@ export LikelihoodFactor, LikelihoodModel, Laplace, ExpectationPropagation, predi
 export AbstractLikelihood, PoissonLikelihood, BivariatePoissonLikelihood, OrdinalProbitLikelihood
 export coupling_precision, coupling_weights
 export npredictors, obsdim, loglikelihood, loglikelihood_derivatives, outcomes, outcome_logprobs
+
+include("precompile.jl")    # last: it runs the package
 
 end # module

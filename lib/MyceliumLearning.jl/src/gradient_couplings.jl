@@ -249,11 +249,11 @@ _all_cut(g, f) = all(ei -> g.edges[ei].detach || g.edges[ei].coupling isa Diagon
 _deterministic_couplings(g) = all(e -> e.detach || e.coupling isa Union{DiagonalCoupling,LenticulumCore.ExactCoupling,LenticulumCore.PathwiseCoupling}, g.edges) &&
     !any(f -> f.factor isa StraightThroughFactor, g.factors)
 # An edge whose message cannot depend on the parameters: a data factor's, or any edge of an observed
-# variable (one a `DataFactor` emits into). Cutting it changes nothing.
+# variable (one a data factor emits into). Cutting it changes nothing.
 function _constant_edge(g, ei)
     e = g.edges[ei]
-    g.factors[e.factor].factor isa DataFactor && return true
-    return any(ej -> g.factors[g.edges[ej].factor].factor isa DataFactor, g.edges_of_variable[e.variable])
+    g.factors[e.factor].factor isa _Observation && return true
+    return any(ej -> g.factors[g.edges[ej].factor].factor isa _Observation, g.edges_of_variable[e.variable])
 end
 _cut_edge(e) = e.detach || e.coupling isa DiagonalCoupling
 # The mixed case: a cut and a differentiated edge, both carrying parameter-dependent messages.
@@ -283,6 +283,8 @@ function _graph_scalar_of(s, g, subs, st, frozen = nothing)
     end
     corrections = map((v, sl) -> _variable_term(sl, g, v.id), vs,
         Mycelium._local_stores(s, Mycelium._variable_reads_of(g, vs)))
+    W = _node_weights(g)                                  # weighted plates (L20)
+    terms, corrections = _weigh_terms(W, :factors, fs, terms), _weigh_terms(W, :variables, vs, corrections)
     # Keep the two original sums, including Base's reduction order. An empty graph or an isolated
     # variable sums nothing: `false` is Julia's strong zero, so it adopts the other term's type (ML-M9).
     # Not `sum(xs; init = false)`: Zygote has no rule for the keyword.
@@ -451,6 +453,7 @@ function _coupled_gradient(s, g, ps, st; ad=nothing, ε=1e-6, schedule=nothing,
     end
     stochastic = any(e -> !e.detach && e.coupling isa LenticulumCore.ScoreFunctionCoupling, g.edges)
     if stochastic
+        Mycelium._refuse_weights(g, "a score-function gradient")
         nsweeps == 1 && !(schedule isa Union{FloodingSchedule,ResidualSchedule}) && damping == 0 ||
             throw(ArgumentError("score sampling currently supports one undamped static sweep"))
         rng isa AbstractRNG || throw(ArgumentError("ScoreFunctionCoupling requires an explicit rng"))

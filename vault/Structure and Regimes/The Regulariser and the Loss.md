@@ -218,7 +218,9 @@ $\theta$ lacks (BIC today). Three ways to make it sharper, all from §2 and §5:
 - **gates instead of edits:** a soft belief $b(g_e)$ per candidate edge, inferred with everything
   else; a structure edit becomes the rounding of a gate;
 - **a Laplace evidence instead of BIC**, using the Hessian the hypergradients need anyway;
-- **held-out scoring**, which also judges structures whose parts are not normalised densities.
+- **held-out scoring**, which also judges structures whose parts are not normalised densities, provided the score itself is
+  normalised: a relation that gives up ($A = 0$) lowers the free energy of held-out data as it does that of the training data. The free energy with
+  the target observed minus that with it free is normalised in the target ([[structure_scores]]).
 
 And the outer problem's own structure, a beam of inner solutions, is what
 `lib/Lenticulum.jl/examples/structure_clusters.jl` already runs by hand.
@@ -227,9 +229,9 @@ And the outer problem's own structure, a beam of inner solutions, is what
 
 | part | exists | missing |
 |---|---|---|
-| model, regulariser as factors | `PriorFactor`, `expose` (L-SPEC-003 §1) | gates per edge; hyperpriors with an M-step for $\lambda$ |
+| model, regulariser as factors | `PriorFactor`, `expose` (L-SPEC-003 §1); an M-step for the $\lambda$ of a Gaussian prior ([[m_steps]]) | gates per edge; hyperpriors |
 | inferencer | message rules; `AmortisedInversion` per factor | a graph-wide amortised belief; the gap reported |
-| optimiser | `OptimiserFactor`, three rules satisfying (O); `fit_em` | a `train!` that interleaves inference and updates (`factors.md` §5); a check of (O) for a user's rule |
+| optimiser | `OptimiserFactor`, three rules satisfying (O); `fit_em`; `train!`, which interleaves inference and updates and tests (O) for a user's rule ([[train]]) | learned optimisers |
 | loss | `LossFactor`, scalarisations | learned scalarisations with (L) enforced: a warning, as for LP-022, when a learned weight's own objective is used |
 | outer problem | restarts, beams, refits in the examples | held-out scores; hypergradients through `fit_em` and the message fixed point |
 
