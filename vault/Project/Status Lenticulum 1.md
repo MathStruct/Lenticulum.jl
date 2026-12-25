@@ -9,12 +9,13 @@
 
 ## Next, in this order
 
-1. **I48**, then other open rows of the sections above.
+1. Other open rows of the sections above.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **I48** (2026-12-25, not reviewed, branch `claude/i48-device-spectrum` on top of U7): `sweep_spectrum` takes stores in device arrays, one transfer each way per sweep ([[spectrum]]). Test: `device_spectrum.jl`, against the host spectrum, on JLArrays. **GPU**: it is in `gpu/runtests.jl`. If CUDA's sums are not repeatable to the last bit, the check "two sweeps from the same messages differ" would refuse; then tell me.
 - **U7** (2026-12-25, not reviewed, branch `claude/u7-start-per-datum` on top of S7): `train!(…; remember = :id)` starts every point from its own messages of the last epoch ([[train]], "A start for every point"). In the example 2 sweeps then train as well as 20, 3 times faster message by message, but slower than 20 sweeps from nothing when these are batched over the plate. Test: `data_loader.jl`, against a loop written by hand.
 - **S7** with **S2** (2026-12-25, not reviewed, branch `claude/s7-structure-search` on top of Q51): `structure_search`, one beam search for any moves, fit and score, and `subset_moves` ([[structure_search]]). The beam of `structure_clusters.jl` runs on it. Test: `structure_search.jl`, against the enumeration of all subsets and a greedy search written out. Not built: merges of cluster nodes as a move (the note says why).
 - **Q51**, most of it (2026-12-25, not reviewed, branch `claude/q51-first-call-rest` on top of Q26): the first inference with switches takes 0.4 s instead of 6, with a cluster 1.8 instead of 10 ([[precompile]]). Test: `precompile_workload.jl`, the free energy against an enumeration of the switches. DEQs, flows and diffusion cannot be helped inside the library; the note has a recipe and its times. The times were taken while suites ran.

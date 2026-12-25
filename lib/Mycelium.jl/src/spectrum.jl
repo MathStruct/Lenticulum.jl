@@ -41,16 +41,20 @@ function _spectrum_layout(s::MessageStore)
         m = msgs[e]
         (m === nothing || m.belief isa Union{LenticulumCore.DiracBelief,LenticulumCore.TrivialBelief}) && continue
         b = m.belief
-        b isa LenticulumCore.GaussianBelief && b.η isa Vector{<:Union{Float32,Float64}} && b.Λ isa _HostMatrix{eltype(b.η)} || throw(ArgumentError(
-            "sweep_spectrum: the message on edge $e ($kind) is a $(typeof(b)); only Gaussian messages in host arrays of Float32 or Float64 are supported"))
+        b isa LenticulumCore.GaussianBelief && eltype(b.η) <: Union{Float32,Float64} && eltype(b.Λ) === eltype(b.η) &&
+            (_device_leaf(b) !== nothing || (b.η isa Vector && b.Λ isa _HostMatrix)) || throw(ArgumentError(
+            "sweep_spectrum: the message on edge $e ($kind) is a $(typeof(b)); only Gaussian messages of Float32 or Float64, in host or device arrays, are supported"))
         push!(layout, (kind, e, length(b.η)))
     end
     return layout
 end
 # the messages' number type; Float32 if any is, since a sweep is then no more accurate than that
 _spectrum_type(s::MessageStore, layout) = isempty(layout) || all(((k, e, _),) -> eltype((k === :to_factor ? s.to_factor : s.to_variable)[e].belief.η) === Float64, layout) ? Float64 : Float32
+_spectrum_leaf(s::MessageStore, layout) = _first_device(Tuple((k === :to_factor ? s.to_factor : s.to_variable)[e].belief for (k, e, _) in layout))
 function _spectrum_state(s::MessageStore, layout)
     x = _spectrum_type(s, layout)[]
+    device = _spectrum_leaf(s, layout)
+    device === nothing || return _spectrum_read(s, layout, device, x)
     for (kind, e, d) in layout
         b = (kind === :to_factor ? s.to_factor : s.to_variable)[e].belief
         append!(x, b.η)
@@ -59,6 +63,36 @@ function _spectrum_state(s::MessageStore, layout)
         end
     end
     return x
+end
+# The same from a device: the messages are joined there and read in one transfer, however many there are.
+function _spectrum_read(s, layout, device, x)
+    parts = Any[]
+    for (kind, e, _) in layout
+        b = (kind === :to_factor ? s.to_factor : s.to_variable)[e].belief
+        push!(parts, vec(_on_device(device, eltype(x).(b.η))), vec(_on_device(device, eltype(x).(_matrix(b.Λ)))))
+    end
+    joined, k = Array(reduce(vcat, parts)), 0
+    for (_, _, d) in layout
+        append!(x, view(joined, k+1:k+d)); k += d
+        Λ = reshape(view(joined, k+1:k+d*d), d, d); k += d * d
+        for j in 1:d, i in j:d
+            push!(x, Λ[i, j])
+        end
+    end
+    return x
+end
+# Write the coordinates back into the messages; to a device in one transfer, from which every message takes its part.
+function _spectrum_write!(s, y, layout, device)
+    _anderson_write!(s, y, layout)
+    device === nothing && return s
+    of(kind) = kind === :to_factor ? s.to_factor : s.to_variable
+    joined = _on_device(device, reduce(vcat, [[b.η; vec(b.Λ)] for (kind, e, _) in layout for b in (of(kind)[e].belief,)])); k = 0
+    for (kind, e, d) in layout
+        m = of(kind)[e]
+        of(kind)[e] = Message(LenticulumCore.GaussianBelief(joined[k+1:k+d], reshape(joined[k+d+1:k+d+d*d], d, d), m.belief.improper), m.iteration)
+        k += d + d * d
+    end
+    return s
 end
 # A step for each coordinate: the largest entry of its message's η, or Λ; for a message that is zero the smallest of the others.
 function _spectrum_scales(x, layout)
@@ -95,7 +129,7 @@ The effect of `damping` or of another schedule is computed by passing it: the fi
 By default the whole matrix is formed by central differences, two sweeps per coordinate. `krylov = k` takes `k` steps of Arnoldi's method instead
 (two sweeps each) and returns `k` approximate eigenvalues, of which the outer ones settle first; look at `errors`.
 
-Only Gaussian messages in host arrays of `Float64` or `Float32` are varied; in `Float32` expect about two correct digits. Points and trivial messages are constants; any other belief is refused. The store
+Only Gaussian messages of `Float64` or `Float32` are varied, in host or device arrays (each sweep of a device store costs one transfer each way); in `Float32` expect about two correct digits. Points and trivial messages are constants; any other belief is refused. The store
 is left unchanged. It is an error if a sweep still changes a message by more than `tol`, relative to its size: by default 1e-6, in `Float32` 1e-4.
 """
 function sweep_spectrum(s::MessageStore, g::FactorGraph, schedule::AbstractSchedule, ps, st; damping::Real = 0.0,
@@ -105,13 +139,13 @@ function sweep_spectrum(s::MessageStore, g::FactorGraph, schedule::AbstractSched
     krylov === nothing || krylov >= 1 || throw(ArgumentError("sweep_spectrum: krylov must be at least 1"))
     layout = _spectrum_layout(s)
     x = _spectrum_state(s, layout); n = length(x)
-    work = deepcopy(s)
+    work, device = deepcopy(s), _spectrum_leaf(s, layout)
     function image(y)
         # every message is set again: a sweep may have replaced any of them
         for e in eachindex(s.to_factor), (to, from) in ((work.to_factor, s.to_factor), (work.to_variable, s.to_variable))
             m = from[e]; m === nothing || (to[e] = m)
         end
-        _anderson_write!(work, y, layout)
+        _spectrum_write!(work, y, layout, device)
         sweep!(work, g, schedule, ps, st; damping)
         _spectrum_layout(work) == layout || throw(ArgumentError(
             "sweep_spectrum: a sweep added messages to the store; run inference with this schedule first"))
