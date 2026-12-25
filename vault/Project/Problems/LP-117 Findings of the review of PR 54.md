@@ -134,6 +134,7 @@
 | 113 | (V59) The proof of the count takes a minimum on $\bar U$, which exists only if $f$ is continuous | right for the note; Lean does without the minimum | continuity on $K$ said in §6 |
 | 114 | (V59) `bestOffset` and `bestGap` are 0 on unbounded sets, by the convention for `sSup` | right; the hypotheses of `best_offsets` exclude it for the offsets | said in the comments |
 | 115 | (V64) The table of proofs has a Lean theorem, `append_determined`, in the column for Julia and tests | right | `readout`, with its test |
+| 116 | (V63) The table of proofs says that `log_evidence_adjoint` returns the gradients in rows, offsets and cost; it returns the first two | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
