@@ -1,6 +1,6 @@
 # The training loop (L7) against loops written out, maximum likelihood in closed form, and rules
 # that rest at the wrong places.
-using Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Statistics
+using Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random
 using ADTypes, DifferentiationInterface, ForwardDiff
 
 # rules that break the condition on fixed points, and one of a user's own that keeps it
@@ -87,8 +87,9 @@ end
     for rule in (GradientDescent(0.01), Momentum(0.004, 0.5), Nesterov(0.004, 0.5))
         r = train!(g, ps, st; schedule = plate_schedule(g), steps = 3000, rule, ad = AutoForwardDiff(), tol = 1e-10)
         @test r.converged && length(r.free_energies) < 3000
-        @test r.ps.lik.b ≈ vec(mean(X; dims = 2)) atol = 1e-7
-        @test exp.(-r.ps.lik.noise.log_precision) ≈ vec(var(X; dims = 2, corrected = false)) atol = 1e-7
+        m = sum(X; dims = 2) ./ size(X, 2)
+        @test r.ps.lik.b ≈ vec(m) atol = 1e-7
+        @test exp.(-r.ps.lik.noise.log_precision) ≈ vec(sum(abs2, X .- m; dims = 2) ./ size(X, 2)) atol = 1e-7
         @test r.free_energies[end] ≈ tr_nll(X, r.ps.lik) rtol = 1e-9
     end
     # with A free: at rest the gradient is zero
