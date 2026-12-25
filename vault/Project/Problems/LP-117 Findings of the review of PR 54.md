@@ -162,6 +162,12 @@
 | 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | open, with Lenticulum Lean |
 | 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | open, with Lenticulum Lean |
 | 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | open, with Lenticulum Lean |
+| 144 | (V73) Row L8 and [[The Regulariser and the Loss]]: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior | right, by hand | open, with Lenticulum Lean |
+| 145 | (V73) §5: the hypergradient leaves out the response of the belief $b^\ast$, unless $F$ is already minimised over it | right, by hand | open, with Lenticulum Lean |
+| 146 | (V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal | right, by hand | open, with Lenticulum Lean |
+| 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | open, with Lenticulum Lean |
+| 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | open, with Lenticulum Lean |
+| 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | open, with Lenticulum Lean |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
