@@ -19,7 +19,8 @@ channels, and the prior `π`'s point (if any) on the others. It doubles as the *
 which is how a message schedule reuses the previous belief: as in `ImplicitLayers`' DEQ factor,
 the prior seeds the solver. Whether it also *pulls* the solution is decided by the polarity's
 precision on the unobserved channels — `default_precision(Unobserved()) == 1`, an anchor; set it
-to 0 for a pure conditional.
+to 0 for a pure conditional. With `ImplicitProx(…; evidence = :belief)` the precisions come from the
+beliefs instead, and a channel without one is free.
 
 For a [`ProxDM`](@ref) inversion the solver is [`prox_infer`](@ref) instead, with the same
 problem and warm start.
@@ -57,7 +58,65 @@ _warn_uncalibrated(prox, pred) = nothing
 _require_implicit(f::DiffusionFactor) = f.prox isa Union{ImplicitProx,ProxDM} || throw(ArgumentError(
     "this DiffusionFactor inverts with $(typeof(f.prox)); construct it with prox = ImplicitProx(nodes) or ProxDM(prox)"))
 
-function _implicit_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
+_from_beliefs(prox) = false
+_from_beliefs(prox::ImplicitProx) = prox.evidence === :belief
+
+# `message = true`: the target's own evidence is divided out again, so its diagonal is enough
+_implicit_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π; message::Bool = false) =
+    _from_beliefs(f.prox) ? _belief_problem(f, p, inputs, π; message) : _polarity_problem(f, p, inputs, π)
+
+# The precisions of `evidence = :belief` (F33). A precision Λᵢᵢ enters the clamp ½(ρᵢ(z-z₀)ᵢ)² as ρᵢ = √Λᵢᵢ.
+function _belief_problem(f::DiffusionFactor{names}, p::LenticulumCore.Polarity, inputs, π; message::Bool) where {names}
+    points, prior_point = _points(f.prox, inputs, π)
+    z₀ = assemble_state(f, points, prior_point, p)
+    ρ = zero(z₀)
+    unobs = LenticulumCore.unobserved_channels(p)
+    prior_ranges = _prior_ranges(f, unobs, _point(prior_point))
+    for nm in names
+        r = getfield(blockranges(f), nm)
+        b = _get(inputs, nm)
+        if p[nm] isa LenticulumCore.Observed
+            _point(_get(points, nm)) === nothing && throw(ArgumentError(
+                "channel :$nm is observed, but its $(nameof(typeof(b))) has no mean to use as evidence"))
+            ρ[r] .= _root_precision(b, eachindex(r), nm, false)
+        elseif nm in unobs
+            s, point = eachindex(r), _point(_get(points, nm))
+            if point === nothing                           # as in assemble_state, the prior fills the gap
+                b, s, point = π, getfield(prior_ranges, nm), _point(prior_point)
+            end
+            point === nothing || b isa LenticulumCore.DiracBelief || (ρ[r] .= _root_precision(b, s, nm, message))
+        end
+    end
+    return (z₀, ρ)
+end
+_root_precision(::LenticulumCore.DiracBelief, s, nm, diagonal_only) = Inf
+function _root_precision(b, s, nm, diagonal_only)
+    Λ = Matrix(b.Λ)
+    w = sqrt.(max.(LinearAlgebra.diag(Λ), 0))              # `_anchor` refuses negative precisions
+    tol = 100 * eps(float(eltype(Λ)))
+    # without a division, since a flat coordinate has w = 0
+    diagonal_only || all(i == j || abs(Λ[i, j]) <= tol * w[i] * w[j] for i in s, j in axes(Λ, 2)) || throw(ArgumentError(
+        "the belief on channel :$nm is correlated; the solver takes one precision per coordinate"))
+    return w[s]
+end
+
+# what `assemble_state` reads: with `evidence = :belief` an improper Gaussian has a point too
+_points(prox, inputs, π) = _from_beliefs(prox) ? (map(_anchor, inputs), _anchor(π)) : (inputs, π)
+
+# The belief as a point for `assemble_state`. A Gaussian that is flat in some direction has no mean, but it is
+# evidence: each coordinate is centred at ηᵢ/Λᵢᵢ, and at 0 where it is flat, where its precision 0 multiplies it.
+_anchor(b) = b
+function _anchor(b::LenticulumCore.GaussianBelief)
+    mean = _mean_or_nothing(b)
+    mean === nothing || return LenticulumCore.DiracBelief(mean)
+    d = LinearAlgebra.diag(Matrix(b.Λ))
+    all(>=(0), d) || throw(ArgumentError("a belief with a negative precision cannot be used as evidence"))
+    all(i -> d[i] > 0 || iszero(b.η[i]), eachindex(d)) || throw(ArgumentError(
+        "a belief that is linear in a coordinate, without a precision, cannot be used as evidence"))
+    return LenticulumCore.DiracBelief(map((h, l) -> l > 0 ? h / l : zero(h / one(l)), b.η, d))
+end
+
+function _polarity_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
     z₀ = assemble_state(f, inputs, π, p)
     ρ, hard = precision_vector(f, p)
     ρ = promote_type(eltype(ρ), eltype(z₀)).(ρ)
@@ -81,7 +140,7 @@ Returns the cotangents with respect to
   sums the blocks for a shared-block point, zero when incoming points override it, and
   `nothing` if `π` carries no point;
 - the predictor's parameters (`ps`);
-- each channel's precision (`precisions`; zero for hard-clamped channels, whose precision is
+- each channel's precision (`precisions`, for the ``\\rho`` in ``\\tfrac12\\|\\rho(z-z_0)\\|^2``; zero for hard-clamped channels, whose precision is
   infinite and not a differentiable quantity).
 
 Throws if the solve did not converge, as `implicit_pullback` does. For a [`ProxDM`](@ref)
@@ -101,12 +160,13 @@ function implicit_factor_pullback(f::DiffusionFactor{names}, p::LenticulumCore.P
         zbar[getfield(rs, k)] .= _vec(v)
     end
     b = _factor_pullback(f.prox, f, sol, z₀, ρ, zbar, ps, st)
+    points, prior = _points(f.prox, inputs, π)
     blocks_in = NamedTuple{names}(map(names) do nm
-        _point(_get(inputs, nm)) === nothing ? nothing : b.z₀[getfield(rs, nm)]
+        _point(_get(points, nm)) === nothing ? nothing : b.z₀[getfield(rs, nm)]
     end)
     blocks_ρ = NamedTuple{names}(map(nm -> sum(b.ρ[getfield(rs, nm)]), names))   # one precision per channel
     unobs = LenticulumCore.unobserved_channels(p)
-    prior_point = _point(π)
+    prior_point = _point(prior)
     prior_cot = prior_point === nothing ? nothing : zeros(eltype(b.z₀), length(prior_point))
     if prior_cot !== nothing
         prior_ranges = _prior_ranges(f, unobs, prior_point)
@@ -130,30 +190,61 @@ _factor_pullback(prox::ImplicitProx, f::DiffusionFactor, sol, z₀, ρ, z̄, ps,
 # result may be improper (a likelihood that constrains only some directions). The diffusion
 # model's own prior cannot be divided out (`implicit_factor.md` §5).
 function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, ps, st, target; likelihood::Bool, rng = nothing)
-    prox.message === :point && return invoke(_target_belief, Tuple{Any,DiffusionFactor,Any,Any,Any,Any,Any,Any},
-                                             prox, f, p, inputs, π, ps, st, target; likelihood)
-    z₀, ρ = _implicit_problem(f, p, inputs, π)
+    beliefs = _from_beliefs(prox)
+    prox.message === :point && !beliefs &&
+        return invoke(_target_belief, Tuple{Any,DiffusionFactor,Any,Any,Any,Any,Any,Any},
+                      prox, f, p, inputs, π, ps, st, target; likelihood)
+    z₀, ρ = _implicit_problem(f, p, inputs, π; message = likelihood)
     m = _implicit_model(f)
     r = _target_ranges(f, target)
     if prox.message === :mixture
         mix, st = implicit_mixture(m, z₀, ρ, ps, st; coords = r, linsolve = prox.linsolve,
-                                   tol = prox.tol, maxiters = prox.maxiters, step = prox.step)
+                                   tol = prox.tol, maxiters = prox.maxiters, step = prox.step,
+                                   nstarts = prox.nstarts, spread = prox.spread)
+        beliefs && _check_width(mix.components, prox.spread)
         likelihood || return (mix, st)
-        D = ρ[r] .^ 2
-        all(iszero, D) && return (mix, st)
-        comps = [LenticulumCore.GaussianBelief(c.η .- D .* z₀[r], Matrix(c.Λ) .- Diagonal(D)) for c in mix.components]
-        all(LenticulumCore.isproper, comps) || throw(ArgumentError(
-            "anchor removal produced an improper mixture component; normalized mixture weights are undefined"))
-        logw = [w + LenticulumCore.logpartition(msg) - LenticulumCore.logpartition(post)
-                for (w, msg, post) in zip(mix.logw, comps, mix.components)]
-        return (LenticulumCore.MixtureBelief(Val(:log), comps, logw), st)
+        return (_divide_evidence(mix, z₀[r], ρ[r] .^ 2, beliefs), st)
     end
     sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init = z₀, _solver_kwargs(prox)...)
     (sol.converged && sol.stable) || throw(ArgumentError(
-        "a Gaussian message needs a converged, stable answer (converged = $(sol.converged), stable = $(sol.stable))"))
+        "this message needs a converged, stable answer (converged = $(sol.converged), stable = $(sol.stable))"))
+    prox.message === :point && return (LenticulumCore.DiracBelief(sol.z[r]), st)
     post = laplace_belief(m, sol, ρ, ps, st; coords = r, linsolve = prox.linsolve)
+    beliefs && _check_width((post,), prox.spread)
     likelihood || return (post, st)
-    D = ρ[r] .^ 2
-    return (LenticulumCore.GaussianBelief(post.η .- D .* z₀[r], Matrix(post.Λ) .- Diagonal(D)), st)
+    return (_divide_evidence(post, z₀[r], ρ[r] .^ 2), st)
 end
 
+# The mixture with the evidence N(z, D⁻¹) divided out of every component. A barrier: the mixture's type is
+# not inferred in the caller.
+function _divide_evidence(mix, z, D, beliefs)
+    all(iszero, D) && return mix
+    comps = map(c -> _divide_evidence(c, z, D), mix.components)
+    if !all(LenticulumCore.isproper, comps)
+        beliefs && return _divide_evidence(_moment_match(mix), z, D)
+        throw(ArgumentError(
+            "anchor removal produced an improper mixture component; normalized mixture weights are undefined"))
+    end
+    logw = map((w, msg, post) -> w + LenticulumCore.logpartition(msg) - LenticulumCore.logpartition(post),
+               mix.logw, comps, mix.components)
+    return LenticulumCore.MixtureBelief(Val(:log), comps, logw)
+end
+_divide_evidence(b::LenticulumCore.GaussianBelief, z, D) =
+    LenticulumCore.GaussianBelief(b.η .- D .* z, Matrix(b.Λ) .- Diagonal(D))
+
+# An answer far wider than the region of the starts: nothing holds it in some direction.
+function _check_width(components, spread)
+    widest = maximum(c -> sqrt(maximum(LinearAlgebra.diag(LenticulumCore.belief_cov(c)))), components)
+    widest <= 100spread || throw(ArgumentError(
+        "an answer has standard deviation $widest: the evidence leaves a direction of the target free"))
+    return nothing
+end
+
+# the Gaussian with the mean and covariance of the mixture
+function _moment_match(mix)
+    w = LenticulumCore.mixture_weights(mix)
+    μs = map(LenticulumCore.belief_mean, mix.components)
+    μ = sum(w .* μs)
+    Σ = sum(wi .* (LenticulumCore.belief_cov(c) .+ (m .- μ) .* (m .- μ)') for (wi, m, c) in zip(w, μs, mix.components))
+    return LenticulumCore.Gaussian(μ, Matrix(Symmetric(Σ)))
+end

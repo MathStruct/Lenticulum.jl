@@ -25,54 +25,57 @@ mutable struct Segment
     lo::Int
     hi::Int
     links::Vector{Int}
-    table::Array{Float64,3}                                    # largest entry 1, or all zero
-    scale::Float64                                             # logarithm of the factor taken out
+    table::Array{Float64,3}                                    # logarithms, so entries may drift apart without limit
     left::Union{Nothing,Segment}
     right::Union{Nothing,Segment}
 end
 mutable struct Relation
     u::Vector{Float64}
     M::Array{Float64,3}                                        # S × S × V
+    logM::Array{Float64,3}
     v::Vector{Float64}
     evidence::Vector{Int}                                      # 0: free
     links::Dict{Int,Tuple{Int,Int}}
     root::Segment
-    work::Int                                                  # multiplications in products of tables so far
+    work::Int                                                  # products of two entries in products of tables so far
 end
 alphabet(R) = size(R.M, 3)
-function rescale!(s, before)
-    m = maximum(s.table)
-    s.scale = before + (m > 0 ? log(m) : 0.0)
-    m > 0 && (s.table ./= m)
+"log(exp(x) + exp(y)), with -Inf for zero"
+logadd(x, y) = (m = max(x, y); m == -Inf ? m : m + log1p(exp(min(x, y) - m)))
+"C ← log(exp(C) + exp(A) exp(B))"
+function logmul!(C, A, B)
+    for j in axes(B, 2), i in axes(A, 1)
+        m = maximum(A[i, k] + B[k, j] for k in axes(B, 1))
+        m == -Inf && continue
+        C[i, j] = logadd(C[i, j], m + log(sum(exp(A[i, k] + B[k, j] - m) for k in axes(B, 1))))
+    end
 end
 function leaf!(R, s)
     S, V, t = size(R.M, 1), alphabet(R), s.lo
     s.links = sort([l for (l, (p, q)) in R.links if t in (p, q)])
     k = length(s.links)
-    s.table = zeros(S, S, V^k)
+    s.table = fill(-Inf, S, S, V^k)
     stride = sum(V^(i - 1) for i in 1:k; init = 0)             # all links of a position carry its symbol
     for a in 1:V
-        R.evidence[t] in (0, a) && (@views s.table[:, :, 1+(a-1)*stride] .+= R.M[:, :, a])
+        R.evidence[t] in (0, a) && (@views s.table[:, :, 1+(a-1)*stride] .= logadd.(s.table[:, :, 1+(a-1)*stride], R.logM[:, :, a]))
     end
-    rescale!(s, 0.0)
 end
 "A link in both halves has both ends inside: its symbol is summed out."
 function join!(R, s)
     A, B, S, V = s.left, s.right, size(R.M, 1), alphabet(R)
     all = sort(union(A.links, B.links))
     s.links = symdiff(A.links, B.links) |> sort
-    s.table = zeros(S, S, V^length(s.links))
+    s.table = fill(-Inf, S, S, V^length(s.links))
     place(links) = Int[l in links ? V^(findfirst(==(l), links) - 1) : 0 for l in all]
     a, b, c = place(A.links), place(B.links), place(s.links)
     for x in CartesianIndices(ntuple(_ -> V, length(all)))
         sym = Int[y - 1 for y in Tuple(x)]
-        @views s.table[:, :, 1+dot(c, sym)] .+= A.table[:, :, 1+dot(a, sym)] * B.table[:, :, 1+dot(b, sym)]
+        @views logmul!(s.table[:, :, 1+dot(c, sym)], A.table[:, :, 1+dot(a, sym)], B.table[:, :, 1+dot(b, sym)])
     end
-    rescale!(s, A.scale + B.scale)
     R.work += V^length(all) * S^3
 end
 function build!(R, lo, hi)
-    s = Segment(lo, hi, Int[], zeros(0, 0, 0), 0.0, nothing, nothing)
+    s = Segment(lo, hi, Int[], zeros(0, 0, 0), nothing, nothing)
     if lo == hi
         leaf!(R, s)
     else
@@ -84,7 +87,7 @@ function build!(R, lo, hi)
 end
 function Relation(u, M, v, L; links = Dict{Int,Tuple{Int,Int}}(), evidence = zeros(Int, L))
     foreach(l -> distinct(l...), values(links))
-    R = Relation(u, M, v, copy(evidence), copy(links), Segment(0, 0, Int[], zeros(0, 0, 0), 0.0, nothing, nothing), 0)
+    R = Relation(u, M, log.(M), v, copy(evidence), copy(links), Segment(0, 0, Int[], zeros(0, 0, 0), nothing, nothing), 0)
     R.root = build!(R, 1, L)
     return R
 end
@@ -106,7 +109,7 @@ function link!(R, id, p, q)
     refresh!(R, (old..., p, q))
 end
 unlink!(R, id) = (old = pop!(R.links, id); refresh!(R, old))
-log_mass(R) = log(dot(R.u, R.root.table[:, :, 1], R.v)) + R.root.scale
+log_mass(R) = reduce(logadd, log.(R.u) .+ R.root.table[:, :, 1] .+ log.(R.v)'; init = -Inf)
 mass(R) = exp(log_mass(R))                                    # for short strings; it can overflow
 struct Impossible <: Exception end
 "p(a_t | evidence, links); the evidence at t itself is put back."
@@ -428,13 +431,16 @@ end
 
 # ── 4. work ──────────────────────────────────────────────────────────────────────────────────────
 function work()
-    M = rand(Xoshiro(4), 4, 4, 5)                              # far beyond the range of the numbers without the scales
+    M = rand(Xoshiro(4), 4, 4, 5)                              # far beyond the range of the numbers without logarithms
     query(c) = (R = Relation(ones(4), c .* M, ones(4), 256; links = Dict(1 => (3, 200))); (log_mass(R), conditional(R, 200)))
     (l, q), (l1, q1), (l2, q2) = query(1.0), query(1e-200), query(1e200)
     # the logarithms reach 1e5, so rounding leaves about 1e-11
     @assert maximum(abs, q1 .- q) < 1e-10 && maximum(abs, q2 .- q) < 1e-10 && l1 ≈ l - 256log(1e200) && l2 ≈ l + 256log(1e200)
+    # one symbol, and the only path runs through the small entry: the entries drift apart by 10^512
+    drift = Relation([0.0, 1.0], [1.0 0.0; 0.0 0.01;;;], [0.0, 1.0], 256)
+    @assert log_mass(drift) ≈ 256log(0.01) && conditional(drift, 100) == [1.0]
     @assert try link!(Relation(ones(4), M, ones(4), 4), 1, 2, 2); false catch e; e isa ArgumentError || rethrow(); true end
-    println("4. S = 4, V = 5: multiplications in products of tables to clamp a middle position, and to rebuild; largest table")
+    println("4. S = 4, V = 5: products of two entries in products of tables to clamp a middle position, and to rebuild; largest table")
     rng = Xoshiro(3)
     M = rand(rng, 4, 4, 5) ./ 10
     for L in (SMOKE ? (16,) : (16, 64, 256)), (name, links) in (

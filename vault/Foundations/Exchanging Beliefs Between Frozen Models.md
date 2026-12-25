@@ -187,6 +187,59 @@ So fusing pays, and each of the errors of §2 costs something. The two mistakes 
 
 **Checks.** Relabelled private states change no answer beyond $10^{-16}$. The parameters have the same checksum before and after. For the exchange the messages are stored, as in a graph, and each is computed without what came from its recipient. After 1 and after 51 exchanges both beliefs agree with the joint of the two states to $2\cdot10^{-16}$. When the table is deleted and the messages are cleared, both return to the models alone. If the messages were left, at least one belief would be off by 0.021 or more. If instead the two beliefs are multiplied back and forth, the entropy of the belief of B falls from 0.877 bits to 0.000 after 20 rounds without any new evidence.
 
-**Not covered.** Learned states of real models, views that depend on each other beyond the two classes, and a model that is wrong about its own view. The continuous control of §5, item 5, is row F45.
+**Not covered.** Learned states of real models, views that depend on each other beyond the two classes, and a model that is wrong about its own view. The continuous control of §5, item 5, is in §7.
+
+## 7. Continuous private states (F45)
+
+An entity has states $s,t\in\mathbb R^2$, view $x\in\mathbb R^6$ is linear in $s$ plus noise, and view $y\in\mathbb R^6$ is linear in $t$ plus noise. The relation has two branches of equal probability:
+
+$$
+t = cQs+\sqrt{1-c^2}\,e\quad\text{or}\quad t=cQR_\theta s+\sqrt{1-c^2}\,e,\qquad c=0.95,
+$$
+
+with $Q$ orthogonal, $R_\theta$ the rotation by $\theta$ and $e$ standard normal. For every $\theta$ both $s$ and $t$ are standard normal, so each view alone is exactly Gaussian. Neither model can notice the branches, only the relation can.
+
+> [!proposition] the best Gaussian relation
+> The cross-covariance of $t$ and $s$ is $\frac c2Q(I+R_\theta)$, which is $c\cos\frac\theta2$ times an orthogonal matrix. If $x$ and $y$ have Gaussian marginals, the best prediction of $y$ by a Gaussian with a linear mean gains
+> $$-\tfrac12\log\det(I-\Gamma^\top\Gamma)$$
+> over the marginal of $y$ in expected log loss, where $\Gamma$ is the correlation matrix of the whitened views. At $\theta=180°$ this is 0.
+>
+> > [!proof]
+> > $I+R_\theta=2\cos\frac\theta2\,R_{\theta/2}$. The expected log loss of a Gaussian with a linear mean depends on the first two moments of $(x,y)$ only. So the best one is the regression, with the residual covariance $\Sigma_{y\mid x}$, and its loss exceeds the entropy term $\frac12\log\det(2\pi e\Sigma_y)$ of the marginal by $\frac12\log\det\Sigma_{y\mid x}-\frac12\log\det\Sigma_y=\frac12\log\det(I-\Gamma^\top\Gamma)\le0$. $\square$
+
+^prop-gaussian-relation
+
+So the test for a relation between frozen models must not be the correlation of their states. At $\theta=180°$ it is zero, although $s$ determines $t$ up to a sign and little noise.
+
+**Measured.** `bench/frozen_gaussians.jl`, 2026-12-25, Julia 1.12.7, standard library only. Both models are probabilistic PCA fitted to 20000 views of other entities, with a random rotation of the private states; the entities of A spread wider and are off centre. Then a mixture of $K$ Gaussians over both states is fitted by EM, each pair weighted by the likelihoods that the two models show. Gain in bits over the marginal of $y$, on 20000 fresh pairs, with 10000 pairs for the fit. Medians over 12 worlds, and in brackets the median part of the best possible gain:
+
+| $\theta$ | best possible | one Gaussian, by the proposition | $K=1$ | $K=2$ | $K=4$ |
+|---|---|---|---|---|---|
+| 0° | 0.739 | 0.741 | 0.736 (0.99) | 0.733 (0.99) | 0.734 (0.99) |
+| 45° | 0.588 | 0.583 | 0.574 (0.97) | 0.581 (0.99) | 0.579 (0.98) |
+| 90° | 0.383 | 0.304 | 0.298 (0.73) | 0.376 (0.98) | 0.374 (0.98) |
+| 135° | 0.325 | 0.080 | 0.076 (0.26) | 0.317 (0.97) | 0.317 (0.97) |
+| 180° | 0.276 | 0 | −0.001 (0.00) | 0.269 (0.97) | 0.268 (0.97) |
+
+- **With one branch a Gaussian is enough,** although the private states of B are rotated against those of A.
+- **With two branches it loses what separates them,** gradually and in the end everything. Two components recover nearly all of it.
+
+By the number of pairs:
+
+| pairs | $\theta=0°$: $K=1$ | $K=2$ | $\theta=180°$: $K=1$ | $K=2$ | $K=2$, shuffled pairs |
+|---|---|---|---|---|---|
+| 30 | 0.420 | 0.371 | −0.109 | −0.037 | −0.067 |
+| 100 | 0.588 | 0.568 | −0.056 | 0.043 | −0.043 |
+| 300 | 0.663 | 0.651 | −0.021 | 0.141 | −0.021 |
+| 1000 | 0.712 | 0.712 | −0.008 | 0.232 | −0.003 |
+| 10000 | 0.735 | 0.734 | −0.001 | 0.269 | 0.002 |
+
+- **Two branches cost pairs.** With one branch 100 pairs give about 80 % of the gain, with opposite ones 1000 are needed for that.
+- **A second component that is not needed costs little,** 0.05 bits with 30 pairs and nothing with 1000.
+- **Both mistakes of §2 cost something.** With 10000 pairs, $\theta=0°$ and $K=2$: posterior of A used as if it were the likelihood, 0.711 instead of 0.734; posterior means taken for the states, 0.623.
+
+**Checks.** The messages agree with the conditional computed from the joint density of both views under the frozen decoders to $2\cdot10^{-14}$. A rotated private space of B, with the relation fitted again, changes no prediction beyond $10^{-13}$. The closed form lies within two standard errors of the average over fresh pairs in all 12 worlds.
+
+**Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, models that are wrong about their own view, and states of learned nonlinear models.
 
 Related: [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]

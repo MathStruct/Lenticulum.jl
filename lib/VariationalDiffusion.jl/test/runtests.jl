@@ -2315,6 +2315,8 @@ include("p37_minres.jl")
 include("review_singular.jl")
 
 include("p12_default_lambda.jl")
+include("f33_belief_evidence.jl")
+include("f34_orbits.jl")
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")

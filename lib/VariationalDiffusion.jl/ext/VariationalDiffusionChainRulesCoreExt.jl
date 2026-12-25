@@ -25,12 +25,13 @@ _zbar(z̄::AbstractArray, z) = z̄
 function ChainRulesCore.rrule(::typeof(implicit_infer), m::AbstractImplicitRelation, z₀, ρ, ps, st; kwargs...)
     sol, st′ = implicit_infer(m, z₀, ρ, ps, st; kwargs...)
     linsolve = get(kwargs, :linsolve, DenseSolve())
+    generators = get(kwargs, :generators, ())
     function implicit_infer_pullback(ȳ)
         ȳ = unthunk(ȳ)
         s̄ = ȳ isa Union{Tuple,Tangent} ? unthunk(ȳ[1]) : ȳ
         z̄ = _zbar(s̄, sol.z)
         z̄ === nothing && return (NoTangent(), NoTangent(), ZeroTangent(), ZeroTangent(), ZeroTangent(), NoTangent())
-        b = implicit_pullback(m, sol, z₀, ρ, collect(float.(unthunk(z̄))), ps, st; linsolve)
+        b = implicit_pullback(m, sol, z₀, ρ, collect(float.(unthunk(z̄))), ps, st; linsolve, generators)
         return (NoTangent(), NoTangent(), b.z₀, b.ρ, b.ps, NoTangent())
     end
     return (sol, st′), implicit_infer_pullback
