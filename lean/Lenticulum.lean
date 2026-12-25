@@ -16,6 +16,7 @@ import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
+import Lenticulum.BornJoint
 import Lenticulum.CanonicalGaussian
 import Lenticulum.ChainTargets
 import Lenticulum.ChipFiring
