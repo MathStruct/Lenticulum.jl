@@ -10,13 +10,14 @@
 ## Next, in this order
 
 1. **F12** (b), sampling, composition and soft evidence with a clean energy; it decides whether L13 and L14 go into the library.
-2. **F49**, orbits that are surfaces, from F48.
+2. **F52**, the rest of F49: other orbits (a torus, a rigid body), and matrix-free.
 3. What needed F2: **F4** and **F4a** to **F4g**.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **F49** (2026-12-25, next in the list; branch `claude/f49-orbit-spheres`, on top of F12 (a) for this note only; not reviewed). A sphere of answers under the rotations of space counts as one answer, with its area as its weight ([[orbits]] §5). The rest is row F52. For a reviewer: `_sphere` (which axis, which radius, whether half a sphere) and `_orbit_components(J, ::_Sphere, …)`. Checks: `test/f49_orbit_spheres.jl` (290 pass; 104 and 39 fail with a wrong area and a wrong normalisation), the tests of F48 and F50, JET (190), the type audit, check_notes, the vault build. One test of F48 changed: it expected that a sphere is refused, and now expects this of a torus. Not run: the full suite, Julia 1.13, a GPU.
 - **F12 (a)** (2026-12-25, next in the list; branch `claude/f12-clean-energy`, on top of F3; not reviewed). `clean_energy.jl` and its note: one energy without a noise level, trained by score matching, energy discrepancy and NCE with the same network and data. The contrastive losses keep the 10 % circle and come within 0.03 of the best likelihood; score matching gives the circle no weight. NCE learns the absolute level too. For a reviewer: `train_clean` (the four losses) and `score_clean`. Checks: the script in full (about 20 minutes) and at smoke size, check_notes, the vault build. Not run: package suites (no library code), the sliced estimator of score matching.
 - **F3** (2026-12-25, next in the list; branch `claude/f3-energy-threshold`, on top of F51; not reviewed). The energy threshold, the last open part, on energy networks with three seeds (`energy_threshold.jl`, [[calibration]]). It finds 67 of 72 queries outside the range, the ridge residual all; on the two circles it rejects many true points of the rare circle. No function in the library. For a reviewer: `run_relation`. Checks: the script in full (5.5 minutes) and at smoke size, check_notes, the vault build. Not run: package suites (no library code).
 - **F51** (2026-12-25, from F11; branch `claude/f51-smc-level`, on top of F11 (b); not reviewed). Weights of `smc` at high noise only: this repairs `smc` with a learned energy, but is hardly better than `resample = 3`, and the weights do not show the level at which to stop. No option in the library; a warning in the docstring and in [[sampler]] §4. Also corrected after the orchestrator's reading of F11 (b): the D-curve does not show that the field carries the shares. For a reviewer: `hybrid` in `smc_level.jl`. Checks: the script in full (12 minutes) and at smoke size, with both ends compared to `implicit_sample`; check_notes, the vault build. Not run: products of energies, package suites (a docstring only).
@@ -47,7 +48,6 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 - Q54: the messages of a `DiffusionFactor` in Float32 on the device, with the default tolerance (`test/q54_float32.jl` runs on the CPU only).
 
-Nothing yet.
 
 ## Questions
 

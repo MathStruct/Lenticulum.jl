@@ -169,9 +169,10 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
     @testset "what is refused" begin
         @test_throws "message = :mixture" ImplicitProx(node(2); generators = [quarter(2, 1, 2)])
         @test_throws "DenseSolve" ImplicitProx(node(2); message = :mixture, linsolve = KrylovSolve(), generators = [quarter(2, 1, 2)])
-        ball = ImplicitDiffusion(NoisePredictor(EnergyNetwork(CircleEnergy(α, 0.0)), SCHED; ad = AutoForwardDiff()), node(3); λ = (α / σ)^2)
+        ball = ImplicitDiffusion(NoisePredictor(EnergyNetwork(CircleEnergy(α, 0.0)), SCHED; ad = AutoForwardDiff()), node(4); λ = (α / σ)^2)
         ps, st = LuxCore.setup(Xoshiro(0), ball.predictor)
-        so3 = (quarter(3, 1, 2), quarter(3, 1, 3), quarter(3, 2, 3))
-        @test_throws "generators move this answer" implicit_mixture(ball, [1.0, 0.1, 0.2], zeros(3), ps, st; generators = so3, nstarts = 1)
+        # two rotations at once: a torus. A sphere is an answer since F49
+        torus = (quarter(4, 1, 2), quarter(4, 3, 4))
+        @test_throws "not a sphere" implicit_mixture(ball, [1.0, 0.1, 0.2, 0.5], zeros(4), ps, st; generators = torus, nstarts = 1)
     end
 end
