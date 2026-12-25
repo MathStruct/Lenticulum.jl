@@ -250,3 +250,16 @@ graph, so that repeated sweeps do not plan again. Two graphs are the same only i
 `with_data` changes the state and not the graph, and an `InputFactor` holds an index only, so data given at call time were never affected.
 Tests: `test/schedule_other_graph.jl` of Lenticulum (new data, prior, noise and tying against a schedule built for the graph and against the sequential one; a host schedule on a device copy;
 eight graphs at once). Alternating between several graphs plans in every sweep; give each its own schedule there.
+
+## One object for identical replicas (Q56)
+
+A template builds a factor per replica, each with its own arrays. The batched methods compute with the first replica's noise and prior, so they ask in every sweep and every energy whether all
+replicas are one relation. With separate arrays that is a comparison per replica, and on a device a transfer each: at 1000 replicas most of a sweep's time ([[graph_batch]]).
+`build` now lets the replicas of a plate row share the first one's factor object where they are identical, and copying a graph to a device keeps the sharing, so the question is answered by `===`. Replicas that differ keep
+their own factor and are compared as before.
+
+Identical means the same types and the same bits: `0.0` and `-0.0` differ, and so do dual numbers with other derivatives. Mutable objects other than arrays, device arrays among them, are identical only to themselves, so a plate built
+from device factors is not shared; build it on the host and copy it. `DataFactor`s are left alone.
+
+Consequence: `g.factors[i].factor` may be the object of another replica. Do not change its arrays in place.
+Tests: `test/shared_relations.jl` of Lenticulum (random priors and noises with one replica that differs, against each replica as a graph of its own, on host and JLArrays; derivatives in one replica's prior and noise).

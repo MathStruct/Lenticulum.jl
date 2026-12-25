@@ -1317,6 +1317,7 @@ fast_include("mean_field_free_energy.jl")
 
 fast_include("plates.jl")
 fast_include("schedule_other_graph.jl")   # Q55
+fast_include("shared_relations.jl")       # Q56
 fast_include("plate_block_duals.jl")
 slow_include("zygote_cavity.jl")
 

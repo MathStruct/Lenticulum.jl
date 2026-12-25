@@ -393,9 +393,35 @@ function build(b::GraphBuilder)
         push!(eov[e.variable], i)
     end
     return FactorGraph(
-        copy(b.variables), copy(b.factors), copy(b.edges), eof, eov,
+        copy(b.variables), _share_factors(b.factors, b.plates), copy(b.edges), eof, eov,
         copy(b.variable_index), copy(b.factor_index), copy(b.plates),
     )
+end
+
+# Replicas whose factors are identical hold one factor object (Q56). The batched messages and energies of a plate
+# row ask whether its replicas are one relation; `===` then answers without comparing arrays, which on a device is
+# one transfer per replica and sweep. `DataFactor`s keep their own objects: their values differ, or are to be replaced.
+function _share_factors(factors, plates)
+    out = copy(factors)
+    for pl in plates, row in eachrow(pl.factors)
+        f1 = out[first(row)].factor
+        f1 isa DataFactor && continue
+        for i in row
+            f = out[i]
+            f.factor !== f1 && _identical(f.factor, f1) && (out[i] = FactorNode(f.id, f.name, f1, f.freeze, f.rule, f.params))
+        end
+    end
+    return out
+end
+# The same type and the same bits throughout: numbers that differ only in their derivatives differ. Mutable objects other
+# than arrays, device arrays among them, are identical to themselves only.
+function _identical(@nospecialize(x), @nospecialize(y))
+    x === y && return true
+    typeof(x) === typeof(y) || return false
+    x isa Array && return size(x) == size(y) && all(i -> isassigned(x, i) && isassigned(y, i) && x[i] === y[i], eachindex(x))
+    T = typeof(x)
+    (isstructtype(T) && !ismutabletype(T) && fieldcount(T) > 0) || return false
+    return all(i -> isdefined(x, i) && isdefined(y, i) && _identical(getfield(x, i), getfield(y, i)), 1:fieldcount(T))
 end
 
 function _check_ties(factors)
@@ -737,7 +763,13 @@ Adapt.@adapt_structure VariableNode
 Adapt.@adapt_structure FactorNode
 Adapt.@adapt_structure Edge
 # Compiled plans close over the original factors and must be rebuilt.
-Adapt.adapt_structure(to, g::FactorGraph) = FactorGraph(
-    map(x -> Adapt.adapt(to, x), g.variables), map(x -> Adapt.adapt(to, x), g.factors),
-    map(x -> Adapt.adapt(to, x), g.edges), g.edges_of_factor, g.edges_of_variable,
-    g.variable_index, g.factor_index, map(x -> Adapt.adapt(to, x), g.plates))
+# A factor that several nodes share is copied once and stays shared (Q56).
+function Adapt.adapt_structure(to, g::FactorGraph)
+    copies = IdDict{Any,Any}()
+    node(f) = FactorNode(f.id, f.name, get!(() -> Adapt.adapt(to, f.factor), copies, f.factor),
+                         Adapt.adapt(to, f.freeze), Adapt.adapt(to, f.rule), f.params)
+    return FactorGraph(
+        map(x -> Adapt.adapt(to, x), g.variables), FactorNode[node(f) for f in g.factors],
+        map(x -> Adapt.adapt(to, x), g.edges), g.edges_of_factor, g.edges_of_variable,
+        g.variable_index, g.factor_index, map(x -> Adapt.adapt(to, x), g.plates))
+end
