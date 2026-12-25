@@ -71,5 +71,5 @@ Single queries, with the part of the samples off the branches in brackets:
 
 ## Not covered
 
-One noise width, one network size, two seeds, one number of steps. No learned model with an energy; that is F11. The width of the samples within a
+One noise width, one network size, two seeds, one number of steps. Learned models with an energy are in [[energy_shares]]. The width of the samples within a
 branch is not measured. The redundant arm, whose answers form a curve and not separate branches, is in [[redundant_arm]].
