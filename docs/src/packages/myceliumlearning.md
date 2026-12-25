@@ -8,6 +8,7 @@ package.
 |---|---|
 | the gradient of the graph free energy at fixed factor beliefs (the envelope gradient) | `free_energy_gradient(store, g, ps, st)` |
 | one optimiser step | [`parameter_step`](@ref) |
+| the training loop, over one data set or minibatches | [`train!`](@ref), [`check_rule`](@ref) |
 | differentiating through a finite schedule, score estimates | the edge couplings; [`GradientEstimate`](@ref), [`StraightThroughFactor`](@ref) |
 | the implicit adjoint of a converged message fixed point | `free_energy_gradient(...; adjoint = :implicit)` |
 | expectation maximisation with closed-form M-steps | [`em_step`](@ref), [`fit_em`](@ref), [`m_step`](@ref) |
@@ -23,7 +24,7 @@ the gradient of ``-\log p`` of the data; the condition is in the vault's *Bethe 
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/gradient.jl"]
+Pages = ["src/gradient.jl", "src/train.jl"]
 ```
 
 ## [Gradient couplings](@id mycelium-api-couplings)

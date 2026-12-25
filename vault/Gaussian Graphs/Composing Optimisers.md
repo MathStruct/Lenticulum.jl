@@ -85,7 +85,7 @@ Anderson inside a schedule still satisfies (O). That is the good news, and it ho
 order.
 
 **Alternation on separate blocks** (inference sweeps and parameter steps, as in EM or the
-proposed `train!`). If $T_b$ updates the beliefs given $\theta$ and $T_\theta$ the parameters given $b$,
+`train!`, [[train]]). If $T_b$ updates the beliefs given $\theta$ and $T_\theta$ the parameters given $b$,
 the alternation $(b, \theta) \mapsto \bigl(T_b(b,\theta),\, T_\theta(T_b(b,\theta), \theta)\bigr)$ is at rest exactly when
 $b = T_b(b,\theta)$ and $\theta = T_\theta(b,\theta)$: the joint fixed points. When both blocks descend the same
 $F$ (condition (I)), those are its stationary points. When they descend different objectives, the

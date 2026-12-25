@@ -214,7 +214,7 @@ And the outer problem's own structure, a beam of inner solutions, is what
 |---|---|---|
 | model, regulariser as factors | `PriorFactor`, `expose` (L-SPEC-003 §1) | gates per edge; hyperpriors with an M-step for $\lambda$ |
 | inferencer | message rules; `AmortisedInversion` per factor | a graph-wide amortised belief; the gap reported |
-| optimiser | `OptimiserFactor`, three rules satisfying (O); `fit_em` | a `train!` that interleaves inference and updates (`factors.md` §5); a check of (O) for a user's rule |
+| optimiser | `OptimiserFactor`, three rules satisfying (O); `fit_em`; `train!`, which interleaves inference and updates and tests (O) for a user's rule ([[train]]) | learned optimisers |
 | loss | `LossFactor`, scalarisations | learned scalarisations with (L) enforced: a warning, as for LP-022, when a learned weight's own objective is used |
 | outer problem | restarts, beams, refits in the examples | held-out scores; hypergradients through `fit_em` and the message fixed point |
 

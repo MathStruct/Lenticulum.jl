@@ -115,8 +115,7 @@ and throws `ArgumentError` when either is missing; the state values themselves r
 A parameter update happens once per **training** step; a message happens once per **inference**
 sweep. Merging them (updating parameters inside a belief sweep) is a classic source of silent
 bugs, so `optimiser_step` is not reachable from `step!` at all. The cost is that a training loop
-must interleave the two schedules by hand — there is no `train!` yet, and writing one is the
-natural next task.
+must interleave the two schedules: `MyceliumLearning.train!` does ([[train]]).
 
 ### 6. `PriorFactor.learnable` is a `Bool` field, not a trait dispatch
 

@@ -46,7 +46,7 @@ import Mycelium:
     factornode, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,
     mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, reinit!, reset!,
     resolve_polarity, rule_get, rule_put, sample_weights,
-    step!, sweep!, tasks, uses_cavity
+    step!, sweep!, tasks, uses_cavity, with_data
 
 include("gradient.jl")
 include("gradient_couplings.jl")
@@ -54,8 +54,10 @@ include("graph_adjoint.jl")
 include("sample_gradient.jl")
 include("em.jl")
 include("structure_scores.jl")
+include("train.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
+export train!, check_rule
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
 export em_step, em_step!, RunningStatistics, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
 # The problem/cache form of EM (Q11c, C9). The verbs are CommonSolve's and are not re-exported
