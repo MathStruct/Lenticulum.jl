@@ -58,8 +58,9 @@ The mixtures give the outer circle 0.099 to 0.101 for $K\ge16$.
 1. **The outer circle is lost in the energy at low noise.** While the noise joins the circles, its weight is about right. Below
    $\sigma/\alpha\approx0.1$ it is gone, in both seeds. The loss at $\sigma/\alpha=0.077$ is only 3 to 4 % above the smallest possible. This fits what
    RQ-009 (O5) quotes from the literature: a score does not see a constant between separate pieces.
-2. **The field still samples the right shares.** `resample = 3` starts at high noise, where the circles are joined, and carries the weights down.
-   It is wrong about the energy and close to the data. So a good sample share does not show that the energy is right.
+2. **On the circles the field still samples the right shares.** `resample = 3` starts at high noise, where the circles are joined, and carries the
+   weights down: 0.025, against 0.344 for equal weights. So a good sample share does not show that the energy is right. The D-curve does not show this:
+   its shares are close to equal, and there `resample = 3` (0.047) is no better than equal weights on the true branches (0.047).
 3. **`smc` samples the energy it is given.** It agrees with the energy's own shares, and so inherits their error. With the exact energy it was the better choice
    ([[branch_shares]]); with this learned one it is the worse one.
 4. **The same holds within one closed curve, but less.** On the D-curve the shares of single slices are wrong by up to 0.27, although the weight of the
@@ -69,8 +70,31 @@ The mixtures give the outer circle 0.099 to 0.101 for $K\ge16$.
    84 % at $x=1.5$ on the circles.
 7. **A mixture with 32 components has better shares** than the energy on both laws. In two dimensions this is an easy case for it.
 
+## Weights at high noise only (F51)
+
+`smc` goes wrong where the energy is wrong, at low noise. `examples/smc_level.jl` therefore uses its weights only down to a level $t$, and `resample = 3`
+below it. The queries, networks and 1000 samples are those above; the two ends are `smc` and `resample = 3` themselves, draw for draw. Mean TV, for the learned
+energy over both seeds (measured 2026-12-25, 12 minutes on 4 threads):
+
+| weights down to $t$ | D-curve, learned | circles, learned | D-curve, exact energy | circles, exact energy |
+|---|---|---|---|---|
+| 0.001, `smc` throughout | 0.115 | 0.105 | 0.020 | 0.037 |
+| 0.02 | 0.055 | 0.056 | 0.013 | 0.027 |
+| 0.05 | 0.033 | 0.034 | 0.014 | 0.022 |
+| 0.1 | 0.040 | 0.023 | 0.024 | 0.016 |
+| 0.2 | 0.038 | 0.024 | 0.027 | 0.019 |
+| 0.4 | 0.039 | 0.018 | 0.031 | 0.019 |
+| 1, `resample = 3` throughout | 0.044 | 0.024 | 0.033 | 0.026 |
+
+- **Stopping the weights repairs `smc`**, from $t=0.05$ to $0.1$ on: the error falls to about a third or less.
+- **It is hardly better than `resample = 3` alone.** The differences are 0.01 at most, one sampler seed was run, and no level from 0.05 up is best on both laws.
+- **The weights do not show where to stop.** The part of the chains that stays effective after one step is about the same for the exact and the learned
+  energy (at $t=0.018$: 0.956 against 0.943 and 0.973 on the D-curve, 0.917 against 0.959 and 0.972 on the circles).
+- So `implicit_sample` gets no option for it. For one model with a learned energy, use `resample`. A product of learned
+  energies needs the weights ([[product]] §5) and was not measured here.
+
 ## Not covered
 
 One network size, one training length and one weighting of the noise levels; larger networks or more training at low noise were not tried.
-The held clamp of the sampler (`clamp_level`) and `RegimeFactor` itself were not run: the mixtures are fitted in the script. A remedy is not
-tested: weights of `smc` only from the levels where the pieces are joined (backlog F51), or another loss (F12).
+The held clamp of the sampler (`clamp_level`) and `RegimeFactor` itself were not run: the mixtures are fitted in the script. Another
+loss was not tested (F12).

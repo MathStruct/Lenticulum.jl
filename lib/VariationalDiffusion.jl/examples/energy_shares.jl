@@ -12,7 +12,7 @@
 #   - Gaussian mixtures with K full covariances, fitted by EM. Shares of a query in closed form (training error alone).
 # On the whole plane, by quadrature: the weight of the outer circle, and the part of the mass off the curve.
 # Smoke: LENTICULUM_SMOKE=true.
-const SHARES_SETUP_ONLY = true
+@isdefined(SHARES_SETUP_ONLY) || const SHARES_SETUP_ONLY = true
 include(joinpath(@__DIR__, "branch_shares.jl"))
 using ForwardDiff
 using ADTypes: AutoForwardDiff, AutoZygote
@@ -228,4 +228,4 @@ function report()
         end
     end
 end
-report()
+@isdefined(ENERGY_SETUP_ONLY) || report()                    # `smc_level.jl` includes the training
