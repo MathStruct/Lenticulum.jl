@@ -144,6 +144,9 @@
 | 123 | (V67) The comparison of root counts leaves out the field and the branches | right by the review | corrected in `011e9a03b` |
 | 124 | (V67) The elimination ideal is mixed up with the ideal of the real projection | right by the review | corrected in `011e9a03b` |
 | 125 | (V67) The summaries leave out "nonzero" | right | corrected in `011e9a03b` |
+| 126 | (V68) [[Gaussian Belief]]: `combine` is called associative, but the flag `improper` can depend on the order if a precision is negative, and floating-point sums do | right by the code; older than V68 | said in the note |
+| 127 | (V68) A flat direction needs $\eta\in\operatorname{range}\Lambda$ | right | said, with an example |
+| 128 | (V68) "Not in Lean: precisions with a negative eigenvalue": `lintegral_site_ne_top_iff` covers them | right by the review | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
