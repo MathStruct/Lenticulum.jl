@@ -6,10 +6,10 @@ module Workload
 using Logging: NullLogger, with_logger
 using PrecompileTools: @compile_workload, @setup_workload
 using LenticulumCore: belief_cov, belief_mean, free_energy_gradient, scalar_free_energy
-using Mycelium: DataFactor, Emitting, GraphBuilder, as_plate, build, connect!, factor!, flooding_schedule, infer!, marginal,
-    plate_schedule, replica_name, tree_schedule, variable!
+using Mycelium: DataFactor, Emitting, GraphBuilder, as_plate, build, cluster, cluster_marginal, cluster_parameters, connect!, factor!,
+    flooding_schedule, infer!, marginal, plate_schedule, replica_name, tree_schedule, variable!
 using MyceliumLearning: fit_em
-using ..Lenticulum: GaussianFactor, GaussianPrior, LinearConstraintFactor, RegimeFactor, _RANK_MEMO, _RANK_MEMO_LOCK
+using ..Lenticulum: GaussianFactor, GaussianPrior, LinearConstraintFactor, RegimeFactor, SwitchingConstraintFactor, moment_match, _RANK_MEMO, _RANK_MEMO_LOCK
 
 # Observations as data and as tight priors, transitions, and one linear constraint.
 function chain(steps)
@@ -53,6 +53,37 @@ function regimes(n)
     return as_plate(build(b), :points, n), (; ps...)
 end
 
+# Scalar states with a two-outcome switch on every step (Q51).
+function switching(steps)
+    b = GraphBuilder(); m(x) = fill(x, 1, 1)
+    ps = Pair{Symbol,Any}[:prior => (;), :obs => (A = (x = m(1.0), y = m(-1.0)), c = [0.0]),
+                          :dyn => (A = (a = m(-1.0), b = m(1.0)), b = [-1.0 1.0], logw = log.([0.4, 0.6]))]
+    foreach(t -> (variable!(b, Symbol(:x, t), 1); variable!(b, Symbol(:y, t), 1)), 1:steps)
+    factor!(b, :prior, GaussianPrior(:x, 0.0, 1.0)); connect!(b, :prior, :x, :x1)
+    for t in 1:steps
+        o, d, f, k = (Symbol(s, t) for s in (:o, :d, :f, :k))
+        factor!(b, d, DataFactor(:y, [0.5t - 1])); connect!(b, d, :y, Symbol(:y, t); direction = Emitting()); push!(ps, d => (;))
+        factor!(b, o, LinearConstraintFactor((x = 1, y = 1), 1; noise = 0.3); params = :obs)
+        connect!(b, o, :x, Symbol(:x, t)); connect!(b, o, :y, Symbol(:y, t))
+        t == steps && continue
+        variable!(b, k, 2); factor!(b, f, SwitchingConstraintFactor((a = 1, b = 1), 2, 1; noise = 0.1); params = :dyn)
+        connect!(b, f, :a, Symbol(:x, t)); connect!(b, f, :b, Symbol(:x, t + 1)); connect!(b, f, :k, k)
+    end
+    return build(b), (; ps...)
+end
+
+# Mixture messages, then the same graph with everything but the data in one cluster, whose free energy is exact.
+function first_switches()
+    g, ps = switching(3)
+    _, _, _, s = infer!(g, tree_schedule(g), ps, (;))
+    moment_match(marginal(s, g, 1))
+    gc = cluster(g, :all, [f.name for f in g.factors if !(f.factor isa DataFactor)])
+    pc = cluster_parameters(gc, :all, ps)
+    _, _, _, sc = infer!(gc, tree_schedule(gc), pc, (;))
+    cluster_marginal(sc, gc, :all, :x2, pc)
+    return first(scalar_free_energy(sc, gc, pc, (;)))
+end
+
 # What a session does first with a graph; `ad` as in `free_energy_gradient`.
 function first_inference(g, ps)
     st = map(_ -> (;), ps)
@@ -82,6 +113,7 @@ end
         with_logger(NullLogger()) do
             first_gradient(nothing)
             first_fit()
+            first_switches()
         end
     end
     # the rank memo of the workload's matrices would be stored in the package image

@@ -51,7 +51,7 @@ end
 """
     train!([store,] g, ps, st; schedule, steps, rule = GradientDescent(0.01), data = nothing,
            sweeps = 2, ad = nothing, optimiser_state = nothing, tol = 0, check = true,
-           callback = nothing, keep_outside = false, kwargs...)
+           callback = nothing, keep_outside = false, remember = nothing, kwargs...)
         -> (; ps, st, optimiser_state, free_energies, converged)
 
 At most `steps` rounds of `sweeps` sweeps of `schedule` and one [`parameter_step`](@ref) with `rule`, to which `ad` and
@@ -66,7 +66,9 @@ A batch may be smaller than its plate, as the last one of an epoch: its step run
 ([`first_replicas`](@ref Mycelium.first_replicas)), whose weight is ``N/b`` for ``b`` points, with a store of its own. That graph is built once per size.
 
 The messages of the last batch are cleared before each batch. With `keep_outside = true` those on edges that touch no replica are kept, as a start for the
-part of the graph that the batches share. Without `data` all messages carry over from step to step.
+part of the graph that the batches share. With `remember = :id` the loader's entry `id` numbers the points of a batch, as in `DataLoader((data = X, id = 1:N))`; it is not
+passed to the graph. The messages of each point's replica are then kept, and start the replica that holds the point next. That helps where a start from nothing needs
+many sweeps (loops, mean field), and costs the memory of all points' messages. On a tree, where two sweeps are exact, it is of no use, and sweeps batched over the plate become slower with it (`train.md`). Without `data` all messages carry over from step to step.
 
 `rule` is first tested with [`check_rule`](@ref) at the parameters it will train (`check = false` skips it). The loop
 stops early, `converged = true`, once no trained parameter and no coordinate of the rule's state changes by more than `tol > 0` in a step; for a
@@ -78,7 +80,7 @@ The returned `ps`, `st` and `optimiser_state` continue the training when passed 
 train!(g::FactorGraph, ps, st; kwargs...) = train!(MessageStore(g), g, ps, st; kwargs...)
 function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, rule = GradientDescent(0.01),
                 data = nothing, sweeps::Int = 2, ad = nothing, optimiser_state = nothing, tol::Real = 0,
-                check::Bool = true, callback = nothing, keep_outside::Bool = false, kwargs...)
+                check::Bool = true, callback = nothing, keep_outside::Bool = false, remember::Union{Nothing,Symbol} = nothing, kwargs...)
     sweeps >= 1 || throw(ArgumentError("train! needs at least one sweep per step"))
     steps >= 0 || throw(ArgumentError("train!: steps must not be negative"))
     tol >= 0 || throw(ArgumentError("train!: tol must not be negative"))
@@ -95,19 +97,29 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
     whole = (; g, schedule, store = s)
     smaller = Dict{Int,Any}()           # the graph for each batch size below the plate's
     now = whole
+    remember !== nothing && data === nothing && throw(ArgumentError("train!: `remember` needs `data`"))
+    kept = Dict{Any,Vector{Any}}()      # the messages of each point, with `remember`
     for t in 1:steps
+        ids = points = nothing
         if data !== nothing
             batch === nothing && (batch = iterate(data))
             batch === nothing && throw(ArgumentError("train!: `data` can be iterated only once, and ended after $(t - 1) steps"))
             last = now
-            now = _for_batch!(smaller, whole, batch[1])
-            _clear_batch!(now, last, batch[1], keep_outside)
-            st = with_data(now.g, st; batch[1]...)
+            points = batch[1]
+            if remember !== nothing
+                haskey(points, remember) || throw(ArgumentError("train!: the batches have no entry :$remember"))
+                ids, points = points[remember], points[filter(!=(remember), keys(points))]
+            end
+            now = _for_batch!(smaller, whole, points)
+            _clear_batch!(now, last, points, keep_outside)
+            st = with_data(now.g, st; points...)
+            ids === nothing || _recall!(now, kept, ids, _batch_plate(now.g, points))
             batch = iterate(data, batch[2])
         end
         for _ in 1:sweeps
             _, st = sweep!(now.store, now.g, now.schedule, ps, st)
         end
+        ids === nothing || _remember!(kept, now, ids, _batch_plate(now.g, points))
         F = first(LenticulumCore.scalar_free_energy(now.store, now.g, ps, st))
         push!(Fs, F)
         old, olds = ps, optimiser_state
@@ -165,4 +177,22 @@ function _clear_batch!(now, last, batch, keep_outside)
         (e.variable in vs || e.factor in fs) && (now.store.to_variable[i] = nothing; now.store.to_factor[i] = nothing)
     end
     return nothing
+end
+
+# `remember` (U7): `kept[id]` holds the messages on the edges of the point's replica, both directions, in the order of the plate's template.
+function _recall!(now, kept, ids, found)
+    found === nothing && throw(ArgumentError("train!: `remember` needs a plate that reads the batch"))
+    pl, n = found
+    length(ids) == n || throw(ArgumentError("train!: $(length(ids)) numbers for a batch of $n points"))
+    for (i, id) in enumerate(ids)
+        ms = get(kept, id, nothing)
+        ms === nothing && continue
+        for (r, e) in enumerate(view(pl.edges, :, i))
+            now.store.to_variable[e], now.store.to_factor[e] = ms[2r - 1], ms[2r]
+        end
+    end
+    return nothing
+end
+_remember!(kept, now, ids, (pl, _)) = for (i, id) in enumerate(ids)
+    kept[id] = Any[m[e] for e in view(pl.edges, :, i) for m in (now.store.to_variable, now.store.to_factor)]
 end

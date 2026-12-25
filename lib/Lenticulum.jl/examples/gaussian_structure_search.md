@@ -3,7 +3,7 @@
 Run `julia --project=docs lib/Lenticulum.jl/examples/gaussian_structure_search.jl` from the repository root.
 The published explanation and measured trajectory are in
 [`Finding a Factor Graph`](../../../vault/Structure%20and%20Regimes/Finding%20a%20Factor%20Graph.md).
-The script is included by `test/structure_search.jl` without running `main()`.
+The script is included by `test/gaussian_structure_search.jl` without running `main()`.
 
 This is an example of the top-level package, since Lenticulum owns `GaussianFactor` and
 `GaussianPrior` and Mycelium owns the graph/BP/Bethe operations. No package source or

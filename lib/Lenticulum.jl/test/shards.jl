@@ -17,7 +17,7 @@ const SHARD_UNITS = [
     (["runtests.jl"], 95, 0),                 # the testsets written in runtests.jl itself
     (["learnable_noise.jl"], 0, 212),
     (["game_composition.jl"], 8, 0),
-    (["structure_search.jl"], 10, 0),
+    (["gaussian_structure_search.jl"], 10, 0),
     (["hierarchical_models.jl"], 7, 0),
     (["exposure.jl"], 26, 0),
     (["gradient_couplings.jl"], 169, 0),
@@ -51,6 +51,9 @@ const SHARD_UNITS = [
     (["collapsed_em.jl"], 150, 0),
     (["edge_diagnostics.jl"], 60, 0),
     (["edge_gates.jl"], 100, 0),
+    (["device_transfers.jl"], 60, 0),
+    (["structure_search.jl"], 40, 0),
+    (["device_spectrum.jl"], 120, 0),
     (["plate_block_duals.jl"], 9, 0),
     (["zygote_cavity.jl"], 0, 526),
     (["lp020.jl"], 62, 0),

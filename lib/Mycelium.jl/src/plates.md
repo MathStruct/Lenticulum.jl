@@ -345,3 +345,19 @@ from device factors is not shared; build it on the host and copy it. `DataFactor
 
 Consequence: `g.factors[i].factor` may be the object of another replica. Do not change its arrays in place.
 Tests: `test/shared_relations.jl` of Lenticulum (random priors and noises with one replica that differs, against each replica as a graph of its own, on host and JLArrays; derivatives in one replica's prior and noise).
+
+## Reads from a device in a sweep (Q26)
+
+A branch on a device number makes the host wait for the device. After Q56 the number of such reads in a sweep no longer depends on the replicas; what is left goes with the groups. Counted on JLArrays for a batch of smoothing problems ($T=4$, $d=3$, 34 groups): 365 reads, now 125.
+
+| what | before | now |
+|---|---|---|
+| the residual of each message | a read per array | the maxima stay on the device and are read once at the end of the sweep |
+| a Gaussian input's mean and covariance | three factorisations: is it proper, the mean, the covariance | one |
+| symmetry of a matrix | two reads | one |
+| rank of a coefficient | singular values back to the device, then two reads | they stay on the host: one transfer |
+| product of two Gaussian blocks | whether either precision is zero | only asked beside an improper message |
+
+Of the 125, 75 are the pivots of 25 Cholesky factorisations of $3\times3$ matrices, one read per column. CUDA's factorisation reads twice whatever the size, so the number there should be about 100 (not counted on CUDA; the times are in [[graph_batch]]: 12 to 23 % less per sweep). The others are 25 tests of symmetry, 14 ranks, 10 tests whether an input is zero and the residual.
+A sweep with damping, a relative tolerance, or messages that are not batched still reads each residual, and the free energy (247 reads here, 298 before) was not worked on.
+Test: `test/device_transfers.jl` of Lenticulum fixes the number and compares messages and residuals with the host.
