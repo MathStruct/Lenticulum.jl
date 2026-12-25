@@ -94,6 +94,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[Motivating Examples]] — the overview, and the six properties they share
 - [[ProxDM and Proximal Alternatives]] — [[ImplicitREDDiff]] ends: *"Alternatively use [ProxDM](https://arxiv.org/pdf/2507.08956) to achieve a prox."* This note is what that alternative is, and how the whole family of diffusion-based inverse
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
+- [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
 - [[Training Energy-Based Models]] — Song & Kingma, Du & Mordatch. Two of the three standard EBM training methods are already implemented here under other names: score matching is `VariationalDiffusion`, NCE is `AdversarialFactors.RatioFactor` — and NCE with a known noise distribution is the `belief_logdensity` [[messages]] §1 has always wanted
 - [[Why Learned Relations Do Not Collapse]] — how each learnable factor family avoids (or does not avoid) learning a relation that holds everywhere: normalisation in the data channels, the `output` option, log partitions, comparison; what is guarded and what is not (the DEQ)
 

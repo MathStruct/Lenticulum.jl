@@ -9,14 +9,19 @@
 
 ## Next, in this order
 
-1. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
-2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
-3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
+1. Gaussian belief propagation on a loop of vector variables ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), after V86 (Daniel, 2026-12-25).
+2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
+3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
+4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V61** (2026-12-25, branch `claude/lean-v61`, not reviewed): when an energy on an embedding is a density on the data, in Lean (`lean/Lenticulum/LatentDensity.lean`) and in the new note
+  [[Energies on Embeddings]]. For a reviewer, definitions and statements only: `boltz`, `vol`, `tracked_mass`, `tracked_law`, `untracked_law`, `untracked_iff`, `conditional_mass`, `sheets_mass`,
+  `mass_top_of_bounded`, `mass_top_of_nuisance`, `reference_mass`, `reference_fibres`, and the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code
+  changed); the API docs were not built.
 - **V89** (2026-12-25, branch `claude/lean-v89`, on top of `claude/lean-v88`, not reviewed): scalar Gaussian messages from factors with their own noise times
   ([[RQ-019 Calibrating Local Diffusion Clocks]]), in Lean (`lean/Lenticulum/LocalClocks.lean`). For a reviewer, definitions and statements only: `smooth`, `clean`, `clean_sum`, `smooth_add_lt`,
   `smoothed_mean_iff`, `clean_error_le`, `posterior_count`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
