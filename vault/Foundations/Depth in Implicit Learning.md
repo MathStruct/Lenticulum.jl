@@ -103,6 +103,10 @@ The same shape appears in explicit deep learning: shallow networks are universal
 so depth adds no *representable functions*, but the depth-separation results show it saves
 exponentially in width. Implicit learning has the identical trade with degree in place of width.
 
+In Lean (`lean/Lenticulum/Flattening.lean`): linear relations compose to linear relations, and a narrow intermediate variable bounds the rank (`mem_compose`, `finrank_range_comp_le`). For $L$ factors
+$y=x^d$ in a chain, every polynomial relation that contains the composite has degree at least $d^L$, and one of that degree describes it (`flat_degree`, `flat_degree_attained`). Two composites that no
+polynomial relation describes: `projection_hyperbola`, `projection_square`. Not in Lean: the parameter count, the theorems of Chevalley and Tarski–Seidenberg, and the closure as an elimination ideal.
+
 ## 5. The real distinction: two things called depth
 
 Here is why the question is subtle rather than merely answerable.

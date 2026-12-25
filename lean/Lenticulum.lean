@@ -25,6 +25,7 @@ import Lenticulum.DampingFails
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
+import Lenticulum.Flattening
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
