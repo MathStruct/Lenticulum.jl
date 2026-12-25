@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V100: which covers satisfy the condition that is left for the limit, exact covariances bounded in the mean over the copies ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V101: whether the covariances of covers still tend to those of Gaussian belief propagation without a margin, for example at the threshold of a regular graph ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +18,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V101** (2026-12-25, branch `claude/lean-v101`, on top of `claude/lean-v100`, not reviewed): with a margin and vanishing word traces, covers have few eigenvalues below the margin, and without these the limit always holds
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/CoverSpectrum.lean`). For a reviewer, definitions and statements only: `apply`, `low`, `cut`, `lowSum`, `graph_few_low`, `graph_cut_limit`, `graph_low_limit`,
+  `graph_gap_limit`, and the paragraph "Which covers have the limit" of the note. A part of the proof of `cover_limit` became a lemma (`exists_approx` in `CoverLimit.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
 - **V100** (2026-12-25, branch `claude/lean-v100`, on top of `claude/lean-v99`, not reviewed): a model has a margin if and only if the squares of the words can be summed at one of its fixed points
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/Margin.lean`). For a reviewer, definitions and statements only: `squares_iff_margin`, `graph_largest`, `squares_unique`, `margin_limit`, and the paragraph "A margin is the
   same as summable squares" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.

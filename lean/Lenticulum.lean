@@ -28,6 +28,7 @@ import Lenticulum.ConservativeExpectation
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.CoverLimit
+import Lenticulum.CoverSpectrum
 import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DenoiserFixedPoint
