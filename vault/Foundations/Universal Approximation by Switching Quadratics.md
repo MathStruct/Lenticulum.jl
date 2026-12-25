@@ -123,7 +123,7 @@ $$
 N\ \ge\ \Bigl(\frac{\lambda}{4\epsilon}\Bigr)^{d/2}\ \ge\ (4\epsilon)^{-d}.
 $$
 
-§3 needs $O(\epsilon^{-d})$ branches, so this is the right rate. The sphere has dimension $d-1$, but that does not help: the kink forces a large curvature, and because the curvature is shared, the flat parts of the energy need just as fine a net. For hard switches this points to branches with curvatures of their own (F35 in [[Backlog F Families]]).
+§3 needs $O(\epsilon^{-d})$ branches, so this is the right rate. The sphere has dimension $d-1$, but that does not help: the kink forces a large curvature, and because the curvature is shared, the flat parts of the energy need just as fine a net. Hard switches whose branches have curvatures of their own need fewer (§8).
 
 ## 7. Measured (F30)
 
@@ -160,4 +160,56 @@ $$
 - **Thresholded fibres.** The set where the switch is at most $\epsilon$ misses no answer if $\epsilon$ bounds the uniform error, as §5 says. The largest error seen is not enough for that. With the computed bound nothing is missed, but the set is wide. With $N=144$ on the circle its worst point is a median 0.16 and at most 0.51 from a true answer, and 24 clamps outside the circle get an answer. On the crossing the fibre fills the whole segment near the crossing point (distance 1.5): there a small error of the energy does not bound the error of the fibre. At $\epsilon/4$ the set is empty for 224 of 242 clamps on the crossing, and for 13 of 162 on the circle.
 - **A curvature cap.** For $16z^2$ on $[-1.5,1.5]$ with $\lambda=16$ the bound of §4 is 9; the errors with 4 to 1024 branches fall from 22.5 to 9.05. With $\lambda=40$ they fall to 0.
 
-**Not covered.** Dimensions above two, branches with curvatures of their own, offsets fitted at a fixed temperature, and energies learned from samples instead of values.
+**Not covered.** Dimensions above two, offsets fitted at a fixed temperature, and energies learned from samples instead of values.
+
+## 8. Curvatures of their own (F35)
+
+Let $f(z)=\bigl|\|z\|-1\bigr|$ on the disk of radius $\frac32$ in the plane, and consider hard switches with branches $q_i(z)=c_i+\frac12(z-a_i)^\top H_i(z-a_i)$. How many branches does a uniform error $\epsilon$ need?
+
+> [!theorem] three rates for the circle
+> As $\epsilon\to0$ the least number of branches is of the exact order
+> 1. $\epsilon^{-2}$ if all branches share one $H=\lambda I$ (§3, §6);
+> 2. $\epsilon^{-1}\log\frac1\epsilon$ if each has its own $H_i=\lambda_iI$. For $\epsilon<\frac1{12}$ at least $\frac1{12\epsilon}\log\frac1{12\epsilon}$;
+> 3. $\epsilon^{-1}$ if each has its own symmetric matrix $H_i$. For $\epsilon\le\frac1{100}$ at least $\frac1{60\epsilon}$.
+>
+> > [!proof]
+> > Let $q$ be a switch of error $\epsilon$. Every branch has $q_i\ge f-\epsilon$. It *serves* the points $p$ where it is the smallest, and there $q_i(p)\le f(p)+\epsilon$. Write $s=1-\|p\|$ for a point inside the circle.
+> >
+> > **Radial curvature.** Let $h$ be the curvature of $q_i$ along the radius through $p$. For $t$ with both points in the disk, $ht^2=q_i(p+tu)+q_i(p-tu)-2q_i(p)$, $u=p/\|p\|$. If $s\le t$, $t\le\|p\|$ and $\|p\|+t\le\frac32$, the right side is at least $(t-s)+(s+t)-2s-4\epsilon=2t-2s-4\epsilon$. For $4\epsilon\le s\le\frac13$ and $t=2s$ this gives $h\ge\frac1{4s}$.
+> >
+> > **Lower bound, isotropic.** On the unit disk $f$ is concave, so $q_i-f$ is strongly convex with modulus $\lambda_i$, and the points served there lie in a ball of area $4\pi\epsilon/\lambda_i$ (§6, part 3). Let $s_i$ be the infimum of $s$ over the served points with $4\epsilon\le s\le\frac13$. Then $\lambda_i\ge\frac1{4s_i}$, and the integral of $\frac1s$ over these points is at most $\frac1{s_i}\cdot16\pi\epsilon s_i=16\pi\epsilon$. Over the whole ring it is $\int_{4\epsilon}^{1/3}2\pi\frac{1-s}s\,ds\ge\frac{4\pi}3\log\frac1{12\epsilon}$. Divide.
+> >
+> > **Lower bound, full.** Let $s\le\frac1{40}$ and $\epsilon\le\frac1{100}$. With $t=0.15$ the radial curvature is at least $(0.3-0.05-0.04)/0.15^2>8$. For any unit vector $v$ choose $t>0$ such that the farther one of $p\pm tv$ has norm $\frac32$. Then $t^2\le\frac94-\|p\|^2<1.3$, and since $f\ge0$ at the other point, $v^\top H_iv\ge(\frac12-0.05-0.04)/1.3>0.315$. So $\det H_i\ge8\cdot0.315=2.52$. Since $q_i-f-\frac12z^\top H_iz$ is convex on the unit disk, the points served there lie in an ellipse of area $4\pi\epsilon/\sqrt{\det H_i}<2.52\,\pi\epsilon$. The ring $s\le\frac1{40}$ has area $0.049\,\pi$.
+> >
+> > **Branches from above.** Let $a$ be a radius, $s=|a-1|>0$, and $(x,y)$ the coordinates around the point at radius $a$, $x$ along the radius. Take the branch with the value and the slope of $f$ there: $s\pm x+\frac12(nx^2+ty^2)$, with $+$ outside. It is at least $f$ on the whole plane for $n=t=\frac1s$ (outside $\max(\frac1s,\frac1a)$), and also for $n=\frac1s+\frac1a$, $t=\frac1a$. For the sign of $f$ on the side of the point use $\|z\|\ge a+x$ inside and $\|z\|\le a+x+\frac{x^2+y^2}{2a}$ outside. For the other sign the difference is at least $\frac{(2s-\rho)^2}{2s}$, with $\rho=\sqrt{x^2+y^2}$ for the isotropic branch and $\rho=|x|$ for the full one.
+> >
+> > **Upper bounds.** At radius $r\le1$ and angle $\theta$ from the point $a<1$, the isotropic branch exceeds $f$ by at most $\frac{(r-a)^2+2\theta^2}{2s}$, which is at most $2\epsilon$ for $|r-a|\le\sqrt{2\epsilon s}$, $|\theta|\le\sqrt{\epsilon s}$. So a ring at distance $s$ needs at most $5/\sqrt{\epsilon s}$ branches. Start with $s_0=\epsilon$ and take $s_{j+1}=s_j+\sqrt{2\epsilon s_j}$, up to the first $s_j\ge1$, which is replaced by 1. Then $\sum_j\frac5{\sqrt{\epsilon s_j}}=\frac5{\sqrt2\,\epsilon}\sum_j\frac{s_{j+1}-s_j}{s_j}=O\bigl(\frac1\epsilon\log\frac1\epsilon\bigr)$. The rings outside go up to $s=\frac12$ in the same way, with other constants. With full matrices use the isotropic branches for $a<\frac3{10}$, where $s>\frac7{10}$, so $O(\frac1\epsilon)$ suffice. Elsewhere the curvature across the radius is $\frac1a$, so an angle of order $\sqrt\epsilon$ is served over a radial width of order $\sqrt{\epsilon s}$. That is $O(\epsilon^{-1/2})$ branches per ring and $O(\epsilon^{-1/2})$ rings, since $\int_0^1\frac{ds}{\sqrt{\epsilon s}}=\frac2{\sqrt\epsilon}$. Subtract $\epsilon$ from the switch. $\square$
+
+^thm-own-curvatures
+
+So the answer to the question of F35 is yes, up to a logarithm for one number per branch and exactly for a matrix per branch. The logarithm comes from the flat part: at the distance $s$ from the circle a round branch is $\sqrt{\epsilon s}$ wide in both directions, although the energy bends across the radius only.
+
+**Not proved.** The same count in dimension $d\ge3$ suggests $\epsilon^{-(d-1)}$ for isotropic branches and $\epsilon^{-d/2}$ for full ones, against $\epsilon^{-d}$ for a shared curvature. This is an expectation.
+
+**Measured.** `bench/switching_curvatures.jl`, 2026-12-25, Julia 1.12.7. Explicit switches from rings of branches as in the proof, with widths chosen greedily, so the numbers are upper bounds. In brackets the lower bounds of the theorem and of §6:
+
+| $\epsilon$ | shared | one curvature each | full matrices |
+|---|---|---|---|
+| 0.05 | 113 (25) | 73 (1) | 40 (1) |
+| 0.01 | 2863 (625) | 603 (18) | 231 (2) |
+| 0.005 | 11259 (2500) | 1424 (47) | 463 (4) |
+| 0.001 | – (62500) | 9952 (369) | 2315 (17) |
+
+- **The rates show.** $N\epsilon^2$ stays at 0.28 to 0.31, $N\epsilon/\log\frac1\epsilon$ at 1.22 to 1.44, and $N\epsilon$ at 2.0 to 2.3. The lower bounds have the right order, but their constants are weak.
+- **Every switch was checked** on 100 000 random points of the disk: it is within $\epsilon$ of $f$, up to 1 %.
+- **Fits gain too.** Largest error seen on 10 000 fresh points of the square, with the best of 16 starts on the training points. In brackets the range over the three random starts:
+
+| $N$ | shared | one curvature each | full matrices |
+|---|---|---|---|
+| 16 | 0.262 (0.262–0.559) | 0.154 (0.213–0.294) | 0.153 (0.157–0.217) |
+| 64 | 0.100 (0.097–0.121) | 0.077 (0.077–0.086) | 0.047 (0.047–0.078) |
+| 144 | 0.062 (0.069–0.076) | 0.046 (0.051–0.052) | 0.041 (0.041–0.048) |
+
+The three kinds have 3, 4 and 6 numbers per branch. At $N=144$ the full matrices are only slightly better than one curvature each, although the construction reaches an error between 0.01 and 0.02 there. So the fit, not the family, sets the limit. The shared column cannot be compared with the table of §7, since the starts differ and the curvature is trained here.
+
+**Not covered.** Soft switches, dimensions above two, other targets, better fits, and a computed bound on the uniform error of the fits.
