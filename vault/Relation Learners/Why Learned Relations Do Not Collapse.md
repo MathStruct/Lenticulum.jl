@@ -23,17 +23,18 @@ F(\theta) = \sum_f \mathbb E_b\bigl[E_f(\theta)\bigr] - H(b), \qquad E_f = -\log
 $$
 
 Nothing normalises over the **observed** variables: there is no partition function
-$\int e^{-E}\,dy$ over the data anywhere in the graph. So $F$ is $-\log p(\text{data})$ only if every factor that
-touches data is itself normalised in those channels. Otherwise $F$ is what LeCun et al. call the
+$\int e^{-E}\,dy$ over the data anywhere in the graph. So $F$ is $-\log p(\text{data})$ only if the
+product of the factors is normalised in the data channels, for example because each observed variable is the output of one normalised
+conditional and the graph is directed. Otherwise $F$ is what LeCun et al. call the
 *energy loss* (§2): it pushes the energy of the observed configuration down and nothing else up,
 and a model can satisfy it by making the energy small everywhere. [[Energy-Based Learning]] §3 has
 the general argument; this note is about the concrete factors.
 
 **Three ways to collapse**, each met in the code:
 
-1. **A constant relation.** A residual $r_\theta(x)$ that is zero for every $x$ (all coefficients 0,
+1. **A constant relation.** A residual $r_\theta(x)$ that is zero for every $x$ (all coefficients and offsets 0,
    or a map that is the identity on its own output) puts every point on the relation.
-2. **Scale.** If the coefficients and the noise are both learned, $A \to cA$ and $Q \to c^2 Q$ multiply the
+2. **Scale.** If the coefficients and the noise are both learned, $A \to cA$, $b \to cb$ and $Q \to c^2 Q$ multiply the
    factor by $c^{-m}$: the free energy falls without bound as $c \to 0$.
 3. **An unnormalised potential.** $E = -\eta^\top a(x)$ without a log partition falls without bound along
    the observed state's features.
@@ -41,9 +42,11 @@ the general argument; this note is about the concrete factors.
 ## 2. When a factor is safe
 
 A learned factor is safe on data if, for every value of its parameters, $e^{-E_f}$ is a normalised
-density (or probability) in its **data channels**, given the others. Then $F$ is $-\log$ of a
-likelihood, which is bounded below for any fixed data set that is not fitted exactly (a perfect fit
-of finitely many points is overfitting, not collapse; see the Gaussian row below). There are five
+density (or probability) in its **data channels**, given the others, and no data channel is the output of two such factors: two factors that
+each give a binary variable $(\frac12,\frac12)$ have a product that sums to $\frac12$. Then $F$ is $-\log$ of a
+likelihood. For probabilities it is at least 0. For a density its expectation under a data density with finite entropy is bounded below (`crossEntropy_ge`), but its value on finitely many
+points need not be: with a learned covariance it falls without bound if the residuals of the points lie in a proper subspace, even if they are not 0. For $(-1,0),(1,0)$ under $\mathcal N(0,\operatorname{diag}(1,\sigma^2))$ it is
+$2\log(2\pi\sigma)+1$. That is overfitting, not collapse, and needs a floor or a prior on the noise. There are five
 ways to get there, and the factors below use each of them:
 
 | mechanism | what it fixes | example |
@@ -58,7 +61,7 @@ ways to get there, and the factors below use each of them:
 
 | factor | learned | normalised in its data? | can it collapse? | guard |
 |---|---|---|---|---|
-| `GaussianFactor` | $A$, $b$, optionally $Q$ | yes: $p(y \mid x)$, $A_y = I$ | no; with learned $Q$, an exact fit drives $Q \to 0$ | noise prior or floor (`lib/Lenticulum.jl/test/learnable_noise.jl`) |
+| `GaussianFactor` | $A$, $b$, optionally $Q$ | yes: $p(y \mid x)$, $A_y = I$ | no; with learned $Q$, residuals in a proper subspace (an exact fit is one case) drive $Q$ to a singular matrix | noise prior or floor (`lib/Lenticulum.jl/test/learnable_noise.jl`) |
 | `GaussianPrior` | the noise, optionally | yes | as above | as above |
 | `NonlinearFactor`, `LikelihoodFactor` | nothing (`islearnable = false`) | yes | no | — |
 | `LinearConstraintFactor` | $A$, $c$ | only in the residual | **yes**: $A = 0$ (1) | `output = :y`; a warning; `m_step` refuses |
@@ -80,8 +83,8 @@ ways to get there, and the factors below use each of them:
 Their energy is $\tfrac12 r^\top Q^{-1} r + \tfrac12\log\det 2\pi Q - \log w_k$ with $r = \sum_i A_i x_i - b_k$: normalised over $r \in \mathbb R^m$,
 not over any channel. They are relations, and every coefficient is a parameter by default. Measured
 in `test/lp022.jl` (200 points of $y = 2x + 0.5 + 0.3\varepsilon$, $Q = 0.09$): least squares has $F = 32.34$, the
-constant relation $A = 0$ has $F = -57.01$, and at least squares the gradient in $A_y$ is $\sum r^2/Q = 178.69$, so
-descent shrinks the relation. With learned noise (`RegimeFactor(...; learn_noise = true)`), halving $A$
+constant relation ($A = 0$, offset 0) has $F = -57.01$, and at least squares the gradient in $A_y$ is $\sum r^2/Q = 178.69$, so
+descent shrinks the relation. With learned noise (`RegimeFactor(...; learn_noise = true)`), halving $A$, the offset
 and the noise's scale lowers $F$ by $N m \log 2$ exactly (2).
 
 **Guards** ([[LP-022 Constraint factors are normalised in their residual, not their channels]]):

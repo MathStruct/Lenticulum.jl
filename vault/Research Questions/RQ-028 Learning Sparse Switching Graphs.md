@@ -16,7 +16,7 @@ Use small shared-coefficient Gaussian switches and local overlays. Specify an el
 
 Each assignment with full column rank gives a Gaussian integral. Eliminating a continuous separator can couple initially independent switches. The universal approximation result places no useful bound on the induced discrete width.
 
-F31 (2026-12-24, [[Square-Root Factors and Gaussian Branches]] §6) measured one fixed structure, a chain on strings. At equal parameters it predicts characters no better than a categorical chain, while its exact table grows like $K^L$ instead of $K^2$. It contains the categorical chain as a special case. It says nothing about creating branches.
+F31 (2026-12-24, [[Square-Root Factors and Gaussian Branches]] §6) measured one fixed structure, a chain on strings. At equal parameters its losses on characters and those of a categorical chain differ by less than the spread between starts, while its exact table grows like $K^L$ instead of $K^2$. It contains the categorical chain as a special case. It says nothing about creating branches.
 
 L32 (done 2026-12-24, [[Composition Experiments]] §16) split branches on walks of six steps. With a margin of two standard errors in validation the true branches were found with almost no false ones; without the margin the score hardly changed, but the table grew 4 to 14 times. A choice shared by two steps is not found by splitting branches.
 

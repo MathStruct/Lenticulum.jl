@@ -122,12 +122,14 @@ In Lean (`lean/Lenticulum/SwitchingChain.lean`): the law of the switches (`switc
 
 **Checks.** The marginal of the switches agrees with the integral over $h$ for every assignment, the gradient with finite differences, and every conditional with sums over whole strings.
 
+The column "table" is the largest table that elimination along the string needs. The script itself enumerates all $K^L$ assignments, for the baselines too.
+
 **Copy and parity,** 6 bits, fitted to the exact law, best of 6 starts. The values are the excess log loss of the whole string in nats; $\log2=0.693$ means that the rule was not found.
 
-| model | parameters | largest table | copy (last = first) | even parity |
+| model | parameters | table | copy (last = first) | even parity |
 |---|---|---|---|---|
 | bigram | 11 | 4 | 0.693 | 0.693 |
-| no coupling, $K=4$ | 90 | 4 | 0.693 | 0.693 |
+| no coupling, $K=4$ | 42 | 4 | 0.693 | 0.693 |
 | switching, $K=2$, $n=1$ | 40 | 64 | 0.000 | 0.693 |
 | switching, $K=4$, $n=2$ | 130 | 4096 | 0.000 | 0.693 |
 | categorical, $K=2$ | 33 | 4 | 0.693 | 0.693 |
@@ -138,20 +140,20 @@ In Lean (`lean/Lenticulum/SwitchingChain.lean`): the law of the switches (`switc
 
 **Characters.** Windows of 5 from 11344 characters of these notes (`bench/data/prose.txt`; 27 symbols), split in order into training, validation and test. Of 6 starts the one with the best validation loss counts. Test log loss in nats per character:
 
-| model | parameters | largest table | window | last | first | middle | calibration error |
+| model | parameters | table | window | last | first | middle | calibration error |
 |---|---|---|---|---|---|---|---|
-| unigram | 26 | 27 | 2.854 | 2.854 | 2.853 | 2.854 | 0.020 |
+| unigram | 26 | 27 | 2.854 | 2.854 | 2.853 | 2.854 | 0.010 |
 | bigram | 728 | 729 | 2.482 | 2.390 | 2.388 | 1.965 | 0.035 |
-| no coupling, $K=6$ | 193 | 6 | 2.853 | 2.853 | 2.851 | 2.852 | 0.020 |
+| no coupling, $K=6$ | 181 | 6 | 2.853 | 2.853 | 2.851 | 2.852 | 0.010 |
 | switching, $K=4$, $n=2$ | 135 | 1024 | 2.687 | 2.641 | 2.642 | 2.428 | 0.033 |
 | categorical, $K=4$ | 134 | 16 | 2.686 | 2.647 | 2.645 | 2.420 | 0.047 |
-| switching, $K=6$, $n=1$ | 189 | 7776 | 2.774 | 2.759 | 2.757 | 2.647 | 0.031 |
+| switching, $K=6$, $n=1$ | 189 | 7776 | 2.774 | 2.759 | 2.757 | 2.647 | 0.032 |
 | switching, $K=6$, $n=3$ | 217 | 7776 | 2.614 | 2.550 | 2.548 | 2.228 | 0.025 |
-| categorical, $K=6$ | 216 | 36 | 2.608 | 2.535 | 2.531 | 2.210 | 0.032 |
+| categorical, $K=6$ | 216 | 36 | 2.608 | 2.535 | 2.531 | 2.210 | 0.033 |
 
-- **At equal parameters the switching chain is not better than the categorical one.** The gaps, 0.001 and 0.006, are smaller than the spread between starts (about 0.1).
-- **It costs far more.** Its table grows like $K^L$, that of the categorical chain stays at $K^2$.
+- **At equal parameters there is no difference beyond the spread between starts,** which is about 0.1. The gaps on the window are 0.001 and 0.006 in favour of the categorical chain. At $K=4$ the switching chain is ahead by 0.006 and 0.003 on the last and the first character.
+- **It costs far more.** The table of the elimination grows like $K^L$, that of the categorical chain stays at $K^2$.
 - **The coupling does the work.** Without it the loss is that of the unigram model.
 - **The bigram is best** at every query, with more than three times the parameters.
 
-**Limits.** One short text, one split, windows of 5, at most 6 switches, and 1000 training steps. The start and the step size were chosen on the validation text for $K=4$; with the first choice most switching chains stayed at the unigram loss, so all these numbers include the training. The "largest table" is that of full enumeration. An approximate elimination was not tried.
+**Limits.** One short text, one split, windows of 5, at most 6 switches, and 1000 training steps. The start and the step size were chosen on the validation text for $K=4$; with the first choice (emission spread 0.5, step 0.03) 3 of 4 switching chains stayed at the unigram loss here, and 3 of 6 in the rerun of the review, so all these numbers include the training. Without a coupling the offsets cancel; they are not counted as parameters. An approximate elimination was not tried.
