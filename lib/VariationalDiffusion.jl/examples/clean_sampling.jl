@@ -67,10 +67,9 @@ function value_and_gradient(f, X)
     r = Zygote.withgradient(Z -> (v = f(Z); (sum(v), v)), X)
     return (r.val[2], r.grad[1])
 end
-"Tempering from the reference: log π_β = log r + β (target - log r)."
-function tempering(rng, target, d, n; moves = 3)
-    logr(X) = .-vec(sum(abs2, X; dims = 1)) ./ (2R^2) .- d * log(2π * R^2) / 2
-    X = R .* randn(rng, d, n)
+"Tempering from a reference with log density `logr` and draws `X`: log π_β = log r + β (target - log r)."
+function tempering(rng, target, d, n; moves = 3, X = R .* randn(rng, d, n),
+                   logr = X -> .-vec(sum(abs2, X; dims = 1)) ./ (2R^2) .- d * log(2π * R^2) / 2)
     β, h, calls, levels, logz = 0.0, 0.5, n, 0, 0.0
     D = target(X) .- logr(X)
     while β < 1
@@ -249,4 +248,4 @@ function sampling_report()
     end
     println("AUROC of the log density of x for the range of the law, per network: ", join([@sprintf("%.3f", r.auc) for r in res], ", "))
 end
-@isdefined(SAMPLING_SETUP_ONLY) || sampling_report()
+@isdefined(SAMPLING_SETUP_ONLY) || sampling_report()       # `clean_dimensions.jl` includes the samplers
