@@ -15,6 +15,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **I50** (2026-12-25, not reviewed, branch `claude/i50-kalman-covariance` on top of I34; the orchestrator's proposal): `kalman_smoother`, filter and smoother in covariance form from $A, b, Q, H, R$, as a scan or sequentially ([[kalman]]). In `Float32` it stays within $2\cdot10^{-3}$ posterior standard deviations in the twelve cases of `bench/kalman_smoother.jl`, where `smooth_chain` is off by up to 4; `smooth_chain` now warns when digits are lost. Test: `kalman_smoother.jl`, against the joint covariance in BigFloat. For a reviewer: the refinement of the means.
 - **I34** (2026-12-25, not reviewed, branch `claude/i34-chain-scan` on top of S9): `smooth_chain` (arrays, host or device) and `chain_schedule` (a tree with a long chain) smooth a linear-Gaussian chain in $O(\log N)$ batched steps ([[chain]]). Test: `chain_schedule.jl`, against the dense joint (evidence in BigFloat) and every message of the tree schedule on random graphs. On one CPU thread the array form equals a sequential smoother at $d = 2$ and is 4 to 5 times slower at $d = 8$. The nonlinear extension is row I49.
 - **L6** (2026-12-25, not reviewed, branch `claude/l1-l6-checks` on top of U5): `propagate!` (so `infer!`, `solve!`), `fit_em` and `train!` refuse a parameter tree that lacks a node's key ([[passing]]). Names and sizes stay with `validate_parameters`, which has to initialise every parameter.
 - **L1** (same branch): the warning of LP-022 also sees pinned variables and data nodes of the user's own (a factor with one edge that sends a point). Test: `lp022.jl`.
@@ -70,7 +71,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## For a GPU
 
-GPU: `smooth_chain` against its CPU time, for $N$ from $10^3$ to $10^6$ and $d$ = 2, 8 (the inputs as in `bench/chain.jl`, moved with `cu`). This is the case that I34 was written for.
+GPU: `kalman_smoother` with `CuArray`s in `Float32`, its errors and times as in the two tables of `bench/kalman_smoother.jl` ($N$ up to $10^5$).
 
 GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
 
