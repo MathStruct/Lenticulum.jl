@@ -44,7 +44,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F46, `examples/redundant_arm.jl` and its note | `48a6101ff` | the orchestrator read the note, the law, its gradient and the metric along the curve, and ran the script |
 | F47, a mixture as evidence (`_mixture_evidence`), and the corrected weights in `_divide_evidence` | `dee67b41e` | the orchestrator read the library change and the test, and compared Float32 with Float64 (Q54). For a reviewer: the log mass with points among the components |
 | Q54, default tolerances in Float32 (`_resolve_tolerance`, `_prox_tolerance`, `_narrow`) | `036e66209` | the orchestrator read the change and repeated the eight failing cases: they agree with Float64 |
-| V61, `LatentDensity.lean` and [[Energies on Embeddings]] | `1ca8602f5` | the orchestrator read the statements and the note, and checked the example with two branches by hand. For a reviewer: `untracked_law` needs a determinant without zeros on the data, which §1 of the note does not say |
+| V61, `LatentDensity.lean` and [[Energies on Embeddings]] | `1ca8602f5` | the orchestrator read the statements and the note, and checked the example with two branches by hand. The condition on the determinant, which §1 of the note did not say, was added with V91 |
 | F48, an orbit of minima as one answer (`_orbit_components`, `_circle`) | `b8ee87aee` | the orchestrator read the change and followed the mass of an orbit. |
 | F50, weak evidence on an orbit (`_factor_components`, `_long_arc`) | `e57a05f41` | the orchestrator read the change and followed the product of a Gaussian with the evidence. For a reviewer: the limit 0.15. Without `generators` such an answer is still wrong without a warning |
 | F11 (a), `bench/solve_sampler.jl` and [[RQ-009 Calibrated Samples from an Energy in Every Polarity]] | `4d2593a96` | the orchestrator read the script, derived the weight R / abs(∂r/∂u) again and reproduced the summary |
@@ -52,6 +52,16 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V91, `VectorLoopFixed.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `643db2dc5` | the orchestrator read the statements; on 8946 random loops propagation gave positive definite beliefs exactly where all sampled phases were positive definite |
 | V92, `SeveralLoops.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3774b0c41` | the orchestrator read the statements and recomputed the table; 3000 random pairs of loops agree with both statements on the averages |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
+| F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
+| U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
+| S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
+| L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
+| L7, `train!` and `check_rule` ([[train]]) | `b00d24636` | the orchestrator read the code |
+| Q53, reverse rules for the device Cholesky ([[device_arrays]]) | `7808f6f80` | the orchestrator compared eight cases on CUDA with the host: 5e-16 in Float64, 3e-7 in Float32 |
+| U1, smaller batches and `keep_outside` ([[train]]) | `78d32b9aa` | the orchestrator read the code |
+| I14, `sweep_spectrum` ([[spectrum]]) | `fc78dd06c` | tests pass |
+| I36, `graph_batch` and `replica_free_energies` ([[graph_batch]]) | `64adc86c4` | the orchestrator read the code and compared CUDA with the host: 5e-16 and 7e-7 |
+| Q55, plans of a `PlateSchedule` for another graph (`_plans_for`) | `3ae37da7c` | the orchestrator found the defect, read the correction and ran its test on CUDA |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
