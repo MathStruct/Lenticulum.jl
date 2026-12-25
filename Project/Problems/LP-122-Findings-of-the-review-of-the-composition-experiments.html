@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-122 Findings of the review of the composition experiments</span></nav><h1 class="article-title">LP-122 Findings of the review of the composition experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 8 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-122 Findings of the review of the composition experiments</span></nav><h1 class="article-title">LP-122 Findings of the review of the composition experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 9 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>cc4786f4c</code>: 2–10 resolved, 1 corrected once more (11). L25 was reviewed at <code>4eeaf1967</code>: 12–15, answered and rechecked at <code>c69a45e53</code>: 13–15 resolved, 12 corrected once more (16). L26 was reviewed at <code>88ee7472f</code>: 17–19, answered and rechecked at <code>853b85501</code>: 17 and 18 resolved, one number of 19 corrected (20).</strong> Codex (<code>gpt-6.2-sol</code>, read-only) reviewed G12–G15, I39–I44 at <code>ef69006dc</code>. The results hold. Ten corrections: missing assumptions,
 labels and counts that said something else than what was computed. All were right and are made.
@@ -201,7 +201,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>27</td>
 <td>(L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition</td>
 <td>right by the code</td>
-<td>answered in <code>6ba451a40</code> (#96) and rechecked by Codex; a failed later trial still discards an accepted step, open with Lenticulum 1</td>
+<td>answered in <code>6ba451a40</code> (#96) and rechecked by Codex; the accepted step that a failed later trial discarded is kept since <code>805c4d091</code> (#112)</td>
 </tr>
 <tr>
 <td>28</td>
@@ -225,25 +225,25 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>31</td>
 <td>(L32, at <code>649c95c34</code>) The budget table counts the refused proposals of rule <em>any</em>, not of <em>2 se</em>, which stops at table 8 without any at budgets 16 and 64</td>
 <td>right by the review’s diagnostics</td>
-<td>open, with Lenticulum 1</td>
+<td>answered in <code>805c4d091</code> (#112), read by the orchestrator</td>
 </tr>
 <tr>
 <td>32</td>
 <td>(L32) The E-step is exact, the M-step is not: a ridge, floors, and at most 20 inner iterations</td>
 <td>right by the review</td>
-<td>open, with Lenticulum 1</td>
+<td>answered in <code>805c4d091</code> (#112), read by the orchestrator</td>
 </tr>
 <tr>
 <td>33</td>
 <td>(L32) The refits given for <em>2 se</em> include those after it stopped, 36 instead of 6 without a fork</td>
 <td>not rechecked</td>
-<td>open, with Lenticulum 1</td>
+<td>answered in <code>805c4d091</code> (#112), read by the orchestrator</td>
 </tr>
 <tr>
 <td>34</td>
 <td>(L32) “At most 0.005 nats” is 0.0052, and merging leaves up to 3.1 false branches, not 3</td>
 <td>3.1 reproduced</td>
-<td>open, with Lenticulum 1</td>
+<td>answered in <code>805c4d091</code> (#112), read by the orchestrator</td>
 </tr>
 </tbody>
 </table></div>

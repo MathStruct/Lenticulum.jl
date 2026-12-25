@@ -306,15 +306,6 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>gives exact ground-truth branch/solution coverage across polarities for <code>F15</code> and an apples-to-apples comparison against the unidirectional <code>F9</code> baseline</td>
 </tr>
 <tr>
-<td>F18</td>
-<td>Learn a joint table between two independently trained frozen models. Compare with independence and hard matching, vary paired data, check private relabelling, shuffled pairs, prior correction, removal and repeated queries. Report both predictive directions, calibration and frozen parameter checksums on held-out entities. Start with <code>python3 tools/frozen_bridge.py</code> (synthetic channels).</td>
-<td>proposed</td>
-<td>—</td>
-<td>medium</td>
-<td><a href="/Lenticulum.jl/Foundations/Exchanging-Beliefs-Between-Frozen-Models" class="internal alias" data-slug="Foundations/Exchanging-Beliefs-Between-Frozen-Models">Exchanging Beliefs Between Frozen Models</a>, <a href="/Lenticulum.jl/Research-Questions/Small-Adversarial-Cases-for-Relational-Models" class="internal alias" data-slug="Research-Questions/Small-Adversarial-Cases-for-Relational-Models">Small Adversarial Cases for Relational Models</a></td>
-<td>tests whether separately trained factors can exchange evidence without retraining either endpoint</td>
-</tr>
-<tr>
 <td>F33</td>
 <td><strong>A channel without evidence in a graph, without the anchor at zero.</strong> In <code>infer!</code> a <code>DiffusionFactor</code> gives every channel without a belief the precision 1 around 0 (<code>default_precision</code>), so a sensor on one coordinate of a circle never finds the intersections. Let the graph set that precision (0 for a pure conditional) and the starts, and return several answers as a mixture. Check with the sensor of <code>bench/symmetry_learner.jl</code>, inserted and deleted.</td>
 <td>proposed</td>
@@ -421,6 +412,15 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>medium</td>
 <td>Daniel, 2026-12-24; <a href="/Lenticulum.jl/Research-Questions/RQ-009-Calibrated-Samples-from-an-Energy-in-Every-Polarity" class="internal alias" data-slug="Research-Questions/RQ-009-Calibrated-Samples-from-an-Energy-in-Every-Polarity">RQ-009</a></td>
 <td>a generative problem with a known exact density and a nontrivial discrete support (recurrents are not a subspace); validates sampler calibration before pointing the RQ-009 machinery at problems with unknown invariant measures</td>
+</tr>
+<tr>
+<td>F45</td>
+<td><strong>Frozen models with continuous private states.</strong> Repeat <code>bench/frozen_models.jl</code> with two Gaussian latent models trained apart and a joint Gaussian over their states, fitted on pairs. First a rotated latent space, where it should be enough, then a relation with two branches, where it loses the ambiguity. Compare with a mixture of Gaussians.</td>
+<td>proposed</td>
+<td>F18</td>
+<td>small</td>
+<td><a href="/Lenticulum.jl/Foundations/Exchanging-Beliefs-Between-Frozen-Models" class="internal alias" data-slug="Foundations/Exchanging-Beliefs-Between-Frozen-Models">Exchanging Beliefs Between Frozen Models</a> §5, item 5</td>
+<td>shows when a Gaussian message between separately trained models is not enough</td>
 </tr>
 </tbody>
 </table></div></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
