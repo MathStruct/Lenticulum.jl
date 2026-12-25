@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V102: that random covers have vanishing word traces with probability tending to one, so that the limits for covers apply to them ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +18,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V103** (2026-12-25, branch `claude/lean-v103`, on top of `claude/lean-v102`, not reviewed): random covers, with independent uniform permutations on the edges ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/RandomWalks.lean`,
+  `lean/Lenticulum/RandomCovers.lean`). For a reviewer, definitions and statements only: `pos`, `share`, `meanTrace`, `mean_trace`, `share_trace`, `typical`, `Bounded`, `random_few_low`, `random_cut_margin`, `random_few_small`, `random_cut`, `random_bounded`,
+  and the paragraph "Random covers" of the note. In `NoMargin.lean` four statements became stronger: `few_small`, `cut_tendsto`, `graph_few_small` and `graph_cut_tendsto` give one bound for all covers. Checks: `lake build`, the axiom check, `check_notes.py`,
+  the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V102** (2026-12-25, branch `claude/lean-v102`, on top of `claude/lean-v101`, not reviewed): the limit of covers for every model with a fixed point of Gaussian belief propagation, without a margin and without a condition on the words
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/NoMargin.lean`). For a reviewer, definitions and statements only: `Largest`, `Approached`, `exists_largest`, `graph_few_small`, `graph_cut_tendsto`, `graph_tail_limit`,
   `graph_limit_largest`, and the paragraph "The limit without a margin" of the note. A part of the proof of `squares_of_margin` became a lemma (`least_of_margin` in `Margin.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.

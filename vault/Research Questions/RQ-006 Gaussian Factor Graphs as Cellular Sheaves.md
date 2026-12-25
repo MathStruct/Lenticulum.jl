@@ -310,7 +310,7 @@ joint precision of the graph itself, a fixed finite number. So the condition hol
 
 In the second row one eigenvalue close to zero moves the full average; the margin is only about $0.03$ there.
 
-In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. Open: random covers in Lean. The limit without a margin is the next paragraph.
+In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. The limit without a margin is the next paragraph, and random covers in Lean are the one after it.
 
 **The limit without a margin** (2026-12-25, not reviewed). Neither the margin nor the squares of the words are needed. Take any model with a fixed point, with or without a margin, and any covers whose normalised word traces vanish. One fixed point has the largest
 beliefs of all (`Largest`, `exists_largest`); propagation that starts with zero messages converges to it. Let $J_N$ be the joint precision with $N$ copies.
@@ -337,6 +337,22 @@ With $300$ copies the full averages were $0.1877$ and $0.1760$, because of singl
 
 In Lean: `lean/Lenticulum/NoMargin.lean`, with the names above. Without any fixed point there is no covariance of propagation to compare with. Whether this is known was not searched. Open: that random covers satisfy one of the conditions at the threshold. The theorem of Bordenave and
 Collins does not give this by itself, since the eigenvalues may come close to zero there.
+
+**Random covers** (2026-12-25, not reviewed). For each edge take an independent uniform permutation of $N$ copies. The probability that the following fails tends to zero as $N\to\infty$, for any $\eta>0$:
+
+- **With a margin $\delta$** and $0<c<\delta$: the number of eigenvalues of the joint precision below $c$ is at most $\eta N$ (`random_few_low`), and the covariances without these eigenvalues, averaged over the copies, are within $\eta$ of those of propagation (`random_cut_margin`).
+- **For every model with a fixed point**, with or without a margin: the same for every $c$ below some $c_0(\eta)>0$, with the largest fixed point (`random_few_small` for one such $c$, `random_cut`).
+- **The full covariances** (`random_bounded`): for every $C$, the cover either has covariances that are not bounded by $C$ in the mean (or do not exist), or its averages are within $\eta$ of those of the largest fixed point.
+
+*The proof.* Follow a nonempty reduced word with $k$ letters from one copy. As long as the walk has not come back to a copy it has seen, its next step uses an entry of a permutation that is not known yet. Exchanging that entry with one for a new copy shows that it comes back with a small
+probability (`count_step`). So the mean normalised trace of the word is at most $k^2/(N-k)$ (`mean_trace`). A property that holds from some point on in every sequence of permutation covers with vanishing traces then holds with probability tending to one (`typical`), and the paragraphs above
+give such properties. That the traces vanish is well known for random permutations; this proof was made for the note.
+
+*Checked*, by a script that is not in the repository: for two permutations, $N=4$ and $N=5$, and all reduced words with up to three letters, counted over all choices, the mean trace is at most $0.8$ of the bound. For a word with six letters, the mean of $300$ samples is $0.0025$ for $N=400$, against the
+bound $0.0914$.
+
+In Lean: `lean/Lenticulum/RandomWalks.lean` and `lean/Lenticulum/RandomCovers.lean`, with the names above; there the number of copies is written $N+1$. **Not proved:** that the covariances of random covers are bounded in the mean with probability tending to one. With a margin this should follow from the theorem of
+Bordenave and Collins, if the joint precision of the graph itself is invertible (see "Which covers have the limit"). At the threshold it is open.
 
 ## What would count as an answer
 
