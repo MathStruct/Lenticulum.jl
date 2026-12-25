@@ -55,6 +55,7 @@
 "closure factor_beliefs.ps" = "as `_batch_forms.ps` (cluster_batch.jl)"
 "closure factor_beliefs.st" = "as `_states.st`"
 "closure probe.ps" = "the residual schedule's probe captures the `@nospecialize` tree of `_residual_sweep!`; it calls `_step!`, itself `@nospecialize` in it"
+"_DeviceResiduals.buffer" = "a device vector whose type is known only from the first array of a sweep; one short dynamic call per deferred residual, next to the kernel it starts (Q26)"
 "_OtherPlans.pair" = "the plans for the last other graph swept, used as `PlateSchedule.plans`: read once per sweep, then one dynamic call per group (Q55)"
 "closure _identical.x [1]" = "`_identical` compares factors of any type, `@nospecialize` on purpose; it runs when a graph is built, never in a sweep (Q56)"
 "closure _identical.x [2]" = "as `[1]`"

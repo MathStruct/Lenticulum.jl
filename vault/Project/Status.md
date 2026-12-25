@@ -71,6 +71,9 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | S3, `collapsed_em_step` ([[collapsed_em]]) | `cdcff6fe9` | the orchestrator followed the derivation and compared Float32 with Float64 on 15 models |
 | S5, `edge_diagnostics` ([[edge_diagnostics]]) | `041519c9a` | the orchestrator read the code and the bound |
 | S4, `edge_gates` ([[edge_gates]]) | `cc7e57fda` | the orchestrator followed the ratio of densities, and compared Float32 and Float64 with BigFloat on 10 posteriors |
+| Q26, first part: fewer reads from a device in a batched sweep ([[plates]]) | `da1da292c` | the orchestrator read the change and timed it on CUDA: 12 to 23 % less per sweep for most sizes ([[graph_batch]]) |
+| Q51, switches and clusters in the precompile workload (`precompile.md`) | `c0e6f4ac8` | the orchestrator read it; the seconds were not measured again |
+| S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
