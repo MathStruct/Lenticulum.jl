@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. New rows for derivations without Lean proofs, for example [[Why Learned Relations Do Not Collapse]].
+1. New rows for derivations without Lean proofs, for example [[Exchanging Beliefs Between Frozen Models]] and [[Depth in Implicit Learning]].
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,11 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V65** (2026-12-25, branch `claude/lean-v65`, on top of `claude/lean-v64`, not reviewed): when a learned relation collapses ([[Why Learned Relations Do Not Collapse]] §1–§3), in Lean
+  (`lean/Lenticulum/RelationCollapse.lean`). Corrected: the note, `deq.md` and a test comment said that the gradient in $W$ of a DEQ with an observed state points to the identity cell. The measured gradient is
+  +0.62, so descent in that coordinate first moves away; the whole line to the identity cell does go down (`toward_identity`). For a reviewer, definitions and statements only: `residualEnergy`,
+  `constraintLoss`, `cellLoss`, `scale_noise`, `normalised_conditional`, `crossEntropy_ge`, `hasDerivAt_loglinear`, `toward_identity`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (one test comment changed); the API docs were not built.
 - **V64** (2026-12-25, branch `claude/lean-v64`, on top of `claude/lean-v63`, not reviewed): unique readouts, the control with two variables and the gradient at a singular Jacobian
   ([[Latent Variables and Identifiable Answers]] §1–§3), in Lean (`lean/Lenticulum/LatentAnswers.lean`). For a reviewer, definitions and statements only: `IsLeastSquares`, `control`, `layers_bijective`,
   `readout_unique_iff`, `control_ridge`, `control_mass`, `quartic_mass`, `tangent_loss_const_iff`, `hasDerivAt_loss_branch`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.

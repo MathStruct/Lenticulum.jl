@@ -68,6 +68,7 @@ import Lenticulum.PosteriorMeanProx
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
+import Lenticulum.RelationCollapse
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.SharedCurvature

@@ -131,7 +131,8 @@ points, a nonzero polynomial can vanish on all of them. That is a choice of degr
   collapse of kind (1), because the coefficient of $z$ is not fixed: $z$ appears inside $g$. Measured in
   `lib/ImplicitLayers.jl/test/lp022.jl` (50 pairs of $z = 2x + 0.3 + 0.1\varepsilon$, a linear cell
   $g = Wz + Ux + b$): the generating relation has $F = 0.237$, the identity cell ($W = 1$, $U = b = 0$) $F = 0$, and
-  at the generating relation the gradient in $W$ is $-\sum_i r_i z_i = 0.62$, so descent moves $W$ towards 1. Since
+  on the line from the generating relation to the identity cell the loss is $(1-t)^2F$, so it falls all the way.
+  The gradient in $W$ alone, $-\sum_i r_i z_i = 0.62$, points away from 1 here; its sign depends on the sample. Since
   2026-11-05 `learns_unnormalised(::DEQFactor, observed)` makes `free_energy_gradient` warn when the
   state channel is observed (the input alone is the usual case and does not warn).
 - **`NeuralODEFactor`**: $r = z_1 - \Phi_\theta(z_0)$ (`neuralode.md` §4.4). The coefficient of $z_1$ is fixed, so this is a
@@ -154,6 +155,11 @@ points, a nonzero polynomial can vanish on all of them. That is a choice of degr
   and not a training objective (`factor.md` §5.3). The relation it defines (the stable roots of the
   smoothed score) has a different defect: those roots are modes of $p_t$, not points of the data
   manifold ([[LP-023 Findings of the external reviews of 2026-11-04]], "implicit-relation calibration").
+
+In Lean (`lean/Lenticulum/RelationCollapse.lean`): the constraint factors with fixed noise (`constant_relation_le`, `shrink_lt`) and with learned noise (`scale_noise`, `scale_noise_unbounded`,
+`exact_fit_unbounded`), the volume term that normalises a data channel (`normalised_conditional`), no normalised model beats the truth (`crossEntropy_ge`), the log-linear potential without and with its
+partition (`loglinear_unbounded`, `loglinear_nonneg`, `hasDerivAt_loglinear`), and the equilibrium cell (`identity_cell`, `toward_identity`, `hasDerivAt_cell`). Not in Lean: the switching weights, the Sampson
+distance and the factors trained by comparison.
 
 ## 4. Options for a factor that is not safe
 
