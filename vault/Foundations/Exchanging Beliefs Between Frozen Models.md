@@ -44,6 +44,8 @@ $$
 p(j\mid x,y)\propto s_j\frac{r_j}{\rho_j}.
 $$
 
+This needs $p(x,y)>0$. With zeros in $C$ both observations can be possible alone and impossible together; then every weight is 0 and there is no posterior.
+
 Thus a posterior and a factor message have different uses. With a shared binary state,
 prior $(0.9,0.1)$ and two uninformative observations, multiplying posteriors gives
 $(81/82,1/82)$. The corrected result stays at the prior. If both local priors are
