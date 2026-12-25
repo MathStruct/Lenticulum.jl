@@ -41,14 +41,16 @@ function _spectrum_layout(s::MessageStore)
         m = msgs[e]
         (m === nothing || m.belief isa Union{LenticulumCore.DiracBelief,LenticulumCore.TrivialBelief}) && continue
         b = m.belief
-        b isa LenticulumCore.GaussianBelief && b.η isa Vector{Float64} && b.Λ isa _HostMatrix{Float64} || throw(ArgumentError(
-            "sweep_spectrum: the message on edge $e ($kind) is a $(typeof(b)); only Gaussian messages in host arrays of Float64 are supported"))
+        b isa LenticulumCore.GaussianBelief && b.η isa Vector{<:Union{Float32,Float64}} && b.Λ isa _HostMatrix{eltype(b.η)} || throw(ArgumentError(
+            "sweep_spectrum: the message on edge $e ($kind) is a $(typeof(b)); only Gaussian messages in host arrays of Float32 or Float64 are supported"))
         push!(layout, (kind, e, length(b.η)))
     end
     return layout
 end
+# the messages' number type; Float32 if any is, since a sweep is then no more accurate than that
+_spectrum_type(s::MessageStore, layout) = isempty(layout) || all(((k, e, _),) -> eltype((k === :to_factor ? s.to_factor : s.to_variable)[e].belief.η) === Float64, layout) ? Float64 : Float32
 function _spectrum_state(s::MessageStore, layout)
-    x = Float64[]
+    x = _spectrum_type(s, layout)[]
     for (kind, e, d) in layout
         b = (kind === :to_factor ? s.to_factor : s.to_variable)[e].belief
         append!(x, b.η)
@@ -76,7 +78,7 @@ function _spectrum_scales(x, layout)
 end
 
 """
-    sweep_spectrum(store, g, schedule, ps, st; damping = 0, krylov = nothing, tol = 1e-6) -> SweepSpectrum
+    sweep_spectrum(store, g, schedule, ps, st; damping = 0, krylov = nothing, tol = nothing) -> SweepSpectrum
 
 The eigenvalues of one sweep of `schedule`, linearised at the messages in `store`. Run inference to convergence first. Near a fixed point the
 error of the messages is multiplied by this linear map in every sweep, so its largest modulus is the rate of convergence, and the kind of
@@ -93,11 +95,11 @@ The effect of `damping` or of another schedule is computed by passing it: the fi
 By default the whole matrix is formed by central differences, two sweeps per coordinate. `krylov = k` takes `k` steps of Arnoldi's method instead
 (two sweeps each) and returns `k` approximate eigenvalues, of which the outer ones settle first; look at `errors`.
 
-Only Gaussian messages in host arrays of `Float64` are varied. Points and trivial messages are constants; any other belief is refused. The store
-is left unchanged. It is an error if a sweep still changes a message by more than `tol`, relative to its size.
+Only Gaussian messages in host arrays of `Float64` or `Float32` are varied; in `Float32` expect about two correct digits. Points and trivial messages are constants; any other belief is refused. The store
+is left unchanged. It is an error if a sweep still changes a message by more than `tol`, relative to its size: by default 1e-6, in `Float32` 1e-4.
 """
 function sweep_spectrum(s::MessageStore, g::FactorGraph, schedule::AbstractSchedule, ps, st; damping::Real = 0.0,
-                        krylov::Union{Nothing,Int} = nothing, tol::Real = 1e-6)
+                        krylov::Union{Nothing,Int} = nothing, tol::Union{Nothing,Real} = nothing)
     schedule isa Union{AndersonSchedule,ResidualSchedule} && throw(ArgumentError(
         "sweep_spectrum: the sweep of a $(nameof(typeof(schedule))) depends on more than the messages, so it has no linearisation; pass its inner schedule"))
     krylov === nothing || krylov >= 1 || throw(ArgumentError("sweep_spectrum: krylov must be at least 1"))
@@ -119,27 +121,29 @@ function sweep_spectrum(s::MessageStore, g::FactorGraph, schedule::AbstractSched
     y == image(x) || throw(ArgumentError("sweep_spectrum: two sweeps from the same messages differ (a sampled message?), so there is no linearisation"))
     n == 0 && return SweepSpectrum(ComplexF64[], Float64[], 0.0, 0.0, 0, true)
     w = _spectrum_scales(x, layout)
-    residual = maximum(abs.(y .- x) ./ w)
+    T = eltype(x)
+    tol = something(tol, T === Float32 ? 1e-4 : 1e-6)
+    residual = Float64(maximum(abs.(y .- x) ./ w))
     residual <= tol || throw(ArgumentError(
         "sweep_spectrum: a sweep still changes the messages by $residual relative to their size (tol = $tol); run inference to convergence first"))
     # the derivative along v, in coordinates divided by w; from one side where the other is no valid set of messages
     function along(v)
-        h = cbrt(eps()) / maximum(abs, v)
-        ahead = image(x .+ h .* w .* v)
+        h = cbrt(eps(T)) / maximum(abs, v)
+        ahead = image(T.(x .+ h .* w .* v))
         behind = try
-            image(x .- h .* w .* v)
+            image(T.(x .- h .* w .* v))
         catch e
             e isa Union{ArgumentError,DomainError,LinearAlgebra.PosDefException,LinearAlgebra.SingularException} || rethrow()
-            return (ahead .- y) ./ (h .* w)
+            return Float64.(ahead .- y) ./ (h .* w)
         end
-        return (ahead .- behind) ./ (2h .* w)
+        return Float64.(ahead .- behind) ./ (2h .* w)
     end
     if krylov === nothing || krylov >= n
         A = reduce(hcat, (along([i == j ? 1.0 : 0.0 for i in 1:n]) for j in 1:n))
         values = LinearAlgebra.eigvals(A)
         errors, complete = zeros(n), true
     else
-        values, errors, complete = _arnoldi(along, n, krylov)
+        values, errors, complete = _arnoldi(along, n, krylov, 10eps(T)^(2 / 3))
     end
     order = sortperm(values; by = abs, rev = true)
     values = ComplexF64.(values[order])
@@ -147,7 +151,7 @@ function sweep_spectrum(s::MessageStore, g::FactorGraph, schedule::AbstractSched
 end
 
 # Ritz values of `k` Arnoldi steps from a fixed starting vector, with their residual norms.
-function _arnoldi(along, n, k)
+function _arnoldi(along, n, k, floor_)
     V = zeros(n, k + 1); H = zeros(k + 1, k)
     v = [sin(1.0 + 1.7i) + cos(0.3i^2) for i in 1:n]
     V[:, 1] = v ./ LinearAlgebra.norm(v)
@@ -160,7 +164,7 @@ function _arnoldi(along, n, k)
         end
         H[j+1, j] = LinearAlgebra.norm(u)
         # an invariant subspace, up to the accuracy of the differences
-        H[j+1, j] <= 1e-9 * max(size0, eps()) && (m = j; H[j+1, j] = 0.0; break)
+        H[j+1, j] <= floor_ * max(size0, eps()) && (m = j; H[j+1, j] = 0.0; break)
         V[:, j+1] = u ./ H[j+1, j]
     end
     E = LinearAlgebra.eigen(H[1:m, 1:m])
