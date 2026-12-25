@@ -278,10 +278,10 @@ shrink under a step, and moving the cavity precisions a little along these weigh
 
 *An example, by hand.* The complete graph with four variables, diagonal $17$ and couplings $-6$, has the two cavity precisions $9$ and $8$. The squares over words of length $k$ grow like $(2\cdot36/w^2)^k$, with $0.889$ for $w=9$ and $1.125$ for $w=8$, so only the first can be summed.
 
-*At the threshold* of a regular graph, $\sigma=2\sqrt q\,r$, there is no margin, since below it there is no fixed point (`regular_fixed_iff`). So the squares cannot be summed there, and `graph_limit` does not apply. This step is by hand.
+*At the threshold* of a regular graph, $\sigma=2\sqrt q\,r$, there is no margin, since below it there is no fixed point (`regular_fixed_iff`). So the squares cannot be summed there, and `graph_limit` does not apply. This step is by hand. The limit holds all the same, see "The limit without a margin" below.
 
 In Lean: `lean/Lenticulum/Margin.lean`, with the names above. A script that is not in the repository computed the growth factor of the squares for $16$ random complex models on four small graphs, with blocks of size one and two: always below $1$, at most $0.961$, $0.725$
-and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. Open: whether the limit still holds without a margin. Which covers satisfy the condition on them is the next paragraph.
+and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. The limit without a margin is under "The limit without a margin" below. Which covers satisfy the condition on them is the next paragraph.
 
 **Which covers have the limit** (2026-12-25, not reviewed). Take a model with a margin $\delta$, and any covers whose normalised word traces vanish. Let $J_N$ be the joint precision with $N$ copies. It need not be positive definite or invertible.
 
@@ -310,7 +310,33 @@ joint precision of the graph itself, a fixed finite number. So the condition hol
 
 In the second row one eigenvalue close to zero moves the full average; the margin is only about $0.03$ there.
 
-In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. Open: random covers in Lean, and the limit without a margin.
+In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. Open: random covers in Lean. The limit without a margin is the next paragraph.
+
+**The limit without a margin** (2026-12-25, not reviewed). Neither the margin nor the squares of the words are needed. Take any model with a fixed point, with or without a margin, and any covers whose normalised word traces vanish. One fixed point has the largest
+beliefs of all (`Largest`, `exists_largest`); propagation that starts with zero messages converges to it. Let $J_N$ be the joint precision with $N$ copies.
+
+- **Bounded covariances are enough** (`graph_limit_largest`): if $J_N$ is invertible for large $N$ and the squared entries of $J_N^{-1}$ sum to at most $C\,N$, then the averages of $J_N^{-1}$ over the copies tend to the covariances of the largest fixed point. This is
+  `graph_limit` without its condition on the words.
+- **Few eigenvalues are small** (`graph_few_small`): the share of the eigenvalues below $c$ is as small as one likes, for small $c$ and then large $N$.
+- **Without them the limit always holds** (`graph_cut_tendsto`): the averages without the eigenvalues below $c$ are as close as one likes to the covariances of the largest fixed point, for small $c$ and then large $N$. In contrast to a model with a margin, $c$ has to go
+  to zero.
+- **With them it holds if they contribute little** (`graph_tail_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}$ is as small as one likes, for small $c$ and then large $N$.
+
+*The proof.* The model with the diagonal $S+\varepsilon$ has the margin $\varepsilon$, so the results above apply to $J_N+\varepsilon$. As $\varepsilon\to0$ its least messages increase to those of the largest fixed point (`approached`). In particular the mean of $1/(\lambda+\varepsilon)$
+over the eigenvalues stays bounded, so few eigenvalues are near zero (`few_small`), and what those contribute goes to zero with $c$, because the mean of $1/(\lambda+\varepsilon)$ converges as $\varepsilon\to0$ (`cut_tendsto`).
+
+*Measured at the threshold*, by a script that is not in the repository: the complete graph with four variables, diagonal $12\sqrt2$, couplings $\pm6$, one random cover with $900$ copies each. The mean variance of all variables without the eigenvalues below $c$; propagation gives
+$0.2357$:
+
+| coupling | $c=1$ | $c=0.3$ | $c=0.1$ | $c=0.03$ | all |
+|---|---|---|---|---|---|
+| $6$ | $0.1132$ | $0.1585$ | $0.1884$ | $0.2146$ | $0.2345$ |
+| $-6$ | $0.1134$ | $0.1569$ | $0.1897$ | $0.2150$ | $0.2147$ |
+
+With $300$ copies the full averages were $0.1877$ and $0.1760$, because of single eigenvalues close to zero.
+
+In Lean: `lean/Lenticulum/NoMargin.lean`, with the names above. Without any fixed point there is no covariance of propagation to compare with. Whether this is known was not searched. Open: that random covers satisfy one of the conditions at the threshold. The theorem of Bordenave and
+Collins does not give this by itself, since the eigenvalues may come close to zero there.
 
 ## What would count as an answer
 

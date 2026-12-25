@@ -80,6 +80,7 @@ import Lenticulum.MixtureReduction
 import Lenticulum.MorseBott
 import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
+import Lenticulum.NoMargin
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
 import Lenticulum.OrbitCollapse

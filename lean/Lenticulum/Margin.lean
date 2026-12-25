@@ -383,8 +383,9 @@ theorem messages_of_fixed (h : GraphFixed S s t R V V' B) : ∃ x : Messages m s
     have := conj_inv_nonneg (h.posV' i) (R i)ᴴ
     rwa [conjTranspose_conjTranspose] at this
 
-/-- **With a margin there is a fixed point whose squares can be summed.** -/
-theorem squares_of_margin {δ : ℝ} (hδ : 0 < δ) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) : ∃ V V' B, GraphFixed S s t R V V' B ∧ Squares (steps s t R V V' B) := by
+/-- With a margin, the least messages give a fixed point whose squares can be summed. -/
+theorem least_of_margin {δ : ℝ} (hδ : 0 < δ) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) :
+    ∃ x : Messages m s t, next S R x = x ∧ 0 ≤ x ∧ (∀ v, (S v - load x v).PosDef) ∧ (∀ z, Upper S R z → x ≤ z) ∧ Squares (steps s t R (atEnd S x) (atStart S x) (S - load x)) := by
   obtain ⟨V₂, V₂', B₂, h₂⟩ := h
   obtain ⟨x₂, h1, h2, h3, h4, h5, _⟩ := messages_of_fixed h₂
   have hd : ∀ {k : Type _} [Fintype k] [DecidableEq k], (0 : Matrix k k ℂ) ≤ (δ : ℂ) • 1 := nonneg_iff_posSemidef.2 (VectorLoop.posDef_smul_one hδ).posSemidef
@@ -402,7 +403,7 @@ theorem squares_of_margin {δ : ℝ} (hδ : 0 < δ) (h : ∃ V V' B, GraphFixed 
   obtain ⟨x, _, g1, g2, g3, g4⟩ := messages_converge hU
   have hx := g4 _ hU
   have hf := fixed_of_messages g1 g2 g3
-  refine ⟨_, _, _, hf, squares_of_lower hf.bouquet h₂.bouquet hδ (le_of_eq ?_) fun l => ?_⟩
+  refine ⟨x, g1, g2, g3, g4, squares_of_lower hf.bouquet h₂.bouquet hδ (le_of_eq ?_) fun l => ?_⟩
   · rw [← blockDiagonal'_sub]
     have e : (S - fun v => S v - (δ : ℂ) • 1) = (δ : ℂ) • (1 : ∀ v, Matrix (m v) (m v) ℂ) := by funext v; exact sub_sub_cancel _ _
     rw [e, blockDiagonal'_smul, blockDiagonal'_one]
@@ -416,6 +417,11 @@ theorem squares_of_margin {δ : ℝ} (hδ : 0 < δ) (h : ∃ V V' B, GraphFixed 
       rw [h4]; exact (hs i).2.trans (cavity_anti hx i).2
     · refine with_mono hB ?_
       rw [h5]; exact (hs i).1.trans (cavity_anti hx i).1
+
+/-- **With a margin there is a fixed point whose squares can be summed.** -/
+theorem squares_of_margin {δ : ℝ} (hδ : 0 < δ) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) : ∃ V V' B, GraphFixed S s t R V V' B ∧ Squares (steps s t R V V' B) := by
+  obtain ⟨x, h1, h2, h3, _, h4⟩ := least_of_margin hδ h
+  exact ⟨_, _, _, fixed_of_messages h1 h2 h3, h4⟩
 
 /-- **A fixed point with summable squares has the largest precisions** of all fixed points of the model. -/
 theorem graph_largest (h : GraphFixed S s t R V V' B) (hq : Squares (steps s t R V V' B)) (h₂ : GraphFixed S s t R V₂ V₂' B₂) : (∀ i, V₂ i ≤ V i) ∧ (∀ i, V₂' i ≤ V' i) ∧ ∀ v, B₂ v ≤ B v := by
