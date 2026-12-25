@@ -17,6 +17,7 @@ const SHARD_UNITS = [
     (["runtests.jl"], 95, 0),                 # the testsets written in runtests.jl itself
     (["learnable_noise.jl"], 0, 212),
     (["game_composition.jl"], 8, 0),
+    (["gaussian_structure_search.jl"], 10, 0),
     (["hierarchical_models.jl"], 7, 0),
     (["exposure.jl"], 26, 0),
     (["gradient_couplings.jl"], 169, 0),
