@@ -13,8 +13,8 @@ chips to `u`. The rule is chosen by the configuration: `rule c`. A constant `rul
 
 * `confluent`: if the rule does not change whenever two different sites can fire, all complete legal orders end in the same configuration and fire each site
   equally often, and no legal order is longer. `steady_fixed`, `steady_one_site`: a fixed rule and a single site are special cases.
-* `least_action`: for a fixed rule, the firing counts of a legal order are the least that stabilise.
-* `steady_pair`: the condition for a switch between two thresholds on two sites. `t13_two_ends`, `t13_equal_counts`, `t13_confluent`: rules on two sites that lose both properties, that lose one, and that lose none.
+* `least_action`: for a fixed rule, the counts of a legal order are at most those of any stabilising vector. So they are the least if the order stabilises.
+* `pair_confluent_iff`: the exact condition for a switch between two thresholds on two sites. `t13_two_ends`, `t13_equal_counts`, `t13_confluent`: rules on two sites that lose both properties, that lose one, and that lose none.
 -/
 
 open Finset
@@ -183,23 +183,111 @@ theorem t13_equal_counts : Run (pairSwitch 4 2 3) ![2, 2] [0, 1] ![1, 0] ∧ Run
   · intro v; fin_cases v <;> simp [Legal, pairSwitch, pairRule]
   · intro v; fin_cases v <;> simp [Legal, pairSwitch, pairRule]
 
-/-- **When the switch on two sites is harmless**: the threshold `t` holds for at least `m` chips, and `m ≤ t + 1` and `m ≤ 2 t'`. The first inequality says that the
-rule survives a firing while both sites hold `t` chips. -/
-theorem steady_pair {m t t' : ℤ} (h1 : m ≤ t + 1) (h2 : m ≤ 2 * t') : Steady (pairSwitch m t t') Set.univ := by
+/-- A firing at the threshold `s` lowers the number of chips by `s - 1`. -/
+theorem sum_fire (s : ℤ) (c : Fin 2 → ℤ) (a : Fin 2) : fire (pairRule s) c a 0 + fire (pairRule s) c a 1 = c 0 + c 1 - s + 1 := by
+  fin_cases a <;> simp [fire, pairRule] <;> ring
+
+/-- **When the switch on two sites is harmless**: the threshold `t` holds for at least `m` chips, and `m ≤ t + 1`. While both sites hold `t` chips, a firing then
+leaves at least `m`. Below `m` the threshold never changes again. -/
+theorem steady_pair {m t t' : ℤ} (h1 : m ≤ t + 1) (h2 : 1 ≤ t') : Steady (pairSwitch m t t') Set.univ := by
   refine ⟨fun _ _ _ _ => trivial, fun c _ a b hab ha hb => ?_⟩
-  have hsum : ∀ s : ℤ, fire (pairRule s) c a 0 + fire (pairRule s) c a 1 = c 0 + c 1 - s + 1 := fun s => by
-    fin_cases a <;> simp [fire, pairRule] <;> ring
-  have hall : ∀ s : ℤ, Legal (pairRule s) c a → Legal (pairRule s) c b → 2 * s ≤ c 0 + c 1 := fun s h h' => by
-    simp only [Legal, pairRule] at h h'
-    fin_cases a <;> fin_cases b <;> simp at hab h h' <;> linarith
   by_cases hm : m ≤ c 0 + c 1
   · have hr : pairSwitch m t t' c = pairRule t := by rw [pairSwitch, ite_eq_left hm]
     rw [hr] at ha hb ⊢
-    have h3 := hall t ha hb
-    rw [pairSwitch, hsum, ite_eq_left (by linarith)]
+    have h3 : 2 * t ≤ c 0 + c 1 := by
+      simp only [Legal, pairRule] at ha hb
+      fin_cases a <;> fin_cases b <;> simp at hab ha hb <;> linarith
+    rw [pairSwitch, sum_fire, ite_eq_left (by linarith)]
   · have hr : pairSwitch m t t' c = pairRule t' := by rw [pairSwitch, ite_eq_right hm]
-    rw [hr] at ha hb
-    exact absurd (h2.trans (hall t' ha hb)) hm
+    rw [hr, pairSwitch, sum_fire, ite_eq_right (by linarith)]
+
+/-- Below `m` chips the counts of a legal order determine its end. -/
+theorem run_below {m t t' : ℤ} (h2 : 1 ≤ t') {c e : Fin 2 → ℤ} {w : List (Fin 2)} (h : Run (pairSwitch m t t') c w e) (hc : c 0 + c 1 < m) :
+    e 0 = c 0 - t' * w.count 0 + w.count 1 := by
+  induction h with
+  | nil c => simp
+  | @cons c v w e hl _ ih =>
+    have hr : pairSwitch m t t' c = pairRule t' := by rw [pairSwitch, ite_eq_right (not_le.2 hc)]
+    rw [hr] at ih
+    rw [ih (by rw [sum_fire]; linarith)]
+    fin_cases v <;> simp [fire, pairRule] <;> ring
+
+/-- Below `m` chips every configuration without debts stabilises if each firing loses a chip to the sink. -/
+theorem exists_stable {m t t' : ℤ} (h2 : 2 ≤ t') (n : ℕ) (c : Fin 2 → ℤ) (h0 : ∀ v, 0 ≤ c v) (hn : c 0 + c 1 ≤ n) (hc : c 0 + c 1 < m) :
+    ∃ w e, Run (pairSwitch m t t') c w e ∧ Stable (pairSwitch m t t') e := by
+  induction n generalizing c with
+  | zero =>
+    refine ⟨[], c, Run.nil c, fun v hv => ?_⟩
+    rw [pairSwitch, ite_eq_right (not_le.2 hc)] at hv
+    have h3 := h0 0
+    have h4 := h0 1
+    simp only [Legal, pairRule] at hv
+    push_cast at hn
+    fin_cases v <;> simp at hv <;> linarith
+  | succ n ih =>
+    by_cases hs : Stable (pairSwitch m t t') c
+    · exact ⟨[], c, Run.nil c, hs⟩
+    · simp only [Stable, not_forall, not_not] at hs
+      obtain ⟨v, hv⟩ := hs
+      have hr : pairSwitch m t t' c = pairRule t' := by rw [pairSwitch, ite_eq_right (not_le.2 hc)]
+      have hv' : t' ≤ c v := by rw [hr] at hv; exact hv
+      push_cast at hn
+      obtain ⟨w, e, h3, h4⟩ := ih (fire (pairRule t') c v) (fun u => by
+          have h5 := (pairRule t').gain_nonneg v u
+          have h6 := h0 u
+          by_cases hu : u = v
+          · subst hu; simp only [fire, ite_true]; change 0 ≤ c u - t' + _; linarith
+          · simp only [fire, ite_eq_right hu]; linarith)
+        (by rw [sum_fire]; linarith) (by rw [sum_fire]; linarith)
+      exact ⟨v :: w, e, run_cons_eq hv (by rw [hr]) h3, h4⟩
+
+/-- **Two results.** One firing at the threshold `t` takes the total below `m`. If `t ≠ t'`, an order that fires one site first and an order that fires the other
+one first never agree both in the end and in the counts: with equal counts the ends differ by `t - t'`. -/
+theorem pair_two_results {m t t' : ℤ} (h2 : 1 ≤ t') (hne : t ≠ t') {c e e' : Fin 2 → ℤ} {w w' : List (Fin 2)} (hc : c 0 + c 1 - t + 1 < m)
+    (h : Run (pairSwitch m t t') (fire (pairRule t) c 0) w e) (h' : Run (pairSwitch m t t') (fire (pairRule t) c 1) w' e') :
+    ¬(e = e' ∧ (0 :: w).Perm (1 :: w')) := by
+  rintro ⟨rfl, hp⟩
+  have e1 := run_below h2 h (by rw [sum_fire]; exact hc)
+  have e2 := run_below h2 h' (by rw [sum_fire]; exact hc)
+  have c0 := hp.count_eq 0
+  have c1 := hp.count_eq 1
+  simp at c0 c1
+  simp only [fire, pairRule] at e1 e2
+  simp at e1 e2
+  rw [← c0] at e2
+  rw [c1] at e1
+  push_cast at e1 e2
+  apply hne
+  linarith
+
+/-- **The exact condition on two sites.** For two different thresholds of at least 2, the configuration alone determines the end and the counts of the complete legal
+orders exactly if `m ≤ t + 1`. -/
+theorem pair_confluent_iff {m t t' : ℤ} (ht : 2 ≤ t) (ht' : 2 ≤ t') (hne : t ≠ t') :
+    (∀ c w e w' e', Run (pairSwitch m t t') c w e → Stable (pairSwitch m t t') e → Run (pairSwitch m t t') c w' e' → Stable (pairSwitch m t t') e' → e = e' ∧ w.Perm w') ↔
+      m ≤ t + 1 := by
+  constructor
+  · intro h
+    by_contra hm
+    have hm' : t + 2 ≤ m := by omega
+    set b : ℤ := max t (m - t) with hb
+    have hb1 : t ≤ b := le_max_left _ _
+    have hb2 : m - t ≤ b := le_max_right _ _
+    have hb3 : b ≤ m - 2 := max_le (by linarith) (by linarith)
+    let c : Fin 2 → ℤ := ![t, b]
+    have hsum : c 0 + c 1 = t + b := rfl
+    have hr : pairSwitch m t t' c = pairRule t := by rw [pairSwitch, ite_eq_left (by rw [hsum]; linarith)]
+    have hl0 : Legal (pairSwitch m t t' c) c 0 := by rw [hr]; exact le_refl t
+    have hl1 : Legal (pairSwitch m t t' c) c 1 := by rw [hr]; exact hb1
+    have hlow : ∀ a, fire (pairRule t) c a 0 + fire (pairRule t) c a 1 < m := fun a => by rw [sum_fire, hsum]; linarith
+    have hpos : ∀ a v, 0 ≤ fire (pairRule t) c a v := fun a v => by
+      fin_cases a <;> fin_cases v <;> simp [fire, pairRule, c] <;> linarith
+    obtain ⟨w, e, h3, h4⟩ := exists_stable (t := t) ht' _ (fire (pairRule t) c 0) (hpos 0) (Int.self_le_toNat _) (hlow 0)
+    obtain ⟨w', e', h5, h6⟩ := exists_stable (t := t) ht' _ (fire (pairRule t) c 1) (hpos 1) (Int.self_le_toNat _) (hlow 1)
+    refine pair_two_results (by linarith) hne (by rw [hsum]; linarith) h3 h5 ?_
+    exact h c _ e _ e' (run_cons_eq hl0 (by rw [hr]) h3) h4 (run_cons_eq hl1 (by rw [hr]) h5) h6
+  · intro h c w e w' e' h1 h2 h3 h4
+    obtain ⟨h5, h6⟩ := (confluent (steady_pair h (by linarith)) h1 h2 (Set.mem_univ _) h3).2.2 h4
+    exact ⟨h5.symm, h6.symm⟩
 
 /-- **Neither fails**: with the threshold 2 for at least 3 chips and else 3, every legal order from `(2, 2)` can be completed to `(1, 1)`. The rule does change, but
 never while both sites can fire. -/
