@@ -1,0 +1,110 @@
+# S4: `edge_gates`, spike-and-slab gates from the marginal with all gates open. Oracle: the dense evidence of every submodel,
+# written out: y = X θ + Z u + ε with θ's closed blocks left out.
+using Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Adapt, JLArrays
+
+const EG_BLOCKS = [1:2, [3], [5, 4]]                        # the sixth weight is always there
+# the weights θ are one variable; every datum is a node of a plate, with a latent uₙ of its own if `latent`
+function eg_graph(X, Z, y, μ, P, σ²; latent, clustered)
+    N, p = size(X); b = GraphBuilder()
+    variable!(b, :w, p); factor!(b, :slab, GaussianPrior(:w, μ, P)); connect!(b, :slab, :w, :w)
+    for i in 1:N
+        r(s) = replica_name(s, i)
+        variable!(b, r(:y), 1); factor!(b, r(:d), DataFactor(:y, [y[i]])); connect!(b, r(:d), :y, r(:y); direction = Emitting())
+        factor!(b, r(:lik), LinearConstraintFactor(latent ? (y = 1, w = p, u = 1) : (y = 1, w = p), 1; noise = σ²))
+        connect!(b, r(:lik), :y, r(:y)); connect!(b, r(:lik), :w, :w)
+        if latent
+            variable!(b, r(:u), 1); factor!(b, r(:pu), GaussianPrior(:u, [0.0], [1.0;;])); connect!(b, r(:pu), :u, r(:u)); connect!(b, r(:lik), :u, r(:u))
+        end
+    end
+    g = build(b)
+    lik(i) = (A = (y = [1.0;;], w = -X[i:i, :], (latent ? (u = [-Z[i];;],) : (;))...), c = [0.0])
+    ps = NamedTuple(k => startswith(string(k), "lik") ? lik(findfirst(i -> replica_name(:lik, i) === k, 1:N)) : NamedTuple() for k in Mycelium.parameter_keys(g))
+    clustered || return g, ps
+    inside = [f.name for f in g.factors if !startswith(string(f.name), "d[")]
+    gc = cluster(g, :m, inside)
+    return gc, cluster_parameters(gc, ps)
+end
+eg_logN(r, C) = -dot(r, C \ r) / 2 - logdet(Symmetric(C)) / 2 - length(r) * log(2π) / 2
+eg_patterns(E) = [BitVector(t) for t in Iterators.product(ntuple(_ -> (true, false), E)...)][:]
+function eg_dense(X, Z, y, μ, P, σ², π; latent)
+    N, p = size(X)
+    out = map(eg_patterns(length(EG_BLOCKS))) do on
+        R = sort([6; reduce(vcat, [collect(b) for (b, o) in zip(EG_BLOCKS, on) if o]; init = Int[])])
+        C = σ² * I + (latent ? Diagonal(Z .^ 2) : zeros(N, N))
+        K = X[:, R] * P[R, R] * X[:, R]' + C
+        S = inv(inv(P[R, R]) + X[:, R]' * (C \ X[:, R])); m = zeros(p); m[R] = S * (P[R, R] \ μ[R] + X[:, R]' * (C \ y))
+        Sf = zeros(p, p); Sf[R, R] = S
+        (on = on, l = eg_logN(y - X[:, R] * μ[R], K) + sum(log.(ifelse.(on, π, 1 .- π))), m = m, S = Sf)
+    end
+    top = maximum(o.l for o in out); w = [exp(o.l - top) for o in out]; F = -(top + log(sum(w))); w ./= sum(w)
+    M = sum(w .* [o.m for o in out]); C = sum(w .* [o.S + o.m * o.m' for o in out]) - M * M'
+    return (F = F, w = Dict(o.on => q for (o, q) in zip(out, w)), p = [sum(q for (o, q) in zip(out, w) if o.on[e]) for e in 1:3], M = M, C = C)
+end
+
+@testset "the posterior of the gates is the dense one (random)" begin
+    for seed in 1:4, latent in (false, true), clustered in (false, true)
+        rng = Xoshiro(seed); N, p = 12, 6; X = randn(rng, N, p); Z = randn(rng, N); σ² = 0.3
+        y = X * (randn(rng, p) .* [1, 1, 0, 0.3, 0.3, 1]) + sqrt(σ²) .* randn(rng, N) + (latent ? Z .* randn(rng, N) : zeros(N))
+        L = [randn(rng, 2, 2), randn(rng, 1, 1), randn(rng, 3, 3)]                    # blocks of the slab: {1, 2}, {3}, {4, 5} and 6
+        P = cat(L[1] * L[1]' + I, L[2] * L[2]' + I, cat(L[3][1:2, 1:2] * L[3][1:2, 1:2]' + I, [2.0;;]; dims = (1, 2)); dims = (1, 2))
+        μ = 0.3 .* randn(rng, p); π = [0.5, 0.2, 0.7]
+        g, ps = eg_graph(X, Z, y, μ, P, σ²; latent, clustered); st = LuxCore.initialstates(rng, g)
+        _, _, st, s = infer!(g, tree_schedule(g), ps, st)
+        e = edge_gates(s, g, ps, st; weights = clustered ? (:m, :w) : :w, prior = clustered ? (:m, :slab) : :slab, blocks = EG_BLOCKS, probability = π)
+        d = eg_dense(X, Z, y, μ, P, σ², π; latent)
+        @test e.exact && length(e.patterns) == 8 && issorted(e.weights; rev = true)
+        @test e.probability ≈ d.p rtol = 1e-7
+        @test all(k -> isapprox(e.weights[k], d.w[e.patterns[k]]; atol = 1e-9), 1:8)
+        @test e.mean ≈ d.M rtol = 1e-7
+        @test e.cov ≈ d.C rtol = 1e-7
+        @test first(scalar_free_energy(s, g, ps, st)) + e.shift ≈ d.F rtol = 1e-9
+    end
+end
+
+@testset "the sampler, Float32 and device arrays" begin
+    rng = Xoshiro(3); p = 6; X = randn(rng, 12, p); y = X * [0.9, 0, 0.3, 0, 0, 0.5] + 0.5 .* randn(rng, 12)
+    S = inv(Symmetric(I + X'X / 0.25)); m = S * X'y / 0.25; μ = zeros(p); P = Matrix(1.0I, p, p); blocks = [[i] for i in 1:p]
+    a = edge_gates(m, S, μ, P; blocks); b = edge_gates(m, S, μ, P; blocks, maxexact = 0, sweeps = 20_000)
+    @test a.exact && !b.exact
+    @test maximum(abs, a.probability - b.probability) < 0.01
+    @test maximum(abs, a.mean - b.mean) < 0.01 && maximum(abs, a.cov - b.cov) < 0.01
+    @test a.shift - 1e-9 <= b.shift < a.shift + 1e-3              # the sets seen are nearly all the mass here
+    few = edge_gates(m, S, μ, P; blocks, maxexact = 0, sweeps = 1)
+    @test few.shift > a.shift                                     # an upper bound
+    f = edge_gates(Float32.(m), Float32.(S), Float32.(μ), Float32.(P); blocks)
+    @test f isa EdgeGates{Float32}
+    @test f.probability ≈ a.probability rtol = 1e-3
+    g, ps = eg_graph(X, zeros(12), y, μ, P, 0.25; latent = false, clustered = false); st = LuxCore.initialstates(rng, g)
+    gd, pd = adapt(JLArray, g), adapt(JLArray, ps)
+    _, _, sd, s = infer!(gd, tree_schedule(gd), pd, st)
+    @test edge_gates(s, gd, pd, sd; weights = :w, prior = :slab, blocks).probability ≈ a.probability rtol = 1e-7
+end
+
+@testset "a large rare edge keeps its size, an absent one goes" begin
+    # edge 1 acts on 5 of 400 data only, but strongly; edges 2 to 8 are absent
+    rng = Xoshiro(6); N, p = 400, 8; X = randn(rng, N, p); X[6:end, 1] .= 0
+    y = 5 .* X[:, 1] + randn(rng, N); P = 9.0 * Matrix(I, p, p)
+    S = inv(Symmetric(inv(P) + X'X)); m = S * X'y
+    e = edge_gates(m, S, zeros(p), P; blocks = [[i] for i in 1:p], probability = 0.1)
+    @test e.probability[1] > 0.999 && all(<(0.2), e.probability[2:end])
+    @test e.patterns[1] == BitVector([1; zeros(7)])
+    @test abs(e.mean[1] - 5) < 1 && norm(e.mean[2:end]) < 0.3norm(m[2:end])
+    # two copies of one edge share the probability; the sets say why
+    X2 = [X[:, 1] X[:, 1]]; S2 = inv(Symmetric(I / 9 + X2'X2)); t = edge_gates(S2 * X2'y, S2, zeros(2), 9.0 * Matrix(I, 2, 2); blocks = [[1], [2]], probability = 0.1)
+    @test all(<(0.7), t.probability) && t.weights[findfirst(==(BitVector([0, 0])), t.patterns)] < 1e-6
+end
+
+@testset "what is refused" begin
+    I2 = Matrix(1.0I, 2, 2); z = zeros(2)
+    @test_throws r"independent" edge_gates(z, I2, z, [1 0.5; 0.5 1]; blocks = [[1], [2]])
+    @test edge_gates(z, 0.5 .* I2, z, [1 0.5; 0.5 1]; blocks = [[1, 2]]).exact
+    @test_throws r"disjoint" edge_gates(z, I2, z, I2; blocks = [[1], [1, 2]])
+    @test_throws r"within 1:2" edge_gates(z, I2, z, I2; blocks = [[3]])
+    @test_throws r"prior probability" edge_gates(z, I2, z, I2; blocks = [[1]], probability = 1.0)
+    g, ps = eg_graph(randn(3, 6), zeros(3), randn(3), zeros(6), Matrix(1.0I, 6, 6), 1.0; latent = false, clustered = false)
+    _, _, st, s = infer!(g, tree_schedule(g), ps, LuxCore.initialstates(Xoshiro(0), g)); run(; kw...) = edge_gates(s, g, ps, st; blocks = [[1]], kw...)
+    @test_throws r"no variable :v" run(weights = :v, prior = :slab)
+    @test_throws r"no factor :q" run(weights = :w, prior = :q)
+    @test_throws r"not a Gaussian prior" run(weights = :w, prior = Symbol("lik[1]"))
+    @test_throws r"Gaussian marginal" run(weights = Symbol("y[1]"), prior = :slab)
+end

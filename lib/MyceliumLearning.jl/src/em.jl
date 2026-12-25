@@ -202,7 +202,9 @@ with an `m_step` method are included. A plate row of cluster nodes whose replica
 structure is read from its stacked beliefs at once (`batched = false` takes every node alone).
 The statistics of a weighted `Plate`'s replicas are multiplied by its weight.
 """
-function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); batched::Bool = true)
+function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); batched::Bool = true,
+                           skip = (), visit = nothing)
+    # internal, for `collapsed_em_step`: `skip` holds keys to leave out; `visit(fn, cluster, ps, belief, weight)` sees every cluster belief
     acc = Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}()      # (node key, factor key) => (factor, stats, frozen)
     W = _node_weights(g)
     covered = Set{Int}()
@@ -227,8 +229,10 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
             continue
         end
         c = cs[1]
+        visit === nothing || visit(f1, c, psn, B, _node_weight(W, :factors, f1.id))
         for (i, f) in enumerate(c.factors)
             k = c.keys[i]
+            (f1.params, k) in skip && continue
             LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(f1.freeze, k)) || continue
             _push_stats!(acc, (f1.params, k), f, _scale!(_moment_stats(c, i, cluster_form(f, _subtree(psn, k)), B), _node_weight(W, :factors, f1.id)), _inner_freeze(f1.freeze, k))
         end
@@ -243,8 +247,10 @@ function moment_statistics(s::AbstractMessageStore, g::FactorGraph, @nospecializ
         if fn.factor isa ClusterFactor
             c = fn.factor
             b = factor_belief(c, messages_into(s, g, fn.id), psn, stn)
+            visit === nothing || visit(fn, c, psn, b, _node_weight(W, :factors, fn.id))
             for (i, f) in enumerate(c.factors)
                 k = c.keys[i]
+                (fn.params, k) in skip && continue
                 LenticulumCore.islearnable(f) && !LenticulumCore.isfrozen(f) && _has_m_step(f, _subtree(psn, k), _inner_freeze(fn.freeze, k)) || continue
                 F = cluster_form(f, _subtree(psn, k))
                 _push_stats!(acc, (fn.params, k), f, _scale!(_moment_stats(c, i, F, b), _node_weight(W, :factors, fn.id)), _inner_freeze(fn.freeze, k))
