@@ -11,9 +11,10 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 `vault/Foundations/Depth in Implicit Learning.md` §3, §4 and `vault/Parked/Families/Algebraic/Composition is Elimination.md`. Flattening a chain eliminates its
 intermediate variables.
 
-* `compose`, `mem_compose`: the composite of linear relations is linear. `finrank_range_comp_le`: a narrow intermediate variable bounds its rank.
-* `powerChain_iff`: `L` factors `y = x ^ d` in a chain give `z = x ^ (d ^ L)`. `degree_of_graph`, `flat_degree`: every polynomial relation that contains this composite has a total
-  degree of at least `d ^ L`. `flat_degree_attained`: that degree is enough.
+* `compose`, `mem_compose`: the composite of linear relations is linear. `compose_top`: its dimension is not bounded by the one of the intermediate
+  variable. `finrank_range_comp_le`: the rank of composed linear maps is.
+* `powerChain_iff`: `L` factors `y = x ^ d` in a chain give `z = x ^ (d ^ L)`. `degree_of_graph`, `flat_degree`: every nonzero polynomial that vanishes on this composite has a
+  total degree of at least `d ^ L`. `flat_degree_attained`: that degree is enough. `folded_squares`: other chains need less.
 * `projection_hyperbola`, `projection_square`: composites of polynomial relations that no polynomial relation describes.
 -/
 
@@ -41,7 +42,11 @@ def compose (R : Submodule ℝ (X × Y)) (S : Submodule ℝ (Y × Z)) : Submodul
 /-- **Linear relations are closed under composition**, without a closure and without a cost. -/
 theorem mem_compose (R : Submodule ℝ (X × Y)) (S : Submodule ℝ (Y × Z)) (x : X) (z : Z) : (x, z) ∈ compose R S ↔ ∃ y, (x, y) ∈ R ∧ (y, z) ∈ S := Iff.rfl
 
-/-- **A bottleneck restricts**: the rank of the composite is at most the dimension of the intermediate variable. -/
+/-- Two relations without any constraint compose to the relation without constraint, however small the intermediate space is. -/
+theorem compose_top : compose (⊤ : Submodule ℝ (X × Y)) (⊤ : Submodule ℝ (Y × Z)) = ⊤ :=
+  eq_top_iff.2 fun _ _ => ⟨0, trivial, trivial⟩
+
+/-- **A bottleneck restricts composed maps**: the rank of the composite is at most the dimension of the intermediate variable. -/
 theorem finrank_range_comp_le [FiniteDimensional ℝ Y] (A : X →ₗ[ℝ] Y) (B : Y →ₗ[ℝ] Z) : finrank ℝ (LinearMap.range (B ∘ₗ A)) ≤ finrank ℝ Y :=
   (Submodule.finrank_mono (LinearMap.range_comp_le_range A B)).trans (LinearMap.finrank_range_le B)
 
@@ -110,7 +115,7 @@ theorem degree_of_graph {D : ℕ} {P : MvPolynomial (Fin 2) ℝ} (hP : P ≠ 0) 
   rw [hQ, Polynomial.coeff_zero] at h1
   exact (MvPolynomial.mem_support_iff.1 hm) h1.symm
 
-/-- **The flat relation needs a degree that is exponential in the depth.** -/
+/-- **For this chain the flat relation needs a degree that is exponential in the depth.** It is no bound for all chains, see `folded_squares`. -/
 theorem flat_degree {d L : ℕ} {P : MvPolynomial (Fin 2) ℝ} (hP : P ≠ 0) (h : ∀ x z, PowerChain d L x z → eval ![x, z] P = 0) : d ^ L ≤ P.totalDegree :=
   degree_of_graph hP fun x => h x _ ((powerChain_iff d L x _).2 rfl)
 
@@ -129,6 +134,13 @@ theorem flat_degree_attained {d : ℕ} (hd : 1 ≤ d) (L : ℕ) :
     have h2 : (1 : ℝ) - 0 ^ d ^ L = 0 := by simpa using h1
     rw [zero_pow hne, sub_zero] at h2
     exact one_ne_zero h2
+
+/-- Two factors of degree 2 whose composite has degree 2 and not 4: `y = x ^ 2` and `y = z ^ 2` give `x ^ 2 = z ^ 2`. -/
+theorem folded_squares : (∀ x z : ℝ, (∃ y, y = x ^ 2 ∧ y = z ^ 2) ↔ eval ![x, z] (X 0 ^ 2 - X 1 ^ 2 : MvPolynomial (Fin 2) ℝ) = 0) ∧
+    (X 0 ^ 2 - X 1 ^ 2 : MvPolynomial (Fin 2) ℝ).totalDegree ≤ 2 := by
+  refine ⟨fun x z => ?_, ?_⟩
+  · simp [sub_eq_zero]
+  · refine (totalDegree_sub _ _).trans (max_le ?_ ?_) <;> exact (totalDegree_pow _ _).trans (by rw [totalDegree_X])
 
 /-! ### Composites that are not polynomial relations -/
 

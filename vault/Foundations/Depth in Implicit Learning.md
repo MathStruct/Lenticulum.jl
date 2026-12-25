@@ -3,9 +3,9 @@
 > **Is there a "no deep learning theorem" — can a flat graph always do what a deep one does?**
 >
 > Short answer: the vault already contains the answer twice, written as a complexity argument
-> rather than an expressivity one. **The theorem holds exactly on the linear-Gaussian fragment
-> and fails everywhere else**, and the boundary is a single number — the degree $d$ in
-> [[Composition is Elimination]]'s bound $d^L$.
+> rather than an expressivity one. **The theorem holds on the linear-Gaussian fragment
+> and fails in general beyond it**: composites need not be polynomial relations, and for some chains
+> the flat degree is $d^L$, the upper bound of [[Composition is Elimination]].
 >
 > The longer answer is more interesting: in implicit learning, *depth-as-computation* and
 > *depth-as-expressivity* come apart. They are the same thing in explicit deep learning, which
@@ -31,7 +31,7 @@ theorems, and three different answers.
 |---|---|---|---|
 | linear / Gaussian relations | **yes, exactly** | **none** | [[The Linear Gaussian Chain]] |
 | linear differential (Willems) | yes | the differential **order** rises | [[ModelingToolkit as an Acausal Relation]] §3 |
-| polynomial / semialgebraic | only up to **closure** | degree $d^L$; information is lost | [[Composition is Elimination]] |
+| polynomial / semialgebraic | only up to **closure** | degree up to $d^L$; information can be lost | [[Composition is Elimination]] |
 
 Willems' elimination theorem is the cleanest statement of the shape: *the latent variables of a
 linear differential system can always be eliminated — at the cost of raising the differential
@@ -61,50 +61,52 @@ precise, true version of the intuition, and it is the same fact as **deep linear
 no more expressive than shallow ones**.
 
 > [!note] One caveat, and it is the same one as in the linear case
-> A deep linear network with *narrow* hidden layers expresses only low-rank maps. Identically,
-> a chain of linear relations through a narrow intermediate variable constrains the rank of the
-> composite: $\dim x_1 = k$ forces $\operatorname{rank} \le k$.
+> A deep linear network with *narrow* hidden layers expresses only low-rank maps: through an
+> intermediate variable with $\dim x_1 = k$ the composite has $\operatorname{rank} \le k$. This is a
+> statement about **maps**. The dimension of a composite of linear *relations* has no such bound:
+> $R=X\times Y$ and $S=Y\times Z$ compose to all of $X\times Z$, however small $Y$ is.
 >
 > So bottlenecked depth is not free even here — but it **restricts** the class rather than
 > enriching it. That is the opposite of what depth does in explicit deep learning.
 
 ## 4. Where it fails, in two independent ways
 
-Take $d \ge 2$ and both failures appear at once. [[Composition is Elimination]] has them
+From $d = 2$ on both failures can appear. [[Composition is Elimination]] has them
 already; the point here is only that they are *expressivity* statements.
 
 **Failure 1 — the class is not closed.** By Chevalley, the projection of a variety is
 constructible, not a variety; over $\mathbb{R}$, Tarski–Seidenberg gives semialgebraic — sets
-defined by equations *and inequalities*. Elimination computes the Zariski **closure**, and the
-closure is strictly bigger:
+defined by equations *and inequalities*. Over an algebraically closed field elimination computes the
+Zariski **closure**, which can be strictly bigger:
 
-$$V(I_{12}) \;=\; \overline{R_2 \circ R_1} \;\supsetneq\; R_2 \circ R_1$$
+$$V(I_{12}) \;=\; \overline{R_2 \circ R_1} \;\supseteq\; R_2 \circ R_1$$
 
-So flattening a two-factor algebraic graph does not merely cost more — **it produces a
-different relation**, with spurious solutions along the boundary. The flat model cannot express
-what the deep one expressed, at any size.
+Over $\mathbb R$ even the first equality can fail ([[Composition is Elimination]]). So flattening a
+two-factor algebraic graph can **produce a different relation**, with spurious solutions. In those cases the flat
+model cannot express what the deep one expressed, at any size.
 
-**Failure 2 — degree is exponential in depth.** A chain of $L$ factors of degree $d$
-eliminates to degree $d^L$, and the parameter count of a degree-$D$ relation in $N$ variables is
-$\binom{N+D}{D}$. So the flat model needs $\binom{N + d^L}{d^L}$ parameters to say what the deep
-one says with $L\cdot\binom{N+d}{d}$.
+**Failure 2 — degree can be exponential in depth.** A chain of $L$ factors of degree $d$ eliminates
+to degree **up to** $d^L$. The chain of powers $y=x^d$ needs exactly that degree. Other chains need
+less: $y=x^2$ and $y=z^2$ compose to $x^2=z^2$, of degree 2 and not 4. A *dense* template of degree $D$
+in $N$ variables has $\binom{N+D}{D}$ coefficients. That counts the template and not what a given
+relation needs: $z-x^4$ has two monomials, the template for $N=2$, $D=4$ has 15.
 
-> [!important] That bound *is* a depth-separation theorem
-> $d^L$ is exponential in depth and equals $1$ when $d = 1$. So the single expression
-> $$\text{degree of the flattened chain} = d^L$$
-> contains both answers: at $d = 1$ it says depth buys nothing — which is the proposed theorem
-> — and at $d \ge 2$ it says a flat model needs exponentially higher degree, which is the
-> opposite.
+> [!important] The chain of powers gives a depth-separation theorem
+> For the chain of powers the degree of the flattened relation is $d^L$: exponential in depth, and
+> $1$ when $d = 1$. At $d = 1$ depth buys nothing, which is the proposed theorem. At $d \ge 2$ **there
+> are** chains whose flat model needs an exponentially higher degree. It is a statement about these
+> chains, not about every chain.
 >
 > The vault derived this as a *cost* argument for keeping factors separate. It is simultaneously
 > an *expressivity* argument, and nobody had read it that way.
 
 The same shape appears in explicit deep learning: shallow networks are universal approximators,
 so depth adds no *representable functions*, but the depth-separation results show it saves
-exponentially in width. Implicit learning has the identical trade with degree in place of width.
+exponentially in width. For the chain of powers implicit learning has the same trade, with degree in place of width.
 
-In Lean (`lean/Lenticulum/Flattening.lean`): linear relations compose to linear relations, and a narrow intermediate variable bounds the rank (`mem_compose`, `finrank_range_comp_le`). For $L$ factors
-$y=x^d$ in a chain, every polynomial relation that contains the composite has degree at least $d^L$, and one of that degree describes it (`flat_degree`, `flat_degree_attained`). Two composites that no
+In Lean (`lean/Lenticulum/Flattening.lean`): linear relations compose to linear relations (`mem_compose`). A narrow intermediate variable bounds the rank of composed linear **maps** (`finrank_range_comp_le`), but not the
+dimension of composed relations (`compose_top`). For $L$ factors $y=x^d$ in a chain, every **nonzero** polynomial that vanishes on the composite has degree at least $d^L$, and one of that degree describes it
+(`flat_degree`, `flat_degree_attained`). This is no bound for all chains (`folded_squares`). Two composites that no
 polynomial relation describes: `projection_hyperbola`, `projection_square`. Not in Lean: the parameter count, the theorems of Chevalley and Tarski–Seidenberg, and the closure as an elimination ideal.
 
 ## 5. The real distinction: two things called depth
@@ -163,9 +165,9 @@ made explicit. Which suggests the slogan is not "implicit learning has no depth"
 
 | question | answer |
 |---|---|
-| Can a flat graph express what a deep one does? | On the linear-Gaussian fragment, yes exactly. Otherwise no — the class is not even closed. |
+| Can a flat graph express what a deep one does? | On the linear-Gaussian fragment, yes exactly. Beyond it not always — the class of polynomial relations is not closed. |
 | Then what does depth buy on that fragment? | **Sparsity**, hence cheap inference — not expressivity. |
-| And off it? | An exponential saving in degree: $d^L$ flat versus $L$ factors of degree $d$. |
+| And off it? | For some chains an exponential saving in degree: $d^L$ flat versus $L$ factors of degree $d$. |
 | Is the graph's shape ever semantically free? | Yes — for **inference**. Any elimination order computes the same answer. |
 | Where does depth go if the graph is flat? | Into the factors. A DEQ is the extreme case. |
 
