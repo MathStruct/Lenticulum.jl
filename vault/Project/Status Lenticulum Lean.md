@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V78** (2026-12-25, branch `claude/lean-v78`, on top of `claude/lean-v77`, not reviewed): local bounds for the entropic risk and the CVaR of a sum of dependent energies
+  ([[RQ-007 Risk Scalarisations and Local Decomposition]]), in Lean (`lean/Lenticulum/RiskBounds.lean`). For a reviewer, definitions and statements only: `risk`, `cvar`, `risk_sum_le`, `cvar_sum_le`, `cvar_le_risk`. Checks: `lake build`, the axiom
+  check, `check_notes.py`, the vault build, and the bounds on 300 random four-cycles by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
 - **V77** (2026-12-25, branch `claude/lean-v77`, on top of `claude/lean-v76`, not reviewed): the cycle test for weighted potential games, also for matrix-valued blocks ([[RQ-013 Potential Games Under Wiring]]), in
   Lean (`lean/Lenticulum/PotentialWeights.lean`). It answers one of the questions there for scalar weights; not searched for in the literature. For a reviewer, definitions and statements only: `walkProd`,
   `exists_weights_iff`, `exists_block_weights_iff`, `exists_potential_iff`, `game_potential_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the
