@@ -50,6 +50,7 @@ import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
 import Lenticulum.GraphExistence
 import Lenticulum.GraphMeans
+import Lenticulum.GraphTrees
 import Lenticulum.GraphWords
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
@@ -89,6 +90,7 @@ import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
+import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.RelationCollapse

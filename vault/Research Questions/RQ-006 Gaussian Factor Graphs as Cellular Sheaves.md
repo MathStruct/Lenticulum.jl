@@ -186,7 +186,7 @@ below $1/3$ (`complete_dominant`). It is sufficient, not necessary.
 were read. So the convergence is not claimed as new.
 
 In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$. The means and the speed of convergence are the next two paragraphs. A script that is not in the repository found no
-violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. Open: a condition on $J$ alone that is necessary and sufficient.
+violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. A condition on $J$ alone that is necessary and sufficient is under "Exactly when there is a fixed point" below.
 
 **The means** (2026-12-25, not reviewed). Give each variable a potential $h_v$, so that the exact mean solves $J\mu=h$. Propagation sends messages for the potentials too, and the mean of the belief is $B_v^{-1}(h_v+\sum\text{messages})$.
 
@@ -217,6 +217,26 @@ $\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This i
 In Lean: `lean/Lenticulum/SmallBounds.lean`, all bounds together in `small_bounds`. Not in Lean: that a bound is the best possible. A script that is not in the repository compared the bounds with $400$ random models on five graphs, with numbers and
 with matrices. None was violated. The largest ratio of error to bound was $0.99$ for the covariances of the fixed point, $0.70$ for the precisions, $0.69$ for the covariances after $k$ steps and $0.89$ for the means.
 Open: bounds for other starts of the precisions, and for couplings that are not small.
+
+**Exactly when there is a fixed point** (2026-12-25, not reviewed). Unroll the graph from a variable $v$ into a tree: from each variable the tree goes on along all edges except the one it came from, up to the depth $k$. Every variable and every edge of the
+tree carries the matrix of the model (`tree`).
+
+- **The tree computes propagation** (`root_variance`). The exact covariance at the root of the tree of depth $k$ is the covariance of the belief after $k$ steps from zero messages.
+- **The condition** (`fixed_iff_trees`). There is a fixed point with positive definite precisions *if and only if* all these trees have a positive definite joint precision and the covariances at their roots stay bounded, for all $k$ and $v$. It uses only
+  $S$ and $R$, and no messages. Then the covariances at the roots converge to those of a fixed point (`trees_of_upper`). It is a condition on infinitely many trees, so it is not a test that ends.
+- **Phases do not matter** (`fixed_phase`). Multiplying a coupling by a number of absolute value one changes nothing, so the signs of scalar couplings play no role.
+- **Regular graphs** (`regular_fixed_iff`). For scalar variables with $q+1\ge3$ edges each, $\sigma$ on the diagonal and couplings of absolute value $r>0$, there is a fixed point if and only if $\sigma\ge2\sqrt q\,r$. The number of variables and the way
+  the edges are placed do not matter. Small couplings in the sense of `Dominant`, with equal weights, need $\sigma>(q+1)\,r$, which is more.
+- **Whether $J$ is positive definite does not decide.** On the complete graph with four variables the threshold is $\sigma^2\ge8r^2$. With $17$ and $-6$ there is a fixed point, but $J$ is not positive definite (`fixed_not_posDef`). With $16$ and $6$ it is the other
+  way round (`posDef_not_fixed`).
+- **Not unique.** With $17$ and $-6$ the cavity precisions $9$ and $8$ both give a fixed point, with the beliefs $5$ and $3.5$ (by hand: both solve $w=17-72/w$). So uniqueness needs a condition such as that of `beliefs_unique`.
+
+*Known before.* The unrolled tree is the computation tree of the literature. For scalar variables, Malioutov, Johnson and Willsky (as above) give a condition on it that they call essentially necessary for the convergence of the variances, and Su and Wu,
+[On Convergence Conditions of Gaussian Belief Propagation](https://repository.hku.hk/handle/10722/214163), 2015, are cited for a necessary and sufficient one. Only search results were read. So the condition is not claimed as new, also not for matrices.
+
+In Lean: `lean/Lenticulum/GraphTrees.lean` and `lean/Lenticulum/RegularGraphs.lean`, with the names above. Not in Lean: the second fixed point. By scripts that are not in the repository: in $150$ random models with numbers and matrices, trees up to depth $4$
+were positive definite exactly when the beliefs were, in all $734$ cases ($7$ of them not positive), with the same covariances up to $5\cdot10^{-14}$; and propagation on five regular graphs agreed with the threshold at $1.0005$, $0.99$ and $0.95$ times its value.
+Open: a test that ends, for graphs that are not regular and for matrices.
 
 ## What would count as an answer
 
