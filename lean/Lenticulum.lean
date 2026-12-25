@@ -65,6 +65,7 @@ import Lenticulum.LocalClocks
 import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.LoopVariance
+import Lenticulum.LoopWords
 import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
@@ -92,6 +93,7 @@ import Lenticulum.ResidualCertificate
 import Lenticulum.RiskBounds
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
+import Lenticulum.SeveralLoops
 import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
@@ -114,5 +116,6 @@ import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame
 import Lenticulum.VectorLoop
+import Lenticulum.VectorLoopFixed
 import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart

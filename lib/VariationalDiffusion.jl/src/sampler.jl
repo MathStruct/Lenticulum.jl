@@ -60,6 +60,8 @@ Feynman–Kac correctors are this construction in continuous time). It needs log
 `:mala`. With clamps, the clamped coordinates follow ``\\alpha_u z_{0,C}`` without noise, so that the
 targets are the conditionals ``\\pi_u(x_F \\mid x_C = \\alpha_u z_{0,C})``. The moves between reweightings must
 leave each level's density invariant, so `smc` takes `corrector = :none` or `:mala`, and no `resample`.
+The branches then have the weights of the **energy**. An `EnergyNetwork` trained by denoising can have wrong weights for separate
+branches at low noise, although its field is right (`examples/energy_shares.md`); for a single such model use `resample`.
 
 **Held clamps and guidance.** For a predictor with noise blocks, `clamp_level = tmin` (or another
 level) holds every fully clamped block at that level instead of replacing it.

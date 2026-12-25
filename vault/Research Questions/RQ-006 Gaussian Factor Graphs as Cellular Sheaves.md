@@ -77,9 +77,68 @@ $$
 - **The sheaf reading.** The phases are the characters of the group $\mathbb Z$ of turns around the loop. Propagation works on the unwrapped loop, and the average picks the part that has made no net turn.
 
 In Lean (`lean/Lenticulum/VectorLoop.lean`), for blocks of one common size with complex entries: the elimination (`energies_isLeast`, `exact_isLeast`, `ports_phase`), the messages (`leftward_eq`, `rightward_eq`), the average
-(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: that a fixed point exists, that the iteration converges, blocks of different sizes, the errors
+(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: blocks of different sizes, the errors
 with both signs, and the last item. A script (not in the repository) ran propagation on 1902 random loops of 3 to 5 variables with up to 3 components. The average over 512 phases agreed with it to a relative $3\cdot10^{-15}$. Weiss and Freeman
 unwrap the loop, and the literature knows averages over graph covers; a brief search did not find this formula.
+
+**When it works at all** (2026-12-25, not reviewed). Let the elimination of the other variables be possible (positive definite pivots), as it is for a positive definite $J$.
+
+- **Existence.** A fixed point with a positive definite belief exists **exactly if $H(\theta)$ is positive definite for every phase $\theta$**. It is then the only one.
+- **Convergence.** Then the message that goes around the loop converges to it from zero, in both directions. The excess of the cavity precision after $k$ turns is at most $(A^k)^*mA^k$ for the final message $m$ and the
+  transport $A$, whose powers vanish.
+- **A positive definite $J$ is not enough.** For scalars the two signs decide, because $S+2r\cos\theta$ is smallest at one of them. For vectors all phases count.
+- **Why the phases.** The cavity precisions are the least energies of longer and longer pieces of the unwrapped loop. The energy of a piece with the variables $x_0,\dots,x_k$ is the average over the phases of
+  $p^*H\,p$ for the polynomial $p(z)=\sum_jz^jx_j$. So a bound $H\ge\varepsilon$ for all phases bounds every piece, and the decreasing sequence has a positive definite limit.
+
+In Lean (`lean/Lenticulum/VectorLoopFixed.lean`): `exists_fixed_iff`, `fixed_unique`, `leftward_tendsto`, `rightward_tendsto`, and for the argument `average_chain`, `chain_ge`, `iterate_tendsto`. The convergence is that of the message
+at the cut variable after each full turn. Not in Lean: other schedules, damping, and the remark on scalars. A script (not in the repository) ran flooding on 13 707 random loops of 3 to 5 variables with up to 3 components. It
+converged to positive definite beliefs in exactly the 582 loops where all sampled phases were positive definite. In 785 others $J$ was positive definite and propagation failed. Another 130 loops too close to the boundary were left out.
+
+**Several loops** (2026-12-25, not reviewed). Two things change, because the walks around several loops do not commute.
+
+- **Each loop on its own still averages over its phases.** Take a fixed point on any graph, and one loop of it. Add the messages that arrive from outside the loop to its diagonal blocks. Then the statement above applies to this
+  loop. For several loops through one variable: the covariance of the belief is the average over the phases of loop $i$, with the messages of the other loops in the diagonal block, for every $i$ at once
+  (`one_loop_at_a_time`).
+- **The average over the phases of all loops at once is not what propagation computes.** For two scalar loops through one variable it is strictly larger than the variance of propagation (`lt_average_phases`). The walk that goes around
+  loop 1, around loop 2, and back around both has no net turn, so the phases keep it. But it does not retrace its steps, so it is not on the unwrapped graph, which is a tree. For scalars such a walk has a positive weight. For vectors the
+  difference can have both signs.
+- **What takes the place of the phases: large unitary matrices.** A message does not see a unitary factor $U$ on its edge, of any size $N$ (`message_unitary`). For independent random unitary matrices on the edges, the normalised trace over
+  the factor of size $N$ came close to propagation for large $N$. This is what free probability suggests, where large random unitary matrices behave like the generators of a free group. For small couplings the next paragraph proves the algebraic part.
+- **A fixed point does not need a model.** Couple four scalar variables with the diagonal entry $17$ each to each other one by $-6$. All messages equal to $4$ are a fixed point, with cavity precisions $9$ and beliefs of precision $5$. But $J$ has the
+  eigenvalue $17-18=-1$, so there is no Gaussian (`fixed_without_model`). For one loop this cannot happen. So with several loops positive beliefs are no certificate, and $J$ has to be checked on its own.
+
+| one variable, $S=1$, two loops | propagation | average over phases | one sample with $N=1200$ |
+|---|---|---|---|
+| couplings $0.24$, $0.24$ | $1.42086$ | $1.71451$ | $1.4196$ |
+| couplings $0.3$, $0.15$ | $1.38122$ | $1.49334$ | $1.3803$ |
+| couplings $0.4$, $0.08$ | $1.77939$ | $2.02613$ | $1.77911$ |
+
+In Lean: `lean/Lenticulum/SeveralLoops.lean`, with the names above. Not in Lean: the first item for general graphs, the remarks on walks, the vectors with both signs and the unitary matrices. The table is from a script that is not in the
+repository. A second one found the phases above propagation on the complete graph with four vertices and on two triangles with a common edge, for one random choice of scalar couplings each. Open: a condition for the
+existence of a fixed point on a general graph.
+
+**Several loops with small couplings: a sum over words** (2026-12-25, not reviewed). Take loops through one variable. A *word* is a list of loops with directions. It is *reduced* if a loop is never followed at once by the same loop
+in the other direction. Let $B$ be the precision of the belief at a fixed point, $V_l$ the cavity precision and $R_l$ the coupling in the direction $l$, with the transport $T_l=-V_l^{-1}R_l$. Put a unitary matrix $U_l$ of size $N$ on each loop.
+
+- **An exact formula, for all unitary matrices** (`twisted_inverse`, `trace_formula`). The normalised trace of the exact covariance over the factor of size $N$ is
+$$\sum_{w\ \text{reduced}} T_w\,B^{-1}\cdot\tfrac1N\operatorname{tr}U_w ,$$
+  where $T_w$ and $U_w$ are the products along the word. The empty word gives $B^{-1}$, which is what propagation computes. All the rest is its error. With $N=1$ and $U=1$ this is a formula for the error on the graph itself.
+- **Why phases are not enough.** The word that goes around loop 1, around loop 2, and back around both is reduced, but its phases cancel. So its trace is $1$ for all phases, and it stays in the average.
+- **The limit** (`tendsto_belief`). If the normalised traces of all nonempty reduced words tend to $0$, the normalised trace of the covariance tends to $B^{-1}$. For independent Haar unitary matrices this property is known from free
+  probability. It is a hypothesis here, not proved.
+- **Permutations suffice** (`exists_group`, `exists_covers`). For each length there is a finite group with one element per loop in which no nonempty reduced word up to this length is one. Its multiplications are permutation matrices, and these
+  words have trace zero. A model with permutations on its loops is a finite cover of the graph. So the covariance of propagation is the limit of exact covariances on finite covers, averaged over the copies of the variable. The covers do not depend on
+  the model.
+
+*Small* means here: with $b$ loops, the absolute values in each row of each $T_l$ sum to at most $q$, and $2bq<1$. This makes the sum over words converge absolutely. It is a condition on the fixed point and not sharp. An example is $S=1$ with
+two loops of coupling $2/13$, where the variance of propagation is $39/35$ (`small_example`). The three rows of the table above do not satisfy it, but the covers came close to propagation there too. For the example, with the groups
+$\mathrm{SL}_2(\mathbb Z/p)$ and the matrices $\begin{pmatrix}1&2\\0&1\end{pmatrix}$, $\begin{pmatrix}1&0\\2&1\end{pmatrix}$:
+
+| copies | $1$ | $24$ | $120$ | $336$ | $1320$ | propagation | average over phases |
+|---|---|---|---|---|---|---|---|
+| variance | $0.619048$ | $1.093213$ | $1.113984$ | $1.114368$ | $1.114285$ | $1.114286$ | $1.122379$ |
+
+In Lean: `lean/Lenticulum/LoopWords.lean`, with the names above. Not in Lean: graphs that are not loops through one variable, Haar unitary matrices, couplings beyond the bound, and the table, which is from a script that is not in the repository.
 
 ## What would count as an answer
 
