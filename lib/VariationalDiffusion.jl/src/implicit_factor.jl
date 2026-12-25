@@ -225,16 +225,16 @@ end
 # evidence breaks too weakly to select a point go through the orbit without that evidence (F50, `orbits.md` §5).
 function _factor_components(prox, m, z₀, ρ, ps, st, r)
     generators = _kept_generators(prox.generators, z₀, ρ)
-    roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators)
     broken = _softly_broken(prox.generators, z₀, ρ)
+    roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken)
     if !isempty(broken) && (isempty(roots) || any(s -> _long_arc(m, s, ρ, ps, st, broken), roots))
         return _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
     end
     comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ, ps, st, r, prox.linsolve, generators)
     return (comps, logw, st)
 end
-_factor_roots(prox, m, z₀, ρ, ps, st, generators) =
-    implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
+_factor_roots(prox, m, z₀, ρ, ps, st, generators, broken = ()) =
+    _implicit_roots(m, z₀, ρ, ps, st, broken; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
                    step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
 _some_answer(roots) = isempty(roots) ? throw(ArgumentError(
     "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
