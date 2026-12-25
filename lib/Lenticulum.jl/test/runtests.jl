@@ -1309,6 +1309,7 @@ fast_include("gh15_nonlinear_tree.jl")
 fast_include("em.jl")
 fast_include("validate_parameters.jl")
 fast_include("rq008.jl")
+fast_include("precompile_workload.jl")
 fast_include("overlay.jl")
 
 fast_include("structure_edits.jl")

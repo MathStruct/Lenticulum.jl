@@ -34,6 +34,7 @@ const SHARD_UNITS = [
     (["em.jl", "gaussian_oracle.jl", "solver_caches.jl", "i3_spanning_trees.jl"], 93, 0),  # em_lines_*, GaussianOracle
     (["validate_parameters.jl"], 1, 0),
     (["rq008.jl"], 1, 0),
+    (["precompile_workload.jl"], 30, 0),
     (["overlay.jl"], 25, 0),
     (["structure_edits.jl"], 4, 0),
     (["mean_field_free_energy.jl"], 60, 0),
