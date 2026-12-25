@@ -146,3 +146,27 @@ function transfer(s::MessageStore, g_old::FactorGraph, g_new::FactorGraph)
     t.iteration = s.iteration
     return t
 end
+
+# `g` without the factor nodes `names`. A plate that loses a node in every replica stays a plate, with its weight; one that
+# loses it in some replicas only becomes ordinary nodes, which a weighted plate cannot.
+function _without_factors(g::FactorGraph, names)
+    gone = Set{Symbol}(names)
+    b = _copy_builder(g)
+    foreach(nm -> remove_factor!(b, nm), gone)
+    edge_id = Dict((e.factor, e.channel) => i for (i, e) in enumerate(b.edges))
+    for pl in g.plates
+        lost = [g.factors[f].name in gone for f in pl.factors]
+        rows = [all(lost[r, :]) for r in axes(lost, 1)]
+        if any(any(lost[r, :]) && !rows[r] for r in axes(lost, 1))
+            isone(pl.weight) || throw(ArgumentError(
+                "plate :$(pl.name) has the weight $(pl.weight): remove a node from all of its replicas or from none"))
+            continue
+        end
+        factor(f) = b.factor_index[g.factors[f].name]
+        kept = [g.edges[e].factor ∉ view(pl.factors, rows, :) for e in pl.edges]
+        edges = [edge_id[(factor(g.edges[e].factor), g.edges[e].channel)] for e in pl.edges[vec(all(kept; dims = 2)), :]]
+        push!(b.plates, Plate(pl.name, pl.n, map(v -> b.variable_index[g.variables[v].name], pl.variables),
+                              map(factor, pl.factors[.!rows, :]), edges, pl.weight))
+    end
+    return build(b)
+end

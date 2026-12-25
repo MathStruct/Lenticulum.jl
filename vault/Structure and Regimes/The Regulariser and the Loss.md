@@ -201,7 +201,9 @@ $\theta$ lacks (BIC today). Three ways to make it sharper, all from §2 and §5:
 - **gates instead of edits:** a soft belief $b(g_e)$ per candidate edge, inferred with everything
   else; a structure edit becomes the rounding of a gate;
 - **a Laplace evidence instead of BIC**, using the Hessian the hypergradients need anyway;
-- **held-out scoring**, which also judges structures whose parts are not normalised densities.
+- **held-out scoring**, which also judges structures whose parts are not normalised densities, provided the score itself is
+  normalised: a relation that gives up ($A = 0$) lowers the free energy of held-out data as it does that of the training data. The free energy with
+  the target observed minus that with it free is normalised in the target ([[structure_scores]]).
 
 And the outer problem's own structure, a beam of inner solutions, is what
 `lib/Lenticulum.jl/examples/structure_clusters.jl` already runs by hand.
