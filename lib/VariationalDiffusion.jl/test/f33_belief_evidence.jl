@@ -157,7 +157,7 @@ LuxCore.initialstates(::AbstractRNG, ::CircleEnergy) = NamedTuple()
         correlated = Gaussian(zeros(2), [1.0 0.5; 0.5 1.0])
         message(f, inputs, π = TrivialBelief()) = first(Mycelium.factor_message(f, :y, p, inputs, π, ps, st))
         @test_throws "correlated" message(f, (x = correlated,))
-        @test_throws "no mean" message(f, (x = MixtureBelief([Gaussian(zeros(2), Matrix(1.0I, 2, 2))]),))
+        @test_throws "message = :mixture" message(f, (x = MixtureBelief([Gaussian(zeros(2), Matrix(1.0I, 2, 2))]),))
         @test_throws ArgumentError ImplicitProx(one_node(0.3, 3); evidence = :other)
         # on the target the correlation is divided out again, but a posterior would need it
         px = Polarity((x = U, y = O))
