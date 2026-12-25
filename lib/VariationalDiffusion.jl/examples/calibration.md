@@ -161,10 +161,57 @@ What it shows:
 Not checked: one seed per relation, one $\tau$, the round trip's and the ridge's tolerances equal to $\tau$, the ridge's codimension fixed at 1, coverage's
 $\alpha = 0.05$, and one annealing schedule.
 
+## An energy threshold (F3, measured 2026-12-25)
+
+`examples/energy_threshold.jl` (5.5 minutes on 4 threads) trains an energy network for each relation, with the width, steps, batch and data of the
+models above, and three seeds. A root passes when its energy (`implicit_energy`) is at most the 0.95 quantile of the energies of the 300 held-out
+points that calibrate the coverage. Low levels, recall averaged over the seeds, roots counted over all three:
+
+| relation | filter | recall | spurious (roots) | off-domain |
+|---|---|---|---|---|
+| circle | all roots | 0.968 | 0.181 (144) | 24/24 |
+| circle | energy | 0.968 | 0.017 (120) | 0/24 |
+| circle | ridge | 0.968 | 0.017 (120) | 0/24 |
+| circle | round trip | 0.857 | 0.019 (106) | 0/24 |
+| circle | coverage | 0.968 | 0.017 (120) | 0/24 |
+| circle | energy+ridge | 0.968 | 0.017 (120) | 0/24 |
+| lemniscate | all roots | 0.540 | 0.539 (141) | 24/24 |
+| lemniscate | energy | 0.524 | 0.470 (119) | 4/24 |
+| lemniscate | ridge | 0.524 | 0.448 (116) | 0/24 |
+| lemniscate | round trip | 0.095 | 0.666 (33) | 0/24 |
+| lemniscate | coverage | 0.349 | 0.089 (45) | 0/24 |
+| lemniscate | energy+ridge | 0.508 | 0.456 (114) | 0/24 |
+| two circles | all roots | 0.409 | 0.486 (282) | 24/24 |
+| two circles | energy | 0.379 | 0.414 (232) | 1/24 |
+| two circles | ridge | 0.384 | 0.346 (214) | 0/24 |
+| two circles | round trip | 0.290 | 0.192 (130) | 0/24 |
+| two circles | coverage | 0.366 | 0.057 (141) | 0/24 |
+| two circles | energy+ridge | 0.366 | 0.318 (195) | 0/24 |
+
+Per query, how well two numbers tell the queries inside the relation's range of $x$ from those outside (AUROC, mean of three seeds; 1 is perfect). The evidence is the
+Laplace estimate of $\log\int e^{-U(x,y)}\,dy$ at the best root:
+
+| relation | lowest energy | Laplace evidence |
+|---|---|---|
+| circle | 1.000 | 1.000 |
+| lemniscate | 0.984 | 0.923 |
+| two circles | 0.997 | 0.994 |
+
+1. **The threshold finds almost every query outside the range**, all but 5 of 72. The ridge residual finds all of them.
+2. **On the circle it does what the ridge residual and coverage do.** On the other two relations it removes fewer spurious roots than either.
+3. **It costs recall on the two circles**, from 0.409 to 0.379; the ridge residual costs nearly as much here (0.384). Only 32 to 53 % of the true points of the outer circle lie below the threshold: a branch
+   with little mass has a high energy, and denoising can lose its weight in the energy at low noise ([[energy_shares]]). A threshold cannot tell a rare point from a wrong one.
+4. **Together with the ridge residual** it removes a few roots more on the two circles, and loses recall there.
+5. **The Laplace evidence is not better than the energy** at the best root for finding queries outside the range.
+
+So the ridge residual stays the first choice without data, and coverage with data. The library gets no function for the threshold: it is one comparison with `implicit_energy`.
+Not checked: other quantiles than 0.95, a threshold per branch, and larger networks. The energy networks return more roots and a higher recall on the circle and the two circles than the
+noise predictors above; that comparison has one seed on the other side.
+
 ## What would improve it (not tried here)
 
 Tried above: annealing, the round trip, the ridge residual, and rejection by coverage (reconstruction
-and distance; these models have no energy). Not tried: an energy threshold (needs an energy network), or a relation trained as a codimension-$k$
-residual. Each is a row in [[Feature Backlog]]; this example is the benchmark to measure them against.
+and distance), and an energy threshold on energy networks. Not tried: a relation trained as a codimension-$k$
+residual, a row in [[Feature Backlog]]; this example is the benchmark to measure them against.
 
 `LENTICULUM_SMOKE=true` (or `CALIBRATION_SMOKE=1`) checks all relations, noise choices and filters with one training step, two queries per relation and reduced nodes and reference data; these numbers do not measure calibration.
