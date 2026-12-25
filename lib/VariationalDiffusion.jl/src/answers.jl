@@ -316,7 +316,8 @@ on `coords` only, and ``\\log\\det\\Sigma_k`` is a stochastic Lanczos estimate (
 With `generators`, the known symmetries of the query, an answer that one of them moves is a closed orbit. It enters as
 equally weighted Gaussians along the orbit, with the mean and covariance that the orbit has. Its total weight is
 ``e^{-E}\\,\\ell\\,(2\\pi)^{-1/2}\\det(\\Sigma_\\perp)^{1/2}``, with ``\\ell`` the length of the orbit and ``\\Sigma_\\perp`` the covariance
-across it (`orbits.md` §5). This needs `DenseSolve()`.
+across it (`orbits.md` §5). With the three
+rotations of space the orbit can be a sphere; its area takes the place of the length. Both need `DenseSolve()`.
 """
 function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords = .!isinf.(ρ),
                           linsolve::AbstractLinearSolve = DenseSolve(), generators = (), kwargs...)

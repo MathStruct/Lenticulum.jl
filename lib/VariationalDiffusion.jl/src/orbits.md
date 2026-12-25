@@ -72,6 +72,12 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
 - **Shape.** Each Gaussian has the mean and covariance of an arc, on which the angle is normally distributed. The average over
   the Gaussians is then the average over the orbit, so the mean and the covariance of the mixture are exactly those of the orbit with its width.
   The number of Gaussians grows with the square root of radius over width; between them the density varies by about 0.2 %.
+- **Spheres (F49).** With the rotations of space as generators, three matrices or any three combinations of them, the answers can form a sphere $\{gz\}$.
+  Its area is $4\pi\lVert L_1z\rVert^2$, where $L_1$ is the rotation of frequency 1 about an axis perpendicular to the one that keeps $z$. If a half turn about it
+  gives $z$ again, as for a rod without a direction, the orbit is half a sphere and has half the area. The mass is
+  $$e^{-E}\,\text{area}\,(2\pi)^{(n-2)/2}\det(J_\perp)^{-1/2}.$$
+  The Gaussians lie on circles of latitude, with Gauss' nodes in $\cos\theta$. Their weights differ, and mean and covariance are again exactly those of the orbit.
+  Their number grows with radius over width: about 230 for a ratio of 10. Generators count by what they do to the answer: one that keeps it, or repeats another, does no harm.
 - **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
   order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
   returns the circle again and no longer refuses.
@@ -82,7 +88,8 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
   The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
 
-Tests: `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
+Tests: `test/f49_orbit_spheres.jl`. Random energies with two spheres and a single point: the masses agree with quadrature to 1 %, the covariance to 1 %, the density to 25 % in random directions.
+Area, moments and distance for a vector, two parallel vectors, a rod without a direction and one with it. A factor on a sphere with evidence of precision 0 to 100: variances within 10 % of quadrature, in Float32 too. `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
 posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
 to 1e-3, mean and covariance to 1 %. An orbit with two frequencies agrees with its polygon. In a graph a sensor on a circle is
 inserted and deleted. Float32 agrees with Float64.
@@ -91,8 +98,9 @@ inserted and deleted. Float32 agrees with Float64.
 
 - **Weak evidence without a `DiffusionFactor`.** `implicit_mixture` throws if the evidence breaks a generator, and without `generators`
   it returns the wrong arcs of §5 without a warning. The same holds for a factor that is not told its symmetry.
-- **Surfaces.** If several generators move an answer, as on a sphere, `implicit_roots` and `implicit_mixture` throw (backlog F49).
-- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F49).
+- **Other surfaces.** A torus (two rotations at once), an orbit of three dimensions (a body without a symmetry of its own) and the spheres of rotations in more than
+  three dimensions: `implicit_roots` and `implicit_mixture` throw (backlog F52).
+- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F52).
 - `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
 
 Related: [[implicit]], [[krylov]], [[answers]], [[Morse-Bott Critical Manifolds]]
