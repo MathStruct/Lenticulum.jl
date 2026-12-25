@@ -25,3 +25,21 @@ using MyceliumLearning
     @test validate_parameters(graph(LinearConstraintFactor((y = 1, x = 1), 1); freeze = (:A, :x)), good) === nothing
     @test_throws ArgumentError validate_parameters(graph(LinearConstraintFactor((y = 1, x = 1), 1); freeze = (:A, :z)), good)
 end
+
+@testset "inference refuses a missing parameter key (L6)" begin
+    b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:x, :y))
+    factor!(b, :pr, GaussianPrior(:x, 0.0, 1.0)); connect!(b, :pr, :x, :x)
+    factor!(b, :rel, GaussianFactor(1 => 1; noise = 0.5)); connect!(b, :rel, :x, :x); connect!(b, :rel, :y, :y)
+    factor!(b, :dy, DataFactor(:y, [0.3])); connect!(b, :dy, :y, :y; direction = Emitting())
+    g = build(b); ps, st = LuxCore.setup(Xoshiro(1), g); sched = tree_schedule(g)
+    @test infer!(g, sched, ps, st)[2].converged
+    @test infer!(g, sched, (rel = ps.rel,), st)[2].converged                        # nodes without parameters need no entry
+    @test_throws r"no parameters for :rel.*no node reads: :rell" infer!(g, sched, (rell = ps.rel,), st)
+    @test_throws "no parameters for :rel" fit_em(g, (;), st; schedule = sched, iters = 1)
+    @test_throws "no parameters for :rel" train!(MessageStore(g), g, (;), st; schedule = sched, steps = 1)
+    # a hard relation has parameters that are never learned, and they are needed as well
+    b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:x, :y))
+    factor!(b, :h, HardConstraintFactor((x = 1, y = 1), 1)); connect!(b, :h, :x, :x); connect!(b, :h, :y, :y)
+    factor!(b, :pr, GaussianPrior(:x, 0.0, 1.0)); connect!(b, :pr, :x, :x)
+    @test_throws "no parameters for :h" infer!(build(b), flooding_schedule(build(b)), (;), (;))
+end

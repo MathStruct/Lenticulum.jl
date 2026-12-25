@@ -442,6 +442,7 @@ include("parameter_ad.jl")
 include("lp002_followups.jl")
 
 include("solver_numerics.jl")
+include("hvp_directional.jl")   # L19
 include("ift_cache.jl")
 include("thread_safety.jl")
 

@@ -55,8 +55,17 @@
 "closure factor_beliefs.ps" = "as `_batch_forms.ps` (cluster_batch.jl)"
 "closure factor_beliefs.st" = "as `_states.st`"
 "closure probe.ps" = "the residual schedule's probe captures the `@nospecialize` tree of `_residual_sweep!`; it calls `_step!`, itself `@nospecialize` in it"
+"closure _chain_messages!.ps" = "as `_batch_forms.ps`; read once per different factor of the chain, to make its matrix (I34)"
+"ChainSchedule.scheduler" = "an OhMyThreads scheduler chosen at run time; handed to `tforeach` over blocks of 64 variables, one dynamic call per level (I34)"
+"_DeviceResiduals.buffer" = "a device vector whose type is known only from the first array of a sweep; one short dynamic call per deferred residual, next to the kernel it starts (Q26)"
+"_OtherPlans.pair" = "the plans for the last other graph swept, used as `PlateSchedule.plans`: read once per sweep, then one dynamic call per group (Q55)"
+"closure _identical.x [1]" = "`_identical` compares factors of any type, `@nospecialize` on purpose; it runs when a graph is built, never in a sweep (Q56)"
+"closure _identical.x [2]" = "as `[1]`"
+"closure _identical.y [1]" = "as `x [1]`"
+"closure _identical.y [2]" = "as `x [1]`"
 
 [MyceliumLearning]
+"StructureSearch.path" = "the names of the moves are values of the caller, of any type; written once per round of a structure search and never read by it"
 "EMCache.ps" = "`reinit!` replaces the parameters with any tree; read once per EM iteration, as `InferenceCache.ps`"
 "EMCache.st" = "as `ps`"
 "EMCache.Fs" = "the free-energy trace, of the element type the run produces"
@@ -66,6 +75,11 @@
 "_CoordinateStore.to_factor" = "as `to_variable`"
 "closure _moment_stats.F [1]" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type (two closures in `_moment_stats`, numbered since INF-H2 b)"
 "closure _moment_stats.F [2]" = "captures a `@nospecialize` `ClusterForm`: the M-step's statistics compile once for every form type (two closures in `_moment_stats`, numbered since INF-H2 b)"
+"RunningStatistics.statistics" = "a factor, its averaged statistics and its frozen paths per learned key, as `moment_statistics` returns them; read once per key and `em_step!`, and `_mix` is the barrier (L20)"
+"_CollapsedSystem.factor" = "a factor of any type, its frozen paths and its coefficients per learned key; written while the system is assembled and read once per key after its solve (S3)"
+"closure anonymous.ps" = "the loop over the edges in `edge_diagnostics` captures a `@nospecialize` tree; one call per edge (S5)"
+"closure anonymous.st" = "as `closure anonymous.ps`"
+"closure energies.st" = "`edge_diagnostics` captures a `@nospecialize` state; one call per edge, and `_replica_energies` is `@nospecialize` in it (S5)"
 
 [ImplicitLayers]
 "NeuralODEFactor.channelnames" = "the channel names and dimensions, named by the type parameter `names`; read by `channels` and at construction, never in the solve (listed since INF-H2, LP-113)"

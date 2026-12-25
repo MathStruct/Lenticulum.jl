@@ -395,56 +395,42 @@ end
 println("weights ", round.(weights(θ); digits = 3), "   centres ", round.(θ.C; digits = 2))
 end
 
-# beam search (`STRUCTURE_BEAM=k`, k > 1): every kept structure is expanded by all moves, the best fit
-# per structure (J, L) not expanded before is kept, and the k best of those are the next beam; the
-# search stops when no candidate improves on the best score seen. k = 1 is the greedy search above.
+# beam search (`STRUCTURE_BEAM=k`, k > 1) with the library's `structure_search`: every kept structure is expanded by all moves,
+# the best fit per structure (J, L) not expanded before is kept, and the k best of those are the next beam; the search stops when no
+# candidate improves on the best score seen. k = 1 is the greedy search above. `candidates` fits its candidates
+# itself, so that the draws come in the order of the moves, and `fit` only hands over the score.
 if get(ENV, "STRUCTURE_GREEDY", "true") != "false" && BEAM > 1
 gB = base_graph(X, 1); gcB = clustered(gB, Int[], N)
 θB, FB, sB = fit(gcB, Int[], N, (a = [0.0], C = reshape(vec(mean(X; dims = 2)), d, 1), W = zeros(d, 1, 0), r = zeros(1, 0)))
-start = (g = gB, gc = gcB, J = 1, ids = Int[], θ = θB, s = sB, next = 1, score = bic(FB, 1, 0, N), path = ["(1, 0)"])
+start = (g = gB, gc = gcB, J = 1, ids = Int[], θ = θB, s = sB, next = 1, score = bic(FB, 1, 0, N))
 @printf("beam %d: start (J, L) = (1, 0)  BIC = %9.2f\n", BEAM, start.score)
-beam, bestst, seen, nfitsB, tB = [start], start, Set([(1, 0)]), 1, time()
-while true
-    pool = Dict{Tuple{Int,Int},Any}()
-    for st in beam
-        cands, nf = candidates(st.g, st.gc, st.J, st.ids, st.θ, st.s, st.next); global nfitsB += nf
-        for c in cands
-            key = (c[5], length(c[6]))
-            key in seen && continue
-            (haskey(pool, key) && pool[key][1][2] <= c[2]) || (pool[key] = (c, st.path))
-        end
-    end
-    isempty(pool) && break
-    ranked = sort(collect(values(pool)); by = x -> x[1][2])
-    ranked[1][1][2] < bestst.score - 1e-6 || break
-    global beam = map(ranked[1:min(BEAM, length(ranked))]) do (c, path)
-        move, score, gN, gcN, JN, idsN, θN, sN, nextN = c
-        (g = gN, gc = gcN, J = JN, ids = idsN, θ = θN, s = sN, next = nextN, score = score, path = [path; "($JN, $(length(idsN)))"])
-    end
-    foreach(b -> push!(seen, (b.J, length(b.ids))), beam)
-    beam[1].score < bestst.score && (global bestst = beam[1])
-    @printf("beam: %s   (%.0f s)\n", join([@sprintf("(%d, %d) %.2f", b.J, length(b.ids), b.score) for b in beam], ";  "), time() - tB)
-    SMOKE && break # bound smoke search iterations, retaining the requested beam width
+nfitsB, tB = 1, time()
+function beam_moves(m)
+    cands, nf = candidates(m.g, m.gc, m.J, m.ids, m.θ, m.s, m.next); global nfitsB += nf
+    return [@sprintf("%s (%d, %d)", c[1], c[5], length(c[6])) =>
+            (g = c[3], gc = c[4], J = c[5], ids = c[6], θ = c[7], s = c[8], next = c[9], score = c[2]) for c in cands]
 end
-@printf("beam search (k = %d): (J, L) = (%d, %d), BIC = %.2f with %d fits in %.0f s; path %s\n", BEAM, bestst.J,
-        length(bestst.ids), bestst.score, nfitsB, time() - tB, join(bestst.path, " → "))
 # a final refit of the chosen structure (`STRUCTURE_REFIT=n`, default 32 with EM): half the starts
 # perturb its fit, half are random (centres at random data points), as the reference's; the best is kept
 nrefit = parse(Int, get(ENV, "STRUCTURE_REFIT", FIT == "em" ? (SMOKE ? "2" : "32") : "0"))
-if nrefit > 0
-    tR = time()
-    Jb, Lb = bestst.J, length(bestst.ids)
-    starts = [isodd(r) ? perturb(bestst.θ, RESTART_RNG) :
+function beam_refits(m)
+    global tR = time()
+    Jb, Lb = m.J, length(m.ids)
+    starts = [isodd(r) ? perturb(m.θ, RESTART_RNG) :
               (a = zeros(Jb), C = X[:, rand(RESTART_RNG, 1:N, Jb)], W = 2S .* randn(RESTART_RNG, d, Jb, Lb), r = zeros(Jb, Lb)) for r in 1:nrefit]
-    fits = [fit_by_em_once(bestst.gc, bestst.ids, N, θr) for θr in starts]
+    fits = [fit_by_em_once(m.gc, m.ids, N, θr) for θr in starts]
     scores = [bic(f[2], Jb, Lb, N) for f in fits]
     k = argmin(scores)
-    if scores[k] < bestst.score
-        global bestst = merge(bestst, (θ = fits[k][1], s = fits[k][3], score = scores[k]))
-    end
     @printf("refit (%d starts, %s): best BIC %.2f (from a %s start), median %.2f; %.0f s\n", nrefit, FIT, scores[k],
             isodd(k) ? "perturbed" : "random", sort(scores)[cld(nrefit, 2)], time() - tR)
+    return [merge(m, (θ = f[1], s = f[3], score = b)) for (f, b) in zip(fits, scores)]
 end
+search = structure_search(beam_moves, m -> (m, m.score), start; key = m -> (m.J, length(m.ids)), beam = BEAM, tol = 1e-6,
+    maxrounds = SMOKE ? 1 : 100, refit = nrefit > 0 ? beam_refits : nothing,           # smoke: one round, the beam as asked for
+    on_round = (r, _) -> @printf("beam: %s   (%.0f s)\n", join([@sprintf("%s %.2f", name, b) for (name, b) in r.kept], ";  "), time() - tB))
+bestst = search.model
+@printf("beam search (k = %d): (J, L) = (%d, %d), BIC = %.2f with %d fits before the refit; path (1, 0) → %s\n", BEAM, bestst.J,
+        length(bestst.ids), bestst.score, nfitsB, join(search.path, " → "))
 println("weights ", round.(weights(bestst.θ); digits = 3), "   centres ", round.(bestst.θ.C; digits = 2))
 end
 

@@ -224,6 +224,11 @@ The record of one plate in a [`FactorGraph`](@ref): its `name`, its size `n`, an
 edge ids of each replica, as matrices with one column per replica and one row per template
 position (`variables`, `factors`, `edges`). Row `k` of `edges` is the same template edge in
 every replica. Read it with [`plates`](@ref).
+
+`weight` (1 unless [`plate!`](@ref) was given another) scales the replicas' terms in the scalar free
+energy, its parameter gradient and the EM statistics: with ``B`` replicas drawn from a dataset of
+``N`` points and `weight = N//B` these estimate those of all ``N`` points without bias
+(`plates.md`, "Minibatches").
 """
 struct Plate
     name::Symbol
@@ -231,7 +236,9 @@ struct Plate
     variables::Matrix{Int}
     factors::Matrix{Int}
     edges::Matrix{Int}
+    weight::Rational{Int}          # a rational multiplies a Float32 term without widening it
 end
+Plate(name, n, variables, factors, edges) = Plate(name, n, variables, factors, edges, 1//1)
 
 # A plate factor row the energies can take in one call: belief-propagation nodes on one parameter
 # key, each with its edges in the same block rows in the same channel order, replica i in column
@@ -386,6 +393,7 @@ not be the name of a node that reads another key; otherwise this throws.
 """
 function build(b::GraphBuilder)
     _check_ties(b.factors)
+    foreach(pl -> _check_plate_weight(b, pl), b.plates)
     eof = [Int[] for _ in b.factors]
     eov = [Int[] for _ in b.variables]
     for (i, e) in enumerate(b.edges)
@@ -393,9 +401,50 @@ function build(b::GraphBuilder)
         push!(eov[e.variable], i)
     end
     return FactorGraph(
-        copy(b.variables), copy(b.factors), copy(b.edges), eof, eov,
+        copy(b.variables), _share_factors(b.factors, b.plates), copy(b.edges), eof, eov,
         copy(b.variable_index), copy(b.factor_index), copy(b.plates),
     )
+end
+
+# Replicas whose factors are identical hold one factor object (Q56). The batched messages and energies of a plate
+# row ask whether its replicas are one relation; `===` then answers without comparing arrays, which on a device is
+# one transfer per replica and sweep. `DataFactor`s keep their own objects: their values differ, or are to be replaced.
+function _share_factors(factors, plates)
+    out = copy(factors)
+    for pl in plates, row in eachrow(pl.factors)
+        f1 = out[first(row)].factor
+        f1 isa DataFactor && continue
+        for i in row
+            f = out[i]
+            f.factor !== f1 && _identical(f.factor, f1) && (out[i] = FactorNode(f.id, f.name, f1, f.freeze, f.rule, f.params))
+        end
+    end
+    return out
+end
+# The same type and the same bits throughout: numbers that differ only in their derivatives differ. Mutable objects other
+# than arrays, device arrays among them, are identical to themselves only.
+function _identical(@nospecialize(x), @nospecialize(y))
+    x === y && return true
+    typeof(x) === typeof(y) || return false
+    x isa Array && return size(x) == size(y) && all(i -> isassigned(x, i) && isassigned(y, i) && x[i] === y[i], eachindex(x))
+    T = typeof(x)
+    (isstructtype(T) && !ismutabletype(T) && fieldcount(T) > 0) || return false
+    return all(i -> isdefined(x, i) && isdefined(y, i) && _identical(getfield(x, i), getfield(y, i)), 1:fieldcount(T))
+end
+
+# A weighted plate stands for more replicas than it holds. That scales a sum of separate terms; a
+# latent variable the replicas share would also need the messages of the missing replicas, which no
+# weight on the free energy supplies, so a crossing edge is refused.
+function _check_plate_weight(b, pl)
+    isone(pl.weight) && return nothing
+    vs, fs = Set(pl.variables), Set(pl.factors)
+    for e in b.edges
+        (e.variable in vs) == (e.factor in fs) || throw(ArgumentError(
+            "plate :$(pl.name) has weight $(pl.weight), but factor :$(b.factors[e.factor].name) and variable \
+             :$(b.variables[e.variable].name) join it to the rest of the graph; a weight needs replicas that \
+             share parameters only"))
+    end
+    return nothing
 end
 
 function _check_ties(factors)
@@ -706,7 +755,11 @@ function Base.show(io::IO, g::FactorGraph)
     print(io, "FactorGraph(", nvariables(g), " variables, ", nfactors(g), " factors, ",
         nedges(g), " edges; χ=", euler_characteristic(g),
         istree(g) ? ", tree" : euler_characteristic(g) == _ncomponents(g) ? ", forest" : ", loopy",
-        isdag(g) ? ", DAG)" : ", cyclic)")
+        isdag(g) ? ", DAG" : ", cyclic")
+    for pl in g.plates
+        isone(pl.weight) || print(io, ", plate :", pl.name, " weighted by ", pl.weight)
+    end
+    print(io, ")")
 end
 
 # The number of connected components (each a tree exactly when χ equals this number).
@@ -737,7 +790,13 @@ Adapt.@adapt_structure VariableNode
 Adapt.@adapt_structure FactorNode
 Adapt.@adapt_structure Edge
 # Compiled plans close over the original factors and must be rebuilt.
-Adapt.adapt_structure(to, g::FactorGraph) = FactorGraph(
-    map(x -> Adapt.adapt(to, x), g.variables), map(x -> Adapt.adapt(to, x), g.factors),
-    map(x -> Adapt.adapt(to, x), g.edges), g.edges_of_factor, g.edges_of_variable,
-    g.variable_index, g.factor_index, map(x -> Adapt.adapt(to, x), g.plates))
+# A factor that several nodes share is copied once and stays shared (Q56).
+function Adapt.adapt_structure(to, g::FactorGraph)
+    copies = IdDict{Any,Any}()
+    node(f) = FactorNode(f.id, f.name, get!(() -> Adapt.adapt(to, f.factor), copies, f.factor),
+                         Adapt.adapt(to, f.freeze), Adapt.adapt(to, f.rule), f.params)
+    return FactorGraph(
+        map(x -> Adapt.adapt(to, x), g.variables), FactorNode[node(f) for f in g.factors],
+        map(x -> Adapt.adapt(to, x), g.edges), g.edges_of_factor, g.edges_of_variable,
+        g.variable_index, g.factor_index, map(x -> Adapt.adapt(to, x), g.plates))
+end

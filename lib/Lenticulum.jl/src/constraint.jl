@@ -645,6 +645,10 @@ _block_parts(::Nothing, d, n, T = Float64) = _block_parts(Mycelium.TrivialBlock(
 _block_parts(b::Mycelium.PointBlock, d, n, T = Float64) = size(b.X, 1) == d ? (b.X, _zeros_like(b.X, float(eltype(b.X)), d, d), nothing) : nothing
 function _block_parts(b::Mycelium.GaussianBlock, d, n, T = float(eltype(b.η)))
     b.Λ isa AbstractMatrix && size(b.Λ, 1) == d || return nothing
+    if _device_leaf(b.Λ) !== nothing && !any(b.improper)
+        P = LenticulumCore._proper_factor(b.Λ)            # one factorisation instead of three (Q26)
+        P === nothing || return (LenticulumCore._precision_solve(P, b.η), inv(P), nothing)
+    end
     all(iszero, b.Λ) && return all(iszero, b.η) ? _block_parts(Mycelium.TrivialBlock(n), d, n, float(promote_type(T, eltype(b.η), eltype(b.Λ)))) : nothing
     b1 = Mycelium.replica(b, 1)
     all(==(b.improper[1]), b.improper) && isproper(b1) || return nothing
@@ -915,7 +919,7 @@ function Mycelium.local_free_energy(f::LinearConstraintFactor, msgs, ps, st)
     r̄, Cr, H = residual_statistics(f, msgs, ps)
     Q = _covariance_at(f.Q, ps, msgs)
     Qi = _spd_inv(Q, "Q")
-    fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+    fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
     complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end
@@ -934,7 +938,7 @@ function Mycelium.belief_free_energy(f::LinearConstraintFactor, b::FrozenGaussia
     r̄, Cr = _frozen_residual(_coeffs(f, ps), -ps.c, b)
     Q = _covariance_at(f.Q, ps, r̄, Cr, b.H)
     Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
-    fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+    fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
     complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(b.H))), st
 end

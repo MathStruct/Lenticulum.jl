@@ -9,7 +9,8 @@
 
 ## Next, in this order
 
-1. After V90: that a fixed point exists on a loop of vector variables when all phases are positive definite, and that the iteration converges to it.
+1. After V107: the Fisher metric for parameters in the precisions of a Gaussian graph ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]).
+   After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +19,74 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V107** (2026-12-25, branch `claude/lean-v107`, on top of `claude/lean-v106`, not reviewed): the exact Fisher metric times a vector from loopy Gaussian belief propagation, with hidden variables
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherLoopy.lean`). For a reviewer, definitions and statements only: `Hidden`, `cutS`, `cutR`, `pot`, `cutPot`, `estimate`, `loopy_metric`, `loopy_exists`,
+  `loopy_small`, `upper_clamp`, `potential_exists`, and the paragraph "The exact metric from loopy propagation" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API
+  docs were not built.
+- **V106** (2026-12-25, branch `claude/lean-v106`, on top of `claude/lean-v105`, not reviewed): a chain rule for the Fisher metric on Gaussian trees with hidden variables
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherTree.lean`). For a reviewer, definitions and statements only: `look`, `inner`, `pad`, `Follows`, `block`, `along`, `left_clamp`, `seen_eq`,
+  `metric_mulVec`, `separator`, `tree_cov`, `cov_zero`, `tree_entry`, `prec_follows`, and the paragraph "A chain rule on Gaussian trees, with hidden variables" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V105** (2026-12-25, branch `claude/lean-v105`, on top of `claude/lean-v104`, not reviewed): the Fisher metric of linear Gaussian factor graphs ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean
+  (`lean/Lenticulum/FisherGaussian.lean`). For a reviewer, definitions and statements only: `logDensity`, `score`, `fisher`, `prec`, `mid`, `rest`, `localMetric`, `fullMetric`, `seenMetric`, `loop`, `loss`, `descent`, `step`, `gaussian_fisher`,
+  `model_fisher`, `rest_rank`, `local_sub_full`, `loop_rest`, `full_sub_seen`, `local_sub_seen`, `step_loss`, `steps_gradient`, `one_step`, and the paragraphs "Linear Gaussian graphs" and "An experiment on a small loop" of the note. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V104** (2026-12-25, branch `claude/lean-v104`, on top of `claude/lean-v103` for the notes only, not reviewed): the Fisher metric of trees, of loops of any length and with hidden variables
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherHidden.lean`). For a reviewer, definitions and statements only: `Forest`, `cycle`, `around`, `evidence`, `observedScore`, `observed`, `givenCov`, `path`, `ends`,
+  `forest_metric`, `loop_offdiag`, `loop_diag`, `loop_split`, `loop_error_offdiag`, `loop_error_diag`, `observed_eq`, `observed_le`, `ends_metric`, and the paragraphs "Trees and longer loops" and "Hidden variables" of the note. Checks: `lake build`, the axiom
+  check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V103** (2026-12-25, branch `claude/lean-v103`, on top of `claude/lean-v102`, not reviewed): random covers, with independent uniform permutations on the edges ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/RandomWalks.lean`,
+  `lean/Lenticulum/RandomCovers.lean`). For a reviewer, definitions and statements only: `pos`, `share`, `meanTrace`, `mean_trace`, `share_trace`, `typical`, `Bounded`, `random_few_low`, `random_cut_margin`, `random_few_small`, `random_cut`, `random_bounded`,
+  and the paragraph "Random covers" of the note. In `NoMargin.lean` four statements became stronger: `few_small`, `cut_tendsto`, `graph_few_small` and `graph_cut_tendsto` give one bound for all covers. Checks: `lake build`, the axiom check, `check_notes.py`,
+  the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V102** (2026-12-25, branch `claude/lean-v102`, on top of `claude/lean-v101`, not reviewed): the limit of covers for every model with a fixed point of Gaussian belief propagation, without a margin and without a condition on the words
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/NoMargin.lean`). For a reviewer, definitions and statements only: `Largest`, `Approached`, `exists_largest`, `graph_few_small`, `graph_cut_tendsto`, `graph_tail_limit`,
+  `graph_limit_largest`, and the paragraph "The limit without a margin" of the note. A part of the proof of `squares_of_margin` became a lemma (`least_of_margin` in `Margin.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V101** (2026-12-25, branch `claude/lean-v101`, on top of `claude/lean-v100`, not reviewed): with a margin and vanishing word traces, covers have few eigenvalues below the margin, and without these the limit always holds
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/CoverSpectrum.lean`). For a reviewer, definitions and statements only: `apply`, `low`, `cut`, `lowSum`, `graph_few_low`, `graph_cut_limit`, `graph_low_limit`,
+  `graph_gap_limit`, and the paragraph "Which covers have the limit" of the note. A part of the proof of `cover_limit` became a lemma (`exists_approx` in `CoverLimit.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V100** (2026-12-25, branch `claude/lean-v100`, on top of `claude/lean-v99`, not reviewed): a model has a margin if and only if the squares of the words can be summed at one of its fixed points
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/Margin.lean`). For a reviewer, definitions and statements only: `squares_iff_margin`, `graph_largest`, `squares_unique`, `margin_limit`, and the paragraph "A margin is the
+  same as summable squares" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V99** (2026-12-25, branch `claude/lean-v99`, on top of `claude/lean-v98`, not reviewed): the covariance of Gaussian belief propagation as the limit of exact ones on covers, without absolute convergence ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]),
+  in Lean (`lean/Lenticulum/CoverLimit.lean`). For a reviewer, definitions and statements only: `Squares`, `Vanishing`, `sq`, `cover_limit`, `graph_limit`, `graph_limit_of_le`, `squares_of_weights`, `regular_limit`, and the paragraph "The limit of
+  covers without absolute convergence" of the note. Two parts of existing proofs became lemmas (`step_block` in `SmallBounds.lean`, `regular_fixed` in `RegularGraphs.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V98** (2026-12-25, branch `claude/lean-v98`, on top of `claude/lean-v97`, not reviewed): exactly when Gaussian belief propagation has a fixed point with positive precisions ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/GraphTrees.lean`, `lean/Lenticulum/RegularGraphs.lean`). For a reviewer, definitions and statements only: `Steps`, `Below`, `coup`, `coupAt`, `link`, `below`, `tree`, `root_variance`, `fixed_iff_trees`, `fixed_phase`,
+  `regular_fixed_iff`, `fixed_not_posDef`, `posDef_not_fixed`, and the paragraph "Exactly when there is a fixed point" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code
+  changed); the API docs were not built.
+- **V97** (2026-12-25, branch `claude/lean-v97`, on top of `claude/lean-v96`, not reviewed): how fast Gaussian belief propagation converges for small couplings, and how far its covariances are from the exact ones
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/SmallBounds.lean`). For a reviewer, definitions and statements only: `Ratio`, `covariance_error`, `precision_speed`, `mean_speed`,
+  `small_bounds`, and the paragraph "The speed, and the size of the error" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V96** (2026-12-25, branch `claude/lean-v96`, on top of `claude/lean-v95`, not reviewed): the means of Gaussian belief propagation on a graph ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/GraphMeans.lean`, `lean/Lenticulum/SmallMeans.lean`). For a reviewer, definitions and statements only: `Potentials`, `loadPot`, `nextPot`, `mean`, `whole`, `edge_exact`,
+  `exact_means`, `exists_weights`, `size`, `step_size`, `both`, `small_means`, and the paragraph "The means" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia
+  suite (no Julia code changed); the API docs were not built.
+- **V95** (2026-12-25, branch `claude/lean-v95`, on top of `claude/lean-v94`, not reviewed): when Gaussian belief propagation on a graph has a fixed point, and small couplings
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/GraphExistence.lean`, `lean/Lenticulum/SmallCouplings.lean`). For a reviewer, definitions and statements only:
+  `Messages`, `load`, `atStart`, `atEnd`, `next`, `Upper`, `messages_converge`, `fixed_of_messages`, `exists_fixed_iff`, `upper_of_pairs`, `Dominant`, `Cavity`, `small_couplings`, `small_covers`,
+  `beliefs_unique`, `complete_dominant`, and the paragraphs from "When a graph has a fixed point" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no
+  Julia code changed); the API docs were not built.
+- **V94** (2026-12-25, branch `claude/lean-v94`, on top of `claude/lean-v93`, not reviewed): the sum over words for Gaussian belief propagation on graphs ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/GraphWords.lean`; in `LoopWords.lean` the hypothesis `Small` is replaced by the weaker `Summing`). For a reviewer, definitions and statements only: `Summing`, `Contracting`, `inc`,
+  `join`, `GraphFixed`, `with'`, `joint`, `steps`, `step_along`, `step_against`, `GraphFixed.bouquet`, `Walk`, `walk_of_ne_zero`, `graph_formula`, `graph_error`, `exact_of_no_walk`, `graph_tendsto`,
+  `graph_covers`, `complete_example`, and the paragraph "Graphs" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs
+  were not built.
+- **V93** (2026-12-25, branch `claude/lean-v93`, not reviewed): Gaussian belief propagation with several loops and small couplings as a sum over words ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/LoopWords.lean`). For a reviewer, definitions and statements only: `along`, `mul_words`, `turn`, `twisted`, `Small`, `average`, `twisted_inverse`, `trace_formula`, `tendsto_belief`,
+  `exists_group`, `exists_covers`, `small_example`, and the paragraph "Several loops with small couplings" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia
+  suite (no Julia code changed); the API docs were not built.
+- **V92** (2026-12-25, branch `claude/lean-v92`, not reviewed): Gaussian belief propagation with several loops ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/SeveralLoops.lean`). For a reviewer, definitions and statements only: `Bouquet`, `others`, `one_loop_at_a_time`, `average_scalar`, `lt_average_phases`, `message_unitary`, `four`,
+  `fixed_without_model`, and the paragraph "Several loops" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not
+  built.
+- **V91** (2026-12-25, branch `claude/lean-v91`, not reviewed): when Gaussian belief propagation on a loop of vector variables has a fixed point, and that it converges
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/VectorLoopFixed.lean`). For a reviewer, definitions and statements only: `step`, `chain`, `poly`, `twist`, `average_chain`,
+  `exists_fixed_iff`, `fixed_unique`, `leftward_tendsto`, `rightward_tendsto`, and the paragraph "When it works at all" of the note. Also a missing hypothesis added in [[Energies on Embeddings]] §1. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V90** (2026-12-25, branch `claude/lean-v90`, on top of `claude/lean-v61`, not reviewed): the covariances of Gaussian belief propagation on a loop of vector variables
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/VectorLoop.lean`). For a reviewer, definitions and statements only: `ports`, `Good`, `energies`, `exact`, `leftward`,
   `rightward`, `Fixed`, `transport`, `shift`, `twisted_inv`, `covariance_eq_average`, `covariance_error`, `exact_though_coupled`, and the new part of the note, also whether the formula is known. Checks:

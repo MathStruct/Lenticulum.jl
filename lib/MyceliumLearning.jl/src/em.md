@@ -5,9 +5,9 @@
 > alternates inference and M-steps, optionally SQUAREM-accelerated. With every learned factor in a
 > cluster node this is EM, and it reproduces hand-written EM step for step.
 
-> Sources: Varadhan & Roland, *Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm*, Scand. J. Statist. 35(2), 2008 (SQUAREM, scheme S3). code: `em.jl`; Lenticulum `src/m_steps.jl` (the constraint factors' `m_step`); tests: Lenticulum `test/em.jl`
+> Sources: Varadhan & Roland, *Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm*, Scand. J. Statist. 35(2), 2008 (SQUAREM, scheme S3); Delyon, Lavielle & Moulines, *Convergence of a Stochastic Approximation Version of the EM Algorithm*, Ann. Statist. 27(1), 1999 (stochastic EM); Cappé & Moulines, *On-Line Expectation–Maximization Algorithm for Latent Data Models*, J. R. Stat. Soc. B 71(3), 2009 (its recursion). code: `em.jl`; Lenticulum `src/m_steps.jl` (the constraint factors' `m_step`); tests: Lenticulum `test/em.jl`, `test/plate_weights.jl`
 >
-> Bibliography: [[Bibliography#^varadhan2008squarem|Varadhan & Roland 2008]]
+> Bibliography: [[Bibliography#^varadhan2008squarem|Varadhan & Roland 2008]] · [[Bibliography#^delyon1999saem|Delyon et al. 1999]] · [[Bibliography#^cappe2009online|Cappé & Moulines 2009]]
 
 ## 1. What an M-step needs
 
@@ -52,6 +52,27 @@ $b$ by little. Measured in a scratch run (one data set, 60 points, two switches,
 raises $F$. `test/em.jl` checks that it reaches plain EM's fixed point in under 200 cycles where plain
 EM takes over 1000.
 
+## Stochastic EM on minibatches (L20)
+
+On a batch whose plate has the weight $N/B$ (`plates.md` of Mycelium), `moment_statistics` gives an
+unbiased estimate $\hat s$ of the dataset's statistics at the current parameters. An `em_step` on it
+alone maximises for the batch, and in general the parameters keep moving with the batches. `em_step!(running, store, g, ps, st)` keeps the
+average
+
+$$\bar s_t = \bar s_{t-1} + \gamma_t(\hat s_t - \bar s_{t-1}),\qquad \gamma_t = t^{-\kappa},\quad \tfrac12<\kappa\le1,$$
+
+in a `RunningStatistics(; decay = κ)` and maximises for $\bar s_t$: the recursion of online EM (Cappé & Moulines 2009, there with independent observations from a stream), a
+stochastic approximation as in Delyon, Lavielle & Moulines (1999), whose random part is a simulation of the latent variables. $\kappa$ in that range gives
+$\sum\gamma_t=\infty$ and $\sum\gamma_t^2<\infty$, the usual condition on the steps; the other conditions of either
+theorem are not checked here. A step may raise the free energy, so there is no stopping rule and `fit_em` does not
+use it: the caller loops over the batches, runs inference at the current parameters and takes a step.
+
+Measured in `test/plate_weights.jl`: factor analysis with one latent and five channels, 60 points, batches
+of 20 from 8 random splits, $\kappa = 0.7$. The relative distance to full EM's fixed point falls
+from 0.88 to 0.071 after 96 steps and 0.014 after 1440, about as fast as $\gamma_t$; `em_step` on single batches stays
+between 0.10 and 0.26. At that fixed point the statistics of the batches of one split average to
+statistics whose maximiser it is.
+
 ## 3. Measured on the structure search
 
 `examples/structure_edits.jl` with `STRUCTURE_FIT=em` (`structure_edits.md`) uses `fit_em` with
@@ -74,7 +95,7 @@ with EM against 163.8 s with gradient steps, the same path and scores.
 `moment_statistics` crawled (the same small-noise switches; 1 143 s, a worse structure), and a
 collapsed M-step, the $u$'s integrated out given the assignment, takes the search to 181 s against
 1 121 s with gradient steps, on another path into a worse local optimum of the generating
-structure. `fit_em(...; mstep)` takes such a caller-supplied M-step.
+structure. `fit_em(...; mstep)` takes such a caller-supplied M-step. Where the offsets are unconstrained the library has it: `collapsed_em_step` ([[collapsed_em]], S3).
 
 **Batched statistics (2026-11-04).** A plate row of cluster nodes whose replicas share their
 structure is read from its stacked beliefs (`FrozenClusterBeliefs`, the same the batched free

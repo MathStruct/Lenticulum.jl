@@ -416,7 +416,7 @@ function _switch_free_energy(f::SwitchingConstraintFactor, q, rbar, Cr, Hx, ps)
     lw = _logweights(ps, q, rbar, Cr, Hx)
     Qr = CQ \ rbar
     ks = [k for k in 1:f.K if _entry(q, k) > 0]
-    fit = (tr(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
+    fit = (_trace(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 - sum(_entry(q, k) * _entry(lw, k) for k in ks)
     Hq = -sum(_entry(q, k) * log(_entry(q, k)) for k in ks)
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -Hq - Hx))
@@ -748,7 +748,7 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:SwitchingConstraintF
     Rf = reshape(R, f.m, :)
     quad = reshape(vec(sum(Rf .* (CQ \ Rf); dims = 1)), f.K, n)     # rₖᵢᵀQ⁻¹rₖᵢ
     lw = _logweights(ps, Q)
-    fit = (tr(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
+    fit = (_trace(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 .- vec(sum(b.q .* ifelse.(b.q .> 0, lw, zero(eltype(lw))); dims = 1))
     T = eltype(b.q)
     floor = convert(T, floatmin(typeof(LenticulumCore.stop_gradient(zero(T)))))
@@ -811,25 +811,26 @@ Mycelium.cluster_form(f::SwitchingConstraintFactor, ps) =
     (Q = _covariance_at(f.Q, ps); Mycelium.ClusterForm(_coeffs(f, ps), ps.b, Q, _logweights(ps, Q), f.switch))
 Mycelium.cluster_form(f::LinearConstraintFactor, ps) = Mycelium.ClusterForm(_coeffs(f, ps), reshape(ps.c, :, 1), _covariance_at(f.Q, ps), zeros(Bool, 1), nothing)
 # Learned noise enters through its current covariance (`noise_covariance`, the eigenvalue floor
-# included). A noise prior's density is not part of a cluster's free energy, so it is refused.
-function _cluster_noise_check(f)
-    f.noise_learning === nothing || f.noise_learning.prior === nothing || throw(ArgumentError(
-        "a $(nameof(typeof(f))) with a noise prior cannot be put in a cluster node (its prior density is not in the cluster's free energy)"))
+# included), and the log density of a noise prior as the log-weight of the form's one outcome: a
+# constant of the belief that the free energy charges once per node, as outside a cluster (L2).
+function _noise_logw(f, Q, ps)
+    c = f.noise_learning
+    (c === nothing || c.prior === nothing) && return zeros(Bool, 1)
+    P, logdetQ = _noise_metrics(c, _covariance_at(Q, ps), ps)
+    return [-_noise_penalty(c.prior, P, logdetQ)]
 end
 function Mycelium.cluster_form(f::GaussianPrior, ps)
-    _cluster_noise_check(f)
     n = length(f.μ)
     # on the device and in the type of the parameters, as the relation factors' forms (LP-113, LT-H11)
     Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
     μ = _on_device(_device_leaf(Q), reshape(float.(_prior_mean(f, Q)), n, 1))
-    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), n),)), μ, Q, zeros(Bool, 1), nothing)
+    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), n),)), μ, Q, _noise_logw(f, f.Σ, ps), nothing)
 end
 # y = Ax + b + ε as the residual y − Ax − b, the coefficient of y fixed at the identity
 function Mycelium.cluster_form(f::GaussianFactor, ps)
-    _cluster_noise_check(f)
     Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
     return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, _eye(ps.A, eltype(ps.A), f.nout))),
-                                reshape(ps.b, :, 1), Q, zeros(Bool, 1), nothing)
+                                reshape(ps.b, :, 1), Q, _noise_logw(f, f.Q, ps), nothing)
 end
 
 """

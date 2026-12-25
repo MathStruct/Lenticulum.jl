@@ -122,7 +122,7 @@ Four independent levels, in increasing order of what they would cost to obtain:
 | **across sibling subtrees** | in `tree_schedule`, independent branches | no: the schedule is two flat lists (`TreeSchedule.inward`, `.outward`) | I35 |
 | **across junction-tree cliques** | independent cliques of a triangulated graph | no junction tree exists | I10 |
 | **across the replicas of a plate** | one template, $n$ copies | yes, as message blocks, one template task for all replicas (`blocks.md`); on the CPU only, never timed on a GPU | I32 |
-| **across a batch of graphs** | same topology, different data | not as such; a plate whose template is the whole model may already give it (unchecked) | I36 |
+| **across a batch of graphs** | same topology, different data | yes, `graph_batch` ([[graph_batch]]): a plate whose template is the whole model; 4 to 8 times a loop on one CPU thread for 100 and more small chains, not timed on a GPU | I32 |
 
 The first is free: `FloodingSchedule` is already double-buffered, so `sweep!`'s loop over
 independent tasks is a `Threads.@threads` away once §2's store is typed. Nothing conceptual is
@@ -326,7 +326,7 @@ Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
 | 1. integer-indexed lookup | done | I5 |
 | 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
 | 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
-| 4. associative scan of the chain | open | I34 |
+| 4. associative scan of the chain | done 2026-12-25 ([[chain]]); not timed on a GPU or on several threads | I34 |
 | 5. index-array topology, batched kernels | inside plates only; measuring them on a GPU comes first | I32, I33, I35, I36 |
 | 6. Reactant and Enzyme | open; the solvers' IFT rules exist, a traceable sweep does not | Q16, Q26 |
 | 7. junction tree | open | I10 |

@@ -1283,7 +1283,7 @@ slow_include("learnable_noise.jl")
 
 fast_include("game_composition.jl")
 
-fast_include("structure_search.jl")
+fast_include("gaussian_structure_search.jl")
 
 fast_include("hierarchical_models.jl")
 
@@ -1309,6 +1309,7 @@ fast_include("gh15_nonlinear_tree.jl")
 fast_include("em.jl")
 fast_include("validate_parameters.jl")
 fast_include("rq008.jl")
+fast_include("precompile_workload.jl")
 fast_include("overlay.jl")
 
 fast_include("structure_edits.jl")
@@ -1316,6 +1317,23 @@ fast_include("structure_edits.jl")
 fast_include("mean_field_free_energy.jl")
 
 fast_include("plates.jl")
+fast_include("plate_weights.jl")
+fast_include("input_data.jl")
+fast_include("structure_scores.jl")
+fast_include("train.jl")
+fast_include("data_loader.jl")            # U1
+fast_include("evidence.jl")
+fast_include("schedule_other_graph.jl")   # Q55
+fast_include("shared_relations.jl")       # Q56
+fast_include("map_noise.jl")              # L2
+fast_include("glue.jl")                   # U5
+fast_include("chain_schedule.jl")         # I34
+fast_include("collapsed_em.jl")           # S3
+fast_include("edge_diagnostics.jl")       # S5
+fast_include("edge_gates.jl")             # S4
+fast_include("device_transfers.jl")       # Q26
+fast_include("structure_search.jl")       # S7, S2
+fast_include("device_spectrum.jl")        # I48
 fast_include("plate_block_duals.jl")
 slow_include("zygote_cavity.jl")
 
@@ -1330,6 +1348,8 @@ fast_include("lp018.jl")
 fast_include("lp018_interop.jl")
 fast_include("lp019_interop.jl")
 fast_include("gaussian_oracle.jl")
+fast_include("sweep_spectrum.jl")         # I14
+fast_include("graph_batch.jl")            # I36
 fast_include("solver_caches.jl")          # Q11c: needs GaussianOracle (above) and em.jl's fixtures
 fast_include("allocations.jl")            # Q12: allocation budgets of the inner kernels
 fast_include("jet.jl")                    # Q3: JET on kernels and entry points
@@ -1350,6 +1370,7 @@ fast_include("q27_message_costs.jl")
 fast_include("lp091.jl")
 fast_include("device_arrays.jl")
 slow_include("device_graphs.jl")
+slow_include("device_gradients.jl")   # Q53
 fast_include("lp092.jl")
 fast_include("lp094.jl")
 fast_include("lp113.jl")   # Q31: the Lenticulum findings of the Gemini Neon review, and ML-H10

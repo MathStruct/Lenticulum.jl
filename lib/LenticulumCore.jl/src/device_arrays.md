@@ -19,6 +19,14 @@ dimensions are small, so this is meant to be correct everywhere, not fast. The f
 `DeviceCholesky` (in `device_arrays.jl`: the dense lower factor and LAPACK's `info`), and its solves go
 through the hook `_device_triangular_solve`, so a backend with native kernels replaces both.
 
+**Reverse mode (Q53).** Zygote cannot follow the factorisation and its solves, which write into arrays or call cuSOLVER.
+`ext/LenticulumCoreGPUArraysCoreChainRulesExt.jl` gives them rules in the convention of `SmallCholesky`: the cotangent of a
+factorisation is that of its lower factor, and
+$\bar A = \operatorname{sym}(L^{-\top}\Phi(L^\top \bar L)L^{-1})$, $\Phi$ the lower triangle with half its diagonal, folded onto the triangle that was
+read. `\`, `inv`, `logdet` and `_triangular_inverse` return the cotangent of $L$; `_matrix` of a `Symmetric` and `_device_diag` have
+rules because the generic ones index elementwise; `_identity` is a constant. `_trace` replaces `tr`, whose adjoint does too.
+Everything is a device product or kernel, so the rules hold for JLArrays and CUDA. Tests: `lib/Lenticulum.jl/test/device_gradients.jl`.
+
 **CUDA (Q8).** `ext/LenticulumCoreCUDAExt.jl` (weak dependency CUDA) does that for `CuMatrix{Float32}`
 and `CuMatrix{Float64}`: cuSOLVER's `potrf` on the upper triangle and cuBLAS's `trsm`. cuSOLVER reports a
 nonpositive pivot but not a NaN one, and the generic kernel does (as reference LAPACK's `dpotrf2`), so

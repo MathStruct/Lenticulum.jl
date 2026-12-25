@@ -9,6 +9,18 @@ Run one mode per process. The modes are `zygote` and `fd` for the unrolled free-
 `implicit` for the dense implicit adjoint with Zygote, and `infer` for Zygote through `infer!`.
 `LENTICULUM_SMOKE=true` runs all four modes on two- and three-step chains after a one-step warmup.
 
+## Again with the precompile workload (2026-12-25)
+
+Julia 1.13.4, in a cloud container while test suites used the other cores. Seconds of the first call:
+
+| factors | `zygote` | `infer` |
+|---|---:|---:|
+| 31 | 2.2 | 4.5 |
+| 61 | 2.8 | 5.0 |
+| 121 | 4.1 | 9.5 |
+
+The first call still grows with the graph, `infer` by 2.1× from 31 to 121 factors as below. The seconds are not comparable with the older run (another machine, and load).
+
 ## Zygote through `infer!` (2026-11-22)
 
 `infer` differentiates the squared norm of the final state marginal mean with respect to the

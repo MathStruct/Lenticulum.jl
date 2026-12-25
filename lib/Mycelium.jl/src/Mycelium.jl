@@ -60,7 +60,9 @@ include("schedules.jl")
 include("passing.jl")
 include("plates.jl")
 include("anderson.jl")
+include("spectrum.jl")
 include("free_energy.jl")
+include("graph_batch.jl")
 include("factors.jl")
 include("exposure.jl")
 include("gaussian.jl")
@@ -69,6 +71,7 @@ include("cluster.jl")
 include("cluster_batch.jl")
 include("overlay.jl")
 include("edits.jl")
+include("chain.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -76,14 +79,14 @@ export AbstractMessageRule, BeliefPropagation, MeanField, ExpectationPropagation
 export ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_message, reduce_mixture
 export OverlayFactor
 export cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief
-export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer
+export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas
 export variable!, factor!, connect!, build, validate, validate_parameters
 export EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs
 export nvariables, nfactors, nedges, variable, factornode
 export edges_of_factor, edges_of_variable, variable_degree, factor_degree, channels_of
 export euler_characteristic, isconnected, istree, isdag, topological_order, leaves
 export learnable_factors, parameter_key, parameter_keys, tied_factors
-export Plate, PlateBuilder, plate!, plates, replica_name, PlateSchedule, plate_schedule, as_plate
+export Plate, PlateBuilder, plate!, plates, replica_name, PlateSchedule, plate_schedule, as_plate, graph_batch, batch_parameters, replica_free_energies
 
 # --- Polarity --------------------------------------------------------------
 export PolarityError, resolve_polarity, check_legal, can_emit, can_absorb
@@ -97,9 +100,10 @@ export BeliefBlock, TrivialBlock, PointBlock, GaussianBlock, CategoricalBlock, M
 
 # --- Schedules -------------------------------------------------------------
 export AbstractSchedule, MessageTask, tasks, all_tasks, islegal
+export ChainSchedule, chain_schedule, smooth_chain, chain_potentials
 export SequentialSchedule, FloodingSchedule, TreeSchedule, ForwardBackwardSchedule,
     ResidualSchedule
-export flooding_schedule, tree_schedule, spanning_tree_schedule, AndersonSchedule, anderson_restarts, forward_backward_schedule, HybridSchedule, hybrid_schedule
+export flooding_schedule, tree_schedule, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule
 
 # --- Passing ---------------------------------------------------------------
 export factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!
@@ -123,7 +127,7 @@ export bethe_free_energy, chain_free_energy   # scalar_free_energy extends Lenti
 
 # --- Factors ---------------------------------------------------------------
 export learns_unnormalised, local_free_energy, local_free_energies, factor_beliefs, belief_free_energies, marginals_into, uses_cavity, issink, point, factor_belief, belief_free_energy
-export DataFactor, PriorFactor, LossFactor, RelayFactor, OptimiserFactor
+export DataFactor, InputFactor, with_data, PriorFactor, LossFactor, RelayFactor, OptimiserFactor
 export ExposedFactor, expose, supports_parameter_polarity, parameter_message, parameter_free_energy
 export AbstractUpdateRule, GradientDescent, Momentum, Nesterov
 export rule_get, rule_put, optimiser_step

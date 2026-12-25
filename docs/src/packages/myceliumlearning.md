@@ -8,10 +8,13 @@ package.
 |---|---|
 | the gradient of the graph free energy at fixed factor beliefs (the envelope gradient) | `free_energy_gradient(store, g, ps, st)` |
 | one optimiser step | [`parameter_step`](@ref) |
+| the training loop, over one data set or minibatches | [`train!`](@ref), [`check_rule`](@ref) |
 | differentiating through a finite schedule, score estimates | the edge couplings; [`GradientEstimate`](@ref), [`StraightThroughFactor`](@ref) |
 | the implicit adjoint of a converged message fixed point | `free_energy_gradient(...; adjoint = :implicit)` |
 | expectation maximisation with closed-form M-steps | [`em_step`](@ref), [`fit_em`](@ref), [`m_step`](@ref) |
+| stochastic EM on minibatches, with averaged statistics | [`em_step!`](@ref), [`RunningStatistics`](@ref) |
 | the problem/cache form of EM (`fit_em` as `solve(EMProblem(...), EM(...))`; the verbs are CommonSolve's: `using CommonSolve: init, solve!`) | [`EMProblem`](@ref), [`EM`](@ref), [`EMCache`](@ref) |
+| scores for comparing structures: the parameters integrated out by Laplace's method, and predictions of held-out data | [`laplace_evidence`](@ref), [`predictive_free_energy`](@ref) |
 | the gradient averaged over samples (Monte Carlo EM) | [`sample_gradient`](@ref) |
 
 At a fixed point of message passing on a tree whose messages are exact, the envelope gradient is
@@ -21,7 +24,7 @@ the gradient of ``-\log p`` of the data; the condition is in the vault's *Bethe 
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/gradient.jl"]
+Pages = ["src/gradient.jl", "src/train.jl"]
 ```
 
 ## [Gradient couplings](@id mycelium-api-couplings)
@@ -39,7 +42,21 @@ Pages = ["src/gradient_couplings.jl", "src/graph_adjoint.jl"]
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/em.jl"]
+Pages = ["src/em.jl", "src/collapsed_em.jl"]
+```
+
+## Structure scores
+
+```@autodocs
+Modules = [MyceliumLearning]
+Pages = ["src/structure_scores.jl"]
+```
+
+## Structure search and edges
+
+```@autodocs
+Modules = [MyceliumLearning]
+Pages = ["src/structure_search.jl", "src/edge_gates.jl", "src/edge_diagnostics.jl"]
 ```
 
 ## Sample gradients

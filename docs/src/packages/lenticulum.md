@@ -44,7 +44,7 @@ pseudo-mean.
 
 `GaussianFactor` is *bidirectional*: both `(x observed, y unobserved)` and the reverse, each
 exact. By default parameters are `(A, b)` and `noise` is fixed. Opt-in
-`learn_noise=true` (full covariance) or `:diagonal` adds positive-precision noise
+`learn_noise=true` (full covariance), `:diagonal` or `:isotropic` (one variance for all dimensions) adds positive-precision noise
 coordinates; train them with normalised free energy, not the residual norm alone.
 GaussianPrior supports the same covariance-learning options with its mean fixed.
 `lib/Lenticulum.jl/test/learnable_noise.jl` checks these parameter derivatives against references.

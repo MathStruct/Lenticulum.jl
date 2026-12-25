@@ -21,6 +21,20 @@ Modules = [Mycelium]
 Pages = ["schedules.jl", "anderson.jl"]
 ```
 
+## Chains in logarithmic depth
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["chain.jl"]
+```
+
+## Many graphs of one structure, and the spectrum of a sweep
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["graph_batch.jl", "spectrum.jl"]
+```
+
 ## Running inference
 
 ```@autodocs

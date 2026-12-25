@@ -14,7 +14,8 @@
 Full precision is $P=Q^{-1}=LL^\top$, with the diagonal of $L$ represented by its logs
 and its strict lower triangle packed column by column. Thus $\log\det Q=-2\sum_i\log L_{ii}$.
 Diagonal mode stores log-precisions, giving $\log\det Q=-\sum_i\log P_{ii}$.
-Initial parameters come from the user's SPD covariance. `ps.noise` is nested so LP-002
+Isotropic mode stores one log-precision, read by every dimension; its maximiser is the mean of the diagonal's, and it
+takes no noise prior. Initial parameters come from the user's SPD covariance. `ps.noise` is nested so LP-002
 flattening, AD and Mycelium's optimiser rules can use it without additional APIs.
 
 For independent residuals with known affine mean, let $T=\sum_{k=1}^N r_k r_k^\top$.
@@ -70,7 +71,7 @@ declared density coordinates, not the mode of a transformed parameter density.
 
 Each local free energy charges one noise-prior density. If callers share one noise
 parameter across independent observations, they must arrange to count that prior
-once per dataset (or weight its contribution accordingly). Repeating a regularised
+once per dataset (or weight its contribution accordingly); `per_replica(prior, N)` does this for $N$ tied factors ([[m_steps]] §3). Repeating a regularised
 local energy $N$ times also repeats the prior $N$ times. The MLE batch test has no prior;
 the MAP tests use one observation and count the prior once.
 

@@ -77,9 +77,282 @@ $$
 - **The sheaf reading.** The phases are the characters of the group $\mathbb Z$ of turns around the loop. Propagation works on the unwrapped loop, and the average picks the part that has made no net turn.
 
 In Lean (`lean/Lenticulum/VectorLoop.lean`), for blocks of one common size with complex entries: the elimination (`energies_isLeast`, `exact_isLeast`, `ports_phase`), the messages (`leftward_eq`, `rightward_eq`), the average
-(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: that a fixed point exists, that the iteration converges, blocks of different sizes, the errors
+(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: blocks of different sizes, the errors
 with both signs, and the last item. A script (not in the repository) ran propagation on 1902 random loops of 3 to 5 variables with up to 3 components. The average over 512 phases agreed with it to a relative $3\cdot10^{-15}$. Weiss and Freeman
 unwrap the loop, and the literature knows averages over graph covers; a brief search did not find this formula.
+
+**When it works at all** (2026-12-25, not reviewed). Let the elimination of the other variables be possible (positive definite pivots), as it is for a positive definite $J$.
+
+- **Existence.** A fixed point with a positive definite belief exists **exactly if $H(\theta)$ is positive definite for every phase $\theta$**. It is then the only one.
+- **Convergence.** Then the message that goes around the loop converges to it from zero, in both directions. The excess of the cavity precision after $k$ turns is at most $(A^k)^*mA^k$ for the final message $m$ and the
+  transport $A$, whose powers vanish.
+- **A positive definite $J$ is not enough.** For scalars the two signs decide, because $S+2r\cos\theta$ is smallest at one of them. For vectors all phases count.
+- **Why the phases.** The cavity precisions are the least energies of longer and longer pieces of the unwrapped loop. The energy of a piece with the variables $x_0,\dots,x_k$ is the average over the phases of
+  $p^*H\,p$ for the polynomial $p(z)=\sum_jz^jx_j$. So a bound $H\ge\varepsilon$ for all phases bounds every piece, and the decreasing sequence has a positive definite limit.
+
+In Lean (`lean/Lenticulum/VectorLoopFixed.lean`): `exists_fixed_iff`, `fixed_unique`, `leftward_tendsto`, `rightward_tendsto`, and for the argument `average_chain`, `chain_ge`, `iterate_tendsto`. The convergence is that of the message
+at the cut variable after each full turn. Not in Lean: other schedules, damping, and the remark on scalars. A script (not in the repository) ran flooding on 13 707 random loops of 3 to 5 variables with up to 3 components. It
+converged to positive definite beliefs in exactly the 582 loops where all sampled phases were positive definite. In 785 others $J$ was positive definite and propagation failed. Another 130 loops too close to the boundary were left out.
+
+**Several loops** (2026-12-25, not reviewed). Two things change, because the walks around several loops do not commute.
+
+- **Each loop on its own still averages over its phases.** Take a fixed point on any graph, and one loop of it. Add the messages that arrive from outside the loop to its diagonal blocks. Then the statement above applies to this
+  loop. For several loops through one variable: the covariance of the belief is the average over the phases of loop $i$, with the messages of the other loops in the diagonal block, for every $i$ at once
+  (`one_loop_at_a_time`).
+- **The average over the phases of all loops at once is not what propagation computes.** For two scalar loops through one variable it is strictly larger than the variance of propagation (`lt_average_phases`). The walk that goes around
+  loop 1, around loop 2, and back around both has no net turn, so the phases keep it. But it does not retrace its steps, so it is not on the unwrapped graph, which is a tree. For scalars such a walk has a positive weight. For vectors the
+  difference can have both signs.
+- **What takes the place of the phases: large unitary matrices.** A message does not see a unitary factor $U$ on its edge, of any size $N$ (`message_unitary`). For independent random unitary matrices on the edges, the normalised trace over
+  the factor of size $N$ came close to propagation for large $N$. This is what free probability suggests, where large random unitary matrices behave like the generators of a free group. For small couplings the next paragraph proves the algebraic part.
+- **A fixed point does not need a model.** Couple four scalar variables with the diagonal entry $17$ each to each other one by $-6$. All messages equal to $4$ are a fixed point, with cavity precisions $9$ and beliefs of precision $5$. But $J$ has the
+  eigenvalue $17-18=-1$, so there is no Gaussian (`fixed_without_model`). For one loop this cannot happen. So with several loops positive beliefs are no certificate, and $J$ has to be checked on its own.
+
+| one variable, $S=1$, two loops | propagation | average over phases | one sample with $N=1200$ |
+|---|---|---|---|
+| couplings $0.24$, $0.24$ | $1.42086$ | $1.71451$ | $1.4196$ |
+| couplings $0.3$, $0.15$ | $1.38122$ | $1.49334$ | $1.3803$ |
+| couplings $0.4$, $0.08$ | $1.77939$ | $2.02613$ | $1.77911$ |
+
+In Lean: `lean/Lenticulum/SeveralLoops.lean`, with the names above. Not in Lean: the first item for general graphs, the remarks on walks, the vectors with both signs and the unitary matrices. The table is from a script that is not in the
+repository. A second one found the phases above propagation on the complete graph with four vertices and on two triangles with a common edge, for one random choice of scalar couplings each. Open: a condition for the
+existence of a fixed point on a general graph (see the end of this section).
+
+**Several loops with small couplings: a sum over words** (2026-12-25, not reviewed). Take loops through one variable. A *word* is a list of loops with directions. It is *reduced* if a loop is never followed at once by the same loop
+in the other direction. Let $B$ be the precision of the belief at a fixed point, $V_l$ the cavity precision and $R_l$ the coupling in the direction $l$, with the transport $T_l=-V_l^{-1}R_l$. Put a unitary matrix $U_l$ of size $N$ on each loop.
+
+- **An exact formula, for all unitary matrices** (`twisted_inverse`, `trace_formula`). The normalised trace of the exact covariance over the factor of size $N$ is
+$$\sum_{w\ \text{reduced}} T_w\,B^{-1}\cdot\tfrac1N\operatorname{tr}U_w ,$$
+  where $T_w$ and $U_w$ are the products along the word. The empty word gives $B^{-1}$, which is what propagation computes. All the rest is its error. With $N=1$ and $U=1$ this is a formula for the error on the graph itself.
+- **Why phases are not enough.** The word that goes around loop 1, around loop 2, and back around both is reduced, but its phases cancel. So its trace is $1$ for all phases, and it stays in the average.
+- **The limit** (`tendsto_belief`). If the normalised traces of all nonempty reduced words tend to $0$, the normalised trace of the covariance tends to $B^{-1}$. For independent Haar unitary matrices this property is known from free
+  probability. It is a hypothesis here, not proved.
+- **Permutations suffice** (`exists_group`, `exists_covers`). For each length there is a finite group with one element per loop in which no nonempty reduced word up to this length is one. Its multiplications are permutation matrices, and these
+  words have trace zero. A model with permutations on its loops is a finite cover of the graph. So the covariance of propagation is the limit of exact covariances on finite covers, averaged over the copies of the variable. The covers do not depend on
+  the model.
+
+*Small* means here: with $b$ loops, the absolute values in each row of each $T_l$ sum to at most $q$, and $2bq<1$. This makes the sum over words converge absolutely, which is all that the theorems use (`Summing`). It is a condition on the fixed point and not sharp. An example is $S=1$ with
+two loops of coupling $2/13$, where the variance of propagation is $39/35$ (`small_example`). The three rows of the table above do not satisfy it, but they satisfy the better condition of the next paragraph. For the example, with the groups
+$\mathrm{SL}_2(\mathbb Z/p)$ and the matrices $\begin{pmatrix}1&2\\0&1\end{pmatrix}$, $\begin{pmatrix}1&0\\2&1\end{pmatrix}$:
+
+| copies | $1$ | $24$ | $120$ | $336$ | $1320$ | propagation | average over phases |
+|---|---|---|---|---|---|---|---|
+| variance | $0.619048$ | $1.093213$ | $1.113984$ | $1.114368$ | $1.114285$ | $1.114286$ | $1.122379$ |
+
+In Lean: `lean/Lenticulum/LoopWords.lean`, with the names above. Not in Lean: Haar unitary matrices, and the table, which is from a script that is not in the repository.
+
+**Graphs** (2026-12-25, not reviewed). *All of the last paragraph holds on every graph*, with variables of any sizes, several edges between two variables, and edges from a variable to itself.
+
+- **A graph is a set of loops through one variable** (`GraphFixed.bouquet`). Take the list of all variables as one variable. An edge from $s$ to $t$ becomes a loop, whose coupling has the single nonzero block $(s,t)$. A fixed point on the graph
+  gives a fixed point for these loops.
+- **Words become walks** (`walk_of_ne_zero`). The product along a word is zero unless each step starts where the last one ended.
+- **The error of propagation** (`graph_error`). Let $J$ be the joint precision and $B_v$ the precision of the belief at $v$. Then
+$$(J^{-1})_{vv}-B_v^{-1}=\sum_{w} T_w\,B_v^{-1},$$
+  where $w$ runs over the nonempty walks from $v$ to $v$ that never go back at once along the edge they came from. If there is no such walk, as on a tree, propagation is exact at $v$ (`exact_of_no_walk`).
+- **The limit** (`graph_tendsto`, `graph_covers`). The covariance of propagation at each variable is the limit of the exact covariances on finite covers of the graph, averaged over the copies. The permutations depend only on the set of edges.
+
+**When the sum converges** (`Contracting`, `Contracting.summing`). It is enough that there are positive weights, one for each step and index, that shrink by a factor below $1$ with each step that does not go back. This is a condition on the matrix
+with the absolute values of the entries of the $T_l$, from each step to the steps that can follow it. By hand, it says that this matrix has a spectral radius below $1$. For the three rows of the table the radius is $0.926$, $0.821$ and $0.901$. An
+example in Lean is the complete graph with four scalar variables, $1$ on the diagonal and all couplings $2/9$. There the beliefs have the precision $5/6$ (`complete_example`), so the variance of propagation is $1.2$. The exact one is
+$1.11429$, and random covers with $1000$ copies gave $1.19991$, the mean of five.
+
+*Known before.* Covariances as sums over walks, and belief propagation in these terms: Malioutov, Johnson and Willsky, [Walk-Sums and Belief Propagation in Gaussian Graphical Models](https://jmlr.org/papers/v7/malioutov06a.html), 2006. Walks that do
+not go back, for the determinant: Johnson, Chernyak and Chertkov, [Orbit-Product Representation and Correction of Gaussian Belief Propagation](https://arxiv.org/abs/0904.3769), 2009. Graph covers for quadratic functions: Ruozzi and Tatikonda,
+[Message-Passing Algorithms for Quadratic Minimization](https://arxiv.org/abs/1212.0171), 2012. A short search did not find the error of the covariance or the limit of covers in this form. The papers were not read in full, so whether they are new is open.
+
+In Lean: `lean/Lenticulum/GraphWords.lean`, with the names above. Not in Lean: the spectral radius, the numbers for the table and the random covers, which are from scripts that are not in the repository. When a fixed point exists is the next paragraph.
+What happens if the sum does not converge absolutely is under "The limit of covers without absolute convergence" below.
+
+**When a graph has a fixed point** (2026-12-25, not reviewed). Matrices are compared in the Loewner order: $X\preceq Y$ if $Y-X$ is positive semidefinite. A *message* is here what an edge takes from the precision of a variable, so
+$B_v=S_v-\sum(\text{messages into }v)$.
+
+- **Larger messages give larger messages** (`next_mono`), as long as the beliefs stay positive definite.
+- **A certificate** (`Upper`) is a choice of positive semidefinite messages that leaves positive definite beliefs and that one step of propagation does not make larger.
+- **Convergence** (`messages_converge`). With a certificate, the messages that start at zero increase to a fixed point. It is the least one, so its beliefs have the largest precisions.
+- **Existence** (`exists_fixed_iff`). There is a fixed point with positive definite precisions *if and only if* there is a certificate.
+- **A certificate from the edges** (`upper_of_pairs`). It is enough that the joint precision is a sum of one positive semidefinite term for each edge, with positive definite diagonal blocks, and a positive definite term for each variable.
+
+A fixed point still needs no model: for the four variables with $17$ and $-6$ from above the certificate is the fixed point itself, and the messages from zero go to $4$ (by a script).
+
+**Small couplings suffice for everything** (`small_couplings`, `small_covers`). Take numbers $\sigma_v$ with $S_v\succeq\sigma_v$ and $r_e\ge\lVert R_e\rVert$ (operator norm), and positive weights $x_v$ with
+$$\sum_{e\text{ from }v\text{ to }u} r_e\,x_u<\sigma_v\,x_v\qquad\text{for every }v,$$
+  where $e$ runs over the edges at $v$ in both directions, and an edge from $v$ to itself counts twice. Then propagation from zero messages converges, the sum over words converges absolutely, and the covariances of propagation are the limit of
+the exact ones on finite covers. *Nothing else is assumed.* The proof compares with the scalar model with the numbers $\sigma_v$ and $r_e$. On the complete graph with four variables and $\sigma=1$ the condition holds for all couplings of norm
+below $1/3$ (`complete_dominant`). It is sufficient, not necessary.
+
+**Uniqueness** (`beliefs_unique`). Two fixed points of the same model whose sums over words converge absolutely have the same beliefs, since both are the limit on the same covers.
+
+*Known before.* For scalar variables: walk-summable models, which include the diagonally dominant ones (Malioutov, Johnson and Willsky, as above). For vector variables: Du, Ma, Wu, Kar and Moura,
+[Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation](https://jmlr.org/papers/v18/16-556.html), 2018, show that the precisions of the messages converge to a unique limit for linear measurements with Gaussian noise. Only the abstracts
+were read. So the convergence is not claimed as new.
+
+In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$. The means and the speed of convergence are the next two paragraphs. A script that is not in the repository found no
+violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. A condition on $J$ alone that is necessary and sufficient is under "Exactly when there is a fixed point" below.
+
+**The means** (2026-12-25, not reviewed). Give each variable a potential $h_v$, so that the exact mean solves $J\mu=h$. Propagation sends messages for the potentials too, and the mean of the belief is $B_v^{-1}(h_v+\sum\text{messages})$.
+
+- **Exact at every fixed point** (`exact_means`), on every graph and without small couplings, as long as the beliefs are positive definite. For each edge, take what its two messages miss in the equation $J\mu=h$. The fixed point says that this is
+  multiplied by a matrix that does not have the eigenvalue one, so it is zero (`edge_exact`). So only the covariances of propagation are wrong. This is known (Weiss and Freeman 2001, see [[Bethe Free Energy]]).
+- **Convergence for small couplings** (`small_means`). Under the condition `Dominant` from above, $J$ is invertible, and the means of the beliefs converge to $J^{-1}h$, for every $h$ and every start of the messages for the potentials. The precisions
+  and the potentials are updated in the same steps, and the messages for the precisions start at zero.
+- **Without the condition the means can diverge although the covariances converge.** For the four variables with $17$ and $-6$ from above and a random $h$, the messages for the precisions converge, but the largest mean was $108$ after $20$ steps,
+  $3\cdot10^4$ after $40$ and $4\cdot10^9$ after $80$. The solution of $J\mu=h$ is below $1$. So converged covariances do not show that the means converge.
+
+In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: the divergence, which is from a script that is not in the repository. The speed of convergence is the next paragraph. In the same script the means of $60$
+random models with small couplings agreed with the exact ones to $10^{-15}$ (relative).
+
+**The speed, and the size of the error** (2026-12-25, not reviewed). Measure the couplings by one number $\theta<1$: there are weights $x_v>0$ and bounds $S_v\ge\sigma_v$, $\lVert R_e\rVert\le r_e$ such that at each variable
+$\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This is the condition `Dominant` with a margin. All messages start at zero.
+
+| what | bound |
+|---|---|
+| covariance of propagation against the exact one (`covariance_error`) | $\theta^{g}/((1-\theta)\,\sigma_v)$, with $g\ge1$ such that no closed walk at $v$ that never turns back at once is shorter than $g$ |
+| precision after $k$ steps against its limit (`precision_speed`) | $\theta^{2k+2}\,\sigma_v/(1-\theta)$ |
+| covariance after $k$ steps against its limit (`small_bounds`) | $\theta^{2k+2}/((1-\theta)(1-\theta^2)^2\,\sigma_v)$ |
+| mean after $k$ steps against the exact mean $\mu$ (`mean_speed`) | $\theta^{k+1}H x_v/((1-\theta)(1-\theta^2))$, if $\lVert\mu_u\rVert\le Hx_u$ for all $u$ |
+
+- **Longer loops make a smaller error.** In a graph without double edges and without edges from a variable to itself, $g=3$ is always allowed. On a tree every $g$ is allowed, so the covariances are exact.
+- **The precisions converge at the square of the rate that is proven for the means.** The proof for the means follows what the messages miss in $J\mu=h$: that part is multiplied by the linear part of the step (`defect_next`).
+- **The proof** compares everything with a model of one number per variable (`rest_step`), and for the covariances it adds up all long words (`long_sum`).
+
+In Lean: `lean/Lenticulum/SmallBounds.lean`, all bounds together in `small_bounds`. Not in Lean: that a bound is the best possible. A script that is not in the repository compared the bounds with $400$ random models on five graphs, with numbers and
+with matrices. None was violated. The largest ratio of error to bound was $0.99$ for the covariances of the fixed point, $0.70$ for the precisions, $0.69$ for the covariances after $k$ steps and $0.89$ for the means.
+Open: bounds for other starts of the precisions, and for couplings that are not small.
+
+**Exactly when there is a fixed point** (2026-12-25, not reviewed). Unroll the graph from a variable $v$ into a tree: from each variable the tree goes on along all edges except the one it came from, up to the depth $k$. Every variable and every edge of the
+tree carries the matrix of the model (`tree`).
+
+- **The tree computes propagation** (`root_variance`). The exact covariance at the root of the tree of depth $k$ is the covariance of the belief after $k$ steps from zero messages.
+- **The condition** (`fixed_iff_trees`). There is a fixed point with positive definite precisions *if and only if* all these trees have a positive definite joint precision and the covariances at their roots stay bounded, for all $k$ and $v$. It uses only
+  $S$ and $R$, and no messages. Then the covariances at the roots converge to those of a fixed point (`trees_of_upper`). It is a condition on infinitely many trees, so it is not a test that ends.
+- **Phases do not matter** (`fixed_phase`). Multiplying a coupling by a number of absolute value one changes nothing, so the signs of scalar couplings play no role.
+- **Regular graphs** (`regular_fixed_iff`). For scalar variables with $q+1\ge3$ edges each, $\sigma$ on the diagonal and couplings of absolute value $r>0$, there is a fixed point if and only if $\sigma\ge2\sqrt q\,r$. The number of variables and the way
+  the edges are placed do not matter. Small couplings in the sense of `Dominant`, with equal weights, need $\sigma>(q+1)\,r$, which is more.
+- **Whether $J$ is positive definite does not decide.** On the complete graph with four variables the threshold is $\sigma^2\ge8r^2$. With $17$ and $-6$ there is a fixed point, but $J$ is not positive definite (`fixed_not_posDef`). With $16$ and $6$ it is the other
+  way round (`posDef_not_fixed`).
+- **Not unique.** With $17$ and $-6$ the cavity precisions $9$ and $8$ both give a fixed point, with the beliefs $5$ and $3.5$ (by hand: both solve $w=17-72/w$). So uniqueness needs a condition such as that of `beliefs_unique`.
+
+*Known before.* The unrolled tree is the computation tree of the literature. For scalar variables, Malioutov, Johnson and Willsky (as above) give a condition on it that they call essentially necessary for the convergence of the variances, and Su and Wu,
+[On Convergence Conditions of Gaussian Belief Propagation](https://repository.hku.hk/handle/10722/214163), 2015, are cited for a necessary and sufficient one. Only search results were read. So the condition is not claimed as new, also not for matrices.
+
+In Lean: `lean/Lenticulum/GraphTrees.lean` and `lean/Lenticulum/RegularGraphs.lean`, with the names above. Not in Lean: the second fixed point. By scripts that are not in the repository: in $150$ random models with numbers and matrices, trees up to depth $4$
+were positive definite exactly when the beliefs were, in all $734$ cases ($7$ of them not positive), with the same covariances up to $5\cdot10^{-14}$; and propagation on five regular graphs agreed with the threshold at $1.0005$, $0.99$ and $0.95$ times its value.
+Open: a test that ends, for graphs that are not regular and for matrices.
+
+**The limit of covers without absolute convergence** (2026-12-25, not reviewed). The covariance of propagation is still the limit of the exact ones on covers if two weaker conditions hold (`cover_limit`, `graph_limit`):
+
+- **The squares of the words can be summed** (`Squares`): $\sum_w|(T_w)_{ij}|^2<\infty$ over the reduced words, for all $i,j$. Absolute convergence is more (`squares_of_summing`).
+- **The exact covariances are bounded in the mean over the copies.** For all large covers the joint precision $J_N$ with $N$ copies is invertible, and the sum of the squared entries of $J_N^{-1}$ is at most $C\,N$, with one $C$ for all of them. A common lower
+  bound $J_N\succeq\delta>0$ is enough (`graph_limit_of_le`), but $J_N$ need not be positive definite.
+
+As before, the normalised traces of the nonempty reduced words have to vanish (`Vanishing`).
+
+*The proof.* Cut the sum over words off at a length $K$. Applied to $J_N$ it gives the identity, up to an error with words of the last two lengths only (`mul_partial`). In the limit different words are orthogonal, so the mean square of the error is
+bounded by the sum of the squares of these words (`tendsto_squares`), which is small for large $K$. The second condition carries this over to $J_N^{-1}$ by the Cauchy–Schwarz inequality.
+
+**Regular graphs** (`regular_limit`). For scalar variables with $q+1\ge3$ edges each, the first condition holds whenever $\sigma>2\sqrt q\,r$, that is, strictly above the threshold for a fixed point. Absolute convergence needs $\sigma>(q+1)\,r$ there (by hand:
+the $q$ ways to go on, each with the transport $r/w$, have to sum to less than $1$). For the complete graph with four variables, random covers and the mean of five of them, by a script that is not in the repository:
+
+| $\sigma$, coupling | absolute convergence | $100$ copies | $800$ copies | propagation | smallest eigenvalue with $800$ copies |
+|---|---|---|---|---|---|
+| $17$, $-6$ | no | $0.2725$ | $0.2005$ | $0.2$ | $-1$ |
+| $17$, $6$ | no | $0.3616$ | $0.2005$ | $0.2$ | $0.04$ |
+| $17.5$, $6$ | no | $0.13238$ | $0.13206$ | $0.13194$ | $0.53$ |
+| $18.5$, $6$ | yes | $0.09830$ | $0.09853$ | $0.09853$ | $1.53$ |
+
+In the first row every cover has the eigenvalue $-1$, because vectors that are constant over the copies come from the graph itself, but its share of all eigenvalues goes to zero. The large values with $100$ copies come from single eigenvalues near zero, which
+is what the second condition excludes.
+
+In Lean: `lean/Lenticulum/CoverLimit.lean`, with the names above. Not in Lean: that random covers satisfy the second condition, the table, and that absolute convergence fails in its first three rows. Whether this limit is known was not searched. Open: the
+threshold $\sigma=2\sqrt q\,r$ itself, and which covers satisfy the second condition. When the squares can be summed is the next paragraph.
+
+**A margin is the same as summable squares** (2026-12-25, not reviewed). A model has a *margin* if its diagonal blocks $S_v$ can be replaced by $S_v-\delta$ for some $\delta>0$ and propagation still has a fixed point with positive precisions. For all finite
+graphs and matrix-valued variables:
+
+- **A model has a margin if and only if it has a fixed point whose squares of the words can be summed** (`squares_iff_margin`).
+- Such a fixed point has the largest precisions of all fixed points of the model (`graph_largest`), so there is at most one (`squares_unique`).
+- So with a margin only the condition on the covers remains: the covariances of this fixed point are the limit of the exact ones on all covers with vanishing traces whose covariances are bounded in the mean over the copies (`margin_limit`).
+
+*The proof.* Let $W_l$ be the cavity precisions of the fixed point, $W'_l$ those of the model with the smaller diagonal, and $\Delta_l=W_l-W'_l$. The inverse lies above its tangent, $W'^{-1}-W^{-1}\succeq W^{-1}\Delta W^{-1}$, so
+$\Delta_l\succeq\delta+\sum_a T_a^*\Delta_a T_a$, with the sum over the steps $a$ that can follow (`difference_ge`). Repeating this bounds $\delta\sum_w T_w^*T_w$ by $\Delta$. For the other direction finitely many of these sums give weights that
+shrink under a step, and moving the cavity precisions a little along these weights gives a fixed point for a smaller diagonal (`margin_of_squares`).
+
+*An example, by hand.* The complete graph with four variables, diagonal $17$ and couplings $-6$, has the two cavity precisions $9$ and $8$. The squares over words of length $k$ grow like $(2\cdot36/w^2)^k$, with $0.889$ for $w=9$ and $1.125$ for $w=8$, so only the first can be summed.
+
+*At the threshold* of a regular graph, $\sigma=2\sqrt q\,r$, there is no margin, since below it there is no fixed point (`regular_fixed_iff`). So the squares cannot be summed there, and `graph_limit` does not apply. This step is by hand. The limit holds all the same, see "The limit without a margin" below.
+
+In Lean: `lean/Lenticulum/Margin.lean`, with the names above. A script that is not in the repository computed the growth factor of the squares for $16$ random complex models on four small graphs, with blocks of size one and two: always below $1$, at most $0.961$, $0.725$
+and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. The limit without a margin is under "The limit without a margin" below. Which covers satisfy the condition on them is the next paragraph.
+
+**Which covers have the limit** (2026-12-25, not reviewed). Take a model with a margin $\delta$, and any covers whose normalised word traces vanish. Let $J_N$ be the joint precision with $N$ copies. It need not be positive definite or invertible.
+
+- **Few eigenvalues are small** (`graph_few_low`): for every $c<\delta$, the number of eigenvalues of $J_N$ below $c$, divided by $N$, tends to zero.
+- **Without them the limit always holds** (`graph_cut_limit`): for $0<c<\delta$, invert $J_N$ on the eigenvectors with eigenvalue at least $c$ and put zero on the others. The averages over the copies tend to the covariances of propagation.
+- **With them it holds if they contribute nothing in the mean** (`graph_low_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}\to0$. This is so if all $|\lambda|\ge g_N$ and the share of the eigenvalues below $c$, divided by
+  $g_N$, tends to zero (`graph_gap_limit`).
+
+So the only thing that can go wrong on a cover is a few eigenvalues very close to zero.
+
+*The proof.* For each $t<\delta$ the model with the diagonal $S-t$ has summable squares (`squares_of_margin`), so finitely many words give an approximate inverse of $J_N-t$ whose mean square is bounded by some $M_t$ (`exists_approx`). Then at most about $2M_th^2N$
+eigenvalues lie within $h$ of $t$ (`low_step`). So the limiting share of the eigenvalues below $t$, as a function of $t$, has the derivative zero for all $t<\delta$. It is constant there, and it is zero far to the left, since the mean squares of $J_N$ are bounded.
+
+*Random covers, by hand and with a theorem that is not in Lean.* Bordenave and Collins (Annals of Mathematics 190, 2019, [arXiv:1801.00876](https://arxiv.org/abs/1801.00876); only the abstract and search results read) show that independent random permutations, on the
+vectors orthogonal to the constant one, are asymptotically strongly free with probability tending to one. If this applies here with the matrices $R_i$ as coefficients, all eigenvalues below $c$ come from the vectors that are constant over the copies. Those are eigenvalues of the
+joint precision of the graph itself, a fixed finite number. So the condition holds with probability tending to one whenever the joint precision of the graph is invertible.
+
+*Measured*, by a script that is not in the repository: the complete graph with four variables, one random cover each, $c$ half the margin, the variance of the first variable averaged over the copies:
+
+| $\sigma$, coupling | copies | eigenvalues below $c$, per copy | without them | all | propagation |
+|---|---|---|---|---|---|
+| $17$, $-6$ | $200$ | $0.0050$ | $0.1973$ | $0.1960$ | $0.2$ |
+| $17$, $-6$ | $800$ | $0.0025$ | $0.2010$ | $0.2458$ | $0.2$ |
+| $17.5$, $-6$ | $800$ | $0.0013$ | $0.1318$ | $0.1312$ | $0.1319$ |
+| $18$, $6$ | $800$ | $0$ | $0.1110$ | $0.1110$ | $0.1111$ |
+
+In the second row one eigenvalue close to zero moves the full average; the margin is only about $0.03$ there.
+
+In Lean: `lean/Lenticulum/CoverSpectrum.lean`, with the names above; `exists_approx` is in `CoverLimit.lean`. The limit without a margin is the next paragraph, and random covers in Lean are the one after it.
+
+**The limit without a margin** (2026-12-25, not reviewed). Neither the margin nor the squares of the words are needed. Take any model with a fixed point, with or without a margin, and any covers whose normalised word traces vanish. One fixed point has the largest
+beliefs of all (`Largest`, `exists_largest`); propagation that starts with zero messages converges to it. Let $J_N$ be the joint precision with $N$ copies.
+
+- **Bounded covariances are enough** (`graph_limit_largest`): if $J_N$ is invertible for large $N$ and the squared entries of $J_N^{-1}$ sum to at most $C\,N$, then the averages of $J_N^{-1}$ over the copies tend to the covariances of the largest fixed point. This is
+  `graph_limit` without its condition on the words.
+- **Few eigenvalues are small** (`graph_few_small`): the share of the eigenvalues below $c$ is as small as one likes, for small $c$ and then large $N$.
+- **Without them the limit always holds** (`graph_cut_tendsto`): the averages without the eigenvalues below $c$ are as close as one likes to the covariances of the largest fixed point, for small $c$ and then large $N$. In contrast to a model with a margin, $c$ has to go
+  to zero.
+- **With them it holds if they contribute little** (`graph_tail_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}$ is as small as one likes, for small $c$ and then large $N$.
+
+*The proof.* The model with the diagonal $S+\varepsilon$ has the margin $\varepsilon$, so the results above apply to $J_N+\varepsilon$. As $\varepsilon\to0$ its least messages increase to those of the largest fixed point (`approached`). In particular the mean of $1/(\lambda+\varepsilon)$
+over the eigenvalues stays bounded, so few eigenvalues are near zero (`few_small`), and what those contribute goes to zero with $c$, because the mean of $1/(\lambda+\varepsilon)$ converges as $\varepsilon\to0$ (`cut_tendsto`).
+
+*Measured at the threshold*, by a script that is not in the repository: the complete graph with four variables, diagonal $12\sqrt2$, couplings $\pm6$, one random cover with $900$ copies each. The mean variance of all variables without the eigenvalues below $c$; propagation gives
+$0.2357$:
+
+| coupling | $c=1$ | $c=0.3$ | $c=0.1$ | $c=0.03$ | all |
+|---|---|---|---|---|---|
+| $6$ | $0.1132$ | $0.1585$ | $0.1884$ | $0.2146$ | $0.2345$ |
+| $-6$ | $0.1134$ | $0.1569$ | $0.1897$ | $0.2150$ | $0.2147$ |
+
+With $300$ copies the full averages were $0.1877$ and $0.1760$, because of single eigenvalues close to zero.
+
+In Lean: `lean/Lenticulum/NoMargin.lean`, with the names above. Without any fixed point there is no covariance of propagation to compare with. Whether this is known was not searched. Open: that random covers satisfy one of the conditions at the threshold. The theorem of Bordenave and
+Collins does not give this by itself, since the eigenvalues may come close to zero there.
+
+**Random covers** (2026-12-25, not reviewed). For each edge take an independent uniform permutation of $N$ copies. The probability that the following fails tends to zero as $N\to\infty$, for any $\eta>0$:
+
+- **With a margin $\delta$** and $0<c<\delta$: the number of eigenvalues of the joint precision below $c$ is at most $\eta N$ (`random_few_low`), and the covariances without these eigenvalues, averaged over the copies, are within $\eta$ of those of propagation (`random_cut_margin`).
+- **For every model with a fixed point**, with or without a margin: the same for every $c$ below some $c_0(\eta)>0$, with the largest fixed point (`random_few_small` for one such $c$, `random_cut`).
+- **The full covariances** (`random_bounded`): for every $C$, the cover either has covariances that are not bounded by $C$ in the mean (or do not exist), or its averages are within $\eta$ of those of the largest fixed point.
+
+*The proof.* Follow a nonempty reduced word with $k$ letters from one copy. As long as the walk has not come back to a copy it has seen, its next step uses an entry of a permutation that is not known yet. Exchanging that entry with one for a new copy shows that it comes back with a small
+probability (`count_step`). So the mean normalised trace of the word is at most $k^2/(N-k)$ (`mean_trace`). A property that holds from some point on in every sequence of permutation covers with vanishing traces then holds with probability tending to one (`typical`), and the paragraphs above
+give such properties. That the traces vanish is well known for random permutations; this proof was made for the note.
+
+*Checked*, by a script that is not in the repository: for two permutations, $N=4$ and $N=5$, and all reduced words with up to three letters, counted over all choices, the mean trace is at most $0.8$ of the bound. For a word with six letters, the mean of $300$ samples is $0.0025$ for $N=400$, against the
+bound $0.0914$.
+
+In Lean: `lean/Lenticulum/RandomWalks.lean` and `lean/Lenticulum/RandomCovers.lean`, with the names above; there the number of copies is written $N+1$. **Not proved:** that the covariances of random covers are bounded in the mean with probability tending to one. With a margin this should follow from the theorem of
+Bordenave and Collins, if the joint precision of the graph itself is invertible (see "Which covers have the limit"). At the threshold it is open.
 
 ## What would count as an answer
 

@@ -19,6 +19,7 @@ inversion), and — once parameters can be exposed as channels — of optimisers
 | type | edges | learnable | polarities | energy |
 |---|---|---|---|---|
 | `DataFactor` | `Emitting` | no | 1 | $0$ |
+| `InputFactor` | `Emitting` | no (reads its value from the *state*) | 1 | $0$ |
 | `PriorFactor` | `Bidirectional` for graph free energy | optional | 1 | $-\log p_\pi(x)$ |
 | `LossFactor` | `Absorbing` | no | **0** (a sink) | $f(\ldots)$ |
 | `RelayFactor` | `Bidirectional` for graph free energy | no | 2 | $0$ (free energy $-H(q)$) |
@@ -36,8 +37,8 @@ core predicate, so structural sink checks need no enumeration (LP-017).
 
 `uses_cavity` defaults to `false`. `PriorFactor` overrides it with `true` because its factor
 belief combines the prior with the incoming cavity. `LossFactor` also returns `true`: it
-reads incoming points to evaluate the loss. `DataFactor`, `RelayFactor` and `OptimiserFactor`
-ignore incoming messages in `local_free_energy` and return zero, so retain `false`.
+reads incoming points to evaluate the loss. `DataFactor`, `InputFactor`, `RelayFactor` and
+`OptimiserFactor` ignore incoming messages in `local_free_energy` and return zero, so retain `false`.
 
 For factors with `uses_cavity == true`, graph free-energy evaluation rejects `Emitting()`
 edges with `ArgumentError`; use `Bidirectional()` when the factor must send as well.
@@ -114,8 +115,7 @@ and throws `ArgumentError` when either is missing; the state values themselves r
 A parameter update happens once per **training** step; a message happens once per **inference**
 sweep. Merging them (updating parameters inside a belief sweep) is a classic source of silent
 bugs, so `optimiser_step` is not reachable from `step!` at all. The cost is that a training loop
-must interleave the two schedules by hand — there is no `train!` yet, and writing one is the
-natural next task.
+must interleave the two schedules: `MyceliumLearning.train!` does ([[train]]).
 
 ### 6. `PriorFactor.learnable` is a `Bool` field, not a trait dispatch
 

@@ -60,18 +60,22 @@ function IL._deq_hvp(::DI.ADTypes.AutoForwardDiff, loss, f, x, ps, st, direction
     v = zero(u)
     v[inds] .= direction
     z, _, _ = IL._implicit_state(DI.ADTypes.AutoForwardDiff(), f, u, ps, offs, st, z0)
-    n = length(z)
-    R(w) = IL._joint_residual(w[(n+1):end], f, w[1:n], ps, offs, st)
-    w = vcat(z, u)
-    D = FD.jacobian(R, w)
-    J, B = D[:,1:n], D[:,(n+1):end]
-    tangent = -IL._ift_solve(J, B*v)
+    R(z′, u′) = IL._joint_residual(u′, f, z′, ps, offs, st)
+    o = zero(eltype(u))
+    # ż from Jż = -Bv: the state Jacobian, and one directional derivative in place of B
+    J = FD.jacobian(z′ -> R(z′, u), z)
+    ż = -IL._ift_solve(J, FD.derivative(ε -> R(z, u .+ ε .* v), o))
     Jt = IL._dense_ift_system(J, true)       # one factorisation for both adjoint solves
     λ = IL._ift_solve(Jt, FD.gradient(loss, z))
-    # Contract the residual Hessians with the adjoint before differentiating.
-    curvature = FD.hessian(w -> dot(λ, R(w)), w) * vcat(tangent, v)
-    dλ = IL._ift_solve(Jt, FD.hessian(loss, z)*tangent - curvature[1:n])
-    hv = -B'*dλ - curvature[(n+1):end]
-    return hv[inds]
+    # d/dε of λ'R along (ż, v). Its gradient is the residual Hessian, contracted with λ and with the direction.
+    along(z′, u′) = FD.derivative(ε -> dot(λ, R(z′ .+ ε .* ż, u′ .+ ε .* v)), o)
+    lossH = FD.derivative(ε -> FD.gradient(loss, z .+ ε .* ż), o)
+    dλ = IL._ift_solve(Jt, lossH - FD.gradient(z′ -> along(z′, u), z))
+    # only the selected coordinates of u are differentiated
+    function place(y)
+        u′ = similar(y, length(u)); u′ .= u; u′[inds] = y
+        return u′
+    end
+    return -FD.gradient(y -> (u′ = place(y); dot(dλ, R(z, u′)) + along(z, u′)), u[inds])
 end
 end

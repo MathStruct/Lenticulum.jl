@@ -4,7 +4,9 @@
 > `RegimeFactor` (`MyceliumLearning.m_step`): weighted least squares in the learned coefficient blocks
 > given the fixed ones, the outcome masses as weights, and per-outcome noise for `RegimeFactor`.
 
-> Sources: code: `m_steps.jl`; Mycelium `lib/MyceliumLearning.jl/src/em.jl` (the statistics and `em_step`); tests: `test/em.jl`
+> Sources: code: `m_steps.jl`; Mycelium `lib/MyceliumLearning.jl/src/em.jl` (the statistics and `em_step`); tests: `test/em.jl`, `test/evidence.jl`; MacKay, *Bayesian Interpolation*, Neural Computation 4(3), 1992 (the evidence for hyperparameters)
+>
+> Bibliography: [[Bibliography#^mackay1992bayesian|MacKay 1992]]
 >
 > Theory (CT-ML wiki): [[Switching Constraint Factors]]
 
@@ -51,17 +53,22 @@ puts every point on itself. `m_step` refuses it with an `ArgumentError` naming L
 
 `GaussianFactor` ($y = Ax + b + \varepsilon$) and `GaussianPrior` have cluster forms now: the residual $y - Ax - b$ with the
 coefficient of $y$ fixed at the identity, and the current noise covariance (`noise_covariance`,
-the eigenvalue floor included). Learned noise is allowed in a cluster node, a noise prior is not
-(its density is not part of a cluster's free energy). Their M-steps:
+the eigenvalue floor included). A noise prior enters a cluster as the log-weight of the form's only outcome, which leaves the belief
+alone and charges the prior once per node in the free energy (L2, 2026-12-25; it was refused before). Their M-steps:
 
 - `GaussianFactor`: least squares in $A$ and $b$ by the same block solve (the $y$ block fixed), and,
-  with learned noise and no prior, the residual covariance $W S_\varphi W^\top / n$. It is floored as
+  with learned noise, the residual covariance $W S_\varphi W^\top / n$. It is floored as
   `_noise_metrics` floors it (covariance eigenvalues at least `eigenvalue_floor`) and stored in the
   factor's own coordinates (log-precisions, or the precision's Cholesky factor).
-- `GaussianPrior`: its mean is fixed. With learned noise and no prior its covariance is
-  $\mathbb E[(x - \mu)(x - \mu)^\top]$.
-- With a noise prior the noise's M-step is a MAP problem that is not done. The noise keeps its
-  value, and $A$, $b$ are still updated, since their minimiser does not depend on $Q$.
+- `GaussianPrior`: its mean is fixed. With learned noise its covariance is
+  $\mathbb E[(x - \mu)(x - \mu)^\top]$. Tied priors with different means are refused: one second moment cannot serve both
+  (they were pooled about the first one's mean until 2026-12-25).
+- **With a noise prior** the noise takes its MAP value. $A$ and $b$ do not depend on $Q$, so $S$, the covariance either of the two gives above, is formed first, and
+  $Q$ minimises $\tfrac12(\log\lvert Q\rvert + \operatorname{tr}Q^{-1}S) - \log p(Q)$, without the floor.
+  - Wishart with $\nu$ degrees of freedom and scale $V$ on the precision, dimension $d$: $Q = (S + V^{-1})/(\nu - d)$. For $\nu\le d$ the free energy falls without bound as $Q$ grows, and the step throws.
+  - Log-normal, for each variance $v$ with observed $s$: $v = \exp(m - \tfrac32\sigma^2 + W(z))$ with $z = \tfrac12\sigma^2 s\,e^{3\sigma^2/2 - m}$ and Lambert's $W$, computed from $\log z$ by Newton's method.
+- **One prior for $N$ tied factors.** The free energy charges the prior in every node, so $N$ tied factors with prior $p$ count it $N$ times. `per_replica(p, N)`
+  gives each factor its share: a prior of the same family whose negative log density times $N$ is that of $p$ up to a constant. For Wishart, $\nu' = d + 1 + (\nu - d - 1)/N$ and $V' = NV$; for log-normal, $m' = m + (N-1)\sigma^2$ and $\sigma'^2 = N\sigma^2$.
 
 `test/em.jl`, "Gaussian factors":
 - **Regression, fully observed:** one M-step gives least squares to $10^{-10}$ and the residual
@@ -70,13 +77,18 @@ the eigenvalue floor included). Learned noise is allowed in a cluster node, a no
   unclustered one to $10^{-10}$, EM does not raise it, and it stops where the gradient in $A$, $b$ and
   the log-precisions is below $10^{-5}$.
 - **A prior's learned covariance** equals the sample covariance about its mean.
-- **The refusal** of a noise prior in a cluster.
+
+`test/map_noise.jl` (L2), on random factor analyses with a Wishart or log-normal prior on both covariances:
+- the free energy of the clustered graph equals that of the unclustered one to $10^{-10}$;
+- the gradient of the objective above vanishes at the M-step, and 20 random points near it are higher;
+- EM does not raise the free energy, and the gradient for $A$, $b$ and both covariances ends below $10^{-4}$;
+- with `per_replica`, seven observations give $(T + V^{-1})/(N + \nu - d - 1)$, the MAP value for one prior ([[noise]]).
 
 ## 4. What it does not do
 
 - `LinearConstraintFactor` and `SwitchingConstraintFactor` have fixed noise, so it is not
   updated.
-- No MAP M-step for noise priors (Wishart, log-normal); no M-step for `NonlinearFactor`,
+- No M-step for `NonlinearFactor`,
   `LikelihoodFactor` (not learnable) or the other families.
 
 ## Tied factors and the fixed noise (GH-16, 2026-11-17)
@@ -123,3 +135,22 @@ same symmetric block.
 
 LP-114 LT-M12 casts the covariance eigenvalue floor to the working primal
 type before clipping, for both diagonal and full noise updates.
+
+## Hyperparameters by the evidence (L8)
+
+When the weights $w$ are a variable of the graph, a `GaussianPrior` on them with a learned covariance is the regulariser with
+its strength $\lambda$ free. The weights are integrated out by the belief, so the free energy is $-\log p(y\mid\lambda)$ and `fit_em` descends the
+evidence, not the penalised fit: the log normaliser of the prior keeps $\lambda$ away from zero ([[The Regulariser and the Loss]] §2).
+
+- `learn_noise = :isotropic`: one $\lambda$ for all $d$ weights, $\lambda'=d/\mathbb E\lVert w-\mu\rVert^2$;
+- `learn_noise = :diagonal`: one per weight, which sends the precision of an irrelevant weight up;
+- the same options on the likelihood learn the noise. For regression put the design matrix into a `GaussianFactor(p => N)` with `A` and `b` frozen
+  (`freeze = ((:A,), (:b,))`) and cluster it with the prior, since M-steps read cluster beliefs.
+
+At the fixed point of EM MacKay's conditions hold: with $\gamma=d-\lambda\operatorname{tr}\Sigma$ well-determined weights,
+$\lambda=\gamma/\lVert m\rVert^2$ and $\beta=(N-\gamma)/\lVert y-Xm\rVert^2$. His update iterates those equations; EM is slower and never raises the free energy.
+When the evidence prefers no weights at all, $\lambda$ grows until the eigenvalue floor stops it.
+
+`test/evidence.jl`: free energy, gradient, one EM step and the conditions at the fixed point against the dense evidence, on random regressions;
+probabilistic PCA against its closed form; Float32, a JLArrays free energy. Not covered: priors of other shapes (a learned scale of a fixed
+covariance), and hyperpriors on $\lambda$ with a closed M-step.

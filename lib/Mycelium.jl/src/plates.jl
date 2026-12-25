@@ -105,7 +105,7 @@ function _plate_ref(p, name, locals, index, which, what)
 end
 
 """
-    plate!(template, b::GraphBuilder, name::Symbol, n::Integer) -> Plate
+    plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight = 1) -> Plate
 
 Replicate a template `n` times: `template(p, i)` is called for `i = 1:n` with a
 [`PlateBuilder`](@ref) `p`, and adds replica `i`'s nodes through `variable!(p, ...)`,
@@ -129,8 +129,15 @@ by all replicas: a shared latent variable couples the replicas, a shared paramet
 Every replica must declare the same nodes and edges in the same order, with the same
 directions, couplings and shared nodes; otherwise this throws. The data may differ. Plates do
 not nest.
+
+For a minibatch of `n` points from a dataset of `N`, `weight = N//n` scales the replicas' terms in
+the scalar free energy, its parameter gradient and the EM statistics, so that they estimate those of
+the whole dataset and nodes outside the plate keep their share ([`Plate`](@ref)). Messages and
+beliefs are not scaled. The replicas may then share parameters only: [`build`](@ref) refuses a
+weighted plate with an edge to a node outside it.
 """
-function plate!(template, b::GraphBuilder, name::Symbol, n::Integer)
+function plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight::Real = 1)
+    w = _plate_weight_value(weight)
     n >= 1 || throw(ArgumentError("a plate needs n ≥ 1 replicas; got $n"))
     any(pl -> pl.name === name, b.plates) && throw(ArgumentError("duplicate plate :$name"))
     created = (Set{Int}(), Set{Int}())
@@ -146,13 +153,27 @@ function plate!(template, b::GraphBuilder, name::Symbol, n::Integer)
                                  (the same names, channels, directions, couplings and shared nodes, in order)"))
     end
     cols(f) = reshape(reduce(vcat, map(f, reps); init = Int[]), length(f(r)), n)
-    pl = Plate(name, n, cols(p -> p.vids), cols(p -> p.fids), cols(p -> p.eids))
+    pl = Plate(name, n, cols(p -> p.vids), cols(p -> p.fids), cols(p -> p.eids), w)
     push!(b.plates, pl)
     return pl
 end
-
+function _plate_weight_value(weight)
+    isfinite(weight) && weight > 0 || throw(ArgumentError("a plate's weight must be positive and finite; got $weight"))
+    w = try
+        weight isa AbstractFloat ? rationalize(Int, weight) : Rational{Int}(weight)
+    catch err
+        err isa Union{InexactError,OverflowError} ? 0 // 1 : rethrow()
+    end
+    # The converted value is the one used: it must be a positive finite number, equal to `weight` up to rounding, and
+    # 1 (no weight at all) only for 1.
+    exact, tol = weight isa AbstractFloat ? (rationalize(BigInt, weight; tol = 0), 4eps(typeof(weight))) : (big(Rational(weight)), 0)
+    close = !iszero(w) && isfinite(w) && abs(big(w) / exact - 1) <= tol
+    close && (isone(w) == isone(weight)) || throw(ArgumentError(
+        "a plate's weight $weight cannot be held as a Rational{Int}; give it as one, such as `N//B`"))
+    return w
+end
 """
-    as_plate(g, name::Symbol, n::Integer) -> FactorGraph
+    as_plate(g, name::Symbol, n::Integer; weight = 1) -> FactorGraph
 
 `g` with the nodes named [`replica_name`](@ref)`(base, i)`, `i = 1:n`, recorded as a plate `name`:
 the graph [`plate!`](@ref) would build from a template declaring each `base`, with the same nodes,
@@ -162,8 +183,9 @@ must be alike as `plate!` requires (checked by it), and an edge may not join two
 
 This is how a graph changed by structure edits (`GraphBuilder(g)`, which refuses plates) gets
 its plate back, so that plate schedules and batched messages apply to it. `g` must have no plates.
+`weight` is that of [`plate!`](@ref).
 """
-function as_plate(g::FactorGraph, name::Symbol, n::Integer)
+function as_plate(g::FactorGraph, name::Symbol, n::Integer; weight::Real = 1)
     isempty(g.plates) || throw(ArgumentError("as_plate: the graph has plates already"))
     n >= 1 || throw(ArgumentError("as_plate: a plate needs n ≥ 1 replicas; got $n"))
     function split(nm::Symbol)
@@ -207,7 +229,7 @@ function as_plate(g::FactorGraph, name::Symbol, n::Integer)
     for e in g.edges
         haskey(frep, e.factor) || haskey(vrep, e.variable) || conn(b, g.factors[e.factor].name, e, g.variables[e.variable].name)
     end
-    plate!(b, name, n) do p, i
+    plate!(b, name, n; weight) do p, i
         for base in vb
             variable!(p, base, g.variables[g.variable_index[replica_name(base, i)]].space)
         end
@@ -254,6 +276,10 @@ end
 
 # --- Schedules ---------------------------------------------------------------
 
+mutable struct _OtherPlans
+    @atomic pair::Union{Nothing,Tuple{FactorGraph,Vector{Any}}}
+end
+
 """
     PlateSchedule(groups)
 
@@ -267,14 +293,32 @@ would see the earlier members' messages in its prior). Otherwise the members run
 Build one with [`plate_schedule`](@ref), which also finds each lifted group's structure once
 (`plans`); the polarity of such a group is resolved and checked on its first member. A schedule
 built from `groups` alone checks every group at run time.
+
+The plans hold the factors of the graph they were made for. A sweep over another graph of the same structure (other
+data, another prior or noise, a device copy) makes its own plans, once until yet another graph is given.
 """
 struct PlateSchedule <: AbstractSchedule
     groups::Vector{Vector{MessageTask}}
     plans::Vector{Any}            # per group: a `_GroupPlan`, or `nothing` (checked at run time)
     hybrid::Bool                  # lifted from a hybrid schedule: `propagate!` converges on marginals
+    graph::Union{Nothing,FactorGraph}   # the graph the plans were made for; `nothing` if unknown
+    other::_OtherPlans            # the plans for the last other graph swept
 end
+PlateSchedule(groups, plans, hybrid, graph = nothing) = PlateSchedule(groups, plans, hybrid, graph, _OtherPlans(nothing))
 PlateSchedule(groups::Vector{Vector{MessageTask}}) = PlateSchedule(groups, Any[nothing for _ in groups], false)
 PlateSchedule(groups, plans) = PlateSchedule(groups, plans, false)
+
+# The plans to use on `g`. A plan holds factors, parameter keys and row numbers of its graph, so another
+# graph needs its own (Q55); identity decides, as two graphs of one structure differ in their data.
+function _plans_for(sched::PlateSchedule, g::FactorGraph)
+    (sched.graph === g || all(isnothing, sched.plans)) && return sched.plans
+    known = @atomic sched.other.pair
+    known !== nothing && known[1] === g && return known[2]
+    index = _row_index(g)
+    plans = Any[_group_plan(g, grp, index) for grp in sched.groups]
+    @atomic sched.other.pair = (g, plans)          # one reference: a concurrent sweep sees a graph with its plans
+    return plans
+end
 
 # What a lifted group of factor -> variable messages needs, found once when the schedule is
 # built: member i's factor `factors[i]` (tied, belief propagation, one type) and its edge on
@@ -395,7 +439,7 @@ function plate_schedule(g::FactorGraph, replica_tasks::AbstractVector{MessageTas
         return [MessageTask(pl.edges[k, j], t.kind) for j in 1:pl.n]
     end
     index = _row_index(g)
-    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], hybrid)
+    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], hybrid, g)
 end
 plate_schedule(g::FactorGraph, sched::AbstractSchedule; plate = nothing) =
     plate_schedule(g, tasks(sched); plate, hybrid = sched isa HybridSchedule)
@@ -434,7 +478,7 @@ function plate_schedule(g::FactorGraph; plate = nothing)
         sub = plate_schedule(g, ts; plate = pl.name)
         append!(groups, sub.groups); append!(plans, sub.plans)
     end
-    return PlateSchedule(groups, plans, hybrid)
+    return PlateSchedule(groups, plans, hybrid, g)
 end
 
 # The nodes reachable from `node`, breadth first.
@@ -459,21 +503,22 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::PlateSchedule, @nospecia
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     s.iteration += 1
     maxres = 0.0
+    later = _DeviceResiduals(length(sched.groups))
     ps, st = _indexed(ps), _statebuffer(st)
     # The plans hold the block row numbers of `MessageStore(g)` (P22): a store numbered otherwise
     # runs the groups without them.
     planned = _graph_layout(s, g)
-    for (grp, plan0) in zip(sched.groups, sched.plans)
+    for (grp, plan0) in zip(sched.groups, planned ? _plans_for(sched, g) : sched.plans)
         plan = planned ? plan0 : nothing
         res, st = length(grp) == 1 ? _step_each!(s, g, grp, ps, st, damping) :
-                  plan isa _CavityPlan ? (_step_cavity!(s, g, grp, plan), st) :
+                  plan isa _CavityPlan ? (_step_cavity!(s, g, grp, plan, later), st) :
                   _to_factor_group(g, grp) ? (_step_to_factor_group!(s, g, grp), st) :
-                  plan isa _GroupPlan ? _step_planned!(s, g, grp, plan, ps, st, damping) :
+                  plan isa _GroupPlan ? _step_planned!(s, g, grp, plan, ps, st, damping, later) :
                   _batchable(s, g, grp) ? _step_group!(s, g, grp, ps, st, damping) :
                   _step_each!(s, g, grp, ps, st, damping)
         maxres = max(maxres, res)
     end
-    return maxres, _tree(st)
+    return max(maxres, _gather(later)), _tree(st)
 end
 
 function _step_each!(s, g, grp, ps, st, damping)
@@ -523,7 +568,7 @@ end
 # A cavity group on blocks: the combine of the other rows at each member's variable, one block
 # operation per row. Falls back to the per-edge path when a variable is pinned or a row is
 # partly filled.
-function _step_cavity!(s, g, grp, plan::_CavityPlan)
+function _step_cavity!(s, g, grp, plan::_CavityPlan, later)
     _has_rows(s, g) && (isempty(s.pins) || !any(t -> _pin(s, g.edges[t.edge].variable) !== nothing, grp)) ||
         return _step_to_factor_group!(s, g, grp)
     acc = TrivialBlock(length(grp))
@@ -534,7 +579,7 @@ function _step_cavity!(s, g, grp, plan::_CavityPlan)
         acc = combine_blocks(acc, b)
     end
     old = _row_block(s.to_factor, plan.target)
-    res = old isa BeliefBlock ? _block_residual(old, acc) : Inf
+    res = old isa BeliefBlock ? _deferred_distance!(later, old, acc) : Inf
     _set_block!(s.to_factor, plan.target, acc, s.iteration)
     return res
 end
@@ -606,9 +651,9 @@ _informative_input(s, e) = has_to_factor(s, e) && !LenticulumCore.isuninformativ
 # A group with a `_GroupPlan`: availability is read through the plan's edges, the polarity is
 # resolved and checked on the first member only (the plan holds one layout of channels and
 # directions, and one factor type), and the inputs are gathered without searching edges.
-function _step_planned!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping)
+function _step_planned!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping, later)
     if _has_rows(s, g) && all(!=(0), plan.rows)
-        r = _step_blocks!(s, g, grp, plan, ps, st, damping)
+        r = _step_blocks!(s, g, grp, plan, ps, st, damping, later)
         r === nothing || return r
     end
     # expectation propagation is batched on blocks only; otherwise each message goes through `step!`
@@ -640,7 +685,7 @@ end
 
 # The planned group on blocks: inputs are the rows' blocks, the result is one block for the target
 # row. Returns `nothing` (nothing done) when a row is partly filled or partly uninformative.
-function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping)
+function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecialize(st), damping, later)
     n, nc = length(grp), length(plan.channels)
     blocks = Vector{Any}(nothing, nc)
     mask = falses(nc)
@@ -685,7 +730,7 @@ function _step_blocks!(s, g, grp, plan::_GroupPlan, @nospecialize(ps), @nospecia
     end
     r = plan.rows[plan.target]
     old = _row_block(s.to_variable, r)
-    res = old isa BeliefBlock ? _block_residual(old, out) : Inf
+    res = old isa BeliefBlock ? _deferred_distance!(later, old, out) : Inf
     _set_block!(s.to_variable, r, out, s.iteration)
     return res, st
 end

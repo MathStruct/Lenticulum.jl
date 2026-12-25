@@ -224,7 +224,9 @@ function _torus(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
     N = T[real(H[j][k, k]) for j in 1:r, k in axes(V, 2)]
     c = abs.(V' * z)
     present = [k for k in eachindex(c) if c[k] > tol * (1 + norm(z)) && norm(N[:, k]) > tol]
-    B = _frequency_lattice(N[:, present], sqrt(tol))
+    # frequencies come from the generators alone, to a few eps. Ratios with denominators up to 16 are told apart only below 1/16²,
+    # which sqrt(tol) exceeds in Float32
+    B = _frequency_lattice(N[:, present], min(sqrt(tol), T(1e-3)))
     C = inv(B)
     M = C * N
     top = [round(Int, maximum(abs, M[j, present])) for j in 1:r]
