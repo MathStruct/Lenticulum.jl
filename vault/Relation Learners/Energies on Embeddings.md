@@ -24,7 +24,8 @@ and $\varphi$ takes the law with the density on the left to the latent law restr
 - **Several sheets.** If $\varphi$ is injective only on each of finitely many disjoint parts, a latent point counts once for each part that reaches it (`sheets_mass`). For $\varphi(x)=x^2$ on $(-1,2)$ the points
   $z<1$ count twice. The result is still proper, but the latent law it stands for is weighted by the number of sheets.
 
-**Leaving the determinant out.** The energy $E(\varphi(x))$ alone stands for the latent density $e^{-E(z)}/|\det\partial\varphi|$, taken at the data point behind $z$ (`untracked_law`). For a proper energy this is the right law
+**Leaving the determinant out.** The energy $E(\varphi(x))$ alone stands for the latent density $e^{-E(z)}/|\det\partial\varphi|$, taken at the data point behind $z$ (`untracked_law`). This needs
+$\det\partial\varphi\neq0$ on the data. An injective differentiable map can have the determinant zero on a set of positive measure. The encoder takes such a set to a set of measure zero, and the untracked law has no latent density there. For a proper energy this is the right law
 exactly if $|\det\partial\varphi|$ is constant almost everywhere on $S$ (`untracked_iff`), for example for a linear encoder.
 
 *Example.* The latent law has two equal, well separated branches at $z=\pm3$. The encoder is $\varphi(x)=x$ for $x\le0$ and $\varphi(x)=4x$ for $x>0$. With the determinant the branches have the shares $\tfrac12,\tfrac12$ on the data. Without
