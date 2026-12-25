@@ -39,7 +39,7 @@ const SUITES = [
                           ["graph_adjoint.jl", "graph_adjoint_devices.jl"]),
     :Lenticulum => (:(using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Test;
                       using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent),
-                    ["device_arrays.jl", "device_graphs.jl", "device_gradients.jl", "device_inference.jl", "device_paths.jl", "lp092.jl", "device_wide.jl"]),
+                    ["device_arrays.jl", "device_graphs.jl", "device_gradients.jl", "device_inference.jl", "device_paths.jl", "lp092.jl", "device_wide.jl", "device_spectrum.jl"]),
     :VariationalDiffusion => (nothing, ["device_arrays.jl"]),
     :AlgebraicFactors => (:(using AlgebraicFactors, LenticulumCore, Mycelium, LinearAlgebra, LuxCore, Random, Test),
                           ["device_arrays.jl"]),

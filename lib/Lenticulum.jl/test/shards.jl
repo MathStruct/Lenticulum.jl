@@ -53,6 +53,7 @@ const SHARD_UNITS = [
     (["edge_gates.jl"], 100, 0),
     (["device_transfers.jl"], 60, 0),
     (["structure_search.jl"], 40, 0),
+    (["device_spectrum.jl"], 120, 0),
     (["plate_block_duals.jl"], 9, 0),
     (["zygote_cavity.jl"], 0, 526),
     (["lp020.jl"], 62, 0),
