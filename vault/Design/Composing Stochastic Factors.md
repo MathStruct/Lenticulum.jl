@@ -56,25 +56,26 @@ It is the conditional-Gaussian model of Lauritzen & Wermuth, made into a factor 
 
 ### The quantum reading, done properly
 
-The spectral construction has **no joint distribution** behind it. Its outcome weights treat a
-partial input as a state, so its polarities are not compatible (inverting one query does not give
-another), and its modes are forced to be orthogonal. Made into a joint, a measurement is a **Born
+The spectral construction has **no joint distribution** behind it if its rule is used in every direction. One query alone always has a
+joint. But its outcome weights treat a partial input as a state, so its polarities are not compatible: on noisy lines $y=\pm x$ the same rule both ways would ask for
+$\mathbb E y^2=\mathbb E x^2+s$ and $\mathbb E x^2=\mathbb E y^2+s$ with a noise variance $s>0$. Inverting one query does not give another, and its modes are forced to be orthogonal. Made into a joint, a measurement is a **Born
 joint** $p(k, z) \propto \mathcal N(z)\, \tilde z^\top E_k \tilde z$ with a POVM $\{E_k\}$. Three things were proved about it:
 
 - **Its marginal does not depend on the POVM:** $p(z) \propto \mathcal N(z) \lVert \tilde z \rVert^2$. With weighted outcomes it
   becomes one quadratic tilt $\mathcal N(z)\, \tilde z^\top M \tilde z$.
 - **What it adds is in queries about the outcome:** $p(z \mid k)$ can vanish exactly on a hyperplane,
   which no finite mixture can.
-- **Density needs amplitudes:** squared polynomials times a Gaussian are dense in $L^1$, but that
-  needs amplitudes added *before* squaring, as in a Born machine. A factor graph multiplies
+- **Amplitudes give density:** squared polynomials times a Gaussian are dense in $L^1$, with
+  amplitudes added *before* squaring, as in a Born machine. A factor graph multiplies
   probabilities. Its products of positive semidefinite quadratics are dense in one dimension, but
-  cannot vanish on a circle in two.
+  cannot vanish exactly on a circle in two. That rules out an exact representation, not approximation: whether they are
+  dense in two or more dimensions is open.
 
 So interference, the genuinely quantum ingredient, needs amplitude-level composition, which a
 probabilistic factor graph does not have. The switching factor is the building block; the Born joint
 is a possible later belief type for outcome queries.
 
-In Lean (`lean/Lenticulum/BornJoint.lean`): the marginal does not depend on the POVM, and with weighted outcomes it is one tilt (`born_marginal`, `born_marginal_weighted`); a rank-one outcome vanishes exactly on
+In Lean (`lean/Lenticulum/BornJoint.lean`): the marginal does not depend on the POVM, and with weighted outcomes it is one tilt (`born_marginal`, `born_marginal_weighted`); a rank-one outcome $(\langle a,z\rangle-c)^2$ with $a\ne0$ vanishes exactly on
 a hyperplane, a mixture of positive densities nowhere (`rank_one_zero`, `mixture_pos`). The last point holds in a strong form: a product of *any* number of positive semidefinite quadratics and a positive function
 that vanishes on a circle in the plane vanishes everywhere (`product_not_circle`), while one squared polynomial vanishes exactly on the circle (`amplitude_circle`). The reason is that each quadratic vanishes on an
 affine subspace (`zeroSet_affine`), and three points of a circle span the plane (`cover_circle`). Not in Lean: the two density statements, the closure lemma, and that the spectral construction has no joint.
@@ -122,8 +123,8 @@ On two noisy lines through the origin, 60° apart (`switching_factor_e1.md`, `me
 | one Gaussian | −0.823 |
 | spectral measurement | −0.939, a line 30° off |
 
-On orthogonal lines the spectral measurement is exact (0.688 against 0.691), which is the only case
-its construction allows. Message passing through a Mycelium graph reproduces the switching factor's
+On orthogonal lines the spectral measurement has the right directions and nearly the right score (0.688 against 0.691), which is the only case
+its construction allows. It is not exact: with noise of width 0.05 the slopes of the true conditional means are $\pm200/201$, the measurement has $\pm1$. Message passing through a Mycelium graph reproduces the switching factor's
 direct conditional to $5 \cdot 10^{-15}$.
 
 ### Composition: E3, E3b and structure learning
@@ -231,7 +232,7 @@ is 0.25–0.68 nats off, overlap blocks 0.03–0.33.
    through the pair moments. Exact blocks plus mean-field iteration remove most of the bias, and that
    combination is now expressible in Mycelium with a per-node message rule.
 5. **The quantum route needs amplitudes.** Born measurements, read as joints, add outcome queries and
-   exact zeros, but not density: interference lives at the amplitude level, which probabilistic
+   exact zeros. Whether their products are dense in two or more dimensions is open; a circle of zeros they cannot have. Interference lives at the amplitude level, which probabilistic
    factor graphs do not compose.
 
 ## 5. Open

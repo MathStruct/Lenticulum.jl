@@ -52,7 +52,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedA
 /-- The quadratic `|L (1, z)|²`. -/
 noncomputable def quad (L : ℝ × E →ₗ[ℝ] F) (z : E) : ℝ := ‖L (1, z)‖ ^ 2
 
-/-- **A rank-one outcome has density zero exactly on a hyperplane**, `⟪a, z⟫ = c`. -/
+/-- **A rank-one outcome has density zero exactly where `⟪a, z⟫ = c`**, a hyperplane if `a ≠ 0`. -/
 theorem rank_one_zero (a : E) (c : ℝ) {g : ℝ} (hg : 0 < g) (z : E) : g * (inner ℝ a z - c) ^ 2 = 0 ↔ inner ℝ a z = c := by
   rw [mul_eq_zero, or_iff_right hg.ne', pow_eq_zero_iff two_ne_zero, sub_eq_zero]
 
@@ -112,7 +112,7 @@ theorem cover_circle [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = 2) {
   rintro _ ⟨j, rfl⟩
   fin_cases j <;> [exact hp.2; exact hq.2; exact hu.2]
 
-/-- **No factor graph of measurements has a circle of zeros**: a product of positive semidefinite quadratics and a function without zeros that vanishes on a circle in the
+/-- **No product of measurements that are linear in `(1, z)` has a circle of zeros** (with other features, such as `|z|²`, it can): a product of positive semidefinite quadratics and a function without zeros that vanishes on a circle in the
 plane vanishes everywhere. -/
 theorem product_not_circle [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = 2) {ι : Type*} (s : Finset ι) (L : ι → ℝ × E →ₗ[ℝ] F) {g : E → ℝ} (hg : ∀ z, 0 < g z) (c : E)
     {r : ℝ} (hr : 0 < r) (h : ∀ z, dist z c = r → g z * ∏ i ∈ s, quad (L i) z = 0) (z : E) : g z * ∏ i ∈ s, quad (L i) z = 0 := by
