@@ -7,12 +7,14 @@
 
 # Eliminate the first `d` of the `m` variables of every matrix M[s, :, :], in place: afterwards the rest holds the Schur complement,
 # and its last entry has gained log det − d log 2π, twice the constant that integrating them out leaves.
-# `how.tol`: a pivot must keep this fraction of the diagonal entry it started from. 
+# `how.tol`: a pivot must keep this fraction of the diagonal entry it started from; below `how.loose` of it, `how.lost` is set. 
 function _chain_eliminate!(M::AbstractArray{T,3}, d::Int, how) where {T}
     m = size(M, 3); tol = how.tol; r0 = [M[:, k:k, k:k] for k in 1:d]
     for k in 1:d
         p = M[:, k:k, k:k]; r = k+1:m
-        all(p .> tol .* r0[k]) || _chain_improper()
+        kept = minimum(p ./ r0[k])                       # NaN if the start was zero
+        kept > tol || _chain_improper()
+        kept < how.loose && (how.lost[] = true)
         @views M[:, r, r] .-= M[:, r, k:k] .* M[:, k:k, r] ./ p
         @views M[:, m:m, m:m] .+= log.(p) .- T(log(2π))
     end
@@ -25,6 +27,7 @@ function _chain_eliminate!(M::Array{T,3}, d::Int, how) where {T}
     @inbounds for k in 1:d
         for s in 1:n
             M[s, k, k] > tol * start[s, k] || _chain_improper()
+            M[s, k, k] < how.loose * start[s, k] && (how.lost[] = true)
         end
         for j in k+1:m
             @simd for s in 1:n
@@ -121,7 +124,10 @@ function _chain_scan(leaf, finish, n::Int, first, d, how)
     end
     return energy
 end
-_chain_how(::Type{T}, prototype, scheduler) where {T} = (; tol = 16eps(T), scheduler, block = prototype isa Array ? 64 : typemax(Int))
+# Eliminating a variable cancels digits when its own precision is far larger than what is left of it: error ≈ eps / (fraction left).
+_chain_warn(how, T) = how.lost[] && @warn "the chain is badly conditioned for $T: relative errors above 1e-4 are possible. Very small noise beside large \
+    uncertainty does this; use `kalman_smoother`, `tree_schedule` or Float64" maxlog = 1
+_chain_how(::Type{T}, prototype, scheduler) where {T} = (; tol = 16eps(T), loose = 100_000eps(T), lost = Threads.Atomic{Bool}(false), scheduler, block = prototype isa Array ? 64 : typemax(Int))
 
 # precision matrices P (n, m, m) and vectors h (n, m) → means (m, n) and covariances (m, m, n)
 function _chain_moments(P::AbstractArray{T,3}, h, how) where {T}
@@ -147,7 +153,8 @@ Returns the means (d, N), covariances (d, d, N), ``\\mathrm{Cov}(x_k, x_{k+1})``
 as written; for a likelihood add the constants of the densities. [`chain_potentials`](@ref) makes the inputs of a state-space model. For a graph see [`chain_schedule`](@ref).
 
 `scheduler` (OhMyThreads) runs blocks of 64 variables on threads; the result does not depend on it. Every transition needs noise in all directions; an
-`ArgumentError` says that a direction is flat.
+`ArgumentError` says that a direction is flat, and a warning that digits were lost: in `Float32` that starts at noise about 100 times below the uncertainty
+of the state. [`kalman_smoother`](@ref) and `tree_schedule` are accurate there.
 """
 function smooth_chain(J::AbstractArray{<:Real,3}, h::AbstractMatrix{<:Real}, Λ::AbstractArray{<:Real,3}, η::AbstractMatrix{<:Real};
                       scheduler = SerialScheduler())
@@ -179,6 +186,7 @@ function smooth_chain(J::AbstractArray{<:Real,3}, h::AbstractMatrix{<:Real}, Λ:
         nothing
     end
     energy = _chain_scan(leaf, finish, N - 1, unary(1:1), d, how)
+    _chain_warn(how, T)
     return (; mean, cov, cross, logZ = -energy / 2)
 end
 
@@ -377,6 +385,7 @@ function _chain_write!(s, c, leaves, own, ::Type{T}) where {T}
         end
     end
     _chain_scan(leaf, finish, N - 1, U[1:1, :, :], d, how)
+    _chain_warn(how, T)
     res = 0.0
     for k in 1:N-1
         l, rr = c.edges[k]
