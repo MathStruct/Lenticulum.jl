@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 31 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-117 Findings of the review of PR 54</span></nav><h1 class="article-title">LP-117 Findings of the review of PR 54</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 32 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: closed (2026-12-24).</strong> Astra 6.3 reviewed the definitions and theorem statements of PR 54 (V2, V4, V12–V14, V17, V19, V25–V27), not the proofs. It found no
 wrong theorem. It found an operator with the wrong name, a damping value that does not work, and claims in the notes that were stronger than the theorems. Every finding was
@@ -1034,6 +1034,84 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>(V78) The CVaR could be <span class="katex" data-tex="-\infty"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">∞</span></span></span></span> under the stated condition</td>
 <td>withdrawn in the review itself</td>
 <td>nothing to do</td>
+</tr>
+<tr>
+<td>165</td>
+<td>(V79) <a href="/Lenticulum.jl/Research-Questions/RQ-023-Approximating-Orbits-with-Finite-Learners" class="internal alias" data-slug="Research-Questions/RQ-023-Approximating-Orbits-with-Finite-Learners">RQ-023 Approximating Orbits with Finite Learners</a>: that a tilted minimiser points against the tilt holds for functions of the norm, not for every invariant energy; it can also be 0</td>
+<td>right, by hand</td>
+<td>corrected, with the example</td>
+</tr>
+<tr>
+<td>166</td>
+<td>(V79) <a href="/Lenticulum.jl/Research-Questions/RQ-024-Gradients-Across-Symmetry-Changes" class="internal alias" data-slug="Research-Questions/RQ-024-Gradients-Across-Symmetry-Changes">RQ-024 Gradients Across Symmetry Changes</a>: dimension 0 is excluded, and two sentences on the pseudoinverse disagree</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>167</td>
+<td>(V79) RQ-023: the tilt leaves one minimum, but not on the circle</td>
+<td>right, by hand</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>168</td>
+<td>(V80) <a href="/Lenticulum.jl/Design/Composing-Stochastic-Factors" class="internal alias" data-slug="Design/Composing-Stochastic-Factors">Composing Stochastic Factors</a> §2, §4: products of measurements add exact zeros “but not density”; shown is only that they have no circle of zeros, density in two dimensions is open</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>169</td>
+<td>(V80) The heading of <code>product_not_circle</code> speaks of every graph of measurements; it holds for quadratics in <span class="katex" data-tex="(1,z)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mclose">)</span></span></span></span></td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>170</td>
+<td>(V80) A rank-one outcome vanishes on a hyperplane only if <span class="katex" data-tex="a\ne0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></td>
+<td>right, by hand</td>
+<td>corrected in the note and in Lean</td>
+</tr>
+<tr>
+<td>171</td>
+<td>(V80) The spectral construction has no joint for all its queries together; one query has one</td>
+<td>right, by hand</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>172</td>
+<td>(V80) On orthogonal noisy lines the spectral measurement is not exact: slopes <span class="katex" data-tex="\pm1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1</span></span></span></span> instead of <span class="katex" data-tex="\pm200/201"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">±</span><span class="mord">200/201</span></span></span></span></td>
+<td>right, by hand</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>173</td>
+<td>(V81) The comment of <code>klDiv_path_eq_zero_iff</code> gives the condition for divergence zero as the condition for equality in the bound of the end; two chains of independent bits have equality with other kernels</td>
+<td>right, by hand</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>174</td>
+<td>(V81) <a href="/Lenticulum.jl/Design/Composing-Stochastic-Factors" class="internal alias" data-slug="Design/Composing-Stochastic-Factors">Composing Stochastic Factors</a> §3: the neural reference was trained by the simple loss, not by the bound, and 0.009 is the importance-weighted score</td>
+<td>right, read in the experiment’s note</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>175</td>
+<td>(V81) §2: fitting every step on its own needs separate parameters, and the start counts too</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>176</td>
+<td>(V81) <span class="katex" data-tex="\mathbb E\log q_0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathbb">E</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the negative entropy, and the formula needs finite terms</td>
+<td>right</td>
+<td>corrected</td>
+</tr>
+<tr>
+<td>177</td>
+<td>(V81) §2, §3: “any limit is the objective’s” ignores the bound of <span class="katex" data-tex="2^L"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span></span></span></span></span></span></span></span> components; the gaps are fitted, not proved optima</td>
+<td>right</td>
+<td>corrected</td>
 </tr>
 </tbody>
 </table></div>
