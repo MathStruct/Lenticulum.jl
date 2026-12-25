@@ -1283,7 +1283,6 @@ slow_include("learnable_noise.jl")
 
 fast_include("game_composition.jl")
 
-fast_include("structure_search.jl")
 
 fast_include("hierarchical_models.jl")
 

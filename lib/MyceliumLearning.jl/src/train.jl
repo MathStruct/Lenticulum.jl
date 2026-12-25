@@ -108,7 +108,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
             points = batch[1]
             if remember !== nothing
                 haskey(points, remember) || throw(ArgumentError("train!: the batches have no entry :$remember"))
-                ids, points = points[remember], Base.structdiff(points, NamedTuple{(remember,)})
+                ids, points = points[remember], points[filter(!=(remember), keys(points))]
             end
             now = _for_batch!(smaller, whole, points)
             _clear_batch!(now, last, points, keep_outside)
