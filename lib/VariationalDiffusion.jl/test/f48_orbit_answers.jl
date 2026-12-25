@@ -117,12 +117,11 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
         pred = NoisePredictor(EnergyNetwork(CircleEnergy(α, 0.0)), SCHED; ad = AutoForwardDiff())
         λ = (α / σ)^2
         circle = DiffusionFactor((x = 1, y = 1), pred; prox = ImplicitProx(node(2); message = :mixture, evidence = :belief, λ, generators = [quarter(2, 1, 2)]))
-        function graph(ey, ex = nothing)
+        function graph(ey)
             b = GraphBuilder()
             foreach(v -> variable!(b, v, 1), (:x, :y))
             factor!(b, :circle, circle); foreach(v -> connect!(b, :circle, v, v), (:x, :y))
             ey === nothing || (factor!(b, :sensor, PriorFactor(:y, ey, _ -> 0)); connect!(b, :sensor, :y, :y))
-            ex === nothing || (factor!(b, :weak, PriorFactor(:x, ex, _ -> 0)); connect!(b, :weak, :x, :x))
             return build(b)
         end
         solve(g) = first(infer!(g, tree_schedule(g), LuxCore.setup(Xoshiro(0), g)...))
@@ -145,12 +144,6 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
         q = solve(graph(Gaussian([0.5], [0.01;;])))
         @test length(q[:x].components) == 2
         @test sort([belief_mean(c)[1] for c in q[:x].components]) ≈ [-sqrt(0.75), sqrt(0.75)] atol = 0.02
-        # A known limit (F50): evidence too weak to select a point still breaks the symmetry. The answers are then long
-        # arcs, for which Laplace's approximation is wrong.
-        weak = Gaussian([0.0], [10.0;;])
-        joint = px .* [exp(-0.05 * x^2) for x in grid]
-        q = solve(graph(nothing, weak))
-        @test_broken isapprox(moments(q[:y])[2][1], sum(joint .* (grid .^ 2)') / sum(joint); rtol = 0.1)
     end
 
     @testset "in Float32 against Float64" begin

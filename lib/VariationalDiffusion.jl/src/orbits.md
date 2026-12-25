@@ -76,15 +76,21 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
   returns the circle again and no longer refuses.
 
-Tests: `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
+- **Weak evidence (F50).** A soft sensor breaks the symmetry however weak it is. If it does not select a point, the answers are
+  long arcs, and Laplace's approximation at their centre is wrong. A factor tests this: the angle of an answer under the
+  generator has the deviation $\sqrt{v^\top\Sigma v}/\lVert v\rVert^2$ with $v=Az$, times the fastest frequency of $A$. If it exceeds
+  0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
+  The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
+
+Tests: `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
+posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
 to 1e-3, mean and covariance to 1 %. An orbit with two frequencies agrees with its polygon. In a graph a sensor on a circle is
 inserted and deleted. Float32 agrees with Float64.
 
 ## 6. Not covered
 
-- **Weak evidence.** A soft sensor breaks the symmetry however weak it is, and the generator is left out. If it is too weak to select a point,
-  the answers are long arcs, and Laplace's approximation at their centre is wrong. **There is no warning.** The limit is
-  recorded as `@test_broken` (backlog F50).
+- **Weak evidence without a `DiffusionFactor`.** `implicit_mixture` throws if the evidence breaks a generator, and without `generators`
+  it returns the wrong arcs of §5 without a warning. The same holds for a factor that is not told its symmetry.
 - **Surfaces.** If several generators move an answer, as on a sphere, `implicit_roots` and `implicit_mixture` throw (backlog F49).
 - **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F49).
 - `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
