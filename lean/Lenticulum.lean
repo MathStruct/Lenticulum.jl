@@ -49,6 +49,7 @@ import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
 import Lenticulum.GraphExistence
+import Lenticulum.GraphMeans
 import Lenticulum.GraphWords
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
@@ -101,6 +102,7 @@ import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
 import Lenticulum.SmallCouplings
+import Lenticulum.SmallMeans
 import Lenticulum.SoftSwitch
 import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
