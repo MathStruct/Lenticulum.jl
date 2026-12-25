@@ -21,6 +21,8 @@ and how it is fitted. It does need a `key`, because several moves can lead to on
 - **Screen.** A cheap estimate for each candidate, and only the best `keep` over all moves and beams are fitted. The posterior probabilities of `edge_gates` ([[edge_gates]]) or the net value in `edge_diagnostics` can serve. Estimates of additions and removals must be on
   one scale: an estimate that always ranked removals first left no room for additions, and lost more than half a nat on average in the benchmark below.
 - **Refit.** Fits have several optima. `refit` starts the chosen structure again from elsewhere; it does not change the choice of the structure.
+  With `refit_rounds = true` it runs on every kept structure in every round, so it does (S9, 2026-12-25). The reason was the beam of `structure_clusters.jl`: it held the structure (3, 2) at a poor local
+  optimum (BIC 1438 instead of 1299) and went on to (3, 3). That run was not repeated with the option. It costs `beam` times the number of starts in fits per round.
 
 ## What a structure is worth more than once
 
