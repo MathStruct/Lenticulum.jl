@@ -62,12 +62,14 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V100, `Margin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `1b3367e50` | the orchestrator read the definitions and statements, and tested 180 random models on five graphs, with 45 further fixed points |
 | V101, `CoverSpectrum.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `7ce40f664` | the orchestrator read the definitions and statements, and ran random covers of eight random models with a margin; none had an eigenvalue below the cut, so that case is tested only by the table of the note |
 | V102, `NoMargin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `fcd1b0a18` | the orchestrator read the definitions and statements, and compared the table at the threshold with the exact spectrum of the infinite tree |
+| V103, `RandomWalks.lean`, `RandomCovers.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3aa04d948` | the orchestrator read the definitions and statements, and counted the bound of the mean trace out for short words |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
 | F12 (b), `clean_sampling.jl` ([[clean_energy]], "Sampling") | `640cfa1cc` | the orchestrator ran the first version in full and showed that its lead on products came from `smc` in the baseline; corrected by the session, whose new run was not repeated |
 | F53, `clean_dimensions.jl` ([[clean_energy]], "More dimensions") | `a5ac32ad2` | the orchestrator read the script and ran it in full: the same conclusion; with free directions the shares differ from run to run (added to the note) |
 | F4f, `implicit_sample(…; twisted = true)` ([[sampler]] §6) | `825a85d36` | the orchestrator followed the gradient, the weight and the last step, and ran the example in Float64 (the table of the note) and in Float32 (the same accuracy) |
+| F55, hard clamps with `twisted = true` ([[sampler]] §6) | `15549d13b` | the orchestrator derived the weight of the last step again, and compared five random models with the exact posterior in Float32 and Float64 |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
