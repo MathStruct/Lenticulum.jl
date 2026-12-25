@@ -398,7 +398,7 @@ _ondevice(m::AbstractImplicitRelation) = false
 """
     implicit_infer(m, z₀, ρ, ps, st; z_init = z₀, tol = default_tolerance(m, z₀, ps), maxiters = 200, step = 0.05,
                    linsolve = DenseSolve(), continuation = (), method = :auto,
-                   radius = nothing) -> (ImplicitSolution, st)
+                   radius = nothing, generators = ()) -> (ImplicitSolution, st)
 
 Find a stable root of the residual on the free coordinates, warm-started from `z_init`.
 Every residual or energy evaluation advances the model state, including at trial points.
@@ -446,11 +446,21 @@ is not used.
 
 `tol` is relative, ``\\lVert r_F\\rVert \\le \\mathrm{tol}\\,(1 + \\lVert z\\rVert)``, and defaults to
 [`default_tolerance`](@ref): ``10^{-9}`` in Float64, about ``3.6\\cdot10^{-6}`` for a Float32 network on a device.
+
+**Known symmetries.** `generators` is a tuple or vector of skew-symmetric matrices ``A`` on the full state such
+that the query does not change under ``z \\mapsto e^{tA}z``. The answers then form orbits, along which ``J_{FF}`` is
+singular, and `stable` tests the curvature across the orbit only. The solve itself is unchanged. Throws if a
+generator is not a symmetry of the query ([`orbit_tangents`](@ref)).
 """
 function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
                         z_init = z₀, tol = nothing, maxiters::Integer = 200, step = 0.05,
                         linsolve::AbstractLinearSolve = DenseSolve(), continuation = (), method::Symbol = :auto,
-                        radius = nothing)
+                        radius = nothing, generators = ())
+    sol, st = _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius)
+    isempty(generators) && return (sol, st)
+    return (_across_orbit(linsolve, m, sol, z₀, ρ, ps, st, generators), st)
+end
+function _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius)
     method in (:auto, :newton, :trust_region) ||
         throw(ArgumentError("method must be :auto, :newton or :trust_region, got :$method"))
     method === :auto && (method = _has_energy(m) ? :trust_region : :newton)
@@ -569,9 +579,11 @@ function _newton_system(ls::KrylovSolve, m, z, ρ, ps, st)
 end
 
 # λ_F from J_FFᵀ λ_F = b
-function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st)
+# (with tangents U of an orbit: lifted along them, `orbits.jl`)
+function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing)
     free = .!isinf.(ρ)
     Jff = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+    U === nothing || (Jff = _lift(Jff, U))
     # At a fold or a branch point J_FF is singular and the implicit function theorem does not
     # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
     # The check runs on a host copy and is skipped for AD number types (duals).
@@ -584,10 +596,11 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st)
     return _dense_adjoint_solve(ls, Jff', b)
 end
 
-function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st)
+function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing)
     alg = _krylov_solver(ls, m, ρ)
     op = _free_operators(m, z, ρ, ps, st)
-    λ, report = ImplicitSolvers.adjoint_solve(op.Jt, b, alg; tol = _linear_tolerance(ls))
+    Jt = U === nothing ? op.Jt : _lift(op.Jt, _probe_size(op.S, op.n, op.T), U)
+    λ, report = ImplicitSolvers.adjoint_solve(Jt, b, alg; tol = _linear_tolerance(ls))
     if !report.converged
         method, steps = alg isa ImplicitSolvers.MINRES ? ("MINRES", "Lanczos") : ("GMRES", "Arnoldi")
         @warn "implicit_pullback: $method stopped after $(report.iterations) $steps steps without reaching rtol = $(ls.rtol); the gradient is approximate"
@@ -610,7 +623,7 @@ _hasparams(ps::Union{NamedTuple,Tuple}) = any(_hasparams, ps)
 _hasparams(a::AbstractArray{<:Number}) = !isempty(a)
 
 """
-    implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve()) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
+    implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve(), generators = ()) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
 
 Reverse-mode derivative of ``z^\\star(z_0,\\rho,\\theta)`` by the adjoint method. Given the
 cotangent `z̄` ``= \\partial\\ell/\\partial z^\\star`` of a downstream loss, solve
@@ -635,15 +648,21 @@ implicit function theorem says nothing about a point that is not a root
 
 With `linsolve = KrylovSolve()` the adjoint uses GMRES or MINRES on
 vector-Jacobian products and warns if the solver stops short of its tolerance.
+
+With `generators`, the known symmetries of the query as in [`implicit_infer`](@ref), the answer is one of an
+orbit and ``J_{FF}`` is singular along it. A readout ``\\ell`` that is the same on the whole orbit still has a
+gradient, from the adjoint across the orbit. Throws if `z̄` has a part along the orbit: then ``\\ell`` is not
+invariant. A `z̄` without one does not prove that it is.
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
-                           linsolve::AbstractLinearSolve = DenseSolve())
+                           linsolve::AbstractLinearSolve = DenseSolve(), generators = ())
     sol.converged || throw(ArgumentError(
         "implicit_pullback at a non-converged state (residual $(sol.residual)): the implicit " *
         "function theorem does not apply. Re-solve, or use an unrolled/one-step surrogate."))
     z = sol.z
     free = .!isinf.(ρ)
-    λF = -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st)
+    λF = isempty(generators) ? -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st) :
+         -_adjoint_across(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators)
     return _implicit_cotangents(m, z, z₀, ρ, z̄, λF, free, ps, st)
 end
 

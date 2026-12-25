@@ -6,6 +6,7 @@
 # rotations, no new training) and `invariant` (an MLP of |h|² and b). All are trained on energy values only.
 #
 # 1. Errors on fresh points, and the learned answers from 64 starts against the residual bound.
+#    1b. The same answers with the rotation given to the library: its stability flag and its pullback across the orbit.
 # 2. Which part of the circle is covered by the answers.
 # 3. The orbit as b goes to zero.
 # 4. The derivative of the invariant readout |h|² with respect to b (truth: 1): `implicit_pullback` against the
@@ -154,6 +155,30 @@ function table(io, name, model, rng)
                 count(isnan, first.(dense)), worst(first.(dense)), worst(krylov), worst(last.(dense)))
     end
 end
+const TURN = [0.0 -1.0 0.0; 1.0 0.0 0.0; 0.0 0.0 0.0]           # the generator of the rotation of (h1, h2)
+"Answers the library accepts as stable, and its largest error of d|h|²/db, when it is told the rotation."
+function across(io, name, (m, ps, st))
+    for b in (1.0, 0.25)
+        z₀, ρ, stable, worst_error, refused = [0.0, 0.0, b], free(b), 0, zeros(2), 0
+        for t in angles(STARTS)
+            try
+                s, = implicit_infer(m, z₀, ρ, ps, st; z_init = start(b, t), generators = (TURN,))
+                stable += s.converged && s.stable
+                for (i, linsolve) in enumerate((DenseSolve(), KrylovSolve()))
+                    g = implicit_pullback(m, s, z₀, ρ, [2s.z[1:2]; 0.0], ps, st; linsolve, generators = (TURN,))
+                    worst_error[i] = max(worst_error[i], abs(g.z₀[3] - 1))
+                end
+            catch e
+                e isa ArgumentError || rethrow()
+                refused += 1
+            end
+        end
+        refused == STARTS ? @printf(io, "   %-10s %.2f  no symmetry of the relation: all refused\n", name, b) :
+            @printf(io, "   %-10s %.2f  stable %d of %d, refused %d, errors of d|h|²/db: dense %.1e, Krylov %.1e\n",
+                    name, b, stable, STARTS, refused, worst_error...)
+        name == "exact" && @assert stable == STARTS && maximum(worst_error) < 1e-7
+    end
+end
 const HEAD = """
     columns: b, gradient error | converged, flagged stable, distinct, uncovered, radius error, in tube, over bound
              | dense pullback refuses, errors of d|h|²/db: dense, Krylov, bordered"""
@@ -249,6 +274,8 @@ function trained(seed)
     @printf(io, "seed %d: rms energy error on fresh states: plain %.1e, invariant %.1e\n", seed, rms(p), rms(q))
     println(io, " 1, 2, 4. answers, coverage and derivative\n", HEAD)
     foreach(((n, m),) -> table(io, n, m, rng), models)
+    println(io, " 1b. with the rotation given to the library")
+    foreach(((n, m),) -> across(io, n, m), models)
     println(io, " 3. radii of the distinct answers at b = 0.1, 0.05, 0.02, 0.01, 0, -0.05")
     foreach(((n, m),) -> collapse(io, n, m), models)
     println(io, " 5a. sensor at 0, 0.5, 1, 1.25: intersections found + minima elsewhere")
@@ -260,6 +287,7 @@ function main()
     exact = (Circle.exact(), (;), (;))
     println("0. the exact energy: the same measurements as for the models below\n", HEAD)
     table(stdout, "exact", exact, Xoshiro(100))
+    across(stdout, "exact", exact)
     collapse(stdout, "exact", exact)
     sensor(stdout, "exact", exact)
     foreach(t -> print(fetch(t)), [Threads.@spawn trained(seed) for seed in SEEDS])

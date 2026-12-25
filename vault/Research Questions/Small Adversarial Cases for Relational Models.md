@@ -170,6 +170,8 @@ These examples use explicit polynomial fits and small dense linear solves. They 
 - **The library's stability flag is decided by rounding on an orbit.** It asks for a positive definite Hessian, and along the circle the curvature is zero. Of 64 correct answers it accepts 19 at $b=1$ and 64 at $b=0.25$.
 - **So is the refusal of the dense pullback.** At $b=1$ it refuses all 64 answers, because they are exact to rounding. At $b=0.25$ a residual radius error of 5e-11 hides the singularity, and it answers, correctly to 1e-10. The Krylov pullback (MINRES) and the system bordered with the tangent are right in both cases, to 1e-10, for the invariant readout $\lvert h\rvert^2$.
 
+- **With the rotation given to the library** (F34, 2026-12-25; `generators`, [[orbits]]) all 64 answers count as stable at both values of $b$, and the dense and the Krylov pullback are right to 1e-10. The trained invariant networks below have 64 stable answers of 64 as well, for all three seeds. Their derivative errors stay, since they belong to the learned energy. The plain and the averaged networks do not have the symmetry, and the generator is refused for them.
+
 **Trained networks.** A network with two hidden layers of 48 tanh units, 8000 Adam steps on energy values, three seeds, evaluation on a separate random stream. *Plain* sees $(h_1,h_2,b)$, *mean of $k$* averages the same trained network over $k$ rotations, *invariant* sees $(\lvert h\rvert^2,b)$. 64 starts around the circle; ranges over the seeds. "Uncovered" is the largest distance from a point of the true circle to an answer; 64 evenly spread answers leave 0.049 at $b=1$. The last column is the largest error of $d\lvert h\rvert^2/db$ (exact: 1) by the Krylov pullback.
 
 | $b$ | network | distinct answers | uncovered | radius error | derivative error |
@@ -210,6 +212,6 @@ This is a limit of what the graph asks by default, not a defect of the solver. A
 | 1 | refused: the circle touches the line, the curvature in $y$ is 0 | refused |
 | 1.25 | one answer, $(1.077, 0)$, beside the circle | refused |
 
-Point and Gaussian messages give one of the two points at 0.5, without a hint that there is another. After the deletion every point of the circle is an answer, and none of the three messages can say so (F34). Not measured in a graph: the learned energies.
+Point and Gaussian messages give one of the two points at 0.5, without a hint that there is another. After the deletion every point of the circle is an answer, and none of the three messages can say so (backlog F48). Not measured in a graph: the learned energies.
 
 **Not covered.** One architecture and one training length; training on gradients or on samples; more than two latent dimensions; loopy graphs.

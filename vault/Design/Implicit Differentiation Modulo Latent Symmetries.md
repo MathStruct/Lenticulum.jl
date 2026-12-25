@@ -82,7 +82,7 @@ $$
 \frac{\|B\|}{\mu}\|P(H\hat w-\nabla_hL)\|.
 $$
 
-Indeed $B^\top$ kills the tangent error and the inverse normal Hessian has norm at most $1/\mu$. In Lean: `bordered_existsUnique`, `bordered_multiplier`, `adjoint_error_le`. This bound concerns only the linear solve at an exact critical point. It excludes errors from the forward solve and from estimating the symmetry. A proposed implementation could use Hessian-vector products and project out known generators. For a positive normal Hessian one may solve on the normal space with conjugate gradients. The full bordered matrix is indefinite.
+Indeed $B^\top$ kills the tangent error and the inverse normal Hessian has norm at most $1/\mu$. In Lean: `bordered_existsUnique`, `bordered_multiplier`, `adjoint_error_le`. This bound concerns only the linear solve at an exact critical point. It excludes errors from the forward solve and from estimating the symmetry. The implementation (`generators` of `implicit_pullback`, [[orbits]]) takes known generators and solves with $H+\sigma UU^\top$ in place of the bordered matrix, dense or by Hessian-vector products. For invariant data the solution is the same $w$. For a positive normal Hessian one may solve on the normal space with conjugate gradients. The full bordered matrix is indefinite.
 
 ## 3. An analytic check
 
