@@ -59,6 +59,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
+| F12 (b), `clean_sampling.jl` ([[clean_energy]], "Sampling") | `640cfa1cc` | the orchestrator ran the first version in full and showed that its lead on products came from `smc` in the baseline; corrected by the session, whose new run was not repeated |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
