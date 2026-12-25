@@ -57,10 +57,36 @@ agree with the same problem written in the radius, solved by a Newton method of 
 is not stable. Each refusal in the table has a test. A field that is no gradient, with roots on a circle, has the right derivative. Removing the lift, a
 tangent, or the test of the evidence makes the tests fail.
 
-## 5. Not covered
+## 5. An orbit as one answer
 
-`implicit_roots` and `implicit_mixture` still count every point of an orbit as an answer of its own. A
-`DiffusionFactor` has no option for generators, so a graph cannot say "somewhere on this circle" (backlog F48). ProxDM, the
-batched solvers and `query_report` do not know the generators.
+With `generators`, `implicit_roots` keeps one point of each orbit, and `implicit_mixture` returns the orbit as equally weighted
+Gaussians along it (F48). Every consumer of a mixture can then read it, a `DiffusionFactor` with a mixture as evidence too
+([[implicit_factor]] §8).
+
+- **Weight.** An isolated answer has the mass $e^{-E}(2\pi)^{n/2}\det(J)^{-1/2}$. For an orbit of length $\ell$ Laplace's
+  approximation holds across it only, so its mass is
+  $$e^{-E}\,\ell\,(2\pi)^{(n-1)/2}\det(J_\perp)^{-1/2},$$
+  with $J_\perp$ the curvature on the $n-1$ directions orthogonal to $Az$. A circle twice as large counts twice.
+- **Length.** $\ell=T\lVert Az\rVert$. The period $T$ follows from the frequencies of $A$ that occur in $z$. If they
+  are not multiples of one frequency, up to 16 times, the orbit does not close, and the call throws.
+- **Shape.** Each Gaussian has the mean and covariance of an arc, on which the angle is normally distributed. The average over
+  the Gaussians is then the average over the orbit, so the mean and the covariance of the mixture are exactly those of the orbit with its width.
+  The number of Gaussians grows with the square root of radius over width; between them the density varies by about 0.2 %.
+- **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
+  order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
+  returns the circle again and no longer refuses.
+
+Tests: `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
+to 1e-3, mean and covariance to 1 %. An orbit with two frequencies agrees with its polygon. In a graph a sensor on a circle is
+inserted and deleted. Float32 agrees with Float64.
+
+## 6. Not covered
+
+- **Weak evidence.** A soft sensor breaks the symmetry however weak it is, and the generator is left out. If it is too weak to select a point,
+  the answers are long arcs, and Laplace's approximation at their centre is wrong. **There is no warning.** The limit is
+  recorded as `@test_broken` (backlog F50).
+- **Surfaces.** If several generators move an answer, as on a sphere, `implicit_roots` and `implicit_mixture` throw (backlog F49).
+- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F49).
+- `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
 
 Related: [[implicit]], [[krylov]], [[answers]], [[Morse-Bott Critical Manifolds]]

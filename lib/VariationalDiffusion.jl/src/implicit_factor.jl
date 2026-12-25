@@ -207,7 +207,8 @@ function _target_belief(prox::ImplicitProx, f::DiffusionFactor, p, inputs, π, p
     if prox.message === :mixture
         mix, st = implicit_mixture(m, z₀, ρ, ps, st; coords = r, linsolve = prox.linsolve,
                                    tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters, step = prox.step,
-                                   nstarts = prox.nstarts, spread = prox.spread)
+                                   nstarts = prox.nstarts, spread = prox.spread,
+                                   generators = _kept_generators(prox.generators, z₀, ρ))
         beliefs && _check_width(mix.components, prox.spread)
         likelihood || return (mix, st)
         return (_divide_evidence(mix, z₀[r], ρ[r] .^ 2, beliefs), st)
@@ -243,11 +244,12 @@ function _mixture_evidence(prox, f, p, inputs, π, ps, st, target, mixed, own; l
     parts = map(vec(collect(choices))) do choice
         parts_in = merge(inputs, NamedTuple{mixed}(map(first, Base.front(choice))))
         z₀, ρ = _belief_problem(f, p, parts_in, first(last(choice)); message = likelihood)
+        generators = _kept_generators(prox.generators, z₀, ρ)
         roots, _ = implicit_roots(m, z₀, ρ, ps, st; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
-                                  step = prox.step, nstarts = prox.nstarts, spread = prox.spread)
+                                  step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
         isempty(roots) && throw(ArgumentError(
             "no stable answer found for one component of the evidence, so its weight is unknown; try more starts or a larger spread"))
-        comps, logw = _laplace_components(m, roots, z₀, ρ, ps, st, r, prox.linsolve)
+        comps, logw = _answer_components(m, roots, z₀, ρ, ps, st, r, prox.linsolve, generators)
         (; comps, logw = logw .+ sum(last, choice), z₀, ρ)
     end
     logw = reduce(vcat, map(q -> q.logw, parts))
