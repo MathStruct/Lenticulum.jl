@@ -17,6 +17,7 @@ import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
 import Lenticulum.CanonicalGaussian
 import Lenticulum.ChainTargets
+import Lenticulum.ChipFiring
 import Lenticulum.ConditionalVariation
 import Lenticulum.ConservativeExpectation
 import Lenticulum.ConvexPotential
