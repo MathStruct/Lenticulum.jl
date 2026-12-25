@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V85** (2026-12-25, branch `claude/lean-v85`, on top of `claude/lean-v84`, not reviewed): the Fisher metric of the smallest loop and of a chain
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherLoop.lean`). For a reviewer, definitions and statements only: `fisher`, `score`, `fisher_eq_cov`,
+  `triangle_offdiag`, `triangle_diagonal_iff`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`, and the three new items of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V84** (2026-12-25, branch `claude/lean-v84`, on top of `claude/lean-v83`, not reviewed): the facts behind the tables of [[Energies and Entropies]], in Lean (`lean/Lenticulum/FreeEnergyFacts.lean`). For
   a reviewer, definitions and statements only: `freeEnergy`, `gibbs`, `freeEnergy_eq_iff`, `freeEnergy_min_tendsto`, `predictive_cancels`, `copy_divergence`, `copy_divergence_top`. Checks: `lake build`, the
   axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
