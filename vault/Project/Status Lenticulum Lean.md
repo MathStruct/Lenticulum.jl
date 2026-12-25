@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V72** (2026-12-25, branch `claude/lean-v72`, on top of `claude/lean-v71`, `origin/master` with #122 merged in, not reviewed): modifiers of a fixed-point map ([[Composing Optimisers]] §2–§4), in Lean
+  (`lean/Lenticulum/ComposingModifiers.lean`). New in the note: the exact region of stability of heavy ball, an ellipse, and the largest stable momentum on the divider. For a reviewer, definitions and
+  statements only: `relax`, `heavyBall`, `IsRoot`, `heavyBall_mode`, `heavyBall_stable_iff`, `relax_stable_iff`, `card_nonzero_eigenvalues`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault
+  build, and the ellipse against the roots at 292 820 points by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
 - **V71** (2026-12-25, branch `claude/lean-v71`, on top of `claude/lean-v70`, not reviewed): a sufficient condition for confluence of chip firing with a rule that depends on the configuration
   ([[RQ-029 Confluence Under Switching]]), in Lean (`lean/Lenticulum/ChipFiring.lean`). The condition is new in this vault; not searched for in the literature. For a reviewer, definitions and statements only:
   `Rule`, `Legal`, `fire`, `Run`, `Steady`, `confluent`, `steady_pair`, `least_action`, the three theorems on T13. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, and all orders of 192
