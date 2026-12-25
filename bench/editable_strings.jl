@@ -1,7 +1,7 @@
 # F17: a finite categorical relation on strings, with factors that can be edited.
 #
-# A string a_1…a_L over V symbols has the weight u' M_{a_1} ⋯ M_{a_L} v with nonnegative S × S tables M_a and positive
-# boundary vectors. A free position sums over the alphabet, a clamped one takes its table. The all-free contraction
+# A string a_1…a_L over V symbols has the weight u' M_{a_1} ⋯ M_{a_L} v with nonnegative S × S tables M_a and
+# nonnegative boundary vectors. A free position sums over the alphabet, a clamped one takes its table. The all-free contraction
 # normalises. An equality link between two positions multiplies the weight by [a_p = a_q]; it is a factor of its own.
 #
 # 1. Learned capacity: fits by normalised likelihood for several numbers of states, against tables tied through token
@@ -25,7 +25,8 @@ mutable struct Segment
     lo::Int
     hi::Int
     links::Vector{Int}
-    table::Array{Float64,3}
+    table::Array{Float64,3}                                    # largest entry 1, except in a leaf
+    scale::Float64                                             # logarithm of the factor taken out
     left::Union{Nothing,Segment}
     right::Union{Nothing,Segment}
 end
@@ -36,7 +37,7 @@ mutable struct Relation
     evidence::Vector{Int}                                      # 0: free
     links::Dict{Int,Tuple{Int,Int}}
     root::Segment
-    work::Int                                                  # multiplications so far
+    work::Int                                                  # multiplications in products of tables so far
 end
 alphabet(R) = size(R.M, 3)
 function leaf!(R, s)
@@ -61,10 +62,13 @@ function join!(R, s)
         sym = Int[y - 1 for y in Tuple(x)]
         @views s.table[:, :, 1+dot(c, sym)] .+= A.table[:, :, 1+dot(a, sym)] * B.table[:, :, 1+dot(b, sym)]
     end
+    m = maximum(s.table)
+    s.scale = A.scale + B.scale + (m > 0 ? log(m) : 0.0)
+    m > 0 && (s.table ./= m)
     R.work += V^length(all) * S^3
 end
 function build!(R, lo, hi)
-    s = Segment(lo, hi, Int[], zeros(0, 0, 0), nothing, nothing)
+    s = Segment(lo, hi, Int[], zeros(0, 0, 0), 0.0, nothing, nothing)
     if lo == hi
         leaf!(R, s)
     else
@@ -75,7 +79,8 @@ function build!(R, lo, hi)
     return s
 end
 function Relation(u, M, v, L; links = Dict{Int,Tuple{Int,Int}}(), evidence = zeros(Int, L))
-    R = Relation(u, M, v, copy(evidence), copy(links), Segment(0, 0, Int[], zeros(0, 0, 0), nothing, nothing), 0)
+    foreach(l -> distinct(l...), values(links))
+    R = Relation(u, M, v, copy(evidence), copy(links), Segment(0, 0, Int[], zeros(0, 0, 0), 0.0, nothing, nothing), 0)
     R.root = build!(R, 1, L)
     return R
 end
@@ -89,20 +94,24 @@ function refresh!(R, positions, s = R.root)
     return
 end
 clamp!(R, t, a) = (R.evidence[t] = a; refresh!(R, t))
+distinct(p, q) = p == q && throw(ArgumentError("a link needs two different positions"))
 function link!(R, id, p, q)
+    distinct(p, q)
     old = get(R.links, id, ())
     R.links[id] = (p, q)
     refresh!(R, (old..., p, q))
 end
 unlink!(R, id) = (old = pop!(R.links, id); refresh!(R, old))
-mass(R) = dot(R.u, R.root.table[:, :, 1], R.v)
+log_mass(R) = log(dot(R.u, R.root.table[:, :, 1], R.v)) + R.root.scale
+mass(R) = exp(log_mass(R))
 struct Impossible <: Exception end
 "p(a_t | evidence, links); the evidence at t itself is put back."
 function conditional(R, t)
     old = R.evidence[t]
-    q = [(clamp!(R, t, a); mass(R)) for a in 1:alphabet(R)]
+    l = [(clamp!(R, t, a); log_mass(R)) for a in 1:alphabet(R)]
     clamp!(R, t, old)
-    sum(q) > 0 || throw(Impossible())
+    maximum(l) > -Inf || throw(Impossible())
+    q = exp.(l .- maximum(l))
     return q ./ sum(q)
 end
 largest(s) = s.left === nothing ? length(s.table) : max(length(s.table), largest(s.left), largest(s.right))
@@ -299,6 +308,17 @@ function capacity()
                     bits(p, log_law(θ, X, L)) - entropy, join([string(round(e; digits = 3)) for e in sort(excess)], " "))
             name == "names" && S == (SMOKE ? 3 : 4) && R == 0 && (learned = θ)
         end
+        if name == "names" && !SMOKE                           # five states by hand, with zeros in the boundaries
+            N = zeros(5, 5, 5)                                 # nothing yet, one of the names, done
+            for i in 1:5, a in 4:5
+                N[i, i, a] = 1
+            end
+            foreach(a -> (N[1, 1+a, a] = 1; N[1+a, 5, a] = 1), 1:3)
+            R = Relation([1.0, 0, 0, 0, 0], N, [0.0, 0, 0, 0, 1], L)
+            w = enumerate_weights(R, X)
+            @assert w ./ sum(w) ≈ p
+            println("     five states represent the names exactly if the boundaries may have zeros")
+        end
         if name == "copies"                                    # one state, fitted in closed form, and four links
             q = [count(==(a), data[1:2, :]) for a in 1:V] ./ (2 * size(data, 2))
             # a class of three linked positions has the weight M_a³
@@ -324,7 +344,7 @@ function edits(θ)
     pair() = (p = rand(rng, 1:L); (p, rand(rng, setdiff(1:L, p))))
     for _ in 1:steps
         kind = rand(rng, ("insert", "move", "delete", "clamp", "clamp", "free", "free"))
-        ids = collect(keys(R.links))
+        ids = sort(collect(keys(R.links)))
         kind in ("move", "delete") && isempty(ids) && (kind = "insert")
         kind == "insert" && length(ids) == 3 && (kind = "delete")
         counts[kind] += 1
@@ -404,7 +424,12 @@ end
 
 # ── 4. work ──────────────────────────────────────────────────────────────────────────────────────
 function work()
-    println("4. S = 4, V = 5: multiplications to clamp a middle position, and to rebuild; largest table")
+    M = rand(Xoshiro(4), 4, 4, 5)                              # far beyond the range of the numbers without the scales
+    query(c) = (R = Relation(ones(4), c .* M, ones(4), 256; links = Dict(1 => (3, 200))); (log_mass(R), conditional(R, 200)))
+    (l, q), (l1, q1), (l2, q2) = query(1.0), query(1e-3), query(1e3)
+    @assert maximum(abs, q1 .- q) < 1e-12 && maximum(abs, q2 .- q) < 1e-12 && l1 ≈ l - 256log(1e3) && l2 ≈ l + 256log(1e3)
+    @assert try link!(Relation(ones(4), M, ones(4), 4), 1, 2, 2); false catch e; e isa ArgumentError || rethrow(); true end
+    println("4. S = 4, V = 5: multiplications in products of tables to clamp a middle position, and to rebuild; largest table")
     rng = Xoshiro(3)
     M = rand(rng, 4, 4, 5) ./ 10
     for L in (SMOKE ? (16,) : (16, 64, 256)), (name, links) in (
@@ -415,7 +440,7 @@ function work()
         R.work = 0
         clamp!(R, L ÷ 2, 1)
         fresh = Relation(ones(4), M, ones(4), L; R.links, R.evidence)
-        @assert mass(R) == mass(fresh)
+        @assert log_mass(R) == log_mass(fresh)
         @printf("   L=%3d %-23s clamp %8d | rebuild %8d | largest table %5d\n", L, name, R.work, rebuild, largest(R.root))
     end
 end

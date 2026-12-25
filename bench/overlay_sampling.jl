@@ -112,7 +112,7 @@ function route(M, free, zc)
     edges = 0
     for i in 1:m, j in i+1:m
         cross = e[i]' * project(i, j) * e[j]
-        maximum(abs, cross) < 1e-10 && continue
+        maximum(abs, cross) <= 1e-13 * norm(e[i]) * norm(e[j]) && continue    # rounding, relative to the offsets
         edges += 1
         push!(tables, Table([i, j], -cross))
     end
@@ -208,6 +208,10 @@ function known()
     p, q = law(route(two, [1], Float64[]), (2, 2)), law(route(two, Int[], [0.0]), (2, 2))
     @assert agree(p) ≈ 1 / (1 + exp(-1)) && all(≈(0.25), q)
     @printf("2. two signs: agreement %.4f with z free (1/(1+e⁻¹)), %.4f with z = 0; from the priors 0.5000 in both\n", agree(p), agree(q))
+    # small offsets still interact
+    small = Overlay([[1.0;;], [1.0;;]], [[0.0 1e-5], [0.0 1e-5]], [half, half])
+    R = route(small, [1], Float64[])
+    @assert R.edges == 1 && tv(law(R, (2, 2)), reference(small, [1], Float64[])[1]) < 1e-15
     # z₁ - z₂ = ±1, z₂ - z₃ = ±1, z₃ - z₁ = ±1: the sum of three signs is never 0
     A = [[1.0 -1 0], [0.0 1 -1], [-1.0 0 1]]
     anchor = Overlay([A; [[1.0 0 0]]], [sign, sign, sign, [0.0;;]], [half, half, half, [0.0]])
@@ -242,7 +246,7 @@ function sampled(seed, N)
     X = Z .- μ
     e = [abs(mean(X[i, :])) / sqrt(Σ[i, i] / N) for i in 1:3]
     c = [(y = X[i, :] .* X[j, :]; abs(mean(y) - Σ[i, j]) / sqrt(cov(y) / N)) for i in 1:3 for j in i:3]
-    noise = sum(sqrt.(2 .* p .* (1 .- p) ./ (π * N))) / 2      # expected total variation of N exact draws
+    noise = sum(sqrt.(2 .* p .* (1 .- p) ./ (π * N))) / 2      # expected total variation of N exact draws, normal approximation
     return (tv(p, counts ./ N), noise, maximum(e), maximum(c))
 end
 
@@ -286,10 +290,11 @@ function main()
                 med(r -> r.largest / r.all), med(r -> r.wrong[1].tv), med(r -> r.wrong[1].mean), f == 0 ? "–" : string(round(med(r -> r.wrong[1].variance); digits = 2)),
                 med(r -> r.wrong[2].tv), med(r -> r.wrong[2].mean), f == 0 ? "–" : string(round(med(r -> r.wrong[2].variance); digits = 2)))
     end
+    @printf("   largest error of a mean over all clamps: priors %.2f, most probable %.2f standard deviations\n", maximum(r -> r.wrong[1].mean, rows), maximum(r -> r.wrong[2].mean, rows))
     known()
     N = SMOKE ? 2000 : 100_000
     s = fetch.([Threads.@spawn sampled(q, N) for q in 1:(SMOKE ? 2 : 12)])
-    @printf("3. %d draws on each of %d graphs: total variation %.4f (expected from exact draws %.4f); largest deviation of a mean %.1f and of a covariance %.1f standard errors, of %d and %d\n",
+    @printf("3. %d draws on each of %d graphs: total variation %.4f (about %.4f expected from exact draws); largest deviation of a mean %.1f and of a covariance %.1f standard errors, of %d and %d\n",
             N, length(s), mean(first, s), mean(x -> x[2], s), maximum(x -> x[3], s), maximum(x -> x[4], s), 3length(s), 6length(s))
     @assert SMOKE || maximum(x -> max(x[3], x[4]), s) < 4.5
     costs()
