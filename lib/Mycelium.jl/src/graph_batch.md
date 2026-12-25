@@ -37,4 +37,18 @@ On 24 random graphs (trees; loopy graphs stopped after 7 sweeps, not converged; 
 
 - A sweep gains more than `infer!`, which also creates the store and reads one marginal per variable and problem.
 - **Building the batch costs more than one solve.** Building the single graphs is not in the table. The batch pays when it is solved repeatedly, as in training. For new data in the same structure change the data at call time (U6) instead of building again.
-- Not measured: a GPU (I32), several threads, larger dimensions.
+- Not measured: several threads.
+
+**On a GPU it was slower than one CPU thread at every size measured** (RTX 3080, 35856da03, orchestrator's run, 2026-12-25; one sweep in `Float32`, ms; the results agree with the host to $7\cdot10^{-7}$):
+
+| T | d | n | CPU | GPU | GPU, one factor per plan |
+|---|---|---|---|---|---|
+| 5 | 2 | 100 | 0.12 | 44.7 | 14.0 |
+| 5 | 8 | 1000 | 2.1 | 344 | 23.9 |
+| 20 | 8 | 1000 | 13.6 | 1420 | 100 |
+| 5 | 32 | 1000 | 22.1 | 370 | 24.4 |
+| 5 | 64 | 500 | 41.7 | 189 | 21.9 |
+| 5 | 64 | 4000 | 332 | 1382 | 58.9 |
+| 5 | 128 | 1000 | 331 | 408 | 34.3 |
+
+The cause was a comparison of every replica's noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it ([[plates]], "One object for identical replicas"), and the table has not been measured again since. The rest, about 1 ms per group, is the row Q26.

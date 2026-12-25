@@ -54,6 +54,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V92, `SeveralLoops.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3774b0c41` | the orchestrator read the statements and recomputed the table; 3000 random pairs of loops agree with both statements on the averages |
 | V93, `LoopWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `07e845f71` | the orchestrator read the statements, recomputed the table of covers and summed the words up to length 9 on 12 random models: the formula holds to $10^{-8}$ |
 | V94, `GraphWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `390b1e80b` | the orchestrator read the definitions and statements, and compared the sum over walks with the exact covariance on 510 random models on three graphs with loops ($10^{-14}$) and on 271 trees. For a reviewer: what is new beside the works that the note names |
+| V95, `GraphExistence.lean`, `SmallCouplings.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `6f7ddf191` | the orchestrator read the definitions and statements, and ran 600 random models with small couplings and 600 sums of edge terms: no violation. For a reviewer: the comparison with earlier work, of which only abstracts were read |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
@@ -66,6 +67,10 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | I14, `sweep_spectrum` ([[spectrum]]) | `fc78dd06c` | tests pass |
 | I36, `graph_batch` and `replica_free_energies` ([[graph_batch]]) | `64adc86c4` | the orchestrator read the code and compared CUDA with the host: 5e-16 and 7e-7 |
 | Q55, plans of a `PlateSchedule` for another graph (`_plans_for`) | `3ae37da7c` | the orchestrator found the defect, read the correction and ran its test on CUDA |
+| Q56, one factor object for identical replicas (`_share_factors`, `_identical`) | `1c4717789` | the orchestrator read the change and timed `graph_batch` on CUDA before and after |
+| S3, `collapsed_em_step` ([[collapsed_em]]) | `cdcff6fe9` | the orchestrator followed the derivation and compared Float32 with Float64 on 15 models |
+| S5, `edge_diagnostics` ([[edge_diagnostics]]) | `041519c9a` | the orchestrator read the code and the bound |
+| S4, `edge_gates` ([[edge_gates]]) | `cc7e57fda` | the orchestrator followed the ratio of densities, and compared Float32 and Float64 with BigFloat on 10 posteriors |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
