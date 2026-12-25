@@ -25,7 +25,8 @@ The precisions of linear Gaussian models do not depend on the means, so $J$ is b
 - **Cost.** $2n$ sweeps for the matrix with $n$ coordinates, then $O(n^3)$. With `krylov = k`, $2k$ sweeps and $O(nk^2)$: Arnoldi's method with Gram–Schmidt twice. The Ritz values at the
   edge of the spectrum settle first. `errors` holds the residual $\lVert Jv-\lambda v\rVert$ for a unit vector $v$; for a $J$ far from normal a small residual does not bound the distance to an eigenvalue.
 - **Zero eigenvalues.** A sequential sweep overwrites messages before they are read, and on a tree $J$ is nilpotent. A defective zero of multiplicity $k$ appears as values of size $\epsilon^{1/k}$: values below about $10^{-2}$ mean "fast".
-- **Refused:** `AndersonSchedule` and `ResidualSchedule`, whose sweeps are no fixed maps; sampled messages; stores that a sweep still changes; other beliefs than Gaussians in host `Float64` arrays.
+- **Refused:** `AndersonSchedule` and `ResidualSchedule`, whose sweeps are no fixed maps; sampled messages; stores that a sweep still changes; other beliefs than Gaussians in host `Float64` or `Float32` arrays.
+- **Float32.** The step follows the type, $\epsilon^{1/3}\approx5\cdot10^{-3}$, and the store may be $10^{-4}$ from its fixed point. On six random loopy graphs the radius was within 2% of the `Float64` one (Arnoldi: 3%). Small eigenvalues are lost in the rounding, about $10^{-4}$.
 
 ## Checks
 
@@ -33,4 +34,4 @@ On eight random loopy graphs of scalar variables, the squared eigenvalues of a f
 of the library does half of that round). The measured decay of a perturbation follows the radius for flooding, damped flooding, a sequential and a spanning-tree order on vector variables. On the divider of
 [[Composing Optimisers]] §4.1 it gives $\rho=0.9347$ for flooding ($R_1=2$, $R_2=3$) and $0.6667=\rho^6$ for the spanning-tree order.
 
-Not covered: device arrays, `Float32`, expectation propagation (the code path is the same, but no test runs it), graphs with more than a few hundred coordinates.
+Not covered: device arrays (I48), expectation propagation (the code path is the same, but no test runs it), graphs with more than a few hundred coordinates.

@@ -10,16 +10,16 @@ function sp_model(rng, nv, extra)
     append!(es, shuffle(rng, chords)[1:min(extra, length(chords))])
     return (; es, p = 0.5 .+ rand(rng, nv), a = randn(rng, length(es)), b = randn(rng, length(es)), c = randn(rng, length(es)), q = 0.5 .+ rand(rng, length(es)))
 end
-function sp_graph(m)
+function sp_graph(m, T = Float64)
     b = GraphBuilder(); v(i) = Symbol(:x, i); ps = Dict{Symbol,Any}()
     for i in eachindex(m.p)
-        variable!(b, v(i), 1); factor!(b, Symbol(:prior, i), GaussianPrior(:x, 0.0, 1 / m.p[i])); connect!(b, Symbol(:prior, i), :x, v(i))
+        variable!(b, v(i), 1); factor!(b, Symbol(:prior, i), GaussianPrior(:x, T[0], fill(T(1 / m.p[i]), 1, 1))); connect!(b, Symbol(:prior, i), :x, v(i))
         ps[Symbol(:prior, i)] = NamedTuple()
     end
     for (e, (i, j)) in enumerate(m.es)
-        k = Symbol(:e, e); factor!(b, k, LinearConstraintFactor((u = 1, w = 1), 1; noise = m.q[e]))
+        k = Symbol(:e, e); factor!(b, k, LinearConstraintFactor((u = 1, w = 1), 1; noise = fill(T(m.q[e]), 1, 1)))
         connect!(b, k, :u, v(i)); connect!(b, k, :w, v(j))
-        ps[k] = (A = (u = [m.a[e];;], w = [m.b[e];;]), c = [m.c[e]])
+        ps[k] = (A = (u = T[m.a[e];;], w = T[m.b[e];;]), c = T[m.c[e]])
     end
     g = build(b); k = parameter_keys(g)
     return g, NamedTuple{k}(Tuple(ps[x] for x in k))
@@ -103,6 +103,20 @@ end
             w = 6; rate = (maximum(errs[lo-w+1:lo]) / maximum(errs[hi:hi+w-1]))^(1 / (lo - hi - w + 1))
             @test rate ≈ spec.radius atol = 0.05
         end
+    end
+end
+
+@testset "the spectrum of a Float32 sweep" begin
+    for seed in 1:6
+        rng = Xoshiro(seed); m = sp_model(rng, rand(rng, 3:5), rand(rng, 0:2)); g, ps = sp_graph(m); sched = flooding_schedule(g)
+        ref = sweep_spectrum(sp_infer(g, ps, sched), g, sched, ps, NamedTuple())
+        g32, ps32 = sp_graph(m, Float32)
+        s = last(infer!(g32, sched, ps32, NamedTuple(); maxsweeps = 500, tol = 1e-6))
+        @test eltype(s.to_variable[1].belief.η) === Float32
+        spec = sweep_spectrum(s, g32, sched, ps32, NamedTuple())       # no tol given
+        @test spec.dimension == ref.dimension
+        @test spec.radius ≈ ref.radius rtol = 0.02
+        @test sweep_spectrum(s, g32, sched, ps32, NamedTuple(); krylov = spec.dimension - 2).radius ≈ ref.radius rtol = 0.03
     end
 end
 
