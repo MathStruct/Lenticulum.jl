@@ -61,6 +61,20 @@ answer.
   every $\beta > 0$. A single heavy-tailed part suffices when the other parts are bounded below; in
   general parts can cancel ($E_1 = T$, $E_2 = -T$). CVaR is finite when $\mathbb E E^+ < \infty$.
 
+**Additive bounds on any graph** (2026-12-25). For the exact law $q$, and with no assumption on the dependence of the parts:
+
+- *Entropic risk.* For all shares $c_a>0$ with $\sum_ac_a=1$, Hölder's inequality gives
+  $$\sum_a\mathbb E_qE_a\;\le\;\rho_\beta\Bigl(\sum_aE_a\Bigr)\;\le\;\sum_a\rho_{\beta/c_a}(E_a).$$
+  Each term on the right needs only the marginal of $q$ on one factor, at a higher level. The bound is attained if every part is its share of one variable, $E_a=c_aZ$.
+- *CVaR from the entropic risk.* $\mathrm{CVaR}_\alpha(E)\le\rho_\beta(E)+\frac1\beta\log\frac1{1-\alpha}$ for every $\beta>0$. On a tree the right side is exact message passing without larger messages.
+
+Two limits. The marginals have to be the exact ones, and on a loopy graph belief propagation gives approximations, so with those the bounds are not certified. And the upper bound is loose: on 300 random four-cycles of binary
+variables with exact marginals, $\beta=\frac12$ and the best of 300 random choices of the shares, it exceeded the risk by a median of 1.9 times the distance of the risk from the mean (a script that is not in the
+repository).
+
+In Lean (`lean/Lenticulum/RiskBounds.lean`): `mean_le_risk`, `risk_sum_le`, `risk_share`, `risk_add_of_indep`, `risk_not_additive`, `risk_eq_log_ratio`; `mean_le_cvar`, `cvar_add_le`, `cvar_sum_le`,
+`cvar_le_risk`. Not in Lean: the Bethe estimate, the chain with accumulated cost, Donsker–Varadhan and the statement on heavy tails.
+
 ## What would count as an answer
 
 Additive, translation-invariant error bounds (energies may be negative, so ratios are not
