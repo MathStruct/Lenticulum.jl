@@ -1330,6 +1330,7 @@ fast_include("glue.jl")                   # U5
 fast_include("chain_schedule.jl")         # I34
 fast_include("kalman_smoother.jl")        # I50
 fast_include("trajectory.jl")             # I49
+fast_include("normal_gamma.jl")           # U4
 fast_include("collapsed_em.jl")           # S3
 fast_include("edge_diagnostics.jl")       # S5
 fast_include("edge_gates.jl")             # S4
