@@ -105,6 +105,10 @@ them. Two ways to compute it:
 | memory | grows with the number of sweeps | constant: one backward sweep of **adjoint messages** over the reversed schedule, iterated to its own fixed point |
 | fails when | the unroll diverges | the forward did not converge, or $I - \partial_m F$ is singular |
 
+The two are closer than the table says. Unrolling $n$ sweeps **at the fixed point** gives the same number as $n$ backward sweeps of the adjoint messages from zero, and $n$ backward sweeps leave the error
+$(J^\top)^n(\lambda-\lambda_0)$. So both converge at the rate of the forward sweep, and on a tree, where $J^n=0$ after as many sweeps as its longest path of messages, both are exact. Unrolling away from the fixed
+point differentiates other sweeps, and this says nothing about it. In Lean (`lean/Lenticulum/AdjointCertificates.lean`): `unrolled_eq`, `sweep_error`, `sweep_exact`, for a bounded linear $J$.
+
 `propagate!` already returns a `ConvergenceReport`; the implicit pullback should refuse when it
 says `converged = false`, exactly as `implicit_pullback` does. The unrolled pullback can run
 anyway, but it then differentiates the iteration, not the fixed point.
