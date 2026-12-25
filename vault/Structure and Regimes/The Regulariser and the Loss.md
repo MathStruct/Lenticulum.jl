@@ -145,8 +145,12 @@ loss it computes. The simplest cases show what happens, exactly:
   the minimum is at $\lambda = 0$, no regularisation.
 - **The normalised version does not collapse.** As a Gaussian prior, weight decay is
   $-\log \mathcal N(\theta; 0, \lambda^{-1} I) = \tfrac{\lambda}{2}\lVert\theta\rVert^2 - \tfrac d2 \log \lambda + \text{const}$.
-  The log-normaliser $-\tfrac d2 \log\lambda$ pushes back; the evidence has an interior optimum
-  (MacKay 1992).
+  The log-normaliser $-\tfrac d2 \log\lambda$ pushes back: for a fixed $\theta\ne0$ the best precision is $d/\lVert\theta\rVert^2$. Two limits of this (corrected 2026-12-25;
+  the note said that the evidence has an interior optimum):
+  - **Fitted together as points, $\theta$ and $\lambda$ still collapse.** At $\theta=0$ the objective is $\ell(0)-\tfrac d2\log\lambda\to-\infty$ as $\lambda\to\infty$. $\theta$ has to be integrated out.
+  - **The evidence has an interior optimum only if the data exceed the noise.** For $y\sim\mathcal N(\theta,\sigma^2I)$ in $d$ dimensions the best prior variance is
+    $1/\lambda=\lVert y\rVert^2/d-\sigma^2$ if this is positive. Otherwise it is $0$: the precision goes to infinity and the parameter is switched off. That is no collapse but the evidence's answer (it is
+    how irrelevant inputs are pruned, MacKay 1992), and an M-step for $\lambda$ must be able to handle it.
 
 This is LP-022's collapse one level up
 ([[LP-022 Constraint factors are normalised in their residual, not their channels]]): a learned part
@@ -192,6 +196,11 @@ The conditions of composition, in one place:
 When the inner problem has several minima (switches, mixtures), $\theta^\star$ is a choice of minimum
 and the hypergradient is local to it. The outer problem then inherits the inner problem's
 restarts and beams (as in the structure search).
+
+In Lean (`lean/Lenticulum/LearnedLoss.lean`): condition (O) for momentum and Nesterov (`momentum_fixed_iff`, `nesterov_fixed_iff`); the two collapses of §4 (`fitEnergy_mono`, `hasDerivAt_fitEnergy`; `le_value`,
+`hasDerivAt_value`, where the envelope theorem needs only that $R(\theta^\star)$ is continuous in $\lambda$); the normalised penalty (`normalised_interior`, `normalised_joint_unbounded`, `evidence_interior`,
+`evidence_boundary`); and the hypergradient at one inner solution with an invertible Hessian (`hypergradient`). Not in Lean: that the tempered posterior is the minimiser over $q$, condition (I), and learned
+optimisers.
 
 ## 6. Where structure search sits
 

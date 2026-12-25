@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V73** (2026-12-25, branch `claude/lean-v73`, on top of `claude/lean-v72`, not reviewed): why a learned loss must be anchored ([[The Regulariser and the Loss]] §3–§5), in Lean
+  (`lean/Lenticulum/LearnedLoss.lean`). **Corrected in the note:** the evidence does not always have an interior optimum for the precision of a prior. If the data do not exceed the noise, the best precision is
+  infinite; this concerns row L8. For a reviewer, definitions and statements only: `fitEnergy`, `IsBest`, `hasDerivAt_value`, `priorEnergy`, `evidenceEnergy`, `evidence_interior`, `evidence_boundary`,
+  `hypergradient`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, and the best precision on a grid in four cases. No Julia suite (no Julia code changed); the API docs were not built.
 - **V72** (2026-12-25, branch `claude/lean-v72`, on top of `claude/lean-v71`, `origin/master` with #122 merged in, not reviewed): modifiers of a fixed-point map ([[Composing Optimisers]] §2–§4), in Lean
   (`lean/Lenticulum/ComposingModifiers.lean`). New in the note: the exact region of stability of heavy ball, an ellipse, and the largest stable momentum on the divider. For a reviewer, definitions and
   statements only: `relax`, `heavyBall`, `IsRoot`, `heavyBall_mode`, `heavyBall_stable_iff`, `relax_stable_iff`, `card_nonzero_eigenvalues`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault
