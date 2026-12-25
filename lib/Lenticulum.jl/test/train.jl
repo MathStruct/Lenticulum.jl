@@ -1,7 +1,7 @@
 # The training loop (L7) against loops written out, maximum likelihood in closed form, and rules
 # that rest at the wrong places.
 using Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random
-using ADTypes, DifferentiationInterface, ForwardDiff
+using ADTypes, DifferentiationInterface, ForwardDiff, JLArrays
 
 # rules that break the condition on fixed points, and one of a user's own that keeps it
 struct TrDecay <: Mycelium.AbstractUpdateRule end
@@ -25,6 +25,7 @@ Mycelium.rule_put(::TrNormalised, s, p, ḡ) = (v = 0.9 .* s .+ 0.1 .* abs2.(ḡ
         @test check_rule(rule) === nothing
         @test check_rule(rule, randn(Xoshiro(1), 4)) === nothing
         @test check_rule(rule, Float32[1, -2]) === nothing
+        @test check_rule(rule, JLArray(Float32[1, -2, 3])) === nothing
     end
     for (rule, says) in ((TrDecay(), "gradient is zero"), (TrDeadZone(), "unmoved"), (TrBrake(), "unmoved"), (TrShift(), "at rest"), (GradientDescent(0.0), "unmoved"))
         err = try check_rule(rule); nothing catch e; e end
