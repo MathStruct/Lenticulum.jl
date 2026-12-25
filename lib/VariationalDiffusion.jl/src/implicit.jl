@@ -708,7 +708,8 @@ end
 
 """
     ImplicitProx(nodes; λ = nothing, tol = nothing, maxiters = 200, step = 0.05, message = :point,
-                 batched = false, linsolve = DenseSolve(), evidence = :polarity, nstarts = 16, spread = 1.0)
+                 batched = false, linsolve = DenseSolve(), evidence = :polarity, nstarts = 16, spread = 1.0,
+                 generators = [])
 
 The deterministic implicit solver as a [`DiffusionFactor`](@ref)'s inversion, in place of
 [`REDDiff`](@ref):
@@ -757,6 +758,10 @@ more than `100spread` wide throws, because then the evidence leaves a direction 
 
 `nstarts` and `spread` are the random starts of a `:mixture` message ([`implicit_roots`](@ref)).
 
+`generators` are known symmetries of the relation, as skew-symmetric matrices on the full state in the order of the
+blocks, for `:mixture` messages with a `DenseSolve()`. A query uses those that its evidence does not break, and an orbit
+of answers is then sent as Gaussians along it ([`implicit_mixture`](@ref)).
+
 `batched` and `linsolve` are passed on to [`ImplicitDiffusion`](@ref) and to the solver: one
 network call per noise level, and the matrix-free [`KrylovSolve`](@ref) for factors with many
 free coordinates.
@@ -773,21 +778,25 @@ struct ImplicitProx{T<:Real,L<:AbstractLinearSolve}
     evidence::Symbol
     nstarts::Int
     spread::T
+    generators::Vector{Matrix{T}}
     function ImplicitProx(nodes::FieldNodes{T}, λ::Union{T,Nothing}, tol::Union{T,Nothing}, maxiters::Int, step::T, message::Symbol,
-                          batched::Bool, linsolve::L, evidence::Symbol, nstarts::Int, spread::T) where {T<:Real,L<:AbstractLinearSolve}
+                          batched::Bool, linsolve::L, evidence::Symbol, nstarts::Int, spread::T,
+                          generators::Vector{Matrix{T}} = Matrix{T}[]) where {T<:Real,L<:AbstractLinearSolve}
         message in (:point, :gaussian, :mixture) ||
             throw(ArgumentError("message must be :point, :gaussian, or :mixture, got :$message"))
         evidence in (:polarity, :belief) ||
             throw(ArgumentError("evidence must be :polarity or :belief, got :$evidence"))
-        return new{T,L}(nodes, λ, tol, maxiters, step, message, batched, linsolve, evidence, nstarts, spread)
+        isempty(generators) || (message === :mixture && linsolve isa DenseSolve) || throw(ArgumentError(
+            "generators are for message = :mixture with a DenseSolve: only there an orbit of answers can be sent"))
+        return new{T,L}(nodes, λ, tol, maxiters, step, message, batched, linsolve, evidence, nstarts, spread, generators)
     end
 end
 ImplicitProx(nodes::FieldNodes{T}; λ = nothing, tol = nothing, maxiters::Integer = 200, step = 0.05,
              message::Symbol = :point, batched::Bool = false,
              linsolve::AbstractLinearSolve = DenseSolve(), evidence::Symbol = :polarity,
-             nstarts::Integer = 16, spread = 1.0) where {T} =
+             nstarts::Integer = 16, spread = 1.0, generators = ()) where {T} =
     ImplicitProx(nodes, λ === nothing ? nothing : T(λ), tol === nothing ? nothing : T(tol), Int(maxiters), T(step), message, batched, linsolve,
-                 evidence, Int(nstarts), T(spread))
+                 evidence, Int(nstarts), T(spread), Matrix{T}[Matrix{T}(A) for A in generators])
 
 # The default λ, chosen once the schedule is known (P12): density_lambda for Gaussian and mixture
 # messages, so that their covariances are calibrated, and 1 for point messages, whose answers it
@@ -799,7 +808,7 @@ function _resolve_lambda(prox::ImplicitProx{T}, schedule) where {T}
 end
 _with_lambda(prox::ImplicitProx, λ) =
     ImplicitProx(prox.nodes, λ, prox.tol, prox.maxiters, prox.step, prox.message, prox.batched, prox.linsolve,
-                 prox.evidence, prox.nstarts, prox.spread)
+                 prox.evidence, prox.nstarts, prox.spread, prox.generators)
 
 # The tolerance of one solve (Q54): of a concrete type, so that the solver's keywords infer.
 function _resolve_tolerance(prox::ImplicitProx{T}, m, z, ps) where {T}
