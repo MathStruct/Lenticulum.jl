@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V105: a chain rule for the Fisher metric with hidden variables on trees ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]).
+1. After V106: the exact Fisher metric times a vector from loopy Gaussian propagation as one theorem, from `metric_mulVec` and `exact_means`; then parameters in the precisions ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +19,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V106** (2026-12-25, branch `claude/lean-v106`, on top of `claude/lean-v105`, not reviewed): a chain rule for the Fisher metric on Gaussian trees with hidden variables
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherTree.lean`). For a reviewer, definitions and statements only: `look`, `inner`, `pad`, `Follows`, `block`, `along`, `left_clamp`, `seen_eq`,
+  `metric_mulVec`, `separator`, `tree_cov`, `cov_zero`, `tree_entry`, `prec_follows`, and the paragraph "A chain rule on Gaussian trees, with hidden variables" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
 - **V105** (2026-12-25, branch `claude/lean-v105`, on top of `claude/lean-v104`, not reviewed): the Fisher metric of linear Gaussian factor graphs ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean
   (`lean/Lenticulum/FisherGaussian.lean`). For a reviewer, definitions and statements only: `logDensity`, `score`, `fisher`, `prec`, `mid`, `rest`, `localMetric`, `fullMetric`, `seenMetric`, `loop`, `loss`, `descent`, `step`, `gaussian_fisher`,
   `model_fisher`, `rest_rank`, `local_sub_full`, `loop_rest`, `full_sub_seen`, `local_sub_seen`, `step_loss`, `steps_gradient`, `one_step`, and the paragraphs "Linear Gaussian graphs" and "An experiment on a small loop" of the note. Checks:
