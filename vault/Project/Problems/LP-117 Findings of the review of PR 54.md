@@ -168,6 +168,10 @@
 | 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | open, with Lenticulum Lean |
 | 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | open, with Lenticulum Lean |
 | 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | open, with Lenticulum Lean |
+| 150 | (V74) [[Acausal Composition is a Hypergraph Category]] §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance $1/(4\pi)$ have a normalised product | right, by hand | open, with Lenticulum Lean |
+| 151 | (V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives $x_1=x_2$ | right, by hand | open, with Lenticulum Lean |
+| 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | open, with Lenticulum Lean |
+| 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | not checked | open, with Lenticulum Lean |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
