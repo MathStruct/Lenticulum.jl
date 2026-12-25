@@ -97,15 +97,6 @@ are explained in <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature
 <td>large moves early, against DPS’s local corrections</td>
 </tr>
 <tr>
-<td>F4f</td>
-<td>— Twisted diffusion sampler: sequential Monte Carlo with twisting functions, asymptotically exact conditional sampling (<a href="https://arxiv.org/abs/2306.17775" class="external">arXiv:2306.17775<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td>
-<td>proposed</td>
-<td>F2</td>
-<td>medium</td>
-<td>as above</td>
-<td>the one <em>exact</em> sampler of the family as particles grow: an oracle for the others, and weighted samples are a <code>SampleBelief</code> the graph can use</td>
-</tr>
-<tr>
 <td>F4g</td>
 <td>— MCG: manifold-constrained gradient (<a href="https://arxiv.org/abs/2206.00941" class="external">arXiv:2206.00941<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td>
 <td>proposed</td>
@@ -351,22 +342,31 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>a generative problem with a known exact density and a nontrivial discrete support (recurrents are not a subspace); validates sampler calibration before pointing the RQ-009 machinery at problems with unknown invariant measures</td>
 </tr>
 <tr>
-<td>F52</td>
-<td><strong>Orbits that are neither curves nor spheres, and matrix-free.</strong> <code>implicit_mixture</code> with <code>generators</code> handles closed curves and the spheres of rotations in space (<a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a> §5). It throws for a torus (two independent rotations), for the orbit of a body without a symmetry of its own (all of SO(3)), and for spheres in more dimensions. With <code>KrylovSolve</code> it throws for every orbit; the covariance is needed only on the smallest subspace that contains the asked coordinates and that the generators keep.</td>
+<td>F54</td>
+<td><strong>A clean energy with noise that covers the data.</strong> With a mixture of Gaussians as noise and proposal, the clean energy fails near surfaces of dimension 5 and more (<span class="broken-link" title="Either this page is private or doesn&#x27;t exist.">clean_energy</span>, “More dimensions”). Try noise with a density that can follow such a surface: a normalising flow, or a mixture given the evidence with many local components; for conditionals only, the draws of a diffusion model. Several training seeds per case, since single runs say little with free directions (the orchestrator’s rerun of F53 gave other shares). Same laws, same gate: shares below a TV of 0.03 and an effective part above 1 % with 4 and 8 free directions.</td>
+<td>proposed</td>
+<td>F11</td>
+<td>low</td>
+<td>F12, F53</td>
+<td>the plane showed what such an energy is good for: soft evidence, the log evidence, few evaluations</td>
+</tr>
+<tr>
+<td>F56</td>
+<td><strong>The twisted sampler for products and general likelihoods.</strong> <code>implicit_sample(...; twisted = true)</code> takes soft evidence and hard clamps for one <code>ImplicitDiffusion</code> (<a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/sampler" class="internal" data-slug="lib/VariationalDiffusion.jl/sampler">sampler</a> §6). Open: a <code>ProductRelation</code>, whose summed scores are not those of the noised product; a likelihood given as a function; weighted draws as a <code>SampleBelief</code> for the graph.</td>
+<td>proposed</td>
+<td>F2</td>
+<td>low</td>
+<td>F4f, F55</td>
+<td>a message with finite precision could then enter a sampled query in the graph</td>
+</tr>
+<tr>
+<td>F57</td>
+<td><strong>The pose of a rigid body as an answer, missing generators, and matrix-free.</strong> <code>implicit_mixture</code> with <code>generators</code> handles closed curves, tori and the spheres of rotations in space (<a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a> §5). It throws for the orbit of a body without a symmetry of its own (all of SO(3)), for spheres in more dimensions, and for a sphere combined with other rotations. If the generators do not span all flat directions, the weights are wrong without a warning (<code>@test_broken</code> in <code>f52_torus.jl</code>). With <code>KrylovSolve</code> it throws for every orbit; the covariance is needed only on the smallest subspace that contains the asked coordinates and that the generators keep.</td>
 <td>proposed</td>
 <td>F49</td>
 <td>medium</td>
-<td>F49, <a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a> §6</td>
+<td>F52, <a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a> §6</td>
 <td>the pose of a rigid body is an orbit of three dimensions</td>
-</tr>
-<tr>
-<td>F53</td>
-<td><strong>A clean energy in more dimensions, then in the library.</strong> In the plane an energy trained by NCE against a fitted mixture, and sampled by importance weights on that mixture given the evidence, takes soft evidence, gives the log evidence and needs about a hundredth of the evaluations of the energy network with noise levels; on products it is as accurate, not better (<span class="broken-link" title="Either this page is private or doesn&#x27;t exist.">clean_energy</span>). First repeat this in 4 to 32 dimensions, on laws with a known density: likelihood, branch shares, the effective part of the proposals, and tempering where it falls; include X4 of <a href="/Lenticulum.jl/preview/Research-Questions/RQ-009-Calibrated-Samples-from-an-Energy-in-Every-Polarity" class="internal alias" data-slug="Research-Questions/RQ-009-Calibrated-Samples-from-an-Energy-in-Every-Polarity">RQ-009</a> (independent MH mixed with MALA). <strong>Decision gate:</strong> a factor and the losses L13/L14 go into the library only if the shares stay below a TV of 0.03 and the effective part above 1 % at the size of real relations.</td>
-<td>proposed</td>
-<td>F11</td>
-<td>medium</td>
-<td>F12, <span class="broken-link" title="Either this page is private or doesn&#x27;t exist.">clean_energy</span></td>
-<td>one energy that composes, takes soft evidence and has an absolute level; the plane is an easy case for the mixture</td>
 </tr>
 </tbody>
 </table></div></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>

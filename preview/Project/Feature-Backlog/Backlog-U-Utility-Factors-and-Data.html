@@ -22,7 +22,7 @@ are explained in <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature
 </blockquote>
 <p>Daniel: “there should be a whole bunch of utility factors that are still lacking.” Mycelium has
 <code>DataFactor</code>, <code>PriorFactor</code>, <code>LossFactor</code>, <code>RelayFactor</code> (an equality between two variables),
-<code>OptimiserFactor</code>, <code>TableFactor</code> and <code>StraightThroughFactor</code>; Lenticulum has <code>SplitFactor</code> (U2, done 2026-11-20) and <code>ScaleShiftFactor</code> (U3, done 2026-11-20). Today the operations below are
+<code>OptimiserFactor</code>, <code>TableFactor</code> and <code>StraightThroughFactor</code>; Lenticulum has <code>SplitFactor</code> (U2, done 2026-11-20), <code>ScaleShiftFactor</code> (U3, done 2026-11-20), and <code>SumFactor</code> and <code>FunctionFactor</code> (U5, 2026-12-25). Today the operations below are
 written by hand, from <code>LinearConstraintFactor</code>s with selection matrices or from graph code.</p>
 <div class="table-container"><table>
 <thead>
@@ -45,15 +45,6 @@ written by hand, from <code>LinearConstraintFactor</code>s with selection matric
 <td>low</td>
 <td>Daniel, 2026-11-05</td>
 <td>expressible today (<code>lib/Lenticulum.jl/examples/hierarchical_models.jl</code>); the posterior over <span class="katex" data-tex="\mu, \sigma"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> replaces running averages at test time. Not batchnorm’s forward pass, which couples every replica through a non-local factor and is no density</td>
-</tr>
-<tr>
-<td>U5</td>
-<td>Further utility factors: a deterministic map (a function as an exact relation, <code>FunctionFactor</code>), a permutation or reshape of a channel, a sum or average of several channels, a constant (clamp) factor with its own schedule</td>
-<td>proposed</td>
-<td>—</td>
-<td>low</td>
-<td>Gemini review §4 (a <code>FunctionFactor</code>), Daniel, 2026-11-05</td>
-<td>the common glue of a model, written by hand each time</td>
 </tr>
 </tbody>
 </table></div></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
