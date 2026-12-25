@@ -35,6 +35,7 @@ import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
+import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts

@@ -9,7 +9,8 @@
 
 ## Next, in this order
 
-1. After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
+1. After V104: the Fisher metric of Gaussian graphs, with an experiment on a small loop ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]). Then a chain rule for hidden variables on trees.
+   After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +19,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V104** (2026-12-25, branch `claude/lean-v104`, on top of `claude/lean-v103` for the notes only, not reviewed): the Fisher metric of trees, of loops of any length and with hidden variables
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherHidden.lean`). For a reviewer, definitions and statements only: `Forest`, `cycle`, `around`, `evidence`, `observedScore`, `observed`, `givenCov`, `path`, `ends`,
+  `forest_metric`, `loop_offdiag`, `loop_diag`, `loop_split`, `loop_error_offdiag`, `loop_error_diag`, `observed_eq`, `observed_le`, `ends_metric`, and the paragraphs "Trees and longer loops" and "Hidden variables" of the note. Checks: `lake build`, the axiom
+  check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V103** (2026-12-25, branch `claude/lean-v103`, on top of `claude/lean-v102`, not reviewed): random covers, with independent uniform permutations on the edges ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/RandomWalks.lean`,
   `lean/Lenticulum/RandomCovers.lean`). For a reviewer, definitions and statements only: `pos`, `share`, `meanTrace`, `mean_trace`, `share_trace`, `typical`, `Bounded`, `random_few_low`, `random_cut_margin`, `random_few_small`, `random_cut`, `random_bounded`,
   and the paragraph "Random covers" of the note. In `NoMargin.lean` four statements became stronger: `few_small`, `cut_tendsto`, `graph_few_small` and `graph_cut_tendsto` give one bound for all covers. Checks: `lake build`, the axiom check, `check_notes.py`,

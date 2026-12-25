@@ -48,7 +48,38 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   stability, not the fixed points; an inexact gradient, as from loopy propagation, can change them.
 
   In Lean (`lean/Lenticulum/FisherLoop.lean`): `fisher_eq_cov`, `triangle_offdiag`, `triangle_diag`, `triangle_diagonal_iff`, `chain_metric`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`. The two
-  entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Not covered: longer loops, hidden variables (the evidence of the setting above), and Gaussian graphs.
+  entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Longer loops and hidden variables follow; Gaussian graphs are not covered.
+
+**Trees and longer loops** (2026-12-25, not reviewed). Spins, all observed, one coupling $J_a$ on each edge, no fields, $t_a=\tanh J_a$.
+
+- **On every tree the local metric is exact**: diagonal, with the entries $1-t_a^2$ (`forest_metric`; several trees side by side are allowed).
+- **On a loop of $m$ spins**, with $P=\prod_c t_c$ over all its couplings,
+
+  $$
+  g_{ab}=\frac{\prod_{c\ne a,b}t_c\,(1-t_a^2)(1-t_b^2)}{(1+P)^2}\quad(a\ne b),\qquad
+  g_{aa}=\frac{(1-t_a^2)\left(1-\prod_{c\ne a}t_c^2\right)}{(1+P)^2}
+  $$
+
+  (`loop_offdiag`, `loop_diag`). If no coupling is zero, this is a diagonal matrix plus a multiple of $u_au_b$ with $u_a=(1-t_a^2)/t_a$, and the other couplings enter only through $P$ (`loop_split`). So each entry follows from
+  the couplings at $a$ and $b$ and from one number that is passed around the loop.
+- **The error of the local metric falls exponentially with the length.** If $|t_a|\le\rho<1$, the entries that it leaves out are at most $\rho^{m-2}/(1-\rho^m)^2$ (`loop_error_offdiag`), and its diagonal entries have a relative error of at most
+  $4\rho^{m-1}/(1-\rho^m)^2$ (`loop_error_diag`). With all $t_a=\tfrac12$ the entries left out are $0.22$ for three spins, $0.066$ for five and $0.0022$ for ten.
+
+**Hidden variables** (2026-12-25, not reviewed). Finite variables, factors $e^{\theta_a\varphi_a(x)}$, and an observation $y=o(x)$, for example some of the variables.
+
+- **The metric of the evidence** is the metric of all variables minus the mean over $y$ of the covariance of the $\varphi_a$ given $y$ (`observed_eq`), so it is never larger (`observed_le`). The score is
+  $\mathbb E[\varphi_a\mid y]-\mathbb E[\varphi_a]$ (`observedScore_eq`): what propagation with and without the data gives, on a tree exactly.
+- **With hidden variables the metric is not local, on a tree already.** Take a chain that is observed only at its two ends. Then
+
+  $$
+  g_{ab}=\frac{w_aw_b}{1-P^2},\qquad w_a=(1-t_a^2)\prod_{c\ne a}t_c
+  $$
+
+  (`ends_metric`). The matrix has rank at most one, so for two or more couplings it has no inverse (`ends_singular`). The data see the product $P$ only. The diagonal local metric $1-t_a^2$ is invertible here, and it is not close to the exact one.
+  A natural-gradient step with the exact metric then needs a further choice, such as a pseudoinverse or damping.
+
+In Lean (`lean/Lenticulum/FisherHidden.lean`). By enumeration the formulas for the loop, for the evidence and for the chain agree to $2\cdot10^{-14}$ in 400 random models with up to eight spins, and that for trees to $2\cdot10^{-15}$ in 500; the two bounds
+held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs with several loops, a chain rule for hidden variables on trees, and Gaussian graphs.
 
 ## What would count as an answer
 
