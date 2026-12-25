@@ -74,6 +74,11 @@ So interference, the genuinely quantum ingredient, needs amplitude-level composi
 probabilistic factor graph does not have. The switching factor is the building block; the Born joint
 is a possible later belief type for outcome queries.
 
+In Lean (`lean/Lenticulum/BornJoint.lean`): the marginal does not depend on the POVM, and with weighted outcomes it is one tilt (`born_marginal`, `born_marginal_weighted`); a rank-one outcome vanishes exactly on
+a hyperplane, a mixture of positive densities nowhere (`rank_one_zero`, `mixture_pos`). The last point holds in a strong form: a product of *any* number of positive semidefinite quadratics and a positive function
+that vanishes on a circle in the plane vanishes everywhere (`product_not_circle`), while one squared polynomial vanishes exactly on the circle (`amplitude_circle`). The reason is that each quadratic vanishes on an
+affine subspace (`zeroSet_affine`), and three points of a circle span the plane (`cover_circle`). Not in Lean: the two density statements, the closure lemma, and that the spectral construction has no joint.
+
 ### Composition
 
 A graph of switching factors with $L$ outcomes, linear-Gaussian factors and Gaussian priors has a
