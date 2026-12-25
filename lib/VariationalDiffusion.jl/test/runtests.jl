@@ -2318,6 +2318,7 @@ include("p12_default_lambda.jl")
 include("f33_belief_evidence.jl")
 include("f34_orbits.jl")
 include("f47_mixture_evidence.jl")
+include("q54_float32.jl")
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")
