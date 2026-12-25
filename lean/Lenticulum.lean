@@ -34,6 +34,7 @@ import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.Flattening
+import Lenticulum.FreeEnergyFacts
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
