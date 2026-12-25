@@ -1325,6 +1325,7 @@ fast_include("data_loader.jl")            # U1
 fast_include("evidence.jl")
 fast_include("schedule_other_graph.jl")   # Q55
 fast_include("shared_relations.jl")       # Q56
+fast_include("collapsed_em.jl")           # S3
 fast_include("plate_block_duals.jl")
 slow_include("zygote_cavity.jl")
 

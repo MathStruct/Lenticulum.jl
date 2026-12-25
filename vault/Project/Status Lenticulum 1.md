@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. **S5** and **S3**: per-edge diagnostics, and collapsed M-steps.
+1. **S5**: per-edge diagnostics.
 2. **S4**: gated edges.
 3. **Q26**, the part that Q56 left: about 1 ms per plate group on a device.
 4. **Q51**, then other open rows of the sections above.
@@ -18,6 +18,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **S3** (2026-12-25, not reviewed, branch `claude/s3-collapsed-m-step` on top of Q56): `collapsed_em_step`, an M-step with the intermediates of a switch-over-sum integrated out, for `fit_em(…; mstep)` ([[collapsed_em]]). With small switch noise it needs 4 steps where SQUAREM needs 2881 and plain EM does not arrive in 3000. Test: `collapsed_em.jl`, against the density written out. It does not learn coefficients and noise of the factors concerned, and the example with constrained offsets keeps its own M-step.
 - **The stack** (2026-12-25): the rows from here to Q15 were written on branches of their own and are tested together, on `claude/lenticulum1-stack` at 3d304edca. The orchestrator runs the suites of all packages, both tiers of Lenticulum, and the CUDA tests on it; the result is not in this note. Not run by me: the type audit, the API docs build.
 - **Q56** (2026-12-25, not reviewed, on top of the stack): identical replicas of a plate share one factor object from `build` on, also in the device copy, so sweeps and energies need no comparison of arrays ([[plates]]). Identical means the same bits, derivatives included. Test: `shared_relations.jl`, 369 checks. For a reviewer: `_identical` in `graph.jl`.
 - **Q55** (2026-12-25, not reviewed): a plate schedule makes new plans when it is used on another graph; before, it computed with the data of the first ([[plates]]). Test: `schedule_other_graph.jl`, 220 checks; the old behaviour fails them. `train!` and `with_data` could not reach the defect.

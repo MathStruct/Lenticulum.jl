@@ -203,3 +203,29 @@ function _moment_gram(st, k, n)
     return _device_leaf(m) === nothing ? [st.S[:, :, k] m; m' n] :
            vcat(hcat(st.S[:, :, k], m), hcat(_matrix(m'), v))
 end
+
+# --- Offsets alone, for `collapsed_em_step` (S3) ---------------------------------------------------
+
+const _OffsetFactor = Union{LinearConstraintFactor,SwitchingConstraintFactor,RegimeFactor,GaussianFactor}
+_offset_name(::LinearConstraintFactor) = :c
+_offset_name(::Union{SwitchingConstraintFactor,RegimeFactor,GaussianFactor}) = :b
+MyceliumLearning.learns_offsets(f::_OffsetFactor, frozen) = !_frozen_path(frozen, _offset_name(f))
+
+function MyceliumLearning.offset_parameters(f::_OffsetFactor, ps, C, n, frozen)
+    name = _offset_name(f)
+    old = getfield(ps, name)
+    device = _first_device(ps)
+    new = NamedTuple{(name,)}((_on_device(device, old isa AbstractVector ? vec(C) : _matrix(C)),))
+    out = _frozen_path(frozen, name) ? ps : merge(ps, new)
+    haskey(ps, :logw) && !_frozen_path(frozen, :logw) && (out = merge(out, (logw = _normalised_logw(_on_device(device, n)),)))
+    return out
+end
+
+function MyceliumLearning.learns_only_offsets(f::Union{LinearConstraintFactor,SwitchingConstraintFactor}, frozen)
+    return all(c -> c === f.output || _frozen_path(frozen, :A, c), keys(f.dims))
+end
+function MyceliumLearning.learns_only_offsets(f::RegimeFactor, frozen)
+    return all(c -> c === f.output || _frozen_path(frozen, :A, c), keys(f.dims)) && !(f.learn_noise && !_frozen_path(frozen, :L))
+end
+MyceliumLearning.learns_only_offsets(f::GaussianFactor, frozen) = _frozen_path(frozen, :A) && !_learns_noise(f, frozen)
+MyceliumLearning.learns_only_offsets(f::GaussianPrior, frozen) = !_learns_noise(f, frozen)

@@ -95,7 +95,7 @@ with EM against 163.8 s with gradient steps, the same path and scores.
 `moment_statistics` crawled (the same small-noise switches; 1 143 s, a worse structure), and a
 collapsed M-step, the $u$'s integrated out given the assignment, takes the search to 181 s against
 1 121 s with gradient steps, on another path into a worse local optimum of the generating
-structure. `fit_em(...; mstep)` takes such a caller-supplied M-step.
+structure. `fit_em(...; mstep)` takes such a caller-supplied M-step. Where the offsets are unconstrained the library has it: `collapsed_em_step` ([[collapsed_em]], S3).
 
 **Batched statistics (2026-11-04).** A plate row of cluster nodes whose replicas share their
 structure is read from its stacked beliefs (`FrozenClusterBeliefs`, the same the batched free
