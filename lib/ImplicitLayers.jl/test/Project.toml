@@ -34,3 +34,6 @@ Lenticulum = {path = "../../Lenticulum.jl"}
 ExplicitImports = "1.15"
 JLArrays = "0.4, 0.5"
 Enzyme = "0.13.221"
+# Zygote 0.7.24 removed the three-argument `Zygote.pair` that SciMLBase's Zygote extension (3.63.5) calls, so gradients through
+# `solve` throw a MethodError (test/lp002_followups.jl, 2026-12-25). Raise the bound when SciMLBase has followed.
+Zygote = "0.7 - 0.7.23"
