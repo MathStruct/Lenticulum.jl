@@ -81,6 +81,10 @@ $$
 an anchored fixed point. For an exact score it is the proximal step of the level-$t$ smoothed
 log-density in the metric $\rho^2$: the step a plug-and-play ADMM iteration takes.
 
+In Lean (`lean/Lenticulum/DenoiserFixedPoint.lean`), for any predictor: the answers with hard inputs are the clamped fixed points of the layer (`isAnswer_iff_fixed`), those with a soft anchor the anchored ones
+(`isAnswer_iff_anchored`), the two Jacobians agree up to the factor $\lambda_t\alpha_t/\sigma_t$ (`hasFDerivAt_layer`), and antithetic pairs cancel the control variate (`nodeField_antithetic`). For the exact
+predictor the fixed points are the critical points of $p_t$, not only its modes (`fixed_iff_score`). Not in Lean: the radius of §4.
+
 ## 4. The level is a bias–conditioning trade-off
 
 At a single level, the inferred radius of a unit circle (component width $s = 0.05$) follows
