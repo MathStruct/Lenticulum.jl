@@ -146,3 +146,79 @@ function transfer(s::MessageStore, g_old::FactorGraph, g_new::FactorGraph)
     t.iteration = s.iteration
     return t
 end
+
+# `g` without the factor nodes `names`. A plate that loses a node in every replica stays a plate, with its weight; one that
+# loses it in some replicas only becomes ordinary nodes, which a weighted plate cannot.
+function _without_factors(g::FactorGraph, names)
+    gone = Set{Symbol}(names)
+    b = _copy_builder(g)
+    foreach(nm -> remove_factor!(b, nm), gone)
+    edge_id = Dict((e.factor, e.channel) => i for (i, e) in enumerate(b.edges))
+    for pl in g.plates
+        lost = [g.factors[f].name in gone for f in pl.factors]
+        rows = [all(lost[r, :]) for r in axes(lost, 1)]
+        if any(any(lost[r, :]) && !rows[r] for r in axes(lost, 1))
+            isone(pl.weight) || throw(ArgumentError(
+                "plate :$(pl.name) has the weight $(pl.weight): remove a node from all of its replicas or from none"))
+            continue
+        end
+        factor(f) = b.factor_index[g.factors[f].name]
+        kept = [g.edges[e].factor ∉ view(pl.factors, rows, :) for e in pl.edges]
+        edges = [edge_id[(factor(g.edges[e].factor), g.edges[e].channel)] for e in pl.edges[vec(all(kept; dims = 2)), :]]
+        push!(b.plates, Plate(pl.name, pl.n, map(v -> b.variable_index[g.variables[v].name], pl.variables),
+                              map(factor, pl.factors[.!rows, :]), edges, pl.weight))
+    end
+    return build(b)
+end
+
+"""
+    first_replicas(g, n; plate = nothing) -> FactorGraph
+
+`g` with only the first `n` replicas of a plate, for a batch that is smaller than the others. A weight ``w`` other than 1 becomes
+``w\\,B/n`` with ``B`` the plate's size, so that the plate stands for as many points as before. Everything else keeps its name, factor, edges and
+parameter key. [`transfer`](@ref) carries a schedule or a store over.
+"""
+function first_replicas(g::FactorGraph, n::Integer; plate = nothing)
+    pl = _plate(g, plate)
+    1 <= n <= pl.n || throw(ArgumentError("first_replicas: plate :$(pl.name) has $(pl.n) replicas; got n = $n"))
+    n == pl.n && return g
+    keepv, keepf = trues(nvariables(g)), trues(nfactors(g))
+    keepv[vec(pl.variables[:, n+1:end])] .= false; keepf[vec(pl.factors[:, n+1:end])] .= false
+    keepe = [keepv[e.variable] && keepf[e.factor] for e in g.edges]
+    cut = findfirst(e -> keepf[e.factor] && !keepv[e.variable], g.edges)
+    cut === nothing || throw(ArgumentError(
+        "first_replicas: factor :$(g.factors[g.edges[cut].factor].name) outside plate :$(pl.name) is connected to a replica that would go"))
+    vmap, fmap, emap = cumsum(keepv), cumsum(keepf), cumsum(keepe)
+    b = _keep!(_copy_builder(g), keepv, keepf, keepe)
+    for q in g.plates
+        m = q.name === pl.name ? n : q.n
+        w = q.name === pl.name && !isone(q.weight) ? q.weight * q.n // n : q.weight
+        push!(b.plates, Plate(q.name, m, vmap[q.variables[:, 1:m]], fmap[q.factors[:, 1:m]], emap[q.edges[:, 1:m]], w))
+    end
+    return build(b)
+end
+
+"""
+    transfer(schedule, g_old, g_new) -> schedule
+
+The schedule of the same kind for `g_new`, with `schedule`'s tasks on the edges that both graphs have (matched by name, as for a store), in the
+same order. An edge that only `g_new` has gets no task.
+"""
+function transfer(sched::AbstractSchedule, g_old::FactorGraph, g_new::FactorGraph)
+    key(g, e) = (g.factors[e.factor].name, e.channel, g.variables[e.variable].name)
+    new = Dict(key(g_new, e) => i for (i, e) in enumerate(g_new.edges))
+    id = [get(new, key(g_old, e), 0) for e in g_old.edges]
+    return _map_tasks(sched, ts -> [MessageTask(id[t.edge], t.kind) for t in ts if id[t.edge] != 0], g_new)
+end
+_map_tasks(s::SequentialSchedule, f, _) = SequentialSchedule(f(s.tasks))
+_map_tasks(s::FloodingSchedule, f, _) = FloodingSchedule(f(s.tasks); s.scheduler)
+_map_tasks(s::TreeSchedule, f, _) = TreeSchedule(f(s.inward), f(s.outward), s.pruned)
+_map_tasks(s::ForwardBackwardSchedule, f, _) = ForwardBackwardSchedule(f(s.forward), f(s.backward))
+_map_tasks(s::HybridSchedule, f, _) = HybridSchedule(f(s.tasks))
+_map_tasks(s::ResidualSchedule, f, _) = ResidualSchedule(s.maxtasks; s.reuse)
+_map_tasks(s::AndersonSchedule, f, g) = AndersonSchedule(_map_tasks(s.inner, f, g); s.m, s.ridge)
+function _map_tasks(s::PlateSchedule, f, g)
+    groups = filter!(!isempty, Vector{MessageTask}[f(grp) for grp in s.groups]); index = _row_index(g)
+    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], s.hybrid, g)
+end
+_map_tasks(s::AbstractSchedule, _, _) = throw(ArgumentError("transfer: no rule for a $(nameof(typeof(s)))"))

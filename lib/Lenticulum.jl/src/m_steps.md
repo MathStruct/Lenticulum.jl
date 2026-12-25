@@ -4,7 +4,9 @@
 > `RegimeFactor` (`MyceliumLearning.m_step`): weighted least squares in the learned coefficient blocks
 > given the fixed ones, the outcome masses as weights, and per-outcome noise for `RegimeFactor`.
 
-> Sources: code: `m_steps.jl`; Mycelium `lib/MyceliumLearning.jl/src/em.jl` (the statistics and `em_step`); tests: `test/em.jl`
+> Sources: code: `m_steps.jl`; Mycelium `lib/MyceliumLearning.jl/src/em.jl` (the statistics and `em_step`); tests: `test/em.jl`, `test/evidence.jl`; MacKay, *Bayesian Interpolation*, Neural Computation 4(3), 1992 (the evidence for hyperparameters)
+>
+> Bibliography: [[Bibliography#^mackay1992bayesian|MacKay 1992]]
 >
 > Theory (CT-ML wiki): [[Switching Constraint Factors]]
 
@@ -123,3 +125,22 @@ same symmetric block.
 
 LP-114 LT-M12 casts the covariance eigenvalue floor to the working primal
 type before clipping, for both diagonal and full noise updates.
+
+## Hyperparameters by the evidence (L8)
+
+When the weights $w$ are a variable of the graph, a `GaussianPrior` on them with a learned covariance is the regulariser with
+its strength $\lambda$ free. The weights are integrated out by the belief, so the free energy is $-\log p(y\mid\lambda)$ and `fit_em` descends the
+evidence, not the penalised fit: the log normaliser of the prior keeps $\lambda$ away from zero ([[The Regulariser and the Loss]] §2).
+
+- `learn_noise = :isotropic`: one $\lambda$ for all $d$ weights, $\lambda'=d/\mathbb E\lVert w-\mu\rVert^2$;
+- `learn_noise = :diagonal`: one per weight, which sends the precision of an irrelevant weight up;
+- the same options on the likelihood learn the noise. For regression put the design matrix into a `GaussianFactor(p => N)` with `A` and `b` frozen
+  (`freeze = ((:A,), (:b,))`) and cluster it with the prior, since M-steps read cluster beliefs.
+
+At the fixed point of EM MacKay's conditions hold: with $\gamma=d-\lambda\operatorname{tr}\Sigma$ well-determined weights,
+$\lambda=\gamma/\lVert m\rVert^2$ and $\beta=(N-\gamma)/\lVert y-Xm\rVert^2$. His update iterates those equations; EM is slower and never raises the free energy.
+When the evidence prefers no weights at all, $\lambda$ grows until the eigenvalue floor stops it.
+
+`test/evidence.jl`: free energy, gradient, one EM step and the conditions at the fixed point against the dense evidence, on random regressions;
+probabilistic PCA against its closed form; Float32, a JLArrays free energy. Not covered: priors of other shapes (a learned scale of a fixed
+covariance), and hyperpriors on $\lambda$ with a closed M-step.

@@ -915,7 +915,7 @@ function Mycelium.local_free_energy(f::LinearConstraintFactor, msgs, ps, st)
     r̄, Cr, H = residual_statistics(f, msgs, ps)
     Q = _covariance_at(f.Q, ps, msgs)
     Qi = _spd_inv(Q, "Q")
-    fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+    fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
     complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(H))), st
 end
@@ -934,7 +934,7 @@ function Mycelium.belief_free_energy(f::LinearConstraintFactor, b::FrozenGaussia
     r̄, Cr = _frozen_residual(_coeffs(f, ps), -ps.c, b)
     Q = _covariance_at(f.Q, ps, r̄, Cr, b.H)
     Qi = _symmetric_inv(Q)                                   # not inv(::Cholesky): Zygote has no rule
-    fit = (r̄' * (Qi * r̄) + tr(Qi * Cr)) / 2
+    fit = (r̄' * (Qi * r̄) + _trace(Qi * Cr)) / 2
     complexity = _gaussian_log_normaliser(Q, "Q")
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = _negentropy(b.H))), st
 end

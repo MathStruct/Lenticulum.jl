@@ -86,7 +86,7 @@ them must be judged by the residual $\lVert T(x)-x\rVert$ of the base map and no
 (Corrected 2026-12-25: this said that every modifier above keeps the set exactly.)
 
 **Alternation on separate blocks** (inference sweeps and parameter steps, as in EM or the
-proposed `train!`). If $T_b$ updates the beliefs given $\theta$ and $T_\theta$ the parameters given $b$,
+`train!`, [[train]]). If $T_b$ updates the beliefs given $\theta$ and $T_\theta$ the parameters given $b$,
 the alternation $(b, \theta) \mapsto \bigl(T_b(b,\theta),\, T_\theta(T_b(b,\theta), \theta)\bigr)$ is at rest exactly when
 $b = T_b(b,\theta)$ and $\theta = T_\theta(b,\theta)$: the joint fixed points. When both blocks descend the same
 $F$ (condition (I)), those are its stationary points. When they descend different objectives, the
@@ -420,7 +420,7 @@ The choices multiply: the state (θ, m, b) × the schedule × the stack of modif
 hyperparameters (α, β, $m$, temperature) × nesting tolerances. Each claim so far was tried on one
 graph. Three consequences:
 
-1. **A spectral diagnostic first.** Report the leading eigenvalues of the linearised sweep at a
+1. **A spectral diagnostic first** (done: `sweep_spectrum`, [[spectrum]])**.** Report the leading eigenvalues of the linearised sweep at a
    fixed point (exact for Gaussian means; by finite differences or AD of `sweep!` otherwise). It
    says before any tuning whether momentum, damping or Anderson should help, and it can be
    checked against the observed iteration counts.

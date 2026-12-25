@@ -130,7 +130,7 @@ them; until then the criterion is the standard but not a gate.
 | C4 | thread-safety tests from several tasks, compared bit for bit with a sequential run (`test/thread_safety.jl`; helper `lib/LenticulumCore.jl/test/support/thread_safety.jl`); the threaded flooding sweep equal to the serial one (`lib/Mycelium.jl/test/parallel_flooding.jl`) | Mycelium, MyceliumLearning, Lenticulum, VariationalDiffusion, ImplicitLayers suites, with `JULIA_NUM_THREADS: auto` in `CI.yml` and `Slow.yml` | exists (Q9, 2026-12-01, [[Thread Safety]]; Q10a, 2026-12-02); the other parallel kernels with Q10. Results are compared serial against threaded in one process, not across thread counts |
 | C5 | `benchmark/benchmarks.jl` per package compared with `dev` and `master` | `.github/workflows/Benchmarks.yml`, every pull request to `dev` or `master`, with `benchmark/compare.jl` (BenchmarkTools, thresholds in `benchmark/thresholds.toml`; not AirspeedVelocity.jl) | exists (Q13, 2026-11; [[LP-088 Findings of the review of Q13|LP-088]]), advisory: it fails only when the head's suite fails; thresholds calibrated by Q18 |
 | C5 | allocation budgets after warm-up (`@allocated` behind a function barrier; AllocCheck's static check does not apply, see below) | Lenticulum's suite (`test/allocations.jl`: the message, plate and sweep kernels), ImplicitSolvers' (`linear_caches.jl`, `root_caches.jl`: the caches, zero); the benchmark gate flags any rise in a budgeted key (`benchmark/thresholds.toml`: the cached solves, the two messages, the plate and grid sweeps, first and seventh) | exists (Q12, 2026-11-27; [[LP-100 Findings of the review of Q12|LP-100]]) |
-| C5 | first-call latency: every package's `using` and the first gradient, query and `fit_em`, in fresh processes (`benchmark/latency.jl`) | Q13's job | exists (Q13); `bench/structure_compile.jl` and `jit_latency.jl` join it with Q15 (open) |
+| C5 | first-call latency: every package's `using` and the first gradient, query and `fit_em`, in fresh processes (`benchmark/latency.jl`) | Q13's job | exists (Q13); `bench/structure_compile.jl` and `jit_latency.jl` join it with Q51 (open); Lenticulum has a precompile workload (Q15, [[precompile]]) |
 | C5 | every `bench/` script runs small | `Examples.yml`, weekly | exists |
 
 **Regression thresholds** (calibrated 2026-11-24 from one A/A run on the GitHub runner, Q18:
@@ -184,7 +184,7 @@ note (`AGENTS.md`).
 
 - **Which Krylov backend is the default** (P40). This note only says how the decision is made
   (Dependencies, item 2).
-- **How the graph is compiled ahead of time** (Q16, Sophia). C1–C3 make it possible; Q15 measures first.
+- **How the graph is compiled ahead of time** (Q16, Sophia). C1–C3 make it possible; Q15 measured first ([[precompile]]).
 - **Whether a flag blocks a merge** (Q18 calibrated the thresholds; blocking is the maintainer's decision).
 - **The minimum Julia version** stays 1.12 (`Weekly.yml`, `oldest`).
 
