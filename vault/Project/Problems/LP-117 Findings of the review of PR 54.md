@@ -196,6 +196,9 @@
 | 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
 | 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
 | 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
+| 178 | (V82) [[Belief Algebra]] §2: the weights of a fused mixture are normalised again and need components with positive evidence; tempering needs a positive $p$ | right, read in Lean | corrected |
+| 179 | (V82) The catalogue calls the logic factors and the switch not built, and the rows on Gaussians not proved; `TableFactor`, `SwitchingConstraintFactor` and `GaussianSites.lean` have them | right, read in the code (the switch found by the orchestrator) | corrected |
+| 180 | (V82) The backward message of an addition is a correlation, not a deconvolution | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
