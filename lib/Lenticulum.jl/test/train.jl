@@ -101,6 +101,40 @@ end
     @test r.converged && maximum(abs, LenticulumCore._flatten(G)) < 1e-5
 end
 
+@testset "train!: no message of the last batch is left, and a turning point is not convergence" begin
+    # two latent variables, each read by two observed equations: a loop, on which two sweeps are not enough,
+    # so the messages in the store at the start of a step matter
+    rng = Xoshiro(5); b = GraphBuilder()
+    for v in (:z, :w, :x, :y); variable!(b, v, 1); end
+    for (k, v, w) in ((:e, :x, (0.8, 0.7)), (:f, :y, (0.9, -0.6)))
+        factor!(b, k, LinearConstraintFactor((o = 1, z = 1, w = 1), 1; noise = 0.3)); factor!(b, Symbol(:data, v), InputFactor(:y))
+        connect!(b, k, :o, v; direction = Absorbing()); connect!(b, k, :z, :z); connect!(b, k, :w, :w)
+        connect!(b, Symbol(:data, v), :y, v; direction = Emitting())
+    end
+    for v in (:z, :w); factor!(b, Symbol(:prior, v), GaussianPrior(:p, 0.0, 1.0)); connect!(b, Symbol(:prior, v), :p, v); end
+    g = build(b); ps0, st0 = LuxCore.initialparameters(rng, g), LuxCore.initialstates(rng, g)
+    eq(z, w) = (A = (o = [1.0;;], z = [-z;;], w = [-w;;]), c = [0.0])
+    ps0 = merge(ps0, (e = eq(0.8, 0.7), f = eq(0.9, -0.6)))
+    batches = [(datax = randn(rng, 1), datay = randn(rng, 1)) for _ in 1:2]; sched = SequentialSchedule(all_tasks(g))
+    r = train!(g, ps0, st0; schedule = sched, sweeps = 2, steps = 4, data = batches, ad = AutoForwardDiff())
+    ps, st, os, Fs, kept = ps0, st0, nothing, Float64[], MessageStore(g)
+    for t in 1:4
+        s = MessageStore(g); st = with_data(g, st; batches[mod1(t, 2)]...)
+        for _ in 1:2; sweep!(s, g, sched, ps, st); sweep!(kept, g, sched, ps, st); end
+        push!(Fs, first(scalar_free_energy(s, g, ps, st)))
+        t > 1 && @test !isapprox(first(scalar_free_energy(kept, g, ps, st)), Fs[end]; rtol = 1e-6)      # it does matter
+        ps, st, os = parameter_step(s, g, ps, st; ad = AutoForwardDiff(), rule = GradientDescent(0.01), optimiser_state = os)
+    end
+    @test r.ps == ps && r.free_energies == Fs
+    # momentum past the minimum: at the turning point the parameters rest for a moment, where the gradient is about 5, but the
+    # state s′ = γs − ηG still changes: with both changes at most tol, η|G| ≤ (2 − γ) tol
+    g = tr_graph(4; freeze = ((:A,), (:noise,))); ps = LuxCore.initialparameters(rng, g)
+    ps = merge(ps, (lik = merge(ps.lik, (A = zeros(3, 1), b = zeros(3))),)); st = with_data(g, LuxCore.initialstates(rng, g); data = fill(2.0, 3, 4))
+    r = train!(g, ps, st; schedule = plate_schedule(g), steps = 2000, rule = Momentum(0.01, 0.95), tol = 0.038, ad = AutoForwardDiff())
+    @test r.converged
+    @test maximum(abs, 4 .* (r.ps.lik.b .- 2)) < 4.1
+end
+
 @testset "train!: stopping and refusals" begin
     rng = Xoshiro(4); g = tr_graph(4); sched = plate_schedule(g)
     ps, st = LuxCore.initialparameters(rng, g), LuxCore.initialstates(rng, g); X = randn(rng, 3, 4)
