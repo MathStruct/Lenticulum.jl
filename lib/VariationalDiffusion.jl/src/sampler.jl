@@ -17,14 +17,13 @@
 
 """
     implicit_sample(m, z₀, ρ, ps, st; n = 1, steps = 100, resample = 0, corrector = :none,
-                    corrector_steps = 1, corrector_step = 0.1, T = one(schedule.tmin),
+                    corrector_steps = 1, corrector_step = 0.1, T = one(schedule.tmin), twisted = false,
                     rng = Random.default_rng()) -> (Z, st)
 
 `n` samples of the free coordinates given the hard-clamped ones, as the columns of `Z`
 (``\\dim z\\times n``): the conditional ``p(z_F \\mid z_C = z_{0,C})`` of the model's data
 distribution, where the root finders return its modes. `ρ` marks the polarity as everywhere
-else: `Inf` is clamped to `z₀`, `0` is free. Soft evidence (finite, positive `ρ`) is not
-supported: it needs likelihood guidance, which is approximate for a diffusion model. `m` is an
+else: `Inf` is clamped to `z₀`, `0` is free. Soft evidence (finite, positive `ρ`) needs `twisted = true`. `m` is an
 [`ImplicitDiffusion`](@ref) or a [`ProductRelation`](@ref) whose relations share one noise schedule.
 
 The sampler is the reverse VP-SDE discretised by DDPM's ancestral step on a grid from `T` to
@@ -74,6 +73,12 @@ the reverse diffusion of the free coordinates follows the conditional score
 with the held blocks at level 1, where they are noise (classifier-free guidance, Ho & Salimans
 2022): it sharpens the conditional towards the clamp. Not combined with correctors or `smc`.
 
+**Soft evidence.** With `twisted = true` the draws follow the model's reverse process times the likelihood
+``\\mathcal N(z_{0,i};\\ z_i,\\ \\rho_i^{-2})`` of every coordinate with ``\\rho_i > 0`` (the twisted diffusion sampler, Wu et al. 2023): each chain is
+steered by the gradient of a guess of that likelihood, and weights correct the guess, so that it is consistent as `n` grows. It
+needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). It takes an `ImplicitDiffusion` without hard clamps
+(give a large finite `ρ` instead), and none of the options above. Very sharp evidence leaves few effective chains.
+
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
 per chain. The log-SNR grid requires `steps >= 1` and
 `0 < schedule.tmin < T`.
@@ -82,13 +87,22 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
                          resample::Integer = 0, corrector::Symbol = :none, corrector_steps::Integer = 1,
                          corrector_step::Real = oftype(_schedule(m).tmin, 0.1), smc::Bool = false,
                          T = one(_schedule(m).tmin), clamp_level = nothing,
-                         guidance::Real = 0.0, rng::AbstractRNG = Random.default_rng())
+                         guidance::Real = 0.0, twisted::Bool = false, rng::AbstractRNG = Random.default_rng())
     steps >= 1 || throw(ArgumentError("implicit_sample needs steps ≥ 1; got $steps"))
     s = _schedule(m)
     s.tmin > 0 || throw(ArgumentError("implicit_sample needs tmin > 0; got $(s.tmin)"))
     T > s.tmin || throw(ArgumentError("implicit_sample needs T > tmin ($(s.tmin)); got T = $T"))
+    if twisted
+        m isa ImplicitDiffusion || throw(ArgumentError("twisted = true takes an ImplicitDiffusion, not a product of relations"))
+        all(r -> isfinite(r) && r >= 0, ρ) ||
+            throw(ArgumentError("twisted = true takes soft evidence (finite ρ ≥ 0); for a hard clamp give a large finite ρ, or leave `twisted` out"))
+        (resample == 0 && corrector === :none && !smc && clamp_level === nothing && guidance == 0) ||
+            throw(ArgumentError("twisted = true does not combine with resample, correctors, smc, clamp_level or guidance"))
+        return _sample_twisted(m, z₀, ρ, ps, st, float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T)));
+                               n, steps, start = T, rng)
+    end
     all(r -> r == 0 || isinf(r), ρ) || throw(ArgumentError(
-        "implicit_sample takes hard clamps (ρ = Inf) and free coordinates (ρ = 0); soft evidence needs guidance"))
+        "implicit_sample takes hard clamps (ρ = Inf) and free coordinates (ρ = 0); soft evidence needs twisted = true"))
     if clamp_level !== nothing
         0 <= clamp_level <= 1 || throw(ArgumentError("clamp_level must lie in the schedule interval [0, 1]"))
         (m isa ImplicitDiffusion && m.predictor.blocks !== nothing) || throw(ArgumentError(
