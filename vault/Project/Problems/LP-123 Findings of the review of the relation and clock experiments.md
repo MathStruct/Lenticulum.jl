@@ -48,3 +48,8 @@
 | 38 | (F31) "With the first choice most chains stayed at the unigram loss": three of six in the reviewer's rerun | not rechecked | open, with Lenticulum 2 |
 | 39 | (F31) Two calibration errors differ from a run, and the bins split ties | see the log of the orchestrator's run; the ties not rechecked | open, with Lenticulum 2 |
 | 40 | (F31) The parameter counts include offsets that cancel without a coupling, 12 of 193 | right by the review | open, with Lenticulum 2 |
+| 41 | (F16, at `1e1ac9016`) The sampler drops cross terms below $10^{-10}$, so its law can differ slightly from the target, by $9.4\cdot10^{-12}$ in the example | right by reading the code; the example not rerun | open, with Lenticulum 2 |
+| 42 | (F16) The status row calls medians a maximum: "by up to half a standard deviation" | right, one median is 0.58 | open, with Lenticulum 2 |
+| 43 | (F16) Two bounds are just below the measured maxima, $3.34\cdot10^{-15}$ and 2.343 standard errors | the first is 3.3e-15 in the orchestrator's run, the second 2.3 | open, with Lenticulum 2 |
+| 44 | (F16) The expected total variation is a normal approximation | right; the same at the digits given | open, with Lenticulum 2 |
+| 45 | (F16) "Elimination saves nothing with all variables free" holds for the table, not for the time | 13 ms for the routing reproduced, the enumeration's 62 ms not | open, with Lenticulum 2 |

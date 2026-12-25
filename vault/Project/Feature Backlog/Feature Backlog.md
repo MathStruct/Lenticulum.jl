@@ -161,4 +161,4 @@ No order is proposed for the other open rows, except the following.
 3. **Switching quadratics:** I47 (done 2026-12-24, [[Composition Experiments]] §14), F30 (done 2026-12-24, [[Universal Approximation by Switching Quadratics]] §7), L31 (done 2026-12-24, [[Composition Experiments]] §15).
 4. **Relations and probabilities:** F21, F20, F19 and F22, done 2026-12-24 ([[Relation and Clock Experiments]]).
 5. **Diffusion clocks:** F24 and F23 (done 2026-12-24, [[Relation and Clock Experiments]] §5–§6), F25 and F26 (done 2026-12-24, §7–§8).
-6. **Learned switch graphs:** L32, F31. The largest, and they use the results of group 3.
+6. **Learned switch graphs:** L32, F31, both done (2026-12-24).
