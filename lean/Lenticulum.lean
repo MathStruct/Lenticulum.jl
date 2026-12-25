@@ -94,6 +94,8 @@ import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
+import Lenticulum.RandomCovers
+import Lenticulum.RandomWalks
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation

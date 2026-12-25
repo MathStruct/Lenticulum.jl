@@ -185,17 +185,18 @@ theorem mean_limit (hS : S.IsHermitian) (hR : Regular S R 0) (hU : ∀ N i, U N 
   simp only [mean_eq]
   exact tendsto_finsetSum _ fun i _ => (Complex.continuous_re.tendsto _).comp (reg_limit hS hR hU ht he h hq i i)
 
-/-- **Few eigenvalues are small**, without a margin: the share of those below `c` is as small as one likes for small `c`. -/
-theorem few_small (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S R G) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {η : ℝ} (hη : 0 < η) :
-    ∃ c : ℝ, 0 < c ∧ ∀ᶠ N in atTop, (Fintype.card (p N) : ℝ)⁻¹ * low (twisted_hermitian (R := R) hS (U N)) c ≤ η := by
-  have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
+/-- **Few eigenvalues are small**, without a margin: the share of those below `c` is as small as one likes for small `c`. The same `c` is good for all covers. -/
+theorem few_small (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S R G) {η : ℝ} (hη : 0 < η) : ∃ c : ℝ, 0 < c ∧
+    ∀ {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}, (∀ N i, U N i ∈ unitaryGroup (p N) ℂ) → Vanishing U →
+      ∀ᶠ N in atTop, (Fintype.card (p N) : ℝ)⁻¹ * low (twisted_hermitian (R := R) hS (U N)) c ≤ η := by
   obtain ⟨e, B, he, -, he0, hB, hBG⟩ := hG
   obtain ⟨β, hβ⟩ : ∃ β, β = ∑ i, (G i i).re := ⟨_, rfl⟩
   have hb : Tendsto (fun k => ∑ i, ((B k)⁻¹ i i).re) atTop (𝓝 β) := by rw [hβ]; exact tendsto_finsetSum _ fun i _ => (Complex.continuous_re.tendsto _).comp (hBG i i)
   have h1 : 0 < η / (4 * (|β| + 1)) := by positivity
   obtain ⟨k, hk1, hk2⟩ := ((he0.eventually (gt_mem_nhds h1)).and (hb.eventually (gt_mem_nhds (show β < |β| + 1 by linarith [le_abs_self β])))).exists
   obtain ⟨V, V', h, hq⟩ := hB k
-  refine ⟨e k, he k, ?_⟩
+  refine ⟨e k, he k, fun {p} _ _ _ {U} hU ht => ?_⟩
+  have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
   filter_upwards [(mean_limit hS hR hU ht (he k) h hq).eventually (gt_mem_nhds hk2), (few_low hS hR hU ht (show -(e k / 2) < 0 by linarith [he k])).eventually (gt_mem_nhds (half_pos hη))] with N hN1 hN2
   have h2 := mul_le_mul_of_nonneg_left (low_le_reg (twisted_hermitian (R := R) hS (U N)) (he k)) (inv_nonneg.2 (hp N).le)
   have h3 : 2 * e k * ((Fintype.card (p N) : ℝ)⁻¹ * ∑ x, reg (e k) ((twisted_hermitian (R := R) hS (U N)).eigenvalues x)) ≤ 2 * e k * (|β| + 1) := mul_le_mul_of_nonneg_left hN1.le (by linarith [he k])
@@ -205,18 +206,19 @@ theorem few_small (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S R
   rw [mul_add, mul_left_comm] at h2
   linarith
 
-/-- **The limit without the small eigenvalues, without a margin.** -/
-theorem cut_tendsto (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S R G) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {η : ℝ} (hη : 0 < η) (i j : n) :
-    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c, 0 < c → c ≤ c₀ → ∀ᶠ N in atTop, ‖average (cut (twisted_hermitian (R := R) hS (U N)) c) i j - G i j‖ ≤ η := by
-  have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
+/-- **The limit without the small eigenvalues, without a margin.** The same `c₀` is good for all covers and all entries. -/
+theorem cut_tendsto (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S R G) {η : ℝ} (hη : 0 < η) : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c, 0 < c → c ≤ c₀ →
+    ∀ {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}, (∀ N i, U N i ∈ unitaryGroup (p N) ℂ) → Vanishing U →
+      ∀ i j, ∀ᶠ N in atTop, ‖average (cut (twisted_hermitian (R := R) hS (U N)) c) i j - G i j‖ ≤ η := by
   have hG' := hG
   obtain ⟨e, B, he, hea, he0, hB, hBG⟩ := hG
   obtain ⟨β, hβ⟩ : ∃ β, β = ∑ i, (G i i).re := ⟨_, rfl⟩
   obtain ⟨b, hb'⟩ : ∃ b : ℕ → ℝ, b = fun k => ∑ i, ((B k)⁻¹ i i).re := ⟨_, rfl⟩
   have hb : Tendsto b atTop (𝓝 β) := by rw [hβ, hb']; exact tendsto_finsetSum _ fun i _ => (Complex.continuous_re.tendsto _).comp (hBG i i)
   obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 (hb.eventually (Metric.ball_mem_nhds _ (by positivity : 0 < η / 16)))
-  obtain ⟨c₀, hc₀, hc₀'⟩ := few_small hS hR hG' hU ht (by have := he k₀; positivity : 0 < η * e k₀ / 16)
-  refine ⟨c₀, hc₀, fun c hc hcc => ?_⟩
+  obtain ⟨c₀, hc₀, hc₀'⟩ := few_small hS hR hG' (by have := he k₀; positivity : 0 < η * e k₀ / 16)
+  refine ⟨c₀, hc₀, fun c hc hcc {p} _ _ _ {U} hU ht i j => ?_⟩
+  have hp : ∀ N, (0 : ℝ) < Fintype.card (p N) := fun N => by exact_mod_cast Fintype.card_pos
   have h1 : 0 < η / 8 * c ^ 2 / (Fintype.card n + 1) := by positivity
   obtain ⟨k, hk1, hk2, hk3⟩ := ((he0.eventually (gt_mem_nhds h1)).and (((hBG i j).eventually (Metric.ball_mem_nhds _ (by positivity : 0 < η / 8))).and (eventually_ge_atTop k₀))).exists
   obtain ⟨V, V', h, hq⟩ := hB k
@@ -230,7 +232,7 @@ theorem cut_tendsto (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S
     have a3 := abs_lt.1 a1
     have a4 := abs_lt.1 a2
     linarith [a3.2, a4.1]
-  filter_upwards [hc₀', hm.eventually (gt_mem_nhds h2), (reg_limit hS hR hU ht (he k) h hq i j).eventually (Metric.ball_mem_nhds _ (by positivity : 0 < η / 8))] with N hN1 hN2 hN3
+  filter_upwards [hc₀' hU ht, hm.eventually (gt_mem_nhds h2), (reg_limit hS hR hU ht (he k) h hq i j).eventually (Metric.ball_mem_nhds _ (by positivity : 0 < η / 8))] with N hN1 hN2 hN3
   obtain ⟨hJ, hJ'⟩ : ∃ hJ : (twisted S R (U N)).IsHermitian, hJ = twisted_hermitian (R := R) hS (U N) := ⟨_, rfl⟩
   rw [← hJ'] at hN1 hN2 hN3 ⊢
   have h3 : ‖average (cut hJ c) i j - average (apply hJ (reg (e k))) i j‖ ≤ 5 * η / 8 := by
@@ -266,9 +268,9 @@ theorem tail_limit (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached S 
     Tendsto (fun N => average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (G i j)) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
-  obtain ⟨c₀, hc₀, h1⟩ := cut_tendsto hS hR hG hU ht (by positivity : 0 < ε / 3) i j
+  obtain ⟨c₀, hc₀, h1⟩ := cut_tendsto hS hR hG (by positivity : 0 < ε / 3)
   obtain ⟨c₁, hc₁, h2⟩ := hl (ε / 3) (by positivity)
-  filter_upwards [hu, h1 (min c₀ c₁) (lt_min hc₀ hc₁) (min_le_left _ _), h2] with N hN1 hN2 hN3
+  filter_upwards [hu, h1 (min c₀ c₁) (lt_min hc₀ hc₁) (min_le_left _ _) hU ht i j, h2] with N hN1 hN2 hN3
   obtain ⟨hJ, hJ'⟩ : ∃ hJ : (twisted S R (U N)).IsHermitian, hJ = twisted_hermitian (R := R) hS (U N) := ⟨_, rfl⟩
   rw [← hJ'] at hN2 hN3
   have h3 : ‖average (apply hJ fun x => if x < min c₀ c₁ then x⁻¹ else 0) i j‖ ≤ ε / 3 := by
@@ -293,9 +295,9 @@ theorem bounded_limit (hS : S.IsHermitian) (hR : Regular S R 0) (hG : Approached
   refine tail_limit hS hR hG hU ht (hC.mono fun _ h => h.1) (fun η hη => ?_) i j
   obtain ⟨a, ha⟩ : ∃ a, a = η / (2 * (|C| + 1)) := ⟨_, rfl⟩
   have ha0 : 0 < a := by rw [ha]; positivity
-  obtain ⟨c, hc, h1⟩ := few_small hS hR hG hU ht (by positivity : 0 < a * (η / 2))
+  obtain ⟨c, hc, h1⟩ := few_small hS hR hG (by positivity : 0 < a * (η / 2))
   refine ⟨c, hc, ?_⟩
-  filter_upwards [hC, h1] with N hN1 hN2
+  filter_upwards [hC, h1 hU ht] with N hN1 hN2
   have h2 := mul_le_mul_of_nonneg_left (lowSum_le (twisted_hermitian (R := R) hS (U N)) hN1.1 ha0 c) (inv_nonneg.2 (hp N).le)
   have h3 : (Fintype.card (p N) : ℝ)⁻¹ * CoverLimit.sq (twisted S R (U N))⁻¹ ≤ |C| + 1 := by
     rw [inv_mul_le_iff₀ (hp N), mul_comm]
@@ -431,15 +433,19 @@ theorem regular_zero (h : GraphFixed S s t R V V' B) : Regular (blockDiagonal' S
 variable {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}
 
 /-- **Few eigenvalues are small**, for every model with a fixed point and all covers with vanishing traces. -/
-theorem graph_few_small (hf : GraphFixed S s t R V V' B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {η : ℝ} (hη : 0 < η) :
-    ∃ c : ℝ, 0 < c ∧ ∀ᶠ N in atTop, (Fintype.card (p N) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) (diagonal_hermitian hf) (U N)) c ≤ η := by
+theorem graph_few_small (hf : GraphFixed S s t R V V' B) {η : ℝ} (hη : 0 < η) : ∃ c : ℝ, 0 < c ∧
+    ∀ {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}, (∀ N i, U N i ∈ unitaryGroup (p N) ℂ) → Vanishing U →
+      ∀ᶠ N in atTop, (Fintype.card (p N) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) (diagonal_hermitian hf) (U N)) c ≤ η := by
   obtain ⟨V₁, V₁', B₁, h1, h2⟩ := exists_largest ⟨V, V', B, hf⟩
-  exact few_small (block_hermitian (diagonal_hermitian hf)) (regular_zero hf) (approached h1 h2) hU ht hη
+  exact few_small (block_hermitian (diagonal_hermitian hf)) (regular_zero hf) (approached h1 h2) hη
 
 /-- **The limit without the small eigenvalues**, for every model with a fixed point and all covers with vanishing traces: it is the covariance of the largest fixed point. -/
-theorem graph_cut_tendsto (hf : GraphFixed S s t R V V' B) (hl : Largest S s t R B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {η : ℝ} (hη : 0 < η) (v : I) (i j : m v) :
-    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c, 0 < c → c ≤ c₀ → ∀ᶠ N in atTop, ‖average (cut (joint_hermitian (s := s) (t := t) (R := R) (diagonal_hermitian hf) (U N)) c) ⟨v, i⟩ ⟨v, j⟩ - (B v)⁻¹ i j‖ ≤ η := by
-  have h1 := cut_tendsto (block_hermitian (diagonal_hermitian hf)) (regular_zero hf) (approached hf hl) hU ht hη ⟨v, i⟩ ⟨v, j⟩
+theorem graph_cut_tendsto (hf : GraphFixed S s t R V V' B) (hl : Largest S s t R B) {η : ℝ} (hη : 0 < η) : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c, 0 < c → c ≤ c₀ →
+    ∀ {p : ℕ → Type*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}, (∀ N i, U N i ∈ unitaryGroup (p N) ℂ) → Vanishing U →
+      ∀ (v : I) (i j : m v), ∀ᶠ N in atTop, ‖average (cut (joint_hermitian (s := s) (t := t) (R := R) (diagonal_hermitian hf) (U N)) c) ⟨v, i⟩ ⟨v, j⟩ - (B v)⁻¹ i j‖ ≤ η := by
+  obtain ⟨c₀, hc₀, h0⟩ := cut_tendsto (block_hermitian (diagonal_hermitian hf)) (regular_zero hf) (approached hf hl) hη
+  refine ⟨c₀, hc₀, fun c hc hcc {p} _ _ _ {U} hU ht v i j => ?_⟩
+  have h1 := h0 c hc hcc hU ht ⟨v, i⟩ ⟨v, j⟩
   rw [block_inv hf.pos, blockDiagonal'_apply_eq] at h1
   exact h1
 
