@@ -24,7 +24,7 @@ broad(X) = -vec(sum(abs2, X; dims = 1)) ./ (2R^2) .- log(2π * R^2)
 function draw(rng, m::Mixture, B)
     c = cumsum(m.w)
     ch = [cholesky(Symmetric(S)).L for S in m.Σ]
-    return reduce(hcat, [(k = min(searchsortedfirst(c, rand(rng)), length(c)); m.μ[:, k] .+ ch[k] * randn(rng, 2)) for _ in 1:B])
+    return reduce(hcat, [(k = min(searchsortedfirst(c, rand(rng)), length(c)); m.μ[:, k] .+ ch[k] * randn(rng, size(m.μ, 1))) for _ in 1:B])
 end
 
 function train_clean(loss, seed, pts, w; steps = SMOKE ? 2 : 8000, B = SMOKE ? 4 : 256)
@@ -126,4 +126,4 @@ function clean_report()
     end
     println("seconds of training, all at once on $(Threads.nthreads()) threads: ", join(["$l $(round(Int, mean(r.clock for r in out if r.loss == l)))" for l in LOSSES], ", "))
 end
-@isdefined(CLEAN_SETUP_ONLY) || clean_report()
+@isdefined(CLEAN_SETUP_ONLY) || clean_report()             # `clean_sampling.jl` includes the losses
