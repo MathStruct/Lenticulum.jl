@@ -195,7 +195,8 @@ variable {Λ Θ F : Type*} [NormedAddCommGroup Λ] [NormedSpace ℝ Λ] [Complet
   [NormedSpace ℝ F] [CompleteSpace F]
 
 /-- **The hypergradient.** `G` is the gradient of the inner objective, `H` its derivative in `θ` (the Hessian) and `D` the one in `λ`. If `H` is invertible, the
-solutions of `G (λ, θ) = 0` near the given one form a differentiable branch, and an outer loss has along it the derivative `∂λ L - ∂θ L ∘ H⁻¹ ∘ D`. -/
+solutions of `G (λ, θ) = 0` near the given one form a branch, and an outer loss has along it, at the given point `l₀` itself, the derivative `∂λ L - ∂θ L ∘ H⁻¹ ∘ D`. If the inner
+problem has beliefs too, `Θ` has to contain them. -/
 theorem hypergradient {G : Λ × Θ → F} {l₀ : Λ} {θ₀ : Θ} {D : Λ →L[ℝ] F} {H : Θ ≃L[ℝ] F} (hG : HasStrictFDerivAt G (D.coprod (H : Θ →L[ℝ] F)) (l₀, θ₀))
     (h0 : G (l₀, θ₀) = 0) {L : Λ × Θ → ℝ} {Ll : Λ →L[ℝ] ℝ} {Lt : Θ →L[ℝ] ℝ} (hL : HasFDerivAt L (Ll.coprod Lt) (l₀, θ₀)) :
     ∃ θ : Λ → Θ, θ l₀ = θ₀ ∧ (∀ᶠ l in 𝓝 l₀, G (l, θ l) = 0) ∧ (∀ᶠ p in 𝓝 (l₀, θ₀), G p = 0 → p.2 = θ p.1) ∧

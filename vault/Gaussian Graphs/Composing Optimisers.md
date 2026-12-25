@@ -5,9 +5,9 @@
 > for faster or safer inference are **modifiers** of one of these maps: damping, momentum, Anderson
 > or SQUAREM extrapolation, a mirror map, noise. This note asks how such pieces compose.
 >
-> Two results. **Fixed points compose; convergence does not.** Each modifier keeps the base map's
-> fixed points, so any stack of them still satisfies condition (O) of
-> [[The Regulariser and the Loss]]. But whether the stack converges, and how fast, depends on the
+> Two results. **Fixed points compose; convergence does not.** With a step that is not zero, relaxation and momentum have exactly
+> the base map's fixed points, so if the base map satisfies condition (O) of
+> [[The Regulariser and the Loss]], any stack of them does. Anderson and SQUAREM keep those points but can add others (§2). But whether the stack converges, and how fast, depends on the
 > spectrum of the linearised map, and two convergent pieces can compose into a divergent one.
 > The spectrum also says which modifier to use: momentum where the slow eigenvalues are real and
 > near 1, damping or Anderson where they are complex or near −1. That makes a **spectral
@@ -59,10 +59,10 @@ for the residual.
 | modifier | the new map | state | fixed points |
 |---|---|---|---|
 | **relaxation** (damping) | $x' = x + \alpha\, r(x)$, $0 < \alpha \le 1$ | none | $\mathrm{Fix}(T)$, exactly |
-| **heavy ball** (Polyak 1964) | $v' = \beta v + \alpha\, r(x)$, $x' = x + v'$ | $v$ | $\mathrm{Fix}(T)$ with $v = 0$, exactly |
+| **heavy ball** (Polyak 1964) | $v' = \beta v + \alpha\, r(x)$, $x' = x + v'$ | $v$ | $\mathrm{Fix}(T)$ with $v = 0$, exactly, for $\alpha\ne0$ |
 | **Anderson** (Walker & Ni 2011) | $x' = \sum_i \gamma_i T(x_{k-i})$, $\sum_i \gamma_i = 1$, $\gamma$ minimising $\lVert \sum_i \gamma_i r(x_{k-i}) \rVert$ | the last $m$ iterates | contains $\mathrm{Fix}(T)$; it can also stall at a non-fixed point, so convergence is judged by $\lVert r \rVert$ |
-| **SQUAREM** (Varadhan & Roland 2008) | a step along $r$ and $T(T(x)) - 2T(x) + x$, from one $T(T(x))$ | none | contains $\mathrm{Fix}(T)$ (with a guard for $r = 0$) |
-| **mirror map** $\psi$ (for a gradient map) | $\nabla\psi(x') = \nabla\psi(x) - \eta\nabla F(x)$ | none | $\nabla F = 0$ (on a constraint set, its KKT points) |
+| **SQUAREM** (Varadhan & Roland 2008) | a step along $r$ and $T(T(x)) - 2T(x) + x$, from one $T(T(x))$ | none | contains $\mathrm{Fix}(T)$ (with a guard for $r = 0$), and can have more: for $T(x)=-x$ the fallback $T(T(x))$ rests at every $x$ |
+| **mirror map** $\psi$ (for a gradient map) | $\nabla\psi(x') = \nabla\psi(x) - \eta\nabla F(x)$, $\eta\ne0$ | none | $\nabla F = 0$ (on a constraint set, its KKT points) |
 | **acceleration** of a mirror step (Krichene et al. 2015) | a mirror step on a coupled pair of sequences | a second sequence | as for the mirror map |
 | **temperature** (Langevin) | add noise $\sqrt{2\gamma T}\,\xi$ to a momentum step | $v$, the noise | none for $T > 0$: an invariant law $\propto e^{-F/T}$, on the global minimisers as $T \to 0$ |
 | **learned** $U_\psi$ (Andrychowicz et al. 2016) | anything | anything | not guaranteed: (O) must be checked or built in |
@@ -79,10 +79,11 @@ iterate is a valid belief. Leaving that set is what broke the scratch heavy-ball
 
 ## 3. Three ways to compose, and what each keeps
 
-**Wrapping** (a modifier around a map, or a stack of them). Every modifier above except
-temperature and a learned rule keeps $\mathrm{Fix}(T)$, so a stack of them does too. Damping inside
-Anderson inside a schedule still satisfies (O). That is the good news, and it holds whatever the
-order.
+**Wrapping** (a modifier around a map, or a stack of them). Relaxation, heavy ball and the mirror
+map have exactly the fixed points of the map they wrap, so a stack of them does too, in every order. That is
+the good news. Anderson and SQUAREM only keep those fixed points and can add others, so a stack that contains
+them must be judged by the residual $\lVert T(x)-x\rVert$ of the base map and not by its own standstill.
+(Corrected 2026-12-25: this said that every modifier above keeps the set exactly.)
 
 **Alternation on separate blocks** (inference sweeps and parameter steps, as in EM or the
 proposed `train!`). If $T_b$ updates the beliefs given $\theta$ and $T_\theta$ the parameters given $b$,
@@ -117,11 +118,12 @@ Near a fixed point every map is its linearisation, $e' = J e$. For a Gaussian gr
 update is exactly linear once the precisions have converged, so $J$ can be computed. Then each
 modifier acts on each eigenvalue $\lambda$ of $J$ separately:
 
-- **relaxation** maps $\lambda \mapsto 1 - \alpha + \alpha\lambda$: it pulls everything towards 1, so it cures
-  eigenvalues near $-1$ (oscillation) and complex ones, and slows those near $+1$;
+- **relaxation** maps $\lambda \mapsto 1 - \alpha + \alpha\lambda$: it pulls everything towards 1. It is stable exactly if
+  $\alpha\lvert\lambda-1\rvert^2<2(1-\mathrm{Re}\,\lambda)$. So it cures eigenvalues near $-1$ (oscillation), and complex ones with a real part below 1 if $\alpha$ is small enough. It slows those near $+1$, and
+  complex ones too if they lie close to 1: $\lambda=0.9+0.3i$ goes from modulus 0.949 to 0.962 at $\alpha=0.5$. For $\mathrm{Re}\,\lambda\ge1$ no $\alpha>0$ is stable;
 - **heavy ball** (with $\alpha = 1$) turns each $\lambda$ into the two roots of $\mu^2 - (\lambda + \beta)\mu + \beta = 0$.
-  For **real** $\lambda$ it is stable exactly when $-1 - 2\beta < \lambda < 1$, so it never destabilises a convergent
-  real spectrum. At $\lambda = 0.99$ the best $\beta = 0.81$ gives $|\mu| = 0.9$, about 10.5 times fewer iterations
+  For **real** $\lambda$ and $\lvert\beta\rvert<1$ it is stable exactly when $-1 - 2\beta < \lambda < 1$, so with $0\le\beta<1$ it never destabilises
+  a convergent real spectrum. At $\lambda = 0.99$ the best $\beta = 0.81$ gives $|\mu| = 0.9$, about 10.5 times fewer iterations
   than 0.99. At $\lambda = -0.99$, $\beta = 0.3$ gives $|\mu| = 0.55$;
 - but for **complex** $\lambda$ momentum can destabilise a convergent map:
 
@@ -202,7 +204,8 @@ largest of the mean and precision errors, each relative to its block's largest e
   converges at exactly $\rho^6$ per sweep, a trip round the loop in each sweep: 38 sweeps instead of 326,
   15 instead of 122. Its sweeps cost more, though: it evaluates every task's candidate before each
   commit, $18^2$ evaluations against flooding's 18, so it needs about twice flooding's message
-  evaluations (12 312 against 5 868). Its order, replayed as a plain sequential sweep (with the tasks
+  evaluations (12 312 against 5 868). That is the cost of the scan which `passing.jl` had then, and which `bench/bp_spectrum.jl` still
+  counts; with today's queue it is 1 358 (§4.2). Its order, replayed as a plain sequential sweep (with the tasks
   it skipped appended), keeps the rate at flooding's cost per sweep for $R = 1, 3$ (462 evaluations
   against 2 196), partly for $2, 3$ (1 620 against 5 868), and not for $3, 2$. A sequential sweep in
   flooding's task order gets $\rho^2$ per sweep (two hops), at half flooding's evaluations.
@@ -389,7 +392,7 @@ exact $\mu$ in brackets:
   Anderson.
 - **The stopping rule is not the error.** At the same residual the plain spanning-tree order stops
   with errors of about $2\cdot 10^{-10}$, flooding with about $10^{-11}$: a residual $r$ bounds the error only by
-  about $r / (1 - \rho)$, and the schedules differ in $\rho$ per sweep. With $p_v = 10^4$ the errors at the
+  about $r / (1 - \rho)$, and the schedules differ in $\rho$ per sweep. (A rule of thumb: it is a bound only in a norm in which the sweep contracts by $\rho$. For $J=\begin{pmatrix}0&100\\0&0\end{pmatrix}$ $\rho=0$, and the error $(100,1)$ has a residual of length 1.) With $p_v = 10^4$ the errors at the
   tolerance are $10^{-8}$ for the same reason.
 - Wall time follows the sweeps; Anderson's least squares cost little (10 × 10, $p_v = 100$: 0.70 s for
   A(3) against 5.65 s plain and 33.7 s flooding; the first runs include compilation).

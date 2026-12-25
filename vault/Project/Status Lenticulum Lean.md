@@ -17,6 +17,25 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V78** (2026-12-25, branch `claude/lean-v78`, on top of `claude/lean-v77`, not reviewed): local bounds for the entropic risk and the CVaR of a sum of dependent energies
+  ([[RQ-007 Risk Scalarisations and Local Decomposition]]), in Lean (`lean/Lenticulum/RiskBounds.lean`). For a reviewer, definitions and statements only: `risk`, `cvar`, `risk_sum_le`, `cvar_sum_le`, `cvar_le_risk`. Checks: `lake build`, the axiom
+  check, `check_notes.py`, the vault build, and the bounds on 300 random four-cycles by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
+- **V77** (2026-12-25, branch `claude/lean-v77`, on top of `claude/lean-v76`, not reviewed): the cycle test for weighted potential games, also for matrix-valued blocks ([[RQ-013 Potential Games Under Wiring]]), in
+  Lean (`lean/Lenticulum/PotentialWeights.lean`). It answers one of the questions there for scalar weights; not searched for in the literature. For a reviewer, definitions and statements only: `walkProd`,
+  `exists_weights_iff`, `exists_block_weights_iff`, `exists_potential_iff`, `game_potential_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the
+  API docs were not built.
+- **V76** (2026-12-25, branch `claude/lean-v76`, on top of `claude/lean-v75`, not reviewed): certificates for the gradient after a graph edit ([[RQ-011 Local Gradients After Graph Edits]]) and what unrolled and
+  implicit gradients have in common ([[Backward Signatures]] §3.3), in Lean (`lean/Lenticulum/AdjointCertificates.lean`). New in the notes: the local certificate needs no spectral radius, and unrolling at the fixed
+  point is the truncated adjoint sweep. For a reviewer, definitions and statements only: `residual`, `sweep`, `adjoint_error`, `gradient_error`, `block_certificate`, `block_error`, `sweep_exact`, `unrolled_eq`.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built. To do after #132 is merged: the review points on V74, and the last
+  column of its rows in LP-117.
+- **V75** (2026-12-25, branch `claude/lean-v75`, on top of `claude/lean-v74`): the corrections from the reviews of V71–V73. For two sites and two thresholds of at least 2, chip firing with a switch by the total
+  is confluent exactly if `m ≤ t + 1` (`pair_confluent_iff`, new and not reviewed); `steady_pair` no longer needs its second inequality. Corrected statements in [[Composing Optimisers]] (which modifiers add fixed
+  points, when relaxation and momentum help) and [[The Regulariser and the Loss]] (hypergradient with beliefs, MAP against type-II maximum likelihood, kinks, condition (O)). Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V74** (2026-12-25, branch `claude/lean-v74`, on top of `claude/lean-v73`, not reviewed): linear relations as a hypergraph category ([[Acausal Composition is a Hypergraph Category]] §2–§5), in Lean
+  (`lean/Lenticulum/SpiderRelations.lean`). For a reviewer, definitions and statements only: `wire`, `converse`, `tensor`, `copy`, `merge`, `delete`, `unit`, `wiring`, `spider`, `add`, `map_iff`,
+  `merge_normalised_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V73** (2026-12-25, branch `claude/lean-v73`, on top of `claude/lean-v72`, not reviewed): why a learned loss must be anchored ([[The Regulariser and the Loss]] §3–§5), in Lean
   (`lean/Lenticulum/LearnedLoss.lean`). **Corrected in the note:** the evidence does not always have an interior optimum for the precision of a prior. If the data do not exceed the noise, the best precision is
   infinite; this concerns row L8. For a reviewer, definitions and statements only: `fitEnergy`, `IsBest`, `hasDerivAt_value`, `priorEnergy`, `evidenceEnergy`, `evidence_interior`, `evidence_boundary`,

@@ -225,6 +225,13 @@ Work reconciling the two — *partial Markov categories*, and the conditioning-a
 constructions — is the current research answer, and it is the right place to look when
 [[Bethe Free Energy]]'s normaliser bookkeeping starts to hurt.
 
+In Lean (`lean/Lenticulum/SpiderRelations.lean`), for linear relations between real vector spaces: the category (`compose_assoc`, `id_compose`, `compose_id`), the special commutative Frobenius structure of
+§2 (`copy_merge`, `frobenius_left`, `frobenius_right`, `merge_unit`, `copy_comm`, `copy_assoc`), a wire bent twice (`snake`), and the spider theorem for every connected wiring (`spider`). For through variables:
+two nodes joined by a wire are one node (`through_fuse`), the currents of a node sum to zero exactly if they do no work against a common potential (`through_iff_annihilates`), and `copy_add`. For the table above:
+deleting and copying are both natural exactly for the graphs of linear maps (`delete_natural_iff`, `copy_natural_iff`, `map_iff`), and the merge of two finite distributions is normalised only if both are the same
+point mass (`merge_normalised_iff`). Not in Lean: Gaussian relations as a category (only linear relations, without noise), the completeness of Graphical Quadratic Algebra, decorated cospans, the compatibility with
+$\otimes$, and that `combine` implements $\mu$.
+
 ## 6. Decorated cospans: where the graph itself lives
 
 One more layer, mentioned because it is the standard construction and because

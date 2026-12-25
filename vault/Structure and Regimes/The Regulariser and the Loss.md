@@ -15,7 +15,7 @@
 > Three conditions make the parts compose: the optimiser's fixed points are the objective's
 > stationary points; the inferencer is judged by the same free energy; a learned loss or
 > regulariser is anchored by a normaliser or by held-out data. Without the third, learning the
-> weight of a loss or of a penalty on the training objective drives it to zero (§4, derived).
+> weight of a loss or of a penalty on the training objective makes zero optimal (§4, derived).
 >
 > A design note (2026-11-05, Daniel's question, written up by Claude). Nothing here is implemented
 > beyond what §7 lists as existing; nothing is measured.
@@ -83,7 +83,8 @@ entropy.
   $b(g_e = 1)$ is the edge's value, and a structure edit is a hard decision on $g_e$.
 - **Hyperpriors:** $\lambda$ as a variable with its own prior. Fitted as a point by the evidence
   (type-II maximum likelihood, MacKay 1992), $\lambda^\star = \arg\max_\lambda p(y \mid \lambda)$; with
-  the free energy as the bound, $\lambda^\star \approx \arg\min_\lambda \min_b F[b; \lambda]$.
+  the free energy as the bound, $\lambda^\star \approx \arg\min_\lambda \min_b F[b; \lambda]$. Here $F[b;\lambda]$ is taken without the factor $p(\lambda)$. With it the objective gains
+  $-\log p(\lambda)$, and $\lambda^\star$ is the MAP value, which is the same for a flat hyperprior and in general another one otherwise.
 
 **The inferencer, inside.** An amortised belief $q_\phi(z \mid y)$ is one choice of $b$, so training $\phi$
 on $F$ is the same objective, not a new one, and
@@ -109,8 +110,9 @@ Cruttwell et al.'s update lens (Def. 3.14). It is not a factor of the joint: it 
 *move* towards a minimum of $F$, not what $F$ is.
 
 **Condition (O): the fixed points are the stationary points.** $(s, \theta)$ is a fixed point of $U_\psi$
-exactly when $\nabla_\theta F = 0$ (with its state at rest). If not, the optimiser minimises something
-other than $F$. For Mycelium's rules this holds, from their definitions in `factors.jl`:
+exactly when $\nabla_\theta F = 0$ (with its state at rest). If not, it can stop at points that are not
+stationary for $F$, or never stop at one that is. The condition is about fixed points only and says nothing on convergence: gradient descent with $\eta=3$ on $\theta^2/2$ satisfies it
+and diverges. For Mycelium's rules this holds, from their definitions in `factors.jl`, for $\eta\ne0$:
 - `GradientDescent(η)`: $\theta' = \theta - \eta \bar\theta$ is fixed iff $\bar\theta = 0$.
 - `Momentum(η, γ)`: $s' = \gamma s - \eta \bar\theta$, $\theta' = \theta + s'$. Fixed requires $s' = 0$
   (from $\theta' = \theta$) and $s' = s$, so $s = 0$ and then $\eta\bar\theta = 0$.
@@ -120,7 +122,7 @@ A **learned optimiser** (Andrychowicz et al. 2016) has parameters $\psi$ of its 
 trained on $F$'s value at the current step, which every $\psi$ leaves unchanged. They are trained on
 an outer criterion: $F$ (or a held-out $F$) after $K$ steps of $U_\psi$. Condition (O) is then not
 automatic. A learned rule can have spurious fixed points or none, and it must be checked
-(or built in, as "the update is zero when the gradient is").
+(or built in: the update is zero when the gradient is, and only then).
 
 ## 4. Outside: the loss, and why a learned one must be anchored
 
@@ -138,17 +140,18 @@ loss it computes. The simplest cases show what happens, exactly:
 
 - **The weight of the fit.** With $\ell \ge 0$, the minimum over $q$ of the tempered objective is
   $-\log Z(w)$, $Z(w) = \int \pi\, e^{-w\ell}$, and
-  $\frac{d}{dw}\bigl(-\log Z(w)\bigr) = \mathbb E_{q_w}[\ell] \ge 0$.
-  The minimum over $w$ is at $w = 0$: trust no data.
+  $\frac{d}{dw}\bigl(-\log Z(w)\bigr) = \mathbb E_{q_w}[\ell] \ge 0$ for $w>0$ (at $w=0$ the mean of $\ell$ under the prior can be infinite).
+  The minimum over $w$ is at $w = 0$: trust no data. (If $\ell=0$ almost surely under $\pi$, every $w$ is optimal.)
 - **The weight of a penalty.** For an unnormalised penalty $\lambda R(\theta)$ with $R \ge 0$, the envelope
   theorem gives $\frac{d}{d\lambda} \min_\theta\bigl[\ell(\theta) + \lambda R(\theta)\bigr] = R(\theta^\star) \ge 0$:
-  the minimum is at $\lambda = 0$, no regularisation.
+  the minimum is at $\lambda = 0$, no regularisation. The value always grows with $\lambda$. Its derivative exists where $R(\theta^\star)$ is continuous in $\lambda$; where $R(\theta^\star)$ has to jump
+  there is a kink, as in $\min(\lambda,1)$ for two choices with $(\ell,R)=(0,1)$ and $(1,0)$.
 - **The normalised version does not collapse.** As a Gaussian prior, weight decay is
   $-\log \mathcal N(\theta; 0, \lambda^{-1} I) = \tfrac{\lambda}{2}\lVert\theta\rVert^2 - \tfrac d2 \log \lambda + \text{const}$.
   The log-normaliser $-\tfrac d2 \log\lambda$ pushes back: for a fixed $\theta\ne0$ the best precision is $d/\lVert\theta\rVert^2$. Two limits of this (corrected 2026-12-25;
   the note said that the evidence has an interior optimum):
   - **Fitted together as points, $\theta$ and $\lambda$ still collapse.** At $\theta=0$ the objective is $\ell(0)-\tfrac d2\log\lambda\to-\infty$ as $\lambda\to\infty$. $\theta$ has to be integrated out.
-  - **The evidence has an interior optimum only if the data exceed the noise.** For $y\sim\mathcal N(\theta,\sigma^2I)$ in $d$ dimensions the best prior variance is
+  - **The evidence need not have an interior optimum.** For a mean that is observed directly, with equal noise in all directions, $y\sim\mathcal N(\theta,\sigma^2I)$ in $d$ dimensions, the best prior variance is
     $1/\lambda=\lVert y\rVert^2/d-\sigma^2$ if this is positive. Otherwise it is $0$: the precision goes to infinity and the parameter is switched off. That is no collapse but the evidence's answer (it is
     how irrelevant inputs are pruned, MacKay 1992), and an M-step for $\lambda$ must be able to handle it.
 
@@ -165,15 +168,17 @@ A learned $S_\eta$ that is no density, such as the fit weight $w$, has only the 
 ## 5. The exact statement: a nested problem
 
 $$
-\min_{\psi,\, \eta,\, \lambda}\; \mathcal L_{\text{outer}}\bigl(\theta^\star, b^\star\bigr)
+\min_{\psi,\, \eta,\, \lambda}\; \mathcal L_{\text{outer}}\bigl(\theta^\star, b^\star;\ \psi, \eta, \lambda\bigr)
 \quad \text{subject to} \quad
 (\theta^\star, b^\star) = \text{a fixed point of } U_\psi \text{ and the inferencer on } S_\eta\bigl(E(b, \theta)\bigr) - H(b) + R_\lambda(\theta).
 $$
 
+A fixed point need not be a minimum: gradient descent on $(\theta^2-1)^2$ also stays at the maximum $\theta=0$. Which one is reached depends on the start.
+
 - **Inner problem:** model, regulariser and inferencer in one objective, solved by the optimiser.
 - **Outer problem:** the optimiser's $\psi$, the loss's $\eta$, the regulariser's $\lambda$, judged by
   $\mathcal L_{\text{outer}}$: the evidence (for normalised parts) or held-out data (for everything else).
-- **Hypergradients.** At an inner minimum, the implicit function theorem gives (Lorraine et al. 2020)
+- **Hypergradients.** At an inner minimum with an invertible Hessian, the implicit function theorem gives (Lorraine et al. 2020)
 
 $$
 \frac{d\mathcal L_{\text{outer}}}{d\lambda}
@@ -182,6 +187,9 @@ $$
 \bigl(\nabla^2_{\theta\theta} F\bigr)^{-1}\, \nabla^2_{\theta\lambda} F .
 $$
 
+  Here $\theta$ stands for everything the inner problem solves for. With beliefs, either the Hessian is the one over $(\theta,b)$, or $F$ is already minimised over $b$. The $\theta$ block alone is
+  wrong: for $F=\tfrac12(\theta-b)^2+\tfrac12(b-\lambda)^2$ and $\mathcal L_{\text{outer}}=\theta$ the derivative is 1, and the block gives 0.
+
   Lenticulum already differentiates through fixed points this way (the implicit learners'
   adjoints, the DEQ factors), so the machinery is the same.
 
@@ -189,7 +197,7 @@ The conditions of composition, in one place:
 
 | | condition | if it fails |
 |---|---|---|
-| (O) | the optimiser's fixed points are $F$'s stationary points | it minimises something else |
+| (O) | the optimiser's fixed points are $F$'s stationary points | it can stop where $F$ is not stationary, or miss a stationary point |
 | (I) | the inferencer is trained on the same $F$ (the gap $\ge 0$) | it can lower a different objective than the one that is reported |
 | (L) | a learned loss or regulariser is normalised, or set by an outer criterion | it gives up: weights go to zero, penalties vanish |
 

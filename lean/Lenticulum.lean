@@ -1,3 +1,4 @@
+import Lenticulum.AdjointCertificates
 import Lenticulum.AdjointError
 import Lenticulum.AncestralSteps
 import Lenticulum.ApproximateContact
@@ -73,10 +74,12 @@ import Lenticulum.PinkusOneDim
 import Lenticulum.PolynomialDensity
 import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
+import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.RelationCollapse
+import Lenticulum.RiskBounds
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.SharedCurvature
@@ -84,6 +87,7 @@ import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
 import Lenticulum.SoftSwitch
+import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
