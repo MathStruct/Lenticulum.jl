@@ -9,14 +9,135 @@
 
 ## Next, in this order
 
-1. V58 of [[Backlog V Formal Verification]]: the quartic coefficient of the soft switch.
-2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
-3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
+1. After V90: that a fixed point exists on a loop of vector variables when all phases are positive definite, and that the iteration converges to it.
+2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
+3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
+4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **V90** (2026-12-25, branch `claude/lean-v90`, on top of `claude/lean-v61`, not reviewed): the covariances of Gaussian belief propagation on a loop of vector variables
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/VectorLoop.lean`). For a reviewer, definitions and statements only: `ports`, `Good`, `energies`, `exact`, `leftward`,
+  `rightward`, `Fixed`, `transport`, `shift`, `twisted_inv`, `covariance_eq_average`, `covariance_error`, `exact_though_coupled`, and the new part of the note, also whether the formula is known. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V61** (2026-12-25, branch `claude/lean-v61`, not reviewed): when an energy on an embedding is a density on the data, in Lean (`lean/Lenticulum/LatentDensity.lean`) and in the new note
+  [[Energies on Embeddings]]. For a reviewer, definitions and statements only: `boltz`, `vol`, `tracked_mass`, `tracked_law`, `untracked_law`, `untracked_iff`, `conditional_mass`, `sheets_mass`,
+  `mass_top_of_bounded`, `mass_top_of_nuisance`, `reference_mass`, `reference_fibres`, and the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code
+  changed); the API docs were not built.
+- **V89** (2026-12-25, branch `claude/lean-v89`, on top of `claude/lean-v88`, not reviewed): scalar Gaussian messages from factors with their own noise times
+  ([[RQ-019 Calibrating Local Diffusion Clocks]]), in Lean (`lean/Lenticulum/LocalClocks.lean`). For a reviewer, definitions and statements only: `smooth`, `clean`, `clean_sum`, `smooth_add_lt`,
+  `smoothed_mean_iff`, `clean_error_le`, `posterior_count`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V88** (2026-12-25, branch `claude/lean-v88`, on top of `claude/lean-v87`, not reviewed): what a small projected residual says about the possible gain of a player
+  ([[RQ-016 Choosing Solvers for Owned Objectives]]), in Lean (`lean/Lenticulum/ResidualCertificate.lean`). For a reviewer, definitions and statements only: `residual`, `improvement_le`, `improvement_ge`,
+  `nash_of_residuals`, `nonconvex_example`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V87** (2026-12-25, branch `claude/lean-v87`, on top of `claude/lean-v86`, not reviewed): which finite relations lift functorially to stochastic matrices
+  ([[RQ-014 From Relations to Statistical Games]]), in Lean (`lean/Lenticulum/UniformLift.lean`). For a reviewer, definitions and statements only: `Lift`, `uniform`, `Affine`, `no_functorial_lift`,
+  `no_lift_maps_affine`, `uniform_affine_comp`, `uniform_not_comp`, and the new paragraph "No class contains both" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
+  Julia suite (no Julia code changed); the API docs were not built.
+- **V86** (2026-12-25, branch `claude/lean-v86`, on top of `claude/lean-v85`, not reviewed): the variances of Gaussian belief propagation on a single loop
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/LoopVariance.lean`). For a reviewer, definitions and statements only: `ports`, `Good`, `energies`, `exact`, `leftward`,
+  `rightward`, `Fixed`, `holonomy`, `precision_sq`, `exists_fixed`, `compare`, and the new part of the note, also whether the formula is known. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V85** (2026-12-25, branch `claude/lean-v85`, on top of `claude/lean-v84`, not reviewed): the Fisher metric of the smallest loop and of a chain
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherLoop.lean`). For a reviewer, definitions and statements only: `fisher`, `score`, `fisher_eq_cov`,
+  `triangle_offdiag`, `triangle_diagonal_iff`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`, and the three new items of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V84** (2026-12-25, branch `claude/lean-v84`, on top of `claude/lean-v83`, not reviewed): the facts behind the tables of [[Energies and Entropies]], in Lean (`lean/Lenticulum/FreeEnergyFacts.lean`). For
+  a reviewer, definitions and statements only: `freeEnergy`, `gibbs`, `freeEnergy_eq_iff`, `freeEnergy_min_tendsto`, `predictive_cancels`, `copy_divergence`, `copy_divergence_top`. Checks: `lake build`, the
+  axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V83** (2026-12-25, branch `claude/lean-v83`, on top of `claude/lean-v82`, not reviewed): the four open points of the review of V74 (LP-117, rows 150–153). For a reviewer: `compose_tensor`,
+  `merge_assoc`, `integral_gaussian_sq_eq_one_iff`, `potential_eq_indicator_iff`, and §§2, 4, 5 and 7 of [[Acausal Composition is a Hypergraph Category]]. Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V82** (2026-12-25, branch `claude/lean-v82`, on top of `claude/lean-v81`, not reviewed): operations on beliefs as messages of factors ([[Belief Algebra]] §§1–2), in Lean
+  (`lean/Lenticulum/BeliefOperations.lean`). For a reviewer, definitions and statements only: `toSum`, `toSummand`, `fuse`, `gateOut`, `implyTo`, `implyFrom`, `evidence_eq`, `toSummand_eq`,
+  `gaussian_round_trip`, `fuse_mixture`, `sum_eq_max`, `max_ne_sum`. The note now says that the backward message of an addition is not an inverse. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V81** (2026-12-25, branch `claude/lean-v81`, on top of `claude/lean-v80` with `origin/master` merged in, not reviewed): the evidence bound of a chain splits into its steps
+  ([[Composing Stochastic Factors]] §2, the diffusion reading), in Lean (`lean/Lenticulum/ChainBound.lean`). For a reviewer, definitions and statements only: `Path`, `last`, `pathLaw`, `stateLaw`,
+  `klDiv_path`, `klDiv_end_le`, `klDiv_path_le_of_steps`, `klDiv_path_eq_zero_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API
+  docs were not built.
+- **V80** (2026-12-25, branch `claude/lean-v80`, on top of `claude/lean-v79`, not reviewed): what measurements add to a factor graph and what they do not ([[Composing Stochastic Factors]] §2), in Lean
+  (`lean/Lenticulum/BornJoint.lean`). For a reviewer, definitions and statements only: `quad`, `zeroSet`, `born_marginal`, `rank_one_zero`, `cover_circle`, `product_not_circle`, `amplitude_circle`. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V79** (2026-12-25, branch `claude/lean-v79`, on top of `claude/lean-v78`, not reviewed): the examples of RQ-012, RQ-022, RQ-023 and RQ-024 on edits and symmetry, in Lean
+  (`lean/Lenticulum/OrbitCollapse.lean`). For a reviewer, definitions and statements only: `energy`, `IsMin`, `isMin_iff`, `readout_not_differentiable`, `tilted_direction`, `tilted_unique`, `sum_kernel`,
+  `tangent_sensor`, `dist_fixed_le`, `stale_kernel`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V78** (2026-12-25, branch `claude/lean-v78`, on top of `claude/lean-v77`, not reviewed): local bounds for the entropic risk and the CVaR of a sum of dependent energies
+  ([[RQ-007 Risk Scalarisations and Local Decomposition]]), in Lean (`lean/Lenticulum/RiskBounds.lean`). For a reviewer, definitions and statements only: `risk`, `cvar`, `risk_sum_le`, `cvar_sum_le`, `cvar_le_risk`. Checks: `lake build`, the axiom
+  check, `check_notes.py`, the vault build, and the bounds on 300 random four-cycles by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
+- **V77** (2026-12-25, branch `claude/lean-v77`, on top of `claude/lean-v76`, not reviewed): the cycle test for weighted potential games, also for matrix-valued blocks ([[RQ-013 Potential Games Under Wiring]]), in
+  Lean (`lean/Lenticulum/PotentialWeights.lean`). It answers one of the questions there for scalar weights; not searched for in the literature. For a reviewer, definitions and statements only: `walkProd`,
+  `exists_weights_iff`, `exists_block_weights_iff`, `exists_potential_iff`, `game_potential_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the
+  API docs were not built.
+- **V76** (2026-12-25, branch `claude/lean-v76`, on top of `claude/lean-v75`, not reviewed): certificates for the gradient after a graph edit ([[RQ-011 Local Gradients After Graph Edits]]) and what unrolled and
+  implicit gradients have in common ([[Backward Signatures]] §3.3), in Lean (`lean/Lenticulum/AdjointCertificates.lean`). New in the notes: the local certificate needs no spectral radius, and unrolling at the fixed
+  point is the truncated adjoint sweep. For a reviewer, definitions and statements only: `residual`, `sweep`, `adjoint_error`, `gradient_error`, `block_certificate`, `block_error`, `sweep_exact`, `unrolled_eq`.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built. To do after #132 is merged: the review points on V74, and the last
+  column of its rows in LP-117.
+- **V75** (2026-12-25, branch `claude/lean-v75`, on top of `claude/lean-v74`): the corrections from the reviews of V71–V73. For two sites and two thresholds of at least 2, chip firing with a switch by the total
+  is confluent exactly if `m ≤ t + 1` (`pair_confluent_iff`, new and not reviewed); `steady_pair` no longer needs its second inequality. Corrected statements in [[Composing Optimisers]] (which modifiers add fixed
+  points, when relaxation and momentum help) and [[The Regulariser and the Loss]] (hypergradient with beliefs, MAP against type-II maximum likelihood, kinks, condition (O)). Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V74** (2026-12-25, branch `claude/lean-v74`, on top of `claude/lean-v73`, not reviewed): linear relations as a hypergraph category ([[Acausal Composition is a Hypergraph Category]] §2–§5), in Lean
+  (`lean/Lenticulum/SpiderRelations.lean`). For a reviewer, definitions and statements only: `wire`, `converse`, `tensor`, `copy`, `merge`, `delete`, `unit`, `wiring`, `spider`, `add`, `map_iff`,
+  `merge_normalised_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V73** (2026-12-25, branch `claude/lean-v73`, on top of `claude/lean-v72`, not reviewed): why a learned loss must be anchored ([[The Regulariser and the Loss]] §3–§5), in Lean
+  (`lean/Lenticulum/LearnedLoss.lean`). **Corrected in the note:** the evidence does not always have an interior optimum for the precision of a prior. If the data do not exceed the noise, the best precision is
+  infinite; this concerns row L8. For a reviewer, definitions and statements only: `fitEnergy`, `IsBest`, `hasDerivAt_value`, `priorEnergy`, `evidenceEnergy`, `evidence_interior`, `evidence_boundary`,
+  `hypergradient`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, and the best precision on a grid in four cases. No Julia suite (no Julia code changed); the API docs were not built.
+- **V72** (2026-12-25, branch `claude/lean-v72`, on top of `claude/lean-v71`, `origin/master` with #122 merged in, not reviewed): modifiers of a fixed-point map ([[Composing Optimisers]] §2–§4), in Lean
+  (`lean/Lenticulum/ComposingModifiers.lean`). New in the note: the exact region of stability of heavy ball, an ellipse, and the largest stable momentum on the divider. For a reviewer, definitions and
+  statements only: `relax`, `heavyBall`, `IsRoot`, `heavyBall_mode`, `heavyBall_stable_iff`, `relax_stable_iff`, `card_nonzero_eigenvalues`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault
+  build, and the ellipse against the roots at 292 820 points by a Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
+- **V71** (2026-12-25, branch `claude/lean-v71`, on top of `claude/lean-v70`, not reviewed): a sufficient condition for confluence of chip firing with a rule that depends on the configuration
+  ([[RQ-029 Confluence Under Switching]]), in Lean (`lean/Lenticulum/ChipFiring.lean`). The condition is new in this vault; not searched for in the literature. For a reviewer, definitions and statements only:
+  `Rule`, `Legal`, `fire`, `Run`, `Steady`, `confluent`, `steady_pair`, `least_action`, the three theorems on T13. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, and all orders of 192
+  rules on two sites by a small Python script that is not in the repository. No Julia suite (no Julia code changed); the API docs were not built.
+- **V70** (2026-12-25, branch `claude/lean-v70`, on top of `claude/lean-v69`, not reviewed): overlays, switches and their tropical limit ([[RQ-008 Overlays, Mixtures and Tropical Limits]], items 1–3), in Lean
+  (`lean/Lenticulum/OverlayTropical.lean`). For a reviewer, definitions and statements only: `logSumExp`, `affine`, `switchEnergy`, `tropical`, `switchEnergy_eq`, `logSumExp_bounds`,
+  `tendsto_switchEnergy`, `softPair_not_convex`, `overlay_switch_law`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were
+  not built.
+- **V69** (2026-12-25, branch `claude/lean-v69`, on top of `claude/lean-v68` and `master`, not reviewed): one noise level without noise is a fixed point of the denoiser ([[Deterministic Relaxation]] §2, §3), in
+  Lean (`lean/Lenticulum/DenoiserFixedPoint.lean`). For a reviewer, definitions and statements only: `denoiser`, `layer`, `nodeField_antithetic`, `isAnswer_iff_fixed`, `isAnswer_iff_anchored`,
+  `hasFDerivAt_layer`, `fixed_iff_score`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V68** (2026-12-25, branch `claude/lean-v68`, on top of `claude/lean-v67`, not reviewed): Gaussian beliefs in canonical form ([[Gaussian Belief]]), in Lean (`lean/Lenticulum/CanonicalGaussian.lean`).
+  For a reviewer, definitions and statements only: `canonical`, `canonical_mul`, `log_integral_canonical`, `canonical_finite_iff`, `sharp_belief_dominates`, and in `SquareRootFactors.lean` the new
+  `lintegral_eq_top_of_shift`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V67** (2026-12-25, branch `claude/lean-v67`, on top of `claude/lean-v66`, not reviewed): what flattening a chain of relations costs ([[Depth in Implicit Learning]] §3, §4, [[Composition is Elimination]]),
+  in Lean (`lean/Lenticulum/Flattening.lean`). For a reviewer, definitions and statements only: `compose`, `PowerChain`, `flat_degree`, `flat_degree_attained`, `projection_hyperbola`, `projection_square`.
+  Reviewed; the notes were corrected after it: $d^L$ holds for the chain of powers and not for all chains, the rank bound is one for maps, and the counts of roots and the elimination ideal depend on the field.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V66** (2026-12-25, branch `claude/lean-v66`, on top of `claude/lean-v65`, not reviewed): exchanging beliefs between frozen models ([[Exchanging Beliefs Between Frozen Models]] §2, §3), in Lean
+  (`lean/Lenticulum/BeliefExchange.lean`). For a reviewer, definitions and statements only: `posterior`, `predictive`, `mix`, `em`, `predictive_eq`, `fused_eq`, `fused_own_priors`, `em_monotone`,
+  `em_fixed_max`, `em_product`, `table_injective`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V65** (2026-12-25, branch `claude/lean-v65`, on top of `claude/lean-v64`, not reviewed): when a learned relation collapses ([[Why Learned Relations Do Not Collapse]] §1–§3), in Lean
+  (`lean/Lenticulum/RelationCollapse.lean`). Corrected: the note, `deq.md` and a test comment said that the gradient in $W$ of a DEQ with an observed state points to the identity cell. The measured gradient is
+  +0.62, so descent in that coordinate first moves away; the whole line to the identity cell does go down (`toward_identity`). For a reviewer, definitions and statements only: `residualEnergy`,
+  `constraintLoss`, `cellLoss`, `scale_noise`, `normalised_conditional`, `crossEntropy_ge`, `hasDerivAt_loglinear`, `toward_identity`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (one test comment changed); the API docs were not built.
+- **V64** (2026-12-25, branch `claude/lean-v64`, on top of `claude/lean-v63`, not reviewed): unique readouts, the control with two variables and the gradient at a singular Jacobian
+  ([[Latent Variables and Identifiable Answers]] §1–§3), in Lean (`lean/Lenticulum/LatentAnswers.lean`). For a reviewer, definitions and statements only: `IsLeastSquares`, `control`, `layers_bijective`,
+  `readout_unique_iff`, `control_ridge`, `control_mass`, `quartic_mass`, `tangent_loss_const_iff`, `hasDerivAt_loss_branch`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
+- **V63** (2026-12-25, branch `claude/lean-v63`, on top of `claude/lean-v60`, not reviewed): the gradient of the log evidence of a Gaussian branch ([[Square-Root Factors and Gaussian Branches]] §4), in Lean
+  (`lean/Lenticulum/GaussianEvidence.lean`). It agrees with `log_evidence_adjoint` of `RowQR`, by reading the code. For a reviewer, definitions and statements only: `mat`, `exists_qr`, `log_evidence_eq`,
+  `hasDerivAt_log_evidence`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V60** (2026-12-25, branch `claude/lean-v60`, on top of `claude/lean-v62` and `master`, not reviewed): the switching Gaussian chain of F31 ([[Square-Root Factors and Gaussian Branches]] §6), in Lean
+  (`lean/Lenticulum/SwitchingChain.lean`). For a reviewer, definitions and statements only: `latentEnergy`, `IsMean`, `coupling`, `offset`, `offsets`, `switch_law`, `switch_law_pairs`, `categorical_chain`. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V62** (2026-12-25, branch `claude/lean-v62`, on top of `claude/lean-v59`, not reviewed): Gaussian branches through a QR factorisation ([[Square-Root Factors and Gaussian Branches]] §1–§4), in Lean
+  (`lean/Lenticulum/SquareRootFactors.lean`). No theorem of that note was in Lean before. For a reviewer, definitions and statements only: `coords`, `residual`, `qrSolve`, `branchEnergy`, `smallMatrix`,
+  `precision`, `lsq`, `qr_solve_unique`, `integral_branch`, `integral_branch_div`, `lintegral_branch_eq_top`, `map_sample`, `covariance_sample`, `lowRank_inv`, `lowRank_det`, `hasDerivAt_loss_lsq`. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V59** (2026-12-25, branch `claude/lean-v59`, on top of `claude/lean-v58` and `master`, not reviewed): what a shared curvature costs ([[Universal Approximation by Switching Quadratics]] §6, from F30), in Lean
+  (`lean/Lenticulum/SharedCurvature.lean`). The proof of the number of branches now uses a ball around the smallest value; before, it used a bound on the volume of a set of given diameter, which is a theorem of
+  its own. For a reviewer, definitions and statements only: `bestOffset`, `bestGap`, `tilt`, `ConcaveGap`, `best_offsets`, `error_limit_iff`, `gap_soft`, `quartic_not_attained`, `volume_le_branches`,
+  `sphere_branches`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V58** (2026-12-25, branch `claude/lean-v58`, on top of `claude/lean-v57`, not reviewed): the quartic coefficient of two equal parabolas joined by a soft switch ([[Curvature of Soft Switches]]), in Lean
+  (`lean/Lenticulum/SoftSwitch.lean`: `tendsto_softPair_quartic`, `tendsto_log_cosh`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed);
+  the API docs were not built.
 - **V57** (2026-12-24, branch `claude/lean-v57`, on top of `claude/lean-v56`, not reviewed): pruning a mixture moves its mean by the dropped weight times the distance between the means of the two parts, so by
   any amount ([[Mixture Belief]]), in Lean (`lean/Lenticulum/MixtureReduction.lean`: `integral_prune_sub`, `exists_prune_mean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
   Julia suite (no Julia code changed); the API docs were not built.

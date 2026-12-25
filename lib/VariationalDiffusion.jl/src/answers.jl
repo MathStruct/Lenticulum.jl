@@ -14,7 +14,7 @@
 
 """
     implicit_roots(m, z₀, ρ, ps, st; nstarts = 16, spread = 1.0, starts = nothing,
-                   rng = Xoshiro(0), unique_tol = 1e-3, kwargs...) -> (Vector{ImplicitSolution}, st)
+                   rng = Xoshiro(0), unique_tol = 1e-3, generators = (), kwargs...) -> (Vector{ImplicitSolution}, st)
 
 All distinct **stable** answers to a query that a set of starting points reaches. Starts are
 `z₀` itself and `nstarts` perturbations of it on the free coordinates (normal, standard
@@ -27,9 +27,12 @@ predictor has an energy, i.e. is an [`EnergyNetwork`](@ref) or a closed-form
 [`GaussianMixtureEps`](@ref) (lowest first, i.e. the most plausible answer first),
 and otherwise in the order found. There is no guarantee that every stable answer is found;
 more starts and a larger `spread` find more.
+
+With `generators`, the known symmetries of the query ([`implicit_infer`](@ref)), two points of one orbit are the same
+answer. Only one generator may move an answer: its orbit is then a closed curve.
 """
 function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::Integer = 16, spread = 1.0,
-                        starts = nothing, rng::AbstractRNG = Random.Xoshiro(0), unique_tol = 1e-3, kwargs...)
+                        starts = nothing, rng::AbstractRNG = Random.Xoshiro(0), unique_tol = 1e-3, generators = (), kwargs...)
     free = .!isinf.(ρ)
     inits = if starts === nothing
         perturbed() = (z = float.(copy(z₀)); z[free] .+= spread .* randn(rng, count(free)); z)
@@ -37,7 +40,7 @@ function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::
     else
         collect(starts)
     end
-    found, st = _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol; kwargs...)
+    found, st = _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators; kwargs...)
     roots = [r for r in found]                                   # concrete element type
     _has_energy(m) && length(roots) > 1 || return (roots, st)
     energies = _root_energies(m, roots, z₀, ρ, ps, st)
@@ -45,12 +48,13 @@ function implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; nstarts::
 end
 
 # barriers, so that the state reassigned across starts is not captured (Q25)
-function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol; kwargs...)
+function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators; kwargs...)
     roots = ImplicitSolution[]
     for z_init in inits
-        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, kwargs...)
+        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, generators, kwargs...)
         (sol.converged && sol.stable) || continue
         _near_any(roots, sol.z, unique_tol) && continue
+        isempty(generators) || (_on_known_orbit(roots, sol.z, .!isinf.(ρ), generators, unique_tol, _orbit_tol(m, sol.z, ps)) && continue)
         push!(roots, sol)
     end
     return (roots, st)
@@ -291,7 +295,8 @@ function _laplace_marginal(ls::KrylovSolve, m, sol, ρ, ps, st, idx; logdet::Boo
 end
 
 """
-    implicit_mixture(m, z₀, ρ, ps, st; coords = free, linsolve = DenseSolve(), kwargs...) -> (MixtureBelief, st)
+    implicit_mixture(m, z₀, ρ, ps, st; coords = free, linsolve = DenseSolve(), generators = (),
+                     kwargs...) -> (MixtureBelief, st)
 
 Every answer to a query as one belief: a mixture of the Laplace Gaussians at the stable roots
 that [`implicit_roots`](@ref) finds (`kwargs` are passed on), marginalised onto `coords`.
@@ -307,16 +312,26 @@ Throws if no stable answer is found.
 With `linsolve = KrylovSolve()` the roots are found matrix-free, the covariances are computed
 on `coords` only, and ``\\log\\det\\Sigma_k`` is a stochastic Lanczos estimate (exact when at most
 `probes` coordinates are free).
+
+With `generators`, the known symmetries of the query, an answer that one of them moves is a closed orbit. It enters as
+equally weighted Gaussians along the orbit, with the mean and covariance that the orbit has. Its total weight is
+``e^{-E}\\,\\ell\\,(2\\pi)^{-1/2}\\det(\\Sigma_\\perp)^{1/2}``, with ``\\ell`` the length of the orbit and ``\\Sigma_\\perp`` the covariance
+across it (`orbits.md` §5). This needs `DenseSolve()`.
 """
 function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords = .!isinf.(ρ),
-                          linsolve::AbstractLinearSolve = DenseSolve(), kwargs...)
-    roots, st = implicit_roots(m, z₀, ρ, ps, st; linsolve, kwargs...)
+                          linsolve::AbstractLinearSolve = DenseSolve(), generators = (), kwargs...)
+    roots, st = implicit_roots(m, z₀, ρ, ps, st; linsolve, generators, kwargs...)
     isempty(roots) && throw(ArgumentError("no stable answer found; try more starts or a larger spread"))
-    return (_roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve), st)
+    return (_roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve, generators), st)
 end
 
-# a barrier: `st` is assigned once here, so the closures do not box it (Q25)
-function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
+function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve, generators)
+    comps, logw = _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, generators)
+    return _weighted(comps, logw)
+end
+# The Laplace Gaussians at the roots and their log masses, not normalised.
+# A barrier: `st` is assigned once here, so the closures do not box it (Q25)
+function _laplace_components(m, roots, z₀, ρ, ps, st, coords, linsolve)
     idx = _indices(coords)
     comps = map(roots) do r
         Σ, hld = _laplace_marginal(linsolve, m, r, ρ, ps, st, idx; logdet = _has_energy(m))
@@ -327,8 +342,7 @@ function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
     else
         zeros(length(roots))
     end
-    w = exp.(logw .- maximum(logw))
-    return LenticulumCore.MixtureBelief([c[1] for c in comps], w)
+    return ([c[1] for c in comps], logw)
 end
 
 # --- Categorical answers ---------------------------------------------------------------------

@@ -14,7 +14,11 @@ Follow a one-parameter family of clamped energies. Compare invariant readouts wi
 
 ## What is known
 
-On a fixed regular orbit a transverse solve gives a unique invariant gradient. For the circle the squared radius has unit derivative for positive b, but its minimum value as a readout across both signs is max(b,0). A pseudoinverse at zero misses the one-sided limits.
+On a fixed regular orbit a transverse solve gives a unique invariant gradient. For the circle the squared radius has unit derivative for positive b, but its minimum value as a readout across both signs is max(b,0). A pseudoinverse at zero returns 0, the slope from the side of negative b, and misses the slope 1 from the other side.
+
+In Lean (`lean/Lenticulum/OrbitCollapse.lean`) for the energy $\frac14(\lVert h\rVert^2-b)^2$ in every dimension from one on: the minimisers for both signs of $b$ (`isMin_iff`), one value of the readout for all of them
+(`readout_eq`), the slopes $1$ and $0$ on the two sides (`readout_right`, `readout_left`), and that no derivative exists at the collapse (`readout_not_differentiable`). The pseudoinverse of the zero Hessian returns
+$0$ there, so it matches the side without an orbit and misses the other one.
 
 ## What would count as an answer
 

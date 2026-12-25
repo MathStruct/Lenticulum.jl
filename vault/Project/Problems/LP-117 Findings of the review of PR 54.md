@@ -128,6 +128,80 @@
 | 107 | (V57) The docstring of `reduce_mixture` gives a bound that holds for the weights before renormalising; with the example of [[Mixture Belief]] 1.569 against a relative entropy of 1.614 | right; the note had it, the docstring not | docstring corrected |
 | 108 | (V57) `prune = 0` with two weights of zero divides by zero | not reproduced as a failure: the cost of that pair is NaN and never chosen; weights $(1,0,0)$ give $(1,0)$, in one and two dimensions, Float32 and Float64 | none |
 | 109 | (V57) The formula for the shift of the mean needs $0<r<1$ and finite means | right | said in the note |
+| 110 | (V58) The docstring says that the energy grows like $\frac{\lambda^4a^4}{12T^3}x^4$, but the coefficient can be 0 | right; the theorem is a limit and holds there | docstring: $+\,o(x^4)$ |
+| 111 | (V59) "Soft switches have the same limit, at every temperature": only the lower bound holds. For $\frac12z^2-\lvert z\rvert$ on $[-1,1]$ with $\lambda=T=1$ every soft switch has an error of at least 0.0949, two hard branches are exact | right, checked by hand; the theorem states the bound only | comment and [[Universal Approximation by Switching Quadratics]] §6 corrected, with the example |
+| 112 | (V59) §6 does not say $\lambda>0$ | right | said |
+| 113 | (V59) The proof of the count takes a minimum on $\bar U$, which exists only if $f$ is continuous | right for the note; Lean does without the minimum | continuity on $K$ said in §6 |
+| 114 | (V59) `bestOffset` and `bestGap` are 0 on unbounded sets, by the convention for `sSup` | right; the hypotheses of `best_offsets` exclude it for the offsets | said in the comments |
+| 115 | (V64) The table of proofs has a Lean theorem, `append_determined`, in the column for Julia and tests | right | `readout`, with its test |
+| 116 | (V63) The table of proofs says that `log_evidence_adjoint` returns the gradients in rows, offsets and cost; it returns the first two | right | corrected |
+| 117 | (V65) [[Why Learned Relations Do Not Collapse]] §2: the likelihood of a fixed data set is bounded below unless the fit is exact. Not so: a learned covariance collapses if the residuals lie in a proper subspace | right, by hand; the claim is older than V65 | corrected, with the example |
+| 118 | (V65) Normalised factors do not make the graph normalised: two factors on one observed variable | right | condition added |
+| 119 | (V65) The rule for scaling leaves out the offset | right; the Lean theorem has it | corrected |
+| 120 | (V66) The fused belief needs $p(x,y)>0$, not only that each observation is possible | right | said |
+| 121 | (V67, at `41119d471`) The degree $d^L$ is stated as a general lower bound and as a count of parameters; $y=x^2$ with $y=z^2$ gives $x^2=z^2$, of degree 2 | right, by hand; older than V67 | corrected by the author in `011e9a03b`, with `folded_squares` |
+| 122 | (V67) The rank bound is one for composed linear maps, not for relations | right, by hand | corrected in `011e9a03b`, with `compose_top` |
+| 123 | (V67) The comparison of root counts leaves out the field and the branches | right by the review | corrected in `011e9a03b` |
+| 124 | (V67) The elimination ideal is mixed up with the ideal of the real projection | right by the review | corrected in `011e9a03b` |
+| 125 | (V67) The summaries leave out "nonzero" | right | corrected in `011e9a03b` |
+| 126 | (V68) [[Gaussian Belief]]: `combine` is called associative, but the flag `improper` can depend on the order if a precision is negative, and floating-point sums do | right by the code; older than V68 | said in the note |
+| 127 | (V68) A flat direction needs $\eta\in\operatorname{range}\Lambda$ | right | said, with an example |
+| 128 | (V68) "Not in Lean: precisions with a negative eigenvalue": `lintegral_site_ne_top_iff` covers them | right by the review | corrected |
+| 129 | (V69) [[Deterministic Relaxation]] §3 calls every anchored root a proximal step; it can be a maximum of the objective | right, the second derivative $-0.08$ checked by hand; older than V69 | corrected, with the example |
+| 130 | (V69) §2: the potential for fixed nodes leaves out the linear term of the control variate | right; Lean and `energy_network.jl` have it | corrected |
+| 131 | (V69) §3: a trained denoiser need not be the score of a density | right | said |
+| 132 | (V69) The test cited for $10^{-9}$ has the tolerance $10^{-8}$ | right by the review | corrected |
+| 133 | (V70) [[RQ-008 Overlays, Mixtures and Tropical Limits]] item 1: convex overlays cannot represent a mixture. A log-concave mixture they can | right, by hand; older than V70 | corrected, with an example |
+| 134 | (V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives | right by the review | said |
+| 135 | (V70) The collapse at $A=0$ needs $c=0$ too | right | said |
+| 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
+| 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | corrected in V75 |
+| 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | done: `pair_confluent_iff` proves that $m\le t+1$ is exact for $t\ne t'$, both at least 2 |
+| 139 | (V72) [[Composing Optimisers]] §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one | not checked by the orchestrator; older than V72 | corrected in V75, completed by the orchestrator |
+| 140 | (V72) Heavy ball and mirror steps need a step that is not 0 | right | corrected in V75, completed by the orchestrator |
+| 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | corrected in V75 |
+| 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | corrected in V75 |
+| 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | note corrected; the script now calls the number an estimate for the scan |
+| 144 | (V73) Row L8 and [[The Regulariser and the Loss]]: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior | right, by hand | corrected in V75 |
+| 145 | (V73) §5: the hypergradient leaves out the response of the belief $b^\ast$, unless $F$ is already minimised over it | right, by hand | corrected in V75, completed by the orchestrator |
+| 146 | (V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal | right, by hand | corrected in V75, completed by the orchestrator |
+| 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | corrected in V75, completed by the orchestrator |
+| 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | corrected in V75, completed by the orchestrator |
+| 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | corrected in V75 |
+| 150 | (V74) [[Acausal Composition is a Hypergraph Category]] §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance $1/(4\pi)$ have a normalised product | right, by hand | corrected in V83: §4, §5 and the summary; `integral_gaussian_sq_eq_one_iff` in Lean |
+| 151 | (V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives $x_1=x_2$ | right, by hand | corrected in V83: §4 names `ExtendedGaussian` for hard directions; `potential_eq_indicator_iff` in Lean |
+| 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | V83: the header of the module says what is not stated; `compose_tensor`, `tensor_wire`, `merge_assoc`, `merge_comm`, `unit_merge`, `copy_delete`, `snake'` added |
+| 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | right, read in the code | corrected in V83, §2 and §7 |
+| 154 | (V75) Six small gaps left in [[The Regulariser and the Loss]], [[Composing Optimisers]] and `bench/bp_spectrum.jl`; `pair_confluent_iff` agrees with 2,592 enumerated rules | right | corrected |
+| 155 | (V76) [[Backward Signatures]] §3.3: convergence of the forward sweeps does not give convergence of the adjoint sweeps; $T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ has $J=-1$ at its limit | right, by hand | corrected |
+| 156 | (V76) A tree gives $J^n=0$ only without damping, and one sweep is enough only for a schedule that passes every message in order | right, by hand | corrected, also in the comment in Lean |
+| 157 | (V76) The note calls the implicit graph adjoint a design and the replay undamped; the library has both, for the free energy and with damping | right, read in the code | corrected |
+| 158 | (V77) [[RQ-013 Potential Games Under Wiring]]: the local condition does have a counterpart for scalar players, couplings of the same sign | right, by hand | corrected |
+| 159 | (V77) For scalar players the cycle test is the classical one for symmetrisable matrices, Kolmogorov's criterion | right | said in the note |
+| 160 | (V78) [[RQ-007 Risk Scalarisations and Local Decomposition]]: the determinant formula needs $I-\beta\Sigma^{1/2}M\Sigma^{1/2}$ positive definite; for $\Sigma=M=I_2$, $\beta=2$ the determinant is 1 and the moment infinite | right, by hand | corrected |
+| 161 | (V78) The lower bound by the means needs integrable parts (a Cauchy variable and its negative) | right | corrected |
+| 162 | (V78) Donsker–Varadhan: the supremum must leave out laws for which the objective is undefined | right | corrected |
+| 163 | (V78) The bound on the CVaR is known through the entropic value at risk | right | cited |
+| 164 | (V78) The CVaR could be $-\infty$ under the stated condition | withdrawn in the review itself | nothing to do |
+| 165 | (V79) [[RQ-023 Approximating Orbits with Finite Learners]]: that a tilted minimiser points against the tilt holds for functions of the norm, not for every invariant energy; it can also be 0 | right, by hand | corrected, with the example |
+| 166 | (V79) [[RQ-024 Gradients Across Symmetry Changes]]: dimension 0 is excluded, and two sentences on the pseudoinverse disagree | right | corrected |
+| 167 | (V79) RQ-023: the tilt leaves one minimum, but not on the circle | right, by hand | corrected |
+| 168 | (V80) [[Composing Stochastic Factors]] §2, §4: products of measurements add exact zeros "but not density"; shown is only that they have no circle of zeros, density in two dimensions is open | right | corrected |
+| 169 | (V80) The heading of `product_not_circle` speaks of every graph of measurements; it holds for quadratics in $(1,z)$ | right | corrected |
+| 170 | (V80) A rank-one outcome vanishes on a hyperplane only if $a\ne0$ | right, by hand | corrected in the note and in Lean |
+| 171 | (V80) The spectral construction has no joint for all its queries together; one query has one | right, by hand | corrected |
+| 172 | (V80) On orthogonal noisy lines the spectral measurement is not exact: slopes $\pm1$ instead of $\pm200/201$ | right, by hand | corrected |
+| 173 | (V81) The comment of `klDiv_path_eq_zero_iff` gives the condition for divergence zero as the condition for equality in the bound of the end; two chains of independent bits have equality with other kernels | right, by hand | corrected |
+| 174 | (V81) [[Composing Stochastic Factors]] §3: the neural reference was trained by the simple loss, not by the bound, and 0.009 is the importance-weighted score | right, read in the experiment's note | corrected |
+| 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
+| 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
+| 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
+| 178 | (V82) [[Belief Algebra]] §2: the weights of a fused mixture are normalised again and need components with positive evidence; tempering needs a positive $p$ | right, read in Lean | corrected |
+| 179 | (V82) The catalogue calls the logic factors and the switch not built, and the rows on Gaussians not proved; `TableFactor`, `SwitchingConstraintFactor` and `GaussianSites.lean` have them | right, read in the code (the switch found by the orchestrator) | corrected |
+| 180 | (V82) The backward message of an addition is a correlation, not a deconvolution | right | corrected |
+| 181 | (V83) [[Acausal Composition is a Hypergraph Category]] §4: `logpartition` of the result is not the discarded factor; the log partitions of the inputs have to be subtracted, and an improper belief has none | right, by hand | corrected |
+| 182 | (V83) §7: `combine` does not refuse every contradiction (a Dirac against a potential or samples, two disjoint potentials) | right, read in the code | corrected; the behaviour is not changed |
+| 183 | (V83) §4, §5: a singular precision is flat along its kernel only if $\eta$ has no part there; the bookkeeping begins at degree two, not three | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

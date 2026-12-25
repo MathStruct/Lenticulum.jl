@@ -88,7 +88,11 @@ $$
 d\ell=(Rw)^\top\,\mathrm d d-e^\top(\mathrm dR)w-(Rw)^\top(\mathrm dR)\hat x,
 $$
 
-where $\mathrm d d$ denotes a perturbation of the right-hand side. Thus the gradients with respect to the offset and rows are $Rw$ and $-ew^\top-(Rw)\hat x^\top$. This includes the residual term for inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of its log normaliser. For normalised branch masses $\pi_k=Z_k/\sum_j Z_j$, differentiation gives $\mathrm d\log\pi_k=\mathrm d\log Z_k-\sum_j\pi_j\,\mathrm d\log Z_j$. Freezing an old parameter does not detach its state contribution.
+where $\mathrm d d$ denotes a perturbation of the right-hand side. Thus the gradients with respect to the offset and rows are $Rw$ and $-ew^\top-(Rw)\hat x^\top$. This includes the residual term for inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of its log normaliser: $\mathrm d\log Z=-\mathrm dc+e^\top\mathrm dd-e^\top(\mathrm dR)\hat x-\operatorname{tr}(J^{-1}R^\top\mathrm dR)$, so its gradients are $e$ in the offset and $-e\hat x^\top-RJ^{-1}$ in the rows. For normalised branch masses $\pi_k=Z_k/\sum_j Z_j$, differentiation gives $\mathrm d\log\pi_k=\mathrm d\log Z_k-\sum_j\pi_j\,\mathrm d\log Z_j$. Freezing an old parameter does not detach its state contribution.
+
+In Lean (`lean/Lenticulum/SquareRootFactors.lean`): the kernel of stacked rows (`ker_overlay`), the solve and the evidence (`qr_solve_unique`, `integral_branch`, `integral_branch_div`, `lintegral_branch_eq_top`,
+`log_abs_det_triangular`, `evidence_example`), the sample and its covariance (`map_sample`, `covariance_sample`), the low-rank inverse and determinant (`lowRank_inv`, `lowRank_det`), and this gradient
+(`hasDerivAt_loss_lsq`). The derivative of $\log Z$ is in `lean/Lenticulum/GaussianEvidence.lean` (`log_evidence_eq`, `hasDerivAt_log_evidence`). Not in Lean: §3 on conditioning and on the SVD.
 
 ## 5. Where complexity remains
 
@@ -101,27 +105,31 @@ With $m$ independent $K$-way switches, enumeration has $K^m$ assignments. Integr
 `bench/switching_chain.jl` (2026-12-24). Position $t$ has a switch $k_t\in\{1,\dots,K\}$, a latent $h_t\in\mathbb R^n$ and a token drawn from row $k_t$ of a table. The energy is
 
 $$
-\sum_t u_t(k_t)+\tfrac12\sum_t\|h_t-b_t(k_t)\|^2+\tfrac12\sum_t\|R_th_{t+1}-F_th_t\|^2.
+-\sum_t u_t(k_t)+\tfrac12\sum_t\|h_t-b_t(k_t)\|^2+\tfrac12\sum_t\|R_th_{t+1}-F_th_t\|^2.
 $$
 
 With $J$ the precision of $h$ and $\beta(k)$ the stacked offsets, integrating $h$ out gives, as in §2,
 
 $$
-\log p(k)=-\sum_t\big(u_t(k_t)+\tfrac12\|b_t(k_t)\|^2\big)+\tfrac12\beta(k)^\top J^{-1}\beta(k)+\text{const}.
+\log p(k)=\sum_t\big(u_t(k_t)-\tfrac12\|b_t(k_t)\|^2\big)+\tfrac12\beta(k)^\top J^{-1}\beta(k)+\text{const}.
 $$
 
 So the switches get single and pairwise terms only, but between **all** pairs of positions. The script enumerates the $K^L$ assignments. A missing token sums out, because each emission row sums to one.
 
-**A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains the categorical one. The script checks this to $10^{-16}$.
+**A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains every categorical chain with positive transition probabilities (finite $w$). The script checks this to $10^{-16}$.
+
+In Lean (`lean/Lenticulum/SwitchingChain.lean`): the law of the switches (`switch_law`, `switch_law_pairs`), for any linear coupling rows, and the special case (`categorical_chain`). The tokens are not in Lean.
 
 **Checks.** The marginal of the switches agrees with the integral over $h$ for every assignment, the gradient with finite differences, and every conditional with sums over whole strings.
 
+The column "table" is the largest table that elimination along the string needs. The script itself enumerates all $K^L$ assignments, for the baselines too.
+
 **Copy and parity,** 6 bits, fitted to the exact law, best of 6 starts. The values are the excess log loss of the whole string in nats; $\log2=0.693$ means that the rule was not found.
 
-| model | parameters | largest table | copy (last = first) | even parity |
+| model | parameters | table | copy (last = first) | even parity |
 |---|---|---|---|---|
 | bigram | 11 | 4 | 0.693 | 0.693 |
-| no coupling, $K=4$ | 90 | 4 | 0.693 | 0.693 |
+| no coupling, $K=4$ | 42 | 4 | 0.693 | 0.693 |
 | switching, $K=2$, $n=1$ | 40 | 64 | 0.000 | 0.693 |
 | switching, $K=4$, $n=2$ | 130 | 4096 | 0.000 | 0.693 |
 | categorical, $K=2$ | 33 | 4 | 0.693 | 0.693 |
@@ -132,20 +140,20 @@ So the switches get single and pairwise terms only, but between **all** pairs of
 
 **Characters.** Windows of 5 from 11344 characters of these notes (`bench/data/prose.txt`; 27 symbols), split in order into training, validation and test. Of 6 starts the one with the best validation loss counts. Test log loss in nats per character:
 
-| model | parameters | largest table | window | last | first | middle | calibration error |
+| model | parameters | table | window | last | first | middle | calibration error |
 |---|---|---|---|---|---|---|---|
-| unigram | 26 | 27 | 2.854 | 2.854 | 2.853 | 2.854 | 0.020 |
+| unigram | 26 | 27 | 2.854 | 2.854 | 2.853 | 2.854 | 0.010 |
 | bigram | 728 | 729 | 2.482 | 2.390 | 2.388 | 1.965 | 0.035 |
-| no coupling, $K=6$ | 193 | 6 | 2.853 | 2.853 | 2.851 | 2.852 | 0.020 |
+| no coupling, $K=6$ | 181 | 6 | 2.853 | 2.853 | 2.851 | 2.852 | 0.010 |
 | switching, $K=4$, $n=2$ | 135 | 1024 | 2.687 | 2.641 | 2.642 | 2.428 | 0.033 |
 | categorical, $K=4$ | 134 | 16 | 2.686 | 2.647 | 2.645 | 2.420 | 0.047 |
-| switching, $K=6$, $n=1$ | 189 | 7776 | 2.774 | 2.759 | 2.757 | 2.647 | 0.031 |
+| switching, $K=6$, $n=1$ | 189 | 7776 | 2.774 | 2.759 | 2.757 | 2.647 | 0.032 |
 | switching, $K=6$, $n=3$ | 217 | 7776 | 2.614 | 2.550 | 2.548 | 2.228 | 0.025 |
-| categorical, $K=6$ | 216 | 36 | 2.608 | 2.535 | 2.531 | 2.210 | 0.032 |
+| categorical, $K=6$ | 216 | 36 | 2.608 | 2.535 | 2.531 | 2.210 | 0.033 |
 
-- **At equal parameters the switching chain is not better than the categorical one.** The gaps, 0.001 and 0.006, are smaller than the spread between starts (about 0.1).
-- **It costs far more.** Its table grows like $K^L$, that of the categorical chain stays at $K^2$.
+- **At equal parameters there is no difference beyond the spread between starts,** which is about 0.1. The gaps on the window are 0.001 and 0.006 in favour of the categorical chain. At $K=4$ the switching chain is ahead by 0.006 and 0.003 on the last and the first character.
+- **It costs far more.** The table of the elimination grows like $K^L$, that of the categorical chain stays at $K^2$.
 - **The coupling does the work.** Without it the loss is that of the unigram model.
 - **The bigram is best** at every query, with more than three times the parameters.
 
-**Limits.** One short text, one split, windows of 5, at most 6 switches, and 1000 training steps. The start and the step size were chosen on the validation text for $K=4$; with the first choice most switching chains stayed at the unigram loss, so all these numbers include the training. The "largest table" is that of full enumeration. An approximate elimination was not tried.
+**Limits.** One short text, one split, windows of 5, at most 6 switches, and 1000 training steps. The start and the step size were chosen on the validation text for $K=4$; with the first choice (emission spread 0.5, step 0.03) 3 of 4 switching chains stayed at the unigram loss here, and 3 of 6 in the rerun of the review, so all these numbers include the training. Without a coupling the offsets cancel; they are not counted as parameters. An approximate elimination was not tried.

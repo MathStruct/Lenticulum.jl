@@ -56,23 +56,29 @@ It is the conditional-Gaussian model of Lauritzen & Wermuth, made into a factor 
 
 ### The quantum reading, done properly
 
-The spectral construction has **no joint distribution** behind it. Its outcome weights treat a
-partial input as a state, so its polarities are not compatible (inverting one query does not give
-another), and its modes are forced to be orthogonal. Made into a joint, a measurement is a **Born
+The spectral construction has **no joint distribution** behind it if its rule is used in every direction. One query alone always has a
+joint. But its outcome weights treat a partial input as a state, so its polarities are not compatible: on noisy lines $y=\pm x$ the same rule both ways would ask for
+$\mathbb E y^2=\mathbb E x^2+s$ and $\mathbb E x^2=\mathbb E y^2+s$ with a noise variance $s>0$. Inverting one query does not give another, and its modes are forced to be orthogonal. Made into a joint, a measurement is a **Born
 joint** $p(k, z) \propto \mathcal N(z)\, \tilde z^\top E_k \tilde z$ with a POVM $\{E_k\}$. Three things were proved about it:
 
 - **Its marginal does not depend on the POVM:** $p(z) \propto \mathcal N(z) \lVert \tilde z \rVert^2$. With weighted outcomes it
   becomes one quadratic tilt $\mathcal N(z)\, \tilde z^\top M \tilde z$.
 - **What it adds is in queries about the outcome:** $p(z \mid k)$ can vanish exactly on a hyperplane,
   which no finite mixture can.
-- **Density needs amplitudes:** squared polynomials times a Gaussian are dense in $L^1$, but that
-  needs amplitudes added *before* squaring, as in a Born machine. A factor graph multiplies
+- **Amplitudes give density:** squared polynomials times a Gaussian are dense in $L^1$, with
+  amplitudes added *before* squaring, as in a Born machine. A factor graph multiplies
   probabilities. Its products of positive semidefinite quadratics are dense in one dimension, but
-  cannot vanish on a circle in two.
+  cannot vanish exactly on a circle in two. That rules out an exact representation, not approximation: whether they are
+  dense in two or more dimensions is open.
 
 So interference, the genuinely quantum ingredient, needs amplitude-level composition, which a
 probabilistic factor graph does not have. The switching factor is the building block; the Born joint
 is a possible later belief type for outcome queries.
+
+In Lean (`lean/Lenticulum/BornJoint.lean`): the marginal does not depend on the POVM, and with weighted outcomes it is one tilt (`born_marginal`, `born_marginal_weighted`); a rank-one outcome $(\langle a,z\rangle-c)^2$ with $a\ne0$ vanishes exactly on
+a hyperplane, a mixture of positive densities nowhere (`rank_one_zero`, `mixture_pos`). The last point holds in a strong form: a product of *any* number of positive semidefinite quadratics and a positive function
+that vanishes on a circle in the plane vanishes everywhere (`product_not_circle`), while one squared polynomial vanishes exactly on the circle (`amplitude_circle`). The reason is that each quadratic vanishes on an
+affine subspace (`zeroSet_affine`), and three points of a circle span the plane (`cover_circle`). Not in Lean: the two density statements, the closure lemma, and that the spectral construction has no joint.
 
 ### Composition
 
@@ -95,13 +101,16 @@ A diffusion is a chain of reverse kernels. Three results place the switching fac
 - **The bound decouples.** With a fixed forward process $q$, the evidence bound of any reverse chain
   $p$ is
   $\mathbb E \log q_0 - \mathrm{KL}(q_T \| p_T) - \sum_t \mathbb E_{q_t} \mathrm{KL}\bigl(q(\cdot \mid z_t) \,\|\, p_t(\cdot \mid z_t)\bigr)$: the
-  unconditioned variant of Sohl-Dickstein et al. (2015, App. B.4) and Ho et al. (2020, §2). Maximising
-  it fits each step to the *data's own* noised reverse conditional, independently. It rewards a chain
+  unconditioned variant of Sohl-Dickstein et al. (2015, App. B.4) and Ho et al. (2020, §2), if these terms are finite. If every step has parameters of its own, maximising
+  it fits each step to the *data's own* noised reverse conditional, independently, and the start $p_T$ to $q_T$. Steps that share parameters need not reach their optima together. It rewards a chain
   for following the forward process's marginals, not for reaching $q_0$ some other way.
+  In Lean (`lean/Lenticulum/ChainBound.lean`), for Markov chains on any standard Borel space, with divergences that may be infinite: the divergence of the paths is this sum (`klDiv_path`), it bounds the
+  divergence of the laws of the data (`klDiv_end_le`), a chain that is best at the start and at every step is best for the whole (`klDiv_path_le_of_steps`), and the sum vanishes exactly if the chain starts in $q_T$ and has
+  the reverse kernels of $q$ (`klDiv_path_eq_zero_iff`). So a chain that reaches $q_0$ another way has a positive term. The negative entropy $\mathbb E\log q_0$, which does not depend on $p$, is not in the Lean statements.
 - **The class is larger than the bound lets it be.** A chain of $L$ two-outcome kernels with constant
   gates and offset steps has *exactly* the additive model's $2^L$-component marginal (design note
-  Proposition 10). So chains of few-outcome kernels can represent product grids, and any limit found
-  under the bound is the objective's, not the class's.
+  Proposition 10). So chains of few-outcome kernels can represent product grids, and where such
+  a chain exists, a gap found under the bound is due to the objective, or to a fit that stopped early. The class has its own limit: at most $2^L$ components.
 
 ## 3. What was measured
 
@@ -117,8 +126,8 @@ On two noisy lines through the origin, 60° apart (`switching_factor_e1.md`, `me
 | one Gaussian | −0.823 |
 | spectral measurement | −0.939, a line 30° off |
 
-On orthogonal lines the spectral measurement is exact (0.688 against 0.691), which is the only case
-its construction allows. Message passing through a Mycelium graph reproduces the switching factor's
+On orthogonal lines the spectral measurement has the right directions and nearly the right score (0.688 against 0.691), which is the only case
+its construction allows. It is not exact: with noise of width 0.05 the slopes of the true conditional means are $\pm200/201$, the measurement has $\pm1$. Message passing through a Mycelium graph reproduces the switching factor's
 direct conditional to $5 \cdot 10^{-15}$.
 
 ### Composition: E3, E3b and structure learning
@@ -164,11 +173,11 @@ Two-dimensional data, fitted by exact maximum likelihood (`composition_e3.md`, `
   flat 16-mixture is within 0.02 with 95.
 - **The objective control** (`chain_objective.md`): on a 16-mode grid, the additive model rewritten as
   a 4-step chain has the same marginal ($7 \cdot 10^{-15}$). Within one family (constant-gate chains, scored
-  exactly), the bound's optimum is 0.93–1.16 nats from the truth, while exact likelihood finds a member
+  exactly), the best fits under the bound (eight starts per step) are 0.93–1.16 nats from the truth, while exact likelihood finds a member
   0.001 away. Only the objective differs.
 - **A neural reference** (`neural_reference.md`): the standard Gaussian reverse kernel of Ho et al.,
-  with an MLP noise predictor, trained by the same bound on the same data. At $T = 1000$ it reaches the
-  ring (0.009 nats, better than any mixture) but not moons (0.315, like a 4-outcome chain). At $T = 20$ it
+  with an MLP noise predictor on the same data. The predictor is trained by their simple squared loss, only the variances by the bound. At $T = 1000$ it reaches the
+  ring (0.009 nats by the importance-weighted score with 64 paths, 0.183 by the bound itself; the best flat mixture tried has 0.019) but not moons (0.315, like a 4-outcome chain). At $T = 20$ it
   is worse than the switching chains.
 
 So under the diffusion bound with a fixed forward process, depth in time does not substitute for
@@ -226,7 +235,7 @@ is 0.25–0.68 nats off, overlap blocks 0.03–0.33.
    through the pair moments. Exact blocks plus mean-field iteration remove most of the bias, and that
    combination is now expressible in Mycelium with a per-node message rule.
 5. **The quantum route needs amplitudes.** Born measurements, read as joints, add outcome queries and
-   exact zeros, but not density: interference lives at the amplitude level, which probabilistic
+   exact zeros. Whether their products are dense in two or more dimensions is open; a circle of zeros they cannot have. Interference lives at the amplitude level, which probabilistic
    factor graphs do not compose.
 
 ## 5. Open

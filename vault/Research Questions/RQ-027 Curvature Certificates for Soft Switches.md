@@ -16,6 +16,8 @@ Begin with an SPD weighted branch Hessian and a small set of alternatives. Compa
 
 The weighted gradient covariance is a negative update of rank at most the outcome count minus one. For an SPD base a Schur complement gives the negative and zero counts exactly. A residual bound encloses the small matrix error.
 
+In Lean: `lean/Lenticulum/SwitchInertia.lean` (`negCount_downdate`, `finrank_ker_downdate`, `posDef_downdate_iff`, `negCount_eq_of_certificate`); see [[Curvature of Soft Switches]] §2.
+
 ## What would count as an answer
 
 Provide a sign certificate including roundoff, a fallback near a zero crossing and a cost model accounting for all base solves. For approximate compression include the discarded covariance norm. Establish whether a region around the iterate can be certified.
