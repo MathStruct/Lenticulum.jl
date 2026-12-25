@@ -51,28 +51,34 @@ end
 """
     train!([store,] g, ps, st; schedule, steps, rule = GradientDescent(0.01), data = nothing,
            sweeps = 2, ad = nothing, optimiser_state = nothing, tol = 0, check = true,
-           callback = nothing, kwargs...)
+           callback = nothing, keep_outside = false, kwargs...)
         -> (; ps, st, optimiser_state, free_energies, converged)
 
 At most `steps` rounds of `sweeps` sweeps of `schedule` and one [`parameter_step`](@ref) with `rule`, to which `ad` and
 the remaining keywords go. `free_energies[t]` is the free energy after the sweeps of step `t`, before its update.
 
 `data` gives minibatches: any iterable of `NamedTuple`s, each passed to [`with_data`](@ref Mycelium.with_data) before the sweeps of
-one step, and iterated again from its start when it ends (one epoch is `length(data)` steps). The store is cleared before each
-batch. Give the batches' plate the weight ``N/B`` ([`plate!`](@ref Mycelium.plate!)) to follow an unbiased estimate of the whole dataset's
-gradient. Without `data` the messages carry over from step to step.
+one step, and iterated again from its start when it ends (one epoch is `length(data)` steps). An `MLUtils.DataLoader` of a `NamedTuple` is such an
+iterable, and with `shuffle = true` gives new batches in each epoch. Give the batches' plate the weight ``N/B`` ([`plate!`](@ref Mycelium.plate!)) to follow
+an unbiased estimate of the whole dataset's gradient.
+
+A batch may be smaller than its plate, as the last one of an epoch: its step runs on the graph with that many replicas
+([`first_replicas`](@ref Mycelium.first_replicas)), whose weight is ``N/b`` for ``b`` points, with a store of its own. That graph is built once per size.
+
+The messages of the last batch are cleared before each batch. With `keep_outside = true` those on edges that touch no replica are kept, as a start for the
+part of the graph that the batches share. Without `data` all messages carry over from step to step.
 
 `rule` is first tested with [`check_rule`](@ref) at the parameters it will train (`check = false` skips it). The loop
 stops early, `converged = true`, once no trained parameter and no coordinate of the rule's state changes by more than `tol > 0` in a step; for a
 rule that passes the check and exact messages this is near a stationary point of the free energy. With several batches it is
 refused, since a step on one batch says nothing about the others. `callback(t, ps, F)` runs after each update; returning `true` stops the loop.
 
-The returned `ps`, `st` and `optimiser_state` continue the training when passed on. `store` is overwritten.
+The returned `ps`, `st` and `optimiser_state` continue the training when passed on. `st` holds the last batch, whatever its size. `store` is overwritten.
 """
 train!(g::FactorGraph, ps, st; kwargs...) = train!(MessageStore(g), g, ps, st; kwargs...)
 function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, rule = GradientDescent(0.01),
                 data = nothing, sweeps::Int = 2, ad = nothing, optimiser_state = nothing, tol::Real = 0,
-                check::Bool = true, callback = nothing, kwargs...)
+                check::Bool = true, callback = nothing, keep_outside::Bool = false, kwargs...)
     sweeps >= 1 || throw(ArgumentError("train! needs at least one sweep per step"))
     steps >= 0 || throw(ArgumentError("train!: steps must not be negative"))
     tol >= 0 || throw(ArgumentError("train!: tol must not be negative"))
@@ -86,21 +92,26 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
     batch = data === nothing ? nothing : iterate(data)
     data !== nothing && batch === nothing && throw(ArgumentError("train!: `data` holds no batch"))
     converged = false
+    whole = (; g, schedule, store = s)
+    smaller = Dict{Int,Any}()           # the graph for each batch size below the plate's
+    now = whole
     for t in 1:steps
         if data !== nothing
             batch === nothing && (batch = iterate(data))
             batch === nothing && throw(ArgumentError("train!: `data` can be iterated only once, and ended after $(t - 1) steps"))
-            st = with_data(g, st; batch[1]...)
+            last = now
+            now = _for_batch!(smaller, whole, batch[1])
+            _clear_batch!(now, last, batch[1], keep_outside)
+            st = with_data(now.g, st; batch[1]...)
             batch = iterate(data, batch[2])
-            reset!(s)
         end
         for _ in 1:sweeps
-            _, st = sweep!(s, g, schedule, ps, st)
+            _, st = sweep!(now.store, now.g, now.schedule, ps, st)
         end
-        F = first(LenticulumCore.scalar_free_energy(s, g, ps, st))
+        F = first(LenticulumCore.scalar_free_energy(now.store, now.g, ps, st))
         push!(Fs, F)
         old, olds = ps, optimiser_state
-        ps, st, optimiser_state = parameter_step(s, g, ps, st; ad, rule, optimiser_state, kwargs...)
+        ps, st, optimiser_state = parameter_step(now.store, now.g, ps, st; ad, rule, optimiser_state, kwargs...)
         if tol > 0
             Δ(a, b) = maximum(abs, a .- b; init = 0.0)
             moved = maximum(map(Δ, trained(ps), trained(old)))
@@ -112,4 +123,46 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
         converged && break
     end
     return (; ps, st, optimiser_state, free_energies = Fs, converged)
+end
+
+# The plate whose nodes read `batch`, and its number of points; `nothing` if no indexed node of a plate reads it.
+function _batch_plate(g, batch)
+    for (key, X) in pairs(batch), f in g.factors
+        f.params === key && f.factor isa InputFactor && f.factor.index !== nothing || continue
+        for pl in g.plates
+            f.id in pl.factors && return pl, X isa AbstractMatrix ? size(X, 2) : length(X)
+        end
+    end
+    return nothing
+end
+
+# The graph, schedule and store for a batch: the given ones, or for a smaller batch those of its size.
+function _for_batch!(smaller, whole, batch)
+    found = _batch_plate(whole.g, batch)
+    found === nothing && return whole
+    pl, n = found
+    1 <= n < pl.n || return whole                  # a batch that is too large is refused by `with_data`
+    return get!(smaller, n) do
+        g = first_replicas(whole.g, n; plate = pl.name)
+        parameter_keys(g) == parameter_keys(whole.g) || throw(ArgumentError(
+            "train!: plate :$(pl.name) has parameters of its own for each replica, so a batch smaller than the plate would leave some out"))
+        (; g, schedule = transfer(whole.schedule, whole.g, g), store = MessageStore(g))
+    end
+end
+
+function _clear_batch!(now, last, batch, keep_outside)
+    found = keep_outside ? _batch_plate(now.g, batch) : nothing
+    found === nothing && return reset!(now.store)
+    if now !== last
+        old = transfer(last.store, last.g, now.g)
+        for e in 1:nedges(now.g)
+            now.store.to_variable[e] = old.to_variable[e]; now.store.to_factor[e] = old.to_factor[e]
+        end
+    end
+    pl, _ = found
+    vs, fs = Set(pl.variables), Set(pl.factors)
+    for (i, e) in enumerate(now.g.edges)
+        (e.variable in vs || e.factor in fs) && (now.store.to_variable[i] = nothing; now.store.to_factor[i] = nothing)
+    end
+    return nothing
 end

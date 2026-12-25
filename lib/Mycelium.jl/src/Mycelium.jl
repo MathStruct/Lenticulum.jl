@@ -76,7 +76,7 @@ export AbstractMessageRule, BeliefPropagation, MeanField, ExpectationPropagation
 export ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_message, reduce_mixture
 export OverlayFactor
 export cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief
-export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer
+export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas
 export variable!, factor!, connect!, build, validate, validate_parameters
 export EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs
 export nvariables, nfactors, nedges, variable, factornode
