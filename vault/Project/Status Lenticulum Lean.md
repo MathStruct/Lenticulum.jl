@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V104: the Fisher metric of Gaussian graphs, with an experiment on a small loop ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]). Then a chain rule for hidden variables on trees.
+1. After V105: a chain rule for the Fisher metric with hidden variables on trees ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +19,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V105** (2026-12-25, branch `claude/lean-v105`, on top of `claude/lean-v104`, not reviewed): the Fisher metric of linear Gaussian factor graphs ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean
+  (`lean/Lenticulum/FisherGaussian.lean`). For a reviewer, definitions and statements only: `logDensity`, `score`, `fisher`, `prec`, `mid`, `rest`, `localMetric`, `fullMetric`, `seenMetric`, `loop`, `loss`, `descent`, `step`, `gaussian_fisher`,
+  `model_fisher`, `rest_rank`, `local_sub_full`, `loop_rest`, `full_sub_seen`, `local_sub_seen`, `step_loss`, `steps_gradient`, `one_step`, and the paragraphs "Linear Gaussian graphs" and "An experiment on a small loop" of the note. Checks:
+  `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V104** (2026-12-25, branch `claude/lean-v104`, on top of `claude/lean-v103` for the notes only, not reviewed): the Fisher metric of trees, of loops of any length and with hidden variables
   ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherHidden.lean`). For a reviewer, definitions and statements only: `Forest`, `cycle`, `around`, `evidence`, `observedScore`, `observed`, `givenCov`, `path`, `ends`,
   `forest_metric`, `loop_offdiag`, `loop_diag`, `loop_split`, `loop_error_offdiag`, `loop_error_diag`, `observed_eq`, `observed_le`, `ends_metric`, and the paragraphs "Trees and longer loops" and "Hidden variables" of the note. Checks: `lake build`, the axiom
