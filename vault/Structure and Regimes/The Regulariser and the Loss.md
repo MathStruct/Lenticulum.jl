@@ -83,7 +83,8 @@ entropy.
   $b(g_e = 1)$ is the edge's value, and a structure edit is a hard decision on $g_e$.
 - **Hyperpriors:** $\lambda$ as a variable with its own prior. Fitted as a point by the evidence
   (type-II maximum likelihood, MacKay 1992), $\lambda^\star = \arg\max_\lambda p(y \mid \lambda)$; with
-  the free energy as the bound, $\lambda^\star \approx \arg\min_\lambda \min_b F[b; \lambda]$.
+  the free energy as the bound, $\lambda^\star \approx \arg\min_\lambda \min_b F[b; \lambda]$. Here $F[b;\lambda]$ is taken without the factor $p(\lambda)$. With it the objective gains
+  $-\log p(\lambda)$, and $\lambda^\star$ is the MAP value, which is the same only for a flat hyperprior.
 
 **The inferencer, inside.** An amortised belief $q_\phi(z \mid y)$ is one choice of $b$, so training $\phi$
 on $F$ is the same objective, not a new one, and
@@ -109,8 +110,9 @@ Cruttwell et al.'s update lens (Def. 3.14). It is not a factor of the joint: it 
 *move* towards a minimum of $F$, not what $F$ is.
 
 **Condition (O): the fixed points are the stationary points.** $(s, \theta)$ is a fixed point of $U_\psi$
-exactly when $\nabla_\theta F = 0$ (with its state at rest). If not, the optimiser minimises something
-other than $F$. For Mycelium's rules this holds, from their definitions in `factors.jl`:
+exactly when $\nabla_\theta F = 0$ (with its state at rest). If not, it can stop at points that are not
+stationary for $F$, or never stop at one that is. The condition is about fixed points only and says nothing on convergence: gradient descent with $\eta=3$ on $\theta^2/2$ satisfies it
+and diverges. For Mycelium's rules this holds, from their definitions in `factors.jl`, for $\eta\ne0$:
 - `GradientDescent(η)`: $\theta' = \theta - \eta \bar\theta$ is fixed iff $\bar\theta = 0$.
 - `Momentum(η, γ)`: $s' = \gamma s - \eta \bar\theta$, $\theta' = \theta + s'$. Fixed requires $s' = 0$
   (from $\theta' = \theta$) and $s' = s$, so $s = 0$ and then $\eta\bar\theta = 0$.
@@ -139,16 +141,17 @@ loss it computes. The simplest cases show what happens, exactly:
 - **The weight of the fit.** With $\ell \ge 0$, the minimum over $q$ of the tempered objective is
   $-\log Z(w)$, $Z(w) = \int \pi\, e^{-w\ell}$, and
   $\frac{d}{dw}\bigl(-\log Z(w)\bigr) = \mathbb E_{q_w}[\ell] \ge 0$.
-  The minimum over $w$ is at $w = 0$: trust no data.
+  The minimum over $w$ is at $w = 0$: trust no data. (If $\ell=0$ almost surely under $\pi$, every $w$ is optimal.)
 - **The weight of a penalty.** For an unnormalised penalty $\lambda R(\theta)$ with $R \ge 0$, the envelope
   theorem gives $\frac{d}{d\lambda} \min_\theta\bigl[\ell(\theta) + \lambda R(\theta)\bigr] = R(\theta^\star) \ge 0$:
-  the minimum is at $\lambda = 0$, no regularisation.
+  the minimum is at $\lambda = 0$, no regularisation. The value always grows with $\lambda$. Its derivative exists where $R(\theta^\star)$ is continuous in $\lambda$; where the minimiser jumps
+  there is a kink, as in $\min(\lambda,1)$ for two choices with $(\ell,R)=(0,1)$ and $(1,0)$.
 - **The normalised version does not collapse.** As a Gaussian prior, weight decay is
   $-\log \mathcal N(\theta; 0, \lambda^{-1} I) = \tfrac{\lambda}{2}\lVert\theta\rVert^2 - \tfrac d2 \log \lambda + \text{const}$.
   The log-normaliser $-\tfrac d2 \log\lambda$ pushes back: for a fixed $\theta\ne0$ the best precision is $d/\lVert\theta\rVert^2$. Two limits of this (corrected 2026-12-25;
   the note said that the evidence has an interior optimum):
   - **Fitted together as points, $\theta$ and $\lambda$ still collapse.** At $\theta=0$ the objective is $\ell(0)-\tfrac d2\log\lambda\to-\infty$ as $\lambda\to\infty$. $\theta$ has to be integrated out.
-  - **The evidence has an interior optimum only if the data exceed the noise.** For $y\sim\mathcal N(\theta,\sigma^2I)$ in $d$ dimensions the best prior variance is
+  - **The evidence need not have an interior optimum.** For a mean that is observed directly, with equal noise in all directions, $y\sim\mathcal N(\theta,\sigma^2I)$ in $d$ dimensions, the best prior variance is
     $1/\lambda=\lVert y\rVert^2/d-\sigma^2$ if this is positive. Otherwise it is $0$: the precision goes to infinity and the parameter is switched off. That is no collapse but the evidence's answer (it is
     how irrelevant inputs are pruned, MacKay 1992), and an M-step for $\lambda$ must be able to handle it.
 
@@ -181,6 +184,9 @@ $$
 - \frac{\partial \mathcal L_{\text{outer}}}{\partial \theta}\,
 \bigl(\nabla^2_{\theta\theta} F\bigr)^{-1}\, \nabla^2_{\theta\lambda} F .
 $$
+
+  Here $\theta$ stands for everything the inner problem solves for. With beliefs, either the Hessian is the one over $(\theta,b)$, or $F$ is already minimised over $b$. The $\theta$ block alone is
+  wrong: for $F=\tfrac12(\theta-b)^2+\tfrac12(b-\lambda)^2$ and $\mathcal L_{\text{outer}}=\theta$ the derivative is 1, and the block gives 0.
 
   Lenticulum already differentiates through fixed points this way (the implicit learners'
   adjoints, the DEQ factors), so the machinery is the same.

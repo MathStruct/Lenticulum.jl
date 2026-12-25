@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V75** (2026-12-25, branch `claude/lean-v75`, on top of `claude/lean-v74`): the corrections from the reviews of V71–V73. For two sites and two thresholds of at least 2, chip firing with a switch by the total
+  is confluent exactly if `m ≤ t + 1` (`pair_confluent_iff`, new and not reviewed); `steady_pair` no longer needs its second inequality. Corrected statements in [[Composing Optimisers]] (which modifiers add fixed
+  points, when relaxation and momentum help) and [[The Regulariser and the Loss]] (hypergradient with beliefs, MAP against type-II maximum likelihood, kinks, condition (O)). Checks: `lake build`, the axiom check,
+  `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V74** (2026-12-25, branch `claude/lean-v74`, on top of `claude/lean-v73`, not reviewed): linear relations as a hypergraph category ([[Acausal Composition is a Hypergraph Category]] §2–§5), in Lean
   (`lean/Lenticulum/SpiderRelations.lean`). For a reviewer, definitions and statements only: `wire`, `converse`, `tensor`, `copy`, `merge`, `delete`, `unit`, `wiring`, `spider`, `add`, `map_iff`,
   `merge_normalised_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
