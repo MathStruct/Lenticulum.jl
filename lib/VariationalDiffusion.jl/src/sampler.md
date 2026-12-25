@@ -114,10 +114,32 @@ The oracle test (`test/f4f_twisted.jl`) compares with the exact posterior of ran
 | 8 | 1, 10, 100 | 0.03, 0.06, 0.06 | 0.97, 0.97, 1.00 | 89 %, 82 %, 36 % |
 | 32 | 1, 10, 100 | 0.03, 0.08, 0.32 | 0.95, 0.97, 1.03 | 89 %, 78 %, 11 % |
 
-With 200 chains the last mean is off by 0.72, and 400 steps only lower the 0.32 to 0.24. So a hard clamp in many dimensions should not be replaced by a large $\rho$. In 2 dimensions the shares of the components are off by at most 0.025 (TV). In 8 and 32 dimensions
+With 200 chains the last mean is off by 0.72, and 400 steps only lower the 0.32 to 0.24. In 2 dimensions the shares of the components are off by at most 0.025 (TV). In 8 and 32 dimensions
 the evidence mostly names one component, so these cases say little about shares.
 
-Limits: one `ImplicitDiffusion`, no hard clamps beside the soft evidence, not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: a trained network, and the time on a GPU.
+**Hard clamps** (F55). `Inf` in `ρ` beside the soft evidence, or alone, is the limit $\rho_i^{-2}=0$. In the last step the clamped coordinates are set to $\alpha z_{0,i}$, and the chain is weighted by the density of the ancestral step at that value. This is the
+same convention as with `smc`, but needs no energy. A clamp outside the data costs chains: two components with shares 0.3 and 0.7, both $\delta$ standard deviations from the clamp, 200 steps, 10 runs (`examples/twisted_sampler.jl`):
+
+| $\delta$ | 0 | 1 | 2 | 3 | 4 | 6 |
+|---|---|---|---|---|---|---|
+| error of the share, 1000 chains | 0.021 | 0.061 | 0.052 | 0.050 | 0.073 | 0.233 |
+| error of the share, 8000 chains | 0.006 | 0.008 | 0.011 | 0.015 | 0.041 | 0.087 |
+
+The means over the runs lie between 0.29 and 0.32, so this is scatter, not bias.
+
+**With trained networks** (`examples/twisted_network.jl`: the energy networks and queries of [[energy_shares]], two seeds, 1000 chains, 5 runs), mean TV of the branch shares from the law:
+
+| | twisted | `resample = 3` |
+|---|---|---|
+| D-curve, clamps | 0.038 | 0.042 |
+| circles, clamps | 0.051 | 0.024 |
+| D-curve, $x\sim\mathcal N(0.5,0.3^2)$ | 0.022 | not possible |
+| circles, $x\sim\mathcal N(0.5,0.3^2)$ | 0.025 | not possible |
+
+So use it for soft evidence, and `resample` for clamps alone. For clamps the twisted sampler is better only at $x=0.8$ and $0.9$ on the D-curve, where `resample` is off by about 0.1 in every run; elsewhere it scatters more, up to 0.19 in one run. If the evidence is as broad as here, there is
+also a simpler way: draw without evidence and weight the draws by the likelihood. 40000 such draws were within 0.003 of the law.
+
+Limits: one `ImplicitDiffusion`; not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: the time on a GPU. Backlog F56.
 
 Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]
 
