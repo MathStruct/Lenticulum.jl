@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 62 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 63 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Where the work stands, for the next session to start from: the branch, what was done last,
 what is next with the facts it needs, and what is open. A session that ends updates it; a
@@ -71,6 +71,31 @@ orchestrator, the local session “Lenticulum Arch”.</p>
 <td>V89, <code>LocalClocks.lean</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-019-Calibrating-Local-Diffusion-Clocks" class="internal alias" data-slug="Research-Questions/RQ-019-Calibrating-Local-Diffusion-Clocks">RQ-019 Calibrating Local Diffusion Clocks</a></td>
 <td><code>4964aa7f5</code></td>
 <td>the orchestrator read the statements and checked them, with the direction of the mean, in exact fractions on 20,000 random cases</td>
+</tr>
+<tr>
+<td>F33, evidence from beliefs (<code>implicit_factor.jl</code>), and <code>bench/editable_strings.jl</code> with logarithms</td>
+<td><code>f9f486a21</code></td>
+<td>the orchestrator read the library change, found that beliefs flat in one direction were refused (corrected), and ran the scripts in full</td>
+</tr>
+<tr>
+<td>F34, stability and pullback across an orbit (<code>orbits.jl</code>)</td>
+<td><code>46e9b7474</code></td>
+<td>the orchestrator read the library change. For a reviewer: <code>_adjoint_across</code> for fields that are no gradient</td>
+</tr>
+<tr>
+<td>F35, <a href="/Lenticulum.jl/preview/Foundations/Universal-Approximation-by-Switching-Quadratics" class="internal alias" data-slug="Foundations/Universal-Approximation-by-Switching-Quadratics">Universal Approximation by Switching Quadratics</a> §8</td>
+<td><code>8e1274e39</code></td>
+<td>the orchestrator followed the lower bounds with their constants, and checked on random points that the branches of the upper bounds stay above the target and within the stated excess</td>
+</tr>
+<tr>
+<td>F45, <a href="/Lenticulum.jl/preview/Foundations/Exchanging-Beliefs-Between-Frozen-Models" class="internal alias" data-slug="Foundations/Exchanging-Beliefs-Between-Frozen-Models">Exchanging Beliefs Between Frozen Models</a> §7</td>
+<td><code>b4ef8b584</code></td>
+<td>the orchestrator followed the proposition. For a reviewer: the EM with likelihoods instead of states (<code>climb</code>)</td>
+</tr>
+<tr>
+<td>F46, <code>examples/redundant_arm.jl</code> and its note</td>
+<td><code>48a6101ff</code></td>
+<td>the orchestrator read the note, the law, its gradient and the metric along the curve, and ran the script</td>
 </tr>
 </tbody>
 </table></div>

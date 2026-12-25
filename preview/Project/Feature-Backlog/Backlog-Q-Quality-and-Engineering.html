@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-22">22 Dec 2026</time>, 11 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 12 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Section Q of the <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: bringing the whole repository to the engineering standard of the
 SciML and JuliaHub packages (Krylov.jl, LinearSolve.jl, NonlinearSolve.jl, DifferentiationInterface.jl).
@@ -173,6 +173,15 @@ as a gate rather than a record.</p>
 <td>low</td>
 <td>Q8 (<code>gpu/device_benchmarks.md</code>, points 3–4), <a href="/Lenticulum.jl/preview/Design/Parallelism-and-Compilation" class="internal alias" data-slug="Design/Parallelism-and-Compilation">Parallelism and Compilation</a> §4</td>
 <td>at 5–15 µs each they were not worth removing while every message is its own call (Q8). Once messages are batched they are the remaining cost, and a sweep that branches on the host cannot be traced by Reactant (Q16)</td>
+</tr>
+<tr>
+<td>Q53</td>
+<td><strong>The envelope gradient of a graph with a <code>GaussianFactor</code> on a device, with Zygote.</strong> Measured on 2026-12-25 at <code>729ff1cc4</code> with <code>adapt(CuArray, (g, ps))</code> and with JLArrays, Float32 and Float64, a plate of one and of eight replicas (DataFactor, GaussianPrior, <code>GaussianFactor(2 => 3; noise = ones(3))</code>): <code>free_energy_gradient(store, g, ps, st; ad = AutoZygote())</code> fails in all eight cases, on CUDA with “cannot use a CPU array in a CUDA kernel”. It comes from <code>_identity</code> (<code>LenticulumCoreGPUArraysCoreExt.jl</code>), which fills an array in place and is differentiated through <code>_gaussian_blocks</code> (<code>gaussian.jl</code>). Inference and the free energy work. Fix it, look for other places behind it, and test the gradient of every factor type on JLArrays with both backends</td>
+<td>open, with Lenticulum 1</td>
+<td>—</td>
+<td>high</td>
+<td>test runs of U6 and S6 on a GPU</td>
+<td>learning on the GPU in Float32 is the intended use; <code>gaussian.md</code> says that device AD is not established, and no test covers it</td>
 </tr>
 <tr>
 <td>Q52</td>
