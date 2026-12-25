@@ -9,12 +9,13 @@
 
 ## Next, in this order
 
-1. **I48**, **U7**, then other open rows of the sections above.
+1. **I48**, then other open rows of the sections above.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **U7** (2026-12-25, not reviewed, branch `claude/u7-start-per-datum` on top of S7): `train!(…; remember = :id)` starts every point from its own messages of the last epoch ([[train]], "A start for every point"). In the example 2 sweeps then train as well as 20, 3 times faster message by message, but slower than 20 sweeps from nothing when these are batched over the plate. Test: `data_loader.jl`, against a loop written by hand.
 - **S7** with **S2** (2026-12-25, not reviewed, branch `claude/s7-structure-search` on top of Q51): `structure_search`, one beam search for any moves, fit and score, and `subset_moves` ([[structure_search]]). The beam of `structure_clusters.jl` runs on it. Test: `structure_search.jl`, against the enumeration of all subsets and a greedy search written out. Not built: merges of cluster nodes as a move (the note says why).
 - **Q51**, most of it (2026-12-25, not reviewed, branch `claude/q51-first-call-rest` on top of Q26): the first inference with switches takes 0.4 s instead of 6, with a cluster 1.8 instead of 10 ([[precompile]]). Test: `precompile_workload.jl`, the free energy against an enumeration of the switches. DEQs, flows and diffusion cannot be helped inside the library; the note has a recipe and its times. The times were taken while suites ran.
 - **Q26**, first part (2026-12-25, not reviewed, branch `claude/q26-host-round-trips` on top of S4): a batched device sweep reads from the device 125 times instead of 365 in an example of 34 groups ([[plates]]). Test: `device_transfers.jl`. Counted on JLArrays only; on the orchestrator's GPU a sweep takes 12 to 23 % less. The row stays open for the rest. **The row was the orchestrator's** (see above); I took it by mistake and found no branch or pull request for it. The branch is the last of the stack and nothing is built on it, so it can be dropped.
