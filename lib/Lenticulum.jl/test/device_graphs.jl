@@ -146,6 +146,32 @@ end
             @test !isempty(Mycelium._energy_rows(store, g))
         end
     end
+    # U6: a device batch at call time equals the graph built with it, over two batches of one graph and store
+    @testset "Data at call time" begin
+        for T in (Float32, Float64), clustered in (false, true)
+            D = DeviceMatrix.device_array(); tol = T == Float32 ? 1e-5 : 1e-10
+            g, ps = weighted_plate(i -> InputFactor(:x, i); T, clustered, weight = 1)
+            dg, dp = adapt(D, (g, ps))
+            store = MessageStore(dg)
+            for X in (T[0.4 -0.3 1.1; 0.2 0.5 -0.7], T[-0.9 0.6 0.1; 0.3 1.2 -0.2])
+                h, _ = weighted_plate(i -> DataFactor(:x, X[:, i]); T, clustered, weight = 1)
+                _, _, _, host = infer!(h, plate_schedule(h), ps, (;))
+                F = first(LenticulumCore.scalar_free_energy(host, h, ps, (;)))
+                st = with_data(dg, (;); data = D(X))
+                for schedule in (plate_schedule(dg), SequentialSchedule(all_tasks(dg)))
+                    foreach(_ -> sweep!(store, dg, schedule, dp, st), 1:3)
+                    dF = first(LenticulumCore.scalar_free_energy(store, dg, dp, st))
+                    @test dF isa T
+                    @test dF ≈ F rtol = tol
+                    for v in eachindex(h.variables)
+                        b = marginal(store, dg, v)
+                        @test DeviceMatrix.device_agrees(b, marginal(host, h, v), 10tol)
+                        @test DeviceMatrix.on_device(DeviceMatrix.device_payload(b))
+                    end
+                end
+            end
+        end
+    end
     # L20: the weight enters the free energy and the EM statistics on the device as on the host
     @testset "Weighted plate" begin
         for T in (Float32, Float64), clustered in (false, true)
