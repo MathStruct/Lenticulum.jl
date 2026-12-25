@@ -94,6 +94,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | U5, `SumFactor` and `FunctionFactor` ([[glue]]) | `7ca1b75ca` | the orchestrator read the code |
 | L1, L6: the warning about unnormalised relations sees pins; missing parameter keys are refused | `fd0c2ee76` | the orchestrator read the change |
 | S9, `structure_search(…; refit_rounds = true)` ([[structure_search]]) | `ab52fd39a` | the orchestrator read the change |
+| I34, `smooth_chain` and `chain_schedule` ([[chain]]) | `d7f704f73` | the orchestrator read the code, compared `smooth_chain` with a sequential smoother on 15 models in both types and on CUDA, and added the limits in Float32 to the note |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
