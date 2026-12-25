@@ -253,7 +253,8 @@ end
 
 """
 Two nodes and the table between them. The messages are stored, as in a graph, and a belief is the model's own posterior
-times the message at hand. A message is a ratio to the training prior of the recipient, computed without what came from it.
+times the message at hand. A message is a ratio to the training prior of the recipient. The sender
+has no other neighbour, so without what came from the recipient it holds its own evidence alone.
 """
 mutable struct Pair
     own::NTuple{2,Vector{Float64}}                             # the posteriors of the models alone
@@ -266,7 +267,7 @@ belief(g, n) = normal(g.own[n] .* g.message[n])
 function exchange!(g, T, rounds)
     for _ in 1:rounds, n in (2, 1)
         from = 3 - n
-        cavity = belief(g, from) ./ g.message[from] ./ g.prior[from]
+        cavity = g.own[from] ./ g.prior[from]
         g.message[n] = normal((n == 2 ? T' : T) * cavity) ./ g.prior[n]
     end
     return g
@@ -285,6 +286,11 @@ function invariants(seed)
     Bp = Frozen(B.prior[perm], B.posterior[:, perm], B.decoder[:, perm])
     relabelled = maximum(abs, predict(A, Bp, fit_table(A, Bp, x, y; pull = 1.0)) .- Q)
     entropy(p) = -sum(q -> q > 0 ? q * log2(q) : 0.0, p)
+    # a table with zeros: some messages have zeros, and the beliefs stay finite
+    H = hard_table(A, B, [1], [1])
+    g = exchange!(Pair(A, B, 3, 7), H, 5)
+    W = [H[i, j] * A.decoder[3, i] * B.decoder[7, j] for i in axes(H, 1), j in axes(H, 2)]
+    @assert any(iszero, sum(H; dims = 1)) && apart(belief(g, 1), normal(vec(sum(W; dims = 2)))) < 1e-12 && apart(belief(g, 2), normal(vec(sum(W; dims = 1)))) < 1e-12
     error, removed, stale, echo = 0.0, 0.0, Inf, zeros(3)
     for (vx, vy) in ((3, 7), (100, 250), (200, 600))
         # against the joint of the two states, from the likelihoods of the models

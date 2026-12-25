@@ -17,6 +17,8 @@ import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
 import Lenticulum.CanonicalGaussian
 import Lenticulum.ChainTargets
+import Lenticulum.ChipFiring
+import Lenticulum.ComposingModifiers
 import Lenticulum.ConditionalVariation
 import Lenticulum.ConservativeExpectation
 import Lenticulum.ConvexPotential
@@ -49,6 +51,7 @@ import Lenticulum.ImplicitAdjoint
 import Lenticulum.ImplicitDiffusion
 import Lenticulum.InvariantPolynomials
 import Lenticulum.LatentAnswers
+import Lenticulum.LearnedLoss
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
 import Lenticulum.LocalGradients
@@ -62,6 +65,7 @@ import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
+import Lenticulum.OverlayTropical
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
 import Lenticulum.Pinkus

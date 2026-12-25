@@ -31,7 +31,7 @@ E_{\mathrm{sw}}(z) = -\log \sum_{k=1}^K w_k\, \mathcal N(Az - b_k;\ 0, Q).
 $$
 
 - **Tropical polynomial** (max-plus): $T(y) = \max_k (\langle a_k, y\rangle + c_k)$, convex and piecewise affine. Its
-  tropical hypersurface is the set where the maximum is attained at least twice; it partitions $y$-space
+  tropical hypersurface is, for distinct terms, the set where the maximum is attained at least twice; it partitions $y$-space
   into the cells where each term wins.
 
 ## What is known
@@ -39,7 +39,9 @@ $$
 1. **Convex overlays stay unimodal** (elementary). A sum of convex energies is convex, so an overlay
    of log-concave factors (a linear constraint and a convex $\varphi(z)$) is log-concave: its superlevel
    sets are convex and its mode is unique if any term is strictly convex. Such an overlay cannot
-   represent a mixture, and it cannot replace a switching factor.
+   represent a multimodal mixture, so it cannot replace a switching factor in general. A mixture whose components lie close
+   together is log-concave and can be such an overlay: with equal weights, variance 1 and means $\pm\frac12$ the energy
+   $x^2/2-\log\cosh(x/2)$ has a second derivative of at least $\frac34$.
 2. **The summed-out switch is a soft-min, and a difference of convex functions** (derived here;
    checked in `lib/Lenticulum.jl/test/rq008.jl` against the graph's exact free energy to $10^{-12}$). With $y = Az$,
 
@@ -67,13 +69,17 @@ $$
    tropical polynomials. The same max-plus language describes switches and any piecewise-linear
    learner distilled into them.
 5. **Collapse.** A linear constraint with every coefficient learned collapses on data (LP-022). A
-   plain overlay with a convex $\varphi$ does not prevent it, because at $A = 0$ the linear factor is still
-   at its maximum. An overlay node that normalises its product over the data channel,
+   plain overlay with a convex $\varphi$ does not prevent it, because at $A = 0$, $c = 0$ the linear factor is still
+   at its maximum (with a fixed $c\ne0$ it is not). An overlay node that normalises its product over the data channel,
    $Z(\theta) = \int \prod_i f_i(z)\, dz_{\text{data}}$, would: it makes the overlay a conditional density. For
    log-concave members this is a log-concave integral, so it is tractable by Laplace or quadrature in
    low dimension.
 6. **Branch counts are measured by hand today.** `examples/calibration.md` counts recalled branches
    of learned implicit relations against analytic ones.
+
+In Lean (`lean/Lenticulum/OverlayTropical.lean`): items 1 to 3 (`convexOn_overlay`, `convex_minimiser_unique`, `softPair_not_convex` for two equal weights at a temperature below $\lambda a^2$; `switchEnergy_eq`, `convexOn_logSumExp`, `convexOn_tropical`;
+`logSumExp_bounds`, `tendsto_switchEnergy`), with whitened $y$ and offsets. The distance between $s\log\sum_k w_ke^{\cdot/s}$ and the maximum is at most $s\max(\lvert\log\min_k w_k\rvert,\lvert\log\sum_k w_k\rvert)$ for every $y$,
+so only the normaliser of the noise gives the order $s\log s$. The law of the switches in the last section is `overlay_switch_law`. Not in Lean: items 4 to 6, and the sampler of the last section.
 
 ## What would count as an answer
 
@@ -104,7 +110,7 @@ $$
 
 ## Leads
 
-- **Verify 2 and 3 in more cases:** outcome-dependent $A_k$ or $Q_k$ (`RegimeFactor`). There the pieces are
+- **Verify 2 and 3 in more cases:** outcome-dependent $A_k$ or $Q_k$ (`RegimeFactor`). If the curvatures $A_k^\top Q_k^{-1}A_k$ differ, the pieces are
   different quadratics, and the limit is a minimum of quadratics, not a quadratic minus a tropical
   polynomial.
 - **The overlay node** exists since 2026-11-05 for members with a cluster form (`OverlayFactor`,
@@ -116,7 +122,7 @@ $$
   tropical skeleton, as annealing the field levels is for implicit relations (`calibration.md`).
 - **Persistent homology** on the calibration benchmark's root sets: Ripser-style Vietoris–Rips over
   the found roots, per query line and over the whole grid.
-- **Known not to work:** convex members alone (1). A product of experts with log-concave experts is
+- **Known not to work:** convex members alone, for several modes (1). A product of experts with log-concave experts is
   unimodal.
 
 [[Universal Approximation by Switching Quadratics]] treats approximation at fixed and vanishing temperatures. [[Square-Root Factors and Gaussian Branches]] derives the branch integrals and [[Curvature of Soft Switches]] counts unstable directions after marginalising a switch.
@@ -209,8 +215,8 @@ The reference integrates $z$ separately for every assignment from the original e
 
 - **Exactness.** On 200 random graphs (3 or 4 variables, 4 or 5 switches with 2 or 3
   outcomes) and all 2360 clamps the total variation between the two laws of the
-  assignments is at most $3.4\cdot10^{-15}$. Cross terms below $10^{-13}$ of the size of the
-  offsets count as zero. Conditional means and covariances agree
+  assignments is at most $3.4\cdot10^{-15}$. A cross term counts as zero only if it is
+  below $10^{-13}$ of the size of the offsets and below $10^{-12}$. Conditional means and covariances agree
   to $7\cdot10^{-15}$.
 - **Samples.** 100000 draws on each of 12 graphs have a total variation of 0.0082 from
   the exact law. Exact draws are expected to have about 0.0084 (normal approximation). No mean is off by more

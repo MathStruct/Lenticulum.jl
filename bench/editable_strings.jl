@@ -25,7 +25,7 @@ mutable struct Segment
     lo::Int
     hi::Int
     links::Vector{Int}
-    table::Array{Float64,3}                                    # largest entry 1, except in a leaf
+    table::Array{Float64,3}                                    # largest entry 1, or all zero
     scale::Float64                                             # logarithm of the factor taken out
     left::Union{Nothing,Segment}
     right::Union{Nothing,Segment}
@@ -40,6 +40,11 @@ mutable struct Relation
     work::Int                                                  # multiplications in products of tables so far
 end
 alphabet(R) = size(R.M, 3)
+function rescale!(s, before)
+    m = maximum(s.table)
+    s.scale = before + (m > 0 ? log(m) : 0.0)
+    m > 0 && (s.table ./= m)
+end
 function leaf!(R, s)
     S, V, t = size(R.M, 1), alphabet(R), s.lo
     s.links = sort([l for (l, (p, q)) in R.links if t in (p, q)])
@@ -49,6 +54,7 @@ function leaf!(R, s)
     for a in 1:V
         R.evidence[t] in (0, a) && (@views s.table[:, :, 1+(a-1)*stride] .+= R.M[:, :, a])
     end
+    rescale!(s, 0.0)
 end
 "A link in both halves has both ends inside: its symbol is summed out."
 function join!(R, s)
@@ -62,9 +68,7 @@ function join!(R, s)
         sym = Int[y - 1 for y in Tuple(x)]
         @views s.table[:, :, 1+dot(c, sym)] .+= A.table[:, :, 1+dot(a, sym)] * B.table[:, :, 1+dot(b, sym)]
     end
-    m = maximum(s.table)
-    s.scale = A.scale + B.scale + (m > 0 ? log(m) : 0.0)
-    m > 0 && (s.table ./= m)
+    rescale!(s, A.scale + B.scale)
     R.work += V^length(all) * S^3
 end
 function build!(R, lo, hi)
@@ -103,7 +107,7 @@ function link!(R, id, p, q)
 end
 unlink!(R, id) = (old = pop!(R.links, id); refresh!(R, old))
 log_mass(R) = log(dot(R.u, R.root.table[:, :, 1], R.v)) + R.root.scale
-mass(R) = exp(log_mass(R))
+mass(R) = exp(log_mass(R))                                    # for short strings; it can overflow
 struct Impossible <: Exception end
 "p(a_t | evidence, links); the evidence at t itself is put back."
 function conditional(R, t)
@@ -426,8 +430,9 @@ end
 function work()
     M = rand(Xoshiro(4), 4, 4, 5)                              # far beyond the range of the numbers without the scales
     query(c) = (R = Relation(ones(4), c .* M, ones(4), 256; links = Dict(1 => (3, 200))); (log_mass(R), conditional(R, 200)))
-    (l, q), (l1, q1), (l2, q2) = query(1.0), query(1e-3), query(1e3)
-    @assert maximum(abs, q1 .- q) < 1e-12 && maximum(abs, q2 .- q) < 1e-12 && l1 ≈ l - 256log(1e3) && l2 ≈ l + 256log(1e3)
+    (l, q), (l1, q1), (l2, q2) = query(1.0), query(1e-200), query(1e200)
+    # the logarithms reach 1e5, so rounding leaves about 1e-11
+    @assert maximum(abs, q1 .- q) < 1e-10 && maximum(abs, q2 .- q) < 1e-10 && l1 ≈ l - 256log(1e200) && l2 ≈ l + 256log(1e200)
     @assert try link!(Relation(ones(4), M, ones(4), 4), 1, 2, 2); false catch e; e isa ArgumentError || rethrow(); true end
     println("4. S = 4, V = 5: multiplications in products of tables to clamp a middle position, and to rebuild; largest table")
     rng = Xoshiro(3)

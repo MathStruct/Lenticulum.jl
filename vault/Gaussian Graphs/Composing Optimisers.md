@@ -133,10 +133,25 @@ modifier acts on each eigenvalue $\lambda$ of $J$ separately:
 
 (spectral radius of the heavy-ball iteration; closed-form roots, computed in scratch.)
 
+  **The exact region is an ellipse** (added 2026-12-25). For $\lvert\beta\rvert<1$ and $\alpha=1$, heavy ball is stable at $\lambda$ exactly if
+
+$$
+\Bigl(\frac{\mathrm{Re}\,\lambda+\beta}{1+\beta}\Bigr)^2+\Bigl(\frac{\mathrm{Im}\,\lambda}{1-\beta}\Bigr)^2<1 .
+$$
+
+  The centre is $-\beta$, and the half axes are $1+\beta$ along the real axis and $1-\beta$ along the imaginary one. Momentum stretches the unit disc to the left and squeezes it
+  vertically. On the real axis this is the interval above. Off it, every $\beta\ge1-\lvert\mathrm{Im}\,\lambda\rvert$ destabilises, however small $\lvert\lambda\rvert$ is.
+  For the rings of §4.1 it gives the largest stable momentum: $\beta<0.0636$ at $\rho=0.9347$, between the measured 0.06 and 0.07, and $\beta<0.00016$ at $\rho=0.99984$.
+
 A BP sweep's Jacobian is not symmetric, so complex eigenvalues are possible. Gradient descent on a
 smooth $F$ has a symmetric Jacobian and real eigenvalues, which is the setting momentum was designed
 for. On the divider graph a sweep's slow eigenvalues are all complex (§4.1), and the linear analysis
 alone predicts the momentum failure.
+
+In Lean (`lean/Lenticulum/ComposingModifiers.lean`): the fixed points of relaxation, heavy ball, stacks and alternation (`relax_fixed_iff`, `heavyBall_fixed_iff`, `stack_fixed_iff`, `alternate_fixed_iff`),
+the example and the positive law of §3 (`nilpotent_diverge`, `dist_comp_le`), the ellipse (`heavyBall_stable_iff`, `heavyBall_stable_real`, `heavyBall_unstable`, with `heavyBall_mode` for the meaning of the
+roots), the range of $\alpha$ for relaxation (`relax_stable_iff`), and the count of eigenvalues of §4.4 for a sweep that factors (`eigen_through`, `card_nonzero_eigenvalues`). Not in Lean: Anderson, SQUAREM and the
+mirror rows of §2, that a spanning-tree sweep factors through its off-tree messages, and every measurement.
 
 **Anderson** needs no such case split. It fits the best combination of the last $m$ residuals, so on
 a linear map it is a Krylov method (GMRES-like) and handles complex spectra. That makes it the
