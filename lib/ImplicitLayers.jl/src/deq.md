@@ -235,8 +235,8 @@ For a scalar loss depending only on the forward fixed point, use
 blocks in input-then-parameter order. The result is a flat vector in the selected
 coordinates. A dedicated second-order adjoint differentiates residuals and loss
 twice at one root; no solver trajectory is differentiated. Only dense CPU real
-ForwardDiff residual/ loss derivatives are supported, with quadratic storage in
-the combined coordinates. The reverse polarity uses `solve_input_hvp` below.
+ForwardDiff residual/ loss derivatives are supported. The derivatives are taken along the direction and in the
+selected coordinates only (L19, [[solve]]); the dense state Jacobian remains. The reverse polarity uses `solve_input_hvp` below.
 Krylov HVPs and arbitrary AD nesting remain unsupported. Unsupported backend selections and detected
 nested primitive derivatives throw `ArgumentError`; use the dedicated API.
 
