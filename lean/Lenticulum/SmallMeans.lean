@@ -161,14 +161,30 @@ theorem others_le (ν : Potentials m s t) (l : ι × Bool) :
 
 variable {S : ∀ v, Matrix (m v) (m v) ℂ} {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {σ : I → ℝ} {r : ι → ℝ} {x : I → ℝ} {w : ι × Bool → ℝ}
 
+omit [Fintype I] [DecidableEq ι] in
+/-- One step for one message: the transport of the scalar model times all the others that arrive where it comes from. -/
+theorem step_mag (h : Dominant s t σ r x) (hw : Cavity s t σ r x w) (hS : ∀ v, ((σ v : ℂ) • 1 : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i)
+    {y : Messages m s t} (h0 : 0 ≤ y) (hy : y ≤ scalarMessages m s t r w) (δ : Potentials m s t) (l : ι × Bool) :
+    mag (nextPot S R 0 y δ) l ≤ r l.1 / w (bar l) * ‖WithLp.toLp 2 (loadPot δ (start s t (bar l)) - message δ (bar l))‖ := by
+  have hw0 := hw.pos h
+  have hc := cavity_pos h0 (belief_pos (upper_scalar h hw hS hR).pos hy)
+  obtain ⟨i, b⟩ := l
+  have key : ∀ {u v : I} {X : Matrix (m v) (m v) ℂ} {A : Matrix (m u) (m v) ℂ} {c : ℝ}, X.PosDef → 0 < c → (c : ℂ) • 1 ≤ X → ‖A‖ ≤ r i → ∀ z : m v → ℂ,
+      ‖WithLp.toLp 2 (-((A * X⁻¹) *ᵥ ((0 : ∀ v, m v → ℂ) v + z)))‖ ≤ r i / c * ‖WithLp.toLp 2 z‖ := fun {u v X A c} hX hc hXc hA z => by
+    rw [Pi.zero_apply, zero_add, WithLp.toLp_neg, norm_neg, ← mulVec_mulVec]
+    refine (l2_opNorm_mulVec _ _).trans ?_
+    refine (mul_le_mul hA (inv_mulVec_le hX hc (le_iff.1 hXc) z) (norm_nonneg _) (h.size i)).trans (le_of_eq ?_)
+    ring
+  cases b
+  · exact key (hc i).1 (hw0 (i, true)) ((scalar_le hw hS i).1.trans (cavity_anti hy i).1) ((l2_opNorm_conjTranspose (R i)).le.trans (hR i)) _
+  · exact key (hc i).2 (hw0 (i, false)) ((scalar_le hw hS i).2.trans (cavity_anti hy i).2) (hR i) _
+
 omit [Fintype I] in
 /-- **One step shrinks the potentials**, for all messages below those of the scalar model. -/
 theorem step_size (h : Dominant s t σ r x) (hw : Cavity s t σ r x w) (hS : ∀ v, ((σ v : ℂ) • 1 : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i) {g : ι × Bool → ℝ} {q : ℝ} (hg : ∀ l, 0 < g l)
     (hq : 0 ≤ q) (hgq : ∀ l, r l.1 / w (bar l) * ∑ l' ∈ Finset.univ.erase (bar l), (if start s t l' = start s t (bar l) then g l' else 0) ≤ q * g l)
     {y : Messages m s t} (h0 : 0 ≤ y) (hy : y ≤ scalarMessages m s t r w) (δ : Potentials m s t) : size g (nextPot S R 0 y δ) ≤ q * size g δ := by
   have hw0 := hw.pos h
-  have hU := upper_scalar h hw hS hR
-  have hc := cavity_pos h0 (belief_pos hU.pos hy)
   have hsz : 0 ≤ size g δ := norm_nonneg _
   have h1 : ∀ l, ‖WithLp.toLp 2 (loadPot δ (start s t l) - message δ l)‖ ≤ size g δ * ∑ l' ∈ Finset.univ.erase l, (if start s t l' = start s t l then g l' else 0) := fun l => by
     refine (others_le δ l).trans ?_
@@ -177,17 +193,7 @@ theorem step_size (h : Dominant s t σ r x) (hw : Cavity s t σ r x w) (hS : ∀
     split_ifs
     · exact mag_le hg δ l'
     · rw [mul_zero]
-  have h2 : ∀ l, mag (nextPot S R 0 y δ) l ≤ r l.1 / w (bar l) * ‖WithLp.toLp 2 (loadPot δ (start s t (bar l)) - message δ (bar l))‖ := fun l => by
-    obtain ⟨i, b⟩ := l
-    have key : ∀ {u v : I} {X : Matrix (m v) (m v) ℂ} {A : Matrix (m u) (m v) ℂ} {c : ℝ}, X.PosDef → 0 < c → (c : ℂ) • 1 ≤ X → ‖A‖ ≤ r i → ∀ z : m v → ℂ,
-        ‖WithLp.toLp 2 (-((A * X⁻¹) *ᵥ ((0 : ∀ v, m v → ℂ) v + z)))‖ ≤ r i / c * ‖WithLp.toLp 2 z‖ := fun {u v X A c} hX hc hXc hA z => by
-      rw [Pi.zero_apply, zero_add, WithLp.toLp_neg, norm_neg, ← mulVec_mulVec]
-      refine (l2_opNorm_mulVec _ _).trans ?_
-      refine (mul_le_mul hA (inv_mulVec_le hX hc (le_iff.1 hXc) z) (norm_nonneg _) (h.size i)).trans (le_of_eq ?_)
-      ring
-    cases b
-    · exact key (hc i).1 (hw0 (i, true)) ((scalar_le hw hS i).1.trans (cavity_anti hy i).1) ((l2_opNorm_conjTranspose (R i)).le.trans (hR i)) _
-    · exact key (hc i).2 (hw0 (i, false)) ((scalar_le hw hS i).2.trans (cavity_anti hy i).2) (hR i) _
+  have h2 := step_mag h hw hS hR h0 hy δ
   refine size_le hg (mul_nonneg hq hsz) fun l => (h2 l).trans ?_
   calc _ ≤ r l.1 / w (bar l) * (size g δ * ∑ l' ∈ Finset.univ.erase (bar l), (if start s t l' = start s t (bar l) then g l' else 0)) :=
         mul_le_mul_of_nonneg_left (h1 _) (div_nonneg (h.size _) (hw0 _).le)

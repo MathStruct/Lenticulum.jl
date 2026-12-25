@@ -185,7 +185,7 @@ below $1/3$ (`complete_dominant`). It is sufficient, not necessary.
 [Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation](https://jmlr.org/papers/v18/16-556.html), 2018, show that the precisions of the messages converge to a unique limit for linear measurements with Gaussian noise. Only the abstracts
 were read. So the convergence is not claimed as new.
 
-In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$, and the speed of convergence. The means are the next paragraph. A script that is not in the repository found no
+In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$. The means and the speed of convergence are the next two paragraphs. A script that is not in the repository found no
 violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. Open: a condition on $J$ alone that is necessary and sufficient.
 
 **The means** (2026-12-25, not reviewed). Give each variable a potential $h_v$, so that the exact mean solves $J\mu=h$. Propagation sends messages for the potentials too, and the mean of the belief is $B_v^{-1}(h_v+\sum\text{messages})$.
@@ -197,8 +197,26 @@ violation of convergence, order and positivity in $120$ random models with a cer
 - **Without the condition the means can diverge although the covariances converge.** For the four variables with $17$ and $-6$ from above and a random $h$, the messages for the precisions converge, but the largest mean was $108$ after $20$ steps,
   $3\cdot10^4$ after $40$ and $4\cdot10^9$ after $80$. The solution of $J\mu=h$ is below $1$. So converged covariances do not show that the means converge.
 
-In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: the divergence, which is from a script that is not in the repository, and the speed of convergence. In the same script the means of $60$
+In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: the divergence, which is from a script that is not in the repository. The speed of convergence is the next paragraph. In the same script the means of $60$
 random models with small couplings agreed with the exact ones to $10^{-15}$ (relative).
+
+**The speed, and the size of the error** (2026-12-25, not reviewed). Measure the couplings by one number $\theta<1$: there are weights $x_v>0$ and bounds $S_v\ge\sigma_v$, $\lVert R_e\rVert\le r_e$ such that at each variable
+$\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This is the condition `Dominant` with a margin. All messages start at zero.
+
+| what | bound |
+|---|---|
+| covariance of propagation against the exact one (`covariance_error`) | $\theta^{g}/((1-\theta)\,\sigma_v)$, with $g\ge1$ such that no closed walk at $v$ that never turns back at once is shorter than $g$ |
+| precision after $k$ steps against its limit (`precision_speed`) | $\theta^{2k+2}\,\sigma_v/(1-\theta)$ |
+| covariance after $k$ steps against its limit (`small_bounds`) | $\theta^{2k+2}/((1-\theta)(1-\theta^2)^2\,\sigma_v)$ |
+| mean after $k$ steps against the exact mean $\mu$ (`mean_speed`) | $\theta^{k+1}H x_v/((1-\theta)(1-\theta^2))$, if $\lVert\mu_u\rVert\le Hx_u$ for all $u$ |
+
+- **Longer loops make a smaller error.** In a graph without double edges and without edges from a variable to itself, $g=3$ is always allowed. On a tree every $g$ is allowed, so the covariances are exact.
+- **The precisions converge at the square of the rate that is proven for the means.** The proof for the means follows what the messages miss in $J\mu=h$: that part is multiplied by the linear part of the step (`defect_next`).
+- **The proof** compares everything with a model of one number per variable (`rest_step`), and for the covariances it adds up all long words (`long_sum`).
+
+In Lean: `lean/Lenticulum/SmallBounds.lean`, all bounds together in `small_bounds`. Not in Lean: that a bound is the best possible. A script that is not in the repository compared the bounds with $400$ random models on five graphs, with numbers and
+with matrices. None was violated. The largest ratio of error to bound was $0.99$ for the covariances of the fixed point, $0.70$ for the precisions, $0.69$ for the covariances after $k$ steps and $0.89$ for the means.
+Open: bounds for other starts of the precisions, and for couplings that are not small.
 
 ## What would count as an answer
 
