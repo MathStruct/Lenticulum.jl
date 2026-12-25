@@ -15,6 +15,7 @@ import Lenticulum.BetheTreeFixed
 import Lenticulum.BinaryGame
 import Lenticulum.BlockClocks
 import Lenticulum.BlockReverse
+import Lenticulum.CanonicalGaussian
 import Lenticulum.ChainTargets
 import Lenticulum.ConditionalVariation
 import Lenticulum.ConservativeExpectation
@@ -22,9 +23,11 @@ import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
 import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
+import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
+import Lenticulum.Flattening
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
