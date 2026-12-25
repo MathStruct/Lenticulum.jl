@@ -86,6 +86,7 @@ import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.RelationCollapse
+import Lenticulum.ResidualCertificate
 import Lenticulum.RiskBounds
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation

@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V88** (2026-12-25, branch `claude/lean-v88`, on top of `claude/lean-v87`, not reviewed): what a small projected residual says about the possible gain of a player
+  ([[RQ-016 Choosing Solvers for Owned Objectives]]), in Lean (`lean/Lenticulum/ResidualCertificate.lean`). For a reviewer, definitions and statements only: `residual`, `improvement_le`, `improvement_ge`,
+  `nash_of_residuals`, `nonconvex_example`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V87** (2026-12-25, branch `claude/lean-v87`, on top of `claude/lean-v86`, not reviewed): which finite relations lift functorially to stochastic matrices
   ([[RQ-014 From Relations to Statistical Games]]), in Lean (`lean/Lenticulum/UniformLift.lean`). For a reviewer, definitions and statements only: `Lift`, `uniform`, `Affine`, `no_functorial_lift`,
   `no_lift_maps_affine`, `uniform_affine_comp`, `uniform_not_comp`, and the new paragraph "No class contains both" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No
