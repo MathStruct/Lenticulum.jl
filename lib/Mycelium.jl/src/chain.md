@@ -3,7 +3,7 @@
 > A linear-Gaussian chain of $N$ variables smoothed in $O(\log N)$ batched steps instead of $2N$ messages one after the other: `smooth_chain` on arrays, also on a device,
 > and `chain_schedule` for a tree with a long chain in it. Both are exact.
 
-> Sources: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]] (arXiv:1905.13002), who write filtering and smoothing as associative operators and evaluate them by parallel scans; the potential form and the messages below are derived here. code: `chain.jl`, `bench/chain.jl`; tests: `lib/Lenticulum.jl/test/chain_schedule.jl`; vault: [[Parallelism and Compilation]] §3.
+> Sources: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]] (arXiv:1905.13002), who write filtering and smoothing as associative operators and evaluate them by parallel scans; the potential form and the messages below are derived here. code: `chain.jl`, `bench/chain_smoother.jl`; tests: `lib/Lenticulum.jl/test/chain_schedule.jl`; vault: [[Parallelism and Compilation]] §3.
 >
 > Bibliography: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]]
 
@@ -39,7 +39,7 @@ code throws. The tree schedule carries flat directions exactly ([[messages]]) an
 
 ## Measurements
 
-`bench/chain.jl`, a Kalman model with a scalar observation per state, one thread, 2026-12-25, while test suites ran (so times vary by about 30 %, up to twofold):
+`bench/chain_smoother.jl`, a Kalman model with a scalar observation per state, one thread, 2026-12-25, while test suites ran (so times vary by about 30 %, up to twofold):
 
 | $N$ | $d$ | tree schedule (ms) | chain schedule (ms) | `smooth_chain` (ms) | sequential smoother on matrices (ms) |
 |---|---|---|---|---|---|
