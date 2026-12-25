@@ -315,8 +315,13 @@ function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords 
     return (_roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve), st)
 end
 
-# a barrier: `st` is assigned once here, so the closures do not box it (Q25)
 function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
+    comps, logw = _laplace_components(m, roots, z₀, ρ, ps, st, coords, linsolve)
+    return LenticulumCore.MixtureBelief(comps, exp.(logw .- maximum(logw)))
+end
+# The Laplace Gaussians at the roots and their log masses, not normalised.
+# A barrier: `st` is assigned once here, so the closures do not box it (Q25)
+function _laplace_components(m, roots, z₀, ρ, ps, st, coords, linsolve)
     idx = _indices(coords)
     comps = map(roots) do r
         Σ, hld = _laplace_marginal(linsolve, m, r, ρ, ps, st, idx; logdet = _has_energy(m))
@@ -327,8 +332,7 @@ function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
     else
         zeros(length(roots))
     end
-    w = exp.(logw .- maximum(logw))
-    return LenticulumCore.MixtureBelief([c[1] for c in comps], w)
+    return ([c[1] for c in comps], logw)
 end
 
 # --- Categorical answers ---------------------------------------------------------------------

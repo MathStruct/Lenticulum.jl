@@ -212,6 +212,7 @@ function assemble_state(f::DiffusionFactor{names}, inputs, π,
     prior_ranges = _prior_ranges(f, unobs, prior_point)
     points = map(names) do nm
         v = _point(_get(inputs, nm))
+        v === nothing && polarity !== nothing && polarity[nm] isa LenticulumCore.Observed && _refuse_pointless(_get(inputs, nm), nm)
         if v === nothing && nm in unobs && prior_point !== nothing
             r = getfield(rs, nm)
             vp = prior_point[getfield(prior_ranges, nm)]
@@ -248,6 +249,12 @@ function _inversion_target(p)
 end
 _target_ranges(f, target::Symbol) = getfield(blockranges(f), target)
 _target_ranges(f, targets::Tuple) = vcat(map(n -> collect(getfield(blockranges(f), n)), targets)...)
+
+# A belief that says something, but has no single point: clamping its channel at 0 would be silent and wrong.
+_refuse_pointless(b, nm) = nothing
+_refuse_pointless(b::Union{LenticulumCore.MixtureBelief,LenticulumCore.SampleBelief}, nm) = throw(ArgumentError(
+    "channel :$nm is observed, but its $(nameof(typeof(b))) has no mean to clamp it at. A mixture can be evidence with " *
+    "ImplicitProx(nodes; evidence = :belief, message = :mixture)"))
 
 _get(inputs, k) = (inputs isa NamedTuple && haskey(inputs, k)) ? getfield(inputs, k) : nothing
 _point(::Nothing) = nothing
