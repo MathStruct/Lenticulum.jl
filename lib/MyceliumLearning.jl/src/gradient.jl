@@ -113,7 +113,7 @@ function LenticulumCore.free_energy_gradient(s::MessageStore, g::FactorGraph, ps
                                             linear_maxiter = 1000)
     # Keep the same cavity validation as the reporting API.
     _check_energy_edges(g)
-    _check_unnormalised(g)
+    _check_unnormalised(g, s)
     adjoint in (:unrolled, :implicit) || throw(ArgumentError("adjoint must be :unrolled or :implicit"))
     if _uses_coupled_driver(g, adjoint, schedule)
         return _coupled_gradient(s, g, ps, st; ad, ε, schedule, nsweeps, rng, nsamples,
@@ -277,10 +277,12 @@ function _pin_coordinates_wide(θref, mask, θ)
 end
 
 # The nodes that warrant the warning, by name: unfrozen, learnable `learns_unnormalised` factors
-# with a channel on a variable that a `DataFactor` observes; inside a cluster node, the clustered
-# factors whose channels reach such a boundary variable.
-function _unnormalised_nodes(g::FactorGraph)
-    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa _Observation for ei in g.edges_of_factor[fn.id])
+# with a channel on an observed variable; inside a cluster node, the clustered factors whose channels
+# reach such a boundary variable. Observed: by a `DataFactor` or `InputFactor`; with a store also a pinned
+# variable, and one that a factor of a single edge (a data node of the user's own) sends a point (L1).
+function _unnormalised_nodes(g::FactorGraph, s = nothing)
+    data = Set{Int}(g.edges[ei].variable for fn in g.factors if fn.factor isa _Observation || _sends_point(s, g, fn) for ei in g.edges_of_factor[fn.id])
+    s isa MessageStore && union!(data, keys(s.pins))
     isempty(data) && return Symbol[]
     names = Symbol[]
     for fn in g.factors
@@ -303,8 +305,14 @@ function _unnormalised_nodes(g::FactorGraph)
     end
     return names
 end
-function _check_unnormalised(g::FactorGraph)
-    names = _unnormalised_nodes(g)
+_sends_point(s, g, fn) = false
+function _sends_point(s::MessageStore, g, fn)
+    es = g.edges_of_factor[fn.id]
+    length(es) == 1 && has_to_variable(s, only(es)) || return false
+    return s.to_variable[only(es)].belief isa LenticulumCore.DiracBelief
+end
+function _check_unnormalised(g::FactorGraph, s)
+    names = _unnormalised_nodes(g, s)
     isempty(names) && return nothing
     shown = join(first(names, 3), ", ") * (length(names) > 3 ? " and $(length(names) - 3) more" : "")
     @warn "free_energy_gradient: $shown learn a relation on observed data that is not normalised in its data " *

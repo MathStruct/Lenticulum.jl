@@ -155,3 +155,36 @@ end
     factor!(b, :rel, LinearConstraintFactor((y = 1, x = 1), 1); freeze = (:A,)); connect!(b, :rel, :y, :y); connect!(b, :rel, :x, :x)
     @test isempty(MyceliumLearning._unnormalised_nodes(cluster(build(b), :c, [:pr, :rel])))
 end
+
+# a data node of one's own
+struct L22Data{T} <: LenticulumCore.AbstractLenticulumFactor
+    x::T
+end
+LenticulumCore.channels(::L22Data) = (LenticulumCore.Channel(:v, 1),)
+LenticulumCore.supported_polarities(::L22Data) = (LenticulumCore.Polarity(v = LenticulumCore.Unobserved()),)
+LenticulumCore.supports_polarity(::L22Data, p::LenticulumCore.Polarity) = p[:v] isa LenticulumCore.Unobserved
+LenticulumCore.islearnable(::L22Data) = false
+Mycelium.factor_message(f::L22Data, ::Symbol, _, _, _, ps, st) = (LenticulumCore.DiracBelief(f.x), st)
+Mycelium.local_free_energy(::L22Data, msgs, ps, st) = (0.0, st)
+
+@testset "LP-022: the warning sees pins and points from other factors (L1)" begin
+    nodes(s, g) = MyceliumLearning._unnormalised_nodes(g, s)
+    function graph(; own = false, freeze = ())
+        b = GraphBuilder(); variable!(b, :y, 1); variable!(b, :x, 1)
+        factor!(b, :pr, GaussianPrior(:x, 0.0, 1.0)); connect!(b, :pr, :x, :x)
+        factor!(b, :rel, LinearConstraintFactor((y = 1, x = 1), 1); freeze); connect!(b, :rel, :y, :y); connect!(b, :rel, :x, :x)
+        own && (factor!(b, :own, L22Data([0.3])); connect!(b, :own, :v, :y; direction = Emitting()))
+        g = build(b); ps, st = LuxCore.setup(Xoshiro(1), g)
+        return g, ps, st
+    end
+    g, ps, st = graph(); s = MessageStore(g)
+    sweep!(s, g, tree_schedule(g), ps, st)
+    @test isempty(nodes(s, g))
+    pin!(s, g, :y, [0.3]); @test nodes(s, g) == [:rel] && isempty(MyceliumLearning._unnormalised_nodes(g))
+    unpin!(s, g, :y); @test isempty(nodes(s, g))
+    gf, = graph(freeze = (:A,)); sf = MessageStore(gf); pin!(sf, gf, :y, [0.3]); @test isempty(nodes(sf, gf))
+    go, po, so = graph(own = true); s = MessageStore(go)
+    @test isempty(nodes(s, go))                          # nothing sent yet
+    sweep!(s, go, tree_schedule(go), po, so)
+    @test nodes(s, go) == [:rel]
+end

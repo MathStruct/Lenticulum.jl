@@ -61,8 +61,9 @@ one in, so messages, free energies, cluster forms and `partial_sums` see the ful
 - **A warning, not a refusal** (added 2026-11-04, Daniel's choice). `free_energy_gradient` warns
   once per session when a node whose factor `learns_unnormalised` (the three constraint factors
   without `output`) is learnable, has no frozen `A`, and has a channel on a variable observed by a
-  `DataFactor`. Inside a cluster node it names the clustered factor (`c/rel`). Data that arrive
-  otherwise (pinned variables, point messages from other factors) are not detected, and a factor
+  `DataFactor` or `InputFactor`, by a pin of the store, or by a point from a factor with that one edge, a data node of
+  the user's own (L1, 2026-12-25). Inside a cluster node it names the clustered factor (`c/rel`). A point from a factor
+  with several edges is not counted: it may be the current value of a latent variable. A factor
   whose coefficients are fixed by other means (a parameter step that skips `A`, as
   `lib/Lenticulum.jl/examples/structure_edits.jl` does) still warns. `lib/Lenticulum.jl/test/lp022.jl` tests the detection
   (`_unnormalised_nodes`), since the warning itself fires once per session.
