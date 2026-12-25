@@ -90,6 +90,10 @@ of those marginals distinguishes the two worlds. A single noiseless paired state
 suffices if these are the only two candidates. In general request paired examples,
 shared anchors or an independently justified structural restriction.
 
+In Lean (`lean/Lenticulum/BeliefExchange.lean`): the predictive belief and both fusion formulas of §2 (`predictive_eq`, `fused_eq`, `fused_own_priors`), and of this section that an update never lowers the
+likelihood (`em_monotone`), that a positive table it does not change is a global maximum (`em_fixed_max`), the first update from a product prior (`em_product`), injectivity (`table_injective`) and the two
+tables with equal marginals (`unpaired`). Not in Lean: that the updates converge.
+
 ## 4. A reproducible check
 
 Run `python3 tools/frozen_bridge.py` from the repository root with Python 3.10 or

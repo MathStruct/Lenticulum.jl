@@ -1,6 +1,7 @@
 import Lenticulum.AdjointError
 import Lenticulum.AncestralSteps
 import Lenticulum.ApproximateContact
+import Lenticulum.BeliefExchange
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
@@ -68,6 +69,7 @@ import Lenticulum.PosteriorMeanProx
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
+import Lenticulum.RelationCollapse
 import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.SharedCurvature
