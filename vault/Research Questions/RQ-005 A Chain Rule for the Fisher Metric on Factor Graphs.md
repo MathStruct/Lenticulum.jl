@@ -79,7 +79,37 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   A natural-gradient step with the exact metric then needs a further choice, such as a pseudoinverse or damping.
 
 In Lean (`lean/Lenticulum/FisherHidden.lean`). By enumeration the formulas for the loop, for the evidence and for the chain agree to $2\cdot10^{-14}$ in 400 random models with up to eight spins, and that for trees to $2\cdot10^{-15}$ in 500; the two bounds
-held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs with several loops, a chain rule for hidden variables on trees, and Gaussian graphs.
+held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs of spins with several loops, and a chain rule for hidden variables on trees. Gaussian graphs follow.
+
+**Linear Gaussian graphs** (2026-12-25, not reviewed). Write all residuals of the graph as one vector $Ax-f(\theta)$ with the precision $W$, one block per factor, and let $A$ be injective. Then $x$ has the precision $\Lambda=A^\top WA$ and the
+mean $\Lambda^{-1}A^\top Wf(\theta)$. Let $J$ be the derivative of $f$. The parameters are in the offsets only; $A$ and $W$ are fixed. The *local* metric is $J^\top WJ$, one Gauss–Newton block per factor.
+
+- **All observed: the error of the local metric counts the loops.** The local metric minus the exact one is $J^\top EJ$ with $E=W-WA\Lambda^{-1}A^\top W$ (`local_sub_full`). $E$ is positive semidefinite, and its rank is the number of residuals minus the
+  number of variables (`rest_rank`). So with as many residuals as variables, as in a directed model or an anchored tree of differences, the local metric is exact (`local_exact`). In a connected graph of scalar differences with one anchor the
+  rank is the number of independent loops.
+- **One loop.** For the differences around a loop, with variances $q_c$, the error between any two edges is $J_aJ_b/\sum_cq_c$ (`loop_rest`). Relative to the local entry $J_a^2/q_a$ this is $q_a/\sum_cq_c$, so with equal variances it falls like one over the
+  length of the loop. For the spins above it falls exponentially.
+- **Hidden variables.** If $y=Hx$ is observed, the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
+  $B^\top(\Lambda^{-1}-C)B$. The block of one factor needs only the covariances of its own variables without and with the data, and propagation gives both on a tree. The blocks between two factors need the covariances between their variables.
+- **The local metric is never smaller than the exact one**, with hidden variables or without (`local_sub_seen`).
+- **Convergence.** For a linear $f$, a step of size one with the local metric never raises the loss (`step_loss`), and the gradient goes to zero (`steps_gradient`); this needs an invertible $J^\top WJ$. If the parameters are the offsets themselves,
+  one step reaches the data, for any number of loops and with hidden variables (`one_step`). So both metrics reach points with the same loss and the same prediction. They need not reach the same parameters: if the data leave some
+  directions free, the end point in these depends on the metric.
+
+In Lean (`lean/Lenticulum/FisherGaussian.lean`). In 500 random graphs the rank, the error on one loop and the order of the metrics agree with the statements.
+
+**An experiment on a small loop** (2026-12-25, script not in the repository). Six scalar variables on a loop of differences with one anchor, variances between 0.3 and 2, every second variable observed, 40 random cases for each row, steps of size
+one until the gradient is below $10^{-9}$, and at most 2000 steps. The exact metric is inverted with a pseudoinverse.
+
+| Parameters | steps, exact metric | steps, local metric | loss at the end | distance of the parameters at the end |
+|---|---|---|---|---|
+| one offset per residual | 1 | 1 | the same | 0.06 to 2 |
+| two parameters, shared by all residuals | 1 | 26 to 2000 (the limit, in 2 cases), median 137.5 | the same, to $6\cdot10^{-12}$ | at most $10^{-5}$ |
+| $f_a(\theta)=\theta_a+\tfrac12\sin\theta_a$ | 3 to 5 | 3 to 5 | the same | 0.03 to 2.9 |
+
+With $f_a=\sinh\theta_a$ the steps with the local metric diverged in 2 of 40 cases, and those with the exact metric in none. So the statements for a linear $f$ do not carry over to every nonlinear one.
+
+Not covered for Gaussian graphs: parameters in $A$ or in $W$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 
 ## What would count as an answer
 
