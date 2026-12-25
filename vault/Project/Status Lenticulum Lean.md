@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V86** (2026-12-25, branch `claude/lean-v86`, on top of `claude/lean-v85`, not reviewed): the variances of Gaussian belief propagation on a single loop
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/LoopVariance.lean`). For a reviewer, definitions and statements only: `ports`, `Good`, `energies`, `exact`, `leftward`,
+  `rightward`, `Fixed`, `holonomy`, `precision_sq`, `exists_fixed`, `compare`, and the new part of the note, also whether the formula is known. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V85** (2026-12-25, branch `claude/lean-v85`, on top of `claude/lean-v84`, not reviewed): the Fisher metric of the smallest loop and of a chain
   ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherLoop.lean`). For a reviewer, definitions and statements only: `fisher`, `score`, `fisher_eq_cov`,
   `triangle_offdiag`, `triangle_diagonal_iff`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`, and the three new items of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the

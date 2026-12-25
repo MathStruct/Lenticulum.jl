@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-10-24).** Area: applied topology, numerical linear algebra · Prerequisites: cellular sheaves, Gaussian belief propagation · Related: [[LP-012 Factor graphs and schemes]], [[Loopy Message Passing]], [[The Linear Gaussian Chain]].
+> **Status: open (2026-10-24); answered for a single loop of scalar variables (2026-12-25, not reviewed).** Area: applied topology, numerical linear algebra · Prerequisites: cellular sheaves, Gaussian belief propagation · Related: [[LP-012 Factor graphs and schemes]], [[Loopy Message Passing]], [[The Linear Gaussian Chain]].
 >
 > Sources: Hansen & Ghrist, *Toward a Spectral Theory of Cellular Sheaves*, J. Appl. Comput. Topol. 3, 2019; Malioutov, Johnson & Willsky, *Walk-Sums and Belief Propagation in Gaussian Graphical Models*, JMLR 7, 2006; the question is original to this vault.
 >
@@ -31,6 +31,28 @@ precisions.
   models), but its variances are wrong in general ([[Loopy Message Passing]]).
 - Global sections of the sheaf ($\delta z = 0$) are the configurations that satisfy every factor
   exactly (Hansen & Ghrist 2019).
+
+**One loop of scalar variables** (2026-12-25, not reviewed). Let the joint precision $J$ be positive definite, with an entry $J_e$ for each edge of one loop and no other off-diagonal entries. Cut the loop at a
+variable, and let $P_+$ be its exact marginal precision. Let $P_-$ be the one after the sign of one edge entry is flipped; which edge does not matter. If $P_->0$, the messages have a fixed point with a positive
+belief precision $B$, and every such fixed point satisfies
+
+$$
+B^2=P_+P_-,\qquad\text{so}\qquad \frac{\text{variance of propagation}}{\text{exact variance}}=\sqrt{P_+/P_-}.
+$$
+
+- **Why.** Eliminating the rest of the loop between two copies of the cut variable leaves $-px^2-qz^2+2rxz$, and $P_\pm=D\pm2r$ with $D=d-p-q$ for the diagonal entry $d$. Every message is $a^2$ over a cavity precision, so
+  propagation sees $r^2$ only. Its fixed point solves $u(D-u)=r^2$, and $B=D-2u=\sqrt{D^2-4r^2}$.
+- **The sheaf reading.** For factors $(A_uz_u+A_vz_v-c)^2/(2Q)$ the edge entry is $A_uA_v/Q$. Following $\delta z=0$ around the loop multiplies $z$ by the monodromy $\prod_e(-A_u/A_v)$, whose sign is that of $\prod_e(-J_e)$.
+  A change of sign of a variable changes two edges and leaves this product alone. **The sign of the monodromy decides the direction of the error**: for a positive one, as with attractive couplings, propagation is
+  too certain; for a negative one, a frustrated loop, it is not certain enough. It is exact only if an edge entry is zero.
+- **Without $P_->0$ there is no such fixed point**, because $B^2$ would not be positive. So a positive definite $J$ is not enough: a frustrated loop whose attractive partner is not positive definite fails.
+- **What it says about a correction.** The variances of propagation are the same for both signs, so no function of the final variances alone repairs them. One pass around the loop that keeps the signed $r$ does.
+- **Trees attached to the loop** change only the diagonal entries (by hand, not in Lean).
+
+In Lean (`lean/Lenticulum/LoopVariance.lean`): the elimination (`energies_isLeast`, `exact_isLeast`), the messages (`leftward_eq`, `rightward_eq`, for cavity precisions above $q$ and $p$, which `Fixed` asks for), the fixed point (`precision_sq`, `exists_fixed`) and the direction of
+the error (`compare`). There $P_+$ is defined by the least energy for a fixed value of the cut variable, which for a Gaussian is the marginal precision. Not in Lean: that the iteration converges to this fixed point, and
+the sheaf itself. A script (not in the repository) compared 3000 random loops of 3 to 8 variables with the inverse of $J$: the largest relative difference of $B^2$ and $P_+P_-$ was $10^{-15}$, and the direction of the error
+was right in all of them. Weiss and Freeman ([[Bibliography#^weiss2001gaussian|2001]]) describe the error by the unwrapped loop; whether the formula above is in the literature was only searched briefly.
 
 ## What would count as an answer
 
