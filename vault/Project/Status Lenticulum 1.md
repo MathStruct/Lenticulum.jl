@@ -9,16 +9,16 @@
 
 ## Next, in this order
 
-1. **S4**: gated edges.
-2. **Q26**, the part that Q56 left: about 1 ms per plate group on a device.
-3. **Q51**, then other open rows of the sections above.
+1. **Q26**, the part that Q56 left: about 1 ms per plate group on a device.
+2. **Q51**, then other open rows of the sections above.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **S4** (2026-12-25, not reviewed, branch `claude/s4-gated-edges` on top of S5): `edge_gates`, the posterior over a gate per candidate edge from one Gaussian inference with all edges open ([[edge_gates]]). Exact on linear-Gaussian trees, all sets up to 16 edges, a sampler above. Test: `edge_gates.jl`, against the dense evidence of every submodel. In `bench/edge_gates.jl` the averaged weights are closer to the truth than least squares, ridge and BIC when some edges are absent; as yes/no decisions the gates are wrong more often than BIC there. Rest: S8.
 - **S5** (2026-12-25, not reviewed, branch `claude/s5-edge-diagnostics` on top of S3): `edge_diagnostics`: usage, gain when used, value, net value against its cost, and bootstrap stability of each edge ([[edge_diagnostics]]). The value holds the other parameters, so it is an upper bound of the gain over a refit. Test: `edge_diagnostics.jl`, against densities written out. The bootstrap does not refit.
-- **S3** (2026-12-25, not reviewed, branch `claude/s3-collapsed-m-step` on top of Q56): `collapsed_em_step`, an M-step with the intermediates of a switch-over-sum integrated out, for `fit_em(…; mstep)` ([[collapsed_em]]). With small switch noise it needs 4 steps where SQUAREM needs 2881 and plain EM does not arrive in 3000. Test: `collapsed_em.jl`, against the density written out. It does not learn coefficients and noise of the factors concerned, and the example with constrained offsets keeps its own M-step.
+- **S3** (2026-12-25, not reviewed, branch `claude/s3-collapsed-m-step` on top of Q56): `collapsed_em_step`, an M-step with the intermediates of a switch-over-sum integrated out, for `fit_em(…; mstep)` ([[collapsed_em]]). In 24 random models its number of steps does not grow as the switches' noise falls, where `em_step` does not arrive in 500; it grows with the overlap of the states (2 to 25 steps for well-separated ones, up to 566 otherwise, at most 23 cycles with SQUAREM). The first version of the note had one run per noise level and claimed too much; the orchestrator found it. Test: `collapsed_em.jl`, against the density written out. It does not learn coefficients and noise of the factors concerned, and the example with constrained offsets keeps its own M-step.
 - **The stack** (2026-12-25): the rows from here to Q15 were written on branches of their own and are tested together, on `claude/lenticulum1-stack` at 3d304edca. The orchestrator runs the suites of all packages, both tiers of Lenticulum, and the CUDA tests on it; the result is not in this note. Not run by me: the type audit, the API docs build.
 - **Q56** (2026-12-25, not reviewed, on top of the stack): identical replicas of a plate share one factor object from `build` on, also in the device copy, so sweeps and energies need no comparison of arrays ([[plates]]). Identical means the same bits, derivatives included. Test: `shared_relations.jl`, 369 checks. For a reviewer: `_identical` in `graph.jl`.
 - **Q55** (2026-12-25, not reviewed): a plate schedule makes new plans when it is used on another graph; before, it computed with the data of the first ([[plates]]). Test: `schedule_other_graph.jl`, 220 checks; the old behaviour fails them. `train!` and `with_data` could not reach the defect.

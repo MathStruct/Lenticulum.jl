@@ -12,6 +12,7 @@ the beliefs.
 | `em.jl` | closed-form M-steps from cluster beliefs: `em_step`, `fit_em`, the `m_step` hook |
 | `collapsed_em.jl` | `collapsed_em_step`: the M-step with intermediate variables integrated out |
 | `edge_diagnostics.jl` | what each edge of a fitted structure is worth: usage, gain, value, stability |
+| `edge_gates.jl` | whether each candidate edge exists: spike-and-slab gates from one Gaussian inference |
 | `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` |
 
 Inference (graphs, messages, schedules, plates, cluster nodes, the free energy itself) is in
@@ -58,9 +59,11 @@ include("em.jl")
 include("collapsed_em.jl")
 include("structure_scores.jl")
 include("edge_diagnostics.jl")
+include("edge_gates.jl")
 include("train.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
+export edge_gates, EdgeGates
 export edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge
 export train!, check_rule
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient

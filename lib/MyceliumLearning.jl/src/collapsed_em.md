@@ -1,6 +1,6 @@
 #implementation
 
-> `collapsed_em_step`: an M-step in which intermediate variables of a cluster node are integrated out before the offsets are fitted. Where a switch of small noise feeds a sum it needs a few steps where `em_step` needs thousands.
+> `collapsed_em_step`: an M-step in which intermediate variables of a cluster node are integrated out before the offsets are fitted. `em_step` is slow where a switch of small noise feeds a sum; the collapsed step is not. It is still slow where the states overlap, as EM is.
 
 > Sources: the generalisation of the hand-written M-step of `examples/structure_clusters.jl` ([[structure_clusters]]); the choice of a smaller set of latent variables for faster EM is Meng & van Dyk, *The EM Algorithm: an Old Folk-song Sung to a Fast New Tune*, J. R. Statist. Soc. B 59(3), 1997 (cited from memory, not read for this note).
 
@@ -33,13 +33,40 @@ Offsets with constraints between them (the example's switches keep one state at 
 
 ## Measured
 
-Two switches with two states each feeding a sum in two dimensions, 80 points, until the free energy falls by less than $10^{-9}$ or 3000 steps (one run each, 2026-12-25, CPU under load, so the times are rough). $s$ scales the switches' noise ($Q_l = s^2(LL^\top + I)$, $L$ a matrix of standard normals); the plain runs marked * stopped at the limit.
+Two switches with two states each feeding a sum in two dimensions, 80 points, 8 random models at each of three noise levels (2026-12-25), until the free energy falls by less than $10^{-9}$. $s$ scales the switches' noise ($Q_l = s^2(LL^\top + I)$, $L$ a matrix of standard normals).
+The distance is that between the two closest of the four means that the states give $x$, in units of the noise of $x$ given the state. Limits: 500 steps of `em_step`, reached in every run, and 150 cycles, marked *; a cycle is three M-steps.
 
-| $s$ | `em_step` | with SQUAREM | `collapsed_em_step` |
-|---|---|---|---|
-| 0.3 | 3000*, $F$ = 430.746, 12.5 s | 139, 430.184, 2.2 s | 34, 430.184, 0.17 s |
-| 0.02 | 3000*, 293.879, 11.3 s | 2881, 293.593, 42 s | 4, 293.593, 0.02 s |
-| 0.002 | 3000*, 297.472, 11.4 s | 3000*, 288.141, 40 s | 4, 288.023, 0.02 s |
+| $s$ | distance of the closest states | `em_step`, $F$ after 500 steps | `em_step` with SQUAREM: cycles, $F$ | `collapsed_em_step`: steps, $F$ | with SQUAREM: cycles |
+|---|---|---|---|---|---|
+| 0.3 | 0.4 | 425.061 | 150*, 425.074 | 168, 424.800 | 17 |
+| 0.3 | 1.1 | 450.573 | 37, 450.554 | 239, 450.554 | 13 |
+| 0.3 | 1.3 | 486.445 | 42, 486.445 | 566, 486.445 | 23 |
+| 0.3 | 1.7 | 372.642 | 74, 372.635 | 154, 372.635 | 12 |
+| 0.3 | 2.4 | 548.823 | 68, 548.804 | 69, 548.804 | 8 |
+| 0.3 | 2.6 | 430.872 | 139, 430.183 | 34, 430.183 | 7 |
+| 0.3 | 3.0 | 476.899 | 150*, 477.071 | 22, 476.119 | 5 |
+| 0.3 | 14.3 | 459.785 | 23, 456.466 | 2, 456.466 | 2 |
+| 0.02 | 1.8 | 460.582 | 150*, 453.384 | 338, 453.384 | 16 |
+| 0.02 | 2.4 | 281.710 | 95, 279.157 | 49, 279.157 | 8 |
+| 0.02 | 3.7 | 282.307 | 98, 280.426 | 9, 280.426 | 3 |
+| 0.02 | 3.8 | 518.244 | 150*, 516.405 | 25, 516.383 | 5 |
+| 0.02 | 4.9 | 443.417 | 150*, 442.078 | 10, 440.748 | 4 |
+| 0.02 | 5.0 | 288.140 | 150*, 285.829 | 19, 285.714 | 5 |
+| 0.02 | 7.5 | 295.833 | 150*, 293.768 | 4, 293.593 | 2 |
+| 0.02 | 25.7 | 336.613 | 150*, 336.507 | 2, 333.667 | 2 |
+| 0.002 | 1.8 | 473.166 | 150*, 460.001 | 132, 453.202 | 21 |
+| 0.002 | 2.8 | 430.170 | 150*, 272.227 | 40, 272.187 | 7 |
+| 0.002 | 3.8 | 292.489 | 150*, 276.496 | 9, 276.496 | 3 |
+| 0.002 | 3.8 | 527.468 | 150*, 516.833 | 24, 516.077 | 5 |
+| 0.002 | 4.9 | 501.662 | 150*, 441.136 | 10, 440.428 | 4 |
+| 0.002 | 5.1 | 460.037 | 150*, 284.309 | 18, 284.192 | 5 |
+| 0.002 | 7.9 | 327.098 | 150*, 288.207 | 4, 288.023 | 2 |
+| 0.002 | 26.0 | 759.293 | 150*, 337.621 | 2, 331.699 | 2 |
+
+- **The switches' noise no longer matters.** At $s = 0.002$ plain EM is still 11 to 428 nats above the collapsed step's free energy after 500 steps.
+- **The overlap of the states does.** With a distance above 3.5 the collapsed step takes 2 to 25 steps, below 3 it takes 22 to 566: which state a point is in is a latent variable that is still held, and EM is slow where it is uncertain. SQUAREM helps there: at most 23 cycles in all 24 runs, with the same free energies.
+
+In `Float32` (the orchestrator's run, 3 of these models with $s$ from 0.3 to 0.002) one step loses at most $1.4\cdot10^{-4}$ of the objective for $s\ge0.005$ and 0.0094 of 47.8 at $s=0.002$; EM's free energy ends within 0.004 for $s\ge0.005$, and 0.06 and 0.10 too high for two of the three models at $s=0.002$.
 
 Tests: `test/collapsed_em.jl` of Lenticulum. The oracle writes out the density of $(x, a)$ with the intermediates integrated out, without the library, and checks that its gradient vanishes at the step's result, on random models, with $x$ observed or latent, in a plate or node by node; then frozen paths, plate weights, an ordinary factor beside them,
 `Float32`, JLArrays, a regime with its own noise per outcome read by a Gaussian factor, and that `fit_em` ends at a stationary point with a free energy that never rises.

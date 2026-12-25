@@ -157,7 +157,8 @@ the factors that touch them, and of factors tied to those, are **not** learned i
 be. The default takes the internal variables between factors that learn nothing but offsets and weights
 ([`learns_only_offsets`](@ref)), so that nothing is left out; without such a variable this is `em_step`.
 
-Pass it to [`fit_em`](@ref) as `mstep = collapsed_em_step`. With exact beliefs the free energy does not increase.
+Pass it to [`fit_em`](@ref) as `mstep = collapsed_em_step`. It removes the slowness that comes from small switch noise, not the one that comes from
+overlapping states; `accelerate = true` helps with that. With exact beliefs the free energy does not increase.
 """
 function collapsed_em_step(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); integrate = :auto)
     integrate === :auto || integrate isa Symbol && (integrate = (integrate,))
