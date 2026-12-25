@@ -176,6 +176,8 @@
 | 155 | (V76) [[Backward Signatures]] §3.3: convergence of the forward sweeps does not give convergence of the adjoint sweeps; $T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ has $J=-1$ at its limit | right, by hand | corrected |
 | 156 | (V76) A tree gives $J^n=0$ only without damping, and one sweep is enough only for a schedule that passes every message in order | right, by hand | corrected, also in the comment in Lean |
 | 157 | (V76) The note calls the implicit graph adjoint a design and the replay undamped; the library has both, for the free energy and with damping | right, read in the code | corrected |
+| 158 | (V77) [[RQ-013 Potential Games Under Wiring]]: the local condition does have a counterpart for scalar players, couplings of the same sign | right, by hand | corrected |
+| 159 | (V77) For scalar players the cycle test is the classical one for symmetrisable matrices, Kolmogorov's criterion | right | said in the note |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
