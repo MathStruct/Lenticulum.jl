@@ -17,7 +17,7 @@ function _bsolve(M, B)
     W = similar(M, T, n, d, d + size(B, 3)); @views W[:, :, 1:d] .= M; @views W[:, :, d+1:end] .= B
     ld = fill!(similar(M, T, n), 0)
     for k in 1:d
-        p = W[:, k, k]; minimum(p) > 0 || throw(ArgumentError("kalman_smoother: a covariance is not positive definite; R must be, and Q and P0 positive semidefinite"))
+        p = W[:, k, k]; minimum(p) > 0 || _kalman_indefinite()
         ld .+= log.(p)
         row = W[:, k:k, :] ./ p; col = W[:, :, k:k]
         W .-= col .* row; @views W[:, k:k, :] .= row
@@ -27,9 +27,9 @@ end
 # G with J = GGᵀ for positive semidefinite J; a pivot at the level of rounding counts as zero
 function _broot(J)
     d = size(J, 2); T = eltype(J); A = copy(J); G = fill!(similar(J), 0)
-    tol = 8d * eps(T)                                       # outside: a device closure cannot hold a type
+    tol, least = 8d * eps(T), floatmin(T)                                       # outside: a device closure cannot hold a type
     for k in 1:d
-        s = map((p, q) -> p > tol * q ? inv(sqrt(p)) : zero(p), A[:, k, k], J[:, k, k])
+        s = map((p, q) -> p > max(tol * q, least) ? inv(sqrt(p)) : zero(p), A[:, k, k], J[:, k, k])
         c = A[:, k:d, k:k] .* s; @views G[:, k:d, k:k] .= c
         @views A[:, k:d, k:d] .-= c .* _bt(c)
     end
@@ -75,8 +75,11 @@ function _bscan(join, a)
 end
 _brev(x) = map(v -> reverse(v; dims = 1), x)
 
+_kalman_indefinite() = throw(ArgumentError("kalman_smoother: a covariance is not positive definite. R must be, and Q and P0 positive semidefinite; if they are, rounding is the \
+    cause: in Float32 the scan fails where the noise is very small against P0 (use Float64, or method = :sequential on the host)"))
+
 """
-    kalman_smoother(; A, Q, H, R, y, m0, P0, b = nothing, method = :auto, refine = 1 in Float32, 0 in Float64) -> (; mean, cov, cross, logZ, filtered_mean, filtered_cov)
+    kalman_smoother(; A, Q, H, R, y, m0, P0, b = nothing, method = :auto, refine = nothing) -> (; mean, cov, cross, logZ, filtered_mean, filtered_cov)
 
 The marginals of ``x_{k+1} = A x_k + b + \\mathcal N(0, Q)``, ``y_k = H x_k + \\mathcal N(0, R)``, ``x_1 \\sim \\mathcal N(m_0, P_0)`` given all of `y` (p, N), and given `y` up
 to each time. `A` (d, d), `Q` (d, d), `b` (d) and `H` (p, d), `R` (p, p) may have a last axis for coefficients that change: N−1 for the first three (step ``k → k+1``), N for the others.
@@ -87,7 +90,9 @@ A step without an observation has `H = 0` in it, and any `R`; its density of `y`
 in `Float32`, where [`smooth_chain`](@ref) loses digits. `R` must be positive definite.
 
 `refine` repeats the smoother that many times on what is left after subtracting the means found (``x = \\hat x + δ`` obeys the same model with `y`, `b` and `m0` replaced
-by their residuals). That removes rounding errors of the means where a few precise observations shrink a large uncertainty, and costs one more run each.
+by their residuals). That removes rounding errors of the means where a few precise observations shrink a large uncertainty, and costs one more run each. By default the scan does it once in `Float32` and
+warns if it moved a mean by more than a tenth of its standard deviation: then the covariances and `logZ` may be wrong too. In `Float64`, or with `refine = 0`, there is no such check.
+`:sequential` computes in `Float64` for `Float32` inputs and returns `Float32`; it does not refine by default.
 """
 function kalman_smoother(; A, Q, H, R, y::AbstractMatrix, m0::AbstractVector, P0::AbstractMatrix, b = nothing, method::Symbol = :auto,
                          refine::Union{Nothing,Integer} = nothing)
@@ -102,21 +107,29 @@ function kalman_smoother(; A, Q, H, R, y::AbstractMatrix, m0::AbstractVector, P0
     b === nothing && (b = fill!(similar(m0, T), 0))
     device = any(x -> _device_leaf(x) !== nothing, (A, Q, H, R, y, m0, P0, b))
     device && method === :sequential && throw(ArgumentError("kalman_smoother: :sequential runs on the host only"))
-    refine === nothing && (refine = eps(T) > 1e-10 ? 1 : 0)
+    scan = device || method === :scan
+    refine === nothing && (refine = scan && eps(T) > 1e-10 ? 1 : 0)
     refine >= 0 || throw(ArgumentError("kalman_smoother: refine must not be negative"))
-    run(b, y, m0) = device || method === :scan ? _kalman_scan(T, A, b, Q, H, R, y, m0, P0) : _kalman_sequential(T, A, b, Q, H, R, y, m0, P0)
-    out = run(b, y, m0)
+    W = T <: Union{Float16,Float32} ? Float64 : T            # the sequential recursion's own precision
+    run(b, y, m0) = scan ? _kalman_scan(T, A, b, Q, H, R, y, m0, P0) : map(v -> T.(v), _kalman_sequential(W, A, b, Q, H, R, y, m0, P0))
+    out = run(b, y, m0); moved = zero(T)
     for _ in 1:refine
         x = out.mean
         rest = N == 1 ? b : (_kalman_apply(A, x[:, 1:N-1]) .+ b) .- x[:, 2:N]
         δ = run(rest, y .- _kalman_apply(H, x), m0 .- x[:, 1])
         out = merge(δ, (mean = x .+ δ.mean, filtered_mean = x .+ δ.filtered_mean))
+        moved = maximum(abs.(δ.mean) ./ sqrt.(max.(_columns_diag(δ.cov), floatmin(T))))
     end
+    moved <= T(0.1) || @warn "kalman_smoother: rounding in $T moved a mean by $(round(moved; sigdigits = 2)) of its standard deviations; the means, covariances and logZ may be wrong. \
+        The noise is very small against P0: use Float64, or method = :sequential on the host" maxlog = 10
     return out
 end
 
 _kalman_apply(M::AbstractMatrix, x) = M * x
 _kalman_apply(M, x) = permutedims(_bmul(permutedims(M, (3, 1, 2)), reshape(permutedims(x), size(x, 2), size(x, 1), 1))[:, :, 1])
+
+# the diagonals of (d, d, n) as (d, n)
+_columns_diag(C) = (d = size(C, 1); reshape(C, d * d, size(C, 3))[1:d+1:d*d, :])
 
 function _kalman_scan(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}
     N = size(y, 2); d = length(m0)
@@ -149,9 +162,9 @@ end
 # M⁺B for positive semidefinite M with the columns of B in its range: eliminate, skipping pivots at the level of rounding
 function _bgain(M, B)
     d = size(M, 2); T = eltype(M); W = cat(M, B; dims = 3)
-    tol = 8d * eps(T)
+    tol, least = 8d * eps(T), floatmin(T)
     for k in 1:d
-        s = map((p, q) -> p > tol * q ? inv(p) : zero(p), W[:, k, k], M[:, k, k])
+        s = map((p, q) -> p > max(tol * q, least) ? inv(p) : zero(p), W[:, k, k], M[:, k, k])
         row = W[:, k:k, :] .* s; col = W[:, :, k:k]
         W .-= col .* row; @views W[:, k:k, :] .= row
     end
@@ -166,7 +179,7 @@ function _kalman_sequential(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}
     pm, pP = T.(m0), T.(Matrix(P0)); logZ = zero(T); E = Vector{Matrix{T}}(undef, N - 1); L = Vector{Matrix{T}}(undef, N - 1); g = Vector{Vector{T}}(undef, N - 1)
     for k in 1:N
         Hk, Rk = at(H, k), at(R, k); PH = pP * Hk'; S = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(sym(Hk * PH + Rk)); check = false)
-        LinearAlgebra.issuccess(S) || throw(ArgumentError("kalman_smoother: a covariance is not positive definite; R must be, and Q and P0 positive semidefinite"))
+        LinearAlgebra.issuccess(S) || _kalman_indefinite()
         e = atv(y, k) - Hk * pm; w = S \ e; K = (S \ PH')'; IKH = LinearAlgebra.I - K * Hk
         logZ -= (logdet(S) + LinearAlgebra.dot(e, w) + T(p * log(2π))) / 2
         fm[:, k] = pm + PH * w; fP[:, :, k] = sym(IKH * pP * IKH' + K * Rk * K')
