@@ -199,6 +199,17 @@ These examples use explicit polynomial fits and small dense linear solves. They 
 
 With the sensor at 1 the Gaussian marginal has precision 0; at 0 Gaussian messages are refused as well. At 1.25, outside the circle, Gaussian and mixture messages give a proper answer beside it.
 
-This is a limit of what the graph asks by default, not a defect of the solver. A channel without evidence gets precision 1 around 0, and every marginal is read separately, so two symmetric answers could not appear in a point or one Gaussian anyway. With $x=c$ clamped, the Gaussian and mixture queries for $y$ are stationary where $y(y^2+c^2)=0$. Point messages use $\lambda=1$ in place of `density_lambda`, which scales the circle energy by $0.002$: they solve $y\,[1+0.001997\,(y^2+c^2-1)]=0$. Both have the one solution $y=0$. For the anchored point query $(0,0)$ is a proper minimum, with curvature $0.998$; for the circle energy alone it is a maximum. The factor alone, with precision 0 on $y$ and a start on either side, finds both points (backlog F33).
+This is a limit of what the graph asks by default, not a defect of the solver. A channel without evidence gets precision 1 around 0, and every marginal is read separately, so two symmetric answers could not appear in a point or one Gaussian anyway. With $x=c$ clamped, the Gaussian and mixture queries for $y$ are stationary where $y(y^2+c^2)=0$. Point messages use $\lambda=1$ in place of `density_lambda`, which scales the circle energy by $0.002$: they solve $y\,[1+0.001997\,(y^2+c^2-1)]=0$. Both have the one solution $y=0$. For the anchored point query $(0,0)$ is a proper minimum, with curvature $0.998$; for the circle energy alone it is a maximum. The factor alone, with precision 0 on $y$ and a start on either side, finds both points.
+
+**With the evidence read from the beliefs** (F33, 2026-12-25; `ImplicitProx(…; evidence = :belief)`, [[implicit_factor]] §8) a channel without a belief is free, and the sensor counts with its own precision. On the exact energy, with mixture messages:
+
+| sensor at | marginal of $y$ | after its deletion |
+|---|---|---|
+| 0 | 50 % at $-1$, 50 % at $1$ | refused |
+| 0.5 | 50 % at $-0.866$, 50 % at $0.866$ | refused |
+| 1 | refused: the circle touches the line, the curvature in $y$ is 0 | refused |
+| 1.25 | one answer, $(1.077, 0)$, beside the circle | refused |
+
+Point and Gaussian messages give one of the two points at 0.5, without a hint that there is another. After the deletion every point of the circle is an answer, and none of the three messages can say so (F34). Not measured in a graph: the learned energies.
 
 **Not covered.** One architecture and one training length; training on gradients or on samples; more than two latent dimensions; loopy graphs.

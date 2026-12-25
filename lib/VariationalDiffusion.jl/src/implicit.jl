@@ -687,7 +687,7 @@ end
 
 """
     ImplicitProx(nodes; λ = nothing, tol = 1e-9, maxiters = 200, step = 0.05, message = :point,
-                 batched = false, linsolve = DenseSolve())
+                 batched = false, linsolve = DenseSolve(), evidence = :polarity, nstarts = 16, spread = 1.0)
 
 The deterministic implicit solver as a [`DiffusionFactor`](@ref)'s inversion, in place of
 [`REDDiff`](@ref):
@@ -717,6 +717,21 @@ covariances are then calibrated in data units, and `1` for `:point` messages. A 
 explicitly is kept; a non-point message whose `λ` is more than a factor 2 from `density_lambda`
 warns once that its covariances are off by that ratio.
 
+`evidence` chooses where the precision of a channel comes from:
+- `:polarity` — from the polarity. In a graph that means a hard clamp at the mean of each incoming
+  belief, and an anchor of precision 1 around 0 on every channel without one;
+- `:belief` — from the beliefs. A channel without a belief is free, a Gaussian belief counts with its
+  own precision, and a `DiracBelief` is a hard clamp (on the target it is only the starting point).
+  Precisions written into the polarity are not read. A belief the solver cannot use as evidence throws:
+  one without a mean, or one correlated within a channel. Answers that are not stable throw as well.
+
+With `:belief` a mixture message may have components that are improper once the target's own evidence
+is divided out. Weights are then undefined, and the message is the one of expectation propagation:
+the Gaussian with the moments of the mixture, divided by the evidence, possibly improper. An answer
+more than `100spread` wide throws, because then the evidence leaves a direction free.
+
+`nstarts` and `spread` are the random starts of a `:mixture` message ([`implicit_roots`](@ref)).
+
 `batched` and `linsolve` are passed on to [`ImplicitDiffusion`](@ref) and to the solver: one
 network call per noise level, and the matrix-free [`KrylovSolve`](@ref) for factors with many
 free coordinates.
@@ -730,17 +745,24 @@ struct ImplicitProx{T<:Real,L<:AbstractLinearSolve}
     message::Symbol
     batched::Bool
     linsolve::L
+    evidence::Symbol
+    nstarts::Int
+    spread::T
     function ImplicitProx(nodes::FieldNodes{T}, λ::Union{T,Nothing}, tol::T, maxiters::Int, step::T, message::Symbol,
-                          batched::Bool, linsolve::L) where {T<:Real,L<:AbstractLinearSolve}
+                          batched::Bool, linsolve::L, evidence::Symbol, nstarts::Int, spread::T) where {T<:Real,L<:AbstractLinearSolve}
         message in (:point, :gaussian, :mixture) ||
             throw(ArgumentError("message must be :point, :gaussian, or :mixture, got :$message"))
-        return new{T,L}(nodes, λ, tol, maxiters, step, message, batched, linsolve)
+        evidence in (:polarity, :belief) ||
+            throw(ArgumentError("evidence must be :polarity or :belief, got :$evidence"))
+        return new{T,L}(nodes, λ, tol, maxiters, step, message, batched, linsolve, evidence, nstarts, spread)
     end
 end
 ImplicitProx(nodes::FieldNodes{T}; λ = nothing, tol = 1e-9, maxiters::Integer = 200, step = 0.05,
              message::Symbol = :point, batched::Bool = false,
-             linsolve::AbstractLinearSolve = DenseSolve()) where {T} =
-    ImplicitProx(nodes, λ === nothing ? nothing : T(λ), T(tol), Int(maxiters), T(step), message, batched, linsolve)
+             linsolve::AbstractLinearSolve = DenseSolve(), evidence::Symbol = :polarity,
+             nstarts::Integer = 16, spread = 1.0) where {T} =
+    ImplicitProx(nodes, λ === nothing ? nothing : T(λ), T(tol), Int(maxiters), T(step), message, batched, linsolve,
+                 evidence, Int(nstarts), T(spread))
 
 # The default λ, chosen once the schedule is known (P12): density_lambda for Gaussian and mixture
 # messages, so that their covariances are calibrated, and 1 for point messages, whose answers it
@@ -751,7 +773,8 @@ function _resolve_lambda(prox::ImplicitProx{T}, schedule) where {T}
     return prox.message === :point ? one(T) : T(density_lambda(schedule, prox.nodes))
 end
 _with_lambda(prox::ImplicitProx, λ) =
-    ImplicitProx(prox.nodes, λ, prox.tol, prox.maxiters, prox.step, prox.message, prox.batched, prox.linsolve)
+    ImplicitProx(prox.nodes, λ, prox.tol, prox.maxiters, prox.step, prox.message, prox.batched, prox.linsolve,
+                 prox.evidence, prox.nstarts, prox.spread)
 
 # the solver's keyword arguments, as the factor configures them
 _solver_kwargs(p::ImplicitProx) = (tol = p.tol, maxiters = p.maxiters, step = p.step, linsolve = p.linsolve)

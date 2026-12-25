@@ -336,7 +336,9 @@ _run_prox(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rn
     _run_prox(f.prox, f, p, inputs, π, ps, st; rng)
 
 function _run_prox(::ImplicitProx, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing)
-    sol, st = implicit_solution(f, p, inputs, π, ps, st)
+    # with the polarity's precisions, which `local_free_energy` compares the answer with
+    z₀, ρ = _polarity_problem(f, p, inputs, π)
+    sol, st = _factor_solve(f.prox, f, z₀, ρ, ps, st)
     return (sol.z, st)
 end
 
@@ -449,7 +451,7 @@ inversion actually returned, which is the only point where the two summands are 
 
 When all channels carry points, each point is a soft anchor at the default `Unobserved`
 precision. Otherwise, channels with points are hard-clamped. Channels without points are
-`Latent` with zero precision.
+`Latent` with zero precision. This holds for either `evidence` of an [`ImplicitProx`](@ref).
 
 This is a denoising surrogate, not a normalised Bethe/game free energy: a continuous Dirac
 posterior has no finite Lebesgue differential entropy, and `score` does not supply it.

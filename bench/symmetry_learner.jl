@@ -183,12 +183,12 @@ function sensor(io, name, model)
 end
 
 # ── the sensor as a factor of a graph ────────────────────────────────────────────────────────────
-function graph(m, c, message)
+function graph(m, c, message, evidence)
     b = GraphBuilder()
     foreach(v -> variable!(b, v, 1), (:x, :y, :b))
     factor!(b, :data, DataFactor(:b, [1.0]))
     connect!(b, :data, :b, :b; direction = Emitting())
-    factor!(b, :circle, DiffusionFactor((x = 1, y = 1, b = 1), m.predictor; prox = ImplicitProx(m.nodes; message)))
+    factor!(b, :circle, DiffusionFactor((x = 1, y = 1, b = 1), m.predictor; prox = ImplicitProx(m.nodes; message, evidence)))
     foreach(v -> connect!(b, :circle, v, v), (:x, :y))
     connect!(b, :circle, :b, :b; direction = Absorbing())
     factor!(b, :sensor, GaussianPrior(:x, [c], ones(1, 1)))
@@ -197,7 +197,8 @@ function graph(m, c, message)
 end
 point(q::DiracBelief) = q.value[1]
 point(q::GaussianBelief) = q.Λ[1] > 0 ? belief_mean(q)[1] : NaN     # an improper marginal has no mean
-point(q::MixtureBelief) = point(only(q.components))
+point(q::MixtureBelief) = sum(mixture_weights(q) .* point.(q.components))
+answers_of(q) = q isa MixtureBelief ? length(q.components) : 1
 function read(g)
     ps = NamedTuple(f.name => (;) for f in g.factors)
     q = try
@@ -206,16 +207,20 @@ function read(g)
         e isa ArgumentError || rethrow()
         return "infer! refuses"
     end
+    if answers_of(q[:y]) > 1
+        parts = [string(round(100w; digits = 1), " % at ", round(belief_mean(c)[1]; digits = 3)) for (w, c) in zip(mixture_weights(q[:y]), q[:y].components)]
+        return string("x ", round(point(q[:x]); digits = 3), ", y ", join(sort(parts), " and "))
+    end
     x, y = point(q[:x]), point(q[:y])
     isnan(x) || isnan(y) || return string("(", round(x; digits = 3), ", ", round(y; digits = 3), "), off the circle by ",
                                           round(abs(hypot(x, y) - 1); digits = 3))
     return string("improper marginal, precision of y ", round(q[:y].Λ[1]; digits = 3))
 end
 function graph_edits(m)
-    for message in (:point, :gaussian, :mixture), c in (0.0, 0.5, 1.0, 1.25)
-        g = graph(m, c, message)
+    for evidence in (:polarity, :belief), message in (:point, :gaussian, :mixture), c in (0.0, 0.5, 1.0, 1.25)
+        g = graph(m, c, message, evidence)
         deleted = build(remove_factor!(GraphBuilder(g), :sensor))
-        @printf("   %-8s  c=%.2f  with sensor %-42s  deleted %s\n", message, c, read(g), read(deleted))
+        @printf("   %-8s  %-8s  c=%.2f  with sensor %-42s  deleted %s\n", evidence, message, c, read(g), read(deleted))
     end
 end
 
@@ -258,7 +263,7 @@ function main()
     collapse(stdout, "exact", exact)
     sensor(stdout, "exact", exact)
     foreach(t -> print(fetch(t)), [Threads.@spawn trained(seed) for seed in SEEDS])
-    println("5b. exact energy in a graph: marginals of x and y")
+    println("5b. exact energy in a graph, evidence read from the polarity (default) or from the beliefs: marginals of x and y")
     graph_edits(exact[1])
     println("    the factor alone, no anchor on y: ", join(["c=$c: $(factor_alone(exact[1], c))" for c in (0.0, 0.5, 1.0)], ", "))
 end
