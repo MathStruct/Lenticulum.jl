@@ -45,7 +45,7 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   $t_1t_2$, while both end spins are uniform for all couplings. So the metric is no sum of blocks per factor, and an exact formula needs what lies between the two factors. A formula that passes messages along the
   path is not excluded.
 - **The points of convergence.** A step $\theta-\eta M(\theta)g(\theta)$ with $\eta\ne0$ and an injective $M(\theta)$ has the same fixed points as the gradient step. So an inexact metric changes the path and the
-  stability, not the fixed points; an inexact gradient, as from loopy propagation, changes them.
+  stability, not the fixed points; an inexact gradient, as from loopy propagation, can change them.
 
   In Lean (`lean/Lenticulum/FisherLoop.lean`): `fisher_eq_cov`, `triangle_offdiag`, `triangle_diag`, `triangle_diagonal_iff`, `chain_metric`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`. The two
   entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Not covered: longer loops, hidden variables (the evidence of the setting above), and Gaussian graphs.
