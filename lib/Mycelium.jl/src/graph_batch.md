@@ -51,4 +51,4 @@ On 24 random graphs (trees; loopy graphs stopped after 7 sweeps, not converged; 
 | 5 | 64 | 4000 | 332 | 1382 | 58.9 |
 | 5 | 128 | 1000 | 331 | 408 | 34.3 |
 
-The cause was a comparison of every replica's noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it ([[plates]], "One object for identical replicas"), and the table has not been measured again since. The rest, about 1 ms per group, is the row Q26.
+The cause was a comparison of every replica's noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it ([[plates]], "One object for identical replicas"), and the table has not been measured again since. The rest was about 1 ms per group; Q26 removed two thirds of its reads from the device ([[plates]], "Reads from a device in a sweep"), also not timed yet.
