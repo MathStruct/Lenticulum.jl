@@ -321,3 +321,14 @@ which narrowed BigFloat and Float32 sites and rejected ForwardDiff tangents. The
 barrier now allocates these buffers in the promoted site type. Device blocks use the
 per-column projection so the host loop never indexes their arrays. The type and derivative
 regression is `LP-113 ML-H1` in `test/lp113.jl`.
+
+## A schedule used on another graph (Q55)
+
+The plans hold factors, and with them the data, the prior and the noise of the graph that `plate_schedule` was called on. Until 2026-12-25 a sweep over
+another graph of the same structure used them silently and returned the answer for the first graph: a schedule built once and used for new data
+in a new graph was wrong. Now the schedule records its graph. A sweep over another one makes the plans for that graph, and keeps those of the last such
+graph, so that repeated sweeps do not plan again. Two graphs are the same only if they are identical, not if they look alike.
+
+`with_data` changes the state and not the graph, and an `InputFactor` holds an index only, so data given at call time were never affected.
+Tests: `test/schedule_other_graph.jl` of Lenticulum (new data, prior, noise and tying against a schedule built for the graph and against the sequential one; a host schedule on a device copy;
+eight graphs at once). Alternating between several graphs plans in every sweep; give each its own schedule there.

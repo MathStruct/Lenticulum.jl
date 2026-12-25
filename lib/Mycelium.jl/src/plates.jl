@@ -276,6 +276,10 @@ end
 
 # --- Schedules ---------------------------------------------------------------
 
+mutable struct _OtherPlans
+    @atomic pair::Union{Nothing,Tuple{FactorGraph,Vector{Any}}}
+end
+
 """
     PlateSchedule(groups)
 
@@ -289,14 +293,32 @@ would see the earlier members' messages in its prior). Otherwise the members run
 Build one with [`plate_schedule`](@ref), which also finds each lifted group's structure once
 (`plans`); the polarity of such a group is resolved and checked on its first member. A schedule
 built from `groups` alone checks every group at run time.
+
+The plans hold the factors of the graph they were made for. A sweep over another graph of the same structure (other
+data, another prior or noise, a device copy) makes its own plans, once until yet another graph is given.
 """
 struct PlateSchedule <: AbstractSchedule
     groups::Vector{Vector{MessageTask}}
     plans::Vector{Any}            # per group: a `_GroupPlan`, or `nothing` (checked at run time)
     hybrid::Bool                  # lifted from a hybrid schedule: `propagate!` converges on marginals
+    graph::Union{Nothing,FactorGraph}   # the graph the plans were made for; `nothing` if unknown
+    other::_OtherPlans            # the plans for the last other graph swept
 end
+PlateSchedule(groups, plans, hybrid, graph = nothing) = PlateSchedule(groups, plans, hybrid, graph, _OtherPlans(nothing))
 PlateSchedule(groups::Vector{Vector{MessageTask}}) = PlateSchedule(groups, Any[nothing for _ in groups], false)
 PlateSchedule(groups, plans) = PlateSchedule(groups, plans, false)
+
+# The plans to use on `g`. A plan holds factors, parameter keys and row numbers of its graph, so another
+# graph needs its own (Q55); identity decides, as two graphs of one structure differ in their data.
+function _plans_for(sched::PlateSchedule, g::FactorGraph)
+    (sched.graph === g || all(isnothing, sched.plans)) && return sched.plans
+    known = @atomic sched.other.pair
+    known !== nothing && known[1] === g && return known[2]
+    index = _row_index(g)
+    plans = Any[_group_plan(g, grp, index) for grp in sched.groups]
+    @atomic sched.other.pair = (g, plans)          # one reference: a concurrent sweep sees a graph with its plans
+    return plans
+end
 
 # What a lifted group of factor -> variable messages needs, found once when the schedule is
 # built: member i's factor `factors[i]` (tied, belief propagation, one type) and its edge on
@@ -417,7 +439,7 @@ function plate_schedule(g::FactorGraph, replica_tasks::AbstractVector{MessageTas
         return [MessageTask(pl.edges[k, j], t.kind) for j in 1:pl.n]
     end
     index = _row_index(g)
-    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], hybrid)
+    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], hybrid, g)
 end
 plate_schedule(g::FactorGraph, sched::AbstractSchedule; plate = nothing) =
     plate_schedule(g, tasks(sched); plate, hybrid = sched isa HybridSchedule)
@@ -456,7 +478,7 @@ function plate_schedule(g::FactorGraph; plate = nothing)
         sub = plate_schedule(g, ts; plate = pl.name)
         append!(groups, sub.groups); append!(plans, sub.plans)
     end
-    return PlateSchedule(groups, plans, hybrid)
+    return PlateSchedule(groups, plans, hybrid, g)
 end
 
 # The nodes reachable from `node`, breadth first.
@@ -485,7 +507,7 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::PlateSchedule, @nospecia
     # The plans hold the block row numbers of `MessageStore(g)` (P22): a store numbered otherwise
     # runs the groups without them.
     planned = _graph_layout(s, g)
-    for (grp, plan0) in zip(sched.groups, sched.plans)
+    for (grp, plan0) in zip(sched.groups, planned ? _plans_for(sched, g) : sched.plans)
         plan = planned ? plan0 : nothing
         res, st = length(grp) == 1 ? _step_each!(s, g, grp, ps, st, damping) :
                   plan isa _CavityPlan ? (_step_cavity!(s, g, grp, plan), st) :
