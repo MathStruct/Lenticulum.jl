@@ -38,15 +38,6 @@ written by hand, from <code>LinearConstraintFactor</code>s with selection matric
 </thead>
 <tbody>
 <tr>
-<td>U7</td>
-<td>A start per datum in minibatch training: keep each datum’s messages between epochs and give them to the replica that holds it next, for graphs where a cold start needs many sweeps (loops, mean field). <code>train!</code> clears the replicas’ messages in every batch now. Needs the data’s indices from the loader. Oracle: the converged beliefs do not change; the sweeps saved are measured</td>
-<td>proposed</td>
-<td>—</td>
-<td>low</td>
-<td>U1, 2026-12-25</td>
-<td>of no use on trees, where two sweeps are exact</td>
-</tr>
-<tr>
 <td>U4</td>
 <td>Shared plate statistics: a constructor for a plate whose replicas share mean and scale variables (<span class="katex" data-tex="x_i \sim \mathcal N(\mu, \sigma^2)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathcal" style="margin-right:0.14736em;">N</span><span class="mopen">(</span><span class="mord mathnormal">μ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>), the probabilistic reading of batchnorm’s batch statistics</td>
 <td>proposed</td>

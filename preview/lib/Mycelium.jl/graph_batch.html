@@ -130,7 +130,7 @@ group of <span class="katex" data-tex="n"><span class="katex-html" aria-hidden="
 <li><strong>Building the batch costs more than one solve.</strong> Building the single graphs is not in the table. The batch pays when it is solved repeatedly, as in training. For new data in the same structure change the data at call time (U6) instead of building again.</li>
 <li>Not measured: several threads.</li>
 </ul>
-<p><strong>On a GPU it was slower than one CPU thread at every size measured</strong> (RTX 3080, 35856da03, orchestrator’s run, 2026-12-25; one sweep in <code>Float32</code>, ms; the results agree with the host to <span class="katex" data-tex="7\cdot10^{-7}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">7</span></span></span></span></span></span></span></span></span></span></span></span>):</p>
+<p><strong>On a GPU the batch is faster than one CPU thread only for large states</strong> (second table). Before Q56 it was slower at every size measured (RTX 3080, 35856da03, orchestrator’s run, 2026-12-25; one sweep in <code>Float32</code>, ms; the results agree with the host to <span class="katex" data-tex="7\cdot10^{-7}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">7</span></span></span></span></span></span></span></span></span></span></span></span>):</p>
 <div class="table-container"><table>
 <thead>
 <tr>
@@ -201,6 +201,73 @@ group of <span class="katex" data-tex="n"><span class="katex-html" aria-hidden="
 </tr>
 </tbody>
 </table></div>
-<p>The cause was a comparison of every replica’s noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates" class="internal" data-slug="lib/Mycelium.jl/plates">plates</a>, “One object for identical replicas”), and the table has not been measured again since. The rest, about 1 ms per group, is the row Q26.</p></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+<p>The cause was a comparison of every replica’s noise and prior in every sweep, a transfer each. The last column anticipates its removal by hand; Q56 removed it (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates" class="internal" data-slug="lib/Mycelium.jl/plates">plates</a>, “One object for identical replicas”). The rest was about 1 ms per group; Q26 removed two thirds of its reads from the device (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates" class="internal" data-slug="lib/Mycelium.jl/plates">plates</a>, “Reads from a device in a sweep”). Again on the same GPU, orchestrator’s runs of 2026-12-25 while other suites ran, so rough, ms per sweep:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>T</th>
+<th>d</th>
+<th>n</th>
+<th>type</th>
+<th>before Q56</th>
+<th>with Q56</th>
+<th>with Q26 too</th>
+<th>CPU, one thread, now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>8</td>
+<td>1000</td>
+<td><code>Float32</code></td>
+<td>344</td>
+<td>25.0</td>
+<td>19.9</td>
+<td>1.9</td>
+</tr>
+<tr>
+<td>5</td>
+<td>64</td>
+<td>4000</td>
+<td><code>Float32</code></td>
+<td>1382</td>
+<td>63.3</td>
+<td>55.6</td>
+<td>42 to 45</td>
+</tr>
+<tr>
+<td>5</td>
+<td>128</td>
+<td>1000</td>
+<td><code>Float32</code></td>
+<td>408</td>
+<td>35.8</td>
+<td>28.4</td>
+<td>34.6</td>
+</tr>
+<tr>
+<td>20</td>
+<td>8</td>
+<td>1000</td>
+<td><code>Float64</code></td>
+<td></td>
+<td>111</td>
+<td>86</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>64</td>
+<td>500</td>
+<td><code>Float64</code></td>
+<td></td>
+<td>43.6</td>
+<td>33.7</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Q56 made the CPU up to 9 times faster as well. So the GPU leads only at <span class="katex" data-tex="d=128"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span>, by a factor 1.2; for small states it stays far behind.</p></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
-  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#how-it-works">How it works</a></li><li><a href="#checks">Checks</a></li><li><a href="#measured-2026-12-25">Measured (2026-12-25)</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/edge_diagnostics">edge_diagnostics</a><p>… row S5); the cost is BIC’s; structure_scores for scores of whole structures; code: <code>edge_diagnostics.jl</code>, <code>replica_free_energies</code> of Mycelium (<b>graph_batch</b>); tests: Lenticulum <code>test/edge_diagnostics.jl</code>.</p></li><li><a href="/Lenticulum.jl/preview/Design/Parallelism-and-Compilation">Parallelism and Compilation</a><p>yes, <code>graph_batch</code> (<b>graph_batch</b>): a plate whose template is the whole model; 4 to 8 times a loop on one CPU thread for 100 and more small chains, not timed on a GPU</p></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates">plates</a><p>… per replica, and on a device a transfer each: at 1000 replicas most of a sweep’s time (<b>graph_batch</b>). <code>build</code> now lets the replicas of a plate row share the first one’s factor object where they …</p></li><li><a href="/Lenticulum.jl/preview/Project/Status">Status</a><p>I36, <code>graph_batch</code> and <code>replica_free_energies</code> (<b>graph_batch</b>)</p></li><li><a href="/Lenticulum.jl/preview/Project/Status-Lenticulum-1">Status Lenticulum 1</a><p>… many graphs of one structure as one, <code>replica_free_energies</code> gives the free energy of each (<b>graph_batch</b>). 4 to 8 times faster than a loop on one CPU thread for 100 and more chains; on a GPU slower …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopySource.astro_astro_type_script_index_0_lang.ChjQvwXt.js"></script></body></html>
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#how-it-works">How it works</a></li><li><a href="#checks">Checks</a></li><li><a href="#measured-2026-12-25">Measured (2026-12-25)</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering">Backlog Q Quality and Engineering</a><p>On an RTX 3080 the first part saved 12 to 23 % of a sweep, and the GPU leads one CPU thread only at <math><mrow><mi>d</mi><mo>=</mo><mn>128</mn></mrow></math> (<b>graph_batch</b>), so ask first who needs it</p></li><li><a href="/Lenticulum.jl/preview/lib/MyceliumLearning.jl/edge_diagnostics">edge_diagnostics</a><p>… row S5); the cost is BIC’s; structure_scores for scores of whole structures; code: <code>edge_diagnostics.jl</code>, <code>replica_free_energies</code> of Mycelium (<b>graph_batch</b>); tests: Lenticulum <code>test/edge_diagnostics.jl</code>.</p></li><li><a href="/Lenticulum.jl/preview/Design/Parallelism-and-Compilation">Parallelism and Compilation</a><p>yes, <code>graph_batch</code> (<b>graph_batch</b>): a plate whose template is the whole model; 4 to 8 times a loop on one CPU thread for 100 and more small chains, not timed on a GPU</p></li><li><a href="/Lenticulum.jl/preview/lib/Mycelium.jl/plates">plates</a><p>… per replica, and on a device a transfer each: at 1000 replicas most of a sweep’s time (<b>graph_batch</b>). <code>build</code> now lets the replicas of a plate row share the first one’s factor object where they …</p></li><li><a href="/Lenticulum.jl/preview/Project/Status">Status</a><p>I36, <code>graph_batch</code> and <code>replica_free_energies</code> (<b>graph_batch</b>)</p></li><li><a href="/Lenticulum.jl/preview/Project/Status-Lenticulum-1">Status Lenticulum 1</a><p>… many graphs of one structure as one, <code>replica_free_energies</code> gives the free energy of each (<b>graph_batch</b>). 4 to 8 times faster than a loop on one CPU thread for 100 and more chains; on a GPU slower …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/preview/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopySource.astro_astro_type_script_index_0_lang.ChjQvwXt.js"></script></body></html>

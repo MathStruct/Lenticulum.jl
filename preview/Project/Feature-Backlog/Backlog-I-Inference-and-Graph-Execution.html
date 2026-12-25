@@ -179,15 +179,6 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>Daniel, 2026-11-29 (“keep that generality on the outer loop, but … provide the option for a faster loop”); <code>lib/Mycelium.jl/src/sampling.md</code>, “Where a Gibbs sweep spends its time”</td>
 <td>dynamic dispatch of every kind is 11.3 % of a Gibbs sweep (<code>bench/gibbs_profile.jl</code>, <span class="katex" data-tex="T = 200"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span></span></span></span>) and 2.7–2.9 % of a flooding sweep (Q2, <code>blocks.md</code>). The store is a part of that, and a typed store is also what a device array of messages needs (I35)</td>
 </tr>
-<tr>
-<td>I48</td>
-<td><code>sweep_spectrum</code> on device arrays: the message coordinates are written and read block by block on the host now (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/spectrum" class="internal" data-slug="lib/Mycelium.jl/spectrum">spectrum</a>). A device store needs the perturbation and the difference as broadcasts over the message blocks; with <code>krylov</code> only the small Hessenberg matrix goes to the host. Oracle: the host spectrum of the same graph, <code>Float32</code> and <code>Float64</code></td>
-<td>proposed</td>
-<td>—</td>
-<td>low</td>
-<td>Orchestrator, 2026-12-25</td>
-<td>Float32 and the GPU come first; the dense method on a device would be two sweeps per coordinate</td>
-</tr>
 </tbody>
 </table></div></article></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
