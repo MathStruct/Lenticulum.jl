@@ -27,10 +27,10 @@ sampler rather than a deterministic relation. The rest are relations.
 
 ## 2. Fixed nodes: the deterministic smoothed MAP
 
-Replacing $\mathbb E_{t,\varepsilon}$ by a fixed set of nodes gives a deterministic field whose roots
+Replacing $\mathbb E_{t,\varepsilon}$ by a fixed set of nodes gives a deterministic field. For the exact predictor its roots
 are stationary points of
 $\Phi_K(z) + \tfrac12\lVert P(z-z_0)\rVert^2$, with
-$\Phi_K(z) = -\sum_k w_k\lambda_{t_k}\tfrac{\sigma_{t_k}}{\alpha_{t_k}}\log p_{t_k}(\alpha_k z + \sigma_k\varepsilon_k)$
+$\Phi_K(z) = -\sum_k w_k\lambda_{t_k}\bigl[\tfrac{\sigma_{t_k}}{\alpha_{t_k}}\log p_{t_k}(\alpha_k z + \sigma_k\varepsilon_k) + \langle\varepsilon_k, z\rangle\bigr]$
 ([[Implicit Diffusion Learners]] §3). Two refinements are worth having:
 
 - **Antithetic pairs** $\pm\varepsilon_k$ cancel the control-variate tilt $-\sum w_k\lambda_k\varepsilon_k$ *exactly*, so $\Phi_K$ has no spurious linear term.
@@ -59,7 +59,7 @@ $$
 That is a deep equilibrium model in the sense of [[DEQ as a Relation]]: the layer is
 $T(z) = (\,\hat x_0(\alpha_t z)_F,\; x_C\,)$, the input enters by clamping, and the backward pass is
 the same IFT, with $J_{FF} = \lambda_t\alpha_t\,\partial_x\varepsilon_\theta$ (equivalently
-$I - \partial_z T$ up to scale). Checked: for every root found, $\lvert\hat x_0(\alpha_t z^\star)_y - z^\star_y\rvert \le 10^{-9}$
+$I - \partial_z T$ up to scale). Checked: for every root found, $\lvert\hat x_0(\alpha_t z^\star)_y - z^\star_y\rvert \le 10^{-8}$
 (test suite, "deterministic relaxation").
 
 This is **Romano–Elad–Milanfar's RED fixed point**, $z = D(z)$, with the diffusion model's
@@ -68,8 +68,8 @@ Tweedie denoiser as $D$. RED-Diff is its multi-level, stochastic generalisation.
 So the three implicit families of [[Implicit Learners]] meet here. The diffusion family's
 deterministic relaxation **is** an equilibrium-family model, with a layer that was trained as a
 denoiser rather than end to end. That has a consequence for training: a DEQ trained end to end
-need not be a denoiser of anything, whereas this one is, so it carries a density the DEQ lacks
-(it can be sampled, and its relation has a probabilistic reading).
+need not be a denoiser of anything, whereas this one is. For the exact predictor it therefore carries a density the DEQ lacks
+(it can be sampled, and its relation has a probabilistic reading). A trained network only approximates this: nothing makes its $\varepsilon_\theta$ a gradient field.
 
 With a soft anchor ($\rho_F > 0$) the root solves
 $\lambda_t\,\varepsilon_\theta(\alpha_t z^\star, t)_F + \rho_F^2 \odot (z^\star_F - z_{0,F}) = 0$, i.e.
@@ -78,8 +78,9 @@ $$
 z^\star_F \;=\; z_{0,F} - \frac{\lambda_t}{\rho_F^2} \odot \varepsilon_\theta(\alpha_t z^\star, t)_F ,
 $$
 
-an anchored fixed point. For an exact score it is the proximal step of the level-$t$ smoothed
-log-density in the metric $\rho^2$: the step a plug-and-play ADMM iteration takes.
+an anchored fixed point. For an exact score it is a critical point of the objective of the proximal step of the level-$t$ smoothed
+log-density in the metric $\rho^2$, the step a plug-and-play ADMM iteration takes. If that objective is convex it is the step itself; otherwise it can be a maximum: for two
+equal Gaussians with means $\pm2.5$ and variance 1, $\alpha=0.8$, $\sigma=0.6$, $\lambda=\rho=1$ and $z_0=0$ the root $z=0$ has the second derivative $-0.08$.
 
 In Lean (`lean/Lenticulum/DenoiserFixedPoint.lean`), for any predictor: the answers with hard inputs are the clamped fixed points of the layer (`isAnswer_iff_fixed`), those with a soft anchor the anchored ones
 (`isAnswer_iff_anchored`), the two Jacobians agree up to the factor $\lambda_t\alpha_t/\sigma_t$ (`hasFDerivAt_layer`), and antithetic pairs cancel the control variate (`nodeField_antithetic`). For the exact

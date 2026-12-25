@@ -2,9 +2,9 @@
 #
 # Each position t of a string has a switch k_t in 1:K, a latent h_t in ℝⁿ, and a token x_t drawn from the row k_t of an
 # emission table. The energy of switches and latents is
-#     Σ_t u_t(k_t) + ½ Σ_t |h_t - b_t(k_t)|² + ½ Σ_t |R_t h_{t+1} - F_t h_t|².
+#     -Σ_t u_t(k_t) + ½ Σ_t |h_t - b_t(k_t)|² + ½ Σ_t |R_t h_{t+1} - F_t h_t|².
 # The coefficients of h do not depend on the switches. So integrating h out leaves
-#     log p(k) = Σ_t [-u_t - ½ |b_t(k_t)|²] + ½ β(k)' J⁻¹ β(k) + const,    β(k) = (b_1(k_1), …, b_L(k_L)),
+#     log p(k) = Σ_t [u_t(k_t) - ½ |b_t(k_t)|²] + ½ β(k)' J⁻¹ β(k) + const,    β(k) = (b_1(k_1), …, b_L(k_L)),
 # only single and pairwise terms, but between all pairs of positions. All K^L assignments are enumerated,
 # for the baselines too; the tables printed are those that an elimination along the string would need.
 #
@@ -24,7 +24,7 @@ using Statistics: mean
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 
 # The spread of the first emissions (1.5) and the step (0.1) were chosen on the validation text for K = 4: with 0.5 and
-# 0.03 most switching chains stay at the unigram loss.
+# 0.03 three of four switching chains stayed at the unigram loss, and three of six in another run.
 
 # ── models ───────────────────────────────────────────────────────────────────────────────────────
 # Arrays with a last dimension of L (one table per position) or 1 (shared by all positions).

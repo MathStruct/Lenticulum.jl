@@ -112,7 +112,8 @@ function route(M, free, zc)
     edges = 0
     for i in 1:m, j in i+1:m
         cross = e[i]' * project(i, j) * e[j]
-        maximum(abs, cross) <= 1e-13 * norm(e[i]) * norm(e[j]) && continue    # rounding, relative to the offsets
+        # dropped only if it is rounding next to the offsets and changes no log weight by more than 1e-12
+        maximum(abs, cross) <= min(1e-12, 1e-13 * norm(e[i]) * norm(e[j])) && continue
         edges += 1
         push!(tables, Table([i, j], -cross))
     end
@@ -212,6 +213,8 @@ function known()
     small = Overlay([[1.0;;], [1.0;;]], [[0.0 1e-5], [0.0 1e-5]], [half, half])
     R = route(small, [1], Float64[])
     @assert R.edges == 1 && tv(law(R, (2, 2)), reference(small, [1], Float64[])[1]) < 1e-15
+    large = Overlay([[1.0;;], [1e-14;;]], [[0.0 1e7], [0.0 1e7]], [[0.0, 0.0], [0.0, 5e13]])
+    @assert route(large, [1], Float64[]).edges == 1               # small next to the offsets, but not for the weights
     # z₁ - z₂ = ±1, z₂ - z₃ = ±1, z₃ - z₁ = ±1: the sum of three signs is never 0
     A = [[1.0 -1 0], [0.0 1 -1], [-1.0 0 1]]
     anchor = Overlay([A; [[1.0 0 0]]], [sign, sign, sign, [0.0;;]], [half, half, half, [0.0]])

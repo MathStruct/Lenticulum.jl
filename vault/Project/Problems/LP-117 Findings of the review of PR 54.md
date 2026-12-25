@@ -139,6 +139,35 @@
 | 118 | (V65) Normalised factors do not make the graph normalised: two factors on one observed variable | right | condition added |
 | 119 | (V65) The rule for scaling leaves out the offset | right; the Lean theorem has it | corrected |
 | 120 | (V66) The fused belief needs $p(x,y)>0$, not only that each observation is possible | right | said |
+| 121 | (V67, at `41119d471`) The degree $d^L$ is stated as a general lower bound and as a count of parameters; $y=x^2$ with $y=z^2$ gives $x^2=z^2$, of degree 2 | right, by hand; older than V67 | corrected by the author in `011e9a03b`, with `folded_squares` |
+| 122 | (V67) The rank bound is one for composed linear maps, not for relations | right, by hand | corrected in `011e9a03b`, with `compose_top` |
+| 123 | (V67) The comparison of root counts leaves out the field and the branches | right by the review | corrected in `011e9a03b` |
+| 124 | (V67) The elimination ideal is mixed up with the ideal of the real projection | right by the review | corrected in `011e9a03b` |
+| 125 | (V67) The summaries leave out "nonzero" | right | corrected in `011e9a03b` |
+| 126 | (V68) [[Gaussian Belief]]: `combine` is called associative, but the flag `improper` can depend on the order if a precision is negative, and floating-point sums do | right by the code; older than V68 | said in the note |
+| 127 | (V68) A flat direction needs $\eta\in\operatorname{range}\Lambda$ | right | said, with an example |
+| 128 | (V68) "Not in Lean: precisions with a negative eigenvalue": `lintegral_site_ne_top_iff` covers them | right by the review | corrected |
+| 129 | (V69) [[Deterministic Relaxation]] §3 calls every anchored root a proximal step; it can be a maximum of the objective | right, the second derivative $-0.08$ checked by hand; older than V69 | corrected, with the example |
+| 130 | (V69) §2: the potential for fixed nodes leaves out the linear term of the control variate | right; Lean and `energy_network.jl` have it | corrected |
+| 131 | (V69) §3: a trained denoiser need not be the score of a density | right | said |
+| 132 | (V69) The test cited for $10^{-9}$ has the tolerance $10^{-8}$ | right by the review | corrected |
+| 133 | (V70) [[RQ-008 Overlays, Mixtures and Tropical Limits]] item 1: convex overlays cannot represent a mixture. A log-concave mixture they can | right, by hand; older than V70 | corrected, with an example |
+| 134 | (V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives | right by the review | said |
+| 135 | (V70) The collapse at $A=0$ needs $c=0$ too | right | said |
+| 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
+| 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | open, with Lenticulum Lean |
+| 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | open, with Lenticulum Lean |
+| 139 | (V72) [[Composing Optimisers]] §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one | not checked by the orchestrator; older than V72 | open, with Lenticulum Lean |
+| 140 | (V72) Heavy ball and mirror steps need a step that is not 0 | right | open, with Lenticulum Lean |
+| 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | open, with Lenticulum Lean |
+| 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | open, with Lenticulum Lean |
+| 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | open, with Lenticulum Lean |
+| 144 | (V73) Row L8 and [[The Regulariser and the Loss]]: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior | right, by hand | open, with Lenticulum Lean |
+| 145 | (V73) §5: the hypergradient leaves out the response of the belief $b^\ast$, unless $F$ is already minimised over it | right, by hand | open, with Lenticulum Lean |
+| 146 | (V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal | right, by hand | open, with Lenticulum Lean |
+| 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | open, with Lenticulum Lean |
+| 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | open, with Lenticulum Lean |
+| 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | open, with Lenticulum Lean |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

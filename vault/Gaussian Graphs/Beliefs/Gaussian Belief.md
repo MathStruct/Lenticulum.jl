@@ -19,13 +19,13 @@ $$
 \mathcal N^{-1}(\eta_1, \Lambda_1) \cdot \mathcal N^{-1}(\eta_2, \Lambda_2) \;\propto\; \mathcal N^{-1}(\eta_1 + \eta_2,\; \Lambda_1 + \Lambda_2),
 $$
 
-so `combine` is exact, associative, commutative and never fails. In moment form $(\mu, \Sigma)$ the
+so `combine` adds two pairs and never fails. The sum is associative and commutative, in floating point up to rounding. The flag for declared improper beliefs (below) can depend on the order if a precision has a negative eigenvalue. In moment form $(\mu, \Sigma)$ the
 same operation needs two matrix inversions.
 
 **Improper beliefs are allowed.** A factor → variable message is a *likelihood*, and a
 likelihood that constrains only some directions has a rank-deficient precision (a measurement of
 $x_1$ says nothing about $x_2$). The moment form cannot represent it at all; the canonical form
-just has zeros. Such a belief is valid as a message and becomes a distribution once combined with
+just has zeros. A direction without information needs a zero in $\eta$ too, that is $\eta\in\operatorname{range}\Lambda$: with $\Lambda=\operatorname{diag}(1,0)$ and $\eta=(0,1)$ the factor grows like $e^{x_2}$. Such a belief is valid as a message and becomes a distribution once combined with
 a prior that covers the remaining directions. `isproper(b)` checks $\Lambda \succ 0$, and `belief_mean`,
 `belief_cov`, `belief_logdensity` and `variable_entropy` refuse improper beliefs rather than
 return a silent pseudo-answer. A factor that knows its message is rank-deficient builds it as
@@ -55,7 +55,7 @@ precisions of [[Implicit Diffusion Learners]] §2 are Gaussian beliefs on the cl
 
 In Lean (`lean/Lenticulum/CanonicalGaussian.lean`): pooling (`canonical_mul`), the log partition (`log_integral_canonical`), the mean as the only maximum (`mean_isMax`), that a belief with
 $\Lambda\succeq0$ has a finite mass exactly if $\Lambda\succ0$ (`canonical_finite_iff`), and that a sharp belief dominates (`sharp_belief_dominates`: the pooled mean goes to its mean). The entropy and the
-KL divergence of proper beliefs are `shannonEntropy_affine` and `toReal_klDiv_gaussian`. Not in Lean: precisions with a negative eigenvalue, and damping.
+KL divergence of proper beliefs are `shannonEntropy_affine` and `toReal_klDiv_gaussian`. A precision with a negative eigenvalue has infinite mass by `lintegral_site_ne_top_iff` (`lean/Lenticulum/GaussianSites.lean`). Not in Lean: damping.
 
 ## Where it lives, and who emits it
 
