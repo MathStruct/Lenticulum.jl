@@ -127,19 +127,20 @@ end
 
 # --- an orbit as one answer (F48) ---
 
-# The orbit of z under the group of the generators, on the free coordinates: `nothing` if z is fixed, the matrix of one
-# rotation if it is a curve, or a `_Sphere`.
+# The orbit of z under the group of the generators, on the free coordinates: `nothing` if z is fixed, a `_Torus` (a closed curve
+# if it has one direction), or a `_Sphere`.
 function _orbit_of(z, free, generators, tol)
     x = z[free]
     all_ = [Matrix{eltype(x)}(A[free, free]) for A in generators]
     moving = [A for A in all_ if norm(A * x) > tol * norm(A) * (1 + norm(z))]
     isempty(moving) && return nothing
-    length(moving) == 1 && length(all_) == 1 && return only(moving)
+    length(moving) == 1 && length(all_) == 1 && return _torus(moving, x, tol)
     lifts, small = _algebra_on_orbit(all_, x, tol)
-    length(lifts) == 1 && return first(moving)
+    length(lifts) == 1 && return _torus(moving[1:1], x, tol)
+    all(norm(A * B .- B * A) <= sqrt(tol) for A in small, B in small) && return _torus(lifts, x, tol)
     length(lifts) == 3 || throw(ArgumentError(
-        "the generators move this answer over a surface that is not a sphere; an orbit counts as one answer only if it is a closed " *
-        "curve, or the sphere of a rotation in space"))
+        "the generators move this answer over a surface that is neither a torus nor a sphere; an orbit counts as one answer only if it is a closed " *
+        "curve, a torus of rotations that commute, or the sphere of a rotation in space"))
     return _sphere(lifts, small, x, tol)
 end
 
@@ -170,43 +171,111 @@ function _kept_subspace(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
 end
 _columns(vs::Vector{Vector{T}}) where {T} = T[v[i] for i in eachindex(first(vs)), v in vs]
 
-# exp(tA) = V exp(-itΩ) V', and the period of z under it: the frequencies that occur in z are multiples of one.
-struct _Circle{T<:Real}
+# The torus {g(s) z}, g(s) = V exp(-i Σⱼ sⱼ Nⱼ) V' with every sⱼ in [0, 2π): rotations A[j] that commute, chosen so that every point is met once.
+# A row of N holds the frequencies of A[j] on the columns of V; those that occur in z are integers up to `top[j]`. One direction gives a closed curve.
+struct _Torus{T<:Real}
+    A::Vector{Matrix{T}}
     V::Matrix{Complex{T}}
-    ω::Vector{T}
-    period::T
-    harmonics::Int
+    N::Matrix{T}
+    top::Vector{Int}
 end
-function _circle(A, z, tol)
-    F = LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* A))
-    ω, c = F.values, abs.(F.vectors' * z)
-    top = maximum(abs, ω)
-    present = [w for (w, a) in zip(ω, c) if w > tol * top && a > tol * (1 + norm(z))]
-    base = foldl((a, b) -> _common_frequency(a, b, sqrt(tol) * top), present)
-    h = round(Int, maximum(present) / base)
-    h <= 16 || throw(ArgumentError("the orbit of this answer does not close, or only after more than 16 turns"))
-    return _Circle(Matrix(F.vectors), ω, 2 * oftype(base, π) / base, h)
+function _torus(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
+    r = length(As)
+    units = [A ./ LinearAlgebra.opnorm(A) for A in As]
+    # a generic combination has the common eigenvectors, if there are any
+    mix = sum(T(cos(j - 1)) .* units[j] for j in 1:r)
+    V = Matrix(LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* mix)).vectors)
+    H = [V' * (im .* A) * V for A in units]
+    all(h -> norm(h .- Diagonal(h)) <= sqrt(tol), H) || throw(ArgumentError(
+        "the generators commute on this answer but not on all free coordinates, so its orbit does not count as one answer"))
+    N = T[real(H[j][k, k]) for j in 1:r, k in axes(V, 2)]
+    c = abs.(V' * z)
+    present = [k for k in eachindex(c) if c[k] > tol * (1 + norm(z)) && norm(N[:, k]) > tol]
+    B = _frequency_lattice(N[:, present], sqrt(tol))
+    C = inv(B)
+    M = C * N
+    top = [round(Int, maximum(abs, M[j, present])) for j in 1:r]
+    turned = [sum(C[i, j] .* units[j] for j in 1:r) for i in 1:r]
+    return _Torus(turned, V, M, top)
 end
-function _common_frequency(a, b, tol)
-    while b > tol
-        a, b = b, abs(a - round(a / b) * b)
+
+# A basis (the columns) of the lattice that the columns of N span: independent columns first, then the others as fractions of them,
+# and the integers over the common denominator by Euclid's algorithm. A common denominator or a frequency above 16 counts as an orbit that does not close.
+function _frequency_lattice(N::Matrix{T}, tol) where {T}
+    r = size(N, 1)
+    F = LinearAlgebra.qr(N, LinearAlgebra.ColumnNorm())
+    W = N[:, F.p[1:r]]
+    fractions = W \ N
+    q = findfirst(q -> all(x -> abs(q * x - round(q * x)) <= q * tol, fractions), 1:16)
+    open_ = "the orbit of this answer does not close, or only after more than 16 turns"
+    q === nothing && throw(ArgumentError(open_))
+    I_ = round.(Int, q .* fractions)
+    for row in 1:r
+        _clear_row!(I_, row)
     end
-    return a
+    B = _short_basis(W * I_[:, 1:r] ./ q)
+    maximum(abs, B \ N) < 16.5 || throw(ArgumentError(open_))
+    return B
+end
+# column steps that keep the lattice, until row k is zero to the right of the diagonal
+function _clear_row!(M::Matrix{Int}, k)
+    while true
+        rest = [l for l in k:size(M, 2) if M[k, l] != 0]
+        l = rest[argmin([abs(M[k, i]) for i in rest])]
+        M[:, [k, l]] = M[:, [l, k]]
+        length(rest) == 1 && return M
+        for i in (k + 1):size(M, 2)
+            M[:, i] .-= round(Int, M[k, i] / M[k, k]) .* M[:, k]
+        end
+    end
+end
+# shorter vectors of the same lattice, by subtracting them from each other: fewer Gaussians along the orbit
+function _short_basis(B::Matrix{T}) where {T}
+    for _ in 1:100
+        changed = false
+        for i in axes(B, 2), j in axes(B, 2)
+            i == j && continue
+            k = round(dot(B[:, i], B[:, j]) / dot(B[:, j], B[:, j]))
+            k == 0 && continue
+            shorter = B[:, i] .- k .* B[:, j]
+            norm(shorter) < (1 - T(1e-3)) * norm(B[:, i]) || continue
+            B[:, i] .= shorter
+            changed = true
+        end
+        changed || break
+    end
+    return B
+end
+
+# the points of a grid with n[j] steps in direction j, as columns
+function _torus_grid(::Type{T}, n::Vector{Int}) where {T}
+    S = zeros(T, length(n), prod(n))
+    for k in axes(S, 2)
+        rest = k - 1
+        for j in eachindex(n)
+            rest, digit = divrem(rest, n[j])
+            S[j, k] = 2 * T(π) * digit / n[j]
+        end
+    end
+    return S
 end
 
 # the distance of y from the orbit of z
-function _orbit_distance(C::_Circle, z, y)
+function _orbit_distance(C::_Torus{T}, z, y) where {T}
     c = conj.(C.V' * y) .* (C.V' * z)
-    f(t) = real(sum(c .* cis.(-t .* C.ω)))
-    n = 32 * C.harmonics
-    t = argmax(f, (0:(n - 1)) .* (C.period / n))
-    for _ in 1:6                                               # Newton's method from the best of the grid
-        d1 = imag(sum(c .* C.ω .* cis.(-t .* C.ω)))
-        d2 = -real(sum(c .* C.ω .^ 2 .* cis.(-t .* C.ω)))
-        d2 < 0 || break
-        t -= d1 / d2
+    f(s) = real(sum(c .* cis.(.-(C.N' * s))))
+    r = length(C.top)
+    grid = _torus_grid(T, (r == 1 ? 32 : 12) .* max.(C.top, 1))
+    best = argmax([f(s) for s in eachcol(grid)])
+    s = grid[:, best]
+    for _ in 1:8                                               # Newton's method from the best of the grid
+        e = c .* cis.(.-(C.N' * s))
+        E = LinearAlgebra.eigen(Symmetric(C.N * (real.(e) .* C.N')))
+        small = sqrt(eps(T)) * max(E.values[end], eps(T))
+        g = E.vectors' * (C.N * imag.(e))
+        s = s .+ E.vectors * map((a, λ) -> λ > small ? a / λ : zero(T), g, E.values)
     end
-    return sqrt(max(sum(abs2, z) + sum(abs2, y) - 2f(t), 0))
+    return sqrt(max(sum(abs2, z) + sum(abs2, y) - 2 * max(f(s), f(grid[:, best])), 0))
 end
 
 # The sphere {g z} of a rotation group: [L₁, L₂] = L₃ and cyclic, L₃z = 0, and |L₁z| = |L₂z| = `radius`. With `half`, opposite
@@ -272,13 +341,9 @@ function _climb(S::_Sphere{T}, x::Vector{T}, y) where {T}
     return exp(τ[1] .* S.L[1] .+ τ[2] .* S.L[2] .+ τ[3] .* S.L[3]) * x
 end
 
-_curve(A::Matrix, z, tol) = _circle(A, z, tol)
-_curve(S::_Sphere, z, tol) = S
-
 function _on_known_orbit(roots, z, free, generators, unique_tol, tol)
-    A = _orbit_of(z, free, generators, tol)
-    A === nothing && return false
-    C = _curve(A, z[free], tol)
+    C = _orbit_of(z, free, generators, tol)
+    C === nothing && return false
     return any(r -> _orbit_distance(C, z[free], r.z[free]) <= unique_tol * (1 + norm(z)), roots)
 end
 
@@ -293,7 +358,7 @@ function _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, genera
         A = _orbit_of(r.z, free, generators, _orbit_tol(m, r.z, ps))
         A === nothing && return _laplace_components(m, [r], z₀, ρ, ps, st, coords, linsolve)
         J = prior_jacobian(m, r.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
-        comps, logmass, shares = _orbit_components((J .+ J') ./ 2, A, r.z[free], pos, _orbit_tol(m, r.z, ps))
+        comps, logmass, shares = _orbit_components((J .+ J') ./ 2, A, r.z[free], pos)
         E = _has_energy(m) ? _query_energy(m, r.z, z₀, ρ, ps, st) : zero(logmass)
         # without an energy every answer has the same weight, an orbit too
         return (comps, (_has_energy(m) ? logmass - E : zero(logmass)) .+ shares)
@@ -301,40 +366,41 @@ function _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, genera
     return (reduce(vcat, map(first, parts)), reduce(vcat, map(last, parts)))
 end
 
-# The orbit of z under exp(tA) as Gaussians at equal distances on the coordinates `pos`, the log of the orbit's mass
+# The torus or closed curve of z as Gaussians at equal distances on the coordinates `pos`, the log of the orbit's mass
 # relative to e^{-E}, with the factor (2π)^{n/2} left out as for a single answer, and the log weights of the Gaussians (sum 1).
-# Each Gaussian has the mean and covariance of an arc, on which t is normal with deviation δ. The average over all of
+# Each Gaussian has the mean and covariance of an arc (a patch), on which each sⱼ is normal with deviation δⱼ. The average over all of
 # them is then the average over the orbit, so the mixture has the orbit's mean and covariance exactly.
-function _orbit_components(J, A, z, pos, tol)
-    C = _circle(A, z, tol)
-    v, a = A * z, A * (A * z)
-    speed = norm(v)
-    u = v ./ speed
+function _orbit_components(J, C::_Torus{T}, z, pos) where {T}
+    r = length(C.A)
+    D = _columns([A * z for A in C.A])
+    F = LinearAlgebra.svd(D)
+    U = F.U
     σ = _lift_size(LinearAlgebra.opnorm(J, 1))
-    F = LinearAlgebra.cholesky(Symmetric(J .+ σ .* (u .* u')))
-    Σ = inv(F) .- (u .* u') ./ σ                                # across the orbit
-    len = C.period * speed
-    logmass = log(len) - (LinearAlgebra.logdet(F) - log(σ) + log(2 * oftype(len, π))) / 2
-    # The arcs overlap with deviation 0.6 of their distance, which leaves a ripple of 0.2 %. An arc is
-    # (δ speed)²κ/2 = δ²|A²z|/2 high; this stays below a tenth of the smallest width across.
-    width = length(z) == 1 ? one(speed) : 1 / sqrt(LinearAlgebra.opnorm(J, 2))
-    n = max(8, 2 * C.harmonics + 1, ceil(Int, 0.6 * C.period * sqrt(5 * norm(a) / width)))
-    δ = oftype(speed, 0.6) * C.period / n
+    H = LinearAlgebra.cholesky(Symmetric(J .+ σ .* (U * U')))
+    Σ = inv(H) .- (U * U') ./ σ                                 # across the orbit
+    logmass = r * log(2 * T(π)) + sum(log, F.S) - (LinearAlgebra.logdet(H) - r * log(σ) + r * log(2 * T(π))) / 2
+    # The arcs overlap with deviation 0.6 of their distance, which leaves a ripple of 0.2 % in each direction. A patch is at most
+    # Σⱼ δⱼ²|Aⱼ²z|/2 high; this stays below a tenth of the smallest width across.
+    width = length(z) == r ? one(T) : 1 / sqrt(LinearAlgebra.opnorm(J, 2))
+    n = [max(8, 2 * h + 1, ceil(Int, T(0.6) * 2 * T(π) * sqrt(5 * r * norm(A * (A * z)) / width))) for (h, A) in zip(C.top, C.A)]
+    δN = (T(0.6) * 2 * T(π)) .* C.N ./ n
     ẑ = C.V' * z
-    M = (ẑ .* ẑ' .+ C.V' * Σ * C.V) .* exp.(-(δ .* (C.ω .- C.ω')) .^ 2 ./ 2)
-    mean = exp.(-(δ .* C.ω) .^ 2 ./ 2) .* ẑ
-    K = M .- mean .* mean'
-    comps = map(0:(n - 1)) do k
-        W = C.V[pos, :] .* transpose(cis.(-(k * C.period / n) .* C.ω))
-        LenticulumCore.Gaussian(real.(W * mean), Matrix(Symmetric(real.(W * K * W'))))
-    end
-    return (comps, logmass, fill(-log(oftype(logmass, n)), n))
+    blur = [exp(-sum(abs2, δN[:, k] .- δN[:, l]) / 2) for k in axes(δN, 2), l in axes(δN, 2)]
+    mean = [exp(-sum(abs2, δN[:, k]) / 2) for k in axes(δN, 2)] .* ẑ
+    K = (ẑ .* ẑ' .+ C.V' * Σ * C.V) .* blur .- mean .* mean'
+    grid = _torus_grid(T, n)
+    comps = [_on_torus(C, mean, K, grid[:, k], pos) for k in axes(grid, 2)]
+    return (comps, logmass, fill(-log(T(length(comps))), length(comps)))
+end
+function _on_torus(C::_Torus, mean, K, s, pos)
+    W = C.V[pos, :] .* transpose(cis.(.-(C.N' * s)))
+    return LenticulumCore.Gaussian(real.(W * mean), Matrix(Symmetric(real.(W * K * W'))))
 end
 
 # The same for a sphere. The Gaussians lie on circles of latitude: Gauss' nodes in cos θ, and equal steps in φ, fewer near the poles. With
 # their weights every polynomial up to the degree of the second moments has its exact average, so mean and covariance are again exact.
 # A patch is the average over small rotations about the axes perpendicular to L₃, whose angle has the deviation δ in each of two directions.
-function _orbit_components(J, S::_Sphere{T}, z, pos, tol) where {T}
+function _orbit_components(J, S::_Sphere{T}, z, pos) where {T}
     U = hcat(S.L[1] * z, S.L[2] * z) ./ S.radius
     σ = _lift_size(LinearAlgebra.opnorm(J, 1))
     F = LinearAlgebra.cholesky(Symmetric(J .+ σ .* (U * U')))

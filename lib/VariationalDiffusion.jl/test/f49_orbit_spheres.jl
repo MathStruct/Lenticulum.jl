@@ -111,7 +111,7 @@ LuxCore.initialstates(::AbstractRNG, ::StiffSphere) = NamedTuple()
         J₀ = sum(exp(s * axis) * (B * B' + 20I) * exp(s * axis)' for s in (0:15) .* (2π / 16)) ./ 16
         T = svd(reduce(hcat, [A * z for A in Ls])).U[:, 1:2]
         J = Symmetric((I - T * T') * J₀ * (I - T * T'))
-        comps, logmass, logw = VD._orbit_components(Matrix(J), orbit, z, 1:n, 1e-7)
+        comps, logmass, logw = VD._orbit_components(Matrix(J), orbit, z, 1:n)
         @test sum(exp.(logw)) ≈ 1
         # the area from the surface over angles, with the third axis fixed
         g(θ, φ) = exp(φ * Ls[3]) * exp(θ * Ls[1])
@@ -148,13 +148,12 @@ LuxCore.initialstates(::AbstractRNG, ::StiffSphere) = NamedTuple()
         e = Matrix{Float64}[space(3)...]
         @test VD._orbit_of([0.0, 0, 0], trues(3), e, 1e-7) === nothing
         # an answer that a rotation of its own moves too, and generators that agree on the orbit
-        @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 3, 4)], 1e-7) isa Matrix
-        @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 1, 2) + turn(4, 3, 4)], 1e-7) isa Matrix
-        @test_throws "not a sphere" VD._orbit_of(ones(4), trues(4), [turn(4, 1, 2), turn(4, 3, 4)], 1e-7)
+        @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 3, 4)], 1e-7) isa VD._Torus
+        @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 1, 2) + turn(4, 3, 4)], 1e-7) isa VD._Torus
         both = [Matrix(cat(A, A; dims = (1, 2))) for A in e]
         @test_throws "three dimensions" VD._orbit_of([1.0, 0, 0, 0, 1, 0], trues(6), both, 1e-7)
         four = [turn(4, i, j) for i in 1:4 for j in (i + 1):4]
-        @test_throws "not a sphere" VD._orbit_of([1.0, 0, 0, 0], trues(4), four, 1e-7)
+        @test_throws "neither a torus nor a sphere" VD._orbit_of([1.0, 0, 0, 0], trues(4), four, 1e-7)
     end
 
     @testset "a factor with evidence of precision $w on a sphere" for w in (0.0, 0.1, 1.0, 10.0, 100.0)

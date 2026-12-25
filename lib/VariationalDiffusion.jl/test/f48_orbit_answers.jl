@@ -93,7 +93,7 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
         # a curvature that is flat along the orbit at z
         B = randn(rng, 5, 5)
         J = (I - u * u') * (B * B' + 20I) * (I - u * u')
-        comps, logmass = VariationalDiffusion._orbit_components(J, A, z, 1:5, 1e-7)
+        comps, logmass = VariationalDiffusion._orbit_components(J, VariationalDiffusion._torus([A], z, 1e-7), z, 1:5)
         n = 20_000
         orbit = [exp(A * s) * z for s in (0:n) .* (2π / n)]
         len = sum(norm.(diff(orbit)))
@@ -104,13 +104,14 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
         μ, C = moments(MixtureBelief(comps))
         @test μ ≈ average(R -> R * z) atol = 1e-10
         @test C ≈ average(R -> R * (z * z' + Σ) * R') - μ * μ' atol = 1e-10
-        circle = VariationalDiffusion._circle(A, z, 1e-7)
+        circle = VariationalDiffusion._torus([A], z, 1e-7)
         @test VariationalDiffusion._orbit_distance(circle, z, exp(1.234A) * z) < 1e-6
         y = randn(rng, 5)
         @test VariationalDiffusion._orbit_distance(circle, z, y) ≈ minimum(x -> norm(x - y), orbit) rtol = 1e-5
         # only the frequencies that move z count
-        @test VariationalDiffusion._circle(A, [0, 0, 1.0, 0, 0], 1e-7).period ≈ 2π / 3
-        @test_throws "does not close" VariationalDiffusion._circle(quarter(4, 1, 2) + quarter(4, 3, 4, sqrt(2)), ones(4), 1e-7)
+        turned = only(VariationalDiffusion._torus([A], [0, 0, 1.0, 0, 0], 1e-7).A)
+        @test turned ≈ A / 3 || turned ≈ -A / 3
+        @test_throws "does not close" VariationalDiffusion._torus([quarter(4, 1, 2) + quarter(4, 3, 4, sqrt(2))], ones(4), 1e-7)
     end
 
     @testset "in a graph: a sensor inserted and deleted, and a neighbour that reads the circle" begin
@@ -171,8 +172,8 @@ LuxCore.initialstates(::AbstractRNG, ::ScaledCircle) = NamedTuple()
         @test_throws "DenseSolve" ImplicitProx(node(2); message = :mixture, linsolve = KrylovSolve(), generators = [quarter(2, 1, 2)])
         ball = ImplicitDiffusion(NoisePredictor(EnergyNetwork(CircleEnergy(α, 0.0)), SCHED; ad = AutoForwardDiff()), node(4); λ = (α / σ)^2)
         ps, st = LuxCore.setup(Xoshiro(0), ball.predictor)
-        # two rotations at once: a torus. A sphere is an answer since F49
-        torus = (quarter(4, 1, 2), quarter(4, 3, 4))
-        @test_throws "not a sphere" implicit_mixture(ball, [1.0, 0.1, 0.2, 0.5], zeros(4), ps, st; generators = torus, nstarts = 1)
+        # all rotations of four dimensions. A sphere in space is an answer since F49, a torus since F52
+        four = [quarter(4, i, j) for i in 1:4 for j in (i + 1):4]
+        @test_throws "neither a torus nor a sphere" implicit_mixture(ball, [1.0, 0.1, 0.2, 0.5], zeros(4), ps, st; generators = four, nstarts = 1)
     end
 end
