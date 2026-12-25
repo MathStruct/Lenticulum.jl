@@ -25,7 +25,7 @@ Pages = ["schedules.jl", "anderson.jl"]
 
 ```@autodocs
 Modules = [Mycelium]
-Pages = ["chain.jl", "kalman.jl"]
+Pages = ["chain.jl", "kalman.jl", "trajectory.jl"]
 ```
 
 ## Many graphs of one structure, and the spectrum of a sweep
