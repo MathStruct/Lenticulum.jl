@@ -247,7 +247,7 @@ end
 # --- 3. proximal inference for the implicit learner, and training -----------------
 
 """
-    prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters = 500, tol = 1e-9,
+    prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters = 500, tol = nothing,
                linsolve = DenseSolve()) -> (ImplicitSolution, st)
 
 Deterministic inference for the implicit learner with a **proximal** prior instead of a score:
@@ -263,7 +263,8 @@ A fixed point ``(u, w)`` is a stationary point of
 ``-\\log p_t(u) + \\tfrac1{2\\lambda}\\lVert u-w\\rVert^2 + \\tfrac12\\lVert P(w - z_0)\\rVert^2`` — the
 relaxed problem whose ``\\lambda\\to0`` limit is the implicit learner's (`Deterministic
 Relaxation.md`); this is the plug-and-play / DiffPIR splitting. Picard tests the norm of the
-fixed-point residual at the current `w` against `tol * (1 + norm(w))`. Hard clamps are exact.
+fixed-point residual at the current `w` against `tol * (1 + norm(w))`. `tol` defaults to
+``\\max(10^{-9}, 30\\,\\epsilon)`` of the arithmetic, as for [`implicit_infer`](@ref) ([`default_tolerance`](@ref)). Hard clamps are exact.
 Returns `w` as `z` and the primal norm `norm(u - w)` as the splitting gap in `residual`.
 The solver reports `stable` as `true` when converged, without assessing stability.
 Negative precisions and nonpositive or nonfinite `λ` raise an `ArgumentError`.
@@ -274,7 +275,7 @@ function. That rule differentiates the solution with respect to `z₀`, finite e
 `ρ`, and `ps`. It treats the proximal predictor `p`, noise level `t`, model state `st`
 and solver options as fixed. `linsolve` selects the adjoint's linear solver.
 """
-function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::Integer = 500, tol = 1e-9,
+function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::Integer = 500, tol = nothing,
                     linsolve::AbstractLinearSolve = DenseSolve())
     isfinite(λ) && λ > 0 || throw(ArgumentError("prox_infer needs λ to be finite and positive"))
     any(<(0), ρ) && throw(ArgumentError("prox_infer needs nonnegative precisions"))
@@ -294,11 +295,20 @@ function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::
         next[free] .= (u[free] ./ λ .+ targets) ./ weights
         return w .- next
     end
-    tolerance = ImplicitSolvers.Tolerance(; atol = tol, rtol = tol)
+    bound = tol === nothing ? _prox_tolerance(w₀, ps) : tol
+    tolerance = ImplicitSolvers.Tolerance(; atol = bound, rtol = bound)
     w, report = ImplicitSolvers.solve_root(residual, w₀, ImplicitSolvers.Picard(; damping = 1);
                                           tol = tolerance, maxiters = Int(maxiters))
     gap = norm(ImplicitSolvers.primal.(uref[] .- w))
     return (ImplicitSolution(w, gap, report.iterations, report.converged, report.converged), stref[])
+end
+
+# `default_tolerance` for a prox, whose arithmetic is that of the coarser of its state and parameters: the floor of
+# `MixtureProx` and the network's rounding follow the parameters even where the state is wider.
+function _prox_tolerance(w, ps)
+    e = Float64(eps(float(eltype(w))))
+    Tp = _coarsest_type(ps)
+    return max(1e-9, 30 * (Tp === nothing ? e : max(e, Float64(eps(Tp)))))
 end
 
 _prox_cells(p, w, t, λ, ps, st) = (Ref{Any}(w), Ref{Any}(st))
@@ -498,7 +508,7 @@ end
 # --- 5. as a factor's inversion ------------------------------------------------------
 
 """
-    ProxDM(prox; t = 0.005, λ = 0.01, tol = 1e-9, maxiters = 500, linsolve = DenseSolve(),
+    ProxDM(prox; t = 0.005, λ = 0.01, tol = nothing, maxiters = 500, linsolve = DenseSolve(),
            nodes = nothing)
 
 Proximal inference ([`prox_infer`](@ref)) as a [`DiffusionFactor`](@ref)'s inversion, in place
@@ -515,7 +525,7 @@ splitting's coupling. Inversion runs `prox_infer` on the factor's state space wi
 polarity's precisions (`Inf` = hard clamp), warm-started at the incoming points, and returns a
 `DiracBelief` on the target; [`implicit_solution`](@ref) returns the report and
 [`implicit_factor_pullback`](@ref) the backward pass (through [`prox_pullback`](@ref), with
-`linsolve`).
+`linsolve`). `tol = nothing` is the default tolerance of `prox_infer`.
 
 **Two parameter trees.** The factor keeps its `NoisePredictor`, which the free energy's score
 summand needs; the prox is a second model with its own parameters. The factor's parameters and
@@ -529,7 +539,7 @@ struct ProxDM{P,T<:Real,L<:AbstractLinearSolve,N}
     prox::P
     t::T
     λ::T
-    tol::T
+    tol::Union{T,Nothing}
     maxiters::Int
     linsolve::L
     nodes::N
@@ -540,7 +550,7 @@ function ProxDM(prox; t = nothing, λ = nothing, tol = nothing, maxiters::Intege
     T === Union{} && (T = Float64)
     t = T(t === nothing ? 0.005 : t)
     λ = T(λ === nothing ? 0.01 : λ)
-    tol = T(tol === nothing ? 1e-9 : tol)
+    tol = tol === nothing ? nothing : T(tol)
     return ProxDM(prox, t, λ, tol, Int(maxiters), linsolve, nodes)
 end
 

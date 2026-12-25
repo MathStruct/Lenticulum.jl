@@ -317,7 +317,7 @@ end
 
 function _roots_mixture(m, roots, z₀, ρ, ps, st, coords, linsolve)
     comps, logw = _laplace_components(m, roots, z₀, ρ, ps, st, coords, linsolve)
-    return LenticulumCore.MixtureBelief(comps, exp.(logw .- maximum(logw)))
+    return _weighted(comps, logw)
 end
 # The Laplace Gaussians at the roots and their log masses, not normalised.
 # A barrier: `st` is assigned once here, so the closures do not box it (Q25)
