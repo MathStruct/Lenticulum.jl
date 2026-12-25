@@ -27,13 +27,19 @@ import Lenticulum.ConditionalVariation
 import Lenticulum.ConservativeExpectation
 import Lenticulum.ConvexPotential
 import Lenticulum.CountingNumbers
+import Lenticulum.CoverLimit
+import Lenticulum.CoverSpectrum
 import Lenticulum.CurvatureWiring
 import Lenticulum.DampingFails
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
+import Lenticulum.FisherGaussian
+import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
+import Lenticulum.FisherLoopy
+import Lenticulum.FisherTree
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
 import Lenticulum.GainBounds
@@ -50,6 +56,7 @@ import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
 import Lenticulum.GraphExistence
 import Lenticulum.GraphMeans
+import Lenticulum.GraphTrees
 import Lenticulum.GraphWords
 import Lenticulum.HardInputs
 import Lenticulum.HardStationary
@@ -69,6 +76,7 @@ import Lenticulum.LocalGradients
 import Lenticulum.LogConcave
 import Lenticulum.LoopVariance
 import Lenticulum.LoopWords
+import Lenticulum.Margin
 import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed
@@ -76,6 +84,7 @@ import Lenticulum.MixtureReduction
 import Lenticulum.MorseBott
 import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
+import Lenticulum.NoMargin
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
 import Lenticulum.OrbitCollapse
@@ -89,6 +98,9 @@ import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
+import Lenticulum.RandomCovers
+import Lenticulum.RandomWalks
+import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
 import Lenticulum.RelationCollapse

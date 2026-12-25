@@ -326,7 +326,7 @@ Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
 | 1. integer-indexed lookup | done | I5 |
 | 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
 | 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
-| 4. associative scan of the chain | open | I34 |
+| 4. associative scan of the chain | done 2026-12-25 ([[chain]]); not timed on a GPU or on several threads | I34 |
 | 5. index-array topology, batched kernels | inside plates only; measuring them on a GPU comes first | I32, I33, I35, I36 |
 | 6. Reactant and Enzyme | open; the solvers' IFT rules exist, a traceable sweep does not | Q16, Q26 |
 | 7. junction tree | open | I10 |

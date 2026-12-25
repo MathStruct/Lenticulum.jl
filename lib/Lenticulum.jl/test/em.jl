@@ -247,9 +247,6 @@ end
     sp = MessageStore(gp); for _ in 1:2; sweep!(sp, gp, plate_schedule(gp), psp, NamedTuple()); end
     Xc = X .- [0.5, -0.5]
     @test noise_covariance(fp, em_step(sp, gp, psp, NamedTuple()).mix.pr) ≈ Xc * Xc' ./ N rtol = 1e-8
-    # a noise prior has no place in a cluster's free energy
-    fw = GaussianFactor(2 => 3; noise = 1.0, learn_noise = true, noise_prior = WishartPrecisionPrior(5.0, Matrix(1.0I, 3, 3)))
-    @test_throws ArgumentError cluster_form(fw, LuxCore.initialparameters(Xoshiro(1), fw))
 end
 
 @testset "EM: tied factors with different fixed noise are not pooled (GH-16)" begin

@@ -71,6 +71,7 @@ include("cluster.jl")
 include("cluster_batch.jl")
 include("overlay.jl")
 include("edits.jl")
+include("chain.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -99,6 +100,7 @@ export BeliefBlock, TrivialBlock, PointBlock, GaussianBlock, CategoricalBlock, M
 
 # --- Schedules -------------------------------------------------------------
 export AbstractSchedule, MessageTask, tasks, all_tasks, islegal
+export ChainSchedule, chain_schedule, smooth_chain, chain_potentials
 export SequentialSchedule, FloodingSchedule, TreeSchedule, ForwardBackwardSchedule,
     ResidualSchedule
 export flooding_schedule, tree_schedule, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule

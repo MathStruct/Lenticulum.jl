@@ -211,6 +211,9 @@ key as an empty tree (`_subtree`) and fail later or not at all:
 
 Throws an `ArgumentError` listing every problem. Keys of `ps` that no node reads are reported in
 a warning (a misspelt key, say), not an error.
+
+`propagate!`, and with it `infer!` and `solve!`, checks by itself, as do `fit_em` and `train!`, that no key is missing (L6). Names and
+sizes inside the entries are checked only here, since that needs every node's initial parameters.
 """
 function validate_parameters(g::FactorGraph, ps)
     problems = String[]
@@ -237,6 +240,19 @@ function validate_parameters(g::FactorGraph, ps)
     isempty(extra) || @warn "validate_parameters: keys no node reads: $(join(extra, ", "))"
     return nothing
 end
+# The part of it that inference runs itself: a missing key is read as an empty tree, and the factor then fails on a
+# field it does not find. A factor without a `parameterlength` is left alone.
+function _check_parameter_keys(g::FactorGraph, @nospecialize(ps::NamedTuple))
+    have = Set{Symbol}(keys(ps))
+    missed = unique!(Symbol[fn.params for fn in g.factors if !(fn.params in have) && _needs_parameters(fn.factor)])
+    isempty(missed) && return nothing
+    unread = setdiff(have, Symbol[fn.params for fn in g.factors])
+    throw(ArgumentError("no parameters for $(join((repr(k) for k in first(missed, 5)), ", "))" *
+        (length(missed) > 5 ? " and $(length(missed) - 5) more" : "") * "; `LuxCore.setup(rng, g)` gives a full tree" *
+        (isempty(unread) ? "" : ". Keys that no node reads: $(join((repr(k) for k in first(sort!(collect(unread)), 5)), ", "))")))
+end
+_check_parameter_keys(g, @nospecialize(ps)) = nothing        # another container of parameters: left to the factors
+_needs_parameters(@nospecialize(f)) = applicable(LuxCore.parameterlength, f) && LuxCore.parameterlength(f) > 0
 _isempty_tree(x::NamedTuple) = all(_isempty_tree, values(x))
 _isempty_tree(x::Tuple) = all(_isempty_tree, x)
 _isempty_tree(_) = false

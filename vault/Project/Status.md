@@ -57,10 +57,24 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V95, `GraphExistence.lean`, `SmallCouplings.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `6f7ddf191` | the orchestrator read the definitions and statements, and ran 600 random models with small couplings and 600 sums of edge terms: no violation. For a reviewer: the comparison with earlier work, of which only abstracts were read |
 | V96, `GraphMeans.lean`, `SmallMeans.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `57e4896af` | the orchestrator read the definitions and statements, and ran 400 random models with small couplings (means exact to 3e-15) and the diverging example |
 | V97, `SmallBounds.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `680ee28b6` | the orchestrator read the definitions and statements, and compared all four bounds with 500 random models: none exceeded, largest ratio 0.93 |
+| V98, `GraphTrees.lean`, `RegularGraphs.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `36126b521` | the orchestrator read the definitions and statements, built the trees independently (1224 cases, 321 not positive, all agree with propagation) and tried the threshold on four regular graphs. For a reviewer: the comparison with earlier work, of which only search results were read |
+| V99, `CoverLimit.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `46aa63afa` | the orchestrator read the definitions and statements, and ran random covers of three graphs, up to 900 copies |
+| V100, `Margin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `1b3367e50` | the orchestrator read the definitions and statements, and tested 180 random models on five graphs, with 45 further fixed points |
+| V101, `CoverSpectrum.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `7ce40f664` | the orchestrator read the definitions and statements, and ran random covers of eight random models with a margin; none had an eigenvalue below the cut, so that case is tested only by the table of the note |
+| V102, `NoMargin.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `fcd1b0a18` | the orchestrator read the definitions and statements, and compared the table at the threshold with the exact spectrum of the infinite tree |
+| V103, `RandomWalks.lean`, `RandomCovers.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3aa04d948` | the orchestrator read the definitions and statements, and counted the bound of the mean trace out for short words |
+| V104, `FisherHidden.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `29680a813` | the orchestrator read the definitions and statements, and compared the formulas and bounds with enumeration for 300 random models each |
+| V105, `FisherGaussian.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `e1095a01e` | the orchestrator read the definitions and statements, and tested them on 500 random models; the experiment of the note was not repeated |
+| V106, `FisherTree.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `d799f7d18` | the orchestrator read the definitions and statements, and tested them on up to 400 random trees; the runs of loopy propagation in the note were not repeated |
+| V107, `FisherLoopy.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `c45e7f693` | the orchestrator read the definitions and statements, and ran loopy propagation of its own on 300 random graphs |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
 | F12 (b), `clean_sampling.jl` ([[clean_energy]], "Sampling") | `640cfa1cc` | the orchestrator ran the first version in full and showed that its lead on products came from `smc` in the baseline; corrected by the session, whose new run was not repeated |
+| F53, `clean_dimensions.jl` ([[clean_energy]], "More dimensions") | `a5ac32ad2` | the orchestrator read the script and ran it in full: the same conclusion; with free directions the shares differ from run to run (added to the note) |
+| F4f, `implicit_sample(…; twisted = true)` ([[sampler]] §6) | `825a85d36` | the orchestrator followed the gradient, the weight and the last step, and ran the example in Float64 (the table of the note) and in Float32 (the same accuracy) |
+| F55, hard clamps with `twisted = true` ([[sampler]] §6) | `15549d13b` | the orchestrator derived the weight of the last step again, and compared five random models with the exact posterior in Float32 and Float64 |
+| F52, a torus of answers ([[orbits]]) | `2dbc21c86` | the orchestrator compared the area of 488 random tori with the exact one, and corrected the tolerance of the frequencies in Float32, where 107 were wrong |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
@@ -79,6 +93,11 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
 | U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
 | I48, `sweep_spectrum` on device arrays ([[spectrum]]) | `4e203cef0` | the orchestrator read the change and ran its test on CUDA (48 pass) |
+| L2, MAP noise in `em_step`, `per_replica` ([[m_steps]] §3) | `fd3271950` | the orchestrator derived the four formulas again |
+| U5, `SumFactor` and `FunctionFactor` ([[glue]]) | `7ca1b75ca` | the orchestrator read the code |
+| L1, L6: the warning about unnormalised relations sees pins; missing parameter keys are refused | `fd0c2ee76` | the orchestrator read the change |
+| S9, `structure_search(…; refit_rounds = true)` ([[structure_search]]) | `ab52fd39a` | the orchestrator read the change |
+| I34, `smooth_chain` and `chain_schedule` ([[chain]]) | `d7f704f73` | the orchestrator read the code, compared `smooth_chain` with a sequential smoother on 15 models in both types and on CUDA, and added the limits in Float32 to the note |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees

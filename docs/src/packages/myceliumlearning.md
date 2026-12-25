@@ -42,7 +42,7 @@ Pages = ["src/gradient_couplings.jl", "src/graph_adjoint.jl"]
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/em.jl"]
+Pages = ["src/em.jl", "src/collapsed_em.jl"]
 ```
 
 ## Structure scores
@@ -50,6 +50,13 @@ Pages = ["src/em.jl"]
 ```@autodocs
 Modules = [MyceliumLearning]
 Pages = ["src/structure_scores.jl"]
+```
+
+## Structure search and edges
+
+```@autodocs
+Modules = [MyceliumLearning]
+Pages = ["src/structure_search.jl", "src/edge_gates.jl", "src/edge_diagnostics.jl"]
 ```
 
 ## Sample gradients

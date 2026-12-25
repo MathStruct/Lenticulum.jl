@@ -26,7 +26,7 @@ reviewed commit) before anything was changed.
 - **Missing parameter keys resolve to empty trees** (ChatGPT P2). True (`_subtree`), and data
   factors rely on it, so the lookup is unchanged. Since 2026-11-04 `validate_parameters(g, ps)`
   checks a tree against the nodes' initial parameters (missing keys, names, array sizes, frozen
-  paths; unread keys warn); `lib/Lenticulum.jl/test/validate_parameters.jl`. It is not called by inference itself.
+  paths; unread keys warn); `lib/Lenticulum.jl/test/validate_parameters.jl`. Since 2026-12-25 inference and training refuse a missing key themselves (L6); names and sizes are checked only there.
 - **Root deduplication with a fixed tolerance** (Gemini 2.1). `implicit_roots` uses a relative
   `unique_tol` (default $10^{-3}$), a keyword. Scaling it by the local conditioning, as proposed, is
   plausible but not measured; no failing case is known.

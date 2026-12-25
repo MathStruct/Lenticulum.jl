@@ -9,7 +9,7 @@ using Mycelium: FactorGraph, MessageTask, ResidualSchedule, infer!
 using LenticulumCore: DiracBelief, TrivialBelief
 using ChainRulesCore: backing
 ChainRulesCore.@non_differentiable MyceliumLearning._frozen_beliefs(s, g, ps, st)
-ChainRulesCore.@non_differentiable MyceliumLearning._check_unnormalised(g)
+ChainRulesCore.@non_differentiable MyceliumLearning._check_unnormalised(g, s)
 
 const ML = MyceliumLearning
 const LA = LinearAlgebra

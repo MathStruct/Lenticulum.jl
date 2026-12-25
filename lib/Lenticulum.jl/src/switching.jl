@@ -811,25 +811,26 @@ Mycelium.cluster_form(f::SwitchingConstraintFactor, ps) =
     (Q = _covariance_at(f.Q, ps); Mycelium.ClusterForm(_coeffs(f, ps), ps.b, Q, _logweights(ps, Q), f.switch))
 Mycelium.cluster_form(f::LinearConstraintFactor, ps) = Mycelium.ClusterForm(_coeffs(f, ps), reshape(ps.c, :, 1), _covariance_at(f.Q, ps), zeros(Bool, 1), nothing)
 # Learned noise enters through its current covariance (`noise_covariance`, the eigenvalue floor
-# included). A noise prior's density is not part of a cluster's free energy, so it is refused.
-function _cluster_noise_check(f)
-    f.noise_learning === nothing || f.noise_learning.prior === nothing || throw(ArgumentError(
-        "a $(nameof(typeof(f))) with a noise prior cannot be put in a cluster node (its prior density is not in the cluster's free energy)"))
+# included), and the log density of a noise prior as the log-weight of the form's one outcome: a
+# constant of the belief that the free energy charges once per node, as outside a cluster (L2).
+function _noise_logw(f, Q, ps)
+    c = f.noise_learning
+    (c === nothing || c.prior === nothing) && return zeros(Bool, 1)
+    P, logdetQ = _noise_metrics(c, _covariance_at(Q, ps), ps)
+    return [-_noise_penalty(c.prior, P, logdetQ)]
 end
 function Mycelium.cluster_form(f::GaussianPrior, ps)
-    _cluster_noise_check(f)
     n = length(f.μ)
     # on the device and in the type of the parameters, as the relation factors' forms (LP-113, LT-H11)
     Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
     μ = _on_device(_device_leaf(Q), reshape(float.(_prior_mean(f, Q)), n, 1))
-    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), n),)), μ, Q, zeros(Bool, 1), nothing)
+    return Mycelium.ClusterForm(NamedTuple{(f.channel,)}((_eye(Q, eltype(Q), n),)), μ, Q, _noise_logw(f, f.Σ, ps), nothing)
 end
 # y = Ax + b + ε as the residual y − Ax − b, the coefficient of y fixed at the identity
 function Mycelium.cluster_form(f::GaussianFactor, ps)
-    _cluster_noise_check(f)
     Q = _covariance_at(_matrix(noise_covariance(f, ps)), ps)
     return Mycelium.ClusterForm(NamedTuple{(f.in_channel, f.out_channel)}((-ps.A, _eye(ps.A, eltype(ps.A), f.nout))),
-                                reshape(ps.b, :, 1), Q, zeros(Bool, 1), nothing)
+                                reshape(ps.b, :, 1), Q, _noise_logw(f, f.Q, ps), nothing)
 end
 
 """

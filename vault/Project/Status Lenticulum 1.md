@@ -15,6 +15,13 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **I34** (2026-12-25, not reviewed, branch `claude/i34-chain-scan` on top of S9): `smooth_chain` (arrays, host or device) and `chain_schedule` (a tree with a long chain) smooth a linear-Gaussian chain in $O(\log N)$ batched steps ([[chain]]). Test: `chain_schedule.jl`, against the dense joint (evidence in BigFloat) and every message of the tree schedule on random graphs. On one CPU thread the array form equals a sequential smoother at $d = 2$ and is 4 to 5 times slower at $d = 8$. The nonlinear extension is row I49.
+- **L6** (2026-12-25, not reviewed, branch `claude/l1-l6-checks` on top of U5): `propagate!` (so `infer!`, `solve!`), `fit_em` and `train!` refuse a parameter tree that lacks a node's key ([[passing]]). Names and sizes stay with `validate_parameters`, which has to initialise every parameter.
+- **L1** (same branch): the warning of LP-022 also sees pinned variables and data nodes of the user's own (a factor with one edge that sends a point). Test: `lp022.jl`.
+- **U5** (2026-12-25, not reviewed, branch `claude/u5-glue-factors` on top of L2): `SumFactor` (sums, differences, averages) and `FunctionFactor` ($y = g(x)$ exactly), [[glue]]. A permutation is a `SplitFactor`, a reshape of a vector is nothing, and a constant is a `DataFactor` or `pin!`, so none of these got a factor. Test: `glue.jl`.
+- **S9** (several starts per structure in every round, the orchestrator's suggestion; branch `claude/s9-refit-rounds` on top of L1 and L6): `structure_search(…; refit, refit_rounds = true)`. Not done: the full run of `structure_clusters.jl` with it.
+- **S7 corrected**: the LP-010 test it had overwritten is back as `gaussian_structure_search.jl`, under the orchestrator's name for it. Until then Lenticulum's suite stopped at the shard table, so no full suite had run on S7, U7, I48 and L2. The two non-public names (`mapreducedim!` in Q26, `structdiff` in U7) are replaced as in the third bundle.
+- **L2** (2026-12-25, not reviewed, branch `claude/l2-map-noise` on top of I48): EM updates noise that has a Wishart or log-normal prior, clusters accept such factors, and `per_replica(prior, N)` counts one prior once over $N$ tied factors ([[m_steps]] §3). Found on the way and fixed: tied `GaussianPrior`s with different means were pooled about the first one's mean; they are refused now. Test: `map_noise.jl`. "M-steps for further families" of the row was no concrete task and is dropped.
 - **I48** (2026-12-25, not reviewed, branch `claude/i48-device-spectrum` on top of U7): `sweep_spectrum` takes stores in device arrays, one transfer each way per sweep ([[spectrum]]). Test: `device_spectrum.jl`, against the host spectrum, on JLArrays. **GPU**: it is in `gpu/runtests.jl`. If CUDA's sums are not repeatable to the last bit, the check "two sweeps from the same messages differ" would refuse; then tell me.
 - **U7** (2026-12-25, not reviewed, branch `claude/u7-start-per-datum` on top of S7): `train!(…; remember = :id)` starts every point from its own messages of the last epoch ([[train]], "A start for every point"). In the example 2 sweeps then train as well as 20, 3 times faster message by message, but slower than 20 sweeps from nothing when these are batched over the plate. Test: `data_loader.jl`, against a loop written by hand.
 - **S7** with **S2** (2026-12-25, not reviewed, branch `claude/s7-structure-search` on top of Q51): `structure_search`, one beam search for any moves, fit and score, and `subset_moves` ([[structure_search]]). The beam of `structure_clusters.jl` runs on it. Test: `structure_search.jl`, against the enumeration of all subsets and a greedy search written out. Not built: merges of cluster nodes as a move (the note says why).
@@ -62,6 +69,8 @@ A row that turns out to be too large is split: do the first part, and write the 
   slow tier (four shards), the type audit of MyceliumLearning, check_notes, the vault build. Not run: CUDA, the API docs build.
 
 ## For a GPU
+
+GPU: `smooth_chain` against its CPU time, for $N$ from $10^3$ to $10^6$ and $d$ = 2, 8 (the inputs as in `bench/chain.jl`, moved with `cu`). This is the case that I34 was written for.
 
 GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
 

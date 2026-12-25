@@ -19,7 +19,7 @@ Base.show(io::IO, r::StructureSearch) =
     print(io, "StructureSearch(score ", r.score, " after ", length(r.rounds), " rounds and ", r.fits, " fits, stopped: ", r.stopped, "; path ", join(r.path, " → "), ")")
 
 """
-    structure_search(moves, fit, start; key = identity, beam = 1, screen = nothing, keep = 8, refit = nothing, repeat_fits = true,
+    structure_search(moves, fit, start; key = identity, beam = 1, screen = nothing, keep = 8, refit = nothing, refit_rounds = false, repeat_fits = true,
                      patience = 0, maxrounds = 100, maxfits = typemax(Int), tol = 0, map = map, on_round = nothing) -> StructureSearch
 
 Search for the structure with the lowest score. `start` is an unfitted model, in any form that the functions share.
@@ -35,13 +35,15 @@ It stops after `patience + 1` rounds in a row that do not lower the best score b
 
 `screen(model, name, candidate)` gives a cheap estimate of a candidate's score, lower is better, and only the `keep` best of each round are fitted.
 `repeat_fits = false` fits no structure twice; use it if a fit does not depend on the warm start. `refit(model)` gives further starts of the best structure, which are fitted
-at the end; a better one replaces the model. `map` runs the fits of a round, `OhMyThreads.tmap` for instance. `on_round(round, best)` is called after each.
+at the end; a better one replaces the model. With `refit_rounds = true` this is done in every round instead, for each structure kept, before
+the best score is compared and the next moves start from it: a structure held at a poor local optimum is then neither passed over nor expanded from there. `map` runs the fits of a round, `OhMyThreads.tmap` for instance. `on_round(round, best)` is called after each.
 """
 function structure_search(moves, fit, start; key = identity, beam::Integer = 1, screen = nothing, keep::Integer = 8, refit = nothing,
-                          repeat_fits::Bool = true, patience::Integer = 0, maxrounds::Integer = 100, maxfits::Integer = typemax(Int),
+                          refit_rounds::Bool = false, repeat_fits::Bool = true, patience::Integer = 0, maxrounds::Integer = 100, maxfits::Integer = typemax(Int),
                           tol::Real = 0, map = map, on_round = nothing)
     beam >= 1 && keep >= 1 && patience >= 0 && maxfits >= 1 || throw(ArgumentError(
         "structure_search: beam, keep and maxfits must be at least 1, patience at least 0"))
+    refit_rounds && refit === nothing && throw(ArgumentError("structure_search: refit_rounds needs `refit`"))
     model, score = _fitted(fit, start)
     best = (model = model, score = score, path = Any[])
     kept, expanded, fitted = Any[best], Set{Any}((key(model),)), Set{Any}((key(model),))
@@ -63,23 +65,37 @@ function structure_search(moves, fit, start; key = identity, beam::Integer = 1, 
         ranked = sort!(collect(values(pool)); by = c -> (c.score, c.order))
         kept = Any[(; c.model, c.score, c.path) for c in first(ranked, beam)]
         foreach(c -> push!(expanded, key(c.model)), kept)
+        again = 0
+        if refit_rounds
+            for (i, c) in enumerate(kept)
+                fits < maxfits || break
+                kept[i], n = _refitted(fit, first(refit(c.model), maxfits - fits), c, key, map)
+                fits += n; again += n
+            end
+            sort!(kept; by = c -> c.score)
+        end
         improved = !isempty(kept) && kept[1].score < best.score - tol
         idle = improved ? 0 : idle + 1
         !isempty(kept) && kept[1].score < best.score && (best = kept[1])
-        push!(rounds, (best = best.score, kept = Pair{Any,Any}[last(c.path) => c.score for c in kept], fitted = length(jobs)))
+        push!(rounds, (best = best.score, kept = Pair{Any,Any}[last(c.path) => c.score for c in kept], fitted = length(jobs) + again))
         on_round === nothing || on_round(rounds[end], best.model)
         idle > patience && (stopped = :no_improvement; break)
     end
-    if refit !== nothing
-        starts = collect(refit(best.model))
-        for (m, s) in collect(map(c -> _fitted(fit, c), starts))
-            s < best.score && key(m) == key(best.model) && (best = (model = m, score = s, path = best.path))
-        end
-        fits += length(starts)
+    if refit !== nothing && !refit_rounds
+        best, n = _refitted(fit, refit(best.model), best, key, map)
+        fits += n
     end
     return StructureSearch(best.model, best.score, best.path, rounds, fits, stopped)
 end
 
+# the best of `c` and the fits from further starts that keep its structure, and their number
+function _refitted(fit, starts, c, key, map)
+    results = collect(map(x -> _fitted(fit, x), collect(starts)))
+    for (m, s) in results
+        s < c.score && key(m) == key(c.model) && (c = (model = m, score = s, path = c.path))
+    end
+    return c, length(results)
+end
 function _fitted(fit, candidate)
     model, score = fit(candidate isa Function ? candidate() : candidate)
     return model, isnan(score) ? oftype(score, Inf) : score

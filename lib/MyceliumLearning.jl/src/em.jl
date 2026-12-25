@@ -560,6 +560,7 @@ parameters, the nonnegative iteration budget (a negative value raises `ArgumentE
 function init(prob::EMProblem, alg::EM; iters::Int = 100, tol::Real = 1e-8, store = nothing)
     iters >= 0 || throw(ArgumentError("EM iters must be nonnegative"))
     g, ps, st = prob.g, prob.ps, prob.st
+    _check_parameter_keys(g, ps)
     s = store === nothing ? MessageStore(g) : store
     return EMCache(g, alg, st, s, iters, tol, ps, Union{}[], _learnable_keys(g, ps), 0, false, false)
 end
