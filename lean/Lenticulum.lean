@@ -106,6 +106,7 @@ import Lenticulum.SymmetricImplicit
 import Lenticulum.SymmetricMinima
 import Lenticulum.TensorInformation
 import Lenticulum.Tweedie
+import Lenticulum.UniformLift
 import Lenticulum.UninformativeStart
 import Lenticulum.UniversalApproximation
 import Lenticulum.VariationalGame
