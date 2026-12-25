@@ -37,6 +37,11 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V87, `UniformLift.lean` and [[RQ-014 From Relations to Statistical Games]] | `2f64ca8ab` | the orchestrator read the statements and checked by enumeration, in exact fractions, that the uniform choice respects all 22,510 compositions of total affine relations between the cyclic groups of order 1 to 6 |
 | V88, `ResidualCertificate.lean` and [[RQ-016 Choosing Solvers for Owned Objectives]] | `e23dd2bb0` | the orchestrator read the statements, derived both bounds by hand and tried them on 20,000 convex quadratics on the unit ball in dimension 2 to 5: no violation |
 | V89, `LocalClocks.lean` and [[RQ-019 Calibrating Local Diffusion Clocks]] | `4964aa7f5` | the orchestrator read the statements and checked them, with the direction of the mean, in exact fractions on 20,000 random cases |
+| F33, evidence from beliefs (`implicit_factor.jl`), and `bench/editable_strings.jl` with logarithms | `f9f486a21` | the orchestrator read the library change, found that beliefs flat in one direction were refused (corrected), and ran the scripts in full |
+| F34, stability and pullback across an orbit (`orbits.jl`) | `46e9b7474` | the orchestrator read the library change. For a reviewer: `_adjoint_across` for fields that are no gradient |
+| F35, [[Universal Approximation by Switching Quadratics]] §8 | `8e1274e39` | the orchestrator followed the lower bounds with their constants, and checked on random points that the branches of the upper bounds stay above the target and within the stated excess |
+| F45, [[Exchanging Beliefs Between Frozen Models]] §7 | `b4ef8b584` | the orchestrator followed the proposition. For a reviewer: the EM with likelihoods instead of states (`climb`) |
+| F46, `examples/redundant_arm.jl` and its note | `48a6101ff` | the orchestrator read the note, the law, its gradient and the metric along the curve, and ran the script |
 
 ## Branches and worktrees
 
