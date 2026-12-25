@@ -31,8 +31,11 @@ import Lenticulum.CoverLimit
 import Lenticulum.CoverSpectrum
 import Lenticulum.CurvatureWiring
 import Lenticulum.DampingCondition
+import Lenticulum.DampingEdge
 import Lenticulum.DampingFails
+import Lenticulum.DampingNumbers
 import Lenticulum.DampingSize
+import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
 import Lenticulum.ExponentialIntegral
