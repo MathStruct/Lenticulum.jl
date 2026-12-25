@@ -32,8 +32,8 @@ Base.show(io::IO, e::LaplaceEvidence) = print(io, "LaplaceEvidence(", e.value, "
     ", log prior ", e.logprior, ", ", e.nparameters, " parameters, decrement ", e.decrement, ")")
 
 """
-    laplace_evidence(F, θ; logprior, ad = nothing, ε = nothing, rtol = 1e-7) -> LaplaceEvidence
-    laplace_evidence(g::FactorGraph, ps, st; schedule, logprior, sweeps = 2, ad = nothing, ε = nothing, rtol = 1e-7)
+    laplace_evidence(F, θ; logprior, ad = nothing, ε = nothing, rtol = nothing) -> LaplaceEvidence
+    laplace_evidence(g::FactorGraph, ps, st; schedule, logprior, sweeps = 2, ad = nothing, ε = nothing, rtol = nothing)
 
 Laplace's approximation of ``-\\log \\int e^{-F(\\theta)} p(\\theta)\\, d\\theta`` at a fit `θ`: a score for comparing
 structures that reads how well the data determine each parameter, where BIC charges ``\\frac12\\log N`` for every one.
@@ -46,10 +46,13 @@ exist without a proper prior, and dropping a constant changes the comparison of 
 
 The Hessian is the central difference (step `ε`) of the gradient, taken with `ad`; for a graph that gradient is the envelope
 gradient at messages converged for the changed parameters, so the change of the beliefs is included.
-Without `ad` it is a second difference of the values, or for a graph a difference of differences.
+Without `ad` it is a second difference of the values, or for a graph a difference of differences. The default steps follow from
+the element type of the parameters, as do the tolerance `rtol` (``\\sqrt{\\epsilon}``) and the accuracy: with ``\\epsilon`` the machine precision,
+the relative error of the Hessian is of order ``\\epsilon^{2/3}`` with `ad`, ``\\epsilon^{1/2}`` for second differences and ``\\epsilon^{4/9}`` for a graph without `ad`
+(``10^{-3}`` in Float32). Prefer an `ad` in Float32.
 
 `θ` may be a maximum-likelihood fit rather than the mode under the prior: one Newton step is included
-(`decrement`). A Hessian that is not positive definite (relative tolerance `rtol`) is refused: `θ` is not
+(`decrement`). A Hessian that is not positive definite (an eigenvalue at most `rtol` times the largest) is refused: `θ` is not
 a minimum, or a direction is undetermined by data and prior. A continuous symmetry of model and prior
 together, such as the rotation of two or more factors in factor analysis, is of the second kind; freeze coordinates to fix it. Other
 modes are not counted: of ``m`` equivalent ones the value is ``\\log m`` too high.
@@ -58,17 +61,18 @@ A graph with nodes that learn a relation not normalised in its data channels is 
 ``-\\log p``; score it by [`predictive_free_energy`](@ref). On a graph with loops ``F`` is the Bethe free energy,
 which can prefer a wrong structure for every large amount of data.
 """
-function laplace_evidence(F, θ::AbstractVector{<:Real}; logprior, ad = nothing, ε = nothing, rtol = 1e-7)
+function laplace_evidence(F, θ::AbstractVector{<:Real}; logprior, ad = nothing, ε = nothing, rtol = nothing)
     x = float.(θ)
+    u = eps(eltype(x))
     J(v) = F(v) - logprior(v)
-    H, g = ad === nothing ? _second_differences(J, x, something(ε, 2e-4)) :
-        _gradient_differences(v -> LenticulumCore._parameter_gradient(ad, _of_vector, (θ = v,), J).θ, x, something(ε, 1e-5))
-    return _laplace(F(x), logprior(x), g, H, rtol)
+    H, g = ad === nothing ? _second_differences(J, x, something(ε, u^(1 // 4))) :
+        _gradient_differences(v -> LenticulumCore._parameter_gradient(ad, _of_vector, (θ = v,), J).θ, x, something(ε, cbrt(u)))
+    return _laplace(F(x), logprior(x), g, H, something(rtol, sqrt(u)))
 end
 _of_vector(p, J) = J(p.θ)
 
 function laplace_evidence(g::FactorGraph, ps, st; schedule, logprior, sweeps::Int = 2, ad = nothing,
-                          ε = nothing, rtol = 1e-7)
+                          ε = nothing, rtol = nothing)
     sweeps >= 1 || throw(ArgumentError("laplace_evidence needs at least one sweep"))
     names = _unnormalised_nodes(g)
     isempty(names) || throw(ArgumentError(
@@ -95,18 +99,20 @@ function laplace_evidence(g::FactorGraph, ps, st; schedule, logprior, sweeps::In
         end
         return s, stp
     end
-    prior_gradient(p) = LenticulumCore._parameter_gradient(ad, _of_tree, p, logprior)
+    x = float.(gather(ps))
+    # Without `ad` the gradient is itself a central difference: step δ = u^(1/3), relative error about δ². The outer step
+    # balances that error, magnified by 1/h, against its own h².
+    u = eps(eltype(x)); δ = cbrt(u)
+    prior_gradient(p) = LenticulumCore._parameter_gradient(ad, _of_tree, p, logprior; ε = δ)
     function gradient(x)
         p = tree(x)
         s, stp = converged(p)
-        return gather(LenticulumCore.free_energy_gradient(s, g, p, stp; ad)) - gather(prior_gradient(p))
+        return gather(LenticulumCore.free_energy_gradient(s, g, p, stp; ad, ε = δ)) - gather(prior_gradient(p))
     end
-    x = float.(gather(ps))
-    # Without `ad` the gradient is itself a central difference of step 1e-6, whose rounding a small step would magnify.
-    H, d = _gradient_differences(gradient, x, something(ε, ad === nothing ? 1e-3 : 1e-5))
+    H, d = _gradient_differences(gradient, x, something(ε, ad === nothing ? u^(2 // 9) : δ))
     p = tree(x)
     s, stp = converged(p)
-    return _laplace(first(LenticulumCore.scalar_free_energy(s, g, p, stp)), logprior(p), d, H, rtol)
+    return _laplace(first(LenticulumCore.scalar_free_energy(s, g, p, stp)), logprior(p), d, H, something(rtol, sqrt(u)))
 end
 _of_tree(p, logprior) = logprior(p)
 
@@ -114,7 +120,7 @@ function _gradient_differences(gradient, x, ε)
     n = length(x)
     H = zeros(eltype(x), n, n)
     for i in 1:n
-        h = ε * max(1, abs(x[i]))
+        h = eltype(x)(ε) * max(1, abs(x[i]))
         up, down = copy(x), copy(x)
         up[i] += h; down[i] -= h
         H[:, i] = (gradient(up) - gradient(down)) / (up[i] - down[i])
@@ -123,7 +129,7 @@ function _gradient_differences(gradient, x, ε)
 end
 function _second_differences(J, x, ε)
     n = length(x)
-    h = [ε * max(1, abs(v)) for v in x]
+    h = [eltype(x)(ε) * max(1, abs(v)) for v in x]
     at(moves...) = (y = copy(x); foreach(((i, δ),) -> y[i] += δ, moves); J(y))
     J0 = J(x)
     H, g = zeros(eltype(x), n, n), zeros(eltype(x), n)

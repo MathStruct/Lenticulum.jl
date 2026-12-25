@@ -14,7 +14,8 @@
 Full precision is $P=Q^{-1}=LL^\top$, with the diagonal of $L$ represented by its logs
 and its strict lower triangle packed column by column. Thus $\log\det Q=-2\sum_i\log L_{ii}$.
 Diagonal mode stores log-precisions, giving $\log\det Q=-\sum_i\log P_{ii}$.
-Initial parameters come from the user's SPD covariance. `ps.noise` is nested so LP-002
+Isotropic mode stores one log-precision, read by every dimension; its maximiser is the mean of the diagonal's, and it
+takes no noise prior. Initial parameters come from the user's SPD covariance. `ps.noise` is nested so LP-002
 flattening, AD and Mycelium's optimiser rules can use it without additional APIs.
 
 For independent residuals with known affine mean, let $T=\sum_{k=1}^N r_k r_k^\top$.

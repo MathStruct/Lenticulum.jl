@@ -25,13 +25,13 @@ end
 
 # n points x = A z + b + ε, one factor z per point, a precision per dimension
 function ss_factor_graph(X, k; freeze = (), weight = 1, obs = i -> DataFactor(:y, X[:, i]))
-    d, n = size(X)
+    d, n = size(X); T = eltype(X)
     b = GraphBuilder()
     plate!(b, :pts, n; weight) do p, i
         variable!(p, :z, k); variable!(p, :x, d)
         factor!(p, :data, obs(i)); connect!(p, :data, :y, :x; direction = Emitting())
-        factor!(p, :prior, GaussianPrior(:z, zeros(k), Matrix(1.0I, k, k))); connect!(p, :prior, :z, :z)
-        factor!(p, :lik, GaussianFactor(k => d; noise = ones(d), learn_noise = :diagonal); freeze)
+        factor!(p, :prior, GaussianPrior(:z, zeros(T, k), Matrix{T}(I, k, k))); connect!(p, :prior, :z, :z)
+        factor!(p, :lik, GaussianFactor(k => d; noise = ones(T, d), learn_noise = :diagonal); freeze)
         connect!(p, :lik, :x, :z); connect!(p, :lik, :y, :x)
     end
     return build(b)
@@ -73,6 +73,35 @@ end
             @test e.free_energy ≈ F(v) rtol = 1e-10
             @test e.value ≈ reference.value atol = tol
             @test e.hessian ≈ H rtol = 100tol
+        end
+        # Float32, with the default steps, against the same Hessian
+        g32 = ss_factor_graph(Float32.(X), 1; freeze)
+        fitted32 = merge(fitted, (lik = LenticulumCore._unflatten(Float32.(full(v)), fitted.lik),))
+        lp32(w) = -(length(w) * log(2 * Float32(π) * 2.25f0) + sum(abs2, w) / 2.25f0) / 2
+        prior32(p) = lp32(p.lik.A) + lp32(p.lik.noise.log_precision) + (freeze == () ? lp32(p.lik.b) : 0.0f0)
+        for (ad, tol) in ((AutoForwardDiff(), 5e-3), (AutoZygote(), 5e-3), (nothing, 3e-2))
+            e = laplace_evidence(g32, fitted32, st; schedule = plate_schedule(g32), logprior = prior32, ad)
+            @test e isa LaplaceEvidence{Float32}
+            @test e.hessian ≈ H rtol = tol
+            @test e.value ≈ reference.value atol = 5tol
+        end
+    end
+end
+
+@testset "Laplace evidence in Float32" begin
+    for N in (20, 200, 2000)
+        rng = Xoshiro(N); p = 3
+        X = randn(rng, Float32, N, p); σ2, τ = 0.5f0, 1.0f0
+        y = X * randn(rng, Float32, p) + sqrt(σ2) * randn(rng, Float32, N)
+        F(w) = (N * log(2 * Float32(π) * σ2) + sum(abs2, y - X * w) / σ2) / 2
+        lp(w) = -(length(w) * log(2 * Float32(π) * τ^2) + sum(abs2, w) / τ^2) / 2
+        Xd, yd = Float64.(X), Float64.(y)
+        exact = -ss_logn(yd, zeros(N), Xd * Xd' + 0.5I)
+        for (ad, tol) in ((AutoForwardDiff(), 1e-2), (AutoZygote(), 1e-2), (nothing, 2e-2))
+            e = laplace_evidence(F, X \ y; logprior = lp, ad)
+            @test e isa LaplaceEvidence{Float32}
+            @test e.hessian ≈ Xd'Xd / 0.5 + I rtol = 1e-2
+            @test e.value ≈ exact atol = tol rtol = 1e-5
         end
     end
 end
