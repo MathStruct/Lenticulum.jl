@@ -151,7 +151,7 @@ LuxCore.initialstates(::AbstractRNG, ::StiffSphere) = NamedTuple()
         @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 3, 4)], 1e-7) isa VD._Torus
         @test VD._orbit_of([1.0, 2, 0, 0], trues(4), [turn(4, 1, 2), turn(4, 1, 2) + turn(4, 3, 4)], 1e-7) isa VD._Torus
         both = [Matrix(cat(A, A; dims = (1, 2))) for A in e]
-        @test_throws "three dimensions" VD._orbit_of([1.0, 0, 0, 0, 1, 0], trues(6), both, 1e-7)
+        @test VD._orbit_of([1.0, 0, 0, 0, 1, 0], trues(6), both, 1e-7) isa VD._Body      # since F58
         four = [turn(4, i, j) for i in 1:4 for j in (i + 1):4]
         @test_throws "neither a torus nor a sphere" VD._orbit_of([1.0, 0, 0, 0], trues(4), four, 1e-7)
     end
