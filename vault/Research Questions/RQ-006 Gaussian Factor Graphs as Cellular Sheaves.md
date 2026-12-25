@@ -185,8 +185,20 @@ below $1/3$ (`complete_dominant`). It is sufficient, not necessary.
 [Convergence Analysis of Distributed Inference with Vector-Valued Gaussian Belief Propagation](https://jmlr.org/papers/v18/16-556.html), 2018, show that the precisions of the messages converge to a unique limit for linear measurements with Gaussian noise. Only the abstracts
 were read. So the convergence is not claimed as new.
 
-In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$, the means, and the speed of convergence. A script that is not in the repository found no
+In Lean: `lean/Lenticulum/GraphExistence.lean` and `lean/Lenticulum/SmallCouplings.lean`, with the names above. Not in Lean: the messages for $17$ and $-6$, and the speed of convergence. The means are the next paragraph. A script that is not in the repository found no
 violation of convergence, order and positivity in $120$ random models with a certificate from the edges, nor of existence and contraction in $60$ random models with small couplings. Open: a condition on $J$ alone that is necessary and sufficient.
+
+**The means** (2026-12-25, not reviewed). Give each variable a potential $h_v$, so that the exact mean solves $J\mu=h$. Propagation sends messages for the potentials too, and the mean of the belief is $B_v^{-1}(h_v+\sum\text{messages})$.
+
+- **Exact at every fixed point** (`exact_means`), on every graph and without small couplings, as long as the beliefs are positive definite. For each edge, take what its two messages miss in the equation $J\mu=h$. The fixed point says that this is
+  multiplied by a matrix that does not have the eigenvalue one, so it is zero (`edge_exact`). So only the covariances of propagation are wrong. This is known (Weiss and Freeman 2001, see [[Bethe Free Energy]]).
+- **Convergence for small couplings** (`small_means`). Under the condition `Dominant` from above, $J$ is invertible, and the means of the beliefs converge to $J^{-1}h$, for every $h$ and every start of the messages for the potentials. The precisions
+  and the potentials are updated in the same steps, and the messages for the precisions start at zero.
+- **Without the condition the means can diverge although the covariances converge.** For the four variables with $17$ and $-6$ from above and a random $h$, the messages for the precisions converge, but the largest mean was $108$ after $20$ steps,
+  $3\cdot10^4$ after $40$ and $4\cdot10^9$ after $80$. The solution of $J\mu=h$ is below $1$. So converged covariances do not show that the means converge.
+
+In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: the divergence, which is from a script that is not in the repository, and the speed of convergence. In the same script the means of $60$
+random models with small couplings agreed with the exact ones to $10^{-15}$ (relative).
 
 ## What would count as an answer
 
