@@ -11,6 +11,7 @@ package.
 | differentiating through a finite schedule, score estimates | the edge couplings; [`GradientEstimate`](@ref), [`StraightThroughFactor`](@ref) |
 | the implicit adjoint of a converged message fixed point | `free_energy_gradient(...; adjoint = :implicit)` |
 | expectation maximisation with closed-form M-steps | [`em_step`](@ref), [`fit_em`](@ref), [`m_step`](@ref) |
+| stochastic EM on minibatches, with averaged statistics | [`em_step!`](@ref), [`RunningStatistics`](@ref) |
 | the problem/cache form of EM (`fit_em` as `solve(EMProblem(...), EM(...))`; the verbs are CommonSolve's: `using CommonSolve: init, solve!`) | [`EMProblem`](@ref), [`EM`](@ref), [`EMCache`](@ref) |
 | the gradient averaged over samples (Monte Carlo EM) | [`sample_gradient`](@ref) |
 

@@ -4091,3 +4091,16 @@ references:
         given-names: "Geoffrey J."
     year: 2020
     url: "https://arxiv.org/abs/2008.09787"
+  - type: generic
+    title: "Stochastic Variational Inference"
+    authors:
+      - family-names: "Hoffman"
+        given-names: "Matt"
+      - family-names: "Blei"
+        given-names: "David M."
+      - family-names: "Wang"
+        given-names: "Chong"
+      - family-names: "Paisley"
+        given-names: "John"
+    year: 2012
+    url: "https://arxiv.org/abs/1206.7051"

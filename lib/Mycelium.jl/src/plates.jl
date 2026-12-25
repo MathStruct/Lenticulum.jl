@@ -105,7 +105,7 @@ function _plate_ref(p, name, locals, index, which, what)
 end
 
 """
-    plate!(template, b::GraphBuilder, name::Symbol, n::Integer) -> Plate
+    plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight = 1) -> Plate
 
 Replicate a template `n` times: `template(p, i)` is called for `i = 1:n` with a
 [`PlateBuilder`](@ref) `p`, and adds replica `i`'s nodes through `variable!(p, ...)`,
@@ -129,8 +129,15 @@ by all replicas: a shared latent variable couples the replicas, a shared paramet
 Every replica must declare the same nodes and edges in the same order, with the same
 directions, couplings and shared nodes; otherwise this throws. The data may differ. Plates do
 not nest.
+
+For a minibatch of `n` points from a dataset of `N`, `weight = N//n` scales the replicas' terms in
+the scalar free energy, its parameter gradient and the EM statistics, so that they estimate those of
+the whole dataset and nodes outside the plate keep their share ([`Plate`](@ref)). Messages and
+beliefs are not scaled. The replicas may then share parameters only: [`build`](@ref) refuses a
+weighted plate with an edge to a node outside it.
 """
-function plate!(template, b::GraphBuilder, name::Symbol, n::Integer)
+function plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight::Real = 1)
+    w = _plate_weight_value(weight)
     n >= 1 || throw(ArgumentError("a plate needs n ≥ 1 replicas; got $n"))
     any(pl -> pl.name === name, b.plates) && throw(ArgumentError("duplicate plate :$name"))
     created = (Set{Int}(), Set{Int}())
@@ -146,13 +153,18 @@ function plate!(template, b::GraphBuilder, name::Symbol, n::Integer)
                                  (the same names, channels, directions, couplings and shared nodes, in order)"))
     end
     cols(f) = reshape(reduce(vcat, map(f, reps); init = Int[]), length(f(r)), n)
-    pl = Plate(name, n, cols(p -> p.vids), cols(p -> p.fids), cols(p -> p.eids))
+    pl = Plate(name, n, cols(p -> p.vids), cols(p -> p.fids), cols(p -> p.eids), w)
     push!(b.plates, pl)
     return pl
 end
-
+function _plate_weight_value(weight)
+    isfinite(weight) && weight > 0 || throw(ArgumentError("a plate's weight must be positive and finite; got $weight"))
+    w = weight isa AbstractFloat ? rationalize(Int, weight) : Rational{Int}(weight)
+    w > 0 || throw(ArgumentError("a plate's weight $weight is too small for a Rational{Int}"))
+    return w
+end
 """
-    as_plate(g, name::Symbol, n::Integer) -> FactorGraph
+    as_plate(g, name::Symbol, n::Integer; weight = 1) -> FactorGraph
 
 `g` with the nodes named [`replica_name`](@ref)`(base, i)`, `i = 1:n`, recorded as a plate `name`:
 the graph [`plate!`](@ref) would build from a template declaring each `base`, with the same nodes,
@@ -162,8 +174,9 @@ must be alike as `plate!` requires (checked by it), and an edge may not join two
 
 This is how a graph changed by structure edits (`GraphBuilder(g)`, which refuses plates) gets
 its plate back, so that plate schedules and batched messages apply to it. `g` must have no plates.
+`weight` is that of [`plate!`](@ref).
 """
-function as_plate(g::FactorGraph, name::Symbol, n::Integer)
+function as_plate(g::FactorGraph, name::Symbol, n::Integer; weight::Real = 1)
     isempty(g.plates) || throw(ArgumentError("as_plate: the graph has plates already"))
     n >= 1 || throw(ArgumentError("as_plate: a plate needs n ≥ 1 replicas; got $n"))
     function split(nm::Symbol)
@@ -207,7 +220,7 @@ function as_plate(g::FactorGraph, name::Symbol, n::Integer)
     for e in g.edges
         haskey(frep, e.factor) || haskey(vrep, e.variable) || conn(b, g.factors[e.factor].name, e, g.variables[e.variable].name)
     end
-    plate!(b, name, n) do p, i
+    plate!(b, name, n; weight) do p, i
         for base in vb
             variable!(p, base, g.variables[g.variable_index[replica_name(base, i)]].space)
         end

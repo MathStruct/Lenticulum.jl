@@ -224,6 +224,11 @@ The record of one plate in a [`FactorGraph`](@ref): its `name`, its size `n`, an
 edge ids of each replica, as matrices with one column per replica and one row per template
 position (`variables`, `factors`, `edges`). Row `k` of `edges` is the same template edge in
 every replica. Read it with [`plates`](@ref).
+
+`weight` (1 unless [`plate!`](@ref) was given another) scales the replicas' terms in the scalar free
+energy, its parameter gradient and the EM statistics: with ``B`` replicas drawn from a dataset of
+``N`` points and `weight = N//B` these estimate those of all ``N`` points without bias
+(`plates.md`, "Minibatches").
 """
 struct Plate
     name::Symbol
@@ -231,7 +236,9 @@ struct Plate
     variables::Matrix{Int}
     factors::Matrix{Int}
     edges::Matrix{Int}
+    weight::Rational{Int}          # a rational multiplies a Float32 term without widening it
 end
+Plate(name, n, variables, factors, edges) = Plate(name, n, variables, factors, edges, 1//1)
 
 # A plate factor row the energies can take in one call: belief-propagation nodes on one parameter
 # key, each with its edges in the same block rows in the same channel order, replica i in column
@@ -386,6 +393,7 @@ not be the name of a node that reads another key; otherwise this throws.
 """
 function build(b::GraphBuilder)
     _check_ties(b.factors)
+    foreach(pl -> _check_plate_weight(b, pl), b.plates)
     eof = [Int[] for _ in b.factors]
     eov = [Int[] for _ in b.variables]
     for (i, e) in enumerate(b.edges)
@@ -396,6 +404,21 @@ function build(b::GraphBuilder)
         copy(b.variables), copy(b.factors), copy(b.edges), eof, eov,
         copy(b.variable_index), copy(b.factor_index), copy(b.plates),
     )
+end
+
+# A weighted plate stands for more replicas than it holds. That scales a sum of separate terms; a
+# latent variable the replicas share would also need the messages of the missing replicas, which no
+# weight on the free energy supplies, so a crossing edge is refused.
+function _check_plate_weight(b, pl)
+    isone(pl.weight) && return nothing
+    vs, fs = Set(pl.variables), Set(pl.factors)
+    for e in b.edges
+        (e.variable in vs) == (e.factor in fs) || throw(ArgumentError(
+            "plate :$(pl.name) has weight $(pl.weight), but factor :$(b.factors[e.factor].name) and variable \
+             :$(b.variables[e.variable].name) join it to the rest of the graph; a weight needs replicas that \
+             share parameters only"))
+    end
+    return nothing
 end
 
 function _check_ties(factors)
@@ -706,7 +729,11 @@ function Base.show(io::IO, g::FactorGraph)
     print(io, "FactorGraph(", nvariables(g), " variables, ", nfactors(g), " factors, ",
         nedges(g), " edges; χ=", euler_characteristic(g),
         istree(g) ? ", tree" : euler_characteristic(g) == _ncomponents(g) ? ", forest" : ", loopy",
-        isdag(g) ? ", DAG)" : ", cyclic)")
+        isdag(g) ? ", DAG" : ", cyclic")
+    for pl in g.plates
+        isone(pl.weight) || print(io, ", plate :", pl.name, " weighted by ", pl.weight)
+    end
+    print(io, ")")
 end
 
 # The number of connected components (each a tree exactly when χ equals this number).

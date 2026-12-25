@@ -5,9 +5,9 @@
 > alternates inference and M-steps, optionally SQUAREM-accelerated. With every learned factor in a
 > cluster node this is EM, and it reproduces hand-written EM step for step.
 
-> Sources: Varadhan & Roland, *Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm*, Scand. J. Statist. 35(2), 2008 (SQUAREM, scheme S3). code: `em.jl`; Lenticulum `src/m_steps.jl` (the constraint factors' `m_step`); tests: Lenticulum `test/em.jl`
+> Sources: Varadhan & Roland, *Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm*, Scand. J. Statist. 35(2), 2008 (SQUAREM, scheme S3); Delyon, Lavielle & Moulines, *Convergence of a Stochastic Approximation Version of the EM Algorithm*, Ann. Statist. 27(1), 1999 (stochastic EM). code: `em.jl`; Lenticulum `src/m_steps.jl` (the constraint factors' `m_step`); tests: Lenticulum `test/em.jl`, `test/plate_weights.jl`
 >
-> Bibliography: [[Bibliography#^varadhan2008squarem|Varadhan & Roland 2008]]
+> Bibliography: [[Bibliography#^varadhan2008squarem|Varadhan & Roland 2008]] · [[Bibliography#^delyon1999saem|Delyon et al. 1999]]
 
 ## 1. What an M-step needs
 
@@ -51,6 +51,27 @@ $b$ by little. Measured in a scratch run (one data set, 60 points, two switches,
 θ′ = θ₀ − 2αr + α²v with α = −‖r‖/‖v‖ ≤ −1, one stabilising step from θ′), falling back to θ₂ when the cycle
 raises $F$. `test/em.jl` checks that it reaches plain EM's fixed point in under 200 cycles where plain
 EM takes over 1000.
+
+## Stochastic EM on minibatches (L20)
+
+On a batch whose plate has the weight $N/B$ (`plates.md` of Mycelium), `moment_statistics` gives an
+unbiased estimate $\hat s$ of the dataset's statistics at the current parameters. An `em_step` on it
+alone would maximise for the batch and never settle. `em_step!(running, store, g, ps, st)` keeps the
+average
+
+$$\bar s_t = \bar s_{t-1} + \gamma_t(\hat s_t - \bar s_{t-1}),\qquad \gamma_t = t^{-\kappa},\quad \tfrac12<\kappa\le1,$$
+
+in a `RunningStatistics(; decay = κ)` and maximises for $\bar s_t$ (Delyon, Lavielle & Moulines 1999,
+with the choice of the batch in place of their simulation). $\kappa$ in that range gives
+$\sum\gamma_t=\infty$ and $\sum\gamma_t^2<\infty$, their condition on the steps; their other conditions are not
+checked here. A step may raise the free energy, so there is no stopping rule and `fit_em` does not
+use it: the caller loops over the batches, runs inference at the current parameters and takes a step.
+
+Measured in `test/plate_weights.jl`: factor analysis with one latent and five channels, 60 points, batches
+of 20 from 8 random splits, $\kappa = 0.7$. The relative distance to full EM's fixed point falls
+from 0.88 to 0.071 after 96 steps and 0.014 after 1440, about as fast as $\gamma_t$; `em_step` on single batches stays
+between 0.10 and 0.26. At that fixed point the statistics of the batches of one split average to
+statistics whose maximiser it is.
 
 ## 3. Measured on the structure search
 

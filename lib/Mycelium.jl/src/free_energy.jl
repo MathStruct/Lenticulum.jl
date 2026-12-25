@@ -121,6 +121,9 @@ variables, an average energy with no entropy (Riegler et al. 2013, eq. 17).
 Throws `ArgumentError` if a factor with [`uses_cavity`](@ref) has an `Emitting()` edge:
 its local free energy needs variable-to-factor messages. Use `Bidirectional()` on that edge.
 Missing messages on edges that can carry them remain `nothing`.
+
+These are the terms of the nodes the graph holds: a [`Plate`](@ref)'s weight is not in them, since it
+applies after the scalarisation, in `scalar_free_energy`.
 """
 function factor_free_energies(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
     results, stnew = _factor_terms(s, g, ps, st)
@@ -180,6 +183,29 @@ function _state_writes(g, results)
     end
     return [(k, last[k]) for k in order]
 end
+
+# --- Plate weights (L20) ----------------------------------------------------------------
+#
+# A plate of B points with weight N/B stands for N: each scalarised term of its factors and
+# variables is multiplied by the weight. The graded energies are not, as a scalarisation need not
+# be linear. `nothing` when every plate has weight 1, so that such a graph takes the paths it took.
+function _node_weights(g::FactorGraph)
+    all(pl -> isone(pl.weight), g.plates) && return nothing
+    fw, vw = fill(1//1, nfactors(g)), fill(1//1, nvariables(g))
+    for pl in g.plates
+        fw[vec(pl.factors)] .= pl.weight
+        vw[vec(pl.variables)] .= pl.weight
+    end
+    return (factors = fw, variables = vw)
+end
+_node_weight(::Nothing, kind::Symbol, id::Int) = 1//1
+_node_weight(W::NamedTuple, kind::Symbol, id::Int) = getfield(W, kind)[id]
+# a strong zero stays one (P8)
+_weigh(w::Rational, t) = isone(w) || t === false ? t : w * t
+_weigh_terms(::Nothing, kind, nodes, terms) = terms
+_weigh_terms(W::NamedTuple, kind, nodes, terms) = map((n, t) -> _weigh(_node_weight(W, kind, n.id), t), nodes, terms)
+_refuse_weights(g, what) = _node_weights(g) === nothing ? nothing : throw(ArgumentError(
+    "$what is not defined on a graph with a weighted plate, whose terms stand for replicas it does not hold; build it with weight 1"))
 
 # --- Batched energies over plates (L-ADR-0010, step 2) -------------------------------
 
@@ -296,6 +322,7 @@ function _factor_terms_rows(s, g, @nospecialize(ps), @nospecialize(st), rows; sc
     results = scalar ? nothing : Vector{Any}(nothing, nfactors(g))
     covered = falses(nfactors(g))
     total = false                                 # the strong zero: the sum keeps the terms' type (P8)
+    W = _node_weights(g)                          # used by the scalar sum only
     for row in rows
         msgs = _row_messages(s, row)
         msgs === nothing && continue
@@ -307,7 +334,7 @@ function _factor_terms_rows(s, g, @nospecialize(ps), @nospecialize(st), rows; sc
         if scalar
             Fr, stf = _row_scalar_energy(factors, msgs, psf, stf)
             row.keys === nothing || _empty_graph_state(stf) || continue
-            total += Fr
+            total += _weigh(_node_weight(W, :factors, first(row.fids)), Fr)
         else
             E, stf = _row_energies(factors, msgs, psf, stf)
             row.keys === nothing || _empty_graph_state(stf) || continue
@@ -324,7 +351,7 @@ function _factor_terms_rows(s, g, @nospecialize(ps), @nospecialize(st), rows; sc
         stf0 = _stored(st, f.params); stf = something(stf0, NamedTuple())
         Ff, stf = f.rule isa MeanField ? mean_field_energy(f.factor, marginals_into(s, g, f.id), psf, stf) :
                   local_free_energy(f.factor, messages_into(s, g, f.id), psf, stf)
-        scalar ? (total += LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff)) : (results[f.id] = Ff)
+        scalar ? (total += _weigh(_node_weight(W, :factors, f.id), LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff))) : (results[f.id] = Ff)
         st = _writeback(st, f.params, stf0, stf)
     end
     return scalar ? total : results, _tree(st)
@@ -375,7 +402,7 @@ function _variable_terms_rows(s, g)
             vids = V[k, :]
             t = _variable_row_term(s, g, s.to_variable, bp, vids)
             t === nothing && continue
-            total += t
+            total += _weigh(pl.weight, t)
             _mark!(done, vids)
         end
     end
@@ -567,7 +594,8 @@ _negate(h::Bool) = h ? -1 : false
     variable_corrections(store, g) -> GradedEnergy
 
 The per-variable counting terms ``c_v F_v = (1 - d_v)\\,(-H(b_v))``, graded by variable name, with
-``d_v`` counting belief-propagation neighbours only ([`counting_number`](@ref)).
+``d_v`` counting belief-propagation neighbours only ([`counting_number`](@ref)). As in
+[`factor_free_energies`](@ref), without the weight of a [`Plate`](@ref).
 """
 function variable_corrections(s::MessageStore, g::FactorGraph)
     names = Tuple(v.name for v in g.variables)
@@ -673,9 +701,12 @@ for the factorised ``q``, an upper bound on ``-\\log Z``. Otherwise it can be lo
 Contrast [`chain_free_energy`](@ref), which follows AutoBayes Theorem 23 literally and is
 **schedule-dependent**.
 
-Uses [`factor_free_energies`](@ref), including its cavity edge-direction check.
+Uses [`factor_free_energies`](@ref), including its cavity edge-direction check. A graph with a
+weighted [`Plate`](@ref) is refused: its scalar is `scalar_free_energy`, its nodes' own terms are
+[`factor_free_energies`](@ref) and [`variable_corrections`](@ref).
 """
 function bethe_free_energy(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
+    _refuse_weights(g, "the graded Bethe free energy")
     F, st = factor_free_energies(s, g, ps, st)
     V = variable_corrections(s, g)
     return LenticulumCore.GradedEnergy((; factors = F, variables = V)), st
@@ -726,17 +757,22 @@ Each factor's own `scalarisation` is applied to its own summand, per
 likelihood factor uses the identity, in the same graph. See
 `Scalar and Multivariate Energy.md` §5 for when that is strict and when it is lax.
 
+The terms of a weighted [`Plate`](@ref) are multiplied by its weight, so on a minibatch this is an
+estimate of the whole dataset's free energy, not that of the points in the graph (`show(g)` names
+the weighted plates).
+
 Uses [`factor_free_energies`](@ref), including its cavity edge-direction check.
 """
 function LenticulumCore.scalar_free_energy(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st))
-    rows = _energy_rows(s, g)
+    rows, W = _energy_rows(s, g), _node_weights(g)
     total = false                                 # the strong zero: the sum keeps the terms' type (P8)
     if isempty(rows)
         F, st = _factor_terms(s, g, ps, st)
         # `map` and `_sum_onto`, not a loop indexing `F`: under Zygote each index gave a cotangent as
         # long as `F` (I16).
-        total = _sum_onto(total, map((f, Ff) -> LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff),
-                                     _factor_nodes(g), F))
+        fs = _factor_nodes(g)
+        total = _sum_onto(total, _weigh_terms(W, :factors, fs,
+            map((f, Ff) -> LenticulumCore.scalarise(LenticulumCore.scalarisation(f.factor), Ff), fs, F)))
     else
         _check_energy_edges(g)
         _check_tied_state(g, st)
@@ -746,7 +782,8 @@ function LenticulumCore.scalar_free_energy(s::MessageStore, g::FactorGraph, @nos
     total += vtotal
     # Each variable reads its own local store, and the terms are summed by `map` (I16).
     vs = _remaining_variables(g, done)
-    total = _sum_onto(total, map((v, sl) -> _variable_term(sl, g, v.id), vs, _local_stores(s, _variable_reads_of(g, vs))))
+    total = _sum_onto(total, _weigh_terms(W, :variables, vs,
+        map((v, sl) -> _variable_term(sl, g, v.id), vs, _local_stores(s, _variable_reads_of(g, vs)))))
     return float(total), st                       # a graph of exact zeros only gives 0.0, not `false`
 end
 

@@ -1316,6 +1316,7 @@ fast_include("structure_edits.jl")
 fast_include("mean_field_free_energy.jl")
 
 fast_include("plates.jl")
+fast_include("plate_weights.jl")
 fast_include("plate_block_duals.jl")
 slow_include("zygote_cavity.jl")
 

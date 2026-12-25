@@ -20,6 +20,8 @@ ChainRulesCore.@non_differentiable Mycelium._key_node(g, key)
 ChainRulesCore.@non_differentiable Mycelium._check_tied_state(g, st)
 ChainRulesCore.@non_differentiable Mycelium._energy_rows(s, g)
 ChainRulesCore.@non_differentiable Mycelium._has_rows(s, g)
+ChainRulesCore.@non_differentiable Mycelium._node_weights(g)
+ChainRulesCore.@non_differentiable Mycelium._node_weight(W, kind, id)
 ChainRulesCore.@non_differentiable Mycelium._mark!(mask, ids)     # bookkeeping of the row paths (P20)
 # A plate row's state write-back (P24): the primal writes it (with `push!` for a key without one, a
 # mutation Zygote's reverse pass refuses); no tangent flows through it, as a row's state is empty or

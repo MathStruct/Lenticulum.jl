@@ -39,7 +39,7 @@ import Mycelium:
     _active_indices, _beliefs_scalar, _check_energy_edges, _empty_graph_state, _energy_rows,
     _factor_nodes, _factor_parameters, _gather_active, _indexed, _inputs, _key_groups, _key_node,
     _mask_gradient, _polarity, _row_messages, _stored, _subtree, _switch_columns, _variable_nodes,
-    _variable_term, all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,
+    _node_weight, _node_weights, _variable_term, _weigh_terms, all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,
     belief_logdensity, can_absorb, can_emit, check_legal, cluster_form, damp, emits,
     excluded_marginal, factor_belief, factor_beliefs, factor_free_energies, factor_message,
     factornode, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,
@@ -53,7 +53,7 @@ include("sample_gradient.jl")
 include("em.jl")
 
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
-export em_step, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
+export em_step, em_step!, RunningStatistics, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
 # The problem/cache form of EM (Q11c, C9). The verbs are CommonSolve's and are not re-exported
 # (see Mycelium.jl); `step!` and `reinit!` are exported by Mycelium.
 export EMProblem, EM, EMCache
