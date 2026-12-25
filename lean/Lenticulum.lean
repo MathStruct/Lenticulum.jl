@@ -1,6 +1,7 @@
 import Lenticulum.AdjointError
 import Lenticulum.AncestralSteps
 import Lenticulum.ApproximateContact
+import Lenticulum.BeliefExchange
 import Lenticulum.BeliefPropagation
 import Lenticulum.BetheExistence
 import Lenticulum.BetheImplicit
