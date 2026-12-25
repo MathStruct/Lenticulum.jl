@@ -53,6 +53,10 @@ precisions of [[Implicit Diffusion Learners]] §2 are Gaussian beliefs on the cl
   directly, so it works for improper messages too.
 - Gaussian messages can be damped (mixed) during loopy message passing ([[Loopy Message Passing]]).
 
+In Lean (`lean/Lenticulum/CanonicalGaussian.lean`): pooling (`canonical_mul`), the log partition (`log_integral_canonical`), the mean as the only maximum (`mean_isMax`), that a belief with
+$\Lambda\succeq0$ has a finite mass exactly if $\Lambda\succ0$ (`canonical_finite_iff`), and that a sharp belief dominates (`sharp_belief_dominates`: the pooled mean goes to its mean). The entropy and the
+KL divergence of proper beliefs are `shannonEntropy_affine` and `toReal_klDiv_gaussian`. Not in Lean: precisions with a negative eigenvalue, and damping.
+
 ## Where it lives, and who emits it
 
 The type and its accessors are in `LenticulumCore` (`gaussian_belief.jl`), its message rules in

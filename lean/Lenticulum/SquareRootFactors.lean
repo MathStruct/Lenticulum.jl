@@ -10,7 +10,8 @@ QR factorisation is `R = U T` with an isometry `U` and an invertible `T`; the th
 
 * `ker_overlay`: a stack of rows fixes a direction as soon as one of its members does.
 * `qr_energy`, `qr_solve_unique`: the minimiser is `qrSolve U T d = T⁻¹ Uᵀ d`, and what is left is the residual.
-* `integral_branch`: the evidence of a branch. `lintegral_branch_eq_top`: it is infinite if `R` has a kernel. `log_abs_det_triangular`: `log |det T|` for a
+* `integral_branch`: the evidence of a branch. `lintegral_branch_eq_top`: it is infinite if `R` has a kernel, by
+  `lintegral_eq_top_of_shift`. `log_abs_det_triangular`: `log |det T|` for a
   triangular `T`. `integral_branch_div`: the probabilities of branches with the same rows. `evidence_example`: the branch with the smallest energy need not have the largest evidence.
 * `map_sample`, `covariance_sample`: `T⁻¹ (Uᵀ d + ξ)` with a standard Gaussian `ξ` is an exact sample, and its covariance is `(Rᵀ R)⁻¹`.
 * `lowRank_inv`, `lowRank_det`: the precision `D + B Bᵀ`.
@@ -114,16 +115,13 @@ theorem log_abs_det_triangular {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : 
     Real.log |M.det| = ∑ j, Real.log |M j j| := by
   rw [Matrix.det_of_isUpperTriangular hM, Finset.abs_prod, Real.log_prod fun j _ => abs_ne_zero.2 (h0 j)]
 
-omit [FiniteDimensional ℝ F] in
-/-- **The evidence is infinite if the rows do not see some direction.** -/
-theorem lintegral_branch_eq_top {v : E} (hv : v ≠ 0) (hR : R v = 0) (c : ℝ) (d : F) : ∫⁻ x, ENNReal.ofReal (Real.exp (-branchEnergy R c d x)) = ⊤ := by
-  have hcont : Continuous fun x => Real.exp (-branchEnergy R c d x) := by unfold branchEnergy; fun_prop
-  set e : E → ENNReal := fun x => ENNReal.ofReal (Real.exp (-branchEnergy R c d x)) with he
-  have hem : Measurable e := (ENNReal.continuous_ofReal.comp hcont).measurable
+/-- A positive function that does not fall along some direction has an infinite integral. -/
+theorem lintegral_eq_top_of_shift {e : E → ENNReal} (hem : Measurable e) (hpos : ∀ x, e x ≠ 0) {v : E} (hv : v ≠ 0)
+    (h : ∀ r : ℝ, 0 ≤ r → ∀ x, e x ≤ e (x + r • v)) : ∫⁻ x, e x = ⊤ := by
   let w : E := (2 / ‖v‖) • v
   have hw : ‖w‖ = 2 := by rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ (norm_ne_zero_iff.2 hv)]
-  have hinv : ∀ (n : ℕ) (x : E), e (x + (n : ℝ) • w) = e x := fun n x => by
-    simp only [he, branchEnergy, map_add, map_smul, w, hR, smul_zero, add_zero]
+  have hinv : ∀ (n : ℕ) (x : E), e x ≤ e (x + (n : ℝ) • w) := fun n x => by
+    rw [smul_smul]; exact h _ (by positivity) x
   let B : ℕ → Set E := fun n => Metric.ball ((n : ℝ) • w) 1
   have hdisj : Pairwise (Function.onFun Disjoint B) := fun m n hmn => by
     refine Metric.ball_disjoint_ball ?_
@@ -132,26 +130,33 @@ theorem lintegral_branch_eq_top {v : E} (hv : v ≠ 0) (hR : R v = 0) (c : ℝ) 
       have h2 : (1 : ℤ) ≤ |(m : ℤ) - n| := Int.one_le_abs (sub_ne_zero.2 (by exact_mod_cast hmn))
       exact_mod_cast h2
     linarith
-  have hB : ∀ n, ∫⁻ x in B n, e x = ∫⁻ x in B 0, e x := fun n => by
+  have hB : ∀ n, ∫⁻ x in B 0, e x ≤ ∫⁻ x in B n, e x := fun n => by
     have h1 : MeasurePreserving (fun x : E => x + (n : ℝ) • w) volume volume := measurePreserving_add_right _ _
     have h2 := h1.setLIntegral_comp_preimage (s := B n) Metric.isOpen_ball.measurableSet hem
     rw [← h2]
     have h3 : (fun x : E => x + (n : ℝ) • w) ⁻¹' B n = B 0 := by ext x; simp [B, dist_eq_norm]
     rw [h3]
-    simp only [hinv]
-  have hpos : ∫⁻ x in B 0, e x ≠ 0 := by
+    exact lintegral_mono fun x => hinv n x
+  have hpos' : ∫⁻ x in B 0, e x ≠ 0 := by
     rw [Ne, lintegral_eq_zero_iff hem]
     intro h1
     have h2 : (volume : Measure E).restrict (B 0) Set.univ = 0 := by
-      have h3 : ∀ᵐ x ∂(volume : Measure E).restrict (B 0), False := h1.mono fun x hx => (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne' hx
+      have h3 : ∀ᵐ x ∂(volume : Measure E).restrict (B 0), False := h1.mono fun x hx => hpos x hx
       simpa [ae_iff] using h3
     rw [Measure.restrict_apply_univ] at h2
     exact (Metric.measure_ball_pos _ _ one_pos).ne' h2
   refine top_unique ?_
-  calc (⊤ : ENNReal) = ∑' _ : ℕ, ∫⁻ x in B 0, e x := (ENNReal.tsum_const_eq_top_of_ne_zero hpos).symm
-    _ = ∑' n, ∫⁻ x in B n, e x := by simp only [hB]
+  calc (⊤ : ENNReal) = ∑' _ : ℕ, ∫⁻ x in B 0, e x := (ENNReal.tsum_const_eq_top_of_ne_zero hpos').symm
+    _ ≤ ∑' n, ∫⁻ x in B n, e x := ENNReal.tsum_le_tsum hB
     _ = ∫⁻ x in ⋃ n, B n, e x := (lintegral_iUnion (fun n => Metric.isOpen_ball.measurableSet) hdisj _).symm
     _ ≤ ∫⁻ x, e x := setLIntegral_le_lintegral _ _
+
+omit [FiniteDimensional ℝ F] in
+/-- **The evidence is infinite if the rows do not see some direction.** -/
+theorem lintegral_branch_eq_top {v : E} (hv : v ≠ 0) (hR : R v = 0) (c : ℝ) (d : F) : ∫⁻ x, ENNReal.ofReal (Real.exp (-branchEnergy R c d x)) = ⊤ := by
+  have hcont : Continuous fun x => Real.exp (-branchEnergy R c d x) := by unfold branchEnergy; fun_prop
+  refine lintegral_eq_top_of_shift (ENNReal.continuous_ofReal.comp hcont).measurable (fun x => (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne') hv fun r _ x => ?_
+  simp only [branchEnergy, map_add, map_smul, hR, smul_zero, add_zero, le_refl]
 
 /-- The energies `x² / 2` and `1 + x² / 32`: the first has the smaller minimum, the second `4 / e` times the evidence. -/
 theorem evidence_example : (∫ x : ℝ, Real.exp (-(1 + x ^ 2 / 32))) = 4 / Real.exp 1 * ∫ x : ℝ, Real.exp (-(x ^ 2 / 2)) := by

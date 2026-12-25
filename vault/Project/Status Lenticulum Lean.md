@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. New rows for derivations without Lean proofs, for example [[Deterministic Relaxation]] and [[Gaussian Belief]].
+1. New rows for derivations without Lean proofs, for example [[Deterministic Relaxation]].
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V68** (2026-12-25, branch `claude/lean-v68`, on top of `claude/lean-v67`, not reviewed): Gaussian beliefs in canonical form ([[Gaussian Belief]]), in Lean (`lean/Lenticulum/CanonicalGaussian.lean`).
+  For a reviewer, definitions and statements only: `canonical`, `canonical_mul`, `log_integral_canonical`, `canonical_finite_iff`, `sharp_belief_dominates`, and in `SquareRootFactors.lean` the new
+  `lintegral_eq_top_of_shift`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V67** (2026-12-25, branch `claude/lean-v67`, on top of `claude/lean-v66`, not reviewed): what flattening a chain of relations costs ([[Depth in Implicit Learning]] §3, §4, [[Composition is Elimination]]),
   in Lean (`lean/Lenticulum/Flattening.lean`). For a reviewer, definitions and statements only: `compose`, `PowerChain`, `flat_degree`, `flat_degree_attained`, `projection_hyperbola`, `projection_square`.
   Reviewed; the notes were corrected after it: $d^L$ holds for the chain of powers and not for all chains, the rank bound is one for maps, and the counts of roots and the elimination ideal depend on the field.
