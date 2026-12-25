@@ -90,6 +90,10 @@ $$
 
 where $\mathrm d d$ denotes a perturbation of the right-hand side. Thus the gradients with respect to the offset and rows are $Rw$ and $-ew^\top-(Rw)\hat x^\top$. This includes the residual term for inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of its log normaliser. For normalised branch masses $\pi_k=Z_k/\sum_j Z_j$, differentiation gives $\mathrm d\log\pi_k=\mathrm d\log Z_k-\sum_j\pi_j\,\mathrm d\log Z_j$. Freezing an old parameter does not detach its state contribution.
 
+In Lean (`lean/Lenticulum/SquareRootFactors.lean`): the kernel of stacked rows (`ker_overlay`), the solve and the evidence (`qr_solve_unique`, `integral_branch`, `integral_branch_div`, `lintegral_branch_eq_top`,
+`log_abs_det_triangular`, `evidence_example`), the sample and its covariance (`map_sample`, `covariance_sample`), the low-rank inverse and determinant (`lowRank_inv`, `lowRank_det`), and this gradient
+(`hasDerivAt_loss_lsq`). Not in Lean: §3 on conditioning and on the SVD, and the derivative of the log normaliser.
+
 ## 5. Where complexity remains
 
 With $m$ independent $K$-way switches, enumeration has $K^m$ assignments. Integrating out a shared continuous state generally couples the switches through the residual projector in §2. Sparse original wiring need not imply sparse discrete interactions after elimination. A branch solve being exact does not establish an efficient global sampler. For nonlinear convex members Gaussian formulas cease to apply, even when the branch minimiser remains unique.
@@ -112,7 +116,9 @@ $$
 
 So the switches get single and pairwise terms only, but between **all** pairs of positions. The script enumerates the $K^L$ assignments. A missing token sums out, because each emission row sums to one.
 
-**A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains the categorical one. The script checks this to $10^{-16}$.
+**A categorical chain is a special case.** Take a chain with tables $w_t(k_t,k_{t+1})$. Give each latent two blocks of size $K$: the first holds $3w_{t-1}(\cdot,k_t)$, the second the unit vector $e_{k_t}$. Couple the second block of $t$ to the first of $t+1$ with coefficient 1. Each such pair has the precision with rows $(2,-1),(-1,2)$, whose inverse has $\tfrac13$ off the diagonal. This gives the term $w_t(k_t,k_{t+1})$, and the self terms go into $u$. So with $n=2K$ the switching chain contains every categorical chain with positive transition probabilities (finite $w$). The script checks this to $10^{-16}$.
+
+In Lean (`lean/Lenticulum/SwitchingChain.lean`): the law of the switches (`switch_law`, `switch_law_pairs`), for any linear coupling rows, and the special case (`categorical_chain`). The tokens are not in Lean.
 
 **Checks.** The marginal of the switches agrees with the integral over $h$ for every assignment, the gradient with finite differences, and every conditional with sums over whole strings.
 

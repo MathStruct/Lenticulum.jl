@@ -73,10 +73,12 @@ import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
 import Lenticulum.SoftSwitch
+import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
+import Lenticulum.SwitchingChain
 import Lenticulum.SwitchingFactors
 import Lenticulum.SymmetricImplicit
 import Lenticulum.SymmetricMinima
