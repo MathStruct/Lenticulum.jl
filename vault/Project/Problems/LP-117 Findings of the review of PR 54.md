@@ -183,6 +183,9 @@
 | 162 | (V78) Donsker–Varadhan: the supremum must leave out laws for which the objective is undefined | right | corrected |
 | 163 | (V78) The bound on the CVaR is known through the entropic value at risk | right | cited |
 | 164 | (V78) The CVaR could be $-\infty$ under the stated condition | withdrawn in the review itself | nothing to do |
+| 165 | (V79) [[RQ-023 Approximating Orbits with Finite Learners]]: that a tilted minimiser points against the tilt holds for functions of the norm, not for every invariant energy; it can also be 0 | right, by hand | corrected, with the example |
+| 166 | (V79) [[RQ-024 Gradients Across Symmetry Changes]]: dimension 0 is excluded, and two sentences on the pseudoinverse disagree | right | corrected |
+| 167 | (V79) RQ-023: the tilt leaves one minimum, but not on the circle | right, by hand | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
