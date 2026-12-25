@@ -61,6 +61,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
 | F12 (b), `clean_sampling.jl` ([[clean_energy]], "Sampling") | `640cfa1cc` | the orchestrator ran the first version in full and showed that its lead on products came from `smc` in the baseline; corrected by the session, whose new run was not repeated |
+| F53, `clean_dimensions.jl` ([[clean_energy]], "More dimensions") | `a5ac32ad2` | the orchestrator read the script |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
@@ -79,6 +80,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
 | U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
 | I48, `sweep_spectrum` on device arrays ([[spectrum]]) | `4e203cef0` | the orchestrator read the change and ran its test on CUDA (48 pass) |
+| L2, MAP noise in `em_step`, `per_replica` ([[m_steps]] §3) | `fd3271950` | the orchestrator derived the four formulas again |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
