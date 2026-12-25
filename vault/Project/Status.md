@@ -55,6 +55,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V93, `LoopWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `07e845f71` | the orchestrator read the statements, recomputed the table of covers and summed the words up to length 9 on 12 random models: the formula holds to $10^{-8}$ |
 | V94, `GraphWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `390b1e80b` | the orchestrator read the definitions and statements, and compared the sum over walks with the exact covariance on 510 random models on three graphs with loops ($10^{-14}$) and on 271 trees. For a reviewer: what is new beside the works that the note names |
 | V95, `GraphExistence.lean`, `SmallCouplings.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `6f7ddf191` | the orchestrator read the definitions and statements, and ran 600 random models with small couplings and 600 sums of edge terms: no violation. For a reviewer: the comparison with earlier work, of which only abstracts were read |
+| V96, `GraphMeans.lean`, `SmallMeans.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `57e4896af` | the orchestrator read the definitions and statements, and ran 400 random models with small couplings (means exact to 3e-15) and the diverging example |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
 | F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
@@ -74,6 +75,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | Q26, first part: fewer reads from a device in a batched sweep ([[plates]]) | `da1da292c` | the orchestrator read the change and timed it on CUDA: 12 to 23 % less per sweep for most sizes ([[graph_batch]]) |
 | Q51, switches and clusters in the precompile workload (`precompile.md`) | `c0e6f4ac8` | the orchestrator read it; the seconds were not measured again |
 | S7 with S2, `structure_search` ([[structure_search]]) | `37fc5fa2d` | the orchestrator read the code |
+| U7, `train!(…; remember = :id)` ([[train]]) | `66e057a3f` | the orchestrator read the change |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
