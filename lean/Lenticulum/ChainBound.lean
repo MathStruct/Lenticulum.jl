@@ -137,7 +137,7 @@ theorem klDiv_path_le_of_steps (μ ν ν' : Measure Z) [IsProbabilityMeasure μ]
   rw [klDiv_path, klDiv_path]
   exact add_le_add h0 (sum_le_sum fun k hk => h k (mem_range.1 hk))
 
-/-- **It is tight only for the reverse kernels of `q` itself.** Another chain with the right law at the end has a positive term. -/
+/-- **The divergence of the paths vanishes only for the reverse kernels of `q` itself.** (The bound `klDiv_end_le` can be an equality for others too, with a positive value on both sides.) Another chain with the right law at the end has a positive term. -/
 theorem klDiv_path_eq_zero_iff (μ ν : Measure Z) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (q p : ℕ → Kernel Z Z) [∀ k, IsMarkovKernel (q k)]
     [∀ k, IsMarkovKernel (p k)] (n : ℕ) : klDiv (pathLaw μ q n) (pathLaw ν p n) = 0 ↔ μ = ν ∧ ∀ k < n, q k =ᵐ[stateLaw μ q k] p k := by
   have : ∀ k, IsProbabilityMeasure (stateLaw μ q k) := fun k => (Measure.isProbabilityMeasure_map_iff (measurable_last k).aemeasurable).2 inferInstance

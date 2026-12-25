@@ -191,6 +191,11 @@
 | 170 | (V80) A rank-one outcome vanishes on a hyperplane only if $a\ne0$ | right, by hand | corrected in the note and in Lean |
 | 171 | (V80) The spectral construction has no joint for all its queries together; one query has one | right, by hand | corrected |
 | 172 | (V80) On orthogonal noisy lines the spectral measurement is not exact: slopes $\pm1$ instead of $\pm200/201$ | right, by hand | corrected |
+| 173 | (V81) The comment of `klDiv_path_eq_zero_iff` gives the condition for divergence zero as the condition for equality in the bound of the end; two chains of independent bits have equality with other kernels | right, by hand | corrected |
+| 174 | (V81) [[Composing Stochastic Factors]] §3: the neural reference was trained by the simple loss, not by the bound, and 0.009 is the importance-weighted score | right, read in the experiment's note | corrected |
+| 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
+| 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
+| 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 
