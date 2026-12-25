@@ -311,6 +311,7 @@
     "Arbel, Michael; Mairal, Julien (2022). Non-Convex Bilevel Games with Critical Point Selection Maps. https://arxiv.org/abs/2207.04888",
     "Dellaert, Frank; Kaess, Michael (2006). Square Root SAM: Simultaneous Localization and Mapping via Square Root Information Smoothing. The International Journal of Robotics Research. https://doi.org/10.1177/0278364906072768",
     "Amos, Brandon; Xu, Lei; Kolter, J. Zico (2017). Input Convex Neural Networks. Proceedings of the 34th International Conference on Machine Learning. https://proceedings.mlr.press/v70/amos17b.html",
-    "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787"
+    "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787",
+    "Wu, Luhuan; Trippe, Brian L.; Naesseth, Christian A.; Blei, David M.; Cunningham, John P. (2023). Practical and Asymptotically Exact Conditional Sampling in Diffusion Models. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2306.17775"
   ]
 }

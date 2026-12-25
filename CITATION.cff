@@ -4091,3 +4091,19 @@ references:
         given-names: "Geoffrey J."
     year: 2020
     url: "https://arxiv.org/abs/2008.09787"
+  - type: conference-paper
+    title: "Practical and Asymptotically Exact Conditional Sampling in Diffusion Models"
+    authors:
+      - family-names: "Wu"
+        given-names: "Luhuan"
+      - family-names: "Trippe"
+        given-names: "Brian L."
+      - family-names: "Naesseth"
+        given-names: "Christian A."
+      - family-names: "Blei"
+        given-names: "David M."
+      - family-names: "Cunningham"
+        given-names: "John P."
+    year: 2023
+    collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
+    url: "https://arxiv.org/abs/2306.17775"
