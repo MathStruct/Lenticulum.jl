@@ -79,7 +79,7 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   A natural-gradient step with the exact metric then needs a further choice, such as a pseudoinverse or damping.
 
 In Lean (`lean/Lenticulum/FisherHidden.lean`). By enumeration the formulas for the loop, for the evidence and for the chain agree to $2\cdot10^{-14}$ in 400 random models with up to eight spins, and that for trees to $2\cdot10^{-15}$ in 500; the two bounds
-held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs of spins with several loops, and a chain rule for hidden variables on trees. Gaussian graphs follow.
+held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs of spins with several loops, and a chain rule for hidden spins. Gaussian graphs follow.
 
 **Linear Gaussian graphs** (2026-12-25, not reviewed). Write all residuals of the graph as one vector $Ax-f(\theta)$ with the precision $W$, one block per factor, and let $A$ be injective. Then $x$ has the precision $\Lambda=A^\top WA$ and the
 mean $\Lambda^{-1}A^\top Wf(\theta)$. Let $J$ be the derivative of $f$. The parameters are in the offsets only; $A$ and $W$ are fixed. The *local* metric is $J^\top WJ$, one Gauss–Newton block per factor.
@@ -110,6 +110,30 @@ one until the gradient is below $10^{-9}$, and at most 2000 steps. The exact met
 With $f_a=\sinh\theta_a$ the steps with the local metric diverged in 2 of 40 cases, and those with the exact metric in none. So the statements for a linear $f$ do not carry over to every nonlinear one.
 
 Not covered for Gaussian graphs: parameters in $A$ or in $W$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+
+**A chain rule on Gaussian trees, with hidden variables** (2026-12-25, not reviewed). The setting is that of "Linear Gaussian graphs". Some components of $x$ are observed exactly, the others are hidden. A variable may have several
+components, and the factors join at most two variables, so that the graph of the variables can be a tree.
+
+- **The metric needs two covariances.** It is $B^\top(\Sigma-C)B$ with $B=A^\top WJ$, which is local, $\Sigma=\Lambda^{-1}$, and $C$ the inverse of the hidden block of $\Lambda$, with zeros for the observed components (`left_clamp`, `seen_eq`). So $\Sigma$
+  belongs to propagation without the data and $C$ to propagation with the data clamped. Neither depends on the values of the data.
+- **The chain rule.** On a tree, for the path $i=k_0,k_1,\dots,k_m=j$,
+
+  $$
+  \Sigma_{ij}=\Sigma_{k_0k_1}\,\Sigma_{k_1k_1}^{-1}\,\Sigma_{k_1k_2}\,\Sigma_{k_2k_2}^{-1}\cdots\Sigma_{k_{m-1}k_m}
+  $$
+
+  (`tree_cov`), and the same for $C$ (`tree_entry`). If an inner variable of the path is fully observed, the product for $C$ is zero. Every matrix in it is a covariance of one variable or of two neighbours, so the beliefs give it. The metric between two
+  factors is thus pulled back one variable at a time, by the regression matrices $\Sigma_{ik}\Sigma_{kk}^{-1}$. In place of the one sum of the chain rule of Karwowski et al. it is the difference of two such products. This holds for any separator, on
+  any graph (`separator`), if the covariances inside the separator are known.
+- **The metric times a vector needs no path and no tree.** $g\,c=B^\top(\mu-\nu)$, where $\mu$ is the mean for the potential $Bc$ without data and $\nu$ the mean for the same potential with the observed components clamped to zero (`metric_mulVec`). These are
+  two runs of propagation. On a graph with loops the means of Gaussian propagation are exact at every fixed point with positive beliefs (`exact_means` in `lean/Lenticulum/GraphMeans.lean`), although the variances are not. So wherever both runs converge
+  to such points, the exact metric times a vector follows from messages, with loops too. A natural-gradient step then needs no stored metric: conjugate gradients solve $g\,d=-\nabla$ from such products. The combination with `exact_means` is not a
+  theorem in Lean; that file works over the complex numbers.
+
+In Lean (`lean/Lenticulum/FisherTree.lean`). In 500 random trees with up to seven variables of one to three components the products and the metric agree with the inverse matrices. On 60 random graphs with six variables and eight edges, two of the variables
+observed, the metric times a vector from loopy propagation agrees with the exact one to $4\cdot10^{-13}$ (relative), while its variances are wrong by up to 18 percent (scripts not in the repository).
+
+Not covered: such a chain rule for discrete hidden variables. For one observation the score and the conditional covariance come from messages on a tree. The metric also needs the mean over all observations, and for this no message formula is known here.
 
 ## What would count as an answer
 

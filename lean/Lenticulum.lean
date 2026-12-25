@@ -38,6 +38,7 @@ import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
 import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
+import Lenticulum.FisherTree
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
 import Lenticulum.GainBounds
