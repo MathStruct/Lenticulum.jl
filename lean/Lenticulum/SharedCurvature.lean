@@ -27,10 +27,12 @@ variable {E : Type*} [NormedAddCommGroup E] {ι : Type*} [Fintype ι] [Nonempty 
 
 /-! ### The best offsets -/
 
-/-- The smallest offset with which the branch at the centre `a` is above `f` on `K`. -/
+/-- The smallest offset with which the branch at the centre `a` is above `f` on `K`, if `f - l/2 ‖· - a‖²` is
+bounded above there (otherwise `sSup` gives 0). -/
 noncomputable def bestOffset (f : E → ℝ) (l : ℝ) (K : Set E) (a : E) : ℝ := sSup ((fun z => f z - l / 2 * ‖z - a‖ ^ 2) '' K)
 
-/-- The largest error of the switch with these offsets. It is never below `f`. -/
+/-- The largest error of the switch with these offsets. It is never below `f`. Meant for a bounded error: `sSup` of an unbounded
+set is 0. -/
 noncomputable def bestGap (f : E → ℝ) (l : ℝ) (K : Set E) (a : ι → E) : ℝ :=
   sSup ((fun z => (⨅ i, quad (fun i => bestOffset f l K (a i)) l a z i) - f z) '' K)
 
@@ -170,7 +172,7 @@ theorem concaveGap_of_error {l ε : ℝ} {f S : E → ℝ} {K : Set E} (hS : Con
 theorem gap_hard {l ε : ℝ} {f : E → ℝ} {K : Set E} (hK : Convex ℝ K) {c : ι → ℝ} {a : ι → E} (h : ∀ z ∈ K, |(⨅ i, quad c l a z i) - f z| ≤ ε) :
     ConcaveGap l f K ε := concaveGap_of_error (concaveOn_hard c l a hK) h
 
-/-- **Soft switches have the same limit**, at every temperature. -/
+/-- **The same lower bound holds for soft switches**, at every temperature. Unlike for hard switches it need not be the infimum at a fixed temperature. -/
 theorem gap_soft {T l ε : ℝ} (hT : 0 < T) {f : E → ℝ} {K : Set E} (hK : Convex ℝ K) {c : ι → ℝ} {a : ι → E}
     (h : ∀ z ∈ K, |softMin T (quad c l a z) - f z| ≤ ε) : ConcaveGap l f K ε := concaveGap_of_error (concaveOn_soft hT c l a hK) h
 

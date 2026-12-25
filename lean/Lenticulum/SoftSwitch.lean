@@ -284,7 +284,7 @@ theorem tendsto_log_cosh : Tendsto (fun u : ℝ => (Real.log (Real.cosh u) - u ^
   field_simp
   ring
 
-/-- **The quartic coefficient.** Beyond the quadratic term of `deriv_deriv_softPair_zero` the energy grows like `l⁴ a⁴ / (12 T³) x⁴`. At `T = l a²` the
+/-- **The quartic coefficient.** Beyond the quadratic term of `deriv_deriv_softPair_zero` the energy is `l⁴ a⁴ / (12 T³) x⁴ + o(x⁴)`. At `T = l a²` the
 quadratic term is 0, so the minimum there is flat. -/
 theorem tendsto_softPair_quartic {T l a : ℝ} (hT : T ≠ 0) :
     Tendsto (fun x => (softPair T l a x - softPair T l a 0 - (l - l ^ 2 * a ^ 2 / T) / 2 * x ^ 2) / x ^ 4) (𝓝[≠] 0) (𝓝 (l ^ 4 * a ^ 4 / (12 * T ^ 3))) := by

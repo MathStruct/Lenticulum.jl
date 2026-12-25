@@ -34,14 +34,14 @@
 | 24 | (I47) The table of the threshold has one count of products for two sides that differ, and leaves out the products of the residual | not rechecked | answered in `6ba451a40` (#96) and rechecked by Codex |
 | 25 | (I47) The overview does not say that `bench/latent_edits.jl` needs `--project=bench` | right | corrected before this review |
 | 26 | (L31, at `87d67a55f`) The start does change the order: on the target with repeated eigenvalues low rank needs 48 evaluations against 64 of spectral with one start, and misses the threshold in the median with the other | right, reproduced | answered in `6ba451a40` (#96) and rechecked by Codex; "never" there holds in the median only, open with Lenticulum 1 |
-| 27 | (L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition | right by the code | answered in `6ba451a40` (#96) and rechecked by Codex; a failed later trial still discards an accepted step, open with Lenticulum 1 |
+| 27 | (L31) The optimiser checks its budget only before a line search, and after 40 trials accepts steps that fail the weak Wolfe condition | right by the code | answered in `6ba451a40` (#96) and rechecked by Codex; the accepted step that a failed later trial discarded is kept since `805c4d091` (#112) |
 | 28 | (L31) The low-rank cases of the gradient table have the condition numbers 11, 2 and 51, not 10, 1 and 50 | not rechecked | answered in `6ba451a40` (#96) and rechecked by Codex |
 | 29 | (L31) The best of five starts is neither the optimum of the low-rank family nor a proof of local optima | right | answered in `6ba451a40` (#96) and rechecked by Codex |
 | 30 | (L31) The numbers stored for the triangular factors count the triangle, not the dense array that holds it | not rechecked | answered in `6ba451a40` (#96) and rechecked by Codex |
-| 31 | (L32, at `649c95c34`) The budget table counts the refused proposals of rule *any*, not of *2 se*, which stops at table 8 without any at budgets 16 and 64 | right by the review's diagnostics | open, with Lenticulum 1 |
-| 32 | (L32) The E-step is exact, the M-step is not: a ridge, floors, and at most 20 inner iterations | right by the review | open, with Lenticulum 1 |
-| 33 | (L32) The refits given for *2 se* include those after it stopped, 36 instead of 6 without a fork | not rechecked | open, with Lenticulum 1 |
-| 34 | (L32) "At most 0.005 nats" is 0.0052, and merging leaves up to 3.1 false branches, not 3 | 3.1 reproduced | open, with Lenticulum 1 |
+| 31 | (L32, at `649c95c34`) The budget table counts the refused proposals of rule *any*, not of *2 se*, which stops at table 8 without any at budgets 16 and 64 | right by the review's diagnostics | answered in `805c4d091` (#112), read by the orchestrator |
+| 32 | (L32) The E-step is exact, the M-step is not: a ridge, floors, and at most 20 inner iterations | right by the review | answered in `805c4d091` (#112), read by the orchestrator |
+| 33 | (L32) The refits given for *2 se* include those after it stopped, 36 instead of 6 without a fork | not rechecked | answered in `805c4d091` (#112), read by the orchestrator |
+| 34 | (L32) "At most 0.005 nats" is 0.0052, and merging leaves up to 3.1 false branches, not 3 | 3.1 reproduced | answered in `805c4d091` (#112), read by the orchestrator |
 
 By the report, Codex confirmed by its own calculations the proof for affine relations, the curvature and gain arguments, the ADMM references, the enumeration for the switches, the Gibbs bounds and the
 verdicts on potentials.

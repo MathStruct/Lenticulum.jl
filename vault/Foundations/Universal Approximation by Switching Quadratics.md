@@ -97,11 +97,11 @@ Apply the theorem to a distance target as in [[Uniform Approximation of Compact 
 
 ## 6. What a shared curvature costs
 
-Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $\lambda$, and $\epsilon$ is the supremum of its error on a box $K$. A common offset is part of the $c_i$.
+Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $\lambda>0$, $f$ is continuous on a box $K$, and $\epsilon$ is the supremum of the error on $K$. A common offset is part of the $c_i$.
 
 > [!theorem] offsets, curvature limit and number of branches
 > 1. **Offsets.** For given centres and $\lambda$, the offsets $c_i^\ast=\max_K\bigl(f-\frac\lambda2\|\cdot-a_i\|^2\bigr)$, shifted together by half the remaining error, give the smallest possible $\epsilon$.
-> 2. **Limit.** Put $\varphi=f-\frac\lambda2\|\cdot\|^2$ and let $\hat\varphi$ be the smallest concave function above it. Every switch of curvature $\lambda$, hard or soft, has $\epsilon\ge\frac12\max(\hat\varphi-\varphi)$. This is the infimum: hard switches with enough branches come arbitrarily close. It need not be attained. For $f(z)=\frac\lambda2z^2-z^4$ on $[-1,1]$ it is 0, but no finite minimum of affine functions equals $-z^4$.
+> 2. **Limit.** Put $\varphi=f-\frac\lambda2\|\cdot\|^2$ and let $\hat\varphi$ be the smallest concave function above it. Every switch of curvature $\lambda$, hard or soft, has $\epsilon\ge\frac12\max(\hat\varphi-\varphi)$. This is the infimum over hard switches: with enough branches they come arbitrarily close. Soft switches do so if the temperature may go to 0; at a fixed temperature they can stay strictly worse, see below. The infimum need not be attained. For $f(z)=\frac\lambda2z^2-z^4$ on $[-1,1]$ it is 0, but no finite minimum of affine functions equals $-z^4$.
 > 3. **Count.** Let $f$ be concave on a convex $U\subset K$. Each branch serves a part of $U$ of diameter at most $4\sqrt{\epsilon/\lambda}$, so $N\ge\dfrac{|U|}{\omega_d}\Bigl(\dfrac{\lambda}{4\epsilon}\Bigr)^{d/2}$, with $\omega_d$ the volume of the unit ball.
 >
 > > [!proof]
@@ -113,6 +113,9 @@ Here a hard switch has branches $q_i(z)=c_i+\frac\lambda2\|z-a_i\|^2$ with one $
 
 In Lean (`lean/Lenticulum/SharedCurvature.lean`): `best_offsets`; `error_limit_iff` on any compact convex set, `gap_soft`, `quartic_not_attained`; `cell_subset_ball`, `volume_le_branches`; `sphere_branches` for the bound below. There the limit reads: errors arbitrarily close to
 $\epsilon$ are possible exactly when a concave function lies between $\varphi$ and $\varphi+2\epsilon$. The smallest concave function $\hat\varphi$ is then such a function, so this is part 2.
+
+**At a fixed temperature the limit can be larger.** Take $\lambda=T=1$ and $f(z)=\frac12z^2-|z|$ on $[-1,1]$. Two hard branches with centres $\pm1$ are exact. For a soft switch $S$ put $M(z)=\exp(\frac12z^2-S(z))=\sum_iw_ie^{a_iz}$, $w_i>0$. By Cauchy–Schwarz
+$(M(\frac12)+M(-\frac12))^2\le M(0)\,(M(1)+M(-1)+2M(0))$. An error of at most $\epsilon$ means $e^{|z|-\epsilon}\le M(z)\le e^{|z|+\epsilon}$, so $e^{4\epsilon}\ge\frac{2e}{e+1}$ and $\epsilon\ge0.0949$ for any number of branches. (From the review of V59, checked by hand, not in Lean.)
 
 **The distance to a sphere needs $\epsilon^{-d}$ branches.** Let $f(z)=\bigl|\|z\|-1\bigr|$ on $[-\frac32,\frac32]^d$. Across the sphere $f$ has a kink of slope $\pm1$. By part 2 on a radial segment, $\epsilon\ge\frac1{4\lambda}$ for $\lambda\ge2$, and $\epsilon\ge\frac18$ below. So $\epsilon<\frac18$ forces $\lambda\ge\frac1{4\epsilon}$. Inside the ball $f$ is concave, and part 3 gives
 

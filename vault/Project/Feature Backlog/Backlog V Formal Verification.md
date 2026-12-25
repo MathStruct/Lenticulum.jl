@@ -37,7 +37,7 @@ Asked for by Daniel on 2026-12-24 (a discussion of JEPAs, in Vibe): what must ho
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| V59 | **When a latent energy induces a proper density on data space.** State the change of variables for an energy $E_\theta$ on $z = \varphi_\theta(x)$: the density on $x$ exists only through the pullback (a $-\log\lvert\det \partial \varphi_\theta\rvert$ term), which is F14's distinction between its *Boltzmann* and *volume-tracked* laws for a residual $r_\theta$, now for an encoder map; injectivity almost everywhere and the measure of the fibres at the remaining points are the hypotheses to state. The experimental half is F37 | proposed | — | low | Daniel, 2026-12-24 (a discussion of JEPAs, in Vibe) | the vault claim behind F36 and L34, that a latent energy carries an implicit prior, needs this statement; nothing in the vault states it for an encoder |
+| V61 | **When a latent energy induces a proper density on data space.** State the change of variables for an energy $E_\theta$ on $z = \varphi_\theta(x)$: the density on $x$ exists only through the pullback (a $-\log\lvert\det \partial \varphi_\theta\rvert$ term), which is F14's distinction between its *Boltzmann* and *volume-tracked* laws for a residual $r_\theta$, now for an encoder map; injectivity almost everywhere and the measure of the fibres at the remaining points are the hypotheses to state. The experimental half is F37 | proposed | — | low | Daniel, 2026-12-24 (a discussion of JEPAs, in Vibe) | the vault claim behind F36 and L34, that a latent energy carries an implicit prior, needs this statement; nothing in the vault states it for an encoder |
 
 ## The link to the code
 

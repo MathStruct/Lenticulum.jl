@@ -4,7 +4,7 @@
 > states. One table answers both directions. A small experiment separates what paired
 > observations identify from what no amount of unpaired data can establish.
 
-> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
+> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`; the experiment of §6 is `bench/frozen_models.jl`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
@@ -149,5 +149,42 @@ For large categorical interfaces, a factorisation $C_{ij}=\sum_k w_k U_{ki}V_{kj
 with probability rows and mixture weights introduces a learned common variable.
 Its required state count is itself an experiment. A collapsed one-state solution
 is the independence baseline.
+
+## 6. Measured on models trained apart (F18)
+
+`bench/frozen_models.jl` (2026-12-25), standard library only. The world is still synthetic: an entity has a hidden pair of classes, 3 and 4 of them, with a fixed joint table. View $x$ has four symbols that depend on the first class, view $y$ four that depend on the second. Model A is a latent class model fitted by EM to 20000 views $x$, model B to 20000 views $y$ of other entities, each with its own labels. The entities of A come with **another mixture of classes** than the pairs, so its training prior is wrong for them. Then both are frozen, and only the table is fitted. All views can be listed, so the errors below are exact. The values are medians over 12 worlds.
+
+Gain in log loss over the best answer that ignores the other view, in bits, for $x\to y$ and $y\to x$. The best possible is 0.297 both ways.
+
+| pairs | full table | rank 2 | hard matching | independent | shuffled pairs |
+|---|---|---|---|---|---|
+| 10 | 0.006, −0.080 | −0.208, −0.086 | −1.444, −0.192 | −0.031, −0.100 | −0.052, −0.122 |
+| 30 | 0.150, 0.134 | 0.013, 0.040 | −0.801, −0.078 | −0.041, −0.038 | −0.017, −0.109 |
+| 100 | 0.246, 0.247 | 0.118, 0.121 | −0.306, 0.059 | −0.014, −0.013 | −0.019, −0.052 |
+| 1000 | 0.290, 0.291 | 0.182, 0.182 | −0.293, 0.071 | −0.004, −0.003 | −0.009, −0.006 |
+| 10000 | 0.293, 0.294 | 0.189, 0.189 | −0.280, 0.072 | −0.003, −0.002 | 0.001, 0.002 |
+
+- **One table serves both directions.** With 100 pairs it has about five sixths of the possible gain. With 10000 the mean total variation of $p(y\mid x)$ is 0.031, and that of the worst view 0.090. The full table is pulled towards the product of the priors by pseudo counts, whose number is chosen on a quarter of the pairs; without that few pairs would overfit.
+- **Hard matching** sends each state of the sender to the one it meets most often. It loses in the direction where one class goes with two on the other side, however many pairs there are. Its calibration error is 0.06, that of the full table 0.005.
+- **Rank 2** is too small for a table of rank 3.
+- **Shuffling the pairs removes the gain.**
+- **States of the sender** (10000 pairs): with 6 states instead of 3 nothing is lost (0.292, 0.291). With 2 states the gain falls to 0.178 and 0.052, with one it is gone (−0.003, −0.558). The large loss backwards is that of the frozen decoder of A, which describes the mixture it was trained on.
+
+**Both views at once.** Predict the first symbol of $y$ from $x$ and the other three symbols of $y$. Mean log loss above the exact conditional, in bits (median, smallest and largest of the 12 worlds):
+
+| belief | excess |
+|---|---|
+| recipient alone | 0.0408 (0.0143 to 0.0611) |
+| sender alone | 0.1575 (0.0813 to 0.2169) |
+| fused as in §2 | 0.0014 (0.0009 to 0.0020) |
+| fused, posterior of A used as if its training prior were right | 0.0038 (0.0012 to 0.0103) |
+| fused, the prior of B counted twice | 0.0027 (0.0018 to 0.0042) |
+| fused, the message counted twice | 0.0233 (0.0077 to 0.0335) |
+
+So fusing pays, and each of the errors of §2 costs something. The two mistakes with a prior are small here because these priors are not far from uniform.
+
+**Checks.** Relabelled private states change no answer beyond $10^{-16}$. The parameters have the same checksum before and after. With the table removed B gives its own answer again, to $3\cdot10^{-16}$. A repeated query gives the same answer if each message is computed from the sender's own evidence. If instead the two posteriors are multiplied back and forth, the entropy of the belief of B falls from 0.935 bits to 0.000 after 20 rounds without any new evidence.
+
+**Not covered.** Learned states of real models, views that depend on each other beyond the two classes, and a model that is wrong about its own view. The continuous control of §5, item 5, is row F45.
 
 Related: [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]
