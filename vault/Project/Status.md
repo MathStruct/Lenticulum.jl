@@ -52,8 +52,10 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V91, `VectorLoopFixed.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `643db2dc5` | the orchestrator read the statements; on 8946 random loops propagation gave positive definite beliefs exactly where all sampled phases were positive definite |
 | V92, `SeveralLoops.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `3774b0c41` | the orchestrator read the statements and recomputed the table; 3000 random pairs of loops agree with both statements on the averages |
 | V93, `LoopWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `07e845f71` | the orchestrator read the statements, recomputed the table of covers and summed the words up to length 9 on 12 random models: the formula holds to $10^{-8}$ |
+| V94, `GraphWords.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `390b1e80b` | the orchestrator read the definitions and statements, and compared the sum over walks with the exact covariance on 510 random models on three graphs with loops ($10^{-14}$) and on 271 trees. For a reviewer: what is new beside the works that the note names |
 | F51, `examples/smc_level.jl` and the docstring of `implicit_sample` | `2410725ad` | the orchestrator read the script |
 | F3, `examples/energy_threshold.jl` and [[calibration]] | `f5d74f4c0` | the orchestrator read the script, ran it in full and recomputed the table |
+| F12 (a), `examples/clean_energy.jl` and [[clean_energy]] | `c9bf8e38d` | the orchestrator read the script and compared its gradient of the score matching loss with finite differences |
 | U6, data at call time (`InputFactor`, `with_data`) | `5ce77d284` | tests and CUDA tests pass |
 | S6, `laplace_evidence` and `predictive_free_energy` ([[structure_scores]]) | `729ff1cc4` | the orchestrator found wrong default steps in Float32 (corrected in `42d60df5b`). For a reviewer: [[The Regulariser and the Loss]] §6 |
 | L8, one learned variance (`learn_noise = :isotropic`) | `8c79e33bf` | tests and CUDA tests pass |
