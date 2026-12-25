@@ -26,9 +26,11 @@ all pairs exist exactly if
 1. on every edge $A_{ij}=\rho_{ij}A_{ji}^\top$ with a number $\rho_{ij}>0$, and
 2. the product of these numbers along every closed walk is one.
 
-The first condition is local and has no counterpart for scalar players, where two nonzero couplings of the same sign always pass. For blocks it fails generically, also on a single edge: $A_{12}=I$ and
-$A_{21}=\mathrm{diag}(1,2)$ admit no weights. The second is the same cycle test as before, and a spanning tree with one check per remaining edge suffices. On a connected graph the weights are unique up to a
-common factor, so a new factor can invalidate them without touching an old one. Open: a positive definite *matrix* per player as the weight, and fields that are not linear.
+The first condition is local. For scalar players it only says that the two couplings of an edge are both nonzero with the same sign. For blocks it is much stronger and fails generically, also on a single edge: $A_{12}=I$ and
+$A_{21}=\mathrm{diag}(1,2)$ admit no such weights (positive definite matrices as weights would do here: $I$ and $\mathrm{diag}(1,2)$). The second is the same cycle test as before, and a spanning tree with one check per remaining edge suffices. On a connected graph the weights are unique up to a
+common factor, so a new factor can invalidate them without touching an old one. Open: a positive definite *matrix* per player as the weight, and fields that are not linear, where the same constant weights have to work at every point.
+
+For scalar players the test is classical: it says when a matrix can be made symmetric by a positive diagonal scaling, and for transition rates it is Kolmogorov's criterion for detailed balance.
 
 In Lean (`lean/Lenticulum/PotentialWeights.lean`): `exists_weights_iff`, `weights_unique`, `exists_block_weights_iff`, `triangle`; that a linear field is a gradient exactly if it is symmetric
 (`exists_potential_iff`), and with it the test for quadratic games with scalar players (`game_potential_iff`). Not in Lean: the spanning tree, vector-valued players in `game_potential_iff`, eliminated latents.

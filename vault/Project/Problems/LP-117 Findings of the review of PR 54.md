@@ -155,19 +155,47 @@
 | 134 | (V70) Coefficients or covariances that depend on the outcome need not change the curvature, then the tropical form survives | right by the review | said |
 | 135 | (V70) The collapse at $A=0$ needs $c=0$ too | right | said |
 | 136 | (V70) With two equal terms the tropical hypersurface is the whole space | right | "for distinct terms" |
-| 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | open, with Lenticulum Lean |
-| 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | open, with Lenticulum Lean |
-| 139 | (V72) [[Composing Optimisers]] §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one | not checked by the orchestrator; older than V72 | open, with Lenticulum Lean |
-| 140 | (V72) Heavy ball and mirror steps need a step that is not 0 | right | open, with Lenticulum Lean |
-| 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | open, with Lenticulum Lean |
-| 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | open, with Lenticulum Lean |
-| 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | open, with Lenticulum Lean |
-| 144 | (V73) Row L8 and [[The Regulariser and the Loss]]: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior | right, by hand | open, with Lenticulum Lean |
-| 145 | (V73) §5: the hypergradient leaves out the response of the belief $b^\ast$, unless $F$ is already minimised over it | right, by hand | open, with Lenticulum Lean |
-| 146 | (V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal | right, by hand | open, with Lenticulum Lean |
-| 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | open, with Lenticulum Lean |
-| 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | open, with Lenticulum Lean |
-| 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | open, with Lenticulum Lean |
+| 137 | (V71) The summary of `least_action` says that the counts of a legal order are the least that stabilise; that holds if the order stabilises | right | corrected in V75 |
+| 138 | (V71, found by the orchestrator after the review) The second inequality of `steady_pair`, $m\le2t'$, is not needed. For $t\ne t'$ in $2,\dots,5$ and $m\le12$ exactly the 54 of 144 rules with $m\le t+1$ have one end and one count vector from every start with up to 7 chips per site | enumerated by a script outside the repository, not proved | done: `pair_confluent_iff` proves that $m\le t+1$ is exact for $t\ne t'$, both at least 2 |
+| 139 | (V72) [[Composing Optimisers]] §3: the law for stacks needs the same fixed points in both directions; for SQUAREM only one holds, and for an arbitrary map its fallback can stop at a point that is not one | not checked by the orchestrator; older than V72 | corrected in V75, completed by the orchestrator |
+| 140 | (V72) Heavy ball and mirror steps need a step that is not 0 | right | corrected in V75, completed by the orchestrator |
+| 141 | (V72) §4: the real interval needs $\lvert\beta\rvert<1$, the claim on momentum $0\le\beta<1$; relaxation can slow or fail for complex modes | right, recomputed | corrected in V75 |
+| 142 | (V72) §4.4: $r/(1-\rho)$ bounds the error only in a norm in which the map contracts by $\rho$ | right by the example | corrected in V75 |
+| 143 | (V72) §4.1: `bench/bp_spectrum.jl` charges the residual schedule for the old scan of all tasks | not checked | note corrected; the script now calls the number an estimate for the scan |
+| 144 | (V73) Row L8 and [[The Regulariser and the Loss]]: the threshold for an interior optimum of the evidence holds for a directly observed isotropic Gaussian mean, not for every normalised prior | right, by hand | corrected in V75 |
+| 145 | (V73) §5: the hypergradient leaves out the response of the belief $b^\ast$, unless $F$ is already minimised over it | right, by hand | corrected in V75, completed by the orchestrator |
+| 146 | (V73) §4: the envelope formula needs a differentiable value; a fit that is 0 almost surely leaves every weight optimal | right, by hand | corrected in V75, completed by the orchestrator |
+| 147 | (V73) §3: condition (O) needs a step that is not 0, and says nothing on convergence | right by the review | corrected in V75, completed by the orchestrator |
+| 148 | (V73) §2: with a hyperprior the joint gives MAP for $\lambda$, not type-II maximum likelihood | right by the review | corrected in V75, completed by the orchestrator |
+| 149 | (V73) The comment of `hypergradient` promises a derivative in a neighbourhood; the theorem has it at the point | right by the review | corrected in V75 |
+| 150 | (V74) [[Acausal Composition is a Hypergraph Category]] §4, §5: the obstruction from normalisation is proved for finite distributions, not for densities. Two equal centred Gaussians of variance $1/(4\pi)$ have a normalised product | right, by hand | open, with Lenticulum Lean |
+| 151 | (V74) §4: a singular Gaussian potential is not a linear relation, and no finite canonical quadratic gives $x_1=x_2$ | right, by hand | open, with Lenticulum Lean |
+| 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | open, with Lenticulum Lean |
+| 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | not checked | open, with Lenticulum Lean |
+| 154 | (V75) Six small gaps left in [[The Regulariser and the Loss]], [[Composing Optimisers]] and `bench/bp_spectrum.jl`; `pair_confluent_iff` agrees with 2,592 enumerated rules | right | corrected |
+| 155 | (V76) [[Backward Signatures]] §3.3: convergence of the forward sweeps does not give convergence of the adjoint sweeps; $T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ has $J=-1$ at its limit | right, by hand | corrected |
+| 156 | (V76) A tree gives $J^n=0$ only without damping, and one sweep is enough only for a schedule that passes every message in order | right, by hand | corrected, also in the comment in Lean |
+| 157 | (V76) The note calls the implicit graph adjoint a design and the replay undamped; the library has both, for the free energy and with damping | right, read in the code | corrected |
+| 158 | (V77) [[RQ-013 Potential Games Under Wiring]]: the local condition does have a counterpart for scalar players, couplings of the same sign | right, by hand | corrected |
+| 159 | (V77) For scalar players the cycle test is the classical one for symmetrisable matrices, Kolmogorov's criterion | right | said in the note |
+| 160 | (V78) [[RQ-007 Risk Scalarisations and Local Decomposition]]: the determinant formula needs $I-\beta\Sigma^{1/2}M\Sigma^{1/2}$ positive definite; for $\Sigma=M=I_2$, $\beta=2$ the determinant is 1 and the moment infinite | right, by hand | corrected |
+| 161 | (V78) The lower bound by the means needs integrable parts (a Cauchy variable and its negative) | right | corrected |
+| 162 | (V78) Donsker–Varadhan: the supremum must leave out laws for which the objective is undefined | right | corrected |
+| 163 | (V78) The bound on the CVaR is known through the entropic value at risk | right | cited |
+| 164 | (V78) The CVaR could be $-\infty$ under the stated condition | withdrawn in the review itself | nothing to do |
+| 165 | (V79) [[RQ-023 Approximating Orbits with Finite Learners]]: that a tilted minimiser points against the tilt holds for functions of the norm, not for every invariant energy; it can also be 0 | right, by hand | corrected, with the example |
+| 166 | (V79) [[RQ-024 Gradients Across Symmetry Changes]]: dimension 0 is excluded, and two sentences on the pseudoinverse disagree | right | corrected |
+| 167 | (V79) RQ-023: the tilt leaves one minimum, but not on the circle | right, by hand | corrected |
+| 168 | (V80) [[Composing Stochastic Factors]] §2, §4: products of measurements add exact zeros "but not density"; shown is only that they have no circle of zeros, density in two dimensions is open | right | corrected |
+| 169 | (V80) The heading of `product_not_circle` speaks of every graph of measurements; it holds for quadratics in $(1,z)$ | right | corrected |
+| 170 | (V80) A rank-one outcome vanishes on a hyperplane only if $a\ne0$ | right, by hand | corrected in the note and in Lean |
+| 171 | (V80) The spectral construction has no joint for all its queries together; one query has one | right, by hand | corrected |
+| 172 | (V80) On orthogonal noisy lines the spectral measurement is not exact: slopes $\pm1$ instead of $\pm200/201$ | right, by hand | corrected |
+| 173 | (V81) The comment of `klDiv_path_eq_zero_iff` gives the condition for divergence zero as the condition for equality in the bound of the end; two chains of independent bits have equality with other kernels | right, by hand | corrected |
+| 174 | (V81) [[Composing Stochastic Factors]] §3: the neural reference was trained by the simple loss, not by the bound, and 0.009 is the importance-weighted score | right, read in the experiment's note | corrected |
+| 175 | (V81) §2: fitting every step on its own needs separate parameters, and the start counts too | right | corrected |
+| 176 | (V81) $\mathbb E\log q_0$ is the negative entropy, and the formula needs finite terms | right | corrected |
+| 177 | (V81) §2, §3: "any limit is the objective's" ignores the bound of $2^L$ components; the gaps are fitted, not proved optima | right | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

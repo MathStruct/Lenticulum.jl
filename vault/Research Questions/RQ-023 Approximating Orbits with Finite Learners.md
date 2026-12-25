@@ -14,10 +14,11 @@ Start with a fixed orthogonal action on latent coordinates and a compact query f
 
 ## What is known
 
-Polynomial averaging gives existence under the stated extension hypothesis. A uniform gradient error controls displacement on a transverse slice if the approximate energy stays invariant and its slice Hessian stays positive. A small tilt can remove the entire circle of minima except one point.
+Polynomial averaging gives existence under the stated extension hypothesis. A uniform gradient error controls displacement on a transverse slice if the approximate energy stays invariant and its slice Hessian stays positive. A small tilt can leave a single minimum of an entire circle, and moves it slightly off the circle.
 
-In Lean (`lean/Lenticulum/OrbitCollapse.lean`): for the sphere of minima above and a linear tilt $\epsilon\langle u,h\rangle$ with *any* $\epsilon>0$ there is at most one global minimiser (`tilted_unique`). For every invariant
-energy a minimiser of the tilted one points exactly against the tilt (`tilted_direction`), so the error of the approximation bounds how deep the wrong minima are, not how many points are lost.
+In Lean (`lean/Lenticulum/OrbitCollapse.lean`): for the sphere of minima above and a linear tilt $\epsilon\langle u,h\rangle$ with *any* $\epsilon>0$ there is at most one global minimiser (`tilted_unique`). For every energy
+that depends on $\lVert h\rVert$ only, a minimiser of the tilted one is $0$ or points exactly against the tilt (`tilted_direction`). For a smaller symmetry group this fails: $x^2+2y^2$ is invariant under a reflection, and tilted
+along $(1,1)$ its minimum is at a multiple of $-(2,1)$. So the error of the approximation bounds how deep the wrong minima are, not how many points are lost.
 
 ## What would count as an answer
 

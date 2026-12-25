@@ -111,12 +111,12 @@ function study(R₁, R₂; maxsweeps = (SMOKE ? 40 : 5000), runs = true)
         k10 = findfirst(<(1e-10), e)
         b = findfirst(<(1e-12), e)
         rate = (b === nothing || b <= 7) ? NaN : (e[b] / e[b-6])^(1 / 6)
-        # message evaluations per sweep: the residual schedule evaluates every task's candidate before
-        # each of its commits (passing.jl), the others evaluate each of their tasks once
+        # message evaluations per sweep. For the residual schedule this is an estimate for a scan of all tasks
+        # before each commit; passing.jl keeps a queue now and needs far fewer. The others evaluate each task once
         evals = sc isa ResidualSchedule ? length(tasks(sched))^2 : length(tasks(sc))
-        @printf("  measured: %-10s schedule: rate %.4f per sweep (flooding ρ = %.4f, ρ^6 = %.4f), sweeps to both errors < 1e-10: %s, message evaluations: %s (flooding: %s)\n",
+        @printf("  measured: %-10s schedule: rate %.4f per sweep (flooding ρ = %.4f, ρ^6 = %.4f), sweeps to both errors < 1e-10: %s, message evaluations%s: %s (flooding: %s)\n",
                 name, rate, ρη, ρη^6, k10 === nothing ? (SMOKE ? "> 40" : "> 20000") : string(k10),
-                k10 === nothing ? "–" : string(k10 * evals), floodk === nothing ? "–" : string(floodk * length(tasks(sched))))
+                sc isa ResidualSchedule ? " (estimated, scan of all tasks)" : "", k10 === nothing ? "–" : string(k10 * evals), floodk === nothing ? "–" : string(floodk * length(tasks(sched))))
     end
 end
 
