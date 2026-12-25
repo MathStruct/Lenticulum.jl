@@ -42,6 +42,24 @@ struct LogNormalVariancePrior{M,S}
     end
 end
 
+"""
+    per_replica(prior, n)
+
+The share of a [`WishartPrecisionPrior`](@ref) or [`LogNormalVariancePrior`](@ref) that each of `n` factors with tied noise
+has to carry for the prior to count once in all: `n` times its negative log density is that of `prior`, up to a constant.
+Every factor charges its own `noise_prior`, so tied factors given `prior` itself count it `n` times. With a weighted plate
+over minibatches `n` is the size of the dataset.
+"""
+function per_replica(p::WishartPrecisionPrior, n::Integer)
+    n >= 1 || throw(ArgumentError("per_replica: n must be at least 1; got $n"))
+    d = size(p.scale, 1)
+    return WishartPrecisionPrior(oftype(p.df, d + 1 + (p.df - d - 1) / n), p.scale .* n)
+end
+function per_replica(p::LogNormalVariancePrior, n::Integer)
+    n >= 1 || throw(ArgumentError("per_replica: n must be at least 1; got $n"))
+    return LogNormalVariancePrior(p.logmean .+ (n - 1) .* p.logstd .^ 2, p.logstd .* sqrt(oftype(float(first(p.logstd)), n)))
+end
+
 struct NoiseLearning{P,T}
     diagonal::Bool
     prior::P

@@ -94,7 +94,7 @@ export GaussianBelief, Gaussian, uninformative
 export belief_mean, belief_cov, isproper, logpartition, kl_divergence
 export moment_match, reduce_mixture
 export GaussianFactor, GaussianPrior, LinearGaussianModel
-export WishartPrecisionPrior, LogNormalVariancePrior, noise_covariance
+export WishartPrecisionPrior, LogNormalVariancePrior, per_replica, noise_covariance
 export NonlinearFactor, NonlinearGaussianModel, Linearization, Unscented, linearize
 export LinearConstraintFactor, LinearConstraintModel
 export HardConstraintFactor, ExtendedGaussian

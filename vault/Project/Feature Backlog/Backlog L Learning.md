@@ -9,7 +9,6 @@
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 | L1 | The warning of LP-022 for data that arrive other than by `DataFactor` (pins, point messages) | proposed | — | low | [[LP-022 Constraint factors are normalised in their residual, not their channels]] | |
-| L2 | MAP M-steps for noise priors (Wishart, log-normal); M-steps for further families | proposed | — | low | `lib/Lenticulum.jl/src/m_steps.md` §4 | `GaussianFactor` and `GaussianPrior` have ML M-steps since 2026-11-05; with a prior their noise is not updated |
 | L4 | Exposed parameters: generic approximate `parameter_message`, energy taps, risk scalarisations | partial | — | low | [[L-SPEC-003 Exposed Parameters and Energy Channels]] §2–§3 | |
 | L5 | Explicit gradient semantics in results (envelope, finite replay, implicit fixed point) | proposed | — | low | ChatGPT review §4.2 | a caller should see which objective was differentiated |
 | L6 | Calling `validate_parameters` automatically before inference | proposed | — | low | LP-023 | it exists (2026-11-04) but is opt-in |

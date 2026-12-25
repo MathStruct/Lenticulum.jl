@@ -142,7 +142,13 @@ end
 MyceliumLearning.m_step_signature(f::Union{LinearConstraintFactor,SwitchingConstraintFactor}) = (f.output, f.output_coeff, f.Q)
 MyceliumLearning.m_step_signature(f::RegimeFactor) =
     f.learn_noise ? (f.output, f.output_coeff) : (f.output, f.output_coeff, f.Q)
-MyceliumLearning.m_step_signature(f::GaussianFactor) = f.noise_learning === nothing ? f.Q : nothing
+MyceliumLearning.m_step_signature(f::GaussianFactor) = f.noise_learning === nothing ? f.Q : _noise_signature(f.noise_learning)
+# The covariance is taken about the fixed mean, so priors with different means cannot pool one second moment.
+MyceliumLearning.m_step_signature(f::GaussianPrior) = f.noise_learning === nothing ? nothing : (f.μ, _noise_signature(f.noise_learning))
+_noise_signature(c) = (c.diagonal, c.isotropic, c.floor, _prior_signature(c.prior))
+_prior_signature(::Nothing) = nothing
+_prior_signature(p::WishartPrecisionPrior) = (p.df, p.scale)
+_prior_signature(p::LogNormalVariancePrior) = (p.logmean, p.logstd)
 
 # --- The Gaussian factors ---------------------------------------------------------------------
 
@@ -150,6 +156,7 @@ MyceliumLearning.m_step_signature(f::GaussianFactor) = f.noise_learning === noth
 # (covariance eigenvalues at least `floor`), then the factor's own coordinates.
 function _noise_from_cov(c, Q)
     Q = _matrix(Q)
+    c.prior === nothing || return _map_noise(c, c.prior, Q)
     primal = LenticulumCore.stop_gradient(zero(eltype(Q)))
     floor = oftype(primal, LenticulumCore.stop_gradient(c.floor))
     # one variance for all dimensions: their mean is the maximiser
@@ -158,11 +165,40 @@ function _noise_from_cov(c, Q)
     E = _eigen(Symmetric(Q))
     return _noise_parameters(c, _matrix(Symmetric(E.vectors * Diagonal(max.(E.values, floor)) * E.vectors')))
 end
-_learns_noise(f, frozen) = f.noise_learning !== nothing && f.noise_learning.prior === nothing && !_frozen_path(frozen, :noise)
+_learns_noise(f, frozen) = f.noise_learning !== nothing && !_frozen_path(frozen, :noise)
+
+# MAP noise (L2): the minimiser of ½ (log|Q| + tr Q⁻¹S) − log p(Q), the prior counted once per node as in the
+# free energy. No floor, as in `_noise_metrics`.
+function _map_noise(c, p::WishartPrecisionPrior, S)
+    T, d = eltype(S), size(S, 1)
+    ν = T(p.df)
+    ν > d || throw(ArgumentError("m_step: with a Wishart prior of df = $(p.df) ≤ dimension $d on every node the free energy has no " *
+        "minimum in the noise (the covariance grows without bound); raise df, or freeze :noise"))
+    Vi = _symmetric_inv(_on_device(_device_leaf(S), _at_eltype(T, p.scale)))
+    return _noise_parameters(c, _matrix(Symmetric((S .+ Vi) ./ (ν - d))))
+end
+# Per variance v = eᵘ: ½ (u + s e⁻ᵘ) + u + (u − m)²/2σ² has the root u = m − 3σ²/2 + W(½ σ² s e^{3σ²/2 − m}), W Lambert's function.
+function _map_noise(c, p::LogNormalVariancePrior, S)
+    T, device = eltype(S), _device_leaf(S)
+    on(x) = x isa Real ? T(x) : _on_device(device, T.(x))
+    m, v = on(p.logmean), on(p.logstd) .^ 2
+    tiny = floatmin(typeof(float(LenticulumCore.stop_gradient(zero(T)))))
+    low = m .- 3 .* v ./ 2
+    logz = log.(max.(_device_diag(S), tiny)) .+ log.(v ./ 2) .- low
+    return (noise = (log_precision = .-(low .+ _lambertw_exp.(logz)),),)
+end
+# W(eˡ), the root of w + log w = l: Newton's steps rise to it from the second on, and eight reach rounding error from this start.
+function _lambertw_exp(l)
+    l = max(l, oftype(l, log(floatmin(typeof(LenticulumCore.stop_gradient(l))))))
+    w = l > 1 ? l - log(l) : exp(l) / (1 + exp(l))
+    for _ in 1:8
+        w = w * (1 + l - log(w)) / (1 + w)
+    end
+    return w
+end
 
 # y = Ax + b + ε: weighted least squares in A and b with the coefficient of y fixed (identity), and
-# with learned noise (no prior) the residual covariance. A noise prior makes the noise's M-step a
-# MAP problem that is not done here; the noise then keeps its value.
+# with learned noise the residual covariance, or its MAP value under a noise prior.
 function MyceliumLearning.m_step(f::GaussianFactor, st::MyceliumLearning.MomentStats, ps, frozen)
     cols = _channel_cols(st.dims)
     ix = findfirst(==(f.in_channel), st.channels); iy = findfirst(==(f.out_channel), st.channels)
@@ -185,7 +221,7 @@ function MyceliumLearning.m_step(f::GaussianFactor, st::MyceliumLearning.MomentS
     return out
 end
 
-# A Gaussian prior's mean is fixed; with learned noise (no prior) its covariance is E[(x − μ)(x − μ)ᵀ].
+# A Gaussian prior's mean is fixed; with learned noise its covariance is E[(x − μ)(x − μ)ᵀ], or the MAP value.
 function MyceliumLearning.m_step(f::GaussianPrior, st::MyceliumLearning.MomentStats, ps, frozen)
     _learns_noise(f, frozen) || return nothing
     n = _only_entry(st.n)
