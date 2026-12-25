@@ -350,7 +350,7 @@ function belief_free_energies(cs::AbstractVector{<:ClusterFactor}, B::FrozenClus
                 G = reduce(hcat, [isempty(chs) ? _zeros_like(B.M, eltype(F.C), m, length(B.offset[v])) : _on_device(device, reduce(+, [_at(getfield(F.A, ch), k) for ch in chs]))
                                   for (v, chs) in zip(B.free, feeds)])
                 R = R .+ G * B.M[:, cols]
-                T = map(Σ -> LinearAlgebra.tr(CQ \ (G * Σ * G')), B.Σ)
+                T = map(Σ -> LenticulumCore._trace(CQ \ (G * Σ * G')), B.Σ)
                 tr = vec(sum(qk .* _on_device(device, T[cls]); dims = 1))
             end
             quad = reshape(vec(sum(R .* (CQ \ R); dims = 1)), na, N)

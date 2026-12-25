@@ -1072,7 +1072,7 @@ function belief_free_energy(c::ClusterFactor, b::FrozenClusterBelief, ps, st)
                 G = reduce(hcat, [isempty(chs) ? _zeros_like(b.M, eltype(b.M), m, length(b.offset[v])) : reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) for ch in chs])
                                   for (v, chs) in zip(b.free, feeds)])
                 R = R .+ G * b.M[:, idx]
-                tr = sum(map(κ -> wκ[κ] * LinearAlgebra.tr(CQ \ (G * b.Σ[κ] * G')), eachindex(wκ)))
+                tr = sum(map(κ -> wκ[κ] * LenticulumCore._trace(CQ \ (G * b.Σ[κ] * G')), eachindex(wκ)))
             end
             quad = vec(sum(R .* (CQ \ R); dims = 1))
             ((sum(b.q[idx] .* quad) + tr) / 2, sum(wκ) * (logdet(CQ) + m * LenticulumCore._log2π(promote_type(eltype(F.C), eltype(F.Q), eltype(b.q)))) / 2)

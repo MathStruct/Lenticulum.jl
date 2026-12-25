@@ -46,6 +46,10 @@ _identity(::Nothing, ::Type{T}, n) where {T} = Matrix{T}(I, n, n)
 _host_spectral(f, A) = _spectral(_device_leaf(A), f, A)
 _spectral(::Nothing, f, A) = f(A)
 
+# The trace; the device method (extension) sums the gathered diagonal, whose reverse rule stays on the device.
+_trace(A) = _trace(_device_leaf(A), A)
+_trace(::Nothing, A) = LinearAlgebra.tr(A)
+
 _symmetric_cholesky(A; check = true) = cholesky(Symmetric(A); check)
 _symmetric_cholesky(A::Union{Matrix{T},Symmetric{T,<:Matrix{T}}}; check = true) where {T<:_SmallFloat} =
     _small_cholesky(A; check)

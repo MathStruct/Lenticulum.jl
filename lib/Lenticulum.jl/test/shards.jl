@@ -62,6 +62,7 @@ const SHARD_UNITS = [
     (["lp091.jl"], 5, 0),
     (["device_arrays.jl"], 225, 0),
     (["device_graphs.jl"], 0, 78),
+    (["device_gradients.jl"], 0, 400),                                        # measured in a cloud session
     (["lp092.jl"], 21, 0),
     (["lp094.jl"], 34, 0),
     (["lp113.jl"], 31, 0),

@@ -13,6 +13,7 @@ ChainRulesCore.@non_differentiable LenticulumCore._small_isposdef(A)
 ChainRulesCore.@non_differentiable LenticulumCore._well_conditioned_cholesky(C, A)
 ChainRulesCore.@non_differentiable LenticulumCore._compute_eltype(default, inputs...)
 ChainRulesCore.@non_differentiable LenticulumCore._zeros_like(x, T, dims...)
+ChainRulesCore.@non_differentiable LenticulumCore._identity(prototype, T, n)
 # The decompositions of an extended Gaussian are of values: their outputs are constants of the
 # constant-rank formulas, which carry the derivative (`extended_gaussian.jl`, P4; before P4 the
 # basis `_complement` was held fixed, P23).
