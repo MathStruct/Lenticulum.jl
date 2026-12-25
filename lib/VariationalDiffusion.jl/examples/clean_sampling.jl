@@ -11,13 +11,17 @@
 # Two samplers of exp(-E) times the evidence:
 #   - importance: draws from the fitted mixture given the evidence, in closed form (with a tenth from the broad reference), weighted by the energy;
 #   - tempering: sequential Monte Carlo from the reference N(0, 1.5² I) with adaptive temperatures and at least three MALA moves at each.
-# The baseline is the energy network with noise levels: `resample = 3` for clamps, `smc` with MALA for the product. It has no soft evidence.
+# The baseline is the energy network with noise levels: `resample = 3` for clamps, MALA at every level for the product, without and with `smc`. It has no soft evidence.
+# Tempering is repeated, because its shares vary from run to run; so are the baseline's products.
 # References by quadrature with the law, and with the energy itself (the error of the sampler alone).
 const CLEAN_SETUP_ONLY = true
 include(joinpath(@__DIR__, "clean_energy.jl"))
 
 const LINE = [[u, u] for u in range(-2.4, 2.4; length = 97)]
 const WL = 0.05
+const RUNS = SMOKE ? 2 : 5
+# the baseline's product: smc or not, MALA steps per level
+const PRODUCTS = ((false, 3), (false, 10), (true, 3))
 line(Z) = logsum(reduce(vcat, [.-(sum(abs2, Z .- c; dims = 1)) ./ (2WL^2) for c in LINE])) .- log(length(LINE) * 2π * WL^2)
 soft(Z) = .-(Z[1, :] .- 0.5) .^ 2 ./ (2 * 0.3^2) .- log(2π * 0.3^2) / 2
 ess(l) = (w = exp.(l .- maximum(l)); sum(w)^2 / sum(abs2, w))
@@ -154,13 +158,13 @@ function sampling_rows(L, seed, fine, wf)
         t1 = @elapsed (X, l, k1) = importance(rng, target, proposal, 1, N)
         g = [nearest(b, y) for y in vec(X)]
         sI = count_shares(g, exp.(l .- maximum(l)), length(b))
-        t2 = @elapsed (Y, z, k2, levels) = tempering(rng, target, 1, n)
-        sT, off = measured(b, vec(Y))
+        t2 = @elapsed runs = [tempering(rng, target, 1, n) for _ in 1:RUNS]
+        sT = [measured(b, vec(Y[1]))[1] for Y in runs]
         t3 = @elapsed base = measured(b, query(m, ps, st, c, v; n, resample = 3, seed))
         # the log density of the clamp's value under the law, by quadrature
         lt = exact(slice(c, v, FINE)); zt = maximum(lt) + log(sum(exp, lt .- maximum(lt))) + log(step(FINE))
-        push!(out, (; law = L.name, seed, task = :clamp, p, own, importance = sI, tempering = sT, base = base[1], ess = ess(l), z = zt,
-                     zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = z, calls = (k1, k2, 2 * 400n), times = (t1, t2, t3), levels))
+        push!(out, (; law = L.name, seed, task = :clamp, p, own, importance = sI, tempering = sT, base = [[base[1]]], ess = ess(l), z = zt,
+                     zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = getindex.(runs, 2), calls = (k1, mean(getindex.(runs, 3)), [2 * 400n]), times = (t1, t2 / RUNS, [t3])))
     end
     for task in (:product, :soft)
         evidence = task == :product ? line : soft
@@ -174,20 +178,25 @@ function sampling_rows(L, seed, fine, wf)
             join_mixtures([given(q, c, [WL^2, WL^2]) for c in LINE], [level(q, c, WL^2) for c in LINE])
         end
         t1 = @elapsed (X, l, k1) = importance(rng, target, proposal, 2, N)
-        t2 = @elapsed (Y, z, k2, levels) = tempering(rng, target, 2, n)
-        base, t3, k3 = nothing, NaN, 0
+        t2 = @elapsed runs = [tempering(rng, target, 2, n) for _ in 1:RUNS]
+        base, t3, k3 = nothing, [NaN], [0]
         if task == :product
             mix = GaussianMixtureEps(sched, reduce(hcat, LINE); s = WL)
             other = NoisePredictor(mix, sched)
             pr = ProductRelation(m, ImplicitDiffusion(other, m.nodes))
             steps = SMOKE ? 5 : 100
-            t3 = @elapsed Z, _ = implicit_sample(pr, zeros(2), zeros(2), (ps, LuxCore.setup(Xoshiro(0), other)[1]), (st, LuxCore.setup(Xoshiro(0), other)[2]);
-                                                 n, steps, smc = true, corrector = :mala, corrector_steps = 3, corrector_step = 0.5, rng = Xoshiro(seed))
-            base, k3 = count_shares(group(L.name, task, Z), ones(n), k), n * steps * 14
+            so = LuxCore.setup(Xoshiro(0), other)
+            function shares_of(smc, moves, k_)
+                Z, _ = implicit_sample(pr, zeros(2), zeros(2), (ps, so[1]), (st, so[2]); n, steps, smc, corrector = :mala, corrector_steps = moves,
+                                       corrector_step = 0.5, rng = Xoshiro(100k_ + seed))
+                return count_shares(group(L.name, task, Z), ones(n), k)
+            end
+            timed = [@timed([shares_of(v..., k_) for k_ in 1:RUNS]) for v in PRODUCTS]
+            base, t3, k3 = [x.value for x in timed], [x.time / RUNS for x in timed], [n * steps * (2 + 4v[2]) for v in PRODUCTS]
         end
         push!(out, (; law = L.name, seed, task, p, own, importance = count_shares(group(L.name, task, X), exp.(l .- maximum(l)), k),
-                     tempering = count_shares(group(L.name, task, Y), ones(n), k), base, ess = ess(l), z = zt, zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = z,
-                     calls = (k1, k2, k3), times = (t1, t2, t3), levels))
+                     tempering = [count_shares(group(L.name, task, Y[1]), ones(n), k) for Y in runs], base, ess = ess(l), z = zt, zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = getindex.(runs, 2),
+                     calls = (k1, mean(getindex.(runs, 3)), k3), times = (t1, t2 / RUNS, t3)))
     end
     # is a value of x in the law's range? By the estimated log density of x
     span = L.name == "D-curve" ? 1.0 : 2.0
@@ -216,21 +225,27 @@ function sampling_report()
     data = Dict(L.name => law(L.pieces, 20_000) for L in laws)
     res = fetch.([Threads.@spawn sampling_rows(L, s, data[L.name]...) for L in laws for s in SEEDS])
     rows = reduce(vcat, [r.rows for r in res])
-    show_(x) = x === nothing ? "  –  " : join([@sprintf("%.3f", y) for y in x], " ")
-    println("shares: the law | the energy itself | importance | tempering | network with noise levels; effective part of the proposals; log evidence: the law, importance, tempering")
+    show_(x) = join([@sprintf("%.3f", y) for y in x], " ")
+    # the TV of every run from the law, and the mean and the range of these
+    all_(runs, p) = join([@sprintf("%.3f", tv(x, p)) for x in runs], " ")
+    println("shares: the law | the energy itself | importance; TV of each run: tempering | network with noise levels (product: ", join(["smc = $a, $b moves" for (a, b) in PRODUCTS], "; "),
+            "); effective part of the proposals; log evidence: the law, importance, tempering")
     for r in rows
-        @printf("%s, seed %d, %s: %s | %s | %s | %s | %s; %.3f; %.2f %.2f %.2f; %d temperatures\n", r.law, r.seed, r.task, show_(r.p), show_(r.own), show_(r.importance), show_(r.tempering), show_(r.base),
-                r.ess / r.calls[1], r.z, r.zI, r.zT, r.levels)
+        @printf("%s, seed %d, %s: %s | %s | %s; %s | %s; %.3f; %.2f %.2f %s\n", r.law, r.seed, r.task, show_(r.p), show_(r.own), show_(r.importance), all_(r.tempering, r.p),
+                r.base === nothing ? "refused" : join([all_(b, r.p) for b in r.base], "; "), r.ess / r.calls[1], r.z, r.zI, join([@sprintf("%.2f", z) for z in r.zT], " "))
     end
     println("mean TV from the law | from the energy itself; mean error of the log evidence; evaluations and seconds per query")
     for L in laws, task in (:clamp, :product, :soft)
         rs = [r for r in rows if r.law == L.name && r.task == task]
         a(f) = mean(f, rs)
-        base = first(rs).base === nothing ? "refused" : @sprintf("%.3f", a(r -> tv(r.base, r.p)))
-        @printf("%s, %s: energy %.3f, importance %.3f, tempering %.3f, noise levels %s | %.3f, %.3f | %.3f, %.3f | effective part %.3f (smallest %.3f) | evaluations %d, %d, %d | seconds %.2f, %.2f, %.2f\n",
-                L.name, task, a(r -> tv(r.own, r.p)), a(r -> tv(r.importance, r.p)), a(r -> tv(r.tempering, r.p)), base,
-                a(r -> tv(r.importance, r.own)), a(r -> tv(r.tempering, r.own)), a(r -> abs(r.zI - r.z)), a(r -> abs(r.zT - r.z)),
-                a(r -> r.ess / r.calls[1]), minimum(r -> r.ess / r.calls[1], rs), a(r -> r.calls[1]), a(r -> r.calls[2]), a(r -> r.calls[3]), a(r -> r.times[1]), a(r -> r.times[2]), a(r -> r.times[3]))
+        over(runs, p) = mean(x -> tv(x, p), runs)
+        each(v) = join([@sprintf("%.3g", x) for x in v], " ")
+        base = first(rs).base === nothing ? "refused" : each([a(r -> over(r.base[i], r.p)) for i in eachindex(first(rs).base)])
+        @printf("%s, %s: energy %.3f, importance %.3f, tempering %.3f (means of single repetitions: %s), noise levels %s | %.3f, %.3f | %.3f, %.3f | effective part %.3f (smallest %.3f) | evaluations %d, %d, %s | seconds %.2f, %.2f, %s\n",
+                L.name, task, a(r -> tv(r.own, r.p)), a(r -> tv(r.importance, r.p)), a(r -> over(r.tempering, r.p)), each([a(r -> tv(r.tempering[i], r.p)) for i in 1:RUNS]), base,
+                a(r -> tv(r.importance, r.own)), a(r -> over(r.tempering, r.own)), a(r -> abs(r.zI - r.z)), a(r -> mean(z -> abs(z - r.z), r.zT)),
+                a(r -> r.ess / r.calls[1]), minimum(r -> r.ess / r.calls[1], rs), a(r -> r.calls[1]), a(r -> r.calls[2]), each(first(rs).calls[3]), a(r -> r.times[1]), a(r -> r.times[2]),
+                each([a(r -> r.times[3][i]) for i in eachindex(first(rs).times[3])]))
     end
     println("AUROC of the log density of x for the range of the law, per network: ", join([@sprintf("%.3f", r.auc) for r in res], ", "))
 end
