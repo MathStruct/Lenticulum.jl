@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V98: whether the covariances of the least fixed point of Gaussian belief propagation are still the limit of the exact ones on finite covers when the sum over words does not converge absolutely ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V99: whether the squares of the words can always be summed at the least fixed point of Gaussian belief propagation, if the model has a margin (the diagonal can be made a little smaller and there is still a fixed point) ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +18,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V99** (2026-12-25, branch `claude/lean-v99`, on top of `claude/lean-v98`, not reviewed): the covariance of Gaussian belief propagation as the limit of exact ones on covers, without absolute convergence ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]),
+  in Lean (`lean/Lenticulum/CoverLimit.lean`). For a reviewer, definitions and statements only: `Squares`, `Vanishing`, `sq`, `cover_limit`, `graph_limit`, `graph_limit_of_le`, `squares_of_weights`, `regular_limit`, and the paragraph "The limit of
+  covers without absolute convergence" of the note. Two parts of existing proofs became lemmas (`step_block` in `SmallBounds.lean`, `regular_fixed` in `RegularGraphs.lean`). Checks: `lake build`, the axiom check, `check_notes.py`, the vault build.
+  No Julia suite (no Julia code changed); the API docs were not built.
 - **V98** (2026-12-25, branch `claude/lean-v98`, on top of `claude/lean-v97`, not reviewed): exactly when Gaussian belief propagation has a fixed point with positive precisions ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`lean/Lenticulum/GraphTrees.lean`, `lean/Lenticulum/RegularGraphs.lean`). For a reviewer, definitions and statements only: `Steps`, `Below`, `coup`, `coupAt`, `link`, `below`, `tree`, `root_variance`, `fixed_iff_trees`, `fixed_phase`,
   `regular_fixed_iff`, `fixed_not_posDef`, `posDef_not_fixed`, and the paragraph "Exactly when there is a fixed point" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code

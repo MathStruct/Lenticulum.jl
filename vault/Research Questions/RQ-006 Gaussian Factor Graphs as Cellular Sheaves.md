@@ -159,8 +159,8 @@ $1.11429$, and random covers with $1000$ copies gave $1.19991$, the mean of five
 not go back, for the determinant: Johnson, Chernyak and Chertkov, [Orbit-Product Representation and Correction of Gaussian Belief Propagation](https://arxiv.org/abs/0904.3769), 2009. Graph covers for quadratic functions: Ruozzi and Tatikonda,
 [Message-Passing Algorithms for Quadratic Minimization](https://arxiv.org/abs/1212.0171), 2012. A short search did not find the error of the covariance or the limit of covers in this form. The papers were not read in full, so whether they are new is open.
 
-In Lean: `lean/Lenticulum/GraphWords.lean`, with the names above. Not in Lean: the spectral radius, the numbers for the table and the random covers, which are from scripts that are not in the repository. When a fixed point exists is the next paragraph. Open: what
-happens if the sum does not converge absolutely.
+In Lean: `lean/Lenticulum/GraphWords.lean`, with the names above. Not in Lean: the spectral radius, the numbers for the table and the random covers, which are from scripts that are not in the repository. When a fixed point exists is the next paragraph.
+What happens if the sum does not converge absolutely is under "The limit of covers without absolute convergence" below.
 
 **When a graph has a fixed point** (2026-12-25, not reviewed). Matrices are compared in the Loewner order: $X\preceq Y$ if $Y-X$ is positive semidefinite. A *message* is here what an edge takes from the precision of a variable, so
 $B_v=S_v-\sum(\text{messages into }v)$.
@@ -237,6 +237,33 @@ tree carries the matrix of the model (`tree`).
 In Lean: `lean/Lenticulum/GraphTrees.lean` and `lean/Lenticulum/RegularGraphs.lean`, with the names above. Not in Lean: the second fixed point. By scripts that are not in the repository: in $150$ random models with numbers and matrices, trees up to depth $4$
 were positive definite exactly when the beliefs were, in all $734$ cases ($7$ of them not positive), with the same covariances up to $5\cdot10^{-14}$; and propagation on five regular graphs agreed with the threshold at $1.0005$, $0.99$ and $0.95$ times its value.
 Open: a test that ends, for graphs that are not regular and for matrices.
+
+**The limit of covers without absolute convergence** (2026-12-25, not reviewed). The covariance of propagation is still the limit of the exact ones on covers if two weaker conditions hold (`cover_limit`, `graph_limit`):
+
+- **The squares of the words can be summed** (`Squares`): $\sum_w|(T_w)_{ij}|^2<\infty$ over the reduced words, for all $i,j$. Absolute convergence is more (`squares_of_summing`).
+- **The exact covariances are bounded in the mean over the copies.** For all large covers the joint precision $J_N$ with $N$ copies is invertible, and the sum of the squared entries of $J_N^{-1}$ is at most $C\,N$, with one $C$ for all of them. A common lower
+  bound $J_N\succeq\delta>0$ is enough (`graph_limit_of_le`), but $J_N$ need not be positive definite.
+
+As before, the normalised traces of the nonempty reduced words have to vanish (`Vanishing`).
+
+*The proof.* Cut the sum over words off at a length $K$. Applied to $J_N$ it gives the identity, up to an error with words of the last two lengths only (`mul_partial`). In the limit different words are orthogonal, so the mean square of the error is
+bounded by the sum of the squares of these words (`tendsto_squares`), which is small for large $K$. The second condition carries this over to $J_N^{-1}$ by the Cauchy–Schwarz inequality.
+
+**Regular graphs** (`regular_limit`). For scalar variables with $q+1\ge3$ edges each, the first condition holds whenever $\sigma>2\sqrt q\,r$, that is, strictly above the threshold for a fixed point. Absolute convergence needs $\sigma>(q+1)\,r$ there (by hand:
+the $q$ ways to go on, each with the transport $r/w$, have to sum to less than $1$). For the complete graph with four variables, random covers and the mean of five of them, by a script that is not in the repository:
+
+| $\sigma$, coupling | absolute convergence | $100$ copies | $800$ copies | propagation | smallest eigenvalue with $800$ copies |
+|---|---|---|---|---|---|
+| $17$, $-6$ | no | $0.2725$ | $0.2005$ | $0.2$ | $-1$ |
+| $17$, $6$ | no | $0.3616$ | $0.2005$ | $0.2$ | $0.04$ |
+| $17.5$, $6$ | no | $0.13238$ | $0.13206$ | $0.13194$ | $0.53$ |
+| $18.5$, $6$ | yes | $0.09830$ | $0.09853$ | $0.09853$ | $1.53$ |
+
+In the first row every cover has the eigenvalue $-1$, because vectors that are constant over the copies come from the graph itself, but its share of all eigenvalues goes to zero. The large values with $100$ copies come from single eigenvalues near zero, which
+is what the second condition excludes.
+
+In Lean: `lean/Lenticulum/CoverLimit.lean`, with the names above. Not in Lean: that random covers satisfy the second condition, the table, and that absolute convergence fails in its first three rows. Whether this limit is known was not searched. Open: the
+threshold $\sigma=2\sqrt q\,r$ itself; whether the squares can always be summed at the least fixed point when there is a margin; and which covers satisfy the second condition.
 
 ## What would count as an answer
 
