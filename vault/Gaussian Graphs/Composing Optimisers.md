@@ -5,9 +5,9 @@
 > for faster or safer inference are **modifiers** of one of these maps: damping, momentum, Anderson
 > or SQUAREM extrapolation, a mirror map, noise. This note asks how such pieces compose.
 >
-> Two results. **Fixed points compose; convergence does not.** Relaxation and momentum have exactly
-> the base map's fixed points, so any stack of them still satisfies condition (O) of
-> [[The Regulariser and the Loss]]. Anderson and SQUAREM keep those points but can add others (§2). But whether the stack converges, and how fast, depends on the
+> Two results. **Fixed points compose; convergence does not.** With a step that is not zero, relaxation and momentum have exactly
+> the base map's fixed points, so if the base map satisfies condition (O) of
+> [[The Regulariser and the Loss]], any stack of them does. Anderson and SQUAREM keep those points but can add others (§2). But whether the stack converges, and how fast, depends on the
 > spectrum of the linearised map, and two convergent pieces can compose into a divergent one.
 > The spectrum also says which modifier to use: momentum where the slow eigenvalues are real and
 > near 1, damping or Anderson where they are complex or near −1. That makes a **spectral
