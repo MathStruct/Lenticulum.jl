@@ -28,6 +28,10 @@ A factor sends a different message for each choice of output, which is Lenticulu
 | $z, y \to x$ | $p_x(x) = \int p_z(x + y)\,p_y(y)\,dy$ | deconvolution (correlation) |
 | $z, x \to y$ | the same, with $x$ and $y$ swapped | |
 
+Backwards is not the inverse of forwards. The message to $x$ is again a convolution, of $p_z$ with the reflected $p_y$, so for Gaussians the variances add in every row: adding $y$ and then taking it away returns
+the mean of $x$ and its variance plus twice the variance of $y$. In Lean (`lean/Lenticulum/BeliefOperations.lean`): `toSummand_eq`, `gaussian_toSum`, `gaussian_toSummand`, `gaussian_round_trip`, and
+`evidence_eq`: the readings share one evidence.
+
 The "operation" is one relation; the three operations on beliefs are its three readings.
 That is the same move the implicit learners make for learned relations, applied to the
 building blocks.
@@ -48,6 +52,11 @@ building blocks.
 | **tempering** $p^\alpha$, **division** $p/q$ | power EP, cavity distributions, counting numbers | scale / subtract natural parameters | exact | | | missing as operations; `counting_number` in `Mycelium` already assumes them |
 | **composition with a kernel** | transition factor (a random walk in time) | Chapman–Kolmogorov | exact for linear-Gaussian | | propagate particles | Gaussian through the linear factors |
 | **max instead of sum** | the semiring | max-product: MAP rather than marginals | same algebra, different meaning | natural | | not a separate mode; point inference already behaves this way |
+
+More entries of the table in Lean (same file). Fusing a mixture fuses each component and multiplies its weight by its evidence (`fuse_mixture`). Two contradictory Diracs have the product zero (`fuse_contradictory`).
+Two powers $p^\alpha$ and $p^{1-\alpha}$ fuse to $p$ (`fuse_temper`). For a Gaussian, integrating a variable out and maximising over it agree up to a constant (`sum_eq_max`); for tables the most probable pair and
+the most probable value can differ (`max_ne_sum`). The messages of AND, OR and XOR are `gate_and`, `gate_or`, `gate_xor`. The factor of an implication gives modus ponens and modus tollens with degrees, and a
+certain conclusion says nothing about the premise (`imply_messages`, `imply_certain`). Not in Lean: the other rows, and fusion of densities on continuous spaces.
 
 ## 3. The categorical reading
 

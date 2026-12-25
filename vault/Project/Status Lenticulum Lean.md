@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V82** (2026-12-25, branch `claude/lean-v82`, on top of `claude/lean-v81`, not reviewed): operations on beliefs as messages of factors ([[Belief Algebra]] §§1–2), in Lean
+  (`lean/Lenticulum/BeliefOperations.lean`). For a reviewer, definitions and statements only: `toSum`, `toSummand`, `fuse`, `gateOut`, `implyTo`, `implyFrom`, `evidence_eq`, `toSummand_eq`,
+  `gaussian_round_trip`, `fuse_mixture`, `sum_eq_max`, `max_ne_sum`. The note now says that the backward message of an addition is not an inverse. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V81** (2026-12-25, branch `claude/lean-v81`, on top of `claude/lean-v80` with `origin/master` merged in, not reviewed): the evidence bound of a chain splits into its steps
   ([[Composing Stochastic Factors]] §2, the diffusion reading), in Lean (`lean/Lenticulum/ChainBound.lean`). For a reviewer, definitions and statements only: `Path`, `last`, `pathLaw`, `stateLaw`,
   `klDiv_path`, `klDiv_end_le`, `klDiv_path_le_of_steps`, `klDiv_path_eq_zero_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API
