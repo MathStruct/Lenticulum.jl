@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V92: a proof that averages over large random unitary matrices give the covariances of propagation, or the same with walks for small couplings ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V93: the sum over words for general graphs, and when a fixed point exists there ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 4. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
@@ -18,6 +18,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V93** (2026-12-25, branch `claude/lean-v93`, not reviewed): Gaussian belief propagation with several loops and small couplings as a sum over words ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/LoopWords.lean`). For a reviewer, definitions and statements only: `along`, `mul_words`, `turn`, `twisted`, `Small`, `average`, `twisted_inverse`, `trace_formula`, `tendsto_belief`,
+  `exists_group`, `exists_covers`, `small_example`, and the paragraph "Several loops with small couplings" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia
+  suite (no Julia code changed); the API docs were not built.
 - **V92** (2026-12-25, branch `claude/lean-v92`, not reviewed): Gaussian belief propagation with several loops ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`lean/Lenticulum/SeveralLoops.lean`). For a reviewer, definitions and statements only: `Bouquet`, `others`, `one_loop_at_a_time`, `average_scalar`, `lt_average_phases`, `message_unitary`, `four`,
   `fixed_without_model`, and the paragraph "Several loops" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not
