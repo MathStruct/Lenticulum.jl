@@ -7,9 +7,13 @@
 #   3. the matrix `mix(J)` is positive definite. It has 1 − Σ_w c(1 + 2c)/2 on the diagonal and J[u, v](1 − 2c)/2 off it.
 # Then the precisions converge, and no eigenvalue of the sweep of the potentials has a real part of one or
 # more, so every small damping makes the means converge. The proof is in `lean/Lenticulum/DampingCondition.lean`.
+# Every eigenvalue is also at most 3 in absolute value, and every damping η ≤ 1/15 is small enough, for all models
+# that meet the condition (`lean/Lenticulum/DampingSize.lean`). V ↦ (1 − η)V + ηLV contracts for the eigenvalue λ
+# exactly if η < 2(1 − Re λ) / |λ − 1|².
 #
 # The script looks for violations, and counts how many of the models are walk-summable, need the damping, or
-# converge with damping although the condition fails.
+# converge with damping although the condition fails. It also records the largest eigenvalue and the smallest bound
+# for η among the models that meet the condition, to compare with 3 and 1/15.
 #
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_condition.jl
@@ -92,6 +96,8 @@ end
 function survey(name, count, rng; positive)
     met = unsummable = needs = violated = other = 0
     largest = -Inf
+    modulus = 0.0
+    size = Inf
     for _ in 1:count
         J = model(rng, positive)
         isposdef(Symmetric(J)) || continue
@@ -107,7 +113,8 @@ function survey(name, count, rng; positive)
             met += 1
             unsummable += !walksummable(J)
             needs += !isempty(l) && maximum(abs, l) >= 1
-            violated += r >= 1
+            isempty(l) || (modulus = max(modulus, maximum(abs, l)); size = min(size, minimum(z -> 2(1 - real(z)) / abs2(z - 1), l)))
+            violated += r >= 1 || modulus > 3 || size <= 1 / 15
             largest = max(largest, r)
         else
             other += r < 1
@@ -115,6 +122,7 @@ function survey(name, count, rng; positive)
     end
     println(name, ": ", count, " models   condition met: ", met, "   of these not walk-summable: ", unsummable, ", diverging without damping: ", needs, ", violations: ", violated)
     println("    largest real part with the condition: ", round(largest; digits = 4), "   damping works although the condition fails: ", other)
+    println("    largest absolute value of an eigenvalue: ", round(modulus; digits = 4), "   smallest bound for η: ", round(size; digits = 4))
 end
 N = SMOKE ? 200 : 20000
 survey("mixed signs", N, Xoshiro(1); positive = false)

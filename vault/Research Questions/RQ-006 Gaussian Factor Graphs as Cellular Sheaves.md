@@ -394,7 +394,19 @@ and the eigenvector is zero (`eigen_re`).
   that did not meet it.
 
 In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: components with more than one
-dimension, how small the damping has to be, and whether $\tfrac7{20}$ and $\tfrac14$ can be raised.
+dimension, and whether $\tfrac7{20}$ and $\tfrac14$ can be raised. The next paragraph has the size of the damping.
+
+**How much damping is enough** (2026-12-25, not reviewed). Under the condition of the last paragraph every damping $0<\eta\le\tfrac1{15}$ makes the potentials converge from every start, with
+$\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ (`damping_size`). The number is the same for all models that meet the condition. It does not depend on how many variables there are, on their degrees, or on how close $M$ is to being singular.
+
+*Idea of the proof.* The damped sweep contracts for an eigenvalue $z$ of the sweep exactly if $\eta\lvert z-1\rvert^2<2(1-\operatorname{Re}z)$, a disc that touches the line $\operatorname{Re}z=1$ in $1$. First, $\lvert z\rvert\le3$ for every eigenvalue
+(`eigen_le`): measure each message in units of its coupling and use the diagonal of $M$ and the second assumption. Then the inequality for one pair, which the last paragraph has for $\operatorname{Re}z\ge1$, also holds for every $z$ with
+$\lvert z\rvert\le3$ outside the disc for $\eta=\tfrac1{15}$ (`pair_size`), and the rest of the proof is the same.
+
+The number is safe, not sharp. For a given model the largest damping is the smallest $2(1-\operatorname{Re}z)/\lvert z-1\rvert^2$ over the eigenvalues $z$ of $L$. Among the $32\,153$ random models of `bench/bp_damping_condition.jl` that met the condition this was
+never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Whether there are models for which it is much smaller is not known.
+
+In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. Not covered: how fast the damped sweeps converge, and damping while the precisions still change.
 
 ## What would count as an answer
 
