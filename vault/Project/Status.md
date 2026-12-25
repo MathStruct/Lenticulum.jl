@@ -25,6 +25,31 @@ orchestrator, the local session "Lenticulum Arch".
 
 **Switching quadratics (2026-12-23).** [[Universal Approximation by Switching Quadratics]], [[Square-Root Factors and Gaussian Branches]] and [[Curvature of Soft Switches]] give proofs and proposed solver checks. RQ-025–028 link to F30–F31, I45–I47 and L31–L32. These experiments remain proposals. The review of these three groups of notes (PR 55) is [[LP-118 Findings of the review of PR 55]]. `master` (PR 52, PR 53) is merged into the branch of PR 55, and the two versions of [[Scalar and Multivariate Energy]] are reconciled there.
 
+## Waiting for a review
+
+Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then work is merged without a review by another model family, and listed here. Of the work since 2026-12-24 these are reviewed: V8, V42 to V60, V62 to V83, F2, F16 to F26, F30 to F32, I47, L19, L20, L27, L31 to L33, Q15. The rows of #101 (joint-embedding energies) are not.
+
+| what | commit | state |
+|---|---|---|
+| V84, `FreeEnergyFacts.lean` and [[Energies and Entropies]] | `8415d4904` | the orchestrator (the same family) read the statements; the whole note, with its tables, still to be compared with the code |
+| V85, `FisherLoop.lean` and [[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]] | `e0d37c457` | the orchestrator read the statements and recomputed the four formulas from the definition, by enumeration for 500 random couplings, to $5\cdot10^{-12}$ (finite differences) |
+| V86, `LoopVariance.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `02ae08e62` | the orchestrator read the statements and ran flooding to its fixed point on 1500 random loops of 3 to 8 variables with both signs proper: $B^2=P_+P_-$ to $6\cdot10^{-13}$, the direction of the error right in all. Open: whether the formula is known in the literature |
+| V87, `UniformLift.lean` and [[RQ-014 From Relations to Statistical Games]] | `2f64ca8ab` | the orchestrator read the statements and checked by enumeration, in exact fractions, that the uniform choice respects all 22,510 compositions of total affine relations between the cyclic groups of order 1 to 6 |
+| V88, `ResidualCertificate.lean` and [[RQ-016 Choosing Solvers for Owned Objectives]] | `e23dd2bb0` | the orchestrator read the statements, derived both bounds by hand and tried them on 20,000 convex quadratics on the unit ball in dimension 2 to 5: no violation |
+| V89, `LocalClocks.lean` and [[RQ-019 Calibrating Local Diffusion Clocks]] | `4964aa7f5` | the orchestrator read the statements and checked them, with the direction of the mean, in exact fractions on 20,000 random cases |
+| F33, evidence from beliefs (`implicit_factor.jl`), and `bench/editable_strings.jl` with logarithms | `f9f486a21` | the orchestrator read the library change, found that beliefs flat in one direction were refused (corrected), and ran the scripts in full |
+| F34, stability and pullback across an orbit (`orbits.jl`) | `46e9b7474` | the orchestrator read the library change. For a reviewer: `_adjoint_across` for fields that are no gradient |
+| F35, [[Universal Approximation by Switching Quadratics]] §8 | `8e1274e39` | the orchestrator followed the lower bounds with their constants, and checked on random points that the branches of the upper bounds stay above the target and within the stated excess |
+| F45, [[Exchanging Beliefs Between Frozen Models]] §7 | `b4ef8b584` | the orchestrator followed the proposition. For a reviewer: the EM with likelihoods instead of states (`climb`) |
+| F46, `examples/redundant_arm.jl` and its note | `48a6101ff` | the orchestrator read the note, the law, its gradient and the metric along the curve, and ran the script |
+| F47, a mixture as evidence (`_mixture_evidence`), and the corrected weights in `_divide_evidence` | `dee67b41e` | the orchestrator read the library change and the test, and compared Float32 with Float64 (Q54). For a reviewer: the log mass with points among the components |
+| Q54, default tolerances in Float32 (`_resolve_tolerance`, `_prox_tolerance`, `_narrow`) | `036e66209` | the orchestrator read the change and repeated the eight failing cases: they agree with Float64 |
+| V61, `LatentDensity.lean` and [[Energies on Embeddings]] | `1ca8602f5` | the orchestrator read the statements and the note, and checked the example with two branches by hand. For a reviewer: `untracked_law` needs a determinant without zeros on the data, which §1 of the note does not say |
+| F48, an orbit of minima as one answer (`_orbit_components`, `_circle`) | `b8ee87aee` | the orchestrator read the change and followed the mass of an orbit. |
+| F50, weak evidence on an orbit (`_factor_components`, `_long_arc`) | `e57a05f41` | the orchestrator read the change and followed the product of a Gaussian with the evidence. For a reviewer: the limit 0.15. Without `generators` such an answer is still wrong without a warning |
+| F11 (a), `bench/solve_sampler.jl` and [[RQ-009 Calibrated Samples from an Energy in Every Polarity]] | `4d2593a96` | the orchestrator read the script, derived the weight R / abs(∂r/∂u) again and reproduced the summary |
+| V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
+
 ## Branches and worktrees
 
 | checkout | branch | state |

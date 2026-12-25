@@ -72,8 +72,8 @@ stable answers of any target with nondegenerate answers are approximated uniform
 compact set of queries, with an explicit Lipschitz constant, in the data's own coordinates.
 
 What the analogy hides is that **degree is the quantity that matters**, and the table has no
-row for it. [[Depth in Implicit Learning]] shows the degree of a composed chain is $d^L$,
-which is simultaneously the cost of flattening and the expressivity gained by not flattening.
+row for it. [[Depth in Implicit Learning]] shows the degree of a composed chain can be $d^L$,
+which is then both the cost of flattening and what is gained by not flattening.
 The table's silence on degree is the table's silence on depth.
 
 ### Well-posedness: *always single-valued* vs *multi-valued, no solution, closest point*
@@ -150,7 +150,7 @@ rows that would appear if the example were extended to the AutoBayes layer.
 |---|---|---|---|
 | **Uncertainty** | none — a point prediction | a belief over every channel | [[messages]], [[Channels and Polarity]] |
 | **Composition** | function composition, always defined | relational composition, closed only for $d=1$ | [[Composition is Elimination]] |
-| **Depth** | layers | degree $d^L$, or solver iterations, or eliminated latents | [[Depth in Implicit Learning]] |
+| **Depth** | layers | degree up to $d^L$, or solver iterations, or eliminated latents | [[Depth in Implicit Learning]] |
 | **Training objective** | the loss | the free energy, with a contrastive term | [[Energy-Based Learning]] |
 | **Time** | none | none — and that is the gap to MTK | [[Time as a Base]] |
 

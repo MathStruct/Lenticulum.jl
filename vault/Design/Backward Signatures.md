@@ -5,8 +5,8 @@
 > the forward's arguments, the forward's *result* and a cotangent of that result, and returns
 > cotangents shaped like the inputs. On top sit `ChainRulesCore.rrule`s, so that Zygote (and
 > Enzyme, by import) differentiate through `infer!` without users calling the pullbacks. The
-> solver rules and static CPU graph replay exist; the generic factor pullback and implicit
-> graph adjoint remain a design (see the dated implementation section).
+> solver rules, graph replay and an implicit graph adjoint for the free energy exist; the generic factor pullback and an
+> implicit pullback for arbitrary cotangents of the marginals remain a design (see the implementation sections).
 
 > Sources: original to this vault (design); the ChainRules.jl `rrule` / `Tangent` / `NoTangent` conventions; Lux.jl's `(ps, st)` convention; Bai, Kolter & Koltun, *Deep Equilibrium Models*, NeurIPS 2019 (backward by the implicit function theorem); code: `implicit.jl` (`implicit_pullback`), `implicit_factor.jl` (`implicit_factor_pullback`), `solve.jl` / `deq.jl` (`ift_sensitivity`, `deq_sensitivity`), `passing.jl` (`factor_message`, `propagate!`, `infer!`), `lens.jl`
 >
@@ -101,9 +101,15 @@ them. Two ways to compute it:
 | | **unrolled** | **implicit** |
 |---|---|---|
 | what | reverse-mode AD through every `step!` of the schedule, using the factor pullbacks of §3.2 | the implicit function theorem on the converged messages $m^\star = F(m^\star,\theta)$ |
-| exact for | trees (one sweep *is* the answer) | any converged fixed point |
+| exact for | trees, once the schedule has passed every message (one sweep of an undamped `TreeSchedule`) | any converged fixed point |
 | memory | grows with the number of sweeps | constant: one backward sweep of **adjoint messages** over the reversed schedule, iterated to its own fixed point |
 | fails when | the unroll diverges | the forward did not converge, or $I - \partial_m F$ is singular |
+
+The two are closer than the table says. Unrolling $n$ sweeps **at the fixed point** gives the same number as $n$ backward sweeps of the adjoint messages from zero, and $n$ backward sweeps leave the error
+$(J^\top)^n(\lambda-\lambda_0)$. So both converge at the same rate if the spectral radius of $J$ is below 1. That the forward sweeps converge is not enough:
+$T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ converges to 0 at $\theta=0$, but $J=-1$ there, and the truncated gradients alternate between 1 and 0 while the right one is $\frac12$. On a tree without damping $J^n=0$ once $n$ exceeds
+the longest path of messages, and both are exact. With damping no power of $J$ need vanish. Unrolling away from the fixed
+point differentiates other sweeps, and this says nothing about it. In Lean (`lean/Lenticulum/AdjointCertificates.lean`): `unrolled_eq`, `sweep_error`, `sweep_exact`, for a bounded linear $J$.
 
 `propagate!` already returns a `ConvergenceReport`; the implicit pullback should refuse when it
 says `converged = false`, exactly as `implicit_pullback` does. The unrolled pullback can run
@@ -155,7 +161,8 @@ tested API, and every rule is checked against finite differences, as `implicit_p
 3. The unrolled graph pullback — static CPU replay is built (2026-10-27), with
    ForwardDiff and a ChainRules reverse rule for Zygote. This uses functional replay;
    the generic factor-pullback API of step 2 remains open.
-4. The implicit graph pullback (adjoint message passing), for loopy graphs.
+4. The implicit graph pullback (adjoint message passing), for loopy graphs. Built for the free energy:
+   `free_energy_gradient(...; adjoint=:implicit)` in `MyceliumLearning`, with a dense or a GMRES solve; not for arbitrary cotangents.
 5. The Gaussian-message backward (third derivatives), when a loss is placed on a covariance.
 
 Related: [[Inference Signatures]], [[Backpropagation through Implicit Inference]],
@@ -166,7 +173,8 @@ Related: [[Inference Signatures]], [[Backpropagation through Implicit Inference]
 
 LP-011 supplies finite static-schedule replay through immutable stores with copied message vectors, per-edge
 couplings and detach, parameter freezing, and terminal score estimators. `infer!` has a
-ChainRules reverse rule for its realised static sweep count at zero damping; state and
+ChainRules reverse rule for its realised static sweep count at zero damping (since then also with damping, and for the
+recorded choices of a `ResidualSchedule`); state and
 reports have no cotangents. DI ForwardDiff also differentiates the ordinary scalar/array
 message path with detach primitives. Parameter gradients have explicit reference-boundary
 cuts so central differences implement the same mixed semantics. See [[gradient_couplings]]

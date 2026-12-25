@@ -56,6 +56,7 @@ include("analytic.jl")
 include("kernel.jl")
 include("krylov.jl")
 include("implicit.jl")
+include("orbits.jl")
 include("energy_network.jl")
 include("answers.jl")
 include("sampler.jl")
@@ -94,6 +95,7 @@ export kde_predictor, kde_bandwidth, OnlineKDE, observe!
 export FieldNodes, field_nodes, noisefree_nodes, ImplicitDiffusion, ImplicitSolution, conditional_levels
 export prior_field, prior_jacobian, prior_vjp, prior_jvp, implicit_residual, implicit_infer, implicit_pullback, default_tolerance
 export AbstractLinearSolve, DenseSolve, KrylovSolve
+export orbit_tangents
 export ImplicitProx, implicit_solution, implicit_factor_pullback
 
 # --- Proximal diffusion models (ProxDM) ----------------------------------------

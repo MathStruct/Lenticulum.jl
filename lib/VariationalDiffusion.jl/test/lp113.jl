@@ -85,12 +85,13 @@ end
     prox = MixtureProx(GaussianMixtureEps(VPSDE(), zeros(Float32, 2, 1)))
     for kwargs in ((t = 0.005f0,), (λ = 0.01f0,), (tol = 1f-6,))
         p = ProxDM(prox; kwargs...)
-        @test (p.t, p.λ, p.tol) isa NTuple{3,Float32}
+        @test (p.t, p.λ) isa NTuple{2,Float32}
+        @test p.tol === (haskey(kwargs, :tol) ? 1f-6 : nothing)      # left open, each solve chooses it (Q54)
     end
     p = ProxDM(prox; t = 0.005f0, λ = 0.01, tol = 1f-6)
     @test (p.t, p.λ, p.tol) isa NTuple{3,Float64}
     default = ProxDM(prox)
-    @test (default.t, default.λ, default.tol) === (0.005, 0.01, 1e-9)
+    @test (default.t, default.λ, default.tol) === (0.005, 0.01, nothing)
 end
 
 struct LP113Quadratic{Trainable} <: LuxCore.AbstractLuxLayer end

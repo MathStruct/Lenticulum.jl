@@ -56,8 +56,10 @@ $$
 \le b^\top(I-K^\top)^{-1}s.
 $$
 
-Any nonnegative $v$ with $v\ge b+Kv$ gives the cheaper upper bound $v^\top s$.
-Indeed $v\ge(I-K)^{-1}b$ by iteration. Reuse $v$ while its inequality remains
+Any nonnegative $v$ with $v\ge b+Kv$ gives the upper bound $v^\top s$ without inverting $I-K$, and
+without any assumption on the spectral radius of $K$ (added 2026-12-25). It takes one line: with $e\ge0$,
+$b^\top e\le(v-Kv)^\top e=v^\top(e-K^\top e)\le v^\top s$. The inequality for $v$ is the whole certificate, provided the
+adjoint equation has a solution. If the radius is below one, $v\ge(I-K)^{-1}b$ by iteration, so the bound above is the best of this kind. Reuse $v$ while its inequality remains
 valid. The residual includes incoming effects on the first omitted blocks.
 Computing it solely inside the retained region can incorrectly give zero.
 When the retained equations are solved exactly and $g$ vanishes outside, only
@@ -69,6 +71,9 @@ entry, $b=(1,0)$ and $g=(0,2)$. Keeping only $\hat\lambda=(0,2)$ gives
 $s=(4,0)$ and $v=(1,2)$. The bound is four, exactly the lost gradient, although
 the Euclidean norm of $J$ exceeds one. A component with no directed path from
 the active parameter to the loss contributes zero in this linearisation.
+
+In Lean (`lean/Lenticulum/AdjointCertificates.lean`): the two bounds (`adjoint_error`, `gradient_error` with a changed $B$; `block_certificate`, with `block_error` for the step from the equation to the blocks) and
+the numbers of this example (`doubler`). Not in Lean: that $I-J$ is invertible, the formula with $(I-K^\top)^{-1}$, and everything below.
 
 **When the wires to the host can be detached.** Let $f$ be the new factor. Assume that $\theta$ occurs in $f$ only, that the evidence and all other parameters are fixed, and that the loss
 depends on $\theta$ only through the belief of one readout variable: there is no direct term $\partial_\theta\ell$ and no other path. On a **tree**, a message into $f$ is computed from the subtree behind its wire,

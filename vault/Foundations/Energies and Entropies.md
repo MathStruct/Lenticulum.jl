@@ -52,7 +52,7 @@ e.g. $\tfrac12 r^\top Q^{-1} r$ with `SquaredNorm(Q⁻¹)`. It is **zero at a pe
 
 **Negative log-likelihood (row 3).** Row 2 plus the normaliser $\tfrac12\log\det(2\pi Q)$. The two
 differ by a constant while $Q$ is fixed and are different objectives once $Q$ is learned: row 2
-alone drives $Q \to \infty$ ([[LP-005 Learning the noise covariance]]). In the graded free energy the
+alone, with a nonzero residual, drives $Q \to \infty$ ([[LP-005 Learning the noise covariance]]). In the graded free energy the
 two pieces are the `fit` and `complexity` summands.
 
 **Potential (row 4).** In energy-based models and in the diffusion family, "energy" means an
@@ -101,8 +101,8 @@ with $d_v$ the degree of variable $v$. **Exact on a tree**, where it equals the 
 free energy, and with the prior factors in place (AutoBayes Remark 24) it equals
 $-\log p(\text{data})$ when the beliefs are exact: the project's main correctness test. On a
 loopy graph it is an approximation whose stationary points are the fixed points of loopy belief
-propagation (Yedidia, Freeman & Weiss). Its negative is the ELBO when the beliefs are a
-variational family.
+propagation, for positive factors and in the interior (Yedidia, Freeman & Weiss). On a tree its negative is the ELBO of the joint
+belief with these marginals. On a loopy graph it need not be a bound.
 
 ## 4. Entropies
 
@@ -119,7 +119,8 @@ variational family.
 - **Categorical entropy (E).** Perrone's entropy is the divergence of a morphism from being
   deterministic. With the KL divergence it is Shannon entropy for discrete measures and **infinite
   for every continuous one** (Corollary 4.7): the intrinsic reason D needs a reference measure.
-- **A Dirac has no entropy** (`variable_entropy(::DiracBelief) = 0`), which is why factors whose
+- **A Dirac has no entropy.** The library sets it to zero (`variable_entropy(::DiracBelief)`), which is Shannon's value for a certain
+  state; the differential entropy of a Gaussian that shrinks to a point tends to $-\infty$. This is why factors whose
   inversion is a point (the diffusion and equilibrium factors) contribute energy only.
   A particle belief (`SampleBelief`) is an empirical measure with no density, so it has no
   differential entropy, and `variable_entropy` throws for it rather than guess.
@@ -137,13 +138,22 @@ variational family.
 - **Mutual information** measures the laxness of parallel composition (AutoBayes Remark 26): it
   is a correction between free energies, not the entropy of anything.
 
+In Lean (`lean/Lenticulum/FreeEnergyFacts.lean`), on finite sets: Shannon's entropy is $\ge0$ and vanishes only for the certain laws (`entropy_nonneg`, `entropy_eq_zero_iff`); it is the divergence in row E for the
+identity, a copied variable against two independent draws (`copy_divergence`); the cancellation of the predictive case (`predictive_cancels`). For every law on a standard Borel space that gives no mass to single points the same divergence
+is infinite (`copy_divergence_top`). The effect of a change of variables on a Gaussian's entropy is `shannonEntropy_affine` in `lean/Lenticulum/GaussianInversion.lean`.
+
 ## 5. Temperature
 
 All of the above are at temperature 1. With $p \propto e^{-E/T}$ the free energy is
-$F = \mathbb E_q[E] - T\,H(q)$. As $T \to 0$ the entropy term vanishes, the optimal belief collapses
-to a point, and free-energy minimisation becomes energy minimisation (MAP; sum-product message
+$F = \mathbb E_q[E] - T\,H(q)$. As $T \to 0$ the entropy term vanishes, the optimal belief concentrates
+on the states with the least energy (on a point if there is only one), and free-energy minimisation becomes energy minimisation (MAP; sum-product message
 passing becomes max-product). Dirac beliefs are this limit; a factor that returns them behaves as
 if at $T = 0$ even inside a graph at $T = 1$.
+
+In Lean, on finite sets (`lean/Lenticulum/FreeEnergyFacts.lean`): the free energy is $-T\log Z$ plus $T$ times the divergence of $q$ from the Gibbs distribution (`freeEnergy_eq`), which is its only minimiser
+(`freeEnergy_eq_iff`). The least free energy lies between $\min E-T\log n$ and $\min E$ for $n$ states (`freeEnergy_min_bounds`), so it tends to $\min E$ (`freeEnergy_min_tendsto`). Where several states have the
+least energy, the belief at $T\to0$ spreads over all of them in equal parts:
+a state above the least energy loses its share (`gibbs_tendsto_zero`), and states with the same energy keep equal shares (`gibbs_eq_of_energy_eq`).
 
 ## 6. Checklist of confusions
 
@@ -153,7 +163,8 @@ if at $T = 0$ even inside a graph at $T = 1$.
    `scalar_free_energy` return numbers. Scalarising twice was a real bug (½‖r‖² squared again in
    the DEQ and neural-ODE factors, fixed 2026-10-24).
 3. Residual versus potential: for an energy-based model the residual is $\nabla E_\theta$, and its
-   squared norm is not $E_\theta$.
+   squared norm is not $E_\theta$. For the double well $(z^2-1)^2/4$ the squared norm vanishes at the local maximum $z=0$ as at the two minima
+   (`merit_not_energy` in Lean).
 4. `fit` versus negative log-likelihood: they differ by `complexity`.
 5. Entropy versus `negentropy`: opposite signs.
 6. Bethe counting numbers: $(1 - d_v)$ multiplies $-H_v$. The `bethe_free_energy` docstring had

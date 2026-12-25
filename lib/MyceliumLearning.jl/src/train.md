@@ -11,8 +11,13 @@ A step is `sweeps` sweeps at the current parameters, then one `parameter_step`. 
 inference (Mycelium's [[factors]], §5). `free_energies[t]` belongs to the parameters before update `t`.
 
 - **Batches** are `NamedTuple`s for `with_data`, so the graph, its schedule and its compiled code serve all of them. The store is cleared for each
-  batch: on a tree the sweeps overwrite it anyway, and on a loopy graph the messages of other data would be an arbitrary start. Shared variables
-  cannot keep their messages from batch to batch this way; that belongs to U1.
+  batch: on a tree the sweeps overwrite it anyway, and on a loopy graph the messages of other data would be an arbitrary start. With `keep_outside = true`
+  only the edges that touch a replica are cleared, and the part of the graph that all batches share starts from its last messages (U1). A start per datum for the replicas is the row U7.
+- **A loader.** An `MLUtils.DataLoader((data = X, …); batchsize, shuffle = true)` gives such `NamedTuple`s and shuffles anew in each epoch; no extension is needed.
+- **A smaller batch**, as the last of an epoch, runs on `first_replicas(g, b)`: the same graph with $b$ replicas and the weight $N/b$, so that each batch is an unbiased estimate of
+  the whole data's gradient. The alternative was a mask within the plate's capacity. It needs a weight per replica in every energy, gradient and EM path and computes messages that count for nothing. It would keep the compiled code; but the size of a plate is
+  not part of any type, so the smaller graph uses the same code: its second step compiled nothing, and the first compiled 4 ms (plate of 100) to 40 ms (plate of 3) of small methods in a scratch run. For a compiler that fixes array sizes (Reactant) the mask would be the right choice.
+  A plate with learned parameters per replica is refused with a smaller batch.
 - **The data are iterated again** when they end, so a loader that shuffles at each start gives new batches in each epoch. An iterator that can be
   read only once is refused when it runs out.
 - **Stopping.** `tol` bounds the change of the parameters and of the rule's state in one step. The parameters alone would stop

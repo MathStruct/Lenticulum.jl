@@ -146,6 +146,13 @@ Modules = [VariationalDiffusion]
 Pages = ["implicit.jl"]
 ```
 
+### Answers on an orbit of a symmetry
+
+```@autodocs
+Modules = [VariationalDiffusion]
+Pages = ["orbits.jl"]
+```
+
 ### Answers and uncertainty
 
 ```@autodocs

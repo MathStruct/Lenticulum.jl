@@ -314,7 +314,9 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
   device (Float32 on a GPU gives about $3.6\cdot10^{-6}$), and on the CPU the promotion of parameters
   and state (Float32 weights against a Float64 state compute in Float64, so $10^{-9}$). A Float32
   field's rounding floor is 10 to 15 $\epsilon$ relative, with 10 free coordinates and with 784 (§11);
-  the first version, $10\,\epsilon$, sat on it, and solves stalled just above.
+  the first version, $10\,\epsilon$, sat on it, and solves stalled just above. A state that is coarser than the
+  field sets the tolerance (Q54). `ImplicitProx`, `ProxDM` and `prox_infer` use the same default; until Q54 theirs
+  was a fixed $10^{-9}$, which no solve in Float32 reaches. Test: `test/q54_float32.jl`.
 - **Continuation in the noise level.** `implicit_infer(…; continuation = (8, 3))` solves first
   with every node's level multiplied by 8 (capped at 1), then by 3, each from the previous
   answer, then the actual relation. A smoother field has fewer, wider basins. With

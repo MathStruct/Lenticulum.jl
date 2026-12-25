@@ -1,0 +1,98 @@
+#implementation
+
+> `implicit_infer(…; generators)` and `implicit_pullback(…; generators)`: answers that form an orbit of a known
+> symmetry, tested for stability and differentiated across the orbit only.
+
+> Sources: code: `orbits.jl`, `implicit.jl`; the theorem and its literature: [[Implicit Differentiation Modulo Latent Symmetries]]
+>
+> Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)
+
+## 1. The problem
+
+If the energy of a query does not change under the rotations $e^{tA}$, its minimisers form orbits. $J_{FF}$ is singular
+along an orbit, so `isposdef` and the condition number are decided by rounding. On the exact circle the library accepted
+19 of 64 correct answers at $b=1$ and refused the dense pullback of all of them
+([[Small Adversarial Cases for Relational Models]] §4).
+
+## 2. What the generators do
+
+`generators` holds skew-symmetric matrices $A_j$ on the full state. `orbit_tangents` returns an orthonormal basis $U$ of
+the span of the $A_jz$ on the free coordinates. Its rank is found from the singular values: three rotations of
+a sphere give two directions, and a fixed point gives none.
+
+- **Stability.** `stable` is the test of before on $J_{FF}+\sigma UU^\top$, with $\sigma$ the size of $J_{FF}$. Since $J_{FF}U=0$ at a root,
+  this matrix is positive definite exactly if the curvature is positive across the orbit.
+- **Pullback.** $(J_{FF}+\sigma UU^\top)^\top\lambda=-\bar z_F$. For $U^\top\bar z_F=0$ its solution is orthogonal to $U$ and solves
+  $J_{FF}^\top\lambda=-\bar z_F$. It is the solution $w$ of the bordered system of the theory note, up to its sign. The condition number is tested on
+  the lifted matrix, so a singularity across the orbit is still refused.
+- **Matrix-free** solves apply the same lift to the products.
+
+The solver itself does not use the generators.
+
+## 3. What is refused
+
+All with an `ArgumentError`.
+
+| case | test |
+|---|---|
+| not skew-symmetric, or moves a hard clamp | on the matrix |
+| soft evidence breaks the symmetry | $DA=AD$ and $ADz_0=0$ with $D=\operatorname{diag}\rho^2$ |
+| the relation does not have the symmetry | $J_{FF}Az=Ar(z)$ at the answer, which holds at every $z$ for a symmetry |
+| the readout changes along the orbit | $U^\top\bar z_F\ne0$ |
+
+The evidence is tested on its own because one point is not enough: a sensor tangent to a circle agrees with the
+rotation to first order there. The other tests are made at one point. They catch most mistakes, and they are no
+proof that the relation or the readout is invariant.
+
+For a field that is no gradient, an input can also push along the orbit. Then there is no root near the old one, and
+the derivative describes a circle on which the field still turns. This is not tested for.
+
+A network that is only approximately symmetric is refused. Its answers are isolated points, and no orbit.
+
+## 4. How it is tested
+
+`test/f34_orbits.jl`. Random energies on $\mathbb R^3\times\mathbb R^2$ with a clamped input, invariant under the rotations of
+$\mathbb R^3$: the answer and the gradients with respect to the input, the soft targets, the precisions and the parameters
+agree with the same problem written in the radius, solved by a Newton method of its own, dense and matrix-free. A saddle
+is not stable. Each refusal in the table has a test. A field that is no gradient, with roots on a circle, has the right derivative. Removing the lift, a
+tangent, or the test of the evidence makes the tests fail.
+
+## 5. An orbit as one answer
+
+With `generators`, `implicit_roots` keeps one point of each orbit, and `implicit_mixture` returns the orbit as equally weighted
+Gaussians along it (F48). Every consumer of a mixture can then read it, a `DiffusionFactor` with a mixture as evidence too
+([[implicit_factor]] §8).
+
+- **Weight.** An isolated answer has the mass $e^{-E}(2\pi)^{n/2}\det(J)^{-1/2}$. For an orbit of length $\ell$ Laplace's
+  approximation holds across it only, so its mass is
+  $$e^{-E}\,\ell\,(2\pi)^{(n-1)/2}\det(J_\perp)^{-1/2},$$
+  with $J_\perp$ the curvature on the $n-1$ directions orthogonal to $Az$. A circle twice as large counts twice.
+- **Length.** $\ell=T\lVert Az\rVert$. The period $T$ follows from the frequencies of $A$ that occur in $z$. If they
+  are not multiples of one frequency, up to 16 times, the orbit does not close, and the call throws.
+- **Shape.** Each Gaussian has the mean and covariance of an arc, on which the angle is normally distributed. The average over
+  the Gaussians is then the average over the orbit, so the mean and the covariance of the mixture are exactly those of the orbit with its width.
+  The number of Gaussians grows with the square root of radius over width; between them the density varies by about 0.2 %.
+- **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
+  order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
+  returns the circle again and no longer refuses.
+
+- **Weak evidence (F50).** A soft sensor breaks the symmetry however weak it is. If it does not select a point, the answers are
+  long arcs, and Laplace's approximation at their centre is wrong. A factor tests this: the angle of an answer under the
+  generator has the deviation $\sqrt{v^\top\Sigma v}/\lVert v\rVert^2$ with $v=Az$, times the fastest frequency of $A$. If it exceeds
+  0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
+  The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
+
+Tests: `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
+posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
+to 1e-3, mean and covariance to 1 %. An orbit with two frequencies agrees with its polygon. In a graph a sensor on a circle is
+inserted and deleted. Float32 agrees with Float64.
+
+## 6. Not covered
+
+- **Weak evidence without a `DiffusionFactor`.** `implicit_mixture` throws if the evidence breaks a generator, and without `generators`
+  it returns the wrong arcs of §5 without a warning. The same holds for a factor that is not told its symmetry.
+- **Surfaces.** If several generators move an answer, as on a sphere, `implicit_roots` and `implicit_mixture` throw (backlog F49).
+- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F49).
+- `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
+
+Related: [[implicit]], [[krylov]], [[answers]], [[Morse-Bott Critical Manifolds]]

@@ -219,6 +219,6 @@ _map_tasks(s::ResidualSchedule, f, _) = ResidualSchedule(s.maxtasks; s.reuse)
 _map_tasks(s::AndersonSchedule, f, g) = AndersonSchedule(_map_tasks(s.inner, f, g); s.m, s.ridge)
 function _map_tasks(s::PlateSchedule, f, g)
     groups = filter!(!isempty, Vector{MessageTask}[f(grp) for grp in s.groups]); index = _row_index(g)
-    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], s.hybrid)
+    return PlateSchedule(groups, Any[_group_plan(g, grp, index) for grp in groups], s.hybrid, g)
 end
 _map_tasks(s::AbstractSchedule, _, _) = throw(ArgumentError("transfer: no rule for a $(nameof(typeof(s)))"))

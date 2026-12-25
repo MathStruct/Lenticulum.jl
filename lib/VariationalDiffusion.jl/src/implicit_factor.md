@@ -135,3 +135,49 @@ pointless belief present.
 
 The inversion promotes precision storage with the assembled reference type and
 forms the full cotangent in the promoted solution and channel seed type.
+
+## 8. Evidence from the beliefs
+
+In a graph the polarity gives every observed channel a hard clamp at the mean of its belief, and every
+channel without a belief the precision 1 around 0. A sensor on one coordinate of a circle then never
+finds the intersections: the free coordinate is pulled to 0. `ImplicitProx(nodes; evidence = :belief)`
+reads the precisions from the beliefs instead (F33). The default stays `:polarity`.
+
+| channel | `:polarity` (in a graph) | `:belief` |
+|---|---|---|
+| no belief | precision 1 around 0 | free |
+| Gaussian belief, observed | hard clamp at its mean | its own precision |
+| Gaussian belief on the target | precision 1 around its mean | its own precision |
+| Gaussian belief, flat in some coordinates | no evidence | free there, its own precision elsewhere |
+| `MixtureBelief`, observed | refused | the query runs for each component, see below |
+| `DiracBelief`, observed | hard clamp | hard clamp |
+| `DiracBelief` on the target | precision 1 around it | starting point only |
+
+- **Messages.** The target's evidence is divided out as in §5. On a curve this often leaves nothing: with $y$
+  free, a circle says nothing about $x$ beyond the sensor, to second order. The components of a mixture are then
+  improper and their weights undefined. In that case the message is the one of expectation propagation: the
+  Gaussian with the mean and covariance of the posterior mixture, divided by the evidence. Pooled with that
+  evidence it returns these moments, but the branches of this channel are lost.
+- **A mixture as evidence (F47).** With evidence $\sum_kw_kE_k$ the answer is $\sum_kw_kZ_kp_k$, where $p_k$ is the answer
+  to $E_k$ alone and $Z_k=\int e^{-U}E_k$ its evidence. So the query runs once for every choice of components, and
+  all answers go into one mixture. By Laplace an answer at $z$ has the log mass
+  $$\log w_k+\tfrac12\log\det\Lambda_k-U(z)-\tfrac12\lVert z-m_k\rVert^2_{\Lambda_k}+\tfrac12\log\det\Sigma,$$
+  with $\Lambda_k$ the precision of $E_k$ and $\Sigma$ the covariance of all free coordinates at the answer. The factors $2\pi$
+  cancel, also if some components are points, for which $\Lambda_k$ is absent. This needs `message = :mixture` and a predictor with an energy. The cost
+  is the product of the numbers of components over all such channels, and the messages grow, because the
+  factor neither merges nor prunes components (a `MixtureReduction` node in the graph does). A mixture on the target is used by `invert`, while a message leaves it out.
+- **Refused, with an `ArgumentError`:** an observed belief without a mean (a `SampleBelief`, say) or correlated within
+  its channel, since the solver takes one precision per coordinate; an answer that is not stable; an answer
+  more than `100spread` wide, because the evidence leaves a direction free. With no evidence at all every point
+  of a circle is an answer, and that is no mixture.
+- **`:point` and `:gaussian` return one answer,** the one reached from the start, also when there are several.
+  Only `:mixture` searches, from `nstarts` random starts of size `spread`; it can miss a branch.
+- **Free energy.** `local_free_energy` compares the answer with the polarity's clamps, so it keeps the
+  polarity's precisions with either setting. With a mixture on an observed channel it therefore throws.
+
+Test: `test/f47_mixture_evidence.jl` for mixtures: random Gaussian relations with mixtures on two channels against the exact
+mixture to 1e-8, relations with three branches, components that are points, and two relations in a row.
+Test: `test/f33_belief_evidence.jl` for the rest. Random Gaussian relations in a graph, with free, Gaussian and clamped
+variables, agree with the dense joint to 1e-8. Random relations with three branches agree with the exact mixture.
+The sensor on a circle finds both intersections, and is refused after its deletion. The pullback agrees with
+finite differences, also with respect to the root of a belief's precision.

@@ -38,7 +38,7 @@ E''(0)=\lambda-\lambda^2 a^2/T.
 $$
 
 At $T=\lambda a^2$ for $a>0$ the quadratic term vanishes. The expansion of $\log\cosh$ gives the positive quartic coefficient $\lambda^4a^4/(12T^3)$. Zero is a flat minimum there. Below the threshold the origin is a maximum despite two strictly convex branches. The negative direction is physical. Removing it as a gauge would change the model. In Lean: `deriv_deriv_softPair_zero`, a global minimum at zero for $T\ge\lambda a^2$ (`softPair_zero_le`),
-and a local maximum for $T<\lambda a^2$ (`isLocalMax_softPair`). The quartic coefficient is not in Lean.
+and a local maximum for $T<\lambda a^2$ (`isLocalMax_softPair`), and the quartic coefficient, at every temperature (`tendsto_softPair_quartic`).
 
 ## 2. A small inertia test
 

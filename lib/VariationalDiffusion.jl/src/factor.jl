@@ -212,6 +212,7 @@ function assemble_state(f::DiffusionFactor{names}, inputs, π,
     prior_ranges = _prior_ranges(f, unobs, prior_point)
     points = map(names) do nm
         v = _point(_get(inputs, nm))
+        v === nothing && polarity !== nothing && polarity[nm] isa LenticulumCore.Observed && _refuse_pointless(_get(inputs, nm), nm)
         if v === nothing && nm in unobs && prior_point !== nothing
             r = getfield(rs, nm)
             vp = prior_point[getfield(prior_ranges, nm)]
@@ -248,6 +249,12 @@ function _inversion_target(p)
 end
 _target_ranges(f, target::Symbol) = getfield(blockranges(f), target)
 _target_ranges(f, targets::Tuple) = vcat(map(n -> collect(getfield(blockranges(f), n)), targets)...)
+
+# A belief that says something, but has no single point: clamping its channel at 0 would be silent and wrong.
+_refuse_pointless(b, nm) = nothing
+_refuse_pointless(b::Union{LenticulumCore.MixtureBelief,LenticulumCore.SampleBelief}, nm) = throw(ArgumentError(
+    "channel :$nm is observed, but its $(nameof(typeof(b))) has no mean to clamp it at. A mixture can be evidence with " *
+    "ImplicitProx(nodes; evidence = :belief, message = :mixture)"))
 
 _get(inputs, k) = (inputs isa NamedTuple && haskey(inputs, k)) ? getfield(inputs, k) : nothing
 _point(::Nothing) = nothing
@@ -336,7 +343,9 @@ _run_prox(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rn
     _run_prox(f.prox, f, p, inputs, π, ps, st; rng)
 
 function _run_prox(::ImplicitProx, f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π, ps, st; rng = nothing)
-    sol, st = implicit_solution(f, p, inputs, π, ps, st)
+    # with the polarity's precisions, which `local_free_energy` compares the answer with
+    z₀, ρ = _polarity_problem(f, p, inputs, π)
+    sol, st = _factor_solve(f.prox, f, z₀, ρ, ps, st)
     return (sol.z, st)
 end
 
@@ -449,7 +458,7 @@ inversion actually returned, which is the only point where the two summands are 
 
 When all channels carry points, each point is a soft anchor at the default `Unobserved`
 precision. Otherwise, channels with points are hard-clamped. Channels without points are
-`Latent` with zero precision.
+`Latent` with zero precision. This holds for either `evidence` of an [`ImplicitProx`](@ref).
 
 This is a denoising surrogate, not a normalised Bethe/game free energy: a continuous Dirac
 posterior has no finite Lebesgue differential entropy, and `score` does not supply it.
