@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 9 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-123 Findings of the review of the relation and clock experiments</span></nav><h1 class="article-title">LP-123 Findings of the review of the relation and clock experiments</h1><p class="content-meta"><time datetime="2026-12-24">24 Dec 2026</time>, 10 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
 <blockquote>
 <p><strong>Status: answered (2026-12-24) and rechecked by Codex at <code>d7b28349d</code>: 1–3, 5 and 6 resolved, one word on 4 corrected (7). F20 was reviewed at <code>987365c05</code>: 8 and 9, resolved in the recheck at <code>af18bba2a</code>. F19 was reviewed there too: 10–12, corrected. F22 was reviewed at <code>10680227f</code>: 13–16, corrected; F24 at <code>ade85d96f</code>: 17–18, corrected; F23 at <code>a549fe60f</code>: 19–22, corrected; F25 at <code>bb628cfbb</code>: no finding; F26 at <code>ab8c05c84</code>: 23–26, corrected; F32 at <code>bf7a01aa2</code>: 27–31, answered by the session “Lenticulum 2” (<code>893070620</code>); the answers were reviewed, 29 corrected once more; F30 at <code>bf013f8e2</code>: 32–35, answered (<code>ffb3bba94</code>) and rechecked, all resolved.</strong> Codex reviewed F21 at <code>2642a148d</code>. The numbers hold,
 on Julia 1.12.7 and 1.13.1. Six findings, all right.
@@ -268,6 +268,72 @@ Related: <a href="/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experimen
 <td>40</td>
 <td>(F31) The parameter counts include offsets that cancel without a coupling, 12 of 193</td>
 <td>right by the review</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>41</td>
+<td>(F16, at <code>1e1ac9016</code>) The sampler drops cross terms below <span class="katex" data-tex="10^{-10}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span>, so its law can differ slightly from the target, by <span class="katex" data-tex="9.4\cdot10^{-12}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">12</span></span></span></span></span></span></span></span></span></span></span></span> in the example</td>
+<td>right by reading the code; the example not rerun</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>42</td>
+<td>(F16) The status row calls medians a maximum: “by up to half a standard deviation”</td>
+<td>right, one median is 0.58</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>43</td>
+<td>(F16) Two bounds are just below the measured maxima, <span class="katex" data-tex="3.34\cdot10^{-15}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.34</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span> and 2.343 standard errors</td>
+<td>the first is 3.3e-15 in the orchestrator’s run, the second 2.3</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>44</td>
+<td>(F16) The expected total variation is a normal approximation</td>
+<td>right; the same at the digits given</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>45</td>
+<td>(F16) “Elimination saves nothing with all variables free” holds for the table, not for the time</td>
+<td>13 ms for the routing reproduced, the enumeration’s 62 ms not</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>46</td>
+<td>(F17, at <code>c70259da7</code>) With strictly positive boundaries, as the note asks, five states are not enough for the names; at least seven</td>
+<td>plausible, not checked by the orchestrator</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>47</td>
+<td>(F17) A link of a position with itself changes the law: mass 3 instead of 9 in the example</td>
+<td>right by reading the code</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>48</td>
+<td>(F17) The tree does not scale: at <span class="katex" data-tex="L=256"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span></span></span></span> it underflows to “impossible” or gives NaN</td>
+<td>right by the review</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>49</td>
+<td>(F17) The work table leaves out the scan of all links in each leaf</td>
+<td>right by the review</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>50</td>
+<td>(F17) The tied comparison is at approximately equal budgets, without the boundary parameters</td>
+<td>the counts agree with the orchestrator’s run</td>
+<td>open, with Lenticulum 2</td>
+</tr>
+<tr>
+<td>51</td>
+<td>(F17) The edit statistics depend on the version of Julia (ids from unordered keys)</td>
+<td>53 refused queries on 1.13.1, the note says 45</td>
 <td>open, with Lenticulum 2</td>
 </tr>
 </tbody>
