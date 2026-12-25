@@ -263,7 +263,25 @@ In the first row every cover has the eigenvalue $-1$, because vectors that are c
 is what the second condition excludes.
 
 In Lean: `lean/Lenticulum/CoverLimit.lean`, with the names above. Not in Lean: that random covers satisfy the second condition, the table, and that absolute convergence fails in its first three rows. Whether this limit is known was not searched. Open: the
-threshold $\sigma=2\sqrt q\,r$ itself; whether the squares can always be summed at the least fixed point when there is a margin; and which covers satisfy the second condition.
+threshold $\sigma=2\sqrt q\,r$ itself, and which covers satisfy the second condition. When the squares can be summed is the next paragraph.
+
+**A margin is the same as summable squares** (2026-12-25, not reviewed). A model has a *margin* if its diagonal blocks $S_v$ can be replaced by $S_v-\delta$ for some $\delta>0$ and propagation still has a fixed point with positive precisions. For all finite
+graphs and matrix-valued variables:
+
+- **A model has a margin if and only if it has a fixed point whose squares of the words can be summed** (`squares_iff_margin`).
+- Such a fixed point has the largest precisions of all fixed points of the model (`graph_largest`), so there is at most one (`squares_unique`).
+- So with a margin only the condition on the covers remains: the covariances of this fixed point are the limit of the exact ones on all covers with vanishing traces whose covariances are bounded in the mean over the copies (`margin_limit`).
+
+*The proof.* Let $W_l$ be the cavity precisions of the fixed point, $W'_l$ those of the model with the smaller diagonal, and $\Delta_l=W_l-W'_l$. The inverse lies above its tangent, $W'^{-1}-W^{-1}\succeq W^{-1}\Delta W^{-1}$, so
+$\Delta_l\succeq\delta+\sum_a T_a^*\Delta_a T_a$, with the sum over the steps $a$ that can follow (`difference_ge`). Repeating this bounds $\delta\sum_w T_w^*T_w$ by $\Delta$. For the other direction finitely many of these sums give weights that
+shrink under a step, and moving the cavity precisions a little along these weights gives a fixed point for a smaller diagonal (`margin_of_squares`).
+
+*An example, by hand.* The complete graph with four variables, diagonal $17$ and couplings $-6$, has the two cavity precisions $9$ and $8$. The squares over words of length $k$ grow like $(2\cdot36/w^2)^k$, with $0.889$ for $w=9$ and $1.125$ for $w=8$, so only the first can be summed.
+
+*At the threshold* of a regular graph, $\sigma=2\sqrt q\,r$, there is no margin, since below it there is no fixed point (`regular_fixed_iff`). So the squares cannot be summed there, and `graph_limit` does not apply. This step is by hand.
+
+In Lean: `lean/Lenticulum/Margin.lean`, with the names above. A script that is not in the repository computed the growth factor of the squares for $16$ random complex models on four small graphs, with blocks of size one and two: always below $1$, at most $0.961$, $0.725$
+and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. Open: whether the limit still holds without a margin, and which covers satisfy the condition on them.
 
 ## What would count as an answer
 
