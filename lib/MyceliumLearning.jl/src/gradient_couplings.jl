@@ -249,11 +249,11 @@ _all_cut(g, f) = all(ei -> g.edges[ei].detach || g.edges[ei].coupling isa Diagon
 _deterministic_couplings(g) = all(e -> e.detach || e.coupling isa Union{DiagonalCoupling,LenticulumCore.ExactCoupling,LenticulumCore.PathwiseCoupling}, g.edges) &&
     !any(f -> f.factor isa StraightThroughFactor, g.factors)
 # An edge whose message cannot depend on the parameters: a data factor's, or any edge of an observed
-# variable (one a `DataFactor` emits into). Cutting it changes nothing.
+# variable (one a data factor emits into). Cutting it changes nothing.
 function _constant_edge(g, ei)
     e = g.edges[ei]
-    g.factors[e.factor].factor isa DataFactor && return true
-    return any(ej -> g.factors[g.edges[ej].factor].factor isa DataFactor, g.edges_of_variable[e.variable])
+    g.factors[e.factor].factor isa _Observation && return true
+    return any(ej -> g.factors[g.edges[ej].factor].factor isa _Observation, g.edges_of_variable[e.variable])
 end
 _cut_edge(e) = e.detach || e.coupling isa DiagonalCoupling
 # The mixed case: a cut and a differentiated edge, both carrying parameter-dependent messages.

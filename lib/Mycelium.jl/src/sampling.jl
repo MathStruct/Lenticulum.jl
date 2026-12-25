@@ -247,7 +247,7 @@ _unset_message(g, e) = throw(ErrorException(
 # store, since `ps` and `st` may have changed since the last call, and stamps its messages as the
 # one sweep of a full rerun does.
 function _gibbs_pass!(s::MessageStore, sampler::GibbsSampler, ps, st, rng::AbstractRNG)
-    if !sampler.incremental || !_empty_graph_state(st)
+    if !sampler.incremental || !_only_data(sampler.graph, st)
         for vid in sampler.sampled
             b, st = _conditional!(s, sampler, vid, ps, st)
             s.pins[vid] = sample_belief(rng, b)

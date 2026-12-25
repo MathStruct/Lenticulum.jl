@@ -800,8 +800,9 @@ function _check_tied_state(g, st)
         nodes[f.params] = get(nodes, f.params, 0) + 1
     end
     sti = _indexed(st)
+    inputs = _input_keys(g)                   # data in the state is read, never written
     for k in parameter_keys(g)
-        get(nodes, k, 0) > 1 || continue
+        get(nodes, k, 0) > 1 && !(k in inputs) || continue
         _empty_graph_state(_subtree(sti, k)) || throw(ArgumentError(
             "the factors tied to parameters :$k have a non-empty state; tied factors must be stateless"))
     end
