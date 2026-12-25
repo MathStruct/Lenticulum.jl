@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 13 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 12 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Section Q of the <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: bringing the whole repository to the engineering standard of the
 SciML and JuliaHub packages (Krylov.jl, LinearSolve.jl, NonlinearSolve.jl, DifferentiationInterface.jl).
@@ -182,15 +182,6 @@ as a gate rather than a record.</p>
 <td>high</td>
 <td>test runs of U6 and S6 on a GPU</td>
 <td>learning on the GPU in Float32 is the intended use; <code>gaussian.md</code> says that device AD is not established, and no test covers it</td>
-</tr>
-<tr>
-<td>Q54</td>
-<td><strong>The default tolerance of <code>ImplicitProx</code> in Float32.</strong> <code>ImplicitProx(nodes; tol = 1e-9)</code> converts a fixed number to the type of the nodes, and Float32 cannot reach it. Measured on 2026-12-25 at <code>dee67b41e</code> with <code>GaussianMixtureEps</code>, everything in Float32: with <code>evidence = :belief</code> all three kinds of message throw (“converged = false”, or “no stable answer found”), and a mixture as evidence (F47) in all eight cases tried. With <code>tol</code> from 1e-6 to 1e-3 F47 agrees with Float64 at the same <code>tol</code> to 1e-6. <code>implicit_infer</code> already has <code>default_tolerance</code>, which the factor overrides. Let the default be <code>nothing</code> and pass it on; look at <code>ProxDM(tol = 1e-9)</code> and at the weights, which come out in Float64 for Float32 inputs, as well. Test the messages in Float32 without a <code>tol</code> against Float64</td>
-<td>open, for Lenticulum 2</td>
-<td>—</td>
-<td>high</td>
-<td>test runs of F47</td>
-<td>Float32 is the intended use</td>
 </tr>
 <tr>
 <td>Q52</td>
