@@ -49,6 +49,7 @@ const SHARD_UNITS = [
     (["schedule_other_graph.jl"], 75, 0),
     (["shared_relations.jl"], 105, 0),
     (["map_noise.jl"], 65, 0),
+    (["glue.jl"], 45, 0),
     (["collapsed_em.jl"], 150, 0),
     (["edge_diagnostics.jl"], 60, 0),
     (["edge_gates.jl"], 100, 0),

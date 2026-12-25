@@ -121,3 +121,30 @@ end
                     (:swap, :a, :b) => [:b, :c, :z], (:swap, :a, :d) => [:c, :d, :z], (:swap, :c, :b) => [:a, :b, :z], (:swap, :c, :d) => [:a, :d, :z])
     @test first.(subset_moves([2], [2, 1]; add = false)) == [(:remove, 2)] && isempty(subset_moves([1], [1]; remove = false))
 end
+
+@testset "refits in every round undo poor local optima (S9)" begin
+    better = 0
+    for seed in 1:12
+        rng = Xoshiro(seed); p, n = 6, 40; X = randn(rng, n, p); y = X[:, 1:3] * (1 .+ rand(rng, 3)) .+ randn(rng, n)
+        trap = Dict(s => rand(rng) < 0.6 ? 30rand(rng) : 0.0 for s in ss_all(p))          # what the first start of each structure loses
+        clean(m) = ss_fit(X, y, m.set, 1.0)
+        stuck(m) = ((f, s) = ss_fit(X, y, m.set, 1.0); m.again ? ((; f..., again = true), s) : ((; f..., again = false), s + trap[m.set]))
+        moves(m) = [n => (set = s, again = false) for (n, s) in subset_moves(m.set, 1:p)]
+        refit(m) = [(set = m.set, again = false), (set = m.set, again = true)]
+        run(fit; kw...) = structure_search(moves, fit, (set = Int[], again = true); key = m -> m.set, beam = 2, kw...)
+        late, each = run(stuck; refit), run(stuck; refit, refit_rounds = true)
+        # the best kept score of a round is the true score of a structure, never a trapped one
+        @test all(r -> all(k -> any(s -> isapprox(k.second, ss_fit(X, y, s, 1.0)[2]; atol = 1e-9), ss_all(p)), r.kept), each.rounds)
+        @test each.score ≈ ss_fit(X, y, each.model.set, 1.0)[2]
+        @test each.fits == 1 + sum(r -> r.fitted, each.rounds)
+        @test issorted([k.second for k in each.rounds[1].kept])
+        better += (each.score < late.score - 1e-9) - (each.score > late.score + 1e-9)
+        # without traps the option changes nothing but the number of fits
+        a, b = run(m -> clean(m)), run(m -> clean(m); refit = m -> [m], refit_rounds = true)
+        @test a.score == b.score && a.path == b.path && b.fits > a.fits
+    end
+    @test better > 0                                      # 4 more problems won than lost, of 12
+    lim = structure_search(m -> [1 => (set = [1],)], m -> (m, float(-length(m.set))), (set = Int[],); key = m -> m.set, refit = m -> fill(m, 10), refit_rounds = true, maxfits = 5)
+    @test lim.fits == 5
+    @test_throws ArgumentError structure_search(m -> [], m -> (m, 0.0), 1; refit_rounds = true)
+end

@@ -66,6 +66,8 @@ function fixtures(; extended = false, raw_blocks = false)
             (b = [0.2], logs = [0.3]), both); energy = false, mean_field = false),
         wired(:SplitFactor, (P,T) -> data(SplitFactor(:z, (x = [1], y = [2])), P, T, (;),
             merge(both, (z = Gaussian([0.4, 0.8], [0.7 0.1; 0.1 0.8]),))); energy = false),
+        wired(:SumFactor, (P,T) -> data(SumFactor(:y, (:x,), 1; weights = (0.5,)), P, T, (;), both); energy = false, mean_field = false),
+        wired(:FunctionFactor, (P,T) -> data(FunctionFactor(maps[1], 1 => 1; jacobian = maps[2]), P, T, (;), (; x = px, y)); energy = false, mean_field = false),
         wired(:NonlinearFactor, (P,T) -> data(
             NonlinearFactor(maps[1], 1 => 1; jacobian = maps[2], noise = typed(P, 0.4)), P, T,
             (;), (; x = px, y), xy)),

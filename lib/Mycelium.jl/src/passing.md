@@ -250,8 +250,9 @@ says so.
 must not be mutated in place if the caller holds the old one); since 2026-11-11 it runs only when a
 factor changed its state ("The state tree" below).
 
-A `validate_parameters(g, ps)` pre-flight check — every learnable factor has an entry, no
-entries without a factor — is missing and would be cheap.
+Since 2026-12-25 `propagate!`, `fit_em` and `train!` therefore refuse a tree without an entry for a factor that has
+parameters, and name the keys that no node reads (L6; `test/validate_parameters.jl` of Lenticulum). A single `sweep!` or
+`step!` does not check. `validate_parameters(g, ps)` also compares the names and sizes inside the entries.
 
 ### 3. Damping is applied *after* the message is computed, and only to `:to_variable`
 

@@ -8,10 +8,9 @@
 
 Daniel: "there should be a whole bunch of utility factors that are still lacking." Mycelium has
 `DataFactor`, `PriorFactor`, `LossFactor`, `RelayFactor` (an equality between two variables),
-`OptimiserFactor`, `TableFactor` and `StraightThroughFactor`; Lenticulum has `SplitFactor` (U2, done 2026-11-20) and `ScaleShiftFactor` (U3, done 2026-11-20). Today the operations below are
+`OptimiserFactor`, `TableFactor` and `StraightThroughFactor`; Lenticulum has `SplitFactor` (U2, done 2026-11-20), `ScaleShiftFactor` (U3, done 2026-11-20), and `SumFactor` and `FunctionFactor` (U5, 2026-12-25). Today the operations below are
 written by hand, from `LinearConstraintFactor`s with selection matrices or from graph code.
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 | U4 | Shared plate statistics: a constructor for a plate whose replicas share mean and scale variables ($x_i \sim \mathcal N(\mu, \sigma^2)$), the probabilistic reading of batchnorm's batch statistics | proposed | — | low | Daniel, 2026-11-05 | expressible today (`lib/Lenticulum.jl/examples/hierarchical_models.jl`); the posterior over $\mu, \sigma$ replaces running averages at test time. Not batchnorm's forward pass, which couples every replica through a non-local factor and is no density |
-| U5 | Further utility factors: a deterministic map (a function as an exact relation, `FunctionFactor`), a permutation or reshape of a channel, a sum or average of several channels, a constant (clamp) factor with its own schedule | proposed | — | low | Gemini review §4 (a `FunctionFactor`), Daniel, 2026-11-05 | the common glue of a model, written by hand each time |

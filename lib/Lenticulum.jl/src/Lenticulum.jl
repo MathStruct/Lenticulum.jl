@@ -72,6 +72,7 @@ include("m_steps.jl")
 include("coupling.jl")
 include("split.jl")
 include("scale_shift.jl")
+include("glue.jl")
 
 # The factors whose belief-propagation messages are exact for point, categorical and Gaussian
 # inputs (also flat ones), each tested against a closed form (`test/gaussian_oracle.jl`,
@@ -98,7 +99,7 @@ export WishartPrecisionPrior, LogNormalVariancePrior, per_replica, noise_covaria
 export NonlinearFactor, NonlinearGaussianModel, Linearization, Unscented, linearize
 export LinearConstraintFactor, LinearConstraintModel
 export HardConstraintFactor, ExtendedGaussian
-export SplitFactor
+export SplitFactor, SumFactor, FunctionFactor
 export ScaleShiftFactor, scale_shift_parameters
 export residual, residual_statistics
 export SwitchingConstraintFactor, SwitchingConstraintModel, switch_statistics, switch_overlaps, partial_sums
