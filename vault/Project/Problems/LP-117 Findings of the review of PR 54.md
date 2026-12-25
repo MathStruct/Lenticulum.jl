@@ -173,6 +173,9 @@
 | 152 | (V74) `SpiderRelations.lean` names a hypergraph category; functoriality and coherence of the tensor, and wirings as a functor, are not stated | right by the review; the table and the note say so | open, with Lenticulum Lean |
 | 153 | (V74) §2: `combine` also works for categorical beliefs and potentials, and the spider at degree three has three legs | not checked | open, with Lenticulum Lean |
 | 154 | (V75) Six small gaps left in [[The Regulariser and the Loss]], [[Composing Optimisers]] and `bench/bp_spectrum.jl`; `pair_confluent_iff` agrees with 2,592 enumerated rules | right | corrected |
+| 155 | (V76) [[Backward Signatures]] §3.3: convergence of the forward sweeps does not give convergence of the adjoint sweeps; $T(m,\theta)=\theta-m/(1+\lvert m\rvert)$ has $J=-1$ at its limit | right, by hand | corrected |
+| 156 | (V76) A tree gives $J^n=0$ only without damping, and one sweep is enough only for a schedule that passes every message in order | right, by hand | corrected, also in the comment in Lean |
+| 157 | (V76) The note calls the implicit graph adjoint a design and the replay undamped; the library has both, for the free energy and with damping | right, read in the code | corrected |
 
 The review of V50 (at `268b16d7a`, the ancestral steps) found no defect; its own numerical check used 1,000 random paths against dense conditioning. The reviews of V54 (at `34ae62623`, reverse block noise for any law) and V55 (at `449b9475d`, appended factors and linear readouts) found none either.
 

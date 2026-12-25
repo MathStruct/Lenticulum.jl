@@ -68,7 +68,7 @@ theorem sweep_sub (J' : E →L[ℝ] E) (g x y : E) (n : ℕ) : (sweep J' g)^[n] 
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', sweep, sweep, pow_succ_apply', ← ih, map_sub]; abel
 
-/-- **On a tree** a message depends on no message after `n` steps, `J' ^ n = 0`. Then `n` sweeps from every start give the only solution. -/
+/-- **On a tree**, without damping, a message depends on no message after enough steps `n`, `J' ^ n = 0`. Then `n` sweeps from every start give the only solution. -/
 theorem sweep_exact {J' : E →L[ℝ] E} {n : ℕ} (hJ : J' ^ n = 0) (g x l : E) : l = g + J' l ↔ l = (sweep J' g)^[n] x := by
   constructor
   · intro hl
