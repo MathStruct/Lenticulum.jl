@@ -62,6 +62,7 @@ import Lenticulum.MorseBottNormalForm
 import Lenticulum.MultivariateGame
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
+import Lenticulum.OverlayTropical
 import Lenticulum.Persistence
 import Lenticulum.PersistenceUniform
 import Lenticulum.Pinkus
