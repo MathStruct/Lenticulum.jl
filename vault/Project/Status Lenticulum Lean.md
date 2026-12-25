@@ -17,6 +17,11 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V76** (2026-12-25, branch `claude/lean-v76`, on top of `claude/lean-v75`, not reviewed): certificates for the gradient after a graph edit ([[RQ-011 Local Gradients After Graph Edits]]) and what unrolled and
+  implicit gradients have in common ([[Backward Signatures]] §3.3), in Lean (`lean/Lenticulum/AdjointCertificates.lean`). New in the notes: the local certificate needs no spectral radius, and unrolling at the fixed
+  point is the truncated adjoint sweep. For a reviewer, definitions and statements only: `residual`, `sweep`, `adjoint_error`, `gradient_error`, `block_certificate`, `block_error`, `sweep_exact`, `unrolled_eq`.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built. To do after #132 is merged: the review points on V74, and the last
+  column of its rows in LP-117.
 - **V75** (2026-12-25, branch `claude/lean-v75`, on top of `claude/lean-v74`): the corrections from the reviews of V71–V73. For two sites and two thresholds of at least 2, chip firing with a switch by the total
   is confluent exactly if `m ≤ t + 1` (`pair_confluent_iff`, new and not reviewed); `steady_pair` no longer needs its second inequality. Corrected statements in [[Composing Optimisers]] (which modifiers add fixed
   points, when relaxation and momentum help) and [[The Regulariser and the Loss]] (hypergradient with beliefs, MAP against type-II maximum likelihood, kinks, condition (O)). Checks: `lake build`, the axiom check,
