@@ -104,8 +104,8 @@ in all instead of once per row; each solve's result is bitwise that of a fresh
 `adjoint_solve` (Q11d, `test/ift_cache.jl`; `bench/deq_ift.md`: 10–30 % faster
 from $n = 32$). The residual already includes the identity term in the state
 polarity. The input polarity uses the input residual Jacobian directly. The
-dedicated HVP solves its two adjoint systems on one `DenseIFTSystem`; its cost is
-the Hessian over all of $(z, x, \theta)$, not the solves. The reference APIs `ift_sensitivity` and
+dedicated HVP solves its two adjoint systems on one `DenseIFTSystem` and differentiates
+twice along the direction only (L19, see "No Hessian is formed" below). The reference APIs `ift_sensitivity` and
 `deq_sensitivity` solve matrix right-hand sides with one factorization.
 
 AD requires a converged root and a nonsingular residual Jacobian. A singular Jacobian
