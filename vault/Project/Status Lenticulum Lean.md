@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V70** (2026-12-25, branch `claude/lean-v70`, on top of `claude/lean-v69`, not reviewed): overlays, switches and their tropical limit ([[RQ-008 Overlays, Mixtures and Tropical Limits]], items 1–3), in Lean
+  (`lean/Lenticulum/OverlayTropical.lean`). For a reviewer, definitions and statements only: `logSumExp`, `affine`, `switchEnergy`, `tropical`, `switchEnergy_eq`, `logSumExp_bounds`,
+  `tendsto_switchEnergy`, `softPair_not_convex`, `overlay_switch_law`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were
+  not built.
 - **V69** (2026-12-25, branch `claude/lean-v69`, on top of `claude/lean-v68` and `master`, not reviewed): one noise level without noise is a fixed point of the denoiser ([[Deterministic Relaxation]] §2, §3), in
   Lean (`lean/Lenticulum/DenoiserFixedPoint.lean`). For a reviewer, definitions and statements only: `denoiser`, `layer`, `nodeField_antithetic`, `isAnswer_iff_fixed`, `isAnswer_iff_anchored`,
   `hasFDerivAt_layer`, `fixed_iff_score`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.

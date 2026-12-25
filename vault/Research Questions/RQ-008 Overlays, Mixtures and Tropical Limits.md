@@ -75,6 +75,10 @@ $$
 6. **Branch counts are measured by hand today.** `examples/calibration.md` counts recalled branches
    of learned implicit relations against analytic ones.
 
+In Lean (`lean/Lenticulum/OverlayTropical.lean`): items 1 to 3 (`convexOn_overlay`, `convex_minimiser_unique`, `softPair_not_convex`; `switchEnergy_eq`, `convexOn_logSumExp`, `convexOn_tropical`;
+`logSumExp_bounds`, `tendsto_switchEnergy`), with whitened $y$ and offsets. The distance between $s\log\sum_k w_ke^{\cdot/s}$ and the maximum is at most $s\max(\lvert\log\min_k w_k\rvert,\lvert\log\sum_k w_k\rvert)$ for every $y$,
+so only the normaliser of the noise gives the order $s\log s$. The law of the switches in the last section is `overlay_switch_law`. Not in Lean: items 4 to 6, and the sampler of the last section.
+
 ## What would count as an answer
 
 - **A representation theorem.** Characterise the energies an overlay of linear constraints and
