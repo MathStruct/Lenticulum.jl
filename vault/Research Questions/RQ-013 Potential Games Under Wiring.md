@@ -20,6 +20,19 @@ A test with scalar players uses one interaction per edge. On edge $(i,j)$ the tw
 
 Take a triangle with directed ratios $2,3,1/6$. Changing the last to $1/5$ leaves each edge individually admissible and breaks global consistency. If several factors contribute to one mixed derivative, cancellations can invalidate a test based on individual ratios. Aggregate first.
 
+**Matrix-valued mixed blocks, with one positive number per player** (2026-12-25). Let $A_{ij}$ be the total derivative of player $i$'s gradient in the variable of $j$. Weights with $A_{ij}/w_i=A_{ji}^\top/w_j$ for
+all pairs exist exactly if
+
+1. on every edge $A_{ij}=\rho_{ij}A_{ji}^\top$ with a number $\rho_{ij}>0$, and
+2. the product of these numbers along every closed walk is one.
+
+The first condition is local and has no counterpart for scalar players, where two nonzero couplings of the same sign always pass. For blocks it fails generically, also on a single edge: $A_{12}=I$ and
+$A_{21}=\mathrm{diag}(1,2)$ admit no weights. The second is the same cycle test as before, and a spanning tree with one check per remaining edge suffices. On a connected graph the weights are unique up to a
+common factor, so a new factor can invalidate them without touching an old one. Open: a positive definite *matrix* per player as the weight, and fields that are not linear.
+
+In Lean (`lean/Lenticulum/PotentialWeights.lean`): `exists_weights_iff`, `weights_unique`, `exists_block_weights_iff`, `triangle`; that a linear field is a gradient exactly if it is symmetric
+(`exists_potential_iff`), and with it the test for quadratic games with scalar players (`game_potential_iff`). Not in Lean: the spanning tree, vector-valued players in `game_potential_iff`, eliminated latents.
+
 ## What would count as an answer
 
 Give necessary and sufficient conditions for a declared wiring class. Extend the cycle test to matrix-valued mixed blocks or give a counterexample to an edge-local rule. Distinguish the field after eliminating a latent from the field with that latent held fixed.

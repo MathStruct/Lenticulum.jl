@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V77** (2026-12-25, branch `claude/lean-v77`, on top of `claude/lean-v76`, not reviewed): the cycle test for weighted potential games, also for matrix-valued blocks ([[RQ-013 Potential Games Under Wiring]]), in
+  Lean (`lean/Lenticulum/PotentialWeights.lean`). It answers one of the questions there for scalar weights; not searched for in the literature. For a reviewer, definitions and statements only: `walkProd`,
+  `exists_weights_iff`, `exists_block_weights_iff`, `exists_potential_iff`, `game_potential_iff`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the
+  API docs were not built.
 - **V76** (2026-12-25, branch `claude/lean-v76`, on top of `claude/lean-v75`, not reviewed): certificates for the gradient after a graph edit ([[RQ-011 Local Gradients After Graph Edits]]) and what unrolled and
   implicit gradients have in common ([[Backward Signatures]] §3.3), in Lean (`lean/Lenticulum/AdjointCertificates.lean`). New in the notes: the local certificate needs no spectral radius, and unrolling at the fixed
   point is the truncated adjoint sweep. For a reviewer, definitions and statements only: `residual`, `sweep`, `adjoint_error`, `gradient_error`, `block_certificate`, `block_error`, `sweep_exact`, `unrolled_eq`.

@@ -74,6 +74,7 @@ import Lenticulum.PinkusOneDim
 import Lenticulum.PolynomialDensity
 import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
+import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
