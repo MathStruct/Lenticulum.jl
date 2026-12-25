@@ -40,7 +40,7 @@ function check_rule(rule, θ::AbstractVector = [0.5, -2.0, 1e-3]; steps::Int = 2
             k == 1 || k == steps || continue
             # a step too small for the floating-point numbers near θ is no fixed point of the rule
             moved = rule_put(rule, s, zero(θ), ḡ)[2]
-            all(i -> p[i] != θ[i] || moved[i] != 0, eachindex(θ)) || throw(ArgumentError(
+            all((p .!= θ) .| (moved .!= 0)) || throw(ArgumentError(
                 "check_rule: $(nameof(typeof(rule))) leaves a parameter unmoved under a gradient of size $size_, so it can rest " *
                 "where the free energy is not stationary"))
         end
