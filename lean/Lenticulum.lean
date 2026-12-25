@@ -30,6 +30,7 @@ import Lenticulum.CountingNumbers
 import Lenticulum.CoverLimit
 import Lenticulum.CoverSpectrum
 import Lenticulum.CurvatureWiring
+import Lenticulum.DampingCondition
 import Lenticulum.DampingFails
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame

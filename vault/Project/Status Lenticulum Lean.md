@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V110: a condition on the joint precision alone for the means of Gaussian belief propagation to converge with some damping ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V111: an explicit size of the damping under its condition, and the condition for variables with more than one component ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +19,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V111** (2026-12-25, branch `claude/lean-v111`, on top of `claude/lean-v110`, not reviewed): a condition on the joint precision alone under which damped Gaussian belief propagation converges
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/DampingCondition.lean`) and `bench/bp_damping_condition.jl`. For a reviewer, definitions and statements only: `mix`, `pair_bound`, `eigen_re`, `damping`, `mix_dominant`,
+  `pos_of_mix`, `mix_four`, and the paragraph "A condition on $J$ for damping" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the new script in full and at smoke size. The Julia suites were not run (no package
+  changed); the API docs were not built.
 - **V110** (2026-12-25, branch `claude/lean-v110`, on top of `claude/lean-v109`, not reviewed): when the means of Gaussian belief propagation converge, and two models with a positive definite joint precision where they do not
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/MeanConvergence.lean`) and `bench/bp_means_diverge.jl`. For a reviewer, definitions and statements only: `homog`, `damp`, `means_iff`, `damped_iff`, `own`,
   `coupling`, `whole_pair`, `precisions_converge`, `four`, `ten`, and the paragraph "When the means converge" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the new script in full and at smoke size. The Julia
