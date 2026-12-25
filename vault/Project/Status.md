@@ -36,6 +36,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V86, `LoopVariance.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `02ae08e62` | the orchestrator read the statements and ran flooding to its fixed point on 1500 random loops of 3 to 8 variables with both signs proper: $B^2=P_+P_-$ to $6\cdot10^{-13}$, the direction of the error right in all. Open: whether the formula is known in the literature |
 | V87, `UniformLift.lean` and [[RQ-014 From Relations to Statistical Games]] | `2f64ca8ab` | the orchestrator read the statements and checked by enumeration, in exact fractions, that the uniform choice respects all 22,510 compositions of total affine relations between the cyclic groups of order 1 to 6 |
 | V88, `ResidualCertificate.lean` and [[RQ-016 Choosing Solvers for Owned Objectives]] | `e23dd2bb0` | the orchestrator read the statements, derived both bounds by hand and tried them on 20,000 convex quadratics on the unit ball in dimension 2 to 5: no violation |
+| V89, `LocalClocks.lean` and [[RQ-019 Calibrating Local Diffusion Clocks]] | `4964aa7f5` | the orchestrator read the statements and checked them, with the direction of the mean, in exact fractions on 20,000 random cases |
 
 ## Branches and worktrees
 
