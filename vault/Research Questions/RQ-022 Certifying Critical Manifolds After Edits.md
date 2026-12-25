@@ -16,6 +16,9 @@ Start with zero-residual least squares. Clamp the requested evidence and expose 
 
 Positive semidefinite Hessians at one state have a sum kernel equal to the intersection of their kernels. A tangent sensor can leave a zero Hessian direction even when the solution is isolated. The kernel alone cannot certify an orbit.
 
+In Lean (`lean/Lenticulum/OrbitCollapse.lean`): the kernel of the sum (`sum_kernel`), and the unit circle with a sensor on its tangent $y=1$ (`tangent_sensor`): the solution $(0,1)$ is isolated, and along the
+tangent the energy is $t^4/4$.
+
 ## What would count as an answer
 
 Give a sufficient test combining invariance on a neighbourhood, a lower bound on transverse curvature and a radius for reusing the certificate. Specify when a new solve or an explicit ambiguity report is necessary.
