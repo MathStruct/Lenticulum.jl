@@ -46,6 +46,10 @@ For a small positive singular value $\sigma_j$ with left and right vectors $u_j,
 
 [[Morse-Bott Critical Manifolds]] gives the geometric test for a critical surface. [[Implicit Differentiation Modulo Latent Symmetries]] proves local existence of a differentiable representative when symmetry accounts for the kernel.
 
+In Lean (`lean/Lenticulum/LatentAnswers.lean`): the feedforward constraints of §1 for any layers (`layers_bijective`, `layers_linear_bijective`), the unique readout (`readout_unique_iff`), the control of §2
+(`control_unique`, `control_sum`, `control_ridge`, `control_mass`, `quartic_mass`) and the gradient of this section (`exists_adjoint_iff`, `tangent_loss_const_iff`, `tangent_loss_eq`, `hasDerivAt_loss_branch`).
+Not in Lean: the contribution of a small singular value.
+
 ## 4. After inserting a factor
 
 First clamp the requested ports. Compare the old and new rank, then perturb along the suspected null directions and inspect both loss and output. Eliminate a redundant block or choose a representative only after checking invariance. For linear rows that stay as they are, appended factors keep a determined readout determined and do not raise its gain ([[RQ-021 Observable Stability with Latent Variables#^prop-append|RQ-021]]). A new sensor can make an old symmetry observable, so invalidate the cached reduction after edits. Freezing parameter updates leaves these state equations unchanged. Cutting their derivatives may hide the problem.
