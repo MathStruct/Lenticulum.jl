@@ -38,6 +38,11 @@ const SHARD_UNITS = [
     (["structure_edits.jl"], 4, 0),
     (["mean_field_free_energy.jl"], 60, 0),
     (["plates.jl"], 275, 0),
+    (["input_data.jl"], 300, 0),                                            # measured in a cloud session
+    (["structure_scores.jl"], 130, 0),
+    (["train.jl"], 70, 0),
+    (["evidence.jl"], 130, 0),
+    (["plate_weights.jl"], 150, 0),                                         # measured in a cloud session
     (["plate_block_duals.jl"], 9, 0),
     (["zygote_cavity.jl"], 0, 526),
     (["lp020.jl"], 62, 0),

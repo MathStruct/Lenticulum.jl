@@ -288,7 +288,7 @@ end
 
 Cluster the plate factors `factors` (template names) of every replica of `plate` into one node
 per replica, `replica_name(name, i)`, tied (all read `params`). The new graph keeps the plate,
-with the cluster nodes in it, so plate schedules group their messages and the batched cluster
+with its weight and the cluster nodes in it, so plate schedules group their messages and the batched cluster
 methods (`factor_messages`, `factor_beliefs`) share the work that does not depend on the replica.
 Inside each node the variables carry their template names (`:z`, not `Symbol("z[3]")`): those are
 its channels, the same in every replica, and the names `cluster_marginal` takes. The graph must
@@ -303,7 +303,7 @@ function cluster(g::FactorGraph, plate::Symbol, name::Symbol, factors::AbstractV
     end
     groups = [replica_name(name, i) => [replica_name(f, i) for f in factors] for i in 1:pl.n]
     gc = _cluster(build(_copy_builder(g)), groups, params, renames)
-    return as_plate(gc, plate, pl.n)
+    return as_plate(gc, plate, pl.n; pl.weight)
 end
 
 # `renames[k]`: graph variable name => the name inside cluster k (its channel), or `nothing`.

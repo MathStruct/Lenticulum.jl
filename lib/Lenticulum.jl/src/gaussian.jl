@@ -27,8 +27,8 @@ The linear-Gaussian conditional ``p(y \\mid x) = \\mathcal{N}(y;\\ Ax + b,\\ Q)`
 `noise` is the initial covariance `Q`: a matrix, a vector of variances, or a scalar
 variance. By default it is fixed and parameters are `(A, b)`. With `learn_noise=true`
 (or `:full`), `ps.noise` stores a precision Cholesky's `log_diagonal` and packed strict
-`lower` entries; `:diagonal` stores only `log_precision`. The initial covariance must
-be diagonal in diagonal mode. Use [`noise_covariance`](@ref) to read the current value.
+`lower` entries; `:diagonal` stores only `log_precision`, one per dimension, and `:isotropic` a single one for
+all dimensions. The initial covariance must have that form. Use [`noise_covariance`](@ref) to read the current value.
 
 Train noise with `free_energy` / `local_free_energy`, which include the Gaussian
 normaliser. The residual `energy` and its quadratic `scalar_energy` omit it: minimising
@@ -695,7 +695,9 @@ when the inversion is exact that equals ``-\\log p_{c_*\\pi}(y)`` on the nose. T
 is the project's main correctness test.
 
 The mean `μ` stays fixed. Covariance learning is opt-in with the same `learn_noise`,
-`noise_prior` and `eigenvalue_floor` options as [`GaussianFactor`](@ref). Its existing
+`noise_prior` and `eigenvalue_floor` options as [`GaussianFactor`](@ref). As a prior of weights that are a variable of the graph, a learned
+covariance is chosen by the evidence: `:isotropic` learns one regularisation strength, `:diagonal` one per weight
+(`m_steps.md`, "Hyperparameters by the evidence"). Its existing
 pointwise energy is the normalised negative log-density, including the normaliser for
 both fixed and learned covariance. A noise hyperprior is charged only in free energy. Both fixed and learned covariances must
 match the mean's dimension, with `DimensionMismatch` on a shape mismatch.

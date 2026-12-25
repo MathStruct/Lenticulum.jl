@@ -121,7 +121,7 @@ covariance, and the Monte Carlo EM gradient (`sample_gradient`: one inference pe
 
 Data, priors, losses and optimisers are all factors here rather than special machinery:
 
-`DataFactor`, `PriorFactor`, `LossFactor`, `RelayFactor`, `OptimiserFactor`, and the update
+`DataFactor`, `InputFactor` (data given at each call, [`with_data`](@ref)), `PriorFactor`, `LossFactor`, `RelayFactor`, `OptimiserFactor`, and the update
 rules `GradientDescent`, `Momentum`, `Nesterov`.
 
 ## Free energy

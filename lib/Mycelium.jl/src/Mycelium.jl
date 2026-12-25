@@ -123,7 +123,7 @@ export bethe_free_energy, chain_free_energy   # scalar_free_energy extends Lenti
 
 # --- Factors ---------------------------------------------------------------
 export learns_unnormalised, local_free_energy, local_free_energies, factor_beliefs, belief_free_energies, marginals_into, uses_cavity, issink, point, factor_belief, belief_free_energy
-export DataFactor, PriorFactor, LossFactor, RelayFactor, OptimiserFactor
+export DataFactor, InputFactor, with_data, PriorFactor, LossFactor, RelayFactor, OptimiserFactor
 export ExposedFactor, expose, supports_parameter_polarity, parameter_message, parameter_free_energy
 export AbstractUpdateRule, GradientDescent, Momentum, Nesterov
 export rule_get, rule_put, optimiser_step

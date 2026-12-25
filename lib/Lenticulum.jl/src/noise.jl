@@ -46,19 +46,25 @@ struct NoiseLearning{P,T}
     diagonal::Bool
     prior::P
     floor::T
+    isotropic::Bool      # one variance for all dimensions (`diagonal` is then true); `log_precision` has one entry
 end
+NoiseLearning(diagonal, prior, floor) = NoiseLearning(diagonal, prior, floor, false)
 
 function _noise_learning(Q, mode, prior, floor)
     if mode === false
         prior === nothing || throw(ArgumentError("noise_prior requires learn_noise"))
         return nothing
     end
-    (mode === true || mode === :full || mode === :diagonal) ||
-        throw(ArgumentError("learn_noise must be false, true, :full or :diagonal"))
+    (mode === true || mode === :full || mode === :diagonal || mode === :isotropic) ||
+        throw(ArgumentError("learn_noise must be false, true, :full, :diagonal or :isotropic"))
     isfinite(floor) && floor > 0 || throw(ArgumentError("eigenvalue_floor must be finite and positive"))
-    diagonal = mode === :diagonal
+    isotropic = mode === :isotropic
+    diagonal = mode === :diagonal || isotropic
     d = size(Q, 1)
     diagonal && !_host_spectral(isdiag, Q) && throw(ArgumentError("diagonal learning requires a diagonal initial covariance"))
+    isotropic && !_host_spectral(M -> all(==(M[1, 1]), diag(M)), Q) &&
+        throw(ArgumentError("isotropic learning requires equal variances in the initial covariance"))
+    isotropic && prior !== nothing && throw(ArgumentError("isotropic learning takes no noise_prior"))
     if prior isa WishartPrecisionPrior
         size(prior.scale) == size(Q) || throw(DimensionMismatch("Wishart scale and covariance"))
         diagonal && throw(ArgumentError("use LogNormalVariancePrior for diagonal noise"))
@@ -72,7 +78,7 @@ function _noise_learning(Q, mode, prior, floor)
     end
     prior === nothing && _host_spectral(eigmin, Symmetric(Q)) < floor &&
         throw(ArgumentError("initial covariance must respect eigenvalue_floor"))
-    return NoiseLearning(diagonal, prior, float(floor))
+    return NoiseLearning(diagonal, prior, float(floor), isotropic)
 end
 
 _strict_lower_indices(d) = [(j-1)*d+i for j in 1:d for i in (j+1):d]
@@ -88,10 +94,13 @@ function _device_precision_cholesky(device, log_diagonal, lower)
     return reshape(packed[indices], d, d)
 end
 
+# the mean of a vector as a vector of one entry, on its device
+_mean_entry(q::AbstractVector) = sum(q; dims = 1) ./ length(q)
 _noise_parameters(::Nothing, Q) = (;)
 function _noise_parameters(c::NoiseLearning, Q)
     if c.diagonal
-        return (noise = (log_precision = -log.(_device_diag(Q)),),)
+        q = _device_diag(Q)
+        return (noise = (log_precision = -log.(c.isotropic ? _mean_entry(q) : q),),)
     end
     C = _symmetric_cholesky(_symmetric_inv(Q))
     L = C.L
@@ -104,7 +113,7 @@ function _noise_parameters(c::NoiseLearning, Q)
     return (noise = (log_diagonal = log.(_device_diag(L)), lower = vec(L)[indices]),)
 end
 _noise_parameterlength(::Nothing, d) = 0
-_noise_parameterlength(c::NoiseLearning, d) = c.diagonal ? d : d * (d + 1) ÷ 2
+_noise_parameterlength(c::NoiseLearning, d) = c.isotropic ? 1 : c.diagonal ? d : d * (d + 1) ÷ 2
 
 # Spectral clipping acts on precision: covariance eigenvalues are at least floor.
 # The optional AD extensions apply its divided-difference Frechet derivative.
@@ -132,6 +141,7 @@ function _noise_metrics(c::NoiseLearning, Q, ps)
     if c.diagonal
         raw = _on_device(device, _at_eltype(T, p.log_precision))
         logs = c.prior === nothing ? min.(raw, -log(floor)) : raw
+        c.isotropic && (logs = logs[ones(Int, size(Q, 1))])          # a gather: every dimension reads the one entry
         return Diagonal(exp.(logs)), -sum(logs)
     end
     log_diagonal = _at_eltype(T, p.log_diagonal)

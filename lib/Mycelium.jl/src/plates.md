@@ -7,7 +7,9 @@
 > factor-analysis E-step is about 9 times the hand-written one at $N = 1000$, down from 240
 > (`bench/plates.jl`).
 
-> Sources: original to this repository (design: [[Extending Mycelium]] §2). code: `plates.jl`, `graph.jl` (`parameter_key`, `parameter_keys`, `tied_factors`), `passing.jl` (`factor_messages`), `free_energy.jl` (`free_energy_gradient`, `parameter_step`), `../../../src/constraint.jl` (the batched `factor_messages`); tests: `../../../test/plates.jl`; benchmark: `../../../bench/plates.jl`
+> Sources: original to this repository (design: [[Extending Mycelium]] §2). Weighted plates: Hoffman, Blei, Wang & Paisley, *Stochastic Variational Inference*, arXiv:1206.7051, 2012. code: `plates.jl`, `graph.jl` (`parameter_key`, `parameter_keys`, `tied_factors`), `passing.jl` (`factor_messages`), `free_energy.jl` (`free_energy_gradient`, `parameter_step`), `../../../src/constraint.jl` (the batched `factor_messages`); tests: `../../../test/plates.jl`, Lenticulum `test/plate_weights.jl`, `test/input_data.jl`; benchmark: `../../../bench/plates.jl`
+>
+> Bibliography: [[Bibliography#^hoffman2012stochastic|Hoffman et al. 2012]]
 >
 > Theory (CT-ML wiki): [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -148,8 +150,88 @@ storage. Closing the remaining factor of about 200 needed a batched message repr
 tables above are those of before; the grouped plate now takes 0.09 ms at $N = 1000$, and the
 free energy 1.1 ms (the table in `blocks.md`).
 
+## Minibatches: a weight per plate (L20)
+
+`plate!(template, b, name, B; weight = N//B)` says that the $B$ replicas are a batch from a dataset of
+$N$ points. The scalar free energy is then
+
+$$F_w = \sum_{\text{nodes outside}} F_a \;+\; w \sum_{i=1}^{B} F_i,\qquad w = N/B,$$
+
+$F_i$ the factor and variable terms of replica $i$. If every point is in a batch with probability $B/N$,
+the expectation of $F_w$ over batches is the free energy of the whole dataset, and so are those of its
+parameter gradient and of the EM statistics (stochastic variational inference: Hoffman et al. 2012).
+Without the weight, a term outside the plate, such as a further observation or a penalty on the
+shared parameters, weighs $N/B$ times too much.
+
+| reader | with a weight |
+|---|---|
+| `scalar_free_energy` | each scalarised term times the weight, on block rows and node by node |
+| `free_energy_gradient`, `parameter_step`, in all three drivers | the gradient of that; a key read inside and outside the plate gets one derivative per weight |
+| `moment_statistics`, `em_step`, `fit_em` | the replicas' statistics times the weight (`em.md`) |
+| `cluster(g, plate, …)`, `as_plate(…; weight)` | keep it |
+| messages, beliefs, `marginal` | not scaled |
+| `factor_free_energies`, `variable_corrections` | each node's own term, not scaled: the weight applies after the scalarisation, which need not be linear |
+| `bethe_free_energy`, `SampleBuffer`, score-function gradients | refused |
+
+`show(g)` names a weighted plate, so a printed graph tells whether its free energy is an estimate.
+
+The replicas may share parameters only. With a latent variable shared by the replicas the messages of
+the $N-B$ missing points would be missing too, and scaling the free energy does not supply them, so
+`build` refuses an edge between a weighted plate and the rest of the graph. A prior on a parameter
+that is itself a factor's `noise_prior` is charged once per replica (`noise.md` of Lenticulum), hence
+$N$ times with the weight, as it is with all $N$ points in the graph.
+
+The weight is a `Rational{Int}`: it multiplies a `Float32` term without widening it, and a weight of 1
+is recognised exactly and leaves the paths of before.
+
+Tests: Lenticulum's `test/plate_weights.jl`. On random linear-Gaussian models with one more point
+outside the plate, the scaled free energy of every batch equals the closed form, and the average over
+all batches of size $B$ of the free energy and of its gradient (fixed beliefs with ForwardDiff and
+Zygote, replay, implicit adjoint) equals that of all $N$ points.
+
+## Data at call time (U6)
+
+With a `DataFactor` per observation the data are part of the graph, and a new batch needs a new graph and
+a new schedule. An `InputFactor(channel, i)` holds only its index and reads column `i` (or element `i`) of the state entry
+of its parameter key; tied over a plate, all replicas read one entry, which `with_data(g, st; data = X)`
+writes after checking its size:
+
+```julia
+plate!(b, :obs, B; weight = N//B) do p, i
+    ...
+    factor!(p, :data, InputFactor(:x, i)); connect!(p, :data, :x, :x; direction = Emitting())
+end
+st = with_data(g, st; data = X)      # X is d × B
+```
+
+Decisions:
+
+- **The state, not the parameters.** Data are constants: they are not differentiated (the read has no
+  tangent under Zygote), not flattened with the parameters, may be integers or labels, and a gradient has no entry of
+  their size.
+- **The rule that tied factors are stateless has one exception.** It exists because it would depend on the order which
+  replica's update is kept. An `InputFactor` never writes, so the free energy (`_check_tied_state`), the
+  implicit adjoint and the incremental Gibbs pass accept a state that holds nothing but data (`_only_data`).
+- **The stored block is a copy.** A plate's messages from the data are one `PointBlock`, copied from `X`, so a
+  caller who refills `X` does not change messages already sent. Schedules with memory compare the state by identity, so new data should
+  come as a new array. A device array gives a block on the device.
+
+`bench/batch_data.jl`, factor analysis with $d=3$, $k=2$ (one cloud core, 2026-12-25, median ms per batch, a
+grouped sweep and the free energy; the two free energies are equal bit for bit):
+
+| $n$ | new graph and schedule | then sweep and free energy | `with_data` | then sweep and free energy |
+|---|---|---|---|---|
+| 10 | 0.17 | 0.07 | 0.004 | 0.07 |
+| 100 | 1.9 | 0.23 | 0.02 | 0.22 |
+| 1000 | 39 | 2.2 | 0.18 | 1.8 |
+
+Tests: Lenticulum's `test/input_data.jl`. On random models and over three batches in one graph: messages, free energy
+and gradients (fixed beliefs, replay, implicit adjoint) equal those of the graph built with the batch, with plate and
+sequential schedules, a reused inference cache, and stochastic EM.
+
 ## What it does not do
 
+- A batch must have the plate's size. A smaller last batch needs a mask (U1).
 - Batched messages only as `blocks.md` describes: Gaussian blocks with a shared precision, points,
   and per-replica `VectorBlock`s for everything else.
 - No nested plates, no plate over a sub-plate, no plates of different sizes sharing a template.

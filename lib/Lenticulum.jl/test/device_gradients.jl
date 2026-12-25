@@ -131,3 +131,29 @@ end
         end
     end
 end
+
+# End to end: a few steps of `train!` over batches given at call time, in Float32, against the host.
+@testset "train! on a device" begin
+    JLArrays.allowscalar(false)
+    D = DeviceMatrix.device_array(); T = Float32; rng = Xoshiro(4)
+    b = GraphBuilder()
+    plate!(b, :pts, 4; weight = 2) do p, i
+        variable!(p, :z, 2); variable!(p, :x, 3)
+        factor!(p, :data, InputFactor(:y, i)); connect!(p, :data, :y, :x; direction = Emitting())
+        factor!(p, :prior, GaussianPrior(:z, zeros(T, 2), Matrix{T}(I, 2, 2))); connect!(p, :prior, :z, :z)
+        factor!(p, :lik, GaussianFactor(2 => 3; noise = ones(T, 3), learn_noise = :diagonal))
+        connect!(p, :lik, :x, :z); connect!(p, :lik, :y, :x)
+    end
+    g = build(b); st = LuxCore.initialstates(rng, g); ps = Adapt.adapt(Array{T}, LuxCore.initialparameters(rng, g))
+    dg, dp = adapt(D, (g, ps))
+    batches = [(data = randn(rng, T, 3, 4),) for _ in 1:2]
+    for rule in (GradientDescent(0.01f0), Momentum(0.005f0, 0.9f0)), ad in (AutoZygote(), AutoForwardDiff())
+        host = train!(g, ps, st; schedule = plate_schedule(g), steps = 6, rule, data = batches, ad)
+        dev = train!(dg, dp, st; schedule = plate_schedule(dg), steps = 6, rule, data = map(b -> map(D, b), batches), ad)
+        @test DeviceMatrix.on_device(dev.ps.lik)
+        @test all(x -> eltype(x) == T, (dev.ps.lik.A, dev.ps.lik.b, dev.ps.lik.noise.log_precision))
+        @test DeviceMatrix.device_agrees(dev.ps.lik, host.ps.lik, 1e-4)
+        @test dev.free_energies ≈ host.free_energies rtol = 1e-5
+        @test host.free_energies[5] < host.free_energies[1]
+    end
+end

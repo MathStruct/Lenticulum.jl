@@ -32,28 +32,34 @@ using Mycelium: Mycelium
 # The names of Mycelium this package uses or adds methods to. Generated from the sources; add a
 # name here when a new one is needed.
 import Mycelium:
-    Absorbing, AbstractMessageStore, BeliefPropagation, ClusterFactor, ClusterForm, DataFactor,
+    Absorbing, AbstractMessageStore, BeliefPropagation, ClusterFactor, ClusterForm,
     FactorGraph, FloodingSchedule, ForwardBackwardSchedule, FrozenClusterBelief,
     FrozenClusterBeliefs, GibbsSampler, GradientDescent, MeanField, Message, MessageStore,
     MessageTask, ResidualSchedule, SampleBuffer, SequentialSchedule, TreeSchedule, _EnergyRow,
-    _active_indices, _beliefs_scalar, _check_energy_edges, _empty_graph_state, _energy_rows,
+    _active_indices, _beliefs_scalar, _check_energy_edges, _energy_rows,
     _factor_nodes, _factor_parameters, _gather_active, _indexed, _inputs, _key_groups, _key_node,
     _mask_gradient, _polarity, _row_messages, _stored, _subtree, _switch_columns, _variable_nodes,
-    _variable_term, all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,
+    _node_weight, _node_weights, _Observation, _only_data, _variable_term, _weigh_terms, _without_factors,
+    all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,
     belief_logdensity, can_absorb, can_emit, check_legal, cluster_form, damp, emits,
     excluded_marginal, factor_belief, factor_beliefs, factor_free_energies, factor_message,
     factornode, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,
     mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, reinit!, reset!,
-    resolve_polarity, rule_get, rule_put, sample_weights, step!, sweep!, tasks, uses_cavity
+    resolve_polarity, rule_get, rule_put, sample_weights,
+    step!, sweep!, tasks, uses_cavity, with_data
 
 include("gradient.jl")
 include("gradient_couplings.jl")
 include("graph_adjoint.jl")
 include("sample_gradient.jl")
 include("em.jl")
+include("structure_scores.jl")
+include("train.jl")
 
+export laplace_evidence, LaplaceEvidence, predictive_free_energy
+export train!, check_rule
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
-export em_step, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
+export em_step, em_step!, RunningStatistics, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
 # The problem/cache form of EM (Q11c, C9). The verbs are CommonSolve's and are not re-exported
 # (see Mycelium.jl); `step!` and `reinit!` are exported by Mycelium.
 export EMProblem, EM, EMCache

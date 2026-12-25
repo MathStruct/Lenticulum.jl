@@ -1,4 +1,4 @@
-using Adapt, JLArrays, LinearAlgebra, Test, Lenticulum, LenticulumCore, Mycelium
+using Adapt, JLArrays, LinearAlgebra, Test, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning
 isdefined(@__MODULE__, :EltypeMatrix) || include("../../LenticulumCore.jl/test/support/eltype_matrix.jl")
 isdefined(@__MODULE__, :DeviceMatrix) || include("../../LenticulumCore.jl/test/support/device_matrix.jl")
 
@@ -100,6 +100,23 @@ function q20_plate(; clustered)
     return g, (transition = (A = [0.9;;], b = [0.1]),)
 end
 
+# x = A z + b + ε for three observed points, with learned noise
+function weighted_plate(obs; T, clustered, weight)
+    b = GraphBuilder()
+    plate!(b, :points, 3; weight) do p, i
+        variable!(p, :z, 1); variable!(p, :x, 2)
+        factor!(p, :data, obs(i)); connect!(p, :data, :x, :x; direction = Emitting())
+        factor!(p, :prior, GaussianPrior(:z, zeros(T, 1), Matrix{T}(I, 1, 1))); connect!(p, :prior, :z, :z)
+        factor!(p, :lik, GaussianFactor(1 => 2; noise = T[0.5, 0.8], learn_noise = :diagonal))
+        connect!(p, :lik, :x, :z); connect!(p, :lik, :y, :x)
+    end
+    g = build(b)
+    ps = (prior = (;), lik = (A = T[0.7; -0.4;;], b = T[0.1, 0.2], noise = (log_precision = T[0.3, -0.2],)))
+    clustered || return g, ps
+    cg = cluster(g, :points, :model, [:prior, :lik])
+    return cg, cluster_parameters(cg, ps)
+end
+
 @testset "Adapted factor graphs" begin
     JLArrays.allowscalar(false)
     @testset "Belief propagation" begin
@@ -127,6 +144,57 @@ end
             g, ps = q20_plate(; clustered)
             _, _, store = check_adapted_graph(g, ps, plate_schedule)
             @test !isempty(Mycelium._energy_rows(store, g))
+        end
+    end
+    # U6: a device batch at call time equals the graph built with it, over two batches of one graph and store
+    @testset "Data at call time" begin
+        for T in (Float32, Float64), clustered in (false, true)
+            D = DeviceMatrix.device_array(); tol = T == Float32 ? 1e-5 : 1e-10
+            g, ps = weighted_plate(i -> InputFactor(:x, i); T, clustered, weight = 1)
+            dg, dp = adapt(D, (g, ps))
+            store = MessageStore(dg)
+            for X in (T[0.4 -0.3 1.1; 0.2 0.5 -0.7], T[-0.9 0.6 0.1; 0.3 1.2 -0.2])
+                h, _ = weighted_plate(i -> DataFactor(:x, X[:, i]); T, clustered, weight = 1)
+                _, _, _, host = infer!(h, plate_schedule(h), ps, (;))
+                F = first(LenticulumCore.scalar_free_energy(host, h, ps, (;)))
+                st = with_data(dg, (;); data = D(X))
+                for schedule in (plate_schedule(dg), SequentialSchedule(all_tasks(dg)))
+                    foreach(_ -> sweep!(store, dg, schedule, dp, st), 1:3)
+                    dF = first(LenticulumCore.scalar_free_energy(store, dg, dp, st))
+                    @test dF isa T
+                    @test dF ≈ F rtol = tol
+                    for v in eachindex(h.variables)
+                        b = marginal(store, dg, v)
+                        @test DeviceMatrix.device_agrees(b, marginal(host, h, v), 10tol)
+                        @test DeviceMatrix.on_device(DeviceMatrix.device_payload(b))
+                    end
+                end
+            end
+        end
+    end
+    # L20: the weight enters the free energy and the EM statistics on the device as on the host
+    @testset "Weighted plate" begin
+        for T in (Float32, Float64), clustered in (false, true)
+            X = T[0.4 -0.3 1.1; 0.2 0.5 -0.7]
+            g, ps = weighted_plate(i -> DataFactor(:x, X[:, i]); T, clustered, weight = 7 // 2)
+            one, _ = weighted_plate(i -> DataFactor(:x, X[:, i]); T, clustered, weight = 1)
+            dg, dp = adapt(DeviceMatrix.device_array(), (g, ps))
+            _, _, _, host = infer!(g, plate_schedule(g), ps, (;))
+            _, _, _, store = infer!(dg, plate_schedule(dg), dp, (;))
+            tol = T == Float32 ? 1e-5 : 1e-10
+            F = first(LenticulumCore.scalar_free_energy(host, g, ps, (;)))
+            dF = first(LenticulumCore.scalar_free_energy(store, dg, dp, (;)))
+            @test dF isa T
+            @test dF ≈ F rtol = tol
+            @test F ≈ 3.5 * first(LenticulumCore.scalar_free_energy(host, one, ps, (;))) rtol = tol
+            clustered || continue
+            @test DeviceMatrix.device_agrees(em_step(store, dg, dp, (;)), em_step(host, g, ps, (;)), 20tol)
+            running, device_running = RunningStatistics(), RunningStatistics()
+            for _ in 1:2
+                new, dnew = em_step!(running, host, g, ps, (;)), em_step!(device_running, store, dg, dp, (;))
+                @test DeviceMatrix.device_agrees(dnew, new, 20tol)
+                @test DeviceMatrix.on_device(dnew.model.lik.A)
+            end
         end
     end
 end
