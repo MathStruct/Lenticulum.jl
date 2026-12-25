@@ -94,6 +94,29 @@ In Lean (`lean/Lenticulum/VectorLoopFixed.lean`): `exists_fixed_iff`, `fixed_uni
 at the cut variable after each full turn. Not in Lean: other schedules, damping, and the remark on scalars. A script (not in the repository) ran flooding on 13 707 random loops of 3 to 5 variables with up to 3 components. It
 converged to positive definite beliefs in exactly the 582 loops where all sampled phases were positive definite. In 785 others $J$ was positive definite and propagation failed. Another 130 loops too close to the boundary were left out.
 
+**Several loops** (2026-12-25, not reviewed). Two things change, because the walks around several loops do not commute.
+
+- **Each loop on its own still averages over its phases.** Take a fixed point on any graph, and one loop of it. Add the messages that arrive from outside the loop to its diagonal blocks. Then the statement above applies to this
+  loop. For several loops through one variable: the covariance of the belief is the average over the phases of loop $i$, with the messages of the other loops in the diagonal block, for every $i$ at once
+  (`one_loop_at_a_time`).
+- **The average over the phases of all loops at once is not what propagation computes.** For two scalar loops through one variable it is strictly larger than the variance of propagation (`lt_average_phases`). The walk that goes around
+  loop 1, around loop 2, and back around both has no net turn, so the phases keep it. But it does not retrace its steps, so it is not on the unwrapped graph, which is a tree. For scalars such a walk has a positive weight. For vectors the
+  difference can have both signs.
+- **What takes the place of the phases: large unitary matrices.** A message does not see a unitary factor $U$ on its edge, of any size $N$ (`message_unitary`). For independent random unitary matrices on the edges, the normalised trace over
+  the factor of size $N$ came close to propagation for large $N$. This is what free probability suggests, where large random unitary matrices behave like the generators of a free group. It is *not proved* here.
+- **A fixed point does not need a model.** Couple four scalar variables with the diagonal entry $17$ each to each other one by $-6$. All messages equal to $4$ are a fixed point, with cavity precisions $9$ and beliefs of precision $5$. But $J$ has the
+  eigenvalue $17-18=-1$, so there is no Gaussian (`fixed_without_model`). For one loop this cannot happen. So with several loops positive beliefs are no certificate, and $J$ has to be checked on its own.
+
+| one variable, $S=1$, two loops | propagation | average over phases | one sample with $N=1200$ |
+|---|---|---|---|
+| couplings $0.24$, $0.24$ | $1.42086$ | $1.71451$ | $1.4196$ |
+| couplings $0.3$, $0.15$ | $1.38122$ | $1.49334$ | $1.3803$ |
+| couplings $0.4$, $0.08$ | $1.77939$ | $2.02613$ | $1.77911$ |
+
+In Lean: `lean/Lenticulum/SeveralLoops.lean`, with the names above. Not in Lean: the first item for general graphs, the remarks on walks, the vectors with both signs and the unitary matrices. The table is from a script that is not in the
+repository. A second one found the phases above propagation on the complete graph with four vertices and on two triangles with a common edge, for one random choice of scalar couplings each. Open: a proof for the unitary matrices, and a condition for the
+existence of a fixed point on a general graph.
+
 ## What would count as an answer
 
 A statement relating the variance error of loopy Gaussian belief propagation to a sheaf-theoretic
