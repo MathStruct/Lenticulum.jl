@@ -47,6 +47,7 @@ Codex has no allowance from 2026-12-25, 5:58, until 2026-12-28, 0:37. Until then
 | V61, `LatentDensity.lean` and [[Energies on Embeddings]] | `1ca8602f5` | the orchestrator read the statements and the note, and checked the example with two branches by hand. For a reviewer: `untracked_law` needs a determinant without zeros on the data, which §1 of the note does not say |
 | F48, an orbit of minima as one answer (`_orbit_components`, `_circle`) | `b8ee87aee` | the orchestrator read the change and followed the mass of an orbit. |
 | F50, weak evidence on an orbit (`_factor_components`, `_long_arc`) | `e57a05f41` | the orchestrator read the change and followed the product of a Gaussian with the evidence. For a reviewer: the limit 0.15. Without `generators` such an answer is still wrong without a warning |
+| F11 (a), `bench/solve_sampler.jl` and [[RQ-009 Calibrated Samples from an Energy in Every Polarity]] | `4d2593a96` | the orchestrator read the script, derived the weight R / abs(∂r/∂u) again and reproduced the summary |
 | V90, `VectorLoop.lean` and [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] | `a7b74ff1f` | the orchestrator read the statements, and confirmed the average over phases on 1200 random loops (largest relative difference 5e-15) and the example. For a reviewer: whether the formula is known |
 
 ## Branches and worktrees
