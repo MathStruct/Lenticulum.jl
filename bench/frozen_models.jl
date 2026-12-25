@@ -13,7 +13,7 @@
 #   julia -t 4 bench/frozen_models.jl     (standard library only; LENTICULUM_SMOKE=true: smaller)
 using LinearAlgebra: BLAS, Diagonal
 using Printf: @printf
-using Random: Xoshiro, randperm, shuffle
+using Random: Xoshiro
 using Statistics: mean, median
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
@@ -92,22 +92,29 @@ function fit_table(A, B, x, y; pull = 0.0, steps = 300, rank = 0, rng = nothing)
         return T
     end
     U, W = rand(rng, length(A.prior), rank), rand(rng, length(B.prior), rank)   # T = U W'
-    U ./= sum(U * W')
+    W ./= sum(W; dims = 1)
+    U ./= sum(U)
     for _ in 1:steps
         z = sum((a * U) .* (b * W); dims = 2)
-        U2 = U .* (a' * ((b * W) ./ z)) ./ N                   # joint weights of state and component
-        W2 = W .* (b' * ((a * U) ./ z)) ./ N
+        q = pull .* base ./ max.(U * W', 1e-300)               # the pseudo counts are pairs of states
+        U2 = U .* (a' * ((b * W) ./ z) .+ q * W) ./ (N + pull) # joint weights of state and component
+        W2 = W .* (b' * ((a * U) ./ z) .+ q' * U) ./ (N + pull)
         U, W = U2, W2 ./ sum(W2; dims = 1)
     end
     return U * W'
 end
 pair_loss(A, B, T, x, y) = -mean(log.(vec(sum((evidence(A)[x, :] * T) .* evidence(B)[y, :]; dims = 2))))
-"The strength of the pull is chosen on a quarter of the pairs, then all pairs are used."
-function fit_checked(A, B, x, y)
+finite(l) = isnan(l) ? Inf : l
+"The best of three starts by training loss with rank > 0; the full table has one optimum and needs one start."
+function fit_starts(A, B, x, y; pull, rank, rng)
+    return argmin(T -> finite(pair_loss(A, B, T, x, y)), [fit_table(A, B, x, y; pull, rank, rng) for _ in 1:(rank == 0 ? 1 : 3)])
+end
+"The strength of the pull is chosen on a quarter of the pairs, then all pairs are used. The same for every rank."
+function fit_checked(A, B, x, y; rank = 0, rng = nothing)
     k = max(1, length(x) ÷ 4)
     pulls = (0.0, 1.0, 10.0, 100.0)
-    losses = [pair_loss(A, B, fit_table(A, B, x[k+1:end], y[k+1:end]; pull), x[1:k], y[1:k]) for pull in pulls]
-    return fit_table(A, B, x, y; pull = pulls[argmin(replace(losses, NaN => Inf))])
+    losses = [pair_loss(A, B, fit_starts(A, B, x[k+1:end], y[k+1:end]; pull, rank, rng), x[1:k], y[1:k]) for pull in pulls]
+    return fit_starts(A, B, x, y; pull = pulls[argmin(finite.(losses))], rank, rng)
 end
 "Each state of the sender goes to the state it meets most often, both read off as the most probable ones."
 function hard_table(A, B, x, y)
@@ -160,11 +167,11 @@ function score(joint, Q)
     tv = vec(sum(abs, joint ./ px .- Q; dims = 2)) ./ 2
     return (sum(px .* tv), maximum(tv), sum(joint .* (log2.(Q) .- log2.(py'))))
 end
-"Calibration error of the most probable first symbol of y, exact over all pairs of views, ten bins of equal width."
-function calibration(joint, Q)
-    first_symbol = [mod(y - 1, VY) + 1 for y in axes(Q, 2)]
-    P = reduce(hcat, [sum(Q[:, first_symbol .== s]; dims = 2) for s in 1:VY])
-    J = reduce(hcat, [sum(joint[:, first_symbol .== s]; dims = 2) for s in 1:VY])
+"Calibration error of the most probable first symbol of the other view (V symbols), exact over all pairs of views, ten bins of equal width."
+function calibration(joint, Q, V)
+    first_symbol = [mod(y - 1, V) + 1 for y in axes(Q, 2)]
+    P = reduce(hcat, [sum(Q[:, first_symbol .== s]; dims = 2) for s in 1:V])
+    J = reduce(hcat, [sum(joint[:, first_symbol .== s]; dims = 2) for s in 1:V])
     mass, conf, right = zeros(10), zeros(10), zeros(10)
     for x in axes(P, 1)
         c, s = findmax(P[x, :])
@@ -179,7 +186,7 @@ function budget(seed, Ns)
     w = world(seed)
     A, B = train_apart(w, seed, 3, 4)
     J, Jt = w.joint, Matrix(w.joint')
-    evaluate(T) = (score(J, predict(A, B, T))..., score(Jt, predict(B, A, Matrix(T')))..., calibration(J, predict(A, B, T)))
+    evaluate(T) = (score(J, predict(A, B, T))..., score(Jt, predict(B, A, Matrix(T')))..., calibration(J, predict(A, B, T), VY), calibration(Jt, predict(B, A, Matrix(T')), VX))
     oracle = begin
         L, M = freeze(w.A), freeze(w.B)
         px = sum(J; dims = 2)
@@ -190,12 +197,12 @@ function budget(seed, Ns)
         rng = Xoshiro(100_000 + 1000seed + N)
         x, y = pairs_of(w, rng, N)
         full = fit_checked(A, B, x, y)
-        low = argmin(T -> (l = pair_loss(A, B, T, x, y); isnan(l) ? Inf : l), [fit_table(A, B, x, y; rank = 2, rng) for _ in 1:3])
+        low = fit_checked(A, B, x, y; rank = 2, rng)
         rows[(N, "independent")] = evaluate(sum(full; dims = 2) * sum(full; dims = 1))
         rows[(N, "hard matching")] = evaluate(hard_table(A, B, x, y))
         rows[(N, "full table")] = evaluate(full)
         rows[(N, "rank 2")] = evaluate(low)
-        rows[(N, "shuffled pairs")] = evaluate(fit_checked(A, B, x, shuffle(rng, y)))
+        rows[(N, "shuffled pairs")] = evaluate(fit_checked(A, B, x, y[sortperm(rand(rng, N))]))
     end
     return rows
 end
@@ -244,6 +251,29 @@ function fusion(seed)
             lossof(v -> recipient .* r[v, :]'), lossof(v -> recipient ./ B.prior' .* (r[v, :] .^ 2 ./ ρ)'))
 end
 
+"""
+Two nodes and the table between them. The messages are stored, as in a graph, and a belief is the model's own posterior
+times the message at hand. A message is a ratio to the training prior of the recipient, computed without what came from it.
+"""
+mutable struct Pair
+    own::NTuple{2,Vector{Float64}}                             # the posteriors of the models alone
+    prior::NTuple{2,Vector{Float64}}
+    message::Vector{Vector{Float64}}                           # stored message to A, to B
+end
+Pair(A, B, vx, vy) = Pair((A.posterior[vx, :], B.posterior[vy, :]), (A.prior, B.prior), [ones(length(A.prior)), ones(length(B.prior))])
+normal(p) = p ./ sum(p)
+belief(g, n) = normal(g.own[n] .* g.message[n])
+function exchange!(g, T, rounds)
+    for _ in 1:rounds, n in (2, 1)
+        from = 3 - n
+        cavity = belief(g, from) ./ g.message[from] ./ g.prior[from]
+        g.message[n] = normal((n == 2 ? T' : T) * cavity) ./ g.prior[n]
+    end
+    return g
+end
+delete!(g) = (foreach(m -> m .= 1, g.message); g)
+apart(p, q) = sum(abs, p .- q) / 2
+
 function invariants(seed)
     w = world(seed)
     A, B = train_apart(w, seed, 3, 4)
@@ -251,35 +281,37 @@ function invariants(seed)
     x, y = pairs_of(w, Xoshiro(400_000 + seed), 1000)
     T = fit_table(A, B, x, y; pull = 1.0)
     Q = predict(A, B, T)
-    perm = randperm(Xoshiro(seed), 4)
+    perm = sortperm(rand(Xoshiro(seed), 4))
     Bp = Frozen(B.prior[perm], B.posterior[:, perm], B.decoder[:, perm])
     relabelled = maximum(abs, predict(A, Bp, fit_table(A, Bp, x, y; pull = 1.0)) .- Q)
-    # a graph of two nodes: each keeps its own evidence, a message never contains what came from the other side
-    alone(m, v) = m.posterior[v, :]
-    function linked(vx, vy; rounds = 1)
-        a, b = evidence(A)[vx, :], evidence(B)[vy, :]
-        local j
-        for _ in 1:rounds
-            j = (T' * a) .* b
-        end
-        return j ./ sum(j)
-    end
-    once, often = linked(3, 7), linked(3, 7; rounds = 50)
-    # the wrong protocol: the posteriors themselves are sent back and forth and multiplied in
-    i, j = alone(A, 3), alone(B, 7)
     entropy(p) = -sum(q -> q > 0 ? q * log2(q) : 0.0, p)
-    echo = Float64[]
-    for _ in 1:20
-        j = j .* (T' * (i ./ vec(sum(T; dims = 2)))); j ./= sum(j)
-        i = i .* (T * (j ./ vec(sum(T; dims = 1)))); i ./= sum(i)
-        push!(echo, entropy(j))
+    error, removed, stale, echo = 0.0, 0.0, Inf, zeros(3)
+    for (vx, vy) in ((3, 7), (100, 250), (200, 600))
+        # against the joint of the two states, from the likelihoods of the models
+        W = [T[i, j] * A.decoder[vx, i] * B.decoder[vy, j] for i in axes(T, 1), j in axes(T, 2)]
+        exact = (normal(vec(sum(W; dims = 2))), normal(vec(sum(W; dims = 1))))
+        alone = (normal(A.decoder[vx, :] .* A.prior), normal(B.decoder[vy, :] .* B.prior))
+        g = Pair(A, B, vx, vy)
+        for rounds in (1, 50), n in 1:2                        # repeated queries
+            exchange!(g, T, rounds)
+            error = max(error, apart(belief(g, n), exact[n]))
+        end
+        stale = min(stale, maximum(n -> apart(belief(g, n), alone[n]), 1:2))   # the table gone, the messages left
+        delete!(g)
+        removed = max(removed, maximum(n -> apart(belief(g, n), alone[n]), 1:2))
+        # the wrong protocol: whole beliefs are sent back and forth and multiplied in
+        i, j = g.own
+        for k in 1:20
+            j = normal(j .* (T' * (i ./ vec(sum(T; dims = 2)))))
+            i = normal(i .* (T * (j ./ vec(sum(T; dims = 1)))))
+            k == 1 && (echo[2] += entropy(j) / 3)
+        end
+        echo[1] += entropy(exact[2]) / 3
+        echo[3] += entropy(j) / 3
     end
-    # without the table the message is constant, and both models give their own answers again
-    neutral = B.prior .* evidence(B)[7, :]
-    removed = maximum(abs, neutral ./ sum(neutral) .- alone(B, 7))
     after = hash((A.prior, A.posterior, A.decoder, B.prior, B.posterior, B.decoder))
-    @assert before == after && relabelled < 1e-10 && once == often && removed < 1e-12
-    return (relabelled, removed, entropy(once), echo[1], echo[end])
+    @assert before == after && relabelled < 1e-10 && error < 1e-12 && removed < 1e-12 && stale > 1e-4
+    return (relabelled, removed, echo..., error, stale)
 end
 
 med(f, xs) = median([f(x) for x in xs])
@@ -289,11 +321,11 @@ function main()
     seeds = 1:(SMOKE ? 2 : 12)
     Ns = SMOKE ? (30, 300) : (10, 30, 100, 300, 1000, 10_000)
     runs = fetch.([Threads.@spawn budget(s, Ns) for s in seeds])
-    println("1. medians over $(length(seeds)) worlds, exact over all views. A → B: mean and worst total variation, gain in bits | B → A: the same | calibration error A → B")
+    println("1. medians over $(length(seeds)) worlds, exact over all views. A → B: mean and worst total variation, gain in bits | B → A: the same | calibration error both ways")
     @printf("   the best possible gain: %.3f and %.3f bits\n", med(r -> r[:oracle][1], runs), med(r -> r[:oracle][2], runs))
     for N in Ns, name in ("independent", "hard matching", "rank 2", "full table", "shuffled pairs")
-        v = [median(r[(N, name)][k] for r in runs) for k in 1:7]
-        @printf("   %5d pairs  %-15s %.3f %.3f %7.3f | %.3f %.3f %7.3f | %.3f\n", N, name, v...)
+        v = [median(r[(N, name)][k] for r in runs) for k in 1:8]
+        @printf("   %5d pairs  %-15s %.3f %.3f %7.3f | %.3f %.3f %7.3f | %.3f %.3f\n", N, name, v...)
     end
     println("2. gain with 10000 pairs when model A has 1, 2, 3 or 6 states (the world has 3)")
     for K in (SMOKE ? (2, 3) : (1, 2, 3, 6))
@@ -308,9 +340,10 @@ function main()
         @printf("   %-54s %.4f (%.4f to %.4f)\n", l, median(d), extrema(d)...)
     end
     v = [invariants(s) for s in seeds]
-    @printf("4. relabelled states change an answer by at most %.1e; without the table by at most %.1e from the models alone; parameters unchanged\n",
-            maximum(first, v), maximum(x -> x[2], v))
-    @printf("   entropy of the belief of B, median: exact and after 50 repeated queries %.3f bits; multiplying posteriors back and forth %.3f after 1 round, %.3f after 20\n",
+    @printf("4. relabelled states change an answer by at most %.1e; parameters unchanged\n", maximum(first, v))
+    @printf("   both beliefs after 1 and after 51 exchanges against the joint of the states: total variation at most %.1e\n", maximum(x -> x[6], v))
+    @printf("   table deleted: both beliefs return to the models alone, to %.1e; if the messages were left, at least %.4f off\n", maximum(x -> x[2], v), minimum(x -> x[7], v))
+    @printf("   entropy of the belief of B, median: exact %.3f bits; multiplying beliefs back and forth %.3f after 1 round, %.3f after 20\n",
             med(x -> x[3], v), med(x -> x[4], v), med(x -> x[5], v))
 end
 main()

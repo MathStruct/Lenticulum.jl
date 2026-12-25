@@ -209,11 +209,12 @@ The reference integrates $z$ separately for every assignment from the original e
 
 - **Exactness.** On 200 random graphs (3 or 4 variables, 4 or 5 switches with 2 or 3
   outcomes) and all 2360 clamps the total variation between the two laws of the
-  assignments is at most $3\cdot10^{-15}$. Conditional means and covariances agree
+  assignments is at most $3.4\cdot10^{-15}$. Cross terms below $10^{-13}$ of the size of the
+  offsets count as zero. Conditional means and covariances agree
   to $7\cdot10^{-15}$.
 - **Samples.** 100000 draws on each of 12 graphs have a total variation of 0.0082 from
-  the exact law, and exact draws are expected to have 0.0084. No mean is off by more
-  than 1.6 standard errors, no covariance by more than 2.3.
+  the exact law. Exact draws are expected to have about 0.0084 (normal approximation). No mean is off by more
+  than 1.7 standard errors, no covariance by more than 2.4.
 - **Known answers.** Two signs agree with probability $1/(1+e^{-1})$ on the free slice and
   $\tfrac12$ at $z=0$. In a cycle $z_1-z_2$, $z_2-z_3$, $z_3-z_1$ with offsets $\pm1$ and
   one anchor, the three signs are equal with probability $1/(1+3e^{4/3})=0.081$. Without
@@ -229,12 +230,13 @@ clamps; error of the mean in posterior standard deviations):
 | 3 | 0.56 | 0.48 | 1.06 | 0.85 | 0.52 | 0.70 |
 | 4 | 0.46 | 0.42 | 1.06 | 0.88 | 0.58 | 0.66 |
 
-Both shift the mean by a quarter to a half of a standard deviation. The most probable
-assignment also loses about 30 % of the variance.
+These are medians. Over all clamps the mean is off by up to 2.7 standard deviations with
+the priors and 1.4 with the most probable assignment. The latter also loses about 30 % of
+the variance in the median.
 
 **Cost.** On a chain $z_{t+1}-z_t=\pm1$ with a weak row on every $z$ all pairs of switches
-interact when everything is free, so elimination saves nothing: with 15 switches the
-largest table has $2^{15}$ entries (17 ms). With every third variable clamped the switches
+interact when everything is free, so the largest table is not smaller than the list of
+assignments: with 15 switches it has $2^{15}$ entries. Routing takes 17 ms. With every third variable clamped the switches
 interact only within groups of three. The largest table has 8 entries at every length,
 and routing 15 switches takes 0.3 ms. One QR of 0.02 ms or less serves all assignments.
 So the cost is decided by the clamp.

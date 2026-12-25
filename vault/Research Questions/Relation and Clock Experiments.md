@@ -650,15 +650,22 @@ $$
 u^\top M_{a_1}M_{a_2}\cdots M_{a_L}v,
 $$
 
-with nonnegative $S\times S$ tables $M_a$ and positive $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. The product is kept in a segment tree. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
+with nonnegative $S\times S$ tables $M_a$ and nonnegative $u,v$. A free position takes $\sum_aM_a$, a clamped one its own table, and the contraction with all positions free normalises. An equality link between positions $p$ and $q$ is a factor of its own, $[a_p=a_q]$. A link of a position with itself is refused. The product is kept in a segment tree, each node with a scale of its own, so long strings neither underflow nor overflow. A range that contains one end of a link carries the symbol of that link as an extra index, and the symbol is summed out where both ends meet.
 
 ### How many states a repetition needs
 
 > [!proposition] states and cuts
 > Fix a position $t<L$. The matrix of weights, with the prefixes $a_1\dots a_t$ as rows and the suffixes as columns, is a product of an $\cdot\times S$ and an $S\times\cdot$ matrix. So its rank is at most $S$.
 
-- **Names:** five symbols, two of them fillers; exactly one of three names occurs, and exactly twice. A prefix of length 3 has seen no name, one of the three once, or a pair. These five classes allow disjoint sets of suffixes, so $S\ge5$. Five states suffice.
+- **Names:** five symbols, two of them fillers; exactly one of three names occurs, and exactly twice. A prefix of length 3 has seen no name, one of the three once, or a pair. These five classes allow disjoint sets of suffixes, so $S\ge5$. Five states suffice if $u$ and $v$ may have zeros: start with nothing seen, end with the pair complete. The script checks this model.
 - **Copies:** a word of two letters out of three, three times in a row. The nine words allow different suffixes after position 3, so $S\ge9$. Nine states suffice, holding the last two letters.
+
+> [!proposition] strictly positive boundaries
+> If all entries of $u$ and $v$ are positive, the names need $S\ge7$.
+
+*Proof* (from the review by Codex, LP-123). Let $F$ be the sum of the two filler tables. A string of six fillers has weight zero, and $u,v>0$, so $F^6=0$. A name, four fillers and the same name have positive weight, so $F^4\ne0$. Hence there is a path $i_0\to i_1\to i_2\to i_3\to i_4$ in $F$, and its states are distinct because $F$ is nilpotent. After three fillers $i_3$ and $i_4$ have positive weight, since $u>0$. Before three fillers so have $i_0$ and $i_1$, since $v>0$. For each name $n$ choose a state $s_n$ that a prefix of length 3 with one $n$ reaches and from which a suffix with one $n$ has positive weight. The three $s_n$ differ, because otherwise a string with two different names would have positive weight. $s_n\notin\{i_3,i_4\}$, because three fillers followed by the suffix contain a single name. $s_n\notin\{i_0,i_1\}$, because the prefix followed by three fillers does too. So $i_0,i_1,i_3,i_4$ and the three $s_n$ are seven different states. ∎
+
+The fits below use logarithms as parameters, so their boundaries are positive. With five states they can approach the law, by small entries, but not reach it. Whether seven states suffice with positive boundaries was not checked.
 
 Strings have length 6. The fits use 1000 strings for training and 1000 for validation; of 6 starts the one with the best validation loss counts. The loss is the expectation over all strings, in bits above the entropy (9.492 and 2.971):
 
@@ -673,8 +680,8 @@ Strings have length 6. The fits use 1000 strings for training and 1000 for valid
 | tied, $S=6$, rank 3 | 123 | 0.690 | tied, $S=11$, rank 2 | 248 | 1.956 |
 | | | | $S=1$ and four links | 3 | 0.001 |
 
-- **The names need the five states of the bound,** and with five the fit comes close. Three of 6 starts do.
-- **Tables tied through token vectors,** $M_a=\sum_rE_{ar}G_r$ with nonnegative $E,G$, do worse at the same number of entries. For $S=5$, rank 4 this is the training: the two fillers may share a table, so rank 4 can represent the names. With rank 3 the three names cannot each have a table that differs from the others and from the fillers in an independent way.
+- **The fits of the names need the five states of the rank bound,** and with five they come close. Three of 6 starts do.
+- **Tables tied through token vectors,** $M_a=\sum_rE_{ar}G_r$ with nonnegative $E,G$, do worse at about the same number of entries (120 to 138 against 125). The $2S$ entries of the boundaries are not counted. For $S=5$, rank 4 this is the training: the two fillers may share a table, so rank 4 can represent the names. With rank 3 the three names cannot each have a table that differs from the others and from the fillers in an independent way.
 - **For the copies the training falls short too:** nine states could represent them, and the fits do not get there.
 - **With four links one state is enough.** This is no fair race, since the links are given and not learned. It shows what a link saves when the places are known.
 
@@ -682,13 +689,13 @@ Strings have length 6. The fits use 1000 strings for training and 1000 for valid
 
 300 random edits of the fitted names model with $S=4$: links inserted, moved and deleted (at most three at a time), positions clamped and freed. After each edit the mass and one conditional are compared with the sum over all $5^6$ strings.
 
-- The largest relative error of the mass is $9.5\cdot10^{-16}$, of a conditional $3.9\cdot10^{-16}$. In 45 queries the evidence was impossible, and all were refused.
+- The largest relative error of the mass is $9.4\cdot10^{-15}$, of a conditional $3.3\cdot10^{-15}$. In 72 queries the evidence was impossible, and all were refused.
 - **Deletion restores every probability bit for bit,** also after a clamp that made the evidence impossible in between, because a link is never written into the tables. The linked law itself could not give the old one back: in the example it keeps 0.27 of the mass, and the strings with different symbols are gone.
 - **Samples,** drawn one conditional at a time with one link and one clamp: 20000 strings have a total variation of 0.0315 and 0.0319 from the exact law in two different orders. Exact draws have 0.0327 on average.
 
 ### Work
 
-Multiplications to clamp a middle position, with $S=4$, $V=5$, and entries of the largest table:
+Multiplications to clamp a middle position, with $S=4$, $V=5$, and entries of the largest table. Only the products of tables are counted, not the refreshed leaves, each of which looks through all links:
 
 | links | clamp, $L=16$ | $L=256$ | rebuild, $L=256$ | largest table |
 |---|---|---|---|---|
@@ -697,7 +704,7 @@ Multiplications to clamp a middle position, with $S=4$, $V=5$, and entries of th
 | three, one after the other | 768 | 512 | 18624 | 80 |
 | a word of three letters copied | 16128 | 16384 | 123072 | 2000 |
 
-An edit recomputes one path of the tree, so its work grows with $\log L$. Links open at the same place multiply: $k$ of them give tables of $S^2V^k$ entries. Links one after the other do not.
+A clamp recomputes one path of the tree, inserting or deleting a link up to two, moving one up to four. So the products grow with $\log L$. Links open at the same place multiply: $k$ of them give tables of $S^2V^k$ entries. Links one after the other do not.
 
 ### Not covered
 
