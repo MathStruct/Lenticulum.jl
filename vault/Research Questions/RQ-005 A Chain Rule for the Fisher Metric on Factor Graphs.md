@@ -31,7 +31,24 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
 - For a single Gaussian factor with mean $f(\theta)$ the Fisher metric is the Gauss–Newton matrix
   $J^\top Q^{-1} J$ (Martens, §9.2); Lenticulum keeps $J$ available for this (`energy_jacobian`, by
   finite differences for now).
-- On loopy graphs nothing is known here.
+- **The smallest loop** (2026-12-25, not reviewed). Take finite variables that are all observed, and factors $e^{\theta_a\varphi_a(x)}$. The Fisher metric is then the covariance of the $\varphi_a$. For three spins
+  with a coupling $J_a$ on each pair, $\varphi_a=\pm1$ the product of the two spins, and $t_a=\tanh J_a$,
+
+  $$
+  g_{12}=\frac{t_3(1-t_1^2)(1-t_2^2)}{(1+t_1t_2t_3)^2},\qquad
+  g_{11}=\frac{(1-t_1^2)(1-t_2^2t_3^2)}{(1+t_1t_2t_3)^2}.
+  $$
+
+  Without the third coupling the metric is diagonal with the entries $1-t_a^2$, the variance of $\varphi_a$ under the edge belief $\propto 1+t_a\varphi_a$ that uniform messages give. That is a local formula, and it is
+  exact on the chain. The loop adds an entry between two couplings, and the entry vanishes only for $t_3=0$.
+- **The beliefs of two factors do not determine their entry, on a tree already.** On a chain of three spins without fields, the entry between the parameters of a field at the first and at the last spin is
+  $t_1t_2$, while both end spins are uniform for all couplings. So the metric is no sum of blocks per factor, and an exact formula needs what lies between the two factors. A formula that passes messages along the
+  path is not excluded.
+- **The points of convergence.** A step $\theta-\eta M(\theta)g(\theta)$ with $\eta\ne0$ and an injective $M(\theta)$ has the same fixed points as the gradient step. So an inexact metric changes the path and the
+  stability, not the fixed points; an inexact gradient, as from loopy propagation, can change them.
+
+  In Lean (`lean/Lenticulum/FisherLoop.lean`): `fisher_eq_cov`, `triangle_offdiag`, `triangle_diag`, `triangle_diagonal_iff`, `chain_metric`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`. The two
+  entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Not covered: longer loops, hidden variables (the evidence of the setting above), and Gaussian graphs.
 
 ## What would count as an answer
 
