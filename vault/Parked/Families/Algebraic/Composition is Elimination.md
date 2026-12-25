@@ -17,7 +17,7 @@ $I_1 \subseteq k[x,y]$ and $I_2 \subseteq k[y,z]$, the composite relation is
 $$R_2 \circ R_1 \;=\; \bigl\{(x,z) \;:\; \exists\, y,\ (x,y)\in R_1 \ \wedge\ (y,z)\in R_2\bigr\}$$
 
 Algebraically: form $I_1 + I_2 \subseteq k[x,y,z]$ (the fibre product / pullback), then
-**project away $y$**. The ideal of the projection is the **elimination ideal**
+**project away $y$**. The algebraic counterpart is the **elimination ideal**
 
 $$\boxed{\;I_{12} \;=\; (I_1 + I_2)\;\cap\;k[x,z]\;}$$
 
@@ -47,9 +47,14 @@ $\{x \ne 0\}$, which is not closed. Its Zariski closure is all of $\mathbb{R}$. 
 
 $$V(I_{12}) \;=\; \overline{R_2\circ R_1} \;\supsetneq\; R_2\circ R_1$$
 
-**Elimination computes the closure, and the closure is strictly bigger.** Composing two
-algebraic factors and re-expressing the result as one algebraic factor therefore *loses
-information*: you gain spurious solutions along the boundary.
+**Over an algebraically closed field elimination computes the closure, and the closure can be strictly
+bigger.** Composing two algebraic factors and re-expressing the result as one algebraic factor can
+therefore *lose information*: you gain spurious solutions.
+
+**Over $\mathbb R$ the elimination ideal is not the ideal of the projection of the real points.** Take
+$I=(x^2+y^2)$. Its real zero set is the origin, which projects to $\{0\}$, but $I\cap\mathbb R[x]=0$, so
+$V(I\cap\mathbb R[x])$ is the whole line. In general $V(I_{12})\supseteq\overline{R_2\circ R_1}$ is all
+that holds for real points.
 
 > [!warning] This is a laxness, in the vault's sense
 > The category of affine varieties and polynomial relations is **not closed under
@@ -63,10 +68,12 @@ information*: you gain spurious solutions along the boundary.
 
 Even accepting the closure, the composite is a *worse* object:
 
-- **Degree.** Eliminating raises degree. Generically the composite of relations of degree
+- **Degree.** Eliminating can raise the degree. The composite of relations of degree
   $d_1, d_2$ has degree up to $d_1 d_2$ (a Bézout-type bound), so a chain of $L$ factors of
-  degree $d$ has degree $d^L$. Since the parameter count is
-  $\binom{N + d^L}{d^L}$ ([[The Veronese Parametrisation]]), this is instantly hopeless.
+  degree $d$ has degree up to $d^L$. The chain of powers $y=x^d$ needs all of it; $y=x^2$ with $y=z^2$
+  gives $x^2=z^2$, of degree 2. A dense template of degree $d^L$ has $\binom{N + d^L}{d^L}$ coefficients
+  ([[The Veronese Parametrisation]]), which is hopeless for a learner that does not know which
+  monomials occur.
 - **Number of generators.** A Gröbner basis can have far more elements than the input, and
   their coefficients grow explosively even for small inputs.
 
@@ -103,8 +110,8 @@ Border bases fix *stability*; they do not fix *complexity* or the *closure* prob
 
 > [!note] Failures 1 and 2 are also *expressivity* statements
 > Read the other way round, this section answers "can a flat graph do what a deep one does?".
-> Failure 1 says the flattened relation is a **different** relation (the closure is strictly
-> bigger); Failure 2 says that even accepting it, the flat model needs degree $d^L$ where the
+> Failure 1 says the flattened relation can be a **different** relation (the closure can be strictly
+> bigger); Failure 2 says that even accepting it, some flat models need degree $d^L$ where the
 > deep one needed $L$ factors of degree $d$. At $d = 1$ the bound gives $1$ and depth buys
 > nothing — which is exactly the linear-Gaussian fragment. See
 > [[Depth in Implicit Learning]].
@@ -124,17 +131,20 @@ concrete and sharp:
 > *inversions* requires only a sequence of root-finds, each exponential in the local
 > $q$ only.**
 
-Compare the numbers. A chain of $L$ factors, each with $q$ unobserved channels and degree
-$d$:
+Compare upper bounds. Take a chain of $L$ factors, each with $q$ unobserved channels and degree $d$,
+and count isolated complex roots with Bézout's bound:
 
-| strategy | cost |
+| strategy | bound |
 |---|---|
-| eliminate, then solve once | degree $d^L$, then $(d^L)^q$ roots — plus Gröbner |
-| solve locally, pass messages | $L \times d^q$ roots |
+| eliminate, then solve once | degree up to $d^L$, then up to $(d^L)^q$ roots — plus Gröbner |
+| solve locally, follow **one** branch | $L$ systems with up to $d^q$ roots each |
+| solve locally, follow **all** branches | up to $d^{Lq}$ candidates after the last factor |
 
-$L\cdot d^q$ versus $d^{Lq}$. **This is the quantitative justification for `Mycelium.jl`**,
-and it is the sharpest one available anywhere in the vault, because in this family both
-sides can actually be counted.
+So local solving saves the elimination, and it saves roots only if few branches are followed. It does not
+remove the branching: three complex square roots one after the other give 2, 4 and 8 candidates, the roots
+of $x^8=1$. The field matters as well: over $\mathbb R$ that equation has two roots. The case for
+`Mycelium.jl` is therefore the missing Gröbner basis and the choice of which branches to keep, not a
+smaller number of answers.
 
 ## The residual role for elimination
 
@@ -142,8 +152,10 @@ Elimination is still the right tool for **compile-time, small-scale, structural*
 that are asked once rather than in a loop:
 
 - **Is this polarity well-posed?** The dimension of the elimination ideal
-  $I \cap k[x_o]$ tells you whether the projection is dominant, hence whether generic $x_o$
-  has any preimage at all. This is the exact, decidable version of `supports_polarity`.
+  $I \cap k[x_o]$ tells you whether the projection is dominant, hence, over an algebraically closed
+  field, whether a generic $x_o$ has a preimage. Over $\mathbb R$ this is not enough: $x_o=y^2$ is
+  dominant, and no negative $x_o$ has a real preimage. So it is a necessary test for
+  `supports_polarity` when $I$ is the ideal of the real relation, and not a decision.
 - **Is the relation actually a function in this polarity?** Compute whether the projection
   is birational — i.e. whether $D = 1$ ([[Branches and the Discriminant]]).
 - **What is the discriminant?** A resultant computation, done once per factor, giving a

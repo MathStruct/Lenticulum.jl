@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. New rows for derivations without Lean proofs, for example [[Depth in Implicit Learning]] and [[Deterministic Relaxation]].
+1. New rows for derivations without Lean proofs, for example [[Deterministic Relaxation]] and [[Gaussian Belief]].
 2. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
 3. Look for theorems of the vault without a row in [[Formal Verification in Lean]]. Add a row to the backlog for each one worth proving, with the most used first, and go on with those. Theorems that a solver or a certificate in the library relies on come before the others.
 
@@ -17,6 +17,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V67** (2026-12-25, branch `claude/lean-v67`, on top of `claude/lean-v66`, not reviewed): what flattening a chain of relations costs ([[Depth in Implicit Learning]] §3, §4, [[Composition is Elimination]]),
+  in Lean (`lean/Lenticulum/Flattening.lean`). For a reviewer, definitions and statements only: `compose`, `PowerChain`, `flat_degree`, `flat_degree_attained`, `projection_hyperbola`, `projection_square`.
+  Reviewed; the notes were corrected after it: $d^L$ holds for the chain of powers and not for all chains, the rank bound is one for maps, and the counts of roots and the elimination ideal depend on the field.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V66** (2026-12-25, branch `claude/lean-v66`, on top of `claude/lean-v65`, not reviewed): exchanging beliefs between frozen models ([[Exchanging Beliefs Between Frozen Models]] §2, §3), in Lean
   (`lean/Lenticulum/BeliefExchange.lean`). For a reviewer, definitions and statements only: `posterior`, `predictive`, `mix`, `em`, `predictive_eq`, `fused_eq`, `fused_own_priors`, `em_monotone`,
   `em_fixed_max`, `em_product`, `table_injective`. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API docs were not built.
