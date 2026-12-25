@@ -88,11 +88,11 @@ $$
 d\ell=(Rw)^\top\,\mathrm d d-e^\top(\mathrm dR)w-(Rw)^\top(\mathrm dR)\hat x,
 $$
 
-where $\mathrm d d$ denotes a perturbation of the right-hand side. Thus the gradients with respect to the offset and rows are $Rw$ and $-ew^\top-(Rw)\hat x^\top$. This includes the residual term for inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of its log normaliser. For normalised branch masses $\pi_k=Z_k/\sum_j Z_j$, differentiation gives $\mathrm d\log\pi_k=\mathrm d\log Z_k-\sum_j\pi_j\,\mathrm d\log Z_j$. Freezing an old parameter does not detach its state contribution.
+where $\mathrm d d$ denotes a perturbation of the right-hand side. Thus the gradients with respect to the offset and rows are $Rw$ and $-ew^\top-(Rw)\hat x^\top$. This includes the residual term for inconsistent measurements. Add explicit loss derivatives separately. A likelihood also needs derivatives of its log normaliser: $\mathrm d\log Z=-\mathrm dc+e^\top\mathrm dd-e^\top(\mathrm dR)\hat x-\operatorname{tr}(J^{-1}R^\top\mathrm dR)$, so its gradients are $e$ in the offset and $-e\hat x^\top-RJ^{-1}$ in the rows. For normalised branch masses $\pi_k=Z_k/\sum_j Z_j$, differentiation gives $\mathrm d\log\pi_k=\mathrm d\log Z_k-\sum_j\pi_j\,\mathrm d\log Z_j$. Freezing an old parameter does not detach its state contribution.
 
 In Lean (`lean/Lenticulum/SquareRootFactors.lean`): the kernel of stacked rows (`ker_overlay`), the solve and the evidence (`qr_solve_unique`, `integral_branch`, `integral_branch_div`, `lintegral_branch_eq_top`,
 `log_abs_det_triangular`, `evidence_example`), the sample and its covariance (`map_sample`, `covariance_sample`), the low-rank inverse and determinant (`lowRank_inv`, `lowRank_det`), and this gradient
-(`hasDerivAt_loss_lsq`). Not in Lean: §3 on conditioning and on the SVD, and the derivative of the log normaliser.
+(`hasDerivAt_loss_lsq`). The derivative of $\log Z$ is in `lean/Lenticulum/GaussianEvidence.lean` (`log_evidence_eq`, `hasDerivAt_log_evidence`). Not in Lean: §3 on conditioning and on the SVD.
 
 ## 5. Where complexity remains
 
