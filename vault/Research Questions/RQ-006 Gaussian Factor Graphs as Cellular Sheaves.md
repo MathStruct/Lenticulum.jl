@@ -77,9 +77,22 @@ $$
 - **The sheaf reading.** The phases are the characters of the group $\mathbb Z$ of turns around the loop. Propagation works on the unwrapped loop, and the average picks the part that has made no net turn.
 
 In Lean (`lean/Lenticulum/VectorLoop.lean`), for blocks of one common size with complex entries: the elimination (`energies_isLeast`, `exact_isLeast`, `ports_phase`), the messages (`leftward_eq`, `rightward_eq`), the average
-(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: that a fixed point exists, that the iteration converges, blocks of different sizes, the errors
+(`covariance_eq_average`), the error (`covariance_error`, `twisted_inv`, `exact_iff_transport`) and the example (`exact_though_coupled`). Not in Lean: blocks of different sizes, the errors
 with both signs, and the last item. A script (not in the repository) ran propagation on 1902 random loops of 3 to 5 variables with up to 3 components. The average over 512 phases agreed with it to a relative $3\cdot10^{-15}$. Weiss and Freeman
 unwrap the loop, and the literature knows averages over graph covers; a brief search did not find this formula.
+
+**When it works at all** (2026-12-25, not reviewed). Let the elimination of the other variables be possible (positive definite pivots), as it is for a positive definite $J$.
+
+- **Existence.** A fixed point with a positive definite belief exists **exactly if $H(\theta)$ is positive definite for every phase $\theta$**. It is then the only one.
+- **Convergence.** Then the message that goes around the loop converges to it from zero, in both directions. The excess of the cavity precision after $k$ turns is at most $(A^k)^*mA^k$ for the final message $m$ and the
+  transport $A$, whose powers vanish.
+- **A positive definite $J$ is not enough.** For scalars the two signs decide, because $S+2r\cos\theta$ is smallest at one of them. For vectors all phases count.
+- **Why the phases.** The cavity precisions are the least energies of longer and longer pieces of the unwrapped loop. The energy of a piece with the variables $x_0,\dots,x_k$ is the average over the phases of
+  $p^*H\,p$ for the polynomial $p(z)=\sum_jz^jx_j$. So a bound $H\ge\varepsilon$ for all phases bounds every piece, and the decreasing sequence has a positive definite limit.
+
+In Lean (`lean/Lenticulum/VectorLoopFixed.lean`): `exists_fixed_iff`, `fixed_unique`, `leftward_tendsto`, `rightward_tendsto`, and for the argument `average_chain`, `chain_ge`, `iterate_tendsto`. The convergence is that of the message
+at the cut variable after each full turn. Not in Lean: other schedules, damping, and the remark on scalars. A script (not in the repository) ran flooding on 13 707 random loops of 3 to 5 variables with up to 3 components. It
+converged to positive definite beliefs in exactly the 582 loops where all sampled phases were positive definite. In 785 others $J$ was positive definite and propagation failed. Another 130 loops too close to the boundary were left out.
 
 ## What would count as an answer
 
