@@ -44,6 +44,12 @@ using MyceliumLearning
     mixed_unrolled = fl(LenticulumCore.free_energy_gradient(sm, gm, ps, stm; schedule = tree_schedule(gm), nsweeps = 1))
     mixed_implicit = fl(LenticulumCore.free_energy_gradient(sm, gm, ps, stm; adjoint = :implicit,
                                                            schedule = tree_schedule(gm), linear_tol = 1e-7))
+    # L5: which derivative each of them is. With every edge that matters cut, the replay is an envelope gradient too.
+    kind(s, g, st; kw...) = (x = gradient_semantics(s, g, ps, st; kw...); (x.kind, x.beliefs, x.partial, x.held))
+    @test kind(s, g, st1) == (:envelope, :store, false, Symbol[])
+    @test kind(s, g, st1; adjoint = :implicit, schedule = tree_schedule(g)) == (:envelope, :converged, false, Symbol[])
+    @test kind(se, ge, ste; adjoint = :implicit, schedule = tree_schedule(ge)) == (:implicit, :converged, false, Symbol[])
+    @test kind(sm, gm, stm; schedule = tree_schedule(gm)) == (:envelope, :replayed, false, Symbol[])
     @test maximum(abs, diagonal .- fd) < 1e-8                 # the default driver: fixed beliefs (LP-020)
     @test maximum(abs, implicit_exact .- fd) < 1e-8           # differentiating through every message
     @test maximum(abs, implicit_diag .- fd) < 1e-8            # was 0.58 before the fix
@@ -91,6 +97,7 @@ end
                                                                   schedule = tree_schedule(g), linear_tol = 1e-8)) .- fd) < 1e-8
         replay = @test_logs (:warn, r"LP-021") match_mode = :any fl(LenticulumCore.free_energy_gradient(s, g, ps, s1;
                                                                      schedule = tree_schedule(g), nsweeps = 1))
+        @test gradient_semantics(s, g, ps, s1; schedule = tree_schedule(g)).partial && gradient_semantics(s, g, ps, s1).kind === :envelope
         @test maximum(abs, replay .- fd) > 0.1       # the truncated computation's derivative (0.18–0.73 measured)
     end
     # consistent graphs are not mixed: all exact, and cuts only next to the observed x

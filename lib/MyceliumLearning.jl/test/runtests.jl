@@ -19,6 +19,7 @@ else
 end
 
 include("frozen_gradient.jl")
+include("gradient_semantics.jl")   # L5
 include("sample_gradient.jl")
 include("em_cache.jl")          # Q11c review regression tests
 
