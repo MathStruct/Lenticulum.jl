@@ -24,6 +24,8 @@ export default {
     repo: "https://github.com/MathStruct/Lenticulum.jl",
     dir: "../..",
     sources: ["lib/*/src/**/*.jl", "lib/*/ext/**/*.jl", "lean/**/*.lean"],
+    // a page for each Lean file, with its text and all its declarations
+    leanFiles: true,
   },
   // the works cited in the API documentation and the tutorials
   bibliography: ["../src/refs.bib"],
