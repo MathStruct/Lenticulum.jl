@@ -31,6 +31,8 @@ n = 0
 # the vault: dev/vault/<page>.html  ->  <site>/<page>   (Quartz serves pages without .html)
 for page in vault.rglob("*.html"):
     rel = page.relative_to(vault).as_posix()
+    if rel.startswith("code/"):            # the pages of functions and definitions came after the move
+        continue
     target = f"{SITE}/" if rel == "index.html" else f"{SITE}/{rel.removesuffix('.html').removesuffix('/index')}"
     stub(out / "vault" / rel, target)
     n += 1

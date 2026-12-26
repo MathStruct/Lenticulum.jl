@@ -41,7 +41,7 @@ normal Documenter build produces both sites.
 
 | file | is |
 |---|---|
-| `site.config.ts` | our options: title, address, dates, comments, and a footer link back to the API docs |
+| `site.config.ts` | our options: title, address, dates, comments, where the code is, and a footer link back to the API docs |
 | `.tikz-cache/` | the rendered TikZ diagrams, keyed by content hash — **committed** |
 | `redirects.py`, `redirects_moved.py`, `moved.tsv` | redirect stubs at the site's old addresses (written by `deploy_vault.sh`) |
 | `build.sh` | fetches the engine, stages the vault, lints it, builds |
@@ -51,6 +51,15 @@ The vault is the whole repository, so the notes live in three places — `vault/
 `*.md` beside Julia sources under `lib/*/src/` and `lib/*/ext/`. The engine wants one directory, so the script
 copies them together. Wikilinks resolve by basename, exactly as in Obsidian, so the staged
 directory structure only affects breadcrumbs.
+
+## Names lead to their code
+
+A function named in a note, `` `combine` ``, is a link to a page with its docstring and its line on
+GitHub; if several functions or Lean definitions have the name, to a list of them. The engine reads
+the sources named under `code` in `site.config.ts`. Nothing is to be written in the notes. Lean names that
+are ordinary words (`map`, `copy`) become links only if the same paragraph or table row names the
+Lean file. A name that should never be a link goes into `plain: ["…"]` there. A renamed function's old page
+goes with the next build.
 
 ## TikZ
 
