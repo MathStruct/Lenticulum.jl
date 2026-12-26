@@ -80,6 +80,25 @@ function ChainRulesCore.rrule(::typeof(LenticulumCore._unflatten), θ, offs, lik
     end
     return y, unflatten_pullback
 end
+# The other direction (Q57): each leaf gets its slice of the vector's cotangent, instead of generic
+# adjoints for every level of the tree. For host trees; a tree with a device leaf keeps those.
+function ChainRulesCore.rrule(::typeof(LenticulumCore._flatten_active_tree), leaf::Union{Nothing,Number,Array}, x)
+    y = LenticulumCore._flatten_active_tree(leaf, x)
+    function flatten_pullback(Δ)
+        Δ = unthunk(Δ)
+        Δ isa AbstractZero && return NoTangent(), NoTangent(), ZeroTangent()
+        return NoTangent(), NoTangent(), _slice_cotangent(Δ, LenticulumCore.offset_tree(x), x)
+    end
+    return y, flatten_pullback
+end
+_slice_cotangent(Δ, o::Int, x::Number) = ProjectTo(x)(Δ[o])
+_slice_cotangent(Δ, o::Int, x::AbstractArray) =
+    isempty(x) ? ZeroTangent() : ProjectTo(x)(reshape(Δ[o:(o + length(x) - 1)], size(x)))
+function _slice_cotangent(Δ, o::Union{NamedTuple,Tuple}, x)
+    isempty(x) && return NoTangent()
+    d = map((oi, xi) -> _slice_cotangent(Δ, oi, xi), values(o), values(x))
+    return x isa NamedTuple ? Tangent{typeof(x)}(; NamedTuple{keys(x)}(d)...) : Tangent{typeof(x)}(d...)
+end
 # I30, step 2: the same rebuild, boxed. The pullback unboxes the cotangent of the box (a
 # `Tangent{_Erased}`, a `NamedTuple` `(tree = Δ,)`, or a zero) and calls `_unflatten`'s rule above.
 # The call goes through a barrier so that the pullback closure's captures are inferred as `Any`,

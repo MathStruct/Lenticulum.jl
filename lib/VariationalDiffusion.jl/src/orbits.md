@@ -39,10 +39,12 @@ All with an `ArgumentError`.
 | soft evidence breaks the symmetry | $DA=AD$ and $ADz_0=0$ with $D=\operatorname{diag}\rho^2$ |
 | the relation does not have the symmetry | $J_{FF}Az=Ar(z)$ at the answer, which holds at every $z$ for a symmetry |
 | the readout changes along the orbit | $U^\top\bar z_F\ne0$ |
-| an answer can move in a direction that no generator gives (F57) | a curvature $\lvert\lambda\rvert\le 2\lVert r\rVert/\lVert z_F\rVert+20\,\epsilon\,\lVert J\rVert$ across $U$; in `implicit_roots`, and so in `implicit_mixture` and a factor |
+| an answer can move in a direction that no generator gives (F57) | a curvature $\lvert\lambda\rvert\le 2\lVert r\rVert/\lVert z_F\rVert+\max(50\,\epsilon,10^{-12})\,\lVert J\rVert$ across $U$, after the answer is solved on until $r$ is rounding; in `implicit_roots`, and so in `implicit_mixture` and a factor |
 
-The bound in the last row is that of a rotation $B$ that was forgotten: $J_{FF}Bz=Br$, so its direction has a curvature of at most $\lVert r\rVert/\lVert z_F\rVert$, and rounding. Without this test the sign of the rounding decided: either the answer had a wrong
-weight, or it was dropped while the other answers stayed. A coordinate that the query does not determine is refused in the same way. A real curvature below the bound is refused too, in Float32 one of about $2\cdot10^{-6}$ of the largest. A factor
+For a rotation $B$ that was forgotten, $J_{FF}Bz=Br$, so its direction has a curvature of at most $\lVert Br\rVert/\lVert Bz\rVert$, and rounding. $B$ is not known, and $\lVert Bz\rVert$ is only the part of $z$ that $B$ moves, which can be much smaller than $\lVert z\rVert$: a small circle beside a large
+fixed part. So the answer is first solved on until its residual is rounding, at most five steps. Measured on 20 pairs of circles each, the curvature is then at most $4\epsilon\lVert J\rVert$ for a radius of a tenth of the other, $25\epsilon$ for a hundredth and $330\epsilon$ for a thousandth. So in Float32 a forgotten circle much smaller than a hundredth can still pass. And in Float32 a circle of about a hundredth can be refused although its generator is given, because a movement that small counts as none.
+Without this test the sign of the rounding decided: either the answer had a wrong
+weight, or it was dropped while the other answers stayed. A coordinate that the query does not determine is refused in the same way. A real curvature below the bound is refused too, in Float32 one of about $6\cdot10^{-6}$ of the largest. A factor
 leaves out the directions of the rotations that its evidence breaks, since weak evidence is handled by §5. Without `generators` nothing is tested, and `implicit_infer` alone does not test it either.
 
 The evidence is tested on its own because one point is not enough: a sensor tangent to a circle agrees with the
@@ -88,6 +90,14 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   (Full turns of the given generators can cover it several times: twice for the frequencies $(1,1)$ and $(1,-1)$.) The mass is
   $$e^{-E}\,(2\pi)^r\sqrt{\det D^\top D}\,(2\pi)^{(n-r)/2}\det(J_\perp)^{-1/2},\qquad D=(A'_1z,\dots,A'_rz).$$
   The Gaussians have equal weights and lie on a grid of angles; mean and covariance are again exact. Their number is a product over the directions, so it grows quickly: a torus of two radii 1 with a width of 0.1 takes well over a thousand.
+- **Bodies (F58).** If no rotation about an axis keeps the answer, as for the pose of a rigid body, the three rotations of space move it over an orbit of three dimensions. Its mass is
+  $$e^{-E}\,\frac{8\pi^2}{|G|}\sqrt{\det D^\top D}\,(2\pi)^{(n-3)/2}\det(J_\perp)^{-1/2},\qquad D=(L_1z,L_2z,L_3z),$$
+  with $|G|$ the number of rotations that keep $z$: 1 for two vectors, 4 for a tensor with three different axes. It is counted by a search over all rotations. For half-integer frequencies, as of a quaternion, a full turn is $-1$ and the factor is $16\pi^2$.
+- **Nearly symmetric answers (F58).** A rotation $g$ that almost keeps $z$ brings a second sheet of the orbit close to the first. With $\Delta=z-g^{-1}z$ at the nearest point, their distance in widths is $s=\sqrt{\Delta^\top J\Delta}$. For $s<0.2$ the sheets are one, and $g$ counts as a symmetry. For $s>4$ they are two. In between they
+  overlap, neither count is right, and the call throws an `ArgumentError`. The same test holds for a rod with a weak direction, whose orbit is almost half a sphere, and for a body that is almost a rod. Images farther away than three quarters of $\lVert z\rVert$ are not tested.
+- **Only the asked coordinates (F58).** The Gaussians are made in the smallest subspace that contains the asked coordinates and that the generators keep. The orbit there can be smaller: that of one point of a body is a sphere, and that of a point at the centre is itself.
+  With a width of a tenth of the size, the test body needs 27436 Gaussians for all six coordinates and 226 for one of its two points. The rotations that keep the answer in the subspace still turn its covariance. The covariance is averaged over them, so mean and covariance of the
+  mixture stay exact, but such an average of Gaussians is replaced by one Gaussian.
 - **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
   order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
   returns the circle again and no longer refuses.
@@ -98,7 +108,8 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
   The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
 
-Tests: `test/f57_flat_directions.jl`: spheres with too few generators, from many starts, in both types. `test/f52_torus.jl`. Random energies with two tori and a single point: masses and covariance agree with quadrature to 1 %, the density to 20 %. Area, moments and distance for five tori, among them a skew lattice and one of three directions. A factor on a torus with
+Tests: `test/f58_rigid_body.jl`: volume, moments, distance and order of symmetry for two vectors, a tensor, a tensor with an axis, and a quaternion; nearly symmetric tensors and rods, from equal through refused to apart; six orbits on some of the coordinates against all of them; a body and a single point against quadrature, the masses to 10 %; a factor on a body with evidence
+of precision 0 to 5, variances to 10 %. All in Float32 too. `test/f57_flat_directions.jl`: spheres with too few generators, from many starts, and a small circle beside a larger one or a large fixed part, in both types. `test/f52_torus.jl`. Random energies with two tori and a single point: masses and covariance agree with quadrature to 1 %, the density to 20 %. Area, moments and distance for five tori, among them a skew lattice and one of three directions. A factor on a torus with
 evidence of precision 0 to 10, in Float32 too. `test/f49_orbit_spheres.jl`. Random energies with two spheres and a single point: the masses agree with quadrature to 1 %, the covariance to 1 %, the density to 25 % in random directions.
 Area, moments and distance for a vector, two parallel vectors, a rod without a direction and one with it. A factor on a sphere with evidence of precision 0 to 100: variances within 10 % of quadrature, in Float32 too. `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
 posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
@@ -109,9 +120,11 @@ inserted and deleted. Float32 agrees with Float64.
 
 - **Weak evidence without a `DiffusionFactor`.** `implicit_mixture` throws if the evidence breaks a generator, and without `generators`
   it returns the wrong arcs of §5 without a warning. The same holds for a factor that is not told its symmetry.
-- **Other surfaces.** An orbit of three dimensions (a body without a symmetry of its own), the spheres of rotations in more than three dimensions, and a product of a sphere with other rotations:
-  `implicit_roots` and `implicit_mixture` throw (backlog F58).
-- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F58).
+- **Other surfaces.** The spheres of rotations in more than three dimensions, and a product of a sphere or a body with other rotations, such as two bodies that turn on their own:
+  `implicit_roots` and `implicit_mixture` throw (backlog F59).
+- **Translations.** A body in space also moves, but generators are rotations only. A free position must be fixed by evidence, or left out of the state.
+- **Sharp bodies on all coordinates.** The number of Gaussians grows with (size over width)$^{3/2}$, and there is no limit or warning.
+- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F59).
 - `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
 
 Related: [[implicit]], [[krylov]], [[answers]], [[Morse-Bott Critical Manifolds]]

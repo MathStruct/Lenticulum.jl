@@ -116,6 +116,7 @@ function _flatten_active(x::Union{NamedTuple,Tuple})
 end
 function _flatten_active_tree(leaf, x)
     parts = filter(!isempty, map(_flatten_active, values(x)))
+    # Not `vcat(parts...)`, which copies less but which Enzyme refuses (Q57; ImplicitLayers' `parameter_ad.jl`).
     return isempty(parts) ? Float64[] : reduce(vcat, parts)
 end
 

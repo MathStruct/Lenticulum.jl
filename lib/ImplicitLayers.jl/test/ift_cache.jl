@@ -84,3 +84,25 @@ end
     hv = deq_hvp(loss, f, x, ps, st, direction; wrt = :x, ad = AutoForwardDiff())
     @test hv ≈ ForwardDiff.jacobian(grad, x) * direction atol = 1e-8
 end
+
+@testset "Q57 the state Jacobian by a backend of its own" begin
+    rng = Xoshiro(3)
+    for n in (2, 5), T in (Float32, Float64)
+        cell = TanhTestCell(T.(randn(rng, n, n) .* (0.5 / sqrt(n))), randn(rng, T, n, n), randn(rng, T, n))
+        x, c = randn(rng, T, n), randn(rng, T, n)
+        solver = BroydenSolver(tol = T === Float32 ? 1f-6 : 1e-12, maxiters = 500)
+        gradients = map((DenseIFT(), DenseIFT(state_ad = AutoForwardDiff()))) do ift
+            f = DEQFactor(cell, (x = n, z = n); solver, ift); ps, st = LuxCore.setup(Xoshiro(1), f)
+            Zygote.gradient((x, ps) -> sum(c .* first(solve_state(f, x, ps, st; ad = AutoZygote()))), x, ps)
+        end
+        # Closed form: z = tanh(a), dz = (I - D W)⁻¹ D (U dx + db + dW z + dU x), D = diag(1 - z²).
+        f = DEQFactor(cell, (x = n, z = n); solver); ps, st = LuxCore.setup(Xoshiro(1), f); z = first(solve_state(f, x, ps, st))
+        D = Diagonal(1 .- z .^ 2); λ = D * ((I - D * cell.W)' \ c)
+        for (gx, gp) in gradients
+            @test gx ≈ cell.U' * λ rtol = 2000eps(T)
+            @test gp.b ≈ λ rtol = 2000eps(T)
+            @test gp.W ≈ λ * z' rtol = 2000eps(T)
+            @test gp.U ≈ λ * x' rtol = 2000eps(T)
+        end
+    end
+end

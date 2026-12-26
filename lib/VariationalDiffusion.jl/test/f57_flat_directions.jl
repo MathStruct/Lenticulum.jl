@@ -19,6 +19,20 @@ function (l::BallEnergy)((x, _), ps, st)
     return (-top - log(exp(shell - top) + exp(point - top)), st)
 end
 
+# Two circles with the radii 1 and r and further coordinates fixed at h, rotated by Q. All directions across the circles have a similar curvature.
+struct CirclesEnergy{T,M<:AbstractMatrix{T}} <: LuxCore.AbstractLuxLayer
+    α::T
+    r::T
+    h::T
+    Q::M
+end
+LuxCore.initialparameters(::AbstractRNG, ::CirclesEnergy) = NamedTuple()
+LuxCore.initialstates(::AbstractRNG, ::CirclesEnergy) = NamedTuple()
+function (l::CirclesEnergy)((x, _), ps, st)
+    y = l.Q' * (vec(x) ./ l.α)
+    return (5 * ((y[1]^2 + y[2]^2 - 1)^2 + (y[3]^2 + y[4]^2 - l.r^2)^2 / l.r^2 + sum(v -> 4 * (v - l.h)^2, y[5:end])), st)
+end
+
 @testset "F57: a flat direction without a generator, $T" for T in (Float64, Float32)
     s = VPSDE(βmin = T(0.1), βmax = T(20))
     t = T(0.05)
@@ -33,6 +47,21 @@ end
     @testset "always refused, k = $k, seed $seed" for k in (5, 100), seed in 1:8
         for generators in (torus, torus[1:1]), settings in ((;), (; tol = T(1e-4)))
             @test_throws "no generator gives" query(relation(k, 0); generators, nstarts = 1, rng = Xoshiro(seed), settings...)
+        end
+    end
+    # the curvature of the forgotten circle is |Br|/|Bz| with |Bz| its own radius, not that of the whole answer
+    @testset "a forgotten circle of radius $r beside coordinates at $h" for (r, h) in ((0.5, 1), (0.1, 1), (0.1, 5)), settings in ((;), (; tol = T(1e-4)))
+        for seed in 1:20
+            rng = Xoshiro(seed)
+            d = rand(rng, 5:6)
+            Q = Matrix(qr(randn(rng, T, d, d)).Q)
+            m = ImplicitDiffusion(NoisePredictor(EnergyNetwork(CirclesEnergy{T,Matrix{T}}(a, r, h, Q)), s; ad = AutoForwardDiff()), FieldNodes(T[t], zeros(T, d, 1), T[1]);
+                                  λ = (a / b)^2)
+            circle(i, j) = (A = zeros(T, d, d); A[i, j] = -1; A[j, i] = 1; Q * A * Q')
+            start = a .* (Q * T[1.1; 0; 1.1r; 0.1r; fill(h, d - 4)])
+            ask(generators) = first(implicit_mixture(m, start, zeros(T, d), NamedTuple(), LuxCore.initialstates(Xoshiro(0), m.predictor); generators, nstarts = 0, settings...))
+            @test_throws "no generator gives" ask((circle(1, 2),))
+            seed <= 3 && @test ask((circle(1, 2), circle(3, 4))) isa LenticulumCore.MixtureBelief
         end
     end
     @testset "also beside another answer" begin

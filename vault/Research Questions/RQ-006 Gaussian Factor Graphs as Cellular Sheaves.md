@@ -393,8 +393,50 @@ and the eigenvector is zero (`eigen_re`).
   it; $1372$ of these were not walk-summable, and all $1372$ diverged without damping. No model that met the condition had an eigenvalue with a real part of one or more. The largest was $0.70$, so the condition is not sharp there. Damping also worked for $2179$ and $1046$ models
   that did not meet it.
 
-In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: components with more than one
-dimension, how small the damping has to be, and whether $\tfrac7{20}$ and $\tfrac14$ can be raised.
+In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: whether
+$\tfrac7{20}$ and $\tfrac14$ can be raised. The next paragraph has the size of the damping, and the one after it variables with several components.
+
+**How much damping is enough** (2026-12-25, not reviewed). Under the condition of the last paragraph every damping $0<\eta\le\tfrac1{15}$ makes the potentials converge from every start, with
+$\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ (`damping_size`). The number is the same for all models that meet the condition. It does not depend on how many variables there are, on their degrees, or on how close $M$ is to being singular.
+
+*Idea of the proof.* The damped sweep contracts for an eigenvalue $z$ of the sweep exactly if $\eta\lvert z-1\rvert^2<2(1-\operatorname{Re}z)$, a disc that touches the line $\operatorname{Re}z=1$ in $1$. First, $\lvert z\rvert\le3$ for every eigenvalue
+(`eigen_le`): measure each message in units of its coupling and use the diagonal of $M$ and the second assumption. Then the inequality for one pair, which the last paragraph has for $\operatorname{Re}z\ge1$, also holds for every $z$ with
+$\lvert z\rvert\le3$ outside the disc for $\eta=\tfrac1{15}$ (`pair_size`), and the rest of the proof is the same.
+
+The number is safe, not sharp. For a given model the largest damping is the smallest $2(1-\operatorname{Re}z)/\lvert z-1\rvert^2$ over the eigenvalues $z$ of $L$. Among the $32\,153$ random models of `bench/bp_damping_condition.jl` that met the condition this was
+never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Complete graphs with equal positive couplings at the edge of the condition need more damping: among those with $3$ to $40$ variables the smallest value was $0.67$, for six variables,
+with an eigenvalue of $1.97$ in absolute value (a script of the orchestrator, not in the repository). Whether there are models for which it is much smaller is not known.
+
+In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. Not covered: how fast the damped sweeps converge, and damping while the precisions still change.
+
+**The condition for variables with several components** (2026-12-25, not reviewed). The last two paragraphs hold for variables of any dimensions, with the same numbers (`damping_vector`). Scale each variable so that its own block of $J$ is the identity. An edge $i$
+between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i$ is its largest singular value, or any larger number. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
+$\bigl(1-\sum_i\tfrac12c_i(1+2c_i)\bigr)I$, with the sum over the edges of the variable, and the blocks $\tfrac12(1-2c_i)R_i$ for the edges. Assume that every $c_i$ is at most $\tfrac7{20}$, that at each end of an edge the squares $c_j^2$ of the other edges add up to at
+most $\tfrac14$, and that $M$ is positive definite. Then $J$ is positive definite, the messages for the precisions converge from zero to a fixed point with positive beliefs, and for every data the potentials have exactly one fixed point, to which they converge
+from every start with every damping $0<\eta\le\tfrac1{15}$.
+
+*Idea of the proof.* For scalars the inequality for one pair was a determinant. Here the two cavity precisions and $R$ do not commute, so there are no common directions. Choose coordinates in which the cavity precisions are the identity and the coupling is diagonal,
+with the entries $\ell_k$ (`simultaneous`). The messages then split into directions, but the length of the means does not: it becomes a form $A$ with $1\le A\le2$ and $\pm\operatorname{diag}(\ell)\le cA$. These bounds say that $2-A$ is at most $1$, $2-\operatorname{diag}(\ell)/c$ and
+$2+\operatorname{diag}(\ell)/c$. A positive form is convex, so $2-A$ is also at most the weighted harmonic mean of the three (`weights`). With weights that are linear in $1-\operatorname{Re}(1/z)$ this is enough for every direction at once. What remains are four polynomials in two
+variables that have to be nonnegative on a rectangle (`polyA`, `polyB`). A script wrote each of them as a sum of nonnegative products, and Lean checks these sums.
+
+*Random models* (`bench/bp_damping_vector.jl`, three to six variables with one to three components). Of $5000$ models with random couplings $4379$ met the condition, and all of these converge without damping. Of $5000$ models whose couplings nearly agree in a common direction
+$4373$ met it, and $169$ of these diverge without damping. In none of them did the precisions fail to converge or the damping $\tfrac1{15}$ fail to contract. Every damping below $0.80$ would have worked.
+
+In Lean: `lean/Lenticulum/DampingVector.lean`, with `DampingEdge.lean` for one edge and `DampingNumbers.lean` for the polynomials. The scaling to identity blocks is an assumption there, not a step of the proof. The singular value depends on this scaling only through a
+rotation, so the condition does not depend on which root of the block is taken.
+
+**How fast the damped sweeps converge** (2026-12-26, not reviewed). Take the condition of the last paragraph, and let $\delta>0$ be a number with $J\ge\delta I$, after the scaling to identity blocks. Then every eigenvalue $\lambda$ of the sweep of the potentials satisfies
+$1-\operatorname{Re}\lambda\ge\delta/1350$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/1350$: the error divided by the powers of this factor tends to zero, from every
+start (`damping_rate`). The bound for the factor is smallest at $\eta=\tfrac1{30}$. This is a statement about many sweeps. The error can grow in the first ones, and the constant in front of the powers is not bounded.
+
+*Idea of the proof.* The inequality for one edge has a version for eigenvalues close to one (`near`), in which the coupling has its full weight and the bound is proportional to $1-\operatorname{Re}\lambda$. For an eigenvector, the sum over the edges is the form of $J$ at the means $\mu$, so
+$\delta|\mu|^2\le1350\,(1-\operatorname{Re}\lambda)\,|\mu|^2$. The sum on the right is at most $|\mu|^2$ because the diagonal blocks of $M$ are positive. The step uses $|\lambda-1|^2\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$.
+
+*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{1350}$ is far
+from sharp. The proof loses most of it where it allows complex eigenvalues close to one up to the edge of the disc. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+
+In Lean: `lean/Lenticulum/DampingRate.lean`.
 
 ## What would count as an answer
 
