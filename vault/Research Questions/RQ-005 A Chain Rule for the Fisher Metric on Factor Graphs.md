@@ -2,9 +2,9 @@
 
 > **Status: open (2026-10-24).** Area: information geometry, message passing · Prerequisites: Fisher metric, belief propagation · Related: [[Scalar and Multivariate Energy]] §6, [[LP-002 The Jacobian side is not implemented]], the CT-ML wiki's [Information Geometry of Probabilistic Programs](https://mathstruct.org/CategoryTheory-ML-Wiki/Information-Geometry-of-Probabilistic-Programs) and [Natural Gradient](https://mathstruct.org/CategoryTheory-ML-Wiki/Natural-Gradient).
 >
-> Sources: Karwowski, Nielsen & Staton, *Compositional Information Geometry of Probabilistic Programs*, arXiv:2610.17886, 2026 (Proposition 8, Theorem 2, Example 1); Martens, *New Insights and Perspectives on the Natural Gradient Method*, JMLR 21, 2020 (§9.2); Welling & Teh, *Linear Response Algorithms for Approximate Inference in Graphical Models*, Neural Computation 16, 2004; the question is original to this vault.
+> Sources: Karwowski, Nielsen & Staton, *Compositional Information Geometry of Probabilistic Programs*, arXiv:2610.17886, 2026 (Proposition 8, Theorem 2, Example 1); Martens, *New Insights and Perspectives on the Natural Gradient Method*, JMLR 21, 2020 (§9.2); Welling & Teh, *Linear Response Algorithms for Approximate Inference in Graphical Models*, Neural Computation 16, 2004; Orchard & Woodbury, *A Missing Information Principle*, 1972, and Louis, J. R. Stat. Soc. B 44, 1982 (hidden variables; not read in full); Besson & Abramovich, arXiv:1306.6415, 2013 (the Slepian–Bangs formula); the question is original to this vault.
 >
-> Bibliography: [[Bibliography#^karwowski2026compositional|Karwowski et al. 2026]] · [[Bibliography#^martens2020natural|Martens 2020]] · [[Bibliography#^welling2004linear|Welling & Teh 2004]]
+> Bibliography: [[Bibliography#^karwowski2026compositional|Karwowski et al. 2026]] · [[Bibliography#^martens2020natural|Martens 2020]] · [[Bibliography#^welling2004linear|Welling & Teh 2004]] · [[Bibliography#^orchard1972missing|Orchard & Woodbury 1972]] · [[Bibliography#^louis1982observed|Louis 1982]] · [[Bibliography#^besson2013fisher|Besson & Abramovich 2013]] · [[Bibliography#^weiss2001gaussian|Weiss & Freeman 2001]]
 
 ## Question
 
@@ -67,7 +67,7 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
 
 **Hidden variables** (2026-12-25, not reviewed). Finite variables, factors $e^{\theta_a\varphi_a(x)}$, and an observation $y=o(x)$, for example some of the variables.
 
-- **The metric of the evidence** is the metric of all variables minus the mean over $y$ of the covariance of the $\varphi_a$ given $y$ (`observed_eq`), so it is never larger (`observed_le`). The score is
+- **The metric of the evidence** is the metric of all variables minus the mean over $y$ of the covariance of the $\varphi_a$ given $y$ (`observed_eq`), so it is never larger (`observed_le`). This is the *missing information principle* of Orchard and Woodbury (1972); Louis (1982) has the version for one observation. The score is
   $\mathbb E[\varphi_a\mid y]-\mathbb E[\varphi_a]$ (`observedScore_eq`): what propagation with and without the data gives, on a tree exactly.
 - **With hidden variables the metric is not local, on a tree already.** Take a chain that is observed only at its two ends. Then
 
@@ -75,7 +75,7 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   g_{ab}=\frac{w_aw_b}{1-P^2},\qquad w_a=(1-t_a^2)\prod_{c\ne a}t_c
   $$
 
-  (`ends_metric`). The matrix has rank at most one, so for two or more couplings it has no inverse (`ends_singular`). The data see the product $P$ only. The diagonal local metric $1-t_a^2$ is invertible here, and it is not close to the exact one.
+  (`ends_metric`). By this formula the matrix has rank at most one, so for two or more couplings it has no inverse. In Lean, `ends_singular` states only that the principal minors of two couplings vanish, which alone would not give this. The data see the product $P$ only. The diagonal local metric $1-t_a^2$ is invertible here, and it is not close to the exact one.
   A natural-gradient step with the exact metric then needs a further choice, such as a pseudoinverse or damping.
 
 In Lean (`lean/Lenticulum/FisherHidden.lean`). By enumeration the formulas for the loop, for the evidence and for the chain agree to $2\cdot10^{-14}$ in 400 random models with up to eight spins, and that for trees to $2\cdot10^{-15}$ in 500; the two bounds
@@ -89,9 +89,9 @@ mean $\Lambda^{-1}A^\top Wf(\theta)$. Let $J$ be the derivative of $f$. The para
   rank is the number of independent loops.
 - **One loop.** For the differences around a loop, with variances $q_c$, the error between any two edges is $J_aJ_b/\sum_cq_c$ (`loop_rest`). Relative to the local entry $J_a^2/q_a$ this is $q_a/\sum_cq_c$, so with equal variances it falls like one over the
   length of the loop. For the spins above it falls exponentially.
-- **Hidden variables.** If $y=Hx$ is observed, the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
+- **Hidden variables.** If $y=Hx$ is observed, with independent rows of $H$ (no component is observed twice), the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
   $B^\top(\Lambda^{-1}-C)B$. The block of one factor needs only the covariances of its own variables without and with the data, and propagation gives both on a tree. The blocks between two factors need the covariances between their variables.
-- **The local metric is never smaller than the exact one**, with hidden variables or without (`local_sub_seen`).
+- **The local metric is never smaller than the exact one**, with hidden variables or without (`local_sub_seen`). This is for parameters in the offsets; for parameters in the precisions it is false in general, see below.
 - **Convergence.** For a linear $f$, a step of size one with the local metric never raises the loss (`step_loss`), and the gradient goes to zero (`steps_gradient`); this needs an invertible $J^\top WJ$. If the parameters are the offsets themselves,
   one step reaches the data, for any number of loops and with hidden variables (`one_step`). So both metrics reach points with the same loss and the same prediction. They need not reach the same parameters: if the data leave some
   directions free, the end point in these depends on the metric.
@@ -122,11 +122,11 @@ components, and the factors join at most two variables, so that the graph of the
   \Sigma_{ij}=\Sigma_{k_0k_1}\,\Sigma_{k_1k_1}^{-1}\,\Sigma_{k_1k_2}\,\Sigma_{k_2k_2}^{-1}\cdots\Sigma_{k_{m-1}k_m}
   $$
 
-  (`tree_cov`), and the same for $C$ (`tree_entry`). If an inner variable of the path is fully observed, the product for $C$ is zero. Every matrix in it is a covariance of one variable or of two neighbours, so the beliefs give it. The metric between two
+  (`tree_cov`), and the same for $C$ (`tree_entry`). If an inner variable of the path is fully observed, the product for $C$ is zero. If it is observed in part, its block $C_{kk}$, with zeros for the observed components, has no inverse. The product then runs over the hidden components only, and this is how `tree_entry` states it. Every matrix in it is a covariance of one variable or of two neighbours, so the beliefs give it. The metric between two
   factors is thus pulled back one variable at a time, by the regression matrices $\Sigma_{ik}\Sigma_{kk}^{-1}$. In place of the one sum of the chain rule of Karwowski et al. it is the difference of two such products. This holds for any separator, on
   any graph (`separator`), if the covariances inside the separator are known.
 - **The metric times a vector needs no path and no tree.** $g\,c=B^\top(\mu-\nu)$, where $\mu$ is the mean for the potential $Bc$ without data and $\nu$ the mean for the same potential with the observed components clamped to zero (`metric_mulVec`). These are
-  two runs of propagation. On a graph with loops the means of Gaussian propagation are exact at every fixed point with positive beliefs (`exact_means` in `lean/Lenticulum/GraphMeans.lean`), although the variances are not. So wherever both runs converge
+  two runs of propagation. On a graph with loops the means of Gaussian propagation are exact at every fixed point with positive beliefs (Weiss and Freeman 2001; `exact_means` in `lean/Lenticulum/GraphMeans.lean`), although the variances are not. So wherever both runs converge
   to such points, the exact metric times a vector follows from messages, with loops too. A natural-gradient step then needs no stored metric: conjugate gradients solve $g\,d=-\nabla$ from such products. The next paragraph states this as one theorem.
 
 In Lean (`lean/Lenticulum/FisherTree.lean`). In 500 random trees with up to seven variables of one to three components the products and the metric agree with the inverse matrices. On 60 random graphs with six variables and eight edges, two of the variables
@@ -158,11 +158,13 @@ the covariance of $Ax$ without the data minus the one with the data.
 
 - **The metric.** With $u_a=W_a(f-A\mu)+Wf_a$,
 $$g_{ab}=\tfrac12\operatorname{tr}(W_a\,Q\,W_b\,Q)+u_a^\top Q\,u_b .$$
-  This follows from the definition as the mean of a product of two scores (`model_fisher`). It uses the fourth moments of a Gaussian vector (`GaussianMoments.lean`, `quad_quad`). For precisions that are one number per factor the first term contains only the
+  This follows from the definition as the mean of a product of two scores (`model_fisher`). For a Gaussian whose mean and covariance depend on the parameters the formula is known as the Slepian–Bangs formula (Slepian 1954, Bangs 1971, both as cited by Besson and Abramovich 2013); here it is written in the terms of the graph. It uses the fourth moments of a Gaussian vector (`GaussianMoments.lean`, `quad_quad`). For precisions that are one number per factor the first term contains only the
   squares of the entries of $Q$.
 - **Messages give it exactly**, with any number of loops. Each column of $Q$ is a metric for offsets, so two runs of propagation give it at their fixed points (`loopy_spread`), under the hypotheses of `loopy_metric`. This costs two runs of the potentials for
   each component of the residuals; the precision messages are the same for all of them. The variances of loopy propagation are not used, and they would be wrong.
-- **The local metric is never smaller.** A factor whose residual were observed itself would have $W^{-1}$ in place of $Q$. For every direction $X$ of the precision, $\operatorname{tr}(XQXQ)\le\operatorname{tr}(XW^{-1}XW^{-1})$ (`local_le`).
+- **The trace term of the local metric is never smaller.** A factor whose residual were observed itself would have $W^{-1}$ in place of $Q$. For every direction $X$ of the precision, $\operatorname{tr}(XQXQ)\le\operatorname{tr}(XW^{-1}XW^{-1})$ (`local_le`).
+  *For the whole metric this is false*, because of the second term $u_a^\top Qu_a$, unless the mean residuals $f-A\mu$ are zero. Take one observed variable with the residuals $x-r$ and $x+r$, both of precision one, and the first precision as the parameter. The exact metric is
+  $\tfrac18+\tfrac12r^2$, which is $2.125$ for $r=2$, and the local one is $\tfrac12$.
 - **It is exact without redundancy**: if everything is observed and there are as many residuals as variables, $Q=W^{-1}$ (`spread_exact`). For one loop of differences with variances $q_r$, anchored at one variable, $Q$ differs from $W^{-1}$ by $q_rq_s/\sum q$
   for two residuals of the loop (`loop_spread`), the same rank-one correction as for the offsets.
 

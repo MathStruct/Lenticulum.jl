@@ -52,10 +52,11 @@ end
     train!([store,] g, ps, st; schedule, steps, rule = GradientDescent(0.01), data = nothing,
            sweeps = 2, ad = nothing, optimiser_state = nothing, tol = 0, check = true,
            callback = nothing, keep_outside = false, remember = nothing, kwargs...)
-        -> (; ps, st, optimiser_state, free_energies, converged)
+        -> (; ps, st, optimiser_state, free_energies, converged, gradient)
 
 At most `steps` rounds of `sweeps` sweeps of `schedule` and one [`parameter_step`](@ref) with `rule`, to which `ad` and
 the remaining keywords go. `free_energies[t]` is the free energy after the sweeps of step `t`, before its update.
+`gradient` says which derivative the steps followed ([`gradient_semantics`](@ref), at the first step; `nothing` without a step).
 
 `data` gives minibatches: any iterable of `NamedTuple`s, each passed to [`with_data`](@ref Mycelium.with_data) before the sweeps of
 one step, and iterated again from its start when it ends (one epoch is `length(data)` steps). An `MLUtils.DataLoader` of a `NamedTuple` is such an
@@ -94,7 +95,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
     Fs = Float64[]
     batch = data === nothing ? nothing : iterate(data)
     data !== nothing && batch === nothing && throw(ArgumentError("train!: `data` holds no batch"))
-    converged = false
+    converged, semantics = false, nothing
     whole = (; g, schedule, store = s)
     smaller = Dict{Int,Any}()           # the graph for each batch size below the plate's
     now = whole
@@ -123,6 +124,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
         ids === nothing || _remember!(kept, now, ids, _batch_plate(now.g, points))
         F = first(LenticulumCore.scalar_free_energy(now.store, now.g, ps, st))
         push!(Fs, F)
+        t == 1 && (semantics = gradient_semantics(now.store, now.g, ps, st; kwargs...))
         old, olds = ps, optimiser_state
         ps, st, optimiser_state = parameter_step(now.store, now.g, ps, st; ad, rule, optimiser_state, kwargs...)
         if tol > 0
@@ -135,7 +137,7 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
         callback !== nothing && callback(t, ps, F) === true && break
         converged && break
     end
-    return (; ps, st, optimiser_state, free_energies = Fs, converged)
+    return (; ps, st, optimiser_state, free_energies = Fs, converged, gradient = semantics)
 end
 
 # The plate whose nodes read `batch`, and its number of points; `nothing` if no indexed node of a plate reads it.

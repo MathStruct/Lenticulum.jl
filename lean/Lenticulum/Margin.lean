@@ -93,7 +93,7 @@ section Loops
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- One step for matrices at the steps: the matrices of all steps that can follow, seen through these steps. -/
+/-- One step for matrices at the steps: the matrices of all steps `a` that can come before `l` in a word, seen through these steps. -/
 def shrink (T : ι × Bool → Matrix n n ℂ) (W : ι × Bool → Matrix n n ℂ) (l : ι × Bool) : Matrix n n ℂ := ∑ a, if a = bar l then 0 else (T a)ᴴ * W a * T a
 
 omit [DecidableEq n] in
@@ -222,7 +222,7 @@ def cavs (V V' : ι → Matrix n n ℂ) (l : ι × Bool) : Matrix n n ℂ := bif
 omit [Fintype ι] [DecidableEq ι] [Fintype n] [DecidableEq n] in
 theorem cavs_pos (h : ∀ i, (V i).PosDef) (h' : ∀ i, (V' i).PosDef) (l : ι × Bool) : (cavs V V' l).PosDef := by obtain ⟨i, _ | _⟩ := l; exacts [h i, h' i]
 
-/-- The cavity precision of a step from those of the steps that can follow. -/
+/-- The cavity precision of a step from those of the steps that can come before it in a word. -/
 theorem cavs_eq (h : Bouquet S R V V' B) (l : ι × Bool) : cavs V V' l = S - ∑ a, if a = bar l then 0 else (coupling R a)ᴴ * (cavs V V' a)⁻¹ * coupling R a := by
   have h1 : B = S - ∑ a, (coupling R a)ᴴ * (cavs V V' a)⁻¹ * coupling R a := by
     rw [Fintype.sum_prod_type]

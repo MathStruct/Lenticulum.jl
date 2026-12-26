@@ -4148,3 +4148,108 @@ references:
     year: 2023
     collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
     url: "https://arxiv.org/abs/2306.17775"
+  - type: article
+    title: "Necessary and Sufficient Conditions for the Existence of a Positive Definite Solution of the Matrix Equation X + A*X^-1A = Q"
+    authors:
+      - family-names: "Engwerda"
+        given-names: "J. C."
+      - family-names: "Ran"
+        given-names: "A. C. M."
+      - family-names: "Rijkeboer"
+        given-names: "A. L."
+    year: 1993
+    journal: "Linear Algebra and its Applications"
+    volume: "186"
+    start: "255"
+    end: "275"
+  - type: article
+    title: "Convergence of Min-Sum Message-Passing for Convex Optimization"
+    authors:
+      - family-names: "Moallemi"
+        given-names: "Ciamac C."
+      - family-names: "Van Roy"
+        given-names: "Benjamin"
+    year: 2010
+    journal: "IEEE Transactions on Information Theory"
+    volume: "56"
+    issue: "4"
+    url: "https://arxiv.org/abs/0705.4253"
+  - type: article
+    title: "Resolvent of Large Random Graphs"
+    authors:
+      - family-names: "Bordenave"
+        given-names: "Charles"
+      - family-names: "Lelarge"
+        given-names: "Marc"
+    year: 2010
+    journal: "Random Structures and Algorithms"
+    doi: "10.1002/rsa.20313"
+    url: "https://arxiv.org/abs/0801.0155"
+  - type: conference-paper
+    title: "A Missing Information Principle: Theory and Applications"
+    authors:
+      - family-names: "Orchard"
+        given-names: "T."
+      - family-names: "Woodbury"
+        given-names: "M. A."
+    year: 1972
+    collection-title: "Proceedings of the Sixth Berkeley Symposium on Mathematical Statistics and Probability"
+  - type: article
+    title: "Finding the Observed Information Matrix When Using the EM Algorithm"
+    authors:
+      - family-names: "Louis"
+        given-names: "T. A."
+    year: 1982
+    journal: "Journal of the Royal Statistical Society, Series B"
+    volume: "44"
+    issue: "2"
+    start: "226"
+    end: "233"
+    doi: "10.1111/j.2517-6161.1982.tb01203.x"
+  - type: article
+    title: "On the Fisher Information Matrix for Multivariate Elliptically Contoured Distributions"
+    authors:
+      - family-names: "Besson"
+        given-names: "Olivier"
+      - family-names: "Abramovich"
+        given-names: "Yuri I."
+    year: 2013
+    url: "https://arxiv.org/abs/1306.6415"
+  - type: book
+    title: "Introductory Lectures on Convex Optimization: A Basic Course"
+    authors:
+      - family-names: "Nesterov"
+        given-names: "Yurii"
+    year: 2004
+    publisher:
+      name: "Springer"
+    doi: "10.1007/978-1-4419-8853-9"
+  - type: article
+    title: "Symmetric Random Walks on Groups"
+    authors:
+      - family-names: "Kesten"
+        given-names: "Harry"
+    year: 1959
+    journal: "Transactions of the American Mathematical Society"
+    volume: "92"
+    start: "336"
+    end: "354"
+  - type: article
+    title: "The Expected Eigenvalue Distribution of a Large Regular Graph"
+    authors:
+      - family-names: "McKay"
+        given-names: "Brendan D."
+    year: 1981
+    journal: "Linear Algebra and its Applications"
+    volume: "40"
+    start: "203"
+    end: "216"
+    doi: "10.1016/0024-3795(81)90150-6"
+  - type: article
+    title: "On the Number of Cycles of Given Length of a Free Word in Several Random Permutations"
+    authors:
+      - family-names: "Nica"
+        given-names: "Alexandru"
+    year: 1994
+    journal: "Random Structures and Algorithms"
+    doi: "10.1002/rsa.3240050506"

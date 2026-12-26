@@ -9,6 +9,7 @@ the beliefs.
 | `gradient.jl` | `free_energy_gradient` of a graph (the envelope gradient at fixed factor beliefs, LP-020) and `parameter_step` |
 | `gradient_couplings.jl` | per-edge couplings: replay of a finite schedule, score estimates, `StraightThroughFactor` |
 | `graph_adjoint.jl` | the implicit adjoint of a converged message fixed point |
+| `gradient_semantics.jl` | `gradient_semantics`: which of these derivatives a call returns |
 | `em.jl` | closed-form M-steps from cluster beliefs: `em_step`, `fit_em`, the `m_step` hook |
 | `collapsed_em.jl` | `collapsed_em_step`: the M-step with intermediate variables integrated out |
 | `edge_diagnostics.jl` | what each edge of a fitted structure is worth: usage, gain, value, stability |
@@ -55,6 +56,7 @@ import Mycelium:
 include("gradient.jl")
 include("gradient_couplings.jl")
 include("graph_adjoint.jl")
+include("gradient_semantics.jl")
 include("sample_gradient.jl")
 include("em.jl")
 include("collapsed_em.jl")
@@ -69,6 +71,7 @@ export edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals
 export structure_search, StructureSearch, subset_moves
 export edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge
 export train!, check_rule
+export gradient_semantics, GradientSemantics
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
 export collapsed_em_step, offset_parameters, learns_offsets, learns_only_offsets
 export em_step, em_step!, RunningStatistics, fit_em, m_step, m_step_signature, moment_statistics, MomentStats
