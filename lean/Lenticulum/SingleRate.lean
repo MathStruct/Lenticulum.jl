@@ -140,21 +140,20 @@ section Round
 variable {E H J : Type*} [AddCommGroup E] [Module ℂ E] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Fintype J] [DecidableEq J]
 
 /-- What one round needs. The norm of `E` is that of its image under `Φ`, the maps `P a` split a vector into orthogonal components, `f` is a sweep with `κ * ‖v‖ ^ 2 ≤ ⟪v, v - f v⟫`, and `f` stays bounded by `16 / 5` if each of its
-components sees only some components of the vector. -/
+components sees a vector `u a` of its own, as long as no component of `u a` is longer than that of the vector: some of the components, for example, or all of them with other signs. -/
 structure Splits (Φ : E →ₗ[ℂ] H) (P : J → Module.End ℂ E) (f : Module.End ℂ E) (κ : ℝ) : Prop where
   sum : ∀ v, ∑ a, P a v = v
   same : ∀ a v, P a (P a v) = P a v
   other : ∀ a b v, a ≠ b → P a (P b v) = 0
   sq : ∀ v, ‖Φ v‖ ^ 2 = ∑ a, ‖Φ (P a v)‖ ^ 2
   margin : ∀ v, κ * ‖Φ v‖ ^ 2 ≤ RCLike.re (inner ℂ (Φ v) (Φ (v - f v)))
-  bound : ∀ v (F : J → Finset J), ∑ a, ‖Φ (P a (f (∑ b ∈ F a, P b v)))‖ ^ 2 ≤ (16 / 5) ^ 2 * ‖Φ v‖ ^ 2
+  bound : ∀ v (u : J → E), (∀ a b, ‖Φ (P b (u a))‖ ≤ ‖Φ (P b v)‖) → ∑ a, ‖Φ (P a (f (u a)))‖ ^ 2 ≤ (16 / 5) ^ 2 * ‖Φ v‖ ^ 2
 
 variable {Φ : E →ₗ[ℂ] H} {P : J → Module.End ℂ E} {f : Module.End ℂ E} {κ : ℝ}
 
 omit [DecidableEq J] in
 theorem Splits.sweep (hS : Splits Φ P f κ) (v : E) : ‖Φ (f v)‖ ≤ 16 / 5 * ‖Φ v‖ := by
-  have h := hS.bound v fun _ => Finset.univ
-  simp only [hS.sum] at h
+  have h := hS.bound v (fun _ => v) fun _ _ => le_rfl
   rw [← hS.sq, ← mul_pow] at h
   exact le_of_sq_le_sq h (by positivity)
 
@@ -164,10 +163,19 @@ theorem Splits.part (hS : Splits Φ P f κ) (a : J) (v : E) : ‖Φ (P a v)‖ �
   rw [hS.sq v]
   exact Finset.single_le_sum (f := fun a => ‖Φ (P a v)‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)
 
-/-- What one round of single updates changes, in any order: a damped full step, and a part `g` that comes from the earlier updates of the round. -/
+/-- Some components of a vector. -/
+theorem Splits.some (hS : Splits Φ P f κ) (v : E) (F : Finset J) (b : J) : P b (∑ l ∈ F, P l v) = if b ∈ F then P b v else 0 := by
+  rw [map_sum]
+  split_ifs with h
+  · rw [Finset.sum_eq_single b (fun l _ hl => hS.other _ _ _ (Ne.symm hl)) (fun h' => absurd h h'), hS.same]
+  · exact Finset.sum_eq_zero fun l hl => hS.other _ _ _ fun h' => h (h' ▸ hl)
+
+/-- What one round of single updates changes, in any order: a damped full step, and a part `g` that comes from the earlier updates of the round. The part `f d - g`, where `d` is the whole change, would come from the later updates. The
+two parts have the same bound as their sum, and so does their difference, because it only changes signs. -/
 theorem Splits.change (hS : Splits Φ P f κ) {η : ℝ} {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
     (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) :
-    ∃ g, e (Fintype.card J) - e 0 = (η : ℂ) • (f (e 0) - e 0) + (η : ℂ) • g ∧ ‖Φ g‖ ≤ 16 / 5 * ‖Φ (e (Fintype.card J) - e 0)‖ := by
+    ∃ g, e (Fintype.card J) - e 0 = (η : ℂ) • (f (e 0) - e 0) + (η : ℂ) • g ∧ ‖Φ g‖ ≤ 16 / 5 * ‖Φ (e (Fintype.card J) - e 0)‖ ∧
+      ‖Φ ((2 : ℂ) • g - f (e (Fintype.card J) - e 0))‖ ≤ 16 / 5 * ‖Φ (e (Fintype.card J) - e 0)‖ := by
   obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
   rw [← hn] at he ⊢
   have jn : ∀ i < n, ∀ l < n, j i = j l → i = l := fun i hi l hl h => by
@@ -209,13 +217,27 @@ theorem Splits.change (hS : Splits Φ P f κ) {η : ℝ} {j : ℕ → J} (hj : F
   have g1 : ‖Φ g‖ ≤ 16 / 5 * ‖Φ d‖ := by
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [hS.sq g, mul_pow]; simp only [pg]
-    exact hS.bound d fun a => F (q a)
-  exact ⟨g, hd ▸ h5, hd ▸ g1⟩
+    refine hS.bound d _ fun a b => ?_
+    rw [hS.some]
+    split_ifs
+    · exact le_rfl
+    · rw [map_zero, norm_zero]; exact norm_nonneg _
+  have g2 : ‖Φ ((2 : ℂ) • g - f d)‖ ≤ 16 / 5 * ‖Φ d‖ := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [hS.sq, mul_pow]
+    have h9 : ∀ a, P a ((2 : ℂ) • g - f d) = P a (f ((2 : ℂ) • ∑ b ∈ F (q a), P b d - d)) := fun a => by rw [map_sub, map_smul, pg]; simp only [map_sub, map_smul]
+    simp only [h9]
+    refine hS.bound d _ fun a b => ?_
+    rw [map_sub, map_smul, hS.some]
+    split_ifs
+    · exact le_of_eq (by congr 2; module)
+    · rw [smul_zero, zero_sub, map_neg, norm_neg]
+  exact ⟨g, hd ▸ h5, hd ▸ g1, hd ▸ g2⟩
 
 /-- **One round of single updates**, in any order, with a damping of at most `κ / 50`. -/
 theorem Splits.round (hS : Splits Φ P f κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
     (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) : ‖Φ (e (Fintype.card J))‖ ^ 2 ≤ (1 - η * κ) * ‖Φ (e 0)‖ ^ 2 := by
-  obtain ⟨g, h5, g1⟩ := hS.change hj he
+  obtain ⟨g, h5, g1, -⟩ := hS.change hj he
   obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
   rw [← hn] at h5 g1 ⊢
   obtain ⟨d, hd⟩ : ∃ d, d = e n - e 0 := ⟨_, rfl⟩
@@ -582,28 +604,6 @@ theorem into_sq (hc0 : ∀ i, 0 < c i) (V : Potentials m s t) (v : I) :
     · simp [h2]
     · simp
 
-omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [Fintype ι] in
-/-- Some of the messages of `V`: each is the one of `V` or zero. -/
-theorem some_le (V : Potentials m s t) (F : Finset (ι ⊕ ι)) (i : ι) : len ((∑ b ∈ F, pick b V).1 i) ≤ len (V.1 i) ∧ len ((∑ b ∈ F, pick b V).2 i) ≤ len (V.2 i) := by
-  have e1 : (∑ b ∈ F, pick b V).1 i = ∑ b ∈ F, if b = .inl i then V.1 i else 0 := by
-    rw [Prod.fst_sum, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    rcases b with k | k
-    · by_cases h : k = i
-      · subst h; rw [ite_eq_left rfl]; exact Function.update_self ..
-      · rw [ite_eq_right fun h' => h (Sum.inl_injective h')]; exact Function.update_of_ne (Ne.symm h) _ _
-    · rw [ite_eq_right (by simp)]; rfl
-  have e2 : (∑ b ∈ F, pick b V).2 i = ∑ b ∈ F, if b = .inr i then V.2 i else 0 := by
-    rw [Prod.snd_sum, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    rcases b with k | k
-    · rw [ite_eq_right (by simp)]; rfl
-    · by_cases h : k = i
-      · subst h; rw [ite_eq_left rfl]; exact Function.update_self ..
-      · rw [ite_eq_right fun h' => h (Sum.inr_injective h')]; exact Function.update_of_ne (Ne.symm h) _ _
-  rw [e1, e2, Finset.sum_ite_eq', Finset.sum_ite_eq']
-  constructor <;> split_ifs <;> first | exact le_rfl | (rw [len_zero]; exact len_nonneg _)
-
 /-- What the matrices `x` satisfy at both ends of all edges. -/
 structure Cavities (s t : ι → I) (x : Messages m s t) (p : ℝ) : Prop where
   start : ∀ i, (atStart (ones m) x i).PosDef ∧ (p : ℂ) • 1 ≤ atStart (ones m) x i ∧ atStart (ones m) x i ≤ 1
@@ -706,12 +706,16 @@ theorem outgoing (hc0 : ∀ i, 0 < c i) {b : ℝ} {p : I → ℝ} (pp : ∀ v, 0
       _ = (around s t c v / p v) ^ 2 * E := by have := (pp v).ne'; field_simp
       _ ≤ b ^ 2 * E := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (div_nonneg C0 (pp v).le) h2 2) E0
 
-/-- A sweep in which each message sees only some of the others is bounded by `16 / 5`. -/
+/-- A sweep in which the message `a` sees messages `U a` of its own is bounded by `16 / 5`, as long as they are not longer than those of `V`. -/
 theorem bounded (hc0 : ∀ i, 0 < c i) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p v) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Lows s t x p)
-    (V : Potentials m s t) (F : ι ⊕ ι → Finset (ι ⊕ ι)) : ∑ a, size c (pick a (homog (ones m) R x (∑ b ∈ F a, pick b V))) ≤ (16 / 5) ^ 2 * size c V := by
+    (V : Potentials m s t) (U : ι ⊕ ι → Potentials m s t) (hU : ∀ a b, size c (pick b (U a)) ≤ size c (pick b V)) : ∑ a, size c (pick a (homog (ones m) R x (U a))) ≤ (16 / 5) ^ 2 * size c V := by
+  have shorter : ∀ {n : Type _} [Fintype n] {y w : n → ℂ} {b : ℝ}, 0 < b → len2 y / b ≤ len2 w / b → len y ≤ len w := fun {_ _ _ _ _} b0 h =>
+    le_of_sq_le_sq (by rw [len_sq, len_sq]; exact (div_le_div_iff_of_pos_right b0).1 h) (len_nonneg _)
+  have u1 : ∀ a k, len ((U a).1 k) ≤ len (V.1 k) := fun a k => shorter (hc0 k) (by simpa only [size_pick, Sum.elim_inl] using hU a (.inl k))
+  have u2 : ∀ a k, len ((U a).2 k) ≤ len (V.2 k) := fun a k => shorter (hc0 k) (by simpa only [size_pick, Sum.elim_inr] using hU a (.inr k))
   simp only [size_pick, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
-  have a1 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inl i)) k).1) (fun k => (some_le V (F (.inl i)) k).2) i).1
-  have a2 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inr i)) k).1) (fun k => (some_le V (F (.inr i)) k).2) i).2
+  have a1 := fun i => (message hc0 pp hR hb (u1 (.inl i)) (u2 (.inl i)) i).1
+  have a2 := fun i => (message hc0 pp hR hb (u1 (.inr i)) (u2 (.inr i)) i).2
   rw [← Finset.sum_add_distrib]
   refine (Finset.sum_le_sum fun i _ => add_le_add (a1 i) (a2 i)).trans ?_
   have e1 : ∑ i, (c i * (into V (t i) ^ 2 / p (t i) ^ 2) + c i * (into V (s i) ^ 2 / p (s i) ^ 2)) = ∑ v, around s t c v * (into V v ^ 2 / p v ^ 2) := by
@@ -734,9 +738,9 @@ theorem splits (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0
   margin v := by
     rw [scaled_sq hc0, RCLike.re_to_complex, scaled_inner hc0]
     exact margin hc0 hr p0 p1 hR hM hb.start hb.finish v
-  bound V F := by
+  bound V U hU := by
     simp only [scaled_sq hc0]
-    exact bounded hc0 (p := fun _ => p) (fun _ => r0.trans hrp) (fun v _ => (blend_diag hst hc0 hr hM v r0).trans (by linarith)) hR hb.lows V F
+    exact bounded hc0 (p := fun _ => p) (fun _ => r0.trans hrp) (fun v _ => (blend_diag hst hc0 hr hM v r0).trans (by linarith)) hR hb.lows V U fun a b => by rw [← scaled_sq hc0, ← scaled_sq hc0]; exact pow_le_pow_left₀ (norm_nonneg _) (hU a b) 2
 
 omit [Fintype I] [DecidableEq ι] in
 /-- **The precisions**, when the squares of the other bounds add up to at most `p * (1 - p)` at each end of an edge. -/

@@ -34,11 +34,11 @@
 # ‖V‖² by at most 1 − κ²/50.
 #
 # `lean/Lenticulum/FixedDamping.lean` has a damping that does not get small at the edge of the condition: if every c is at
-# most 1/8 and `mixed` is positive definite, then every damping η ≤ 1/500 is enough for every order. The proof has an
+# most 1/8 and `mixed` is positive definite, then every damping η ≤ 1/150 is enough for every order. The proof has an
 # energy ⟨V, G(I − A)V⟩ that every round makes smaller. The last part of the script takes models at the edge of this
 # condition, and looks for violations of what the proof uses, in the norm with the weights 1/c: G(I − A) is symmetric and
 # positive, ⟨V, GV⟩ ≥ 0.07‖V‖², G is bounded by 6.42, the cavity and belief precisions are at least 7/10, and a round that
-# changes V by D lowers the energy by at least (70 − 53/5 · 6.42)‖D‖². It also measures the radius of the same rounds with
+# changes V by D lowers the energy by at least (299 · 0.07 − 16/5 · 6.42)‖D‖². It also measures the radius of the same rounds with
 # the damping 1/2, which is not proved to be enough.
 #
 # `lean/Lenticulum/WideDamping.lean` has the damping 1/10⁸ under the whole condition above, with couplings up to 7/20. Its
@@ -48,17 +48,19 @@
 # eigenvalues of B, and of the bounds 1/2 for the cavity precisions, 5 and 10/3 for the two factors of S, and 16/5 for A.
 # It prints the smallest number that could stand in the place of 1/128, and the radius of rounds with the damping 1/2.
 #
-# `lean/Lenticulum/QuarterDamping.lean` has the damping 1/500 for couplings up to 1/4, with the other two conditions above.
+# `lean/Lenticulum/QuarterDamping.lean` has the damping 1/160 for couplings up to 1/4, with the other two conditions above.
 # The energy has the weight h(c)((1 − 4c)I + 8cP) for each end of an edge, where P is the cavity precision there and
 # h(c) = (7/2 (1 − 2c) − 1)/((1 − 2c)²(1 + 2c)). The script looks for violations of what the proof uses, in the norm with
 # the weights 1/c: G(I − A) is symmetric and positive, ⟨V, GV⟩ ≥ 0.26‖V‖², G is bounded by 24.35, the weight by 81/20, the
-# two factors of S by 11/3 and 2, and a round that changes V by D lowers the energy by at least (260 − 53/5 · 24.35)‖D‖².
+# two factors of S by 11/3 and 2, and a round that changes V by D lowers the energy by at least (319 · 0.26 − 16/5 · 24.35)‖D‖².
 #
-# `lean/Lenticulum/RangeDamping.lean` has the damping 1/2500 under the whole condition above, with couplings up to 7/20. The
+# `lean/Lenticulum/RangeDamping.lean` has the damping 1/750 under the whole condition above, with couplings up to 7/20. The
 # weight is a matrix for both ends of an edge together, a combination of I, P, K², K, and three products with (P − K)⁻¹
 # (`rangeweight`). The script looks for violations of what the proof uses, in the norm with the weights 1/c: G(I − A) is
 # symmetric and positive, ⟨V, GV⟩ ≥ ‖V‖²/5, the weight is bounded by 18 and G by 1384/15, and a round that changes V by D
-# lowers the energy by at least (1000 − 53/5 · 1384/15)‖D‖².
+# lowers the energy by at least (1499/5 − 16/5 · 1384/15)‖D‖². The three brackets are (2/η − 1)a − 16/5 · G, with a lower
+# constant a and an upper constant G: the order of a round only decides the signs of the entries of A (`signed`), and A with
+# other signs is still bounded by 16/5. The script looks for violations of this bound too.
 #
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
@@ -466,6 +468,15 @@ function energyform(M, X)
     (; G, A, rows, P, K, bounds = 1 ./ w .^ 2, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
 end
 
+"""The sweep `A` with a minus in front of what a message gets from messages that come later in `order`."""
+function signed(A, rows, order)
+    place = zeros(Int, size(A, 1))
+    for (k, i) in enumerate(order)
+        place[rows[i]] .= k
+    end
+    A .* ifelse.(place .> place', 1, -1)
+end
+
 function fixed(name, sign, count, rng)
     violated = met = number = 0
     lower, upper, half, margin = Inf, 0.0, 0.0, Inf
@@ -474,7 +485,7 @@ function fixed(name, sign, count, rng)
         smallcondition(M) || continue
         met += 1
         q = numbers(M)
-        number += q !== nothing && 1 - q.r / q.p >= 1 / 10
+        number += q !== nothing && 1 - q.r / q.p >= 1 / 3
         X = fixedpoint(M)
         if X === nothing
             violated += 1
@@ -488,14 +499,14 @@ function fixed(name, sign, count, rng)
         violated += precision < 7 / 10 || a < 7 / 100 || g > 642 / 100 || norm(E - E') > 1e-8 || eigmin(Symmetric(E + E')) <= 0
         for _ in 1:3
             order = randperm(rng, length(rows))
-            R = roundmatrix(A, rows, order, 1 / 500)
+            R = roundmatrix(A, rows, order, 1 / 150)
             D = R - I
-            loss = Symmetric(E - R' * E * R - (70 - 53 / 5 * 642 / 100) * D' * D)
-            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9
+            loss = Symmetric(E - R' * E * R - (299 * 7 / 100 - 16 / 5 * 642 / 100) * D' * D)
+            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9 || opnorm(signed(A, rows, order)) > 16 / 5
             half = max(half, radius(roundmatrix(A, rows, order, 1 / 2)))
         end
     end
-    println("a fixed damping, ", name, ": ", met, " models met the condition, for ", number, " of them `damping_number` gives 1/500 or more; violations: ", violated)
+    println("a fixed damping, ", name, ": ", met, " models met the condition, for ", number, " of them `damping_number` gives 1/150 or more; violations: ", violated)
     println("    lower constant ", round(lower; digits = 3), " (needed 0.07), upper ", round(upper; digits = 3), " (at most 6.42), smallest margin of the sweep ", round(margin; sigdigits = 2), ", largest radius with the damping 1/2: ", round(half; digits = 6))
 end
 
@@ -579,14 +590,14 @@ function quarter(name, model, count, rng)
         violated += cavities < 1 / 2 - 1e-9 || a < 13 / 50 || g > 487 / 20 || opnorm(N) > 81 / 20 || opnorm(spread) > 11 / 3 || opnorm(reply) > 2 || norm(E - E') > 1e-8 || eigmin(Symmetric(E + E')) <= 0
         for _ in 1:3
             order = randperm(rng, length(rows))
-            R = roundmatrix(A, rows, order, 1 / 500)
+            R = roundmatrix(A, rows, order, 1 / 160)
             D = R - I
-            loss = Symmetric(E - R' * E * R - (260 - 53 / 5 * 487 / 20) * D' * D)
-            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9
+            loss = Symmetric(E - R' * E * R - (319 * 13 / 50 - 16 / 5 * 487 / 20) * D' * D)
+            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9 || opnorm(signed(A, rows, order)) > 16 / 5
             half = max(half, radius(roundmatrix(A, rows, order, 1 / 2)))
         end
     end
-    println("the damping 1/500 for couplings up to 1/4, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/8; violations: ", violated)
+    println("the damping 1/160 for couplings up to 1/4, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/8; violations: ", violated)
     println("    lower constant ", round(lower; digits = 3), " (needed 0.26), upper ", round(upper; digits = 3), " (at most 24.35), the two factors ", round(spreads; digits = 3), " (at most 11/3) and ", round(replies; digits = 3), " (at most 2), largest radius with the damping 1/2: ", round(half; digits = 6))
 end
 
@@ -627,14 +638,14 @@ function ranged(name, model, count, rng)
         violated += cavities < 1 / 2 - 1e-9 || a < 1 / 5 || g > 1384 / 15 || opnorm(N) > 18 || norm(N - N') > 1e-8 || norm(E - E') > 1e-8 || eigmin(Symmetric(E + E')) <= 0
         for _ in 1:3
             order = randperm(rng, length(rows))
-            R = roundmatrix(A, rows, order, 1 / 2500)
+            R = roundmatrix(A, rows, order, 1 / 750)
             D = R - I
-            loss = Symmetric(E - R' * E * R - (1000 - 53 / 5 * 1384 / 15) * D' * D)
-            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9
+            loss = Symmetric(E - R' * E * R - (1499 / 5 - 16 / 5 * 1384 / 15) * D' * D)
+            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9 || opnorm(signed(A, rows, order)) > 16 / 5
             half = max(half, radius(roundmatrix(A, rows, order, 1 / 2)))
         end
     end
-    println("the damping 1/2500 for couplings up to 7/20, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/4; violations: ", violated)
+    println("the damping 1/750 for couplings up to 7/20, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/4; violations: ", violated)
     println("    lower constant ", round(lower; digits = 3), " (needed 0.2), upper ", round(upper; digits = 3), " (at most 92.27), size of the weight ", round(weights; digits = 3), " (at most 18), largest radius with the damping 1/2: ", round(half; digits = 6))
 end
 

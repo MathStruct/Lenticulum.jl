@@ -511,18 +511,18 @@ Not covered: a number that does not shrink with $\kappa$; the next paragraph has
 In Lean: `lean/Lenticulum/SingleRate.lean`.
 
 **A damping of fixed size for single updates** (2026-12-26, not reviewed). Let every bound be $c_e\le\tfrac18$, let every variable have at least one component, and let the matrix of the condition for several components be positive definite: its block for a variable is $\bigl(1-\sum_e c_e(\tfrac12+c_e)\bigr)I$ and its block for an edge is
-$(\tfrac12-c_e)R_e$. Then **every damping $0<\eta\le\tfrac1{500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`fixed_damping`). The number is the same for all these models, also for those at the edge of
+$(\tfrac12-c_e)R_e$. Then **every damping $0<\eta\le\tfrac1{150}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`fixed_damping`). The number is the same for all these models, also for those at the edge of
 the condition, where the $\kappa$ of the last paragraph can go to zero.
 
 *Idea of the proof.* The last proof needs $\langle V,V-AV\rangle\ge\kappa\|V\|^2$. This one uses an energy instead. With the precisions at their limit, let $\mu_v$ be the mean that belongs to the potentials $V$ without data, and
 $$E(V)=\langle\mu,J\mu\rangle+\tfrac35\|V-AV\|^2,$$
 with the norm that has the weights $1/c_e$. There is a form $g$ with $E(V)=g(V,V-AV)$, for which $g(U,V-AV)$ is symmetric in $U$ and $V$ (`form`, `Steady.symm`). This rests on an exact identity: a linear map that acts on each edge alone takes the potentials $V-AV$ to potentials whose sum at the variable $v$ is $(J\mu)_v$
 (`Settled.answer_step`, `Settled.load_answer`). Under the condition $g(Z,Z)\ge0.07\|Z\|^2$, again edge by edge (`edge_ends`, `Steady.lower`), and $|g(U,Z)|\le6.42\|U\|\|Z\|$ (`Steady.upper`). If a round changes $V$ by $D$, then in every order
-$$E(V+D)\le E(V)-\Bigl(\frac{0.14}\eta-\frac{53}5\cdot6.42\Bigr)\|D\|^2$$
-(`Energy.round`), and the bracket is positive for $\eta\le\tfrac1{500}$. No step divides by a margin of the sweep. Each round also multiplies $E$ by at most a factor $q<1$ that is the same for all orders, but $q$ depends on the model and has no formula: a fixed damping is not a fixed rate.
+$$E(V+D)\le E(V)-\Bigl(\bigl(\tfrac2\eta-1\bigr)\cdot0.07-\tfrac{16}5\cdot6.42\Bigr)\|D\|^2$$
+(`Energy.round`), and the bracket is positive for $\eta\le\tfrac1{150}$; the paragraph on the order below has the reason for its form. No step divides by a margin of the sweep. Each round also multiplies $E$ by at most a factor $q<1$ that is the same for all orders, but $q$ depends on the model and has no formula: a fixed damping is not a fixed rate.
 
 *Random models* (`bench/bp_damping_vector.jl`, $450$ models with $5$ to $13$ variables, scaled to the edge of the condition, three random orders each): no violation of the two bounds, of the symmetry or of the decrease of the energy. The constants are far from sharp: $g(Z,Z)$ was at least $0.41\|Z\|^2$, and the upper constant at most $3.8$. The smallest
-margin of the sweep was $4\cdot10^{-5}$, for couplings that are all negative. For $428$ of the $450$ models the number $\kappa/50$ of the last paragraph is $\tfrac1{500}$ or more, so the new theorem gives a larger damping only for the other $22$. With $\eta=\tfrac12$ every round had a radius below one.
+margin of the sweep was $4\cdot10^{-5}$, for couplings that are all negative. For $366$ of the $450$ models the number $\kappa/50$ of the last paragraph is $\tfrac1{150}$ or more, so the new theorem gives a larger damping only for the other $84$. With $\eta=\tfrac12$ every round had a radius below one.
 Not covered: couplings above $\tfrac18$ at the edge of the condition, for which the next paragraph has a much smaller number; a larger number; and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/FixedDamping.lean`.
@@ -545,14 +545,14 @@ Not covered: a useful number and an explicit weight (the next two paragraphs hav
 
 In Lean: `lean/Lenticulum/WideDamping.lean`, `lean/Lenticulum/WideEdge.lean`, `lean/Lenticulum/FrequencyNumbers.lean` and `lean/Lenticulum/WeightExists.lean`.
 
-**The damping 1/500 for couplings up to 1/4** (2026-12-26, not reviewed). Take the condition of the last paragraph with $c_e\le\tfrac14$ in the place of $\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials
-from every start, and the means converge to $J^{-1}h$ (`quarter_damping`). This is the number that was known for couplings up to $\tfrac18$. The part of the condition on the squares holds by itself when all bounds are at most $\tfrac16$, so the earlier theorem is a special case.
+**The damping 1/160 for couplings up to 1/4** (2026-12-26, not reviewed). Take the condition of the last paragraph with $c_e\le\tfrac14$ in the place of $\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{160}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials
+from every start, and the means converge to $J^{-1}h$ (`quarter_damping`). The part of the condition on the squares holds by itself when all bounds are at most $\tfrac16$, so the theorem for couplings up to $\tfrac18$ is a special case, up to the slightly larger number there.
 
 *Idea of the proof.* The energy is the one of the last paragraph, but now the weight $\Lambda$ has a formula. It has one block for each end of an edge, $\tfrac1{c}\,h(c)\,\big((1-4c)I+8cP\big)$ with the cavity precision $P$ at that end and
 $$h(c)=\frac{\tfrac72(1-2c)-1}{(1-2c)^2(1+2c)} .$$
 The height $h(c)$ is forced by the inequality for one edge below, in which the matrix of the condition has the multiplier $\tfrac72$: at an edge with $P=\tfrac12I$ and the largest coupling, every other height fails. The inequality for one edge (`edge_weight`) is about two Hermitian matrices, the precisions $P$ with $\tfrac12I\le P\le I$ and the coupling $K$ with $\|K\|\le c$, that need not commute.
 It is proved by a certificate: the difference of the two sides is a sum of squares of combinations of ten vectors, plus combinations that are nonnegative because of $\|K\|\le c$ and $(P-\tfrac12I)(I-P)\ge0$. The coefficients are polynomials in $c$, so that one certificate covers all couplings. They come from a semidefinite program and were
-rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNumbers.certificate`). The form of the energy is then at least $\tfrac{13}{50}\|V\|^2$ and at most $\tfrac{487}{20}\|V\|^2$ in size, and these two numbers give the damping $\tfrac1{500}$ with `Energy.round`. The factor per round depends on the model, as before.
+rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNumbers.certificate`). The form of the energy is then at least $\tfrac{13}{50}\|V\|^2$ and at most $\tfrac{487}{20}\|V\|^2$ in size, and these two numbers give the damping $\tfrac1{160}$ with `Energy.round`. The factor per round depends on the model, as before.
 
 In `bench/bp_damping_vector.jl`, 699 random models met the condition, 685 of them with a coupling above $\tfrac18$. There was no violation of the bounds that the proof uses. The smallest lower constant was $0.96$ (proved: $0.26$), and the largest size $10.7$ (proved: $24.35$), so the bounds leave room. With the damping $\tfrac12$ the largest
 radius of a round was $0.99998$, for couplings that are all negative.
@@ -560,7 +560,7 @@ Not covered: couplings above $\tfrac14$ (on sampled edges a weight of this form 
 
 In Lean: `lean/Lenticulum/QuarterDamping.lean`, `lean/Lenticulum/QuarterEdge.lean` and `lean/Lenticulum/QuarterNumbers.lean`.
 
-**The damping 1/2500 for couplings up to 7/20** (2026-12-26, not reviewed). Take the whole condition of `wide_damping`, with $c_e\le\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{2500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and
+**The damping 1/750 for couplings up to 7/20** (2026-12-26, not reviewed). Take the whole condition of `wide_damping`, with $c_e\le\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{750}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and
 the means converge to $J^{-1}h$ (`range_damping`). This replaces the number $10^{-8}$ under the same condition. For couplings up to $\tfrac14$ the last paragraph still has the larger number.
 
 *Idea of the proof.* The energy is the same, with a larger formula for the weight. It has one block for each edge, which now mixes the two ends: $\tfrac1c\,\Omega$ with the precisions $P$ of both ends, the coupling $K$ and $W=(P-K)^{-1}$, and
@@ -568,13 +568,26 @@ $$(1-2c)^2(1+2c)\,\Omega=\alpha_1I+\alpha_2P-\frac{1+2c}{c^2}K^2+\alpha_3\,KWK+\
 where
 $$\alpha_1=9-\tfrac{161}4c+\tfrac{107}2c^2,\quad\alpha_2=8c(2-5c),\quad\alpha_3=\frac{19-45c}{2c},\quad\alpha_4=\tfrac{31}4c-2,\quad\alpha_5=\frac{\tfrac{53}4c-2-\tfrac{67}2c^2}{c}.$$
 Only the value of $\Omega$ at an edge with $P=\tfrac12I$ and $K=cI$ is forced, now with the multiplier $7$ in the place of $\tfrac72$. The other numbers are a choice, rounded from a semidefinite program, and have no meaning of their own. The inequality for one edge (`RangeEdge.edge_weight`) has a certificate of the same kind as before, with sixteen vectors
-in the place of ten (`RangeNumbers.certificate`), and two smaller certificates show $\|\Omega\|\le18$ (`RangeEdge.weight_len`). The form of the energy is then at least $\tfrac15\|V\|^2$ and at most $\tfrac{1384}{15}\|V\|^2$ in size, which gives the damping $\tfrac1{2500}$ with `Energy.round`.
+in the place of ten (`RangeNumbers.certificate`), and two smaller certificates show $\|\Omega\|\le18$ (`RangeEdge.weight_len`). The form of the energy is then at least $\tfrac15\|V\|^2$ and at most $\tfrac{1384}{15}\|V\|^2$ in size, which gives the damping $\tfrac1{750}$ with `Energy.round`.
 
 In `bench/bp_damping_vector.jl`, $1050$ random models met the condition, $556$ of them with a coupling above $\tfrac14$. There was no violation of the bounds that the proof uses. The smallest lower constant was $1.01$ (proved: $0.2$), the largest size $23.7$ (proved: $92.3$), and the largest size of the weight $15.1$ (proved: $18$). With the damping $\tfrac12$ the largest
 radius of a round was $0.99995$, for couplings that are all negative.
 Not covered: couplings above $\tfrac7{20}$, a larger number, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/RangeDamping.lean`, `lean/Lenticulum/RangeEdge.lean`, `lean/Lenticulum/RangeNumbers.lean` and `lean/Lenticulum/RangeBounds.lean`.
+
+**The order only decides signs** (2026-12-26, not reviewed). The numbers $\tfrac1{150}$, $\tfrac1{160}$ and $\tfrac1{750}$ of the last paragraphs were first $\tfrac1{500}$, $\tfrac1{500}$ and $\tfrac1{2500}$, with the same energies. The difference is a better estimate of one round (`Energy.round`).
+Fix an order, and split the sweep into $A=A_<+A_>$, where $A_<$ is what a message gets from messages that come earlier in the round. If a round changes $V$ by $D$, then $D=\eta(AV-V)+\eta A_<D$ (`Splits.change`), and because $g(U,V-AV)$ is symmetric,
+$$E(V+D)=E(V)-\Bigl(\frac2\eta-1\Bigr)g(D,D)+g\bigl(D,(A_<-A_>)D\bigr).$$
+This is an identity, so with it nothing is lost. The matrix $A_<-A_>$ is $A$ with other signs. The bound $\|A\|\le\tfrac{16}5$ comes from the lengths of the messages alone, so it holds for $A_<-A_>$ too (`bounded`). With $g(D,D)\ge a\|D\|^2$ and $|g(U,Z)|\le G\|U\|\|Z\|$ the energy falls by at least
+$\bigl((\tfrac2\eta-1)a-\tfrac{16}5G\bigr)\|D\|^2$. The older estimate bounded the terms one by one and had $\tfrac{2a}\eta-\tfrac{53}5G$.
+
+*What is left to gain.* The two constants $a$ and $G$ are proved separately, and that costs most of the rest. One inequality per edge for the whole right side, with the bounds $\tfrac{16}5$ and $5$ (for the means) as the only facts about the graph, was tried as a semidefinite program on sampled edges with scalar variables (a script not in the repository).
+With the weight of the last paragraph it allowed a damping of about $\tfrac1{200}$, and with the best weight about $\tfrac1{70}$. On finitely many edges such numbers are only upper limits for this kind of proof. So a proof that $\tfrac12$ is enough needs another idea.
+In `bench/bp_damping_vector.jl` there was no violation of the new estimate, or of the bound for $A_<-A_>$, in $2199$ models with three random orders each.
+Not covered: such an inequality, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+
+In Lean: `Splits.change` and `bounded` in `lean/Lenticulum/SingleRate.lean`, `Energy.round` in `lean/Lenticulum/FixedDamping.lean`.
 
 ## What would count as an answer
 

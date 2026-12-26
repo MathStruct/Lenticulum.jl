@@ -2,14 +2,14 @@ import Lenticulum.RangeEdge
 import Lenticulum.WideDamping
 
 /-!
-# The damping `1 / 2500` for single updates, for couplings up to `7 / 20`
+# The damping `1 / 750` for single updates, for couplings up to `7 / 20`
 
-`WideDamping.lean` has the far smaller damping `1 / 10 ^ 8` for these couplings, because its weight in the energy is only known to exist. `QuarterDamping.lean` has an explicit weight and `1 / 500`, for couplings up to `1 / 4`. The weight is
+`WideDamping.lean` has the far smaller damping `1 / 10 ^ 8` for these couplings, because its weight in the energy is only known to exist. `QuarterDamping.lean` has an explicit weight and `1 / 160`, for couplings up to `1 / 4`. The weight is
 explicit here too: `weigh` multiplies the two messages of an edge by the matrix `RangeEdge.weight`, which mixes the two ends.
 
 * `ends_weight`, `ends_len`: the inequality for one edge between two variables and the size of the weight, from `RangeEdge.lean`.
 * `lower`: the edges add up.
-* `range_damping`: every damping up to `1 / 2500` works.
+* `range_damping`: every damping up to `1 / 750` works.
 -/
 
 open Matrix Filter Topology
@@ -136,14 +136,14 @@ theorem range_energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hc
     rw [← mul_div_assoc]
     exact div_le_div_of_nonneg_right ((weigh_sq Z i).trans_le key) (hc0 i).le
 
-/-- **The damping `1 / 2500` for single updates, for couplings up to `7 / 20`.** The hypotheses are those of `DampingVector.damping_vector`: the matrix `R i` of the edge `i` has the bound `c i ≤ 7 / 20`, at each end of an edge the squares of
-the other bounds add up to at most `1 / 4`, and `mixed s t R c` is positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 2500` is small enough for updates of one message at a time, in rounds of
+/-- **The damping `1 / 750` for single updates, for couplings up to `7 / 20`.** The hypotheses are those of `DampingVector.damping_vector`: the matrix `R i` of the edge `i` has the bound `c i ≤ 7 / 20`, at each end of an edge the squares of
+the other bounds add up to at most `1 / 4`, and `mixed s t R c` is positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 750` is small enough for updates of one message at a time, in rounds of
 any order: the precisions from zero and the potentials from every start converge, and the means tend to the solution `μ` of `J μ = h`, where `J` is the joint precision. At the limit of the precisions there is an energy `W`, the same for all
 dampings and orders, that every round makes smaller by a factor `q < 1` that does not depend on the order. -/
 theorem range_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 / 20) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ 1 / 4)
     (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ 1 / 4) (hM : (mixed s t R c).PosDef) :
     (whole s t (ones m) R).PosDef ∧ ∃ x : Messages m s t, (∀ v, (ones m v - load x v).PosDef) ∧ ∃ W : Potentials m s t → ℝ, (∀ V, V ≠ 0 → 0 < W V) ∧ ∀ h : ∀ v, m v → ℂ, ∃ (ν : Potentials m s t) (μ : ∀ v, m v → ℂ),
-      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 2500 →
+      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 750 →
         (∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) ∧
           ∀ v, Tendsto (fun τ => mean (ones m) h (singles (ones m) R h η j (0, κ) τ).1 (singles (ones m) R h η j (0, κ) τ).2 v) atTop (𝓝 (μ v))) ∧
         ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ k, W ((singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι))).2 - ν) ≤ q ^ k * W (κ - ν) := by

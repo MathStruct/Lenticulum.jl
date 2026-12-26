@@ -4,7 +4,7 @@ import Lenticulum.SingleRate
 # A damping of fixed size for updates of one message at a time
 
 `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `SingleRate.lean`. There the damping gets small at the edge of the condition, because it uses a margin of the sweep. Here the damping is `1 /
-500` for every model with small couplings
+150` for every model with small couplings
 that meets the condition of `DampingVector.lean`, at its edge too.
 
 * `edge_fixed`, `edge_ends`: the inequality for one edge.
@@ -145,24 +145,22 @@ theorem Energy.sum (hg : Energy Φ f g a G) (x y : E) : g (x + y) ((x + y) - f (
   have e : (x + y) - f (x + y) = (x - f x) + (y - f y) := by rw [map_add]; abel
   rw [e, hg.addl, hg.addr, hg.addr, hg.symm x y]; ring
 
-/-- **One round of single updates makes the energy smaller**, in any order. -/
-theorem Energy.round (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
+/-- **One round of single updates makes the energy smaller**, in any order. The order decides only the signs in the vector `(2 : ℂ) • u - f d` of `Splits.change`, so the bound of the sweep is needed once. -/
+theorem Energy.round (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) (hη : η ≤ 2) {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
     (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) :
-    g (e (Fintype.card J)) (e (Fintype.card J) - f (e (Fintype.card J))) ≤ g (e 0) (e 0 - f (e 0)) - (2 * a / η - 53 / 5 * G) * ‖Φ (e (Fintype.card J) - e 0)‖ ^ 2 ∧
+    g (e (Fintype.card J)) (e (Fintype.card J) - f (e (Fintype.card J))) ≤ g (e 0) (e 0 - f (e 0)) - ((2 / η - 1) * a - 16 / 5 * G) * ‖Φ (e (Fintype.card J) - e 0)‖ ^ 2 ∧
       ‖Φ (e 0 - f (e 0))‖ ≤ (16 / 5 + 1 / η) * ‖Φ (e (Fintype.card J) - e 0)‖ := by
-  obtain ⟨u, h1, h2⟩ := hS.change hj he
+  obtain ⟨u, h1, h2, h6⟩ := hS.change hj he
   obtain ⟨v, hv⟩ : ∃ v, v = e (Fintype.card J) := ⟨_, rfl⟩
-  rw [← hv] at h1 h2 ⊢
+  rw [← hv] at h1 h2 h6 ⊢
   obtain ⟨d, hd⟩ : ∃ d, d = v - e 0 := ⟨_, rfl⟩
   have ev : v = e 0 + d := by rw [hd]; abel
-  rw [← hd] at h1 h2 ⊢
+  rw [← hd] at h1 h2 h6 ⊢
   have h3 : e 0 - f (e 0) = u + ((-(1 / η) : ℝ) : ℂ) • d := by
     have : (η : ℂ) ≠ 0 := by exact_mod_cast h0.ne'
     rw [h1]; push_cast
     rw [smul_add, smul_smul, smul_smul, show -(1 / (η : ℂ)) * η = -1 by field_simp]; module
   have n0 := norm_nonneg (Φ d)
-  have h4 : ‖Φ (d - f d)‖ ≤ 21 / 5 * ‖Φ d‖ := by
-    rw [map_sub]; linarith [norm_sub_le (Φ d) (Φ (f d)), hS.sweep d]
   have G0 : 0 ≤ G * (‖Φ d‖ * ‖Φ d‖) := (abs_nonneg _).trans (hg.upper d d)
   have up : ∀ w (b : ℝ), ‖Φ w‖ ≤ b * ‖Φ d‖ → g d w ≤ b * (G * (‖Φ d‖ * ‖Φ d‖)) := fun w b hb => by
     refine (le_abs_self _).trans ((hg.upper d w).trans ?_)
@@ -172,11 +170,14 @@ theorem Energy.round (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ}
       calc G * (‖Φ d‖ * ‖Φ w‖) ≤ G * (‖Φ d‖ * (b * ‖Φ d‖)) := by gcongr
         _ = _ := by ring
   constructor
-  · rw [ev, hg.sum (e 0) d, h3, hg.addr d u, hg.smulr]
-    have a1 := up u _ h2
-    have a2 := up _ _ h4
-    have a3 := mul_le_mul_of_nonneg_left (hg.lower d) (by positivity : 0 ≤ 1 / η)
-    have a4 : (2 * a / η - 53 / 5 * G) * ‖Φ d‖ ^ 2 = 2 * (1 / η * (a * ‖Φ d‖ ^ 2)) - 53 / 5 * (G * (‖Φ d‖ * ‖Φ d‖)) := by ring
+  · have a5 : g d (d - f d) = g d d + (g d ((2 : ℂ) • u - f d) - 2 * g d u) := by
+      have e1 : d - f d = d + (((2 : ℂ) • u - f d) + ((-2 : ℝ) : ℂ) • u) := by push_cast; module
+      rw [e1, hg.addr, hg.addr, hg.smulr]; ring
+    rw [ev, hg.sum (e 0) d, h3, hg.addr d u, hg.smulr, a5]
+    have a1 := up _ _ h6
+    have a3 := mul_le_mul_of_nonneg_left (hg.lower d) (by rw [sub_nonneg, le_div_iff₀ h0]; linarith : 0 ≤ 2 / η - 1)
+    have a4 : ((2 / η - 1) * a - 16 / 5 * G) * ‖Φ d‖ ^ 2 = (2 / η - 1) * (a * ‖Φ d‖ ^ 2) - 16 / 5 * (G * (‖Φ d‖ * ‖Φ d‖)) := by ring
+    have a6 : (2 / η - 1) * g d d = 2 * (1 / η * g d d) - g d d := by ring
     rw [a4]; linarith
   · rw [h3, map_add, map_smul]
     refine (norm_add_le _ _).trans ?_
@@ -184,17 +185,17 @@ theorem Energy.round (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ}
     linarith
 
 /-- The same as a factor, the same for all orders. -/
-theorem Energy.factor (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) (h1 : 53 / 5 * G < 2 * a / η) : ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ (j : ℕ → J), Function.Bijective (fun i : Fin (Fintype.card J) => j i) → ∀ e : ℕ → E,
+theorem Energy.factor (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) (hη : η ≤ 2) (h1 : 16 / 5 * G < (2 / η - 1) * a) : ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ (j : ℕ → J), Function.Bijective (fun i : Fin (Fintype.card J) => j i) → ∀ e : ℕ → E,
     (∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) → g (e (Fintype.card J)) (e (Fintype.card J) - f (e (Fintype.card J))) ≤ q * g (e 0) (e 0 - f (e 0)) := by
   obtain ⟨C, C0, hC⟩ := hg.gap
-  obtain ⟨b, hb⟩ : ∃ b, b = 2 * a / η - 53 / 5 * G := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = (2 / η - 1) * a - 16 / 5 * G := ⟨_, rfl⟩
   have b0 : 0 < b := by rw [hb]; linarith
   obtain ⟨D, hD⟩ : ∃ D, D = 16 / 5 + 1 / η := ⟨_, rfl⟩
   have D0 : 0 < D := by rw [hD]; positivity
   obtain ⟨K, hK⟩ : ∃ K, K = (G ^ 2 + 1) * C * D ^ 2 := ⟨_, rfl⟩
   have K0 : 0 < K := by rw [hK]; positivity
   refine ⟨max 0 (1 - b / K), le_max_left _ _, max_lt one_pos (by linarith [div_pos b0 K0]), fun j hj e he => ?_⟩
-  obtain ⟨h2, h3⟩ := hg.round hS h0 hj he
+  obtain ⟨h2, h3⟩ := hg.round hS h0 hη hj he
   rw [← hb] at h2; rw [← hD] at h3
   have E0 := hg.nonneg (e 0)
   obtain ⟨W, hW⟩ : ∃ W, W = g (e 0) (e 0 - f (e 0)) := ⟨_, rfl⟩
@@ -222,10 +223,10 @@ theorem Energy.factor (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ
   refine (h2.trans (by linarith : _ ≤ (1 - b / K) * W)).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) E0)
 
 /-- **Many rounds, with errors** that are small compared with one plus the size of the vector. -/
-theorem Energy.converge (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) (h1 : 53 / 5 * G < 2 * a / η) (h2 : η ≤ 1 / 50) {j : ℕ → J} (hj : ∀ k, Function.Bijective fun i : Fin (Fintype.card J) => j (k * Fintype.card J + i))
+theorem Energy.converge (hg : Energy Φ f g a G) (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 < η) (h1 : 16 / 5 * G < (2 / η - 1) * a) (h2 : η ≤ 1 / 50) {j : ℕ → J} (hj : ∀ k, Function.Bijective fun i : Fin (Fintype.card J) => j (k * Fintype.card J + i))
     {e d : ℕ → E} {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖Φ (d τ)‖ ≤ δ τ * (1 + ‖Φ (e τ)‖)) (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) : Tendsto (fun τ => ‖Φ (e τ)‖) atTop (𝓝 0) := by
   refine hS.whole_rounds h0.le h2 hδ hd he fun ε ε0 εt near => ?_
-  obtain ⟨q, q0, q1, hq⟩ := hg.factor hS h0 h1
+  obtain ⟨q, q0, q1, hq⟩ := hg.factor hS h0 (h2.trans (by norm_num)) h1
   obtain ⟨C, C0, hC⟩ := hg.gap
   obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
   rw [← hn] at near hq ⊢
@@ -747,11 +748,10 @@ theorem crude (hc0 : ∀ i, 0 < c i) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hC :
   have sq : ∀ v : Potentials m s t, ‖scaled c v‖ ^ 2 = ∑ a, ‖scaled c (pick a v)‖ ^ 2 := fun v => by
     simp only [scaled_sq hc0, size_pick, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
     rw [size, ← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ => add_div _ _ _
-  have bd : ∀ (V : Potentials m s t) (F : ι ⊕ ι → Finset (ι ⊕ ι)), ∑ a, ‖scaled c (pick a (homog (ones m) R x (∑ b ∈ F a, pick b V)))‖ ^ 2 ≤ (16 / 5) ^ 2 * ‖scaled c V‖ ^ 2 := fun V F => by
-    simp only [scaled_sq hc0]; exact bounded hc0 pp hC hR hb V F
+  have bd : ∀ (V : Potentials m s t) (U : ι ⊕ ι → Potentials m s t), (∀ a b, ‖scaled c (pick b (U a))‖ ≤ ‖scaled c (pick b V)‖) → ∑ a, ‖scaled c (pick a (homog (ones m) R x (U a)))‖ ^ 2 ≤ (16 / 5) ^ 2 * ‖scaled c V‖ ^ 2 := fun V U hU => by
+    simp only [scaled_sq hc0]; exact bounded hc0 pp hC hR hb V U fun a b => by rw [← scaled_sq hc0, ← scaled_sq hc0]; exact pow_le_pow_left₀ (norm_nonneg _) (hU a b) 2
   have sw : ∀ V, ‖scaled c (homog (ones m) R x V)‖ ≤ 16 / 5 * ‖scaled c V‖ := fun V => by
-    have h1 := bd V fun _ => Finset.univ
-    simp only [pick_sum] at h1
+    have h1 := bd V (fun _ => V) fun _ _ => le_rfl
     rw [← sq, ← mul_pow] at h1
     exact le_of_sq_le_sq h1 (by positivity)
   refine ⟨pick_sum, pick_same, pick_other, sq, fun v => ?_, bd⟩
@@ -796,7 +796,7 @@ theorem around_eighth {I ι : Type*} [DecidableEq I] [Fintype ι] {s t : ι → 
 /-- **From an energy to the convergence**: with an energy of the sweep, every damping up to `θ` is small enough for single updates. -/
 theorem from_energy (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) (a1 : Tendsto (fun k => (next (ones m) R)^[k] 0) atTop (𝓝 x)) (a2 : next (ones m) R x = x) (a3 : 0 ≤ x) (a4 : ∀ v, (ones m v - load x v).PosDef)
     {g : Potentials m s t → Potentials m s t → ℝ} {a G κ θ : ℝ} (ha : 0 ≤ a) (hS : Splits (scaled c) (pick (m := m) (s := s) (t := t)) (homog (ones m) R x) κ) (hE : Energy (scaled c) (homog (ones m) R x) g a G) (hθ : θ ≤ 1 / 50)
-    (hb : 53 / 5 * G < 2 * a / θ) :
+    (hb : 16 / 5 * G < (2 / θ - 1) * a) :
     ∃ W : Potentials m s t → ℝ, (∀ V, V ≠ 0 → 0 < W V) ∧ ∀ h : ∀ v, m v → ℂ, ∃ (ν : Potentials m s t) (μ : ∀ v, m v → ℂ),
       (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ θ →
         (∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) ∧
@@ -808,12 +808,12 @@ theorem from_energy (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) 
     exact pos_of_mul_pos_right ((by positivity : 0 < ‖scaled c V‖ ^ 2).trans_le (h1 V)) C0.le
   obtain ⟨ν, hν, -⟩ := FisherLoopy.potential_exists a2 a3 a4 (VectorLoop.det_unit hJ) h
   refine ⟨ν, mean (ones m) h x ν, exact_means a2 a3 a4 hν, fun η h3 h4 => ?_⟩
-  have hη : 53 / 5 * G < 2 * a / η := lt_of_lt_of_le hb (div_le_div_of_nonneg_left (by linarith) h3 h4)
+  have hη : 16 / 5 * G < (2 / η - 1) * a := lt_of_lt_of_le hb (mul_le_mul_of_nonneg_right (sub_le_sub_right (div_le_div_of_nonneg_left (by norm_num) h3 h4) 1) ha)
   refine ⟨fun j hj κ => ?_, ?_⟩
   · have h5 : Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) := from_rounds a2 a3 a4 a1 h3 hj.again (fun _ _ _ hδ hd he => from_image (scaled_inj hc0)
       (fun _ _ _ => hE.converge hS h3 hη (h4.trans hθ) hj) hδ hd he) hν κ
     exact ⟨h5, fun v => mean_tendsto a4 ((continuous_fst.tendsto _).comp h5) ((continuous_snd.tendsto _).comp h5) v⟩
-  · obtain ⟨q, q0, q1, hq⟩ := hE.factor hS h3 hη
+  · obtain ⟨q, q0, q1, hq⟩ := hE.factor hS h3 ((h4.trans hθ).trans (by norm_num)) hη
     refine ⟨q, q0, q1, fun j hj κ k => ?_⟩
     induction k with
     | zero => rw [zero_mul, pow_zero, one_mul]; exact le_rfl
@@ -823,12 +823,12 @@ theorem from_energy (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) 
       rw [Nat.succ_mul, pow_succ']
       exact h6.trans ((mul_le_mul_of_nonneg_left ih q0).trans_eq (mul_assoc _ _ _).symm)
 
-/-- **A damping of fixed size for single updates.** The matrix `R i` of the edge `i` has the bound `c i ≤ 1 / 8`, and `mixed s t R c` is positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 500`
+/-- **A damping of fixed size for single updates.** The matrix `R i` of the edge `i` has the bound `c i ≤ 1 / 8`, and `mixed s t R c` is positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 150`
 is small enough for updates of one message at a time, in rounds of any order: the precisions from zero and the potentials from every start converge, and the means tend to the solution `μ` of `J μ = h`, where `J` is the joint precision.
 At the limit of the precisions there is an energy `W`, the same for all dampings and orders, that every round makes smaller by a factor `q < 1` that does not depend on the order. -/
 theorem fixed_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 1 / 8) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (mixed s t R c).PosDef) :
     (whole s t (ones m) R).PosDef ∧ ∃ x : Messages m s t, (∀ v, (ones m v - load x v).PosDef) ∧ ∃ W : Potentials m s t → ℝ, (∀ V, V ≠ 0 → 0 < W V) ∧ ∀ h : ∀ v, m v → ℂ, ∃ (ν : Potentials m s t) (μ : ∀ v, m v → ℂ),
-      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 500 →
+      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 150 →
         (∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) ∧
           ∀ v, Tendsto (fun τ => mean (ones m) h (singles (ones m) R h η j (0, κ) τ).1 (singles (ones m) R h η j (0, κ) τ).2 v) atTop (𝓝 (μ v))) ∧
         ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ k, W ((singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι))).2 - ν) ≤ q ^ k * W (κ - ν) := by

@@ -2,7 +2,7 @@ import Lenticulum.QuarterEdge
 import Lenticulum.WideDamping
 
 /-!
-# The damping `1 / 500` for single updates, for couplings up to `1 / 4`
+# The damping `1 / 160` for single updates, for couplings up to `1 / 4`
 
 `FixedDamping.lean` has this damping for couplings up to `1 / 8`, and `WideDamping.lean` a far smaller one, `1 / 10 ^ 8`, for couplings up to `7 / 20`. The weight in the energy is explicit here: `weigh` multiplies the message at one end
 of an
@@ -10,7 +10,7 @@ edge by `height c * ((1 - 4 * c) + 8 * c * P)`, where `P` is the cavity precisio
 
 * `ends_weight`: the inequality for one edge between two variables, from `QuarterEdge.edge_weight`.
 * `lower`: the edges add up.
-* `quarter_damping`: every damping up to `1 / 500` works.
+* `quarter_damping`: every damping up to `1 / 160` works.
 -/
 
 open Matrix Filter Topology
@@ -155,16 +155,16 @@ theorem quarter_energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (
     rw [← mul_div_assoc, mul_add]
     exact div_le_div_of_nonneg_right (add_le_add (weigh_len (hc0 i) (hc i) (h.start i) (a1 i) (a2 i) (Z.1 i)) (weigh_len (hc0 i) (hc i) (h.finish i) (b1 i) (b2 i) (Z.2 i))) (hc0 i).le
 
-/-- **The damping `1 / 500` for single updates, for couplings up to `1 / 4`.** The matrix `R i` of the edge `i` has the bound `c i ≤ 1 / 4`, at each end of an edge the squares of the other bounds add up to at most `1 / 4`, and `mixed s t
+/-- **The damping `1 / 160` for single updates, for couplings up to `1 / 4`.** The matrix `R i` of the edge `i` has the bound `c i ≤ 1 / 4`, at each end of an edge the squares of the other bounds add up to at most `1 / 4`, and `mixed s t
 R c` is
-positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 500` is small enough for updates of one message at a time, in rounds of any order: the precisions from zero and the potentials from every
+positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 160` is small enough for updates of one message at a time, in rounds of any order: the precisions from zero and the potentials from every
 start
 converge, and the means tend to the solution `μ` of `J μ = h`, where `J` is the joint precision. At the limit of the precisions there is an energy `W`, the same for all dampings and orders, that every round makes smaller by a factor `q < 1`
 that does not depend on the order. -/
 theorem quarter_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 1 / 4) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ 1 / 4)
     (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ 1 / 4) (hM : (mixed s t R c).PosDef) :
     (whole s t (ones m) R).PosDef ∧ ∃ x : Messages m s t, (∀ v, (ones m v - load x v).PosDef) ∧ ∃ W : Potentials m s t → ℝ, (∀ V, V ≠ 0 → 0 < W V) ∧ ∀ h : ∀ v, m v → ℂ, ∃ (ν : Potentials m s t) (μ : ∀ v, m v → ℂ),
-      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 500 →
+      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ 1 / 160 →
         (∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) ∧
           ∀ v, Tendsto (fun τ => mean (ones m) h (singles (ones m) R h η j (0, κ) τ).1 (singles (ones m) R h η j (0, κ) τ).2 v) atTop (𝓝 (μ v))) ∧
         ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ k, W ((singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι))).2 - ν) ≤ q ^ k * W (κ - ν) := by
