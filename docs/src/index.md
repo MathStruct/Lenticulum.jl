@@ -111,19 +111,15 @@ anything here.
 
 ## Where the theory is
 
-**Not here.** This repository is also an [Obsidian](https://obsidian.md) vault, and the
+This repository is also an [Obsidian](https://obsidian.md) vault, and the
 mathematics — the categorical foundations, the papers, the derivations, and an honest account
-of what does not work — lives there. It is rendered as a website, the front page of this one:
-
-```@eval
-using Markdown
-Markdown.parse("> **[The theory vault →](" * ENV["LENTICULUM_VAULT_URL"] * ")**")
-```
+of what does not work — lives there. It is the rest of this website; start at its
+**[[Map of Content]]**.
 
 See the [Theory vault](@ref theory) page for a map of it.
 
 Per-file implementation notes sit next to the source they describe, as `*.md` beside `*.jl`,
 and are part of the vault too.
 
-These docs describe **the code**. If a docstring below cites something in double brackets like
-`[[Bethe Free Energy]]`, that is a link into the vault, not a broken link on this site.
+These pages describe **the code**. Their docstrings link to the notes that explain them, such as
+[[Bethe Free Energy]].

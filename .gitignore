@@ -1,4 +1,3 @@
-/docs/build/
 /docs/Manifest.toml
 /lib/*/Manifest.toml
 /lib/*/test/Manifest.toml

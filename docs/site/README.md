@@ -3,18 +3,17 @@
 The Obsidian vault is rendered to a static site with [icosahedrite](https://github.com/MathStruct/Icosahedrite),
 the engine all MathStruct sites share,
 and is the **front page** of the project's site, [mathstruct.org/Lenticulum.jl](https://mathstruct.org/Lenticulum.jl/);
-the Documenter site (the API docs and tutorials) is under `api/`, at `api/dev/` for `master`.
-The two link to each other: Documenter's "Theory vault" page points here, and this site's
-footer points back.
+the API documentation and the tutorials are part of it, under `api/dev/`.
 
 | branch | vault | API docs |
 |---|---|---|
 | `master` | `<site>/` | `<site>/api/dev/` |
-| `dev-danielb` (the maintainer's branch: the preview) | `<site>/preview/` | `<site>/api/preview/` |
-| a release tag | (unchanged) | `<site>/api/<tag>/` |
+| `dev-danielb` (the maintainer's branch: the preview) | `<site>/preview/` | `<site>/preview/api/dev/` |
 
-`docs/make.jl` builds both and deploys the API docs (`deploydocs(dirname = "api")`); the Docs
-workflow then deploys the vault with `deploy_vault.sh`. A root deploy also rewrites `dev/`, the
+`docs/make.jl` runs the tutorials and then `build.sh`; the Docs workflow deploys the result with
+`deploy_vault.sh`. The site shows `master`; the API docs of the releases until November 2026, which
+Documenter.jl built, stay at `<site>/api/<tag>/`, and later releases have theirs in the repository
+at their tag. A root deploy also rewrites `dev/`, the
 site's address until October 2026, as redirect stubs to the new addresses (`redirects.py`). Notes
 that moved inside the vault (the refactor of November 2026) get a stub at their old address, at the
 root, under `dev/vault/` and in the preview (`redirects_moved.py`, from the table `moved.tsv`;
@@ -34,15 +33,17 @@ including offline builds and builds with `ICOSAHEDRITE_DIR`. The build writes th
 bibliography note into the staged content, not into `vault/`; new TikZ renders still go to
 `docs/site/.tikz-cache/`, to be committed.
 `ICOSAHEDRITE_DIR=<your checkout of MathStruct/Icosahedrite>` builds with that checkout instead, to try a
-change to the engine on this vault before pushing it. `docs/make.jl` calls this script automatically when `npx` is on the path, so a
-normal Documenter build produces both sites.
+change to the engine on this vault before pushing it. `julia --project=docs docs/make.jl` runs
+the tutorials first; without it they are shown without what their code prints and draws.
 
 ## How it is put together
 
 | file | is |
 |---|---|
-| `site.config.ts` | our options: title, address, dates, comments, where the code is, and a footer link back to the API docs |
+| `site.config.ts` | our options: title, address, dates, comments, where the code is, the bibliography |
 | `.tikz-cache/` | the rendered TikZ diagrams, keyed by content hash — **committed** |
+| `stage_api.py`, `redirects_api.py` | put `docs/src` and the tutorials into the staged vault; redirects at Documenter's addresses, `api/dev/<page>/` |
+| `.example-cache/` | what the examples in `docs/src` gave — **committed** |
 | `redirects.py`, `redirects_moved.py`, `moved.tsv` | redirect stubs at the site's old addresses (written by `deploy_vault.sh`) |
 | `build.sh` | fetches the engine, stages the vault, lints it, builds |
 | `bib2vault.py`, `bib2cff.py`, `zenodo.py`, `link_sources.py` | the bibliography note, `CITATION.cff`'s references and `.zenodo.json`, all from `docs/src/refs.bib` (and `contributors.toml`), and the Bibliography line under each note |
@@ -51,6 +52,15 @@ The vault is the whole repository, so the notes live in three places — `vault/
 `*.md` beside Julia sources under `lib/*/src/` and `lib/*/ext/`. The engine wants one directory, so the script
 copies them together. Wikilinks resolve by basename, exactly as in Obsidian, so the staged
 directory structure only affects breadcrumbs.
+
+## The API documentation
+
+`docs/src/` is written in Documenter.jl's syntax, which the engine reads: `@autodocs` is a list of the
+documented names with their first sentences, each leading to the page with its docstring; `@docs`, `@index`,
+`[…](@ref)`, `[…](@id …)`, `[…](@cite)`, `!!! note` and ``` ``math`` ``` work as before, `@eval` does not. Notes
+can be linked as in the vault, `[[Map of Content]]`. The build warns of exported names without a docstring
+and of references that lead nowhere. ```` ```@example ```` blocks are run by the build if Julia is there and
+the code they depend on changed (`examples` in `site.config.ts`); commit `.example-cache/` then.
 
 ## Names lead to their code
 

@@ -2,15 +2,14 @@ name: Docs
 on:
   push:
     branches: [master, dev, dev-danielb]   # master deploys, dev-danielb deploys the preview,
-    tags: ['*']                            # dev only builds (a check before it is merged)
+                                           # dev only builds (a check before it is merged)
   pull_request:
     branches: [master, dev]
 permissions:
   contents: read
-# One group per branch or tag. A push replaces a pending run of its group, while a running push
+# One group per branch. A push replaces a pending run of its group, while a running push
 # run finishes (a deploy is never cut off); a pull request's newer run cancels the running one.
-# A release's docs are never displaced by a branch's (one shared group would keep only one waiting
-# run, which cancelled the docs of 20261015-proto). Deploys of different groups can overlap on
+# Deploys of different groups can overlap on
 # gh-pages; deploy_vault.sh rebuilds and retries a rejected push.
 concurrency:
   group: docs-${{ github.ref }}
@@ -55,13 +54,10 @@ jobs:
           restore-keys: tutorials-
       - name: Instantiate docs environment
         run: julia --project=docs -e 'using Pkg; Pkg.instantiate(update_registry = false)'
-      - name: Build API docs and theory vault, then deploy
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          JULIA_DEBUG: Documenter
+      - name: Run the tutorials, build the site
         run: julia --project=docs docs/make.jl
       # The vault is the front page of the site (master) or <site>/preview/ (the development
-      # branch); docs/make.jl built it into docs/vault-build/ and deployed the API docs to api/.
+      # branch); docs/make.jl built it into docs/vault-build/, with the API docs.
       - name: Deploy the theory vault
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev-danielb')
         env:

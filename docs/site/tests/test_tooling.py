@@ -133,7 +133,7 @@ git() { printf 'sample-revision\\n'; }
             {"vault/Bibliography.md": "tracked bibliography",
              "docs/src/refs.bib": "@article{sample, title={Example}}",
              **{f"docs/site/{name}": (Path(__file__).resolve().parents[1] / name).read_text()
-                for name in ("bib2vault.py", "bib2cff.py", "zenodo.py")},
+                for name in ("bib2vault.py", "bib2cff.py", "zenodo.py", "stage_api.py")},
              "CITATION.cff": "title: Example\nrepository-code: example\n"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(files["vault/Bibliography.md"], "tracked bibliography")
@@ -236,3 +236,32 @@ git() {
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.splitlines()[:6],
                          ["apply", "push", "fetch", "checkout", "apply", "push"])
+
+
+class ApiTests(unittest.TestCase):
+    site = Path(__file__).resolve().parents[1]
+
+    def test_a_tutorial_that_was_not_run(self):
+        import runpy
+        literate = runpy.run_path(str(self.site / "stage_api.py"))["literate"]
+        script = "# # [One](@id one)\n#nb # for the notebook\n#md # [Get it](one.ipynb)\n#\nx = 1\ny = 2 #hide\n\nx\n\n# ## Next\n"
+        self.assertEqual(literate(script),
+                         "# [One](@id one)\n[Get it](one.ipynb)\n\n\n````julia\nx = 1\n\nx\n````\n\n## Next\n")
+
+    def test_old_addresses(self):
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            site, dev = Path(tmp, "site"), Path(tmp, "dev")
+            for page in ("index", "api/dev/index", "api/dev/p/index", "api/dev/p/core", "api/dev/p/v1.2"):
+                target = site / f"{page}.html"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("page")
+            subprocess.run([sys.executable, self.site / "redirects_api.py", site], check=True, capture_output=True)
+            self.assertIn('url=../core"', (site / "api/dev/p/core/index.html").read_text())
+            self.assertEqual((site / "api/dev/p/index.html").read_text(), "page")      # a real page stays
+            subprocess.run([sys.executable, self.site / "redirects.py", site, dev], check=True, capture_output=True)
+            for old, new in {"": "", "p/": "p", "p/core/": "p/core"}.items():
+                self.assertIn(f'url=https://mathstruct.org/Lenticulum.jl/api/dev/{new}"',
+                              (dev / old / "index.html").read_text())
+            self.assertFalse((dev / "vault/api").exists())
