@@ -73,9 +73,16 @@ No false or empty Lean statement was found. The findings are on what the notes s
 | 44 | (Gemini, V95) `next_mono` needs messages that are positive semidefinite; without that it is false, also with positive beliefs. The docstring leaves it out too | checked: a chain of three variables |
 | 45 | (Gemini, V95, V97) `upper_of_pairs` is no sum of terms of the joint precision if an edge joins a variable to itself; `Ratio` needs $\sigma_v>0$ and $\theta\ge0$; the table of bounds has to name the norm (operator norm, Euclidean) and "nonempty" closed walks | read |
 | 46 | (Gemini) Earlier work on results that the note calls open or not found: the single loop of vectors, $X+A^*X^{-1}A=Q$ (Engwerda, Ran and Rijkeboer 1993); limits of covers (Bordenave and Lelarge 2010); rates under diagonal dominance (Moallemi and Van Roy 2010) | from the model's memory, look each up first. The first matters most: it seems to contain the theorem on existence |
+| 47 | (Gemini, V100) In the proof sketch of `squares_iff_margin` the sum runs over the steps that can come before $l$, not after it; the docstrings of `shrink` and `cavs_eq` say the same. Repeating the inequality needs $\Delta_l\succeq0$, which holds for the largest fixed point | read |
+| 48 | (Gemini, V98, V99) "$q+1$ edges each" counts half-edges: one variable with three edges to itself has $q+1=6$, and with $\sigma=3$, $r=1$ no fixed point | checked |
+| 49 | (Gemini, V99, V101, V103) `regular_limit`, `graph_cut_limit`, `graph_low_limit`, `graph_gap_limit` and `random_cut_margin` speak of the largest fixed point. The $K_4$ with 17 and $-6$ has two, with the variances 0.2 and 2/7 | checked: cavities 9 and 8 |
+| 50 | (Gemini, V101) The docstring of `graph_gap_limit` says "larger than the share", the theorem asks that share over gap tends to zero; the note leaves out $g_N>0$ | read |
+| 51 | (Gemini, V110) `four` and `ten` are about the potentials and about some start, `four_re` gives a real part below 1, not at most 3/5. The note says more, and that is true but not in Lean | read |
+| 52 | (Gemini, V99, V102, V103) Proof sketches: the two lengths $K$ and $K+1$, the cut in the mean of $1/(\lambda+\varepsilon)$, $N>k$ for `mean_trace`; `root_variance` needs a positive definite tree | read |
+| 53 | (Gemini, V98 to V103, V110) Earlier work: Kesten 1959 and McKay 1981 for the threshold on regular graphs, Nica 1994 for words in random permutations, Malioutov, Johnson and Willsky 2006 and Su and Wu 2015 for the means | from the model's memory, look each up first |
 
 ## Before the merge: F56 ([PR 228](https://github.com/MathStruct/Lenticulum.jl/pull/228))
 
 Codex found cases in which the twisted sampler on products is far off without a warning, also with exact predictors: the start is not corrected for the density at $T$, and the last denoising step collapses narrow laws. The findings are in a comment there, and the pull request stays open.
 
-Not covered here: V93, V94, V98 to V103 and V110, whose reviews still run, V85, V86 without a finding of their own beyond the table, and Q14.
+Not covered: Q14 (`bench/path_profiles.jl`).
