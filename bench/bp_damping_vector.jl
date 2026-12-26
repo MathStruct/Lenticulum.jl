@@ -24,6 +24,15 @@
 # under the condition: the script checks the example of `order_matters` and searches for bad orders. Then it looks at
 # models outside the condition.
 #
+# `lean/Lenticulum/SingleRate.lean` has a number for the damping, under a condition of its own with two numbers r < p:
+#   1. every c is at most r, and at each end of an edge the squares of the c of the other edges add up to at most p(1 − p);
+#   2. the matrix `blend` is positive semidefinite. Its diagonal block of a variable is (1 − 5/8 Σ c/(r + c)) I, and the
+#      block of an edge is 3/8/(r + c) · R.
+# Then every damping η ≤ κ/50 with κ = 1 − r/p is enough for every order. The script takes the largest p and the
+# smallest r, and looks for violations of three statements about the sweep A of the potentials, in the Euclidean norm
+# with the weights 1/c: ⟨V, V − A V⟩ ≥ κ‖V‖², A is bounded by 16/5, and a round with the damping κ/50 multiplies
+# ‖V‖² by at most 1 − κ²/50.
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -313,3 +322,68 @@ badround()
 for (n, c) in ((4, 0.35), (5, 0.288)), η in (1.0, 0.5, 1 / 15)
     worstorder(n, c, η, SMOKE ? 1 : 12, Xoshiro(8))
 end
+
+"""The numbers r and p of `damping_number`, with the largest p and the smallest r, or `nothing`."""
+function numbers(M)
+    c = Dict(e => size1(K) for (e, K) in M.K)
+    s = maximum(sum(c[w, u]^2 for w in neighbours(M, u) if w != v; init = 0.0) for (u, v) in keys(M.K))
+    s < 1 / 4 || return nothing
+    p = min(1 / 2 + sqrt(1 / 4 - s), 1 - 1e-9)
+    blend(r) = assemble(M, u -> 1 - sum(5 / 8 * c[w, u] / (r + c[w, u]) for w in neighbours(M, u); init = 0.0), (u, v) -> 3 / 8 / (r + c[u, v]) * M.K[u, v])
+    lo, hi = maximum(values(c)), p
+    (lo < p && eigmin(blend(p)) > 0) || return nothing
+    eigmin(blend(lo)) >= 0 && return (r = lo, p = p)
+    for _ in 1:40
+        r = (lo + hi) / 2
+        eigmin(blend(r)) >= 0 ? (hi = r) : (lo = r)
+    end
+    (r = hi, p = p)
+end
+
+function damping(name, model, count, rng)
+    all = met = both = old = violated = diverge = 0
+    κs = Float64[]
+    slack = Inf
+    for _ in 1:count
+        M = model(rng)
+        isempty(M.K) && continue
+        all += 1
+        old += condition(M)
+        q = numbers(M)
+        q === nothing && continue
+        met += 1
+        both += condition(M)
+        X = fixedpoint(M)
+        if X === nothing
+            violated += 1
+            continue
+        end
+        κ = 1 - q.r / q.p
+        A = sweepmatrix(M, X)
+        rows = rowsof(M)
+        w = zeros(size(A, 1))
+        for (i, e) in enumerate(sort(collect(keys(M.K))))
+            w[rows[i]] .= 1 / sqrt(size1(M.K[e]))
+        end
+        A = Diagonal(w) * A * Diagonal(1 ./ w)
+        a = eigmin(Symmetric(I - (A + A') / 2))
+        violated += a < κ - 1e-9 || opnorm(A) > 16 / 5 || minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)) < q.p - 1e-9
+        diverge += radius(A) >= 1
+        for _ in 1:3
+            T = roundmatrix(A, rows, randperm(rng, length(rows)), κ / 50)
+            violated += opnorm(T)^2 > 1 - κ^2 / 50 + 1e-12
+        end
+        push!(κs, κ)
+        slack = min(slack, a / κ)
+    end
+    sort!(κs)
+    println("a number for the damping, ", name, ": ", all, " models, ", old, " met the old condition, ", met, " the new one, ", both, " both; ", diverge, " of ", met, " diverge with full sweeps and no damping")
+    println("    κ = 1 − r/p: smallest ", round(κs[1]; sigdigits = 2), ", median ", round(κs[(end + 1) ÷ 2]; digits = 3), "   smallest margin/κ: ", round(slack; digits = 4), "   violations: ", violated)
+end
+
+L = SMOKE ? 20 : 1000
+damping("random couplings", anyhow, L, Xoshiro(9))
+damping("aligned couplings", aligned, L, Xoshiro(10))
+damping("couplings at the edge", atedge, L, Xoshiro(11))
+q = numbers(complete(4, sqrt(3) / 5))
+println("the example with the coupling √3/5: r = ", round(q.r; digits = 4), ", p = ", round(q.p; digits = 4), ", damping κ/50 = ", round((1 - q.r / q.p) / 50; digits = 5))

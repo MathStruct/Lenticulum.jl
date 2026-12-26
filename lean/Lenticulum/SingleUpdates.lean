@@ -329,18 +329,16 @@ theorem Rounds.again {j : ℕ → ι ⊕ ι} (hj : Rounds j) (a : ι ⊕ ι) (T 
   exact ⟨_, (Nat.le_mul_of_pos_right T this).trans (Nat.le_add_right _ _), hi⟩
 
 omit [Fintype I] in
-/-- **Single updates converge on every graph** on which the damped full sweeps do. Let `x` be the limit of the precisions from zero, with positive beliefs, and let every eigenvalue of the sweep of the potentials at `x` have a real part
-below one. By `damped_iff` this holds exactly if the full sweeps converge for some damping. Then there is a bound `η₀` such that for every smaller damping the updates of one message at a time converge, for all data `h`, in
-rounds of any order, from every start of the potentials. -/
-theorem single_converge (hx : next S R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (S v - load x v).PosDef) (hl : Tendsto (fun k => (next S R)^[k] 0) atTop (𝓝 x)) (hf : ∀ z, (homog S R x).HasEigenvalue z → z.re < 1) :
-    ∃ η₀ > 0, ∀ (h : ∀ v, m v → ℂ) (ν : Potentials m s t), nextPot S R h x ν = ν → ∀ η : ℝ, 0 < η → η < η₀ → ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles S R h η j (0, κ)) atTop (𝓝 (x, ν)) := by
-  obtain ⟨η₀, e0, H⟩ := rounds (E := Potentials m s t) pick_sum hf
-  refine ⟨η₀, e0, fun h ν hν η h1 h2 j hj κ => ?_⟩
+/-- If single updates of the potentials with the damping `η` in the order `j` converge at the limit `x` of the precisions, also with errors that are small compared with one plus the size of the vector, then so do single updates of
+precisions and potentials together. -/
+theorem from_rounds (hx : next S R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (S v - load x v).PosDef) (hl : Tendsto (fun k => (next S R)^[k] 0) atTop (𝓝 x)) {η : ℝ} (h1 : 0 < η) {j : ℕ → ι ⊕ ι} (hj : ∀ a T, ∃ τ, T ≤ τ ∧ j τ = a)
+    (H : ∀ (e d : ℕ → Potentials m s t) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝 0) → (∀ τ, ‖d τ‖ ≤ δ τ * (1 + ‖e τ‖)) → (∀ τ, e (τ + 1) = e τ + (η : ℂ) • pick (j τ) (homog S R x (e τ) - e τ) + d τ) → Tendsto e atTop (𝓝 0))
+    {h : ∀ v, m v → ℂ} {ν : Potentials m s t} (hν : nextPot S R h x ν = ν) (κ : Potentials m s t) : Tendsto (singles S R h η j (0, κ)) atTop (𝓝 (x, ν)) := by
   obtain ⟨X, hX⟩ : ∃ X : ℕ → Messages m s t, X = fun τ => (singles S R h η j (0, κ) τ).1 := ⟨_, rfl⟩
   obtain ⟨N, hN⟩ : ∃ N : ℕ → Potentials m s t, N = fun τ => (singles S R h η j (0, κ) τ).2 := ⟨_, rfl⟩
   have X1 : ∀ τ, X (τ + 1) = put (j τ) (X τ) (next S R (X τ)) := fun τ => by rw [hX]; rfl
   have N1 : ∀ τ, N (τ + 1) = put (j τ) (N τ) (damp η (nextPot S R h (X τ)) (N τ)) := fun τ => by rw [hX, hN]; rfl
-  have hXl : Tendsto X atTop (𝓝 x) := precisions_single hx h0 hp hl hj.again (by rw [hX]; rfl) X1
+  have hXl : Tendsto X atTop (𝓝 x) := precisions_single hx h0 hp hl hj (by rw [hX]; rfl) X1
   have c1 : ∀ (h : ∀ v, m v → ℂ) κ, Tendsto (fun τ => nextPot S R h (X τ) κ) atTop (𝓝 (nextPot S R h x κ)) := fun h κ => (continuousAt_nextPot h0 hp κ).tendsto.comp hXl
   -- the error from the precisions that are not yet at their limit
   obtain ⟨b, hb⟩ : ∃ b : ℝ, b = ∑ a : ι ⊕ ι, ‖LinearMap.toContinuousLinearMap (pick (m := m) (s := s) (t := t) a)‖ := ⟨_, rfl⟩
@@ -353,7 +351,7 @@ theorem single_converge (hx : next S R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (S v -
     rw [hν, sub_self, norm_zero] at h3
     have h4 := clm (F := fun τ => homog S R (X τ)) (G := homog S R x) (c1 0)
     simpa [hδ] using ((h3.add h4).const_mul b).const_mul η
-  have hlim := H η h1 h2 j hj (fun τ => N τ - ν) (fun τ => (η : ℂ) • pick (j τ) (nextPot S R h (X τ) (N τ) - nextPot S R h x (N τ))) δ δt (fun τ => by
+  have hlim := H (fun τ => N τ - ν) (fun τ => (η : ℂ) • pick (j τ) (nextPot S R h (X τ) (N τ) - nextPot S R h x (N τ))) δ δt (fun τ => by
       have e1 : nextPot S R h (X τ) (N τ) - nextPot S R h x (N τ) = (nextPot S R h (X τ) ν - ν) + (homog S R (X τ) - homog S R x) (N τ - ν) := by
         rw [nextPot_affine (X τ) ν (N τ), nextPot_eq hν (N τ), LinearMap.sub_apply]; abel
       have h3 := (LinearMap.toContinuousLinearMap (homog S R (X τ) - homog S R x)).le_opNorm (N τ - ν)
@@ -374,6 +372,16 @@ theorem single_converge (hx : next S R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (S v -
   have e4 : singles S R h η j (0, κ) = fun τ => (X τ, N τ) := by rw [hX, hN]
   rw [e4]
   exact hXl.prodMk_nhds h5
+
+omit [Fintype I] in
+/-- **Single updates converge on every graph** on which the damped full sweeps do. Let `x` be the limit of the precisions from zero, with positive beliefs, and let every eigenvalue of the sweep of the potentials at `x` have a real part
+below one. By `damped_iff` this holds exactly if the full sweeps converge for some damping. Then there is a bound `η₀` such that for every smaller damping the updates of one message at a time converge, for all data `h`, in
+rounds of any order, from every start of the potentials. -/
+theorem single_converge (hx : next S R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (S v - load x v).PosDef) (hl : Tendsto (fun k => (next S R)^[k] 0) atTop (𝓝 x)) (hf : ∀ z, (homog S R x).HasEigenvalue z → z.re < 1) :
+    ∃ η₀ > 0, ∀ (h : ∀ v, m v → ℂ) (ν : Potentials m s t), nextPot S R h x ν = ν → ∀ η : ℝ, 0 < η → η < η₀ → ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles S R h η j (0, κ)) atTop (𝓝 (x, ν)) := by
+  obtain ⟨η₀, e0, H⟩ := rounds (E := Potentials m s t) pick_sum hf
+  refine ⟨η₀, e0, fun h ν hν η h1 h2 j hj κ => ?_⟩
+  exact from_rounds hx h0 hp hl h1 hj.again (H η h1 h2 j hj) hν κ
 
 variable {c : ι → ℝ}
 

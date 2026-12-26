@@ -475,7 +475,7 @@ In Lean: `lean/Lenticulum/SweepRate.lean`.
 
 **One message at a time** (2026-12-26, not reviewed). So far a sweep computed all messages from those of the sweep before. Often one message is updated at a time, and the next update already uses it. Take rounds in which every message has its turn once, in an order that may change from round to round. An update sets the
 precision of the message without damping, and moves its potential with the damping $\eta$. The precisions start at zero and the potentials anywhere. Under the condition for variables with several components there is a bound $\eta_0>0$ such that for every $0<\eta<\eta_0$ and every such order both converge. The limit is
-that of the full sweeps, and the means converge to $J^{-1}h$ (`one_at_a_time`). The bound $\eta_0$ depends neither on the order nor on $h$, but the theorem gives no number for it.
+that of the full sweeps, and the means converge to $J^{-1}h$ (`one_at_a_time`). The bound $\eta_0$ depends neither on the order nor on $h$, but the theorem gives no number for it. The next paragraph has one, under another condition.
 
 *Every graph.* The condition is needed only for the limit of the full sweeps. On every graph where the precisions converge from zero to a fixed point with positive beliefs, and where the full sweeps of the potentials converge for some damping, single updates converge for every small damping (`single_converge`). The
 precisions alone need less: they converge from zero to the same limit in any order in which every message is updated again and again (`precisions_single`).
@@ -488,9 +488,27 @@ contracts by $1-a\eta$ with some $a>0$. For small $\eta$ this is more than the e
 
 *Random models* (`bench/bp_damping_vector.jl`, $1934$ models that met the condition, three random orders each). Without damping one order of $5802$ had a spectral radius of at least one, although $173$ of the models diverge with undamped full sweeps. So bad orders are rare, but a search finds them: with four variables coupled with
 $0.35$ it reached a radius of $1.2$, and with five coupled with $0.288$ one of $2.1$. With $\eta=\tfrac12$ and $\eta=\tfrac1{15}$ no order with a radius of at least one was found, by chance or by the search. Outside the condition the order decides in some models too, and an order can diverge where undamped full sweeps converge.
-Not covered: a number for $\eta_0$, a rate, and orders in which some messages have more turns than others (for the potentials).
+Not covered: orders in which some messages have more turns than others (for the potentials).
 
 In Lean: `lean/Lenticulum/SingleUpdates.lean`.
+
+**A number for the damping of single updates** (2026-12-26, not reviewed). Take two numbers $0<r<p$ with $\tfrac12\le p<1$. Let $c_e\le r$ bound the coupling $R_e$ of every edge, let the squares of the other bounds add up to at most $p(1-p)$ at each end of an edge, and let the following matrix be positive semidefinite: its
+block for a variable is $\bigl(1-\tfrac58\sum_e\tfrac{c_e}{r+c_e}\bigr)I$, with the sum over the edges of the variable, and its block for an edge is $\tfrac38\tfrac1{r+c_e}R_e$. Put $\kappa=1-\tfrac rp$. Then **every damping $0<\eta\le\kappa/50$ is small enough** for updates of one message at a time, in rounds of
+any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`damping_number`).
+With the precisions at their limit there is also a rate: every round multiplies $\sum_e(|V_e|^2+|V'_e|^2)/c_e$ by at most $1-\eta\kappa$, where $V_e$ and $V'_e$ are the errors of the potentials of the two messages of the edge $e$.
+
+*The example.* The four variables coupled with $\sqrt3/5$ meet this with $p=\tfrac35$ and $r=\tfrac9{20}$. So with the damping $\tfrac1{200}$ every order converges (`order_tamed`), also the one that does not converge without damping.
+
+*Idea of the proof.* An eigenvalue gives no number, because the norm that belongs to it is not known. Instead, take the Euclidean norm with the weights $1/c_e$, and let $A$ be the sweep of the potentials at the limit of the precisions. The cavity precisions are between $p$ and $1$. This gives an inequality for each edge, for any
+potentials (`edge_two`), and the edges add up to $\langle V,V-AV\rangle\ge\kappa\|V\|^2$ (`margin`). Also $\|A\|\le\tfrac{16}5$, even if each message sees only some of the others (`bounded`). In a round the change $D$ of the potentials is $\eta(AV-V)$ plus $\eta$ times what the earlier updates of the round add, and that is
+at most $\tfrac{16}5\eta\|D\|$ in every order. Hence $\|V+D\|^2\le(1-\eta\kappa)\|V\|^2$ for $\eta\le\kappa/50$ (`Splits.round`).
+
+*Random models* (`bench/bp_damping_vector.jl`, $2432$ models that met the new condition with the largest $p$ and the smallest $r$, $63$ of them diverge with undamped full sweeps): no violation of the inequality, of the bound for $A$ or of the rate, with three random orders each. The median of $\kappa$ was between $0.45$ and $0.79$ for the
+three kinds of models, so the damping is about $0.01$. The inequality is nearly sharp, but the number is far from what is needed: with $\eta=\tfrac12$ no order with a radius of at least one was found. Neither condition implies the other. Of the models scaled to the edge of the old condition $684$ of $1000$ met the new one, and $22$ of the
+other $1996$ met only the new one.
+Not covered: a number that does not shrink with $\kappa$. Whether $\tfrac12$ is enough for every model under one of the two conditions is open. A rate is proved only with the precisions at their limit.
+
+In Lean: `lean/Lenticulum/SingleRate.lean`.
 
 ## What would count as an answer
 

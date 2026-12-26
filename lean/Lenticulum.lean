@@ -79,6 +79,7 @@ import Lenticulum.InvariantPolynomials
 import Lenticulum.LatentAnswers
 import Lenticulum.LatentDensity
 import Lenticulum.LearnedLoss
+import Lenticulum.LevelBound
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
 import Lenticulum.LocalClocks
@@ -125,6 +126,7 @@ import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
+import Lenticulum.SingleRate
 import Lenticulum.SingleUpdates
 import Lenticulum.SmallBounds
 import Lenticulum.SmallCouplings
