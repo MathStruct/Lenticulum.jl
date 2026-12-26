@@ -142,7 +142,7 @@ relative_residual(a::LenticulumCore.TrivialBelief, b::_EG, atol, rtol) = relativ
 # a direction flat on one side becomes informative gradually, and hard directions take the
 # weighted average of the two values (`LenticulumCore._damp_extended`).
 can_damp(::_EG, ::_EG) = true
-_damp(a::_EG, b::_EG, α::Real) = LenticulumCore._damp_extended(a, b, α)
+_damp(a::_EG, b::_EG, α::Real) = LenticulumCore._damp_extended(a, b, _gaussian_coefficient(a, b, α))
 # A message that changes form between sweeps (a likelihood that becomes flat or proper as its
 # inputs change) is damped as extended Gaussians. Without these methods `damp` fell back to the
 # new message undamped, without a sign (P1, `test/forms_crossing.jl`). Against a `GaussianBelief`
@@ -151,9 +151,9 @@ _damp(a::_EG, b::_EG, α::Real) = LenticulumCore._damp_extended(a, b, α)
 can_damp(::_EG, ::GaussianBelief) = true
 can_damp(::GaussianBelief, ::_EG) = true
 _damp(a::_EG, b::GaussianBelief, α::Real) = _extendable(b) || !_soft(a) ?
-    LenticulumCore._damp_extended(a, LenticulumCore.extended(b), α) : _damp(GaussianBelief(a), b, α)
+    LenticulumCore._damp_extended(a, LenticulumCore.extended(b), _gaussian_coefficient(a, b, α)) : _damp(GaussianBelief(a), b, α)
 _damp(a::GaussianBelief, b::_EG, α::Real) = _extendable(a) || !_soft(b) ?
-    LenticulumCore._damp_extended(LenticulumCore.extended(a), b, α) : _damp(a, GaussianBelief(b), α)
+    LenticulumCore._damp_extended(LenticulumCore.extended(a), b, _gaussian_coefficient(a, b, α)) : _damp(a, GaussianBelief(b), α)
 
 """
     belief_logdensity(b::GaussianBelief, x)
@@ -207,9 +207,16 @@ relative_residual(a::GaussianBelief, b::GaussianBelief, atol, rtol) = dimension(
 # convex, so a damped message is still a valid (possibly improper) Gaussian.
 can_damp(::GaussianBelief, ::GaussianBelief) = true
 function _damp(a::GaussianBelief, b::GaussianBelief, α::Real)
-    Λ = α .* a.Λ .+ (1 - α) .* b.Λ
-    return GaussianBelief(α .* a.η .+ (1 - α) .* b.η, Λ, _damped_improper(a, b, Λ))
+    w = _gaussian_coefficient(a, b, α)
+    Λ = w .* a.Λ .+ (1 - w) .* b.Λ
+    return GaussianBelief(w .* a.η .+ (1 - w) .* b.η, Λ, _damped_improper(a, b, Λ))
 end
+# α in the beliefs' floating type, as for points (`_damp_coefficient`): a Float64 damping made every
+# damped Float32 message Float64 (I35)
+_gaussian_coefficient(a, b, α::Real) = α
+_gaussian_coefficient(a, b, α::AbstractFloat) = convert(float(promote_type(_gaussian_eltype(a), _gaussian_eltype(b))), α)
+_gaussian_eltype(b::GaussianBelief) = promote_type(eltype(b.η), eltype(b.Λ))
+_gaussian_eltype(b::_EG) = promote_type(eltype(b.μ), eltype(b.Σ))
 
 # Whether a damped pair of sites keeps the improper declaration. A flag says its precision is
 # mathematically singular even when rounding makes it look positive definite, so two flagged

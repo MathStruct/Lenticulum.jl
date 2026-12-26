@@ -119,7 +119,7 @@ Four independent levels, in increasing order of what they would cost to obtain:
 | level | granularity | available today? (2026-11-29) | row |
 |---|---|---|---|
 | **within a flooding sweep** | every message at iteration $k$ is independent | semantics yes, execution no | Q10, I35 |
-| **across sibling subtrees** | in `tree_schedule`, independent branches | no: the schedule is two flat lists (`TreeSchedule.inward`, `.outward`) | I35 |
+| **across sibling subtrees** | in `tree_schedule`, independent branches | on a device, as the levels of `grouped_schedule` ([[grouped]], 2026-12-26); on the CPU no | I35 |
 | **across junction-tree cliques** | independent cliques of a triangulated graph | no junction tree exists | I10 |
 | **across the replicas of a plate** | one template, $n$ copies | yes, as message blocks, one template task for all replicas (`blocks.md`); on the CPU only, never timed on a GPU | I32 |
 | **across a batch of graphs** | same topology, different data | yes, `graph_batch` ([[graph_batch]]): a plate whose template is the whole model; 4 to 8 times a loop on one CPU thread for 100 and more small chains, not timed on a GPU | I32 |
@@ -181,7 +181,8 @@ above is thus measured. Point 2 is solved inside plates: a template edge's messa
 for, but only for replicas of one template. What remains for a GPU:
 
 - **grouped kernels outside plates**: the factors of one type and shape anywhere in the graph,
-  gathered into blocks by index arrays (I2, then I35);
+  gathered into blocks by index arrays (I2, then I35; since 2026-12-26 `grouped_schedule` does it for
+  linear-Gaussian relations and sums of Gaussian messages, [[grouped]], not timed on a GPU);
 - **batched factorisations** for blocks whose precisions differ per replica (I33);
 - **no host round trips inside a sweep**: `_entry` reads used as control flow, `DenseSolve`'s host
   factorisation, GMRES's host Hessenberg matrix (Q26). They cost little per message (5–15 µs) but
@@ -327,7 +328,7 @@ Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
 | 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
 | 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
 | 4. associative scan of the chain | done 2026-12-25 ([[chain]]); not timed on a GPU or on several threads | I34 |
-| 5. index-array topology, batched kernels | inside plates only; measuring them on a GPU comes first | I32, I33, I35, I36 |
+| 5. index-array topology, batched kernels | inside plates, and for linear-Gaussian relations outside them ([[grouped]]); not timed on a GPU | I32, I33, I35, I36 |
 | 6. Reactant and Enzyme | open; the solvers' IFT rules exist, a traceable sweep does not | Q16, Q26 |
 | 7. junction tree | open | I10 |
 

@@ -116,7 +116,7 @@ end
 @testset "LP-114 ML-M8 plate/hybrid replay" begin
     g = catgraph()
     ts = M.all_tasks(g)
-    for sc in (PlateSchedule([ts]),HybridSchedule(ts))
+    for sc in (PlateSchedule([ts]),HybridSchedule(ts),grouped_schedule(g,SequentialSchedule(ts)))
         f(t) = (infer!(g,sc,nt,nt;maxsweeps=2); t^2)
         err = try Zygote.gradient(f,2.); nothing catch e; e end
         @test err isa ArgumentError

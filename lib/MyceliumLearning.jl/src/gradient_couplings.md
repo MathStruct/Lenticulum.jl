@@ -595,7 +595,7 @@ The reverse-mode primal forwards each residual task to the caller’s recorder w
 
 When inference performs zero sweeps the rule differentiates the empty trace.
 
-Reverse-mode inference raises `ArgumentError` for `PlateSchedule` and `HybridSchedule`. For the envelope gradient of a converged graph objective, call `free_energy_gradient` with its store and omit the schedule.
+Reverse-mode inference raises `ArgumentError` for `PlateSchedule`, `HybridSchedule` and `GroupedSchedule` (pass the schedule it groups). For the envelope gradient of a converged graph objective, call `free_energy_gradient` with its store and omit the schedule.
 
 The score sampler draws Gaussian noise in the working precision of the covariance.
 

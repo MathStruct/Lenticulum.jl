@@ -833,6 +833,10 @@ function Mycelium.cluster_form(f::GaussianFactor, ps)
                                 reshape(ps.b, :, 1), Q, _noise_logw(f, f.Q, ps), nothing)
 end
 
+# their messages outside a cluster are those of the form (`Mycelium.GroupedSchedule`)
+Mycelium.linear_relation(f::LinearConstraintFactor) = f.m
+Mycelium.linear_relation(f::GaussianFactor) = f.nout
+
 """
     switch_overlaps(g, ps, sum::Symbol, switches) -> Matrix
 
