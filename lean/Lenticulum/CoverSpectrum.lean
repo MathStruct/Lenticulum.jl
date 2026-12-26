@@ -1,5 +1,5 @@
 import Lenticulum.Margin
-import Mathlib.Analysis.Matrix.Spectrum
+import Lenticulum.Eigenvectors
 
 /-!
 # Few small eigenvalues on covers
@@ -24,20 +24,6 @@ open SeveralLoops LoopWords GraphWords CoverLimit
 section One
 
 variable {q : Type*} [Fintype q] [DecidableEq q] {A : Matrix q q ℂ}
-
-/-- The eigenvectors as the columns of a matrix. -/
-noncomputable def vecs (hA : A.IsHermitian) : Matrix q q ℂ := (hA.eigenvectorUnitary : Matrix q q ℂ)
-
-theorem vecs_left (hA : A.IsHermitian) : (vecs hA)ᴴ * vecs hA = 1 := mem_unitaryGroup_iff'.1 hA.eigenvectorUnitary.2
-
-theorem vecs_right (hA : A.IsHermitian) : vecs hA * (vecs hA)ᴴ = 1 := mem_unitaryGroup_iff.1 hA.eigenvectorUnitary.2
-
-/-- A function of a Hermitian matrix, through its eigenvalues. -/
-noncomputable def apply (hA : A.IsHermitian) (f : ℝ → ℝ) : Matrix q q ℂ := vecs hA * diagonal (fun i => ((f (hA.eigenvalues i) : ℝ) : ℂ)) * (vecs hA)ᴴ
-
-theorem apply_id (hA : A.IsHermitian) : apply hA (fun x => x) = A := by
-  conv_rhs => rw [hA.spectral_theorem, Unitary.conjStarAlgAut_apply]
-  rfl
 
 theorem apply_one (hA : A.IsHermitian) : apply hA (fun _ => 1) = 1 := by simp [apply, vecs_right]
 
