@@ -164,9 +164,10 @@ theorem Splits.part (hS : Splits Φ P f κ) (a : J) (v : E) : ‖Φ (P a v)‖ �
   rw [hS.sq v]
   exact Finset.single_le_sum (f := fun a => ‖Φ (P a v)‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)
 
-/-- **One round of single updates**, in any order, with a damping of at most `κ / 50`. -/
-theorem Splits.round (hS : Splits Φ P f κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
-    (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) : ‖Φ (e (Fintype.card J))‖ ^ 2 ≤ (1 - η * κ) * ‖Φ (e 0)‖ ^ 2 := by
+/-- What one round of single updates changes, in any order: a damped full step, and a part `g` that comes from the earlier updates of the round. -/
+theorem Splits.change (hS : Splits Φ P f κ) {η : ℝ} {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
+    (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) :
+    ∃ g, e (Fintype.card J) - e 0 = (η : ℂ) • (f (e 0) - e 0) + (η : ℂ) • g ∧ ‖Φ g‖ ≤ 16 / 5 * ‖Φ (e (Fintype.card J) - e 0)‖ := by
   obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
   rw [← hn] at he ⊢
   have jn : ∀ i < n, ∀ l < n, j i = j l → i = l := fun i hi l hl h => by
@@ -209,6 +210,16 @@ theorem Splits.round (hS : Splits Φ P f κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [hS.sq g, mul_pow]; simp only [pg]
     exact hS.bound d fun a => F (q a)
+  exact ⟨g, hd ▸ h5, hd ▸ g1⟩
+
+/-- **One round of single updates**, in any order, with a damping of at most `κ / 50`. -/
+theorem Splits.round (hS : Splits Φ P f κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : Function.Bijective fun i : Fin (Fintype.card J) => j i) {e : ℕ → E}
+    (he : ∀ i < Fintype.card J, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i)) : ‖Φ (e (Fintype.card J))‖ ^ 2 ≤ (1 - η * κ) * ‖Φ (e 0)‖ ^ 2 := by
+  obtain ⟨g, h5, g1⟩ := hS.change hj he
+  obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
+  rw [← hn] at h5 g1 ⊢
+  obtain ⟨d, hd⟩ : ∃ d, d = e n - e 0 := ⟨_, rfl⟩
+  rw [← hd] at h5 g1
   -- the numbers
   obtain ⟨v, hv⟩ : ∃ v, v = ‖Φ (e 0)‖ := ⟨_, rfl⟩
   obtain ⟨D, hD⟩ : ∃ D, D = ‖Φ d‖ := ⟨_, rfl⟩
@@ -255,83 +266,78 @@ theorem Splits.update (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 ≤ η) (h1 : �
   have h6 := mul_le_mul h1 (h2.trans (h3.trans (add_le_add h4 le_rfl))) (norm_nonneg _) (by norm_num)
   linarith
 
-/-- **Many rounds, with errors** `d τ` that are small compared with one plus the size of the vector. -/
-theorem Splits.converge (hS : Splits Φ P f κ) (k0 : 0 < κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 < η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : ∀ k, Function.Bijective fun i : Fin (Fintype.card J) => j (k * Fintype.card J + i)) {e d : ℕ → E} {δ : ℕ → ℝ}
-    (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖Φ (d τ)‖ ≤ δ τ * (1 + ‖Φ (e τ)‖)) (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) : Tendsto (fun τ => ‖Φ (e τ)‖) atTop (𝓝 0) := by
-  have h50 : η ≤ 1 / 50 := h1.trans (by linarith)
+/-- `i` updates without errors, in the order `j`. -/
+def run (P : J → Module.End ℂ E) (f : Module.End ℂ E) (η : ℝ) (j : ℕ → J) (v : E) : ℕ → E
+  | 0 => v
+  | i + 1 => run P f η j v i + (η : ℂ) • P (j i) (f (run P f η j v i) - run P f η j v i)
+
+omit [DecidableEq J] in
+theorem Splits.run_le (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 50) (j : ℕ → J) (v : E) (i : ℕ) : ‖Φ (run P f η j v i)‖ ≤ 2 ^ i * ‖Φ v‖ := by
+  induction i with
+  | zero => rw [run, pow_zero, one_mul]
+  | succ i ih => rw [run, pow_succ]; linarith [hS.update h0 h1 (j i) (run P f η j v i)]
+
+omit [DecidableEq J] in
+/-- Updates with errors stay close to the updates without. -/
+theorem Splits.near (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 50) {j : ℕ → J} {e d : ℕ → E} {ε : ℝ} (ε0 : 0 ≤ ε) (ε1 : ε ≤ 1) {n : ℕ} (hd : ∀ i < n, ‖Φ (d i)‖ ≤ ε * (1 + ‖Φ (e i)‖))
+    (he : ∀ i, e (i + 1) = e i + (η : ℂ) • P (j i) (f (e i) - e i) + d i) : ∀ i ≤ n, ‖Φ (e i) - Φ (run P f η j (e 0) i)‖ ≤ 4 ^ i * (ε * (1 + ‖Φ (e 0)‖)) := fun i => by
+  induction i with
+  | zero => intro _; rw [run, sub_self, norm_zero]; positivity
+  | succ i ih =>
+    intro hi
+    have ih := ih (by omega)
+    obtain ⟨y, hy⟩ : ∃ y, y = run P f η j (e 0) i := ⟨_, rfl⟩
+    have a5 := hS.run_le h0 h1 j (e 0) i
+    rw [run]
+    rw [← hy] at ih a5 ⊢
+    have a1 : e (i + 1) - (y + (η : ℂ) • P (j i) (f y - y)) = ((e i - y) + (η : ℂ) • P (j i) (f (e i - y) - (e i - y))) + d i := by
+      rw [he]; simp only [map_sub, smul_sub]; abel
+    have a2 := hS.update h0 h1 (j i) (e i - y)
+    have a3 := hd i (by omega)
+    have a4 := norm_add_le (Φ y) (Φ (e i) - Φ y)
+    rw [add_sub_cancel] at a4
+    rw [← map_sub, a1, map_add]
+    refine (norm_add_le _ _).trans ?_
+    rw [map_sub Φ (e i) y] at a2
+    obtain ⟨w, hw⟩ : ∃ w, w = ‖Φ (e 0)‖ := ⟨_, rfl⟩
+    have w0 : 0 ≤ w := hw ▸ norm_nonneg _
+    rw [← hw] at ih a5 ⊢
+    obtain ⟨z, hz⟩ : ∃ z, z = ‖Φ (e i) - Φ y‖ := ⟨_, rfl⟩
+    have z0 : 0 ≤ z := hz ▸ norm_nonneg _
+    rw [← hz] at a2 a4 ih
+    have p2 : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ (by norm_num)
+    have p4 : (2 : ℝ) ^ i ≤ 4 ^ i := pow_le_pow_left₀ (by norm_num) (by norm_num) i
+    have b1 : ε * (1 + ‖Φ (e i)‖) ≤ ε * (4 ^ i * (1 + w)) + z := by
+      have b2 : 1 + ‖Φ (e i)‖ ≤ 4 ^ i * (1 + w) + z := by nlinarith [mul_le_mul_of_nonneg_right p4 w0]
+      have b3 := mul_le_mul_of_nonneg_left b2 ε0
+      have b4 := mul_le_of_le_one_left z0 ε1
+      linarith
+    rw [pow_succ]
+    linarith
+
+/-- The errors of the rounds, each of `n` updates. -/
+theorem round_errors {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) {n : ℕ} (n0 : 0 < n) : ∃ ε : ℕ → ℝ, (∀ k, 0 ≤ ε k) ∧ Tendsto ε atTop (𝓝 0) ∧ ∀ k, ∀ i < n, δ (k * n + i) ≤ ε k := by
+  refine ⟨fun k => ∑ i ∈ Finset.range n, |δ (k * n + i)|, fun k => Finset.sum_nonneg fun _ _ => abs_nonneg _, ?_, fun k i hi => (le_abs_self _).trans (Finset.single_le_sum (f := fun i => |δ (k * n +
+      i)|) (fun _ _ => abs_nonneg _) (Finset.mem_range.2 hi))⟩
+  have : Tendsto (fun k => ∑ i ∈ Finset.range n, |δ (k * n + i)|) atTop (𝓝 (∑ i ∈ Finset.range n, (0 : ℝ))) := by
+    refine tendsto_finsetSum _ fun i _ => ?_
+    have h6 : Tendsto (fun k => k * n + i) atTop atTop := tendsto_atTop_mono (fun k => (Nat.le_mul_of_pos_right k n0).trans (Nat.le_add_right _ i)) tendsto_id
+    simpa using (hδ.comp h6).abs
+  simpa using this
+
+omit [DecidableEq J] in
+/-- **Many rounds, with errors** `d τ` that are small compared with one plus the size of the vector: it is enough to look at the vectors after whole rounds. -/
+theorem Splits.whole_rounds (hS : Splits Φ P f κ) {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 50) {j : ℕ → J} {e d : ℕ → E} {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖Φ (d τ)‖ ≤ δ τ * (1 + ‖Φ (e τ)‖))
+    (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ)
+    (H : ∀ ε : ℕ → ℝ, (∀ k, 0 ≤ ε k) → Tendsto ε atTop (𝓝 0) → (∀ k, ε k ≤ 1 → ‖Φ (e ((k + 1) * Fintype.card J)) - Φ (run P f η (fun i => j (k * Fintype.card J + i)) (e (k * Fintype.card J)) (Fintype.card J))‖ ≤
+      4 ^ Fintype.card J * (ε k * (1 + ‖Φ (e (k * Fintype.card J))‖))) → Tendsto (fun k => ‖Φ (e (k * Fintype.card J))‖) atTop (𝓝 0)) : Tendsto (fun τ => ‖Φ (e τ)‖) atTop (𝓝 0) := by
   obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
   have n0 : 0 < n := hn ▸ Fintype.card_pos_iff.2 ⟨j 0⟩
-  rw [← hn] at hj
-  obtain ⟨ε, hε⟩ : ∃ ε : ℕ → ℝ, ε = fun k => ∑ i ∈ Finset.range n, |δ (k * n + i)| := ⟨_, rfl⟩
-  have ε0 : ∀ k, 0 ≤ ε k := fun k => by rw [hε]; exact Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have εt : Tendsto ε atTop (𝓝 0) := by
-    have : Tendsto ε atTop (𝓝 (∑ i ∈ Finset.range n, (0 : ℝ))) := by
-      rw [hε]
-      refine tendsto_finsetSum _ fun i _ => ?_
-      have h6 : Tendsto (fun k => k * n + i) atTop atTop := tendsto_atTop_mono (fun k => (Nat.le_mul_of_pos_right k n0).trans (Nat.le_add_right _ i)) tendsto_id
-      simpa using (hδ.comp h6).abs
-    simpa using this
-  have hεd : ∀ k, ∀ i < n, ‖Φ (d (k * n + i))‖ ≤ ε k * (1 + ‖Φ (e (k * n + i))‖) := fun k i hi => (hd _).trans (mul_le_mul_of_nonneg_right ((le_abs_self _).trans
-    (by rw [hε]; exact Finset.single_le_sum (f := fun i => |δ (k * n + i)|) (fun _ _ => abs_nonneg _) (Finset.mem_range.2 hi))) (by positivity))
-  -- the same round without errors
-  obtain ⟨y, hy⟩ : ∃ y : ℕ → ℕ → E, y = fun k i => Nat.rec (e (k * n)) (fun i v => v + (η : ℂ) • P (j (k * n + i)) (f v - v)) i := ⟨_, rfl⟩
-  have y0 : ∀ k, y k 0 = e (k * n) := fun k => by rw [hy]; rfl
-  have y1 : ∀ k i, y k (i + 1) = y k i + (η : ℂ) • P (j (k * n + i)) (f (y k i) - y k i) := fun k i => by rw [hy]
-  have ys : ∀ k i, ‖Φ (y k i)‖ ≤ 2 ^ i * ‖Φ (e (k * n))‖ := fun k i => by
-    induction i with
-    | zero => rw [y0, pow_zero, one_mul]
-    | succ i ih => rw [y1, pow_succ]; linarith [hS.update h0.le h50 (j (k * n + i)) (y k i)]
-  have near : ∀ k, ε k ≤ 1 → ∀ i ≤ n, ‖Φ (e (k * n + i)) - Φ (y k i)‖ ≤ 4 ^ i * (ε k * (1 + ‖Φ (e (k * n))‖)) := fun k hk i => by
-    induction i with
-    | zero => intro _; rw [y0, add_zero, sub_self, norm_zero]; have := ε0 k; positivity
-    | succ i ih =>
-      intro hi
-      have ih := ih (by omega)
-      have a1 : e (k * n + (i + 1)) - y k (i + 1) = ((e (k * n + i) - y k i) + (η : ℂ) • P (j (k * n + i)) (f (e (k * n + i) - y k i) - (e (k * n + i) - y k i))) + d (k * n + i) := by
-        rw [← add_assoc, he, y1]; simp only [map_sub, smul_sub]; abel
-      have a2 := hS.update h0.le h50 (j (k * n + i)) (e (k * n + i) - y k i)
-      have a3 := hεd k i (by omega)
-      have a4 := norm_add_le (Φ (y k i)) (Φ (e (k * n + i)) - Φ (y k i))
-      rw [add_sub_cancel] at a4
-      rw [← map_sub, a1, map_add]
-      refine (norm_add_le _ _).trans ?_
-      rw [map_sub Φ (e (k * n + i)) (y k i)] at a2
-      obtain ⟨w, hw⟩ : ∃ w, w = ‖Φ (e (k * n))‖ := ⟨_, rfl⟩
-      have w0 : 0 ≤ w := hw ▸ norm_nonneg _
-      have a5 := ys k i
-      rw [← hw] at ih a5 ⊢
-      obtain ⟨z, hz⟩ : ∃ z, z = ‖Φ (e (k * n + i)) - Φ (y k i)‖ := ⟨_, rfl⟩
-      have z0 : 0 ≤ z := hz ▸ norm_nonneg _
-      rw [← hz] at a2 a4 ih
-      have p2 : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ (by norm_num)
-      have p4 : (2 : ℝ) ^ i ≤ 4 ^ i := pow_le_pow_left₀ (by norm_num) (by norm_num) i
-      have b1 : ε k * (1 + ‖Φ (e (k * n + i))‖) ≤ ε k * (4 ^ i * (1 + w)) + z := by
-        have b2 : 1 + ‖Φ (e (k * n + i))‖ ≤ 4 ^ i * (1 + w) + z := by nlinarith [mul_le_mul_of_nonneg_right p4 w0]
-        have b3 := mul_le_mul_of_nonneg_left b2 (ε0 k)
-        have b4 := mul_le_of_le_one_left z0 hk
-        linarith
-      rw [pow_succ]
-      linarith
-  have hround : ∀ᶠ k in atTop, ‖Φ (e ((k + 1) * n))‖ ≤ (1 - η * κ / 4) * ‖Φ (e (k * n))‖ + 4 ^ n * ε k := by
-    have h6 : ∀ᶠ k in atTop, 4 ^ n * ε k < η * κ / 4 := by
-      have := εt.const_mul (4 ^ n)
-      rw [mul_zero] at this
-      exact this.eventually (gt_mem_nhds (by positivity))
-    filter_upwards [h6, εt.eventually (gt_mem_nhds one_pos)] with k c1 c2
-    have c3 := near k c2.le n le_rfl
-    have c4 := hS.round k1 h0.le h1 (j := fun i => j (k * n + i)) (e := y k) (hn ▸ hj k) fun i _ => y1 k i
-    rw [← hn, y0] at c4
-    have w0 := norm_nonneg (Φ (e (k * n)))
-    have hηκ : η * κ ≤ 1 := by nlinarith
-    have c5 : ‖Φ (y k n)‖ ≤ (1 - η * κ / 2) * ‖Φ (e (k * n))‖ := by
-      refine le_of_sq_le_sq (c4.trans ?_) (mul_nonneg (by linarith) w0)
-      rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (η * κ)]) (sq_nonneg _)
-    have c6 := norm_add_le (Φ (y k n)) (Φ (e (k * n + n)) - Φ (y k n))
-    rw [add_sub_cancel] at c6
-    have c7 := mul_le_mul_of_nonneg_right c1.le w0
-    rw [show (k + 1) * n = k * n + n by ring]
-    linarith
-  have hW : Tendsto (fun k => ‖Φ (e (k * n))‖) atTop (𝓝 0) := shrink (a := fun k => ‖Φ (e (k * n))‖) (q := 1 - η * κ / 4) (by nlinarith) (by linarith [mul_pos h0 k0]) (fun k => norm_nonneg _) (by simpa using εt.const_mul (4 ^ n)) hround
+  rw [← hn] at H
+  obtain ⟨ε, ε0, εt, hε⟩ := round_errors hδ n0
+  have near : ∀ k, ε k ≤ 1 → ∀ i ≤ n, ‖Φ (e (k * n + i)) - Φ (run P f η (fun i => j (k * n + i)) (e (k * n)) i)‖ ≤ 4 ^ i * (ε k * (1 + ‖Φ (e (k * n))‖)) := fun k hk =>
+    hS.near h0 h1 (j := fun i => j (k * n + i)) (e := fun i => e (k * n + i)) (d := fun i => d (k * n + i)) (ε0 k) hk (fun i hi => (hd _).trans (mul_le_mul_of_nonneg_right (hε k i hi) (by positivity))) fun i => he (k * n + i)
+  have hW := H ε ε0 εt fun k hk => by have := near k hk n le_rfl; rwa [show k * n + n = (k + 1) * n by ring] at this
   have hdiv : Tendsto (fun τ => τ / n) atTop atTop := Nat.tendsto_div_const_atTop n0.ne'
   have hB : Tendsto (fun k => 2 ^ n * ‖Φ (e (k * n))‖ + 4 ^ n * (ε k * (1 + ‖Φ (e (k * n))‖))) atTop (𝓝 0) := by
     have := (hW.const_mul (2 ^ n)).add ((εt.mul (hW.const_add 1)).const_mul (4 ^ n))
@@ -340,8 +346,8 @@ theorem Splits.converge (hS : Splits Φ P f κ) (k0 : 0 < κ) (k1 : κ ≤ 1) {�
   filter_upwards [hdiv.eventually (εt.eventually (gt_mem_nhds one_pos))] with τ hτ
   have hr := Nat.mod_lt τ n0
   have c1 := near (τ / n) hτ.le (τ % n) hr.le
-  have c2 := ys (τ / n) (τ % n)
-  have c3 := norm_add_le (Φ (y (τ / n) (τ % n))) (Φ (e (τ / n * n + τ % n)) - Φ (y (τ / n) (τ % n)))
+  have c2 := hS.run_le h0 h1 (fun i => j (τ / n * n + i)) (e (τ / n * n)) (τ % n)
+  have c3 := norm_add_le (Φ (run P f η (fun i => j (τ / n * n + i)) (e (τ / n * n)) (τ % n))) (Φ (e (τ / n * n + τ % n)) - Φ (run P f η (fun i => j (τ / n * n + i)) (e (τ / n * n)) (τ % n)))
   rw [add_sub_cancel] at c3
   rw [Nat.div_add_mod'] at c1 c3
   have w0 := norm_nonneg (Φ (e (τ / n * n)))
@@ -349,23 +355,52 @@ theorem Splits.converge (hS : Splits Φ P f κ) (k0 : 0 < κ) (k1 : κ ≤ 1) {�
   have c5 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 4) hr.le) (mul_nonneg (ε0 (τ / n)) (by linarith : 0 ≤ 1 + ‖Φ (e (τ / n * n))‖))
   exact c3.trans (add_le_add (c2.trans c4) (c1.trans c5))
 
-/-- The same in a norm of `E` itself. -/
-theorem Splits.tendsto {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {Φ : E →ₗ[ℂ] H} {P : J → Module.End ℂ E} {f : Module.End ℂ E} (hS : Splits Φ P f κ) (inj : ∀ v, Φ v = 0 → v = 0) (k0 : 0 < κ)
-    (k1 : κ ≤ 1) {η : ℝ}
-    (h0 : 0 < η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : ∀ k, Function.Bijective fun i : Fin (Fintype.card J) => j (k * Fintype.card J + i)) {e d : ℕ → E} {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖d τ‖ ≤ δ τ * (1 + ‖e τ‖))
-    (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) : Tendsto e atTop (𝓝 0) := by
+/-- The errors get small if the damping is at most `κ / 50`. -/
+theorem Splits.converge (hS : Splits Φ P f κ) (k0 : 0 < κ) (k1 : κ ≤ 1) {η : ℝ} (h0 : 0 < η) (h1 : η ≤ κ / 50) {j : ℕ → J} (hj : ∀ k, Function.Bijective fun i : Fin (Fintype.card J) => j (k * Fintype.card J + i)) {e d : ℕ → E} {δ : ℕ → ℝ}
+    (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖Φ (d τ)‖ ≤ δ τ * (1 + ‖Φ (e τ)‖)) (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) : Tendsto (fun τ => ‖Φ (e τ)‖) atTop (𝓝 0) := by
+  refine hS.whole_rounds h0.le (h1.trans (by linarith)) hδ hd he fun ε ε0 εt near => ?_
+  obtain ⟨n, hn⟩ : ∃ n, n = Fintype.card J := ⟨_, rfl⟩
+  rw [← hn] at near ⊢
+  have hround : ∀ᶠ k in atTop, ‖Φ (e ((k + 1) * n))‖ ≤ (1 - η * κ / 4) * ‖Φ (e (k * n))‖ + 4 ^ n * ε k := by
+    have h6 : ∀ᶠ k in atTop, 4 ^ n * ε k < η * κ / 4 := by
+      have := εt.const_mul (4 ^ n)
+      rw [mul_zero] at this
+      exact this.eventually (gt_mem_nhds (by positivity))
+    filter_upwards [h6, εt.eventually (gt_mem_nhds one_pos)] with k c1 c2
+    have c3 := near k c2.le
+    have c4 := hS.round k1 h0.le h1 (j := fun i => j (k * n + i)) (e := run P f η (fun i => j (k * n + i)) (e (k * n))) (hn ▸ hj k) fun i _ => rfl
+    rw [← hn] at c4
+    change _ ≤ (1 - η * κ) * ‖Φ (e (k * n))‖ ^ 2 at c4
+    have w0 := norm_nonneg (Φ (e (k * n)))
+    have hηκ : η * κ ≤ 1 := by nlinarith
+    obtain ⟨y, hy⟩ : ∃ y, y = run P f η (fun i => j (k * n + i)) (e (k * n)) n := ⟨_, rfl⟩
+    rw [← hy] at c3 c4
+    have c5 : ‖Φ y‖ ≤ (1 - η * κ / 2) * ‖Φ (e (k * n))‖ := by
+      refine le_of_sq_le_sq (c4.trans ?_) (mul_nonneg (by linarith) w0)
+      rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (η * κ)]) (sq_nonneg _)
+    have c6 := norm_add_le (Φ y) (Φ (e ((k + 1) * n)) - Φ y)
+    rw [add_sub_cancel] at c6
+    have c7 := mul_le_mul_of_nonneg_right c1.le w0
+    linarith
+  exact shrink (a := fun k => ‖Φ (e (k * n))‖) (q := 1 - η * κ / 4) (by nlinarith) (by linarith [mul_pos h0 k0]) (fun k => norm_nonneg _) (by simpa using εt.const_mul (4 ^ n)) hround
+
+omit [Fintype J] [DecidableEq J] in
+/-- From the norm of `H` to one of `E` itself. -/
+theorem from_image {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {Φ : E →ₗ[ℂ] H} {P : J → Module.End ℂ E} {f : Module.End ℂ E} (inj : ∀ v, Φ v = 0 → v = 0) {η : ℝ} {j : ℕ → J}
+    (K : ∀ (e d : ℕ → E) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝 0) → (∀ τ, ‖Φ (d τ)‖ ≤ δ τ * (1 + ‖Φ (e τ)‖)) → (∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) → Tendsto (fun τ => ‖Φ (e τ)‖) atTop (𝓝 0))
+    {e d : ℕ → E} {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) (hd : ∀ τ, ‖d τ‖ ≤ δ τ * (1 + ‖e τ‖)) (he : ∀ τ, e (τ + 1) = e τ + (η : ℂ) • P (j τ) (f (e τ) - e τ) + d τ) : Tendsto e atTop (𝓝 0) := by
   obtain ⟨C, C0, hC⟩ : ∃ C : ℝ, 0 ≤ C ∧ ∀ v, ‖Φ v‖ ≤ C * ‖v‖ := ⟨_, norm_nonneg (LinearMap.toContinuousLinearMap Φ), (LinearMap.toContinuousLinearMap Φ).le_opNorm⟩
-  obtain ⟨K, -, hK⟩ := Φ.exists_antilipschitzWith (LinearMap.ker_eq_bot'.2 inj)
-  have hK' : ∀ v, ‖v‖ ≤ K * ‖Φ v‖ := fun v => by have := hK.le_mul_dist v 0; rwa [map_zero, dist_zero_right, dist_zero_right] at this
-  have K0 : (0 : ℝ) ≤ K := K.2
-  have h6 := hS.converge k0 k1 h0 h1 hj (δ := fun τ => C * (1 + K) * |δ τ|) (by simpa using hδ.abs.const_mul (C * (1 + K))) (fun τ => by
+  obtain ⟨L, -, hK⟩ := Φ.exists_antilipschitzWith (LinearMap.ker_eq_bot'.2 inj)
+  have hK' : ∀ v, ‖v‖ ≤ L * ‖Φ v‖ := fun v => by have := hK.le_mul_dist v 0; rwa [map_zero, dist_zero_right, dist_zero_right] at this
+  have L0 : (0 : ℝ) ≤ L := L.2
+  have h6 := K e d (fun τ => C * (1 + L) * |δ τ|) (by simpa using hδ.abs.const_mul (C * (1 + L))) (fun τ => by
     refine (hC _).trans ?_
     have b1 := (hd τ).trans (mul_le_mul (le_abs_self _) (add_le_add le_rfl (hK' (e τ))) (by positivity) (abs_nonneg _))
-    have b2 : 1 + K * ‖Φ (e τ)‖ ≤ (1 + K) * (1 + ‖Φ (e τ)‖) := by have := norm_nonneg (Φ (e τ)); nlinarith
+    have b2 : 1 + L * ‖Φ (e τ)‖ ≤ (1 + L) * (1 + ‖Φ (e τ)‖) := by have := norm_nonneg (Φ (e τ)); nlinarith
     have b3 := mul_le_mul_of_nonneg_left (b1.trans (mul_le_mul_of_nonneg_left b2 (abs_nonneg _))) C0
     linarith) he
   rw [tendsto_zero_iff_norm_tendsto_zero]
-  exact squeeze_zero (fun _ => norm_nonneg _) (fun τ => hK' (e τ)) (by simpa using h6.const_mul (K : ℝ))
+  exact squeeze_zero (fun _ => norm_nonneg _) (fun τ => hK' (e τ)) (by simpa using h6.const_mul (L : ℝ))
 
 end Round
 
@@ -634,11 +669,10 @@ theorem message (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hR : ∀ i, (R i)
   generalize loadPot U (t i) - U.2 i = b at o2 ⊢
   exact ⟨message_one (hc0 i) pp g1 f1 f2 o2, message_one (hc0 i) pp g2 s1 s2 o1⟩
 
-omit [DecidableEq ι] in
+omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] in
 /-- The sum over the messages out of one variable. -/
-theorem outgoing (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0 : 0 < r) (hr : ∀ i, c i ≤ r) (hrp : r < p) (hM : (blend s t R c r).PosSemidef) (V : Potentials m s t) (v : I) :
+theorem outgoing (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p) (V : Potentials m s t) (v : I) :
     around s t c v * (into V v ^ 2 / p ^ 2) ≤ (16 / 5) ^ 2 * ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := by
-  have pp : 0 < p := r0.trans hrp
   have h1 := into_sq hc0 V v
   obtain ⟨E, hE⟩ : ∃ E, E = ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := ⟨_, rfl⟩
   have E0 : 0 ≤ E := by
@@ -659,15 +693,14 @@ theorem outgoing (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (
       · rw [z _ _ h4, add_zero]
       · rw [add_zero]
     rw [h2]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, mul_zero]; positivity
-  · have h2 : around s t c v / p ≤ 16 / 5 := by rw [div_le_iff₀ pp]; linarith [blend_diag hst hc0 hr hM v r0]
+  · have h2 : around s t c v / p ≤ 16 / 5 := by rw [div_le_iff₀ pp]; exact hC v hv
     calc around s t c v * (into V v ^ 2 / p ^ 2) ≤ around s t c v * (around s t c v * E / p ^ 2) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h1 (by positivity)) C0
       _ = (around s t c v / p) ^ 2 * E := by field_simp
       _ ≤ (16 / 5) ^ 2 * E := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h2 2) E0
 
 /-- A sweep in which each message sees only some of the others is bounded by `16 / 5`. -/
-theorem bounded (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0 : 0 < r) (hr : ∀ i, c i ≤ r) (hrp : r < p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (blend s t R c r).PosSemidef) (hb : Cavities s t x p)
+theorem bounded (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Cavities s t x p)
     (V : Potentials m s t) (F : ι ⊕ ι → Finset (ι ⊕ ι)) : ∑ a, size c (pick a (homog (ones m) R x (∑ b ∈ F a, pick b V))) ≤ (16 / 5) ^ 2 * size c V := by
-  have pp : 0 < p := r0.trans hrp
   simp only [size_pick, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
   have a1 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inl i)) k).1) (fun k => (some_le V (F (.inl i)) k).2) i).1
   have a2 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inr i)) k).1) (fun k => (some_le V (F (.inr i)) k).2) i).2
@@ -679,7 +712,7 @@ theorem bounded (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r
     rw [Finset.sum_comm, size]
     exact Finset.sum_congr rfl fun i _ => by simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]; ring
   rw [e1, e2, Finset.mul_sum]
-  exact Finset.sum_le_sum fun v _ => outgoing hst hc0 r0 hr hrp hM V v
+  exact Finset.sum_le_sum fun v _ => outgoing hc0 pp hC V v
 
 /-- The sweep of the potentials has what one round needs. -/
 theorem splits (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0 : 0 < r) (hr : ∀ i, c i ≤ r) (hrp : r < p) (p0 : 1 / 2 ≤ p) (p1 : p < 1) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (blend s t R c r).PosSemidef)
@@ -695,13 +728,13 @@ theorem splits (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0
     exact margin hc0 hr p0 p1 hR hM hb.start hb.finish v
   bound V F := by
     simp only [scaled_sq hc0]
-    exact bounded hst hc0 r0 hr hrp hR hM hb V F
+    exact bounded hc0 (r0.trans hrp) (fun v _ => (blend_diag hst hc0 hr hM v r0).trans (by linarith)) hR hb V F
 
 omit [Fintype I] [DecidableEq ι] in
 /-- **The precisions**, when the squares of the other bounds add up to at most `p * (1 - p)` at each end of an edge. -/
 theorem cavities (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0 : 0 < r) (hr : ∀ i, c i ≤ r) (hrp : r < p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ p * (1 - p))
     (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ p * (1 - p)) :
-    ∃ x, Tendsto (fun k => (next (ones m) R)^[k] 0) atTop (𝓝 x) ∧ next (ones m) R x = x ∧ 0 ≤ x ∧ (∀ v, (ones m v - load x v).PosDef) ∧ Cavities s t x p := by
+    ∃ x, Tendsto (fun k => (next (ones m) R)^[k] 0) atTop (𝓝 x) ∧ next (ones m) R x = x ∧ 0 ≤ x ∧ (∀ v, (ones m v - load x v).PosDef) ∧ Cavities s t x p ∧ x ≤ level m s t c (1 / p) := by
   have pp : 0 < p := r0.trans hrp
   have e0 : 1 - (1 - p) = p := by ring
   obtain ⟨u1, u2, u3⟩ := upper_level (m := m) (q := 1 - p) hc0 hR (by linarith) (fun i => by rw [e0]; linarith [h1 i]) (fun i => by rw [e0]; linarith [h2 i])
@@ -728,7 +761,7 @@ theorem cavities (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0 : 0 < r) (hr : ∀ i, c 
   have z : ∀ i, atStart (ones m) (0 : Messages m s t) i = 1 ∧ atEnd (ones m) (0 : Messages m s t) i = 1 := fun i => by
     have h0 : ∀ v, load (0 : Messages m s t) v = 0 := fun v => by simp [load]
     rw [atStart, atEnd, h0, h0]; simp [ones]
-  exact ⟨x, a1, a2, a3, a4, ⟨fun i => ⟨(cavity_pos a3 a4 i).1, (u1 i).trans (cavity_anti a6 i).1, (z i).1 ▸ (cavity_anti a3 i).1⟩, fun i => ⟨(cavity_pos a3 a4 i).2, (u2 i).trans (cavity_anti a6 i).2, (z i).2 ▸ (cavity_anti a3 i).2⟩⟩⟩
+  exact ⟨x, a1, a2, a3, a4, ⟨fun i => ⟨(cavity_pos a3 a4 i).1, (u1 i).trans (cavity_anti a6 i).1, (z i).1 ▸ (cavity_anti a3 i).1⟩, fun i => ⟨(cavity_pos a3 a4 i).2, (u2 i).trans (cavity_anti a6 i).2, (z i).2 ▸ (cavity_anti a3 i).2⟩⟩, a6⟩
 
 omit [Fintype I] in
 /-- When the precisions are at their limit they stay there. -/
@@ -742,6 +775,26 @@ theorem singles_fixed (hx : next (ones m) R x = x) (h : ∀ v, m v → ℂ) (η 
     · exact Prod.ext (Function.update_eq_self i x.1) rfl
     · exact Prod.ext rfl (Function.update_eq_self i x.2)
 
+omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [DecidableEq ι] in
+theorem scaled_inj (hc0 : ∀ i, 0 < c i) (V : Potentials m s t) (hV : scaled c V = 0) : V = 0 := by
+  have h3 : size c V = 0 := by rw [← scaled_sq hc0, hV, norm_zero]; norm_num
+  have h4 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => div_nonneg (add_nonneg (len2_nonneg (V.1 i)) (len2_nonneg (V.2 i))) (hc0 i).le).1 h3
+  have h5 : ∀ i, len2 (V.1 i) + len2 (V.2 i) = 0 := fun i => (div_eq_zero_iff.1 (h4 i (Finset.mem_univ i))).resolve_right (hc0 i).ne'
+  exact Prod.ext (funext fun i => len2_zero (by linarith [h5 i, len2_nonneg (V.2 i)])) (funext fun i => len2_zero (by linarith [h5 i, len2_nonneg (V.1 i)]))
+
+omit [Fintype I] in
+/-- One update when the precisions are at their limit. -/
+theorem singles_step (hx : next (ones m) R x = x) {h : ∀ v, m v → ℂ} {ν : Potentials m s t} (hν : nextPot (ones m) R h x ν = ν) (η : ℝ) (j : ℕ → ι ⊕ ι) (κ : Potentials m s t) (τ : ℕ) :
+    (singles (ones m) R h η j (x, κ) (τ + 1)).2 - ν = (singles (ones m) R h η j (x, κ) τ).2 - ν + (η : ℂ) • pick (j τ) (homog (ones m) R x ((singles (ones m) R h η j (x, κ) τ).2 - ν) - ((singles (ones m) R h η j (x, κ) τ).2 - ν)) := by
+  have h1 := singles_fixed hx h η j κ τ
+  obtain ⟨N, hN⟩ : ∃ N, N = (singles (ones m) R h η j (x, κ) τ).2 := ⟨_, rfl⟩
+  have e1 : (singles (ones m) R h η j (x, κ) (τ + 1)).2 = put (j τ) N (damp η (nextPot (ones m) R h x) N) := by
+    change put (j τ) _ (damp η (nextPot (ones m) R h (singles (ones m) R h η j (x, κ) τ).1) _) = _
+    rw [h1, hN]
+  have e2 : damp η (nextPot (ones m) R h x) N - N = (η : ℂ) • (nextPot (ones m) R h x N - N) := by rw [damp]; module
+  have e3 : homog (ones m) R x (N - ν) - (N - ν) = nextPot (ones m) R h x N - N := by rw [nextPot_eq hν N]; abel
+  rw [e1, ← hN, e3, put_eq, e2, map_smul]; abel
+
 /-- **A damping for single updates.** The matrix `R i` of the edge `i` has the bound `c i ≤ r`, with `r < p` and `1 / 2 ≤ p < 1`. At each end of an edge the squares of the other bounds add up to at most `p * (1 - p)`, and the matrix `blend`
 with the number `r` is not negative. Then every damping `η` up to `(1 - r / p) / 50` is small enough for updates of one message at a time, in rounds of any order: the precisions from zero and the potentials from every start converge,
 and the means tend to the solution `μ` of `J μ = h`, where `J` is the joint precision. At the limit of the precisions every round makes the squared size of the error of the potentials smaller by the factor `1 - η * (1 - r / p)`. -/
@@ -752,15 +805,11 @@ theorem damping_number (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : 
         (∀ v, Tendsto (fun τ => mean (ones m) h (singles (ones m) R h η j (0, κ) τ).1 (singles (ones m) R h η j (0, κ) τ).2 v) atTop (𝓝 (μ v))) ∧
         ∀ k, size c ((singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι))).2 - ν) ≤ (1 - η * (1 - r / p)) ^ k * size c (κ - ν) := by
   have pp : 0 < p := r0.trans hrp
-  obtain ⟨x, a1, a2, a3, a4, hb⟩ := cavities (m := m) hc0 r0 hr hrp hR h1 h2
+  obtain ⟨x, a1, a2, a3, a4, hb, -⟩ := cavities (m := m) hc0 r0 hr hrp hR h1 h2
   have hS := splits hst hc0 r0 hr hrp p0 p1 hR hM hb
   have k0 : 0 < 1 - r / p := by rw [sub_pos, div_lt_one pp]; exact hrp
   have k1 : 1 - r / p ≤ 1 := by linarith [div_pos r0 pp]
-  have inj : ∀ V : Potentials m s t, scaled c V = 0 → V = 0 := fun V hV => by
-    have h3 : size c V = 0 := by rw [← scaled_sq hc0, hV, norm_zero]; norm_num
-    have h4 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => div_nonneg (add_nonneg (len2_nonneg (V.1 i)) (len2_nonneg (V.2 i))) (hc0 i).le).1 h3
-    have h5 : ∀ i, len2 (V.1 i) + len2 (V.2 i) = 0 := fun i => (div_eq_zero_iff.1 (h4 i (Finset.mem_univ i))).resolve_right (hc0 i).ne'
-    exact Prod.ext (funext fun i => len2_zero (by linarith [h5 i, len2_nonneg (V.2 i)])) (funext fun i => len2_zero (by linarith [h5 i, len2_nonneg (V.1 i)]))
+  have inj := scaled_inj (m := m) (s := s) (t := t) hc0
   refine ⟨x, a4, fun h => ?_⟩
   -- the limit of the potentials
   obtain ⟨ν, hν⟩ : ∃ ν, nextPot (ones m) R h x ν = ν := by
@@ -777,18 +826,11 @@ theorem damping_number (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : 
     change ν - homog (ones m) R x ν + homog (ones m) R x ν = ν
     abel
   refine ⟨ν, mean (ones m) h x ν, exact_means a2 a3 a4 hν, fun η h3 h4 j hj κ => ?_⟩
-  have h5 : Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) := from_rounds a2 a3 a4 a1 h3 hj.again (fun _ _ _ hδ hd he => hS.tendsto inj k0 k1 h3 h4 hj hδ hd he) hν κ
+  have h5 : Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) := from_rounds a2 a3 a4 a1 h3 hj.again (fun _ _ _ hδ hd he => from_image inj (fun _ _ _ => hS.converge k0 k1 h3 h4 hj) hδ hd he) hν κ
   refine ⟨h5, fun v => mean_tendsto a4 ((continuous_fst.tendsto _).comp h5) ((continuous_snd.tendsto _).comp h5) v, fun k => ?_⟩
   -- the rate
   obtain ⟨N, hN⟩ : ∃ N : ℕ → Potentials m s t, N = fun τ => (singles (ones m) R h η j (x, κ) τ).2 := ⟨_, rfl⟩
-  have N1 : ∀ τ, N (τ + 1) - ν = N τ - ν + (η : ℂ) • pick (j τ) (homog (ones m) R x (N τ - ν) - (N τ - ν)) := fun τ => by
-    have e1 : N (τ + 1) = put (j τ) (N τ) (damp η (nextPot (ones m) R h x) (N τ)) := by
-      have := singles_fixed a2 h η j κ τ
-      rw [hN]; change put (j τ) _ (damp η (nextPot (ones m) R h (singles (ones m) R h η j (x, κ) τ).1) _) = _
-      rw [this]
-    have e2 : damp η (nextPot (ones m) R h x) (N τ) - N τ = (η : ℂ) • (nextPot (ones m) R h x (N τ) - N τ) := by rw [damp]; module
-    have e3 : homog (ones m) R x (N τ - ν) - (N τ - ν) = nextPot (ones m) R h x (N τ) - N τ := by rw [nextPot_eq hν (N τ)]; abel
-    rw [e3, e1, put_eq, e2, map_smul]; abel
+  have N1 : ∀ τ, N (τ + 1) - ν = N τ - ν + (η : ℂ) • pick (j τ) (homog (ones m) R x (N τ - ν) - (N τ - ν)) := fun τ => by rw [hN]; exact singles_step a2 hν η j κ τ
   have hN' : ∀ τ, (singles (ones m) R h η j (x, κ) τ).2 = N τ := fun τ => by rw [hN]
   rw [hN']
   have q0 : 0 ≤ 1 - η * (1 - r / p) := by nlinarith

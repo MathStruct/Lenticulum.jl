@@ -506,9 +506,26 @@ at most $\tfrac{16}5\eta\|D\|$ in every order. Hence $\|V+D\|^2\le(1-\eta\kappa)
 *Random models* (`bench/bp_damping_vector.jl`, $2432$ models that met the new condition with the largest $p$ and the smallest $r$, $63$ of them diverge with undamped full sweeps): no violation of the inequality, of the bound for $A$ or of the rate, with three random orders each. The median of $\kappa$ was between $0.45$ and $0.79$ for the
 three kinds of models, so the damping is about $0.01$. The inequality is nearly sharp, but the number is far from what is needed: with $\eta=\tfrac12$ no order with a radius of at least one was found. Neither condition implies the other. Of the models scaled to the edge of the old condition $684$ of $1000$ met the new one, and $22$ of the
 other $1996$ met only the new one.
-Not covered: a number that does not shrink with $\kappa$. Whether $\tfrac12$ is enough for every model under one of the two conditions is open. A rate is proved only with the precisions at their limit.
+Not covered: a number that does not shrink with $\kappa$; the next paragraph has one for small couplings. Whether $\tfrac12$ is enough for every model under one of the two conditions is open. A rate is proved only with the precisions at their limit.
 
 In Lean: `lean/Lenticulum/SingleRate.lean`.
+
+**A damping of fixed size for single updates** (2026-12-26, not reviewed). Let every bound be $c_e\le\tfrac18$, let every variable have at least one component, and let the matrix of the condition for several components be positive definite: its block for a variable is $\bigl(1-\sum_e c_e(\tfrac12+c_e)\bigr)I$ and its block for an edge is
+$(\tfrac12-c_e)R_e$. Then **every damping $0<\eta\le\tfrac1{500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`fixed_damping`). The number is the same for all these models, also for those at the edge of
+the condition, where the $\kappa$ of the last paragraph can go to zero.
+
+*Idea of the proof.* The last proof needs $\langle V,V-AV\rangle\ge\kappa\|V\|^2$. This one uses an energy instead. With the precisions at their limit, let $\mu_v$ be the mean that belongs to the potentials $V$ without data, and
+$$E(V)=\langle\mu,J\mu\rangle+\tfrac35\|V-AV\|^2,$$
+with the norm that has the weights $1/c_e$. There is a form $g$ with $E(V)=g(V,V-AV)$, for which $g(U,V-AV)$ is symmetric in $U$ and $V$ (`form`, `Steady.symm`). This rests on an exact identity: a linear map that acts on each edge alone takes the potentials $V-AV$ to potentials whose sum at the variable $v$ is $(J\mu)_v$
+(`Steady.answer_step`, `Steady.load_answer`). Under the condition $g(Z,Z)\ge0.07\|Z\|^2$, again edge by edge (`edge_ends`, `Steady.lower`), and $|g(U,Z)|\le6.42\|U\|\|Z\|$ (`Steady.upper`). If a round changes $V$ by $D$, then in every order
+$$E(V+D)\le E(V)-\Bigl(\frac{0.14}\eta-\frac{53}5\cdot6.42\Bigr)\|D\|^2$$
+(`Energy.round`), and the bracket is positive for $\eta\le\tfrac1{500}$. No step divides by a margin of the sweep. Each round also multiplies $E$ by at most a factor $q<1$ that is the same for all orders, but $q$ depends on the model and has no formula: a fixed damping is not a fixed rate.
+
+*Random models* (`bench/bp_damping_vector.jl`, $450$ models with $5$ to $13$ variables, scaled to the edge of the condition, three random orders each): no violation of the two bounds, of the symmetry or of the decrease of the energy. The constants are far from sharp: $g(Z,Z)$ was at least $0.41\|Z\|^2$, and the upper constant at most $3.8$. The smallest
+margin of the sweep was $4\cdot10^{-5}$, for couplings that are all negative. For $428$ of the $450$ models the number $\kappa/50$ of the last paragraph is $\tfrac1{500}$ or more, so the new theorem gives a larger damping only for the other $22$. With $\eta=\tfrac12$ every round had a radius below one.
+Not covered: couplings above $\tfrac18$ at the edge of the condition, a larger number, and the question whether $\tfrac12$ is enough.
+
+In Lean: `lean/Lenticulum/FixedDamping.lean`.
 
 ## What would count as an answer
 

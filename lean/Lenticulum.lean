@@ -40,6 +40,7 @@ import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
+import Lenticulum.Eigenvectors
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
@@ -49,6 +50,7 @@ import Lenticulum.FisherLoopy
 import Lenticulum.FisherMaps
 import Lenticulum.FisherPrecision
 import Lenticulum.FisherTree
+import Lenticulum.FixedDamping
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
 import Lenticulum.GainBounds
