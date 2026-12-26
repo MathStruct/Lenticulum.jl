@@ -139,6 +139,8 @@ The means over the runs lie between 0.29 and 0.32, so this is scatter, not bias.
 So use it for soft evidence, and `resample` for clamps alone. For clamps the twisted sampler is better only at $x=0.8$ and $0.9$ on the D-curve, where `resample` is off by about 0.1 in every run; elsewhere it scatters more, up to 0.19 in one run. If the evidence is as broad as here, there is
 also a simpler way: draw without evidence and weight the draws by the likelihood. 40000 such draws were within 0.003 of the law.
 
+DPS, ΠGDM, DiffPIR, DDRM, DAPS and MCG were compared with it on known posteriors ([[posterior_samplers]]). None is as good, so the library has only this one.
+
 Limits: one `ImplicitDiffusion`; not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: the time on a GPU. Backlog F56.
 
 Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]
