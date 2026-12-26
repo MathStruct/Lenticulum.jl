@@ -50,7 +50,7 @@ Gibbs sampler visits `sweeps` sweeps, starting from all open. Several edges that
 `patterns`.
 
 Exact when the marginal of the weights is: a tree of linear-Gaussian factors, with any other latent variables. The parameters
-of the graph (the noise) stay as given, and the marginals of the other variables are those with all gates open. The slab's blocks must be
+of the graph (the noise) stay as given. [`fit_edge_gates`](@ref) learns `probability` and the size of the slab; [`gated_marginals`](@ref) gives the other variables. The slab's blocks must be
 independent.
 """
 function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P::AbstractMatrix; blocks, probability = 1 // 2,
@@ -157,6 +157,10 @@ function _gates(m::Vector{T}, S, B, p, patterns, w, shift, exact) where {T}
 end
 
 function edge_gates(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); weights, prior, blocks, kw...)
+    return edge_gates(_weight_moments(s, g, ps, st, weights, prior)...; blocks, kw...)
+end
+# the posterior and the prior moments of the weights, on the host
+function _weight_moments(s, g, @nospecialize(ps), @nospecialize(st), weights, prior)
     b = if weights isa Symbol
         haskey(g.variable_index, weights) || throw(ArgumentError("edge_gates: no variable :$weights"))
         marginal(s, g, g.variable_index[weights])
@@ -178,5 +182,127 @@ function edge_gates(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), 
     F = Adapt.adapt(Array, cluster_form(f, psf))
     length(F.A) == 1 && only(F.A) == LinearAlgebra.I && size(F.C, 2) == 1 && ndims(F.Q) == 2 || throw(ArgumentError(
         "edge_gates: :$node is not a Gaussian prior of the weights"))
-    return edge_gates(_host(LenticulumCore.belief_mean(b)), _host(LenticulumCore.belief_cov(b)), F.C[:, 1], F.Q; blocks, kw...)
+    return (_host(LenticulumCore.belief_mean(b)), _host(LenticulumCore.belief_cov(b)), F.C[:, 1], F.Q)
 end
+
+"""
+    GateFit
+
+What [`fit_edge_gates`](@ref) learned: `gates` (an [`EdgeGates`](@ref); its `shift` still counts from the free energy of the graph as it was given), `probability`, the prior
+probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective after every step, and `converged`.
+"""
+struct GateFit{T<:AbstractFloat}
+    gates::EdgeGates{T}
+    probability::T
+    scale::T
+    trace::Vector{T}
+    converged::Bool
+end
+Base.show(io::IO, f::GateFit) = print(io, "GateFit(probability ", round(f.probability; digits = 3), ", scale ", round(f.scale; sigdigits = 3), ", ", f.gates, f.converged ? ")" : ", not converged)")
+
+"""
+    fit_edge_gates(store, g, ps, st; weights, prior, blocks, kw...) -> GateFit
+    fit_edge_gates(m, S, μ, P; blocks, probability = 1/2, learn = (:probability, :scale), counts = (1, 1), iters = 1000, tol, maxexact = 16) -> GateFit
+
+[`edge_gates`](@ref) with the prior probability of an edge and the size of the slab learned from the data: EM on ``-\\log p(D)`` with the gates and the
+weights summed out. One probability and one scale are shared by all edges; the scale multiplies the slab's covariance on the edges in `blocks` and leaves its mean
+and the coordinates in no block alone. It takes the one inference with all gates open: no step runs another.
+
+`learn` may name one of the two. `counts = (a, b)` is a Beta prior of the probability, `(1, 1)` none: with few edges the
+data hardly determine it, and `(2, 2)` keeps it off 0 and 1. EM finds a local optimum; it starts at `probability` and scale 1. At most `maxexact` edges, since every set is enumerated.
+"""
+function fit_edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P::AbstractMatrix; blocks, probability::Real = 1 // 2, learn = (:probability, :scale),
+                        counts = (1, 1), iters::Int = 1000, tol::Real = 1e-3 * sqrt(eps(float(promote_type(eltype(m), eltype(S))))), maxexact::Int = 16)
+    R = float(promote_type(eltype(m), eltype(S), eltype(μ), eltype(P))); T = Float64      # one small problem on the host
+    names = learn isa Symbol ? (learn,) : Tuple(learn)
+    !isempty(names) && all(in((:probability, :scale)), names) || throw(ArgumentError("fit_edge_gates: learn :probability, :scale or both; got $learn"))
+    a, b = T.(counts); a >= 1 && b >= 1 || throw(ArgumentError("fit_edge_gates: counts are at least 1; got $counts"))
+    iters >= 1 || throw(ArgumentError("fit_edge_gates needs at least one step"))
+    B = [collect(Int, x) for x in blocks]; E = length(B)
+    E <= maxexact || throw(ArgumentError("fit_edge_gates enumerates the sets of open gates: $E edges are more than maxexact = $maxexact"))
+    m, S, μ, P = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P)
+    π, s = T(probability), one(T)
+    gates(π, s) = (r = _rescale_slab(m, S, μ, P, B, s); (edge_gates(r.m, r.S, μ, r.P; blocks = B, probability = π, maxexact), r.shift))
+    e, shift = gates(π, s)                                        # checks the blocks too
+    W = [inv(LinearAlgebra.cholesky(LinearAlgebra.Symmetric(P[x, x]))) for x in B]
+    objective(e, shift, π) = e.shift + shift - (a - 1) * log(π) - (b - 1) * log1p(-π)
+    trace = T[objective(e, shift, π)]; converged = false
+    for _ in 1:iters
+        open_ = sum(e.probability)
+        :probability in names && (π = clamp((open_ + a - 1) / (E + a + b - 2), sqrt(eps(T)), 1 - sqrt(eps(T))))
+        if :scale in names
+            # Σₑ E[(θₑ - μₑ)ᵀ Pₑ⁻¹ (θₑ - μₑ); gate open]; a closed gate has θₑ = 0 and adds nothing to the moments
+            q = sum(1:E) do k
+                x = B[k]; M = e.mean[x]
+                LinearAlgebra.dot(W[k], e.cov[x, x] .+ M .* M') - 2LinearAlgebra.dot(μ[x], W[k], M) + e.probability[k] * LinearAlgebra.dot(μ[x], W[k], μ[x])
+            end
+            s = clamp(q / sum(e.probability[k] * length(B[k]) for k in 1:E), T(1e-12), T(1e12))
+        end
+        e, shift = gates(π, s)
+        push!(trace, objective(e, shift, π))
+        converged = trace[end - 1] - trace[end] <= tol * max(1, abs(trace[end]))
+        converged && break
+    end
+    g = EdgeGates{R}(e.probability, e.patterns, e.weights, e.mean, e.cov, e.shift + shift, e.exact)
+    return GateFit{R}(g, π, s, trace, converged)
+end
+function fit_edge_gates(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); weights, prior, blocks, kw...)
+    return fit_edge_gates(_weight_moments(s, g, ps, st, weights, prior)...; blocks, kw...)
+end
+
+# The posterior under the slab covariance scaled by `s` on the blocks, and -log of the ratio of the evidences. With the change
+# of the prior precision D = (1/s - 1) P⁻¹ (zero off the blocks), S' = S (I + D S)⁻¹: no difference of precisions is formed.
+function _rescale_slab(m::Vector{T}, S, μ, P, B, s) where {T}
+    s == 1 && return (; m, S, P, shift = zero(T))
+    D, Q, n = zero(P), copy(P), 0
+    for x in B
+        D[x, x] .= (1 / s - 1) .* inv(LinearAlgebra.cholesky(LinearAlgebra.Symmetric(P[x, x])))
+        Q[x, x] .*= s; n += length(x)
+    end
+    A = LinearAlgebra.lu(LinearAlgebra.I + S * D)
+    d = m .- μ; v = A \ d; S2 = A \ S
+    shift = (LinearAlgebra.logabsdet(A)[1] + n * log(s) + LinearAlgebra.dot(d, D, v)) / 2
+    return (; m = μ .+ v, S = (S2 .+ S2') ./ 2, P = Q, shift)
+end
+
+"""
+    gated_marginals(gates, store, g, ps, st; weights, prior, variables, schedule = tree_schedule(g)) -> Dict
+
+The mean and covariance of other `variables` with the gates averaged out, as `GaussianBelief`s by name; `gates` comes from [`edge_gates`](@ref) or
+[`fit_edge_gates`](@ref) with the same `store`, `weights` and `prior`. The true marginal is a mixture over the sets of open gates; these are its first two moments.
+
+Given the weights, a variable does not depend on the gates, and in a linear-Gaussian graph its mean is affine in them. The matrix of that
+map comes from one inference per weight, plus one, with the weights pinned. `weights` must be a variable of the graph, not of a cluster.
+"""
+function gated_marginals(e::EdgeGates, s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); weights::Symbol, prior, variables, schedule = Mycelium.tree_schedule(g))
+    m, S, _, _ = _weight_moments(s, g, ps, st, weights, prior)
+    length(m) == length(e.mean) || throw(DimensionMismatch("gated_marginals: the gates have $(length(e.mean)) weights, :$weights has $(length(m))"))
+    names = variables isa Symbol ? [variables] : collect(Symbol, variables)
+    for v in names
+        haskey(g.variable_index, v) || throw(ArgumentError("gated_marginals: no variable :$v"))
+    end
+    device = LenticulumCore._first_device((marginal(s, g, g.variable_index[weights]),))
+    vids = [g.variable_index[v] for v in names]
+    base = _pinned_means(g, schedule, ps, st, weights, LenticulumCore._on_device(device, m), vids); G = [zeros(eltype(m), length(u), length(m)) for u in base]
+    for j in eachindex(m)
+        h = sqrt(S[j, j]); w = copy(m); w[j] += h
+        for (Gu, u, u0) in zip(G, _pinned_means(g, schedule, ps, st, weights, LenticulumCore._on_device(device, w), vids), base)
+            Gu[:, j] .= (u .- u0) ./ (w[j] - m[j])
+        end
+    end
+    return Dict{Symbol,Any}(map(names, G) do v, K
+        v === weights && return v => LenticulumCore.Gaussian(e.mean, e.cov)
+        b = marginal(s, g, g.variable_index[v])
+        b isa LenticulumCore.DiracBelief && return v => b
+        C = _host(LenticulumCore.belief_cov(b)) .+ K * (e.cov .- S) * K'
+        v => LenticulumCore.Gaussian(_host(LenticulumCore.belief_mean(b)) .+ K * (e.mean .- m), (C .+ C') ./ 2)
+    end)
+end
+# the means of the variables `vids`, on the host, with the weights pinned at `w`
+function _pinned_means(g, schedule, @nospecialize(ps), @nospecialize(st), weights, w, vids)
+    t = MessageStore(g); pin!(t, g, weights, w)
+    propagate!(t, g, schedule, ps, st)
+    beliefs = [marginal(t, g, v) for v in vids]
+    return [_host(b isa LenticulumCore.DiracBelief ? point(b) : LenticulumCore.belief_mean(b)) for b in beliefs]
+end
+gated_marginals(f::GateFit, args...; kw...) = gated_marginals(f.gates, args...; kw...)

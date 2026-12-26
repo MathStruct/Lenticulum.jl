@@ -17,7 +17,8 @@ CONTENT = Path(sys.argv[1]).resolve()
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+    # quoted, a name such as zh/因子图.md would not be found in what git prints
+    return subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", *args], capture_output=True, text=True, check=True).stdout
 
 
 # the latest commit time of every path, from one pass over the history (newest first)
@@ -41,6 +42,10 @@ def source_of(rel: Path):
         return src if (ROOT / src).exists() else Path(parts[0], parts[1], "ext", parts[2])
     if rel == Path("README.md"):
         return rel
+    if parts[:3] == ("api", "dev", "tutorials"):           # stage_api.py
+        return Path("docs", "literate", rel.stem + ".jl")
+    if parts[:2] == ("api", "dev"):
+        return Path("docs", "src", *parts[2:])
     if rel == Path("index.md"):                            # written by build.sh itself
         return Path("docs/site/build.sh")
     return Path("vault", *parts)

@@ -27,6 +27,29 @@ Nothing in the message passing changes, so plates, other latent variables and de
 Let the weights be a variable with a `GaussianPrior`, run inference, and call `edge_gates(store, g, ps, st; weights = :w, prior = :slab, blocks = [1:1, 2:3])`. A structure edit is the rounding of a gate. For
 two edges that carry the same information the probabilities per edge are both middling while `patterns` shows that one of them is needed: round the most probable set rather than each gate.
 
+## Learning the probability and the slab
+
+`fit_edge_gates` takes the same arguments and learns one probability $\pi$ and one factor $s$ on the covariance of the slab, $P_e \to sP_e$, by EM on $-\log p(D)$ with gates and weights summed out. Its steps are
+
+$$
+\pi = \frac1E\sum_e p_e, \qquad s = \frac{\sum_e \mathbb E\big[g_e\,(\theta_e-\mu_e)^\top P_e^{-1}(\theta_e-\mu_e)\mid D\big]}{\sum_e p_e\dim\theta_e}.
+$$
+
+No step runs an inference. With $D$ the change of the prior precision, zero off the edges, the posterior with all gates open becomes $S' = S(I+DS)^{-1}$ and $m'-\mu = (I+SD)^{-1}(m-\mu)$, and the evidence
+changes by $-\tfrac12\big(\log\det(I+SD) + \sum_e \dim\theta_e\log s + (m-\mu)^\top D(I+SD)^{-1}(m-\mu)\big)$. The graph keeps its own slab; multiply the prior's covariance by `scale` to put the result there.
+
+`counts = (a, b)` adds a Beta prior on $\pi$. Without it a share of 0 or 1 can be the optimum, and EM approaches it slowly.
+
+## The other variables
+
+`gated_marginals` gives the mean and covariance of any other variable $u$ with the gates averaged out. Given $\theta$ and the data, $u$ does not depend on the gates, and $\mathbb E[u\mid\theta, D] = a + B\theta$. So from the marginal with all gates open, $m_u$ and $S_u$, and the moments $M$, $C$ of the weights over the gates,
+
+$$
+\mathbb E[u] = m_u + B(M-m), \qquad \operatorname{Cov}[u] = S_u + B(C-S)B^\top.
+$$
+
+$B$ comes from pinning the weights at $m$ and at one offset per coordinate: $\dim\theta + 1$ inferences. The differences are exact up to rounding because the map is affine.
+
 ## Measured
 
 `bench/edge_gates.jl`, 2026-12-25: $y = X\theta+\varepsilon$ with 8 inputs and noise variance 1, 200 data sets per row, present weights $\sim\mathcal N(0, 1.5^2)$. Ridge and the gates choose the prior variance, the gates also one $\pi$, by the evidence of the data set on a grid. BIC takes the best of all 256 subsets.
@@ -49,9 +72,23 @@ two edges that carry the same information the probabilities per edge are both mi
 - The averaged weights are the best of the four where some are absent, and cost up to 2 % more error than ridge where none is.
 - **As decisions** (probability above ½) the gates err more often than BIC where edges are absent. A likely reason, not tested: with 8 edges one data set hardly determines $\pi$, and its best value on the grid is often high. Where the share of edges is known, give it.
 
+EM against that grid (same script, 40 data sets per row, independent inputs, started at $\pi = \tfrac12$ and variance 1, no `counts`, at most 1000 steps):
+
+| $n$ | weights present | nats below the best grid point: least | median | steps: median | most | not converged |
+|---|---|---|---|---|---|---|
+| 20 | 1 of 8 | 0.001 | 0.068 | 72 | 1000 | 10 |
+| 20 | 4 of 8 | 0.001 | 0.131 | 32 | 724 | 0 |
+| 20 | 8 of 8 | 0.062 | 0.449 | 41 | 1000 | 1 |
+| 100 | 1 of 8 | 0.015 | 0.099 | 13 | 1000 | 4 |
+| 100 | 4 of 8 | 0.011 | 0.150 | 10 | 54 | 0 |
+| 100 | 8 of 8 | 0.060 | 0.674 | 15 | 116 | 0 |
+
+It never ended above the grid, and two more starts ($\pi = 0.1$ and $0.9$) gained at most 0.003 nats.
+
 ## Limits
 
 - Exact where the marginal of the weights is: a tree of linear-Gaussian factors. With loops or EP the ratio uses the approximate marginal.
 - The weights must be a variable that enters linearly with known inputs. For a product of an unknown weight and an unknown latent variable, as in factor analysis, there is no such marginal (S8).
-- The noise stays as given, and the marginals of the other variables are those with all gates open.
-- With learned $\pi$ and slab the free energy plus `shift` is the objective; the library does not optimise it (the bench uses a grid).
+- The noise stays as given.
+- `fit_edge_gates` enumerates the sets, so it takes at most `maxexact` edges, and one probability and one scale serve all of them.
+- `gated_marginals` needs the weights as a variable of the graph, not inside a cluster.

@@ -76,3 +76,31 @@ end
     p = D(4); Mycelium._deferred_distance!(p, Mycelium.PointBlock(JLArray(a[:, :])), Mycelium.PointBlock(JLArray(a[:, :] .+ 1)))
     @test Mycelium._gather(p) ≈ sqrt(3)
 end
+
+# I35: a flooding sweep of a ring of untied relations, outside any plate
+function dt_ring(n)
+    rng, b, ps = Xoshiro(3), GraphBuilder(), Pair{Symbol,Any}[]
+    spd() = (M = randn(rng, 2, 2); Matrix(Symmetric(M * M' + I)))
+    for i in 1:n
+        variable!(b, Symbol(:x, i), 2)
+        factor!(b, Symbol(:p, i), GaussianPrior(:x, randn(rng, 2), spd())); connect!(b, Symbol(:p, i), :x, Symbol(:x, i)); push!(ps, Symbol(:p, i) => NamedTuple())
+    end
+    for i in 1:n
+        f = Symbol(:f, i)
+        factor!(b, f, GaussianFactor(2 => 2; noise = spd(), channels = (:a, :b))); push!(ps, f => (A = randn(rng, 2, 2) ./ 3, b = randn(rng, 2)))
+        connect!(b, f, :a, Symbol(:x, i)); connect!(b, f, :b, Symbol(:x, mod1(i + 1, n)))
+    end
+    g = build(b)
+    return adapt(JLArray, g), adapt(JLArray, NamedTuple{Mycelium.parameter_keys(g)}(NamedTuple(ps)))
+end
+@testset "a grouped sweep reads a fixed number of times" begin
+    reads = map((10, 40)) do n
+        g, ps = dt_ring(n); s = MessageStore(g); sch = grouped_schedule(g, flooding_schedule(g))
+        foreach(_ -> sweep!(s, g, sch, ps, NamedTuple()), 1:3)
+        DT_READS[] = 0; sweep!(s, g, sch, ps, NamedTuple()); grouped = DT_READS[]
+        DT_READS[] = 0; sweep!(s, g, flooding_schedule(g), ps, NamedTuple())
+        (grouped, DT_READS[])
+    end
+    @test reads[1][1] == reads[2][1] <= 8
+    @test reads[2][2] > 40                                    # one message at a time: several reads each
+end

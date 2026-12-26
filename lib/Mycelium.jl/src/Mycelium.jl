@@ -50,7 +50,7 @@ using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling
 using LinearAlgebra: LinearAlgebra, logdet
 
 using LenticulumCore: _first_device, _device_leaf, _on_device, _matrix, _vector, _entry, _only_entry,
-    _host_spectral, _symmetric_cholesky, _cholesky_pivots, _device_diag, _zeros_like
+    _host_spectral, _symmetric_cholesky, _cholesky_pivots, _device_diag, _zeros_like, _host_values
 
 include("graph.jl")
 include("polarity_resolution.jl")
@@ -74,6 +74,7 @@ include("edits.jl")
 include("chain.jl")
 include("kalman.jl")
 include("trajectory.jl")
+include("grouped.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -105,7 +106,7 @@ export AbstractSchedule, MessageTask, tasks, all_tasks, islegal
 export ChainSchedule, chain_schedule, smooth_chain, chain_potentials, kalman_smoother, smooth_trajectory, TrajectoryReport
 export SequentialSchedule, FloodingSchedule, TreeSchedule, ForwardBackwardSchedule,
     ResidualSchedule
-export flooding_schedule, tree_schedule, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule
+export flooding_schedule, tree_schedule, GroupedSchedule, grouped_schedule, linear_relation, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule
 
 # --- Passing ---------------------------------------------------------------
 export factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!

@@ -1095,7 +1095,7 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
     # Undamped, one tree sweep is exact when no message reads the target's cavity. Damping keeps
     # part of each stored message, so from a warm start one sweep is not the fixed point: iterate
     # and check like any schedule.
-    if sched isa Union{TreeSchedule,ChainSchedule} && iszero(damping) && _tree_exact(g)
+    if _one_sweep(sched) && iszero(damping) && _tree_exact(g)
         _, st = sweep!(s, g, sched, ps, st; damping)
         why = _inexact_reasons(s, g)
         isempty(why) && return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true), st
@@ -1198,7 +1198,7 @@ Convenience: fresh store, propagate, read out every variable's marginal. The sto
 for the free energy and the gradients. It is [`solve`](@ref) on an [`InferenceProblem`](@ref):
 `infer!(g, sched, ps, st; kw...) = solve(InferenceProblem(g, ps, st), sched; kw...)`, with the
 same return value. Reverse-mode replay supports sequential, tree, forward-backward, flooding
-and residual schedules. A plate or hybrid schedule raises `ArgumentError`. For an envelope
+and residual schedules. A plate, hybrid or grouped schedule raises `ArgumentError`. For an envelope
 gradient at converged beliefs use `free_energy_gradient` without a schedule.
 """
 infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =

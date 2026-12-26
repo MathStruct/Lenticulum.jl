@@ -4,9 +4,9 @@
 #   docs/site/deploy_vault.sh root       # master: the vault is the site's front page
 #   docs/site/deploy_vault.sh preview    # the development branch: <site>/preview/
 #
-# Run by the Docs workflow after docs/make.jl, which has already deployed the API docs under
-# api/ (deploydocs' dirname). The root belongs to the vault except for what others own: api/
-# (Documenter), preview/, the old release folders and versions.js from before the move. A root
+# Run by the Docs workflow after docs/make.jl. The build has the API documentation too, under
+# api/dev/. The root belongs to it except for preview/, the documentation of releases until December
+# 2026 (api/<tag>/, by Documenter), and the old release folders and versions.js from before the move. A root
 # deploy also rewrites dev/, the site's address until October 2026, as redirect stubs to the new
 # addresses (docs/site/redirects.py), so links into the old site keep working. Notes that moved
 # inside the vault get stubs at their old addresses too (docs/site/redirects_moved.py, moved.tsv).
@@ -18,7 +18,6 @@ TARGET="${1:?usage: deploy_vault.sh root|preview}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 VAULT="$ROOT/docs/vault-build"
-API="$ROOT/docs/build"
 [[ -f "$VAULT/index.html" ]] || { echo "no vault build in $VAULT" >&2; exit 1; }
 
 WORK="$(mktemp -d)"
@@ -40,7 +39,7 @@ cd "$WORK"
 apply_vault() {
   case "$TARGET" in
     preview)
-      rm -rf preview
+      rm -rf preview api/preview       # api/preview/: the preview's API docs until December 2026
       cp -a "$VAULT" preview
       python3 "$HERE/redirects_moved.py" "$VAULT" preview --prefix preview/
       ;;
@@ -52,9 +51,10 @@ apply_vault() {
         [[ "$e" =~ ^[0-9]+-proto$ || "$e" =~ ^v[0-9] ]] && continue
         rm -rf -- "$e"
       done
+      rm -rf api/dev                   # the rest of api/ is the releases'
       cp -a "$VAULT/." ./
       rm -rf dev
-      python3 "$HERE/redirects.py" "$VAULT" "$API" dev
+      python3 "$HERE/redirects.py" "$VAULT" dev
       python3 "$HERE/redirects_moved.py" "$VAULT" . --dev     # notes that moved in the refactor of 2026-11
       ;;
     *)

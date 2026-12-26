@@ -35,6 +35,13 @@ Modules = [Mycelium]
 Pages = ["graph_batch.jl", "spectrum.jl"]
 ```
 
+## Grouped messages on a device
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["grouped.jl"]
+```
+
 ## Running inference
 
 ```@autodocs
