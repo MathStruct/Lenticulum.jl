@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the Obsidian vault into a static site with icosahedrite, next to the Documenter site.
+# Build the Obsidian vault into a static site with icosahedrite,
+# with the API documentation and the tutorials (docs/src, docs/literate) under api/dev/.
 #
 #   docs/site/build.sh               # -> docs/vault-build/
 #   docs/site/build.sh --serve       # local preview on http://localhost:8080
@@ -14,7 +15,7 @@
 #                                   docs/site/deploy_vault.sh (preview builds: <site>/preview/)
 #
 # Environment (set by docs/make.jl): VAULT_BASEURL (default mathstruct.org/Lenticulum.jl),
-# VAULT_API_URL (where the API docs are; default <site>/api/dev/), VAULT_COMMENTS (0: no threads).
+# VAULT_COMMENTS (0: no threads).
 #
 # The vault is the whole repository (see "vault/Start Here.md"), but its notes live in two places:
 # vault/ and the *.md files beside each lib/*/src/*.jl. The engine wants one content
@@ -26,7 +27,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 QUARTZ="$ROOT/docs/quartz"
 OUT="${VAULT_OUT:-$ROOT/docs/vault-build}"
-API_URL="${VAULT_API_URL:-https://mathstruct.org/Lenticulum.jl/api/dev/}"
+API_URL="https://${VAULT_BASEURL:-mathstruct.org/Lenticulum.jl}/api/dev/"
 SERVE=0
 [[ "${1:-}" == "--serve" ]] && SERVE=1
 
@@ -66,6 +67,7 @@ mkdir -p "$CONTENT"
 # Stage the theory notes and regenerate the site bibliography in the staged tree.
 cp -r "$ROOT/vault/." "$CONTENT/"
 python3 "$HERE/bib2vault.py" "$ROOT/docs/src/refs.bib" "$CONTENT/Bibliography.md" > /dev/null
+python3 "$HERE/stage_api.py" "$CONTENT"
 
 # the implementation notes that sit beside the Julia source
 for pkg in "$ROOT"/lib/*/; do
@@ -152,7 +154,7 @@ solve. The networks are small, and any Lux model with any AD backend works.
 4. [[Universal Approximation for Implicit Diffusion Learners]]: what the learner can represent
 5. [[Open Problems in Implicit Diffusion Learning]]: what does not work yet
 
-Or start with code: the [tutorials](@API@tutorials/01_circle/) (also Jupyter notebooks).
+Or start with code: the [tutorials](@API@tutorials/01_circle) (also Jupyter notebooks).
 
 ## C. Structure and regimes
 
@@ -184,7 +186,7 @@ The general theory is in the [CT-ML wiki](https://mathstruct.org/CategoryTheory-
 - **[[Start Here]]**: how the vault is organised and its conventions.
 - **[[Refactor 2026-11]]**: the state of the code, what is verified and what is not yet reviewed.
 - **[[README]]**: the project pitch.
-- **[API documentation](@API@)**: the Julia packages, built with Documenter.
+- **[API documentation](@API@)**: the Julia packages, and the tutorials.
 
 The vault is written for [Obsidian](https://obsidian.md) and rendered here with
 [icosahedrite](https://github.com/MathStruct/Icosahedrite), including its `tikz` diagrams, which are
@@ -247,6 +249,7 @@ if [[ $SERVE -eq 1 ]]; then
   exec "$QUARTZ/mathstruct/site.sh" "$HERE" "$CONTENT" "$OUT" --serve
 else
   "$QUARTZ/mathstruct/site.sh" "$HERE" "$CONTENT" "$OUT"
+  python3 "$HERE/redirects_api.py" "$OUT"
   echo ">> vault built into ${OUT#$ROOT/} ($(find "$OUT" -name '*.html' | wc -l) pages)"
   # KaTeX renders with throwOnError:false, so a bad formula becomes red text rather than a
   # failed build. Surface them here (e.g. \tag in a single-line $$...$$, which remark-math

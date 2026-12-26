@@ -69,8 +69,8 @@ support ([[energy_network]] §4).
 
 **The scientific ecosystem is native.** The tutorials use, side by side and without glue code:
 Lux for networks, Optimisers, three AD systems, an ODE integrator written in a few lines,
-`ImplicitLayers`' root solvers, CairoMakie, SymbolicRegression.jl (tutorial 7), and Literate +
-Documenter for the documentation itself. The related EIT work uses Ferrite.jl for finite
+`ImplicitLayers`' root solvers, CairoMakie, SymbolicRegression.jl (tutorial 7), and Literate for
+the tutorials. The related EIT work uses Ferrite.jl for finite
 elements and Krylov.jl for linear solvers in the same way. In Python several of these would be
 separate C++ or Fortran libraries with their own array types and no shared AD.
 

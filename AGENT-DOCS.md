@@ -27,7 +27,8 @@ python3 docs/site/zenodo.py         # .zenodo.json, from CITATION.cff and contri
 (LP-004). So when you remove a citation from a note's sources, delete its link from that note's
 Bibliography line by hand. Check `git diff` after running the scripts as usual.
 
-**Docs.** `julia --project=docs docs/make.jl` builds the API docs and the vault (Node ≥ 22.18);
-`docs/site/build.sh` builds the vault alone, and `docs/site/build.sh --serve` serves it at
+**Docs.** `julia --project=docs docs/make.jl` runs the tutorials and builds the site (Node ≥ 22.18);
+`docs/site/build.sh` builds it without Julia, the tutorials without their results, and `docs/site/build.sh --serve` serves it at
 `http://localhost:8080` with live reload, rendered exactly as the website renders it (icosahedrite,
 KaTeX, the TikZ diagrams); Obsidian's rendering differs in places. Both builds must pass.
+The engine reads Documenter's syntax in `docs/src/` and names exported names without a docstring.

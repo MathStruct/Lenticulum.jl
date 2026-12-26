@@ -136,7 +136,7 @@ compilation come in through package extensions, for whichever backend you load.
 | `VariationalDiffusion` | **diffusion models** as relations: VP-SDE, implicit inference with an adjoint backward pass, Laplace and mixture answers, conditional sampling, RED-Diff, ProxDM |
 
 `lib/` also holds `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` (not yet reviewed;
-tested weekly); `vault/` the theory notes; `docs/` the Documenter
+tested weekly); `vault/` the theory notes; `docs/` the API
 pages and tutorials; `bench/` the benchmarks.
 
 ## How it relates to what you know
@@ -189,8 +189,8 @@ Documentation, API and vault together:
 
 ```sh
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl          # API docs + the vault, into docs/build/
-docs/site/build.sh --serve                 # just the vault, live-previewed (Node ≥ 22)
+julia --project=docs docs/make.jl          # the tutorials, then the site, into docs/vault-build/
+docs/site/build.sh --serve                 # without running the tutorials, live-previewed (Node ≥ 22.18)
 ```
 
 ## Status and limits
