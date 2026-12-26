@@ -9,7 +9,15 @@
 
 ## Next, in this order
 
-1. Other open rows of the sections above.
+Paused since 2026-12-26 at the orchestrator's message, which gives it as Daniel's request: no new task until he says otherwise. What would be next:
+
+1. S8, I35, I37, L5, L9, Q17, Q52, I51 (a square-root form of the covariance smoother), and the rest of Q51 and Q57.
+2. Other open rows of the sections above.
+
+**Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
+MyceliumLearning and the three fast shards of Lenticulum pass. The type audits of the first three and of Lenticulum passed on the branches, before the last correction of Q57.
+Not run on that tree: the four slow shards of Lenticulum, the suites of AlgebraicFactors, AdversarialFactors and VariationalDiffusion, CUDA, the build of the API docs.
+The slow shards 1 to 3 and the suites of AlgebraicFactors and AdversarialFactors passed on I49.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
