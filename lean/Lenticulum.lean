@@ -40,6 +40,7 @@ import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
+import Lenticulum.Eigenvectors
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
