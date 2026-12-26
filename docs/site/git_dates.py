@@ -42,6 +42,10 @@ def source_of(rel: Path):
         return src if (ROOT / src).exists() else Path(parts[0], parts[1], "ext", parts[2])
     if rel == Path("README.md"):
         return rel
+    if parts[:3] == ("api", "dev", "tutorials"):           # stage_api.py
+        return Path("docs", "literate", rel.stem + ".jl")
+    if parts[:2] == ("api", "dev"):
+        return Path("docs", "src", *parts[2:])
     if rel == Path("index.md"):                            # written by build.sh itself
         return Path("docs/site/build.sh")
     return Path("vault", *parts)

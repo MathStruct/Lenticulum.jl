@@ -3,8 +3,8 @@
 // options).
 //
 // docs/site/build.sh stages the vault and builds it with this file; see docs/site/README.md.
-// Deployed as the front page of the site (docs/site/deploy_vault.sh); the Documenter site is
-// under api/.
+// Deployed as the front page of the site (docs/site/deploy_vault.sh); the API
+// documentation (docs/src) and the tutorials are under api/dev/ (docs/site/stage_api.py).
 export default {
   pageTitle: "Lenticulum — theory vault",
   pageTitleSuffix: " · Lenticulum",
@@ -25,11 +25,19 @@ export default {
     dir: "../..",
     sources: ["lib/*/src/**/*.jl", "lib/*/ext/**/*.jl", "lean/**/*.lean"],
   },
+  // the works cited in the API documentation and the tutorials
+  bibliography: ["../src/refs.bib"],
+  // ```@example name``` in docs/src: run by the build, results in .example-cache/ (committed)
+  examples: {
+    julia: {
+      command: ["julia", "--project=docs"],
+      dir: "../..",
+      depends: ["lib/VariationalDiffusion.jl/src/**/*.jl", "lib/VariationalDiffusion.jl/Project.toml"],
+    },
+  },
   rss: false,
   footerLinks: {
-    // set by docs/make.jl through docs/site/build.sh: api/dev/ on master, api/preview/ on a preview
-    "API documentation":
-      process.env.VAULT_API_URL ?? "https://mathstruct.org/Lenticulum.jl/api/dev/",
+    "API documentation": `https://${process.env.VAULT_BASEURL || "mathstruct.org/Lenticulum.jl"}/api/dev/`,
     GitHub: "https://github.com/MathStruct/Lenticulum.jl",
   },
   // Every note has a giscus comment thread, stored as a GitHub Discussion in the repository's

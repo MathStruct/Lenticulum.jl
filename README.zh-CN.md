@@ -104,7 +104,7 @@ up.z[2], dn.z[2]                                              # ≈ (0.78, -0.78
 | `Lenticulum` | **因子**：线性高斯、非线性、线性约束、切换与体制因子、似然；它们的闭式 M 步 |
 | `VariationalDiffusion` | 作为关系的**扩散模型**：VP-SDE、带伴随反向传播的隐式推断、Laplace 与混合答案、条件采样、RED-Diff、ProxDM |
 
-`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`（尚未评审；每周测试）；`vault/` 是理论笔记；`docs/` 是 Documenter 页面与教程；`bench/` 是基准测试。
+`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`（尚未评审；每周测试）；`vault/` 是理论笔记；`docs/` 是 API 页面与教程；`bench/` 是基准测试。
 
 ## 它与你已知的东西的关系
 
@@ -146,8 +146,8 @@ Mycelium 的 JLArrays 设备测试仅在设置了 `LENTICULUM_DEVICE_TESTS=true`
 
 ```sh
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl          # API 文档 + vault，输出到 docs/build/
-docs/site/build.sh --serve                 # 仅 vault，实时预览（Node ≥ 22）
+julia --project=docs docs/make.jl          # 运行教程并构建网站，输出到 docs/vault-build/
+docs/site/build.sh --serve                 # 不运行教程，实时预览（Node ≥ 22.18）
 ```
 
 ## 状态与局限

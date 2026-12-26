@@ -1,5 +1,10 @@
-using Documenter
-using DocumenterCitations
+# The website: the vault, the API documentation and the tutorials, built by icosahedrite.
+#
+#   julia --project=docs docs/make.jl      # -> docs/vault-build/
+#
+# Julia is needed for one thing, to run the tutorials. The pages under docs/src/, written in
+# Documenter's syntax, and the docstrings are read by the engine (docs/site/build.sh, which can be
+# run alone and then shows the tutorials without their results).
 using Literate
 using SHA: sha1
 using TOML
@@ -92,119 +97,13 @@ for file in sort(filter(endswith(".jl"), readdir(LITERATE)))
     push!(tutorial_pages, "tutorials/$(name).md")
 end
 
-using Lenticulum
-using LenticulumCore
-using Mycelium
-using MyceliumLearning
-using VariationalDiffusion
-using ImplicitLayers
-import ImplicitSolvers
-using AdversarialFactors
-using AlgebraicFactors
-using HomotopyContinuation # activate AlgebraicFactors' optional branch solver
-
-# Where this build lives (see the vault section at the end): master's site, or the preview of
-# the development branch. The pages link to the vault through LENTICULUM_VAULT_URL.
-const SITE = "https://mathstruct.org/Lenticulum.jl"
-const PREVIEW_BRANCH = "dev-danielb"   # `refactor` builds without deploying, like `dev`
-const BRANCH = get(ENV, "GITHUB_REF_NAME", "")
-const DEVURL = BRANCH == PREVIEW_BRANCH ? "preview" : "dev"
-const VAULT_URL = DEVURL == "dev" ? "$(SITE)/" : "$(SITE)/preview/"
-const API_URL = "$(SITE)/api/$(DEVURL)/"
-ENV["LENTICULUM_VAULT_URL"] = VAULT_URL
-
-# One bibliography for the docs and the vault (docs/site/bib2vault.py renders it there)
-const BIB = CitationBibliography(joinpath(@__DIR__, "src", "refs.bib"); style = :authoryear)
-
-makedocs(;
-    plugins = [BIB],
-    sitename = "Lenticulum.jl",
-    authors = "Daniel Boigk",
-    modules = [
-        Lenticulum,
-        LenticulumCore,
-        Mycelium,
-        MyceliumLearning,
-        VariationalDiffusion,
-        ImplicitLayers,
-        ImplicitSolvers,
-        AdversarialFactors,
-        AlgebraicFactors,
-    ],
-    format = Documenter.HTML(;
-        canonical = "https://mathstruct.org/Lenticulum.jl/api/dev",
-        edit_link = "master",
-        assets = String[],
-        inventory_version = "20261116.1.0-proto",    # Lenticulum's version; there is no root Project.toml to read it from
-        # LenticulumCore and Mycelium have large interfaces, so their reference pages are
-        # genuinely long. They are split into sections by source file rather than paginated.
-        size_threshold_warn = 150 * 1024,
-    ),
-    pages = [
-        "Home" => "index.md",
-        "Getting started" => "getting-started.md",
-        "Tutorials" => tutorial_pages,
-        "Vocabulary" => "vocabulary.md",
-        "Theory vault" => "theory.md",
-        "References" => "references.md",
-        "Packages" => [
-            "LenticulumCore" => "packages/lenticulumcore.md",
-            "Mycelium" => [
-                "Guide" => "packages/mycelium/index.md",
-                "API" => "packages/mycelium/api.md",
-                "API: schedules and inference" => "packages/mycelium/api_inference.md",
-                "API: plates and blocks" => "packages/mycelium/api_plates.md",
-            ],
-            "MyceliumLearning" => "packages/myceliumlearning.md",
-            "Lenticulum" => "packages/lenticulum.md",
-            "VariationalDiffusion" => [
-                "Overview" => "packages/variationaldiffusion/index.md",
-                "Predictors and backends" => "packages/variationaldiffusion/predictors.md",
-                "Implicit inference" => "packages/variationaldiffusion/implicit.md",
-                "Factors" => "packages/variationaldiffusion/factors.md",
-                "ProxDM" => "packages/variationaldiffusion/proxdm.md",
-            ],
-            "ImplicitLayers" => "packages/implicitlayers.md",
-            "ImplicitSolvers" => "packages/implicitsolvers.md",
-            "AdversarialFactors" => "packages/adversarialfactors.md",
-            "AlgebraicFactors" => "packages/algebraicfactors.md",
-        ],
-    ],
-    # Docstrings cite the Obsidian vault with [[wiki links]] and reference notes that are not
-    # part of this site. Those are deliberate: the theory lives in `vault/`, not here.
-    checkdocs = :exports,
-    warnonly = [:missing_docs, :cross_references],
-)
-
-# --- The Obsidian vault, rendered with icosahedrite, at the front of the site -------------------
-# The site is mathstruct.org/Lenticulum.jl: the vault is its front page, and this API
-# documentation lives under api/ (deploydocs' `dirname`), Documenter's versions inside it.
-# `master` deploys the API docs to api/dev/ and the vault to the root; the development branch
-# deploys a preview, api/preview/ and preview/, so a change can be checked on the real site
-# (the engine renders some things differently from Obsidian) before it is merged. The preview has no
-# comment threads, so it does not open discussions that duplicate the real ones.
-#
-# `docs/site/build.sh` builds the vault into docs/vault-build/, outside docs/build/, so that
-# deploydocs does not ship a second copy of it; the Docs workflow deploys it
-# (docs/site/deploy_vault.sh). It needs Node ≥ 22.18; without `npx` the API docs build alone.
-let script = joinpath(@__DIR__, "site", "build.sh")
-    if Sys.which("npx") === nothing
-        @warn "npx not found — skipping the theory vault (docs/site/build.sh). The API docs are unaffected."
-    else
-        @info "Building the theory vault with icosahedrite"
-        withenv("VAULT_BASEURL" => replace(VAULT_URL, r"^https://" => "", r"/$" => ""),
-                "VAULT_API_URL" => API_URL,
-                "VAULT_COMMENTS" => DEVURL == "dev" ? "1" : "0") do
-            run(`$script`)
-        end
-    end
+# --- The site --------------------------------------------------------------------------------
+# `master` builds mathstruct.org/Lenticulum.jl, the development branch a preview of it under
+# preview/, so that a change can be checked on the real site before it is merged. The preview has no
+# comment threads, so it does not open discussions that duplicate the real ones. The Docs
+# workflow deploys either (docs/site/deploy_vault.sh). Needs Node ≥ 22.18.
+const PREVIEW = get(ENV, "GITHUB_REF_NAME", "") == "dev-danielb"   # `refactor` and `dev` build without deploying
+withenv("VAULT_BASEURL" => "mathstruct.org/Lenticulum.jl" * (PREVIEW ? "/preview" : ""),
+        "VAULT_COMMENTS" => PREVIEW ? "0" : "1") do
+    run(`$(joinpath(@__DIR__, "site", "build.sh"))`)
 end
-
-deploydocs(;
-    repo = "github.com/MathStruct/Lenticulum.jl",
-    dirname = "api",
-    devbranch = BRANCH == PREVIEW_BRANCH ? PREVIEW_BRANCH : "master",
-    devurl = DEVURL,
-    # both, whichever branch deploys: api/versions.js lists them
-    versions = ["stable" => "v^", "v#.#", "dev" => "dev", "preview" => "preview"],
-)

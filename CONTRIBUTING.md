@@ -152,8 +152,8 @@ and a later release cites the paper.
    [Formal Verification in Lean](vault/Design/Formal%20Verification%20in%20Lean.md).
 4. **Notes**: follow the conventions of Start Here (tag line, summary, sources). A new citation
    goes into `docs/src/refs.bib` first; `docs/site/link_sources.py` links it from the note.
-   Build the documentation and the vault with `julia --project=docs docs/make.jl` (the vault
-   needs Node ≥ 22); the build refuses display math that would render truncated. To see the
+   Build the site with `docs/site/build.sh` (Node ≥ 22.18, no Julia; `julia --project=docs
+   docs/make.jl` also runs the tutorials); the build refuses display math that would render truncated. To see the
    vault as the website will show it while you write, run `docs/site/build.sh --serve` and open
    `http://localhost:8080`.
 5. **Claims**: a scientific contribution comes with what supports it, a derivation, a
