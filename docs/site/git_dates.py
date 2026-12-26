@@ -17,7 +17,8 @@ CONTENT = Path(sys.argv[1]).resolve()
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+    # quoted, a name such as zh/因子图.md would not be found in what git prints
+    return subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", *args], capture_output=True, text=True, check=True).stdout
 
 
 # the latest commit time of every path, from one pass over the history (newest first)

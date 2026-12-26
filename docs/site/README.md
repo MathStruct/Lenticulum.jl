@@ -61,6 +61,14 @@ are ordinary words (`map`, `copy`) become links only if the same paragraph or ta
 Lean file. A name that should never be a link goes into `plain: ["…"]` there. A renamed function's old page
 goes with the next build.
 
+## Statements lead to their Lean proofs
+
+The table of *Formal Verification in Lean* is read too (`formalizations: true` in its frontmatter). Each
+row is shown, with what differs, after the theorem that it links to by id
+(`[[Mixture Belief#^prop-merge\|Mixture Belief]]`), else in a list at the end of the note that it links to, and
+on the page of each Lean declaration that it names. "The same" at the start of a row is the note of the
+last row that links to one. A Lean name that does not exist is a warning of the build.
+
 ## TikZ
 
 The engine renders ```` ```tikz ```` blocks (the Obsidian Inline TikZ format:

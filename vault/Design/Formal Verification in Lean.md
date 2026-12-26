@@ -1,3 +1,6 @@
+---
+formalizations: true
+---
 #design #theorem
 
 > The vault's own theorems, stated and proved in Lean 4 with Mathlib in `lean/`. Lean checks the
