@@ -102,7 +102,7 @@ It is meant for **device arrays**: there every message costs a few kernels of it
   other inputs are points or proper Gaussians and whose message is not flat. Their parameters may differ.
 
 A group of fewer than `atleast` messages, and every other message, is computed by itself. On the host grouping does not pay, so there a sweep is that of
-`sched`, bit for bit. `stacked = true` uses the stacked kernels on the host too (equal up to rounding), `false` nowhere.
+`sched`, bit for bit. `stacked = true` uses the stacked kernels on the host too (messages equal up to rounding; the residual is that of the canonical form, see `grouped.md`), `false` nowhere.
 
 With `reuse = true` the stacked parameters and the messages whose inputs did not change are kept for the next sweep of the same store, as long as the
 parameters are the same objects: pass `false` if you change parameters or a factor's data in place between sweeps.

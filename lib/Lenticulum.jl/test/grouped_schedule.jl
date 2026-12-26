@@ -52,6 +52,10 @@ moments(b::ExtendedGaussian) = moments(GaussianBelief(b))
 bits(b::ExtendedGaussian) = (b.μ, b.Σ, b.D)
 bits(b::GaussianBelief) = (b.η, b.Λ, b.improper)
 bits(b) = moments(b)
+# whether a message is flat along some direction: η and Λ alone do not tell a rounded zero from a small precision
+isflat(b::GaussianBelief) = b.improper
+isflat(b::ExtendedGaussian) = size(b.D, 2) > 0
+isflat(b) = false
 near(::Nothing, ::Nothing, tol) = true
 near(a::Tuple, b::Tuple, tol) = length(a) == length(b) && all(((x, y),) -> isapprox(x, y; atol = tol, rtol = tol), zip(a, b))
 near(a, b, tol) = false
@@ -60,14 +64,18 @@ iterations(s) = [m === nothing ? nothing : m.iteration for dir in (s.to_variable
 stacked(sch, s) = haskey(sch.memory, s) ? count(!isnothing, vcat(sch.memory[s].to_variable, sch.memory[s].to_factor)) : 0
 
 # sweep by sweep against the plain schedule: residuals, messages, iteration numbers and state
-function same_sweeps(g, ps, st, sched, sch, tol; n = 4, damping = 0.0, on = identity, step = sweep!)
+function same_sweeps(g, ps, st, sched, sch, tol; n = 4, damping = 0.0, on = identity, step = sweep!, residuals = true)
     gc, pc = on(g), on(ps)
     a, c = MessageStore(g), MessageStore(gc)
     ok, sa, sc = true, st, st
     for _ in 1:n
+        old = messages(c)
         ra, sa = sweep!(a, g, sched, ps, sa; damping)
         rc, sc = step(c, gc, sch, pc, sc; damping)
+        # `residuals = false`: against the distances of these messages, since a flat summand leaves the two sweeps in different coordinates
+        residuals || (ra = maximum(((x, y),) -> Mycelium.belief_distance(x, y), Iterators.filter(!isnothing ∘ last, zip(old, messages(c)))))
         ok &= (isinf(ra) ? isinf(rc) : tol == 0 ? ra === rc : isapprox(ra, rc; atol = 20tol, rtol = 20tol))
+        ok &= map(isflat, messages(a)) == map(isflat, messages(c))
         ok &= sa === sc && iterations(a) == iterations(c)
         ok &= tol == 0 ? isequal(map(bits, messages(a)), map(bits, messages(c))) : all(((x, y),) -> near(moments(x), moments(y), tol), zip(messages(a), messages(c)))
     end
@@ -119,6 +127,31 @@ end
     @test used > 100
 end
 
+@testset "flat messages stay flat" begin
+    # a variable of three dimensions seen by two scalar observations (their sum is flat), and a square relation of rank one
+    rng = Xoshiro(7); b, ps = GraphBuilder(), Pair{Symbol,Any}[]
+    for i in 1:4
+        x, z = Symbol(:x, i), Symbol(:z, i)
+        variable!(b, x, 3); variable!(b, z, 3)
+        for v in (x, z)
+            f = Symbol(:prior_, v); factor!(b, f, GaussianPrior(:x, randn(rng, 3), spd(rng, Float64, 3))); connect!(b, f, :x, v); push!(ps, f => NamedTuple())
+        end
+        for k in 1:2
+            y, o, h = Symbol(:y, i, :_, k), Symbol(:o, i, :_, k), Symbol(:h, i, :_, k)
+            variable!(b, y, 1); factor!(b, o, GaussianFactor(3 => 1; noise = 0.5, channels = (:a, :b))); connect!(b, o, :a, x); connect!(b, o, :b, y)
+            factor!(b, h, DataFactor(:v, randn(rng, 1))); connect!(b, h, :v, y; direction = Emitting())
+            push!(ps, o => (A = randn(rng, 1, 3), b = randn(rng, 1)), h => NamedTuple())
+        end
+        f = Symbol(:link, i); factor!(b, f, GaussianFactor(3 => 3; noise = spd(rng, Float64, 3), channels = (:a, :b)))
+        connect!(b, f, :a, z); connect!(b, f, :b, x); push!(ps, f => (A = randn(rng, 3) * randn(rng, 3)', b = randn(rng, 3)))
+    end
+    g = build(b); ps = NamedTuple{Mycelium.parameter_keys(g)}(NamedTuple(ps)); st = LuxCore.initialstates(rng, g)
+    for sched in (flooding_schedule(g), SequentialSchedule(all_tasks(g)))
+        ok, c = same_sweeps(g, ps, st, sched, grouped_schedule(g, sched; atleast = 2, stacked = true), 1e-9; n = 8, residuals = false)
+        @test ok && count(isflat, messages(c)) >= 12
+    end
+end
+
 @testset "propagate!: the exact marginals" begin
     for seed in 1:6
         g, ps, st = random_graph(Xoshiro(200 + seed), 8; weak = isodd(seed))
@@ -145,9 +178,12 @@ end
     g2, _, _ = random_graph(Xoshiro(5), 9; extra = 2)
     b = GraphBuilder(g2); replace_factor!(b, :prior1, GaussianPrior(:x, [5.0, 5.0], [0.1 0; 0 0.1])); g2 = build(b)
     @test same(run(sched, a, g2, ps2), run(sch, c, g2, ps2))
-    e = first(g.edges_of_variable[2])
-    foreach(s -> (s.to_variable[e] = Message(GaussianBelief([3.0, 1.0], [2.0 0; 0 2.0]), 1)), (a, c))
-    @test same(run(sched, a, g2, ps2), run(sch, c, g2, ps2))
+    for e in eachindex(g.edges)                    # each edge in turn: some are read in a stack, some alone
+        g.edges[e].channel === :v && continue
+        d = LenticulumCore.dimension(a.to_variable[e].belief)
+        foreach(s -> (s.to_variable[e] = Message(GaussianBelief(fill(3.0, d), Matrix(2.0I, d, d)), 1)), (a, c))
+        @test same(run(sched, a, g2, ps2), run(sch, c, g2, ps2))
+    end
     foreach(s -> pin!(s, g2, :x3, [1.0, 2.0]), (a, c))
     @test same(run(sched, a, g2, ps2; n = 2), run(sch, c, g2, ps2; n = 2))
     # changed in place: seen with `reuse = false`

@@ -30,6 +30,9 @@ channel, channels, dimensions and number of equations. At run time a group is sp
 - **Relations.** $\sum_c A_c x_c = C + \varepsilon$ with $\varepsilon\sim\mathcal N(0,Q)$, one $(A, C, Q)$ per factor, read from its `cluster_form`. For inputs $\Lambda_c = L L^\top$ and
   $W = L^{-1}A_c^\top$, $R = Q + \sum W^\top W$; with $R = L_R L_R^\top$ and $V = L_R^{-1}A_t$ the message has the precision $V^\top V$. Inputs must be points or proper Gaussians and $A_t$ of full
   column rank (decided on the host, once per set of parameters). Flat messages, those of a partial observation for instance, stay single.
+- **The residual** is the largest distance of the messages as they are represented. A sum with a flat summand is an `ExtendedGaussian` in the plain sweep (distance in $\mu$ and $\Sigma$) and
+  canonical in a stack (distance in $\eta$ and $\Lambda$). The messages are equal, but on graphs with partial observations the residual of an unconverged sweep can differ (8.9 against 14.1 in one
+  sweep of the test's graph), so a loose tolerance may stop at another sweep.
 - **The linear algebra** is written as broadcasts over the last dimension: the products take one per inner index, the factorisation and the solves two to four per column. The batched
   factorisations of I33 would replace them for larger matrices. A factorisation that fails sends its whole group to the single path, which decides what to do or throws.
 
@@ -45,6 +48,7 @@ Between sweeps of one store a schedule keeps the stacked parameters and the sing
 - The grouped order on the host, with every message computed singly: bit for bit the plain sweep (messages, residuals, iteration numbers, state), on 16 random graphs, damped and not.
 - The stacked kernels on the host and on JLArrays, Float64 and Float32: equal to the plain sweep up to rounding after each of four sweeps, on random trees and loopy graphs with one to three
   dimensions, partial observations and both relation types.
+- Flat messages, from sums of partial observations and from relations of rank one, stay flat.
 - Marginals of trees against `tree_schedule`; other parameters, another graph, pins and messages written between sweeps.
 - A flooding sweep on JLArrays reads the device equally often for rings of 10 and 40 variables, at most 8 times.
 
