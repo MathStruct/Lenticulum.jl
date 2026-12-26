@@ -36,9 +36,11 @@ import Lenticulum.DampingFails
 import Lenticulum.DampingNumbers
 import Lenticulum.DampingRate
 import Lenticulum.DampingSize
+import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
+import Lenticulum.Eigenvectors
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
@@ -48,8 +50,10 @@ import Lenticulum.FisherLoopy
 import Lenticulum.FisherMaps
 import Lenticulum.FisherPrecision
 import Lenticulum.FisherTree
+import Lenticulum.FixedDamping
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
+import Lenticulum.FrequencyNumbers
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
@@ -78,6 +82,7 @@ import Lenticulum.InvariantPolynomials
 import Lenticulum.LatentAnswers
 import Lenticulum.LatentDensity
 import Lenticulum.LearnedLoss
+import Lenticulum.LevelBound
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
 import Lenticulum.LocalClocks
@@ -108,8 +113,16 @@ import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
+import Lenticulum.QuarterDamping
+import Lenticulum.QuarterEdge
+import Lenticulum.QuarterNumbers
 import Lenticulum.RandomCovers
 import Lenticulum.RandomWalks
+import Lenticulum.RangeBounds
+import Lenticulum.RangeDamping
+import Lenticulum.RangeEdge
+import Lenticulum.RangeNumbers
+import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
@@ -123,6 +136,8 @@ import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
+import Lenticulum.SingleRate
+import Lenticulum.SingleUpdates
 import Lenticulum.SmallBounds
 import Lenticulum.SmallCouplings
 import Lenticulum.SmallMeans
@@ -131,6 +146,7 @@ import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
+import Lenticulum.SweepRate
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingChain
@@ -147,3 +163,6 @@ import Lenticulum.VectorLoop
 import Lenticulum.VectorLoopFixed
 import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart
+import Lenticulum.WeightExists
+import Lenticulum.WideDamping
+import Lenticulum.WideEdge

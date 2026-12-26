@@ -1,4 +1,4 @@
-import Lenticulum.DampingSize
+import Mathlib.Tactic
 
 /-!
 # One edge between variables with several components: the numbers
