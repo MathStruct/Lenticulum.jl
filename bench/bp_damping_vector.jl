@@ -2,13 +2,13 @@
 # components, tried on random models.
 #
 # Every variable has the identity as its own precision, and the coupling of an edge is a matrix R with the
-# largest singular value c. The condition has three parts:
+# largest singular value c > 0. The condition has three parts:
 #   1. every c is at most 7/20;
 #   2. at each end of an edge the squares of the c of the other edges add up to at most 1/4;
 #   3. the matrix `mixed` is positive definite. Its diagonal block of a variable is (1 − Σ c(1 + 2c)/2) I, with the
 #      sum over the edges of the variable, and the block of an edge is (1 − 2c)/2 · R.
 # Then the precisions converge, every eigenvalue λ of the sweep of the potentials is at most 3 in absolute value,
-# and every damping η ≤ 1/15 makes the means converge. The proof is in `lean/Lenticulum/DampingVector.lean`.
+# and every damping 0 < η ≤ 1/15 makes the means converge. The proof is in `lean/Lenticulum/DampingVector.lean`.
 #
 # The script looks for violations: a model that meets the condition, where the precisions do not converge, or an
 # eigenvalue is above 3, or the damping 1/15 does not contract.
@@ -31,13 +31,13 @@
 #   1. every c is at most r, and at each end of an edge the squares of the c of the other edges add up to at most p(1 − p);
 #   2. the matrix `blend` is positive semidefinite. Its diagonal block of a variable is (1 − 5/8 Σ c/(r + c)) I, and the
 #      block of an edge is 3/8/(r + c) · R.
-# Then every damping η ≤ κ/50 with κ = 1 − r/p is enough for every order. The script takes the largest p and the
+# Then every damping 0 < η ≤ κ/50 with κ = 1 − r/p is enough for every order. The script takes the largest p and the
 # smallest r, and looks for violations of three statements about the sweep A of the potentials, in the Euclidean norm
 # with the weights 1/c: ⟨V, V − A V⟩ ≥ κ‖V‖², A is bounded by 16/5, and a round with the damping κ/50 multiplies
 # ‖V‖² by at most 1 − κ²/50.
 #
 # `lean/Lenticulum/FixedDamping.lean` has a damping that does not get small at the edge of the condition: if every c is at
-# most 1/8 and `mixed` is positive definite, then every damping η ≤ 1/150 is enough for every order. The proof has an
+# most 1/8 and `mixed` is positive definite, then every damping 0 < η ≤ 1/150 is enough for every order. The proof has an
 # energy ⟨V, G(I − A)V⟩ that every round makes smaller. The last part of the script takes models at the edge of this
 # condition, and looks for violations of what the proof uses, in the norm with the weights 1/c: G(I − A) is symmetric and
 # positive, ⟨V, GV⟩ ≥ 0.07‖V‖², G is bounded by 6.42, the cavity and belief precisions are at least 7/10, and a round that

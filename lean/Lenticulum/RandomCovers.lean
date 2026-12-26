@@ -28,7 +28,7 @@ theorem random_few_low (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFix
   typical (P := fun N σ => (Fintype.card (Fin (N + 1)) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) hS (mats σ)) c ≤ η) fun k σ hv =>
     ((graph_few_low (p := fun a => Fin (k a + 1)) (U := fun a => mats (σ a)) hS h (fun a => mats_unitary (σ a)) hv hc).eventually (gt_mem_nhds hη)).mono fun _ h => h.le
 
-/-- **With a margin `δ`, the covariances of random covers without the eigenvalues below `c`**, where `0 < c < δ`, are close to those of propagation: the share of the covers where they are further away than `η` tends to zero. -/
+/-- **With a margin `δ`, the covariances of random covers without the eigenvalues below `c`**, where `0 < c < δ`, are close to those of the fixed point with summable squares, the largest one: the share of the covers where they are further away than `η` tends to zero. -/
 theorem random_cut_margin (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) {c : ℝ} (hc0 : 0 < c) (hc : c < δ) (hf : GraphFixed S s t R V V' B)
     (hq : Squares (steps s t R V V' B)) {η : ℝ} (hη : 0 < η) (v : I) (i j : m v) :
     Tendsto (fun N => share fun σ : ι → Equiv.Perm (Fin (N + 1)) => ¬ ‖average (cut (joint_hermitian (s := s) (t := t) (R := R) hS (mats σ)) c) ⟨v, i⟩ ⟨v, j⟩ - (B v)⁻¹ i j‖ ≤ η) atTop (𝓝 0) :=

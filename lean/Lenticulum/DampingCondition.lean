@@ -9,7 +9,7 @@ import Lenticulum.MeanConvergence
 * `pair_bound`: the inequality for one pair, for a number `z` with real part at least one.
 * `eigen_re`: if `mix J` is positive definite, no eigenvalue of the sweep of the potentials has a real part of one or more.
 * `damping`: then `J` is positive definite, the precisions converge from zero, and with every small damping the potentials converge from every start.
-* `mix_dominant`: diagonal dominance is a special case. `mix_four`: the four variables of `MeanConvergence.four` are a case without it.
+* `mix_dominant`: strict diagonal dominance is a special case. `mix_four`: the four variables of `MeanConvergence.four` are a case without it.
 -/
 
 open Matrix Filter Topology
@@ -236,7 +236,7 @@ theorem mix_symm (hJ : Jᵀ = J) : (mix J).IsHermitian := by
   · rw [h]
   · simp only [mix, of_apply, h, Ne.symm h, ite_false, hs v u]
 
-/-- **Diagonal dominance is a special case.** -/
+/-- **Strict diagonal dominance is a special case.** -/
 theorem mix_dominant (hJ : Jᵀ = J) (hc : ∀ u v, u ≠ v → |J u v| ≤ 1 / 2) (h : ∀ v, ∑ w ∈ rest v, |J w v| < 1) : (mix J).PosDef := by
   have hs : ∀ u v, J u v = J v u := fun u v => congrFun (congrFun hJ v) u
   refine PosDef.of_dotProduct_mulVec_pos (mix_symm hJ) fun y hy => ?_
@@ -539,8 +539,8 @@ theorem fixed_point (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠
   refine ⟨X, hx, hx1, hx2, hx3, hX, X0, fun u v h => (XY u v h).trans_eq (by rw [hY]), b1 X XY, fun u v h => ⟨c1 X XY u v h, ?_⟩⟩
   rw [cavity, h1]; linarith [Finset.sum_nonneg fun w (_ : w ∈ others u v) => X0 w u]
 
-/-- **A condition on the joint precision for damped belief propagation.** `J` has ones on the diagonal, no coupling is larger than `7 / 20`, and the squares of the couplings of a variable, without any one of them,
-add up to at most `1 / 4`. If `mix J` is
+/-- **A condition on the joint precision for damped belief propagation.** `J` has ones on the diagonal, no coupling is larger than `7 / 20`, and the squares of the couplings of a variable `u`, without that to any one other variable `v`,
+add up to at most `1 / 4`, also for a `v` that is not coupled to `u`. If `mix J` is
 positive definite, then `J` is, the precisions converge from zero to a fixed point `x` with positive beliefs, for every data the potentials have one fixed point, and with every small damping they converge to it from every start. -/
 theorem damping (hJ : Jᵀ = J) (h1 : ∀ v, J v v = 1) (hc : ∀ u v, u ≠ v → |J u v| ≤ 7 / 20) (h2 : ∀ u v, u ≠ v → ∑ w ∈ others u v, J w u ^ 2 ≤ 1 / 4) (hM : (mix J).PosDef) :
     J.PosDef ∧ ∃ x : Messages (fun _ : I => Unit) src dst, Tendsto (fun k => (next (own J) (coupling J))^[k] 0) atTop (𝓝 x) ∧ next (own J) (coupling J) x = x ∧ 0 ≤ x ∧ (∀ v, (own J v - load x v).PosDef) ∧

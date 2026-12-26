@@ -3,7 +3,7 @@
 # `bp_damping_vector.jl` measures the sweep of the potentials with the precisions at their fixed point. Here every
 # sweep updates both from the messages of the sweep before: the precisions with a damping θ in (0, 1], and the
 # potentials with a damping η. The precisions start at zero and the potentials at random numbers. Under the
-# condition of `bp_damping_vector.jl` both converge for every θ and every η ≤ 1/15, and the means converge to the
+# condition of `bp_damping_vector.jl` both converge for every θ and every 0 < η ≤ 1/15, and the means converge to the
 # exact means J⁻¹h. The proof is in `lean/Lenticulum/DampingTogether.lean`.
 #
 # The script tries this on random models. It prints the violations: a model that meets the condition, where the

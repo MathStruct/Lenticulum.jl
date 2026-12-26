@@ -2,9 +2,9 @@
 
 > **Status: open (2026-10-24); answered for a single loop, of scalar and of vector variables (2026-12-25, not reviewed).** Area: applied topology, numerical linear algebra · Prerequisites: cellular sheaves, Gaussian belief propagation · Related: [[LP-012 Factor graphs and schemes]], [[Loopy Message Passing]], [[The Linear Gaussian Chain]].
 >
-> Sources: Hansen & Ghrist, *Toward a Spectral Theory of Cellular Sheaves*, J. Appl. Comput. Topol. 3, 2019; Malioutov, Johnson & Willsky, *Walk-Sums and Belief Propagation in Gaussian Graphical Models*, JMLR 7, 2006; the question is original to this vault.
+> Sources: Hansen & Ghrist, *Toward a Spectral Theory of Cellular Sheaves*, J. Appl. Comput. Topol. 3, 2019; Malioutov, Johnson & Willsky, *Walk-Sums and Belief Propagation in Gaussian Graphical Models*, JMLR 7, 2006; Engwerda, Ran & Rijkeboer, Linear Algebra Appl. 186, 1993 (the matrix equation behind one loop; read only through papers that quote it); Moallemi & Van Roy, *Convergence of Min-Sum Message-Passing for Convex Optimization*, IEEE Trans. Inf. Theory 56(4), 2010; Bordenave & Lelarge, *Resolvent of Large Random Graphs*, 2010; the question is original to this vault.
 >
-> Bibliography: [[Bibliography#^hansen2019sheaves|Hansen & Ghrist 2019]] · [[Bibliography#^malioutov2006walksums|Malioutov et al. 2006]]
+> Bibliography: [[Bibliography#^hansen2019sheaves|Hansen & Ghrist 2019]] · [[Bibliography#^malioutov2006walksums|Malioutov et al. 2006]] · [[Bibliography#^engwerda1993necessary|Engwerda et al. 1993]] · [[Bibliography#^moallemi2010convergence|Moallemi & Van Roy 2010]] · [[Bibliography#^bordenave2010resolvent|Bordenave & Lelarge 2010]] · [[Bibliography#^kesten1959symmetric|Kesten 1959]] · [[Bibliography#^mckay1981expected|McKay 1981]] · [[Bibliography#^nica1994cycles|Nica 1994]] · [[Bibliography#^weiss2001gaussian|Weiss & Freeman 2001]]
 
 ## Question
 
@@ -83,12 +83,18 @@ unwrap the loop, and the literature knows averages over graph covers; a brief se
 
 **When it works at all** (2026-12-25, not reviewed). Let the elimination of the other variables be possible (positive definite pivots), as it is for a positive definite $J$.
 
-- **Existence.** A fixed point with a positive definite belief exists **exactly if $H(\theta)$ is positive definite for every phase $\theta$**. It is then the only one.
+- **Existence.** A fixed point with positive definite cavity precisions and a positive definite belief exists **exactly if $H(\theta)$ is positive definite for every phase $\theta$**. It is then the only one.
+  The cavity precisions have to be asked for. For $S=\operatorname{diag}(\tfrac{15}4,\tfrac32)$ and $R=\begin{pmatrix}0&\frac52\\5&0\end{pmatrix}$ the messages have a solution with the belief $B=S$, although some $H(\theta)$ are not positive definite; its cavity precisions have eigenvalues of both signs.
 - **Convergence.** Then the message that goes around the loop converges to it from zero, in both directions. The excess of the cavity precision after $k$ turns is at most $(A^k)^*mA^k$ for the final message $m$ and the
   transport $A$, whose powers vanish.
 - **A positive definite $J$ is not enough.** For scalars the two signs decide, because $S+2r\cos\theta$ is smallest at one of them. For vectors all phases count.
 - **Why the phases.** The cavity precisions are the least energies of longer and longer pieces of the unwrapped loop. The energy of a piece with the variables $x_0,\dots,x_k$ is the average over the phases of
   $p^*H\,p$ for the polynomial $p(z)=\sum_jz^jx_j$. So a bound $H\ge\varepsilon$ for all phases bounds every piece, and the decreasing sequence has a positive definite limit.
+
+*Known before.* The factorisation of $H(\theta)$ above says that the cavity precision solves $V+RV^{-1}R^*=S$. This is the equation $X+A^*X^{-1}A=Q$ with $A=R^*$, for which Engwerda, Ran and Rijkeboer
+([[Bibliography#^engwerda1993necessary|1993]]) proved necessary and sufficient conditions. As later papers quote it, there is a solution $X>0$ if and only if $Q+\lambda A+\lambda^{-1}A^*$ is positive semidefinite on the unit circle and its determinant is not zero for all $\lambda$; there is then a largest solution, and it is the only one for which
+$X+\lambda A$ is invertible for all $|\lambda|<1$. The iteration $X_{k+1}=Q-A^*X_k^{-1}A$ from $X_0=Q$ is quoted for $Q=I$, with convergence to the largest solution. On the circle the function is $H(\theta)$. So **the existence theorem is not new**, apart from the last step: that the belief is positive definite as well corresponds to the strict inequality $H(\theta)>0$. Convergence from zero
+messages is known to the same extent. The paper itself was not read. The statement on the determinant is from a search result for a paper by Guo, and the other statements are from the appendix of [arXiv:1211.1872](https://arxiv.org/abs/1211.1872).
 
 In Lean (`lean/Lenticulum/VectorLoopFixed.lean`): `exists_fixed_iff`, `fixed_unique`, `leftward_tendsto`, `rightward_tendsto`, and for the argument `average_chain`, `chain_ge`, `iterate_tendsto`. The convergence is that of the message
 at the cut variable after each full turn. Not in Lean: other schedules, damping, and the remark on scalars. A script (not in the repository) ran flooding on 13 707 random loops of 3 to 5 variables with up to 3 components. It
@@ -96,10 +102,10 @@ converged to positive definite beliefs in exactly the 582 loops where all sample
 
 **Several loops** (2026-12-25, not reviewed). Two things change, because the walks around several loops do not commute.
 
-- **Each loop on its own still averages over its phases.** Take a fixed point on any graph, and one loop of it. Add the messages that arrive from outside the loop to its diagonal blocks. Then the statement above applies to this
+- **Each loop on its own still averages over its phases.** Take a fixed point on any graph, and one loop of it. Subtract the messages that arrive from outside the loop from its diagonal blocks. Then the statement above applies to this
   loop. For several loops through one variable: the covariance of the belief is the average over the phases of loop $i$, with the messages of the other loops in the diagonal block, for every $i$ at once
   (`one_loop_at_a_time`).
-- **The average over the phases of all loops at once is not what propagation computes.** For two scalar loops through one variable it is strictly larger than the variance of propagation (`lt_average_phases`). The walk that goes around
+- **The average over the phases of all loops at once is not what propagation computes.** For two scalar loops with couplings $a,b\neq0$ through one variable, with $2\lvert a\rvert+2\lvert b\rvert<S$, it is strictly larger than the variance of propagation (`lt_average_phases`). The walk that goes around
   loop 1, around loop 2, and back around both has no net turn, so the phases keep it. But it does not retrace its steps, so it is not on the unwrapped graph, which is a tree. For scalars such a walk has a positive weight. For vectors the
   difference can have both signs.
 - **What takes the place of the phases: large unitary matrices.** A message does not see a unitary factor $U$ on its edge, of any size $N$ (`message_unitary`). For independent random unitary matrices on the edges, the normalised trace over
@@ -165,11 +171,13 @@ What happens if the sum does not converge absolutely is under "The limit of cove
 **When a graph has a fixed point** (2026-12-25, not reviewed). Matrices are compared in the Loewner order: $X\preceq Y$ if $Y-X$ is positive semidefinite. A *message* is here what an edge takes from the precision of a variable, so
 $B_v=S_v-\sum(\text{messages into }v)$.
 
-- **Larger messages give larger messages** (`next_mono`), as long as the beliefs stay positive definite.
+- **Larger messages give larger messages** (`next_mono`): if $0\preceq y$, $x\preceq y$, and $y$ leaves positive definite beliefs, one step takes $x$ to no more than $y$. Without $0\preceq y$ this is false, also with positive beliefs. On a chain $u$, $v$, $w$ with ones on the diagonal and couplings $1$, let the messages into $v$ be $y=(-5,3)$ and
+  $x=(-5,0)$. The beliefs at $v$ are $3$ and $6$, but the next message into $u$ is $1/(1-3)=-\tfrac12$ for $y$ and $1$ for $x$: the cavity precision $1-3$ is negative.
 - **A certificate** (`Upper`) is a choice of positive semidefinite messages that leaves positive definite beliefs and that one step of propagation does not make larger.
 - **Convergence** (`messages_converge`). With a certificate, the messages that start at zero increase to a fixed point. It is the least one, so its beliefs have the largest precisions.
 - **Existence** (`exists_fixed_iff`). There is a fixed point with positive definite precisions *if and only if* there is a certificate.
-- **A certificate from the edges** (`upper_of_pairs`). It is enough that the joint precision is a sum of one positive semidefinite term for each edge, with positive definite diagonal blocks, and a positive definite term for each variable.
+- **A certificate from the edges** (`upper_of_pairs`). It is enough that the joint precision is a sum of one positive semidefinite term for each edge, with positive definite diagonal blocks, and a positive definite term for each variable. The term of an edge is a matrix with one block for each end. For an edge from a variable to itself this matrix has two blocks, and it is not enough that
+  what it adds to $J$, the sum of its four blocks, is positive semidefinite.
 
 A fixed point still needs no model: for the four variables with $17$ and $-6$ from above the certificate is the fixed point itself, and the messages from zero go to $4$ (by a script).
 
@@ -200,12 +208,12 @@ violation of convergence, order and positivity in $120$ random models with a cer
 In Lean: `lean/Lenticulum/GraphMeans.lean` and `lean/Lenticulum/SmallMeans.lean`, with the names above. Not in Lean: this divergence, which is from a script that is not in the repository. That example has no positive definite $J$; "When the means converge" below has examples in Lean with one. The speed of convergence is the next paragraph. In the same script the means of $60$
 random models with small couplings agreed with the exact ones to $10^{-15}$ (relative).
 
-**The speed, and the size of the error** (2026-12-25, not reviewed). Measure the couplings by one number $\theta<1$: there are weights $x_v>0$ and bounds $S_v\ge\sigma_v$, $\lVert R_e\rVert\le r_e$ such that at each variable
-$\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This is the condition `Dominant` with a margin. All messages start at zero.
+**The speed, and the size of the error** (2026-12-25, not reviewed). Measure the couplings by one number $0\le\theta<1$: there are weights $x_v>0$ and bounds $S_v\ge\sigma_v>0$, $\lVert R_e\rVert\le r_e$ such that at each variable
+$\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This is the condition `Dominant` with a margin. All messages start at zero. The errors of matrices are in the operator norm, those of means in the Euclidean norm.
 
 | what | bound |
 |---|---|
-| covariance of propagation against the exact one (`covariance_error`) | $\theta^{g}/((1-\theta)\,\sigma_v)$, with $g\ge1$ such that no closed walk at $v$ that never turns back at once is shorter than $g$ |
+| covariance of propagation against the exact one (`covariance_error`) | $\theta^{g}/((1-\theta)\,\sigma_v)$, with $g\ge1$ such that no nonempty closed walk at $v$ that never turns back at once is shorter than $g$ |
 | precision after $k$ steps against its limit (`precision_speed`) | $\theta^{2k+2}\,\sigma_v/(1-\theta)$ |
 | covariance after $k$ steps against its limit (`small_bounds`) | $\theta^{2k+2}/((1-\theta)(1-\theta^2)^2\,\sigma_v)$ |
 | mean after $k$ steps against the exact mean $\mu$ (`mean_speed`) | $\theta^{k+1}H x_v/((1-\theta)(1-\theta^2))$, if $\lVert\mu_u\rVert\le Hx_u$ for all $u$ |
@@ -214,6 +222,9 @@ $\sum_e r_e\,x_{\text{other end of }e}\le\theta\,\sigma_v x_v$ (`Ratio`). This i
 - **The precisions converge at the square of the rate that is proven for the means.** The proof for the means follows what the messages miss in $J\mu=h$: that part is multiplied by the linear part of the step (`defect_next`).
 - **The proof** compares everything with a model of one number per variable (`rest_step`), and for the covariances it adds up all long words (`long_sum`).
 
+*Known before.* For scalar variables the condition is the *scaled diagonal dominance* of Moallemi and Van Roy ([[Bibliography#^moallemi2010convergence|2010]]), with their $\lambda$ for $\theta$. For convex objectives, also not quadratic ones, they prove that the estimates of the means have an error of at most a constant times
+$\lambda^t/(1-\lambda)$ after $t$ steps (Theorem 1, [arXiv:0705.4253](https://arxiv.org/abs/0705.4253)). So the rate for the means is known for scalars. The theorem does not treat variables with several components, and it has no bound for the precisions or for the error of the covariances; whether other papers do was not searched.
+
 In Lean: `lean/Lenticulum/SmallBounds.lean`, all bounds together in `small_bounds`. Not in Lean: that a bound is the best possible. A script that is not in the repository compared the bounds with $400$ random models on five graphs, with numbers and
 with matrices. None was violated. The largest ratio of error to bound was $0.99$ for the covariances of the fixed point, $0.70$ for the precisions, $0.69$ for the covariances after $k$ steps and $0.89$ for the means.
 Open: bounds for other starts of the precisions, and for couplings that are not small.
@@ -221,12 +232,14 @@ Open: bounds for other starts of the precisions, and for couplings that are not 
 **Exactly when there is a fixed point** (2026-12-25, not reviewed). Unroll the graph from a variable $v$ into a tree: from each variable the tree goes on along all edges except the one it came from, up to the depth $k$. Every variable and every edge of the
 tree carries the matrix of the model (`tree`).
 
-- **The tree computes propagation** (`root_variance`). The exact covariance at the root of the tree of depth $k$ is the covariance of the belief after $k$ steps from zero messages.
+- **The tree computes propagation** (`root_variance`). If the tree of depth $k$ has a positive definite joint precision, the exact covariance at its root is the covariance of the belief after $k$ steps from zero messages.
 - **The condition** (`fixed_iff_trees`). There is a fixed point with positive definite precisions *if and only if* all these trees have a positive definite joint precision and the covariances at their roots stay bounded, for all $k$ and $v$. It uses only
   $S$ and $R$, and no messages. Then the covariances at the roots converge to those of a fixed point (`trees_of_upper`). It is a condition on infinitely many trees, so it is not a test that ends.
 - **Phases do not matter** (`fixed_phase`). Multiplying a coupling by a number of absolute value one changes nothing, so the signs of scalar couplings play no role.
-- **Regular graphs** (`regular_fixed_iff`). For scalar variables with $q+1\ge3$ edges each, $\sigma$ on the diagonal and couplings of absolute value $r>0$, there is a fixed point if and only if $\sigma\ge2\sqrt q\,r$. The number of variables and the way
+- **Regular graphs** (`regular_fixed_iff`). For scalar variables with $q+1\ge3$ ends of edges each (an edge from a variable to itself has both ends there and counts twice; three such edges at one variable give $q+1=6$), $\sigma$ on the diagonal and couplings of absolute value $r>0$, there is a fixed point if and only if $\sigma\ge2\sqrt q\,r$. The number of variables and the way
   the edges are placed do not matter. Small couplings in the sense of `Dominant`, with equal weights, need $\sigma>(q+1)\,r$, which is more.
+  The number $2\sqrt q$ is the known spectral radius of the infinite tree with $q+1$ edges at each variable, which is the unrolled graph (Kesten [[Bibliography#^kesten1959symmetric|1959]] for free groups; McKay [[Bibliography#^mckay1981expected|1981]] has it as the end of the limiting spectrum of large
+  regular graphs; both as cited by later texts, not read).
 - **Whether $J$ is positive definite does not decide.** On the complete graph with four variables the threshold is $\sigma^2\ge8r^2$. With $17$ and $-6$ there is a fixed point, but $J$ is not positive definite (`fixed_not_posDef`). With $16$ and $6$ it is the other
   way round (`posDef_not_fixed`).
 - **Not unique.** With $17$ and $-6$ the cavity precisions $9$ and $8$ both give a fixed point, with the beliefs $5$ and $3.5$ (by hand: both solve $w=17-72/w$). So uniqueness needs a condition such as that of `beliefs_unique`.
@@ -246,10 +259,10 @@ Open: a test that ends, for graphs that are not regular and for matrices.
 
 As before, the normalised traces of the nonempty reduced words have to vanish (`Vanishing`).
 
-*The proof.* Cut the sum over words off at a length $K$. Applied to $J_N$ it gives the identity, up to an error with words of the last two lengths only (`mul_partial`). In the limit different words are orthogonal, so the mean square of the error is
+*The proof.* Cut the sum over words off at a length $K$. Applied to $J_N$ it gives the identity, up to an error with words of the lengths $K$ and $K+1$ only (`mul_partial`). In the limit different words are orthogonal, so the mean square of the error is
 bounded by the sum of the squares of these words (`tendsto_squares`), which is small for large $K$. The second condition carries this over to $J_N^{-1}$ by the Cauchy–Schwarz inequality.
 
-**Regular graphs** (`regular_limit`). For scalar variables with $q+1\ge3$ edges each, the first condition holds whenever $\sigma>2\sqrt q\,r$, that is, strictly above the threshold for a fixed point. Absolute convergence needs $\sigma>(q+1)\,r$ there (by hand:
+**Regular graphs** (`regular_limit`). For scalar variables with $q+1\ge3$ ends of edges each, the first condition holds at the fixed point with the largest precisions, that with the cavity precision $\tfrac12\bigl(\sigma+\sqrt{\sigma^2-4qr^2}\bigr)$, and the limit is its variance. This is so whenever $\sigma>2\sqrt q\,r$, that is, strictly above the threshold for a fixed point. Absolute convergence needs $\sigma>(q+1)\,r$ there (by hand:
 the $q$ ways to go on, each with the transport $r/w$, have to sum to less than $1$). For the complete graph with four variables, random covers and the mean of five of them, by a script that is not in the repository:
 
 | $\sigma$, coupling | absolute convergence | $100$ copies | $800$ copies | propagation | smallest eigenvalue with $800$ copies |
@@ -262,7 +275,9 @@ the $q$ ways to go on, each with the transport $r/w$, have to sum to less than $
 In the first row every cover has the eigenvalue $-1$, because vectors that are constant over the copies come from the graph itself, but its share of all eigenvalues goes to zero. The large values with $100$ copies come from single eigenvalues near zero, which
 is what the second condition excludes.
 
-In Lean: `lean/Lenticulum/CoverLimit.lean`, with the names above. Not in Lean: that random covers satisfy the second condition, the table, and that absolute convergence fails in its first three rows. Whether this limit is known was not searched. Open: the
+In Lean: `lean/Lenticulum/CoverLimit.lean`, with the names above. Not in Lean: that random covers satisfy the second condition, the table, and that absolute convergence fails in its first three rows. *Known before:* Bordenave and Lelarge ([[Bibliography#^bordenave2010resolvent|2010]], [arXiv:0801.0155](https://arxiv.org/abs/0801.0155)) show for the adjacency and Laplace matrices of graphs that the
+spectral measures converge if the graphs converge locally, and compute the limit on trees from an equation for the resolvent that has the form of propagation. Permutation covers with vanishing traces converge locally to the unrolled tree. So the idea is known. Their Theorems 1 and 2 are for scalar matrices of graphs and for the spectral measure, that is, for the resolvent away from the real line;
+the statement here is at zero, with matrix weights, and needs a condition there. Whether it is known in that form was not searched. Open: the
 threshold $\sigma=2\sqrt q\,r$ itself, and which covers satisfy the second condition. When the squares can be summed is the next paragraph.
 
 **A margin is the same as summable squares** (2026-12-25, not reviewed). A model has a *margin* if its diagonal blocks $S_v$ can be replaced by $S_v-\delta$ for some $\delta>0$ and propagation still has a fixed point with positive precisions. For all finite
@@ -273,7 +288,7 @@ graphs and matrix-valued variables:
 - So with a margin only the condition on the covers remains: the covariances of this fixed point are the limit of the exact ones on all covers with vanishing traces whose covariances are bounded in the mean over the copies (`margin_limit`).
 
 *The proof.* Let $W_l$ be the cavity precisions of the fixed point, $W'_l$ those of the model with the smaller diagonal, and $\Delta_l=W_l-W'_l$. The inverse lies above its tangent, $W'^{-1}-W^{-1}\succeq W^{-1}\Delta W^{-1}$, so
-$\Delta_l\succeq\delta+\sum_a T_a^*\Delta_a T_a$, with the sum over the steps $a$ that can follow (`difference_ge`). Repeating this bounds $\delta\sum_w T_w^*T_w$ by $\Delta$. For the other direction finitely many of these sums give weights that
+$\Delta_l\succeq\delta+\sum_a T_a^*\Delta_a T_a$, with the sum over the steps $a$ that can come before $l$ (`difference_ge`). For the fixed point with the largest precisions $\Delta_l\succeq0$. So this can be repeated, and what is left over at the end can be dropped. This bounds $\delta\sum_w T_w^*T_w$ by $\Delta$. For the other direction finitely many of these sums give weights that
 shrink under a step, and moving the cavity precisions a little along these weights gives a fixed point for a smaller diagonal (`margin_of_squares`).
 
 *An example, by hand.* The complete graph with four variables, diagonal $17$ and couplings $-6$, has the two cavity precisions $9$ and $8$. The squares over words of length $k$ grow like $(2\cdot36/w^2)^k$, with $0.889$ for $w=9$ and $1.125$ for $w=8$, so only the first can be summed.
@@ -284,10 +299,11 @@ In Lean: `lean/Lenticulum/Margin.lean`, with the names above. A script that is n
 and $0.370$ at a distance of about $0.001$, $0.1$ and $1$ from the smallest diagonal with a fixed point. Whether this equivalence is known was not searched. The limit without a margin is under "The limit without a margin" below. Which covers satisfy the condition on them is the next paragraph.
 
 **Which covers have the limit** (2026-12-25, not reviewed). Take a model with a margin $\delta$, and any covers whose normalised word traces vanish. Let $J_N$ be the joint precision with $N$ copies. It need not be positive definite or invertible.
+In this paragraph "propagation" means its fixed point with the largest precisions, the one with summable squares, to which the messages from zero converge. There can be others: the complete graph with $17$ and $-6$ has the variances $\tfrac15$ and $\tfrac27$, and only the first is the limit.
 
 - **Few eigenvalues are small** (`graph_few_low`): for every $c<\delta$, the number of eigenvalues of $J_N$ below $c$, divided by $N$, tends to zero.
 - **Without them the limit always holds** (`graph_cut_limit`): for $0<c<\delta$, invert $J_N$ on the eigenvectors with eigenvalue at least $c$ and put zero on the others. The averages over the copies tend to the covariances of propagation.
-- **With them it holds if they contribute nothing in the mean** (`graph_low_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}\to0$. This is so if all $|\lambda|\ge g_N$ and the share of the eigenvalues below $c$, divided by
+- **With them it holds if they contribute nothing in the mean** (`graph_low_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}\to0$. This is so if all $|\lambda|\ge g_N$ for some $g_N>0$ and the share of the eigenvalues below $c$, divided by
   $g_N$, tends to zero (`graph_gap_limit`).
 
 So the only thing that can go wrong on a cover is a few eigenvalues very close to zero.
@@ -323,7 +339,7 @@ beliefs of all (`Largest`, `exists_largest`); propagation that starts with zero 
 - **With them it holds if they contribute little** (`graph_tail_limit`): $J_N$ is invertible for large $N$, and $\frac1N\sum_{\lambda<c}\frac1{|\lambda|}$ is as small as one likes, for small $c$ and then large $N$.
 
 *The proof.* The model with the diagonal $S+\varepsilon$ has the margin $\varepsilon$, so the results above apply to $J_N+\varepsilon$. As $\varepsilon\to0$ its least messages increase to those of the largest fixed point (`approached`). In particular the mean of $1/(\lambda+\varepsilon)$
-over the eigenvalues stays bounded, so few eigenvalues are near zero (`few_small`), and what those contribute goes to zero with $c$, because the mean of $1/(\lambda+\varepsilon)$ converges as $\varepsilon\to0$ (`cut_tendsto`).
+over the eigenvalues with $\lambda\ge-\tfrac12\varepsilon$ stays bounded (the share of the others tends to zero for each $\varepsilon$, and they are left out), so few eigenvalues are near zero (`few_small`), and what those contribute goes to zero with $c$, because the mean of $1/(\lambda+\varepsilon)$ converges as $\varepsilon\to0$ (`cut_tendsto`).
 
 *Measured at the threshold*, by a script that is not in the repository: the complete graph with four variables, diagonal $12\sqrt2$, couplings $\pm6$, one random cover with $900$ copies each. The mean variance of all variables without the eigenvalues below $c$; propagation gives
 $0.2357$:
@@ -335,18 +351,18 @@ $0.2357$:
 
 With $300$ copies the full averages were $0.1877$ and $0.1760$, because of single eigenvalues close to zero.
 
-In Lean: `lean/Lenticulum/NoMargin.lean`, with the names above. Without any fixed point there is no covariance of propagation to compare with. Whether this is known was not searched. Open: that random covers satisfy one of the conditions at the threshold. The theorem of Bordenave and
+In Lean: `lean/Lenticulum/NoMargin.lean`, with the names above. Without any fixed point there is no covariance of propagation to compare with. For what is known see "The limit of covers without absolute convergence". Open: that random covers satisfy one of the conditions at the threshold. The theorem of Bordenave and
 Collins does not give this by itself, since the eigenvalues may come close to zero there.
 
 **Random covers** (2026-12-25, not reviewed). For each edge take an independent uniform permutation of $N$ copies. The probability that the following fails tends to zero as $N\to\infty$, for any $\eta>0$:
 
-- **With a margin $\delta$** and $0<c<\delta$: the number of eigenvalues of the joint precision below $c$ is at most $\eta N$ (`random_few_low`), and the covariances without these eigenvalues, averaged over the copies, are within $\eta$ of those of propagation (`random_cut_margin`).
+- **With a margin $\delta$** and $0<c<\delta$: the number of eigenvalues of the joint precision below $c$ is at most $\eta N$ (`random_few_low`), and the covariances without these eigenvalues, averaged over the copies, are within $\eta$ of those of the largest fixed point (`random_cut_margin`).
 - **For every model with a fixed point**, with or without a margin: the same for every $c$ below some $c_0(\eta)>0$, with the largest fixed point (`random_few_small` for one such $c$, `random_cut`).
 - **The full covariances** (`random_bounded`): for every $C$, the cover either has covariances that are not bounded by $C$ in the mean (or do not exist), or its averages are within $\eta$ of those of the largest fixed point.
 
 *The proof.* Follow a nonempty reduced word with $k$ letters from one copy. As long as the walk has not come back to a copy it has seen, its next step uses an entry of a permutation that is not known yet. Exchanging that entry with one for a new copy shows that it comes back with a small
-probability (`count_step`). So the mean normalised trace of the word is at most $k^2/(N-k)$ (`mean_trace`). A property that holds from some point on in every sequence of permutation covers with vanishing traces then holds with probability tending to one (`typical`), and the paragraphs above
-give such properties. That the traces vanish is well known for random permutations; this proof was made for the note.
+probability (`count_step`). So for $N>k$ the mean normalised trace of the word is at most $k^2/(N-k)$ (`mean_trace`). A property that holds from some point on in every sequence of permutation covers with vanishing traces then holds with probability tending to one (`typical`), and the paragraphs above
+give such properties. That the traces vanish is well known for random permutations: Nica ([[Bibliography#^nica1994cycles|1994]]) has the limit law of the number of cycles of a given length in a word, fixed points included (as later papers cite it; not read). This proof was made for the note.
 
 *Checked*, by a script that is not in the repository: for two permutations, $N=4$ and $N=5$, and all reduced words with up to three letters, counted over all choices, the mean trace is at most $0.8$ of the bound. For a word with six letters, the mean of $300$ samples is $0.0025$ for $N=400$, against the
 bound $0.0914$.
@@ -356,27 +372,31 @@ Bordenave and Collins, if the joint precision of the graph itself is invertible 
 
 **When the means converge** (2026-12-25, not reviewed). Hold the messages for the precisions at a fixed point with positive beliefs. One sweep of the messages for the potentials is then an affine map. Its linear part $L$ is the sweep for $h=0$; it does not
 depend on $h$. If $J$ is invertible, the map has exactly one fixed point, and there the means are exact.
+*Known before.* Malioutov, Johnson and Willsky (as above) prove that the means converge for walk-summable models. Later papers credit Su and Wu (2015, as above) with a necessary and sufficient condition for the convergence of propagation without damping, and they treat damping too; only search results were read. So the condition with the
+eigenvalues of $L$ is not claimed as new.
 
 - **The condition.** The potentials converge from every start if and only if all eigenvalues of $L$ are smaller than one in absolute value (`means_iff`). With the damping $\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ they converge from every start for some
   $\eta>0$ if and only if all eigenvalues of $L$ have a real part below one, and then they do for every small $\eta$ (`damped_iff`).
 - **A positive definite $J$ with converging precisions is not enough** (`four`). Take four variables with $43$ on the diagonal of $J$ and $15$ off it. The messages for the precisions converge from zero to $9$, with the beliefs $16$. But $L$ has the
   eigenvalue $-\tfrac65$, so without damping the means diverge from almost every start. All eigenvalues have a real part of at most $\tfrac35$, so every small damping makes them converge.
 - **Damping does not always help** (`ten`). Take ten variables in five pairs, with $4908$ on the diagonal, $1430$ between partners and $-784$ between all others. $J$ is positive definite, and the messages for the precisions converge from zero to $715$ between
-  partners and $256$ between the others, with the beliefs $2145$. But $L$ has the eigenvalue $\tfrac87$: the message $-7$ between partners and $2$ between the others grows by this factor in each sweep. So the means do not converge from every start for any
-  damping $\eta>0$.
+  partners and $256$ between the others, with the beliefs $2145$. But $L$ has the eigenvalue $\tfrac87$: the message $-7$ between partners and $2$ between the others grows by this factor in each sweep. So the potentials do not converge from every start for any
+  damping $\eta>0$, and neither do the means, because the messages into a variable do not cancel for this eigenvector: $-7+8\cdot2=9$.
 - **How often.** In $20\,000$ random models with three to six variables and a positive definite $J$ the precisions converged in $18\,262$. Among these the means diverged without damping in $34$, and in none for every damping. So such models are rare in this
   family. The ten variables were found by a search that looked for them.
 
 So converged precisions with positive beliefs do not show that the means converge, and if they do not, damping may not repair it. Whether they converge can be computed from $L$ before any data is known.
 
-In Lean: `lean/Lenticulum/MeanConvergence.lean`, with the names above. `bench/bp_means_diverge.jl` checks the two fixed points and eigenvectors in rational arithmetic and has the random models. Not covered: damping of the precisions and the potentials together from
+In Lean: `lean/Lenticulum/MeanConvergence.lean`, with the names above. The theorems `four` and `ten` say less than the two examples: that the *potentials* do not converge from *some* start (for `ten` with every damping), not from almost every start, and not that the means diverge. For the four variables
+`four_re` proves a real part below one, not the bound $\tfrac35$. The rest is by hand and by the script. `bench/bp_means_diverge.jl` checks the two fixed points and eigenvectors in rational arithmetic and has the random models. Not covered: damping of the precisions and the potentials together from
 the start, and other schedules than flooding. A condition on $J$ alone is the next paragraph.
 
 **A condition on $J$ for damping** (2026-12-25, not reviewed). Let all variables be scalars and scale $J$ to ones on the diagonal. Write $c_{uv}=\lvert J_{uv}\rvert$ for $u\neq v$. Let $M$ be the matrix with
 
 $$M_{vv}=1-\sum_{w\neq v}\tfrac12c_{wv}(1+2c_{wv}),\qquad M_{uv}=\tfrac12J_{uv}(1-2c_{uv}).$$
 
-Assume that every $c_{uv}$ is at most $\tfrac7{20}$, that for each variable the squares of its couplings, without any one of them, add up to at most $\tfrac14$, and that $M$ is positive definite. Then (`damping`):
+Assume that every $c_{uv}$ is at most $\tfrac7{20}$, that for each variable $u$ and each other variable $v$ the squares of the couplings of $u$, without that to $v$, add up to at most $\tfrac14$, and that $M$ is positive definite. If $u$ is not coupled to some $v$, this asks for all its squares together to be at most $\tfrac14$. That is more than the proof needs, and
+`damping_vector` below asks for it only at the ends of edges: a variable with four couplings of $0.28$ and a further variable without a coupling meet that condition, but not this one. Then (`damping`):
 
 - $J$ is positive definite, and the messages for the precisions converge from zero to a fixed point with positive beliefs;
 - for every data the potentials have exactly one fixed point, where the means are exact, and with every small damping they converge to it from every start.
@@ -385,7 +405,7 @@ Assume that every $c_{uv}$ is at most $\tfrac7{20}$, that for each variable the 
 messages of its eigenvector leaves an equation for the vector $m$ of the means. The real part of $m^*(\dots)m=0$ is $m^*Mm$ plus one term for each pair of variables. Each of these terms is nonnegative (`pair_bound`), where $c\le\tfrac7{20}$ is used, so $m=0$,
 and the eigenvector is zero (`eigen_re`).
 
-- **What it covers.** If each row of $J$ is diagonally dominant and no $c_{uv}$ is above $\tfrac12$, then $M$ is positive definite (`mix_dominant`); the first two assumptions have to be checked separately. The four variables with $43$ and $15$ from above meet all three.
+- **What it covers.** If each row of $J$ is strictly diagonally dominant and no $c_{uv}$ is above $\tfrac12$, then $M$ is positive definite (`mix_dominant`; three variables with $c=\tfrac12$ give $M=0$, so strictness is needed); the first two assumptions have to be checked separately. The four variables with $43$ and $15$ from above meet all three.
   They are not walk-summable, and without damping their means diverge. So the condition reaches models where damping is needed.
 - **What it does not cover.** It is sufficient, not necessary, and it does not contain walk-summability: one variable coupled to $100$ others with $0.05$ each is walk-summable, and $M$ is not positive definite. The ten variables from above violate the second and the
   third assumption, as they must violate one.
@@ -403,14 +423,14 @@ $\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ (`damping_size`). The number i
 (`eigen_le`): measure each message in units of its coupling and use the diagonal of $M$ and the second assumption. Then the inequality for one pair, which the last paragraph has for $\operatorname{Re}z\ge1$, also holds for every $z$ with
 $\lvert z\rvert\le3$ outside the disc for $\eta=\tfrac1{15}$ (`pair_size`), and the rest of the proof is the same.
 
-The number is safe, not sharp. For a given model the largest damping is the smallest $2(1-\operatorname{Re}z)/\lvert z-1\rvert^2$ over the eigenvalues $z$ of $L$. Among the $32\,153$ random models of `bench/bp_damping_condition.jl` that met the condition this was
+The number is safe, not sharp. For a given model a damping works exactly if it is below the smallest $2(1-\operatorname{Re}z)/\lvert z-1\rvert^2$ over the eigenvalues $z$ of $L$; the smallest value itself does not work. Among the $32\,153$ random models of `bench/bp_damping_condition.jl` that met the condition this was
 never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Complete graphs with equal positive couplings at the edge of the condition need more damping: among those with $3$ to $40$ variables the smallest value was $0.67$, for six variables,
 with an eigenvalue of $1.97$ in absolute value (a script of the orchestrator, not in the repository). Whether there are models for which it is much smaller is not known.
 
 In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. The last two paragraphs of this section have how fast the damped sweeps converge, and damping while the precisions still change.
 
 **The condition for variables with several components** (2026-12-25, not reviewed). The last two paragraphs hold for variables of any dimensions, with the same numbers (`damping_vector`). Scale each variable so that its own block of $J$ is the identity. An edge $i$
-between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i$ is its largest singular value, or any larger number. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
+between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i>0$ is its largest singular value, or any larger number. An edge with $R_i=0$ is left out. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
 $\bigl(1-\sum_i\tfrac12c_i(1+2c_i)\bigr)I$, with the sum over the edges of the variable, and the blocks $\tfrac12(1-2c_i)R_i$ for the edges. Assume that every $c_i$ is at most $\tfrac7{20}$, that at each end of an edge the squares $c_j^2$ of the other edges add up to at
 most $\tfrac14$, and that $M$ is positive definite. Then $J$ is positive definite, the messages for the precisions converge from zero to a fixed point with positive beliefs, and for every data the potentials have exactly one fixed point, to which they converge
 from every start with every damping $0<\eta\le\tfrac1{15}$.
@@ -437,7 +457,7 @@ polynomials in three variables remain, and each is a sum of products of nonnegat
 
 The first version of this proof used the second inequality alone and gave $\tfrac1{1350}$. It lost most where an eigenvalue close to one lies near the edge of the disc, and there the condition helps.
 
-*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{20}$ is about
+*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $+0.35$, give $\tfrac{10}{91}(4+\sqrt2)\,\delta\approx0.595\,\delta$ (first from a script of the orchestrator, not in the repository). So the factor $\tfrac1{20}$ is about
 twelve times smaller than the worst case found. A search over the weights on a grid (not in the repository) suggests that this way of proof gives at most about $\tfrac1{10}$. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
 
 In Lean: `lean/Lenticulum/DampingRate.lean`, with `RateNumbers.lean` for the polynomials.
@@ -492,7 +512,7 @@ Not covered: orders in which some messages have more turns than others (for the 
 
 In Lean: `lean/Lenticulum/SingleUpdates.lean`.
 
-**A number for the damping of single updates** (2026-12-26, not reviewed). Take two numbers $0<r<p$ with $\tfrac12\le p<1$. Let $c_e\le r$ bound the coupling $R_e$ of every edge, let the squares of the other bounds add up to at most $p(1-p)$ at each end of an edge, and let the following matrix be positive semidefinite: its
+**A number for the damping of single updates** (2026-12-26, not reviewed). Take two numbers $0<r<p$ with $\tfrac12\le p<1$. Let $0<c_e\le r$ bound the coupling $R_e$ of every edge, let the squares of the other bounds add up to at most $p(1-p)$ at each end of an edge, and let the following matrix be positive semidefinite: its
 block for a variable is $\bigl(1-\tfrac58\sum_e\tfrac{c_e}{r+c_e}\bigr)I$, with the sum over the edges of the variable, and its block for an edge is $\tfrac38\tfrac1{r+c_e}R_e$. Put $\kappa=1-\tfrac rp$. Then **every damping $0<\eta\le\kappa/50$ is small enough** for updates of one message at a time, in rounds of
 any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`damping_number`).
 With the precisions at their limit there is also a rate: every round multiplies $\sum_e(|V_e|^2+|V'_e|^2)/c_e$ by at most $1-\eta\kappa$, where $V_e$ and $V'_e$ are the errors of the potentials of the two messages of the edge $e$.
@@ -510,7 +530,7 @@ Not covered: a number that does not shrink with $\kappa$; the next paragraph has
 
 In Lean: `lean/Lenticulum/SingleRate.lean`.
 
-**A damping of fixed size for single updates** (2026-12-26, not reviewed). Let every bound be $c_e\le\tfrac18$, let every variable have at least one component, and let the matrix of the condition for several components be positive definite: its block for a variable is $\bigl(1-\sum_e c_e(\tfrac12+c_e)\bigr)I$ and its block for an edge is
+**A damping of fixed size for single updates** (2026-12-26, not reviewed). Let every bound be $0<c_e\le\tfrac18$, let every variable have at least one component, and let the matrix of the condition for several components be positive definite: its block for a variable is $\bigl(1-\sum_e c_e(\tfrac12+c_e)\bigr)I$ and its block for an edge is
 $(\tfrac12-c_e)R_e$. Then **every damping $0<\eta\le\tfrac1{150}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`fixed_damping`). The number is the same for all these models, also for those at the edge of
 the condition, where the $\kappa$ of the last paragraph can go to zero.
 
@@ -527,7 +547,7 @@ Not covered: couplings above $\tfrac18$ at the edge of the condition, for which 
 
 In Lean: `lean/Lenticulum/FixedDamping.lean`.
 
-**The same for couplings up to 7/20** (2026-12-26, not reviewed). Now take the whole condition for several components: every bound is $c_e\le\tfrac7{20}$, at each end of an edge the squares of the bounds of the other edges add up to at most $\tfrac14$, the matrix of the last paragraph is positive definite, and every variable has at least one
+**The same for couplings up to 7/20** (2026-12-26, not reviewed). Now take the whole condition for several components: every bound is $0<c_e\le\tfrac7{20}$, at each end of an edge the squares of the bounds of the other edges add up to at most $\tfrac14$, the matrix of the last paragraph is positive definite, and every variable has at least one
 component. Then **every damping $0<\eta\le10^{-8}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`wide_damping`). This is the condition under which `damping_vector` proves that damped full sweeps converge, so single updates now have
 one number under the same condition, also at its edge. The number itself is far too small to be useful.
 
@@ -552,7 +572,7 @@ from every start, and the means converge to $J^{-1}h$ (`quarter_damping`). The p
 $$h(c)=\frac{\tfrac72(1-2c)-1}{(1-2c)^2(1+2c)} .$$
 The height $h(c)$ is forced by the inequality for one edge below, in which the matrix of the condition has the multiplier $\tfrac72$: at an edge with $P=\tfrac12I$ and the largest coupling, every other height fails. The inequality for one edge (`edge_weight`) is about two Hermitian matrices, the precisions $P$ with $\tfrac12I\le P\le I$ and the coupling $K$ with $\|K\|\le c$, that need not commute.
 It is proved by a certificate: the difference of the two sides is a sum of squares of combinations of ten vectors, plus combinations that are nonnegative because of $\|K\|\le c$ and $(P-\tfrac12I)(I-P)\ge0$. The coefficients are polynomials in $c$, so that one certificate covers all couplings. They come from a semidefinite program and were
-rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNumbers.certificate`). The form of the energy is then at least $\tfrac{13}{50}\|V\|^2$ and at most $\tfrac{487}{20}\|V\|^2$ in size, and these two numbers give the damping $\tfrac1{160}$ with `Energy.round`. The factor per round depends on the model, as before.
+rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNumbers.certificate`). For the form $g$, with $E(V)=g(V,V-AV)$, this gives $g(V,V)\ge\tfrac{13}{50}\|V\|^2$ and $|g(U,V)|\le\tfrac{487}{20}\|U\|\|V\|$. These are bounds for $g$, not lower bounds for the energy itself, and the two numbers give the damping $\tfrac1{160}$ with `Energy.round`. The factor per round depends on the model, as before.
 
 In `bench/bp_damping_vector.jl`, 699 random models met the condition, 685 of them with a coupling above $\tfrac18$. There was no violation of the bounds that the proof uses. The smallest lower constant was $0.96$ (proved: $0.26$), and the largest size $10.7$ (proved: $24.35$), so the bounds leave room. With the damping $\tfrac12$ the largest
 radius of a round was $0.99998$, for couplings that are all negative.
@@ -568,7 +588,7 @@ $$(1-2c)^2(1+2c)\,\Omega=\alpha_1I+\alpha_2P-\frac{1+2c}{c^2}K^2+\alpha_3\,KWK+\
 where
 $$\alpha_1=9-\tfrac{161}4c+\tfrac{107}2c^2,\quad\alpha_2=8c(2-5c),\quad\alpha_3=\frac{19-45c}{2c},\quad\alpha_4=\tfrac{31}4c-2,\quad\alpha_5=\frac{\tfrac{53}4c-2-\tfrac{67}2c^2}{c}.$$
 Only the value of $\Omega$ at an edge with $P=\tfrac12I$ and $K=cI$ is forced, now with the multiplier $7$ in the place of $\tfrac72$. The other numbers are a choice, rounded from a semidefinite program, and have no meaning of their own. The inequality for one edge (`RangeEdge.edge_weight`) has a certificate of the same kind as before, with sixteen vectors
-in the place of ten (`RangeNumbers.certificate`), and two smaller certificates show $\|\Omega\|\le18$ (`RangeEdge.weight_len`). The form of the energy is then at least $\tfrac15\|V\|^2$ and at most $\tfrac{1384}{15}\|V\|^2$ in size, which gives the damping $\tfrac1{750}$ with `Energy.round`.
+in the place of ten (`RangeNumbers.certificate`), and two smaller certificates show $\|\Omega\|\le18$ (`RangeEdge.weight_len`). For the form $g$, with $E(V)=g(V,V-AV)$, this gives $g(V,V)\ge\tfrac15\|V\|^2$ and $|g(U,V)|\le\tfrac{1384}{15}\|U\|\|V\|$, again no lower bound for the energy itself. This gives the damping $\tfrac1{750}$ with `Energy.round`.
 
 In `bench/bp_damping_vector.jl`, $1050$ random models met the condition, $556$ of them with a coupling above $\tfrac14$. There was no violation of the bounds that the proof uses. The smallest lower constant was $1.01$ (proved: $0.2$), the largest size $23.7$ (proved: $92.3$), and the largest size of the weight $15.1$ (proved: $18$). With the damping $\tfrac12$ the largest
 radius of a round was $0.99995$, for couplings that are all negative.

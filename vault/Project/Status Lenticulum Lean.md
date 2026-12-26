@@ -22,6 +22,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 V114 and everything before it is in [[Backlog Done 2026-12]].
 
+- **Corrections after the reviews** (2026-12-26, branch `claude/lp-124-lean`, on top of `claude/integrate-stack10` and `claude/lean-v124`, not reviewed): the numbers 29 to 53 of LP-124, in RQ-005, RQ-006, RQ-014, RQ-016, RQ-019, [[Energies and Entropies]], [[Energies on Embeddings]],
+  [[The Implicit Diffusion Factor as a Statistical Game]], the table of [[Formal Verification in Lean]], docstrings in sixteen Lean files, the headers of three scripts and ten new references. No statement or proof in Lean is changed.
+  Not checked: the papers of Engwerda, Ran and Rijkeboer (1993), Orchard and Woodbury (1972), Louis (1982), Kesten (1959), McKay (1981), Nica (1994), Su and Wu (2015) and the book of Nesterov (2004) were not read, only what other texts and search results say of them.
 - **V124** (2026-12-26, branch `claude/lean-v124`, on top of `claude/lean-v123`, not reviewed): larger numbers for the damping of single updates with the same energies, 1/750 in the place of 1/2500 for couplings up to 7/20, 1/160 in the place of 1/500 up to 1/4, and 1/150 in the place of 1/500 up to 1/8 ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`Splits.bound`, `Splits.change` and `bounded` in `SingleRate.lean`, `Energy.round` in `FixedDamping.lean`; the numbers in `fixed_damping`, `quarter_damping` and `range_damping`; `some_le` is gone, `wide_damping` and `damping_number` are unchanged) and in `bench/bp_damping_vector.jl`.
   For a reviewer, definitions and statements only: `Splits`, `Splits.change`, `bounded`, `Energy.round`, `from_energy`, the three theorems, and the paragraph "The order only decides signs" of the note. Also the paragraph "A damping of 0.61 is not enough", an example from a search (`changing` in the script), not in Lean.
