@@ -541,9 +541,24 @@ $\|\Lambda\|\le34428$ (`bounded_weight`, `weight_size`), and this rough bound is
 
 *Random models* (`bench/bp_damping_vector.jl`, $1053$ models that meet the condition, $893$ of them with a coupling above $\tfrac18$, most of them scaled to its edge): no violation of the inequality at the frequencies that were tried, or of the other bounds that the proof uses. The constants are far from sharp: in the place of $\tfrac1{128}$ the smallest
 number was $1.01$. With $\eta=\tfrac12$ and three random orders for each model every round had a radius below one; the largest, $0.9998$, was for couplings that are all negative.
-Not covered: a useful number for couplings above $\tfrac18$, an explicit weight, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+Not covered: a useful number for couplings above $\tfrac14$ (the next paragraph has one up to there), an explicit weight for them, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/WideDamping.lean`, `lean/Lenticulum/WideEdge.lean`, `lean/Lenticulum/FrequencyNumbers.lean` and `lean/Lenticulum/WeightExists.lean`.
+
+**The damping 1/500 for couplings up to 1/4** (2026-12-26, not reviewed). Take the condition of the last paragraph with $c_e\le\tfrac14$ in the place of $\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials
+from every start, and the means converge to $J^{-1}h$ (`quarter_damping`). This is the number that was known for couplings up to $\tfrac18$. The part of the condition on the squares holds by itself when all bounds are at most $\tfrac16$, so the earlier theorem is a special case.
+
+*Idea of the proof.* The energy is the one of the last paragraph, but now the weight $\Lambda$ has a formula. It has one block for each end of an edge, $\tfrac1{c}\,h(c)\,\big((1-4c)I+8cP\big)$ with the cavity precision $P$ at that end and
+$$h(c)=\frac{\tfrac72(1-2c)-1}{(1-2c)^2(1+2c)} .$$
+The height $h(c)$ is forced by the inequality for one edge below, in which the matrix of the condition has the multiplier $\tfrac72$: at an edge with $P=\tfrac12I$ and the largest coupling, every other height fails. The inequality for one edge (`edge_weight`) is about two Hermitian matrices, the precisions $P$ with $\tfrac12I\le P\le I$ and the coupling $K$ with $\|K\|\le c$, that need not commute.
+It is proved by a certificate: the difference of the two sides is a sum of squares of combinations of ten vectors, plus combinations that are nonnegative because of $\|K\|\le c$ and $(P-\tfrac12I)(I-P)\ge0$. The coefficients are polynomials in $c$, so that one certificate covers all couplings. They come from a semidefinite program and were
+rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNumbers.certificate`). The form of the energy is then at least $\tfrac{13}{50}\|V\|^2$ and at most $\tfrac{487}{20}\|V\|^2$ in size, and these two numbers give the damping $\tfrac1{500}$ with `Energy.round`. The factor per round depends on the model, as before.
+
+In `bench/bp_damping_vector.jl`, 699 random models met the condition, 685 of them with a coupling above $\tfrac18$. There was no violation of the bounds that the proof uses. The smallest lower constant was $0.96$ (proved: $0.26$), and the largest size $10.7$ (proved: $24.35$), so the bounds leave room. With the damping $\tfrac12$ the largest
+radius of a round was $0.99998$, for couplings that are all negative.
+Not covered: couplings above $\tfrac14$ (on sampled edges a weight of this form still worked for $c=0.28$, with another multiplier than $\tfrac72$, and failed for $c=0.3$; no short formula was found for $c=\tfrac7{20}$), a larger number, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+
+In Lean: `lean/Lenticulum/QuarterDamping.lean`, `lean/Lenticulum/QuarterEdge.lean` and `lean/Lenticulum/QuarterNumbers.lean`.
 
 ## What would count as an answer
 

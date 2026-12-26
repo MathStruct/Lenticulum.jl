@@ -9,8 +9,8 @@
 
 ## Next, in this order
 
-0. The session "Lenticulum Arch" asked on 2026-12-26 for no new tasks until the user says otherwise. The user then asked for V115 to V121. After them the session starts a task only when the user asks for it.
-1. After V121: a useful number for the damping of single updates with couplings between 1/8 and 7/20, and whether 1/2 is enough ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+0. The session "Lenticulum Arch" asked on 2026-12-26 for no new tasks until the user says otherwise. The user then asked for V115 to V122. After them the session starts a task only when the user asks for it.
+1. After V122: a useful number for the damping of single updates with couplings between 1/4 and 7/20, and whether 1/2 is enough ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -22,6 +22,11 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 V114 and everything before it is in [[Backlog Done 2026-12]].
 
+- **V122** (2026-12-26, branch `claude/lean-v122`, on top of `claude/lean-v121`, not reviewed): the damping 1/500 for updates of one message at a time, with couplings up to 1/4 ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/QuarterDamping.lean`, `QuarterEdge.lean`, `QuarterNumbers.lean`; `force` and `energy` in `WideDamping.lean` are stated for any weight, `wide_damping` is unchanged) and in `bench/bp_damping_vector.jl`.
+  For a reviewer, definitions and statements only: `quarter_damping`, `edge_weight`, `height`, `weigh`, `certificate`, `force`, `energy`, and the paragraph "The damping 1/500 for couplings up to 1/4" of the note.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the script in full and at smoke size.
+  Not checked: the Julia suites were not run (no package changed), the API docs were not built, and no other model family has read the statements.
 - **V121** (2026-12-26, branch `claude/lean-v121`, on top of `claude/lean-v120`, not reviewed): the damping 1/10⁸ for updates of one message at a time, under the whole condition of `damping_vector`, so with couplings up to 7/20 ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`lean/Lenticulum/WideDamping.lean`, `WideEdge.lean`, `FrequencyNumbers.lean`, `WeightExists.lean`; proofs in `DampingEdge.lean`, `SingleRate.lean` and `FixedDamping.lean` are split or stated more generally for the new files, the main theorems there are unchanged) and in `bench/bp_damping_vector.jl`.
   For a reviewer, definitions and statements only: `wide_damping`, `force`, `spread`, `reply`, `frequency`, `weight`, `exists_weight`, `bounded_weight`, `edge_frequency`, `Settled`, `Lows`, and the paragraph "The same for couplings up to 7/20" of the note.

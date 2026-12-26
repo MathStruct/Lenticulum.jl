@@ -162,10 +162,43 @@ theorem weight (h : Settled R x) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 /
   exact WeightExists.weight_image ⟨LinearMap.ker_eq_bot.1 (LinearMap.ker_eq_bot'.2 (scaled_inj hc0)), surj⟩ (homog (ones m) R x) (spread c x) (reply R x) (by norm_num)
       (by norm_num) fun ω z f hω hz => frequency h hc0 hc hR hM a1 b1 a2 b2 hω hz
 
-/-- The form of the energy, with the weight `L`. -/
-noncomputable def force (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (c : ι → ℝ) (x : Messages m s t) (L : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))) →ₗ[ℂ] EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))))
-    (X Z : Potentials m s t) : ℝ :=
-  (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x Z)) : ℂ).re + (inner ℂ (L (scaled c Z)) (scaled c (X - homog (ones m) R x X)) : ℂ).re
+/-- The form of the energy, where `N` is the weight times the scaled potentials. -/
+noncomputable def force (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (c : ι → ℝ) (x : Messages m s t) (N : Potentials m s t →ₗ[ℂ] EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i)))) (X Z : Potentials m s t) : ℝ :=
+  (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x Z)) : ℂ).re + (inner ℂ (N Z) (scaled c (X - homog (ones m) R x X)) : ℂ).re
+
+omit [DecidableEq ι] in
+/-- **The form with the weight is an energy**, when it is large enough on the diagonal. -/
+theorem energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (mixed s t R c).PosDef) {b d l a G θ : ℝ} (b0 : 0 ≤ b) (l0 : 0 ≤ l)
+    (hU : ∀ V, ‖scaled c (spread c x V)‖ ≤ b * ‖scaled c V‖) (hV : ∀ V, ‖scaled c (reply R x V)‖ ≤ d * ‖scaled c V‖) (hA : ∀ V, ‖scaled c (homog (ones m) R x V)‖ ≤ 16 / 5 * ‖scaled c V‖)
+    (small : ∀ η : ℝ, 0 < η → η ≤ 1 / 15 → ∀ V, Tendsto (fun k => (((1 - (η : ℂ)) • 1 + (η : ℂ) • homog (ones m) R x : Module.End ℂ (Potentials m s t)) ^ k) V) atTop (𝓝 0))
+    {N : Potentials m s t →ₗ[ℂ] EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i)))} (hN : ∀ X Y, (inner ℂ (N X) (scaled c Y) : ℂ).re = (inner ℂ (N Y) (scaled c X) : ℂ).re) (Nb : ∀ Z, ‖N Z‖ ≤ l * ‖scaled c Z‖)
+    (lower : ∀ Z, a * ‖scaled c Z‖ ^ 2 ≤ force R c x N Z Z) (hG : l * (21 / 5) + b * d ≤ G) (G0 : 0 ≤ G) (θ0 : 0 < θ) (θ1 : θ ≤ 1 / 15) (hθ : 21 / 5 * G * θ < 2 * a) : Energy (scaled c) (homog (ones m) R x) (force R c x N) a G := by
+  have hJ := whole_pos hc0 hR hM
+  have cs : ∀ a b : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))), |(inner ℂ a b : ℂ).re| ≤ ‖a‖ * ‖b‖ := fun a b => (Complex.abs_re_le_norm _).trans (norm_inner_le_norm a b)
+  have dif : ∀ V, ‖scaled c (V - homog (ones m) R x V)‖ ≤ 21 / 5 * ‖scaled c V‖ := fun V => by rw [map_sub]; linarith [norm_sub_le (scaled c V) (scaled c (homog (ones m) R x V)), hA V]
+  have addl : ∀ X Y Z, force R c x N (X + Y) Z = force R c x N X Z + force R c x N Y Z := fun X Y Z => by
+    have e : (X + Y) - homog (ones m) R x (X + Y) = (X - homog (ones m) R x X) + (Y - homog (ones m) R x Y) := by rw [map_add]; abel
+    rw [force, force, force, e, map_add, map_add, map_add, (FixedDamping.inner_sum _ _ _).1, (FixedDamping.inner_sum _ _ _).2]; ring
+  have addr : ∀ X Y Z, force R c x N X (Y + Z) = force R c x N X Y + force R c x N X Z := fun X Y Z => by
+    rw [force, force, force, map_add, map_add, map_add, (FixedDamping.inner_sum _ _ _).1, (FixedDamping.inner_sum _ _ _).2]; ring
+  have smull : ∀ (r : ℝ) X Z, force R c x N ((r : ℂ) • X) Z = r * force R c x N X Z := fun r X Z => by
+    have e : (r : ℂ) • X - homog (ones m) R x ((r : ℂ) • X) = (r : ℂ) • (X - homog (ones m) R x X) := by rw [map_smul, smul_sub]
+    rw [force, force, e, map_smul, map_smul, map_smul, (FixedDamping.inner_real _ _ _).1, (FixedDamping.inner_real _ _ _).2]; ring
+  have smulr : ∀ (r : ℝ) X Z, force R c x N X ((r : ℂ) • Z) = r * force R c x N X Z := fun r X Z => by
+    rw [force, force, map_smul, map_smul, map_smul, (FixedDamping.inner_real _ _ _).1, (FixedDamping.inner_real _ _ _).2]; ring
+  have symm : ∀ X Y, force R c x N X (Y - homog (ones m) R x Y) = force R c x N Y (X - homog (ones m) R x X) := fun X Y => by
+    have e : ∀ X Y, (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x (Y - homog (ones m) R x Y))) : ℂ).re = rf (whole s t (ones m) R) (fun z => belief x X z.1 z.2) (fun z => belief x Y z.1 z.2) := fun X Y =>
+      (seen_eq hc0 X (answer R x (Y - homog (ones m) R x Y))).symm.trans (h.first X Y)
+    rw [force, force, e, e, rf_symm hJ.isHermitian, hN]
+  have upper : ∀ X Z, |force R c x N X Z| ≤ G * (‖scaled c X‖ * ‖scaled c Z‖) := fun X Z => by
+    have a1 := (cs (N Z) (scaled c (X - homog (ones m) R x X))).trans (mul_le_mul (Nb Z) (dif X) (norm_nonneg _) (by positivity))
+    have a2 := (cs (scaled c (spread c x X)) (scaled c (reply R x Z))).trans (mul_le_mul (hU X) (hV Z) (norm_nonneg _) (by positivity))
+    have a3 := mul_le_mul_of_nonneg_right hG (mul_nonneg (norm_nonneg (scaled c X)) (norm_nonneg (scaled c Z)))
+    rw [force]
+    linarith [abs_add_le (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x Z)) : ℂ).re (inner ℂ (N Z) (scaled c (X - homog (ones m) R x X)) : ℂ).re]
+  exact ⟨addl, addr, smull, smulr, symm, lower, upper, gap addl addr smull smulr symm lower G0 upper hA (η := θ) θ0 hθ (fun V => by
+    have h1 := ((scaled (m := m) (s := s) (t := t) c).continuous_of_finiteDimensional.norm.tendsto 0).comp (small θ θ0 θ1 V)
+    rw [map_zero, norm_zero] at h1; exact h1) (h.step_large h0 hc0 hJ)⟩
 
 /-- The size of the weight, in numbers. -/
 theorem weight_size {X n : ℝ} (hn : 0 ≤ n) (h : X ^ 2 ≤ 4 * 2049 * (X * (21 / 5 * n) + 50 / 3 * n ^ 2)) : X ≤ 34428 * n := by
@@ -176,15 +209,14 @@ theorem weight_size {X n : ℝ} (hn : 0 ≤ n) (h : X ^ 2 ≤ 4 * 2049 * (X * (2
   nlinarith [sq_nonneg n]
 
 omit [DecidableEq ι] in
-/-- **The form with the weight is an energy.** -/
-theorem energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (mixed s t R c).PosDef)
+/-- The energy with the weight that `weight` gives. -/
+theorem wide_energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hM : (mixed s t R c).PosDef)
     (hU : ∀ V, ‖scaled c (spread c x V)‖ ≤ 5 * ‖scaled c V‖) (hV : ∀ V, ‖scaled c (reply R x V)‖ ≤ 10 / 3 * ‖scaled c V‖) (hA : ∀ V, ‖scaled c (homog (ones m) R x V)‖ ≤ 16 / 5 * ‖scaled c V‖)
     (small : ∀ η : ℝ, 0 < η → η ≤ 1 / 15 → ∀ V, Tendsto (fun k => (((1 - (η : ℂ)) • 1 + (η : ℂ) • homog (ones m) R x : Module.End ℂ (Potentials m s t)) ^ k) V) atTop (𝓝 0))
     {L : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))) →ₗ[ℂ] EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i)))} (hL : L.IsSymmetric)
     (hw : ∀ Z : Potentials m s t, ‖L (scaled c Z)‖ ^ 2 ≤ 4 * 2049 * ((inner ℂ (L (scaled c Z)) (scaled c (Z - homog (ones m) R x Z)) : ℂ).re + (inner ℂ (scaled c (spread c x Z)) (scaled c (reply R x Z)) : ℂ).re -
         1 / 129 * ‖scaled c Z‖ ^ 2)) :
-    Energy (scaled c) (homog (ones m) R x) (force R c x L) (1 / 129) 144615 := by
-  have hJ := whole_pos hc0 hR hM
+    Energy (scaled c) (homog (ones m) R x) (force R c x (L ∘ₗ scaled c)) (1 / 129) 144615 := by
   have cs : ∀ a b : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))), |(inner ℂ a b : ℂ).re| ≤ ‖a‖ * ‖b‖ := fun a b => (Complex.abs_re_le_norm _).trans (norm_inner_le_norm a b)
   have dif : ∀ V, ‖scaled c (V - homog (ones m) R x V)‖ ≤ 21 / 5 * ‖scaled c V‖ := fun V => by rw [map_sub]; linarith [norm_sub_le (scaled c V) (scaled c (homog (ones m) R x V)), hA V]
   have first : ∀ X Z, |(inner ℂ (scaled c (spread c x X)) (scaled c (reply R x Z)) : ℂ).re| ≤ 50 / 3 * (‖scaled c X‖ * ‖scaled c Z‖) := fun X Z =>
@@ -195,31 +227,10 @@ theorem energy (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hR : ∀
     have a2 := (le_abs_self _).trans (first Z Z)
     have a3 := sq_nonneg ‖scaled c Z‖
     linarith
-  have addl : ∀ X Y Z, force R c x L (X + Y) Z = force R c x L X Z + force R c x L Y Z := fun X Y Z => by
-    have e : (X + Y) - homog (ones m) R x (X + Y) = (X - homog (ones m) R x X) + (Y - homog (ones m) R x Y) := by rw [map_add]; abel
-    rw [force, force, force, e, map_add, map_add, map_add, (FixedDamping.inner_sum _ _ _).1, (FixedDamping.inner_sum _ _ _).2]; ring
-  have addr : ∀ X Y Z, force R c x L X (Y + Z) = force R c x L X Y + force R c x L X Z := fun X Y Z => by
-    rw [force, force, force, map_add, map_add, map_add, map_add, (FixedDamping.inner_sum _ _ _).1, (FixedDamping.inner_sum _ _ _).2]; ring
-  have smull : ∀ (r : ℝ) X Z, force R c x L ((r : ℂ) • X) Z = r * force R c x L X Z := fun r X Z => by
-    have e : (r : ℂ) • X - homog (ones m) R x ((r : ℂ) • X) = (r : ℂ) • (X - homog (ones m) R x X) := by rw [map_smul, smul_sub]
-    rw [force, force, e, map_smul, map_smul, map_smul, (FixedDamping.inner_real _ _ _).1, (FixedDamping.inner_real _ _ _).2]; ring
-  have smulr : ∀ (r : ℝ) X Z, force R c x L X ((r : ℂ) • Z) = r * force R c x L X Z := fun r X Z => by
-    rw [force, force, map_smul, map_smul, map_smul, map_smul, (FixedDamping.inner_real _ _ _).1, (FixedDamping.inner_real _ _ _).2]; ring
-  have symm : ∀ X Y, force R c x L X (Y - homog (ones m) R x Y) = force R c x L Y (X - homog (ones m) R x X) := fun X Y => by
-    have e : ∀ X Y, (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x (Y - homog (ones m) R x Y))) : ℂ).re = rf (whole s t (ones m) R) (fun z => belief x X z.1 z.2) (fun z => belief x Y z.1 z.2) := fun X Y =>
-      (seen_eq hc0 X (answer R x (Y - homog (ones m) R x Y))).symm.trans (h.first X Y)
-    rw [force, force, e, e, rf_symm hJ.isHermitian, hL (scaled c (Y - homog (ones m) R x Y)) (scaled c (X - homog (ones m) R x X)), ← inner_conj_symm, Complex.conj_re]
-  have lower : ∀ Z, 1 / 129 * ‖scaled c Z‖ ^ 2 ≤ force R c x L Z Z := fun Z => by
-    have := hw Z
-    rw [force]; linarith [sq_nonneg ‖L (scaled c Z)‖]
-  have upper : ∀ X Z, |force R c x L X Z| ≤ 144615 * (‖scaled c X‖ * ‖scaled c Z‖) := fun X Z => by
-    have a1 := (cs (L (scaled c Z)) (scaled c (X - homog (ones m) R x X))).trans (mul_le_mul (Lb Z) (dif X) (norm_nonneg _) (by positivity))
-    have a2 := mul_nonneg (norm_nonneg (scaled c X)) (norm_nonneg (scaled c Z))
-    rw [force]
-    linarith [abs_add_le (inner ℂ (scaled c (spread c x X)) (scaled c (reply R x Z)) : ℂ).re (inner ℂ (L (scaled c Z)) (scaled c (X - homog (ones m) R x X)) : ℂ).re, first X Z]
-  exact ⟨addl, addr, smull, smulr, symm, lower, upper, gap addl addr smull smulr symm lower (by norm_num) upper hA (η := 1 / 10 ^ 8) (by norm_num) (by norm_num) (fun V => by
-    have h1 := ((scaled (m := m) (s := s) (t := t) c).continuous_of_finiteDimensional.norm.tendsto 0).comp (small (1 / 10 ^ 8) (by norm_num) (by norm_num) V)
-    rw [map_zero, norm_zero] at h1; exact h1) (h.step_large h0 hc0 hJ)⟩
+  refine energy h h0 hc0 hR hM (by norm_num) (l := 34428) (by norm_num) hU hV hA small (fun X Y => ?_) Lb (fun Z => ?_) (by norm_num) (by norm_num) (θ := 1 / 10 ^ 8) (by norm_num) (by norm_num) (by norm_num)
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, hL (scaled c X) (scaled c Y), ← inner_conj_symm, Complex.conj_re]
+  · have := hw Z
+    rw [force, LinearMap.comp_apply]; linarith [sq_nonneg ‖L (scaled c Z)‖]
 
 /-- The sums over the edges of one variable, in numbers. -/
 theorem sums {A S : ℝ} (h : 1 / 2 * A + S < 1) (h1 : S ≤ 149 / 400) : A ≤ 16 / 5 * max (1 / 2) (1 - 2 * S) ∧ A ≤ 5 * (1 - 2 * S) ∧ 0 < 1 - 2 * S := by
@@ -301,7 +312,7 @@ theorem wide_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : �
   -- the energy
   have hP := crude hc0 (fun v => lt_max_of_lt_left (by norm_num)) (fun v _ => (hd v).1) hR hl
   obtain ⟨L, hL, hw⟩ := weight hx hc0 hc hR hM.posSemidef k1 k2 hb.start_le hb.finish_le
-  have hE := energy hx a3 hc0 hR hM (hx.spread_le hc0 (by norm_num) (fun v => (hd v).2.2) hB fun v _ => (hd v).2.1)
+  have hE := wide_energy hx a3 hc0 hR hM (hx.spread_le hc0 (by norm_num) (fun v => (hd v).2.2) hB fun v _ => (hd v).2.1)
     (hx.answer_le hc0 (by norm_num) (fun i => by linarith [hc i]) (fun i => by linarith [hc i]) hR k1 k2) hP.sweep full hL hw
   exact ⟨hJ, x, a4, from_energy hc0 hJ a1 a2 a3 a4 (by norm_num) hP hE (by norm_num) (by norm_num)⟩
 

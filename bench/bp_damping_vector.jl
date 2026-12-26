@@ -48,6 +48,12 @@
 # eigenvalues of B, and of the bounds 1/2 for the cavity precisions, 5 and 10/3 for the two factors of S, and 16/5 for A.
 # It prints the smallest number that could stand in the place of 1/128, and the radius of rounds with the damping 1/2.
 #
+# `lean/Lenticulum/QuarterDamping.lean` has the damping 1/500 for couplings up to 1/4, with the other two conditions above.
+# The energy has the weight h(c)((1 − 4c)I + 8cP) for each end of an edge, where P is the cavity precision there and
+# h(c) = (7/2 (1 − 2c) − 1)/((1 − 2c)²(1 + 2c)). The script looks for violations of what the proof uses, in the norm with
+# the weights 1/c: G(I − A) is symmetric and positive, ⟨V, GV⟩ ≥ 0.26‖V‖², G is bounded by 24.35, the weight by 81/20, the
+# two factors of S by 11/3 and 2, and a round that changes V by D lowers the energy by at least (260 − 53/5 · 24.35)‖D‖².
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -451,7 +457,7 @@ function energyform(M, X)
     A = W * sweepmatrix(M, X) * V
     spread, reply = V * T * (B \ (T' * V)), W * P / (P - K) * V
     G = spread' * reply + 3 / 5 * (I - A)'
-    (; G, A, rows, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
+    (; G, A, rows, P, bounds = 1 ./ w .^ 2, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
 end
 
 function fixed(name, sign, count, rng)
@@ -528,3 +534,58 @@ wide("couplings at the edge", atedge, L, Xoshiro(16))
 wide("couplings of one sign, positive", rng -> smallmodel(rng, 1, condition), L ÷ 4, Xoshiro(17))
 wide("couplings of one sign, negative", rng -> smallmodel(rng, -1, condition), L ÷ 4, Xoshiro(18))
 wide("couplings of both signs", rng -> smallmodel(rng, 0, condition), L ÷ 4, Xoshiro(19))
+
+"""The condition of `quarter_damping`: every c is at most 1/4, next to the condition for couplings up to 7/20."""
+quartercondition(M) = !isempty(M.K) && all(<=(1 / 4), (size1(K) for K in values(M.K))) && condition(M)
+
+"""The same directions as in `M`, with the size of every coupling drawn again: at most 1/4, and half of them close to it."""
+function resized(M, rng)
+    K = Dict{Tuple{Int, Int}, Matrix{Float64}}()
+    for ((u, v), A) in M.K
+        u > v || continue
+        c = rand(rng, Bool) ? 0.25 * rand(rng) : 0.2499
+        K[u, v] = A * c / size1(A)
+        K[v, u] = K[u, v]'
+    end
+    Model(M.d, K)
+end
+
+function quarter(name, model, count, rng)
+    violated = met = large = 0
+    lower, upper, spreads, replies, half = Inf, 0.0, 0.0, 0.0, 0.0
+    for _ in 1:count
+        M = model(rng)
+        quartercondition(M) || continue
+        met += 1
+        large += maximum(size1, values(M.K)) > 1 / 8
+        X = fixedpoint(M)
+        if X === nothing
+            violated += 1
+            continue
+        end
+        (; A, rows, P, bounds, spread, reply, cavities) = energyform(M, X)
+        height = [(7 / 2 * (1 - 2c) - 1) / ((1 - 2c)^2 * (1 + 2c)) for c in bounds]
+        N = Diagonal(height) * (Diagonal(1 .- 4 .* bounds) + 8 * Diagonal(bounds) * P)
+        G = spread' * reply + (I - A)' * N
+        E = G * (I - A)
+        a, g = eigmin(Symmetric(G + G') / 2), opnorm(G)
+        lower, upper, spreads, replies = min(lower, a), max(upper, g), max(spreads, opnorm(spread)), max(replies, opnorm(reply))
+        violated += cavities < 1 / 2 - 1e-9 || a < 13 / 50 || g > 487 / 20 || opnorm(N) > 81 / 20 || opnorm(spread) > 11 / 3 || opnorm(reply) > 2 || norm(E - E') > 1e-8 || eigmin(Symmetric(E + E')) <= 0
+        for _ in 1:3
+            order = randperm(rng, length(rows))
+            R = roundmatrix(A, rows, order, 1 / 500)
+            D = R - I
+            loss = Symmetric(E - R' * E * R - (260 - 53 / 5 * 487 / 20) * D' * D)
+            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9
+            half = max(half, radius(roundmatrix(A, rows, order, 1 / 2)))
+        end
+    end
+    println("the damping 1/500 for couplings up to 1/4, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/8; violations: ", violated)
+    println("    lower constant ", round(lower; digits = 3), " (needed 0.26), upper ", round(upper; digits = 3), " (at most 24.35), the two factors ", round(spreads; digits = 3), " (at most 11/3) and ", round(replies; digits = 3), " (at most 2), largest radius with the damping 1/2: ", round(half; digits = 6))
+end
+
+L = SMOKE ? 10 : 400
+quarter("random couplings", rng -> resized(anyhow(rng), rng), L, Xoshiro(20))
+quarter("couplings of one sign, positive", rng -> smallmodel(rng, 1, quartercondition), L ÷ 4, Xoshiro(21))
+quarter("couplings of one sign, negative", rng -> smallmodel(rng, -1, quartercondition), L ÷ 4, Xoshiro(22))
+quarter("couplings of both signs", rng -> smallmodel(rng, 0, quartercondition), L ÷ 4, Xoshiro(23))

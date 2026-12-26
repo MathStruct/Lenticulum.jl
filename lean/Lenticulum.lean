@@ -113,6 +113,9 @@ import Lenticulum.PolynomialRealisation
 import Lenticulum.PosteriorMeanProx
 import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
+import Lenticulum.QuarterDamping
+import Lenticulum.QuarterEdge
+import Lenticulum.QuarterNumbers
 import Lenticulum.RandomCovers
 import Lenticulum.RandomWalks
 import Lenticulum.RateNumbers
