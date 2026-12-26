@@ -111,6 +111,7 @@ import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
 import Lenticulum.RandomCovers
 import Lenticulum.RandomWalks
+import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation

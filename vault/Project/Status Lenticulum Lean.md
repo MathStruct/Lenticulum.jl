@@ -9,8 +9,8 @@
 
 ## Next, in this order
 
-0. The session "Lenticulum Arch" asked on 2026-12-26 for no new tasks until the user says otherwise. The user then asked for V115 and V116. After them the session starts a task only when the user asks for it.
-1. After V116: a better constant than 1/1350 in the rate of V114, and sweeps that update one message at a time ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+0. The session "Lenticulum Arch" asked on 2026-12-26 for no new tasks until the user says otherwise. The user then asked for V115, V116 and V117. After them the session starts a task only when the user asks for it.
+1. After V117: sweeps that update one message at a time ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -22,6 +22,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 V114 and everything before it is in [[Backlog Done 2026-12]].
 
+- **V117** (2026-12-26, branch `claude/lean-v117`, on top of `claude/lean-v116`, not reviewed): the constant in the rates of V114 and V116 is 1/20 instead of 1/1350 ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
+  (`lean/Lenticulum/DampingRate.lean`, new `RateNumbers.lean`) and in `bench/bp_damping_vector.jl`. For a reviewer, statements only: `gap`, `damping_rate`, `together_rate`, `near`, `lower`, `number`, and "Idea of the proof" under "How fast the damped sweeps converge" in the note.
+  Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the script in full and at smoke size. Not checked: the Julia suites were not run (no package changed), the API docs were not built, and no other model family has read the statements.
 - **V116** (2026-12-26, branch `claude/lean-v116`, on top of `claude/lean-v115`, not reviewed): how fast sweeps converge that update precisions and potentials together, and an example without a geometric rate
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/SweepRate.lean`) and in `bench/bp_damping_together.jl`. For a reviewer, definitions and statements only: `level`, `together_rate`, `precision_rate`, `precision_step`,
   `follow_rate`, `mean_rate`, `critical` with `a₅`, `R₅` and `flat`, and the paragraph "How fast these sweeps converge" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the script in full and at smoke size.

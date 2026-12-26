@@ -386,13 +386,13 @@ theorem level_small {E : ℕ → Messages m s t} {D : ℕ → ℝ} {r : ℝ} (hr
 joint precision is at least `δ` times the identity. Each sweep
 updates the precisions with a damping `θ` and the potentials with a damping `η < 1 / 15`. Then the error of the precisions is bounded after every sweep, and the errors of the potentials and of the means, divided by `r ^ k`, tend to
 zero from every start of the potentials, for every `r` that is
-at least `1 - η * (1 - 15 * η) * δ / 1350` and larger than `1 - θ * (1 - 2 * q) / (1 - q)`. -/
+at least `1 - η * (1 - 15 * η) * δ / 20` and larger than `1 - θ * (1 - 2 * q) / (1 - q)`. -/
 theorem together_rate (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 / 20) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) {q : ℝ} (hq0 : 0 ≤ q) (hq : q < 1 / 2)
     (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ q * (1 - q))
     (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ q * (1 - q)) (hM : (mixed s t R c).PosDef) {δ : ℝ} (hδ0 : 0 < δ) (hδ : (δ : ℂ) • 1 ≤ whole s t (ones m) R) (h : ∀ v, m v → ℂ) :
     ∃ (x : Messages m s t) (ν : Potentials m s t) (μ : ∀ v, m v → ℂ), (∀ v, (ones m v - load x v).PosDef) ∧ (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ θ η : ℝ, 0 < θ → θ ≤ 1 → 0 < η → η < 1 / 15 → ∀ κ,
       (∀ k, 0 ≤ x - ((sweep (ones m) R h θ η)^[k] (0, κ)).1 ∧ x - ((sweep (ones m) R h θ η)^[k] (0, κ)).1 ≤ level m s t c ((1 - θ * (1 - 2 * q) / (1 - q)) ^ k * (1 / (1 - q)))) ∧
-      ∀ r : ℝ, 1 - η * (1 - 15 * η) * δ / 1350 ≤ r → 1 - θ * (1 - 2 * q) / (1 - q) < r → Tendsto (fun k => ‖((sweep (ones m) R h θ η)^[k] (0, κ)).2 - ν‖ / r ^ k) atTop (𝓝 0) ∧
+      ∀ r : ℝ, 1 - η * (1 - 15 * η) * δ / 20 ≤ r → 1 - θ * (1 - 2 * q) / (1 - q) < r → Tendsto (fun k => ‖((sweep (ones m) R h θ η)^[k] (0, κ)).2 - ν‖ / r ^ k) atTop (𝓝 0) ∧
         ∀ v, Tendsto (fun k => ‖mean (ones m) h ((sweep (ones m) R h θ η)^[k] (0, κ)).1 ((sweep (ones m) R h θ η)^[k] (0, κ)).2 v - μ v‖ / r ^ k) atTop (𝓝 0) := by
   have hq4 : q * (1 - q) ≤ 1 / 4 := by nlinarith [sq_nonneg (q - 1 / 2)]
   have g1 := fun i => (h1 i).trans hq4
@@ -463,7 +463,7 @@ theorem together_rate (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) (hc : �
       exact margin_le hst hδ v
     have hβ0 : 0 < η * (1 - 15 * η) := mul_pos e0 (by linarith)
     have hβ1 : η * (1 - 15 * η) ≤ 1 := by nlinarith
-    have hr0 : 0 < 1 - η * (1 - 15 * η) * δ / 1350 := by nlinarith [mul_le_mul hβ1 hδ1 hδ0.le zero_le_one]
+    have hr0 : 0 < 1 - η * (1 - 15 * η) * δ / 20 := by nlinarith [mul_le_mul hβ1 hδ1 hδ0.le zero_le_one]
     refine follow_rate a3 a4 hν hr (fun κ => ?_) hb p4 q1 p2
     refine squeeze_zero (fun k => by positivity) (fun k => ?_) (b4 η e0 e1 κ)
     exact div_le_div_of_nonneg_left (norm_nonneg _) (pow_pos hr0 k) (pow_le_pow_left₀ hr0.le r1 k)

@@ -427,16 +427,20 @@ In Lean: `lean/Lenticulum/DampingVector.lean`, with `DampingEdge.lean` for one e
 rotation, so the condition does not depend on which root of the block is taken.
 
 **How fast the damped sweeps converge** (2026-12-26, not reviewed). Take the condition of the last paragraph, and let $\delta>0$ be a number with $J\ge\delta I$, after the scaling to identity blocks. Then every eigenvalue $\lambda$ of the sweep of the potentials satisfies
-$1-\operatorname{Re}\lambda\ge\delta/1350$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/1350$: the error divided by the powers of this factor tends to zero, from every
+$1-\operatorname{Re}\lambda\ge\delta/20$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/20$: the error divided by the powers of this factor tends to zero, from every
 start (`damping_rate`). The bound for the factor is smallest at $\eta=\tfrac1{30}$. This is a statement about many sweeps. The error can grow in the first ones, and the constant in front of the powers is not bounded.
 
-*Idea of the proof.* The inequality for one edge has a version for eigenvalues close to one (`near`), in which the coupling has its full weight and the bound is proportional to $1-\operatorname{Re}\lambda$. For an eigenvector, the sum over the edges is the form of $J$ at the means $\mu$, so
-$\delta|\mu|^2\le1350\,(1-\operatorname{Re}\lambda)\,|\mu|^2$. The sum on the right is at most $|\mu|^2$ because the diagonal blocks of $M$ are positive. The step uses $|\lambda-1|^2\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$.
+*Idea of the proof.* The condition gives one inequality for each edge, and the joint precision gives another, in which the coupling has its full weight. For an eigenvalue close to one, a mean of the two holds for every edge (`near`), with the weight $\kappa=N/(N+\tfrac1{25})$, $N=|\lambda-1|^2$, for
+the first. The weight is the same for all edges, so the inequalities still add up. For an eigenvector with the means $\mu$ this gives $\kappa\,\mu^*M\mu+(1-\kappa)\,\mu^*J\mu\le(1-\kappa)\,20\,(1-\operatorname{Re}\lambda)\,|\mu|^2$, where the diagonal blocks of $M$ are positive, so that the sum over the edges is at most
+$|\mu|^2$. Since $M$ is positive and $J\ge\delta I$, the claim follows. The step uses $N\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$. For one edge, a lower bound for its metric (`lower`) leaves an inequality in four numbers. It is concave in $1-\operatorname{Re}\lambda$, so two
+polynomials in three variables remain, and each is a sum of products of nonnegative numbers on seven boxes (`RateNumbers.lean`).
 
-*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{1350}$ is far
-from sharp. The proof loses most of it where it allows complex eigenvalues close to one up to the edge of the disc. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+The first version of this proof used the second inequality alone and gave $\tfrac1{1350}$. It lost most where an eigenvalue close to one lies near the edge of the disc, and there the condition helps.
 
-In Lean: `lean/Lenticulum/DampingRate.lean`.
+*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{20}$ is about
+twelve times smaller than the worst case found. A search over the weights on a grid (not in the repository) suggests that this way of proof gives at most about $\tfrac1{10}$. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+
+In Lean: `lean/Lenticulum/DampingRate.lean`, with `RateNumbers.lean` for the polynomials.
 
 **Damping while the precisions still change** (2026-12-26, not reviewed). The paragraphs above update the potentials with the precisions at their fixed point. In practice one sweep updates both. Take the condition for variables with several components, and let each sweep update the
 precisions with a damping $0<\theta\le1$ and the potentials with a damping $0<\eta\le\tfrac1{15}$, both from the messages of the sweep before. The precisions start at zero and the potentials anywhere. Then both converge. The limit does not depend on $\theta$, on $\eta$ or on the start
@@ -460,7 +464,7 @@ With a gap there is a rate. Let the squares add up to at most $q(1-q)$ with $q<\
 $$\frac{\rho^k}{1-q}\,c_i^2\,I,\qquad\rho=1-\theta\,\frac{1-2q}{1-q},$$
 
 from the first sweep on (`precision_rate`). For the potentials and the means, let $J\ge\delta I$ with $\delta>0$, and let the damping of the potentials be $0<\eta<\tfrac1{15}$. Their errors divided by $r^k$ tend to zero, from every start of the potentials, for every $r$ that is larger than $\rho$ and at least
-$1-\eta(1-15\eta)\,\delta/1350$ (`together_rate`). So the slower of the two parts sets the bound. This part is again a statement about many sweeps, with no bound for the constant in front.
+$1-\eta(1-15\eta)\,\delta/20$ (`together_rate`). So the slower of the two parts sets the bound. This part is again a statement about many sweeps, with no bound for the constant in front.
 
 *Idea of the proof.* The inverse is a convex function of a positive matrix, so it lies above its tangent at the limit (`inv_tangent`). If all errors of the precisions are at most $D\,c_j^2$, a cavity precision is off by at most $D\,q(1-q)$. The cavity precisions at the limit are at least $1-q$, so the next error is at most
 $D\,q(1-q)\,(c_i/(1-q))^2=\tfrac q{1-q}D\,c_i^2$ (`precision_step`). For the potentials, divide the error by $r^k$. This gives again a sweep that changes from step to step, and `perturbed` applies to it (`follow_rate`). That step needs no condition: whenever both parts have the rate $r$ on their own, the sweeps for both have it.
