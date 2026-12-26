@@ -314,6 +314,7 @@
     "Amos, Brandon; Xu, Lei; Kolter, J. Zico (2017). Input Convex Neural Networks. Proceedings of the 34th International Conference on Machine Learning. https://proceedings.mlr.press/v70/amos17b.html",
     "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787",
     "Cappé, Olivier; Moulines, Eric (2009). On-Line Expectation-Maximization Algorithm for Latent Data Models. Journal of the Royal Statistical Society: Series B. https://doi.org/10.1111/j.1467-9868.2009.00698.x",
-    "Hoffman, Matt; Blei, David M.; Wang, Chong; Paisley, John (2012). Stochastic Variational Inference. https://arxiv.org/abs/1206.7051"
+    "Hoffman, Matt; Blei, David M.; Wang, Chong; Paisley, John (2012). Stochastic Variational Inference. https://arxiv.org/abs/1206.7051",
+    "Wu, Luhuan; Trippe, Brian L.; Naesseth, Christian A.; Blei, David M.; Cunningham, John P. (2023). Practical and Asymptotically Exact Conditional Sampling in Diffusion Models. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2306.17775"
   ]
 }

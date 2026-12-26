@@ -48,7 +48,107 @@ $J_a^\top Q_a^{-1} J_a$ plus coupling blocks.
   stability, not the fixed points; an inexact gradient, as from loopy propagation, can change them.
 
   In Lean (`lean/Lenticulum/FisherLoop.lean`): `fisher_eq_cov`, `triangle_offdiag`, `triangle_diag`, `triangle_diagonal_iff`, `chain_metric`, `chain_fields`, `chain_marginals`, `preconditioned_fixed_iff`. The two
-  entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Not covered: longer loops, hidden variables (the evidence of the setting above), and Gaussian graphs.
+  entries agree with enumeration for 2000 random couplings, to $2\cdot10^{-15}$. Longer loops and hidden variables follow; Gaussian graphs are not covered.
+
+**Trees and longer loops** (2026-12-25, not reviewed). Spins, all observed, one coupling $J_a$ on each edge, no fields, $t_a=\tanh J_a$.
+
+- **On every tree the local metric is exact**: diagonal, with the entries $1-t_a^2$ (`forest_metric`; several trees side by side are allowed).
+- **On a loop of $m$ spins**, with $P=\prod_c t_c$ over all its couplings,
+
+  $$
+  g_{ab}=\frac{\prod_{c\ne a,b}t_c\,(1-t_a^2)(1-t_b^2)}{(1+P)^2}\quad(a\ne b),\qquad
+  g_{aa}=\frac{(1-t_a^2)\left(1-\prod_{c\ne a}t_c^2\right)}{(1+P)^2}
+  $$
+
+  (`loop_offdiag`, `loop_diag`). If no coupling is zero, this is a diagonal matrix plus a multiple of $u_au_b$ with $u_a=(1-t_a^2)/t_a$, and the other couplings enter only through $P$ (`loop_split`). So each entry follows from
+  the couplings at $a$ and $b$ and from one number that is passed around the loop.
+- **The error of the local metric falls exponentially with the length.** If $|t_a|\le\rho<1$, the entries that it leaves out are at most $\rho^{m-2}/(1-\rho^m)^2$ (`loop_error_offdiag`), and its diagonal entries have a relative error of at most
+  $4\rho^{m-1}/(1-\rho^m)^2$ (`loop_error_diag`). With all $t_a=\tfrac12$ the entries left out are $0.22$ for three spins, $0.066$ for five and $0.0022$ for ten.
+
+**Hidden variables** (2026-12-25, not reviewed). Finite variables, factors $e^{\theta_a\varphi_a(x)}$, and an observation $y=o(x)$, for example some of the variables.
+
+- **The metric of the evidence** is the metric of all variables minus the mean over $y$ of the covariance of the $\varphi_a$ given $y$ (`observed_eq`), so it is never larger (`observed_le`). The score is
+  $\mathbb E[\varphi_a\mid y]-\mathbb E[\varphi_a]$ (`observedScore_eq`): what propagation with and without the data gives, on a tree exactly.
+- **With hidden variables the metric is not local, on a tree already.** Take a chain that is observed only at its two ends. Then
+
+  $$
+  g_{ab}=\frac{w_aw_b}{1-P^2},\qquad w_a=(1-t_a^2)\prod_{c\ne a}t_c
+  $$
+
+  (`ends_metric`). The matrix has rank at most one, so for two or more couplings it has no inverse (`ends_singular`). The data see the product $P$ only. The diagonal local metric $1-t_a^2$ is invertible here, and it is not close to the exact one.
+  A natural-gradient step with the exact metric then needs a further choice, such as a pseudoinverse or damping.
+
+In Lean (`lean/Lenticulum/FisherHidden.lean`). By enumeration the formulas for the loop, for the evidence and for the chain agree to $2\cdot10^{-14}$ in 400 random models with up to eight spins, and that for trees to $2\cdot10^{-15}$ in 500; the two bounds
+held in 500 random loops of two to eight spins (the scripts are not in the repository). Not covered: loops with fields, graphs of spins with several loops, and a chain rule for hidden spins. Gaussian graphs follow.
+
+**Linear Gaussian graphs** (2026-12-25, not reviewed). Write all residuals of the graph as one vector $Ax-f(\theta)$ with the precision $W$, one block per factor, and let $A$ be injective. Then $x$ has the precision $\Lambda=A^\top WA$ and the
+mean $\Lambda^{-1}A^\top Wf(\theta)$. Let $J$ be the derivative of $f$. The parameters are in the offsets only; $A$ and $W$ are fixed. The *local* metric is $J^\top WJ$, one Gauss–Newton block per factor.
+
+- **All observed: the error of the local metric counts the loops.** The local metric minus the exact one is $J^\top EJ$ with $E=W-WA\Lambda^{-1}A^\top W$ (`local_sub_full`). $E$ is positive semidefinite, and its rank is the number of residuals minus the
+  number of variables (`rest_rank`). So with as many residuals as variables, as in a directed model or an anchored tree of differences, the local metric is exact (`local_exact`). In a connected graph of scalar differences with one anchor the
+  rank is the number of independent loops.
+- **One loop.** For the differences around a loop, with variances $q_c$, the error between any two edges is $J_aJ_b/\sum_cq_c$ (`loop_rest`). Relative to the local entry $J_a^2/q_a$ this is $q_a/\sum_cq_c$, so with equal variances it falls like one over the
+  length of the loop. For the spins above it falls exponentially.
+- **Hidden variables.** If $y=Hx$ is observed, the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
+  $B^\top(\Lambda^{-1}-C)B$. The block of one factor needs only the covariances of its own variables without and with the data, and propagation gives both on a tree. The blocks between two factors need the covariances between their variables.
+- **The local metric is never smaller than the exact one**, with hidden variables or without (`local_sub_seen`).
+- **Convergence.** For a linear $f$, a step of size one with the local metric never raises the loss (`step_loss`), and the gradient goes to zero (`steps_gradient`); this needs an invertible $J^\top WJ$. If the parameters are the offsets themselves,
+  one step reaches the data, for any number of loops and with hidden variables (`one_step`). So both metrics reach points with the same loss and the same prediction. They need not reach the same parameters: if the data leave some
+  directions free, the end point in these depends on the metric.
+
+In Lean (`lean/Lenticulum/FisherGaussian.lean`). In 500 random graphs the rank, the error on one loop and the order of the metrics agree with the statements.
+
+**An experiment on a small loop** (2026-12-25, script not in the repository). Six scalar variables on a loop of differences with one anchor, variances between 0.3 and 2, every second variable observed, 40 random cases for each row, steps of size
+one until the gradient is below $10^{-9}$, and at most 2000 steps. The exact metric is inverted with a pseudoinverse.
+
+| Parameters | steps, exact metric | steps, local metric | loss at the end | distance of the parameters at the end |
+|---|---|---|---|---|
+| one offset per residual | 1 | 1 | the same | 0.06 to 2 |
+| two parameters, shared by all residuals | 1 | 26 to 2000 (the limit, in 2 cases), median 137.5 | the same, to $6\cdot10^{-12}$ | at most $10^{-5}$ |
+| $f_a(\theta)=\theta_a+\tfrac12\sin\theta_a$ | 3 to 5 | 3 to 5 | the same | 0.03 to 2.9 |
+
+With $f_a=\sinh\theta_a$ the steps with the local metric diverged in 2 of 40 cases, and those with the exact metric in none. So the statements for a linear $f$ do not carry over to every nonlinear one.
+
+Not covered for Gaussian graphs: parameters in $A$ or in $W$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+
+**A chain rule on Gaussian trees, with hidden variables** (2026-12-25, not reviewed). The setting is that of "Linear Gaussian graphs". Some components of $x$ are observed exactly, the others are hidden. A variable may have several
+components, and the factors join at most two variables, so that the graph of the variables can be a tree.
+
+- **The metric needs two covariances.** It is $B^\top(\Sigma-C)B$ with $B=A^\top WJ$, which is local, $\Sigma=\Lambda^{-1}$, and $C$ the inverse of the hidden block of $\Lambda$, with zeros for the observed components (`left_clamp`, `seen_eq`). So $\Sigma$
+  belongs to propagation without the data and $C$ to propagation with the data clamped. Neither depends on the values of the data.
+- **The chain rule.** On a tree, for the path $i=k_0,k_1,\dots,k_m=j$,
+
+  $$
+  \Sigma_{ij}=\Sigma_{k_0k_1}\,\Sigma_{k_1k_1}^{-1}\,\Sigma_{k_1k_2}\,\Sigma_{k_2k_2}^{-1}\cdots\Sigma_{k_{m-1}k_m}
+  $$
+
+  (`tree_cov`), and the same for $C$ (`tree_entry`). If an inner variable of the path is fully observed, the product for $C$ is zero. Every matrix in it is a covariance of one variable or of two neighbours, so the beliefs give it. The metric between two
+  factors is thus pulled back one variable at a time, by the regression matrices $\Sigma_{ik}\Sigma_{kk}^{-1}$. In place of the one sum of the chain rule of Karwowski et al. it is the difference of two such products. This holds for any separator, on
+  any graph (`separator`), if the covariances inside the separator are known.
+- **The metric times a vector needs no path and no tree.** $g\,c=B^\top(\mu-\nu)$, where $\mu$ is the mean for the potential $Bc$ without data and $\nu$ the mean for the same potential with the observed components clamped to zero (`metric_mulVec`). These are
+  two runs of propagation. On a graph with loops the means of Gaussian propagation are exact at every fixed point with positive beliefs (`exact_means` in `lean/Lenticulum/GraphMeans.lean`), although the variances are not. So wherever both runs converge
+  to such points, the exact metric times a vector follows from messages, with loops too. A natural-gradient step then needs no stored metric: conjugate gradients solve $g\,d=-\nabla$ from such products. The next paragraph states this as one theorem.
+
+In Lean (`lean/Lenticulum/FisherTree.lean`). In 500 random trees with up to seven variables of one to three components the products and the metric agree with the inverse matrices. On 60 random graphs with six variables and eight edges, two of the variables
+observed, the metric times a vector from loopy propagation agrees with the exact one to $4\cdot10^{-13}$ (relative), while its variances are wrong by up to 18 percent (scripts not in the repository).
+
+Not covered: such a chain rule for discrete hidden variables. For one observation the score and the conditional covariance come from messages on a tree. The metric also needs the mean over all observations, and for this no message formula is known here.
+
+**The exact metric from loopy propagation** (2026-12-25, not reviewed). The setting is again that of "Linear Gaussian graphs", with some components observed exactly and the others hidden. The precision $\Lambda=A^\top WA$ is that of a graph whose edges
+join two variables each, with any number of loops. For a vector $c$, propagation runs twice with the potential $Bc$, $B=A^\top WJ$, which each factor computes from its own parameters: once on the whole graph, and once with the observed components
+clamped to zero. The estimate for $g\,c$ is $B^\top(\mu-\nu)$, with the means $\mu$ and $\nu$ of the two runs.
+
+- **At fixed points the estimate is exact**, with any number of loops, although the variances of propagation are wrong there. Both fixed points need nonnegative messages and positive beliefs (`loopy_metric`).
+- **One fixed point is enough.** If propagation without the data has a fixed point with positive precisions, the precision messages converge from zero in both runs, and the potentials then have exactly one fixed point in each run (`loopy_exists`). Clamping
+  keeps the certificate for this (`upper_clamp`). [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] says when there is such a fixed point. One case is a joint precision that is a sum of positive semidefinite terms of the edges and positive
+  definite terms of the variables, under the conditions of `upper_of_pairs`.
+- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the convergence of the potentials is not proved, only that their fixed point exists and is unique.
+
+In Lean (`lean/Lenticulum/FisherLoopy.lean`). On 60 random graphs with four variables of one or two components and two independent loops, with random components observed, both runs converged, and the estimate was exact to $4\cdot10^{-12}$ (relative; the
+script is not in the repository).
+
+**What this answers.** For linear Gaussian graphs with parameters in the offsets of the residuals, the exact metric can be computed from messages, with loops and hidden variables, as a map on vectors and not as a sum of blocks of the factors. A natural-gradient
+step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Open are parameters in $A$ and $W$, discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
 
 ## What would count as an answer
 

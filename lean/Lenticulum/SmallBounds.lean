@@ -455,6 +455,33 @@ theorem word_norm (T : ι × Bool → Matrix (Σ v, m v) (Σ v, m v) ℂ) (hτ :
     · exact mul_le_mul_of_nonneg_left (word_norm T hτ h W _ u) (hτ l)
     · exact le_rfl
 
+omit [DecidableEq ι] in
+/-- The norm of a step is at most the norm of the coupling divided by a lower bound of the cavity precision where the step starts. -/
+theorem step_block {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V' : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V' B) (hR : ∀ i, ‖R i‖ ≤ r i) (hw0 : ∀ l, 0 < w l)
+    (hV : ∀ i, (w (i, false) : ℂ) • 1 ≤ V i) (hV' : ∀ i, (w (i, true) : ℂ) • 1 ≤ V' i) (l : ι × Bool) (P : Matrix (Σ v, m v) (Σ v, m v) ℂ) (a u : I) :
+    ‖block (steps s t R V V' B l * P) a u‖ ≤ if start s t l = a then r l.1 / w l * ‖block P (start s t (bar l)) u‖ else 0 := by
+  have key : ∀ {a b : I} {X : Matrix (m a) (m a) ℂ} {A : Matrix (m a) (m b) ℂ} {c q : ℝ} (P : Matrix (Σ v, m v) (Σ v, m v) ℂ) (u : I), X.PosDef → 0 < c → (c : ℂ) • 1 ≤ X → ‖A‖ ≤ q →
+      ‖block ((inc a * (-(X⁻¹ * A)) * (inc b)ᴴ : Matrix (Σ v, m v) (Σ v, m v) ℂ) * P) a u‖ ≤ q / c * ‖block P b u‖ := fun {a b X A c q} P u hX hc hXc hA => by
+    rw [block_place]
+    refine (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [norm_neg]
+    exact (l2_opNorm_mul _ _).trans ((mul_le_mul (inv_norm_le hX hc hXc) hA (norm_nonneg _) (by positivity)).trans (le_of_eq (by ring)))
+  split_ifs with ha
+  · subst ha
+    obtain ⟨i, b⟩ := l
+    cases b
+    · rw [step_against hf.pos hf.posV]
+      exact key P u (hf.posV i) (hw0 (i, false)) (hV i) ((l2_opNorm_conjTranspose (R i)).le.trans (hR i))
+    · rw [step_along hf.pos hf.posV']
+      exact key P u (hf.posV' i) (hw0 (i, true)) (hV' i) (hR i)
+  · have e : block (steps s t R V V' B l * P) a u = 0 := by
+      ext i j
+      rw [block, Matrix.mul_apply]
+      refine Finset.sum_eq_zero fun k _ => ?_
+      have : steps s t R V V' B l ⟨a, i⟩ k = 0 := by by_contra h6; exact ha (step_ne hf.pos hf.posV hf.posV' h6).1.symm
+      rw [this, zero_mul]
+    rw [e, norm_zero]
+
 /-- **How wrong the covariances are.** At a fixed point below the scalar model, if no nonempty reduced walk from `v` to `v` has less than `G + 1` steps. -/
 theorem covariance_error (h : Ratio s t σ r x θ) (hw : Cavity s t σ r x w) (hS : ∀ v, ((σ v : ℂ) • 1 : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i) {z : Messages m s t}
     (hz : z ≤ scalarMessages m s t r w) (hf : GraphFixed S s t R (atEnd S z) (atStart S z) (S - load z)) (hsum : Summing (steps s t R (atEnd S z) (atStart S z) (S - load z))) (v : I) (G : ℕ)
@@ -464,29 +491,9 @@ theorem covariance_error (h : Ratio s t σ r x θ) (hw : Cavity s t σ r x w) (h
   have hb0 : 0 < scalarBelief s t σ r w v := hw.belief v
   have hτ : ∀ l : ι × Bool, 0 ≤ r l.1 / w l := fun l => div_nonneg (h.size _) (hw0 l).le
   obtain ⟨T, hT⟩ : ∃ T, T = steps s t R (atEnd S z) (atStart S z) (S - load z) := ⟨_, rfl⟩
-  have key : ∀ {a b : I} {X : Matrix (m a) (m a) ℂ} {A : Matrix (m a) (m b) ℂ} {c q : ℝ} (P : Matrix (Σ v, m v) (Σ v, m v) ℂ) (u : I), X.PosDef → 0 < c → (c : ℂ) • 1 ≤ X → ‖A‖ ≤ q →
-      ‖block ((inc a * (-(X⁻¹ * A)) * (inc b)ᴴ : Matrix (Σ v, m v) (Σ v, m v) ℂ) * P) a u‖ ≤ q / c * ‖block P b u‖ := fun {a b X A c q} P u hX hc hXc hA => by
-    rw [block_place]
-    refine (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-    rw [norm_neg]
-    exact (l2_opNorm_mul _ _).trans ((mul_le_mul (inv_norm_le hX hc hXc) hA (norm_nonneg _) (by positivity)).trans (le_of_eq (by ring)))
-  have hstep : ∀ (l : ι × Bool) (P : Matrix (Σ v, m v) (Σ v, m v) ℂ) (a u : I), ‖block (T l * P) a u‖ ≤ if start s t l = a then r l.1 / w l * ‖block P (start s t (bar l)) u‖ else 0 := fun l P a u => by
+  have hstep : ∀ (l : ι × Bool) (P : Matrix (Σ v, m v) (Σ v, m v) ℂ) (a u : I), ‖block (T l * P) a u‖ ≤ if start s t l = a then r l.1 / w l * ‖block P (start s t (bar l)) u‖ else 0 := by
     rw [hT]
-    split_ifs with ha
-    · subst ha
-      obtain ⟨i, b⟩ := l
-      cases b
-      · rw [step_against hf.pos hf.posV]
-        exact key P u (hf.posV i) (hw0 (i, false)) ((scalar_le hw hS i).2.trans (cavity_anti hz i).2) ((l2_opNorm_conjTranspose (R i)).le.trans (hR i))
-      · rw [step_along hf.pos hf.posV']
-        exact key P u (hf.posV' i) (hw0 (i, true)) ((scalar_le hw hS i).1.trans (cavity_anti hz i).1) (hR i)
-    · have e : block (steps s t R (atEnd S z) (atStart S z) (S - load z) l * P) a u = 0 := by
-        ext i j
-        rw [block, Matrix.mul_apply]
-        refine Finset.sum_eq_zero fun k _ => ?_
-        have : steps s t R (atEnd S z) (atStart S z) (S - load z) l ⟨a, i⟩ k = 0 := by by_contra h6; exact ha (step_ne hf.pos hf.posV hf.posV' h6).1.symm
-        rw [this, zero_mul]
-      rw [e, norm_zero]
+    exact step_block hf hR hw0 (fun i => (scalar_le hw hS i).2.trans (cavity_anti hz i).2) fun i => (scalar_le hw hS i).1.trans (cavity_anti hz i).1
   -- the error, word by word
   obtain ⟨E, hE⟩ : ∃ E : List (ι × Bool) → Matrix (m v) (m v) ℂ, E = fun W => if W = [] then 0 else block (along T W * blockDiagonal' fun v => (S v - load z v)⁻¹) v v := ⟨_, rfl⟩
   have hEn : ∀ W, ‖E W‖ ≤ long s t r w (G + 1) v W * (1 / scalarBelief s t σ r w v) := fun W => by

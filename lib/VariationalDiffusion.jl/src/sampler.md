@@ -5,9 +5,9 @@
 > basin; `implicit_sample` returns draws from $p(z_F \mid z_C)$, and so an independent check of
 > the branch weights that `implicit_mixture` estimates from Laplace masses.
 
-> Sources: code: `sampler.jl`; Ho, Jain & Abbeel, *Denoising Diffusion Probabilistic Models*, NeurIPS 2020 (the ancestral step); Song et al., *Score-Based Generative Modeling through SDEs*, ICLR 2021 (imputation by replacement); Lugmayr et al., *RePaint*, CVPR 2022 (resampling); Kingma et al., *Variational Diffusion Models*, NeurIPS 2021 (log-SNR)
+> Sources: code: `sampler.jl`, `twisted.jl`; Wu et al., *Practical and Asymptotically Exact Conditional Sampling in Diffusion Models*, NeurIPS 2023 (§6); Ho, Jain & Abbeel, *Denoising Diffusion Probabilistic Models*, NeurIPS 2020 (the ancestral step); Song et al., *Score-Based Generative Modeling through SDEs*, ICLR 2021 (imputation by replacement); Lugmayr et al., *RePaint*, CVPR 2022 (resampling); Kingma et al., *Variational Diffusion Models*, NeurIPS 2021 (log-SNR)
 >
-> Bibliography: [[Bibliography#^ho2020ddpm|Ho et al. 2020]] · [[Bibliography#^song2021sde|Song et al. 2021]] · [[Bibliography#^lugmayr2022repaint|Lugmayr et al. 2022]] · [[Bibliography#^kingma2021vdm|Kingma et al. 2021]] · [[Bibliography#^ho2022cfg|Ho & Salimans 2022]]
+> Bibliography: [[Bibliography#^wu2023tds|Wu et al. 2023]] · [[Bibliography#^ho2020ddpm|Ho et al. 2020]] · [[Bibliography#^song2021sde|Song et al. 2021]] · [[Bibliography#^lugmayr2022repaint|Lugmayr et al. 2022]] · [[Bibliography#^kingma2021vdm|Kingma et al. 2021]] · [[Bibliography#^ho2022cfg|Ho & Salimans 2022]]
 >
 > Theory: [[Implicit Diffusion Learners]] · [[Inference Signatures]] · [[Mixture Belief]]
 
@@ -22,9 +22,8 @@ re-noising $u \to t$ and repeating, $r$ times (RePaint), so that the free coordi
 with the clamp.
 
 `ρ` uses the polarity encoding of the solvers: `Inf` is clamped, `0` is free. Soft evidence
-(finite positive `ρ`) is refused: sampling a posterior under a Gaussian likelihood needs
-guidance (DPS and relatives), which is approximate, and a silent approximation here would
-undermine the sampler's use as a check.
+(finite positive `ρ`) needs `twisted = true` (§6), which is consistent. Without it the call is refused: guidance alone (DPS and
+relatives) is approximate, and a silent approximation here would undermine the sampler's use as a check.
 
 ## 2. Design decisions
 
@@ -90,6 +89,57 @@ Replacement lags behind the clamp and comes out too wide; holding it gives the c
 an exact model guidance only sharpens; it is meant for a learned one whose conditional is too
 weak (MNIST, [[MNIST in Both Directions]] §6). Held clamps do not combine with correctors or
 SMC.
+
+## 6. Soft evidence: the twisted sampler
+
+`twisted = true` samples the model's reverse process times the likelihood $g_0(x)=\exp(-\tfrac12\sum_i\rho_i^2(x_i-z_{0,i})^2)$ (Wu et al. 2023, backlog F4f). The present state $x_t$ of a chain gives a
+guess of that likelihood through Tweedie's estimate,
+
+$$\tilde g_t(x_t)=\prod_{i:\rho_i>0}\mathcal N\!\left(z_{0,i};\ \hat x_{0,i}(x_t),\ \rho_i^{-2}+\sigma_t^2\right),$$
+
+up to a constant factor in each level: the code leaves out the normalisation, which is the same for all chains. Each ancestral step $\mathcal N(\mu, s^2I)$ is moved to $\mathcal N(\mu+s^2\nabla\log\tilde g_t, s^2I)$, and the weight
+
+$$w=\frac{\mathcal N(x_u;\mu,s^2)}{\mathcal N(x_u;\mu+s^2\nabla\log\tilde g_t,s^2)}\cdot\frac{\tilde g_u(x_u)}{\tilde g_t(x_t)}$$
+
+corrects the move. The product of the weights leaves only the last $\tilde g$, which is the likelihood itself ($\sigma$ is set to 0 there). So the guess affects only the variance, and the draws are consistent as $n$ grows. The chains are resampled when
+fewer than half are effective. The gradient needs the vector-Jacobian product of the noise prediction (`epsilon_vjp_input`), no energy.
+
+The oracle test (`test/f4f_twisted.jl`) compares with the exact posterior of random mixtures, and in 8 steps, where the reverse process is not the mixture any more, with that process reweighted.
+
+**How sharp may the evidence be?** `examples/twisted_sampler.jl`: mixtures of 4 Gaussians of width 0.1, evidence of width $1/\rho$ on every coordinate, 100 steps, 2000 chains, means of 10 random cases:
+
+| $d$ | $\rho$ | error of the mean, in posterior standard deviations | spread / exact | distinct draws |
+|---|---|---|---|---|
+| 2 | 1, 10, 100 | 0.04, 0.08, 0.03 | 0.99, 0.98, 1.00 | 90 %, 79 %, 59 % |
+| 8 | 1, 10, 100 | 0.03, 0.06, 0.06 | 0.97, 0.97, 1.00 | 89 %, 82 %, 36 % |
+| 32 | 1, 10, 100 | 0.03, 0.08, 0.32 | 0.95, 0.97, 1.03 | 89 %, 78 %, 11 % |
+
+With 200 chains the last mean is off by 0.72, and 400 steps only lower the 0.32 to 0.24. In 2 dimensions the shares of the components are off by at most 0.025 (TV). In 8 and 32 dimensions
+the evidence mostly names one component, so these cases say little about shares.
+
+**Hard clamps** (F55). `Inf` in `ρ` beside the soft evidence, or alone, is the limit $\rho_i^{-2}=0$. In the last step the clamped coordinates are set to $\alpha z_{0,i}$, and the chain is weighted by the density of the ancestral step at that value. This is the
+same convention as with `smc`, but needs no energy. A clamp outside the data costs chains: two components with shares 0.3 and 0.7, both $\delta$ standard deviations from the clamp, 200 steps, 10 runs (`examples/twisted_sampler.jl`):
+
+| $\delta$ | 0 | 1 | 2 | 3 | 4 | 6 |
+|---|---|---|---|---|---|---|
+| error of the share, 1000 chains | 0.021 | 0.061 | 0.052 | 0.050 | 0.073 | 0.233 |
+| error of the share, 8000 chains | 0.006 | 0.008 | 0.011 | 0.015 | 0.041 | 0.087 |
+
+The means over the runs lie between 0.29 and 0.32, so this is scatter, not bias.
+
+**With trained networks** (`examples/twisted_network.jl`: the energy networks and queries of [[energy_shares]], two seeds, 1000 chains, 5 runs), mean TV of the branch shares from the law:
+
+| | twisted | `resample = 3` |
+|---|---|---|
+| D-curve, clamps | 0.038 | 0.042 |
+| circles, clamps | 0.051 | 0.024 |
+| D-curve, $x\sim\mathcal N(0.5,0.3^2)$ | 0.022 | not possible |
+| circles, $x\sim\mathcal N(0.5,0.3^2)$ | 0.025 | not possible |
+
+So use it for soft evidence, and `resample` for clamps alone. For clamps the twisted sampler is better only at $x=0.8$ and $0.9$ on the D-curve, where `resample` is off by about 0.1 in every run; elsewhere it scatters more, up to 0.19 in one run. If the evidence is as broad as here, there is
+also a simpler way: draw without evidence and weight the draws by the likelihood. 40000 such draws were within 0.003 of the law.
+
+Limits: one `ImplicitDiffusion`; not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: the time on a GPU. Backlog F56.
 
 Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]
 

@@ -78,6 +78,11 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   $$e^{-E}\,\text{area}\,(2\pi)^{(n-2)/2}\det(J_\perp)^{-1/2}.$$
   The Gaussians lie on circles of latitude, with Gauss' nodes in $\cos\theta$. Their weights differ, and mean and covariance are again exactly those of the orbit.
   Their number grows with radius over width: about 230 for a ratio of 10. Generators count by what they do to the answer: one that keeps it, or repeats another, does no harm.
+- **Tori (F52).** Generators that commute with each other, two or more, move an answer over a torus. A closed curve is the case of one. They share their eigenvectors, and each eigenvector $k$ has one frequency per generator, a
+  vector $\omega_k\in\mathbb R^r$. The orbit closes if the $\omega_k$ that occur in $z$ span a lattice; with a basis $B$ of it, the generators $A'_i=\sum_j(B^{-1})_{ij}A_j$ have whole frequencies, and the angles in $[0,2\pi)^r$ meet every point once.
+  (Full turns of the given generators can cover it several times: twice for the frequencies $(1,1)$ and $(1,-1)$.) The mass is
+  $$e^{-E}\,(2\pi)^r\sqrt{\det D^\top D}\,(2\pi)^{(n-r)/2}\det(J_\perp)^{-1/2},\qquad D=(A'_1z,\dots,A'_rz).$$
+  The Gaussians have equal weights and lie on a grid of angles; mean and covariance are again exact. Their number is a product over the directions, so it grows quickly: a torus of two radii 1 with a width of 0.1 takes well over a thousand.
 - **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
   order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
   returns the circle again and no longer refuses.
@@ -88,7 +93,8 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
   The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
 
-Tests: `test/f49_orbit_spheres.jl`. Random energies with two spheres and a single point: the masses agree with quadrature to 1 %, the covariance to 1 %, the density to 25 % in random directions.
+Tests: `test/f52_torus.jl`. Random energies with two tori and a single point: masses and covariance agree with quadrature to 1 %, the density to 20 %. Area, moments and distance for five tori, among them a skew lattice and one of three directions. A factor on a torus with
+evidence of precision 0 to 10, in Float32 too. `test/f49_orbit_spheres.jl`. Random energies with two spheres and a single point: the masses agree with quadrature to 1 %, the covariance to 1 %, the density to 25 % in random directions.
 Area, moments and distance for a vector, two parallel vectors, a rod without a direction and one with it. A factor on a sphere with evidence of precision 0 to 100: variances within 10 % of quadrature, in Float32 too. `test/f50_weak_evidence.jl`: a circle with a sensor of precision 0.01 to 100, also at its edge. Mean and variance of messages and
 posteriors agree with quadrature to 0.05 and 10 %, for radius 1 and a width of 0.08 to 0.16. `test/f48_orbit_answers.jl`. Random energies with two rings of different radius and width and a single point: the three masses agree with quadrature
 to 1e-3, mean and covariance to 1 %. An orbit with two frequencies agrees with its polygon. In a graph a sensor on a circle is
@@ -98,9 +104,10 @@ inserted and deleted. Float32 agrees with Float64.
 
 - **Weak evidence without a `DiffusionFactor`.** `implicit_mixture` throws if the evidence breaks a generator, and without `generators`
   it returns the wrong arcs of §5 without a warning. The same holds for a factor that is not told its symmetry.
-- **Other surfaces.** A torus (two rotations at once), an orbit of three dimensions (a body without a symmetry of its own) and the spheres of rotations in more than
-  three dimensions: `implicit_roots` and `implicit_mixture` throw (backlog F52).
-- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F52).
+- **Other surfaces.** An orbit of three dimensions (a body without a symmetry of its own), the spheres of rotations in more than three dimensions, and a product of a sphere with other rotations:
+  `implicit_roots` and `implicit_mixture` throw (backlog F57).
+- **Missing generators.** If the answers form a larger surface than the generators span, a direction stays flat, and whether that is noticed is decided by rounding. The weights are then wrong without a warning (`@test_broken` in `test/f52_torus.jl`; F57).
+- **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F57).
 - `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
 
 Related: [[implicit]], [[krylov]], [[answers]], [[Morse-Bott Critical Manifolds]]

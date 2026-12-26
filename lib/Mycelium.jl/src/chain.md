@@ -55,10 +55,33 @@ The means agree to $2\cdot10^{-15}$ in every row.
 - On one thread there is no gain from the parallel form as such: at $d=2$ it equals a sequential smoother written on plain matrices, at $d=8$ it takes 4 to 5 times as long. It does more arithmetic, and it allocates about 50 KiB per variable at $d=8$.
 - `chain_schedule` is 2 to 5 times faster than the tree schedule. What is left are the messages of the observations and the objects in the store.
 - A model that is only a chain is therefore best given to `smooth_chain`: 75 times faster than the graph at $N=1000$, $d=2$.
-- Not measured: several threads, and a GPU, which the row was written for. On JLArrays the code runs without scalar indexing.
+
+**Threads and a GPU** (2026-12-25, `smooth_chain` in `Float32`, ms; RTX 3080; the CPU was busy with test suites; the script is not in the repository):
+
+| $N$ | $d$ | 1 thread | 3 threads | GPU |
+|---|---|---|---|---|
+| 1000 | 2 | 0.6 | 0.7 | 4.6 |
+| 100 000 | 2 | 89 | 40 | 9.5 |
+| 1 000 000 | 2 | 1095 | 516 | 31 |
+| 1000 | 8 | 7.4 | 4.4 | 11.9 |
+| 10 000 | 8 | 75 | 30 | 20 |
+| 100 000 | 8 | 883 | 355 | 73 |
+| 2000 | 32 | 443 | 192 | 87 |
+
+**Accuracy in `Float32`** (same day, against a smoother in `Float64`; $N=2000$, $d=8$, four observed coordinates). Largest error of a mean, in posterior standard deviations:
+
+| noise of a transition, of an observation | `smooth_chain` | sequential, same potentials | sequential, covariance form |
+|---|---|---|---|
+| 0.3, 0.5 | $3\cdot10^{-4}$ | $2\cdot10^{-4}$ | $4\cdot10^{-6}$ |
+| 0.01, 0.5 | $3\cdot10^{-3}$ | $2\cdot10^{-3}$ | $2\cdot10^{-5}$ |
+| 0.001, 0.5 | $0.2$ | $0.2$ | $9\cdot10^{-5}$ |
+| 0.3, 0.01 | $0.3$ | $0.3$ | $5\cdot10^{-6}$ |
+
+The loss is that of the precision form, not of the tree: small noise makes large precisions that cancel. With small noise and $d=2$ the code sometimes throws instead, but not always. In `Float64` the error stayed below $10^{-8}$ in all cases.
 
 ## Limits
 
+- In `Float32` small noise costs accuracy without a warning, see above: use `Float64` if a transition or an observation has a standard deviation far below that of the state. A tree over covariances (Särkkä and García-Fernández's own form) should not have this limit; not built.
 - One dimension along the chain; exact observations (`DataFactor` on the chain's own variable) and pins are refused.
 - `chain_schedule` computes on the host and refuses messages in device arrays. `smooth_chain` takes device arrays.
 - ForwardDiff goes through both. Reverse mode does not, since the kernels write in place; `free_energy_gradient` does not need it.

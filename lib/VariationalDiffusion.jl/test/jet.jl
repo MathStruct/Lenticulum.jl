@@ -171,6 +171,8 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # The abstract solution of the reverse query, as implicit_infer. 24 before Q25.
         @test length(JET.get_reports((@report_opt target_modules = OWN round_trip(m, sol, x, ρ, ps, st; tol)))) <= 1
         @test_opt target_modules = OWN implicit_sample(m, x, ρ, ps, st; n=1, steps=2, rng)
+        @test_opt target_modules = OWN implicit_sample(m, x, T[1, 0], ps, st; n=2, steps=2, twisted=true, rng)
+        @test_opt target_modules = OWN implicit_sample(m, x, T[Inf, 1], ps, st; n=2, steps=2, twisted=true, rng)
 
         units = (epsilon=T(0.1), energy=T(0.1), derivative=T(0.2))
         @test_opt target_modules = OWN pass_costs(p, X, t, ps, st; reps=1)
