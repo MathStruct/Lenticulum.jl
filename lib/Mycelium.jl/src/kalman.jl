@@ -111,17 +111,19 @@ function kalman_smoother(; A, Q, H, R, y::AbstractMatrix, m0::AbstractVector, P0
     refine === nothing && (refine = scan && eps(T) > 1e-10 ? 1 : 0)
     refine >= 0 || throw(ArgumentError("kalman_smoother: refine must not be negative"))
     W = T <: Union{Float16,Float32} ? Float64 : T            # the sequential recursion's own precision
-    run(b, y, m0) = scan ? _kalman_scan(T, A, b, Q, H, R, y, m0, P0) : map(v -> T.(v), _kalman_sequential(W, A, b, Q, H, R, y, m0, P0))
-    out = run(b, y, m0); moved = zero(T)
+    run(b, y, m0; check = false) = scan ? _kalman_scan(T, A, b, Q, H, R, y, m0, P0; check) : (map(v -> T.(v), _kalman_sequential(W, A, b, Q, H, R, y, m0, P0)), zero(T))
+    out, lost = run(b, y, m0; check = eps(T) > 1e-10); moved = zero(T)
     for _ in 1:refine
         x = out.mean
         rest = N == 1 ? b : (_kalman_apply(A, x[:, 1:N-1]) .+ b) .- x[:, 2:N]
-        δ = run(rest, y .- _kalman_apply(H, x), m0 .- x[:, 1])
+        δ, _ = run(rest, y .- _kalman_apply(H, x), m0 .- x[:, 1])
         out = merge(δ, (mean = x .+ δ.mean, filtered_mean = x .+ δ.filtered_mean))
         moved = maximum(abs.(δ.mean) ./ sqrt.(max.(_columns_diag(δ.cov), floatmin(T))))
     end
     moved <= T(0.1) || @warn "kalman_smoother: rounding in $T moved a mean by $(round(moved; sigdigits = 2)) of its standard deviations; the means, covariances and logZ may be wrong. \
         The noise is very small against P0: use Float64, or method = :sequential on the host" maxlog = 10
+    lost <= T(0.1) || @warn "kalman_smoother: rounding in $T hides a nearly singular direction of the predicted covariance from the scan; smoothed covariances may be too \
+        large and means off. Use Float64, or method = :sequential on the host" maxlog = 10
     return out
 end
 
@@ -131,7 +133,8 @@ _kalman_apply(M, x) = permutedims(_bmul(permutedims(M, (3, 1, 2)), reshape(permu
 # the diagonals of (d, d, n) as (d, n)
 _columns_diag(C) = (d = size(C, 1); reshape(C, d * d, size(C, 3))[1:d+1:d*d, :])
 
-function _kalman_scan(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}
+# The moments, and with `check` the largest share of a smoothed variance that the gain has lost
+function _kalman_scan(::Type{T}, A, b, Q, H, R, y, m0, P0; check = false) where {T}
     N = size(y, 2); d = length(m0)
     mat(M) = T.(ndims(M) == 3 ? permutedims(M, (3, 1, 2)) : reshape(M, 1, size(M)...))
     vecs(v) = T.(ndims(v) == 2 ? reshape(permutedims(v), size(v, 2), size(v, 1), 1) : reshape(v, 1, :, 1))
@@ -139,7 +142,7 @@ function _kalman_scan(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}
     A, Q, H, R, P0, b, y, m0 = mat(A), mat(Q), mat(H), mat(R), mat(P0), vecs(b), vecs(y), vecs(m0)
     m1, P1, _, _, l1 = _bcondition(m0, P0, at(H, 1:1), at(R, 1:1), y[1:1, :, :])
     out(M) = permutedims(M, (2, 3, 1)); outv(v) = permutedims(v[:, :, 1])
-    N == 1 && return (mean = outv(m1), cov = out(P1), cross = out(P1)[:, :, 1:0], logZ = sum(l1), filtered_mean = outv(m1), filtered_cov = out(P1))
+    N == 1 && return ((mean = outv(m1), cov = out(P1), cross = out(P1)[:, :, 1:0], logZ = sum(l1), filtered_mean = outv(m1), filtered_cov = out(P1)), zero(T))
     H2, R2, y2 = at(H, 2:N), at(R, 2:N), y[2:N, :, :]
     m, C, IKH, w, _ = _bcondition(b, Q, H2, R2, y2)
     HA = _bmul(H2, A); S = _bsym(_bmul(H2, _bmul(Q, _bt(H2))) .+ R2)
@@ -154,10 +157,15 @@ function _kalman_scan(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}
     logZ = sum(l1) + sum(_bcondition(pm, pP, H2, R2, y2)[5])
     # The gain E = P Aᵀ (A P Aᵀ + Q)⁻¹ through a root of the prediction's covariance if Q leaves it singular
     E = _bt(_bgain(pP, AP)); IEA = _beye(P, T, d) .- _bmul(E, A)
-    L = _bsym(_bmul(_bmul(IEA, P), _bt(IEA)) .+ _bmul(_bmul(E, Q), _bt(E)))
+    given(E, IEA) = _bsym(_bmul(_bmul(IEA, P), _bt(IEA)) .+ _bmul(_bmul(E, Q), _bt(E)))
+    L = given(E, IEA)
     bottom(rest, last_) = cat(rest, last_; dims = 1)
     s = _brev(_bscan(_join_smooth, _brev((E = bottom(E, z(E)), g = bottom(a .- _bmul(E, pm), fm[N:N, :, :]), L = bottom(L, fP[N:N, :, :])))))
-    return (mean = outv(s.g), cov = out(s.L), cross = out(_bmul(E, s.L[2:N, :, :])), logZ, filtered_mean = outv(fm), filtered_cov = out(fP))
+    out_ = (mean = outv(s.g), cov = out(s.L), cross = out(_bmul(E, s.L[2:N, :, :])), logZ, filtered_mean = outv(fm), filtered_cov = out(fP))
+    check || return out_, zero(T)
+    # A variance given the next state that a sharper gain lowers is information the gain above has lost (LP-124, 15)
+    E2 = _bgain_root(A, P, Q); D = out(L .- given(E2, _beye(P, T, d) .- _bmul(E2, A)))
+    return out_, maximum(_columns_diag(D) ./ max.(_columns_diag(out_.cov)[:, 1:N-1], floatmin(T)))
 end
 # M⁺B for positive semidefinite M with the columns of B in its range: eliminate, skipping pivots at the level of rounding
 function _bgain(M, B)
@@ -169,6 +177,28 @@ function _bgain(M, B)
         W .-= col .* row; @views W[:, k:k, :] .= row
     end
     return W[:, :, d+1:end]
+end
+# The same gain from roots P = GGᵀ and Q = UUᵀ: Eᵀ solves [AG U]ᵀ Eᵀ = [G 0]ᵀ in the least-squares sense, by Gram–Schmidt on both sides together. It
+# sees a pivot of 10⁻⁶ of the prediction's covariance as 10⁻³ in the root. The scan uses it only to notice what `_bgain` has lost: the large gains it finds
+# multiply the scan's rounding errors, and the results were worse with it (`kalman.md`).
+function _bgain_root(A, P, Q)
+    G = _broot(P); d = size(G, 2); T = eltype(G)
+    V = _bt(_bmul(A, G)); n = size(V, 1)
+    W = cat(cat(V, _expand(_bt(_broot(Q)), n); dims = 2), cat(_expand(_bt(G), n), fill!(similar(G, T, n, d, d), 0); dims = 2); dims = 3)
+    tol, least = (8d * eps(T))^2, floatmin(T)
+    size0 = sum(abs2, W[:, :, 1:d]; dims = 2)
+    X = fill!(similar(W, T, n, d, 2d), 0)                                      # the coefficients of the columns to the right in each direction
+    for k in 1:d
+        q = W[:, :, k:k]
+        s = map((p, p0) -> p > max(tol * p0, least) ? inv(p) : zero(p), sum(abs2, q; dims = 2), size0[:, :, k:k])
+        c = sum(q .* W[:, :, k+1:2d]; dims = 2) .* s
+        @views W[:, :, k+1:2d] .-= q .* c; @views X[:, k:k, k+1:2d] .= c
+    end
+    Et = X[:, :, d+1:2d]
+    for k in d-1:-1:1
+        @views Et[:, k:k, :] .-= _bmul(X[:, k:k, k+1:d], Et[:, k+1:d, :])
+    end
+    return _bt(Et)
 end
 
 function _kalman_sequential(::Type{T}, A, b, Q, H, R, y, m0, P0) where {T}

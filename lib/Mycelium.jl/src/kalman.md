@@ -28,7 +28,8 @@ Over 840 runs in `Float32` (both methods, $d\le8$, $p\le4$, variances from 1 dow
 ## Implementation
 
 - One code for hosts and devices, by broadcasts over arrays with the time as their first axis; no scalar indexing. An operator takes $O(d)$ kernels.
-- Singular $Q$ and $P_0$ are allowed: the smoother's gain skips pivots at the level of rounding. $R$ must be positive definite.
+- Singular $Q$ and $P_0$ are allowed: the smoother's gain skips pivots at the level of rounding. In `Float32` the scan also computes the gain from roots of $P$ and $Q$, which sees
+  such a direction, and warns if that lowers the variance of a state given the next one by more than a tenth of the smoothed variance. $R$ must be positive definite.
 - `:sequential` is written separately, on small matrices, so the two check each other. For `Float32` inputs it computes in `Float64`, which costs next to nothing there: in `Float32` it lost covariances where the refinement did not show it. `:auto` takes it on the host.
 
 ## Measurements
@@ -68,5 +69,8 @@ $d=8$, $N=10^5$: 2800 / 4497 / 302; $d=8$, $N=1000$: 19 / 33 / 42.
 
 - Data that contradict the model by many standard deviations: rounding errors grow with the misfit, and the refinement cannot remove them. With $y$ drawn independently of the model at $r=10^{-4}$, $q=10^{-5}$, $d=8$ the first few means were off by 0.8 standard deviations in `Float32`.
 - The scan in `Float32` fails, with a warning or an error, where noise standard deviations are about 1000 times below that of $P_0$, with several observations per step earlier (the last rows of the table). Row I51 is a square-root form.
+- The scan in `Float32` loses a direction of the predicted covariance whose variance is below about $10^{-6}$ of the rest (LP-124, finding 15: a smoothed variance of 1 instead of 0.5). It now warns; it is not cured. The gain from
+  roots gets the reported case right, but its large entries multiply the scan's rounding errors: over 60 random models with $Q=0$ and a second direction of $10^{-3}$, the median absolute error rose from 0.004 to 0.1 and the largest from 15 to 1400, so it only serves the
+  warning. Results off by more than a tenth of a standard deviation without a warning fell from 17 to 3 of these 60; on 360 models with ordinary, zero and rank-one $Q$ none was silent and the new warning never came (2026-12-26, one run, not a script of the repository).
 - No check of the accuracy in `Float64`. No method for a graph: `chain_schedule` keeps the messages of the library, which are not in this form.
 - Reverse mode does not go through it (in-place kernels); ForwardDiff does.
