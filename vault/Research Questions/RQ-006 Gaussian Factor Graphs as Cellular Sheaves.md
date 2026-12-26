@@ -541,7 +541,7 @@ $\|\Lambda\|\le34428$ (`bounded_weight`, `weight_size`), and this rough bound is
 
 *Random models* (`bench/bp_damping_vector.jl`, $1053$ models that meet the condition, $893$ of them with a coupling above $\tfrac18$, most of them scaled to its edge): no violation of the inequality at the frequencies that were tried, or of the other bounds that the proof uses. The constants are far from sharp: in the place of $\tfrac1{128}$ the smallest
 number was $1.01$. With $\eta=\tfrac12$ and three random orders for each model every round had a radius below one; the largest, $0.9998$, was for couplings that are all negative.
-Not covered: a useful number for couplings above $\tfrac14$ (the next paragraph has one up to there), an explicit weight for them, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+Not covered: a useful number and an explicit weight (the next two paragraphs have both), a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/WideDamping.lean`, `lean/Lenticulum/WideEdge.lean`, `lean/Lenticulum/FrequencyNumbers.lean` and `lean/Lenticulum/WeightExists.lean`.
 
@@ -556,9 +556,25 @@ rounded to fractions, so that the identity is exact; Lean checks it (`QuarterNum
 
 In `bench/bp_damping_vector.jl`, 699 random models met the condition, 685 of them with a coupling above $\tfrac18$. There was no violation of the bounds that the proof uses. The smallest lower constant was $0.96$ (proved: $0.26$), and the largest size $10.7$ (proved: $24.35$), so the bounds leave room. With the damping $\tfrac12$ the largest
 radius of a round was $0.99998$, for couplings that are all negative.
-Not covered: couplings above $\tfrac14$ (on sampled edges a weight of this form still worked for $c=0.28$, with another multiplier than $\tfrac72$, and failed for $c=0.3$; no short formula was found for $c=\tfrac7{20}$), a larger number, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+Not covered: couplings above $\tfrac14$ (on sampled edges a weight of this form still worked for $c=0.28$, with another multiplier than $\tfrac72$, and failed for $c=0.3$; the next paragraph has a richer weight), a larger number, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/QuarterDamping.lean`, `lean/Lenticulum/QuarterEdge.lean` and `lean/Lenticulum/QuarterNumbers.lean`.
+
+**The damping 1/2500 for couplings up to 7/20** (2026-12-26, not reviewed). Take the whole condition of `wide_damping`, with $c_e\le\tfrac7{20}$. Then **every damping $0<\eta\le\tfrac1{2500}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and
+the means converge to $J^{-1}h$ (`range_damping`). This replaces the number $10^{-8}$ under the same condition. For couplings up to $\tfrac14$ the last paragraph still has the larger number.
+
+*Idea of the proof.* The energy is the same, with a larger formula for the weight. It has one block for each edge, which now mixes the two ends: $\tfrac1c\,\Omega$ with the precisions $P$ of both ends, the coupling $K$ and $W=(P-K)^{-1}$, and
+$$(1-2c)^2(1+2c)\,\Omega=\alpha_1I+\alpha_2P-\frac{1+2c}{c^2}K^2+\alpha_3\,KWK+\alpha_4\,(KW+WK)+\alpha_5K-c(1-2c)\,W^2,$$
+where
+$$\alpha_1=9-\tfrac{161}4c+\tfrac{107}2c^2,\quad\alpha_2=8c(2-5c),\quad\alpha_3=\frac{19-45c}{2c},\quad\alpha_4=\tfrac{31}4c-2,\quad\alpha_5=\frac{\tfrac{53}4c-2-\tfrac{67}2c^2}{c}.$$
+Only the value of $\Omega$ at an edge with $P=\tfrac12I$ and $K=cI$ is forced, now with the multiplier $7$ in the place of $\tfrac72$. The other numbers are a choice, rounded from a semidefinite program, and have no meaning of their own. The inequality for one edge (`RangeEdge.edge_weight`) has a certificate of the same kind as before, with sixteen vectors
+in the place of ten (`RangeNumbers.certificate`), and two smaller certificates show $\|\Omega\|\le18$ (`RangeEdge.weight_len`). The form of the energy is then at least $\tfrac15\|V\|^2$ and at most $\tfrac{1384}{15}\|V\|^2$ in size, which gives the damping $\tfrac1{2500}$ with `Energy.round`.
+
+In `bench/bp_damping_vector.jl`, $1050$ random models met the condition, $556$ of them with a coupling above $\tfrac14$. There was no violation of the bounds that the proof uses. The smallest lower constant was $1.01$ (proved: $0.2$), the largest size $23.7$ (proved: $92.3$), and the largest size of the weight $15.1$ (proved: $18$). With the damping $\tfrac12$ the largest
+radius of a round was $0.99995$, for couplings that are all negative.
+Not covered: couplings above $\tfrac7{20}$, a larger number, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+
+In Lean: `lean/Lenticulum/RangeDamping.lean`, `lean/Lenticulum/RangeEdge.lean`, `lean/Lenticulum/RangeNumbers.lean` and `lean/Lenticulum/RangeBounds.lean`.
 
 ## What would count as an answer
 

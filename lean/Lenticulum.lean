@@ -118,6 +118,10 @@ import Lenticulum.QuarterEdge
 import Lenticulum.QuarterNumbers
 import Lenticulum.RandomCovers
 import Lenticulum.RandomWalks
+import Lenticulum.RangeBounds
+import Lenticulum.RangeDamping
+import Lenticulum.RangeEdge
+import Lenticulum.RangeNumbers
 import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets

@@ -54,6 +54,12 @@
 # the weights 1/c: G(I − A) is symmetric and positive, ⟨V, GV⟩ ≥ 0.26‖V‖², G is bounded by 24.35, the weight by 81/20, the
 # two factors of S by 11/3 and 2, and a round that changes V by D lowers the energy by at least (260 − 53/5 · 24.35)‖D‖².
 #
+# `lean/Lenticulum/RangeDamping.lean` has the damping 1/2500 under the whole condition above, with couplings up to 7/20. The
+# weight is a matrix for both ends of an edge together, a combination of I, P, K², K, and three products with (P − K)⁻¹
+# (`rangeweight`). The script looks for violations of what the proof uses, in the norm with the weights 1/c: G(I − A) is
+# symmetric and positive, ⟨V, GV⟩ ≥ ‖V‖²/5, the weight is bounded by 18 and G by 1384/15, and a round that changes V by D
+# lowers the energy by at least (1000 − 53/5 · 1384/15)‖D‖².
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -457,7 +463,7 @@ function energyform(M, X)
     A = W * sweepmatrix(M, X) * V
     spread, reply = V * T * (B \ (T' * V)), W * P / (P - K) * V
     G = spread' * reply + 3 / 5 * (I - A)'
-    (; G, A, rows, P, bounds = 1 ./ w .^ 2, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
+    (; G, A, rows, P, K, bounds = 1 ./ w .^ 2, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
 end
 
 function fixed(name, sign, count, rng)
@@ -589,3 +595,52 @@ quarter("random couplings", rng -> resized(anyhow(rng), rng), L, Xoshiro(20))
 quarter("couplings of one sign, positive", rng -> smallmodel(rng, 1, quartercondition), L ÷ 4, Xoshiro(21))
 quarter("couplings of one sign, negative", rng -> smallmodel(rng, -1, quartercondition), L ÷ 4, Xoshiro(22))
 quarter("couplings of both signs", rng -> smallmodel(rng, 0, quartercondition), L ÷ 4, Xoshiro(23))
+
+"""The weight of `range_damping`, for the cavity precisions `P`, the couplings `K` and their bounds."""
+function rangeweight(P, K, bounds)
+    f(g) = Diagonal(g.(bounds))
+    V = inv(P - K)
+    f(c -> 1 / ((1 - 2c)^2 * (1 + 2c))) *
+    (f(c -> 9 - 161 / 4 * c + 107 / 2 * c^2) + f(c -> 16c - 40c^2) * P - f(c -> (1 + 2c) / c^2) * K^2 + f(c -> (19 / 2 - 45 / 2 * c) / c) * K * V * K + f(c -> 31 / 4 * c - 2) * (K * V + V * K) +
+     f(c -> (53 / 4 * c - 2 - 67 / 2 * c^2) / c) * K - f(c -> c * (1 - 2c)) * V^2)
+end
+
+function ranged(name, model, count, rng)
+    violated = met = large = 0
+    lower, upper, weights, half = Inf, 0.0, 0.0, 0.0
+    for _ in 1:count
+        M = model(rng)
+        (isempty(M.K) || !condition(M)) && continue
+        met += 1
+        large += maximum(size1, values(M.K)) > 1 / 4
+        X = fixedpoint(M)
+        if X === nothing
+            violated += 1
+            continue
+        end
+        (; A, rows, P, K, bounds, spread, reply, cavities) = energyform(M, X)
+        N = rangeweight(P, K, bounds)
+        G = spread' * reply + (I - A)' * N
+        E = G * (I - A)
+        a, g = eigmin(Symmetric(G + G') / 2), opnorm(G)
+        lower, upper, weights = min(lower, a), max(upper, g), max(weights, opnorm(N))
+        violated += cavities < 1 / 2 - 1e-9 || a < 1 / 5 || g > 1384 / 15 || opnorm(N) > 18 || norm(N - N') > 1e-8 || norm(E - E') > 1e-8 || eigmin(Symmetric(E + E')) <= 0
+        for _ in 1:3
+            order = randperm(rng, length(rows))
+            R = roundmatrix(A, rows, order, 1 / 2500)
+            D = R - I
+            loss = Symmetric(E - R' * E * R - (1000 - 53 / 5 * 1384 / 15) * D' * D)
+            violated += eigmin(Symmetric(loss + loss') / 2) < -1e-9
+            half = max(half, radius(roundmatrix(A, rows, order, 1 / 2)))
+        end
+    end
+    println("the damping 1/2500 for couplings up to 7/20, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/4; violations: ", violated)
+    println("    lower constant ", round(lower; digits = 3), " (needed 0.2), upper ", round(upper; digits = 3), " (at most 92.27), size of the weight ", round(weights; digits = 3), " (at most 18), largest radius with the damping 1/2: ", round(half; digits = 6))
+end
+
+L = SMOKE ? 10 : 400
+ranged("random couplings", anyhow, L, Xoshiro(24))
+ranged("couplings at the edge", atedge, L, Xoshiro(25))
+ranged("couplings of one sign, positive", rng -> smallmodel(rng, 1, condition), L ÷ 4, Xoshiro(26))
+ranged("couplings of one sign, negative", rng -> smallmodel(rng, -1, condition), L ÷ 4, Xoshiro(27))
+ranged("couplings of both signs", rng -> smallmodel(rng, 0, condition), L ÷ 4, Xoshiro(28))
