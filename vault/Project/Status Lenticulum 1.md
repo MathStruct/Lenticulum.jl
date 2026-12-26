@@ -9,9 +9,7 @@
 
 ## Next, in this order
 
-Paused since 2026-12-26 at the orchestrator's message, which gives it as Daniel's request: no new task until he says otherwise. What would be next:
-
-1. S8, I35, I37, L5, L9, Q17, Q52, I51 (a square-root form of the covariance smoother), and the rest of Q51 and Q57.
+1. I35, I37, L5, L9, Q17, Q52, I51 (a square-root form of the covariance smoother), and the rest of S8, Q51 and Q57.
 2. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -25,6 +23,7 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **S8**, first part (2026-12-26, not reviewed, branch `claude/s8-gate-evidence`; Daniel lifted the pause): `fit_edge_gates` learns the probability of an edge and the size of the slab from one inference, `gated_marginals` averages the other variables over the gates ([[edge_gates]]). Tests: `edge_gates.jl`, against the dense evidence and mixture on random models. Left: edges between latent variables.
 - **The stack** (2026-12-25): the rows from here to Q15 were written on branches of their own and are tested together, on `claude/lenticulum1-stack` at 3d304edca. The orchestrator runs the suites of all packages, both tiers of Lenticulum, and the CUDA tests on it; the result is not in this note. Not run by me: the type audit, the API docs build.
 
 ## For a GPU

@@ -54,3 +54,21 @@ for n in (20, 100), ρ in (0.0, 0.8), share in (0.125, 0.5, 1.0)
     r(x) = round(x; digits = 3)
     println((n, ρ, share), "  least squares, ridge, gates, BIC: ", r.(sqrt.(err ./ (DRAWS * P))), "  wrong, gates and BIC: ", r.(wrong ./ DRAWS)); flush(stdout)
 end
+
+# `fit_edge_gates` (EM) against the grid of `gates`: the objective it reaches, from one start and from three, and its steps.
+em(X, y, π) = (r = posterior(X, y, 1.0); fit_edge_gates(r..., zeros(P), Matrix(1.0I, P, P); blocks = [[i] for i in 1:P], probability = π))
+grid(X, y) = minimum(Iterators.product(VARS, (0.1, 0.3, 0.5, 0.7, 0.9))) do (v, π)
+    free_energy(X, y, v) + edge_gates(posterior(X, y, v)..., zeros(P), v * Matrix(1.0I, P, P); blocks = [[i] for i in 1:P], probability = π).shift
+end
+println("EM against the grid: n, share of weights present")
+for n in (20, 100), share in (0.125, 0.5, 1.0)
+    rng = Xoshiro(1); below = Float64[]; more = Float64[]; steps = Int[]; stopped = 0
+    for _ in 1:min(DRAWS, 40)
+        X = randn(rng, n, P); there = shuffle(rng, 1:P) .<= round(Int, share * P); y = X * (there .* 1.5 .* randn(rng, P)) + randn(rng, n)
+        F1 = free_energy(X, y, 1.0); f = em(X, y, 0.5)
+        push!(below, grid(X, y) - F1 - f.gates.shift); push!(steps, length(f.trace) - 1); stopped += !f.converged
+        push!(more, f.gates.shift - minimum(em(X, y, π).gates.shift for π in (0.1, 0.9)))
+    end
+    println((n, share), "  nats below the grid, least and median: ", round.((minimum(below), sort(below)[(end + 1) ÷ 2]); digits = 3), "  most gained by two more starts: ", round(maximum(more); digits = 3),
+            "  steps, median and most: ", (sort(steps)[(end + 1) ÷ 2], maximum(steps)), "  not converged: ", stopped); flush(stdout)
+end

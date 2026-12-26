@@ -48,7 +48,7 @@ import Mycelium:
     belief_logdensity, can_absorb, can_emit, check_legal, cluster_form, damp, emits,
     excluded_marginal, first_replicas, factor_belief, factor_beliefs, factor_free_energies, factor_message,
     factornode, has_to_variable, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,
-    mean_field_energy, messages_into, nedges, parameter_keys, point, propagate!, reinit!, reset!,
+    mean_field_energy, messages_into, nedges, parameter_keys, pin!, point, propagate!, reinit!, reset!,
     replica_free_energies, resolve_polarity, rule_get, rule_put, sample_weights,
     step!, sweep!, tasks, transfer, uses_cavity, with_data
 
@@ -65,7 +65,7 @@ include("structure_search.jl")
 include("train.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
-export edge_gates, EdgeGates
+export edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals
 export structure_search, StructureSearch, subset_moves
 export edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge
 export train!, check_rule
