@@ -76,8 +76,8 @@ with the held blocks at level 1, where they are noise (classifier-free guidance,
 **Soft evidence.** With `twisted = true` the draws follow the model's reverse process times the likelihood
 ``\\mathcal N(z_{0,i};\\ z_i,\\ \\rho_i^{-2})`` of every coordinate with ``\\rho_i > 0`` (the twisted diffusion sampler, Wu et al. 2023): each chain is
 steered by the gradient of a guess of that likelihood, and weights correct the guess, so that it is consistent as `n` grows. It
-needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. It takes an
-`ImplicitDiffusion` and none of the options above. Very sharp evidence leaves few effective chains.
+needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. A
+[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy (`product.md` §5; use 200 steps or more). It takes none of the options above. Very sharp evidence leaves few effective chains.
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
 per chain. The log-SNR grid requires `steps >= 1` and
@@ -93,7 +93,6 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
     s.tmin > 0 || throw(ArgumentError("implicit_sample needs tmin > 0; got $(s.tmin)"))
     T > s.tmin || throw(ArgumentError("implicit_sample needs T > tmin ($(s.tmin)); got T = $T"))
     if twisted
-        m isa ImplicitDiffusion || throw(ArgumentError("twisted = true takes an ImplicitDiffusion, not a product of relations"))
         (resample == 0 && corrector === :none && !smc && clamp_level === nothing && guidance == 0) ||
             throw(ArgumentError("twisted = true does not combine with resample, correctors, smc, clamp_level or guidance"))
         return _sample_twisted(m, z₀, ρ, ps, st, float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T)));

@@ -13,7 +13,7 @@
 # sampler setting the mass on the main mode, the share of samples off every mode and the spread,
 # averaged over six seeds with 2000 chains each. Results are recorded in `product.md` §5–§6.
 
-# Smoke: LENTICULUM_SMOKE=true uses 2 sampler steps, 2 chains, 2 seeds and reduced mixtures; all six sampler settings.
+# Smoke: LENTICULUM_SMOKE=true uses 2 sampler steps, 2 chains, 2 seeds and reduced mixtures; all sampler settings.
 @isdefined(SMOKE) || const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 
 using VariationalDiffusion, LenticulumCore, Random, LinearAlgebra, LuxCore, Statistics, Printf
@@ -93,7 +93,9 @@ settings = [("plain", (;)),
             ("Langevin ×10, c = 0.5", (corrector = :langevin, corrector_steps = 10, corrector_step = 0.5)),
             ("MALA ×10, c = 0.5", (corrector = :mala, corrector_steps = 10, corrector_step = 0.5)),
             ("SMC", (smc = true,)),
-            ("SMC + MALA ×3, c = 0.5", (smc = true, corrector = :mala, corrector_steps = 3, corrector_step = 0.5))]
+            ("SMC + MALA ×3, c = 0.5", (smc = true, corrector = :mala, corrector_steps = 3, corrector_step = 0.5)),
+            ("twisted", (twisted = true,)),
+            ("twisted, 200 steps", (twisted = true, steps = SMOKE ? 2 : 200))]
 @printf("  %-24s %-15s %-8s %-8s %-15s %-8s %-8s %s\n", "sampler", "chain main", "off", "spread", "circle main", "off", "spread", "s/run")
 pm(v) = @sprintf("%.3f ± %.3f", mean(v), std(v))
 for (name, kw) in settings
