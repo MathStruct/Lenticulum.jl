@@ -1,0 +1,81 @@
+#problem
+
+> **Status: open (2026-12-26).** Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
+> The others are for the sessions that wrote the work. They count as claims until a test reproduces them, except where the table says "checked".
+> Related: [[Status]], [[orbits]], [[implicit_factor]], [[edge_gates]], [[normal_gamma]], [[trajectory]], [[kalman]], [[grouped]].
+
+> Sources: reviews by Codex (gpt-6.2-sol) and Gemini (Neon) on 2026-12-26 at `56a7fa885`, read-only. Codex ran code. Gemini saw the notes and the Lean statements without proofs, and ran nothing.
+
+## Corrected: orbits (F34, F48–F50, F57, F58) and evidence (F33, F47, Q54)
+
+| # | finding (Codex) | what was done |
+|---|---|---|
+| 1 | Strong evidence near the centre of a circle gives a ring where the answer is one narrow peak: variance 0.101 instead of 0.016 | The Gaussians along the orbit are used only while the evidence hardly moves them off it. Beyond that the answer is a single Gaussian if the energy there is nearly quadratic, and otherwise the call is refused ([[orbits]] §5) |
+| 2 | A direction with vanishing curvature, as at the minimum of $t^4$, gets a variance of 333333 instead of 0.34 | Refused, if the curvature changes by more than a quarter over the distance by which the answer can be off |
+| 3 | A coordinate that no rotation moves can make the count of a body's symmetries fail | Lengths are compared with the part of the answer that the rotations move |
+| 4 | A generator scaled by 0.01 is not seen in Float32, and the valid torus is refused | Every generator is scaled to one size first |
+| 5 | Mean and covariance along an orbit are not exact for coordinates that vanish at the answer and turn faster: 0.62531 instead of 0.625 | The number of Gaussians follows from the frequencies of all coordinates |
+| 6 | A mixture message loses a branch whose weight is below the type's range, although dividing out the evidence makes it large again | The mixture keeps logarithms |
+| 7 | Without a polarity, a mixture or a Gaussian that is flat in some directions is ignored | Both count as evidence: used where the solver can, refused where it cannot. With `evidence = :polarity` a partly flat Gaussian has no point and still counts as absent, as `factor.md` says |
+| 8 | A finite precision that Float32 cannot hold becomes a hard clamp | Refused, if its square is infinite |
+| 9 | Float32 parameters loosen the tolerance of a Float64 `MixtureProx` | The tolerance follows the state, since the iteration runs in the wider type |
+| 10 | `local_free_energy` returns a number for a mixture, although the note says that it throws | It throws |
+
+## Open: for Lenticulum 1
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 11 | `fit_edge_gates` reports convergence after the objective got worse: with a mean of $10^8$ the centred second moment is lost, and any increase counts as converged | `edge_gates.jl` |
+| 12 | `gated_marginals` in Float32 returns variances 0 and 0.44 where both are 2/3 (data at $10^6$) | `edge_gates.jl` |
+| 13 | The check that slabs are independent accepts a correlation of 0.9 if a third coordinate has a variance of $10^{10}$ | `edge_gates.jl` |
+| 14 | `smooth_trajectory` in Float32 reports convergence and returns a trajectory with the objective 362 instead of 16: the last full step is not checked, and `cov`, `cross` and `logZ` belong to the start | `trajectory.jl` |
+| 15 | The Kalman scan in Float32 loses half the information on a state without a warning: variance 1 instead of 0.5. The sequential method is right | `kalman.jl`, `_bgain` |
+| 16 | Grouped damping rounds $1-$`damping` to Float32 before mixing with a Float64 message | `grouped.jl` |
+| 17 | Grouped relations leave out empty entries of the state | `grouped.jl` |
+| 18 | The evidence of one observation is wrong in Float32 (0.049 instead of 2.317), since the rounded mean enters the expected logarithms | `normal_gamma.jl` |
+| 19 | A shape of $10^{-8}$ in Float32 becomes improper; `belief_mean` returns a mean for a shape up to 1/2, where none exists | `normal_gamma.jl` |
+| 20 | `shared_normal_plate!` with no observations leaves a half built graph; `belief_logdensity` broadcasts one pair over several dimensions | `normal_gamma.jl` |
+| 21 | The reverse rule of `_flatten_active` accepts a cotangent that is too long; the note says that all host trees have the rule, which leaves out a first leaf that is a view or `Diagonal` | `LenticulumCoreChainRulesCoreExt.jl`, [[parameter_tree]] |
+
+## Open: for Lenticulum 2
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 22 | F12: the gate X3 is called passed, but the cost per effective sample was never measured for the baseline; the note reports a mean TV where X3 asks for the median | RQ-009, [[clean_energy]] |
+| 23 | F35: the fitted switches are compared on the square, the construction on the disk. At the corner the construction is off by 0.117 | [[Universal Approximation by Switching Quadratics]] §8 |
+| 24 | F11: the search for all roots misses two roots inside one grid interval | `bench/solve_sampler.jl` |
+| 25 | F3: the root 0 is counted twice, as 0.0 and -0.0 | `calibration_setup.jl` |
+| 26 | F12: the AUROC comes from quadrature, not from the importance weights; the proposal is a second fit | [[clean_energy]] |
+| 27 | F4: the lower end of the range 0.15 to 0.6 depends on where the tuning grid stops: a factor of 32 gives 0.094 | [[posterior_samplers]] |
+| 28 | F45: starts are ranked by the likelihood before the last step. F46: medians are reported as bounds for single roots. F4: the last component is drawn 0.1 % too rarely | the scripts |
+
+## Open: for Lenticulum Lean
+
+No false or empty Lean statement was found. The findings are on what the notes say.
+
+| # | finding | state |
+|---|---|---|
+| 29 | (Gemini, V108) "The local metric is never smaller" holds for the trace term only. With residuals that are not zero the exact metric can be larger | checked: with two residuals $x\mp r$ and $r=2$ it is 2.125, the local one 0.5 |
+| 30 | (Gemini, V106) The product formula for $C$ on a tree fails if an inner variable is observed in part, because the padded block has no inverse. `tree_entry` is right: it uses the hidden components only | checked: 1/8 against a singular block |
+| 31 | (Gemini, V104) `ends_singular` states that the principal minors of size two vanish, which alone does not give rank one. The claim follows from `ends_metric` | checked: a symmetric matrix with these minors and determinant $-4$ |
+| 32 | (Gemini, V105, V109) The note leaves out that the rows of $H$ are independent. For `full_sub_seen` the docstring calls a covariance what is one only then | read |
+| 33 | (Gemini, V111, V112) `damping` and `damping_size` ask for the sum of squares without one variable, also one that is not a neighbour. For a graph that is not complete this is stronger than what the note says; `damping_vector` is as the note says | checked: a star with four couplings of 0.28 and one more variable |
+| 34 | (Gemini, V111) `mix_dominant` needs strict dominance | checked: three variables with $c=1/2$ give $M=0$ |
+| 35 | (Gemini, V113, V114) $c_i>0$ is needed; an edge with $R_i=0$ has to be left out | read |
+| 36 | (Gemini, V114) Four variables with $c=0.35$ give $0.595\,\delta$, so 0.59 when rounded, for positive couplings only. "The largest damping" is a bound that is not reached | checked: $10(4+\sqrt2)/91$ |
+| 37 | (Gemini, V87–V89) `uniform_comp_of_counts` is sufficient, not a criterion. `nash_of_residuals` does not ask for a feasible point. "At equal times too" should be "at equal times" | read |
+| 38 | (Gemini, V61) On a bounded set the fibres do not get the uniform law: for $y/x$ on $[1,2]\times[0,1]$ the density along a fibre grows like $x$. A constant determinant must not be zero | the first checked by hand |
+| 39 | (Codex, V84) [[Energies and Entropies]]: row 5 uses the signed residual where the library takes the normalised negative log-likelihood; row 7 calls fixed points of propagation minima, they are stationary; the score of a diffusion model is no cross-entropy; further exceptions to rows 2 and 3, to the zero-temperature paragraph and to the ELBO on a tree | read |
+| 40 | (Gemini) Known results without a source: the missing information principle (Orchard and Woodbury 1972, Louis 1982), the Slepian–Bangs formula, exact means on graphs with loops (Weiss and Freeman 2001), linear response (Welling and Teh 2004), the gradient mapping (Nesterov 2004) | the references are from the model's memory: look each one up before it is cited |
+| 41 | (Codex, V115 to V124) The lower bounds 0.26 and 0.2 are for $g(V,V)$, not for the energy $g(V,V-AV)$. The design table leaves out hypotheses of `follow` and `precisions_damped`: convergence of the undamped precisions to that fixed point, and of the frozen iteration. Two script headers allow a damping of 0, and the rates exclude the end point 1/15. $c>0$ is missing | read |
+| 42 | (Gemini, V91) "A fixed point with a positive definite belief exists exactly if …" needs positive definite cavity precisions too | checked: $S=\operatorname{diag}(15/4,3/2)$, $R=\begin{pmatrix}0&5/2\\5&0\end{pmatrix}$ |
+| 43 | (Gemini, V92) `lt_average_phases` needs $2\lvert a\rvert+2\lvert b\rvert<S$ and $a,b\ne0$. "Add the messages from outside the loop" should be "subtract" | the second checked by hand |
+| 44 | (Gemini, V95) `next_mono` needs messages that are positive semidefinite; without that it is false, also with positive beliefs. The docstring leaves it out too | checked: a chain of three variables |
+| 45 | (Gemini, V95, V97) `upper_of_pairs` is no sum of terms of the joint precision if an edge joins a variable to itself; `Ratio` needs $\sigma_v>0$ and $\theta\ge0$; the table of bounds has to name the norm (operator norm, Euclidean) and "nonempty" closed walks | read |
+| 46 | (Gemini) Earlier work on results that the note calls open or not found: the single loop of vectors, $X+A^*X^{-1}A=Q$ (Engwerda, Ran and Rijkeboer 1993); limits of covers (Bordenave and Lelarge 2010); rates under diagonal dominance (Moallemi and Van Roy 2010) | from the model's memory, look each up first. The first matters most: it seems to contain the theorem on existence |
+
+## Before the merge: F56 ([PR 228](https://github.com/MathStruct/Lenticulum.jl/pull/228))
+
+Codex found cases in which the twisted sampler on products is far off without a warning, also with exact predictors: the start is not corrected for the density at $T$, and the last denoising step collapses narrow laws. The findings are in a comment there, and the pull request stays open.
+
+Not covered here: V93, V94, V98 to V103 and V110, whose reviews still run, V85, V86 without a finding of their own beyond the table, and Q14.
