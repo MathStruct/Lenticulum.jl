@@ -122,6 +122,22 @@ cotangent keeps the form the rules of `_local_messages`, `EdgeMessages(v)` and `
 one entry per edge, a `Message`'s cotangent. A structural cotangent of the store's `beliefs`, should
 one arise, is turned into that form (`_edge_tangent`, `_store_messages`).
 
+### What a typed store would save (I37)
+
+The store could take a declared belief type and keep a small union instead of `Any`. `bench/typed_store.jl` measures the most that would save in a flooding sweep, without building it: the
+variable side (reading and combining the messages) and the residual, once over `Vector{Any}` and once over `Vector{Union{Nothing,B,TrivialBelief}}`, on a $12 \times 12$ grid of
+`GaussianFactor`s where every message has one type $B$. That is the best case: no pins, no block rows, no second type.
+
+| $d$ | one sweep, ms | variable side, `Any` / typed, ms | residual, `Any` / typed, ms | saved, first run | second run |
+|---|---|---|---|---|---|
+| 1 | 2.5 | 0.154 / 0.123 | 0.048 / 0.028 | 2.0 % | −1.3 % |
+| 2 | 2.7 | 0.171 / 0.142 | 0.055 / 0.034 | 1.9 % | 1.9 % |
+| 4 | 3.4 | 0.194 / 0.155 | 0.079 / 0.055 | 1.9 % | 1.8 % |
+| 16 | 13.3 | 0.735 / 0.671 | 0.294 / 0.269 | 0.7 % | 1.2 % |
+
+Times of the first run, 2026-12-26, Julia 1.13.4, one thread, Xeon at 2.1 GHz. The bytes are the same in both forms. The factor side is not in it: its dispatch is on the factor and its plan, and
+stays with a typed store until the loop over the factors is typed as well (I2). So the store stays untyped, and I37 waits for I2. Not measured: a Gibbs run with pins, and a mixture of belief types.
+
 ## Sweeps on blocks
 
 `plate_schedule` records, per lifted group, the block row of each channel's edges
