@@ -33,12 +33,10 @@ function orbit_tangents(m::AbstractImplicitRelation, z, z₀, ρ, ps, st, genera
     probe = randn(Random.Xoshiro(0), T, n)
     slope = norm(J(probe)) / norm(probe)                       # the size of J, for the comparison below
     a = zeros(T, n, length(generators))
-    size_A = zero(T)
     for (j, A) in enumerate(generators)
         size(A) == (length(z), length(z)) || throw(DimensionMismatch(
             "generator $j is $(size(A)), the state has $(length(z)) coordinates"))
         s = norm(A)
-        size_A = max(size_A, s)
         norm(A + A') <= tol * s || throw(ArgumentError("generator $j is not skew-symmetric"))
         norm(A[.!free, :]) <= tol * s || throw(ArgumentError("generator $j moves a clamped coordinate"))
         AF = A[free, free]
@@ -47,11 +45,13 @@ function orbit_tangents(m::AbstractImplicitRelation, z, z₀, ρ, ps, st, genera
         v = AF * z[free]
         norm(J(v) .- AF * r) <= tol * (slope * norm(v) + s * norm(r)) ||
             throw(ArgumentError("the relation does not have the symmetry of generator $j at this point"))
-        a[:, j] .= v
+        s > 0 && (a[:, j] .= v ./ (s * (1 + _moved_size(AF, z[free]))))     # a symmetry has no scale of its own
     end
     F = LinearAlgebra.svd(a)
-    return F.U[:, F.S .> tol * size_A * (1 + norm(z))]
+    return F.U[:, F.S .> tol]
 end
+# the size of the coordinates that A touches: a rotation does not notice how large the others are
+_moved_size(A, x) = norm(x[vec(any(!iszero, A; dims = 2))])
 
 # Soft evidence N(z₀, D⁻¹) is invariant under exp(tA). `tol` includes the size of A.
 _evidence_keeps(A, D, z₀, tol) =
@@ -74,18 +74,65 @@ function _softly_broken(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
     return filter(A -> !(A in kept) && norm(A[clamped, :]) <= 10 * sqrt(eps(T)) * norm(A), generators)
 end
 
+# Generators in groups that move no coordinate in common: the evidence can hold the answer along one circle and leave a long arc on another.
+function _independent_groups(generators::Vector{Matrix{T}}) where {T}
+    groups, supports = Vector{Matrix{T}}[], BitVector[]
+    for A in generators
+        support = vec(any(!iszero, A; dims = 2))
+        joined = findall(s -> any(s .& support), supports)
+        push!(groups, reduce(vcat, groups[joined]; init = [A]))
+        push!(supports, reduce((a, b) -> a .| b, supports[joined]; init = support))
+        deleteat!(groups, joined)
+        deleteat!(supports, joined)
+    end
+    return groups
+end
+
 # Does an answer lie on a long arc, so that Laplace's approximation along the orbit is wrong? Its angle under a generator
 # has the deviation √(v'Σv)/|v|² for v = Az, times the fastest frequency. At 0.15 the error is a few percent.
-function _long_arc(m, sol, ρ, ps, st, generators)
+_long_arc(m, sol, ρ, ps, st, generators, kept) =
+    _any_arc((u, J, width, radius, frequency) -> width * frequency > 0.15 * radius, true, m, sol, ρ, ps, st, generators, kept)
+# Strong evidence near the centre of the orbit leaves a wide angle too, but no arc: the energy there is almost quadratic, and Laplace's approximation
+# holds. Tested along the arc's direction: two deviations away the field is the linear one up to a fifth.
+_straight(m, sol, ρ, ps, st, generators, kept) = !_any_arc(true, m, sol, ρ, ps, st, generators, kept) do u, J, width, _, _
+    free = .!isinf.(ρ)
+    field(y) = first(implicit_residual(m, y, sol.z, ρ, ps, st))[free]
+    expected = 2 * width * dot(u, J, u)
+    return any((-1, 1)) do side
+        y = float.(copy(sol.z))
+        y[free] .+= (2 * side * width) .* u
+        abs(side * dot(u, field(y) .- field(sol.z)) - expected) > expected / 5
+    end
+end
+# Does `test` hold for some generator A? `width` is the answer's deviation along the unit vector u of Az and `radius` is |Az|. `unstable` is the result where
+# there is no width. An answer at the centre has no such direction: there u is the widest one of those that A moves, and the radius is zero.
+# Along the orbits of the generators that the evidence keeps (`kept`) the energy is flat, which says nothing about the others.
+function _any_arc(test::F, unstable, m, sol, ρ, ps, st, generators, kept) where {F}
     free = .!isinf.(ρ)
     J = prior_jacobian(m, sol.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
-    F = LinearAlgebra.cholesky(Symmetric((J .+ J') ./ 2); check = false)
-    LinearAlgebra.issuccess(F) || return true
     tol = _orbit_tol(m, sol.z, ps)
+    x = sol.z[free]
+    along = [v for v in (A[free, free] * x ./ (norm(A) * (1 + _moved_size(A[free, free], x))) for A in kept if !iszero(A)) if norm(v) > tol]
+    U = isempty(along) ? zeros(eltype(x), length(x), 0) : _with_directions(zeros(eltype(x), length(x), 0), along)
+    C = LinearAlgebra.cholesky(Symmetric(_lift((J .+ J') ./ 2, U)); check = false)
+    LinearAlgebra.issuccess(C) || return unstable
     return any(generators) do A
-        v = A[free, free] * sol.z[free]
-        norm(v) > tol * norm(A) * (1 + norm(sol.z)) || return false
-        return sqrt(dot(v, F \ v)) / sum(abs2, v) * LinearAlgebra.opnorm(A) > 0.15
+        AF = A[free, free]
+        v = AF * x
+        across = v .- U * (U' * v)
+        radius = norm(across)
+        if norm(v) > tol * norm(A) * (1 + _moved_size(AF, x))
+            radius > tol * norm(v) || return false                                 # a kept rotation moves the answer the same way
+            u = across ./ radius
+        else
+            iszero(AF) && return false
+            P = AF * LinearAlgebra.pinv(AF; rtol = sqrt(eps(float(eltype(AF)))))   # onto the plane, or planes, that A turns
+            P = P .- U * (U' * P)
+            norm(P) > tol || return false
+            u = LinearAlgebra.eigen(Symmetric(P * (C \ P'))).vectors[:, end]
+            radius = zero(radius)
+        end
+        return test(u, J, sqrt(dot(u, C \ u)), radius, LinearAlgebra.opnorm(A))
     end
 end
 
@@ -104,7 +151,12 @@ function _stable_across(ls::KrylovSolve, m, z, ρ, ps, st, U)
     op = _free_operators(m, z, ρ, ps, st)
     return _lambda_min(_lift(op.S, _probe_size(op.S, op.n, op.T), U), op.n, ls, op.T) > 0
 end
-_probe_size(S, n, T) = (v = randn(Random.Xoshiro(1), T, n); n == 0 ? one(T) : T(_lift_size(norm(S(v)) / norm(v))))
+# the size of a curvature known only as an operator; one probe can lie along an orbit, where it is zero
+function _probe_size(S, n, T)
+    n == 0 && return one(T)
+    rng = Random.Xoshiro(1)
+    return T(_lift_size(maximum(_ -> (v = randn(rng, T, n); norm(S(v)) / norm(v)), 1:3)))
+end
 
 # Is there a flat direction that no generator gives? For a rotation B that is missing, JBz = Br, so the curvature along Bz is at most |Br|/|Bz| and rounding, with
 # either sign: by rounding alone the answer would count as stable, with a wrong weight, or be dropped (F57). B is unknown and |Bz| can be much smaller than |z|, for
@@ -123,6 +175,24 @@ function _check_flat(ls, m, sol, z₀, ρ, ps, st, generators, loose)
     abs(λ) > turning + max(50 * ϵ, 1e-12) * σ || throw(ArgumentError(
         "an answer can move in a direction that no generator gives, so its weight is unknown: a symmetry is missing from `generators`, " *
         "or a coordinate is not determined by the query"))
+    λ > 0 && _check_curvature(ls, m, z, r, σ, ρ, ps, st, U, ϵ)
+    return nothing
+end
+# A curvature gives a weight only if it is constant over the distance by which the answer can be off, residual over curvature. Near the minimum of t⁴
+# it is not: there the residual is 4t³ and the curvature 12t², at every t, and the true curvature is zero.
+function _check_curvature(ls, m, z, r, σ, ρ, ps, st, U, ϵ)
+    free = .!isinf.(ρ)
+    v = _flat_direction(ls, m, z, ρ, ps, st, U)
+    along(y) = dot(v, _free_operators(m, y, ρ, ps, st).S(v))
+    here = along(z)                                            # λ can be that of the lifted tangents
+    here > 0 || return nothing
+    δ = max(r, 4 * ϵ * σ) / here
+    for side in (-1, 1)
+        y = float.(copy(z))
+        y[free] .+= (side * δ) .* v
+        abs(along(y) - here) <= here / 4 || throw(ArgumentError(
+            "the curvature of an answer vanishes in some direction, so Laplace's approximation gives it no weight"))
+    end
     return nothing
 end
 # the answer solved on until its residual is rounding, and the residual there; the answer itself if that does not improve it
@@ -150,6 +220,24 @@ function _lowest_curvature(ls::KrylovSolve, m, z, ρ, ps, st, U)
     return (_lambda_min(_lift(op.S, σ, U), op.n, ls, op.T), σ)
 end
 
+# The unit vector of the smallest curvature across U. The tangents are lifted above every curvature, so that they are not chosen when all are equal.
+function _flat_direction(ls::DenseSolve, m, z, ρ, ps, st, U)
+    J = prior_jacobian(m, z, ps, st; coords = .!isinf.(ρ)) .+ Diagonal(ρ[.!isinf.(ρ)] .^ 2)
+    S = (J .+ J') ./ 2
+    return LinearAlgebra.eigen(Symmetric(S .+ 4 * _lift_size(LinearAlgebra.opnorm(S, 1)) .* (U * U')), 1:1).vectors[:, 1]
+end
+# matrix-free: three steps of inverse iteration from a random start
+function _flat_direction(ls::KrylovSolve, m, z, ρ, ps, st, U)
+    op = _free_operators(m, z, ρ, ps, st)
+    S = _lift(op.S, 4 * _probe_size(op.S, op.n, op.T), U)
+    v = randn(Random.Xoshiro(2), op.T, op.n)
+    for _ in 1:3
+        v, _ = _cg(S, v ./ norm(v); rtol = 1e-3, maxiters = ls.maxiters)
+        v = v .- U * (U' * v)
+    end
+    return v ./ norm(v)
+end
+
 function _across_orbit(ls, m, sol, z₀, ρ, ps, st, generators)
     U = orbit_tangents(m, sol.z, z₀, ρ, ps, st, generators)
     return ImplicitSolution(sol.z, sol.residual, sol.iters, sol.converged, _stable_across(ls, m, sol.z, ρ, ps, st, U))
@@ -175,8 +263,8 @@ end
 # if it has one direction), a `_Sphere`, or a `_Body`, which every rotation of space moves.
 function _orbit_of(z, free, generators, tol)
     x = z[free]
-    all_ = [Matrix{eltype(x)}(A[free, free]) for A in generators]
-    moving = [A for A in all_ if norm(A * x) > tol * norm(A) * (1 + norm(z))]
+    all_ = [Matrix{eltype(x)}(A[free, free] ./ norm(A)) for A in generators if !iszero(A)]     # a symmetry has no scale of its own
+    moving = [A for A in all_ if norm(A * x) > tol * norm(A) * (1 + _moved_size(A, x))]
     isempty(moving) && return nothing
     length(moving) == 1 && length(all_) == 1 && return _torus(moving, x, tol)
     lifts, small = _algebra_on_orbit(all_, x, tol)
@@ -188,10 +276,10 @@ function _orbit_of(z, free, generators, tol)
     return _sphere(lifts, small, x, tol)
 end
 
-# A basis of the span of the generators as they act on the orbit of z: on the smallest subspace that contains z and that they
+# A basis of the span of the generators as they act on the orbit of z: on the smallest subspace that contains the moving part of z and that they
 # keep. Two generators that agree there count once. Returns the basis as combinations of the generators, and on that subspace.
 function _algebra_on_orbit(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
-    Q = _kept_subspace(As, z, tol)
+    Q = _kept_subspace(As, _moving_part(As, z), tol)           # what no generator moves says nothing about them
     acts = [Q' * A * Q for A in As]
     F = LinearAlgebra.svd(_columns(map(vec, acts)))
     r = count(>(tol * F.S[1]), F.S)
@@ -234,7 +322,8 @@ function _torus(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
         "the generators commute on this answer but not on all free coordinates, so its orbit does not count as one answer"))
     N = T[real(H[j][k, k]) for j in 1:r, k in axes(V, 2)]
     c = abs.(V' * z)
-    present = [k for k in eachindex(c) if c[k] > tol * (1 + norm(z)) && norm(N[:, k]) > tol]
+    beside(k) = norm(z[abs.(V[:, k]) .> tol])                  # the size of z where this eigenvector lives
+    present = [k for k in eachindex(c) if c[k] > tol * (1 + beside(k)) && norm(N[:, k]) > tol]
     # frequencies come from the generators alone, to a few eps. Ratios with denominators up to 16 are told apart only below 1/16²,
     # which sqrt(tol) exceeds in Float32
     B = _frequency_lattice(N[:, present], min(sqrt(tol), T(1e-3)))
@@ -336,7 +425,7 @@ struct _Sphere{T<:Real}
     half::Bool
     top::Int
 end
-function _sphere(lifts::Vector{Matrix{T}}, small::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
+function _sphere(lifts::Vector{Matrix{T}}, small::Vector{Matrix{T}}, x::Vector{T}, tol) where {T}
     bracket(A, B) = A * B .- B * A
     c = dot(bracket(small[1], small[2]), small[3])
     closed = all(((1, 2, 3), (2, 3, 1), (3, 1, 2))) do (i, j, k)
@@ -344,7 +433,8 @@ function _sphere(lifts::Vector{Matrix{T}}, small::Vector{Matrix{T}}, z::Vector{T
     end
     (closed && abs(c) > sqrt(tol)) || throw(ArgumentError("the generators that move this answer do not form the rotations of space"))
     L = [M ./ c for M in lifts]
-    F = LinearAlgebra.svd(_columns([M * z for M in L]))
+    F = LinearAlgebra.svd(_columns([M * x for M in L]))
+    z = _moving_part(L, x)                                     # lengths are compared with the size of what the rotations move
     near = min(sqrt(tol), T(1e-3))                             # what is only near is refused in `_orbit_measure`, which knows the width
     F.S[3] <= near * F.S[1] || return _body(L)
     # turn the axes so that the third one keeps z
@@ -399,6 +489,7 @@ function _symmetry_order(B::_Body{T}, z, J) where {T}
     half(q, i, a) = _times(q, ntuple(j -> j == 1 ? cos(a / 2) : j == i + 1 ? sin(a / 2) : zero(T), 4))
     one_ = (one(T), zero(T), zero(T), zero(T))
     found, order = [one_], 1
+    z = _moving_part(B, z)                                     # lengths are compared with the size of what the rotations move
     n = 4 * B.top + 4
     angles = _euler_angles(B, n)
     first_ = [_turn(B.V3, B.ω3, T(π) * k / n) * z for k in 0:((B.spin ? 4n : 2n) - 1)]
@@ -419,6 +510,8 @@ function _symmetry_order(B::_Body{T}, z, J) where {T}
     end
     return order
 end
+_moving_part(C::Union{_Sphere,_Body}, z) = _moving_part(C.L, z)
+_moving_part(Ls, z) = (L = reduce(vcat, Ls); LinearAlgebra.pinv(L; rtol = sqrt(eps(eltype(L)))) * (L * z))
 _turned(B, α, w) = real.(B.V3 * (cis.(-α .* B.ω3) .* (B.V3' * w)))
 _times((a, b, c, d), (e, f, g, h)) = (a * e - b * f - c * g - d * h, a * f + b * e + c * h - d * g, a * g - b * h + c * e + d * f, a * h + b * g - c * f + d * e)
 function _same_rotation(p, q, spin)
@@ -534,6 +627,7 @@ end
 # tangents at z, and the log volume of the parameters they belong to; J is the curvature
 _orbit_measure(C::_Torus{T}, z, J) where {T} = (_columns([A * z for A in C.A]), length(C.A) * log(2 * T(π)))
 function _orbit_measure(S::_Sphere{T}, z, J) where {T}
+    z = _moving_part(S, z)
     _same_point(J, _ring(S.V3, S.ω3, z), z) || throw(ArgumentError(_ALMOST_A_ROD))
     opposite = _turn(S.V1, S.ω1, T(π)) * z
     _same_point(J, opposite .- z, z) == S.half || throw(ArgumentError(
@@ -541,6 +635,7 @@ function _orbit_measure(S::_Sphere{T}, z, J) where {T}
     return (_columns([S.L[1] * z, S.L[2] * z]), log(4 * T(π) / (S.half ? 2 : 1)))
 end
 function _orbit_measure(B::_Body{T}, z, J) where {T}
+    z = _moving_part(B, z)
     D = _columns([A * z for A in B.L])
     v = LinearAlgebra.svd(D).V[:, 3]
     E = LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* (v[1] .* B.L[1] .+ v[2] .* B.L[2] .+ v[3] .* B.L[3])))
@@ -568,10 +663,12 @@ function _marginal_gaussians(As::Vector{Matrix{T}}, z::Vector{T}, Σ::Matrix{T},
 end
 # The average of gSg' over the rotations that keep x: over one generator after the other, until nothing changes.
 function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol) where {T}
+    As = [A ./ norm(A) for A in As if !iszero(A)]
+    isempty(As) && return Matrix(S)
     N = LinearAlgebra.svd(_columns([A * x for A in As]); full = true)
     size_ = maximum(norm, As)
     values = [N.S; zeros(T, length(As) - length(N.S))]
-    keep = [k for k in eachindex(As) if values[k] <= tol * size_ * (1 + norm(x))]
+    keep = [k for k in eachindex(As) if values[k] <= tol * size_ * (1 + norm(_moving_part(As, x)))]
     turns = [LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* sum(N.V[j, k] .* As[j] for j in eachindex(As)))) for k in keep]
     M = Matrix(S)
     for _ in 1:200
@@ -602,7 +699,7 @@ function _gaussians_along(C::_Torus{T}, z, Σ, P) where {T}
     # The arcs overlap with deviation 0.6 of their distance, which leaves a ripple of 0.2 % in each direction. A patch is at most
     # Σⱼ δⱼ²|Aⱼ²z|/2 high; this stays below a tenth of the smallest width across.
     width = _smallest_width(_columns([A * z for A in C.A]), Σ)
-    n = [max(8, 2 * h + 1, ceil(Int, T(0.6) * 2 * T(π) * sqrt(5 * r * norm(A * (A * z)) / width))) for (h, A) in zip(C.top, C.A)]
+    n = [max(8, _degree(C.N, j) + 1, ceil(Int, T(0.6) * 2 * T(π) * sqrt(5 * r * norm(A * (A * z)) / width))) for (j, A) in enumerate(C.A)]
     δN = (T(0.6) * 2 * T(π)) .* C.N ./ n
     ẑ = C.V' * z
     blur = [exp(-sum(abs2, δN[:, k] .- δN[:, l]) / 2) for k in axes(δN, 2), l in axes(δN, 2)]
@@ -612,6 +709,8 @@ function _gaussians_along(C::_Torus{T}, z, Σ, P) where {T}
     comps = [_on_torus(C, mean, K, grid[:, k], P) for k in axes(grid, 2)]
     return (comps, fill(-log(T(length(comps))), length(comps)))
 end
+# The highest frequency in the second moments, also of coordinates that vanish at z: with more steps than that their averages are exact.
+_degree(N, j) = ceil(Int, 2 * maximum(abs, view(N, j, :)) - 1e-3)
 function _on_torus(C::_Torus, mean, K, s, P)
     W = (P * C.V) .* transpose(cis.(.-(C.N' * s)))
     return LenticulumCore.Gaussian(real.(W * mean), Matrix(Symmetric(real.(W * K * W'))))

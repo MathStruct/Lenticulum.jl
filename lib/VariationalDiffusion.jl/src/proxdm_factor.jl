@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 
 function _factor_solve(prox::ProxDM, f::DiffusionFactor, z₀, ρ, ps, st)
-    tol = prox.tol === nothing ? oftype(prox.t, _prox_tolerance(z₀, ps.prox)) : prox.tol
+    tol = prox.tol === nothing ? oftype(prox.t, _prox_tolerance(prox.prox, z₀, ps.prox)) : prox.tol
     sol, stp = prox_infer(prox.prox, z₀, ρ, prox.t, ps.prox, st.prox; λ = prox.λ, z_init = z₀,
                           tol, maxiters = prox.maxiters)
     return (sol, merge(st, (prox = stp,)))

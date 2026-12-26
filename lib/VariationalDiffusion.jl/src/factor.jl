@@ -394,10 +394,15 @@ end
 function _default_polarity(f::DiffusionFactor{names}, target::Symbol, inputs) where {names}
     O, U, L = LenticulumCore.Observed(), LenticulumCore.Unobserved(), LenticulumCore.Latent()
     vals = map(names) do n
-        n === target ? U : (_point(_get(inputs, n)) === nothing ? L : O)
+        n === target ? U : (_is_evidence(f.prox, _get(inputs, n)) ? O : L)
     end
     return LenticulumCore.Polarity(NamedTuple{names}(vals))
 end
+
+# What a channel must carry to be observed when no polarity is given: a point. A mixture is evidence too, and a solver that cannot use it says so. With
+# `evidence = :belief` a Gaussian that is flat only in some directions counts as well.
+_is_evidence(prox, b) = _point(b) !== nothing
+_is_evidence(prox, ::LenticulumCore.MixtureBelief) = true
 
 # --- Energy and the Bethe contribution -------------------------------------
 
@@ -466,6 +471,8 @@ REDDiff samples the score term; fixed-node solvers evaluate a deterministic quad
 The separately typed finite-chain ELBO bound is available through `free_energy_upper_bound`.
 """
 function Mycelium.local_free_energy(f::DiffusionFactor{names}, msgs, ps, st; rng = nothing) where {names}
+    any(n -> _get(msgs, n) isa LenticulumCore.MixtureBelief, names) && throw(ArgumentError(
+        "local_free_energy: a mixture has no single point at which this surrogate could be evaluated"))
     has_point = map(n -> _point(_get(msgs, n)) !== nothing, names)
     O, U, L = LenticulumCore.Observed(), LenticulumCore.Unobserved(), LenticulumCore.Latent()
     anchored = all(has_point) ? U : O
