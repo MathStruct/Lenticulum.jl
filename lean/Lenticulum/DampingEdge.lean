@@ -1,5 +1,7 @@
 import Lenticulum.DampingNumbers
-import Lenticulum.CoverSpectrum
+import Lenticulum.Eigenvectors
+import Lenticulum.VectorLoop
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # One edge between variables with several components

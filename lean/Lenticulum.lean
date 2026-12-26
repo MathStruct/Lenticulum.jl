@@ -36,9 +36,11 @@ import Lenticulum.DampingFails
 import Lenticulum.DampingNumbers
 import Lenticulum.DampingRate
 import Lenticulum.DampingSize
+import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
+import Lenticulum.Eigenvectors
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
@@ -131,6 +133,7 @@ import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
+import Lenticulum.SweepRate
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingChain
