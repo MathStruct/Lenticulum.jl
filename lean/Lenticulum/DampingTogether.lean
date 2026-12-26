@@ -46,22 +46,22 @@ section Perturbed
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-- **An iteration that changes from step to step.** The linear parts `f k` tend to `g`, the powers of `g` tend to zero, and the constant parts `d k` tend to zero. Then the iteration tends to zero from every start. -/
-theorem perturbed {f : ℕ → Module.End ℂ E} {g : Module.End ℂ E} (hf : ∀ v, Tendsto (fun k => f k v) atTop (𝓝 (g v))) (hg : ∀ v, Tendsto (fun k => (g ^ k) v) atTop (𝓝 0)) {d e : ℕ → E} (hd : Tendsto d atTop (𝓝 0))
-    (he : ∀ k, e (k + 1) = f k (e k) + d k) : Tendsto e atTop (𝓝 0) := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
-  -- operator norms
-  have clm : ∀ {F : ℕ → Module.End ℂ E} {G : Module.End ℂ E}, (∀ v, Tendsto (fun k => F k v) atTop (𝓝 (G v))) → Tendsto (fun k => ‖LinearMap.toContinuousLinearMap (F k - G)‖) atTop (𝓝 0) := fun {F G} h => by
-    obtain ⟨C, -, hC⟩ := (Module.finBasis ℂ E).exists_opNorm_le (F := E)
-    have h1 : Tendsto (fun k => C * ∑ i, ‖(F k - G) (Module.finBasis ℂ E i)‖) atTop (𝓝 0) := by
-      have h2 : Tendsto (fun k => ∑ i, ‖(F k - G) (Module.finBasis ℂ E i)‖) atTop (𝓝 (∑ i : Fin (Module.finrank ℂ E), (0 : ℝ))) := tendsto_finsetSum _ fun i _ => by
-        have h3 := ((h (Module.finBasis ℂ E i)).sub_const (G (Module.finBasis ℂ E i))).norm
-        rw [sub_self, norm_zero] at h3
-        exact h3
-      rw [Finset.sum_const_zero] at h2
-      simpa using h2.const_mul C
-    exact squeeze_zero (fun k => norm_nonneg _) (fun k => hC (u := LinearMap.toContinuousLinearMap (F k - G)) (Finset.sum_nonneg fun _ _ => norm_nonneg _) fun i =>
-      Finset.single_le_sum (f := fun i => ‖(F k - G) (Module.finBasis ℂ E i)‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ i)) h1
+/-- Linear maps that converge at every vector converge in the norm. -/
+theorem clm {F : ℕ → Module.End ℂ E} {G : Module.End ℂ E} (h : ∀ v, Tendsto (fun k => F k v) atTop (𝓝 (G v))) : Tendsto (fun k => ‖LinearMap.toContinuousLinearMap (F k - G)‖) atTop (𝓝 0) := by
+  obtain ⟨C, -, hC⟩ := (Module.finBasis ℂ E).exists_opNorm_le (F := E)
+  have h1 : Tendsto (fun k => C * ∑ i, ‖(F k - G) (Module.finBasis ℂ E i)‖) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun k => ∑ i, ‖(F k - G) (Module.finBasis ℂ E i)‖) atTop (𝓝 (∑ i : Fin (Module.finrank ℂ E), (0 : ℝ))) := tendsto_finsetSum _ fun i _ => by
+      have h3 := ((h (Module.finBasis ℂ E i)).sub_const (G (Module.finBasis ℂ E i))).norm
+      rw [sub_self, norm_zero] at h3
+      exact h3
+    rw [Finset.sum_const_zero] at h2
+    simpa using h2.const_mul C
+  exact squeeze_zero (fun k => norm_nonneg _) (fun k => hC (u := LinearMap.toContinuousLinearMap (F k - G)) (Finset.sum_nonneg fun _ _ => norm_nonneg _) fun i =>
+    Finset.single_le_sum (f := fun i => ‖(F k - G) (Module.finBasis ℂ E i)‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ i)) h1
+
+/-- **A norm in which `g` contracts**, for a linear map `g` whose powers tend to zero. -/
+theorem adapted {g : Module.End ℂ E} (hg : ∀ v, Tendsto (fun k => (g ^ k) v) atTop (𝓝 0)) : ∃ (W : E → ℝ) (C : ℝ), 1 ≤ C ∧ (∀ v, ‖v‖ ≤ W v) ∧ (∀ v, W v ≤ C * ‖v‖) ∧ (∀ v w, W (v + w) ≤ W v + W w) ∧
+    (∀ (a : ℂ) v, W (a • v) = ‖a‖ * W v) ∧ ∀ v, W (g v) ≤ (1 - 1 / (2 * C)) * W v := by
   obtain ⟨N, hN⟩ : ∃ N, ∀ v, ‖(g ^ N) v‖ ≤ 1 / 2 * ‖v‖ := by
     have h1 := clm (F := fun k => g ^ k) (G := 0) (by simpa using hg)
     obtain ⟨N, hN⟩ := (h1.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).exists
@@ -87,7 +87,6 @@ theorem perturbed {f : ℕ → Module.End ℂ E} {g : Module.End ℂ E} (hf : �
     rw [add_mul, one_mul, Finset.sum_mul]
     exact le_add_of_nonneg_of_le (norm_nonneg v) (Finset.sum_le_sum fun j _ => (LinearMap.toContinuousLinearMap (g ^ j)).le_opNorm v)
   have hC0 : 0 < C := by linarith
-  have w0 : ∀ v, 0 ≤ W v := fun v => (norm_nonneg v).trans (w1 v)
   have w3 : ∀ v, W (g v) ≤ (1 - 1 / (2 * C)) * W v := fun v => by
     have h1 : W (g v) + ‖v‖ = W v + ‖(g ^ N) v‖ := by
       have h2 : ∀ j, (g ^ j) (g v) = (g ^ (j + 1)) v := fun j => by rw [pow_succ]; rfl
@@ -97,6 +96,16 @@ theorem perturbed {f : ℕ → Module.End ℂ E} {g : Module.End ℂ E} (hf : �
       exact h3
     have h4 : 1 / (2 * C) * W v ≤ 1 / 2 * ‖v‖ := (mul_le_mul_of_nonneg_left (hC v) (by positivity)).trans_eq (by field_simp)
     linarith [hN v]
+  exact ⟨W, C, hC1, w1, hC, w2, fun a v => by simp only [hW, map_smul, norm_smul, Finset.mul_sum], w3⟩
+
+/-- **An iteration that changes from step to step.** The linear parts `f k` tend to `g`, the powers of `g` tend to zero, and the constant parts `d k` tend to zero. Then the iteration tends to zero from every start. -/
+theorem perturbed {f : ℕ → Module.End ℂ E} {g : Module.End ℂ E} (hf : ∀ v, Tendsto (fun k => f k v) atTop (𝓝 (g v))) (hg : ∀ v, Tendsto (fun k => (g ^ k) v) atTop (𝓝 0)) {d e : ℕ → E} (hd : Tendsto d atTop (𝓝 0))
+    (he : ∀ k, e (k + 1) = f k (e k) + d k) : Tendsto e atTop (𝓝 0) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
+  -- operator norms
+  obtain ⟨W, C, hC1, w1, hC, w2, -, w3⟩ := adapted hg
+  have hC0 : 0 < C := by linarith
+  have w0 : ∀ v, 0 ≤ W v := fun v => (norm_nonneg v).trans (w1 v)
   have h1 := clm hf
   have h2 : ∀ᶠ k in atTop, C * ‖LinearMap.toContinuousLinearMap (f k - g)‖ < 1 / (4 * C) := by
     have h3 := h1.const_mul C

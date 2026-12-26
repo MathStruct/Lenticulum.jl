@@ -125,6 +125,7 @@ import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
+import Lenticulum.SingleUpdates
 import Lenticulum.SmallBounds
 import Lenticulum.SmallCouplings
 import Lenticulum.SmallMeans

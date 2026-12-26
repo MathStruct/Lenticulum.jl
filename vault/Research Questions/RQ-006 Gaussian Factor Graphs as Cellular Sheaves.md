@@ -452,7 +452,7 @@ powers tend to zero. In the norm $\sum_{j<N}|A^jv|$, with $N$ so large that $|A^
 
 *Random models* (`bench/bp_damping_together.jl`, three to six variables with one to three components, couplings just below the edge of the condition, $80$ models for each $\eta$). The means reached $J^{-1}h$ in all of them. With $\eta=\tfrac1{15}$ the largest error of a mean was below $10^{-6}$ after a
 median of $296$ sweeps, for $\theta=1$ and $\theta=\tfrac12$ as well as with the precisions at their fixed point from the start. So in these models nothing is gained by waiting for the precisions. A small $\theta$ can be the slower part: with $\eta=\tfrac12$, which the theorem does not cover, the
-median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: precisions that do not start at zero (except when they are known to converge), and updates of one message at a time. The next paragraph has a rate.
+median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: precisions that do not start at zero (except when they are known to converge). The next paragraph has a rate, and the one after it updates one message at a time.
 
 In Lean: `lean/Lenticulum/DampingTogether.lean`.
 
@@ -472,6 +472,25 @@ $D\,q(1-q)\,(c_i/(1-q))^2=\tfrac q{1-q}D\,c_i^2$ (`precision_step`). For the pot
 *Random models* (`bench/bp_damping_together.jl`). The largest error of the precisions was $0.9996$ of its bound, so the factor $\rho$ cannot be improved by much for the precisions. The factor for the potentials is far from sharp, as above. For the five variables the script gives $k/(6(k+1))$ up to rounding errors.
 
 In Lean: `lean/Lenticulum/SweepRate.lean`.
+
+**One message at a time** (2026-12-26, not reviewed). So far a sweep computed all messages from those of the sweep before. Often one message is updated at a time, and the next update already uses it. Take rounds in which every message has its turn once, in an order that may change from round to round. An update sets the
+precision of the message without damping, and moves its potential with the damping $\eta$. The precisions start at zero and the potentials anywhere. Under the condition for variables with several components there is a bound $\eta_0>0$ such that for every $0<\eta<\eta_0$ and every such order both converge. The limit is
+that of the full sweeps, and the means converge to $J^{-1}h$ (`one_at_a_time`). The bound $\eta_0$ depends neither on the order nor on $h$, but the theorem gives no number for it.
+
+*Every graph.* The condition is needed only for the limit of the full sweeps. On every graph where the precisions converge from zero to a fixed point with positive beliefs, and where the full sweeps of the potentials converge for some damping, single updates converge for every small damping (`single_converge`). The
+precisions alone need less: they converge from zero to the same limit in any order in which every message is updated again and again (`precisions_single`).
+
+*Without damping the order matters* (`order_matters`). Four variables with precision one, each two coupled with $\sqrt3/5$, meet the condition. Number them $1$ to $4$ and update the messages in the order
+$2\to4$, $4\to2$, $4\to1$, $2\to3$, $3\to2$, $1\to4$, $1\to3$, $3\to1$, $1\to2$, $4\to3$, $3\to4$, $2\to1$. With the precisions at their limit $\tfrac15$, no data and no damping, there is a start for which every round changes the sign of all potentials. So they do not converge.
+
+*Idea of the proof.* Let $A$ be the full sweep of the potentials at the limit. A round of single updates with a small damping is $I-\eta(I-A)$ up to an error of the order $\eta^2$, in every order, because the updates of a round add up to the full step (`run`). In a norm in which a damped full sweep contracts, $I-\eta(I-A)$
+contracts by $1-a\eta$ with some $a>0$. For small $\eta$ this is more than the error (`rounds`). The precisions increase and stay below the fixed point, and after enough updates they are above those of $k$ full sweeps.
+
+*Random models* (`bench/bp_damping_vector.jl`, $1934$ models that met the condition, three random orders each). Without damping one order of $5802$ had a spectral radius of at least one, although $173$ of the models diverge with undamped full sweeps. So bad orders are rare, but a search finds them: with four variables coupled with
+$0.35$ it reached a radius of $1.2$, and with five coupled with $0.288$ one of $2.1$. With $\eta=\tfrac12$ and $\eta=\tfrac1{15}$ no order with a radius of at least one was found, by chance or by the search. Outside the condition the order decides in some models too, and an order can diverge where undamped full sweeps converge.
+Not covered: a number for $\eta_0$, a rate, and orders in which some messages have more turns than others (for the potentials).
+
+In Lean: `lean/Lenticulum/SingleUpdates.lean`.
 
 ## What would count as an answer
 

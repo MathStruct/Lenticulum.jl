@@ -17,6 +17,13 @@
 # eigenvalue of the joint precision. The proof is in `lean/Lenticulum/DampingRate.lean`. The script prints the
 # smallest (1 − Re λ)/δ, also for models with their couplings scaled up to just below the edge of the condition.
 #
+# The last part updates one message at a time, in random orders that change from round to round. The proof in
+# `lean/Lenticulum/SingleUpdates.lean` says that this converges in every order for every small damping, but gives no
+# number for "small". The script measures the spectral radius of one round, also without damping, and runs the updates
+# for precisions and potentials together, with the precisions from zero. Without damping a bad order can diverge, also
+# under the condition: the script checks the example of `order_matters` and searches for bad orders. Then it looks at
+# models outside the condition.
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -169,3 +176,140 @@ N = SMOKE ? 100 : 5000
 survey("random couplings", anyhow, N, Xoshiro(1))
 survey("aligned couplings", aligned, N, Xoshiro(2))
 survey("couplings at the edge", atedge, N, Xoshiro(3))
+
+"""The rows of the potentials of each message in `sweepmatrix`."""
+function rowsof(M)
+    e = sort(collect(keys(M.K)))
+    o = cumsum(vcat(0, [M.d[v] for (_, v) in e]))
+    [(o[i] + 1):o[i + 1] for i in eachindex(e)]
+end
+
+"""The matrix of one round of single updates in the given order, for zero data."""
+function roundmatrix(A, rows, order, η)
+    T = Matrix{Float64}(I, size(A))
+    for i in order
+        T[rows[i], :] = (1 - η) * T[rows[i], :] + η * A[rows[i], :] * T
+    end
+    T
+end
+
+radius(A) = maximum(abs, eigvals(A))
+
+"""Single updates of precisions and potentials together; the largest error of a mean after `rounds` rounds."""
+function meanerror(M, η, rounds, rng)
+    e = sort(collect(keys(M.K)))
+    X = Dict((u, v) => zeros(M.d[v], M.d[v]) for (u, v) in e)
+    N = Dict((u, v) => 3randn(rng, M.d[v]) for (u, v) in e)
+    h = [randn(rng, d) for d in M.d]
+    for _ in 1:rounds, (u, v) in shuffle(rng, e)
+        G = M.K[u, v]' / cavity(M, X, u, v)
+        n = -G * (h[u] + sum(N[w, u] for w in neighbours(M, u) if w != v; init = zeros(M.d[u])))
+        X[u, v] = G * M.K[u, v]
+        N[u, v] = (1 - η) * N[u, v] + η * n
+    end
+    μ = assemble(M, u -> 1, (u, v) -> M.K[u, v]) \ reduce(vcat, h)
+    o = cumsum(vcat(0, M.d))
+    maximum(eachindex(M.d)) do u
+        P = Symmetric(I - sum(X[w, u] for w in neighbours(M, u); init = zeros(M.d[u], M.d[u])))
+        norm(P \ (h[u] + sum(N[w, u] for w in neighbours(M, u); init = zeros(M.d[u]))) - μ[(o[u] + 1):o[u + 1]])
+    end
+end
+
+function single(name, model, count, rng)
+    ηs = (1.0, 0.5, 1 / 15)
+    worst = zeros(3)
+    met = full = bad = wrong = 0
+    for _ in 1:count
+        M = model(rng)
+        (isempty(M.K) || !condition(M)) && continue
+        met += 1
+        A = sweepmatrix(M, fixedpoint(M))
+        rows = rowsof(M)
+        full += radius(A) >= 1
+        for _ in 1:3, (k, η) in enumerate(ηs)
+            r = radius(roundmatrix(A, rows, randperm(rng, length(rows)), η))
+            worst[k] = max(worst[k], r)
+            bad += r >= 1
+        end
+        met % 10 == 0 && (wrong += meanerror(M, 1.0, 400, rng) > 1e-6)
+        met % 10 == 5 && (wrong += meanerror(M, 0.5, 400, rng) > 1e-6)
+    end
+    println("one at a time, ", name, ": ", met, " models met the condition, ", full, " diverge with full sweeps and no damping")
+    println("    largest radius of a round for η = 1, 1/2, 1/15: ", join(round.(worst; digits = 4), ", "), "   orders with a radius of at least 1: ", bad, "   wrong means: ", wrong)
+end
+
+"""Scalar complete graphs with a positive joint precision, not necessarily within the condition."""
+function outside(count, rng)
+    used = some = every = 0
+    lost = 0
+    for _ in 1:count
+        n = rand(rng, 4:7)
+        s = 0.6 * rand(rng)
+        signs = rand(rng, Bool) ? (1,) : (-1, 1)
+        K = Dict{Tuple{Int, Int}, Matrix{Float64}}()
+        for u in 1:n, v in 1:(u - 1)
+            K[u, v] = K[v, u] = fill(s * rand(rng, signs) * (0.7 + 0.3rand(rng)), 1, 1)
+        end
+        M = Model(ones(Int, n), K)
+        isposdef(assemble(M, u -> 1, (u, v) -> M.K[u, v])) || continue
+        X = fixedpoint(M; sweeps = 2000)
+        X === nothing && continue
+        A = sweepmatrix(M, X)
+        maximum(real, eigvals(A)) < 1 || continue
+        used += 1
+        fails = count_fails(A, rowsof(M), rng)
+        some += 0 < fails < 6
+        every += fails == 6
+        lost += fails > 0 && radius(A) < 1
+    end
+    println("outside the condition, eigenvalues with real parts below 1: ", used, " models, no damping, 6 orders each")
+    println("    some orders diverge and others converge: ", some, "   all diverge: ", every, "   an order diverges although full sweeps converge: ", lost)
+end
+count_fails(A, rows, rng) = sum(radius(roundmatrix(A, rows, randperm(rng, length(rows)), 1.0)) >= 1 for _ in 1:6)
+
+L = SMOKE ? 20 : 700
+single("random couplings", anyhow, L, Xoshiro(4))
+single("aligned couplings", aligned, L, Xoshiro(5))
+single("couplings at the edge", atedge, L, Xoshiro(6))
+outside(SMOKE ? 50 : 3000, Xoshiro(7))
+
+"""`n` scalar variables, each two with the coupling `c`."""
+complete(n, c) = Model(ones(Int, n), Dict((u, v) => fill(c, 1, 1) for u in 1:n for v in 1:n if u != v))
+
+"""The example of `order_matters`: one round without damping changes the sign of the start."""
+function badround()
+    M = complete(4, sqrt(3) / 5)
+    A = sweepmatrix(M, fixedpoint(M))
+    e = sort(collect(keys(M.K)))
+    order = [(2, 4), (4, 2), (4, 1), (2, 3), (3, 2), (1, 4), (1, 3), (3, 1), (1, 2), (4, 3), (3, 4), (2, 1)]
+    a, b = 1 + sqrt(3), 2 + sqrt(3)
+    start = [b, a, -1, 1, b, a, -a, 1, -b, -b, -a, -1]
+    T = roundmatrix(A, rowsof(M), [findfirst(==(i), e) for i in order], 1.0)
+    println("the example with the coupling √3/5: condition ", condition(M), ", distance of a round from the change of sign ", round(norm(T * start + start); sigdigits = 2))
+end
+
+"""The largest radius of a round over orders, by a local search from `starts` random orders."""
+function worstorder(n, c, η, starts, rng)
+    M = complete(n, c)
+    A = sweepmatrix(M, fixedpoint(M))
+    rows = rowsof(M)
+    best = 0.0
+    for _ in 1:starts
+        o = randperm(rng, length(rows))
+        r = radius(roundmatrix(A, rows, o, η))
+        idle = 0
+        while idle < 60
+            p = copy(o)
+            insert!(p, rand(rng, eachindex(o)), popat!(p, rand(rng, eachindex(o))))
+            q = radius(roundmatrix(A, rows, p, η))
+            q > r + 1e-12 ? ((o, r, idle) = (p, q, 0)) : (idle += 1)
+        end
+        best = max(best, r)
+    end
+    println("bad orders, ", n, " variables with the coupling ", c, " (condition ", condition(M), "), η = ", round(η; digits = 4), ": largest radius found ", round(best; digits = 4))
+end
+
+badround()
+for (n, c) in ((4, 0.35), (5, 0.288)), η in (1.0, 0.5, 1 / 15)
+    worstorder(n, c, η, SMOKE ? 1 : 12, Xoshiro(8))
+end
