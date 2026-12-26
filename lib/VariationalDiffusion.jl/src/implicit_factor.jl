@@ -244,10 +244,11 @@ function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
     ρ₀ = ifelse.(moved, zero(eltype(ρ)), ρ)                       # a broken generator moves no clamped coordinate
     generators = _kept_generators(prox.generators, z₀, ρ₀)
     roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators)
-    free = findall(!isinf, ρ)
-    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ₀, ps, st, free, prox.linsolve, generators)
-    s = findall(i -> moved[i] && ρ[i] > 0, free)
-    out = map(c -> _times_evidence(c, s, z₀[free[s]], ρ[free[s]], indexin(r, free)), comps)
+    sensors = findall(i -> moved[i] && !isinf(ρ[i]) && ρ[i] > 0, eachindex(ρ))
+    asked = [r; setdiff(sensors, r)]                              # fewer coordinates can need fewer Gaussians
+    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ₀, ps, st, asked, prox.linsolve, generators)
+    s = [findfirst(==(i), asked)::Int for i in sensors]
+    out = map(c -> _times_evidence(c, s, z₀[sensors], ρ[sensors], 1:length(r)), comps)
     return (map(first, out), logw .+ map(last, out), st)
 end
 

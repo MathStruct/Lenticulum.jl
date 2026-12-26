@@ -29,7 +29,7 @@ and otherwise in the order found. There is no guarantee that every stable answer
 more starts and a larger `spread` find more.
 
 With `generators`, the known symmetries of the query ([`implicit_infer`](@ref)), two points of one orbit are the same
-answer. The orbit may be a closed curve, a torus or a sphere (`orbits.md` §5). If a solution can also move in a direction that no generator
+answer. The orbit may be a closed curve, a torus, a sphere or the poses of a body (`orbits.md` §5). If a solution can also move in a direction that no generator
 gives, it throws an `ArgumentError`: a symmetry is missing, or a coordinate is not determined at all.
 """
 implicit_roots(m::AbstractImplicitRelation, z₀, ρ, ps, st; kwargs...) = _implicit_roots(m, z₀, ρ, ps, st, (); kwargs...)
@@ -323,7 +323,8 @@ With `generators`, the known symmetries of the query, an answer that one of them
 equally weighted Gaussians along the orbit, with the mean and covariance that the orbit has. Its total weight is
 ``e^{-E}\\,\\ell\\,(2\\pi)^{-1/2}\\det(\\Sigma_\\perp)^{1/2}``, with ``\\ell`` the length of the orbit and ``\\Sigma_\\perp`` the covariance
 across it (`orbits.md` §5). With the three
-rotations of space the orbit can be a sphere, with rotations that commute a torus; its area takes the place of the length. All need `DenseSolve()`.
+rotations of space the orbit can be a sphere or the poses of a body, with rotations that commute a torus; its area or volume takes the place of
+the length. Ask for few `coords`: the Gaussians then follow the orbit of these coordinates only, which can take far fewer. All need `DenseSolve()`.
 """
 function implicit_mixture(m::AbstractImplicitRelation, z₀, ρ, ps, st; coords = .!isinf.(ρ),
                           linsolve::AbstractLinearSolve = DenseSolve(), generators = (), kwargs...)
