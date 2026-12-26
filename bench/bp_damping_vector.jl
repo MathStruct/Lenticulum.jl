@@ -2,13 +2,13 @@
 # components, tried on random models.
 #
 # Every variable has the identity as its own precision, and the coupling of an edge is a matrix R with the
-# largest singular value c. The condition has three parts:
+# largest singular value c > 0. The condition has three parts:
 #   1. every c is at most 7/20;
 #   2. at each end of an edge the squares of the c of the other edges add up to at most 1/4;
 #   3. the matrix `mixed` is positive definite. Its diagonal block of a variable is (1 − Σ c(1 + 2c)/2) I, with the
 #      sum over the edges of the variable, and the block of an edge is (1 − 2c)/2 · R.
 # Then the precisions converge, every eigenvalue λ of the sweep of the potentials is at most 3 in absolute value,
-# and every damping η ≤ 1/15 makes the means converge. The proof is in `lean/Lenticulum/DampingVector.lean`.
+# and every damping 0 < η ≤ 1/15 makes the means converge. The proof is in `lean/Lenticulum/DampingVector.lean`.
 #
 # The script looks for violations: a model that meets the condition, where the precisions do not converge, or an
 # eigenvalue is above 3, or the damping 1/15 does not contract.
@@ -24,17 +24,20 @@
 # under the condition: the script checks the example of `order_matters` and searches for bad orders. Then it looks at
 # models outside the condition.
 #
+# The orders may change from round to round, and that is worse than one order again and again. `changing` has an example
+# under the condition: six variables and three orders in turn, for which a damping a little above 0.6 is not enough.
+#
 # `lean/Lenticulum/SingleRate.lean` has a number for the damping, under a condition of its own with two numbers r < p:
 #   1. every c is at most r, and at each end of an edge the squares of the c of the other edges add up to at most p(1 − p);
 #   2. the matrix `blend` is positive semidefinite. Its diagonal block of a variable is (1 − 5/8 Σ c/(r + c)) I, and the
 #      block of an edge is 3/8/(r + c) · R.
-# Then every damping η ≤ κ/50 with κ = 1 − r/p is enough for every order. The script takes the largest p and the
+# Then every damping 0 < η ≤ κ/50 with κ = 1 − r/p is enough for every order. The script takes the largest p and the
 # smallest r, and looks for violations of three statements about the sweep A of the potentials, in the Euclidean norm
 # with the weights 1/c: ⟨V, V − A V⟩ ≥ κ‖V‖², A is bounded by 16/5, and a round with the damping κ/50 multiplies
 # ‖V‖² by at most 1 − κ²/50.
 #
 # `lean/Lenticulum/FixedDamping.lean` has a damping that does not get small at the edge of the condition: if every c is at
-# most 1/8 and `mixed` is positive definite, then every damping η ≤ 1/150 is enough for every order. The proof has an
+# most 1/8 and `mixed` is positive definite, then every damping 0 < η ≤ 1/150 is enough for every order. The proof has an
 # energy ⟨V, G(I − A)V⟩ that every round makes smaller. The last part of the script takes models at the edge of this
 # condition, and looks for violations of what the proof uses, in the norm with the weights 1/c: G(I − A) is symmetric and
 # positive, ⟨V, GV⟩ ≥ 0.07‖V‖², G is bounded by 6.42, the cavity and belief precisions are at least 7/10, and a round that
@@ -351,6 +354,39 @@ badround()
 for (n, c) in ((4, 0.35), (5, 0.288)), η in (1.0, 0.5, 1 / 15)
     worstorder(n, c, η, SMOKE ? 1 : 12, Xoshiro(8))
 end
+
+"""
+Three orders in turn that diverge with a damping above about 0.6025, although the model meets the condition: six variables,
+each two with a coupling just below 1/4. The orders are from a search. A pair `u => v` is the message from `u` to `v`.
+"""
+function changing()
+    M = complete(6, 0.249995)
+    A = sweepmatrix(M, fixedpoint(M))
+    rows = rowsof(M)
+    e = sort(collect(keys(M.K)))
+    orders = [
+        [4 => 2, 4 => 6, 4 => 1, 3 => 4, 5 => 3, 2 => 3, 1 => 3, 3 => 6, 6 => 3, 3 => 1, 3 => 5, 1 => 4, 3 => 2, 6 => 1, 4 => 3,
+         6 => 4, 2 => 6, 1 => 6, 2 => 1, 5 => 4, 2 => 4, 1 => 5, 1 => 2, 5 => 1, 6 => 5, 5 => 2, 6 => 2, 4 => 5, 5 => 6, 2 => 5],
+        [6 => 5, 4 => 2, 4 => 1, 4 => 5, 3 => 5, 5 => 3, 6 => 2, 1 => 6, 5 => 1, 1 => 2, 4 => 6, 3 => 4, 6 => 1, 3 => 2, 5 => 6,
+         3 => 6, 3 => 1, 2 => 5, 1 => 3, 2 => 1, 2 => 3, 6 => 3, 4 => 3, 2 => 6, 1 => 4, 5 => 2, 1 => 5, 2 => 4, 6 => 4, 5 => 4],
+        [3 => 4, 5 => 1, 1 => 3, 6 => 3, 2 => 1, 2 => 6, 5 => 6, 1 => 6, 5 => 2, 6 => 1, 2 => 5, 1 => 5, 6 => 5, 6 => 2, 5 => 3,
+         2 => 3, 1 => 2, 3 => 6, 3 => 5, 3 => 2, 3 => 1, 4 => 3, 5 => 4, 6 => 4, 2 => 4, 1 => 4, 4 => 2, 4 => 1, 4 => 6, 4 => 5],
+    ]
+    turns = [[findfirst(==(Tuple(i)), e) for i in order] for order in orders]
+    all(isperm, turns) || error("an order has to have every message once")
+    three(η) = prod(roundmatrix(A, rows, order, η) for order in reverse(turns))
+    rate(η) = radius(three(η))^(1 / 3)
+    lo, hi = 0.5, 0.65
+    for _ in 1:30
+        η = (lo + hi) / 2
+        rate(η) < 1 ? (lo = η) : (hi = η)
+    end
+    alone = maximum(radius(roundmatrix(A, rows, order, 0.61)) for order in turns)
+    println("three orders in turn, 6 variables with the coupling 0.249995 (condition ", condition(M), "): radius one at the damping ", round(hi; digits = 4))
+    println("    radius per round for η = 0.5, 0.6, 0.61, 1: ", join((round(rate(η); digits = 4) for η in (0.5, 0.6, 0.61, 1.0)), ", "), "   largest for one of the orders alone, η = 0.61: ", round(alone; digits = 4))
+end
+
+changing()
 
 """The numbers r and p of `damping_number`, with the largest p and the smallest r, or `nothing`."""
 function numbers(M)

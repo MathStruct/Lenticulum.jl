@@ -18,13 +18,13 @@
 
 | # | name here | symbol | evaluated at | value | code | minimised where |
 |---|---|---|---|---|---|---|
-| 1 | **pointwise energy** | $\mathbf l^c(x, a, y)$, e.g. the residual $r = y - Ax - b$ | a point | vector, signed | `energy`, `pointwise_energyspace` | $r = 0$, the relation |
-| 2 | **scalar pointwise energy** | $\sigma(\mathbf l^c)$, e.g. $\tfrac12 r^\top Q^{-1} r$ | a point | number $\ge 0$ | `scalar_energy`, `pointwise_scalarisation` | the relation |
-| 3 | **negative log-likelihood** | $-\log p(y \mid x) = \tfrac12 r^\top Q^{-1} r + \tfrac12\log\det(2\pi Q)$ | a point | number | the `fit` + `complexity` integrands | the relation, *and* small $Q$ |
+| 1 | **pointwise energy** | $\mathbf r^c(x, a, y)$, e.g. the residual $r = y - Ax - b$ | a point | vector, signed | `energy`, `pointwise_energyspace` | $r = 0$, the relation |
+| 2 | **scalar pointwise energy** | $\sigma(\mathbf r^c)$, e.g. $\tfrac12 r^\top Q^{-1} r$ | a point | number, $\ge 0$ for a norm | `scalar_energy`, `pointwise_scalarisation` | the relation |
+| 3 | **negative log-likelihood** | $\mathbf l^c = -\log p(y \mid x)$, for a Gaussian $\tfrac12 r^\top Q^{-1} r + \tfrac12\log\det(2\pi Q)$ | a point | number | the `fit` + `complexity` integrands | the relation; in $Q$, for a residual $r\neq0$ of one dimension, at $Q=r^2$ |
 | 4 | **potential** (energy of an energy-based model) | $E_\theta(z) = -\log \tilde p_\theta(z)$ | a point | number, unnormalised | `EnergyNetwork`, `energy(::NoisePredictor{<:EnergyNetwork}, …)`, `implicit_energy` | the modes of the model |
 | 5 | **free energy of a factor** | $\mathbf F^c(\pi, y) = \mathbb E_{c'_\pi(y)}[\mathbf l^c] - \mathbf H^c$, graded `(fit, complexity, negentropy)` | a belief | vector (graded) | `free_energy`, `Mycelium.local_free_energy`, `energyspace` | — (a summand) |
 | 6 | **scalar free energy** | $F^c = \sigma_c(\mathbf F^c)$ | a belief | number | `scalar_free_energy(f, π, y, …)`, `scalarisation` | — |
-| 7 | **Bethe free energy of a graph** | $F_{\mathrm{Bethe}} = \sum_a F_a + \sum_v (1 - d_v)\,(-H_v)$ | all beliefs | number (graded by factor and variable) | `bethe_free_energy`, `scalar_free_energy(store, g, …)` | the fixed points of belief propagation |
+| 7 | **Bethe free energy of a graph** | $F_{\mathrm{Bethe}} = \sum_a F_a + \sum_v (1 - d_v)\,(-H_v)$ | all beliefs | number (graded by factor and variable) | `bethe_free_energy`, `scalar_free_energy(store, g, …)` | on a tree, at the exact beliefs; with loops the fixed points of belief propagation are *stationary*, not always minima |
 
 **Entropies.**
 
@@ -49,11 +49,15 @@ Fisher metric and the implicit function theorem need ([[Scalar and Multivariate 
 **Scalar pointwise energy (row 2).** The pointwise energy made a number by a scalarisation,
 e.g. $\tfrac12 r^\top Q^{-1} r$ with `SquaredNorm(Q⁻¹)`. It is **zero at a perfect fit** by design
 ([[Scalar and Multivariate Energy]] §8, "Normalised or not").
+*Exceptions:* this holds for a residual with a norm. A `LikelihoodFactor` already has the negative log-likelihood of row 3 as its
+pointwise energy, so its scalar energy need not vanish at a perfect fit, and it can be negative for a density. A layer without a score (`LuxFactor` with
+`scored = false`) charges zero everywhere.
 
 **Negative log-likelihood (row 3).** Row 2 plus the normaliser $\tfrac12\log\det(2\pi Q)$. The two
 differ by a constant while $Q$ is fixed and are different objectives once $Q$ is learned: row 2
 alone, with a nonzero residual, drives $Q \to \infty$ ([[LP-005 Learning the noise covariance]]). In the graded free energy the
-two pieces are the `fit` and `complexity` summands.
+two pieces are the `fit` and `complexity` summands. The formula with $Q$ is for Gaussian noise. For a `LikelihoodFactor` the whole
+negative log-likelihood is in `fit`, and `complexity` is zero.
 
 **Potential (row 4).** In energy-based models and in the diffusion family, "energy" means an
 unnormalised negative log-density $E_\theta(z)$ on the joint space, with $p_\theta \propto e^{-E_\theta}$
@@ -73,13 +77,15 @@ potential $E_\theta$ is fitted to them.
 ## 3. Energies on beliefs
 
 **Free energy of a factor (row 5).** AutoBayes Definition 20, in vector form: the expected
-pointwise energy under the inversion minus the game entropy,
+pointwise energy under the inversion minus the game entropy. Here $\mathbf l^c$ is the *normalised negative log-likelihood* of row 3,
+not the signed residual $\mathbf r^c$ of row 1, whose mean says nothing about the size of the error (AutoBayes has one energy for both, and the docstring of `energy` writes $\mathbf l^c$ for row 1):
 
 $$
 \mathbf F^c(\pi, y) = \mathop{\mathbb E}_{(x,a)\sim c'_\pi(y)}\bigl[\mathbf l^c(x, a, y)\bigr] - \mathbf H^c(\pi, y).
 $$
 
-For the Gaussian factors it is graded `(fit, complexity, negentropy)`: `fit` is
+The factors that return a point (diffusion, equilibrium) have no such $\mathbf l^c$ and no entropy; their
+`local_free_energy` is a surrogate and no free energy in this sense. For the Gaussian factors it is graded `(fit, complexity, negentropy)`: `fit` is
 $\mathbb E[\tfrac12 r^\top Q^{-1} r]$, `complexity` the normaliser, `negentropy` $= -H$. In a graph the
 same quantity is computed from the incoming messages by `local_free_energy`; the game-level
 `free_energy(f, π, y, …)` passes the prior `π` as the message on the unobserved channel and
@@ -102,7 +108,8 @@ free energy, and with the prior factors in place (AutoBayes Remark 24) it equals
 $-\log p(\text{data})$ when the beliefs are exact: the project's main correctness test. On a
 loopy graph it is an approximation whose stationary points are the fixed points of loopy belief
 propagation, for positive factors and in the interior (Yedidia, Freeman & Weiss). On a tree its negative is the ELBO of the joint
-belief with these marginals. On a loopy graph it need not be a bound.
+belief with these marginals, if the beliefs agree on the shared variables, every factor that has a normaliser counts it, and all nodes use belief propagation
+(a mean-field node has another counting, and a factor that returns a point has no entropy). On a loopy graph it need not be a bound.
 
 ## 4. Entropies
 
@@ -130,7 +137,8 @@ belief with these marginals. On a loopy graph it need not be a bound.
 - **Negentropy** is $-H$: the `negentropy` summand is *minus* an entropy, so it is $\le 0$ for discrete
   beliefs and of either sign for continuous ones.
 - **Cross-entropy** $\mathbb E_q[-\log p]$ is an *energy* (the energy of a prior game), not an entropy;
-  the score-matching term of the diffusion factor is filed this way
+  for the diffusion factor it is $\mathbb E_q[\Phi_\theta]$ with the smoothed $-\log p_\theta$. The *score-matching* loss is not a cross-entropy: with the ELBO
+  weighting it is an upper bound of one, up to a constant, and with other weights it is a surrogate
   ([[The Implicit Diffusion Factor as a Statistical Game]] §2).
 - **Conditional entropy** $H(y \mid x)$ appears when a likelihood factor's output is unobserved: it
   cancels the expected energy, leaving $-H(x)$ (`local_free_energy(::LikelihoodFactor, …)`,
@@ -145,10 +153,14 @@ is infinite (`copy_divergence_top`). The effect of a change of variables on a Ga
 ## 5. Temperature
 
 All of the above are at temperature 1. With $p \propto e^{-E/T}$ the free energy is
-$F = \mathbb E_q[E] - T\,H(q)$. As $T \to 0$ the entropy term vanishes, the optimal belief concentrates
+$F = \mathbb E_q[E] - T\,H(q)$. As $T \to 0$, on a finite set, the entropy term vanishes, the optimal belief concentrates
 on the states with the least energy (on a point if there is only one), and free-energy minimisation becomes energy minimisation (MAP; sum-product message
 passing becomes max-product). Dirac beliefs are this limit; a factor that returns them behaves as
 if at $T = 0$ even inside a graph at $T = 1$.
+
+For continuous states this needs more: $e^{-E/T}$ must have a finite integral and $E$ must attain its minimum. The differential entropy then goes to $-\infty$ while the belief concentrates, so the limit is that
+of $T\,H$, which is zero for a minimum with a positive definite Hessian, and $H$ itself has no limit. Several minima get shares by their curvature and not equal ones. Max-product gives the exact MAP state on a tree with one minimum; with loops it
+need not.
 
 In Lean, on finite sets (`lean/Lenticulum/FreeEnergyFacts.lean`): the free energy is $-T\log Z$ plus $T$ times the divergence of $q$ from the Gibbs distribution (`freeEnergy_eq`), which is its only minimiser
 (`freeEnergy_eq_iff`). The least free energy lies between $\min E-T\log n$ and $\min E$ for $n$ states (`freeEnergy_min_bounds`), so it tends to $\min E$ (`freeEnergy_min_tendsto`). Where several states have the

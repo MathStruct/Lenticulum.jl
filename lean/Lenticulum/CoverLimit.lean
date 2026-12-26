@@ -7,7 +7,7 @@ import Mathlib.Algebra.Order.Chebyshev
 `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `LoopWords.lean` and `GraphWords.lean`. There the sum over the reduced words converges absolutely (`Summing`). Here only the sum of its *squares*
 converges (`Squares`), and the exact covariances of the covers are bounded in the mean over the copies.
 
-* `mul_partial`: the words up to a length invert the joint precision, up to an error that has only words of the last two lengths.
+* `mul_partial`: the words up to a length invert the joint precision, up to an error that has only words of this length and of the next one.
 * `tendsto_squares`: if the traces of the words vanish, the mean square of a finite sum of words tends to the sum of the squares.
 * `cover_limit`, `graph_limit`: the exact covariances of the covers, averaged over the copies, tend to the covariance of belief propagation.
 * `squares_of_weights`, `regular_limit`: the squares can be summed if the squares of the transports contract, on regular graphs whenever `4 q r ^ 2 < σ ^ 2`.
@@ -525,8 +525,8 @@ theorem squares_of_weights (h : GraphFixed S s t R V V' B) (hR : ∀ i, ‖R i�
     exact norm_entry_le (block (W.map (steps s t R V V' B)).prod x.1 y.1) x.2 y.2
   · rw [along, along, ite_eq_right hW, ite_eq_right hW]; simp
 
-/-- **Covers of regular graphs.** Scalar variables with `q + 1 ≥ 3` edges each, the diagonal `σ` and couplings of absolute value `r`. Strictly above the threshold for a fixed point, `4 q r ^ 2 < σ ^ 2`, the exact variances of
-covers with vanishing traces and bounded mean squares tend to the variance of propagation. The joint precisions need not be positive definite. -/
+/-- **Covers of regular graphs.** Scalar variables with `q + 1 ≥ 3` ends of edges each (an edge from a variable to itself counts twice), the diagonal `σ` and couplings of absolute value `r`. Strictly above the threshold for a fixed point, `4 q r ^ 2 < σ ^ 2`, the exact variances of
+covers with vanishing traces and bounded mean squares tend to the variance of propagation at the fixed point with the largest precisions, that of the cavity precision `w`. The joint precisions need not be positive definite. -/
 theorem regular_limit {s t : ι → I} {q : ℕ} {σ r : ℝ} {c : ι → ℂ} (hq : 2 ≤ q) (hσ : 0 < σ) (hr : 0 < r) (hd : ∀ v, (Finset.univ.filter fun l : ι × Bool => start s t l = v).card = q + 1)
     (hc : ∀ i, ‖c i‖ = r) (h : 4 * q * r ^ 2 < σ ^ 2) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {C : ℝ}
     (hC : ∀ᶠ N in atTop, IsUnit (joint (m := fun _ : I => Fin 1) (fun _ => num σ) s t (fun i => num (c i)) (U N)).det ∧

@@ -8,7 +8,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 one it came from, up to the depth `k`. Every variable and every edge of the tree carries the matrix of the model.
 
 * `tree`: the joint precision of the unrolled tree.
-* `root_variance`: the exact covariance at the root of the tree of depth `k` is the one of propagation after `k` steps.
+* `root_variance`: the exact covariance at the root of the tree of depth `k`, if this tree is positive definite, is the one of propagation after `k` steps.
 * `fixed_iff_trees`: there is a fixed point with positive precisions if and only if all these trees are positive definite and the covariances at their roots stay bounded.
 * `fixed_phase`: phases, such as signs, of the couplings do not matter.
 -/
@@ -214,7 +214,7 @@ theorem below_pos : ∀ k : ℕ, (∀ j < k, ∀ l, (cav S ((next S R)^[j] 0) l)
     rw [tree_pos_iff hb, root_left k _ _ hb, left_some]
     exact h k (Nat.lt_succ_self k) _
 
-/-- **The tree of depth `k` computes `k` steps of propagation**: its covariance at the root is the covariance of the belief. -/
+/-- **The tree of depth `k` computes `k` steps of propagation**, if its joint precision is positive definite: its covariance at the root is the covariance of the belief. -/
 theorem root_variance {k : ℕ} {v : I} (h : (tree S R k v none).PosDef) :
     (S v - load ((next S R)^[k] 0) v).PosDef ∧ (tree S R k v none)⁻¹.toBlocks₁₁ = (S v - load ((next S R)^[k] 0) v)⁻¹ := by
   have hb := below_of_tree h

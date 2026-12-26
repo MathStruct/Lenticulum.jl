@@ -57,7 +57,8 @@ Every element of Definition 20 then has a home:
 > [!important] A correction to [[RED-Diff as a Statistical Game]] §2
 > That note files the score-matching term as the game's *entropy* and then warns that it "is not
 > an entropy". The decomposition above puts it where it belongs: it is the **energy of the prior
-> game** (Remark 24, "priors are games too"), a cross-entropy $\mathbb E_q[-\log p_\theta]$. The
+> game** (Remark 24, "priors are games too"), a cross-entropy $\mathbb E_q[-\log p_\theta]$ if $\Phi_\theta$ is the exact smoothed
+> $-\log p_\theta$. The score-matching loss itself is a bound for it under the ELBO weighting (§4), and a surrogate otherwise. The
 > entropy slot holds $H(q)$, the inversion's own entropy. The composite of prior game and
 > likelihood game then has loss $F = \mathbb E_q[l + \Phi_\theta] - H(q)$, the variational free energy
 > with the smoothed prior, by Theorem 23. The remaining defect is not a mislabelled term but a
