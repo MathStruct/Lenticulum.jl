@@ -14,6 +14,7 @@ include("support/parameter_residual.jl")
     @test occursin("using DifferentiationInterface", sprint(showerror, err))
 end
 using DifferentiationInterface, ForwardDiff, Zygote, Enzyme
+using Random: Xoshiro
 @testset "LP-002 parameter trees and scalar gradients" begin
     f = ParameterResidual()
     ps = (block = (A = [0.3 0.2; 0.1 -0.4], empty = (;)), b = [0.2, -0.1], c = (0.4,))
@@ -86,4 +87,31 @@ end
     end
     @test LenticulumCore._flatten_active((a=(), b=(c=(;),))) == Float64[]
     @test LenticulumCore._flatten_active((a=(), b=(c=(;),))) isa Vector{Float64}
+end
+
+@testset "Q57 the reverse rule of the active flatten, on random trees" begin
+    weights(n) = randn(Xoshiro(n), n)
+    # The same loss leaf by leaf, without flattening.
+    leaves(x) = x isa Union{Tuple,NamedTuple} ? reduce(vcat, map(leaves, values(x)); init = Any[]) : Any[x]
+    for T in (Float32, Float64)
+        A, v, s, W = randn(Xoshiro(1), T, 2, 3), randn(Xoshiro(2), T, 4), randn(Xoshiro(3), T), randn(Xoshiro(4), T, 3, 3)
+        tree(A, v, s, W) = (a = A, b = (), c = (v, (d = s, e = zeros(T, 0))), f = view(W, 2:3, 1:2), g = W', h = Diagonal(v))
+        n = length(LenticulumCore._flatten_active(tree(A, v, s, W))); w = T.(weights(n))
+        flat(args...) = sum(w .* LenticulumCore._flatten_active(tree(args...)) .^ 3)
+        function direct(A, v, s, W)
+            t = tree(A, v, s, W); parts = (vec(A), v, [s], vec(W[2:3, 1:2]), vec(permutedims(W)), vec(Matrix(Diagonal(v))))
+            return sum(w .* vcat(parts...) .^ 3)
+        end
+        g, r = Zygote.gradient(flat, A, v, s, W), Zygote.gradient(direct, A, v, s, W)
+        @test all(isapprox(a, b; rtol = 20eps(T)) for (a, b) in zip(g, r))
+        @test eltype(g[1]) === T && eltype(g[2]) === T && g[3] isa T && eltype(g[4]) === T
+        # Mixed precision: each leaf keeps its own.
+        gm = only(Zygote.gradient(p -> sum(abs2, LenticulumCore._flatten_active(p)), (a = v, b = Float64.(v), c = 1)))
+        @test eltype(gm.a) === T && eltype(gm.b) === Float64 && gm.a == 2v
+        # Forward over reverse: the second derivative of Σ wᵢ θᵢ³ is diagonal.
+        first_order(v) = Zygote.gradient(p -> sum(abs2, LenticulumCore._flatten_active(p) .^ 2) , (a = v, b = (;)))[1].a
+        @test ForwardDiff.jacobian(first_order, v) ≈ Diagonal(12 .* v .^ 2)
+    end
+    wide = NamedTuple(Symbol(:k, i) => [Float64(i), 1.0] for i in 1:40)       # wider than `_WIDE`
+    @test only(Zygote.gradient(p -> sum(abs2, LenticulumCore._flatten_active(p)), wide)) == map(x -> 2x, wide)
 end

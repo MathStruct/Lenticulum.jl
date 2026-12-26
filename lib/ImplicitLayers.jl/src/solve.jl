@@ -117,8 +117,19 @@ end
 
 # The differentiation linear solve is independent of the primal root solver.
 abstract type AbstractIFT end
-"Dense residual Jacobian and LU (the default first-order IFT rule)."
-struct DenseIFT <: AbstractIFT end
+"""
+    DenseIFT(; state_ad = nothing)
+
+Dense residual Jacobian and LU, the default first-order rule of the implicit function theorem.
+The Jacobian in the state is square and is taken with `state_ad`, an ADTypes backend; `nothing`
+takes the backend of the solve. With `solve_state(…; ad = AutoZygote())`, `state_ad =
+AutoForwardDiff()` is several times faster, because the parameters, which are many, are still
+differentiated in reverse (Q57). The cell must accept dual numbers as its state then.
+"""
+struct DenseIFT{A} <: AbstractIFT
+    state_ad::A
+end
+DenseIFT(; state_ad = nothing) = DenseIFT(state_ad)
 """
     KrylovIFT(; rtol=1e-10, atol=1e-12, itmax=0, memory=20,
                precond=nothing, ldiv=false, on_solve=nothing)
@@ -207,8 +218,8 @@ function _solve_root_ift(F, z0, f)
 end
 _ift_prepare(ad, f, u, z, like, offs, st, transposed, history=nothing) =
     _ift_prepare(f.ift, ad, f, u, z, like, offs, st, transposed, history)
-function _ift_prepare(::DenseIFT, ad, f, u, z, like, offs, st, transposed, history=nothing)
-    J = _root_jacobian(ad, f, u, z, like, offs, st)
+function _ift_prepare(ift::DenseIFT, ad, f, u, z, like, offs, st, transposed, history=nothing)
+    J = _root_jacobian(something(ift.state_ad, ad), f, u, z, like, offs, st)
     return _dense_ift_system(J, transposed)
 end
 _ift_prepare(::KrylovIFT, args...) = throw(ArgumentError(
