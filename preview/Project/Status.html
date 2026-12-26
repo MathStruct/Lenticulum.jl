@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 71 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 73 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Where the work stands, for the next session to start from: the branch, what was done last,
 what is next with the facts it needs, and what is open. A session that ends updates it; a
@@ -221,6 +221,46 @@ orchestrator, the local session “Lenticulum Arch”.</p>
 <td>V107, <code>FisherLoopy.lean</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs" class="internal alias" data-slug="Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs">RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs</a></td>
 <td><code>c45e7f693</code></td>
 <td>the orchestrator read the definitions and statements, and ran loopy propagation of its own on 300 random graphs</td>
+</tr>
+<tr>
+<td>V108, <code>FisherPrecision.lean</code>, <code>GaussianMoments.lean</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs" class="internal alias" data-slug="Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs">RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs</a></td>
+<td><code>08b56b2db</code></td>
+<td>the orchestrator read the definitions and statements, compared the metric with the curvature of the KL divergence on 400 random models, and ran loopy propagation of its own on 300 graphs</td>
+</tr>
+<tr>
+<td>V109, <code>FisherMaps.lean</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs" class="internal alias" data-slug="Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs">RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs</a></td>
+<td><code>27b92acba</code></td>
+<td>the orchestrator read the definitions and statements, compared the metric with the curvature of the KL divergence on 400 random models, the bound of two in 4800 directions, and ran loopy propagation of its own on 300 graphs</td>
+</tr>
+<tr>
+<td>V110, <code>MeanConvergence.lean</code>, <code>bench/bp_means_diverge.jl</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves" class="internal alias" data-slug="Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></td>
+<td><code>ac0a941a5</code></td>
+<td>the orchestrator read the definitions and statements, checked both examples in exact arithmetic, and the criterion against 261 runs of message passing of its own</td>
+</tr>
+<tr>
+<td>V111, <code>DampingCondition.lean</code>, <code>bench/bp_damping_condition.jl</code> and <a href="/Lenticulum.jl/preview/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves" class="internal alias" data-slug="Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></td>
+<td><code>cc4addc1b</code></td>
+<td>the orchestrator read the definitions and statements, tested the condition on 5000 random models at or below its edge and by a search for a counterexample, and the inequality for one pair on 4 million points</td>
+</tr>
+<tr>
+<td>Q14, <code>bench/path_profiles.jl</code></td>
+<td><code>337281ee1</code></td>
+<td>merged by its session (#214); the orchestrator read the script and ran it at small size, not the measured shares</td>
+</tr>
+<tr>
+<td>F57, <code>_check_flat</code> in <code>lib/VariationalDiffusion.jl/src/orbits.jl</code>, <code>answers.jl</code> and <a href="/Lenticulum.jl/preview/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a></td>
+<td><code>145fed5d9</code></td>
+<td>the orchestrator read the diff and tested it on 120 random energies of its own in both types: no valid model refused, 470 of 472 incomplete ones caught; the bound is too small for a rotation that moves only a small part of the answer, a correction is asked for</td>
+</tr>
+<tr>
+<td>I49 and I52, <code>smooth_trajectory</code> in <code>lib/Mycelium.jl/src/trajectory.jl</code> and <a href="/Lenticulum.jl/preview/lib/Mycelium.jl/trajectory" class="internal" data-slug="lib/Mycelium.jl/trajectory">trajectory</a></td>
+<td><code>4ada90790</code></td>
+<td>the orchestrator read the diff and compared it with a dense solver of its own on 48 random models, in <code>Float64</code> and <code>Float32</code>, sequentially, as a scan and on CUDA; one silent failure in <code>Float32</code> was found and corrected by the session</td>
+</tr>
+<tr>
+<td>I50, <code>kalman_smoother</code> in <code>lib/Mycelium.jl/src/kalman.jl</code> and <a href="/Lenticulum.jl/preview/lib/Mycelium.jl/kalman" class="internal" data-slug="lib/Mycelium.jl/kalman">kalman</a></td>
+<td><code>54dba6600</code></td>
+<td>the orchestrator read the diff, compared both methods with a smoother of its own in <code>Float64</code> and <code>Float32</code>, and the scan on CUDA; two silent failures in <code>Float32</code> were found and corrected by the session</td>
 </tr>
 <tr>
 <td>F51, <code>examples/smc_level.jl</code> and the docstring of <code>implicit_sample</code></td>

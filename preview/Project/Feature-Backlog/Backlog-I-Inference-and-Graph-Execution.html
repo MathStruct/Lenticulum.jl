@@ -153,13 +153,13 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>a shared precision needs one factorisation per block. One per replica, on the device, is about 20–50 µs each. Whether the block code factorises per-replica precisions one by one today is to check (I32)</td>
 </tr>
 <tr>
-<td>I49</td>
-<td><strong>Iterated smoothing of nonlinear chains.</strong> <code>smooth_chain</code> inside an iteration: linearise every transition and observation at the current means (or by sigma points), smooth, repeat (Yaghoobi et al., parallel iterated extended and sigma-point Kalman smoothers; metadata to check). With line search or damping. Oracle: a Gauss–Newton solve of the stacked problem</td>
+<td>I51</td>
+<td><strong>A square-root form of <code>kalman_smoother</code>’s scan.</strong> The elements carry factors of <span class="katex" data-tex="C"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>, <span class="katex" data-tex="J"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.09618em;">J</span></span></span></span> and <span class="katex" data-tex="L"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> and are joined by QR (Yaghoobi, Corenflos, Hassan &#x26; Särkkä, arXiv:2207.00426, to be read), so that the condition numbers halve in digits. Oracle: the grid of precise sensors in <code>kalman_smoother.jl</code>, where the scan now warns. A batched QR on a device is what it needs</td>
 <td>proposed</td>
 <td>—</td>
 <td>low</td>
-<td>I34, <a href="/Lenticulum.jl/preview/lib/Mycelium.jl/chain" class="internal" data-slug="lib/Mycelium.jl/chain">chain</a></td>
-<td>the linear chain is done; trajectories in SLAM are nonlinear</td>
+<td>the orchestrator’s review of I50, 2026-12-25</td>
+<td><code>Float32</code> on a GPU with noise far below <span class="katex" data-tex="P_0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>; the sequential form already computes in <code>Float64</code></td>
 </tr>
 <tr>
 <td>I35</td>
