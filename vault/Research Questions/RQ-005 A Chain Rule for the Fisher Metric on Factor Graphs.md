@@ -109,7 +109,7 @@ one until the gradient is below $10^{-9}$, and at most 2000 steps. The exact met
 
 With $f_a=\sinh\theta_a$ the steps with the local metric diverged in 2 of 40 cases, and those with the exact metric in none. So the statements for a linear $f$ do not carry over to every nonlinear one.
 
-Not covered for Gaussian graphs: parameters in $A$ or in $W$, and the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+Parameters in $W$ and in $A$ follow below. Not covered for Gaussian graphs: the error when loopy propagation supplies the covariances (for these see [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
 
 **A chain rule on Gaussian trees, with hidden variables** (2026-12-25, not reviewed). The setting is that of "Linear Gaussian graphs". Some components of $x$ are observed exactly, the others are hidden. A variable may have several
 components, and the factors join at most two variables, so that the graph of the variables can be a tree.
@@ -142,13 +142,53 @@ clamped to zero. The estimate for $g\,c$ is $B^\top(\mu-\nu)$, with the means $\
 - **One fixed point is enough.** If propagation without the data has a fixed point with positive precisions, the precision messages converge from zero in both runs, and the potentials then have exactly one fixed point in each run (`loopy_exists`). Clamping
   keeps the certificate for this (`upper_clamp`). [[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]] says when there is such a fixed point. One case is a joint precision that is a sum of positive semidefinite terms of the edges and positive
   definite terms of the variables, under the conditions of `upper_of_pairs`.
-- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the convergence of the potentials is not proved, only that their fixed point exists and is unique.
+- **For small couplings the estimates converge** to $g\,c$ from every start of the potentials (`loopy_small`). Without small couplings the fixed point of the potentials exists and is unique, but the potentials can diverge, for some
+  models with every damping ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], "When the means converge").
 
 In Lean (`lean/Lenticulum/FisherLoopy.lean`). On 60 random graphs with four variables of one or two components and two independent loops, with random components observed, both runs converged, and the estimate was exact to $4\cdot10^{-12}$ (relative; the
 script is not in the repository).
 
 **What this answers.** For linear Gaussian graphs with parameters in the offsets of the residuals, the exact metric can be computed from messages, with loops and hidden variables, as a map on vectors and not as a sum of blocks of the factors. A natural-gradient
-step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Open are parameters in $A$ and $W$, discrete variables beyond the cases above, and the convergence of the potentials for larger couplings.
+step takes several such products, one for each step of a conjugate-gradient solver; this solver was not tried here. Parameters in $W$ and in $A$ follow. Open are discrete variables beyond the cases above. For larger couplings the potentials need not converge.
+
+**Parameters in the precisions** (2026-12-25, not reviewed). Now the precision $W$ of the residuals depends on the parameters too, and $A$ stays fixed. A parameter $a$ moves $W$ by the symmetric matrix $W_a$ and the offsets $f$ by $f_a$. Let $H$ pick the
+observed components, $\Lambda=A^\top WA$, and $\mu$ the mean of the variables without the data. The *visible covariance* of the residuals is
+$$Q=A\Lambda^{-1}H^\top(H\Lambda^{-1}H^\top)^{-1}H\Lambda^{-1}A^\top ,$$
+the covariance of $Ax$ without the data minus the one with the data.
+
+- **The metric.** With $u_a=W_a(f-A\mu)+Wf_a$,
+$$g_{ab}=\tfrac12\operatorname{tr}(W_a\,Q\,W_b\,Q)+u_a^\top Q\,u_b .$$
+  This follows from the definition as the mean of a product of two scores (`model_fisher`). It uses the fourth moments of a Gaussian vector (`GaussianMoments.lean`, `quad_quad`). For precisions that are one number per factor the first term contains only the
+  squares of the entries of $Q$.
+- **Messages give it exactly**, with any number of loops. Each column of $Q$ is a metric for offsets, so two runs of propagation give it at their fixed points (`loopy_spread`), under the hypotheses of `loopy_metric`. This costs two runs of the potentials for
+  each component of the residuals; the precision messages are the same for all of them. The variances of loopy propagation are not used, and they would be wrong.
+- **The local metric is never smaller.** A factor whose residual were observed itself would have $W^{-1}$ in place of $Q$. For every direction $X$ of the precision, $\operatorname{tr}(XQXQ)\le\operatorname{tr}(XW^{-1}XW^{-1})$ (`local_le`).
+- **It is exact without redundancy**: if everything is observed and there are as many residuals as variables, $Q=W^{-1}$ (`spread_exact`). For one loop of differences with variances $q_r$, anchored at one variable, $Q$ differs from $W^{-1}$ by $q_rq_s/\sum q$
+  for two residuals of the loop (`loop_spread`), the same rank-one correction as for the offsets.
+
+In Lean (`lean/Lenticulum/FisherPrecision.lean`, `lean/Lenticulum/GaussianMoments.lean`). On 300 random graphs with up to five variables the formula agreed with finite differences of the mean and the precision of the observation to $3\cdot10^{-7}$ (relative; the
+script is not in the repository). Parameters in $A$ follow.
+
+**Parameters in the linear maps** (2026-12-25, not reviewed). Now $A$, $W$ and $f$ all depend on the parameters. A parameter $a$ moves them by $A_a$, $W_a$ and $f_a$. Let
+$$D=\Lambda^{-1}H^\top(H\Lambda^{-1}H^\top)^{-1}H\Lambda^{-1}$$
+be the visible covariance of the variables: the covariance without the data minus the one with the data. Then $Q=ADA^\top$ in the paragraph above.
+
+- **The metric.** Let $M_a=A_a^\top WA+A^\top W_aA+A^\top WA_a$ be the change of the joint precision, and
+  $b_a=A_a^\top W(f-A\mu)+A^\top\bigl(W_a(f-A\mu)+W(f_a-A_a\mu)\bigr)$ the change of the potential $A^\top Wf$ minus $M_a\mu$. Then
+$$g_{ab}=\tfrac12\operatorname{tr}(M_a\,D\,M_b\,D)+b_a^\top D\,b_b ,$$
+  from the definition (`model_fisher`). It holds for every way in which the joint precision and the potential depend on the parameters (`canonical_fisher`).
+- **It is a sum over pairs of factors.** A parameter of one factor changes $M$ and $b$ only at the variables of this factor. So the entry for two parameters needs only the entries of $D$ between the variables of their two factors (`metric_local`), and the
+  block of one factor needs only the beliefs of its own variables without and with the data.
+- **Messages give it exactly**, with any number of loops: two runs of propagation give $D$ times a vector at their fixed points (`loopy_seen`), and one pair of runs for each component of the variables gives $D$ (`loopy_columns`). The hypotheses are those of
+  `loopy_metric`.
+- **The Gauss–Newton metric is no substitute here.** It is the mean of the square of the derivative $A_ax-f_a$ of the residuals, weighted by $W$ (`gauss`). For offsets it is the local metric and never smaller than the exact one. For the maps:
+  - If the mean residuals $f-A\mu$ are zero, the exact metric is at most twice the Gauss–Newton metric in every direction of the maps and offsets, with and without hidden variables (`le_twice`). One residual $ax$ of one variable reaches the factor two (`sharp`).
+  - Without this condition there is no such bound. For the residuals $ax-r$ and $x+r$ at $a=1$ the exact metric is $\tfrac12+\tfrac12r^2$ and the Gauss–Newton metric $\tfrac12$ (`unfitted`).
+  - There is no bound from below. A rotation of the residuals does not change the model, so the exact metric is zero in this direction, and the Gauss–Newton metric is not (`gauge`).
+
+In Lean (`lean/Lenticulum/FisherMaps.lean`). On random graphs with up to five variables the formula agreed with finite differences to $4\cdot10^{-8}$ (relative), and the largest ratio of the two metrics with zero mean residuals was 1.998 (the script is not in
+the repository). The model is the normalized one: its partition function depends on $A$ and $W$, and the factor two comes from it. The potentials need not converge without small couplings:
+[[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]], "When the means converge", has the condition and two examples.
 
 ## What would count as an answer
 

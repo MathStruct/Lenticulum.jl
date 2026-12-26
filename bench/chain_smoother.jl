@@ -1,6 +1,6 @@
 # Smoothing a Kalman chain (I34, `lib/Mycelium.jl/src/chain.md`): the tree schedule, `chain_schedule`, and `smooth_chain` on arrays.
 #
-#     julia --project=bench bench/chain.jl
+#     julia --project=bench bench/chain_smoother.jl
 #
 # Times are the minimum of several runs on one thread. Smoke (LENTICULUM_SMOKE=true): one short chain, one run.
 using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random, Printf

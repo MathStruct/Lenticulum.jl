@@ -30,6 +30,7 @@ import Lenticulum.CountingNumbers
 import Lenticulum.CoverLimit
 import Lenticulum.CoverSpectrum
 import Lenticulum.CurvatureWiring
+import Lenticulum.DampingCondition
 import Lenticulum.DampingFails
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
@@ -39,6 +40,8 @@ import Lenticulum.FisherGaussian
 import Lenticulum.FisherHidden
 import Lenticulum.FisherLoop
 import Lenticulum.FisherLoopy
+import Lenticulum.FisherMaps
+import Lenticulum.FisherPrecision
 import Lenticulum.FisherTree
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
@@ -51,6 +54,7 @@ import Lenticulum.GaussianFit
 import Lenticulum.GaussianFixed
 import Lenticulum.GaussianGame
 import Lenticulum.GaussianInversion
+import Lenticulum.GaussianMoments
 import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
@@ -77,6 +81,7 @@ import Lenticulum.LogConcave
 import Lenticulum.LoopVariance
 import Lenticulum.LoopWords
 import Lenticulum.Margin
+import Lenticulum.MeanConvergence
 import Lenticulum.MeanFieldNodes
 import Lenticulum.MinSum
 import Lenticulum.MinSumFixed

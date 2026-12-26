@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. After V107: the Fisher metric for parameters in the precisions of a Gaussian graph ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]).
+1. After V111: an explicit size of the damping under its condition, and the condition for variables with more than one component ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +19,22 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V111** (2026-12-25, branch `claude/lean-v111`, on top of `claude/lean-v110`, not reviewed): a condition on the joint precision alone under which damped Gaussian belief propagation converges
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/DampingCondition.lean`) and `bench/bp_damping_condition.jl`. For a reviewer, definitions and statements only: `mix`, `pair_bound`, `eigen_re`, `damping`, `mix_dominant`,
+  `pos_of_mix`, `mix_four`, and the paragraph "A condition on $J$ for damping" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the new script in full and at smoke size. The Julia suites were not run (no package
+  changed); the API docs were not built.
+- **V110** (2026-12-25, branch `claude/lean-v110`, on top of `claude/lean-v109`, not reviewed): when the means of Gaussian belief propagation converge, and two models with a positive definite joint precision where they do not
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/MeanConvergence.lean`) and `bench/bp_means_diverge.jl`. For a reviewer, definitions and statements only: `homog`, `damp`, `means_iff`, `damped_iff`, `own`,
+  `coupling`, `whole_pair`, `precisions_converge`, `four`, `ten`, and the paragraph "When the means converge" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the new script in full and at smoke size. The Julia
+  suites were not run (no package changed); the API docs were not built.
+- **V109** (2026-12-25, branch `claude/lean-v109`, on top of `claude/lean-v108`, not reviewed): the Fisher metric for parameters in the linear maps of a Gaussian factor graph, and how it compares with the Gauss–Newton metric
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherMaps.lean`). For a reviewer, definitions and statements only: `seenCov`, `entry`, `moved`, `pushed`, `source`, `difference`, `gauss`,
+  `canonical_fisher`, `model_fisher`, `metric_local`, `loopy_seen`, `loopy_columns`, `le_twice`, `sharp`, `gauge`, `unfitted`, and the paragraph "Parameters in the linear maps" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
+- **V108** (2026-12-25, branch `claude/lean-v108`, on top of `claude/lean-v107`, not reviewed): the Fisher metric for parameters in the precisions of a linear Gaussian factor graph
+  ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherPrecision.lean`, `lean/Lenticulum/GaussianMoments.lean`). For a reviewer, definitions and statements only: `Der`, `logDensity`, `score`, `fisher`,
+  `spread`, `model_fisher`, `loopy_spread`, `local_le`, `spread_exact`, `loop_spread`, `lin`, `quad`, `wick_four`, `quad_quad`, and the paragraph "Parameters in the precisions" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the
+  vault build. No Julia suite (no Julia code changed); the API docs were not built.
 - **V107** (2026-12-25, branch `claude/lean-v107`, on top of `claude/lean-v106`, not reviewed): the exact Fisher metric times a vector from loopy Gaussian belief propagation, with hidden variables
   ([[RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs]]), in Lean (`lean/Lenticulum/FisherLoopy.lean`). For a reviewer, definitions and statements only: `Hidden`, `cutS`, `cutR`, `pot`, `cutPot`, `estimate`, `loopy_metric`, `loopy_exists`,
   `loopy_small`, `upper_clamp`, `potential_exists`, and the paragraph "The exact metric from loopy propagation" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build. No Julia suite (no Julia code changed); the API

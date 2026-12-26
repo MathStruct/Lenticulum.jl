@@ -39,7 +39,7 @@ function scripts()
     found = [(name = splitext(f)[1], path = joinpath(F.dir, f), project = F.project) for F in FOLDERS
              for f in sort(readdir(F.dir)) if endswith(f, ".jl") && !startswith(f, "lp002_") && !(f in F.skip)]
     names = [s.name for s in found]
-    allunique(names) || error("two scripts share a name: ", names)
+    allunique(names) || error("two scripts share a name: ", join(unique(n for n in names if count(==(n), names) > 1), ", "))
     found
 end
 

@@ -52,6 +52,20 @@ end
         # d log Z / dη is the mean
         @test ForwardDiff.gradient(e -> smooth_chain(J, h, Λ, reshape(e, d, N)).logZ, vec(η)) ≈ vec(out.mean)
     end
+    # Float32: accurate, or with a warning. Small noise and precise sensors cost digits in this form.
+    warned = 0
+    for seed in 1:60
+        rng = Xoshiro(seed); d = rand(rng, 1:4); q, r = 10.0^rand(rng, -5:0), 10.0^rand(rng, -4:0); A = 0.95 * Matrix(qr(randn(rng, d, d)).Q)
+        c = chain_potentials(A, randn(rng, d), q * cs_spd(rng, d); H = randn(rng, 1, d), R = fill(r, 1, 1), y = randn(rng, 1, 90), m0 = zeros(d), P0 = Matrix(1.0I, d, d))
+        a, l = smooth_chain(c.J, c.h, c.Λ, c.η), Test.TestLogger()
+        b = Test.with_logger(() -> smooth_chain(Float32.(c.J), Float32.(c.h), Float32.(c.Λ), Float32.(c.η)), l)
+        if isempty(l.logs)
+            @test isapprox(b.mean, a.mean; rtol = 1e-3) && isapprox(b.cov, a.cov; rtol = 1e-3) && isapprox(b.cross, a.cross; rtol = 1e-3) && isapprox(b.logZ, a.logZ; rtol = 1e-3)
+        else
+            warned += 1; @test q < 0.05 || r < 0.05
+        end
+    end
+    @test 5 < warned < 45
     # several blocks, a tree of blocks over blocks, and threads
     for N in (64, 65, 66, 129, 64 * 64 + 70)
         rng = Xoshiro(N); d = 2; J = stack([cs_spd(rng, 2d) for _ in 1:N-1]); h = randn(rng, 2d, N - 1); Λ = stack([cs_spd(rng, d) for _ in 1:N]); η = randn(rng, d, N)
@@ -130,6 +144,23 @@ cs_canon(b, d) = b isa TrivialBelief ? (zeros(d), zeros(d, d)) : (c = b isa Gaus
         @test first(Mycelium.sweep!(a, g, c, ps, st)) < 1e-6
         one = MessageStore(g); foreach(t -> Mycelium.step!(one, g, t, ps, st), Mycelium.tasks(c))
         @test all(v -> isapprox(cs_mean(one, g, v), cs_mean(a, g, v); rtol = 1e-6, atol = 1e-6), [Symbol(:x, k) for k in 1:N])
+    end
+end
+
+@testset "chain_schedule in Float32 against Float64 and the tree schedule" begin
+    for seed in 1:6
+        d, N = mod1(seed, 3), (2, 4, 7, 11, 9, 5)[seed]; names = [Symbol(:x, k) for k in 1:N]
+        g, ps, st = cs_graph(Xoshiro(seed), d, N; val = Xoshiro(seed)); g32, ps32, st32 = cs_graph(Xoshiro(seed), d, N; val = Xoshiro(seed), T = Float32)
+        a, b, t = MessageStore(g), MessageStore(g32), MessageStore(g32); ends = (:x1, Symbol(:x, N))
+        propagate!(a, g, chain_schedule(g; ends), ps, st); propagate!(b, g32, chain_schedule(g32; ends), ps32, st32); propagate!(t, g32, tree_schedule(g32), ps32, st32)
+        for v in names
+            i = g.variable_index[v]; x, y, z = marginal(a, g, i), marginal(b, g32, g32.variable_index[v]), marginal(t, g32, g32.variable_index[v])
+            @test eltype(belief_mean(y)) == eltype(belief_cov(y)) == Float32
+            for w in (y, z)
+                @test belief_mean(w) ≈ belief_mean(x) rtol = 1e-3 atol = 1e-3
+                @test belief_cov(w) ≈ belief_cov(x) rtol = 1e-3
+            end
+        end
     end
 end
 
