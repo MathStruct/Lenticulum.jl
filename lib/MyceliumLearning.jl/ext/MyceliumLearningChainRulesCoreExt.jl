@@ -209,7 +209,7 @@ end
 # The replay emits belief-propagation messages only (`_candidate`), so a node on another rule
 # would be differentiated as if it were on belief propagation (ML-C3, LP-113): refused instead.
 function ChainRulesCore.rrule(config::RuleConfig{>:HasReverseMode}, ::typeof(infer!), g::FactorGraph, schedule, ps, st; kwargs...)
-    schedule isa Union{Mycelium.PlateSchedule,Mycelium.HybridSchedule} && throw(ArgumentError(
+    schedule isa Union{Mycelium.PlateSchedule,Mycelium.HybridSchedule,Mycelium.GroupedSchedule} && throw(ArgumentError(
         "reverse-mode infer! cannot replay $(nameof(typeof(schedule))). Supported schedules are " *
         "SequentialSchedule, TreeSchedule, ForwardBackwardSchedule, FloodingSchedule and ResidualSchedule. " *
         "For a converged graph objective use free_energy_gradient without a schedule."))
