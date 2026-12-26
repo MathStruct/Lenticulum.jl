@@ -177,6 +177,26 @@ git() { printf 'sample-revision\\n'; }
         self.assertEqual(result.returncode, 1)
         self.assertIn("bad.html", result.stdout)
 
+    def test_dates_of_names_beyond_ascii(self):
+        import os, shutil, subprocess
+        script = Path(__file__).resolve().parents[1] / "git_dates.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("docs/site", "vault", "content"):
+                (root / folder).mkdir(parents=True)
+            shutil.copy(script, root / "docs/site")
+            names = ["Plain Name.md", "Plücker.md", "因子图.md"]
+            for name in names:
+                (root / "vault" / name).write_text("x")
+                (root / "content" / name).write_text("x")
+            git = ["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+            env = {**os.environ, "GIT_COMMITTER_DATE": "2020-01-02T00:00:00Z"}
+            for args in (["init", "-q"], ["add", "vault"], ["commit", "-q", "-m", "x"]):
+                subprocess.run([*git, *args], check=True, env=env)
+            subprocess.run([sys.executable, str(root / "docs/site/git_dates.py"), str(root / "content")],
+                           check=True, capture_output=True)
+            self.assertEqual({(root / "content" / name).stat().st_mtime for name in names}, {1577923200.0})
+
 
 class DeployTests(unittest.TestCase):
     def run_fragment(self, start, end, preamble):
