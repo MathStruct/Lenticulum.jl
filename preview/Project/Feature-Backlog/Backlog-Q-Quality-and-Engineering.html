@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 12 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-26">26 Dec 2026</time>, 11 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Section Q of the <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: bringing the whole repository to the engineering standard of the
 SciML and JuliaHub packages (Krylov.jl, LinearSolve.jl, NonlinearSolve.jl, DifferentiationInterface.jl).
@@ -131,12 +131,12 @@ as a gate rather than a record.</p>
 </tr>
 <tr>
 <td>Q57</td>
-<td><strong>What the profiles of paths A and B point at</strong> (<code>bench/path_profiles.md</code>). B: <code>_flatten_active</code> copies each parameter array once and then again for every array appended; write into one vector of the final length (22 % of a DEQ query with its gradient). B: the state Jacobian of the implicit-function rule by Zygote is 52 %; compare with ForwardDiff for the Jacobian only. A: the previous messages are compared through values of unknown type (<code>messages.jl:492</code>, <code>passing.jl:288</code>)</td>
-<td>proposed</td>
+<td><strong>What the profile of path A points at</strong> (<code>bench/path_profiles.md</code>). The part on path B is done (<code>_flatten_active</code>, <code>DenseIFT(state_ad = …)</code>). Left: a sweep compares and combines messages through values of unknown type (<code>messages.jl:492</code>, <code>passing.jl:288</code>; about 10 % of the sweep)</td>
+<td>partial</td>
 <td>—</td>
-<td>medium</td>
+<td>low</td>
 <td>Q14</td>
-<td>the shares are measured, the gains are not</td>
+<td>the share is measured, the gain is not</td>
 </tr>
 <tr>
 <td>Q16</td>
