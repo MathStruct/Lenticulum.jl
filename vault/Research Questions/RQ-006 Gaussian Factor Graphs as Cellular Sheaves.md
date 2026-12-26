@@ -425,6 +425,18 @@ $4373$ met it, and $169$ of these diverge without damping. In none of them did t
 In Lean: `lean/Lenticulum/DampingVector.lean`, with `DampingEdge.lean` for one edge and `DampingNumbers.lean` for the polynomials. The scaling to identity blocks is an assumption there, not a step of the proof. The singular value depends on this scaling only through a
 rotation, so the condition does not depend on which root of the block is taken.
 
+**How fast the damped sweeps converge** (2026-12-26, not reviewed). Take the condition of the last paragraph, and let $\delta>0$ be a number with $J\ge\delta I$, after the scaling to identity blocks. Then every eigenvalue $\lambda$ of the sweep of the potentials satisfies
+$1-\operatorname{Re}\lambda\ge\delta/1350$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/1350$: the error divided by the powers of this factor tends to zero, from every
+start (`damping_rate`). The bound for the factor is smallest at $\eta=\tfrac1{30}$. This is a statement about many sweeps. The error can grow in the first ones, and the constant in front of the powers is not bounded.
+
+*Idea of the proof.* The inequality for one edge has a version for eigenvalues close to one (`near`), in which the coupling has its full weight and the bound is proportional to $1-\operatorname{Re}\lambda$. For an eigenvector, the sum over the edges is the form of $J$ at the means $\mu$, so
+$\delta|\mu|^2\le1350\,(1-\operatorname{Re}\lambda)\,|\mu|^2$. The sum on the right is at most $|\mu|^2$ because the diagonal blocks of $M$ are positive. The step uses $|\lambda-1|^2\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$.
+
+*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. So the factor $\tfrac1{1350}$ is far
+from sharp. The proof loses most of it where it allows complex eigenvalues close to one up to the edge of the disc. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+
+In Lean: `lean/Lenticulum/DampingRate.lean`.
+
 ## What would count as an answer
 
 A statement relating the variance error of loopy Gaussian belief propagation to a sheaf-theoretic

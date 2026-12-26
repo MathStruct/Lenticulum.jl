@@ -348,13 +348,18 @@ theorem precisions (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 / 20) (hR : ∀
 
 /-! ### The eigenvalues -/
 
-/-- The inequality of `DampingEdge.edge` for one edge of the graph. -/
-theorem edge_graph {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k] {A : Matrix n n ℂ} {B : Matrix k k ℂ} {M : Matrix n k ℂ} {c : ℝ} {z : ℂ} {a α : n → ℂ} {b β : k → ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20)
-    (hA : A.PosDef) (hB : B.PosDef)
-    (hM : Mᴴ * M ≤ ((c ^ 2 : ℝ) : ℂ) • 1) (a1 : ∀ x, 1 / 2 * len2 x ≤ rf A x x) (a2 : ∀ x, rf A x x ≤ len2 x) (b1 : ∀ x, 1 / 2 * len2 x ≤ rf B x x) (b2 : ∀ x, rf B x x ≤ len2 x) (r1 : 30 * (1 - z.re) ≤ Complex.normSq (z - 1))
-        (r2 : Complex.normSq z ≤ 9)
+/-- **An inequality for one edge** with the numbers `p` and `q`: for every cavity precision `P` between one half and one, every coupling `K` of size at most `c`, and all messages `V` with the eigenvalue `z` and means `m`.
+`DampingEdge.edge` is the case
+`p = 1 / 2 - c` and `q = c * (1 / 2 + c)`. -/
+def EdgeBound (n : Type*) [Fintype n] [DecidableEq n] (c : ℝ) (z : ℂ) (p q : ℝ) : Prop :=
+  ∀ (P K : Matrix n n ℂ) (m V : n → ℂ), P.PosDef → K.IsHermitian → (∀ x, len2 x ≤ 2 * rf P x x) → (∀ x, rf P x x ≤ len2 x) → (∀ x, |rf K x x| ≤ c * len2 x) → z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V)) →
+    (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re + p * rf K m m ≤ q * len2 m ∧ (m = 0 → V = 0)
+
+/-- An inequality for one edge, for the two ends of an edge of the graph. -/
+theorem edge_graph {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k] {A : Matrix n n ℂ} {B : Matrix k k ℂ} {M : Matrix n k ℂ} {c p q : ℝ} {z : ℂ} {a α : n → ℂ} {b β : k → ℂ} (hc : 0 < c) (H0 : EdgeBound (n ⊕ k) c z p q)
+    (hA : A.PosDef) (hB : B.PosDef) (hM : Mᴴ * M ≤ ((c ^ 2 : ℝ) : ℂ) • 1) (a1 : ∀ x, 1 / 2 * len2 x ≤ rf A x x) (a2 : ∀ x, rf A x x ≤ len2 x) (b1 : ∀ x, 1 / 2 * len2 x ≤ rf B x x) (b2 : ∀ x, rf B x x ≤ len2 x)
     (h1 : z • α = -((M * B⁻¹) *ᵥ (B *ᵥ b - (Mᴴ * A⁻¹ * M) *ᵥ b - β))) (h2 : z • β = -((Mᴴ * A⁻¹) *ᵥ (A *ᵥ a - (M * B⁻¹ * Mᴴ) *ᵥ a - α))) :
-    (star a ⬝ᵥ ((M * B⁻¹ * Mᴴ) *ᵥ a + α)).re + (star b ⬝ᵥ ((Mᴴ * A⁻¹ * M) *ᵥ b + β)).re + 2 * ((1 / 2 - c) * (star a ⬝ᵥ (M *ᵥ b)).re) ≤ c * (1 / 2 + c) * (len2 a + len2 b) ∧ (a = 0 → b = 0 → α = 0 ∧ β = 0) := by
+    (star a ⬝ᵥ ((M * B⁻¹ * Mᴴ) *ᵥ a + α)).re + (star b ⬝ᵥ ((Mᴴ * A⁻¹ * M) *ᵥ b + β)).re + 2 * (p * (star a ⬝ᵥ (M *ᵥ b)).re) ≤ q * (len2 a + len2 b) ∧ (a = 0 → b = 0 → α = 0 ∧ β = 0) := by
   obtain ⟨P, hP⟩ : ∃ P : Matrix (n ⊕ k) (n ⊕ k) ℂ, P = fromBlocks A 0 0 B := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K : Matrix (n ⊕ k) (n ⊕ k) ℂ, K = fromBlocks 0 M Mᴴ 0 := ⟨_, rfl⟩
   have sqs : ∀ (x : n → ℂ) (y : k → ℂ), len2 (Sum.elim x y) = len2 x + len2 y := fun x y => by simp [len2, Fintype.sum_sum_type]
@@ -377,9 +382,9 @@ theorem edge_graph {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [Decida
     rw [hP, fromBlocks_multiply]; simp [mul_nonsing_inv _ (VectorLoop.det_unit hA), mul_nonsing_inv _ (VectorLoop.det_unit hB)]
   have hKP : K * P⁻¹ = fromBlocks 0 (M * B⁻¹) (Mᴴ * A⁻¹) 0 := by rw [hinv, hK, fromBlocks_multiply]; simp
   have hKPK : K * P⁻¹ * K = fromBlocks (M * B⁻¹ * Mᴴ) 0 0 (Mᴴ * A⁻¹ * M) := by rw [hKP, hK, fromBlocks_multiply]; simp
-  have H := edge (P := P) (K := K) (z := z) (m := Sum.elim a b) (V := Sum.elim α β) hc hc1 hPd (by rw [hK]; exact IsHermitian.fromBlocks (by simp) rfl (by simp))
+  have H := H0 P K (Sum.elim a b) (Sum.elim α β) hPd (by rw [hK]; exact IsHermitian.fromBlocks (by simp) rfl (by simp))
     (fun x => by rw [split x, formP, sqs]; linarith [a1 (x ∘ Sum.inl), b1 (x ∘ Sum.inr)]) (fun x => by rw [split x, formP, sqs]; linarith [a2 (x ∘ Sum.inl), b2 (x ∘ Sum.inr)])
-    (fun x => by rw [split x, formK, sqs]; exact re_edge hc hM _ _) r1 r2 (by
+    (fun x => by rw [split x, formK, sqs]; exact re_edge hc hM _ _) (by
       rw [hKPK, hKP, hP, fromBlocks_mulVec, fromBlocks_mulVec _ _ _ _ (Sum.elim a b), fromBlocks_mulVec _ _ _ _ (Sum.elim a b)]
       simp only [Sum.elim_comp_inl, Sum.elim_comp_inr, zero_mulVec, add_zero, zero_add]
       have e : (Sum.elim (A *ᵥ a) (B *ᵥ b) - Sum.elim ((M * B⁻¹ * Mᴴ) *ᵥ a) ((Mᴴ * A⁻¹ * M) *ᵥ b) - Sum.elim α β : n ⊕ k → ℂ) = Sum.elim (A *ᵥ a - (M * B⁻¹ * Mᴴ) *ᵥ a - α) (B *ᵥ b - (Mᴴ * A⁻¹ * M) *ᵥ b - β) := by
@@ -401,37 +406,43 @@ theorem edge_graph {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [Decida
     exact ⟨funext fun i => congrFun h3 (Sum.inl i), funext fun i => congrFun h3 (Sum.inr i)⟩
 
 omit [DecidableEq ι] in
-/-- **No eigenvector outside the disc**: if the eigenvalue `z` is not in the disc in which the damping `1 / 15` contracts, and has an absolute value of at most three, then `V` is zero. -/
-theorem eigen_zero (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 / 20) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ 1 / 4)
-    (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ 1 / 4)
-    (hM : (mixed s t R c).PosDef) {x : Messages m s t} (hx : next (ones m) R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (ones m v - load x v).PosDef) (hb : Bounds s t c x) {z : ℂ} (r1 : 30 * (1 - z.re) ≤ Complex.normSq (z - 1))
-        (r2 : Complex.normSq z ≤ 9)
-    {V : Potentials m s t} (hV : homog (ones m) R x V = z • V) : V = 0 := by
+/-- **From the edges to the graph.** For an eigenvector `V` of the sweep of the potentials there are means `μ` for which the inequalities of the edges add up. -/
+theorem from_edges {p q : ι → ℝ} (hc0 : ∀ i, 0 < c i) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ 1 / 4) (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ 1 / 4)
+    {x : Messages m s t} (hx : next (ones m) R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (ones m v - load x v).PosDef) (hb : Bounds s t c x) {z : ℂ} (H0 : ∀ i, EdgeBound (m (s i) ⊕ m (t i)) (c i) z (p i) (q i)) {V : Potentials m s t}
+        (hV : homog (ones m) R x V = z • V) :
+    ∃ μ : ∀ v, m v → ℂ, ∑ v, len2 (μ v) + ∑ i, 2 * (p i * (star (μ (s i)) ⬝ᵥ (R i *ᵥ μ (t i))).re) ≤ ∑ i, q i * (len2 (μ (s i)) + len2 (μ (t i))) ∧ (μ = 0 → V = 0) := by
   obtain ⟨μ, hμ⟩ : ∃ μ : ∀ v, m v → ℂ, μ = fun v => (ones m v - load x v)⁻¹ *ᵥ loadPot V v := ⟨_, rfl⟩
   have hB : ∀ v, (ones m v - load x v) *ᵥ μ v = loadPot V v := fun v => by rw [hμ]; simp only; rw [mulVec_mulVec, mul_nonsing_inv _ (VectorLoop.det_unit (hp v)), one_mulVec]
   have x1 : ∀ i, R i * (atEnd (ones m) x i)⁻¹ * (R i)ᴴ = x.1 i := fun i => congrFun (congrArg Prod.fst hx) i
   have x2 : ∀ i, (R i)ᴴ * (atStart (ones m) x i)⁻¹ * R i = x.2 i := fun i => congrFun (congrArg Prod.snd hx) i
   have v1 : ∀ i, -((R i * (atEnd (ones m) x i)⁻¹) *ᵥ (0 + (loadPot V (t i) - V.2 i))) = z • V.1 i := fun i => congrFun (congrArg Prod.fst hV) i
   have v2 : ∀ i, -(((R i)ᴴ * (atStart (ones m) x i)⁻¹) *ᵥ (0 + (loadPot V (s i) - V.1 i))) = z • V.2 i := fun i => congrFun (congrArg Prod.snd hV) i
-  have H := fun i => edge_graph (A := atStart (ones m) x i) (B := atEnd (ones m) x i) (M := R i) (z := z) (a := μ (s i)) (b := μ (t i)) (α := V.1 i) (β := V.2 i) (hc0 i) (hc i) (cavity_pos h0 hp i).1 (cavity_pos h0 hp i).2 (hR i)
+  have H := fun i => edge_graph (A := atStart (ones m) x i) (B := atEnd (ones m) x i) (M := R i) (z := z) (a := μ (s i)) (b := μ (t i)) (α := V.1 i) (β := V.2 i) (hc0 i) (H0 i) (cavity_pos h0 hp i).1 (cavity_pos h0 hp i).2 (hR i)
     (fun y => le_trans (mul_le_mul_of_nonneg_right (by linarith [h1 i]) (len2_nonneg y)) (form_ge (hb.start i) y)) (form_le (hb.start_le i))
-    (fun y => le_trans (mul_le_mul_of_nonneg_right (by linarith [h2 i]) (len2_nonneg y)) (form_ge (hb.finish i) y)) (form_le (hb.finish_le i)) r1 r2
+    (fun y => le_trans (mul_le_mul_of_nonneg_right (by linarith [h2 i]) (len2_nonneg y)) (form_ge (hb.finish i) y)) (form_le (hb.finish_le i))
     (by rw [← v1, x2, zero_add, ← hB, atEnd, ← sub_mulVec, add_sub_cancel_right]) (by rw [← v2, x1, zero_add, ← hB, atStart, ← sub_mulVec, add_sub_cancel_right])
   simp only [x1, x2] at H
-  have hμ0 : μ = 0 := by
-    refine mixed_pos hM ?_
-    rw [mixed_form]
-    have e1 : ∀ v, len2 (μ v) = (star (μ v) ⬝ᵥ loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i) + V.1 i, fun i => x.2 i *ᵥ μ (t i) + V.2 i) v).re := fun v => by
-      have e2 : loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i) + V.1 i, fun i => x.2 i *ᵥ μ (t i) + V.2 i) v = load x v *ᵥ μ v + loadPot V v := by
-        have e3 : load x v *ᵥ μ v = loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) v := by
-          funext a; rw [load_mulVec, loadPot, Finset.sum_apply]; rfl
-        rw [e3, ← loadPot_add]; rfl
-      rw [e2, ← hB, ← add_mulVec, add_sub_cancel, one_mulVec, len2_eq]
-    rw [Finset.sum_congr rfl fun v _ => e1 v, load_sum]
-    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (H i).1
-    simp only [Finset.sum_add_distrib] at this ⊢
-    linarith
-  exact Prod.ext (funext fun i => ((H i).2 (by rw [hμ0]; rfl) (by rw [hμ0]; rfl)).1) (funext fun i => ((H i).2 (by rw [hμ0]; rfl) (by rw [hμ0]; rfl)).2)
+  refine ⟨μ, ?_, fun hμ0 => Prod.ext (funext fun i => ((H i).2 (by rw [hμ0]; rfl) (by rw [hμ0]; rfl)).1) (funext fun i => ((H i).2 (by rw [hμ0]; rfl) (by rw [hμ0]; rfl)).2)⟩
+  have e1 : ∀ v, len2 (μ v) = (star (μ v) ⬝ᵥ loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i) + V.1 i, fun i => x.2 i *ᵥ μ (t i) + V.2 i) v).re := fun v => by
+    have e2 : loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i) + V.1 i, fun i => x.2 i *ᵥ μ (t i) + V.2 i) v = load x v *ᵥ μ v + loadPot V v := by
+      have e3 : load x v *ᵥ μ v = loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) v := by
+        funext a; rw [load_mulVec, loadPot, Finset.sum_apply]; rfl
+      rw [e3, ← loadPot_add]; rfl
+    rw [e2, ← hB, ← add_mulVec, add_sub_cancel, one_mulVec, len2_eq]
+  rw [Finset.sum_congr rfl fun v _ => e1 v, load_sum]
+  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (H i).1
+  simp only [Finset.sum_add_distrib] at this ⊢
+  linarith
+
+omit [DecidableEq ι] in
+/-- **No eigenvector outside the disc**: if the eigenvalue `z` is not in the disc in which the damping `1 / 15` contracts, and has an absolute value of at most three, then `V` is zero. -/
+theorem eigen_zero (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 7 / 20) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (h1 : ∀ i, around s t (fun j => c j ^ 2) (s i) - c i ^ 2 ≤ 1 / 4)
+    (h2 : ∀ i, around s t (fun j => c j ^ 2) (t i) - c i ^ 2 ≤ 1 / 4)
+    (hM : (mixed s t R c).PosDef) {x : Messages m s t} (hx : next (ones m) R x = x) (h0 : 0 ≤ x) (hp : ∀ v, (ones m v - load x v).PosDef) (hb : Bounds s t c x) {z : ℂ} (r1 : 30 * (1 - z.re) ≤ Complex.normSq (z - 1))
+        (r2 : Complex.normSq z ≤ 9)
+    {V : Potentials m s t} (hV : homog (ones m) R x V = z • V) : V = 0 := by
+  obtain ⟨μ, k1, k2⟩ := from_edges hc0 hR h1 h2 hx h0 hp hb (fun i _ _ _ _ a1 a2 a3 a4 a5 a6 => edge (hc0 i) (hc i) a1 a2 a3 a4 a5 r1 r2 a6) hV
+  exact k2 (mixed_pos hM (by rw [mixed_form]; linarith))
 
 omit [Fintype I] [∀ v, DecidableEq (m v)] in
 /-- All messages into the end of an edge but its own. -/

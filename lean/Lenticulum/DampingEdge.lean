@@ -184,10 +184,11 @@ theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c
   rw [div_le_iff₀ (by positivity)] at hfin
   linarith
 
-/-- **The inequality for one edge**, for an eigenvalue `z` outside the disc in which the damping `1 / 15` contracts, and with an absolute value of at most three. -/
-theorem edge {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (hP : P.PosDef) (hK : K.IsHermitian) (p1 : ∀ x, len2 x ≤ 2 * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x)
-    (k1 : ∀ x, |rf K x x| ≤ c * len2 x) (r1 : 30 * (1 - z.re) ≤ Complex.normSq (z - 1)) (r2 : Complex.normSq z ≤ 9) (hV : z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V))) :
-    (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re + (1 / 2 - c) * rf K m m ≤ c * (1 / 2 + c) * len2 m ∧ (m = 0 → V = 0) := by
+/-- **One edge in coordinates.** There are real numbers `l` (the coupling), and coordinates `x` of `m`, in which the cavity precision is the identity. If no `l i` is the eigenvalue `z`, the messages `V` are a multiple of `x` in
+each coordinate. -/
+theorem coordinates {P K : Matrix n n ℂ} {z : ℂ} {m V : n → ℂ} (hP : P.PosDef) (hK : K.IsHermitian) (hV : z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V))) :
+    ∃ (T : Matrix n n ℂ) (l : n → ℝ) (x : n → ℂ), m = T *ᵥ x ∧ (∀ y, rf K (T *ᵥ y) (T *ᵥ y) = ∑ i, l i * Complex.normSq (y i)) ∧ (∀ y, rf P (T *ᵥ y) (T *ᵥ y) = len2 y) ∧ (∀ y, rf (Tᴴ * T) y y = len2 (T *ᵥ y)) ∧
+      ((∀ i, z - l i ≠ 0) → (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re = ∑ i, (l i ^ 2 - l i * (1 - l i ^ 2) * ((z.re - l i) / (Complex.normSq z - 2 * l i * z.re + l i ^ 2))) * Complex.normSq (x i) ∧ (m = 0 → V = 0)) := by
   obtain ⟨T, l, t1, t2, t3⟩ := simultaneous hP hK
   have t4 : T * (Tᴴ * P) = 1 := by rw [← Matrix.mul_assoc, t3, nonsing_inv_mul _ (VectorLoop.det_unit hP)]
   have t5 : P * T * Tᴴ = 1 := by rw [Matrix.mul_assoc, t3, mul_nonsing_inv _ (VectorLoop.det_unit hP)]
@@ -195,9 +196,6 @@ theorem edge {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : 
   obtain ⟨ζ, hζ⟩ : ∃ ζ, ζ = Tᴴ *ᵥ V := ⟨_, rfl⟩
   have hm : m = T *ᵥ x := by rw [hx, mulVec_mulVec, t4, one_mulVec]
   have hV2 : V = (P * T) *ᵥ ζ := by rw [hζ, mulVec_mulVec, t5, one_mulVec]
-  have e0 : Complex.normSq (z - 1) = Complex.normSq z - 2 * z.re + 1 := by simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im]; ring
-  rw [e0] at r1
-  have r3 : z.re ^ 2 ≤ Complex.normSq z := by rw [Complex.normSq_apply]; nlinarith [sq_nonneg z.im]
   have formK : ∀ y, rf K (T *ᵥ y) (T *ᵥ y) = ∑ i, l i * Complex.normSq (y i) := fun y => by
     rw [rf, conj_form, t2]
     simp only [dotProduct, mulVec_diagonal, Complex.re_sum, Pi.star_apply]
@@ -207,15 +205,7 @@ theorem edge {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : 
     have := conj_form T 1 y y
     rw [one_mulVec, Matrix.mul_one] at this
     rw [rf, ← this, len2_eq]
-  obtain ⟨hl, hw⟩ := weights (G := Tᴴ * T) (l := l) hc hc1 r1 r2 r3 (fun y => by rw [formG]; have := p2 (T *ᵥ y); rwa [formP] at this) (fun y => by rw [formG]; have := p1 (T *ᵥ y); rwa [formP] at this)
-      (fun y => by rw [formG, ← formK]; exact k1 _) x
-  -- the messages in coordinates
-  have hz : ∀ i, z - l i ≠ 0 := fun i h => by
-    have h1 : z = (l i : ℂ) := sub_eq_zero.1 h
-    have h2 := (region r1 r2 r3).1
-    rw [h1, Complex.normSq_ofReal] at h2
-    have h3 := abs_le.1 (hl i)
-    nlinarith
+  refine ⟨T, l, x, hm, formK, formP, formG, fun hz => ?_⟩
   have hKK : Tᴴ *ᵥ ((K * P⁻¹ * K) *ᵥ m) = fun i => ((l i ^ 2 : ℝ) : ℂ) * x i := by
     rw [hm, mulVec_mulVec, mulVec_mulVec, ← t3, show Tᴴ * (K * (T * Tᴴ) * K) * T = (Tᴴ * K * T) * (Tᴴ * K * T) by simp only [Matrix.mul_assoc], t2, diagonal_mul_diagonal]
     funext i; rw [mulVec_diagonal]; push_cast; ring
@@ -230,31 +220,49 @@ theorem edge {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : 
     have := hz i
     field_simp
   constructor
-  · have e1 : (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re = ∑ i, (l i ^ 2 - l i * (1 - l i ^ 2) * ((z.re - l i) / (Complex.normSq z - 2 * l i * z.re + l i ^ 2))) * Complex.normSq (x i) := by
-      have h1 : star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V) = star x ⬝ᵥ (Tᴴ *ᵥ ((K * P⁻¹ * K) *ᵥ m) + ζ) := by
-        rw [hζ, ← mulVec_add]; conv_lhs => rw [hm, star_mulVec, ← dotProduct_mulVec]
-        rw [← hm]
-      rw [h1, hKK]
-      simp only [dotProduct, Complex.re_sum, Pi.star_apply, Pi.add_apply]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have h2 : (1 / (z - l i)).re = (z.re - l i) / (Complex.normSq z - 2 * l i * z.re + l i ^ 2) := by
-        have e : Complex.normSq (z - l i) = Complex.normSq z - 2 * l i * z.re + l i ^ 2 := by
-          simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]; ring
-        rw [one_div, Complex.inv_re, e, Complex.sub_re, Complex.ofReal_re]
-      rw [hcoord, ← h2]
-      have h3 : star (x i) * (((l i ^ 2 : ℝ) : ℂ) * x i + -((l i * (1 - l i ^ 2) : ℝ) : ℂ) * (1 / (z - l i)) * x i) = ((Complex.normSq (x i) : ℝ) : ℂ) * (((l i ^ 2 : ℝ) : ℂ) - ((l i * (1 - l i ^ 2) : ℝ) : ℂ) * (1 / (z - l i))) := by
-        rw [Complex.normSq_eq_conj_mul_self, Complex.star_def]; ring
-      rw [h3, Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul]; ring
-    rw [e1]
-    have e2 : rf K m m = ∑ i, l i * Complex.normSq (x i) := by rw [hm, formK]
-    have e3 : len2 m = rf (Tᴴ * T) x x := by rw [formG, ← hm]
-    rw [e2, e3]
-    refine le_trans (le_of_eq ?_) hw
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by rw [taken]; ring
+  · have h1 : star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V) = star x ⬝ᵥ (Tᴴ *ᵥ ((K * P⁻¹ * K) *ᵥ m) + ζ) := by
+      rw [hζ, ← mulVec_add]; conv_lhs => rw [hm, star_mulVec, ← dotProduct_mulVec]
+      rw [← hm]
+    rw [h1, hKK]
+    simp only [dotProduct, Complex.re_sum, Pi.star_apply, Pi.add_apply]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have h2 : (1 / (z - l i)).re = (z.re - l i) / (Complex.normSq z - 2 * l i * z.re + l i ^ 2) := by
+      have e : Complex.normSq (z - l i) = Complex.normSq z - 2 * l i * z.re + l i ^ 2 := by
+        simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]; ring
+      rw [one_div, Complex.inv_re, e, Complex.sub_re, Complex.ofReal_re]
+    rw [hcoord, ← h2]
+    have h3 : star (x i) * (((l i ^ 2 : ℝ) : ℂ) * x i + -((l i * (1 - l i ^ 2) : ℝ) : ℂ) * (1 / (z - l i)) * x i) = ((Complex.normSq (x i) : ℝ) : ℂ) * (((l i ^ 2 : ℝ) : ℂ) - ((l i * (1 - l i ^ 2) : ℝ) : ℂ) * (1 / (z - l i))) := by
+      rw [Complex.normSq_eq_conj_mul_self, Complex.star_def]; ring
+    rw [h3, Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul]; ring
   · intro h
     have hx0 : x = 0 := by rw [hx, h, mulVec_zero]
     have : ζ = 0 := funext fun i => by rw [hcoord, hx0, Pi.zero_apply, mul_zero]
     rw [hV2, this, mulVec_zero]
+
+/-- **The inequality for one edge**, for an eigenvalue `z` outside the disc in which the damping `1 / 15` contracts, and with an absolute value of at most three. -/
+theorem edge {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (hP : P.PosDef) (hK : K.IsHermitian) (p1 : ∀ x, len2 x ≤ 2 * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x)
+    (k1 : ∀ x, |rf K x x| ≤ c * len2 x) (r1 : 30 * (1 - z.re) ≤ Complex.normSq (z - 1)) (r2 : Complex.normSq z ≤ 9) (hV : z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V))) :
+    (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re + (1 / 2 - c) * rf K m m ≤ c * (1 / 2 + c) * len2 m ∧ (m = 0 → V = 0) := by
+  obtain ⟨T, l, x, hm, formK, formP, formG, H⟩ := coordinates hP hK hV
+  have e0 : Complex.normSq (z - 1) = Complex.normSq z - 2 * z.re + 1 := by simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im]; ring
+  rw [e0] at r1
+  have r3 : z.re ^ 2 ≤ Complex.normSq z := by rw [Complex.normSq_apply]; nlinarith [sq_nonneg z.im]
+  obtain ⟨hl, hw⟩ := weights (G := Tᴴ * T) (l := l) hc hc1 r1 r2 r3 (fun y => by rw [formG]; have := p2 (T *ᵥ y); rwa [formP] at this) (fun y => by rw [formG]; have := p1 (T *ᵥ y); rwa [formP] at this)
+      (fun y => by rw [formG, ← formK]; exact k1 _) x
+  have hz : ∀ i, z - l i ≠ 0 := fun i h => by
+    have h1 : z = (l i : ℂ) := sub_eq_zero.1 h
+    have h2 := (region r1 r2 r3).1
+    rw [h1, Complex.normSq_ofReal] at h2
+    have h3 := abs_le.1 (hl i)
+    nlinarith
+  obtain ⟨e1, e4⟩ := H hz
+  refine ⟨?_, e4⟩
+  rw [e1]
+  have e2 : rf K m m = ∑ i, l i * Complex.normSq (x i) := by rw [hm, formK]
+  have e3 : len2 m = rf (Tᴴ * T) x x := by rw [formG, ← hm]
+  rw [e2, e3]
+  refine le_trans (le_of_eq ?_) hw
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => by rw [taken]; ring
 
 end Lenticulum.DampingEdge

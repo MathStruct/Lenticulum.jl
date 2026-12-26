@@ -13,6 +13,10 @@
 # The script looks for violations: a model that meets the condition, where the precisions do not converge, or an
 # eigenvalue is above 3, or the damping 1/15 does not contract.
 #
+# It also measures the gap: every eigenvalue has a real part of at most 1 − δ/1350, where δ is the smallest
+# eigenvalue of the joint precision. The proof is in `lean/Lenticulum/DampingRate.lean`. The script prints the
+# smallest (1 − Re λ)/δ, also for models with their couplings scaled up to just below the edge of the condition.
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -59,7 +63,7 @@ end
 cavity(M, X, u, v) = Symmetric(I - sum(X[w, u] for w in neighbours(M, u) if w != v; init = zeros(M.d[u], M.d[u])))
 
 """The fixed point of the precisions from zero, or `nothing`."""
-function fixedpoint(M; sweeps = 3000, tol = 1e-12)
+function fixedpoint(M; sweeps = 20000, tol = 1e-12)
     X = Dict((u, v) => zeros(M.d[v], M.d[v]) for (u, v) in keys(M.K))
     for _ in 1:sweeps
         all(isposdef(cavity(M, X, u, v)) for (u, v) in keys(M.K)) || return nothing
@@ -116,10 +120,25 @@ function aligned(rng)
     Model(fill(k, n), K)
 end
 
+"""A random model with all couplings multiplied by one number, so that the condition only just holds."""
+function atedge(rng)
+    M = rand(rng, Bool) ? aligned(rng) : anyhow(rng)
+    isempty(M.K) && return M
+    scaled(a) = Model(M.d, Dict(e => a * K for (e, K) in M.K))
+    lo, hi = 0.0, 20.0
+    for _ in 1:40
+        a = (lo + hi) / 2
+        condition(scaled(a)) ? (lo = a) : (hi = a)
+    end
+    scaled(lo * (1 - 10.0^(-1 - 4rand(rng))))
+end
+
 function survey(name, model, count, rng)
     met = needs = violated = 0
     modulus = 0.0
     size = Inf
+    gap = Inf
+    margin = Inf
     for _ in 1:count
         M = model(rng)
         isempty(M.K) && continue
@@ -134,13 +153,19 @@ function survey(name, model, count, rng)
         r = maximum(abs, l)
         bound = minimum(z -> 2(1 - real(z)) / abs2(z - 1), l)
         needs += r >= 1
-        violated += r > 3 || bound <= 1 / 15
+        δ = eigmin(assemble(M, u -> 1, (u, v) -> M.K[u, v]))
+        ratio = (1 - maximum(real, l)) / δ
+        violated += r > 3 || bound <= 1 / 15 || ratio < 1 / 1350
+        gap = min(gap, ratio)
+        margin = min(margin, δ)
         modulus = max(modulus, r)
         size = min(size, bound)
     end
     println(name, ": ", count, " models   condition met: ", met, "   of these diverging without damping: ", needs, "   violations: ", violated)
     println("    largest absolute value of an eigenvalue: ", round(modulus; digits = 4), "   smallest bound for η: ", round(size; digits = 4))
+    println("    smallest (1 − Re λ)/δ: ", round(gap; digits = 4), "   smallest δ: ", round(margin; sigdigits = 3))
 end
 N = SMOKE ? 100 : 5000
 survey("random couplings", anyhow, N, Xoshiro(1))
 survey("aligned couplings", aligned, N, Xoshiro(2))
+survey("couplings at the edge", atedge, N, Xoshiro(3))
