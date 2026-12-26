@@ -13,7 +13,7 @@
 # The script looks for violations: a model that meets the condition, where the precisions do not converge, or an
 # eigenvalue is above 3, or the damping 1/15 does not contract.
 #
-# It also measures the gap: every eigenvalue has a real part of at most 1 − δ/1350, where δ is the smallest
+# It also measures the gap: every eigenvalue has a real part of at most 1 − δ/20, where δ is the smallest
 # eigenvalue of the joint precision. The proof is in `lean/Lenticulum/DampingRate.lean`. The script prints the
 # smallest (1 − Re λ)/δ, also for models with their couplings scaled up to just below the edge of the condition.
 #
@@ -155,7 +155,7 @@ function survey(name, model, count, rng)
         needs += r >= 1
         δ = eigmin(assemble(M, u -> 1, (u, v) -> M.K[u, v]))
         ratio = (1 - maximum(real, l)) / δ
-        violated += r > 3 || bound <= 1 / 15 || ratio < 1 / 1350
+        violated += r > 3 || bound <= 1 / 15 || ratio < 1 / 20
         gap = min(gap, ratio)
         margin = min(margin, δ)
         modulus = max(modulus, r)
