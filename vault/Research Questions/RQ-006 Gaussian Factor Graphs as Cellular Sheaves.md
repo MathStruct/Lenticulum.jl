@@ -589,6 +589,16 @@ Not covered: such an inequality, a rate that does not depend on the model, and t
 
 In Lean: `Splits.change` and `bounded` in `lean/Lenticulum/SingleRate.lean`, `Energy.round` in `lean/Lenticulum/FixedDamping.lean`.
 
+**A damping of 0.61 is not enough** (2026-12-26, not reviewed; computed, not proved in Lean). Take six scalar variables, each two of them coupled with $0.249995$. They meet the condition, close to its edge, and the smallest eigenvalue of $J$ is $0.75$, so the model is not close to singular.
+There are three orders that diverge for $\eta=0.61$ when they take turns (`changing` in `bench/bp_damping_vector.jl`). The radius of the three rounds together, as a factor per round, is $0.766$ for $\eta=\tfrac12$, $0.997$ for $\eta=0.6$ and $1.010$ for $\eta=0.61$, and it is one at $\eta\approx0.6025$.
+So under the condition no number above about $0.6025$ can be enough for all orders, and a proof for $\tfrac12$ has little room.
+
+*Changing orders are worse than one order.* Each of the three orders alone has a radius of at most $0.71$ for $\eta=0.61$. The random models above repeat one order for the radius of a round, so they do not see this.
+
+*The search.* The orders come from a search over couplings and orders together (scripts not in the repository): complete graphs with four to eight variables and a few other symmetric graphs, mostly scalar, up to four orders in turn, and longer cycles in which each round is the last one with the variables renamed.
+With one order again and again the smallest damping that failed was $0.83$. Nothing failed at $\tfrac12$: apart from models with a nearly singular $J$, which are slow for another reason and were left out, the largest radius per round there was $0.86$. The search is not exhaustive. Larger graphs and long cycles without symmetry were hardly tried, and some runs had not settled.
+Whether $\tfrac12$ is enough stays open.
+
 ## What would count as an answer
 
 A statement relating the variance error of loopy Gaussian belief propagation to a sheaf-theoretic

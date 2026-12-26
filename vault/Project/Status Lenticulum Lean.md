@@ -10,7 +10,7 @@
 ## Next, in this order
 
 0. The session "Lenticulum Arch" asked on 2026-12-26 for no new tasks until the user says otherwise. The user then asked for V115 to V124. After them the session starts a task only when the user asks for it.
-1. After V124: one inequality per edge for the whole loss of a round, which could give a damping of about 1/200 with the present weight and 1/70 with another one; whether the damping 1/2 is enough, which needs another idea; and a rate that does not depend on the model ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+1. After V124: one inequality per edge for the whole loss of a round, which could give a damping of about 1/200 with the present weight and 1/70 with another one; whether the damping 1/2 is enough, which needs another idea and has little room, because about 0.6025 is not enough when the orders change; and a rate that does not depend on the model ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -24,7 +24,7 @@ V114 and everything before it is in [[Backlog Done 2026-12]].
 
 - **V124** (2026-12-26, branch `claude/lean-v124`, on top of `claude/lean-v123`, not reviewed): larger numbers for the damping of single updates with the same energies, 1/750 in the place of 1/2500 for couplings up to 7/20, 1/160 in the place of 1/500 up to 1/4, and 1/150 in the place of 1/500 up to 1/8 ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
   (`Splits.bound`, `Splits.change` and `bounded` in `SingleRate.lean`, `Energy.round` in `FixedDamping.lean`; the numbers in `fixed_damping`, `quarter_damping` and `range_damping`; `some_le` is gone, `wide_damping` and `damping_number` are unchanged) and in `bench/bp_damping_vector.jl`.
-  For a reviewer, definitions and statements only: `Splits`, `Splits.change`, `bounded`, `Energy.round`, `from_energy`, the three theorems, and the paragraph "The order only decides signs" of the note.
+  For a reviewer, definitions and statements only: `Splits`, `Splits.change`, `bounded`, `Energy.round`, `from_energy`, the three theorems, and the paragraph "The order only decides signs" of the note. Also the paragraph "A damping of 0.61 is not enough", an example from a search (`changing` in the script), not in Lean.
   Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the script in full and at smoke size.
   Not checked: the Julia suites were not run (no package changed), the API docs were not built, and no other model family has read the statements. The numbers 1/200 and 1/70 of the note are from a scan that is not in the repository.
 - **V123** (2026-12-26, branch `claude/lean-v123`, on top of `claude/lean-v122`, not reviewed): the damping 1/2500 for updates of one message at a time, with couplings up to 7/20, in the place of 1/10⁸ ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean
