@@ -9,14 +9,16 @@
 
 ## Next, in this order
 
-1. What needed F2: **F4** and the rest of **F4a** to **F4g**; the oracle for them is now F4f.
-2. **F56**, the twisted sampler for products.
-3. **F59**, the rest of F58: orbits matrix-free, two bodies. Low priority.
+**Paused** (2026-12-26, asked for by Lenticulum Arch for Daniel): no new task until Daniel says so. Open pull requests are still corrected.
+
+1. **F56**, the twisted sampler for products.
+2. **F59**, the rest of F58: orbits matrix-free, two bodies. Low priority.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
 
+- **F4, F4a to F4e, F4g**, posterior samplers (2026-12-26, next in the list; branch `claude/f4-posterior-samplers`, on top of F58; not reviewed). DPS, ΠGDM, DiffPIR, DDRM, DAPS and MCG beside the twisted sampler (F4f) on known posteriors, each at its best setting ([[posterior_samplers]]). None is as good: for sharp evidence their shares are off by 0.15 to 0.6, those of the twisted sampler by at most 0.03. So nothing was added to the library, and the rows are closed. Checks: the script in full and at smoke size, check_notes, the vault build. Not checked: the methods against the authors' code, trained networks, nonlinear measurements. No library code changed, so no suites were run.
 - **F58**, the pose of a rigid body (2026-12-25, next in the list; branch `claude/f58-rigid-body`, on top of F57; not reviewed). An answer that every rotation of space moves counts as one answer, with the volume of its orbit over the order of its own symmetry ([[orbits]] §5). A message on some of the coordinates follows only their orbit: 226 Gaussians instead of 27436 for one point of the test body. This also applies to circles, tori and spheres. The rest is row F59. For a reviewer: `_symmetry_order`, `_orbit_mass`, `_average_over_kept` and `_marginal_gaussians` in `orbits.jl`. Tests: `f58_rigid_body.jl`, 438 in each type; half the volume, a wrong order of symmetry, and a covariance that is not averaged each make some fail. The test of F49 that expected a refusal for two vectors now expects a body. Lenticulum Arch found that nearly symmetric bodies silently got a wrong weight in Float32. Now the distance to the image, in widths across the orbit, decides, and what is neither equal nor apart throws; the half sphere of F49 has the same test now. Checks: see the pull request.
 - **F57, correction** (2026-12-25, a finding of Lenticulum Arch; branch `claude/f57-flat-bound`, on top of F57; not reviewed). The bound of the flat-direction test used the size of the whole answer, but the size of the part that the forgotten rotation moves counts. With `tol = 1e-4` a forgotten circle passed in 3 of 20 cases here. The answer is now solved on to rounding before the test ([[orbits]] §3). Limit: in Float32 a forgotten circle much smaller than a hundredth of the answer can still pass. Checks: see the pull request.
 - **F57**, missing generators (2026-12-25, next in the list; branch `claude/f57-flat-directions`, on top of F52; not reviewed). If an answer can move in a direction that no generator gives, `implicit_roots`, `implicit_mixture` and a factor now throw. Before, rounding decided between a wrong weight and an answer dropped in silence ([[orbits]] §3). The rest is row F58. For a reviewer: `_check_flat` in `orbits.jl`, and the argument `loose` in `answers.jl`. Tests: `f57_flat_directions.jl` (75 in Float64, 73 in Float32, with the library's tolerances; 66 of the 75 fail without the check). The `@test_broken` of F52 is a normal test now. Checks: the tests of F34, F48, F49, F50, F52 and F57, JET, the type audit, check_notes, the vault build. Not finished when this was written: the full suite of the package (see the pull request). Not run: the suites of dependants, a device.
