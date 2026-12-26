@@ -51,6 +51,12 @@ gradients under ForwardDiff/Zygote against dense closed forms. Scalar parameter
 leaves remain unsupported on device vectors; use one-element arrays. The final
 full Core and dependent package runs verify the shared CPU helper too.
 
+## The reverse rule of the flattening (Q57)
+
+`_flatten_active` joins its parts in one step, and on host trees it has a `ChainRulesCore` rule: every
+leaf gets its slice of the cotangent, projected onto the leaf. Trees with a device leaf use the
+generic adjoints as before. Tested in `test/parameter_ad.jl` against the gradients of a sum over the leaves.
+
 ## Active empty branches (P33)
 
 The CPU `_flatten_active_tree` now removes empty concatenation parts as the device

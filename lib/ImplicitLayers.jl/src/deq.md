@@ -118,7 +118,8 @@ differences; `wrt=:ps` selects flattened parameters. Supplying an ADTypes backen
 uses DI residual derivatives. `solve_state(...; ad)` also has optional ChainRulesCore,
 ForwardDiff, EnzymeCore and Mooncake extensions implementing the IFT through the
 solved state; see [[solve]].
-`DEQFactor(...; ift=DenseIFT())` keeps dense LU as the default.
+`DEQFactor(...; ift=DenseIFT())` keeps dense LU as the default. `DenseIFT(state_ad=AutoForwardDiff())`
+takes the state Jacobian forward while Zygote differentiates the parameters (Q57; numbers in `bench/path_profiles.md`).
 `ift=KrylovIFT(; rtol, atol, itmax, memory, precond)` selects matrix-free GMRES in all
 solved-state AD rules through ImplicitSolvers. Load DifferentiationInterface to
 prepare residual products. Failure to converge throws.

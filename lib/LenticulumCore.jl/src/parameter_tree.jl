@@ -116,7 +116,9 @@ function _flatten_active(x::Union{NamedTuple,Tuple})
 end
 function _flatten_active_tree(leaf, x)
     parts = filter(!isempty, map(_flatten_active, values(x)))
-    return isempty(parts) ? Float64[] : reduce(vcat, parts)
+    # In one step: `reduce` copies the vector again for every part (Q57).
+    isempty(parts) && return Float64[]
+    return length(parts) > _WIDE ? reduce(vcat, parts) : vcat(parts...)
 end
 
 # A tuple of symbols is one path; a tuple of tuples denotes several paths.

@@ -54,4 +54,19 @@ the type of some objects and reports them as `Profile.Allocs.BufferType` (54 % o
 the tables by type are incomplete there; those by line are not affected. PProf.jl is not used: it would be a new dependency, and the tree profile holds
 the same data.
 
-What to do about it: Q52 (path C) and Q57 (A and B) in the [[Feature Backlog]].
+What to do about it: Q52 (path C) and Q57 (path A) in the [[Feature Backlog]].
+
+## After Q57 (path B)
+
+The shares above are from before Q57. It changed two things: the parameters are joined in one step with a reverse rule of its own, and
+`DenseIFT(state_ad = AutoForwardDiff())` takes the state Jacobian forward. Microseconds, best of 2000, one
+thread, on the same machine, 2026-12-26:
+
+| states | gradient of the joining, before | after | query with gradient | with `state_ad` |
+|---:|---:|---:|---:|---:|
+| 8 | 98 | 9 | 208 | 107 |
+| 32 | 134 | 17 | 598 | 212 |
+| 64 | 153 | 38 | 1346 | 635 |
+
+The column "before" was measured while test suites ran, the others on an idle machine. The default stays `state_ad = nothing`,
+the backend of the solve: ForwardDiff may not be loaded, and a cell need not accept dual numbers.
