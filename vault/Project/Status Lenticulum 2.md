@@ -9,14 +9,16 @@
 
 ## Next, in this order
 
-**Paused** (2026-12-26, asked for by Lenticulum Arch for Daniel): no new task until Daniel says so. Open pull requests are still corrected.
+Daniel asked for F56 on 2026-12-26. Whether to go on after it is for Daniel to say.
 
-1. **F56**, the twisted sampler for products.
+1. **F60**, the rest of F56: a likelihood as a function, draws as a message in the graph.
 2. **F59**, the rest of F58: orbits matrix-free, two bodies. Low priority.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
 ## Done, not yet moved to the done note
+
+- **F56**, the twisted sampler on products (2026-12-26, asked for by Daniel; branch `claude/f56-twisted-products`, from `master`; not reviewed). `implicit_sample(product, ...; twisted = true)` draws from a product of relations, with soft evidence, hard clamps or none, and needs no energy ([[product]] §5). On the two problems of [[product]] §5 it is as good as `smc`, which needs one, at 2.5 to 5 times the time. The rest is row F60. For a reviewer: `_twist`, `_proposal` and `_capped` in `twisted.jl`. Tests: `f56_twisted_products.jl` (55 in Float64, 49 in Float32); without the weights 16 of the then 49 fail, without the cap 2 of 55, with $B=1$ in all places 9 of 41 (some stop at the first error). Checks: see the pull request. Not checked: trained networks, a device.
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 

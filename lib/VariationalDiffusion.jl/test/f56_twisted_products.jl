@@ -1,0 +1,88 @@
+# F56: the twisted sampler on products of relations. A product of Gaussian mixtures with weights 1, and of single Gaussians with any weight, is again a mixture.
+#
+# factors: (μ, s, w, coords, β). Returns the shares, means and covariances (diagonal) of the product times the evidence.
+function mixture_product(factors, d, y, ρ)
+    choices = vec(collect(Iterators.product((axes(f.μ, 2) for f in factors)...)))
+    out = map(choices) do ks
+        Λ, h, l = Float64.(ρ .^ 2), ρ .^ 2 .* y, -sum(ρ .^ 2 .* y .^ 2) / 2
+        for (f, k) in zip(factors, ks)
+            Λ[f.coords] .+= f.β / f.s^2
+            h[f.coords] .+= f.β .* f.μ[:, k] ./ f.s^2
+            l += f.β * (log(f.w[k]) - sum(abs2, f.μ[:, k]) / (2f.s^2))
+        end
+        (l + sum(h .^ 2 ./ Λ .- log.(Λ)) / 2, h ./ Λ, 1 ./ Λ)
+    end
+    p = exp.(first.(out) .- maximum(first, out))
+    return (p ./ sum(p), reduce(hcat, getindex.(out, 2)), reduce(hcat, last.(out)))
+end
+
+@testset "F56: the twisted sampler on products, $T" for T in (Float64, Float32)
+    s = VPSDE(βmin = T(0.1), βmax = T(20))
+    function relation(μ, width, w)
+        mix = GaussianMixtureEps(s, T.(μ); s = T(width), weights = T.(w))
+        return (ImplicitDiffusion(NoisePredictor(mix, s), FieldNodes(T[0.01], zeros(T, size(μ, 1), 1), T[1])), LuxCore.setup(Xoshiro(0), mix)...)
+    end
+    function product(factors, d)
+        rs = [relation(f.μ, f.s, f.w) for f in factors]
+        return (ProductRelation((r[1] => f.coords for (r, f) in zip(rs, factors))...; weights = [f.β for f in factors], dim = d), Tuple(r[2] for r in rs), Tuple(r[3] for r in rs))
+    end
+    factor(μ, s, coords, β = 1, w = fill(1 / size(μ, 2), size(μ, 2))) = (; μ, s, w, coords, β)
+    function check(factors, d, y, ρ, seed; n = 8000, steps = 200, tol = 0.06)
+        p, c, V = mixture_product(factors, d, y, ρ)
+        m, ps, st = product(factors, d)
+        Z, = implicit_sample(m, T.(y), T.(ρ), ps, st; n, steps, twisted = true, rng = Xoshiro(seed))
+        @test eltype(Z) == T
+        L = [log(p[k]) - sum((Z[i, j] - c[i, k])^2 / V[i, k] + log(V[i, k]) for i in 1:d) / 2 for k in eachindex(p), j in 1:n]
+        R = exp.(L .- maximum(L; dims = 1))
+        R ./= sum(R; dims = 1)
+        @test sum(abs, vec(mean(R; dims = 2)) .- p) / 2 < tol
+        μ = c * p
+        C = Diagonal(V * p) + sum(p[k] .* (c[:, k] .- μ) * (c[:, k] .- μ)' for k in eachindex(p))
+        @test vec(mean(Z; dims = 2)) ≈ μ atol = 2tol * sqrt(maximum(diag(C)))
+        @test cov(Z') ≈ C atol = 3tol * norm(C)
+        # the width within the components
+        @test sum(R[k, j] * sum((Z[i, j] - c[i, k])^2 / V[i, k] for i in 1:d) for k in eachindex(p), j in 1:n) / (n * d) ≈ 1 atol = 0.15
+    end
+
+    @testset "two mixtures on the same variables, evidence $ρ₁, seed $seed" for ρ₁ in (0, 2), seed in 1:2
+        rng = Xoshiro(560 + seed)
+        a, b = randn(rng, 2, 3), randn(rng, 2, 2)
+        w = normalize(0.3 .+ rand(rng, 3), 1)
+        check([factor(a, 0.4, 1:2, 1, w), factor(b, 0.5, 1:2)], 2, [0.3, 0], [ρ₁, 0], seed)
+    end
+    @testset "a chain with a separator, evidence $ρ₁" for ρ₁ in (0, 2)
+        # p(x, y) p(y, z) / p(y), with one Gaussian as the separator
+        check([factor([-1.0 1; -0.5 0.5], 0.3, 1:2, 1, [0.7, 0.3]), factor([-0.5 0.5; -1 1], 0.3, 2:3), factor([0.0;;], 0.7, 2:2, -1)], 3, [0.4, 0, 0], [ρ₁, 0, 0], 4)
+    end
+    T == Float64 && @testset "sharp blobs beside a separator, many chains" begin
+        # chains at the edge between the blobs have weight rates of 50 to 100; without the cap (`_capped`) a few of them take over, and the shares are anything
+        m, ps, st = product([factor([-1.0 1; -1 1], 0.05, 1:2, 1, [0.8, 0.2]), factor([-1.0 1; -2 2], 0.05, 2:3, 1, [0.8, 0.2]), factor([-1.0 1], 0.05, 2:2, -1, [0.8, 0.2])], 3)
+        for seed in 1:3
+            Z, = implicit_sample(m, zeros(3), zeros(3), ps, st; n = 8000, steps = 200, twisted = true, rng = Xoshiro(seed))
+            @test mean(<(0), Z[1, :]) ≈ 0.8 atol = 0.04
+            @test all(z -> min(norm(z .- [-1, -1, -2]), norm(z .- [1, 1, 2])) < 0.4, eachcol(Z))
+        end
+    end
+    @testset "a tempered Gaussian, weight $β" for β in (0.5, 2.0)
+        check([factor([0.6; -0.3;;], 0.5, 1:2, β), factor([-0.4 0.8; 0.2 0.4], 0.5, 1:2)], 2, [0.0, 0.5], [0, 1.5], 5)
+    end
+    @testset "a hard clamp" begin
+        fs = [factor([-0.4 0.4; -1 1], 0.4, 1:2, 1, [0.6, 0.4]), factor([0.0 0.0; -1 1], 0.6, 1:2)]
+        # the clamp as the limit of sharp evidence
+        p, c, V = mixture_product(fs, 2, [0.2, 0], [1e4, 0])
+        m, ps, st = product(fs, 2)
+        Z, = implicit_sample(m, T[0.2, 0], T[Inf, 0], ps, st; n = 8000, steps = 200, twisted = true, rng = Xoshiro(6))
+        @test all(==(T(0.2)), Z[1, :])
+        @test mean(Z[2, :]) ≈ (c * p)[2] atol = 0.08
+        @test std(Z[2, :]) ≈ sqrt(sum(p .* (V[2, :] .+ (c[2, :] .- (c * p)[2]) .^ 2))) rtol = 0.08
+    end
+    @testset "a product of one relation is that relation" begin
+        check([factor([-1.0 1; 0 0.5], 0.3, 1:2, 1, [0.4, 0.6])], 2, [0.3, 0], [2, 0], 8)
+    end
+    @testset "nesting changes nothing" begin
+        (m, ps, st), (k, qs, tt) = relation([-1.0 1; 0 0.5], 0.3, [0.4, 0.6]), relation([0.0 1; 1 0], 0.5, [0.5, 0.5])
+        draw(m, ps, st) = first(implicit_sample(m, T[0.3, 0], T[2, 0], ps, st; n = 50, steps = 20, twisted = true, rng = Xoshiro(7)))
+        flat = draw(ProductRelation(m, k, k; weights = [1, 0.5, 0.5]), (ps, qs, qs), (st, tt, tt))
+        @test draw(ProductRelation(m, ProductRelation(k, k; weights = [0.5, 0.5])), (ps, (qs, qs)), (st, (tt, tt))) ≈ flat
+    end
+end

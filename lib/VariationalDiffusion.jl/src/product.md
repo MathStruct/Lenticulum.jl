@@ -151,7 +151,7 @@ factor of 8 at $K = 3$, and the derivative comes within 3% of the true one at $K
 $\hat\varepsilon_\Pi = \sum_i\beta_i\hat\varepsilon_i$, the summed score. At $t > 0$ that is the score of
 $\prod_i p_{i,t}^{\beta_i}$, not of the noised product (T9). For root finding the error is a
 small bias (§3). For sampling it is a wrong distribution: the reverse process does not end at
-the product. Two remedies, both options of `implicit_sample`:
+the product. Three remedies, all options of `implicit_sample`:
 
 - **Corrector steps** (`corrector = :langevin` or `:mala`, Du et al.): after every reverse
   step, `corrector_steps` Langevin steps $x \leftarrow x + \eta s(x) + \sqrt{2\eta}\xi$ with
@@ -164,6 +164,10 @@ the product. Two remedies, both options of `implicit_sample`:
   (systematically) when the effective sample size drops below half, and at the end. Moves
   between reweightings must leave $\pi_u$ invariant, so it combines with `:mala`, not with
   `:langevin`. This is the discrete-time form of the Feynman–Kac correctors of Skreta et al.
+
+- **The twisted sampler** (`twisted = true`, F56): reweighting without an energy, and with soft evidence. The scores alone give the rate at which the weights must grow. With $\ell=\log(\alpha/\sigma)$,
+  $$d\log w=\Big(\lVert\hat\varepsilon_\Pi\rVert^2-\sum_i\beta_i\lVert\hat\varepsilon_i\rVert^2\Big)\,d\ell .$$
+  This follows from the Fokker–Planck equation of each $p_{i,t}$: in the sum over $i$ all other terms cancel or are the same for all chains (Skreta et al.). See below.
 
 **Measured** (`examples/product_sampling.jl`). Two products with exact answers: the chain of §4,
 and circle (upper half three times heavier) ∩ line $y = x$ on shared variables, whose exact
@@ -179,6 +183,8 @@ main mode (exact 0.050), time per run in seconds:
 | MALA ×10, $c = 0.5$ | 0.780 ± 0.003 | 0.041 | 0.695 ± 0.012 | 0.007 | 0.049 | 10.7 |
 | SMC | 0.813 ± 0.035 | 0.000 | 0.760 ± 0.019 | 0.005 | 0.049 | 0.9 |
 | SMC + MALA ×3, $c = 0.5$ | 0.798 ± 0.013 | 0.000 | 0.744 ± 0.019 | 0.006 | 0.050 | 4.0 |
+| twisted (F56) | 0.790 ± 0.007 | 0.000 | 0.736 ± 0.011 | 0.012 | 0.053 | 2.5 × SMC |
+| twisted, 200 steps | 0.806 ± 0.013 | 0.000 | 0.753 ± 0.013 | 0.010 | 0.051 | 5 × SMC |
 
 What this shows:
 
@@ -194,10 +200,27 @@ What this shows:
 - Langevin and MALA perform about the same as correctors. MALA's test removes the
   discretisation bias inside a mode, which is small here.
 
-Both remedies need what plain sampling does not. `:mala` and `smc` need log-densities: mixtures,
+`:mala` and `smc` need what plain sampling does not, log-densities: mixtures,
 kernel estimates and energy networks have them, a direct ε-network does not. SMC's weights
 degenerate when the proposal is poor; there are only 2000 chains and two modes here, and its
 cost in higher dimensions is not measured.
+
+**The twisted sampler on products** (`twisted.jl`, F56). It draws from $\prod_i p_i^{\beta_i}$ times the likelihood of the soft evidence, for any weights and coordinates, separators and nested products included. Three things differ from a single relation ([[sampler]] §6):
+
+- **The estimate $\hat x_0$.** The $B=\sum_i\beta_i$ noise kernels that a coordinate sees multiply to one of variance $\sigma^2/B$. So the estimate is $(x-\sigma\hat\varepsilon_\Pi/B)/\alpha$, the average of the relations' estimates. Tweedie's formula with the summed prediction is off by a factor of about $1/\alpha$ at high noise, and the sampler diverges.
+- **Stronger noise.** With $\sqrt\gamma$ times the noise and $(1+\gamma)/2$ times the drift along the score the weights stay the same. At $\gamma=1$ the chains are narrower than the product where $B>1$, and the weights scatter. The code uses $\gamma=4$. A step is symmetric (half of the noise, the drift, the other half), so its error is of second order.
+- **A cap on the weights.** At the edge between two answers the rate reaches 50 to 100, but the score takes a chain away from there within a fraction of a step. Charged for the whole step, a few chains took over: on the chain above, uncapped, the main mode got 0.67 ± 0.25 with 8000 chains and 200 steps (8 runs). So the growth of a weight in one step may exceed the mean over the chains by at most 0.3.
+  With the cap it is 0.795 ± 0.007. The cap has no effect in the limit of many steps.
+
+Products of two mixtures of 3 and 2 components with evidence on half of the coordinates, 2000 chains, 200 steps, means of 6 problems (`examples/twisted_products.jl`):
+
+| $d$ | error of the shares (TV) | error of the mean, in standard deviations | variance / exact |
+|---|---|---|---|
+| 2 | 0.014 | 0.024 | 1.03 |
+| 8 | 0.020 | 0.042 | 1.03 |
+| 32 | 0.033 | 0.048 | 1.04 |
+
+Use 200 steps or more for products: with 100 steps the variances came out up to a third too large (a Gaussian squared, times a mixture). With finitely many steps the draws have this error even for infinitely many chains; `smc` has not. Not measured: trained networks.
 
 ## 6. Limits
 
