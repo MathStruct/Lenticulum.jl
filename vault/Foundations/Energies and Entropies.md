@@ -138,7 +138,7 @@ belief with these marginals, if the beliefs agree on the shared variables, every
   beliefs and of either sign for continuous ones.
 - **Cross-entropy** $\mathbb E_q[-\log p]$ is an *energy* (the energy of a prior game), not an entropy;
   for the diffusion factor it is $\mathbb E_q[\Phi_\theta]$ with the smoothed $-\log p_\theta$. The *score-matching* loss is not a cross-entropy: with the ELBO
-  weighting it is an upper bound of one, up to a constant, and with other weights it is a surrogate
+  weighting it is an upper bound of one, up to a term that does not depend on the parameters but does on $q$, and with other weights it is a surrogate
   ([[The Implicit Diffusion Factor as a Statistical Game]] §2).
 - **Conditional entropy** $H(y \mid x)$ appears when a likelihood factor's output is unobserved: it
   cancels the expected energy, leaving $-H(x)$ (`local_free_energy(::LikelihoodFactor, …)`,
@@ -158,7 +158,7 @@ on the states with the least energy (on a point if there is only one), and free-
 passing becomes max-product). Dirac beliefs are this limit; a factor that returns them behaves as
 if at $T = 0$ even inside a graph at $T = 1$.
 
-For continuous states this needs more: $e^{-E/T}$ must have a finite integral and $E$ must attain its minimum. The differential entropy then goes to $-\infty$ while the belief concentrates, so the limit is that
+For continuous states this needs more: $e^{-E/T}$ must have a finite integral and a continuous $E$ must attain its minimum. If the minimisers have volume zero, the differential entropy then goes to $-\infty$ while the belief concentrates, so the limit is that
 of $T\,H$, which is zero for a minimum with a positive definite Hessian, and $H$ itself has no limit. Several minima get shares by their curvature and not equal ones. Max-product gives the exact MAP state on a tree with one minimum; with loops it
 need not.
 

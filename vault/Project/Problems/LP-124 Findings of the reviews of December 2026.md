@@ -68,7 +68,9 @@ Known limits, not corrected: evidence symmetric about the centre with a flat wel
 | 27 | F4: the lower end of the range 0.15 to 0.6 depends on where the tuning grid stops: a factor of 32 gives 0.094 | [[posterior_samplers]] |
 | 28 | F45: starts are ranked by the likelihood before the last step. F46: medians are reported as bounds for single roots. F4: the last component is drawn 0.1 % too rarely | the scripts |
 
-## Open: for Lenticulum Lean
+## Corrected: Lenticulum Lean
+
+All of 29 to 53 were right and are corrected in [PR 240](https://github.com/MathStruct/Lenticulum.jl/pull/240), in the notes and docstrings; no statement or proof changed. Gemini read the corrections and found them right but for five wordings, which are corrected too. Several of the older papers could not be read, and the notes say which.
 
 No false or empty Lean statement was found. The findings are on what the notes say.
 
