@@ -1,0 +1,57 @@
+# Where the three paths spend their time (Q14)
+
+> Sources: original to this repository.
+
+`path_profiles.jl` profiles one warm workload per path, on one thread:
+
+- **A**, inference: one sequential sweep over a Kalman chain of 800 steps.
+- **B**, an implicit relation: a DEQ with 32 states is solved and differentiated in its input and parameters by Zygote.
+- **C**, learning with switches: 5 iterations of `fit_em` on a plate of 1000 regime factors.
+
+Run it with `julia --project=bench bench/path_profiles.jl [A B C]`. It writes flat and tree profiles to
+`~/.cache/lenticulum/path_profiles/`; the tables below are what it prints. Repeat it when a path changes.
+
+Measured on 2026-12-25 with Julia 1.13.4 on a 4-core cloud machine (Xeon, 2.3 GHz), on 6bfb35c7f, while test
+suites were running on the other cores. The times are therefore upper bounds. In three runs of A the shares moved
+by at most 3 points; B and C ran once at full size. The packages came from the test environments of Lenticulum and ImplicitLayers,
+not from `bench/Project.toml`.
+
+| | A | B | C |
+|---|---:|---:|---:|
+| time of one run | 24 ms | 1.3 ms | 57 ms |
+| allocated | 8.5 MiB | 1.6 MiB | 44.9 MiB |
+| Julia code | 54 % | 40 % | 35 % |
+| garbage collection | 19 % | 30 % | 26 % |
+| types and tuples built at run time | 14 % | 13 % | 21 % |
+| dynamic dispatch | 11 % | 12 % | 15 % |
+| BLAS and LAPACK | 2 % | 3 % | 1 % |
+
+Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
+memory and run-time types take 44 to 63 %: at these sizes the cost is in the bookkeeping, not in the linear algebra.
+
+## A: the sweep
+
+The rules of the factors take 23 % (`factor_message`), the products of the other messages 16 % (`excluded_marginal`),
+the comparison with the previous message 10 %. Most dispatch sits where a message is read from the store and
+combined (`messages.jl:492`, 6 %; `passing.jl:288`, 4 %), because a store holds beliefs of any type.
+
+## B: the implicit relation
+
+The state Jacobian for the implicit-function rule takes 52 % (`_root_jacobian`), nearly all of it inside
+Zygote. Joining the parameters into one vector takes 22 % (`_flatten_active`): it copies every array, then
+copies again for each further array it appends. The root finding itself does not appear among the largest entries.
+
+## C: EM with switches
+
+The E-step takes 85 %: the sweep 47 %, the free energy 38 %. The joint tables of the clusters are the
+largest single function (`_batch_joint`, 27 % with what it calls). The checks before the free energy cost 6 %
+(`_check_energy_edges`); they look at every factor of the graph in every iteration.
+
+## Limits
+
+One size per path; nothing here says how the shares change with size or threads. The allocation profiler cannot name
+the type of some objects and reports them as `Profile.Allocs.BufferType` (54 % of the bytes in B, 62 % in C), so
+the tables by type are incomplete there; those by line are not affected. PProf.jl is not used: it would be a new dependency, and the tree profile holds
+the same data.
+
+What to do about it: Q52 (path C) and Q57 (A and B) in the [[Feature Backlog]].
