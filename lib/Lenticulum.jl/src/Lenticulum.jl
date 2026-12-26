@@ -73,6 +73,7 @@ include("coupling.jl")
 include("split.jl")
 include("scale_shift.jl")
 include("glue.jl")
+include("normal_gamma.jl")
 
 # The factors whose belief-propagation messages are exact for point, categorical and Gaussian
 # inputs (also flat ones), each tested against a closed form (`test/gaussian_oracle.jl`,
@@ -100,6 +101,7 @@ export NonlinearFactor, NonlinearGaussianModel, Linearization, Unscented, linear
 export LinearConstraintFactor, LinearConstraintModel
 export HardConstraintFactor, ExtendedGaussian
 export SplitFactor, SumFactor, FunctionFactor
+export NormalGammaBelief, NormalGammaPrior, SharedNormalFactor, shared_normal_plate!, shared_moments
 export ScaleShiftFactor, scale_shift_parameters
 export residual, residual_statistics
 export SwitchingConstraintFactor, SwitchingConstraintModel, switch_statistics, switch_overlaps, partial_sums

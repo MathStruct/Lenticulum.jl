@@ -5,7 +5,7 @@ using ..EltypeMatrix
 
 for B in (Lenticulum.FrozenGaussianBelief, Lenticulum.FrozenGaussianBeliefs,
           Lenticulum.FrozenSwitchingBeliefs, Lenticulum.ScaleShiftBelief,
-          Mycelium.FrozenClusterBelief, Mycelium.FrozenClusterBeliefs)
+          Mycelium.FrozenClusterBelief, Mycelium.FrozenClusterBeliefs, NormalGammaBelief)
     @eval EltypeMatrix.payload(b::$B) = EltypeMatrix.belief_fields(b)
 end
 
@@ -31,6 +31,9 @@ function fixture(name, make, extended; energy = true, mean_field = true, raw_blo
         wired_cases(Mycelium.factor_message, Mycelium.local_free_energy, f.factor; pointwise)
     return EltypeCase(name, make, ops)
 end
+
+# a belief of this package, by its stored fields
+EltypeMatrix.typed(T, b::NormalGammaBelief) = NormalGammaBelief(Val(:centred), typed(T, b.ν), typed(T, b.κ), typed(T, b.m), typed(T, b.S))
 
 function data(factor, P, T, ps, msgs, pointwise = nothing; st = (;))
     return (; factor, ps = typed(P, ps), st, msgs = typed(T, msgs), pointwise = typed(T, pointwise))
@@ -67,6 +70,9 @@ function fixtures(; extended = false, raw_blocks = false)
         wired(:SplitFactor, (P,T) -> data(SplitFactor(:z, (x = [1], y = [2])), P, T, (;),
             merge(both, (z = Gaussian([0.4, 0.8], [0.7 0.1; 0.1 0.8]),))); energy = false),
         wired(:SumFactor, (P,T) -> data(SumFactor(:y, (:x,), 1; weights = (0.5,)), P, T, (;), both); energy = false, mean_field = false),
+        wired(:NormalGammaPrior, (P,T) -> data(NormalGammaPrior(:s, typed(P, [0.2]), typed(P, [1.5]), typed(P, [2.5]), typed(P, [0.7])), P, T, (;),
+            (; s = NormalGammaBelief([0.4], [2.0], [1.5], [0.6]))); energy = false, mean_field = false),
+        wired(:SharedNormalFactor, (P,T) -> data(SharedNormalFactor(1), P, T, (;), (; x, shared = NormalGammaBelief([0.4], [2.0], [2.5], [0.6]))); energy = false, mean_field = false),
         wired(:FunctionFactor, (P,T) -> data(FunctionFactor(maps[1], 1 => 1; jacobian = maps[2]), P, T, (;), (; x = px, y)); energy = false, mean_field = false),
         wired(:NonlinearFactor, (P,T) -> data(
             NonlinearFactor(maps[1], 1 => 1; jacobian = maps[2], noise = typed(P, 0.4)), P, T,
