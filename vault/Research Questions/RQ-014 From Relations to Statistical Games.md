@@ -30,7 +30,7 @@ choice of any kind is functorial and preserves the support. The shift on $\mathb
 first relation to the second and the masses to $(1/3,2/3)$. So one has to choose between all maps and the affine relations with affine maps, or enrich the relations with measures.
 
 In Lean (`lean/Lenticulum/UniformLift.lean`): the impossibility on two-element sets (`no_functorial_lift`) and for maps with affine relations (`no_lift_maps_affine`); the uniform choice after a map (`uniform_map_comp`), for
-tensor products (`uniform_tensor`) and for affine relations (`uniform_affine_comp`, closed under composition by `Affine.comp`), a criterion by two counts (`uniform_comp_of_counts`), and the example on $\mathbb Z/3$
+tensor products (`uniform_tensor`) and for affine relations (`uniform_affine_comp`, closed under composition by `Affine.comp`), a sufficient condition by two counts (`uniform_comp_of_counts`; not shown to be necessary), and the example on $\mathbb Z/3$
 (`uniform_not_comp`). There affine means closed under $p-q+r$. Not in Lean: that such a nonempty set is a coset of a subgroup, and everything about inversions, energies and entropies.
 
 [[Composition Experiments]] §1 checks these on all relations of sizes 1 to 3, the tensor product on sizes 1 and 2.

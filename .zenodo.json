@@ -315,6 +315,16 @@
     "Nguyen, TrungTin; Chamroukhi, Faicel; Nguyen, Hien D.; McLachlan, Geoffrey J. (2020). Approximation of Probability Density Functions via Location-Scale Finite Mixtures in Lebesgue Spaces. https://arxiv.org/abs/2008.09787",
     "Cappé, Olivier; Moulines, Eric (2009). On-Line Expectation-Maximization Algorithm for Latent Data Models. Journal of the Royal Statistical Society: Series B. https://doi.org/10.1111/j.1467-9868.2009.00698.x",
     "Hoffman, Matt; Blei, David M.; Wang, Chong; Paisley, John (2012). Stochastic Variational Inference. https://arxiv.org/abs/1206.7051",
-    "Wu, Luhuan; Trippe, Brian L.; Naesseth, Christian A.; Blei, David M.; Cunningham, John P. (2023). Practical and Asymptotically Exact Conditional Sampling in Diffusion Models. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2306.17775"
+    "Wu, Luhuan; Trippe, Brian L.; Naesseth, Christian A.; Blei, David M.; Cunningham, John P. (2023). Practical and Asymptotically Exact Conditional Sampling in Diffusion Models. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2306.17775",
+    "Engwerda, J. C.; Ran, A. C. M.; Rijkeboer, A. L. (1993). Necessary and Sufficient Conditions for the Existence of a Positive Definite Solution of the Matrix Equation X + A*X^-1A = Q. Linear Algebra and its Applications",
+    "Moallemi, Ciamac C.; Van Roy, Benjamin (2010). Convergence of Min-Sum Message-Passing for Convex Optimization. IEEE Transactions on Information Theory. https://arxiv.org/abs/0705.4253",
+    "Bordenave, Charles; Lelarge, Marc (2010). Resolvent of Large Random Graphs. Random Structures and Algorithms. https://doi.org/10.1002/rsa.20313",
+    "Orchard, T.; Woodbury, M. A. (1972). A Missing Information Principle: Theory and Applications. Proceedings of the Sixth Berkeley Symposium on Mathematical Statistics and Probability",
+    "Louis, T. A. (1982). Finding the Observed Information Matrix When Using the EM Algorithm. Journal of the Royal Statistical Society, Series B. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x",
+    "Besson, Olivier; Abramovich, Yuri I. (2013). On the Fisher Information Matrix for Multivariate Elliptically Contoured Distributions. https://arxiv.org/abs/1306.6415",
+    "Nesterov, Yurii (2004). Introductory Lectures on Convex Optimization: A Basic Course. https://doi.org/10.1007/978-1-4419-8853-9",
+    "Kesten, Harry (1959). Symmetric Random Walks on Groups. Transactions of the American Mathematical Society",
+    "McKay, Brendan D. (1981). The Expected Eigenvalue Distribution of a Large Regular Graph. Linear Algebra and its Applications. https://doi.org/10.1016/0024-3795(81)90150-6",
+    "Nica, Alexandru (1994). On the Number of Cycles of Given Length of a Free Word in Several Random Permutations. Random Structures and Algorithms. https://doi.org/10.1002/rsa.3240050506"
   ]
 }

@@ -13,7 +13,7 @@ Then `x` has the precision `prec W A = Aᵀ W A` and the mean `mid W A *ᵥ f θ
 * `gaussian_fisher`: for a Gaussian whose mean depends on the parameters the metric is `Dᵀ S⁻¹ D`, from the definition as the mean of a product of scores. `model_fisher`: for an observation `H x` of the graph.
 * `localMetric`: `Jᵀ W J`, one Gauss-Newton block per factor. `local_sub_full`: with everything observed it is the exact metric plus `Jᵀ (rest W A) J`. `rest_rank`: the rank of `rest W A` is the number of residuals minus the
   number of variables, so `rest_eq_zero_iff`: the local metric is exact if there are as many residuals as variables. `loop_rest`: for one loop of differences, the error of two edges is one over the sum of the variances.
-* `full_sub_seen`: with hidden variables the metric loses the covariance that the observation leaves. `local_sub_seen`: so the local metric is never smaller than the exact one.
+* `full_sub_seen`: with hidden variables the metric loses the covariance that the observation leaves (it is that if the rows of `H` are independent). `local_sub_seen`: so the local metric is never smaller than the exact one.
 * `step_loss`, `steps_gradient`: so steps of size one with the local metric never raise the loss of a linear model, and the gradient goes to zero. `one_step`: if the parameters are the offsets of the residuals, one step is enough.
 -/
 
@@ -263,7 +263,7 @@ theorem local_exact (hW : W.PosDef) (hA : Function.Injective A.mulVec) (hc : Fin
   exact h.symm
 
 omit [Fintype K] [DecidableEq K] [DecidableEq R] in
-/-- **What hiding costs**: the covariance `rest (prec W A)⁻¹ Hᵀ` that the observation leaves. -/
+/-- **What hiding costs**: `rest (prec W A)⁻¹ Hᵀ`. If the rows of `H` are independent, this is the covariance that the observation leaves. -/
 theorem full_sub_seen (hW : W.PosDef) (hA : Function.Injective A.mulVec) : fullMetric W A J - seenMetric W A H J = (Aᵀ * W * J)ᵀ * rest (prec W A)⁻¹ Hᵀ * (Aᵀ * W * J) := by
   have h2 := symm_of (prec_posDef hW hA).inv
   rw [full_eq J hW hA, rest, Matrix.mul_sub, Matrix.sub_mul, seenMetric, mid, show prec (prec W A)⁻¹ Hᵀ = H * (prec W A)⁻¹ * Hᵀ by rw [prec, transpose_transpose]]

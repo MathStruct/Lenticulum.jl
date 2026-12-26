@@ -11,8 +11,8 @@ import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 * `powers_iff`: the powers of a linear map tend to zero if and only if all eigenvalues are smaller than one in absolute value.
 * `means_iff`: the potentials converge from every start if and only if this holds for the linear part `homog`. `damped_converge`, `damped_re`: some damping makes them converge if and only if all eigenvalues have a real part below one.
 * `next_msg`, `homog_msg`, `whole_pair`: scalar variables with one coupling for each pair. `precisions_converge`: a certificate for the convergence of the precisions from zero.
-* `four`: four variables with a positive definite joint precision. The precisions converge, the means do not, and damping makes them converge.
-* `ten`: ten variables, the same, but the means do not converge for any damping.
+* `four`: four variables with a positive definite joint precision. The precisions converge, the potentials do not converge from every start, and with every small damping they do.
+* `ten`: ten variables, the same, but the potentials do not converge from every start for any damping.
 -/
 
 open Matrix Filter Topology
@@ -532,7 +532,7 @@ theorem fixed_four (u v : Fin 4) (h : u ≠ v) : cavity J₄ (fun _ _ => 9) u v 
   have h1 : cavity J₄ (fun _ _ => 9) u v = 25 := by rw [cavity, others_four _ h]; simp [J₄]; norm_num
   exact ⟨h1, by rw [stepX, h1]; simp [J₄, h]; norm_num⟩
 
-/-- **Four variables whose precisions converge and whose means need damping.** The joint precision `J₄` is positive definite. The precision messages converge from zero to a fixed point `x` with positive beliefs. For every
+/-- **Four variables whose precisions converge and whose potentials need damping.** The joint precision `J₄` is positive definite. The precision messages converge from zero to a fixed point `x` with positive beliefs. For every
 data `h` the messages for the
 potentials have one fixed point. They do not converge to it from every start, and with every small damping they do. -/
 theorem four : J₄.PosDef ∧ whole src dst (own J₄) (coupling J₄) = .of (fun x y => (J₄ x.1 y.1 : ℂ)) ∧ ∃ x : Messages (fun _ : Fin 4 => Unit) src dst, Tendsto (fun k => (next (own J₄) (coupling J₄))^[k] 0) atTop (𝓝 x) ∧
@@ -633,7 +633,7 @@ theorem fixed_ten (u v : Fin 10) (h : u ≠ v) : cavity J₁₀ X₁₀ u v = (i
   refine ⟨h1, ?_⟩
   rw [stepX, h1]; simp only [J₁₀, X₁₀, of_apply, h, ite_false]; split_ifs <;> norm_num
 
-/-- **Ten variables whose precisions converge and whose means do not, with any damping.** The joint precision `J₁₀` is positive definite. The precision messages converge from zero to a fixed point `x` with positive beliefs.
+/-- **Ten variables whose precisions converge and whose potentials do not converge from every start, with any damping.** The joint precision `J₁₀` is positive definite. The precision messages converge from zero to a fixed point `x` with positive beliefs.
 For every data `h` the messages
 for the potentials have one fixed point. Neither they nor the damped messages, for any `η > 0`, converge to it from every start. -/
 theorem ten : J₁₀.PosDef ∧ whole src dst (own J₁₀) (coupling J₁₀) = .of (fun x y => (J₁₀ x.1 y.1 : ℂ)) ∧ ∃ x : Messages (fun _ : Fin 10 => Unit) src dst, Tendsto (fun k => (next (own J₁₀) (coupling J₁₀))^[k] 0) atTop (𝓝 x) ∧

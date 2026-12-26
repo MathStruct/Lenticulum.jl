@@ -12,7 +12,7 @@ is positive exactly on the relation.
 
 * `no_functorial_lift`: no lift of all total relations respects composition. Sets with two elements suffice. `no_lift_maps_affine`: nor is there one for a class that contains all maps
   and all total affine relations.
-* `uniform`: all answers of an input get the same mass. `uniform_comp_of_counts`: when it respects one composition. `uniform_map_comp`: if the first relation is a map.
+* `uniform`: all answers of an input get the same mass. `uniform_comp_of_counts`: a sufficient condition for it to respect one composition. `uniform_map_comp`: if the first relation is a map.
   `uniform_tensor`: side by side always.
 * `uniform_affine_comp`: on finite abelian groups with affine relations it is a functor. `uniform_not_comp`: constant numbers of answers do not suffice.
 -/
@@ -133,7 +133,7 @@ theorem uniform_sum (h : Total R) (x : X) : ∑ y, uniform R x y = 1 := by
   exact mul_inv_cancel₀ hc
 
 omit [DecidableEq Y] [DecidableEq Z] in
-/-- **When the uniform choice respects a composition** at the input `x`: every `y` that `x` reaches has the same number `c` of answers, and every `z` that `x` reaches is reached
+/-- **A condition under which the uniform choice respects a composition** at the input `x`: every `y` that `x` reaches has the same number `c` of answers, and every `z` that `x` reaches is reached
 through the same number `n` of them. -/
 theorem uniform_comp_of_counts (hR : Total R) (hS : Total S) {x : X} {c n : ℕ} (hc : ∀ y, R x y → (answers S y).card = c)
     (hn : ∀ z, comp R S x z → (univ.filter fun y => R x y ∧ S y z).card = n) (z : Z) : uniform (comp R S) x z = ∑ y, uniform R x y * uniform S y z := by

@@ -58,7 +58,8 @@ theorem improvement_ge (hP : IsProjection C P) {η L : ℝ} (hη : 0 < η) {f : 
   have h4 : η * (1 - η * L / 2) * (‖x - y‖ / η) ^ 2 = ‖x - y‖ ^ 2 / η - L / 2 * ‖x - y‖ ^ 2 := by field_simp
   rw [h4]; linarith
 
-/-- **An approximate Nash equilibrium** from the residuals of all players. `f i` is the cost of the player `i` in the own action, with the others fixed at the point. -/
+/-- **An approximate Nash equilibrium** from the residuals of all players. `f i` is the cost of the player `i` in the own action, with the others fixed at the point.
+The point `x` need not lie in the sets `C i`; it is an approximate equilibrium only if it does. -/
 theorem nash_of_residuals {ι : Type*} {E : ι → Type*} [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)] {C : ∀ i, Set (E i)} {P : ∀ i, E i → E i}
     (hP : ∀ i, IsProjection (C i) (P i)) {η ε : ℝ} (hη : 0 < η) {f : ∀ i, E i → ℝ} {g x : ∀ i, E i} {D : ι → ℝ} (hD : ∀ i, ∀ y ∈ C i, ∀ w ∈ C i, ‖y - w‖ ≤ D i)
     (hf : ∀ i, ∀ w ∈ C i, f i (x i) + ⟪g i, w - x i⟫_ℝ ≤ f i w) (hr : ∀ i, residual (P i) η (g i) (x i) * (η * ‖g i‖ + D i) ≤ ε) (i : ι) {w : E i} (hw : w ∈ C i) :
