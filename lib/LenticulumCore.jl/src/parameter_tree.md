@@ -53,7 +53,7 @@ full Core and dependent package runs verify the shared CPU helper too.
 
 ## The reverse rule of the flattening (Q57)
 
-`_flatten_active` joins its parts in one step, and on host trees it has a `ChainRulesCore` rule: every
+On host trees `_flatten_active` has a `ChainRulesCore` rule: every
 leaf gets its slice of the cotangent, projected onto the leaf. Trees with a device leaf use the
 generic adjoints as before. Tested in `test/parameter_ad.jl` against the gradients of a sum over the leaves.
 
