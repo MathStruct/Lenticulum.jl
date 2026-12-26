@@ -94,6 +94,71 @@ end
     @test all(<(0.7), t.probability) && t.weights[findfirst(==(BitVector([0, 0])), t.patterns)] < 1e-6
 end
 
+@testset "the fitted probability and slab are a minimum of the dense evidence (random)" begin
+    for seed in 1:4, latent in (false, true)
+        rng = Xoshiro(20 + seed); N, p = 40, 6; X = randn(rng, N, p); Z = randn(rng, N); σ² = 0.3
+        y = X * [2.0, -1, 0, 0, 1.5, 0.7] + sqrt(σ²) .* randn(rng, N) + (latent ? Z .* randn(rng, N) : zeros(N))
+        L = randn(rng, 2, 2); P = Matrix(1.0I, p, p); P[1:2, 1:2] .+= L * L'; P[6, 6] = 2; μ = [0.2, 0, 0.1, -0.1, 0, 0.3]
+        g, ps = eg_graph(X, Z, y, μ, P, σ²; latent, clustered = false); st = LuxCore.initialstates(rng, g)
+        _, _, st, s = infer!(g, tree_schedule(g), ps, st); F0 = first(scalar_free_energy(s, g, ps, st))
+        scaled(c) = (Q = copy(P); foreach(b -> Q[b, b] .*= c, EG_BLOCKS); Q)
+        dense(π, c) = eg_dense(X, Z, y, μ, scaled(c), σ², fill(π, 3); latent)
+        counts = (2, 2); penalty(π) = -log(π) - log1p(-π)
+        f = fit_edge_gates(s, g, ps, st; weights = :w, prior = :slab, blocks = EG_BLOCKS, counts, tol = 1e-14, iters = 5000)
+        d = dense(f.probability, f.scale)
+        @test f.converged && all(<=(1e-9), diff(f.trace))
+        @test F0 + f.gates.shift ≈ d.F rtol = 1e-9
+        @test f.gates.probability ≈ d.p rtol = 1e-7
+        @test f.gates.mean ≈ d.M rtol = 1e-7
+        @test f.gates.cov ≈ d.C rtol = 1e-7
+        # stationary, and lower than its neighbours
+        J(lπ, lc) = (π = 1 / (1 + exp(-lπ)); dense(π, exp(lc)).F + penalty(π))
+        lπ, lc = log(f.probability / (1 - f.probability)), log(f.scale); h = 1e-3
+        @test abs(J(lπ + h, lc) - J(lπ - h, lc)) / 2h < 1e-4 && abs(J(lπ, lc + h) - J(lπ, lc - h)) / 2h < 1e-4
+        @test all(J(lπ + x, lc + z) > J(lπ, lc) for (x, z) in ((0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1)))
+        # one of the two only
+        o = fit_edge_gates(s, g, ps, st; weights = :w, prior = :slab, blocks = EG_BLOCKS, probability = 0.3, learn = :scale)
+        @test o.probability ≈ 0.3 && o.scale != 1
+        @test fit_edge_gates(s, g, ps, st; weights = :w, prior = :slab, blocks = EG_BLOCKS, learn = :probability).scale == 1
+    end
+end
+
+# The latent uₙ with the gates averaged out, against the mixture over the submodels written out.
+@testset "the other variables, averaged over the gates (random)" begin
+    for seed in 1:3
+        rng = Xoshiro(40 + seed); N, p = 10, 6; X = randn(rng, N, p); Z = randn(rng, N); σ² = 0.3; μ = 0.3 .* randn(rng, p); π = [0.5, 0.2, 0.7]
+        P = Matrix(1.5I, p, p); y = X * [1, 1, 0, 0.3, 0.3, 1] + Z .* randn(rng, N) + sqrt(σ²) .* randn(rng, N)
+        g, ps = eg_graph(X, Z, y, μ, P, σ²; latent = true, clustered = false); st = LuxCore.initialstates(rng, g)
+        _, _, st, s = infer!(g, tree_schedule(g), ps, st)
+        e = edge_gates(s, g, ps, st; weights = :w, prior = :slab, blocks = EG_BLOCKS, probability = π)
+        us = [replica_name(:u, i) for i in 1:N]
+        b = gated_marginals(e, s, g, ps, st; weights = :w, prior = :slab, variables = [us; :w; replica_name(:y, 1)])
+        d = eg_dense(X, Z, y, μ, P, σ², π; latent = true)
+        for i in 1:N                                      # given θ: precision 1 + z²/σ², mean z (y - xθ) / σ² over it
+            v = 1 / (1 + Z[i]^2 / σ²); k = -v * Z[i] / σ² .* X[i, :]; a = v * Z[i] * y[i] / σ²
+            @test only(belief_mean(b[us[i]])) ≈ a + dot(k, d.M) rtol = 1e-7
+            @test only(belief_cov(b[us[i]])) ≈ v + dot(k, d.C, k) rtol = 1e-7
+        end
+        @test belief_mean(b[:w]) ≈ d.M rtol = 1e-7
+        @test b[replica_name(:y, 1)] isa DiracBelief
+        @test !isapprox(belief_mean(b[us[1]]), belief_mean(marginal(s, g, g.variable_index[us[1]])); rtol = 1e-3)     # the gates matter here
+    end
+    # Float32 and device arrays agree with the host
+    rng = Xoshiro(44); X = randn(rng, 8, 6); Z = randn(rng, 8); y = X * [1, 1, 0, 0, 0, 1.0] + randn(rng, 8)
+    g, ps = eg_graph(X, Z, y, zeros(6), Matrix(1.0I, 6, 6), 0.3; latent = true, clustered = false); st = LuxCore.initialstates(rng, g)
+    u = replica_name(:u, 2)
+    function run(g, ps, st)
+        _, _, st, s = infer!(g, tree_schedule(g), ps, st)
+        f = fit_edge_gates(s, g, ps, st; weights = :w, prior = :slab, blocks = EG_BLOCKS, counts = (2, 2))
+        return f, gated_marginals(f, s, g, ps, st; weights = :w, prior = :slab, variables = u)[u]
+    end
+    f, b = run(g, ps, st); fd, bd = run(adapt(JLArray, g), adapt(JLArray, ps), st)
+    @test fd.scale ≈ f.scale rtol = 1e-6
+    @test belief_mean(bd) ≈ belief_mean(b) rtol = 1e-6
+    S = inv(Symmetric(I + X'X)); f2(T) = fit_edge_gates(T.(S * X'y), T.(S), zeros(T, 6), Matrix{T}(I, 6, 6); blocks = EG_BLOCKS, counts = (2, 2), tol = 1e-9)
+    @test f2(Float32) isa GateFit{Float32} && isapprox(f2(Float32).scale, f2(Float64).scale; rtol = 1e-3)
+end
+
 @testset "what is refused" begin
     I2 = Matrix(1.0I, 2, 2); z = zeros(2)
     @test_throws r"independent" edge_gates(z, I2, z, [1 0.5; 0.5 1]; blocks = [[1], [2]])
@@ -106,5 +171,9 @@ end
     @test_throws r"no variable :v" run(weights = :v, prior = :slab)
     @test_throws r"no factor :q" run(weights = :w, prior = :q)
     @test_throws r"not a Gaussian prior" run(weights = :w, prior = Symbol("lik[1]"))
+    @test_throws r"learn :probability" fit_edge_gates(z, I2, z, I2; blocks = [[1]], learn = :noise)
+    @test_throws r"counts" fit_edge_gates(z, I2, z, I2; blocks = [[1]], counts = (0.5, 1))
+    @test_throws r"more than maxexact" fit_edge_gates(z, I2, z, I2; blocks = [[1], [2]], maxexact = 1)
+    @test_throws r"no variable :v" gated_marginals(run(weights = :w, prior = :slab), s, g, ps, st; weights = :w, prior = :slab, variables = :v)
     @test_throws r"Gaussian marginal" run(weights = Symbol("y[1]"), prior = :slab)
 end

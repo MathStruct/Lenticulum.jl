@@ -9,4 +9,4 @@
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 | S1 | Template edits of plated graphs, stable ids | planned | — | low | [[L-SPEC-011 Plate Edits]] | edits and `as_plate` take about 15% of a search today |
-| S8 | **Gates beyond one linear variable**: candidate edges between latent variables (weight times latent variable, both unknown), learning $\pi$ and the slab by the evidence, and the marginals of the other variables averaged over the gates | proposed | S4 | low | [[edge_gates]], limits | S4 covers weights that enter linearly with known inputs; factor analysis and the structure examples have products of two unknowns |
+| S8 | **Gates on edges between latent variables**: weight times latent variable, both unknown. Done: the probability and the slab by the evidence, and the other variables averaged over the gates (`fit_edge_gates`, `gated_marginals`) | partial | S4 | low | [[edge_gates]], limits | S4 covers weights that enter linearly with known inputs; factor analysis and the structure examples have products of two unknowns |
