@@ -18,6 +18,13 @@ export default {
   // build.sh sets each staged file's date from git (git_dates.py), so the filesystem date is
   // the source's last change
   dateSources: ["frontmatter", "filesystem"],
+  // `combine` in a note leads to its docstring and source line, or to a list if several functions
+  // or Lean definitions have the name. A name that should stay as it is goes into `plain: ["…"]`.
+  code: {
+    repo: "https://github.com/MathStruct/Lenticulum.jl",
+    dir: "../..",
+    sources: ["lib/*/src/**/*.jl", "lib/*/ext/**/*.jl", "lean/**/*.lean"],
+  },
   rss: false,
   footerLinks: {
     // set by docs/make.jl through docs/site/build.sh: api/dev/ on master, api/preview/ on a preview
