@@ -36,9 +36,11 @@ import Lenticulum.DampingFails
 import Lenticulum.DampingNumbers
 import Lenticulum.DampingRate
 import Lenticulum.DampingSize
+import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
+import Lenticulum.Eigenvectors
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
@@ -78,6 +80,7 @@ import Lenticulum.InvariantPolynomials
 import Lenticulum.LatentAnswers
 import Lenticulum.LatentDensity
 import Lenticulum.LearnedLoss
+import Lenticulum.LevelBound
 import Lenticulum.LevelHessian
 import Lenticulum.LinearReadout
 import Lenticulum.LocalClocks
@@ -110,6 +113,7 @@ import Lenticulum.PotentialWeights
 import Lenticulum.ProjectedStep
 import Lenticulum.RandomCovers
 import Lenticulum.RandomWalks
+import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
 import Lenticulum.RelationApproximation
@@ -123,6 +127,8 @@ import Lenticulum.SharedCurvature
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
+import Lenticulum.SingleRate
+import Lenticulum.SingleUpdates
 import Lenticulum.SmallBounds
 import Lenticulum.SmallCouplings
 import Lenticulum.SmallMeans
@@ -131,6 +137,7 @@ import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
+import Lenticulum.SweepRate
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingChain

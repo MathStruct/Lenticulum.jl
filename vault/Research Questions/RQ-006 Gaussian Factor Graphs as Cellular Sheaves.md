@@ -407,7 +407,7 @@ The number is safe, not sharp. For a given model the largest damping is the smal
 never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Complete graphs with equal positive couplings at the edge of the condition need more damping: among those with $3$ to $40$ variables the smallest value was $0.67$, for six variables,
 with an eigenvalue of $1.97$ in absolute value (a script of the orchestrator, not in the repository). Whether there are models for which it is much smaller is not known.
 
-In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. Not covered: how fast the damped sweeps converge, and damping while the precisions still change.
+In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. The last two paragraphs of this section have how fast the damped sweeps converge, and damping while the precisions still change.
 
 **The condition for variables with several components** (2026-12-25, not reviewed). The last two paragraphs hold for variables of any dimensions, with the same numbers (`damping_vector`). Scale each variable so that its own block of $J$ is the identity. An edge $i$
 between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i$ is its largest singular value, or any larger number. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
@@ -427,16 +427,88 @@ In Lean: `lean/Lenticulum/DampingVector.lean`, with `DampingEdge.lean` for one e
 rotation, so the condition does not depend on which root of the block is taken.
 
 **How fast the damped sweeps converge** (2026-12-26, not reviewed). Take the condition of the last paragraph, and let $\delta>0$ be a number with $J\ge\delta I$, after the scaling to identity blocks. Then every eigenvalue $\lambda$ of the sweep of the potentials satisfies
-$1-\operatorname{Re}\lambda\ge\delta/1350$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/1350$: the error divided by the powers of this factor tends to zero, from every
+$1-\operatorname{Re}\lambda\ge\delta/20$ (`gap`). With a damping $0<\eta<\tfrac1{15}$ the error of the potentials gets smaller for each sweep by at least the factor $1-\eta(1-15\eta)\,\delta/20$: the error divided by the powers of this factor tends to zero, from every
 start (`damping_rate`). The bound for the factor is smallest at $\eta=\tfrac1{30}$. This is a statement about many sweeps. The error can grow in the first ones, and the constant in front of the powers is not bounded.
 
-*Idea of the proof.* The inequality for one edge has a version for eigenvalues close to one (`near`), in which the coupling has its full weight and the bound is proportional to $1-\operatorname{Re}\lambda$. For an eigenvector, the sum over the edges is the form of $J$ at the means $\mu$, so
-$\delta|\mu|^2\le1350\,(1-\operatorname{Re}\lambda)\,|\mu|^2$. The sum on the right is at most $|\mu|^2$ because the diagonal blocks of $M$ are positive. The step uses $|\lambda-1|^2\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$.
+*Idea of the proof.* The condition gives one inequality for each edge, and the joint precision gives another, in which the coupling has its full weight. For an eigenvalue close to one, a mean of the two holds for every edge (`near`), with the weight $\kappa=N/(N+\tfrac1{25})$, $N=|\lambda-1|^2$, for
+the first. The weight is the same for all edges, so the inequalities still add up. For an eigenvector with the means $\mu$ this gives $\kappa\,\mu^*M\mu+(1-\kappa)\,\mu^*J\mu\le(1-\kappa)\,20\,(1-\operatorname{Re}\lambda)\,|\mu|^2$, where the diagonal blocks of $M$ are positive, so that the sum over the edges is at most
+$|\mu|^2$. Since $M$ is positive and $J\ge\delta I$, the claim follows. The step uses $N\le30\,(1-\operatorname{Re}\lambda)$, which is the disc for the damping $\tfrac1{15}$. For one edge, a lower bound for its metric (`lower`) leaves an inequality in four numbers. It is concave in $1-\operatorname{Re}\lambda$, so two
+polynomials in three variables remain, and each is a sum of products of nonnegative numbers on seven boxes (`RateNumbers.lean`).
 
-*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{1350}$ is far
-from sharp. The proof loses most of it where it allows complex eigenvalues close to one up to the edge of the disc. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+The first version of this proof used the second inequality alone and gave $\tfrac1{1350}$. It lost most where an eigenvalue close to one lies near the edge of the disc, and there the condition helps.
 
-In Lean: `lean/Lenticulum/DampingRate.lean`.
+*Random models* (`bench/bp_damping_vector.jl`, now with $5000$ more models whose couplings are scaled up to just below the edge of the condition). In the $13\,745$ of $15\,000$ models that met the condition, $1-\operatorname{Re}\lambda$ was never below $0.67\,\delta$. Four scalar variables, each coupled to all others with $c=0.35$, give $0.60\,\delta$ (a script of the orchestrator, not in the repository). So the factor $\tfrac1{20}$ is about
+twelve times smaller than the worst case found. A search over the weights on a grid (not in the repository) suggests that this way of proof gives at most about $\tfrac1{10}$. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
+
+In Lean: `lean/Lenticulum/DampingRate.lean`, with `RateNumbers.lean` for the polynomials.
+
+**Damping while the precisions still change** (2026-12-26, not reviewed). The paragraphs above update the potentials with the precisions at their fixed point. In practice one sweep updates both. Take the condition for variables with several components, and let each sweep update the
+precisions with a damping $0<\theta\le1$ and the potentials with a damping $0<\eta\le\tfrac1{15}$, both from the messages of the sweep before. The precisions start at zero and the potentials anywhere. Then both converge. The limit does not depend on $\theta$, on $\eta$ or on the start
+of the potentials, and the means converge to the exact means $J^{-1}h$ (`together`).
+
+*Idea of the proof.* Two facts, and neither needs the condition. First, the precisions converge from zero with every damping $\theta$, to the same limit as without damping, whenever they converge without damping to a fixed point with positive beliefs: the messages still increase, and they stay below every fixed
+point (`precisions_damped`). Second, the potentials follow. If the damped sweeps converge from every start with the precisions at their fixed point, they converge along any precisions that tend to it (`follow`). A sweep is then an affine map that changes from step to step, and its linear part tends to a map $A$ whose
+powers tend to zero. In the norm $\sum_{j<N}|A^jv|$, with $N$ so large that $|A^Nv|\le\tfrac12|v|$, the map $A$ contracts, and so do all later sweeps (`perturbed`). So everything above about when damping is enough carries over to sweeps that update both.
+
+*Random models* (`bench/bp_damping_together.jl`, three to six variables with one to three components, couplings just below the edge of the condition, $80$ models for each $\eta$). The means reached $J^{-1}h$ in all of them. With $\eta=\tfrac1{15}$ the largest error of a mean was below $10^{-6}$ after a
+median of $296$ sweeps, for $\theta=1$ and $\theta=\tfrac12$ as well as with the precisions at their fixed point from the start. So in these models nothing is gained by waiting for the precisions. A small $\theta$ can be the slower part: with $\eta=\tfrac12$, which the theorem does not cover, the
+median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: precisions that do not start at zero (except when they are known to converge). The next paragraph has a rate, and the one after it updates one message at a time.
+
+In Lean: `lean/Lenticulum/DampingTogether.lean`.
+
+**How fast these sweeps converge** (2026-12-26, not reviewed). The condition for damping lets the squares $c_j^2$ of the other edges at an end of an edge add up to exactly $\tfrac14$. Then there may be no geometric rate. Take five variables, each two of them coupled with $c=1/\sqrt{12}$. They meet the condition. Without
+damping the precision message after $k$ sweeps is $\tfrac16-\tfrac1{6(k+1)}$, so its error is $\tfrac1{6(k+1)}$, and divided by $r^k$ it grows without bound for every $r<1$ (`critical`).
+
+With a gap there is a rate. Let the squares add up to at most $q(1-q)$ with $q<\tfrac12$, and let the rest of the condition hold. Then the error of the precision message of edge $i$ after $k$ sweeps with the damping $\theta$ lies between zero and
+
+$$\frac{\rho^k}{1-q}\,c_i^2\,I,\qquad\rho=1-\theta\,\frac{1-2q}{1-q},$$
+
+from the first sweep on (`precision_rate`). For the potentials and the means, let $J\ge\delta I$ with $\delta>0$, and let the damping of the potentials be $0<\eta<\tfrac1{15}$. Their errors divided by $r^k$ tend to zero, from every start of the potentials, for every $r$ that is larger than $\rho$ and at least
+$1-\eta(1-15\eta)\,\delta/20$ (`together_rate`). So the slower of the two parts sets the bound. This part is again a statement about many sweeps, with no bound for the constant in front.
+
+*Idea of the proof.* The inverse is a convex function of a positive matrix, so it lies above its tangent at the limit (`inv_tangent`). If all errors of the precisions are at most $D\,c_j^2$, a cavity precision is off by at most $D\,q(1-q)$. The cavity precisions at the limit are at least $1-q$, so the next error is at most
+$D\,q(1-q)\,(c_i/(1-q))^2=\tfrac q{1-q}D\,c_i^2$ (`precision_step`). For the potentials, divide the error by $r^k$. This gives again a sweep that changes from step to step, and `perturbed` applies to it (`follow_rate`). That step needs no condition: whenever both parts have the rate $r$ on their own, the sweeps for both have it.
+
+*Random models* (`bench/bp_damping_together.jl`). The largest error of the precisions was $0.9996$ of its bound, so the factor $\rho$ cannot be improved by much for the precisions. The factor for the potentials is far from sharp, as above. For the five variables the script gives $k/(6(k+1))$ up to rounding errors.
+
+In Lean: `lean/Lenticulum/SweepRate.lean`.
+
+**One message at a time** (2026-12-26, not reviewed). So far a sweep computed all messages from those of the sweep before. Often one message is updated at a time, and the next update already uses it. Take rounds in which every message has its turn once, in an order that may change from round to round. An update sets the
+precision of the message without damping, and moves its potential with the damping $\eta$. The precisions start at zero and the potentials anywhere. Under the condition for variables with several components there is a bound $\eta_0>0$ such that for every $0<\eta<\eta_0$ and every such order both converge. The limit is
+that of the full sweeps, and the means converge to $J^{-1}h$ (`one_at_a_time`). The bound $\eta_0$ depends neither on the order nor on $h$, but the theorem gives no number for it. The next paragraph has one, under another condition.
+
+*Every graph.* The condition is needed only for the limit of the full sweeps. On every graph where the precisions converge from zero to a fixed point with positive beliefs, and where the full sweeps of the potentials converge for some damping, single updates converge for every small damping (`single_converge`). The
+precisions alone need less: they converge from zero to the same limit in any order in which every message is updated again and again (`precisions_single`).
+
+*Without damping the order matters* (`order_matters`). Four variables with precision one, each two coupled with $\sqrt3/5$, meet the condition. Number them $1$ to $4$ and update the messages in the order
+$2\to4$, $4\to2$, $4\to1$, $2\to3$, $3\to2$, $1\to4$, $1\to3$, $3\to1$, $1\to2$, $4\to3$, $3\to4$, $2\to1$. With the precisions at their limit $\tfrac15$, no data and no damping, there is a start for which every round changes the sign of all potentials. So they do not converge.
+
+*Idea of the proof.* Let $A$ be the full sweep of the potentials at the limit. A round of single updates with a small damping is $I-\eta(I-A)$ up to an error of the order $\eta^2$, in every order, because the updates of a round add up to the full step (`run`). In a norm in which a damped full sweep contracts, $I-\eta(I-A)$
+contracts by $1-a\eta$ with some $a>0$. For small $\eta$ this is more than the error (`rounds`). The precisions increase and stay below the fixed point, and after enough updates they are above those of $k$ full sweeps.
+
+*Random models* (`bench/bp_damping_vector.jl`, $1934$ models that met the condition, three random orders each). Without damping one order of $5802$ had a spectral radius of at least one, although $173$ of the models diverge with undamped full sweeps. So bad orders are rare, but a search finds them: with four variables coupled with
+$0.35$ it reached a radius of $1.2$, and with five coupled with $0.288$ one of $2.1$. With $\eta=\tfrac12$ and $\eta=\tfrac1{15}$ no order with a radius of at least one was found, by chance or by the search. Outside the condition the order decides in some models too, and an order can diverge where undamped full sweeps converge.
+Not covered: orders in which some messages have more turns than others (for the potentials).
+
+In Lean: `lean/Lenticulum/SingleUpdates.lean`.
+
+**A number for the damping of single updates** (2026-12-26, not reviewed). Take two numbers $0<r<p$ with $\tfrac12\le p<1$. Let $c_e\le r$ bound the coupling $R_e$ of every edge, let the squares of the other bounds add up to at most $p(1-p)$ at each end of an edge, and let the following matrix be positive semidefinite: its
+block for a variable is $\bigl(1-\tfrac58\sum_e\tfrac{c_e}{r+c_e}\bigr)I$, with the sum over the edges of the variable, and its block for an edge is $\tfrac38\tfrac1{r+c_e}R_e$. Put $\kappa=1-\tfrac rp$. Then **every damping $0<\eta\le\kappa/50$ is small enough** for updates of one message at a time, in rounds of
+any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`damping_number`).
+With the precisions at their limit there is also a rate: every round multiplies $\sum_e(|V_e|^2+|V'_e|^2)/c_e$ by at most $1-\eta\kappa$, where $V_e$ and $V'_e$ are the errors of the potentials of the two messages of the edge $e$.
+
+*The example.* The four variables coupled with $\sqrt3/5$ meet this with $p=\tfrac35$ and $r=\tfrac9{20}$. So with the damping $\tfrac1{200}$ every order converges (`order_tamed`), also the one that does not converge without damping.
+
+*Idea of the proof.* An eigenvalue gives no number, because the norm that belongs to it is not known. Instead, take the Euclidean norm with the weights $1/c_e$, and let $A$ be the sweep of the potentials at the limit of the precisions. The cavity precisions are between $p$ and $1$. This gives an inequality for each edge, for any
+potentials (`edge_two`), and the edges add up to $\langle V,V-AV\rangle\ge\kappa\|V\|^2$ (`margin`). Also $\|A\|\le\tfrac{16}5$, even if each message sees only some of the others (`bounded`). In a round the change $D$ of the potentials is $\eta(AV-V)$ plus $\eta$ times what the earlier updates of the round add, and that is
+at most $\tfrac{16}5\eta\|D\|$ in every order. Hence $\|V+D\|^2\le(1-\eta\kappa)\|V\|^2$ for $\eta\le\kappa/50$ (`Splits.round`).
+
+*Random models* (`bench/bp_damping_vector.jl`, $2432$ models that met the new condition with the largest $p$ and the smallest $r$, $63$ of them diverge with undamped full sweeps): no violation of the inequality, of the bound for $A$ or of the rate, with three random orders each. The median of $\kappa$ was between $0.45$ and $0.79$ for the
+three kinds of models, so the damping is about $0.01$. The inequality is nearly sharp, but the number is far from what is needed: with $\eta=\tfrac12$ no order with a radius of at least one was found. Neither condition implies the other. Of the models scaled to the edge of the old condition $684$ of $1000$ met the new one, and $22$ of the
+other $1996$ met only the new one.
+Not covered: a number that does not shrink with $\kappa$. Whether $\tfrac12$ is enough for every model under one of the two conditions is open. A rate is proved only with the precisions at their limit.
+
+In Lean: `lean/Lenticulum/SingleRate.lean`.
 
 ## What would count as an answer
 
