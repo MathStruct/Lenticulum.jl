@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 73 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><span aria-current="page">Status</span></nav><h1 class="article-title">Status</h1><p class="content-meta"><time datetime="2026-12-25">25 Dec 2026</time>, 74 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Where the work stands, for the next session to start from: the branch, what was done last,
 what is next with the facts it needs, and what is open. A session that ends updates it; a
@@ -243,14 +243,49 @@ orchestrator, the local session “Lenticulum Arch”.</p>
 <td>the orchestrator read the definitions and statements, tested the condition on 5000 random models at or below its edge and by a search for a counterexample, and the inequality for one pair on 4 million points</td>
 </tr>
 <tr>
-<td>Q14, <code>bench/path_profiles.jl</code></td>
-<td><code>337281ee1</code></td>
-<td>merged by its session (#214); the orchestrator read the script and ran it at small size, not the measured shares</td>
+<td>V112, <code>DampingSize.lean</code> and <a href="/Lenticulum.jl/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves" class="internal alias" data-slug="Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></td>
+<td><code>b5c5a1824</code></td>
+<td>the orchestrator read the definitions and statements, tested the damping on 4000 random models, on complete graphs and by a search for a violation, and the inequality for one pair on 4 million points</td>
+</tr>
+<tr>
+<td>V113, <code>DampingVector.lean</code>, <code>DampingEdge.lean</code>, <code>DampingNumbers.lean</code> and <a href="/Lenticulum.jl/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves" class="internal alias" data-slug="Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></td>
+<td><code>2b0a03bd2</code></td>
+<td>the orchestrator read <code>mixed</code> and the statement <code>damping_vector</code>, and tested it with its own message passing on 8000 random models, also with several edges between two variables, and by a search for a violation: none found</td>
+</tr>
+<tr>
+<td>V114, <code>DampingRate.lean</code>, <code>from_edges</code> and <code>EdgeBound</code> in <code>DampingVector.lean</code> and <code>DampingEdge.lean</code>, and <a href="/Lenticulum.jl/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves" class="internal alias" data-slug="Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></td>
+<td><code>b3b201829</code></td>
+<td>the orchestrator read the statements, checked the step from the gap to the rate by hand, and tested the gap on 5000 random models, 16 complete graphs and by a search: never below 0.59 δ, the claim is δ/1350</td>
+</tr>
+<tr>
+<td>Q57, <code>_flatten_active</code> with its reverse rule and <code>DenseIFT(state_ad = …)</code> (<a href="/Lenticulum.jl/lib/LenticulumCore.jl/parameter_tree" class="internal" data-slug="lib/LenticulumCore.jl/parameter_tree">parameter_tree</a>, <a href="/Lenticulum.jl/lib/ImplicitLayers.jl/deq" class="internal" data-slug="lib/ImplicitLayers.jl/deq">deq</a>)</td>
+<td><code>07070c362</code></td>
+<td>the orchestrator read the diff (it missed that the first version broke Enzyme; the session found and corrected it); the suites of the packages concerned ran on the ninth bundle</td>
+</tr>
+<tr>
+<td>U4, <code>NormalGammaBelief</code>, <code>SharedNormalFactor</code>, <code>shared_normal_plate!</code> (<a href="/Lenticulum.jl/lib/Lenticulum.jl/normal_gamma" class="internal" data-slug="lib/Lenticulum.jl/normal_gamma">normal_gamma</a>)</td>
+<td><code>fd1ef559a</code></td>
+<td>the orchestrator read the diff and compared posterior and evidence with its own closed form for up to 400 observations, in Float64, Float32 and on CUDA, also with a mean about 1400 times the spread: accurate throughout</td>
 </tr>
 <tr>
 <td>F57, <code>_check_flat</code> in <code>lib/VariationalDiffusion.jl/src/orbits.jl</code>, <code>answers.jl</code> and <a href="/Lenticulum.jl/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a></td>
-<td><code>145fed5d9</code></td>
-<td>the orchestrator read the diff and tested it on 120 random energies of its own in both types: no valid model refused, 470 of 472 incomplete ones caught; the bound is too small for a rotation that moves only a small part of the answer, a correction is asked for</td>
+<td><code>e4bd1a2cc</code></td>
+<td>the orchestrator read the diff and tested it on 120 random energies of its own in both types, also with a circle a tenth as large as the other: no valid model refused, all incomplete ones caught (the first version missed 2 of 472)</td>
+</tr>
+<tr>
+<td>F58, the pose of a rigid body: <code>_Body</code>, <code>_symmetry_order</code>, <code>_same_point</code>, <code>_orbit_measure</code> in <code>lib/VariationalDiffusion.jl/src/orbits.jl</code>, <code>answers.jl</code>, <code>implicit_factor.jl</code> and <a href="/Lenticulum.jl/lib/VariationalDiffusion.jl/orbits" class="internal" data-slug="lib/VariationalDiffusion.jl/orbits">orbits</a></td>
+<td><code>956051a55</code></td>
+<td>the orchestrator read the diff and counted the symmetries of a tetrahedron, a cube and a biaxial tensor, exact and broken by a vector, for four widths in both types: the right number or a refusal, never a wrong one in silence (the first version gave 4 to 24 instead of 1 in <code>Float32</code>). The quadrature tests are only those of the session</td>
+</tr>
+<tr>
+<td>F4, <code>examples/posterior_samplers.jl</code> and <span class="broken-link" title="Either this page is private or doesn&#x27;t exist.">posterior_samplers</span></td>
+<td><code>e95657004</code></td>
+<td>the orchestrator read the script and wrote DPS and ΠGDM again on mixtures of its own: the same picture; the other four samplers were only read</td>
+</tr>
+<tr>
+<td>Q14, <code>bench/path_profiles.jl</code></td>
+<td><code>337281ee1</code></td>
+<td>merged by its session (#214); the orchestrator read the script and ran it at small size, not the measured shares</td>
 </tr>
 <tr>
 <td>I49 and I52, <code>smooth_trajectory</code> in <code>lib/Mycelium.jl/src/trajectory.jl</code> and <a href="/Lenticulum.jl/lib/Mycelium.jl/trajectory" class="internal" data-slug="lib/Mycelium.jl/trajectory">trajectory</a></td>
