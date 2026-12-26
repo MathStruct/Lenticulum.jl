@@ -9,7 +9,6 @@
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 | L4 | Exposed parameters: generic approximate `parameter_message`, energy taps, risk scalarisations | partial | — | low | [[L-SPEC-003 Exposed Parameters and Energy Channels]] §2–§3 | |
-| L5 | Explicit gradient semantics in results (envelope, finite replay, implicit fixed point) | proposed | — | low | ChatGPT review §4.2 | a caller should see which objective was differentiated |
 | L9 | Hypergradients through fixed points: $d\mathcal L_{\text{outer}}/d\lambda$ by the implicit function theorem, through `fit_em` and the message fixed point | proposed | — | low | [[The Regulariser and the Loss]] §5 | the adjoint machinery exists for implicit learners and DEQs; it would make held-out tuning of priors and loss weights a gradient problem |
 | L10 | Learned scalarisations and loss weights with condition (L) enforced: a warning, as for LP-022, when a learned weight or penalty is fitted on its own objective | proposed | — | low | [[The Regulariser and the Loss]] §4 | derived there: a loss weight or an unnormalised penalty fitted on the training objective goes to zero |
 | L11 | Amortised inference graph-wide, with the amortisation gap $F[q_\phi] - \min_b F$ reported | proposed | — | low | [[The Regulariser and the Loss]] §2; [[The Inferencer and the Optimizer]] §7 | `AmortisedInversion` exists per factor only |
