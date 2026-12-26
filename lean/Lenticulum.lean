@@ -132,6 +132,7 @@ import Lenticulum.SpiderRelations
 import Lenticulum.SquareRootFactors
 import Lenticulum.StatisticalGame
 import Lenticulum.StepOrder
+import Lenticulum.SweepRate
 import Lenticulum.SwitchDensity
 import Lenticulum.SwitchInertia
 import Lenticulum.SwitchingChain

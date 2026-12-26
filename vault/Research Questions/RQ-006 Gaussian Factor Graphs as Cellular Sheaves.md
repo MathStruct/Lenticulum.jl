@@ -448,9 +448,26 @@ powers tend to zero. In the norm $\sum_{j<N}|A^jv|$, with $N$ so large that $|A^
 
 *Random models* (`bench/bp_damping_together.jl`, three to six variables with one to three components, couplings just below the edge of the condition, $80$ models for each $\eta$). The means reached $J^{-1}h$ in all of them. With $\eta=\tfrac1{15}$ the largest error of a mean was below $10^{-6}$ after a
 median of $296$ sweeps, for $\theta=1$ and $\theta=\tfrac12$ as well as with the precisions at their fixed point from the start. So in these models nothing is gained by waiting for the precisions. A small $\theta$ can be the slower part: with $\eta=\tfrac12$, which the theorem does not cover, the
-median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: a rate for these sweeps, precisions that do not start at zero (except when they are known to converge), and updates of one message at a time.
+median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: precisions that do not start at zero (except when they are known to converge), and updates of one message at a time. The next paragraph has a rate.
 
 In Lean: `lean/Lenticulum/DampingTogether.lean`.
+
+**How fast these sweeps converge** (2026-12-26, not reviewed). The condition for damping lets the squares $c_j^2$ of the other edges at an end of an edge add up to exactly $\tfrac14$. Then there may be no geometric rate. Take five variables, each two of them coupled with $c=1/\sqrt{12}$. They meet the condition. Without
+damping the precision message after $k$ sweeps is $\tfrac16-\tfrac1{6(k+1)}$, so its error is $\tfrac1{6(k+1)}$, and divided by $r^k$ it grows without bound for every $r<1$ (`critical`).
+
+With a gap there is a rate. Let the squares add up to at most $q(1-q)$ with $q<\tfrac12$, and let the rest of the condition hold. Then the error of the precision message of edge $i$ after $k$ sweeps with the damping $\theta$ lies between zero and
+
+$$\frac{\rho^k}{1-q}\,c_i^2\,I,\qquad\rho=1-\theta\,\frac{1-2q}{1-q},$$
+
+from the first sweep on (`precision_rate`). For the potentials and the means, let $J\ge\delta I$ with $\delta>0$, and let the damping of the potentials be $0<\eta<\tfrac1{15}$. Their errors divided by $r^k$ tend to zero, from every start of the potentials, for every $r$ that is larger than $\rho$ and at least
+$1-\eta(1-15\eta)\,\delta/1350$ (`together_rate`). So the slower of the two parts sets the bound. This part is again a statement about many sweeps, with no bound for the constant in front.
+
+*Idea of the proof.* The inverse is a convex function of a positive matrix, so it lies above its tangent at the limit (`inv_tangent`). If all errors of the precisions are at most $D\,c_j^2$, a cavity precision is off by at most $D\,q(1-q)$. The cavity precisions at the limit are at least $1-q$, so the next error is at most
+$D\,q(1-q)\,(c_i/(1-q))^2=\tfrac q{1-q}D\,c_i^2$ (`precision_step`). For the potentials, divide the error by $r^k$. This gives again a sweep that changes from step to step, and `perturbed` applies to it (`follow_rate`). That step needs no condition: whenever both parts have the rate $r$ on their own, the sweeps for both have it.
+
+*Random models* (`bench/bp_damping_together.jl`). The largest error of the precisions was $0.9996$ of its bound, so the factor $\rho$ cannot be improved by much for the precisions. The factor for the potentials is far from sharp, as above. For the five variables the script gives $k/(6(k+1))$ up to rounding errors.
+
+In Lean: `lean/Lenticulum/SweepRate.lean`.
 
 ## What would count as an answer
 
