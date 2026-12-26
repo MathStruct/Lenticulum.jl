@@ -9,7 +9,8 @@
 
 ## Next, in this order
 
-1. After V113: how fast the damped sweeps converge under the condition, and damping while the precisions still change ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
+0. No new task is started for now, on request of the session "Lenticulum Arch" (2026-12-26). Until the user says otherwise the session only corrects its open pull requests.
+1. After V114: damping while the precisions still change, and a better constant than 1/1350 in the rate ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]).
    After V103: whether the full covariances of random covers are bounded in the mean with probability tending to one ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]). With a margin this needs a theorem like that of Bordenave and Collins, which is far from Mathlib.
 2. New rows for derivations without Lean proofs, found by a search for notes without a Lean pointer.
 3. Every labelled theorem, proposition and lemma of the vault has a row in the table (compared on 2026-12-24).
@@ -19,6 +20,11 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 ## Done, not yet moved to the done note
 
+- **V114** (2026-12-26, branch `claude/lean-v114`, on top of `claude/lean-v113`, not reviewed): how fast the damped sweeps converge under the condition of V113
+  ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/DampingRate.lean`) and in `bench/bp_damping_vector.jl`. Parts of the proofs in `DampingEdge.lean` and `DampingVector.lean` are lemmas of their own now
+  (`coordinates`, `from_edges`), and `edge_graph` takes the inequality for one edge as an assumption (`EdgeBound`); the other statements are the same. For a reviewer, definitions and statements only: `damping_rate`, `gap`, `near`, `EdgeBound`,
+  `from_edges`, `coordinates`, `powers_rate`, and the paragraph "How fast the damped sweeps converge" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build, the script in full and at smoke size. Not checked: the
+  Julia suites were not run (no package changed), the API docs were not built, and no other model family has read the statements.
 - **V113** (2026-12-25, branch `claude/lean-v113`, on top of `claude/lean-v112`, not reviewed): the condition for damping and the damping 1/15 for variables with several components, on graphs with any edges
   ([[RQ-006 Gaussian Factor Graphs as Cellular Sheaves]]), in Lean (`lean/Lenticulum/DampingVector.lean`, `DampingEdge.lean`, `DampingNumbers.lean`) and `bench/bp_damping_vector.jl`. For a reviewer, definitions and statements only: `ones`,
   `around`, `mixed`, `damping_vector`, `eigen_zero`, `eigen_three`, `edge`, `rf`, `len2`, and the paragraph "The condition for variables with several components" of the note. Checks: `lake build`, the axiom check, `check_notes.py`, the vault build,
