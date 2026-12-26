@@ -14,6 +14,7 @@ include("support/parameter_residual.jl")
     @test occursin("using DifferentiationInterface", sprint(showerror, err))
 end
 using DifferentiationInterface, ForwardDiff, Zygote, Enzyme
+using Random: Xoshiro
 @testset "LP-002 parameter trees and scalar gradients" begin
     f = ParameterResidual()
     ps = (block = (A = [0.3 0.2; 0.1 -0.4], empty = (;)), b = [0.2, -0.1], c = (0.4,))
