@@ -55,7 +55,7 @@ function run_grid(k, d, T)
     @printf("| %s | %d | %d | %d | %.2f | %.2f | %.2f | %.1f |\n", T, k, d, length(tasks(flood)), 1e3plain, 1e3t1, 1e3t2, 1e3build_s)
 end
 
-if abspath(PROGRAM_FILE) == (@__FILE__) || SMOKE_GS
+if abspath(PROGRAM_FILE) == (@__FILE__)
     println("| T | grid | d | messages | plain sweep, ms | grouped, ms | stacked, ms | grouping, ms |\n|---|---|---|---|---|---|---|---|")
     for T in (CUDA_GS ? (Float32, Float64) : (Float64,)), (k, d) in (SMOKE_GS ? ((3, 2),) : ((4, 2), (12, 2), (12, 4), (12, 16), (30, 4)))
         run_grid(k, d, T)
