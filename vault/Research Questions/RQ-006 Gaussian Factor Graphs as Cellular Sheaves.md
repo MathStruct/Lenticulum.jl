@@ -393,8 +393,8 @@ and the eigenvector is zero (`eigen_re`).
   it; $1372$ of these were not walk-summable, and all $1372$ diverged without damping. No model that met the condition had an eigenvalue with a real part of one or more. The largest was $0.70$, so the condition is not sharp there. Damping also worked for $2179$ and $1046$ models
   that did not meet it.
 
-In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: components with more than one
-dimension, and whether $\tfrac7{20}$ and $\tfrac14$ can be raised. The next paragraph has the size of the damping.
+In Lean: `lean/Lenticulum/DampingCondition.lean`, with the names above, `mix` for $M$, and `mix_four` for the third assumption of the four variables; the other two assumptions of that example are only checked in the script. Not covered: whether
+$\tfrac7{20}$ and $\tfrac14$ can be raised. The next paragraph has the size of the damping, and the one after it variables with several components.
 
 **How much damping is enough** (2026-12-25, not reviewed). Under the condition of the last paragraph every damping $0<\eta\le\tfrac1{15}$ makes the potentials converge from every start, with
 $\nu\mapsto(1-\eta)\nu+\eta(\text{sweep of }\nu)$ (`damping_size`). The number is the same for all models that meet the condition. It does not depend on how many variables there are, on their degrees, or on how close $M$ is to being singular.
@@ -408,6 +408,23 @@ never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Comple
 with an eigenvalue of $1.97$ in absolute value (a script of the orchestrator, not in the repository). Whether there are models for which it is much smaller is not known.
 
 In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. Not covered: how fast the damped sweeps converge, and damping while the precisions still change.
+
+**The condition for variables with several components** (2026-12-25, not reviewed). The last two paragraphs hold for variables of any dimensions, with the same numbers (`damping_vector`). Scale each variable so that its own block of $J$ is the identity. An edge $i$
+between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i$ is its largest singular value, or any larger number. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
+$\bigl(1-\sum_i\tfrac12c_i(1+2c_i)\bigr)I$, with the sum over the edges of the variable, and the blocks $\tfrac12(1-2c_i)R_i$ for the edges. Assume that every $c_i$ is at most $\tfrac7{20}$, that at each end of an edge the squares $c_j^2$ of the other edges add up to at
+most $\tfrac14$, and that $M$ is positive definite. Then $J$ is positive definite, the messages for the precisions converge from zero to a fixed point with positive beliefs, and for every data the potentials have exactly one fixed point, to which they converge
+from every start with every damping $0<\eta\le\tfrac1{15}$.
+
+*Idea of the proof.* For scalars the inequality for one pair was a determinant. Here the two cavity precisions and $R$ do not commute, so there are no common directions. Choose coordinates in which the cavity precisions are the identity and the coupling is diagonal,
+with the entries $\ell_k$ (`simultaneous`). The messages then split into directions, but the length of the means does not: it becomes a form $A$ with $1\le A\le2$ and $\pm\operatorname{diag}(\ell)\le cA$. These bounds say that $2-A$ is at most $1$, $2-\operatorname{diag}(\ell)/c$ and
+$2+\operatorname{diag}(\ell)/c$. A positive form is convex, so $2-A$ is also at most the weighted harmonic mean of the three (`weights`). With weights that are linear in $1-\operatorname{Re}(1/z)$ this is enough for every direction at once. What remains are four polynomials in two
+variables that have to be nonnegative on a rectangle (`polyA`, `polyB`). A script wrote each of them as a sum of nonnegative products, and Lean checks these sums.
+
+*Random models* (`bench/bp_damping_vector.jl`, three to six variables with one to three components). Of $5000$ models with random couplings $4379$ met the condition, and all of these converge without damping. Of $5000$ models whose couplings nearly agree in a common direction
+$4373$ met it, and $169$ of these diverge without damping. In none of them did the precisions fail to converge or the damping $\tfrac1{15}$ fail to contract. Every damping below $0.80$ would have worked.
+
+In Lean: `lean/Lenticulum/DampingVector.lean`, with `DampingEdge.lean` for one edge and `DampingNumbers.lean` for the polynomials. The scaling to identity blocks is an assumption there, not a step of the proof. The singular value depends on this scaling only through a
+rotation, so the condition does not depend on which root of the block is taken.
 
 ## What would count as an answer
 
