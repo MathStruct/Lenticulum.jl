@@ -517,15 +517,33 @@ the condition, where the $\kappa$ of the last paragraph can go to zero.
 *Idea of the proof.* The last proof needs $\langle V,V-AV\rangle\ge\kappa\|V\|^2$. This one uses an energy instead. With the precisions at their limit, let $\mu_v$ be the mean that belongs to the potentials $V$ without data, and
 $$E(V)=\langle\mu,J\mu\rangle+\tfrac35\|V-AV\|^2,$$
 with the norm that has the weights $1/c_e$. There is a form $g$ with $E(V)=g(V,V-AV)$, for which $g(U,V-AV)$ is symmetric in $U$ and $V$ (`form`, `Steady.symm`). This rests on an exact identity: a linear map that acts on each edge alone takes the potentials $V-AV$ to potentials whose sum at the variable $v$ is $(J\mu)_v$
-(`Steady.answer_step`, `Steady.load_answer`). Under the condition $g(Z,Z)\ge0.07\|Z\|^2$, again edge by edge (`edge_ends`, `Steady.lower`), and $|g(U,Z)|\le6.42\|U\|\|Z\|$ (`Steady.upper`). If a round changes $V$ by $D$, then in every order
+(`Settled.answer_step`, `Settled.load_answer`). Under the condition $g(Z,Z)\ge0.07\|Z\|^2$, again edge by edge (`edge_ends`, `Steady.lower`), and $|g(U,Z)|\le6.42\|U\|\|Z\|$ (`Steady.upper`). If a round changes $V$ by $D$, then in every order
 $$E(V+D)\le E(V)-\Bigl(\frac{0.14}\eta-\frac{53}5\cdot6.42\Bigr)\|D\|^2$$
 (`Energy.round`), and the bracket is positive for $\eta\le\tfrac1{500}$. No step divides by a margin of the sweep. Each round also multiplies $E$ by at most a factor $q<1$ that is the same for all orders, but $q$ depends on the model and has no formula: a fixed damping is not a fixed rate.
 
 *Random models* (`bench/bp_damping_vector.jl`, $450$ models with $5$ to $13$ variables, scaled to the edge of the condition, three random orders each): no violation of the two bounds, of the symmetry or of the decrease of the energy. The constants are far from sharp: $g(Z,Z)$ was at least $0.41\|Z\|^2$, and the upper constant at most $3.8$. The smallest
 margin of the sweep was $4\cdot10^{-5}$, for couplings that are all negative. For $428$ of the $450$ models the number $\kappa/50$ of the last paragraph is $\tfrac1{500}$ or more, so the new theorem gives a larger damping only for the other $22$. With $\eta=\tfrac12$ every round had a radius below one.
-Not covered: couplings above $\tfrac18$ at the edge of the condition, a larger number, and the question whether $\tfrac12$ is enough.
+Not covered: couplings above $\tfrac18$ at the edge of the condition, for which the next paragraph has a much smaller number; a larger number; and the question whether $\tfrac12$ is enough.
 
 In Lean: `lean/Lenticulum/FixedDamping.lean`.
+
+**The same for couplings up to 7/20** (2026-12-26, not reviewed). Now take the whole condition for several components: every bound is $c_e\le\tfrac7{20}$, at each end of an edge the squares of the bounds of the other edges add up to at most $\tfrac14$, the matrix of the last paragraph is positive definite, and every variable has at least one
+component. Then **every damping $0<\eta\le10^{-8}$ is small enough** for updates of one message at a time, in rounds of any order, with the precisions from zero and the potentials from every start, and the means converge to $J^{-1}h$ (`wide_damping`). This is the condition under which `damping_vector` proves that damped full sweeps converge, so single updates now have
+one number under the same condition, also at its edge. The number itself is far too small to be useful.
+
+*Idea of the proof.* The energy of the last paragraph has the weight $\tfrac35$ in front of $\|V-AV\|^2$. The energy is now
+$$E(V)=\langle\mu,J\mu\rangle+\langle\Lambda(V-AV),V-AV\rangle$$
+with a symmetric operator $\Lambda$ that depends on the model. No formula for it is known; its existence follows from the lemma of Kalman, Yakubovich and Popov, which is proved here for finite dimension with a separating hyperplane (`exists_weight`). Write $B=I-A$, and $\langle Z,SZ\rangle$ for the part of $g(Z,Z)$ without $\Lambda$.
+The lemma asks for an inequality at every frequency $\omega\ne0$:
+$$\langle Z,SZ\rangle+2049\,\|(i\omega-B)Z\|^2\ge\tfrac1{128}\|Z\|^2 .$$
+This is again a sum over the edges (`frequency`, `edge_frequency`). For one edge it comes down to a polynomial inequality in three numbers, the coupling, the frequency and a direction. The polynomial is written as a sum of nonnegative terms on four intervals (`FrequencyNumbers.poly_nonneg`). The term with $2049$ also bounds the weight,
+$\|\Lambda\|\le34428$ (`bounded_weight`, `weight_size`), and this rough bound is the reason for the $10^{-8}$. That $E$ is positive follows from the convergence of damped full sweeps, because each of them makes $E$ smaller (`gap`). The rest is `Energy.round` as before, and again the factor per round depends on the model and has no formula.
+
+*Random models* (`bench/bp_damping_vector.jl`, $1053$ models that meet the condition, $893$ of them with a coupling above $\tfrac18$, most of them scaled to its edge): no violation of the inequality at the frequencies that were tried, or of the other bounds that the proof uses. The constants are far from sharp: in the place of $\tfrac1{128}$ the smallest
+number was $1.01$. With $\eta=\tfrac12$ and three random orders for each model every round had a radius below one; the largest, $0.9998$, was for couplings that are all negative.
+Not covered: a useful number for couplings above $\tfrac18$, an explicit weight, a rate that does not depend on the model, and the question whether $\tfrac12$ is enough.
+
+In Lean: `lean/Lenticulum/WideDamping.lean`, `lean/Lenticulum/WideEdge.lean`, `lean/Lenticulum/FrequencyNumbers.lean` and `lean/Lenticulum/WeightExists.lean`.
 
 ## What would count as an answer
 

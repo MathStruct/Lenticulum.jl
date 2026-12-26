@@ -10,7 +10,7 @@ For `DampingVector.lean`. The two variables of an edge are taken together: `P` i
 eigenvalue `z`.
 
 * `simultaneous`: a matrix `T` that makes `P` the identity and `K` diagonal.
-* `form_convex`, `weights`: the matrix `Tᴴ * T` does not commute with the diagonal matrix. It is compared with it through three bounds with the weights of `DampingNumbers.cert`.
+* `form_convex`, `three_bounds`, `weights`: the matrix `Tᴴ * T` does not commute with the diagonal matrix. It is compared with it through three bounds, in `weights` with the weights of `DampingNumbers.cert`.
 * `edge`: the inequality for one edge.
 -/
 
@@ -83,46 +83,27 @@ theorem simultaneous {P K : Matrix n n ℂ} (hP : P.PosDef) (hK : K.IsHermitian)
 /-- What one edge takes in a direction with the number `l`. -/
 noncomputable def taken (c nn ρ l : ℝ) : ℝ := l * (1 / 2 - c) + l ^ 2 - l * (1 - l ^ 2) * ((ρ - l) / (nn - 2 * l * ρ + l ^ 2))
 
-/-- **The comparison in coordinates**: `G` need not commute with the diagonal matrix of the numbers `l`. -/
-theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (r1 : 30 * (1 - ρ) ≤ nn - 2 * ρ + 1) (r2 : nn ≤ 9) (r3 : ρ ^ 2 ≤ nn)
-    (g1 : ∀ x, len2 x ≤ rf G x x) (g2 : ∀ x, rf G x x ≤ 2 * len2 x) (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (x : n → ℂ) :
-    (∀ i, |l i| ≤ 2 * c) ∧ ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) ≤ c * (1 / 2 + c) * rf G x x := by
-  have hl : ∀ i, |l i| ≤ 2 * c := fun i => by
-    have h1 := g3 (Pi.single i 1)
-    have h2 := g2 (Pi.single i 1)
-    have e1 : ∑ j, l j * Complex.normSq ((Pi.single i 1 : n → ℂ) j) = l i := by
-      rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero, mul_zero]) (by simp), Pi.single_eq_same, map_one, mul_one]
-    have e2 : len2 (Pi.single i 1 : n → ℂ) = 1 := by
-      rw [len2, Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero]) (by simp), Pi.single_eq_same, map_one]
-    rw [e1] at h1; rw [e2] at h2
-    nlinarith
-  refine ⟨hl, ?_⟩
-  by_cases hne : nn = ρ
-  · -- the eigenvalue one
-    have n1 := (region r1 r2 r3).1
-    have hρ : ρ = 1 := by rw [hne] at r3 n1; nlinarith
-    have h1 := (abs_le.1 (g3 x)).1
-    have e : ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) = -(1 / 2 + c) * ∑ i, l i * Complex.normSq (x i) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have h2 : 0 < 1 - l i := by linarith [(abs_le.1 (hl i)).2]
-      have h3 : (1 - l i) / (1 - 2 * l i * 1 + l i ^ 2) = 1 / (1 - l i) := by
-        rw [show 1 - 2 * l i * 1 + l i ^ 2 = (1 - l i) * (1 - l i) by ring]; field_simp
-      rw [taken, hne, hρ, h3]
-      have h4 : l i * (1 - l i ^ 2) * (1 / (1 - l i)) = l i * (1 + l i) := by field_simp; ring
-      rw [h4]; ring
-    rw [e]
-    have := mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ 1 / 2 + c)
-    linarith
-  obtain ⟨a, b, d, ha, hb, hd, habd, H⟩ := cert hc hc1 r1 r2 r3 hne
-  obtain ⟨σ, hσ⟩ : ∃ σ : n → ℝ, σ = fun i => -(l i) / c := ⟨_, rfl⟩
-  have hσ1 : ∀ i, l i = -(c * σ i) := fun i => by rw [hσ]; field_simp
-  have hσ2 : ∀ i, -2 ≤ σ i ∧ σ i ≤ 2 := fun i => by
-    have h1 := abs_le.1 (hl i)
-    rw [hσ1] at h1
-    constructor <;> nlinarith
+/-- The numbers `l` of the coupling are at most `2 * c`. -/
+theorem numbers_le {G : Matrix n n ℂ} {l : n → ℝ} {c : ℝ} (hc : 0 < c) (g2 : ∀ x, rf G x x ≤ 2 * len2 x) (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (i : n) : |l i| ≤ 2 * c := by
+  have h1 := g3 (Pi.single i 1)
+  have h2 := g2 (Pi.single i 1)
+  have e1 : ∑ j, l j * Complex.normSq ((Pi.single i 1 : n → ℂ) j) = l i := by
+    rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero, mul_zero]) (by simp), Pi.single_eq_same, map_one, mul_one]
+  have e2 : len2 (Pi.single i 1 : n → ℂ) = 1 := by
+    rw [len2, Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero]) (by simp), Pi.single_eq_same, map_one]
+  rw [e1] at h1; rw [e2] at h2
+  nlinarith
+
+omit [DecidableEq n] in
+/-- **Three bounds together**: `G` need not commute with the diagonal matrix of the numbers `l = -(c * σ)`. It is at least one, at least `σ` and `-σ`, and at most two. Three weights `a`, `b`, `d` that do not depend on the
+coordinate give a bound by a diagonal matrix. -/
+theorem three_bounds {G : Matrix n n ℂ} {l σ k : n → ℝ} {c m a b d : ℝ} (hc : 0 < c) (hm : 0 < m) (hσ1 : ∀ i, l i = -(c * σ i)) (g1 : ∀ x, len2 x ≤ rf G x x) (g2 : ∀ x, rf G x x ≤ 2 * len2 x)
+    (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ d) (habd : a + b + d = 1)
+    (H : ∀ i, 0 < a * (4 - σ i ^ 2) + b * (2 + σ i) + d * (2 - σ i) ∧ m * (4 - σ i ^ 2) ≤ (a * (4 - σ i ^ 2) + b * (2 + σ i) + d * (2 - σ i)) * (m * 2 - k i)) (x : n → ℂ) :
+    ∑ i, k i * Complex.normSq (x i) ≤ m * rf G x x := by
+  classical
   obtain ⟨B, hB⟩ : ∃ B : n → ℝ, B = fun i => a * (4 - σ i ^ 2) + b * (2 + σ i) + d * (2 - σ i) := ⟨_, rfl⟩
-  have B0 : ∀ i, 0 < B i := fun i => by rw [hB]; exact (H _ (hσ2 i).1 (hσ2 i).2).1
+  have B0 : ∀ i, 0 < B i := fun i => by rw [hB]; exact (H i).1
   -- the three vectors
   obtain ⟨y, hy⟩ : ∃ y : (n → ℝ) → n → ℂ, y = fun f i => ((f i / B i : ℝ) : ℂ) * x i := ⟨_, rfl⟩
   have yq : ∀ (f k : n → ℝ), ∑ i, k i * Complex.normSq (y f i) = ∑ i, k i * (f i / B i) ^ 2 * Complex.normSq (x i) := fun f k => Finset.sum_congr rfl fun i _ => by
@@ -153,10 +134,9 @@ theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c
     rw [← yq]; simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]; have := (abs_le.1 (b1 (y fun i => 2 + σ i))).2; rw [len2]; linarith
   have d3 : 2 * len2 (y fun i => 2 - σ i) - rf G (y fun i => 2 - σ i) (y fun i => 2 - σ i) ≤ ∑ i, (2 + σ i) * ((2 - σ i) / B i) ^ 2 * Complex.normSq (x i) := by
     rw [← yq]; simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum]; have := (abs_le.1 (b1 (y fun i => 2 - σ i))).1; rw [len2]; linarith
-  have hm : 0 < 1 / 2 + c := by linarith
   have key : ∀ i, a * (1 * ((4 - σ i ^ 2) / B i) ^ 2 * Complex.normSq (x i)) + b * ((2 - σ i) * ((2 + σ i) / B i) ^ 2 * Complex.normSq (x i)) + d * ((2 + σ i) * ((2 - σ i) / B i) ^ 2 * Complex.normSq (x i)) ≤
-      2 * Complex.normSq (x i) - taken c nn ρ (l i) * Complex.normSq (x i) / (c * (1 / 2 + c)) := fun i => by
-    have h1 := (H _ (hσ2 i).1 (hσ2 i).2).2.2
+      2 * Complex.normSq (x i) - k i * Complex.normSq (x i) / m := fun i => by
+    have h1 := (H i).2
     have hBi : B i = a * (4 - σ i ^ 2) + b * (2 + σ i) + d * (2 - σ i) := by rw [hB]
     rw [← hBi] at h1
     have b2 := B0 i
@@ -165,14 +145,8 @@ theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c
       have : (4 - σ i ^ 2) * (a * (4 - σ i ^ 2) + b * (2 + σ i) + d * (2 - σ i)) / B i ^ 2 = (4 - σ i ^ 2) / B i := by rw [← hBi]; field_simp
       refine Eq.trans ?_ (congrArg (fun w => w * Complex.normSq (x i)) this)
       ring
-    obtain ⟨Y, hY⟩ : ∃ Y, Y = (ρ + c * σ i) / (nn + 2 * (c * σ i) * ρ + (c * σ i) ^ 2) := ⟨_, rfl⟩
-    have e2 : taken c nn ρ (l i) = c * ((1 / 2 + c) * 2 - ((1 / 2 + c) * (2 - σ i) + σ i * (1 - c * σ i - (1 - (c * σ i) ^ 2) * Y))) := by
-      rw [taken, hσ1, hY, show ρ - -(c * σ i) = ρ + c * σ i by ring, show nn - 2 * -(c * σ i) * ρ + (-(c * σ i)) ^ 2 = nn + 2 * (c * σ i) * ρ + (c * σ i) ^ 2 by ring]; ring
-    rw [← hY] at h1
-    obtain ⟨Φ, hΦ⟩ : ∃ Φ, Φ = (1 / 2 + c) * (2 - σ i) + σ i * (1 - c * σ i - (1 - (c * σ i) ^ 2) * Y) := ⟨_, rfl⟩
-    rw [← hΦ] at h1 e2
-    have h2 : (4 - σ i ^ 2) / B i ≤ Φ / (1 / 2 + c) := by rw [div_le_div_iff₀ b2 hm]; linarith
-    have e3 : 2 * Complex.normSq (x i) - taken c nn ρ (l i) * Complex.normSq (x i) / (c * (1 / 2 + c)) = Φ / (1 / 2 + c) * Complex.normSq (x i) := by rw [e2]; field_simp; ring
+    have h2 : (4 - σ i ^ 2) / B i ≤ (m * 2 - k i) / m := by rw [div_le_div_iff₀ b2 hm]; linarith
+    have e3 : 2 * Complex.normSq (x i) - k i * Complex.normSq (x i) / m = (m * 2 - k i) / m * Complex.normSq (x i) := by field_simp
     rw [e1, e3]
     exact mul_le_mul_of_nonneg_right h2 (Complex.normSq_nonneg _)
   have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => key i
@@ -180,11 +154,49 @@ theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c
   have m1 := mul_le_mul_of_nonneg_left d1 ha
   have m2 := mul_le_mul_of_nonneg_left d2 hb
   have m3 := mul_le_mul_of_nonneg_left d3 hd
-  have hfin : (∑ i, taken c nn ρ (l i) * Complex.normSq (x i)) / (c * (1 / 2 + c)) ≤ rf G x x := by
+  have hfin : (∑ i, k i * Complex.normSq (x i)) / m ≤ rf G x x := by
     simp only [len2] at hconv m1 m2 m3 ⊢
     linarith
-  rw [div_le_iff₀ (by positivity)] at hfin
+  rw [div_le_iff₀ hm] at hfin
   linarith
+
+/-- **The comparison in coordinates**: `G` need not commute with the diagonal matrix of the numbers `l`. -/
+theorem weights {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : 0 < c) (hc1 : c ≤ 7 / 20) (r1 : 30 * (1 - ρ) ≤ nn - 2 * ρ + 1) (r2 : nn ≤ 9) (r3 : ρ ^ 2 ≤ nn)
+    (g1 : ∀ x, len2 x ≤ rf G x x) (g2 : ∀ x, rf G x x ≤ 2 * len2 x) (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (x : n → ℂ) :
+    (∀ i, |l i| ≤ 2 * c) ∧ ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) ≤ c * (1 / 2 + c) * rf G x x := by
+  have hl := numbers_le hc g2 g3
+  refine ⟨hl, ?_⟩
+  by_cases hne : nn = ρ
+  · -- the eigenvalue one
+    have n1 := (region r1 r2 r3).1
+    have hρ : ρ = 1 := by rw [hne] at r3 n1; nlinarith
+    have h1 := (abs_le.1 (g3 x)).1
+    have e : ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) = -(1 / 2 + c) * ∑ i, l i * Complex.normSq (x i) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have h2 : 0 < 1 - l i := by linarith [(abs_le.1 (hl i)).2]
+      have h3 : (1 - l i) / (1 - 2 * l i * 1 + l i ^ 2) = 1 / (1 - l i) := by
+        rw [show 1 - 2 * l i * 1 + l i ^ 2 = (1 - l i) * (1 - l i) by ring]; field_simp
+      rw [taken, hne, hρ, h3]
+      have h4 : l i * (1 - l i ^ 2) * (1 / (1 - l i)) = l i * (1 + l i) := by field_simp; ring
+      rw [h4]; ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ 1 / 2 + c)
+    linarith
+  obtain ⟨a, b, d, ha, hb, hd, habd, H⟩ := cert hc hc1 r1 r2 r3 hne
+  obtain ⟨σ, hσ⟩ : ∃ σ : n → ℝ, σ = fun i => -(l i) / c := ⟨_, rfl⟩
+  have hσ1 : ∀ i, l i = -(c * σ i) := fun i => by rw [hσ]; field_simp
+  have hσ2 : ∀ i, -2 ≤ σ i ∧ σ i ≤ 2 := fun i => by
+    have h1 := abs_le.1 (hl i)
+    rw [hσ1] at h1
+    constructor <;> nlinarith
+  have h := three_bounds (k := fun i => taken c nn ρ (l i) / c) (m := 1 / 2 + c) hc (by linarith) hσ1 g1 g2 g3 ha hb hd habd (fun i => ⟨(H _ (hσ2 i).1 (hσ2 i).2).1, (H _ (hσ2 i).1 (hσ2 i).2).2.2.trans_eq ?_⟩) x
+  · have e : ∑ i, taken c nn ρ (l i) / c * Complex.normSq (x i) = (∑ i, taken c nn ρ (l i) * Complex.normSq (x i)) / c := by rw [Finset.sum_div]; exact Finset.sum_congr rfl fun i _ => by ring
+    rw [e, div_le_iff₀ hc] at h; linarith
+  · congr 1
+    rw [taken, hσ1, show ρ - -(c * σ i) = ρ + c * σ i by ring, show nn - 2 * -(c * σ i) * ρ + (-(c * σ i)) ^ 2 = nn + 2 * (c * σ i) * ρ + (c * σ i) ^ 2 by ring]
+    generalize (ρ + c * σ i) / (nn + 2 * (c * σ i) * ρ + (c * σ i) ^ 2) = Y
+    field_simp; ring
 
 /-- **One edge in coordinates.** There are real numbers `l` (the coupling), and coordinates `x` of `m`, in which the cavity precision is the identity. If no `l i` is the eigenvalue `z`, the messages `V` are a multiple of `x` in
 each coordinate. -/

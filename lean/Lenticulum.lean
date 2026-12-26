@@ -53,6 +53,7 @@ import Lenticulum.FisherTree
 import Lenticulum.FixedDamping
 import Lenticulum.Flattening
 import Lenticulum.FreeEnergyFacts
+import Lenticulum.FrequencyNumbers
 import Lenticulum.GainBounds
 import Lenticulum.GameCategory
 import Lenticulum.GameCoherence
@@ -155,3 +156,6 @@ import Lenticulum.VectorLoop
 import Lenticulum.VectorLoopFixed
 import Lenticulum.VectorPropagation
 import Lenticulum.VectorStart
+import Lenticulum.WeightExists
+import Lenticulum.WideDamping
+import Lenticulum.WideEdge

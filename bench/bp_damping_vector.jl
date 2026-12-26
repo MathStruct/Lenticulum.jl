@@ -41,6 +41,13 @@
 # changes V by D lowers the energy by at least (70 − 53/5 · 6.42)‖D‖². It also measures the radius of the same rounds with
 # the damping 1/2, which is not proved to be enough.
 #
+# `lean/Lenticulum/WideDamping.lean` has the damping 1/10⁸ under the whole condition above, with couplings up to 7/20. Its
+# energy has a weight that is not explicit: the weight exists because an inequality holds at every frequency ω. With
+# B = I − A, S the form of the first part of the energy and the weights 1/c in the norm, it is
+# ⟨Z, S Z⟩ + 2049‖(iω − B)Z‖² ≥ ‖Z‖²/128. The script looks for violations of it, also at the imaginary parts of the
+# eigenvalues of B, and of the bounds 1/2 for the cavity precisions, 5 and 10/3 for the two factors of S, and 16/5 for A.
+# It prints the smallest number that could stand in the place of 1/128, and the radius of rounds with the damping 1/2.
+#
 # Recorded in `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`.
 # Run:  julia --project=bench bench/bp_damping_vector.jl
 
@@ -399,8 +406,8 @@ println("the example with the coupling √3/5: r = ", round(q.r; digits = 4), ",
 """The condition of `fixed_damping`: every c is at most 1/8, and `mixed` is positive definite."""
 smallcondition(M) = all(<=(1 / 8), (size1(K) for K in values(M.K))) && condition(M)
 
-"""A model with many small couplings of a common sign or mixed signs, scaled up until `smallcondition` only just holds."""
-function smallmodel(rng, sign)
+"""A model with many small couplings of a common sign or mixed signs, scaled up until the condition `holds` only just."""
+function smallmodel(rng, sign, holds = smallcondition)
     k = rand(rng, 1:2)
     n = rand(rng, 5:(k == 1 ? 13 : 10))
     Q = [Matrix(qr(randn(rng, k, k)).Q) for _ in 1:n]
@@ -418,7 +425,7 @@ function smallmodel(rng, sign)
     lo, hi = 0.0, 1.0
     for _ in 1:40
         a = (lo + hi) / 2
-        smallcondition(scaled(a)) ? (lo = a) : (hi = a)
+        holds(scaled(a)) ? (lo = a) : (hi = a)
     end
     scaled(lo * (1 - 10.0^(-2 - 3rand(rng))))
 end
@@ -442,8 +449,9 @@ function energyform(M, X)
     end
     W, V = Diagonal(w), Diagonal(1 ./ w)
     A = W * sweepmatrix(M, X) * V
-    G = V * T * (B \ (T' * P / (P - K))) * V + 3 / 5 * (I - A)'
-    (; G, A, rows, precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
+    spread, reply = V * T * (B \ (T' * V)), W * P / (P - K) * V
+    G = spread' * reply + 3 / 5 * (I - A)'
+    (; G, A, rows, spread, reply, cavities = minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), precision = min(minimum(eigmin(cavity(M, X, u, v)) for (u, v) in keys(M.K)), eigmin(Symmetric(B))))
 end
 
 function fixed(name, sign, count, rng)
@@ -483,3 +491,40 @@ L = SMOKE ? 10 : 150
 fixed("couplings of one sign, positive", 1, L, Xoshiro(12))
 fixed("couplings of one sign, negative", -1, L, Xoshiro(13))
 fixed("couplings of both signs", 0, L, Xoshiro(14))
+
+function wide(name, model, count, rng)
+    violated = met = large = 0
+    lower, half, spreads, replies = Inf, 0.0, 0.0, 0.0
+    for _ in 1:count
+        M = model(rng)
+        (isempty(M.K) || !condition(M)) && continue
+        met += 1
+        large += maximum(size1, values(M.K)) > 1 / 8
+        X = fixedpoint(M)
+        if X === nothing
+            violated += 1
+            continue
+        end
+        (; A, rows, spread, reply, cavities) = energyform(M, X)
+        B = I - A
+        F = spread' * reply
+        Q = (F + F') / 2
+        frequencies = vcat(unique(round.(abs.(imag(eigvals(B))); digits = 9)), 10 .^ (4rand(rng, 6) .- 3))
+        length(frequencies) > 16 && (frequencies = shuffle(rng, frequencies)[1:16])
+        a = minimum(eigmin(Hermitian(Q + 2049 * (im * ω * I - B)' * (im * ω * I - B))) for ω in frequencies)
+        lower, spreads, replies = min(lower, a), max(spreads, opnorm(spread)), max(replies, opnorm(reply))
+        violated += a < 1 / 128 || cavities < 1 / 2 - 1e-9 || opnorm(spread) > 5 || opnorm(reply) > 10 / 3 || opnorm(A) > 16 / 5
+        for _ in 1:3
+            half = max(half, radius(roundmatrix(A, rows, randperm(rng, length(rows)), 1 / 2)))
+        end
+    end
+    println("a fixed damping for couplings up to 7/20, ", name, ": ", met, " models met the condition, ", large, " of them with a coupling above 1/8; violations: ", violated)
+    println("    constant at the frequencies ", round(lower; digits = 3), " (needed 1/128), the two factors ", round(spreads; digits = 3), " (at most 5) and ", round(replies; digits = 3), " (at most 10/3), largest radius with the damping 1/2: ", round(half; digits = 6))
+end
+
+L = SMOKE ? 10 : 400
+wide("random couplings", anyhow, L, Xoshiro(15))
+wide("couplings at the edge", atedge, L, Xoshiro(16))
+wide("couplings of one sign, positive", rng -> smallmodel(rng, 1, condition), L ÷ 4, Xoshiro(17))
+wide("couplings of one sign, negative", rng -> smallmodel(rng, -1, condition), L ÷ 4, Xoshiro(18))
+wide("couplings of both signs", rng -> smallmodel(rng, 0, condition), L ÷ 4, Xoshiro(19))

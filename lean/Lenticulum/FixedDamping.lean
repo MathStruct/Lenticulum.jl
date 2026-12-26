@@ -9,7 +9,7 @@ that meets the condition of `DampingVector.lean`, at its edge too.
 
 * `edge_fixed`, `edge_ends`: the inequality for one edge.
 * `Energy`: a form `g` for which `g V (V - A V)` is an energy of the sweep `A`. `Energy.round`: every round of single updates makes the energy smaller, in any order, and this needs no margin.
-* `form`: the form for a graph. Its energy is `⟪μ, J μ⟫ + 3 / 5 * ‖V - A V‖ ^ 2`, where `J` is the joint precision and `μ` are the means that belong to the potentials `V`. `Steady.answer_step` and `Steady.load_answer` are the
+* `form`: the form for a graph. Its energy is `⟪μ, J μ⟫ + 3 / 5 * ‖V - A V‖ ^ 2`, where `J` is the joint precision and `μ` are the means that belong to the potentials `V`. `Settled.answer_step` and `Settled.load_answer` are the
 identity behind this.
 * `fixed_damping`: the theorem.
 -/
@@ -361,18 +361,27 @@ theorem edge_ends (hc : 0 < c) (h : c ≤ 1 / 8) (hA : A.PosDef) (hB : B.PosDef)
   refine key.trans_eq ?_
   ring
 
-/-- What the two equations of an edge make of a vector is not much longer. -/
-theorem ends_le (hc : 0 < c) (h : c ≤ 1 / 8) (hA : A.PosDef) (hB : B.PosDef) (a1 : ((7 / 10 : ℝ) : ℂ) • 1 ≤ A) (b1 : ((7 / 10 : ℝ) : ℂ) • 1 ≤ B) (hM : Mᴴ * M ≤ ((c ^ 2 : ℝ) : ℂ) • 1) {z w : n → ℂ} {z' w' : k → ℂ} (w1 : A *ᵥ w = z + M *ᵥ w')
-    (w2 : B *ᵥ w' = z' + Mᴴ *ᵥ w) : len2 (z + M *ᵥ w') + len2 (z' + Mᴴ *ᵥ w) ≤ (28 / 23) ^ 2 * (len2 z + len2 z') := by
+/-- What the two equations of an edge make of a vector is at most `b` times as long. -/
+theorem ends_le (hc : 0 < c) {p b : ℝ} (h : c < p) (hb : p ≤ b * (p - c)) (hA : A.PosDef) (hB : B.PosDef) (a1 : (p : ℂ) • 1 ≤ A) (b1 : (p : ℂ) • 1 ≤ B) (hM : Mᴴ * M ≤ ((c ^ 2 : ℝ) : ℂ) • 1) {z w : n → ℂ} {z' w' : k → ℂ}
+    (w1 : A *ᵥ w = z + M *ᵥ w')
+    (w2 : B *ᵥ w' = z' + Mᴴ *ᵥ w) : len2 (z + M *ᵥ w') + len2 (z' + Mᴴ *ᵥ w) ≤ b ^ 2 * (len2 z + len2 z') := by
+  have pp : 0 < p := hc.trans h
   obtain ⟨Z, hZ⟩ : ∃ Z, Z = Sum.elim z z' := ⟨_, rfl⟩
   obtain ⟨W, hW⟩ : ∃ W, W = Sum.elim w w' := ⟨_, rfl⟩
   have e1 : fromBlocks A 0 0 B *ᵥ W = Z + fromBlocks 0 M Mᴴ 0 *ᵥ W := by rw [hW, hZ, diag_elim, swap_elim, add_elim, w1, w2]
-  have h1 := len_inv (diag_pos hA hB) (by norm_num) (form_ge (diag_ge a1 b1)) (fromBlocks A 0 0 B *ᵥ W)
-  rw [mulVec_mulVec, nonsing_inv_mul _ (VectorLoop.det_unit (diag_pos hA hB)), one_mulVec, e1, le_div_iff₀ (by norm_num)] at h1
+  have h1 := len_inv (diag_pos hA hB) pp (form_ge (diag_ge a1 b1)) (fromBlocks A 0 0 B *ᵥ W)
+  rw [mulVec_mulVec, nonsing_inv_mul _ (VectorLoop.det_unit (diag_pos hA hB)), one_mulVec, e1, le_div_iff₀ pp] at h1
   have h2 := swap_le hc hM W
   have h3 := len_add Z (fromBlocks 0 M Mᴴ 0 *ᵥ W)
-  have h4 := mul_le_mul_of_nonneg_right h (len_nonneg W)
-  have h5 : len (Z + fromBlocks 0 M Mᴴ 0 *ᵥ W) ≤ 28 / 23 * len Z := by linarith
+  have h5 : len (Z + fromBlocks 0 M Mᴴ 0 *ᵥ W) ≤ b * len Z := by
+    have h4 : (p - c) * len W ≤ len Z := by linarith
+    have h6 : (p - c) * len (Z + fromBlocks 0 M Mᴴ 0 *ᵥ W) ≤ p * len Z := by
+      have a1 := mul_le_mul_of_nonneg_left (h3.trans (add_le_add le_rfl h2)) (by linarith : 0 ≤ p - c)
+      have a2 := mul_le_mul_of_nonneg_left h4 hc.le
+      linarith
+    refine le_of_mul_le_mul_left ?_ (by linarith : 0 < p - c)
+    have := mul_le_mul_of_nonneg_right hb (len_nonneg Z)
+    linarith
   have h6 := pow_le_pow_left₀ (len_nonneg _) h5 2
   rw [mul_pow, len_sq, len_sq, hW, hZ, swap_elim, add_elim, len2_elim, len2_elim] at h6
   exact h6
@@ -405,10 +414,15 @@ end Ends
 variable {I : Type*} [Fintype I] [DecidableEq I] {m : I → Type*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : Type*} [Fintype ι] [DecidableEq ι] {s t : ι → I}
 variable {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {c : ι → ℝ} {x : Messages m s t}
 
-/-- What the proof needs of the precisions `x`: a fixed point, and cavity and belief precisions of at least `7 / 10`. -/
-structure Steady (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (x : Messages m s t) : Prop where
+/-- The precisions `x` are a fixed point, and the beliefs and the cavities are positive. -/
+structure Settled (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (x : Messages m s t) : Prop where
   fixed : next (ones m) R x = x
   pos : ∀ v, (ones m v - load x v).PosDef
+  start : ∀ i, (atStart (ones m) x i).PosDef
+  finish : ∀ i, (atEnd (ones m) x i).PosDef
+
+/-- What the proof needs of the precisions `x`: a fixed point, and cavity and belief precisions of at least `7 / 10`. -/
+structure Steady (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (x : Messages m s t) : Prop extends Settled R x where
   cav : Cavities s t x (7 / 10)
   large : ∀ v, ((7 / 10 : ℝ) : ℂ) • 1 ≤ ones m v - load x v
 
@@ -429,22 +443,22 @@ noncomputable def form (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (c : ι → �
   ∑ v, (star (belief x X v) ⬝ᵥ loadPot (answer R x Z) v).re + 3 / 5 * (inner ℂ (scaled c (X - homog (ones m) R x X)) (scaled c Z) : ℂ).re
 
 omit [Fintype I] [DecidableEq ι] in
-theorem Steady.ends (h : Steady R x) (i : ι) : atEnd (ones m) x i = ones m (t i) - load x (t i) + x.2 i ∧ atStart (ones m) x i - R i * (atEnd (ones m) x i)⁻¹ * (R i)ᴴ = ones m (s i) - load x (s i) := by
+theorem Settled.ends (h : Settled R x) (i : ι) : atEnd (ones m) x i = ones m (t i) - load x (t i) + x.2 i ∧ atStart (ones m) x i - R i * (atEnd (ones m) x i)⁻¹ * (R i)ᴴ = ones m (s i) - load x (s i) := by
   have h1 : R i * (atEnd (ones m) x i)⁻¹ * (R i)ᴴ = x.1 i := congrFun (congrArg Prod.fst h.fixed) i
   rw [h1, atStart, atEnd]
   constructor <;> abel
 
 omit [Fintype I] [DecidableEq ι] in
 /-- `left` and `right` solve the equations of the edge. -/
-theorem Steady.solved (h : Steady R x) (Z : Potentials m s t) (i : ι) : atStart (ones m) x i *ᵥ left R x Z i = Z.1 i + R i *ᵥ right R x Z i ∧ atEnd (ones m) x i *ᵥ right R x Z i = Z.2 i + (R i)ᴴ *ᵥ left R x Z i :=
-  (solve (VectorLoop.det_unit (h.cav.finish i).1) (VectorLoop.det_unit (h.pos (s i))) (h.ends i).2).2 ⟨rfl, rfl⟩
+theorem Settled.solved (h : Settled R x) (Z : Potentials m s t) (i : ι) : atStart (ones m) x i *ᵥ left R x Z i = Z.1 i + R i *ᵥ right R x Z i ∧ atEnd (ones m) x i *ᵥ right R x Z i = Z.2 i + (R i)ᴴ *ᵥ left R x Z i :=
+  (solve (VectorLoop.det_unit (h.finish i)) (VectorLoop.det_unit (h.pos (s i))) (h.ends i).2).2 ⟨rfl, rfl⟩
 
 omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] in
 theorem load_apply (x : Messages m s t) (μ : ∀ v, m v → ℂ) (v : I) : load x v *ᵥ μ v = loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) v := by
   funext a; rw [load_mulVec, loadPot, Finset.sum_apply]; rfl
 
 omit [Fintype I] [DecidableEq ι] in
-theorem Steady.belief_eq (h : Steady R x) (V : Potentials m s t) (v : I) : loadPot V v = belief x V v - load x v *ᵥ belief x V v := by
+theorem Settled.belief_eq (h : Settled R x) (V : Potentials m s t) (v : I) : loadPot V v = belief x V v - load x v *ᵥ belief x V v := by
   have : (ones m v - load x v) *ᵥ belief x V v = loadPot V v := by rw [belief, mulVec_mulVec, mul_nonsing_inv _ (VectorLoop.det_unit (h.pos v)), one_mulVec]
   rw [← this, sub_mulVec]; simp only [ones, one_mulVec]
 
@@ -459,13 +473,13 @@ theorem step_ends (V : Potentials m s t) (i : ι) : (V - homog (ones m) R x V).1
     rw [homog_end, zero_add, sub_neg_eq_add, mulVec_mulVec]
 
 omit [Fintype I] [DecidableEq ι] in
-theorem Steady.messages (h : Steady R x) (i : ι) (μ : ∀ v, m v → ℂ) : R i *ᵥ ((atEnd (ones m) x i)⁻¹ *ᵥ ((R i)ᴴ *ᵥ μ (s i))) = x.1 i *ᵥ μ (s i) ∧ (R i)ᴴ *ᵥ ((atStart (ones m) x i)⁻¹ *ᵥ (R i *ᵥ μ (t i))) = x.2 i *ᵥ μ (t i) := by
+theorem Settled.messages (h : Settled R x) (i : ι) (μ : ∀ v, m v → ℂ) : R i *ᵥ ((atEnd (ones m) x i)⁻¹ *ᵥ ((R i)ᴴ *ᵥ μ (s i))) = x.1 i *ᵥ μ (s i) ∧ (R i)ᴴ *ᵥ ((atStart (ones m) x i)⁻¹ *ᵥ (R i *ᵥ μ (t i))) = x.2 i *ᵥ μ (t i) := by
   have h1 : R i * (atEnd (ones m) x i)⁻¹ * (R i)ᴴ = x.1 i := congrFun (congrArg Prod.fst h.fixed) i
   have h2 : (R i)ᴴ * (atStart (ones m) x i)⁻¹ * R i = x.2 i := congrFun (congrArg Prod.snd h.fixed) i
   rw [← h1, ← h2]; simp only [mulVec_mulVec, Matrix.mul_assoc, and_self]
 
 omit [Fintype I] [DecidableEq ι] in
-theorem Steady.cavity (h : Steady R x) (V : Potentials m s t) (i : ι) : atStart (ones m) x i *ᵥ belief x V (s i) = loadPot V (s i) + x.1 i *ᵥ belief x V (s i) ∧ atEnd (ones m) x i *ᵥ belief x V (t i) = loadPot V (t i) +
+theorem Settled.cavity (h : Settled R x) (V : Potentials m s t) (i : ι) : atStart (ones m) x i *ᵥ belief x V (s i) = loadPot V (s i) + x.1 i *ᵥ belief x V (s i) ∧ atEnd (ones m) x i *ᵥ belief x V (t i) = loadPot V (t i) +
     x.2 i *ᵥ belief x V (t i) := by
   have e1 : ∀ v (y : Matrix (m v) (m v) ℂ) μ, (ones m v - load x v + y) *ᵥ μ = μ - load x v *ᵥ μ + y *ᵥ μ := fun v y μ => by
     rw [add_mulVec, sub_mulVec]; simp only [ones, one_mulVec]
@@ -473,15 +487,15 @@ theorem Steady.cavity (h : Steady R x) (V : Potentials m s t) (i : ι) : atStart
 
 omit [Fintype I] [DecidableEq ι] in
 /-- **The identity behind the energy.** What the edges make of the error of one step are the potentials that the joint precision makes of the means. -/
-theorem Steady.answer_step (h : Steady R x) (V : Potentials m s t) (i : ι) :
+theorem Settled.answer_step (h : Settled R x) (V : Potentials m s t) (i : ι) :
     (answer R x (V - homog (ones m) R x V)).1 i = V.1 i + R i *ᵥ belief x V (t i) + x.1 i *ᵥ belief x V (s i) ∧ (answer R x (V - homog (ones m) R x V)).2 i = V.2 i + (R i)ᴴ *ᵥ belief x V (s i) + x.2 i *ᵥ belief x V (t i) := by
   obtain ⟨Z, hZ⟩ : ∃ Z, Z = V - homog (ones m) R x V := ⟨_, rfl⟩
   obtain ⟨z1, z2⟩ := step_ends (R := R) (x := x) V i
   rw [← hZ] at z1 z2 ⊢
   obtain ⟨m1, m2⟩ := h.messages i (belief x V)
   obtain ⟨c1, c2⟩ := h.cavity V i
-  have dA := VectorLoop.det_unit (h.cav.start i).1
-  have dB := VectorLoop.det_unit (h.cav.finish i).1
+  have dA := VectorLoop.det_unit (h.start i)
+  have dB := VectorLoop.det_unit (h.finish i)
   have hs := solve (z := Z.1 i) (z' := Z.2 i) dB (VectorLoop.det_unit (h.pos (s i))) (h.ends i).2
     (w := belief x V (s i) - (atStart (ones m) x i)⁻¹ *ᵥ (loadPot V (s i) - V.1 i) + (atStart (ones m) x i)⁻¹ *ᵥ (R i *ᵥ belief x V (t i)))
     (w' := belief x V (t i) - (atEnd (ones m) x i)⁻¹ *ᵥ (loadPot V (t i) - V.2 i) + (atEnd (ones m) x i)⁻¹ *ᵥ ((R i)ᴴ *ᵥ belief x V (s i)))
@@ -497,7 +511,7 @@ theorem Steady.answer_step (h : Steady R x) (V : Potentials m s t) (i : ι) :
 
 omit [DecidableEq ι] in
 /-- The energy sees the joint precision. -/
-theorem Steady.load_answer (h : Steady R x) (V : Potentials m s t) (v : I) : loadPot (answer R x (V - homog (ones m) R x V)) v = fun a => (whole s t (ones m) R *ᵥ fun z => belief x V z.1 z.2) ⟨v, a⟩ := by
+theorem Settled.load_answer (h : Settled R x) (V : Potentials m s t) (v : I) : loadPot (answer R x (V - homog (ones m) R x V)) v = fun a => (whole s t (ones m) R *ᵥ fun z => belief x V z.1 z.2) ⟨v, a⟩ := by
   have e : answer R x (V - homog (ones m) R x V) = V + (fun i => R i *ᵥ belief x V (t i), fun i => (R i)ᴴ *ᵥ belief x V (s i)) + (fun i => x.1 i *ᵥ belief x V (s i), fun i => x.2 i *ᵥ belief x V (t i)) :=
     Prod.ext (funext fun i => (h.answer_step V i).1) (funext fun i => (h.answer_step V i).2)
   rw [e, loadPot_add, loadPot_add, ← load_apply, h.belief_eq]
@@ -507,7 +521,7 @@ theorem Steady.load_answer (h : Steady R x) (V : Potentials m s t) (v : I) : loa
   ring
 
 omit [DecidableEq ι] in
-theorem Steady.first (h : Steady R x) (X Y : Potentials m s t) : ∑ v, (star (belief x X v) ⬝ᵥ loadPot (answer R x (Y -
+theorem Settled.first (h : Settled R x) (X Y : Potentials m s t) : ∑ v, (star (belief x X v) ⬝ᵥ loadPot (answer R x (Y -
     homog (ones m) R x Y)) v).re = rf (whole s t (ones m) R) (fun z => belief x X z.1 z.2) (fun z => belief x Y z.1 z.2) := by
   rw [rf, dotProduct, Fintype.sum_sigma, Complex.re_sum]
   exact Finset.sum_congr rfl fun v _ => by rw [h.load_answer Y v]; rfl
@@ -516,6 +530,19 @@ omit [DecidableEq ι] in
 theorem Steady.symm (h : Steady R x) (hJ : (whole s t (ones m) R).IsHermitian) (X Y : Potentials m s t) : form R c x X (Y - homog (ones m) R x Y) = form R c x Y (X - homog (ones m) R x X) := by
   have e : ∀ a b : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))), (inner ℂ a b : ℂ).re = (inner ℂ b a : ℂ).re := fun a b => by rw [← inner_conj_symm, Complex.conj_re]
   rw [form, form, h.first, h.first, rf_symm hJ, e]
+
+omit [DecidableEq ι] in
+/-- The parts of the edges that belong to the joint precision add up to the form of `mixed`. -/
+theorem Settled.balance (h : Settled R x) (Z : Potentials m s t) {μ : ∀ v, m v → ℂ} (hμ : μ = belief x Z) :
+    ∑ i, (c i * (1 / 2 + c i) * (len2 (μ (s i)) + len2 (μ (t i))) - 2 * ((1 / 2 - c i) * (star (μ (s i)) ⬝ᵥ (R i *ᵥ μ (t i))).re) - ((star (μ (s i)) ⬝ᵥ (x.1 i *ᵥ μ (s i))).re + (star (μ (t i)) ⬝ᵥ (x.2 i *ᵥ μ (t i))).re) -
+      ((star (μ (s i)) ⬝ᵥ Z.1 i).re + (star (μ (t i)) ⬝ᵥ Z.2 i).re)) = -rf (mixed s t R c) (fun z => μ z.1 z.2) (fun z => μ z.1 z.2) := by
+  have p2 := load_sum Z μ
+  have p3 := load_sum (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) μ
+  have p4 : ∑ v, (star (μ v) ⬝ᵥ loadPot Z v).re = ∑ v, len2 (μ v) - ∑ v, (star (μ v) ⬝ᵥ loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) v).re := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun v _ => by rw [← load_apply, hμ, h.belief_eq Z v, dotProduct_sub, Complex.sub_re, len2_eq]
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← p2, ← p3, p4, mixed_form]
+  ring
 
 omit [DecidableEq ι] in
 /-- **The form is positive**: the edges add up. -/
@@ -531,13 +558,8 @@ theorem Steady.lower (h : Steady R x) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i �
   simp only [(h.messages _ μ).1, (h.messages _ μ).2] at key
   -- the parts
   have p1 := load_sum (answer R x Z) μ
-  have p2 := load_sum Z μ
-  have p3 := load_sum (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) μ
-  have p4 : ∑ v, (star (μ v) ⬝ᵥ loadPot Z v).re = ∑ v, len2 (μ v) - ∑ v, (star (μ v) ⬝ᵥ loadPot (m := m) (s := s) (t := t) (fun i => x.1 i *ᵥ μ (s i), fun i => x.2 i *ᵥ μ (t i)) v).re := by
-    rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun v _ => by rw [← load_apply, hμ, h.belief_eq Z v, dotProduct_sub, Complex.sub_re, len2_eq]
   have p5 : 0 ≤ rf (mixed s t R c) (fun z => μ z.1 z.2) (fun z => μ z.1 z.2) := hM.re_dotProduct_nonneg _
-  rw [mixed_form] at p5
+  have p2 := h.balance (c := c) Z hμ
   have p6 : (inner ℂ (scaled c (Z - homog (ones m) R x Z)) (scaled c Z) : ℂ).re = ∑ i, 1 / c i * (len2 (Z.1 i) + len2 (Z.2 i) + ((star (Z.1 i) ⬝ᵥ (R i *ᵥ ((atEnd (ones m) x i)⁻¹ *ᵥ (loadPot Z (t i) - Z.2 i)))).re +
       (star (Z.2 i) ⬝ᵥ ((R i)ᴴ *ᵥ ((atStart (ones m) x i)⁻¹ *ᵥ (loadPot Z (s i) - Z.1 i)))).re)) := by
     rw [← inner_conj_symm, Complex.conj_re, scaled_inner hc0]
@@ -547,16 +569,11 @@ theorem Steady.lower (h : Steady R x) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i �
   have p7 : 7 / 100 * ∑ i, (len2 (Z.1 i) + len2 (Z.2 i)) / c i = ∑ i, 7 / 100 / c i * (len2 (Z.1 i) + len2 (Z.2 i)) := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
   rw [p7]
   refine key.trans ?_
-  have p8 : ∀ (a b d e f g : ι → ℝ), ∑ i, (a i + b i + 3 / 5 / c i * d i + 8 / 5 * (e i - f i - g i)) = ∑ i, (a i + b i) + 3 / 5 * ∑ i, 1 / c i * d i + 8 / 5 * (∑ i, e i - ∑ i, f i - ∑ i, g i) := fun a b d e f g => by
-    rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  have p8 : ∀ (a b d e : ι → ℝ), ∑ i, (a i + b i + 3 / 5 / c i * d i + 8 / 5 * e i) = ∑ i, (a i + b i) + 3 / 5 * ∑ i, 1 / c i * d i + 8 / 5 * ∑ i, e i := fun a b d e => by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have p9 := p8 (fun i => (star (μ (s i)) ⬝ᵥ (answer R x Z).1 i).re) (fun i => (star (μ (t i)) ⬝ᵥ (answer R x Z).2 i).re) (fun i => len2 (Z.1 i) + len2 (Z.2 i) + ((star (Z.1 i) ⬝ᵥ (R i *ᵥ ((atEnd (ones m) x i)⁻¹ *ᵥ (loadPot Z (t i) -
-      Z.2 i)))).re +
-      (star (Z.2 i) ⬝ᵥ ((R i)ᴴ *ᵥ ((atStart (ones m) x i)⁻¹ *ᵥ (loadPot Z (s i) - Z.1 i)))).re)) (fun i => c i * (1 / 2 + c i) * (len2 (μ (s i)) + len2 (μ (t i))) - 2 * ((1 / 2 - c i) * (star (μ (s i)) ⬝ᵥ (R i *ᵥ μ (t i))).re))
-      (fun i => (star (μ (s i)) ⬝ᵥ (x.1 i *ᵥ μ (s i))).re + (star (μ (t i)) ⬝ᵥ (x.2 i *ᵥ μ (t i))).re) (fun i => (star (μ (s i)) ⬝ᵥ Z.1 i).re + (star (μ (t i)) ⬝ᵥ Z.2 i).re)
-  refine p9.le.trans ?_
-  rw [Finset.sum_sub_distrib, ← p2, ← p3, p4]
-  linarith
+  refine (p8 _ _ _ _).le.trans ?_
+  rw [p2]; simp only [answer]; linarith
 
 omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] in
 theorem loadPot_into (V : Potentials m s t) (v : I) : len (loadPot V v) ≤ into V v := by
@@ -568,41 +585,56 @@ theorem loadPot_into (V : Potentials m s t) (v : I) : len (loadPot V v) ≤ into
 
 omit [DecidableEq ι] in
 /-- The means are bounded by the potentials. -/
-theorem Steady.belief_le (h : Steady R x) (hc0 : ∀ i, 0 < c i) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * (7 / 10))
-    (X : Potentials m s t) : ∑ i, c i * (len2 (belief x X (s i)) + len2 (belief x X (t i))) ≤ (16 / 5) ^ 2 * size c X := by
+theorem Settled.belief_le (h : Settled R x) (hc0 : ∀ i, 0 < c i) {b : ℝ} {p : I → ℝ} (pp : ∀ v, 0 < p v) (hp : ∀ v, (p v : ℂ) • 1 ≤ ones m v - load x v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ b * p v)
+    (X : Potentials m s t) : ∑ i, c i * (len2 (belief x X (s i)) + len2 (belief x X (t i))) ≤ b ^ 2 * size c X := by
   have e2 : size c X = ∑ v, ∑ i, ((if s i = v then len2 (X.1 i) / c i else 0) + if t i = v then len2 (X.2 i) / c i else 0) := by
     rw [Finset.sum_comm, size]
     exact Finset.sum_congr rfl fun i _ => by simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]; ring
   rw [← around_sum c fun v => len2 (belief x X v), e2, Finset.mul_sum]
-  refine Finset.sum_le_sum fun v _ => le_trans ?_ (outgoing hc0 (by norm_num : (0 : ℝ) < 7 / 10) hC X v)
+  refine Finset.sum_le_sum fun v _ => le_trans ?_ (outgoing hc0 pp hC X v)
   refine mul_le_mul_of_nonneg_left ?_ (Finset.sum_nonneg fun i _ => by have := (hc0 i).le; split_ifs <;> positivity)
   rw [← div_pow, ← len_sq]
-  exact pow_le_pow_left₀ (len_nonneg _) ((len_inv (h.pos v) (by norm_num) (form_ge (h.large v)) _).trans (div_le_div_of_nonneg_right (loadPot_into X v) (by norm_num))) 2
+  exact pow_le_pow_left₀ (len_nonneg _) ((len_inv (h.pos v) (pp v) (form_ge (hp v)) _).trans (div_le_div_of_nonneg_right (loadPot_into X v) (pp v).le)) 2
+
+omit [DecidableEq ι] in
+/-- The first part of the form as an inner product. -/
+theorem seen_eq (hc0 : ∀ i, 0 < c i) (X Z : Potentials m s t) : ∑ v, (star (belief x X v) ⬝ᵥ loadPot Z v).re =
+    (inner ℂ (scaled c ((fun i => (c i : ℂ) • belief x X (s i), fun i => (c i : ℂ) • belief x X (t i)) : Potentials m s t)) (scaled c Z) : ℂ).re := by
+  rw [load_sum, scaled_inner hc0]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [star_smul, smul_dotProduct, Complex.star_def, Complex.conj_ofReal, smul_eq_mul, Complex.re_ofReal_mul]
+  rw [← mul_add, mul_div_cancel_left₀ _ (hc0 i).ne']
+
+omit [DecidableEq ι] in
+theorem Settled.spread_le (h : Settled R x) (hc0 : ∀ i, 0 < c i) {b : ℝ} (b0 : 0 ≤ b) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hp : ∀ v, (p v : ℂ) • 1 ≤ ones m v - load x v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ b * p v)
+    (X : Potentials m s t) :
+    ‖scaled c ((fun i => (c i : ℂ) • belief x X (s i), fun i => (c i : ℂ) • belief x X (t i)) : Potentials m s t)‖ ≤ b * ‖scaled c X‖ := by
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, scaled_sq hc0, scaled_sq hc0]
+  refine le_of_eq_of_le ?_ (h.belief_le hc0 pp hp hC X)
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [sq_smul]
+  have := (hc0 i).ne'
+  field_simp
+
+omit [Fintype I] [DecidableEq ι] in
+theorem Settled.answer_le (h : Settled R x) (hc0 : ∀ i, 0 < c i) {p b : ℝ} (b0 : 0 ≤ b) (hcp : ∀ i, c i < p) (hb : ∀ i, p ≤ b * (p - c i)) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (a1 : ∀ i, (p : ℂ) • 1 ≤ atStart (ones m) x i)
+    (b1 : ∀ i, (p : ℂ) • 1 ≤ atEnd (ones m) x i) (Z : Potentials m s t) : ‖scaled c (answer R x Z)‖ ≤ b * ‖scaled c Z‖ := by
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, scaled_sq hc0, scaled_sq hc0, size, size, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [← mul_div_assoc]
+  exact div_le_div_of_nonneg_right (ends_le (hc0 i) (hcp i) (hb i) (h.start i) (h.finish i) (a1 i) (b1 i) (hR i) (h.solved Z i).1 (h.solved Z i).2) (hc0 i).le
 
 omit [DecidableEq ι] in
 /-- **The form is bounded.** -/
 theorem Steady.upper (h : Steady R x) (hc0 : ∀ i, 0 < c i) (hc : ∀ i, c i ≤ 1 / 8) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * (7 / 10))
     (hA : ∀ V, ‖scaled c (homog (ones m) R x V)‖ ≤ 16 / 5 * ‖scaled c V‖) (X Z : Potentials m s t) : |form R c x X Z| ≤ 642 / 100 * (‖scaled c X‖ * ‖scaled c Z‖) := by
+  have e1 := seen_eq (x := x) hc0 X (answer R x Z)
+  have e2 := h.spread_le hc0 (by norm_num) (p := fun _ => 7 / 10) (fun _ => by norm_num) h.large hC X
+  have e3 := h.answer_le hc0 (by norm_num) (b := 28 / 23) (fun i => by linarith [hc i]) (fun i => by linarith [hc i]) hR (fun i => (h.cav.start i).2.1) (fun i => (h.cav.finish i).2.1) Z
   obtain ⟨U, hU⟩ : ∃ U : Potentials m s t, U = (fun i => (c i : ℂ) • belief x X (s i), fun i => (c i : ℂ) • belief x X (t i)) := ⟨_, rfl⟩
-  have e1 : ∑ v, (star (belief x X v) ⬝ᵥ loadPot (answer R x Z) v).re = (inner ℂ (scaled c U) (scaled c (answer R x Z)) : ℂ).re := by
-    rw [load_sum, scaled_inner hc0]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hU]; simp only [star_smul, smul_dotProduct, Complex.star_def, Complex.conj_ofReal, smul_eq_mul, Complex.re_ofReal_mul]
-    rw [← mul_add, mul_div_cancel_left₀ _ (hc0 i).ne']
-  have e2 : ‖scaled c U‖ ≤ 16 / 5 * ‖scaled c X‖ := by
-    refine le_of_sq_le_sq ?_ (by positivity)
-    rw [mul_pow, scaled_sq hc0, scaled_sq hc0]
-    refine le_of_eq_of_le ?_ (h.belief_le hc0 hC X)
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hU]; simp only [sq_smul]
-    have := (hc0 i).ne'
-    field_simp
-  have e3 : ‖scaled c (answer R x Z)‖ ≤ 28 / 23 * ‖scaled c Z‖ := by
-    refine le_of_sq_le_sq ?_ (by positivity)
-    rw [mul_pow, scaled_sq hc0, scaled_sq hc0, size, size, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
-    rw [← mul_div_assoc]
-    exact div_le_div_of_nonneg_right (ends_le (hc0 i) (hc i) (h.cav.start i).1 (h.cav.finish i).1 (h.cav.start i).2.1 (h.cav.finish i).2.1 (hR i) (h.solved Z i).1 (h.solved Z i).2) (hc0 i).le
+  rw [← hU] at e1 e2
   have e4 : ‖scaled c (X - homog (ones m) R x X)‖ ≤ 21 / 5 * ‖scaled c X‖ := by rw [map_sub]; linarith [norm_sub_le (scaled c X) (scaled c (homog (ones m) R x X)), hA X]
   have cs : ∀ a b : EuclideanSpace ℂ ((Σ i, m (s i)) ⊕ (Σ i, m (t i))), |(inner ℂ a b : ℂ).re| ≤ ‖a‖ * ‖b‖ := fun a b => (Complex.abs_re_le_norm _).trans (norm_inner_le_norm a b)
   have x0 := norm_nonneg (scaled c X)
@@ -683,14 +715,21 @@ theorem compare {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [Finite
   exact ⟨C * L, mul_nonneg C0 L.2, fun v => (hC v).trans ((mul_le_mul_of_nonneg_left (hL' v) C0).trans_eq (mul_assoc _ _ _).symm)⟩
 
 omit [DecidableEq ι] in
-theorem Steady.gap (h : Steady R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) : ∃ C : ℝ, 0 < C ∧ ∀ V, ‖scaled c V‖ ^ 2 ≤ C * form R c x V (V - homog (ones m) R x V) := by
+/-- The potentials are bounded by what one step changes. -/
+theorem Settled.step_large (h : Settled R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) : ∃ C : ℝ, 0 ≤ C ∧ ∀ V, ‖scaled c V‖ ≤ C * ‖scaled c (V - homog (ones m) R x V)‖ := by
   obtain ⟨C, C0, hC⟩ := compare (scaled c) ((scaled c).comp (LinearMap.id - homog (ones m) R x)) fun V hV => by
     have h1 := scaled_inj hc0 (V - homog (ones m) R x V) hV
     obtain ⟨ν, -, hu⟩ := FisherLoopy.potential_exists h.fixed h0 h.pos (VectorLoop.det_unit hJ) 0
     exact (hu V (sub_eq_zero.1 h1).symm).trans (hu 0 (map_zero (homog (ones m) R x))).symm
+  refine ⟨C, C0, fun V => ?_⟩
+  have hC := hC V
+  rwa [show ((scaled c).comp (LinearMap.id - homog (ones m) R x)) V = scaled c (V - homog (ones m) R x V) from rfl] at hC
+
+omit [DecidableEq ι] in
+theorem Steady.gap (h : Steady R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) : ∃ C : ℝ, 0 < C ∧ ∀ V, ‖scaled c V‖ ^ 2 ≤ C * form R c x V (V - homog (ones m) R x V) := by
+  obtain ⟨C, C0, hC⟩ := h.step_large h0 hc0 hJ
   refine ⟨C ^ 2 * (5 / 3) + 1, by positivity, fun V => ?_⟩
   have hC := hC V
-  rw [show ((scaled c).comp (LinearMap.id - homog (ones m) R x)) V = scaled c (V - homog (ones m) R x V) from rfl] at hC
   have h2 : 0 ≤ rf (whole s t (ones m) R) (fun z => belief x V z.1 z.2) (fun z => belief x V z.1 z.2) := hJ.posSemidef.re_dotProduct_nonneg _
   obtain ⟨T, hT⟩ : ∃ T, T = scaled c (V - homog (ones m) R x V) := ⟨_, rfl⟩
   have h3 : (inner ℂ T T : ℂ).re = ‖T‖ ^ 2 := by rw [inner_self_eq_norm_sq_to_K]; norm_cast
@@ -703,7 +742,7 @@ theorem Steady.gap (h : Steady R x) (h0 : 0 ≤ x) (hc0 : ∀ i, 0 < c i) (hJ : 
   linarith
 
 /-- What the sweep has when only its size is known. -/
-theorem crude (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Cavities s t x p) :
+theorem crude (hc0 : ∀ i, 0 < c i) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p v) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Lows s t x p) :
     Splits (scaled c) (pick (m := m) (s := s) (t := t)) (homog (ones m) R x) (-(11 / 5)) := by
   have sq : ∀ v : Potentials m s t, ‖scaled c v‖ ^ 2 = ∑ a, ‖scaled c (pick a v)‖ ^ 2 := fun v => by
     simp only [scaled_sq hc0, size_pick, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
@@ -754,6 +793,36 @@ theorem around_eighth {I ι : Type*} [DecidableEq I] [Fintype ι] {s t : ι → 
   rw [e] at h
   constructor <;> linarith
 
+/-- **From an energy to the convergence**: with an energy of the sweep, every damping up to `θ` is small enough for single updates. -/
+theorem from_energy (hc0 : ∀ i, 0 < c i) (hJ : (whole s t (ones m) R).PosDef) (a1 : Tendsto (fun k => (next (ones m) R)^[k] 0) atTop (𝓝 x)) (a2 : next (ones m) R x = x) (a3 : 0 ≤ x) (a4 : ∀ v, (ones m v - load x v).PosDef)
+    {g : Potentials m s t → Potentials m s t → ℝ} {a G κ θ : ℝ} (ha : 0 ≤ a) (hS : Splits (scaled c) (pick (m := m) (s := s) (t := t)) (homog (ones m) R x) κ) (hE : Energy (scaled c) (homog (ones m) R x) g a G) (hθ : θ ≤ 1 / 50)
+    (hb : 53 / 5 * G < 2 * a / θ) :
+    ∃ W : Potentials m s t → ℝ, (∀ V, V ≠ 0 → 0 < W V) ∧ ∀ h : ∀ v, m v → ℂ, ∃ (ν : Potentials m s t) (μ : ∀ v, m v → ℂ),
+      (whole s t (ones m) R *ᵥ fun z => μ z.1 z.2) = (fun z => h z.1 z.2) ∧ ∀ η : ℝ, 0 < η → η ≤ θ →
+        (∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ, Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) ∧
+          ∀ v, Tendsto (fun τ => mean (ones m) h (singles (ones m) R h η j (0, κ) τ).1 (singles (ones m) R h η j (0, κ) τ).2 v) atTop (𝓝 (μ v))) ∧
+        ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ j : ℕ → ι ⊕ ι, Rounds j → ∀ κ k, W ((singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι))).2 - ν) ≤ q ^ k * W (κ - ν) := by
+  refine ⟨fun V => g V (V - homog (ones m) R x V), fun V hV => ?_, fun h => ?_⟩
+  · obtain ⟨C, C0, h1⟩ := hE.gap
+    have h2 : 0 < ‖scaled c V‖ := norm_pos_iff.2 fun h2 => hV (scaled_inj hc0 V h2)
+    exact pos_of_mul_pos_right ((by positivity : 0 < ‖scaled c V‖ ^ 2).trans_le (h1 V)) C0.le
+  obtain ⟨ν, hν, -⟩ := FisherLoopy.potential_exists a2 a3 a4 (VectorLoop.det_unit hJ) h
+  refine ⟨ν, mean (ones m) h x ν, exact_means a2 a3 a4 hν, fun η h3 h4 => ?_⟩
+  have hη : 53 / 5 * G < 2 * a / η := lt_of_lt_of_le hb (div_le_div_of_nonneg_left (by linarith) h3 h4)
+  refine ⟨fun j hj κ => ?_, ?_⟩
+  · have h5 : Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) := from_rounds a2 a3 a4 a1 h3 hj.again (fun _ _ _ hδ hd he => from_image (scaled_inj hc0)
+      (fun _ _ _ => hE.converge hS h3 hη (h4.trans hθ) hj) hδ hd he) hν κ
+    exact ⟨h5, fun v => mean_tendsto a4 ((continuous_fst.tendsto _).comp h5) ((continuous_snd.tendsto _).comp h5) v⟩
+  · obtain ⟨q, q0, q1, hq⟩ := hE.factor hS h3 hη
+    refine ⟨q, q0, q1, fun j hj κ k => ?_⟩
+    induction k with
+    | zero => rw [zero_mul, pow_zero, one_mul]; exact le_rfl
+    | succ k ih =>
+      have h6 := hq (fun i => j (k * Fintype.card (ι ⊕ ι) + i)) (hj k) (fun i => (singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι) + i)).2 - ν) fun i _ => singles_step a2 hν η j κ _
+      rw [add_zero] at h6
+      rw [Nat.succ_mul, pow_succ']
+      exact h6.trans ((mul_le_mul_of_nonneg_left ih q0).trans_eq (mul_assoc _ _ _).symm)
+
 /-- **A damping of fixed size for single updates.** The matrix `R i` of the edge `i` has the bound `c i ≤ 1 / 8`, and `mixed s t R c` is positive definite, however close it is to a matrix that is not. Then every damping `η` up to `1 / 500`
 is small enough for updates of one message at a time, in rounds of any order: the precisions from zero and the potentials from every start converge, and the means tend to the solution `μ` of `J μ = h`, where `J` is the joint precision.
 At the limit of the precisions there is an energy `W`, the same for all dampings and orders, that every round makes smaller by a factor `q < 1` that does not depend on the order. -/
@@ -768,7 +837,7 @@ theorem fixed_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : 
   obtain ⟨x, a1, a2, a3, a4, hb, a6⟩ := cavities (m := m) (R := R) (p := 7 / 10)
       (r := 1 / 8) hc0 (by norm_num) hc (by norm_num) hR (fun i => by linarith [(hd (s i)).2, sq_nonneg (c i)]) (fun i => by linarith [(hd (t i)).2, sq_nonneg (c i)])
   have hx : Steady R x := by
-    refine ⟨a2, a4, hb, fun v => ?_⟩
+    refine ⟨⟨a2, a4, fun i => (hb.start i).1, fun i => (hb.finish i).1⟩, hb, fun v => ?_⟩
     have h1 : load x v ≤ _ := sub_nonneg.1 (by have := load_nonneg (sub_nonneg.2 a6) v; rwa [load_sub] at this)
     rw [load_level] at h1
     have h2 : ((7 / 10 : ℝ) : ℂ) • (1 : Matrix (m v) (m v) ℂ) ≤ ones m v - ((1 / (7 / 10) * around s t (fun j => c j ^ 2) v : ℝ) : ℂ) • 1 := by
@@ -778,27 +847,8 @@ theorem fixed_damping [∀ v, Nonempty (m v)] (hst : ∀ i, s i ≠ t i) (hc0 : 
       exact (smul_one_pos (by linarith [(hd v).2])).posSemidef
     exact h2.trans (sub_le_sub_left h1 _)
   have hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * (7 / 10) := fun v _ => (hd v).1.trans (by norm_num)
-  have hS := crude hc0 (by norm_num) hC hR hb
+  have hS := crude hc0 (p := fun _ => 7 / 10) (fun _ => by norm_num) hC hR hb.lows
   have hE := hx.energy a3 hc0 hc hR hM hC hS.sweep
-  refine ⟨hJ, x, a4, fun V => form R c x V (V - homog (ones m) R x V), fun V hV => ?_, fun h => ?_⟩
-  · obtain ⟨C, C0, h1⟩ := hE.gap
-    have h2 : 0 < ‖scaled c V‖ := norm_pos_iff.2 fun h2 => hV (scaled_inj hc0 V h2)
-    exact pos_of_mul_pos_right ((by positivity : 0 < ‖scaled c V‖ ^ 2).trans_le (h1 V)) C0.le
-  obtain ⟨ν, hν, -⟩ := FisherLoopy.potential_exists a2 a3 a4 (VectorLoop.det_unit hJ) h
-  refine ⟨ν, mean (ones m) h x ν, exact_means a2 a3 a4 hν, fun η h3 h4 => ?_⟩
-  have hη : 53 / 5 * (642 / 100) < 2 * (7 / 100) / η := by rw [lt_div_iff₀ h3]; linarith
-  refine ⟨fun j hj κ => ?_, ?_⟩
-  · have h5 : Tendsto (singles (ones m) R h η j (0, κ)) atTop (𝓝 (x, ν)) := from_rounds a2 a3 a4 a1 h3 hj.again (fun _ _ _ hδ hd he => from_image (scaled_inj hc0)
-      (fun _ _ _ => hE.converge hS h3 hη (h4.trans (by norm_num)) hj) hδ hd he) hν κ
-    exact ⟨h5, fun v => mean_tendsto a4 ((continuous_fst.tendsto _).comp h5) ((continuous_snd.tendsto _).comp h5) v⟩
-  · obtain ⟨q, q0, q1, hq⟩ := hE.factor hS h3 hη
-    refine ⟨q, q0, q1, fun j hj κ k => ?_⟩
-    induction k with
-    | zero => rw [zero_mul, pow_zero, one_mul]; exact le_rfl
-    | succ k ih =>
-      have h6 := hq (fun i => j (k * Fintype.card (ι ⊕ ι) + i)) (hj k) (fun i => (singles (ones m) R h η j (x, κ) (k * Fintype.card (ι ⊕ ι) + i)).2 - ν) fun i _ => singles_step a2 hν η j κ _
-      rw [add_zero] at h6
-      rw [Nat.succ_mul, pow_succ']
-      exact h6.trans ((mul_le_mul_of_nonneg_left ih q0).trans_eq (mul_assoc _ _ _).symm)
+  exact ⟨hJ, x, a4, from_energy hc0 hJ a1 a2 a3 a4 (by norm_num) hS hE (by norm_num) (by norm_num)⟩
 
 end Lenticulum.FixedDamping

@@ -609,6 +609,14 @@ structure Cavities (s t : ι → I) (x : Messages m s t) (p : ℝ) : Prop where
   start : ∀ i, (atStart (ones m) x i).PosDef ∧ (p : ℂ) • 1 ≤ atStart (ones m) x i ∧ atStart (ones m) x i ≤ 1
   finish : ∀ i, (atEnd (ones m) x i).PosDef ∧ (p : ℂ) • 1 ≤ atEnd (ones m) x i ∧ atEnd (ones m) x i ≤ 1
 
+/-- Positive cavity precisions, with a lower bound `p v` for each variable. -/
+structure Lows (s t : ι → I) (x : Messages m s t) (p : I → ℝ) : Prop where
+  start : ∀ i, (atStart (ones m) x i).PosDef ∧ (p (s i) : ℂ) • 1 ≤ atStart (ones m) x i
+  finish : ∀ i, (atEnd (ones m) x i).PosDef ∧ (p (t i) : ℂ) • 1 ≤ atEnd (ones m) x i
+
+omit [Fintype I] [∀ v, Fintype (m v)] [DecidableEq ι] in
+theorem Cavities.lows {p : ℝ} (h : Cavities s t x p) : Lows s t x fun _ => p := ⟨fun i => ⟨(h.start i).1, (h.start i).2.1⟩, fun i => ⟨(h.finish i).1, (h.finish i).2.1⟩⟩
+
 omit [Fintype I] [DecidableEq I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] [Fintype ι] in
 theorem pick_same (a : ι ⊕ ι) (V : Potentials m s t) : pick a (pick a V) = pick a V := by
   rcases a with i | i
@@ -654,12 +662,12 @@ theorem homog_end (U : Potentials m s t) (i : ι) : (homog (ones m) R x U).2 i =
 
 omit [Fintype I] in
 /-- One message, from messages that are at most as long as those of `V`. -/
-theorem message (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Cavities s t x p) {U V : Potentials m s t} (u1 : ∀ i, len (U.1 i) ≤ len (V.1 i))
+theorem message (hc0 : ∀ i, 0 < c i) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Lows s t x p) {U V : Potentials m s t} (u1 : ∀ i, len (U.1 i) ≤ len (V.1 i))
     (u2 : ∀ i, len (U.2 i) ≤ len (V.2 i)) (i : ι) :
-    len2 ((homog (ones m) R x U).1 i) / c i ≤ c i * (into V (t i) ^ 2 / p ^ 2) ∧ len2 ((homog (ones m) R x U).2 i) / c i ≤ c i * (into V (s i) ^ 2 / p ^ 2) := by
+    len2 ((homog (ones m) R x U).1 i) / c i ≤ c i * (into V (t i) ^ 2 / p (t i) ^ 2) ∧ len2 ((homog (ones m) R x U).2 i) / c i ≤ c i * (into V (s i) ^ 2 / p (s i) ^ 2) := by
   obtain ⟨o1, o2⟩ := others_into u1 u2 i
-  obtain ⟨f1, f2, -⟩ := hb.finish i
-  obtain ⟨s1, s2, -⟩ := hb.start i
+  obtain ⟨f1, f2⟩ := hb.finish i
+  obtain ⟨s1, s2⟩ := hb.start i
   have g1 : ∀ y, len2 (R i *ᵥ y) ≤ c i ^ 2 * len2 y := DampingVector.sq_le (hR i)
   have g2 : ∀ y, len2 ((R i)ᴴ *ᵥ y) ≤ c i ^ 2 * len2 y := sq_adjoint (hc0 i) (hR i)
   rw [homog_start, homog_end]
@@ -667,12 +675,12 @@ theorem message (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hR : ∀ i, (R i)
   generalize atStart (ones m) x i = A at s1 s2 ⊢
   generalize loadPot U (s i) - U.1 i = a at o1 ⊢
   generalize loadPot U (t i) - U.2 i = b at o2 ⊢
-  exact ⟨message_one (hc0 i) pp g1 f1 f2 o2, message_one (hc0 i) pp g2 s1 s2 o1⟩
+  exact ⟨message_one (hc0 i) (pp _) g1 f1 f2 o2, message_one (hc0 i) (pp _) g2 s1 s2 o1⟩
 
 omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] in
 /-- The sum over the messages out of one variable. -/
-theorem outgoing (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p) (V : Potentials m s t) (v : I) :
-    around s t c v * (into V v ^ 2 / p ^ 2) ≤ (16 / 5) ^ 2 * ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := by
+theorem outgoing (hc0 : ∀ i, 0 < c i) {b : ℝ} {p : I → ℝ} (pp : ∀ v, 0 < p v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ b * p v) (V : Potentials m s t) (v : I) :
+    around s t c v * (into V v ^ 2 / p v ^ 2) ≤ b ^ 2 * ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := by
   have h1 := into_sq hc0 V v
   obtain ⟨E, hE⟩ : ∃ E, E = ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := ⟨_, rfl⟩
   have E0 : 0 ≤ E := by
@@ -693,21 +701,21 @@ theorem outgoing (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, None
       · rw [z _ _ h4, add_zero]
       · rw [add_zero]
     rw [h2]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, mul_zero]; positivity
-  · have h2 : around s t c v / p ≤ 16 / 5 := by rw [div_le_iff₀ pp]; exact hC v hv
-    calc around s t c v * (into V v ^ 2 / p ^ 2) ≤ around s t c v * (around s t c v * E / p ^ 2) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h1 (by positivity)) C0
-      _ = (around s t c v / p) ^ 2 * E := by field_simp
-      _ ≤ (16 / 5) ^ 2 * E := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h2 2) E0
+  · have h2 : around s t c v / p v ≤ b := by rw [div_le_iff₀ (pp v)]; exact hC v hv
+    calc around s t c v * (into V v ^ 2 / p v ^ 2) ≤ around s t c v * (around s t c v * E / p v ^ 2) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h1 (sq_nonneg _)) C0
+      _ = (around s t c v / p v) ^ 2 * E := by have := (pp v).ne'; field_simp
+      _ ≤ b ^ 2 * E := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (div_nonneg C0 (pp v).le) h2 2) E0
 
 /-- A sweep in which each message sees only some of the others is bounded by `16 / 5`. -/
-theorem bounded (hc0 : ∀ i, 0 < c i) {p : ℝ} (pp : 0 < p) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Cavities s t x p)
+theorem bounded (hc0 : ∀ i, 0 < c i) {p : I → ℝ} (pp : ∀ v, 0 < p v) (hC : ∀ v, Nonempty (m v) → around s t c v ≤ 16 / 5 * p v) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ 2 : ℝ) : ℂ) • 1) (hb : Lows s t x p)
     (V : Potentials m s t) (F : ι ⊕ ι → Finset (ι ⊕ ι)) : ∑ a, size c (pick a (homog (ones m) R x (∑ b ∈ F a, pick b V))) ≤ (16 / 5) ^ 2 * size c V := by
   simp only [size_pick, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
   have a1 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inl i)) k).1) (fun k => (some_le V (F (.inl i)) k).2) i).1
   have a2 := fun i => (message hc0 pp hR hb (fun k => (some_le V (F (.inr i)) k).1) (fun k => (some_le V (F (.inr i)) k).2) i).2
   rw [← Finset.sum_add_distrib]
   refine (Finset.sum_le_sum fun i _ => add_le_add (a1 i) (a2 i)).trans ?_
-  have e1 : ∑ i, (c i * (into V (t i) ^ 2 / p ^ 2) + c i * (into V (s i) ^ 2 / p ^ 2)) = ∑ v, around s t c v * (into V v ^ 2 / p ^ 2) := by
-    rw [around_sum c fun v => into V v ^ 2 / p ^ 2]; exact Finset.sum_congr rfl fun i _ => by ring
+  have e1 : ∑ i, (c i * (into V (t i) ^ 2 / p (t i) ^ 2) + c i * (into V (s i) ^ 2 / p (s i) ^ 2)) = ∑ v, around s t c v * (into V v ^ 2 / p v ^ 2) := by
+    rw [around_sum c fun v => into V v ^ 2 / p v ^ 2]; exact Finset.sum_congr rfl fun i _ => by ring
   have e2 : size c V = ∑ v, ∑ i, ((if s i = v then len2 (V.1 i) / c i else 0) + if t i = v then len2 (V.2 i) / c i else 0) := by
     rw [Finset.sum_comm, size]
     exact Finset.sum_congr rfl fun i _ => by simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]; ring
@@ -728,7 +736,7 @@ theorem splits (hst : ∀ i, s i ≠ t i) (hc0 : ∀ i, 0 < c i) {p r : ℝ} (r0
     exact margin hc0 hr p0 p1 hR hM hb.start hb.finish v
   bound V F := by
     simp only [scaled_sq hc0]
-    exact bounded hc0 (r0.trans hrp) (fun v _ => (blend_diag hst hc0 hr hM v r0).trans (by linarith)) hR hb V F
+    exact bounded hc0 (p := fun _ => p) (fun _ => r0.trans hrp) (fun v _ => (blend_diag hst hc0 hr hM v r0).trans (by linarith)) hR hb.lows V F
 
 omit [Fintype I] [DecidableEq ι] in
 /-- **The precisions**, when the squares of the other bounds add up to at most `p * (1 - p)` at each end of an edge. -/
