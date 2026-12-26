@@ -36,6 +36,7 @@ import Lenticulum.DampingFails
 import Lenticulum.DampingNumbers
 import Lenticulum.DampingRate
 import Lenticulum.DampingSize
+import Lenticulum.DampingTogether
 import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame

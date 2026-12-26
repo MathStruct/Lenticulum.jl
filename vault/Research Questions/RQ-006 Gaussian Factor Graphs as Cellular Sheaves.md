@@ -407,7 +407,7 @@ The number is safe, not sharp. For a given model the largest damping is the smal
 never below $0.74$, and no eigenvalue was above $1.68$ in absolute value. Complete graphs with equal positive couplings at the edge of the condition need more damping: among those with $3$ to $40$ variables the smallest value was $0.67$, for six variables,
 with an eigenvalue of $1.97$ in absolute value (a script of the orchestrator, not in the repository). Whether there are models for which it is much smaller is not known.
 
-In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. Not covered: how fast the damped sweeps converge, and damping while the precisions still change.
+In Lean: `lean/Lenticulum/DampingSize.lean`, with the names above. The last two paragraphs of this section have how fast the damped sweeps converge, and damping while the precisions still change.
 
 **The condition for variables with several components** (2026-12-25, not reviewed). The last two paragraphs hold for variables of any dimensions, with the same numbers (`damping_vector`). Scale each variable so that its own block of $J$ is the identity. An edge $i$
 between $u$ and $v$ has a matrix $R_i$ as its coupling, and $c_i$ is its largest singular value, or any larger number. Several edges between the same two variables are allowed, an edge from a variable to itself is not. Let $M$ have the diagonal blocks
@@ -437,6 +437,20 @@ $\delta|\mu|^2\le1350\,(1-\operatorname{Re}\lambda)\,|\mu|^2$. The sum on the ri
 from sharp. The proof loses most of it where it allows complex eigenvalues close to one up to the edge of the disc. Not covered: the time in which the precisions still change, and a bound that does not get worse with $\delta$.
 
 In Lean: `lean/Lenticulum/DampingRate.lean`.
+
+**Damping while the precisions still change** (2026-12-26, not reviewed). The paragraphs above update the potentials with the precisions at their fixed point. In practice one sweep updates both. Take the condition for variables with several components, and let each sweep update the
+precisions with a damping $0<\theta\le1$ and the potentials with a damping $0<\eta\le\tfrac1{15}$, both from the messages of the sweep before. The precisions start at zero and the potentials anywhere. Then both converge. The limit does not depend on $\theta$, on $\eta$ or on the start
+of the potentials, and the means converge to the exact means $J^{-1}h$ (`together`).
+
+*Idea of the proof.* Two facts, and neither needs the condition. First, the precisions converge from zero with every damping $\theta$, to the same limit as without damping, whenever they converge without damping to a fixed point with positive beliefs: the messages still increase, and they stay below every fixed
+point (`precisions_damped`). Second, the potentials follow. If the damped sweeps converge from every start with the precisions at their fixed point, they converge along any precisions that tend to it (`follow`). A sweep is then an affine map that changes from step to step, and its linear part tends to a map $A$ whose
+powers tend to zero. In the norm $\sum_{j<N}|A^jv|$, with $N$ so large that $|A^Nv|\le\tfrac12|v|$, the map $A$ contracts, and so do all later sweeps (`perturbed`). So everything above about when damping is enough carries over to sweeps that update both.
+
+*Random models* (`bench/bp_damping_together.jl`, three to six variables with one to three components, couplings just below the edge of the condition, $80$ models for each $\eta$). The means reached $J^{-1}h$ in all of them. With $\eta=\tfrac1{15}$ the largest error of a mean was below $10^{-6}$ after a
+median of $296$ sweeps, for $\theta=1$ and $\theta=\tfrac12$ as well as with the precisions at their fixed point from the start. So in these models nothing is gained by waiting for the precisions. A small $\theta$ can be the slower part: with $\eta=\tfrac12$, which the theorem does not cover, the
+median was $39$ sweeps for $\theta=1$ and $293$ for $\theta=\tfrac1{15}$. Not covered: a rate for these sweeps, precisions that do not start at zero (except when they are known to converge), and updates of one message at a time.
+
+In Lean: `lean/Lenticulum/DampingTogether.lean`.
 
 ## What would count as an answer
 
