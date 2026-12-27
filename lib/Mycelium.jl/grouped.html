@@ -11,14 +11,14 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/lib/">lib</a><a href="/Lenticulum.jl/lib/Mycelium.jl/">Mycelium.jl</a><span aria-current="page">grouped</span></nav><h1 class="article-title">grouped</h1><p class="content-meta"><time datetime="2026-12-26">26 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/implementation">implementation</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/lib/">lib</a><a href="/Lenticulum.jl/lib/Mycelium.jl/">Mycelium.jl</a><span aria-current="page">grouped</span></nav><h1 class="article-title">grouped</h1><p class="content-meta"><time datetime="2026-12-27">27 Dec 2026</time>, 7 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/implementation">implementation</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
 <blockquote>
-<p><a href="/Lenticulum.jl/code/Mycelium/grouped_schedule" class="internal" data-slug="code/Mycelium/grouped_schedule"><code>grouped_schedule</code></a> (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/ed8d26186de8b241b80f8110bc488d54a9597a65/lib/Mycelium.jl/src/grouped.jl" class="external"><code>grouped.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, I35): the messages of a sweep that do not depend on each other, computed together outside plates, for factors with parameters of their own.
+<p><a href="/Lenticulum.jl/code/Mycelium/grouped_schedule" class="internal" data-slug="code/Mycelium/grouped_schedule"><code>grouped_schedule</code></a> (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/4de92dae45505743a9806275d75466957c9e1fb9/lib/Mycelium.jl/src/grouped.jl" class="external"><code>grouped.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, I35): the messages of a sweep that do not depend on each other, computed together outside plates, for factors with parameters of their own.
 It is for device arrays, where every message costs a few kernels: a group of <span class="katex" data-tex="n"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> messages takes a number of kernels and of reads that does not depend on <span class="katex" data-tex="n"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>.
-<strong>Its speed on a GPU has not been measured.</strong> On the host it is slower than the plain sweep, which therefore runs there.</p>
+On a GPU it is 10 to 130 times as fast as the plain sweep there, but the plain sweep on the host is still faster than both for every grid measured (up to 8760 messages). On the host the plain sweep runs.</p>
 </blockquote>
 <blockquote>
-<p>Sources: original to this repository. code: <a href="https://github.com/MathStruct/Lenticulum.jl/blob/ed8d26186de8b241b80f8110bc488d54a9597a65/lib/Mycelium.jl/src/grouped.jl" class="external"><code>grouped.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <code>../../../bench/grouped_schedule.jl</code>; tests: <code>lib/Lenticulum.jl/test/grouped_schedule.jl</code>, <code>device_transfers.jl</code>; vault: <a href="/Lenticulum.jl/Design/Parallelism-and-Compilation" class="internal alias" data-slug="Design/Parallelism-and-Compilation">Parallelism and Compilation</a> §3–§5, <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a>.</p>
+<p>Sources: original to this repository. code: <a href="https://github.com/MathStruct/Lenticulum.jl/blob/4de92dae45505743a9806275d75466957c9e1fb9/lib/Mycelium.jl/src/grouped.jl" class="external"><code>grouped.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <code>../../../bench/grouped_schedule.jl</code>; tests: <code>lib/Lenticulum.jl/test/grouped_schedule.jl</code>, <code>device_transfers.jl</code>; vault: <a href="/Lenticulum.jl/Design/Parallelism-and-Compilation" class="internal alias" data-slug="Design/Parallelism-and-Compilation">Parallelism and Compilation</a> §3–§5, <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a>.</p>
 </blockquote>
 <h2 id="levels">Levels<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#levels" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>A message to a factor reads the other messages at its variable; a message to a variable reads the other messages at its factor, and for some factors the target’s cavity
@@ -109,9 +109,93 @@ thread, while tests ran beside it, so the times are rough. “Grouped” is the 
 </tr>
 </tbody>
 </table></div>
+<h2 id="measured-on-a-gpu-2026-12-27">Measured on a GPU (2026-12-27)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#measured-on-a-gpu-2026-12-27" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><code>DEVICE=cuda julia -t 1 --project=gpu bench/grouped_schedule.jl</code> at <code>aab2c27d1</code>: RTX 3080, CUDA.jl 6.6.0, Julia 1.13.1, nothing else running. Shortest of seven sweeps; a second run differs by at most 11 %.
+The last column is the plain sweep in Float64 on the host of the same computer (Ryzen 7 7800X3D, one thread).</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>grid</th>
+<th>d</th>
+<th>messages</th>
+<th>plain on the GPU, ms</th>
+<th>grouped, ms</th>
+<th>stacked, ms</th>
+<th>plain on the host, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Float32</td>
+<td>4 × 4</td>
+<td>2</td>
+<td>128</td>
+<td>34.2</td>
+<td>3.5</td>
+<td>3.1</td>
+<td>0.14</td>
+</tr>
+<tr>
+<td>Float32</td>
+<td>12 × 12</td>
+<td>2</td>
+<td>1344</td>
+<td>379</td>
+<td>5.8</td>
+<td>5.8</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td>Float32</td>
+<td>12 × 12</td>
+<td>4</td>
+<td>1344</td>
+<td>377</td>
+<td>6.2</td>
+<td>5.9</td>
+<td>1.7</td>
+</tr>
+<tr>
+<td>Float32</td>
+<td>12 × 12</td>
+<td>16</td>
+<td>1344</td>
+<td>390</td>
+<td>8.2</td>
+<td>8.2</td>
+<td>5.8</td>
+</tr>
+<tr>
+<td>Float32</td>
+<td>30 × 30</td>
+<td>4</td>
+<td>8760</td>
+<td>2797</td>
+<td>20.9</td>
+<td>21.4</td>
+<td>11.7</td>
+</tr>
+<tr>
+<td>Float64</td>
+<td>30 × 30</td>
+<td>4</td>
+<td>8760</td>
+<td>2870</td>
+<td>23.1</td>
+<td>21.7</td>
+<td>11.7</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>Not measured: any GPU. <code>DEVICE=cuda julia -t 1 --project=gpu bench/grouped_schedule.jl</code> does it; the script has not run on CUDA. <code>atleast = 8</code> is a guess until then.</li>
+<li>A message of the plain sweep takes about 0.3 ms on the GPU, whatever its size. The groups remove almost all of that.</li>
+<li>The host stays faster here, by a factor of 1.4 for d = 16 and 1.8 for 8760 messages. The gap closes with d and with the number of messages, so larger graphs can favour the GPU; none was measured.</li>
+<li>The smallest useful group (<code>atleast = 8</code>) was not varied and is still a guess.</li>
+</ul>
+<h2 id="limits">Limits<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#limits" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
 <li>Not supported: reverse mode through <a href="/Lenticulum.jl/code/Mycelium/infer!" class="internal" data-slug="code/Mycelium/infer!"><code>infer!</code></a> (pass the inner schedule), plate, residual, Anderson and chain schedules.</li>
 </ul></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
-  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#levels">Levels</a></li><li><a href="#groups-and-stacks">Groups and stacks</a></li><li><a href="#checks">Checks</a></li><li><a href="#measured-2026-12-26-on-the-host-only">Measured (2026-12-26), on the host only</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a><p>Grouped kernels for a sweep outside plates: the rest. <code>grouped_schedule</code> (<b>grouped</b>, first part, 2026-12-26) puts a static schedule’s tasks into levels and groups, and on device arrays computes sums of …</p></li><li><a href="/Lenticulum.jl/Project/Problems/LP-124-Findings-of-the-reviews-of-December-2026">LP-124 Findings of the reviews of December 2026</a></li><li><a href="/Lenticulum.jl/Design/Parallelism-and-Compilation">Parallelism and Compilation</a><p>on a device, as the levels of <code>grouped_schedule</code> (<b>grouped</b>, 2026-12-26); on the CPU no</p></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-1">Status Lenticulum 1</a><p>… <code>sched)</code> puts the tasks of a static schedule into levels and groups, and computes the groups of untied linear-Gaussian relations and of sums of Gaussian messages as stacks on device arrays (<b>grouped</b>).</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.m1YNS5sH.js"></script></body></html>
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#levels">Levels</a></li><li><a href="#groups-and-stacks">Groups and stacks</a></li><li><a href="#checks">Checks</a></li><li><a href="#measured-2026-12-26-on-the-host-only">Measured (2026-12-26), on the host only</a></li><li><a href="#measured-on-a-gpu-2026-12-27">Measured on a GPU (2026-12-27)</a></li><li><a href="#limits">Limits</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a><p>Grouped kernels for a sweep outside plates: the rest. <code>grouped_schedule</code> (<b>grouped</b>, first part, 2026-12-26) puts a static schedule’s tasks into levels and groups, and on device arrays computes sums of …</p></li><li><a href="/Lenticulum.jl/Project/Problems/LP-124-Findings-of-the-reviews-of-December-2026">LP-124 Findings of the reviews of December 2026</a></li><li><a href="/Lenticulum.jl/Design/Parallelism-and-Compilation">Parallelism and Compilation</a><p>on a device, as the levels of <code>grouped_schedule</code> (<b>grouped</b>, 2026-12-26); on the CPU no</p></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-1">Status Lenticulum 1</a><p>… <code>sched)</code> puts the tasks of a static schedule into levels and groups, and computes the groups of untied linear-Gaussian relations and of sums of Gaussian messages as stacks on device arrays (<b>grouped</b>).</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.m1YNS5sH.js"></script></body></html>
