@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. I51 (a square-root form of the covariance smoother; it is what cures finding 15 of LP-124), L9, Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35 waits for its times on a GPU.
+1. I51 (a square-root form of the covariance smoother; it is what cures finding 15 of LP-124), L9, Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 2. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -36,10 +36,6 @@ Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 - **The stack** (2026-12-25): the rows from here to Q15 were written on branches of their own and are tested together, on `claude/lenticulum1-stack` at 3d304edca. The orchestrator runs the suites of all packages, both tiers of Lenticulum, and the CUDA tests on it; the result is not in this note. Not run by me: the type audit, the API docs build.
 
 ## For a GPU
-
-GPU: `DEVICE=cuda julia -t 1 --project=gpu bench/grouped_schedule.jl` on `master` (I35): a flooding sweep of an untied grid, plain against grouped. Does the grouped sweep gain, and from which size of group (`atleast`, 8 by default, is a guess)? The script has not run on CUDA.
-
-GPU: `smooth_trajectory` in `Float32` with `CuArray`s: the vehicle of `bench/trajectory.jl`, data and start moved with `cu`, against the CPU table in [[trajectory]].
 
 GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
 
