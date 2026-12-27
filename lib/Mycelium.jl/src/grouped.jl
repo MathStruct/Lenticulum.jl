@@ -241,7 +241,14 @@ _stacks(sched::GroupedSchedule, leaf) = something(sched.stacked, leaf !== nothin
 
 function _group!(r, mem, sched, s, g, id, group, @nospecialize(ps), snapshot, damping, later)
     group.kind === :to_factor && return _to_factor_group!(r, mem, sched, s, g, group, later)
-    left = group.kind === :relation ? _relation_group!(r, mem, sched, s, g, id, group, ps, damping) : group.tasks
+    left = group.tasks
+    if group.kind === :relation
+        left = _relation_group!(r, mem, sched, s, g, id, group, ps, damping)
+        for i in setdiff(group.tasks, left)          # a stacked message has no state, but the plain sweep adds the key (LP-124, 17)
+            key = factornode(g, g.edges[sched.tasks[i].edge].factor).params
+            _stored(snapshot, key) === nothing && (r.updates[i] = (key, NamedTuple()))
+        end
+    end
     for i in left
         _single_to_variable!(r, mem, sched, s, g, i, ps, snapshot, damping)
     end
@@ -459,7 +466,7 @@ function _relation_messages(mem, s, g, rel, ts, ns, target, key, damping)
     old = _gather_stack(mem.to_variable, es, [_belief(s.to_variable, e) for e in es])
     old isa _GaussianStack && size(old.η) == size(out.η) || return nothing
     α = 1 - damping
-    α isa AbstractFloat && (α = convert(eltype(out.η), α))
+    α isa AbstractFloat && (α = convert(promote_type(eltype(out.η), eltype(old.η)), α))
     return _GaussianStack(α .* out.η .+ (1 - α) .* old.η, α .* out.Λ .+ (1 - α) .* old.Λ)
 end
 

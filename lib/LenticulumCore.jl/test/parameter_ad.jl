@@ -115,3 +115,16 @@ end
     wide = NamedTuple(Symbol(:k, i) => [Float64(i), 1.0] for i in 1:40)       # wider than `_WIDE`
     @test only(Zygote.gradient(p -> sum(abs2, LenticulumCore._flatten_active(p)), wide)) == map(x -> 2x, wide)
 end
+
+@testset "the reverse rule refuses a cotangent of the wrong length (LP-124, 21)" begin
+    x = (a = [1.0, 2.0], b = (c = 3.0,)); y, back = Zygote.pullback(LenticulumCore._flatten_active, x)
+    @test y == [1, 2, 3] && only(back([1.0, 2, 3])) == (a = [1.0, 2.0], b = (c = 3.0,))
+    for n in (2, 4)
+        @test_throws DimensionMismatch back(ones(n))
+    end
+    # a tree that begins with a view or a Diagonal takes the generic adjoints, with the same gradients
+    for a in (view([1.0, 2.0, 5.0], 1:2), Diagonal([1.0, 2.0]))
+        g = only(Zygote.gradient(t -> sum(abs2, LenticulumCore._flatten_active(t)), (; a, b = 3.0)))
+        @test g.a == 2a && g.b == 6
+    end
+end

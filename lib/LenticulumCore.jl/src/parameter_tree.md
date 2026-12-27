@@ -53,8 +53,8 @@ full Core and dependent package runs verify the shared CPU helper too.
 
 ## The reverse rule of the flattening (Q57)
 
-On host trees `_flatten_active` has a `ChainRulesCore` rule: every
-leaf gets its slice of the cotangent, projected onto the leaf. Trees with a device leaf use the
+`_flatten_active` has a `ChainRulesCore` rule for host trees whose first leaf is a number or an `Array`: every
+leaf gets its slice of the cotangent, projected onto the leaf. Trees with a device leaf, and trees that begin with another array (a view, a `Diagonal`), use the
 generic adjoints as before. Tested in `test/parameter_ad.jl` against the gradients of a sum over the leaves.
 
 ## Active empty branches (P33)

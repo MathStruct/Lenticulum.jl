@@ -90,5 +90,7 @@ It never ended above the grid, and two more starts ($\pi = 0.1$ and $0.9$) gaine
 - Exact where the marginal of the weights is: a tree of linear-Gaussian factors. With loops or EP the ratio uses the approximate marginal.
 - The weights must be a variable that enters linearly with known inputs. For a product of an unknown weight and an unknown latent variable, as in factor analysis, there is no such marginal (S8).
 - The noise stays as given.
+- Where rounding makes a step of EM raise the objective, `fit_edge_gates` ends at the step before with `converged = false`. The moments are taken about their means, so weights far from zero keep their variances (LP-124, 11 and 12).
+- The slabs must be independent: every prior correlation between blocks at most $\sqrt{\epsilon}$.
 - `fit_edge_gates` enumerates the sets, so it takes at most `maxexact` edges, and one probability and one scale serve all of them.
 - `gated_marginals` needs the weights as a variable of the graph, not inside a cluster.
