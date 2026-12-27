@@ -77,10 +77,24 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.
 
-## Running now
+## Running now: ten tasks, then stop
 
-No session was started by the orchestrator yet. "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" are idle and start nothing new until
-Daniel asks (2026-12-27).
+Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that way then stop!" After these ten, start nothing until Daniel asks.
+Sessions are titled `LO-<n> …`; `list_sessions` with `children: true` shows them. "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" stay idle.
+Codex has no allowance before 2027-01-02, so reviews of class A go to the local machine as tasks in the mailbox (Gemini or Mistral).
+
+| n | task | model | class | starts |
+|---|---|---|---|---|
+| 1 | shorten `Status.md` to what a session needs | Sonnet | C | now |
+| 2 | the rest of Q17, from `claude/q17-rest` | Sonnet | B | now |
+| 3 | F60: a likelihood given as a function, in the twisted sampler | Opus | A | now |
+| 4 | issues 32 to 42, 44 and 45: which points still hold on `master` | Sonnet | C | now |
+| 5 | an inventory of the remote branches | Haiku | C | now |
+| 6 | L13: energy discrepancy as a loss | Opus | A | after one of 1 to 5 |
+| 7 | Q57: the dispatches at run time in a sweep | Sonnet | A | after one of 1 to 5 |
+| 8 | L14: the absolute level of a learned energy | Opus | A | after 6 |
+| 9 | L23: several branches in bilevel training | Opus | A | after 3 |
+| 10 | correct the most serious points that 4 confirms | Opus | A | after 4 |
 
 ## Queue for the local machine
 
@@ -89,13 +103,5 @@ In `tasks/` on `mail/cloud`: L-001 (Codex reads the last corrections, from 2027-
 
 ## Waiting for Daniel
 
-- May the sessions start new tasks again?
-- Which review services are connected to the repository?
-
-## Next
-
-1. Shorten `Status.md`: it has 94 kB, and `AGENTS.md` asks every session to read it (Sonnet).
-2. The rest of Q17: script and numbers are on `claude/q17-rest`, the note is missing (Sonnet).
-3. F60 (Opus).
-4. The open issues 32 to 42, 44 and 45: which points are corrected already, and which become backlog rows (Sonnet).
-5. An inventory of the remote branches: which can be deleted (Haiku). Deleting is for Daniel to approve.
+- Is Codex connected to the repository on GitHub, and which other review services are paid for?
+- Which branches of the inventory (task 5) may be deleted?
