@@ -27,7 +27,7 @@ function draw(rng, m::Mixture, B)
     return reduce(hcat, [(k = min(searchsortedfirst(c, rand(rng)), length(c)); m.μ[:, k] .+ ch[k] * randn(rng, size(m.μ, 1))) for _ in 1:B])
 end
 
-function train_clean(loss, seed, pts, w; steps = SMOKE ? 2 : 8000, B = SMOKE ? 4 : 256)
+function train_clean(loss, seed, pts, w; steps = SMOKE ? 2 : 8000, B = SMOKE ? 4 : 256, keep = Ref{Any}())
     rng, cw = Xoshiro(seed), cumsum(w)
     net = Chain(Dense(2 => 128, swish), Dense(128 => 128, swish), Dense(128 => 1))
     ps, st = Lux.setup(rng, net)
@@ -35,6 +35,7 @@ function train_clean(loss, seed, pts, w; steps = SMOKE ? 2 : 8000, B = SMOKE ? 4
     data(n) = draw(rng, pts, cw, n)
     noise, logq = if loss == "NCE mix"
         q = fit_mixture(Xoshiro(seed), data(SMOKE ? 200 : 10_000), 8)
+        keep[] = q                                             # for `clean_sampling.jl`
         (n -> draw(rng, q, n), q)
     else
         (n -> R .* randn(rng, 2, n), broad)

@@ -58,12 +58,33 @@ function bisect(f, a, b)
     end
     return (a + b) / 2
 end
-"All u on the grid's interval where r(u) = v; `R` holds r on the grid. Sign changes only, without jumps through infinity."
+"The point of [a, b] where f, with one minimum there, is smallest."
+function lowest(f, a, b)
+    for _ in 1:60
+        c, d = a + (b - a) / 3, b - (b - a) / 3
+        f(c) < f(d) ? (b = d) : (a = c)
+    end
+    return (a + b) / 2
+end
+"""
+All u on the grid's interval where r(u) = v; `R` holds r on the grid. A sign change between two neighbours gives a root, unless r jumps through infinity. Where the
+grid touches v without a sign change, two roots may lie between the points: there the extremum is searched, and it is crossed or not.
+"""
 function solve_all!(out, r, R, v)
     empty!(out)
     for i in 1:(length(GRID) - 1)
         a, b = R[i] - v, R[i + 1] - v
-        isfinite(a) && isfinite(b) && (a > 0) != (b > 0) && push!(out, bisect(u -> r(u) - v, GRID[i], GRID[i + 1]))
+        isfinite(a) && isfinite(b) || continue
+        if (a > 0) != (b > 0)
+            push!(out, bisect(u -> r(u) - v, GRID[i], GRID[i + 1]))
+        elseif i > 1
+            before = R[i - 1] - v
+            s = a > 0 ? 1.0 : -1.0
+            # a is the closest of three to v, all on one side
+            (s * before > s * a && s * b >= s * a && isfinite(before)) || continue
+            m = lowest(u -> s * (r(u) - v), GRID[i - 1], GRID[i + 1])
+            s * (r(m) - v) < 0 && push!(out, bisect(u -> r(u) - v, GRID[i - 1], m), bisect(u -> r(u) - v, m, GRID[i + 1]))
+        end
     end
     return out
 end
@@ -134,6 +155,10 @@ function query(case, axis, c, σ, rng)
             ks_solve = ks(us, plain), ks = ks(us, weights))
 end
 
+# two roots in one interval of the grid, from the review of F11
+let r = u -> u^3 - u, u = solve_all!(Float64[], r, r.(GRID), 0.38490007322987524)
+    @assert length(u) == 3 && maximum(abs, r.(u) .- 0.38490007322987524) < 1e-12
+end
 jobs = [(case, axis, c, σ) for case in CASES for (axis, c) in case.clamps for σ in σs]
 results = Vector{Any}(undef, length(jobs))
 Threads.@threads :dynamic for i in eachindex(jobs)

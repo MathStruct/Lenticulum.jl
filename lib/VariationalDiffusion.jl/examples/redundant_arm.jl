@@ -160,7 +160,7 @@ function position(p, centres, exact, fast, nets)
     rows = [Threads.@spawn j() for j in jobs]
     found = [(name, Threads.@spawn j()) for (name, j) in rootjobs]
     return (; p, logp, truth, curve = tv(curve_masses(p, cells), truth), noise = sum(m -> sqrt(2m * (1 - m) / (π * n)), truth) / 2,
-            rows = fetch.(rows), roots = [(; name, n = size(R, 2), hit = count(>(0), masses(cells, R)), miss = isempty(R) ? NaN : median(misses(R, p))) for (name, R) in ((a, fetch(b)) for (a, b) in found)])
+            rows = fetch.(rows), roots = [(; name, n = size(R, 2), hit = count(>(0), masses(cells, R)), miss = isempty(R) ? NaN : median(misses(R, p)), worst = maximum(misses(R, p); init = 0.0)) for (name, R) in ((a, fetch(b)) for (a, b) in found)])
 end
 function angle(q, centres, nets)
     Y, _ = exact_draws(Xoshiro(1), centres, JOINTS, q, SMOKE ? 2000 : 200_000)
@@ -190,20 +190,20 @@ function main()
     nets = [(ImplicitDiffusion(NoisePredictor(net, sched; input, ad = AutoZygote()), nodes(SMOKE ? 2 : 6); batched = true), ps, st) for (net, ps, st) in nets]
 
     println("1. hand clamped: total variation over ten cells of the curve | median distance of f(q) from the hand | part farther than 99 % of exact draws")
-    println("   roots: how many distinct stable ones, the cells of the curve they hit, and their median distance")
+    println("   roots: how many distinct stable ones, the cells of the curve they hit, their median and their largest distance")
     for p in (SMOKE ? REACHED[1:1] : REACHED)
         r = position(p, centres, exact, fast, nets)
         @printf("   hand (%.2f, %.2f): expected for exact draws %.3f; the curve without noise %.3f from the law; elbow masses %.2f, %.2f\n", p..., r.noise, r.curve, sum(r.truth; dims = 1)...)
         foreach(x -> @printf("      %-28s %.3f | %.3f | %.2f\n", x.name, x.tv, x.miss, x.off), r.rows)
-        foreach(x -> @printf("      roots, %-21s %d, in %d of 10 cells, %.3f\n", x.name, x.n, x.hit, x.miss), r.roots)
+        foreach(x -> @printf("      roots, %-21s %d, in %d of 10 cells, %.3f, %.3f\n", x.name, x.n, x.hit, x.miss, x.worst), r.roots)
     end
-    println("2. hand out of reach: log density of the clamp minus that of hand (1.3, 0.1), median distance of f(q) for exact draws, and for each net: samples, roots (number)")
+    println("2. hand out of reach: log density of the clamp minus that of hand (1.3, 0.1), median distance of f(q) for exact draws, and for each net: samples, roots, the closest root (number)")
     base = last(exact_draws(Xoshiro(1), centres, HAND, REACHED[1], 1))
     for p in (SMOKE ? BEYOND[1:1] : BEYOND)
         Q, logp = exact_draws(Xoshiro(1), centres, HAND, p, SMOKE ? 100 : 5000)
         answers = map(nets) do net
             R = roots(net, HAND, p; nstarts = SMOKE ? 1 : 32)
-            @sprintf("%.2f, %s (%d)", median(misses(samples(net, HAND, p; n = SMOKE ? 10 : 200, seed = 6, resample = 3), p)), isempty(R) ? "-" : @sprintf("%.2f", median(misses(R, p))), size(R, 2))
+            @sprintf("%.2f, %s (%d)", median(misses(samples(net, HAND, p; n = SMOKE ? 10 : 200, seed = 6, resample = 3), p)), isempty(R) ? "-" : @sprintf("%.2f, %.2f", median(misses(R, p)), minimum(misses(R, p))), size(R, 2))
         end
         @printf("   hand (%.2f, %.2f): %.0f, %.2f | %s\n", p..., logp - base, median(misses(Q, p)), join(answers, " | "))
     end

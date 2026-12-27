@@ -6,7 +6,7 @@
 #   full        q_i(z) = c_i + ½ (z - a_i)' H_i (z - a_i)   of order 1/ε
 #
 # The proofs are in the note "Universal Approximation by Switching Quadratics", section 8. The errors are measured on
-# the disk of radius 1.5 (parts 1, 2) and on the square [-1.5, 1.5]² (part 3), each after one common offset.
+# the disk of radius 1.5 (parts 1, 2) and on the square [-1.5, 1.5]² and the disk (part 3), each after one common offset.
 #
 # 1. Explicit switches of error ε, built from rings of equal branches, and the lower bounds.
 # 2. Every ring switch against f on fresh points, and the steps of the proofs on its branches.
@@ -241,17 +241,22 @@ function fit(Z, y, P, kind; steps)
     return kept
 end
 start(A, λ) = vcat(A, fill(log(λ) / 2, 2, size(A, 2)), zeros(2, size(A, 2)))
-function fits()
-    println("3. fitted on the square, error seen on 10000 fresh points. From a net and three random starts, each with four first curvatures;")
+"A net of N points on the disk: equal areas, turned by the golden angle."
+spiral(N) = reduce(hcat, [R * sqrt((j - 0.5) / N) .* [cos(j * π * (3 - sqrt(5))), sin(j * π * (3 - sqrt(5)))] for j in 1:N])
+"N random points on the domain."
+random(rng, N, disk) = disk ? reduce(hcat, [R * sqrt(rand(rng)) .* [cos(φ), sin(φ)] for φ in 2π .* rand(rng, N)]) : R .* (2 .* rand(rng, 2, N) .- 1)
+function fits(disk)
+    println("3. fitted on the $(disk ? "disk" : "square"), error seen on 10000 fresh points. From a net and three random starts, each with four first curvatures;")
     println("   the start is chosen by the error on the training points. In brackets the range over the random starts, chosen alike")
     coarse, fine = grid(SMOKE ? 0.15 : 0.1), grid(SMOKE ? 0.1 : 0.03)
-    X = R .* (2 .* rand(Xoshiro(3), 2, SMOKE ? 1000 : 10_000) .- 1)
+    disk && ((coarse, fine) = map(Z -> Z[:, [hypot(z...) <= R for z in eachcol(Z)]], (coarse, fine)))
+    X = random(Xoshiro(3), SMOKE ? 1000 : 10_000, disk)
     yc, yf, yx = f.(eachcol(coarse)), f.(eachcol(fine)), f.(eachcol(X))
     for n in (SMOKE ? (3,) : (4, 8, 12))
         jobs = [(kind, s, λ) for kind in (:shared, :isotropic, :full) for s in 0:(SMOKE ? 1 : 3) for λ in (SMOKE ? (4.0,) : (2.0, 4.0, 8.0, 16.0))]
         found = fetch.(map(jobs) do (kind, s, λ)
             Threads.@spawn begin
-                A = s == 0 ? net(n) : R .* (2 .* rand(Xoshiro(100s + n), 2, n^2) .- 1)
+                A = s == 0 ? (disk ? spiral(n^2) : net(n)) : random(Xoshiro(100s + n), n^2, disk)
                 P = fit(coarse, yc, start(A, λ), kind; steps = SMOKE ? 30 : 400)
                 c, inside, shift = best(fine, yf, P)
                 e = vec(minimum(quadratics(X, P) .+ c'; dims = 2)) .- yx
@@ -276,6 +281,7 @@ function main()
     built = construct()
     check(built)
     random_branches()
-    fits()
+    fits(false)
+    fits(true)
 end
 main()
