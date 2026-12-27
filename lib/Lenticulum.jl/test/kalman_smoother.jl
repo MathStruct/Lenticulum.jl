@@ -127,6 +127,9 @@ end
         @test G * G' ≈ Q rtol = 1e-6
         @test kalman_smoother(; A = Matrix(0.5I, d, d), Q, H = ones(1, d), R = [1.0;;], y = randn(rng, 1, 5), m0 = zeros(d), P0 = Matrix(1.0I, d, d)) isa NamedTuple
     end
+    # what rounding leaves can be a block whose diagonal is far below its other entries: dividing by such a pivot would make a large entry of it
+    Q = [1 0 0; 0 1e-12 1e-8; 0 1e-8 1e-12]; G = Mycelium._kalman_root(Q, false)
+    @test maximum(abs, G * G' - Q) <= 1e-8
     # derivatives with respect to the noise, through the roots, against differences
     m = km_model(Xoshiro(3), 2, 2, 7)
     F(v, method) = (x = kalman_smoother(; m..., Q = v[1] * m.Q, R = v[2] * m.R, P0 = v[3] * m.P0, A = v[4] * m.A, method); x.logZ + sum(x.mean) + sum(abs2, x.cov) + sum(x.cross))
