@@ -111,6 +111,11 @@ Relations are $y=Ax+b+\mathcal N(0,1)$ with $A$ frozen unless said otherwise.
 | 86 | One global scale for rank, step and free directions: an outer objective with the slope $10^{-5}$ along a free direction is accepted, and a large parameter hides that a small one is far from its minimum | `hypergradient.jl` |
 | 87 | `_plogp` at 0: ForwardDiff gives the slope -43.7 (Float32) or -354.2, Zygote 0 for a number and the same slopes for a broadcast. At extreme inputs only: `NaN` for BigFloat, and the entropy of the Poisson likelihood still has `x * log(x)` | `gaussian_belief.jl`, `likelihood.jl` |
 
+## Corrected: Gemini on pull request 253 (Q17)
+
+The comparison with the solvers of other packages is fair, and its conclusion stands. Ten points; the orchestrator corrected these in the notes: what the counts leave out, how many systems and matrices there were, that the solutions for the indefinite matrix were not checked,
+the accuracy of FiniteDifferences.jl in `Float32` at large arguments, and that `_cg` throws with duals in the matrix only (run again; no caller in the library does this). The scripts are unchanged. Not taken over: points on overheads that change no conclusion.
+
 ## Open: Codex on pull requests 249 and 250, for Lenticulum 1
 
 54 to 59 and 61 to 65 are corrected in [PR 249](https://github.com/MathStruct/Lenticulum.jl/pull/249), 15 and 60 in [PR 250](https://github.com/MathStruct/Lenticulum.jl/pull/250) (I51). In the cases that were reported, the results are right now. Codex read both and found the following.

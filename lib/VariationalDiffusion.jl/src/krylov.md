@@ -142,14 +142,14 @@ type-stable.
 
 ## Why not Krylov.jl or KrylovKit.jl (Q17)
 
-GMRES and MINRES are in [[Shared Solver Layer]], "Why not Krylov.jl". This is about `_cg`, `_lanczos` and `_logdet`, measured on 2026-12-27 with `bench/ecosystem/krylov.jl` (Krylov 0.10, KrylovKit 0.10, one thread).
+GMRES and MINRES are in [[Shared Solver Layer]], "Why not Krylov.jl". This is about `_cg`, `_lanczos` and `_logdet`; the first two were measured on 2026-12-27 with `bench/ecosystem/krylov.jl` (Krylov 0.10, KrylovKit 0.10, one thread).
 
-**Conjugate gradients.** Random matrices with condition $10^2$: `_cg` and `Krylov.cg` take the same number of products (74 at $n=100$, 94 at $n=1000$), KrylovKit 2 or 3 more; the times differ by less than 4 % at $n=1000$, and all three allocate about 0.8 MB there, nearly all of it by the product. None converges in 1000 steps at condition $10^6$. What differs:
-- *An indefinite matrix* must be refused, since the solution is a covariance. `_cg` reports no convergence at a direction of negative curvature. `Krylov.cg` and KrylovKit solved the system and reported success.
-- *Duals.* `Krylov.cg` refuses ForwardDiff duals; `_cg` and KrylovKit pass them.
+**Conjugate gradients.** One random matrix per size, with condition $10^2$, in `Float64`: `_cg` and `Krylov.cg` take the same number of products (74 at $n=100$, 94 at $n=1000$), KrylovKit 2 or 3 more; the times differ by less than 4 % at $n=1000$, and all three allocate about 0.8 MB there, nearly all of it by the product. None converges in 1000 steps at condition $10^6$. What differs:
+- *An indefinite matrix* must be refused, since the solution is a covariance. `_cg` reports no convergence at a direction of negative curvature. `Krylov.cg` and KrylovKit, called with their defaults, reported success on the one matrix tried; the script does not check their solutions. `Krylov.cg` has a `linesearch` option for negative curvature, which was not tried.
+- *Duals.* `Krylov.cg` refuses ForwardDiff duals; `_cg` and KrylovKit pass them if the right-hand side carries them too; with duals in the matrix only, `_cg` throws, since it takes its type from the right-hand side.
 - *Devices.* `_cg` allocates its iterate on the host and fails on a JLArray, the other two pass. `_free_operators` allocates on the host as well, so this alone would not bring the Laplace approximation to a device.
 
-**The smallest eigenvalue.** 30 Lanczos steps give the same value as one cycle of `KrylovKit.eigsolve` to the digits shown (largest error 0.15 % of the spectrum's width at $n=40$, 0.12 % at $n=1000$), in half the time at $n=40$ and the same at $n=1000$.
+**The smallest eigenvalue.** 30 Lanczos steps give the same value as one cycle of `KrylovKit.eigsolve` to the digits shown (largest error 0.15 % of the spectrum's width at $n=40$ over 20 matrices, 0.12 % at $n=1000$ over 4), in half the time at $n=40$ and the same at $n=1000$.
 KrylovKit can also restart until converged: 54 to 90 products at $n=40$, about 1000 to 1200 at $n=1000$. That is what a certified `stable` flag would cost (§3), and the case for it as an option.
 
 The log-determinant needs the tridiagonal matrix of each probe, which `_lanczos` returns; neither package has stochastic Lanczos quadrature. The two functions are some fifty lines, so they stay.
