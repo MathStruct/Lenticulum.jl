@@ -1,5 +1,5 @@
 import Lenticulum.Margin
-import Mathlib.Analysis.Matrix.Spectrum
+import Lenticulum.Eigenvectors
 
 /-!
 # Few small eigenvalues on covers
@@ -9,7 +9,9 @@ import Mathlib.Analysis.Matrix.Spectrum
 * `few_low`, `graph_few_low`: for `t < δ`, the number of eigenvalues of the joint precision below `t`, divided by the number of copies, tends to zero.
 * `cut_limit`, `graph_cut_limit`: the covariances without the eigenvalues below `t`, for `0 < t < δ`, tend to the covariances of belief propagation.
 * `low_limit`, `graph_low_limit`: the full covariances have this limit if the sum of `1 / |λ|` over the eigenvalues below `t`, divided by the number of copies, tends to zero.
-* `graph_gap_limit`: that is so if these eigenvalues stay further from zero than their share.
+* `graph_gap_limit`: that is so if their share, divided by a positive lower bound for all `|λ|`, tends to zero.
+
+The limits are the covariances of the fixed point whose squares can be summed. It has the largest precisions; a model can have other fixed points.
 -/
 
 open Matrix Filter Topology
@@ -24,20 +26,6 @@ open SeveralLoops LoopWords GraphWords CoverLimit
 section One
 
 variable {q : Type*} [Fintype q] [DecidableEq q] {A : Matrix q q ℂ}
-
-/-- The eigenvectors as the columns of a matrix. -/
-noncomputable def vecs (hA : A.IsHermitian) : Matrix q q ℂ := (hA.eigenvectorUnitary : Matrix q q ℂ)
-
-theorem vecs_left (hA : A.IsHermitian) : (vecs hA)ᴴ * vecs hA = 1 := mem_unitaryGroup_iff'.1 hA.eigenvectorUnitary.2
-
-theorem vecs_right (hA : A.IsHermitian) : vecs hA * (vecs hA)ᴴ = 1 := mem_unitaryGroup_iff.1 hA.eigenvectorUnitary.2
-
-/-- A function of a Hermitian matrix, through its eigenvalues. -/
-noncomputable def apply (hA : A.IsHermitian) (f : ℝ → ℝ) : Matrix q q ℂ := vecs hA * diagonal (fun i => ((f (hA.eigenvalues i) : ℝ) : ℂ)) * (vecs hA)ᴴ
-
-theorem apply_id (hA : A.IsHermitian) : apply hA (fun x => x) = A := by
-  conv_rhs => rw [hA.spectral_theorem, Unitary.conjStarAlgAut_apply]
-  rfl
 
 theorem apply_one (hA : A.IsHermitian) : apply hA (fun _ => 1) = 1 := by simp [apply, vecs_right]
 
@@ -445,7 +433,7 @@ theorem joint_hermitian (hS : ∀ v, (S v).IsHermitian) {q : Type*} [DecidableEq
 theorem graph_few_low (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc : c < δ) :
     Tendsto (fun N => (Fintype.card (p N) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c) atTop (𝓝 0) := few_low (block_hermitian hS) (regular_of_margin h) hU ht hc
 
-/-- **The limit for all covers with vanishing traces**, without the eigenvalues below `c`, where `0 < c < δ` and `δ` is a margin. -/
+/-- **The limit for all covers with vanishing traces**, without the eigenvalues below `c`, where `0 < c < δ` and `δ` is a margin. The fixed point is the one with summable squares, which is the largest. -/
 theorem graph_cut_limit (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc0 : 0 < c)
     (hc : c < δ) {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V' : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V' B) (hq : Squares (steps s t R V V' B)) (v : I) (i j : m v) :
     Tendsto (fun N => average (cut (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c) ⟨v, i⟩ ⟨v, j⟩) atTop (𝓝 ((B v)⁻¹ i j)) := by
@@ -462,7 +450,7 @@ theorem graph_low_limit (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFi
   rw [block_inv hf.pos, blockDiagonal'_apply_eq] at h1
   exact h1
 
-/-- **A gap around zero that is larger than the share of the small eigenvalues is enough.** -/
+/-- **A gap around zero is enough if the share of the small eigenvalues, divided by the gap `g N > 0`, tends to zero.** -/
 theorem graph_gap_limit (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V' B, GraphFixed (fun v => S v - (δ : ℂ) • 1) s t R V V' B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc0 : 0 < c)
     (hc : c < δ) {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V' : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V' B) (hq : Squares (steps s t R V V' B))
     {g : ℕ → ℝ} (hg : ∀ᶠ N in atTop, 0 < g N ∧ ∀ x, g N ≤ |(joint_hermitian (s := s) (t := t) (R := R) hS (U N)).eigenvalues x|)

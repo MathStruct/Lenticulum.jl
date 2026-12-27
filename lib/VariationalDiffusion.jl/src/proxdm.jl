@@ -295,7 +295,7 @@ function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::
         next[free] .= (u[free] ./ λ .+ targets) ./ weights
         return w .- next
     end
-    bound = tol === nothing ? _prox_tolerance(w₀, ps) : tol
+    bound = tol === nothing ? _prox_tolerance(p, w₀, ps) : tol
     tolerance = ImplicitSolvers.Tolerance(; atol = bound, rtol = bound)
     w, report = ImplicitSolvers.solve_root(residual, w₀, ImplicitSolvers.Picard(; damping = 1);
                                           tol = tolerance, maxiters = Int(maxiters))
@@ -303,13 +303,16 @@ function prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters::
     return (ImplicitSolution(w, gap, report.iterations, report.converged, report.converged), stref[])
 end
 
-# `default_tolerance` for a prox, whose arithmetic is that of the coarser of its state and parameters: the floor of
-# `MixtureProx` and the network's rounding follow the parameters even where the state is wider.
+# `default_tolerance` for a prox, whose arithmetic is that of the coarser of its state and parameters: a network's
+# rounding follows the parameters even where the state is wider.
 function _prox_tolerance(w, ps)
     e = Float64(eps(float(eltype(w))))
     Tp = _coarsest_type(ps)
     return max(1e-9, 30 * (Tp === nothing ? e : max(e, Float64(eps(Tp)))))
 end
+_prox_tolerance(p, w, ps) = _prox_tolerance(w, ps)
+# `MixtureProx` iterates in the promotion of both, so parameters narrower than the state do not limit it
+_prox_tolerance(::MixtureProx, w, ps) = max(1e-9, 30 * Float64(eps(float(eltype(w)))))
 
 _prox_cells(p, w, t, λ, ps, st) = (Ref{Any}(w), Ref{Any}(st))
 

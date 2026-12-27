@@ -10,7 +10,7 @@ import Mathlib.Algebra.BigOperators.Fin
 * `loop_offdiag`, `loop_diag`: a loop of any length in closed form. `loop_split`: it is a diagonal matrix plus one product `u a * u b`.
   `loop_error_offdiag`, `loop_error_diag`: the error of the local metric falls exponentially with the length.
 * `observed_eq`: with hidden variables the metric is that of all variables minus the mean of the conditional covariance. `observed_le`: so it is never larger.
-* `ends_metric`: a chain that is observed at its two ends only. The metric is a single product, so it is not local and, for two or more couplings, not invertible (`ends_singular`).
+* `ends_metric`: a chain that is observed at its two ends only. The metric is a single product, so it is not local and, for two or more couplings, not invertible. `ends_singular`: its principal minors of two couplings vanish.
 -/
 
 open Finset
@@ -601,7 +601,7 @@ theorem ends_metric (J : Fin (n + 1) → ℝ) (a b : Fin (n + 1)) : observed (pa
   field_simp
   ring
 
-/-- **So the metric of two or more couplings has no inverse**: every minor of two couplings is zero. -/
+/-- **The principal minors of two couplings vanish.** That the metric of two or more couplings has no inverse follows from the product in `ends_metric`, not from this statement alone. -/
 theorem ends_singular (J : Fin (n + 1) → ℝ) (a b : Fin (n + 1)) : observed (path n) J ends a a * observed (path n) J ends b b = observed (path n) J ends a b * observed (path n) J ends b a := by
   simp only [ends_metric]; ring
 

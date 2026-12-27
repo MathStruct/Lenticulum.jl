@@ -10,7 +10,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 * `gaussian_fisher`: the metric of a Gaussian whose mean and precision depend on the parameters, from the definition as the mean of a product of scores.
 * `spread`: the covariance of the residuals that the observation can see, `A (Σ - C) Aᵀ`. `model_fisher`: the metric is a quadratic part `½ tr (Q W'ₐ Q W'ᵦ)` with `Q = spread`, plus the metric of the offsets.
 * `spread_column`: each column of `spread` is the metric of the offsets times a vector, so `loopy_spread`: two runs of propagation give it exactly, with any number of loops.
-* `local_le`: the metric that each factor would have alone is never smaller. `loop_spread`: one loop of differences.
+* `local_le`: the trace term of the metric that each factor would have alone is never smaller. For the whole metric this is false in general, because of the term with the mean residuals. `loop_spread`: one loop of differences.
 -/
 
 open Matrix MeasureTheory ProbabilityTheory Filter Topology
@@ -274,7 +274,8 @@ theorem trace_mul_nonneg {M N : Matrix R R ℝ} (hM : M.PosSemidef) (hN : N.PosS
   rw [Matrix.mul_assoc, trace_mul_comm]
   exact (hN.mul_mul_conjTranspose_same B).trace_nonneg
 
-/-- **The metric of a precision is never larger than the local one**, the metric of residuals that are observed themselves. `X` is the direction in which the precision moves. -/
+/-- **The trace term of the metric of a precision is never larger than the local one**, that of residuals that are observed themselves. `X` is the direction in which the precision moves.
+The other term of the metric, with the mean residuals, is not covered: with it the exact metric can be larger. -/
 theorem local_le (hW : W.PosDef) (hA : Function.Injective A.mulVec) (hH : Function.Injective Hᵀ.mulVec) {X : Matrix R R ℝ} (hX : Xᵀ = X) :
     (X * spread W A H * X * spread W A H).trace ≤ (X * W⁻¹ * X * W⁻¹).trace := by
   have h1 := local_sub_seen W⁻¹ hW hA hH

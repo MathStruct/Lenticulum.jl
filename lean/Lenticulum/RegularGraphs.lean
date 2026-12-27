@@ -3,7 +3,7 @@ import Lenticulum.GraphTrees
 /-!
 # Regular graphs: the exact threshold for a fixed point
 
-`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphTrees.lean`. Scalar variables with the same precision `σ`, couplings of the same size `r`, and `q + 1` edges at each variable.
+`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphTrees.lean`. Scalar variables with the same precision `σ`, couplings of the same size `r`, and `q + 1` ends of edges at each variable; an edge from a variable to itself counts twice.
 
 * `regular_fixed_iff`: for `q ≥ 2` Gaussian belief propagation has a fixed point with positive precisions if and only if `4 q r ^ 2 ≤ σ ^ 2`. Diagonal dominance would need `(q + 1) r < σ`.
 * `fixed_not_posDef`: a model with a fixed point whose joint precision is not positive definite.
@@ -122,7 +122,7 @@ theorem regular_fixed (hd : ∀ v, (Finset.univ.filter fun l : ι × Bool => sta
     refine VectorLoop.posDef_smul_one (sub_pos.2 ?_)
     rw [div_lt_iff₀ hw0]; nlinarith
 
-/-- **Regular graphs.** With `q + 1 ≥ 3` edges at each variable, the diagonal `σ` and couplings of absolute value `r`, there is a fixed point with positive precisions if and only if `4 q r ^ 2 ≤ σ ^ 2`. The number of
+/-- **Regular graphs.** With `q + 1 ≥ 3` ends of edges at each variable, the diagonal `σ` and couplings of absolute value `r`, there is a fixed point with positive precisions if and only if `4 q r ^ 2 ≤ σ ^ 2`. The number of
 variables, the phases of the couplings and the way the edges are placed do not matter. -/
 theorem regular_fixed_iff [Nonempty I] (hq : 2 ≤ q) (hσ : 0 < σ) (hr : 0 < r) (hd : ∀ v, (Finset.univ.filter fun l : ι × Bool => start s t l = v).card = q + 1) (hc : ∀ i, ‖c i‖ = r) :
     (∃ V V' B, GraphFixed (m := fun _ : I => Fin 1) (fun _ => num σ) s t (fun i => num (c i)) V V' B) ↔ 4 * q * r ^ 2 ≤ σ ^ 2 := by
