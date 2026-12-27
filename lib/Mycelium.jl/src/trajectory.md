@@ -54,6 +54,16 @@ usually for one or two solves. Without this, scans at noise deviations of 0.001 
 | 10000 | filter | Float64 | sequential | 9 | true | 1825.9 | 0.088 | 9.40 |
 | 10000 | filter | Float64 | scan | 9 | true | 2044.1 | 0.088 | 9.40 |
 
+On a GPU, 2026-12-27 at `aab2c27d1`: the same vehicle in Float32 with data and start moved to an RTX 3080, against one thread of a Ryzen 7 7800X3D; shortest of three. All start from dead reckoning, since a device array needs a start.
+
+| N | iterations | converged | scan on the host, ms | sequential on the host, ms | scan on the GPU, ms |
+|---|---|---|---|---|---|
+| 1000 | 4 | true | 30.6 | 37.2 | 95.0 |
+| 10000 | 30 | false | 2004 | 2354 | 760 |
+| 100000 | 30 | false | 20947 | 28111 | 1660 |
+
+The errors agree with those of the host to three decimals. The runs that do not converge stall as described below and compare the time of an iteration only: the GPU is 2.6 and 12.6 times as fast. With the filter as start the host needs 2 iterations and 4 s for 100000 steps.
+
 ## Limits
 
 - Local: the result depends on `start`, and Gauss–Newton can stall far away; `report.converged` is then false. Over $N=10^4$ steps from dead reckoning (off by 9.4) it stalled at 13.4. Levenberg–Marquardt damping, tried in a prototype (an extra observation $\delta_k\approx0$ with covariance $P_0/\lambda$, 60 iterations), stalled at the same place and was not kept.
@@ -61,4 +71,4 @@ usually for one or two solves. Without this, scans at noise deviations of 0.001 
 - The filter for the start runs in sequence on the host; for device arrays `start` must be given.
 - $Q$ and $R$ must be positive definite, unlike in `kalman_smoother`, since $E$ needs their inverses.
 - No sigma points, no robust noise, no states on a manifold (angles are plain numbers).
-- No derivative through the iteration. Not run on CUDA; the device path is tested on JLArrays.
+- No derivative through the iteration. The tests of the device path run on JLArrays; on CUDA it was only timed (above).

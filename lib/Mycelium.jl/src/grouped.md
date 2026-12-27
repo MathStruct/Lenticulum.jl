@@ -2,7 +2,7 @@
 
 > `grouped_schedule` (`grouped.jl`, I35): the messages of a sweep that do not depend on each other, computed together outside plates, for factors with parameters of their own.
 > It is for device arrays, where every message costs a few kernels: a group of $n$ messages takes a number of kernels and of reads that does not depend on $n$.
-> **Its speed on a GPU has not been measured.** On the host it is slower than the plain sweep, which therefore runs there.
+> On a GPU it is 10 to 130 times as fast as the plain sweep there, but the plain sweep on the host is still faster than both for every grid measured (up to 8760 messages). On the host the plain sweep runs.
 
 > Sources: original to this repository. code: `grouped.jl`, `../../../bench/grouped_schedule.jl`; tests: `lib/Lenticulum.jl/test/grouped_schedule.jl`, `device_transfers.jl`; vault: [[Parallelism and Compilation]] §3–§5, [[Backlog I Inference and Graph Execution]].
 
@@ -64,5 +64,25 @@ thread, while tests ran beside it, so the times are rough. "Grouped" is the grou
 | 12 × 12 | 16 | 1344 | 12.6 | 16.6 | 28.2 |
 | 30 × 30 | 4 | 8760 | 28 | 55 | 43 |
 
-- Not measured: any GPU. `DEVICE=cuda julia -t 1 --project=gpu bench/grouped_schedule.jl` does it; the script has not run on CUDA. `atleast = 8` is a guess until then.
+
+## Measured on a GPU (2026-12-27)
+
+`DEVICE=cuda julia -t 1 --project=gpu bench/grouped_schedule.jl` at `aab2c27d1`: RTX 3080, CUDA.jl 6.6.0, Julia 1.13.1, nothing else running. Shortest of seven sweeps; a second run differs by at most 11 %.
+The last column is the plain sweep in Float64 on the host of the same computer (Ryzen 7 7800X3D, one thread).
+
+| type | grid | d | messages | plain on the GPU, ms | grouped, ms | stacked, ms | plain on the host, ms |
+|---|---|---|---|---|---|---|---|
+| Float32 | 4 × 4 | 2 | 128 | 34.2 | 3.5 | 3.1 | 0.14 |
+| Float32 | 12 × 12 | 2 | 1344 | 379 | 5.8 | 5.8 | 1.5 |
+| Float32 | 12 × 12 | 4 | 1344 | 377 | 6.2 | 5.9 | 1.7 |
+| Float32 | 12 × 12 | 16 | 1344 | 390 | 8.2 | 8.2 | 5.8 |
+| Float32 | 30 × 30 | 4 | 8760 | 2797 | 20.9 | 21.4 | 11.7 |
+| Float64 | 30 × 30 | 4 | 8760 | 2870 | 23.1 | 21.7 | 11.7 |
+
+- A message of the plain sweep takes about 0.3 ms on the GPU, whatever its size. The groups remove almost all of that.
+- The host stays faster here, by a factor of 1.4 for d = 16 and 1.8 for 8760 messages. The gap closes with d and with the number of messages, so larger graphs can favour the GPU; none was measured.
+- The smallest useful group (`atleast = 8`) was not varied and is still a guess.
+
+## Limits
+
 - Not supported: reverse mode through `infer!` (pass the inner schedule), plate, residual, Anderson and chain schedules.

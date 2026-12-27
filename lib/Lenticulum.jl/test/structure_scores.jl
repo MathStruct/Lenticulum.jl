@@ -38,6 +38,7 @@ function ss_factor_graph(X, k; freeze = (), weight = 1, obs = i -> DataFactor(:y
 end
 function ss_dense_nll(X, A, b, logprec)
     C = A * A' + Diagonal(exp.(-logprec))
+    isposdef(Symmetric(C)) || return convert(eltype(C), Inf)      # a step of the search below can go too far
     return -sum(ss_logn(x, b, C) for x in eachcol(X))
 end
 
