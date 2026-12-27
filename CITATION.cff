@@ -4253,3 +4253,16 @@ references:
     year: 1994
     journal: "Random Structures and Algorithms"
     doi: "10.1002/rsa.3240050506"
+  - type: generic
+    title: "Parallel square-root statistical linear regression for inference in nonlinear state space models"
+    authors:
+      - family-names: "Yaghoobi"
+        given-names: "Fatemeh"
+      - family-names: "Corenflos"
+        given-names: "Adrien"
+      - family-names: "Hassan"
+        given-names: "Sakira"
+      - family-names: "Särkkä"
+        given-names: "Simo"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.00426"
