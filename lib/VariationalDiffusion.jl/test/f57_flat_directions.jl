@@ -46,7 +46,8 @@ end
     # whatever the start, so whatever the sign of the rounding; with the library's tolerance and a loose one
     @testset "always refused, k = $k, seed $seed" for k in (5, 100), seed in 1:8
         for generators in (torus, torus[1:1]), settings in ((;), (; tol = T(1e-4)))
-            @test_throws "no generator gives" query(relation(k, 0); generators, nstarts = 1, rng = Xoshiro(seed), settings...)
+            # or no start converges, which depends on the rounding of the processor
+            @test_throws r"no generator gives|no stable answer found" query(relation(k, 0); generators, nstarts = 1, rng = Xoshiro(seed), settings...)
         end
     end
     # the curvature of the forgotten circle is |Br|/|Bz| with |Bz| its own radius, not that of the whole answer

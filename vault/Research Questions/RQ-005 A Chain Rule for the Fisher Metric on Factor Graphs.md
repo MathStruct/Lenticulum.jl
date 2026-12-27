@@ -89,7 +89,7 @@ mean $\Lambda^{-1}A^\top Wf(\theta)$. Let $J$ be the derivative of $f$. The para
   rank is the number of independent loops.
 - **One loop.** For the differences around a loop, with variances $q_c$, the error between any two edges is $J_aJ_b/\sum_cq_c$ (`loop_rest`). Relative to the local entry $J_a^2/q_a$ this is $q_a/\sum_cq_c$, so with equal variances it falls like one over the
   length of the loop. For the spins above it falls exponentially.
-- **Hidden variables.** If $y=Hx$ is observed, with independent rows of $H$ (no component is observed twice), the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
+- **Hidden variables.** If $y=Hx$ is observed, with independent rows of $H$ (no observed value follows from the others), the metric of the evidence (`model_fisher`, from the definition with the density) loses $B^\top CB$, with $B=A^\top WJ$ and $C$ the covariance of $x$ given $y$ (`full_sub_seen`). So it is
   $B^\top(\Lambda^{-1}-C)B$. The block of one factor needs only the covariances of its own variables without and with the data, and propagation gives both on a tree. The blocks between two factors need the covariances between their variables.
 - **The local metric is never smaller than the exact one**, with hidden variables or without (`local_sub_seen`). This is for parameters in the offsets; for parameters in the precisions it is false in general, see below.
 - **Convergence.** For a linear $f$, a step of size one with the local metric never raises the loss (`step_loss`), and the gradient goes to zero (`steps_gradient`); this needs an invertible $J^\top WJ$. If the parameters are the offsets themselves,
