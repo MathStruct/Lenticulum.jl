@@ -24,20 +24,24 @@ The cost is one such evaluation for every few entries of $(\theta,\lambda)$, and
 
 The formula holds only at an isolated minimum, and gives a number anywhere. Each case where it would be wrong is an error:
 
-- **`ps` is not at the minimum.** The Newton step to it is returned as `step`, and may be at most `tol` times $1+|\theta|$. A `fit_em` that stopped at a loose tolerance fails here.
+- **`ps` is not at the minimum.** The Newton step to it is returned as `step`, and may be at most `tol` times $1+|\theta_i|$ in each parameter. A `fit_em` that stopped at a loose tolerance fails here.
 - **A saddle or a maximum:** the Hessian has a negative eigenvalue.
-- **An undetermined direction.** The logits of weights are fixed only up to a constant, so the Hessian is singular along it. The direction is left out, provided that $\mathcal L$ does not depend on it and that no $\lambda$ pushes the minimum along it.
-- **Derivatives of the messages that have not converged.** They converge later than the messages, so the schedule runs as often again as the messages needed; and the Hessian must come out symmetric.
+- **An undetermined direction.** The logits of weights are fixed only up to a constant, so the Hessian is singular along it. The direction is left out, provided that $\mathcal L$ does not depend on it and that no $\lambda$ pushes the minimum along it. These two are relative to the whole vector, with a tolerance for what rounding leaves ($10^{-8}$ to $10^{-4}$, by the smallest curvature that is kept). $F$ itself may not have a slope along such a direction either: a point exactly on its line
+  gives $F$ the slope $-1/2$ in $\log\sigma$ and no curvature, for ever.
+- **Derivatives of the messages that have not converged.** Nothing in a sweep shows them: at messages of zero, $m\leftarrow0.99\,m+\lambda$ has converged at once, with the derivative 1 instead of 100. So the second derivatives are taken after $n$ and after $2n$ further sweeps, starting with the number that the messages
+  took, and $n$ is doubled until the two agree to $\delta=\sqrt\epsilon$ in every column. If the slowest part shrinks geometrically, the second one is then off by about $\delta^2$.
+- **An inference that is not a stationary point**, or a factor of one's own that stops a derivative: the Hessian must come out symmetric. This shows neither with a single parameter nor in the mixed block $\nabla^2_{\theta\lambda}F$.
+- **What has another derivative than that of the free energy:** a `StraightThroughFactor`, and factors whose term is taken at fixed messages (`held` in [[gradient_semantics]]).
 
 With several minima, as in mixtures, the result belongs to the minimum that `ps` is.
 
-A frozen parameter can be a hyperparameter: `build` then returns `(graph, ps′)`. Inside the inference a freeze stops the derivative in the messages from one factor to another, so the freezes are taken off there (on the ring below the result is wrong without this); which parameters are learned is read before that. `outer` runs the user's own code, so a graph
+A frozen parameter can be a hyperparameter: `build` then returns `(graph, ps′)`. Inside the inference a freeze stops the derivative in the messages from one factor to another, so the freezes are taken off there (on the ring below the result is wrong without this), and so are the `detach` marks of edges, since a datum behind one can depend on $\lambda$; which parameters are learned is read before that. `outer` runs the user's own code, so a graph
 in it must not freeze a parameter that depends on $\lambda$.
 
 ## Two defects found on the way
 
 - **The second derivative of an entropy was infinite.** The entropies of categorical beliefs were written $p\log p$, and the second derivative of $\log$, $-1/p^2$, overflows for $p<10^{-154}$. A point some 26 standard deviations from the other of two regression lines has such a probability.
-  All five places now use `LenticulumCore._plogp`, which holds the logarithm constant below the square root of the smallest normal number.
+  All five places now use `LenticulumCore._plogp`, which holds the logarithm constant below 16 times the square root of the smallest normal number. Its slope at $p=0$ is therefore that logarithm, $-351$ in `Float64`, where the true one is $-\infty$.
 - **Frozen beside learned parameters under ForwardDiff** made a `Vector{Real}` in the message path (`_pin_coordinates`), which failed with a `MethodError` in a `RegimeFactor`. They now have one element type.
 
 ## Tests
@@ -50,6 +54,9 @@ in it must not freeze a parameter that depends on $\lambda$.
 - a ring of four variables, three random models, with the prior means, the prior variance and the frozen noise of the relations as $\lambda$, against repeated fits of the Bethe energy ($10^{-5}$), and against 50 times as many sweeps ($10^{-12}$);
 - the entropy term and its two derivatives against the exact values, and the Hessian of a point's free energy against its closed form, up to a distance where it used to be infinite.
 
-Without `ad` the derivatives are central differences of an inference; one test compares them (relative error below $10^{-3}$). Not covered: factors with a state of their own (refused), reverse-mode backends, device arrays, and `Float32`, where a Hessian by differences would have few digits.
+- the seven findings of Codex on the first version (LP-124, 81 to 87), each on a small graph: parameters in another order than the graph's, a slope without curvature, `Float32`, detached edges and straight-through factors, a loop whose messages stand still, scales, and $p\log p$ at zero.
+
+Without `ad` the derivatives are central differences of an inference, which needs `Float64`; two tests compare them (relative error below $10^{-3}$). There the limit on the messages, $10^{-10}$, over the step $10^{-6}$ bounds the accuracy, and more so where the messages converge slowly. In `Float32` with ForwardDiff the mixture above agrees
+with `Float64` to $10^{-3}$. Not covered: factors with a state of their own (refused), reverse-mode backends, and device arrays.
 
 Related: [[em]], [[graph_adjoint]], [[structure_scores]], [[The Regulariser and the Loss]]
