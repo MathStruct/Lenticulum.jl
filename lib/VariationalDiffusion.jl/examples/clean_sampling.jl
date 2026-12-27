@@ -6,7 +6,7 @@
 #
 # The energies of `clean_energy.jl` trained by NCE against a fitted mixture, on the D-curve and the 90/10 circles. Three tasks:
 #   - clamps: the queries of `energy_shares.jl`;
-#   - product: the law times the relation y = x, 65 Gaussians of width 0.05 along the line;
+#   - product: the law times the relation y = x, 97 Gaussians of width 0.05 along the line;
 #   - soft evidence: x ~ N(0.5, 0.3²).
 # Two samplers of exp(-E) times the evidence:
 #   - importance: draws from the fitted mixture given the evidence, in closed form (with a tenth from the broad reference), weighted by the energy;
@@ -171,7 +171,7 @@ function sampling_rows(L, seed, fine, wf)
         # the log density of the clamp's value under the law, by quadrature
         lt = exact(slice(c, v, FINE)); zt = maximum(lt) + log(sum(exp, lt .- maximum(lt))) + log(step(FINE))
         push!(out, (; law = L.name, seed, task = :clamp, p, own, importance = sI, again, free = (true,), tempering = sT, base = [[base[1]]], ess = ess(l), z = zt,
-                     zI = logmean(l), zT = getindex.(runs, 2), calls = (k1, mean(getindex.(runs, 3)), [2 * 400n]), times = (t1, t2 / RUNS, [t3])))
+                     zI = logmean(l), zT = getindex.(runs, 2), calls = (k1, mean(getindex.(runs, 3)), [2 * (400 + 1) * n]), times = (t1, t2 / RUNS, [t3])))
     end
     for task in (:product, :soft)
         evidence = task == :product ? line : soft
@@ -199,13 +199,15 @@ function sampling_rows(L, seed, fine, wf)
                                        corrector_step = 0.5, rng = Xoshiro(100k_ + seed))
                 return count_shares(group(L.name, task, Z), ones(n), k)
             end
+            # a prediction counts as two and an energy as one. Per step the prediction of the step, both before the moves (with smc the energy is known from its weight), both for
+            # each move; at the end the denoising, with smc also the first energy
             timed = [@timed([shares_of(v..., k_) for k_ in 1:RUNS]) for v in PRODUCTS]
-            base, t3, k3 = [x.value for x in timed], [x.time / RUNS for x in timed], [n * steps * (2 + 4v[2]) for v in PRODUCTS]
+            base, t3, k3 = [x.value for x in timed], [x.time / RUNS for x in timed], [n * (steps * (5 + 3v[2]) + 2 + v[1]) for v in PRODUCTS]
         else
             draws(k_) = count_shares(group(L.name, task, first(implicit_sample(m, [0.5, 0.0], [1 / 0.3, 0.0], ps, st; n, steps, twisted = true, rng = Xoshiro(100k_ + seed)))), ones(n), k)
             timed = @timed([draws(k_) for k_ in 1:RUNS])
-            # per step and chain a noise prediction and its derivative by the input, each counted as two
-            base, t3, k3 = [timed.value], [timed.time / RUNS], [4n * steps]
+            # at every level, the first included, a noise prediction and its derivative by the input, each counted as two
+            base, t3, k3 = [timed.value], [timed.time / RUNS], [4n * (steps + 1)]
         end
         push!(out, (; law = L.name, seed, task, p, own, importance = shares(X, l), again, free = task == :product ? .!first.(PRODUCTS) : (false,),
                      tempering = [count_shares(group(L.name, task, Y[1]), ones(n), k) for Y in runs], base, ess = ess(l), z = zt, zI = logmean(l), zT = getindex.(runs, 2),

@@ -81,11 +81,11 @@ The product and the soft evidence are one query each, so there the median is ove
 
 | | importance | tempering | network with noise levels |
 |---|---|---|---|
-| clamps | 2, 7 | 235, 173 | 800, 800 |
-| product | 3, 4 | 904, 783 | 1400, 1400 (with `smc` 4518, 4028) |
-| soft evidence | 3, 4 | 458, 457 | 1320, 539 |
+| clamps | 2, 7 | 235, 173 | 802, 802 |
+| product | 3, 4 | 904, 783 | 1402, 1402 (with 10 moves 3502, 3502; with `smc` 4528, 4037) |
+| soft evidence | 3, 4 | 458, 457 | 1333, 544 |
 
-The first number is for the D-curve, the second for the circles. A value and a gradient count as two evaluations; those of the noise levels are counted from the steps, not measured. Without weights the 1000 chains of the baseline are independent and count in full. One
+The first number is for the D-curve, the second for the circles. A value and a gradient count as two evaluations; those of the noise levels follow from the steps, and a counting network confirms them. Without weights the 1000 chains of the baseline are independent and count in full. One
 query took 0.03 to 0.7 s with importance sampling, 0.3 to 1.2 s with tempering and 5 to 18 s with the noise levels, with three queries at once. The mean error of the log evidence is 0.01 to 0.07 for importance sampling and 0.05 to 0.10 for tempering.
 
 1. **The gate of X3 is met on calibration, soft evidence and cost, but not on composition.** On clamps the median TV of importance sampling is below 0.03, and not above the baseline's. Under soft evidence it is lower than that of the
