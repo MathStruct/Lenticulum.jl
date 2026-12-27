@@ -617,6 +617,10 @@ F27–F29 and L28–L30, reference fixtures only: manual Julia benchmarks in `be
 
 ## 2026-12-22
 
+Proofs of [[Scalar and Multivariate Energy]], [[Switching Constraint Factors]], [[Implicit Diffusion Learners]], [[Universal Approximation for Implicit Diffusion Learners]] and [[Finding a Factor Graph]] as `> [!proof]` callouts, and the 16 bold statements of the first four as numbered callouts (2026-12-22 and 23, Daniel; wording as before, the chain rule and the scalarisation proposition of [[Scalar and Multivariate Energy]] now Theorem 1 and Proposition 2; the Chinese translations keep their old form; not reviewed by another family; checks: the vault build, `check_notes.py`).
+
+**Integration of `dev-danielb`, PR 48 and `master`** (2026-12-22, Daniel: "Review the PR! Merge it! … Then merge into main!"; done by a cloud session, not reviewed by another family). PR 48 (`lean/`) is merged into `dev-danielb`, then `master`, whose only commit of its own was #47 (icosahedrite builds the site), with Q45's fixes of `docs/site/build.sh` kept. Fixed on the way: `local_free_energy` of an exposed factor under Enzyme (`_clamped_value`, `lib/Mycelium.jl/src/exposure.jl`), which kept `Slow.yml` red since 2026-12-11. Left alone: `experiment-qm` (an archive that the notes link to, [[Composing Stochastic Factors]]), `backlog-f9-f10-generative` (superseded, [[LP-115 Findings of the review of PR 46|LP-115]]), and the merged branches. The same copy made Enzyme return the right gradient on `factor_message/ExposedFactor`, where it changes its fixture ([[LP-090 Two Enzyme defects met by the AD matrix|LP-090]]). `master` and `dev` were fast-forwarded to the result (`324f3d59a`) once CI, the slow tier and the docs were green on it. Not in that commit: two test fixes for the scheduled `Weekly.yml`, red since 2026-11-23 (on Julia 1.12, a JET budget of `SplitFactor` one report short and a `@test_throws` form that needs 1.13). Behind them the 1.12 job had one defect in the library: `m_step` of the linear and the switching constraint factor threw on static arrays (`dropdims`, `lib/Lenticulum.jl/src/m_steps.jl`; found by `device_arrays.jl`). And one test's sweep limit was too low for the random graph that 1.12 draws (`residual_queue.jl`). VariationalDiffusion's suite failed under coverage on its JET budgets only (`tools/coverage.jl` now prints a suite's failures); its `jet.jl` is skipped there and runs in CI and in the Julia 1.12 job.
+
 V10: the Bethe free energy is exact on a tree, in Lean (`lean/Lenticulum/BetheTree.lean`), for finitely many variables with finitely many values and potentials $\ge 0$: the junction-tree factorisation (`junction_tree`) and $F_{\text{Bethe}} = -\log Z$ at the exact marginals (`betheFreeEnergy_eq_neg_log`), on any factor graph without cycles, connected or not. That belief propagation computes these marginals is not proved (V15). Next: V11, V15.
 
 V20: regular targets in Lean (`lean/Lenticulum/RegularTargets.lean`), items 1 to 3 of §5 of [[Universal Approximation for Implicit Diffusion Learners]]: functions, finitely many distinct scalar branches, and the circle away from its branch points in both directions. With Theorem 4 (V7) this gives, assuming Pinkus' density theorem, a network whose learner has exactly one answer within $\eta$ of $f(x)$; one whose stable answers are the branches within $\eta$; and one network for both directions of the circle. Not reviewed by another family; no Julia code changed. Left open: V21.
@@ -714,3 +718,56 @@ Moved from [[Status]] on 2026-12-23, as recorded when each row was finished. Lat
 - Q43: Not run: CUDA, the device tests of other packages (none touched), the docs builds, the Lenticulum examples and benchmarks.
 - Q42: Not run: CUDA, the docs builds, `bench/smoke.jl`, the suites of packages that do not depend on Lenticulum.
 - Q39: Not run: the device tier, CUDA, the docs builds, `bench/smoke.jl`.
+
+## Running the helpers, moved from Status on 2026-12-27
+
+As [[Status]] recorded it, the dated entries newest first; versions and limits are those of the date given and may be stale.
+
+- (2026-12-23, I45) Learned: `cmd; echo; tail` hides a failing suite's exit code; look for "tests passed" in the log.
+- (2026-12-21, Q48) Learned: always run `Lenticulum` with `LENTICULUM_DEVICE_TESTS=true` after editing `LenticulumCoreGPUArraysCoreExt.jl` (it caught a 1D `Adjoint` narrowing regression in `m_steps.jl`), and `Zygote` unfuses `ifelse.((1:n) .== reshape(1:n, 1, n), x.diag, ...)` into a host `BitMatrix` unless `_matrix(::Diagonal{<:Any,<:AbstractGPUArray})` has its own `rrule`.
+- (2026-12-18, Q45) Learned: the Mycelium type-audit gate had been failing on `dev-danielb` since Q41 unnoticed; Codex over-reached on workflow scope (widened push filters, moved the TikZ cache): check every trigger and cache path in its diff.
+- (2026-12-17, Q44) Learned (from Q44): GLM's `review` agent needs "bare julia, no sed/python3" in the brief (14 refusals); 150 turns cover about two thirds of a package's LP-114 items; GLM runs `runtests.jl` directly, so depwarn is off there and `@test_deprecated` passes vacuously: run `Pkg.test()` before believing it; run `AlgebraicFactors` and `ImplicitLayers` suites sequentially to avoid memory pressure.
+- (2026-12-13, Q43) Learned: the tracked Manifest of `test/reactant/` was stale (missing Adapt and ImplicitSolvers; `Pkg.resolve()` there first); Mooncake and JET 0.13 do not resolve together, so Mooncake checks of VD go to a scratch environment; GLM's numeric probes found nothing while Gemini's reading found seven type-propagation defects: give GLM the type paths explicitly next time.
+- (2026-12-10, Q42) Learned: `~/.codex/config.toml` now defaults to `gpt-6.2-astra`, so pass `-m gpt-6.2-sol`; `agy -p` takes the prompt as one argument, at most 128 KiB, so leave the notes out of a large diff; a GLM review of a whole package needs a narrower focus (100 turns covered one file of fifteen).
+- (2026-12-09, Q41) Learned: Codex widened tolerances and refusals beyond the brief in four places; read every tolerance change against Float64 behaviour.
+- (2026-12-09, Q40) Learned: headless `vibe` refuses writes outside `--workdir`, so a helper's report file must be inside its worktree; headless `agy --mode plan` fails without an answer when the model tries a shell command, so put the diff in the prompt and say "no commands". The full gate caught two defects that the tests and the review missed (a composite AD check, a JET budget): run every dependent suite before trusting a helper's diff.
+- (2026-12-08, Q39) A Julia script that needs a test-only package (JLArrays) runs with `JULIA_LOAD_PATH="@:$PWD/gpu:@stdlib"`.
+- (2026-12-07, Q33) Vibe 3.2 ignores the tool allowlists in `~/.vibe/agents/*.toml` (only the approval policy and `~/.vibe/config.toml`'s `[tools.*]` count): headless GLM runs Julia and reads files, but its `grep` tool is refused unless `[tools.grep] permission = "always"` is set there (Daniel's call; the Claude session may not change it). Tell GLM to use the file reader instead of grep.
+- (2026-12-07, Q29) Every helper run gets a row in `~/.claude/model-scorecard.md`. vibe's catalog prices every model at 0, so its `cost_usd` and `--max-price` do not work: estimate from `usage`. agy in headless `--mode plan` is denied every shell command; give it a read-only brief.
+- (2026-12-06, Q30) Gemini (`agy`, `gemini-4-hydrogen-high`) may implement too (Daniel, 2026-12-06), told not to use swarms; `--mode auto` is not available to this account, and the default mode edits and runs Julia. GLM (`vibe --model glm-5-3`) is back in use since 2026-12-06 (later), for reviews and tests; Mistral Large is not free either.
+- Mistral review agent, refused commands: on P13 its six refusals all began with `cd … &&`, and its
+  `julia` commands without output redirection ran; on P21 the refused `julia` command had `> … 2>&1`
+  (which ran on P23). Next brief: give the command without redirection and say "never prefix `cd`".
+- Mistral review agent: `vibe ... --agent review --trust --workdir ../Lenticulum.jl-mistral`
+  (`~/.claude/CLAUDE.md`). A review needed about 140 turns; give it 100 and continue the session
+  with `vibe -c` if it stops. On I6 it kept probing through three continuations (about 175 turns,
+  one session) and wrote no answer. Briefs now ask for an answer file appended after every probe and
+  a stop by turn 70 (`~/.claude/CLAUDE.md`, "Reviews that never answer"); `--model glm-5-3` (priced, new
+  sessions only) was tried on I6: it wrote its answer probe by probe as asked, five probes, no
+  defect, then also stopped at 100 turns (\$2.35) before its summary. On I19 (Mistral Large, \$0) it wrote four
+  probes but no answer file at all, and three of the probes had errors of their own (a misparsed
+  tolerance, a parenthesis, a keyword read for a NamedTuple): run and repair its probes before
+  believing a failure. On I20 it kept the answer file but was stopped by `--max-price 1` after 71
+  turns: `cost_usd` counts list prices even for the free Mistral Large (3.9 M input tokens, \$1.01), so
+  give a free-model review `--max-price 3` to reach its turn limit. On P20 (2026-11-16) both runs lost
+  every command to a `cd … &&` prefix (not on the allowlist). On P23 the brief gave the exact
+  command line to copy (`julia -t auto --project=<env> scratch/p23/probe1.jl > ….out 2>&1`) and it
+  ran six probes; on P24 the command line without redirection and "never prefix `cd`": every probe
+  ran and it finished with an answer file (\$0.41). Keep doing that. On P25 the commands ran but it
+  spent its 100 turns on 26 debug variants and wrote one entry: run its last probes yourself. On P4
+  (AD) no answer file at all; its last probe (needing imports added) found the one defect. Its
+  probes need the package's test environment (`--project=lib/<Pkg>/test`); say so in the brief. On I26 (2026-11-20, P6 brief form, `--max-price 3`): five probes recorded with an independent derivation of the
+  formula, a sixth written and not recorded (the session ran it), no defect, \$0, exit 3 at the turn limit. On U3 (2026-11-20, the
+  brief with the exact command line and "never prefix `cd`") 20 of its commands were refused, it hit 100 turns
+  without an answer file, and three of its seven probes had wrong oracles (missing normalisers, a wrong dense
+  marginal, a sign convention): run its probes and check their oracles before believing a failure.
+  A watcher `while pgrep -f "vibe -p …"` matches its own command line and never ends: match `vibe-rs` with `pgrep -x` or wait on the PID.
+  On P6 (2026-11-17) the brief gave the exact command line, a ready environment (`scratch/p6env`),
+  "never prefix `cd`" and the answer-file rule: ten probes, a finished answer file, three right
+  findings, \$0. Keep that brief as the model (`../Lenticulum.jl-Review-2026-11-17/p6/review-brief.md`). On P27 the same brief form gave five probes and an answer
+  file with four of them at the 100-turn limit (\$0): one right finding; its fifth probe's reference lost
+  digits at 1e6 (a false report): check a reviewer's reference before its claim. On P5 the same brief: four probes, the answer file
+  records only the first, no summary (\$0); the maintainer ran the rest (one probe needed a one-line repair)
+  and probe 2's properness check found F1. On P3 the first run crashed inside vibe on its first command (a validation error of its own); the rerun reached 100 turns with only probe 1 in the answer file: run its later probes yourself. On P28 the same: four probes recorded, three more written but not recorded (all passed when run). On P9 (vibe 3.1.2, after it had failed on P29): five probes recorded, the sixth (the one with the findings) written and not recorded. On I22 (P6 brief form): nine probes, all recorded, a finished answer with "Not run" and "Unverified" sections, one right finding, \$0. On I23 (same form, `--max-price 3`): three probes, all recorded, one right finding, \$0; vibe exited 3 at its turn limit after writing the answer. On I24 (same form): twelve probes, a finished answer with tables, one right finding, \$0. Another user's `vibe-rs --continue` runs on this machine: wait on the PID of your own run, not `pgrep -x vibe-rs`. On P33 (P6 brief form, `--max-price 3`): four probes, all recorded, no summary (exit 3 at the turn limit), \$0; the session ran the open edge itself. On P30 (P6 brief form, `--max-price 3`): five probes, three recorded, no summary at the turn limit (\$0); of the two unrecorded, one needed an import repaired (`SpecialFunctions` is not in `p6env`: use `Lenticulum.SpecialFunctions`) and showed the one defect. Its old-versus-new bitwise comparison (`probe2_f64_same.jl` with `scratch/p30/oldenv`) is reusable.
+
+Also from [[Status]]: after the push of Q50, check that the job `depot` saves its cache and the next run restores it, and the wall time against 68 and 99 min.
