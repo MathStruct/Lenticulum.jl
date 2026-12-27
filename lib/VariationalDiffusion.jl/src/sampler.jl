@@ -77,7 +77,7 @@ with the held blocks at level 1, where they are noise (classifier-free guidance,
 ``\\mathcal N(z_{0,i};\\ z_i,\\ \\rho_i^{-2})`` of every coordinate with ``\\rho_i > 0`` (the twisted diffusion sampler, Wu et al. 2023): each chain is
 steered by the gradient of a guess of that likelihood, and weights correct the guess, so that it is consistent as `n` grows. It
 needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. A
-[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise, if it is narrower than the noise at `tmin`, or if the steps are too few. Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
+[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise (shifts below 0.1 standard deviations pass), if the steps are too few, and, from `n = 30` chains on, if a relation is narrower than the noise at `tmin` or the weights leave no normalisable law where the chains are. The weights should be of order one. Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
 per chain. The log-SNR grid requires `steps >= 1` and
@@ -300,7 +300,7 @@ function _logsnr_grid(s, T, tmin, steps)
     end
     ls = range(ℓ(T), ℓ(tmin); length = steps + 1)
     ts = [T; [time_of(l) for l in ls[2:(end - 1)]]; tmin]
-    all(k -> ts[k] > ts[k + 1], 1:steps) || throw(ArgumentError("$steps steps between T = $T and tmin = $tmin repeat a time in $(typeof(tmin)); take fewer steps or a larger T"))
+    all(k -> ts[k] > ts[k + 1] && ℓ(ts[k]) < ℓ(ts[k + 1]), 1:steps) || throw(ArgumentError("$steps steps between T = $T and tmin = $tmin repeat a time or a noise level in $(typeof(tmin)); take fewer steps or a larger T"))
     return ts
 end
 

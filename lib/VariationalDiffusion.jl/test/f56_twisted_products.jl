@@ -92,10 +92,13 @@ end
     end
     @testset "ten factors on one variable" begin
         # the noise of the reverse process must shrink with the number of factors; with a fixed one the variance was 0.288 here
-        m, ps, st = product([factor([0.0;;], 1.0, 1:1) for _ in 1:10], 1)
-        Z, = implicit_sample(m, T[0], T[0], ps, st; n = 4000, steps = 400, twisted = true, rng = Xoshiro(5))
-        @test std(vec(Z))^2 ≈ 0.1 rtol = 0.2
-        @test_throws "steps, got 100" implicit_sample(m, T[0], T[0], ps, st; n = 4, steps = 100, twisted = true)
+        ten, one_ = product([factor([0.0;;], 1.0, 1:1) for _ in 1:10], 1), product([factor([0.0;;], 1.0, 1:1, 10)], 1)
+        draw((m, ps, st), seed; n) = first(implicit_sample(m, T[0], T[0], ps, st; n, steps = 400, twisted = true, rng = Xoshiro(seed)))
+        # ten copies are one with the weight ten, which is ten times cheaper
+        @test draw(ten, 1; n = 20) ≈ draw(one_, 1; n = 20) rtol = 0.01
+        # one draw scatters by 10 %, so the mean over seeds; it is 0.11 with 400 steps (0.104 with 1600)
+        @test mean(std(vec(draw(one_, seed; n = 4000)))^2 for seed in 1:8) ≈ 0.1 rtol = 0.3
+        @test_throws "steps, got 100" implicit_sample(ten[1], T[0], T[0], ten[2], ten[3]; n = 4, steps = 100, twisted = true)
     end
     @testset "refused: a start that is not noise, a law narrower than tmin, a negative start precision" begin
         two(s, μ, width) = (r = relation(fill(μ, 1, 1), width, [1.0], s); (ProductRelation(r[1], r[1]), (r[2], r[2]), (r[3], r[3])))
@@ -107,9 +110,34 @@ end
         # neither the evidence nor a smaller tmin is refused where the draws are right
         @test std(sample(two(s, 0.0, 1.0); ρ = 1000)) ≈ 1e-3 rtol = 0.1
         @test std(sample(two(VPSDE(βmin = T(0.1), βmax = T(20), tmin = T(1e-6)), 0.0, 0.001))) ≈ 1e-3 / sqrt(2) rtol = 0.1
+        @test all(==(T(0.3)), first(implicit_sample(two(s, 0.0, 1.0)[1], T[0.3], T[Inf], two(s, 0.0, 1.0)[2:3]...; n = 3, twisted = true)))
         p, q = relation([0.0;;], 0.5, [1.0]), relation([0.0;;], 1.0, [1.0])
         nested = ProductRelation(ProductRelation(p[1], p[1]; weights = [0.25, 0.25]), q[1]; weights = [1, -0.75])
         @test_throws "must be positive" sample((nested, ((p[2], p[2]), q[2]), ((p[3], p[3]), q[3])))
+    end
+    @testset "random widths and weights: refused where the draws would be wrong, right elsewhere" begin
+        # centred Gaussians with weights of either sign, and evidence. What is refused must have no law, or draws that are off by the theory below; what is accepted must be right.
+        run_(fs, ρ) = ((m, ps, st) = product(fs, 1); first(implicit_sample(m, T[0], T[ρ], ps, st; n = 2000, steps = 200, twisted = true, rng = Xoshiro(3))))
+        @test_throws "smaller tmin" run_([factor([0.0;;], 1e-4, 1:1, 0.01), factor([0.0;;], 1.0, 1:1)], 0)
+        @test_throws "no normalisable law" run_([factor([0.0;;], 1.0, 1:1), factor([0.0;;], 0.5, 1:1, -0.5)], 0)
+        rng, outcomes = Xoshiro(11), Int[]
+        a², σ² = alpha(s, s.tmin)^2, sigma(s, s.tmin)^2
+        for _ in 1:24
+            fs = [factor([0.0;;], exp(-7rand(rng)), 1:1, 0.05 + rand(rng)), factor([0.0;;], 1.0, 1:1), factor([0.0;;], exp(-2rand(rng)), 1:1, -0.5rand(rng))]
+            ρ = rand(rng, (0, 0, 5))
+            Λ = sum(f.β / f.s^2 for f in fs) + ρ^2
+            B, L = sum(f.β for f in fs), sum(f.β * σ² / (a² * f.s^2 + σ²) for f in fs)
+            drawn = L * a² / σ² / (1 - L / B)^2 + ρ^2                    # the precision of the denoised estimates of the noised relations
+            Z = try run_(fs, ρ) catch e; e isa ArgumentError || rethrow(); nothing end
+            if Z === nothing
+                @test Λ <= 0 || abs(Λ / drawn - 1) > 0.05
+            else
+                @test Λ > 0
+                @test std(vec(Z)) ≈ 1 / sqrt(max(Λ, 0)) rtol = 0.15
+            end
+            push!(outcomes, Z === nothing ? (Λ <= 0 ? 1 : 2) : 3)
+        end
+        @test sort(unique(outcomes)) == [1, 2, 3]                        # all three cases occur
     end
     @testset "nesting changes nothing" begin
         (m, ps, st), (k, qs, tt) = relation([-1.0 1; 0 0.5], 0.3, [0.4, 0.6]), relation([0.0 1; 1 0], 0.5, [0.5, 0.5])

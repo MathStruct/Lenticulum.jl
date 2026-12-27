@@ -75,6 +75,7 @@ end
 function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng) where {T}
     s = _schedule(m)
     z, D = T.(z₀), T.(ρ) .^ 2
+    all(isinf, D) && return (repeat(z, 1, n), st)                      # nothing is asked
     ts = _logsnr_grid(s, T(start), T(s.tmin), steps)
     B = T.(_start_precision(m, length(z)))
     X0 = randn(rng, T, length(z), n) ./ sqrt.(B)
@@ -101,20 +102,49 @@ function _check_start(::ProductRelation, X, E, B, σ)
         "Use a schedule with more noise at T, a larger T, or data of unit scale"))
     return nothing
 end
-# The denoised estimate leaves out the variance of x₀ given the last state, C = σ²/(α²B) (I - σ ∂E/∂x / B) (Tweedie's second formula). That is harmless where the law is
-# wider than σ(tmin), and where it is a point (C = 0). In between the draws are too narrow. `lost` is the share of the local variance that is missing, `C / (C + var)`
-# compares it with the spread of the draws. Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
+# Do the draws have the width of the product, and has it a normalisable law at all? Both are read off the curvature of every single relation at the last chains. If the
+# local law of a relation has the precision λᵢ, then its prediction at `tmin` has the slope lᵢ = σ ∂εᵢ/∂x = λᵢ/(λᵢ + α²/σ²). So the clean product has the precision Σ βᵢλᵢ, with
+# λᵢ = (α²/σ²) lᵢ/(1 - lᵢ), but the chains follow the product of the *noised* relations, with α²/σ² Σ βᵢlᵢ, and the denoised estimate narrows them once more, by
+# 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
+# The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
+# Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
 _check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng) = nothing
 function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng)
     n = size(X, 2)
     n >= 30 || return nothing
     T = eltype(X)
     V = ifelse.(randn(rng, T, size(X)...) .> 0, one(T), -one(T))
-    lost = clamp.(vec(sum(V .* _eps_vjp_columns(m, X, t, ps, st, V); dims = 2)) .* σ ./ (n .* B), zero(T), one(T))
-    C = 1 ./ (1 ./ ((σ / a)^2 .* (1 .- lost) ./ B) .+ D)              # with the evidence on the coordinate; 0 on a hard clamp
-    v = vec(sum(abs2, Z .- sum(Z; dims = 2) ./ n; dims = 2)) ./ n
-    worst = maximum(ifelse.(C .> 0, lost .* C ./ (C .+ v), zero(T)))
-    worst <= 0.1 || throw(ArgumentError("twisted = true: the product is narrower than the noise at tmin = $t in some coordinate, and the draws would be too narrow. Use a schedule with a smaller tmin"))
+    noised, clean = zero(X), zero(X)
+    _add_curvatures!(noised, clean, m, X, t, σ, ps, st, V, one(T))
+    average(K) = vec(sum(K; dims = 2)) ./ n
+    e = (σ / a)^2 .* D                                                 # the evidence in the same unit α²/σ²; Inf on a hard clamp
+    free = isfinite.(e)
+    k = average(clean)
+    se = sqrt.(average((clean .- k) .^ 2) ./ n)
+    all(.!free .| (k .+ e .+ 3 .* se .> 0)) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
+        "so the product has no normalisable law there. The weights of its separators are too large"))
+    l = average(noised)
+    v = average((Z .- average(Z)) .^ 2) ./ (σ / a)^2
+    drawn = l ./ (1 .- l ./ B) .^ 2 .+ e                                # the local precision of the draws, and that of the product
+    ratio = drawn ./ (k .+ e)
+    s = min.(1 ./ max.(drawn, floatmin(T)), v)
+    worst = maximum(ifelse.(free .& (v .> 0), s .* abs.(ratio .- 1) ./ (v .+ s .* max.(ratio .- 1, 0)), zero(T)))
+    worst <= 0.1 || throw(ArgumentError("twisted = true: a relation of the product is narrower than the noise at tmin = $t in some coordinate, and the draws would have a wrong width. Use a schedule with a smaller tmin"))
+    return nothing
+end
+# adds β σ V .* (∂ε/∂x)ᵀV of every single relation to `noised`, and the same over 1 - l to `clean`
+function _add_curvatures!(noised, clean, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)
+    K = σ .* V .* _eps_vjp_columns(m, X, t, ps, st, V)
+    l = sum(K; dims = 2) ./ size(K, 2)
+    noised .+= β .* K
+    clean .+= β .* K ./ max.(1 .- l, eps(eltype(X)))
+    return nothing
+end
+function _add_curvatures!(noised, clean, m::ProductRelation, X, t, σ, ps, st, V, β)
+    for i in eachindex(m.relations)
+        c = m.coords[i]
+        _add_curvatures!(view(noised, c, :), view(clean, c, :), m.relations[i], X[c, :], t, σ, ps[i], st[i], V[c, :], β * eltype(X)(m.weights[i]))
+    end
     return nothing
 end
 
@@ -175,7 +205,7 @@ end
 # The step must resolve the drift: γBΔℓ is at most 0.4 (measured: 15 % too much variance at 0.6), and γ ≥ 1. The weights are right for any γ.
 function _churn(::ProductRelation, range, steps, B)
     γ = typeof(range)(0.4) * steps / (range * maximum(B))
-    γ >= 1 || throw(ArgumentError("twisted = true: weights that sum to $(maximum(B)) on a coordinate need at least $(ceil(Int, range * maximum(B) / 0.4)) steps, got $steps"))
+    γ >= 1 || throw(ArgumentError("twisted = true: weights that sum to $(maximum(B)) on a coordinate need at least $(ceil(range * maximum(B) / 0.4)) steps, got $steps"))
     return min(γ, 4one(range))
 end
 _churn(::ImplicitDiffusion, range, steps, B) = one(range)
