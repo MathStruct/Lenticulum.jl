@@ -11,7 +11,7 @@
 with relations and diffusion) and [[Status Lenticulum Lean]]. They merge their own pull requests, and a review follows (`AGENTS.md`, "The cloud sessions"). This note is kept by the
 orchestrator, the local session "Lenticulum Arch".
 
-**Now (2026-12-27).** Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 53 findings. Those on orbits and evidence and on the Lean notes are corrected.
+**Now (2026-12-27).** Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 59 findings. Those on orbits and evidence and on the Lean notes are corrected.
 Lenticulum 1 has 11 to 21 and Lenticulum 2 has 22 to 28 and F56 ([PR 228](https://github.com/MathStruct/Lenticulum.jl/pull/228)) to correct; the three sessions start no other new task until Daniel asks them to. The finished rows up to #220 are in [[Backlog Done 2026-12]], later ones in the status notes of the sessions.
 
 **Before that:** 2026-12-24: V44 done (the Bethe criterion can prefer a wrong graph, in Lean); V43 done (Morse–Bott critical manifolds, in Lean); V42 done (Theorem 4 without separating time features, in Lean), V15 dropped; the review of V8 answered (LP-117, 70–73), row V42 added; V8 done (Pinkus' density theorem, in Lean); V39 done (invariant polynomials, in Lean); the reviews of V23 and V39 answered (LP-117, 59–69); V23 done (hard inputs, stationary Gaussians, nodes whose noise does not cancel, in Lean); G12–G15 and I39–I44 done and reviewed (LP-122), merged with the Lean work V3, V21–V23 and V33–V41; the review of V3, V21–V23 and V33–V41 answered (LP-117, 40–55); V34 done (mutual information, in Lean); V3, V21, V33 and parts of V34 and V23 done (in Lean); V38 and most of V39 done (symmetries, in Lean); V35, V37, V40, V41 done (theory of PR 55, in Lean); V22 done (composition of solver guarantees, in Lean); V36 done (the curvature of soft switches, in Lean), rows V35 and V37–V41 added; PR 56 (the later Lean work) merged, and the recheck of its review answered (LP-117, 36–39); the review of V11, V15, V16, V18, V24, V32 and V33 answered (LP-117, 24–35); V15 (mathematics), V16, V18, V24, V32 and half of V33 done in Lean; PR 54 (Lean: V2, V4, V11–V14, V17, V19, V25–V31) reconciled with `master`; `master`, `dev` and `dev-danielb` reconciled, with PR 55, I45 and I46; 2026-12-23: I46 and I45 done; PR 55 reviewed and reconciled with `master`, this note shortened. What was done is in "Done last" (since 2026-12-21) and, for everything older, in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]].
@@ -34,11 +34,9 @@ What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 202
 
 | what | commit | state |
 |---|---|---|
-| Q14, `bench/path_profiles.jl` | `337281ee1` | the orchestrator read the script and ran it at small size, not the measured shares |
 | #230, #232, #234, the changes of the site | `56a7fa885` | tests pass |
-| I37, the script | `c302f4f49` | tests pass |
-| L5, `gradient_semantics` | `1ce4a1a0c` | tests pass |
-| the last version of the corrections 1 to 10 of LP-124 | this pull request | two rounds by Gemini and one by Codex, each corrected; nobody has read the corrections of the last round. A check by Codex is planned for 2026-12-27, 3:22 |
+| the last version of the corrections 1 to 10 of LP-124 | this pull request | three rounds by Gemini and two by Codex, each corrected; nobody has read the corrections after the last one |
+| the corrections 11 to 21 of LP-124 | #244 | their author's tests pass |
 
 ## Branches and worktrees
 

@@ -93,8 +93,19 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
         elseif iterations == maxiter
             stop = (false, "maxiter reached")
         end
-        if stop === nothing
-            X, r, E, accepted = _trajectory_step(residuals, energy, X, r, E, D, slope, noise)
+        if stop !== nothing && stop[1]
+            # The result takes the full step, so it must not raise the objective: where the linearisation does not reach as far as the step, the slope can
+            # vanish at a point that is no minimum (LP-124, 14). Then some shorter step has to lower it for the search to go on.
+            X2 = X .+ D; r2 = residuals(X2)
+            if energy(r2) <= E + noise
+                X, r = X2, r2
+            else
+                X, r, E, accepted = _trajectory_step(residuals, energy, X, r, E, D, slope, noise, -noise)
+                accepted || (stop = (true, "no step along the Gauss–Newton direction changes the objective by more than rounding"))
+                accepted && iterations == maxiter && (accepted = false; stop = (false, "maxiter reached"))
+            end
+        elseif stop === nothing
+            X, r, E, accepted = _trajectory_step(residuals, energy, X, r, E, D, slope, noise, noise / 2)
             accepted || (stop = (false, "no step along the Gauss–Newton direction lowers the objective"))
         end
         if accepted
@@ -102,21 +113,21 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
         elseif narrow
             narrow = false
         else
-            converged, reason = stop; break
+            converged, reason = stop
+            A, H, s = linear_solve(X, r)                       # the Gaussian belongs to the trajectory returned
+            break
         end
         A, H, s = linear_solve(X, r)
     end
-    # the Gaussian of the linearised model at X; at convergence its mean is X up to `tol`
-    converged && (X = X .+ s.mean)
     return (mean = X, cov = s.cov, cross = s.cross, logZ = s.logZ, report = TrajectoryReport{T}(converged, iterations, trace, step, reason))
 end
 
-# the line search along D
-function _trajectory_step(residuals, energy, X, r, E::T, D, slope, noise) where {T}
+# the line search along D; a step may end `slack` above what the slope asks for
+function _trajectory_step(residuals, energy, X, r, E::T, D, slope, noise, slack) where {T}
     t = one(T)
     for _ in 1:30
         X2 = X .+ t .* D; r2 = residuals(X2); E2 = energy(r2)
-        if E2 <= E + T(1e-4) * t * slope + noise / 2                       # the last term: at the optimum the change is below rounding
+        if E2 <= E + T(1e-4) * t * slope + slack                           # noise / 2 as a rule: at the optimum the change is below rounding
             # the minimum of the parabola through both values and the slope: without it a full step that overshoots is taken again and again
             bend = E2 - E - t * slope; u = -slope * t^2 / (2bend)
             if bend > 60noise && abs(u - t) > t / 10

@@ -66,9 +66,10 @@ function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P:
     π = probability isa Number ? fill(T(probability), E) : collect(T, probability)
     length(π) == E && all(p -> 0 < p < 1, π) || throw(ArgumentError("edge_gates: give one prior probability in (0, 1), or one per edge"))
     m, S, μ, P = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P)
+    sd = sqrt.(LinearAlgebra.diag(P))                           # correlations: the coordinates may have different units
     for b in B
         rest = setdiff(1:n, b)
-        maximum(abs, view(P, b, rest); init = zero(T)) <= sqrt(eps(T)) * maximum(abs, P) || throw(ArgumentError(
+        all(abs(P[i, j]) <= sqrt(eps(T)) * sd[i] * sd[j] for i in b, j in rest) || throw(ArgumentError(
             "edge_gates: the prior correlates the weights of one edge with others; the slabs must be independent"))
     end
     # log odds of closing each gate before the data's part, log N(θ_O = 0 | D), is added
@@ -140,20 +141,26 @@ end
 
 # the moments of the weights over the sets: the posterior conditioned on zeros where a gate is closed
 function _gates(m::Vector{T}, S, B, p, patterns, w, shift, exact) where {T}
-    M, C2 = zero(m), zero(S)
-    for (on, q) in zip(patterns, w)
-        q > eps(T) || continue
-        O = reduce(vcat, (B[e] for e in eachindex(B) if !on[e]); init = Int[]); R = setdiff(eachindex(m), O)
-        mr, Sr = m[R], S[R, R]
-        if !isempty(O)
-            G = S[R, O] / LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S[O, O]))
-            mr -= G * m[O]; Sr -= G * S[O, R]
-        end
-        M[R] .+= q .* mr
-        C2[R, R] .+= q .* (Sr .+ mr .* mr')
+    M, C = zero(m), zero(S)
+    each = [(q, _given_zeros(m, S, B, on)...) for (on, q) in zip(patterns, w) if q > 0]
+    for (q, mo, _) in each
+        M .+= q .* mo
     end
-    C = C2 .- M .* M'
+    for (q, mo, So) in each                                     # about the mean: no difference of large second moments (LP-124, 11 and 12)
+        δ = mo .- M
+        C .+= q .* (So .+ δ .* δ')
+    end
     return EdgeGates{T}(p, patterns, w, M, (C .+ C') ./ 2, shift, exact)
+end
+
+# the mean and covariance given zeros where a gate of the set is closed
+function _given_zeros(m, S, B, on)
+    O = reduce(vcat, (B[e] for e in eachindex(B) if !on[e]); init = Int[])
+    isempty(O) && return m, S
+    R = setdiff(eachindex(m), O); mo, So = zero(m), zero(S)
+    G = S[R, O] / LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S[O, O]))
+    mo[R] .= m[R] .- G * m[O]; So[R, R] .= S[R, R] .- G * S[O, R]
+    return mo, So
 end
 
 function edge_gates(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); weights, prior, blocks, kw...)
@@ -189,7 +196,8 @@ end
     GateFit
 
 What [`fit_edge_gates`](@ref) learned: `gates` (an [`EdgeGates`](@ref); its `shift` still counts from the free energy of the graph as it was given), `probability`, the prior
-probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective after every step, and `converged`.
+probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective after every step, and `converged`. If rounding makes a step raise the objective, the fit ends at the step
+before with `converged = false`.
 """
 struct GateFit{T<:AbstractFloat}
     gates::EdgeGates{T}
@@ -222,25 +230,35 @@ function fit_edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector
     E <= maxexact || throw(ArgumentError("fit_edge_gates enumerates the sets of open gates: $E edges are more than maxexact = $maxexact"))
     m, S, μ, P = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P)
     π, s = T(probability), one(T)
-    gates(π, s) = (r = _rescale_slab(m, S, μ, P, B, s); (edge_gates(r.m, r.S, μ, r.P; blocks = B, probability = π, maxexact), r.shift))
-    e, shift = gates(π, s)                                        # checks the blocks too
+    gates(π, s) = (r = _rescale_slab(m, S, μ, P, B, s); (edge_gates(r.m, r.S, μ, r.P; blocks = B, probability = π, maxexact), r.shift, r))
+    e, shift, at = gates(π, s)                                        # checks the blocks too
     W = [inv(LinearAlgebra.cholesky(LinearAlgebra.Symmetric(P[x, x]))) for x in B]
     objective(e, shift, π) = e.shift + shift - (a - 1) * log(π) - (b - 1) * log1p(-π)
     trace = T[objective(e, shift, π)]; converged = false
     for _ in 1:iters
+        before = (π, s, e, shift)
         open_ = sum(e.probability)
         :probability in names && (π = clamp((open_ + a - 1) / (E + a + b - 2), sqrt(eps(T)), 1 - sqrt(eps(T))))
         if :scale in names
-            # Σₑ E[(θₑ - μₑ)ᵀ Pₑ⁻¹ (θₑ - μₑ); gate open]; a closed gate has θₑ = 0 and adds nothing to the moments
-            q = sum(1:E) do k
-                x = B[k]; M = e.mean[x]
-                LinearAlgebra.dot(W[k], e.cov[x, x] .+ M .* M') - 2LinearAlgebra.dot(μ[x], W[k], M) + e.probability[k] * LinearAlgebra.dot(μ[x], W[k], μ[x])
+            # Σₑ E[(θₑ - μₑ)ᵀ Pₑ⁻¹ (θₑ - μₑ); gate open], from the differences themselves (LP-124, 11)
+            q = sum((on, w) for (on, w) in zip(e.patterns, e.weights) if w > 0) do (on, w)
+                mo, So = _given_zeros(at.m, at.S, B, on)
+                w * sum(1:E) do k
+                    on[k] || return zero(T)
+                    x = B[k]; δ = mo[x] .- μ[x]
+                    LinearAlgebra.dot(W[k], So[x, x]) + LinearAlgebra.dot(δ, W[k], δ)
+                end
             end
             s = clamp(q / sum(e.probability[k] * length(B[k]) for k in 1:E), T(1e-12), T(1e12))
         end
-        e, shift = gates(π, s)
-        push!(trace, objective(e, shift, π))
-        converged = trace[end - 1] - trace[end] <= tol * max(1, abs(trace[end]))
+        e, shift, at = gates(π, s)
+        F = objective(e, shift, π); change = trace[end] - F; size_ = max(1, abs(F))
+        if !(change >= -max(tol, sqrt(eps(T))) * size_)         # EM cannot raise the objective, so this is rounding: the step before it stands
+            π, s, e, shift = before
+            break
+        end
+        push!(trace, F)
+        converged = change <= tol * size_
         converged && break
     end
     g = EdgeGates{R}(e.probability, e.patterns, e.weights, e.mean, e.cov, e.shift + shift, e.exact)
@@ -283,9 +301,11 @@ function gated_marginals(e::EdgeGates, s::AbstractMessageStore, g::FactorGraph, 
     end
     device = LenticulumCore._first_device((marginal(s, g, g.variable_index[weights]),))
     vids = [g.variable_index[v] for v in names]
-    base = _pinned_means(g, schedule, ps, st, weights, LenticulumCore._on_device(device, m), vids); G = [zeros(eltype(m), length(u), length(m)) for u in base]
+    base = _pinned_means(g, schedule, ps, st, weights, LenticulumCore._on_device(device, m), vids)
+    # The map is affine, so a step may have any size: one as large as the values, whose differences keep their digits (LP-124, 12)
+    large = max(maximum(abs, m), maximum(u -> maximum(abs, u; init = zero(eltype(u))), base; init = zero(eltype(m)))); G = [zeros(eltype(m), length(u), length(m)) for u in base]
     for j in eachindex(m)
-        h = sqrt(S[j, j]); w = copy(m); w[j] += h
+        h = max(sqrt(S[j, j]), large); w = copy(m); w[j] += h
         for (Gu, u, u0) in zip(G, _pinned_means(g, schedule, ps, st, weights, LenticulumCore._on_device(device, w), vids), base)
             Gu[:, j] .= (u .- u0) ./ (w[j] - m[j])
         end
