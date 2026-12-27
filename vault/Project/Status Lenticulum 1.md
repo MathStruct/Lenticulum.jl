@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. I51 (a square-root form of the covariance smoother; it is what cures finding 15 of LP-124), L9, Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+1. L9, Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 2. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -23,6 +23,8 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **I51** (2026-12-27, not reviewed): `kalman_smoother` computes with square roots of the covariances, and smooths by a second scan from the end instead of a gain that divides by the predicted covariance ([[kalman]]). It cures findings 15 and 60 of LP-124.
+  The host default, `:sequential`, was silently off by more than 1 % in 16 of 240 random models in `Float64` (decaying states with little noise); it is written anew in the same way. Largest error now $8\cdot10^{-4}$ in `Float32` and $3\cdot10^{-12}$ in `Float64`, against the dense joint covariance. On the host both take 2 to 3.5 times as long.
 - **LP-124, findings 60 to 65** (2026-12-27, not reviewed; Codex on #244): all six were right. 61: a `NormalGammaBelief` carries the rounding remainder of its mean. 62: the moments over gates are taken from the likeliest set's means. 63: the bounds of the probability no longer lift the objective, and a rise is never a step of `fit_edge_gates`.
   64: the odds of a gate come from the differences of posterior and prior. 65: the report of `smooth_trajectory` ends with the result's objective. 60 is stated as a limit of the scan ([[kalman]]) and waits for I51. Tests: `lp124_library.jl`, 61, 62 and 64 against BigFloat.
 - **LP-124, findings 54 to 59** (2026-12-27, not reviewed; the orchestrator's request): all six were right. 54 to 56: `gradient_semantics` marks an implicit adjoint through a straight-through factor as a surrogate and names the factors that the coupled drivers hold at fixed messages, and `train!` asks it at the look-ahead (tests in `gradient_semantics.jl`).
@@ -36,6 +38,8 @@ Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 - **The stack** (2026-12-25): the rows from here to Q15 were written on branches of their own and are tested together, on `claude/lenticulum1-stack` at 3d304edca. The orchestrator runs the suites of all packages, both tiers of Lenticulum, and the CUDA tests on it; the result is not in this note. Not run by me: the type audit, the API docs build.
 
 ## For a GPU
+
+GPU: `kalman_smoother` with `CuArray`s in `Float32` (I51): the cases and sizes of the table's last paragraph in [[kalman]] again, and the three rows of the GPU table in [[trajectory]]. How much do the square roots cost there, and are the errors within 0.05 without a warning?
 
 GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
 

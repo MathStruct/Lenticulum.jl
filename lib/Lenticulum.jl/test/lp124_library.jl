@@ -61,28 +61,15 @@ end
     @test run(1.5).mean ≈ r.mean rtol = 1e-3
 end
 
-@testset "15: the scan says when the predicted covariance hides information" begin
+@testset "15 and 60: a nearly singular direction of the predicted covariance" begin
     a = (; A = F[1 0; 1 0.001], Q = zeros(F, 2, 2), H = cat(F[0 0], F[-1 1]; dims = 3), R = fill(1f-6, 1, 1), y = zeros(F, 1, 2), m0 = zeros(F, 2), P0 = Matrix{F}(I, 2, 2))
-    for on in (identity, x -> adapt(JLArray, x))
-        s = @test_logs (:warn, r"hides a nearly singular direction") kalman_smoother(; map(on, a)..., method = :scan)
-        @test_broken isapprox(Array(s.cov)[2, 2, 1], 0.5; rtol = 0.05)                    # 1: needs the square-root scan (I51)
+    d = 1f-6; c = (; A = Matrix{F}(I, 2, 2), Q = F[1 1; 1 1+d], H = cat(F[0 0], F[-1 1]; dims = 3), R = fill(d, 1, 1), y = zeros(F, 1, 2), m0 = zeros(F, 2), P0 = F[0 0; 0 d])
+    exact = Float64(kalman_smoother(; map(v -> Float64.(v), c)...).cov[2, 2, 1])
+    for (on, method) in ((identity, :scan), (identity, :sequential), (x -> adapt(JLArray, x), :auto))
+        @test Array((@test_logs kalman_smoother(; map(on, a)..., method)).cov)[2, 2, 1] ≈ 0.5 rtol = 1e-3                      # 1 before
+        @test Array((@test_logs kalman_smoother(; map(on, c)..., method)).cov)[2, 2, 1] ≈ exact rtol = 1e-3                    # 1e-6 instead of 6.6e-7 before
     end
-    @test kalman_smoother(; a...).cov[2, 2, 1] ≈ 0.5 rtol = 1e-3                          # on the host by default: computed in Float64
-    @test_logs kalman_smoother(; a..., A = F[1 0; 1 0.5], method = :scan)                 # nothing hidden, no warning
-    @test_logs kalman_smoother(; a..., A = F[1 0; 1 0], method = :scan)                   # singular, but nothing lost
-    # the sharper gain that notices it: random predictions whose second direction is 1e-3 of the first
-    for seed in 1:20
-        rng = Xoshiro(seed); d = rand(rng, 2:4)
-        U, V = Matrix(qr(randn(rng, d, d)).Q), Matrix(qr(randn(rng, d, d)).Q)
-        A = F.(U * Diagonal([1; fill(1e-3, d - 1)]) * V'); M = randn(rng, d, d); P = F.(M * M' + I); Q = zeros(F, d, d)
-        batch(x) = reshape(x, 1, d, d)
-        E = Mycelium._bgain_root(batch(A), batch(P), batch(Q))[1, :, :]
-        @test E * A ≈ I atol = 0.02                                                       # without noise the past is determined
-    end
-    # singular on purpose: a direction that is lost stays lost
-    A, P = F[1 1; 1 1], F[2 0.5; 0.5 1]; one_(x) = reshape(x, 1, 2, 2)
-    E = Mycelium._bgain_root(one_(A), one_(P), one_(zeros(F, 2, 2)))[1, :, :]
-    @test E * (A * P * A') ≈ P * A' rtol = 1e-5
+    @test exact ≈ 6.614e-7 rtol = 1e-3
 end
 
 @testset "16 and 17: grouped damping of a wider message, and the keys of the state" begin
