@@ -37,6 +37,11 @@ The orchestrator is the cloud session "Lenticulum Orchestrator". **If you are th
 `vault/Project/Status Orchestrator.md` now, and again after every compaction or clear**: it holds your role, your rules and the current state. You manage the other
 sessions and their pull requests, and do not implement. A session with another title is not the orchestrator.
 
+The orchestrator on Daniel's computer works by the protocol in `README.md` on the branch `mail/cloud`. It leads, and merges, only while
+`lead.md` on `mail/local` says so.
+
+Pull requests and issues of `DanielBoigk` and `fraktalgemuese` are handled. Leave all others alone and tell Daniel about them.
+
 A session that the orchestrator started does the task in its brief, opens one pull request against `master`, does not merge it, and does
 not take another task by itself. It does not need to read `Status.md`.
 
@@ -71,8 +76,8 @@ or whether to go on: the answer is yes, unless your status note says that you ar
 lists in the index [[Feature Backlog]], where every finished task changes the same lines. Remove the finished row from its section of the backlog and write its done line in your status note. The orchestrator moves it on.
 
 **The orchestrator** merges, arranges the reviews, puts findings into the problem notes and at the top of your list, and keeps `Status.md`.
-**"Lenticulum Arch"** on Daniel's computer runs what needs a GPU and calls Codex, Gemini and Mistral for reviews; its queue is in
-`vault/Project/Status Orchestrator.md`. For a GPU run, write "GPU" and the command into your status note. Read your list again before each task.
+**"Lenticulum Arch"** on Daniel's computer runs what needs a GPU and calls Codex, Gemini and Mistral for reviews; its tasks are on the branch `mail/cloud`
+(`README.md` there). For a GPU run, write "GPU" and the command into your status note. Read your list again before each task.
 
 ## Parallel work
 
