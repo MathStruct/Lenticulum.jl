@@ -141,7 +141,9 @@ end
     ps, st = LuxCore.initialparameters(rng, g), LuxCore.initialstates(rng, g); X = randn(rng, 3, 4)
     go(; kw...) = train!(g, ps, st; schedule = sched, ad = AutoForwardDiff(), data = [(data = X,)], steps = 3, kw...)
     @test length(go(; callback = (t, p, F) -> t == 2).free_energies) == 2
-    @test go(; steps = 0).ps === ps
+    @test go(; steps = 0).ps === ps && go(; steps = 0).gradient === nothing
+    named = go(; steps = 1).gradient                                       # L5
+    @test (named.kind, named.beliefs, named.held) == (:envelope, :store, Symbol[])
     @test_throws ArgumentError go(; rule = TrDecay())
     @test go(; rule = TrDecay(), check = false).ps != ps
     @test_throws ArgumentError go(; sweeps = 0)

@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 * `message_unitary`: a message does not see a unitary factor on its edge.
 * `Bouquet`, `one_loop_at_a_time`: several loops through one variable. The covariance of belief propagation is the average over the phases of any one loop, if the other loops
   enter through their messages.
-* `lt_average_phases`: the average over the phases of both loops at once is another number. For two scalar loops it is strictly larger.
+* `lt_average_phases`: the average over the phases of both loops at once is another number. For two scalar loops with couplings that are not zero and small against the diagonal it is strictly larger.
 * `fixed_without_model`: on a graph with several loops there can be a fixed point with positive beliefs although the joint precision is not positive definite.
 -/
 

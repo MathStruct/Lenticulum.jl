@@ -9,7 +9,7 @@ An encoder `φ` maps data to an embedding, and `E` is an energy there. `boltz E`
 
 * `tracked_mass`, `tracked_law`: for an encoder that is differentiable and injective on `s` the density `exp (-E (φ x)) |det φ' x|` has the mass of the latent density on the image, and `φ`
   takes it to the latent law there. `conditional_mass`: for a query only the encoder of the free channel has to be tracked.
-* `untracked_law`, `untracked_iff`: without the determinant the latent law is another one, unless `|det φ'|` is constant almost everywhere.
+* `untracked_law`, `untracked_iff`: without the determinant the latent law is another one, unless `|det φ'|` is constant almost everywhere and the constant is not zero.
 * `sheets_mass`: an encoder with several sheets counts a latent point once per sheet.
 * `mass_eq_map`, `mass_top_of_bounded`, `mass_top_of_nuisance`: what `exp (-E (φ x))` weighs in general, and when it cannot be normalised: a bounded energy on infinitely much data, or
   coordinates that the encoder drops.
@@ -69,7 +69,7 @@ theorem untracked_law (hs : MeasurableSet s) (hφ : ∀ x ∈ s, HasFDerivWithin
   simp only [hψ x hx]
   rw [← mul_assoc, ENNReal.mul_div_cancel h1 h2]
 
-/-- **The determinant can be left out exactly if it is constant** almost everywhere: only then the two densities are proportional. -/
+/-- **The determinant can be left out exactly if it is constant** almost everywhere: only then the two densities are proportional. For `c = 0` the tracked law is zero. -/
 theorem untracked_iff (hs : MeasurableSet s) (hφ : ∀ x ∈ s, HasFDerivWithinAt φ (φ' x) s x) (hm : Measurable φ) {E : V → ℝ} (hE : Measurable E) (c : ℝ≥0∞) :
     ((μ.restrict s).withDensity fun x => vol φ' x * boltz E (φ x)) = c • (μ.restrict s).withDensity (fun x => boltz E (φ x)) ↔ ∀ᵐ x ∂μ.restrict s, vol φ' x = c := by
   have hd : AEMeasurable (vol φ') (μ.restrict s) := aemeasurable_ofReal_abs_det_fderivWithin μ hs hφ

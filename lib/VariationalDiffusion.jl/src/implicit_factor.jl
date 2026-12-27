@@ -62,6 +62,7 @@ _require_implicit(f::DiffusionFactor) = f.prox isa Union{ImplicitProx,ProxDM} ||
 
 _from_beliefs(prox) = false
 _from_beliefs(prox::ImplicitProx) = prox.evidence === :belief
+_is_evidence(prox::ImplicitProx, b::LenticulumCore.GaussianBelief) = _point(b) !== nothing || (_from_beliefs(prox) && !iszero(b.Λ))
 
 # `message = true`: the target's own evidence is divided out again, so its diagonal is enough
 _implicit_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π; message::Bool = false) =
@@ -121,9 +122,16 @@ end
 function _polarity_problem(f::DiffusionFactor, p::LenticulumCore.Polarity, inputs, π)
     z₀ = assemble_state(f, inputs, π, p)
     ρ, hard = precision_vector(f, p)
-    ρ = _narrow(eltype(z₀), promote_type(eltype(ρ), eltype(z₀)).(ρ))     # Float32 beliefs stay Float32 (Q54)
+    ρ = _precisions_as(eltype(z₀), promote_type(eltype(ρ), eltype(z₀)).(ρ), hard)
     ρ[hard] .= Inf
     return (z₀, ρ)
+end
+# Float32 beliefs stay Float32 (Q54). The solver uses ρ², and an infinite one would clamp the coordinate.
+function _precisions_as(::Type{T}, wide, hard) where {T}
+    ρ = _narrow(T, wide)
+    all(i -> hard[i] || !isfinite(wide[i]) || isfinite(ρ[i]^2), eachindex(ρ)) || throw(ArgumentError(
+        "a precision is too large for $(eltype(ρ)); use Inf, or `Observed()` without a number, to clamp a channel"))
+    return ρ
 end
 
 """
@@ -227,11 +235,34 @@ function _factor_components(prox, m, z₀, ρ, ps, st, r)
     generators = _kept_generators(prox.generators, z₀, ρ)
     broken = _softly_broken(prox.generators, z₀, ρ)
     roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken)
-    if !isempty(broken) && (isempty(roots) || any(s -> _long_arc(m, s, ρ, ps, st, broken), roots))
-        return _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
+    if !isempty(broken)
+        through = _without_evidence(prox, m, z₀, ρ, ps, st, r, broken, roots, generators)
+        through === nothing || return through
     end
     comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ, ps, st, r, prox.linsolve, generators)
     return (comps, logw, st)
+end
+# The answer through the orbits, for the groups of rotations along which the roots are long arcs; `nothing` if each root is one Gaussian.
+function _without_evidence(prox, m, z₀, ρ, ps, st, r, broken, roots, kept)
+    long = filter(g -> isempty(roots) || any(s -> _long_arc(m, s, ρ, ps, st, g, kept), roots), _independent_groups(broken))
+    isempty(long) && return nothing
+    comps, logw, moves, st′ = _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken, long)
+    through = [g for (g, move) in zip(long, moves) if _through_orbit(g, move, m, roots, ρ, ps, st, kept)]
+    isempty(through) && return nothing
+    if length(through) < length(long)
+        comps, logw, _, st′ = _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken, through)
+    end
+    return (comps, logw, st′)
+end
+# Is the answer a multiple of the Gaussians along the orbit of these generators, or one Gaussian? Those along the orbit know the energy only near it.
+function _through_orbit(generators, (; pull, shift, orbit), m, roots, ρ, ps, st, kept)
+    orbit || return false                                         # without the evidence there is only a fixed point
+    (pull <= 0.5 || shift <= 0.1) && return true
+    !isempty(roots) && all(s -> _straight(m, s, ρ, ps, st, generators, kept), roots) && return false
+    shift <= 0.2 && return true
+    _some_answer(roots)                                           # none was found with the evidence: another reason to refuse
+    throw(ArgumentError(
+        "the evidence pulls the answer off its orbit but is too weak to hold it at one point: neither the orbit nor a single Gaussian describes it"))
 end
 _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken = ()) =
     _implicit_roots(m, z₀, ρ, ps, st, broken; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
@@ -239,20 +270,46 @@ _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken = ()) =
 _some_answer(roots) = isempty(roots) ? throw(ArgumentError(
     "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
 
-function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken)
-    moved = vec(any(!iszero, reduce(hcat, broken); dims = 2))
+# The answer without the evidence on the coordinates that the groups `loosed` of broken generators move, times that evidence. Also by how much
+# the evidence moves the Gaussians, for each group.
+function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken, loosed)
+    supports = map(g -> vec(any(!iszero, reduce(hcat, g); dims = 2)), loosed)
+    moved = reduce((a, b) -> a .| b, supports)
     ρ₀ = ifelse.(moved, zero(eltype(ρ)), ρ)                       # a broken generator moves no clamped coordinate
     generators = _kept_generators(prox.generators, z₀, ρ₀)
-    roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators)
+    roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators, filter(A -> !any(g -> A in g, loosed), broken))
     sensors = findall(i -> moved[i] && !isinf(ρ[i]) && ρ[i] > 0, eachindex(ρ))
     asked = [r; setdiff(sensors, r)]                              # fewer coordinates can need fewer Gaussians
-    comps, logw = _answer_components(m, _some_answer(roots), z₀, ρ₀, ps, st, asked, prox.linsolve, generators)
-    s = [findfirst(==(i), asked)::Int for i in sensors]
-    out = map(c -> _times_evidence(c, s, z₀[sensors], ρ[sensors], 1:length(r)), comps)
-    return (map(first, out), logw .+ map(last, out), st)
+    parts = map(q -> _answer_components(m, [q], z₀, ρ₀, ps, st, asked, prox.linsolve, generators), _some_answer(roots))
+    radii = map(q -> [_radius(g, q.z, _orbit_tol(m, q.z, ps)) for g in loosed], roots)
+    position(is) = [findfirst(==(i), asked)::Int for i in is]
+    groups = [(is = filter(i -> s[i], sensors); (position(is), z₀[is], ρ[is])) for s in supports]
+    return (_all_times_evidence(parts, radii, (position(sensors), z₀[sensors], ρ[sensors]), groups, 1:length(r))..., st)
+end
+# the size of the orbit of z, zero for a fixed point
+function _radius(generators, z, tol)
+    size_ = maximum(A -> norm(A * z) / norm(A), generators)
+    return size_ > tol * (1 + size_) ? sqrt(oftype(size_, 2)) * size_ : zero(size_)
+end
+# A barrier: the roots, and so the Gaussians, are not inferred. The averages over the weights of ½ d'Σ⁻¹d and of |d| in units of the orbit's
+# size, for the displacement d by the evidence of one group. A fixed point beside the orbits has no size: there only the first one counts.
+function _all_times_evidence(parts, radii, (s, z, ρ), groups, pos)
+    comps = reduce(vcat, map(first, parts))
+    out = map(c -> _times_evidence(c, s, z, ρ, pos), comps)
+    logw = reduce(vcat, map(last, parts)) .+ map(q -> q[2], out)
+    w = exp.(logw .- maximum(logw))
+    w = w ./ sum(w)
+    moves = map(eachindex(groups)) do j
+        size_ = reduce(vcat, map((p, q) -> fill(q[j], length(first(p))), parts, radii))
+        by = map(c -> _times_evidence(c, groups[j]..., pos), comps)
+        pulls = map(q -> q[3], by)
+        shifts = map((q, a) -> a > 0 ? q[4] / a : oftype(q[4], q[3] > 0.5), by, size_)
+        (pull = sum(w .* pulls), shift = sum(w .* shifts), orbit = any(>(0), size_))
+    end
+    return (map(first, out), logw, moves)
 end
 
-# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, and the log of its mass.
+# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, the log of its mass, and by how much the mean moves: ½ d'Σ⁻¹d and |dₛ|.
 function _times_evidence(b, s, z, ρ, pos)
     μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
     W = ρ .* Σ[s, :]
@@ -262,7 +319,8 @@ function _times_evidence(b, s, z, ρ, pos)
     e = F.L \ d
     mean = μ .+ a' * e
     cov = Σ .- a' * a
-    return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2)
+    return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2,
+            (sum(abs2, e) - sum(abs2, F.L' \ e)) / 2, norm(mean[s] .- μ[s]))
 end
 
 # --- mixtures as evidence (F47) ---
@@ -320,7 +378,13 @@ function _divide_evidence(mix, z, D, beliefs)
     return _weighted(comps, logw)
 end
 # the mixture of `comps` with these log weights, normalised, in the components' type
-_weighted(comps, logw) = LenticulumCore.MixtureBelief(comps, _narrow(eltype(first(comps).η), exp.(logw .- maximum(logw))))
+# The logarithms are kept: a weight too small for the type can become large again when evidence is divided out.
+function _weighted(comps, logw)
+    top = maximum(logw)
+    isfinite(top) || throw(ArgumentError("the weights of the answers are not finite"))
+    l = logw .- top
+    return LenticulumCore.MixtureBelief(Val(:log), [c for c in comps], _narrow(eltype(first(comps).η), l .- log(sum(exp, l))))
+end
 # to T where both are plain floats; a dual number stays one
 _narrow(::Type{T}, x::AbstractArray{<:AbstractFloat}) where {T<:AbstractFloat} = T.(x)
 _narrow(::Type, x) = x

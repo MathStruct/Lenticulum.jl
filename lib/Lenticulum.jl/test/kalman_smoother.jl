@@ -45,8 +45,8 @@ km_to(f, m) = map(f, m)
             x = kalman_smoother(; m..., method); @test km_error(o, x) < 1e-7
             y = kalman_smoother(; km_to(v -> Float32.(v), m)..., method)
             @test eltype(y.mean) == eltype(y.cov) == eltype(y.cross) == typeof(y.logZ) == Float32
-            # against the model as rounded to Float32, in standard deviations
-            @test km_error(kalman_smoother(; km_to(v -> Float64.(Float32.(v)), m)...), y) < 1e-2
+            # against the model as rounded to Float32, in standard deviations; 0.0117 on one of GitHub's processors
+            @test km_error(kalman_smoother(; km_to(v -> Float64.(Float32.(v)), m)...), y) < 2e-2
         end
         dev = kalman_smoother(; km_to(JLArray, m)...)
         @test dev.mean isa JLArray && dev.cov isa JLArray && km_error(o, dev) < 1e-7

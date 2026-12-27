@@ -101,7 +101,7 @@ the assembled Jacobian or `:gmres` for matrix-free GMRES. The `:krylov` alias fo
 kept for existing callers. Every solver checks the original adjoint
 residual against `linear_tol * max(1, norm(rhs))`. The iterative solvers use `linear_maxiter`
 as their iteration budget. Reference
-differences, ForwardDiff and Zygote are supported. See `graph_adjoint.md` and
+differences, ForwardDiff and Zygote are supported. [`gradient_semantics`](@ref) says which of these derivatives a call returns. See `graph_adjoint.md` and
 `gradient_couplings.md` for equations, estimator domains, costs and mixed rules.
 """
 function LenticulumCore.free_energy_gradient(s::MessageStore, g::FactorGraph, ps, st;

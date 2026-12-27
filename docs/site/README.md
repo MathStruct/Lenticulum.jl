@@ -71,6 +71,13 @@ are ordinary words (`map`, `copy`) become links only if the same paragraph or ta
 Lean file. A name that should never be a link goes into `plain: ["…"]` there. A renamed function's old page
 goes with the next build.
 
+## Each Lean file has a page
+
+`lean/Lenticulum/SmallBounds.lean` is shown at `code/lean/Lenticulum/SmallBounds`: its texts (`/-! … -/`), its
+declarations in order, each with docstring and statement, and its imports. The first title is the page's.
+`` `SmallBounds.lean` `` in a note leads there, `` `SmallBounds.lean:42` `` to the line on GitHub;
+`` `vault/…/Note.md` `` in a file's text leads to that note.
+
 ## Statements lead to their Lean proofs
 
 The table of *Formal Verification in Lean* is read too (`formalizations: true` in its frontmatter). Each

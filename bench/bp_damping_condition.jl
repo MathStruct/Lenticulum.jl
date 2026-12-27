@@ -3,11 +3,12 @@
 #
 # J has ones on the diagonal, and c = |J[u, v]|. The condition has three parts:
 #   1. every c is at most 7/20;
-#   2. for every variable the squares of its couplings, without any one of them, add up to at most 1/4;
+#   2. for every variable the squares of its couplings, without that to any one other variable (coupled or not), add up
+#      to at most 1/4;
 #   3. the matrix `mix(J)` is positive definite. It has 1 − Σ_w c(1 + 2c)/2 on the diagonal and J[u, v](1 − 2c)/2 off it.
 # Then the precisions converge, and no eigenvalue of the sweep of the potentials has a real part of one or
 # more, so every small damping makes the means converge. The proof is in `lean/Lenticulum/DampingCondition.lean`.
-# Every eigenvalue is also at most 3 in absolute value, and every damping η ≤ 1/15 is small enough, for all models
+# Every eigenvalue is also at most 3 in absolute value, and every damping 0 < η ≤ 1/15 is small enough, for all models
 # that meet the condition (`lean/Lenticulum/DampingSize.lean`). V ↦ (1 − η)V + ηLV contracts for the eigenvalue λ
 # exactly if η < 2(1 − Re λ) / |λ − 1|².
 #

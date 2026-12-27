@@ -1,4 +1,5 @@
 import Lenticulum.DampingEdge
+import Lenticulum.MeanConvergence
 
 /-!
 # The condition for damping, for variables with several components
