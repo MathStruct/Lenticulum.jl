@@ -72,53 +72,68 @@ function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P:
         all(abs(P[i, j]) <= sqrt(eps(T)) * sd[i] * sd[j] for i in b, j in rest) || throw(ArgumentError(
             "edge_gates: the prior correlates the weights of one edge with others; the slabs must be independent"))
     end
-    # log odds of closing each gate before the data's part, log N(θ_O = 0 | D), is added
-    closed = [log1p(-π[e]) - log(π[e]) - _log_density_at_zero(μ[B[e]], P[B[e], B[e]]) for e in 1:E]
+    # What closing a gate adds to the log weight of a set by itself; the rest, log N(θ_O = 0 | D) − log N(θ_O = 0) without the determinants of P, comes from the
+    # posterior and the prior together. Their difference is formed from m − μ and P − S: each alone is of the size of μ²/P, and 0.5 becomes 0.58 at μ = 10⁸ (LP-124, 64).
+    F = [LinearAlgebra.cholesky(LinearAlgebra.Symmetric(P[b, b])) for b in B]
+    closed = [log1p(-π[e]) - log(π[e]) + LinearAlgebra.logdet(F[e]) / 2 for e in 1:E]
+    w = zero(μ)                                                 # P⁻¹μ, block by block
+    for (b, C) in zip(B, F)
+        w[b] .= C \ μ[b]
+    end
+    data = (; d = m .- μ, μ, w, P)
     open_ = sum(log, π)
-    return E <= maxexact ? _exact_gates(m, S, B, closed, open_) : _sampled_gates(m, S, B, closed, open_, sweeps, rng)
+    return E <= maxexact ? _exact_gates(m, S, B, closed, open_, data) : _sampled_gates(m, S, B, closed, open_, sweeps, rng, data)
 end
 
-function _log_density_at_zero(m, S)
-    C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S))
-    return -sum(abs2, C.L \ m) / 2 - LinearAlgebra.logdet(C) / 2 - length(m) * LenticulumCore._log2π(eltype(m)) / 2
+# log N(0 | m, S) − log N(0 | μ, P) on the coordinates O without the determinant of P. With d = m − μ and w = P⁻¹μ the quadratic forms differ by
+# mᵀS⁻¹m − μᵀP⁻¹μ = dᵀS⁻¹d + 2dᵀS⁻¹μ + μᵀS⁻¹(P − S)w.
+function _log_at_zero(S, O, (; d, μ, w, P))
+    C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S[O, O])); x, y = C.L \ d[O], C.L \ μ[O]
+    z = C.L \ ((P[O, O] .- S[O, O]) * w[O])
+    return -(LinearAlgebra.dot(x, x) + 2LinearAlgebra.dot(x, y) + LinearAlgebra.dot(y, z)) / 2 - LinearAlgebra.logdet(C) / 2
 end
 
-# All sets, depth first: `L` is the factor of S on the closed coordinates so far and `z = L⁻¹ m`; closing one
-# more gate extends both by a block.
-function _exact_gates(m::Vector{T}, S, B, closed, open_) where {T}
+# All sets, depth first: `L` is the factor of S on the closed coordinates O so far, and the columns of `Z` are L⁻¹ times d, μ and (P − S)w there (`_log_at_zero`).
+# Closing one more gate extends both by a block; the third right-hand side changes on O too, by −S[O, b]w_b. `l` leaves out the quadratic form.
+function _exact_gates(m::Vector{T}, S, B, closed, open_, (; d, μ, w, P)) where {T}
     E = length(B)
     patterns, logs = BitVector[], T[]
     on = trues(E)
-    function visit(e, O, L, z, l)
-        e > E && (push!(patterns, copy(on)); push!(logs, l); return)
-        visit(e + 1, O, L, z, l)
+    function visit(e, O, L, Z, l)
+        if e > E
+            x, y, z = eachcol(Z)
+            push!(patterns, copy(on)); push!(logs, l - (LinearAlgebra.dot(x, x) + 2LinearAlgebra.dot(x, y) + LinearAlgebra.dot(y, z)) / 2)
+            return
+        end
+        visit(e + 1, O, L, Z, l)
         b = B[e]
         c = L \ S[O, b]
         C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S[b, b] - c' * c)).L
-        y = C \ (m[b] - c' * z)
-        d = -sum(abs2, y) / 2 - sum(log, LinearAlgebra.diag(C)) - length(b) * LenticulumCore._log2π(T) / 2
+        Z = copy(Z); Z[:, 3] .-= c * w[b]
+        R = hcat(d[b], μ[b], (P[b, b] .- S[b, b]) * w[b] .- S[b, O] * w[O])
+        Y = C \ (R .- c' * Z)
         k = length(O); K = zeros(T, k + length(b), k + length(b))
         K[1:k, 1:k] .= L; K[(k + 1):end, 1:k] .= c'; K[(k + 1):end, (k + 1):end] .= C
         on[e] = false
-        visit(e + 1, [O; b], LinearAlgebra.LowerTriangular(K), [z; y], l + closed[e] + d)
+        visit(e + 1, [O; b], LinearAlgebra.LowerTriangular(K), [Z; Y], l + closed[e] - sum(log, LinearAlgebra.diag(C)))
         on[e] = true
         return
     end
-    visit(1, Int[], LinearAlgebra.LowerTriangular(zeros(T, 0, 0)), T[], open_)
-    top = maximum(logs); w = exp.(logs .- top); total = sum(w); w ./= total
-    p = T[sum(w[i] for i in eachindex(w) if patterns[i][e]; init = zero(T)) for e in 1:E]
-    order = sortperm(w; rev = true)
-    return _gates(m, S, B, p, patterns[order], w[order], -(top + log(total)), true)
+    visit(1, Int[], LinearAlgebra.LowerTriangular(zeros(T, 0, 0)), zeros(T, 0, 3), open_)
+    top = maximum(logs); q = exp.(logs .- top); total = sum(q); q ./= total
+    p = T[sum(q[i] for i in eachindex(q) if patterns[i][e]; init = zero(T)) for e in 1:E]
+    order = sortperm(q; rev = true)
+    return _gates(m, S, B, p, patterns[order], q[order], -(top + log(total)), true)
 end
 
-function _sampled_gates(m::Vector{T}, S, B, closed, open_, sweeps, rng) where {T}
+function _sampled_gates(m::Vector{T}, S, B, closed, open_, sweeps, rng, data) where {T}
     sweeps >= 1 || throw(ArgumentError("edge_gates needs at least one sweep of the sampler"))
     E = length(B)
     seen = Dict{BitVector,T}()                                  # log joint of each set evaluated
     function logjoint(on)
         return get!(seen, copy(on)) do
             O = reduce(vcat, (B[e] for e in 1:E if !on[e]); init = Int[])
-            open_ + sum(closed[e] for e in 1:E if !on[e]; init = zero(T)) + (isempty(O) ? zero(T) : _log_density_at_zero(m[O], S[O, O]))
+            open_ + sum(closed[e] for e in 1:E if !on[e]; init = zero(T)) + (isempty(O) ? zero(T) : _log_at_zero(S, O, data))
         end
     end
     on = trues(E); p = zeros(T, E); visits = Dict{BitVector,Int}()
@@ -141,15 +156,18 @@ end
 
 # the moments of the weights over the sets: the posterior conditioned on zeros where a gate is closed
 function _gates(m::Vector{T}, S, B, p, patterns, w, shift, exact) where {T}
-    M, C = zero(m), zero(S)
     each = [(q, _given_zeros(m, S, B, on)...) for (on, q) in zip(patterns, w) if q > 0]
+    # From the means of the likeliest set, and about their mean: no difference of large second moments (LP-124, 11 and 12), and nothing for a
+    # coordinate that no gate moves (62)
+    ref = each[1][2]; A, C, total = zero(m), zero(S), sum(first, each)
     for (q, mo, _) in each
-        M .+= q .* mo
+        A .+= (q / total) .* (mo .- ref)
     end
-    for (q, mo, So) in each                                     # about the mean: no difference of large second moments (LP-124, 11 and 12)
-        δ = mo .- M
-        C .+= q .* (So .+ δ .* δ')
+    for (q, mo, So) in each
+        δ = (mo .- ref) .- A
+        C .+= (q / total) .* (So .+ δ .* δ')
     end
+    M = ref .+ A
     return EdgeGates{T}(p, patterns, w, M, (C .+ C') ./ 2, shift, exact)
 end
 
@@ -197,7 +215,7 @@ end
 
 What [`fit_edge_gates`](@ref) learned: `gates` (an [`EdgeGates`](@ref); its `shift` still counts from the free energy of the graph as it was given), `probability`, the prior
 probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective after every step, and `converged`. If rounding makes a step raise the objective, the fit ends at the step
-before with `converged = false`.
+before, with `converged = false` if the rise is larger than `tol`.
 """
 struct GateFit{T<:AbstractFloat}
     gates::EdgeGates{T}
@@ -235,10 +253,11 @@ function fit_edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector
     W = [inv(LinearAlgebra.cholesky(LinearAlgebra.Symmetric(P[x, x]))) for x in B]
     objective(e, shift, π) = e.shift + shift - (a - 1) * log(π) - (b - 1) * log1p(-π)
     trace = T[objective(e, shift, π)]; converged = false
+    low, high = min(sqrt(eps(T)), π), max(1 - sqrt(eps(T)), π)          # with the start inside: a bound above it would raise the objective (LP-124, 63)
     for _ in 1:iters
         before = (π, s, e, shift)
         open_ = sum(e.probability)
-        :probability in names && (π = clamp((open_ + a - 1) / (E + a + b - 2), sqrt(eps(T)), 1 - sqrt(eps(T))))
+        :probability in names && (π = clamp((open_ + a - 1) / (E + a + b - 2), low, high))
         if :scale in names
             # Σₑ E[(θₑ - μₑ)ᵀ Pₑ⁻¹ (θₑ - μₑ); gate open], from the differences themselves (LP-124, 11)
             q = sum((on, w) for (on, w) in zip(e.patterns, e.weights) if w > 0) do (on, w)
@@ -253,8 +272,9 @@ function fit_edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector
         end
         e, shift, at = gates(π, s)
         F = objective(e, shift, π); change = trace[end] - F; size_ = max(1, abs(F))
-        if !(change >= -max(tol, sqrt(eps(T))) * size_)         # EM cannot raise the objective, so this is rounding: the step before it stands
+        if !(change >= 0)                                       # EM cannot raise the objective, so this is rounding: the step before it stands
             π, s, e, shift = before
+            converged = change >= -min(tol, sqrt(eps(T))) * size_       # a rise below the tolerance: there was no more to gain
             break
         end
         push!(trace, F)

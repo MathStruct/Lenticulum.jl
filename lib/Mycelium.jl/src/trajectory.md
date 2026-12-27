@@ -23,12 +23,12 @@ of 200 random models from far starts, 9 were not done after 50 iterations, with 
 
 **The end.** A full step moves no state by more than `tol` standard deviations, or $\delta^\top\Lambda\delta$ is below the rounding error of $E$, estimated from its size and from that of the states against the noise. In `Float32` the second rule is the usual one. A slope that is positive beyond
 that error ends the iteration without convergence. The result takes this last full step only if $E$ does not rise by more than rounding; otherwise the line search goes on from there, and the covariances and $\log Z$
-belong to the trajectory returned. The slope alone does not show a minimum: with $h(x)=x^2$ and a start at $3\cdot10^{-7}$ it vanishes in `Float32`, and the unchecked step ended at $E=362$ instead of $2\cdot10^{-6}$ (LP-124, 14).
+belong to the trajectory returned. Its objective is the last entry of the report. The slope alone does not show a minimum: with $h(x)=x^2$ and a start at $3\cdot10^{-7}$ it vanishes in `Float32`, and the unchecked step ended at $E=362$ instead of $2\cdot10^{-6}$ (LP-124, 14).
 
 **The start.** By default the means of an extended Kalman filter, which linearises each step at the best state known when it is reached, in `Float64` for `Float32` inputs.
 
-**`Float32`.** The scan in `Float32` loses covariances where the noise is far below $P_0$ ([[kalman]]), and no cheap check of the result found every such case. So it takes the steps in `Float32` until nothing more is to be gained, and goes on in `Float64` until that is so again,
-usually for one or two solves. Without this, scans at noise deviations of 0.001 were off by up to 2.8 standard deviations (the orchestrator found the fault); with it all 640 runs of both methods ($d$ = 4, 6; noise variances $10^{-4}$ to $10^{-6}$) were within 0.0023 of `Float64`.
+**`Float32`.** The covariance form that the scan had until I51 lost covariances in `Float32` where the noise is far below $P_0$ ([[kalman]]), and no cheap check of the result found every such case. So it takes the steps in `Float32` until nothing more is to be gained, and goes on in `Float64` until that is so again,
+usually for one or two solves. Without this, scans at noise deviations of 0.001 were off by up to 2.8 standard deviations (the orchestrator found the fault); the square roots make this rarer, and whether it is still needed was not measured. With it all 640 runs of both methods ($d$ = 4, 6; noise variances $10^{-4}$ to $10^{-6}$) were within 0.0023 of `Float64`.
 
 ## Implementation
 
@@ -38,23 +38,23 @@ usually for one or two solves. Without this, scans at noise deviations of 0.001 
 
 ## Measurements
 
-`bench/trajectory.jl`, 2026-12-25, one CPU thread: a vehicle with 4 states, the distance to a beacon and one coordinate observed with noise 0.1. "dead reckoning" starts at the model without noise, "filter" at the default start; the errors are root mean squares against the true position. Test suites ran at the same time.
+`bench/trajectory.jl`, 2026-12-27, one CPU thread: a vehicle with 4 states, the distance to a beacon and one coordinate observed with noise 0.1. "dead reckoning" starts at the model without noise, "filter" at the default start; the errors are root mean squares against the true position. The smoother over square roots of covariances (I51) takes about twice the time of the covariance form before it; iterations and errors are the same.
 
 | N | start | type | method | iterations | converged | ms | rms error of the position | of dead reckoning |
 |---|---|---|---|---|---|---|---|---|
-| 1000 | dead reckoning | Float64 | sequential | 7 | true | 141.6 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float64 | scan | 7 | true | 128.6 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | sequential | 4 | true | 65.1 | 0.092 | 1.91 |
-| 1000 | dead reckoning | Float32 | scan | 4 | true | 76.5 | 0.092 | 1.91 |
-| 1000 | filter | Float64 | sequential | 6 | true | 133.8 | 0.092 | 1.91 |
-| 1000 | filter | Float64 | scan | 6 | true | 132.3 | 0.092 | 1.91 |
-| 1000 | filter | Float32 | sequential | 2 | true | 49.4 | 0.092 | 1.91 |
-| 1000 | filter | Float32 | scan | 2 | true | 61.6 | 0.092 | 1.91 |
-| 10000 | dead reckoning | Float64 | scan | 30 | false | 5964.1 | 13.413 | 9.40 |
-| 10000 | filter | Float64 | sequential | 9 | true | 1825.9 | 0.088 | 9.40 |
-| 10000 | filter | Float64 | scan | 9 | true | 2044.1 | 0.088 | 9.40 |
+| 1000 | dead reckoning | Float64 | sequential | 7 | true | 297.8 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float64 | scan | 7 | true | 243.1 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | sequential | 4 | true | 185.4 | 0.092 | 1.91 |
+| 1000 | dead reckoning | Float32 | scan | 4 | true | 142.3 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | sequential | 6 | true | 269.5 | 0.092 | 1.91 |
+| 1000 | filter | Float64 | scan | 6 | true | 207.6 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | sequential | 2 | true | 119.6 | 0.092 | 1.91 |
+| 1000 | filter | Float32 | scan | 2 | true | 111.4 | 0.092 | 1.91 |
+| 10000 | dead reckoning | Float64 | scan | 30 | false | 10696.7 | 13.413 | 9.40 |
+| 10000 | filter | Float64 | sequential | 9 | true | 3804.9 | 0.088 | 9.40 |
+| 10000 | filter | Float64 | scan | 9 | true | 3715.1 | 0.088 | 9.40 |
 
-On a GPU, 2026-12-27 at `aab2c27d1`: the same vehicle in Float32 with data and start moved to an RTX 3080, against one thread of a Ryzen 7 7800X3D; shortest of three. All start from dead reckoning, since a device array needs a start.
+On a GPU, 2026-12-27 at `aab2c27d1`, before the smoother changed to square roots: the same vehicle in Float32 with data and start moved to an RTX 3080, against one thread of a Ryzen 7 7800X3D; shortest of three. All start from dead reckoning, since a device array needs a start.
 
 | N | iterations | converged | scan on the host, ms | sequential on the host, ms | scan on the GPU, ms |
 |---|---|---|---|---|---|

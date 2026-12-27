@@ -3,7 +3,7 @@
 """
     TrajectoryReport(converged, iterations, objective, step, reason)
 
-How [`smooth_trajectory`](@ref) ended: the objective after every iteration (the first entry is the start's) and the largest change of the last step in posterior standard deviations.
+How [`smooth_trajectory`](@ref) ended: the objective at the start, after every iteration, and after the last full step that the result takes if it converged; the last entry is the result's. `step` is the largest change of the last step in posterior standard deviations.
 """
 struct TrajectoryReport{T}
     converged::Bool
@@ -96,9 +96,10 @@ function smooth_trajectory(f, h; Q, R, y::AbstractMatrix, m0::AbstractVector, P0
         if stop !== nothing && stop[1]
             # The result takes the full step, so it must not raise the objective: where the linearisation does not reach as far as the step, the slope can
             # vanish at a point that is no minimum (LP-124, 14). Then some shorter step has to lower it for the search to go on.
-            X2 = X .+ D; r2 = residuals(X2)
-            if energy(r2) <= E + noise
-                X, r = X2, r2
+            X2 = X .+ D; r2 = residuals(X2); E2 = energy(r2)
+            if E2 <= E + noise
+                X, r, E = X2, r2, E2
+                narrow || push!(trace, E)                      # the result's objective (LP-124, 65)
             else
                 X, r, E, accepted = _trajectory_step(residuals, energy, X, r, E, D, slope, noise, -noise)
                 accepted || (stop = (true, "no step along the Gauss–Newton direction changes the objective by more than rounding"))

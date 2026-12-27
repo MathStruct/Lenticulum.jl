@@ -124,19 +124,22 @@ one arise, is turned into that form (`_edge_tangent`, `_store_messages`).
 
 ### What a typed store would save (I37)
 
-The store could take a declared belief type and keep a small union instead of `Any`. `bench/typed_store.jl` measures the most that would save in a flooding sweep, without building it: the
-variable side (reading and combining the messages) and the residual, once over `Vector{Any}` and once over `Vector{Union{Nothing,B,TrivialBelief}}`, on a $12 \times 12$ grid of
-`GaussianFactor`s where every message has one type $B$. That is the best case: no pins, no block rows, no second type.
+The store could take a declared belief type and keep a small union instead of `Any`. `bench/typed_store.jl` measures two parts of a flooding sweep, without building it: the
+variable side (reading and combining the messages) and the residual between the messages of two sweeps, once over `Vector{Any}` and once over `Vector{Union{Nothing,B,TrivialBelief}}`, on a $12 \times 12$ grid of
+`GaussianFactor`s where every message has one type $B$: no pins, no block rows, no second type.
 
-| $d$ | one sweep, ms | variable side, `Any` / typed, ms | residual, `Any` / typed, ms | saved, first run | second run |
+| $d$ | one sweep, ms | variable side, `Any` / typed, ms | residual, `Any` / typed, ms | saved in these two parts, share of a sweep | second run |
 |---|---|---|---|---|---|
-| 1 | 2.5 | 0.154 / 0.123 | 0.048 / 0.028 | 2.0 % | −1.3 % |
-| 2 | 2.7 | 0.171 / 0.142 | 0.055 / 0.034 | 1.9 % | 1.9 % |
-| 4 | 3.4 | 0.194 / 0.155 | 0.079 / 0.055 | 1.9 % | 1.8 % |
-| 16 | 13.3 | 0.735 / 0.671 | 0.294 / 0.269 | 0.7 % | 1.2 % |
+| 1 | 2.2 | 0.145 / 0.111 | 0.047 / 0.027 | 2.4 % | 1.4 % |
+| 2 | 2.3 | 0.139 / 0.115 | 0.056 / 0.041 | 1.7 % | 1.9 % |
+| 4 | 2.9 | 0.149 / 0.123 | 0.075 / 0.051 | 1.7 % | 1.7 % |
+| 16 | 10.5 | 0.613 / 0.562 | 0.363 / 0.329 | 0.8 % | 0.8 % |
 
-Times of the first run, 2026-12-26, Julia 1.13.4, one thread, Xeon at 2.1 GHz. The bytes are the same in both forms. The factor side is not in it: its dispatch is on the factor and its plan, and
-stays with a typed store until the loop over the factors is typed as well (I2). So the store stays untyped, and I37 waits for I2. Not measured: a Gibbs run with pins, and a mixture of belief types.
+Times of the first run, 2026-12-27, Julia 1.13.4, one thread, Xeon at 2.1 GHz. The bytes are the same in both forms.
+
+**This is not a bound for the whole sweep** (an earlier version of this note said so; LP-124, 57). Not measured: the reads of the factor side (`messages_into`, the inputs of a message), which a typed store
+would also type, and what a known input type would save in the calls behind them. There the dispatch on the factor and its plan stays until the loop over the factors is typed (I2), so I37 is put off until then;
+that is a judgement about the order, not a measured result. Also not measured: a Gibbs run with pins, and a mixture of belief types.
 
 ## Sweeps on blocks
 

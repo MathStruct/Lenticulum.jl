@@ -1,76 +1,80 @@
 #implementation
 
-> `kalman_smoother`: filtered and smoothed marginals and $\log p(y)$ of a linear-Gaussian state-space model from its $A, b, Q, H, R$, in covariance form, by a parallel scan of
-> depth $O(\log N)$ or one step after the other. It keeps its accuracy in `Float32` where the precision form of [[chain]] does not.
+> `kalman_smoother`: filtered and smoothed marginals and $\log p(y)$ of a linear-Gaussian state-space model from its $A, b, Q, H, R$, by a parallel scan of
+> depth $O(\log N)$ or one step after the other, both over square roots of the covariances. It keeps its accuracy in `Float32` where the precision form of [[chain]] does not.
 
-> Sources: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]] (arXiv:1905.13002): the elements and their two operators; the factorised form of the operator, the refinement and the measurements are from here. code: `kalman.jl`, `bench/kalman_smoother.jl`; tests: `lib/Lenticulum.jl/test/kalman_smoother.jl`.
+> Sources: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]] (arXiv:1905.13002): the elements and the filter's operator; [[Bibliography#^yaghoobi2022squareroot|Yaghoobi et al. 2022]] (arXiv:2207.00426, §2–3 read): the operator over square roots. From here: the whitened information vector, the smoother without a gain, the refinement and the measurements. code: `kalman.jl`, `bench/kalman_smoother.jl`; tests: `lib/Lenticulum.jl/test/kalman_smoother.jl`.
 >
-> Bibliography: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]]
+> Bibliography: [[Bibliography#^sarkka2021temporal|Särkkä & García-Fernández 2021]] · [[Bibliography#^yaghoobi2022squareroot|Yaghoobi et al. 2022]]
 
 ## Theory
 
-**Filtering.** The element of step $k$ holds the law $x_k\mid x_{k-1},y_k\sim\mathcal N(Ax_{k-1}+b,C)$ and the likelihood $\exp(\eta^\top x_{k-1}-\tfrac12x_{k-1}^\top Jx_{k-1})$ of $y_k$. Joining $i$ and the later $j$ needs
-$D=(I+C_iJ_j)^{-1}$; all prefixes together give the filtered marginals. **Smoothing.** The element is $x_k\mid x_{k+1},y_{1:k}\sim\mathcal N(Ex_{k+1}+g,L)$, and the scan runs from the end. $\log p(y)$ is the sum of the predictive densities, one batch
-once the filter is known.
-
-**The inverse.** $I+CJ$ is not symmetric, and elimination without pivoting is not safe for it. With $J=GG^\top$ and $M=I+G^\top CG$,
+**Filtering.** The element of step $k$ holds the law $x_k\mid x_{k-1},y_k\sim\mathcal N(Ax_{k-1}+b,UU^\top)$ and the likelihood $\exp(-\tfrac12|Z^\top x_{k-1}-s|^2)$ of $y_k$. All prefixes together give the filtered marginals.
+A sum of covariances from their roots is one triangularisation: for an orthogonal $\Theta$ with $(A\;B)\Theta=(L\;0)$, $LL^\top=AA^\top+BB^\top$. Joining $i$ and the later $j$ needs the product of $\mathcal N(m,UU^\top)$ and $\exp(-\tfrac12|Z^\top x-s|^2)$:
 
 $$
-D=I-CGM^{-1}G^\top ,\qquad D\,C=D\,C\,D^\top+(CGM^{-1})(CGM^{-1})^\top ,
+\begin{pmatrix}U^\top Z&I\\Z&0\\s^\top-m^\top Z&0\end{pmatrix}\Theta=\begin{pmatrix}L&0\\\ast&\tilde Z\\u^\top&\tilde s^\top\end{pmatrix},\qquad W=UL^{-\top},\qquad\text{posterior }\mathcal N(m+Wu,\,WW^\top),
 $$
 
-so only $M\succeq I$ is factorised, and the new covariance is a sum of positive semidefinite terms (Joseph's form), not a difference. The same form is used in every update.
+and $\tilde Z,\tilde s$ are what remains as a likelihood of $m$. The only triangle to invert has $LL^\top=I+U^\top ZZ^\top U$. The paper carries $\eta=Zs$; then $b+UU^\top\eta$ is formed and shrunk again, which cancels: with $s$ in the
+last row a prototype of the scan without refinement had errors of the means between $2\cdot10^{-5}$ and $2\cdot10^{-3}$ standard deviations for noise variances from $10^{-4}$ to $10^{-8}$, instead of $8\cdot10^{-3}$ to $9\cdot10^3$ (medians of 12 models, `Float32`).
+
+**Smoothing.** The usual backward recursion has the gain $E=PA^\top(APA^\top+Q)^{-1}$. Where a direction of $x_k$ shrinks and little noise is added, it divides by almost zero, and its large entries multiply the rounding errors. Here the same operator, scanned from the
+end, gives the likelihood of $x_k$ by all later observations, and its product with the filtered law is the smoothed one. No covariance is inverted and there is no threshold for small pivots. $\mathrm{Cov}(x_k,x_{k+1})=\Sigma_k\tilde A^\top$, where $\tilde A$ belongs to $x_{k+1}$
+given $x_k$ and all observations. $\log p(y)$ is the sum of the predictive densities, one batch once the filter is known.
 
 **Refinement of the means.** For any trajectory $\hat x$ the difference $\delta=x-\hat x$ obeys the same model with $m_0-\hat x_1$, $b_k+A\hat x_k-\hat x_{k+1}$ and $y_k-H\hat x_k$. With $\hat x$ the computed means these numbers are small, and so are the rounding errors of
-smoothing them. The scan does it once by default in `Float32`. How far it moves the means tells how far off the first run was, and above a tenth of a standard deviation it warns.
-Over 840 runs in `Float32` (both methods, $d\le8$, $p\le4$, variances from 1 down to $10^{-6}$ and $10^{-8}$) all 53 results that were off by more than 0.05 were scans with a warning; 27 warnings were for results within 0.01.
+smoothing them. The scan does it once by default in `Float32`. How far it moves the means tells how far off the first run was, and above a tenth of a standard deviation it warns. The covariances do not depend on it.
 
 ## Implementation
 
-- One code for hosts and devices, by broadcasts over arrays with the time as their first axis; no scalar indexing. An operator takes $O(d)$ kernels.
-- Singular $Q$ and $P_0$ are allowed: the smoother's gain skips pivots at the level of rounding. In `Float32` the scan also computes the gain from roots of $P$ and $Q$, which sees
-  such a direction, and warns if that lowers the variance of a state given the next one by more than a tenth of the smoothed variance. $R$ must be positive definite.
-- `:sequential` is written separately, on small matrices, so the two check each other. For `Float32` inputs it computes in `Float64`, which costs next to nothing there: in `Float32` it lost covariances where the refinement did not show it. `:auto` takes it on the host.
+- One code for hosts and devices, by broadcasts over arrays with the time as their first axis; no scalar indexing. A triangularisation is $d$ to $2d$ Householder reflections, each a few kernels over all steps.
+- Singular $Q$ and $P_0$ are allowed; $R$ must be positive definite. Their roots are computed on the host by elimination with diagonal pivoting, in `Float64` for narrower types, and moved to the device. What is indefinite by rounding to `Float32` is accepted, a matrix that is more
+  indefinite than that is refused.
+- `:sequential` does the same with LAPACK's QR on small matrices and is written separately, so the two check each other. For `Float32` inputs it computes in `Float64`. `:auto` takes it on the host.
 
 ## Measurements
 
-`bench/kalman_smoother.jl`, 2026-12-25, `Float32` against `Float64` on the same rounded inputs, $N=2000$ and $p$ observations per step simulated from the model, noise variances of scale $q$ and $r$, initial variance about 1. Largest error in posterior standard deviations (one random model per row):
+`bench/kalman_smoother.jl`, 2026-12-27, `Float32` against `Float64` on the same rounded inputs, $N=2000$ and $p$ observations per step simulated from the model, noise variances of scale $q$ and $r$, initial variance about 1. Largest error in posterior standard deviations (one random model per row):
 
-| $d$ | $p$ | $q$ | $r$ | scan | sequential | scan without refinement | precision form ([[chain]]) |
+| $d$ | $p$ | $q$ | $r$ | scan | sequential | scan without refinement | precision form |
 |---|---|---|---|---|---|---|---|
-| 2 | 1 | 1e-01 | 1e+00 | 2e-06 | 1e-06 | 6e-06 | 3e-05 |
-| 2 | 1 | 1e-05 | 1e+00 | 1e-04 | 2e-05 | 2e-03 | 9e-02 |
-| 2 | 1 | 1e-01 | 1e-04 | 3e-05 | 2e-05 | 1e-04 | 2e-02 |
-| 2 | 1 | 1e-05 | 1e-04 | 2e-04 | 6e-05 | 1e-03 | 9e-02 |
-| 8 | 1 | 1e-01 | 1e+00 | 1e-05 | 2e-06 | 3e-05 | 8e-04 |
-| 8 | 1 | 1e-05 | 1e+00 | 1e-03 | 8e-05 | 2e-03 | 4e+00 |
-| 8 | 1 | 1e-01 | 1e-04 | 1e-05 | 3e-06 | 4e-05 | 1e+00 |
-| 8 | 1 | 1e-05 | 1e-04 | 2e-03 | 2e-04 | 7e-01 | 3e+00 |
-| 8 | 4 | 1e-01 | 1e-04 | 3e-05 | 6e-06 | 7e-05 | 2e+00 |
-| 8 | 4 | 1e-04 | 1e-04 | 9e-04 | 2e-04 | 2e-01 | 6e-01 |
-| 8 | 4 | 1e-06 | 1e-04 | 1e-01 | 6e-04 | 1e+01 | 6e-01 |
-| 8 | 4 | 1e-06 | 1e-05 | 9e+00 | 1e-03 | 1e+02 | 5e-01 |
-| 8 | 4 | 1e-06 | 1e-06 | 7e+01 | 2e-03 | 4e+02 | 2e+01 |
+| 2 | 1 | 1e-01 | 1e+00 | 3e-06 | 1e-06 | 5e-06 | 3e-05 |
+| 2 | 1 | 1e-05 | 1e+00 | 2e-04 | 2e-05 | 4e-04 | 9e-02 |
+| 2 | 1 | 1e-01 | 1e-04 | 3e-05 | 2e-05 | 7e-05 | 2e-02 |
+| 2 | 1 | 1e-05 | 1e-04 | 1e-04 | 6e-05 | 5e-04 | 9e-02 |
+| 8 | 1 | 1e-01 | 1e+00 | 1e-05 | 2e-06 | 2e-05 | 8e-04 |
+| 8 | 1 | 1e-05 | 1e+00 | 1e-03 | 8e-05 | 1e-03 | 4e+00 |
+| 8 | 1 | 1e-01 | 1e-04 | 1e-05 | 3e-06 | 3e-05 | 1e+00 |
+| 8 | 1 | 1e-05 | 1e-04 | 9e-04 | 2e-04 | 2e-03 | 3e+00 |
+| 8 | 4 | 1e-01 | 1e-04 | 3e-05 | 6e-06 | 5e-05 | 2e+00 |
+| 8 | 4 | 1e-04 | 1e-04 | 5e-04 | 2e-04 | 1e-03 | 6e-01 |
+| 8 | 4 | 1e-06 | 1e-04 | 3e-03 | 6e-04 | 5e-03 | 6e-01 |
+| 8 | 4 | 1e-06 | 1e-05 | 3e-03 | 1e-03 | 9e-03 | 5e-01 |
+| 8 | 4 | 1e-06 | 1e-06 | 5e-03 | 2e-03 | 1e-02 | 2e+01 |
 
-Times on one CPU thread, in ms, `Float64`, while test suites ran:
+Times on one CPU thread, in ms, `Float64`:
 
 | $N$ | $d$ | scan | sequential |
 |---|---|---|---|
-| 1000 | 2 | 3.0 | 8.1 |
-| 1000 | 8 | 52.4 | 20.1 |
-| 20000 | 2 | 51.4 | 162.5 |
+| 1000 | 2 | 6.2 | 14.7 |
+| 1000 | 8 | 106.4 | 50.2 |
+| 20000 | 2 | 106.9 | 302.5 |
 
-Checked on CUDA by the orchestrator (RTX 3080, `Float32`, 2026-12-25), here with $q$ and $r$ as standard deviations. Before the last changes: within $6\cdot10^{-4}$ of `Float64` for $q=0.001,r=0.5$ and $q=0.3,r=0.01$. After them, one random model per case,
+**Decaying directions** (2026-12-27, one run, not a script of the repository; a smaller set is a test): 240 random models with $d\le4$, $N\le12$ and $Q$ full, of rank one or zero, half of them with all but one singular value of $A$ at $10^{-3}$, against the dense joint covariance in `BigFloat`. Largest error of a mean (in standard deviations) or a variance (relative):
+scan $8\cdot10^{-4}$ in `Float32` and $2\cdot10^{-12}$ in `Float64`, sequential $2\cdot10^{-4}$ and $3\cdot10^{-12}$. The covariance form with a gain, which this replaced, was off by more than 0.01 in 17 of the 240 with `:sequential` in `Float32`, in 16 in `Float64`, without a warning.
+
+**The covariance form on a GPU**, before the change to square roots; not measured since. Checked on CUDA by the orchestrator (RTX 3080, `Float32`, 2026-12-25), here with $q$ and $r$ as standard deviations. Before the last changes: within $6\cdot10^{-4}$ of `Float64` for $q=0.001,r=0.5$ and $q=0.3,r=0.01$. After them, one random model per case,
 18 cases with $q$ from 0.3 to $10^{-4}$, $r$ from 0.5 to $10^{-3}$, $d=2,5,8$ and up to four observations per step: 10 within 0.005 posterior standard deviations and without a warning, 7 with a warning (errors 0.01 to $4\cdot10^8$), 1 error; no large error without a warning. With $Q=0$ and a decaying state the results
 are finite; for $N=1000$ the means are off by 0.3 standard deviations without a warning, which is $4\cdot10^{-6}$ in absolute terms. Times before the last changes, in ms (sequential / scan on one thread / GPU): $d=2$, $N=10^5$: 1057 / 292 / 67;
 $d=8$, $N=10^5$: 2800 / 4497 / 302; $d=8$, $N=1000$: 19 / 33 / 42.
 
 ## Limits
 
-- Data that contradict the model by many standard deviations: rounding errors grow with the misfit, and the refinement cannot remove them. With $y$ drawn independently of the model at $r=10^{-4}$, $q=10^{-5}$, $d=8$ the first few means were off by 0.8 standard deviations in `Float32`.
-- The scan in `Float32` fails, with a warning or an error, where noise standard deviations are about 1000 times below that of $P_0$, with several observations per step earlier (the last rows of the table). Row I51 is a square-root form.
-- The scan in `Float32` loses a direction of the predicted covariance whose variance is below about $10^{-6}$ of the rest (LP-124, finding 15: a smoothed variance of 1 instead of 0.5). It now warns; it is not cured. The gain from
-  roots gets the reported case right, but its large entries multiply the scan's rounding errors: over 60 random models with $Q=0$ and a second direction of $10^{-3}$, the median absolute error rose from 0.004 to 0.1 and the largest from 15 to 1400, so it only serves the
-  warning. Results off by more than a tenth of a standard deviation without a warning fell from 17 to 3 of these 60; on 360 models with ordinary, zero and rank-one $Q$ none was silent and the new warning never came (2026-12-26, one run, not a script of the repository).
-- No check of the accuracy in `Float64`. No method for a graph: `chain_schedule` keeps the messages of the library, which are not in this form.
+- Data that contradict the model by many standard deviations cost digits in the `Float32` scan: with $y$ drawn independently of the model at $r=10^{-4}$, $q=10^{-5}$, $d=8$ the means were off by up to 0.003 standard deviations (6 models; 0.8 in covariance form).
+- In `Float32` the results cannot be better than the numbers that hold them: with noise variances of $10^{-8}$ and states of size 1 to 10, rounding the exact means alone gives errors of 0.02 standard deviations; the scan had 0.04.
+- Variances below the smallest normal number of the type are lost.
+- The square roots and the second scan cost time: against the covariance form, on the host, the scan takes about twice as long and `:sequential` 2 to 3.5 times.
+- A derivative with respect to `Q` or `P0` misses directions in which the matrix is zero, since the root has none there.
+- No method for a graph: `chain_schedule` keeps the messages of the library, which are not in this form.
 - Reverse mode does not go through it (in-place kernels); ForwardDiff does.

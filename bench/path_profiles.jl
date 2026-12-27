@@ -52,7 +52,8 @@ label(f) = string(f.func, "  ", replace(string(f.file), r".*/lib/" => ""), ":", 
 place(f) = string(f.func, "  ", basename(string(f.file)))
 # what the innermost frames do; the first rule that matches from the leaf outwards among the frames that are not Julia code decides
 function kind(frames)
-    any(f -> occursin(r"gc_|_gc|sweep_pool|mark_queue", string(f.func)) && f.from_c, frames) && return "garbage collection"
+    # a collection, not an allocation: `jl_gc_small_alloc` and its like begin with `gc_` too (LP-124, 59)
+    any(f -> occursin(r"gc_collect|gc_mark|gc_sweep|gc_drain|sweep_|mark_queue|mark_loop|run_finalizers", string(f.func)) && f.from_c, frames) && return "garbage collection"
     for f in frames
         name = string(f.func)
         f.from_c || return "Julia code"
