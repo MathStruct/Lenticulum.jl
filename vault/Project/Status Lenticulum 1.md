@@ -9,7 +9,7 @@
 
 ## Next, in this order
 
-1. Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+1. Q52, the rest of Q17 (DEQs and neural ODEs), and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 2. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -23,6 +23,8 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **Q17, first part** (2026-12-27, not reviewed): our root and column solvers, conjugate gradients, Lanczos and finite differences beside NonlinearSolve.jl, Krylov.jl, KrylovKit.jl, FiniteDiff.jl and FiniteDifferences.jl (`bench/ecosystem/`). Ours stays each time, now with a reason and numbers in the source notes ([[roots]], [[descent]], [[krylov]], [[fd]]).
+  The algorithms agree in evaluations and mostly in time. What decides: `using NonlinearSolve` takes 2.6 s; on an energy with many wells our column solvers end at a minimum in 97 to 100 % of the columns, a root finder in 0 to 67 %; our conjugate gradients refuse an indefinite matrix, which the other two solved.
 - **L9** (2026-12-27, not reviewed): `hypergradient` gives the derivative of an outer objective, such as held-out free energy, with respect to priors, noise or data of a graph through the parameters fitted to it, also on graphs with loops ([[hypergradient]]). It is an error where the formula would be wrong: away from the minimum, at a saddle, along undetermined directions. For up to some hundreds of parameters.
   Two defects found on the way: the second derivative of a categorical entropy was infinite for probabilities below $10^{-154}$ (five places in the free energy), and a `RegimeFactor` with frozen and learned parameters failed under ForwardDiff.
 - **I51** (2026-12-27, not reviewed): `kalman_smoother` computes with square roots of the covariances, and smooths by a second scan from the end instead of a gain that divides by the predicted covariance ([[kalman]]). It cures findings 15 and 60 of LP-124.

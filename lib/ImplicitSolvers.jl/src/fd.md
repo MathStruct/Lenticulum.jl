@@ -19,3 +19,16 @@ count. The coordinates must be real: the step size has no complex order, so a
 complex input raises an `ArgumentError` rather than an `isless` on a complex
 number (LP-114 IS-L2). It is a reference for diagnostics and small systems. The root and
 matrix-free adjoint paths require no dense finite-difference Jacobian.
+
+## Why not FiniteDiff.jl or FiniteDifferences.jl (Q17)
+
+`bench/ecosystem/krylov.jl`, part 3 (2026-12-27), $f(u)=\tanh(Wu)\odot u$ in 100 dimensions, relative error against `BigFloat`:
+
+| | evaluations | error, `Float64` | error, `Float32` | error, `Float32`, $u\approx10^3$ | duals | JLArray |
+|---|---|---|---|---|---|---|
+| `fd_jacobian` | 200 | $8\cdot10^{-11}$ | $5\cdot10^{-5}$ | $2\cdot10^{-4}$ | yes | no |
+| FiniteDiff, central | 201 | $8\cdot10^{-11}$ | $5\cdot10^{-5}$ | $2\cdot10^{-4}$ | yes | yes |
+| FiniteDifferences, `central_fdm(5, 1)` | 1200 | $3\cdot10^{-13}$ | $4\cdot10^{-6}$ | $4\cdot10^{-3}$ | no | no |
+
+FiniteDiff.jl is the same stencil with the same step. Ours is thirty lines, used by tests and diagnostics on the host, and saves a dependency; it checks that the two probes differ after rounding. FiniteDifferences.jl, with an adaptive step of higher order, is what the gradient tests of the packages use as their reference: more accurate, at six times the evaluations.
+On a device FiniteDiff.jl would be the choice.
