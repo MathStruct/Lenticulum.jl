@@ -814,31 +814,33 @@ end
 # also take mean-field nodes and expectation-propagation nodes (counted like belief propagation:
 # their free energy is the expectation-consistent Bethe free energy, `passing.md`); MixtureReduction()
 # nodes are refused everywhere, since no free energy has their fixed points as stationary points.
-# The graph remembers that it passed: the check looks at every factor, once per free energy (Q52).
+# Whether a graph passes is found once, when it is built (Q52): looking at every factor in every free energy took 5 % of an EM step. No lock and no cache here, since
+# backends differentiate through this call and Mooncake refuses the try/finally of `lock`.
 function _check_energy_edges(g; mean_field::Bool = true, what = "this computation")
-    lock(() -> g.energy_checked[][1 + mean_field], g.polarity_lock) && return nothing
-    _check_energy_factors(g, mean_field, what)
-    lock(() -> (c = g.energy_checked[]; g.energy_checked[] = (c[1] || !mean_field, true)), g.polarity_lock)      # what passes without mean-field nodes passes with them
-    return nothing
+    g.energy_ok[1 + mean_field] && return nothing
+    fault = _energy_fault(g.factors, g.edges, g.edges_of_factor, mean_field)
+    fault === nothing && return nothing
+    f, ei = fault
+    ei == 0 && throw(ArgumentError(
+        "factor :$(f.name) uses $(nameof(typeof(f.rule)))() messages; $what is implemented for \
+         belief-propagation $(mean_field ? ", mean-field and expectation-propagation " : "")nodes only, \
+         so it is refused rather than misreported"))
+    edge = g.edges[ei]
+    throw(ArgumentError(
+        "factor :$(f.name) ($(typeof(f.factor))) uses cavity messages for its free energy, " *
+        "but channel :$(edge.channel) on variable :$(g.variables[edge.variable].name) " *
+        "has an Emitting() edge; use Bidirectional() (LP-014)"))
 end
-function _check_energy_factors(g, mean_field, what)
-    for f in g.factors
-        f.rule isa BeliefPropagation || (mean_field && (f.rule isa MeanField || f.rule isa ExpectationPropagationRule)) ||
-            throw(ArgumentError(
-            "factor :$(f.name) uses $(nameof(typeof(f.rule)))() messages; $what is implemented for \
-             belief-propagation $(mean_field ? ", mean-field and expectation-propagation " : "")nodes only, \
-             so it is refused rather than misreported"))
+# The first factor without a free energy: `(factor, 0)` for its message rule, `(factor, edge index)` for an edge without a cavity message; or `nothing`.
+function _energy_fault(factors, edges, edges_of_factor, mean_field)
+    for f in factors
+        f.rule isa BeliefPropagation || (mean_field && (f.rule isa MeanField || f.rule isa ExpectationPropagationRule)) || return f, 0
     end
-    for f in g.factors
+    for f in factors
         f.rule isa MeanField && continue      # reads marginals, which every edge direction has
-        if uses_cavity(f.factor)
-            for ei in g.edges_of_factor[f.id]
-                edge = g.edges[ei]
-                absorbs(edge.direction) || throw(ArgumentError(
-                    "factor :$(f.name) ($(typeof(f.factor))) uses cavity messages for its free energy, " *
-                    "but channel :$(edge.channel) on variable :$(g.variables[edge.variable].name) " *
-                    "has an Emitting() edge; use Bidirectional() (LP-014)"))
-            end
+        uses_cavity(f.factor) || continue
+        for ei in edges_of_factor[f.id]
+            absorbs(edges[ei].direction) || return f, ei
         end
     end
     return nothing

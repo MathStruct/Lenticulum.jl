@@ -97,7 +97,7 @@ What changed, by what it saves:
 
 - **Loops over values without a type** now call a function per item, which costs one dispatch instead of one per line: the groups of the stacked joint (`_batch_group!`) and the replicas' energies (`_graded_replicas`, 7.7 % at 1000 points).
 - `regime_covariances` joined its matrices with `cat(Q...; dims = 3)`; `reduce(hcat, Q)` and a `reshape` do the same without the splatting.
-- `_check_energy_edges` looked at every factor in every iteration (5 % at 1000 points). The graph now remembers that it passed.
+- `_check_energy_edges` looked at every factor in every iteration (5 % at 1000 points). The graph now knows from its construction whether it passes.
 - `_lse` and the switch messages allocate no array per replica and state.
 
 At 8 points 43 % of the time is still dispatch and run-time types, spread over many lines, none above 3 %: the enumeration of the assignments and the building of the one-factor cluster, which are repeated for every message although they depend on the graph only; `cluster_form` of a `RegimeFactor`,
