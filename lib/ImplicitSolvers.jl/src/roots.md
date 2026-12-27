@@ -67,3 +67,26 @@ stores. With an `InPlace` residual that allocates nothing, a warm `solve!` of ea
 three solvers allocates 0 bytes (host `Float64`, $n = 200$; `lib/ImplicitSolvers.jl/test/root_caches.jl`). The
 cache mutates its buffers, so Zygote no longer differentiates through Picard (`linsolve.md`,
 the AD matrix); ForwardDiff and Mooncake still do.
+
+## Why not NonlinearSolve.jl (Q17)
+
+Measured on 2026-12-27 with `bench/ecosystem/roots.jl` (NonlinearSolve 4.34, Julia 1.13.4, one thread, on a busy 4-core cloud host: read the times as ratios): the equilibrium $z=\tanh(Wz+b)$ with $\lVert W\rVert=\gamma$ from $z=0$, residual at most $10^{-9}$, 20 random systems per row, a repeated solve on a prepared cache with an in-place residual.
+
+| $n$, $\gamma$ | ours: solved, evaluations, time | NonlinearSolve, starting inverse $I$ (`alpha = 1`) | NonlinearSolve, defaults |
+|---|---|---|---|
+| Broyden, 10, 3 | 20, 24, 14 µs | 20, 23, 14 µs | 20, 29, 17 µs |
+| Broyden, 100, 0.9 | 20, 23, 0.25 ms | 20, 22, 0.45 ms | 20, 72, 0.84 ms |
+| Broyden, 100, 3 | 20, 74, 0.84 ms | 20, 73, 0.86 ms | 16, 254, 2.4 ms |
+| limited (20), 100, 0.9 | 20, 23, 0.084 ms | 20, 22, 0.074 ms | 0 |
+| limited (20), 10, 3 | 13, 23, 19 µs | 5, 64, 47 µs | 0 |
+| limited (20), 100, 3 | 1, 84 | 1, 83 | 0 |
+
+**The algorithms are the same.** From the same starting inverse the evaluations differ by a few, and neither library solves what the other cannot, apart from the small limited-memory case. The defaults of NonlinearSolve scale the starting inverse by $\lVert F(u_0)\rVert$, which is worse here:
+for an equilibrium $u-T(u)$ the identity is the natural choice. At $n=1000$ its dense Broyden inverts a matrix after each reset (0.5 s against 0.04 s for our whole solve); the later steps cost the same.
+
+**Why ours stays:**
+- *Load time.* `using NonlinearSolve` takes 2.6 s and brings some fifty packages, `using ImplicitSolvers` 0.03 to 0.08 s. The solvers are a hard dependency of the whole library.
+- *What is needed around them:* the relative bound of [[Shared Solver Layer]] (D2), a report with the reason for stopping, the Broyden pairs handed to the adjoint (`BroydenIFT`), no allocation for limited memory (NonlinearSolve's allocates 4 to 10 kB per solve).
+
+**What theirs has and ours has not:** Newton's method with sparse or automatic Jacobians, line searches, and other quasi-Newton updates. With $\gamma=3$ Newton solved 19 or 20 of 20 systems, where limited memory failed; at $n=100$ it took nine times as long as Broyden. A DEQ on which Broyden fails is a case for it, and then as an optional extension.
+Both accept JLArrays, ForwardDiff duals and `BigFloat` with Broyden; its Newton refused a JLArray.
