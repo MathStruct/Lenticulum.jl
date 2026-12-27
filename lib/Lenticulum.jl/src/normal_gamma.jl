@@ -21,7 +21,9 @@ struct NormalGammaBelief{V<:AbstractVector} <: LenticulumCore.AbstractBelief
     m::V
     S::V
     e::V
-    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V, e::V = zero(m)) where {V<:AbstractVector} = new{V}(ν, κ, m, S, e)
+    # Two methods, not a default `e::V = zero(m)`: with it Julia 1.13.4 compiled a caller to an "Unreachable reached" crash (the `Dual` cases of `eltypes.jl`)
+    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V, e::V) where {V<:AbstractVector} = new{V}(ν, κ, m, S, e)
+    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V) where {V<:AbstractVector} = new{V}(ν, κ, m, S, zero(m))
 end
 function NormalGammaBelief(mean::AbstractVector, count::AbstractVector, shape::AbstractVector, rate::AbstractVector)
     length(mean) == length(count) == length(shape) == length(rate) || throw(DimensionMismatch("NormalGammaBelief: mean, count, shape and rate need one length"))
