@@ -3,7 +3,7 @@
 #
 # The other samplers are written out here and are not part of the library.
 #
-# Run: julia -t 4 --project=bench lib/VariationalDiffusion.jl/examples/posterior_samplers.jl      (10 minutes on 3 threads)
+# Run: julia -t 4 --project=bench lib/VariationalDiffusion.jl/examples/posterior_samplers.jl      (9 minutes on 3 threads)
 # Smoke: LENTICULUM_SMOKE=true.
 using VariationalDiffusion, LuxCore, Random, LinearAlgebra, Printf
 using Statistics: mean
@@ -20,7 +20,7 @@ function problem(d, ρ, trial)
     μ[1:h, :] .*= 0.2
     w = 0.3 .+ rand(rng, K)
     w ./= sum(w)
-    k = searchsortedfirst(cumsum(w), rand(rng) * 0.999)
+    k = min(searchsortedfirst(cumsum(w), rand(rng)), K)
     y = [μ[1:h, k] .+ sqrt(width^2 + 1 / ρ^2) .* randn(rng, h); zeros(d - h)]
     D = [fill(float(ρ)^2, h); zeros(d - h)]
     l = [log(w[k]) - sum(abs2, y[1:h] .- μ[1:h, k]) / (2 * (width^2 + 1 / ρ^2)) for k in 1:K]
@@ -120,9 +120,9 @@ end
 const METHODS = (
     ("exact draws", [(;)], (q, steps, rng; kw...) -> exact(q, rng)),
     ("twisted", [(;)], (q, steps, rng; kw...) -> twisted(q, steps, rng)),
-    ("DPS", [(; ζ) for ζ in (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0)], dps),
-    ("MCG", [(; ζ, project = true) for ζ in (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0)], dps),
-    ("PiGDM", [(; scale, unit) for scale in (1.0, 2.0, 4.0, 8.0) for unit in (true, false)], pigdm),
+    ("DPS", [(; ζ) for ζ in (0.00003, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0)], dps),
+    ("MCG", [(; ζ, project = true) for ζ in (0.00003, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0)], dps),
+    ("PiGDM", [(; scale, unit) for scale in 2.0 .^ (0:8) for unit in (true, false)], pigdm),
     ("DiffPIR", [(; λ, ζ) for λ in (0.03, 0.1, 0.3, 1.0, 3.0) for ζ in (0.3, 1.0)], diffpir),
     ("DDRM", [(; η, ηb) for η in (0.5, 0.85, 1.0) for ηb in (0.5, 1.0)], ddrm),
     ("DAPS", [(; c) for c in (0.3, 0.5, 0.7, 1.0, 2.0)], daps))

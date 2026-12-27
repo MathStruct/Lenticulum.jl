@@ -18,7 +18,7 @@ answers form a **curve**. Does a query return the whole curve, with the right de
   Because of the noise in $q$, exact draws have a median distance of 0.10 to 0.12.
 - **Samplers**: `implicit_sample`, 300 chains, 100 steps, with the exact field (replacement alone, `resample = 3`, `smc = true`)
   and with an MLP (19k parameters, 10000 training steps, two seeds; `resample = 3`).
-- **Roots**: distinct stable roots for $t\le0.01$, from 16 starts with the exact field and 64 with the MLP.
+- **Roots**: distinct stable roots for $t\le0.01$, from 17 starts with the exact field and 65 with the MLP (33 for hands out of reach and for clamped angles).
 
 Without noise the density in $\varphi_3$ is $1/\lvert\sin q_2\rvert$ for each elbow, because the first two links have the Jacobian
 $\frac14\sin q_2$. Draws of uniform angles, kept if the hand is within 0.01 of $p$, agree with this to a TV of 0.01 to 0.03 (a separate run, not part of the script). The
@@ -35,21 +35,21 @@ leave a short piece of the curve, and the noise decides. So everything is compar
 | (1.15, 0.35) | 0.067 (0.02) | 0.507 (0.13) | 0.430 (0.06) | 0.137 (0.01) | 0.377 (0.05), 0.350 (0.05) |
 | (0.90, −0.20), at the joint limits | 0.060 (0.01) | 0.703 (0.90) | 0.504 (0.55) | 0.079 (0.02) | 0.548 (0.55), 0.531 (0.55) |
 
-**Distinct roots** for the same positions, the cells of the curve they hit, and their median distance:
+**Distinct roots** for the same positions, the cells of the curve they hit, and their median and largest distance:
 
 | hand | exact field | learned, two seeds |
 |---|---|---|
-| (1.30, 0.10) | 10 in 6 of 10 cells, 0.009 | 3 in 3, 0.061; 4 in 4, 0.066 |
-| (1.15, 0.35) | 6 in 4, 0.002 | 3 in 3, 0.044; 4 in 4, 0.095 |
-| (0.90, −0.20) | 2 in 2, 0.071 | 2 in 2, 0.115; 3 in 3, 0.135 |
+| (1.30, 0.10) | 10 in 6 of 10 cells, 0.009, 0.047 | 3 in 3, 0.061, 0.064; 4 in 4, 0.066, 0.074 |
+| (1.15, 0.35) | 6 in 4, 0.002, 0.144 | 3 in 3, 0.044, 0.136; 4 in 4, 0.095, 0.150 |
+| (0.90, −0.20) | 2 in 2, 0.071, 0.112 | 2 in 2, 0.115, 0.151; 3 in 3, 0.135, 0.370 |
 
 **The hand is out of reach.** Median distance $\lVert f(q)-p\rVert$. The log density of the clamp is relative to the hand at (1.30, 0.10):
 
-| hand | log density | exact draws | learned samples | learned roots |
-|---|---|---|---|---|
-| (1.70, 0.50) | −13 | 0.30 | 0.34, 0.35 | 0.28, 0.27 |
-| (0.00, 0.00) | −117 | 0.91 | 0.77, 0.77 | 0.71, 0.69 |
-| (−0.50, 0.50) | −11 | 0.22 | 0.31, 0.29 | 0.24, 0.22 |
+| hand | log density | exact draws | learned samples | learned roots | closest root |
+|---|---|---|---|---|---|
+| (1.70, 0.50) | −13 | 0.30 | 0.34, 0.35 | 0.28, 0.27 | 0.28, 0.27 |
+| (0.00, 0.00) | −117 | 0.91 | 0.77, 0.77 | 0.71, 0.69 | 0.68, 0.69 |
+| (−0.50, 0.50) | −11 | 0.22 | 0.31, 0.29 | 0.24, 0.22 | 0.24, 0.22 |
 
 **The angles are clamped.** Three queries, two seeds: one root each time, within 0.025 of $f(q)$. The mean of the samples is within 0.036
 of the exact mean. Their width is 0.096 to 0.130, against 0.087 to 0.099.
@@ -63,13 +63,13 @@ of the exact mean. Their width is 0.096 to 0.130, against 0.087 to 0.099.
 2. **The learned field is about as good as the exact one with the same sampler.** So the sampler accounts
    for most of its error here. Without an energy it cannot use `smc`.
 3. **Roots do not cover a curve.** The noise-free field would have a continuum of minima. With a density that varies along the curve
-   only a few are stable: 3 or 4 from 64 starts for the learned field. They are good single answers, closer to the
+   only a few are stable: 2 to 4 from 65 starts for the learned field. They are good single answers, closer to the
    hand than typical draws in most cases, but no picture of the redundancy.
-4. **Out of reach there is still an answer, stable roots included.** The kinematics shows it: the roots miss the hand by 0.22 or more,
-   for the reachable positions by at most 0.14. For samples the check is weaker: 0.29 to 0.77 out of reach, but 0.285 also at the joint
-   limits, where the sampler is off. The density of the clamp separates all six, if a model has one.
+4. **Out of reach there is still an answer, stable roots included,** and a single root does not show it. The closest root misses the hand by 0.22 or more there. For the reachable positions the roots miss it by up to 0.15, but one root
+   at the joint limits by 0.37, more than the closest roots at two of the three positions out of reach. The closest of several roots does separate the six positions: at most 0.14 within reach (the median is an upper bound for it), at least 0.22 beyond. For the median of the learned samples the check is weaker: 0.29 to 0.77 out of reach, but
+   0.285 also at the joint limits, where the sampler is off. The density of the clamp separates all six, if a model has one. An earlier version of this note compared medians and called them bounds for single roots.
 
 ## Not covered
 
-Three positions and one run of each sampler, one noise width, one network size. No learned energy, so no learned `smc`. The limit of 0.14
-against 0.22 rests on six positions. More joints were not tried.
+Three positions and one run of each sampler, one noise width, one network size. No learned energy, so no learned `smc`. The separation by the
+closest root, at most 0.14 against 0.22, rests on six positions. More joints were not tried.

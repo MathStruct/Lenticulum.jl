@@ -210,6 +210,19 @@ So the answer to the question of F35 is yes, up to a logarithm for one number pe
 | 64 | 0.100 (0.097–0.121) | 0.077 (0.077–0.086) | 0.047 (0.047–0.078) |
 | 144 | 0.062 (0.069–0.076) | 0.046 (0.051–0.052) | 0.041 (0.041–0.048) |
 
-The three kinds have 3, 4 and 6 numbers per branch. At $N=144$ the full matrices are only slightly better than one curvature each, although the construction reaches an error between 0.01 and 0.02 there. So the fit, not the family, sets the limit. The shared column cannot be compared with the table of §7, since the starts differ and the curvature is trained here.
+The three kinds have 3, 4 and 6 numbers per branch. The shared column cannot be compared with the table of §7, since the starts differ and the curvature is trained here.
+
+The explicit switches above are built for the disk of radius $\frac32$, not for the square: near a corner their error is larger. So the same fits were run on the disk (2026-12-26):
+
+| $N$ | shared | one curvature each | full matrices |
+|---|---|---|---|
+| 16 | 0.146 (0.190–0.338) | 0.170 (0.214–0.253) | 0.084 (0.145–0.186) |
+| 64 | 0.089 (0.103–0.137) | 0.092 (0.084–0.108) | 0.064 (0.047–0.095) |
+| 144 | 0.077 (0.077–0.091) | 0.054 (0.054–0.094) | 0.058 (0.048–0.065) |
+
+- **On the disk the fit, not the family, sets the limit.** With 144 branches the selected fits have the errors 0.077, 0.054 and 0.058, and the best of the random starts with full matrices has 0.048. The construction reaches 0.05 with 113 branches (shared), 73 (one each) and 40 (full matrices),
+  and 0.02 with 107 full matrices. The error of a fit is the largest on the sample points, so its true error is at least that.
+- For the square itself no explicit switch was built, so nothing is said there.
+- The fits on the disk are not better than those on the square with 144 branches, although the domain is smaller. Both depend on the starts.
 
 **Not covered.** Soft switches, dimensions above two, other targets, better fits, and a computed bound on the uniform error of the fits.

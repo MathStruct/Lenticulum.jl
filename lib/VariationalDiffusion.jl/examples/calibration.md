@@ -44,15 +44,18 @@ relations whose branches are known?
 
 | relation | levels | recall | spurious (roots) | off-domain | dist | radial | minority recall |
 |---|---|---|---|---|---|---|---|
-| circle | low | 0.857 | 0.234 (47) | 8/8 | 0.0207 | −0.0099 | |
-| circle | default | 0.833 | 0.255 (47) | 8/8 | 0.0285 | −0.0196 | |
-| circle | high | 0.048 | 0.973 (37) | 8/8 | 0.0020 | 0.0000 | |
-| lemniscate | low | 0.524 | 0.621 (58) | 8/8 | 0.0543 | | |
-| lemniscate | default | 0.286 | 0.786 (56) | 8/8 | 0.0593 | | |
-| lemniscate | high | 0.190 | 0.828 (29) | 8/8 | 0.0446 | | |
-| two circles | low | 0.282 | 0.739 (134) | 8/8 | 0.0151 | +0.0034 | 0.000 |
-| two circles | default | 0.282 | 0.703 (118) | 8/8 | 0.0143 | −0.0104 | 0.000 |
+| circle | low | 0.900 | 0.234 (47) | 8/8 | 0.0207 | −0.0099 | |
+| circle | default | 0.875 | 0.255 (47) | 8/8 | 0.0285 | −0.0196 | |
+| circle | high | 0.025 | 0.973 (37) | 8/8 | 0.0020 | 0.0000 | |
+| lemniscate | low | 0.564 | 0.621 (58) | 8/8 | 0.0543 | | |
+| lemniscate | default | 0.308 | 0.786 (56) | 8/8 | 0.0593 | | |
+| lemniscate | high | 0.128 | 0.828 (29) | 8/8 | 0.0446 | | |
+| two circles | low | 0.292 | 0.739 (134) | 8/8 | 0.0151 | +0.0034 | 0.000 |
+| two circles | default | 0.292 | 0.703 (118) | 8/8 | 0.0143 | −0.0104 | 0.000 |
 | two circles | high | 0.000 | 1.000 (59) | 8/8 | | | 0.000 |
+
+The recalls of this note were measured again on 2026-12-27: where two branches meet, their common point had been counted twice
+(as 0.0 and −0.0). Only the recalls changed; the roots and the other columns are the same.
 
 ## What it shows
 
@@ -63,8 +66,8 @@ relations whose branches are known?
    would separate them; it is not implemented.
 2. **Smoothing shifts and merges.** Matched circle roots sit inside the circle, by 0.010 at the low
    levels and 0.020 at the default ones, so the bias grows with $t$, the curvature shift
-   ($O(\sigma_t^2\kappa)$). At high levels the two branches of the circle merge, and recall falls to 0.05.
-3. **A crossing is hard.** On the lemniscate, recall is at best 0.52, and most roots are spurious
+   ($O(\sigma_t^2\kappa)$). At high levels the two branches of the circle merge, and recall falls to 0.03.
+3. **A crossing is hard.** On the lemniscate, recall is at best 0.56, and most roots are spurious
    (62% at low levels). Near the crossing the two branches are within a smoothing width of each
    other, and the field's zeros lie between them.
 4. **A minority branch is lost.** The radius-2 circle, 10% of the data, is never recalled at any
@@ -103,21 +106,21 @@ Low levels ($t \le 0.01$), the best setting of every relation above:
 
 | relation | filter | recall | spurious (roots) | off-domain |
 |---|---|---|---|---|
-| circle | all roots | 0.857 | 0.234 (47) | 8/8 |
-| circle | round trip | 0.738 | 0.088 (34) | 0/8 |
-| circle | ridge | 0.857 | 0.077 (39) | 0/8 |
-| circle | coverage | 0.857 | 0.053 (38) | 0/8 |
-| lemniscate | all roots | 0.524 | 0.621 (58) | 8/8 |
-| lemniscate | round trip | 0.119 | 0.375 (8) | 0/8 |
-| lemniscate | ridge | 0.524 | 0.421 (38) | 0/8 |
-| lemniscate | coverage | 0.310 | 0.000 (13) | 0/8 |
-| two circles | all roots | 0.282 | 0.739 (134) | 8/8 |
-| two circles | round trip | 0.161 | 0.130 (23) | 0/8 |
-| two circles | ridge | 0.282 | 0.435 (62) | 0/8 |
-| two circles | coverage | 0.282 | 0.079 (38) | 0/8 |
+| circle | all roots | 0.900 | 0.234 (47) | 8/8 |
+| circle | round trip | 0.775 | 0.088 (34) | 0/8 |
+| circle | ridge | 0.900 | 0.077 (39) | 0/8 |
+| circle | coverage | 0.900 | 0.053 (38) | 0/8 |
+| lemniscate | all roots | 0.564 | 0.621 (58) | 8/8 |
+| lemniscate | round trip | 0.128 | 0.375 (8) | 0/8 |
+| lemniscate | ridge | 0.564 | 0.421 (38) | 0/8 |
+| lemniscate | coverage | 0.333 | 0.000 (13) | 0/8 |
+| two circles | all roots | 0.292 | 0.739 (134) | 8/8 |
+| two circles | round trip | 0.167 | 0.130 (23) | 0/8 |
+| two circles | ridge | 0.292 | 0.435 (62) | 0/8 |
+| two circles | coverage | 0.292 | 0.079 (38) | 0/8 |
 
-Annealed, against the low levels unannealed (all roots): circle recall 0.762 against 0.857, spurious
-0.238 against 0.234; lemniscate **no root at all** (0 of 58); two circles recall 0.218 against 0.282,
+Annealed, against the low levels unannealed (all roots): circle recall 0.800 against 0.900, spurious
+0.238 against 0.234; lemniscate **no root at all** (0 of 58); two circles recall 0.225 against 0.292,
 spurious 0.518 against 0.739. The default and high levels, and both filters together, are in the log
 of the runs (`~/.cache/lenticulum/f3/calibration.log` and, with the ridge rows,
 `calibration-ridge.log`, not in the repository); they change none of
@@ -128,7 +131,7 @@ What it shows:
 1. **Both checks remove every off-domain root** (0 of 8 left on each relation, at every level).
 2. **Coverage is the better filter where data are at hand.** On the circle and the two circles it
    removes 9 of 11 and 96 of 99 spurious roots and no matched root (36 and 35 matched roots before and after). On the lemniscate it removes every
-   spurious root, and recall falls from 0.52 to 0.31: roots near the crossing are both matched (within
+   spurious root, and recall falls from 0.56 to 0.33: roots near the crossing are both matched (within
    $\tau = 0.1$) and atypical of the data, and coverage cannot tell them apart.
 3. **The round trip rejects true roots where the relation is parallel to the clamped coordinate.**
    On the circle, the true roots it rejects all lie at $\lvert x\rvert \le 0.2$, at the top and bottom
@@ -139,14 +142,14 @@ What it shows:
    root is on it.
 4. **The ridge residual tests membership alone, and loses no recall at the low levels.** It keeps
    every matched root on all three relations (36, 22 and 35 of them) and removes every off-domain
-   root, against the round trip's recall losses (0.86 to 0.74, 0.52 to 0.12, 0.28 to 0.16). It removes
+   root, against the round trip's recall losses (0.90 to 0.78, 0.56 to 0.13, 0.29 to 0.17). It removes
    fewer spurious roots than coverage: 8 of 11 on the circle, 20 of 36 on the lemniscate, 72 of 99 on
    the two circles, against coverage's 9, 36 and 96. On the lemniscate it does not cost recall at the
-   crossing, where coverage does (0.52 to 0.31); combined with coverage it gives coverage's rows
+   crossing, where coverage does (0.56 to 0.33); combined with coverage it gives coverage's rows
    exactly at the low levels, so there coverage's rejections include all of the ridge's. At the
-   default levels it costs the lemniscate one branch (recall 0.29 to 0.26), and the combination
+   default levels it costs the lemniscate one branch (recall 0.31 to 0.28), and the combination
    differs from coverage: on the lemniscate it keeps 6 roots instead of 11 (spurious 0.455 to 0.167,
-   recall 0.14 to 0.12), on the two circles one spurious root fewer (0.079 to 0.054). At the high levels,
+   recall 0.15 to 0.13), on the two circles one spurious root fewer (0.079 to 0.054). At the high levels,
    where the branches have merged, it keeps no matched root. Why the remaining spurious roots pass
    (a ridge of the learned field that is not on the relation, or within $\tau$ of one) was not
    examined.
@@ -156,7 +159,7 @@ What it shows:
    iterations, and the last one starts at the merged blob near the crossing). A schedule with more,
    smaller steps, or one that tracks every root as it splits, was not tried.
 6. **No remedy finds what the queries miss.** The minority circle is still never recalled, and the
-   lemniscate's recall is at best 0.52 before any filter.
+   lemniscate's recall is at best 0.56 before any filter.
 
 Not checked: one seed per relation, one $\tau$, the round trip's and the ridge's tolerances equal to $\tau$, the ridge's codimension fixed at 1, coverage's
 $\alpha = 0.05$, and one annealing schedule.
@@ -169,24 +172,24 @@ points that calibrate the coverage. Low levels, recall averaged over the seeds, 
 
 | relation | filter | recall | spurious (roots) | off-domain |
 |---|---|---|---|---|
-| circle | all roots | 0.968 | 0.181 (144) | 24/24 |
-| circle | energy | 0.968 | 0.017 (120) | 0/24 |
-| circle | ridge | 0.968 | 0.017 (120) | 0/24 |
-| circle | round trip | 0.857 | 0.019 (106) | 0/24 |
-| circle | coverage | 0.968 | 0.017 (120) | 0/24 |
-| circle | energy+ridge | 0.968 | 0.017 (120) | 0/24 |
-| lemniscate | all roots | 0.540 | 0.539 (141) | 24/24 |
-| lemniscate | energy | 0.524 | 0.470 (119) | 4/24 |
-| lemniscate | ridge | 0.524 | 0.448 (116) | 0/24 |
-| lemniscate | round trip | 0.095 | 0.666 (33) | 0/24 |
-| lemniscate | coverage | 0.349 | 0.089 (45) | 0/24 |
-| lemniscate | energy+ridge | 0.508 | 0.456 (114) | 0/24 |
-| two circles | all roots | 0.409 | 0.486 (282) | 24/24 |
-| two circles | energy | 0.379 | 0.414 (232) | 1/24 |
-| two circles | ridge | 0.384 | 0.346 (214) | 0/24 |
-| two circles | round trip | 0.290 | 0.192 (130) | 0/24 |
-| two circles | coverage | 0.366 | 0.057 (141) | 0/24 |
-| two circles | energy+ridge | 0.366 | 0.318 (195) | 0/24 |
+| circle | all roots | 0.983 | 0.181 (144) | 24/24 |
+| circle | energy | 0.983 | 0.017 (120) | 0/24 |
+| circle | ridge | 0.983 | 0.017 (120) | 0/24 |
+| circle | round trip | 0.867 | 0.019 (106) | 0/24 |
+| circle | coverage | 0.983 | 0.017 (120) | 0/24 |
+| circle | energy+ridge | 0.983 | 0.017 (120) | 0/24 |
+| lemniscate | all roots | 0.556 | 0.539 (141) | 24/24 |
+| lemniscate | energy | 0.538 | 0.470 (119) | 4/24 |
+| lemniscate | ridge | 0.547 | 0.448 (116) | 0/24 |
+| lemniscate | round trip | 0.094 | 0.666 (33) | 0/24 |
+| lemniscate | coverage | 0.350 | 0.089 (45) | 0/24 |
+| lemniscate | energy+ridge | 0.530 | 0.456 (114) | 0/24 |
+| two circles | all roots | 0.403 | 0.486 (282) | 24/24 |
+| two circles | energy | 0.378 | 0.414 (232) | 1/24 |
+| two circles | ridge | 0.389 | 0.346 (214) | 0/24 |
+| two circles | round trip | 0.292 | 0.192 (130) | 0/24 |
+| two circles | coverage | 0.369 | 0.057 (141) | 0/24 |
+| two circles | energy+ridge | 0.369 | 0.318 (195) | 0/24 |
 
 Per query, how well two numbers tell the queries inside the relation's range of $x$ from those outside (AUROC, mean of three seeds; 1 is perfect). The evidence is the
 Laplace estimate of $\log\int e^{-U(x,y)}\,dy$ at the best root:
@@ -199,7 +202,7 @@ Laplace estimate of $\log\int e^{-U(x,y)}\,dy$ at the best root:
 
 1. **The threshold finds almost every query outside the range**, all but 5 of 72. The ridge residual finds all of them.
 2. **On the circle it does what the ridge residual and coverage do.** On the other two relations it removes fewer spurious roots than either.
-3. **It costs recall on the two circles**, from 0.409 to 0.379; the ridge residual costs nearly as much here (0.384). Only 32 to 53 % of the true points of the outer circle lie below the threshold: a branch
+3. **It costs recall on the two circles**, from 0.403 to 0.378; the ridge residual costs about half as much here (0.389). Only 32 to 53 % of the true points of the outer circle lie below the threshold: a branch
    with little mass has a high energy, and denoising can lose its weight in the energy at low noise ([[energy_shares]]). A threshold cannot tell a rare point from a wrong one.
 4. **Together with the ridge residual** it removes a few roots more on the two circles, and loses recall there.
 5. **The Laplace evidence is not better than the energy** at the best root for finding queries outside the range.
