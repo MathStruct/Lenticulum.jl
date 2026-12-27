@@ -282,12 +282,14 @@ struct FactorGraph
     energy_rows::Base.RefValue{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}
     # Whether residual probes can be reused (`repeatable_messages`), guarded by `polarity_lock`.
     repeatable::Base.RefValue{Union{Nothing,Bool}}
+    # Whether `_check_energy_edges` passed, with mean-field nodes refused and allowed; guarded by `polarity_lock` (Q52).
+    energy_checked::Base.RefValue{Tuple{Bool,Bool}}
 end
 FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates) =
     FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates,
         [Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}() for _ in factors], ReentrantLock(),
         Dict{Tuple{Int,UInt64},Any}(), Ref{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}(nothing),
-        Ref{Union{Nothing,Bool}}(nothing))
+        Ref{Union{Nothing,Bool}}(nothing), Ref((false, false)))
 
 # --- Construction ----------------------------------------------------------
 
