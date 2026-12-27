@@ -20,9 +20,9 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
-- **LP-124, numbers 22 to 28** (branch `claude/lp124-lenticulum2`; not reviewed). All seven were right. F11 finds two roots in one grid interval (no number changes), F3 counts a branch once where two meet, F12 measures the cost per effective draw and has
+- **LP-124, numbers 22 to 28** (branch `claude/lp124-lenticulum2`; not reviewed). All seven were right. F11 finds two roots in one grid interval (no number changes), F3 counts a branch once where two meet (all recalls of [[calibration]] and [[nodes_calibration]] measured again; noise-free nodes recall as much or more in all nine settings, not eight), F12 measures the cost per effective draw and has
   its gate X3 open again (composition is not improved), F35 compares fits and construction on the disk, F4 has wider grids (ΠGDM 0.094 instead of 0.250 at $d=8$, $\rho=10$), F45 ranks by the likelihood of the relation it returns (no number changes), F46 reports the
-  largest distances of the roots. The scripts were run in full. The done lines of F3, F4, F12 (b) and F46 still have the old numbers.
+  largest distances of the roots. The scripts were run in full. The done lines of F3, F4, F12 (b), F46 and P10 still have the old numbers.
 
 ## For a GPU
 
