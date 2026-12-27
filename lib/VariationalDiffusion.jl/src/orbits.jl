@@ -43,42 +43,94 @@ function orbit_tangents(m::AbstractImplicitRelation, z, z₀, ρ, ps, st, genera
         _evidence_keeps(AF, D, z₀[free], tol * s) ||
             throw(ArgumentError("the soft evidence breaks the symmetry of generator $j; leave it out for this query"))
         v = AF * z[free]
-        norm(J(v) .- AF * r) <= tol * (slope * norm(v) + s * norm(r)) ||
+        rounding = 100 * _arith_eps(m, z, ps) * slope * s * norm(z[free])                 # all there is on the axis of a rotation
+        norm(J(v) .- AF * r) <= tol * (slope * norm(v) + s * norm(r)) + rounding ||
             throw(ArgumentError("the relation does not have the symmetry of generator $j at this point"))
-        s > 0 && (a[:, j] .= v ./ (s * (1 + _moved_size(AF, z[free]))))     # a symmetry has no scale of its own
+        s > 0 && (a[:, j] .= v ./ s)                                        # a symmetry has no scale of its own
     end
     F = LinearAlgebra.svd(a)
-    return F.U[:, F.S .> tol]
+    size_ = maximum(A -> _moved_size(A[free, free], z[free]), generators; init = zero(T))
+    return F.U[:, _moves.(F.S, size_, tol)]
 end
+# Does a generator of norm 1 move the answer, if it moves it by v? `size` is that of the coordinates it touches. It counts only with its rounding: beside a
+# circle of radius 50 one of radius 0.1 is still a circle.
+_moves(v, size, tol) = v > tol + 20 * eps(typeof(v)) * size
 # the size of the coordinates that A touches: a rotation does not notice how large the others are
 _moved_size(A, x) = norm(x[vec(any(!iszero, A; dims = 2))])
 
 # Soft evidence N(z₀, D⁻¹) is invariant under exp(tA). `tol` includes the size of A.
-_evidence_keeps(A, D, z₀, tol) =
-    norm(D .* A .- A .* D') <= tol * norm(D, Inf) && norm(A * (D .* z₀)) <= tol * norm(D .* z₀)
+_evidence_keeps(A, D, z₀, tol) = norm(_evidence_defect(A, D, z₀, _support(A))) <= tol
+# A linear map of A that is zero exactly if the evidence keeps A. Precisions are compared pair by pair and the mean on the coordinates `support` only: strong
+# evidence elsewhere says nothing about these. A mean of 100 eps or less is rounding.
+function _evidence_defect(A, D, z₀, support)
+    differ(a, b) = a == b ? zero(a) : (a - b) / (a + b)
+    η = D .* z₀
+    size_ = max(norm(η[support]), 10 * sqrt(eps(eltype(η))) * maximum(D[support]; init = zero(eltype(D))))
+    return [vec(A .* differ.(D, D')); A * η ./ (size_ > 0 ? size_ : one(size_))]
+end
+_support(A) = vec(any(!iszero, A; dims = 2))
 
-# the generators that are symmetries of this query's evidence too
-function _kept_generators(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
-    isempty(generators) && return generators
-    free = .!isinf.(ρ)
-    tol = 10 * sqrt(eps(T))
-    return filter(generators) do A
-        norm(A[.!free, :]) <= tol * norm(A) && _evidence_keeps(A[free, free], ρ[free] .^ 2, z₀[free], tol * norm(A))
+# A basis of the span of the generators in which each moves as few coordinates as possible (Gauss and Jordan, with full pivoting). [A + B, B] and [A, B] are the
+# same symmetries, and only the second says that A and B move different coordinates.
+function _separated(generators::Vector{Matrix{T}}) where {T}
+    As = [A ./ norm(A) for A in generators if !iszero(A)]
+    isempty(As) && return As
+    M, rank_, smallest = _columns(map(vec, As)), 0, one(T)
+    for k in axes(M, 2)
+        pivot, at = findmax(abs, view(M, :, k:size(M, 2)))
+        pivot > sqrt(eps(T)) || break                          # frequencies 1 and 16 against 1 and 15 leave 0.003
+        smallest = min(smallest, pivot)
+        i, j = at[1], at[2] + k - 1
+        M[:, [k, j]] = M[:, [j, k]]
+        M[:, k] ./= M[i, k]
+        for l in axes(M, 2)
+            l == k || (M[:, l] .-= M[i, l] .* M[:, k])
+        end
+        rank_ = k
     end
+    n = size(first(As), 1)
+    rounding, r = one(T) / smallest, rank_                      # not captured while they change: the types would be lost
+    return [_without_rounding(reshape(M[:, k], n, n), rounding) for k in 1:r]
+end
+# Zero where only rounding is left, so that a matrix shows which coordinates it moves. A larger entry belongs to the symmetry, however small it is.
+_without_rounding(A::Matrix{T}, size) where {T} = map(a -> abs(a) > 10 * eps(T) * size ? a : zero(T), A)
+# The combinations of the generators on which the linear map f vanishes. All of them can be kept although no single one is, or the reverse.
+function _where_zero(f::F, As::Vector{Matrix{T}}) where {F,T}
+    isempty(As) && return As
+    units = [A ./ norm(A) for A in As]
+    M = _columns([Vector{T}(f(A)) for A in units])
+    tol = 10 * sqrt(eps(T))
+    norm(M) <= tol && return As
+    E = LinearAlgebra.svd([M; zeros(T, length(As), length(As))])            # as many singular values as generators
+    return _separated([sum(E.V[j, k] .* units[j] for j in eachindex(units)) for k in eachindex(E.S) if E.S[k] <= tol])
 end
 
-# The generators that only soft evidence breaks: they move no clamped coordinate.
-function _softly_broken(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
-    isempty(generators) && return generators
-    kept, clamped = _kept_generators(generators, z₀, ρ), isinf.(ρ)
-    return filter(A -> !(A in kept) && norm(A[clamped, :]) <= 10 * sqrt(eps(T)) * norm(A), generators)
+# The generators that are symmetries of this query's evidence too, and those that only soft evidence breaks: they move no clamped coordinate.
+function _split_generators(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
+    kept, broken = Matrix{T}[], Matrix{T}[]
+    isempty(generators) && return (kept, broken)
+    clamped = isinf.(ρ)
+    D, z = T.(ifelse.(clamped, zero(eltype(ρ)), ρ) .^ 2), T.(z₀)
+    unclamped = any(clamped) ? _where_zero(A -> vec(A[clamped, :]), _separated(generators)) : _separated(generators)
+    for group in _independent_groups(unclamped)
+        support = reduce((a, b) -> a .| b, map(_support, group))
+        whole = filter(A -> _evidence_keeps(A, D, z, 10 * sqrt(eps(T)) * norm(A)), _where_zero(A -> _evidence_defect(A, D, z, support), group))
+        append!(kept, whole)
+        length(whole) == length(group) || append!(broken, filter(A -> !_in_span(A, whole), group))
+    end
+    return (kept, broken)
+end
+function _in_span(A::Matrix{T}, As) where {T}
+    isempty(As) && return false
+    F = LinearAlgebra.svd(_columns(map(vec, As)))
+    return norm(vec(A) .- F.U * (F.U' * vec(A))) <= 10 * sqrt(eps(T)) * norm(A)
 end
 
 # Generators in groups that move no coordinate in common: the evidence can hold the answer along one circle and leave a long arc on another.
 function _independent_groups(generators::Vector{Matrix{T}}) where {T}
     groups, supports = Vector{Matrix{T}}[], BitVector[]
     for A in generators
-        support = vec(any(!iszero, A; dims = 2))
+        support = _support(A)
         joined = findall(s -> any(s .& support), supports)
         push!(groups, reduce(vcat, groups[joined]; init = [A]))
         push!(supports, reduce((a, b) -> a .| b, supports[joined]; init = support))
@@ -86,6 +138,22 @@ function _independent_groups(generators::Vector{Matrix{T}}) where {T}
         deleteat!(supports, joined)
     end
     return groups
+end
+
+# The sets of coordinates that these generators mix: one rotation can turn two circles at once.
+function _mixed_coordinates(generators)
+    linked = reduce((a, b) -> a .| b, map(A -> .!iszero.(A), generators))
+    left, parts = findall(vec(any(linked; dims = 2))), Vector{Int}[]
+    while !isempty(left)
+        part = [popfirst!(left)]
+        for i in part                                              # grows while it is read
+            next = filter(j -> linked[i, j], left)
+            append!(part, next)
+            setdiff!(left, next)
+        end
+        push!(parts, sort!(part))
+    end
+    return parts
 end
 
 # Does an answer lie on a long arc, so that Laplace's approximation along the orbit is wrong? Its angle under a generator
@@ -112,7 +180,7 @@ function _any_arc(test::F, unstable, m, sol, ρ, ps, st, generators, kept) where
     J = prior_jacobian(m, sol.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
     tol = _orbit_tol(m, sol.z, ps)
     x = sol.z[free]
-    along = [v for v in (A[free, free] * x ./ (norm(A) * (1 + _moved_size(A[free, free], x))) for A in kept if !iszero(A)) if norm(v) > tol]
+    along = [A[free, free] * x for A in kept if !iszero(A) && _moves(norm(A[free, free] * x) / norm(A), _moved_size(A[free, free], x), tol)]
     U = isempty(along) ? zeros(eltype(x), length(x), 0) : _with_directions(zeros(eltype(x), length(x), 0), along)
     C = LinearAlgebra.cholesky(Symmetric(_lift((J .+ J') ./ 2, U)); check = false)
     LinearAlgebra.issuccess(C) || return unstable
@@ -121,7 +189,7 @@ function _any_arc(test::F, unstable, m, sol, ρ, ps, st, generators, kept) where
         v = AF * x
         across = v .- U * (U' * v)
         radius = norm(across)
-        if norm(v) > tol * norm(A) * (1 + _moved_size(AF, x))
+        if !iszero(AF) && _moves(norm(v) / norm(AF), _moved_size(AF, x), tol)
             radius > tol * norm(v) || return false                                 # a kept rotation moves the answer the same way
             u = across ./ radius
         else
@@ -264,11 +332,11 @@ end
 function _orbit_of(z, free, generators, tol)
     x = z[free]
     all_ = [Matrix{eltype(x)}(A[free, free] ./ norm(A)) for A in generators if !iszero(A)]     # a symmetry has no scale of its own
-    moving = [A for A in all_ if norm(A * x) > tol * norm(A) * (1 + _moved_size(A, x))]
+    moving = [A for A in all_ if _moves(norm(A * x), _moved_size(A, x), tol)]
     isempty(moving) && return nothing
     length(moving) == 1 && length(all_) == 1 && return _torus(moving, x, tol)
     lifts, small = _algebra_on_orbit(all_, x, tol)
-    length(lifts) == 1 && return _torus(moving[1:1], x, tol)
+    length(lifts) == 1 && return _torus([argmax(A -> norm(A * x), moving)], x, tol)
     all(norm(A * B .- B * A) <= sqrt(tol) for A in small, B in small) && return _torus(lifts, x, tol)
     length(lifts) == 3 || throw(ArgumentError(
         "the generators move this answer over a surface that is neither a torus nor a sphere; an orbit counts as one answer only if it is a closed " *
@@ -279,14 +347,42 @@ end
 # A basis of the span of the generators as they act on the orbit of z: on the smallest subspace that contains the moving part of z and that they
 # keep. Two generators that agree there count once. Returns the basis as combinations of the generators, and on that subspace.
 function _algebra_on_orbit(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
-    Q = _kept_subspace(As, _moving_part(As, z), tol)           # what no generator moves says nothing about them
+    Q = _kept_subspace(As, _parts(As, _moving_part(As, z), tol), tol)      # what no generator moves says nothing about them
     acts = [Q' * A * Q for A in As]
     F = LinearAlgebra.svd(_columns(map(vec, acts)))
     r = count(>(tol * F.S[1]), F.S)
     combine(Ms, i) = sum(Ms[j] .* (F.V[j, i] / F.S[i]) for j in eachindex(Ms))
     return ([combine(As, i) for i in 1:r], [combine(acts, i) for i in 1:r])
 end
-_kept_subspace(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T} = _kept_subspace(As, [z ./ norm(z)], tol)
+# The parts of z on subspaces that are orthogonal and that every generator keeps, each of length 1. From z alone the subspace would lose a small circle
+# beside a large one. Generators that commute have such subspaces by their frequencies, others at least where they move no coordinate in common.
+function _parts(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
+    parts = _parts_by_frequency(As, z, tol)
+    if isempty(parts)
+        parts = map(g -> z .* reduce((a, b) -> a .| b, map(_support, g)), _independent_groups([_without_rounding(A, one(T)) for A in As]))
+    end
+    large = [v ./ norm(v) for v in parts if _moves(norm(v), norm(z), tol)]
+    return isempty(large) ? [z ./ norm(z)] : large
+end
+function _parts_by_frequency(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
+    V, H = _common_frequencies(As)
+    all(h -> norm(h .- Diagonal(h)) <= sqrt(tol), H) || return Vector{T}[]
+    N = T[real(H[j][k, k]) for j in eachindex(H), k in axes(V, 2)]
+    left, parts = collect(axes(V, 2)), Vector{T}[]
+    while !isempty(left)
+        n = N[:, left[1]]
+        same = filter(k -> min(norm(N[:, k] .- n), norm(N[:, k] .+ n)) <= min(sqrt(tol), T(1e-3)), left)
+        push!(parts, real.(V[:, same] * (V[:, same]' * z)))
+        setdiff!(left, same)
+    end
+    return parts
+end
+# The eigenvectors V that generators of size 1 have in common, if they commute, and V'(iA)V for each, which is then diagonal
+function _common_frequencies(units::Vector{Matrix{T}}) where {T}
+    mix = sum(T(cos(j - 1)) .* units[j] for j in eachindex(units))        # a generic combination has the common eigenvectors, if there are any
+    V = Matrix(LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* mix)).vectors)
+    return (V, [V' * (im .* A) * V for A in units])
+end
 function _kept_subspace(As::Vector{Matrix{T}}, basis::Vector{Vector{T}}, tol) where {T}
     k = 1
     while k <= length(basis)
@@ -314,16 +410,13 @@ end
 function _torus(As::Vector{Matrix{T}}, z::Vector{T}, tol) where {T}
     r = length(As)
     units = [A ./ LinearAlgebra.opnorm(A) for A in As]
-    # a generic combination has the common eigenvectors, if there are any
-    mix = sum(T(cos(j - 1)) .* units[j] for j in 1:r)
-    V = Matrix(LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* mix)).vectors)
-    H = [V' * (im .* A) * V for A in units]
+    V, H = _common_frequencies(units)
     all(h -> norm(h .- Diagonal(h)) <= sqrt(tol), H) || throw(ArgumentError(
         "the generators commute on this answer but not on all free coordinates, so its orbit does not count as one answer"))
     N = T[real(H[j][k, k]) for j in 1:r, k in axes(V, 2)]
     c = abs.(V' * z)
     beside(k) = norm(z[abs.(V[:, k]) .> tol])                  # the size of z where this eigenvector lives
-    present = [k for k in eachindex(c) if c[k] > tol * (1 + beside(k)) && norm(N[:, k]) > tol]
+    present = [k for k in eachindex(c) if _moves(c[k], beside(k), tol) && norm(N[:, k]) > tol]
     # frequencies come from the generators alone, to a few eps. Ratios with denominators up to 16 are told apart only below 1/16²,
     # which sqrt(tol) exceeds in Float32
     B = _frequency_lattice(N[:, present], min(sqrt(tol), T(1e-3)))
@@ -668,7 +761,7 @@ function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol) where {T}
     N = LinearAlgebra.svd(_columns([A * x for A in As]); full = true)
     size_ = maximum(norm, As)
     values = [N.S; zeros(T, length(As) - length(N.S))]
-    keep = [k for k in eachindex(As) if values[k] <= tol * size_ * (1 + norm(_moving_part(As, x)))]
+    keep = [k for k in eachindex(As) if !_moves(values[k], norm(_moving_part(As, x)), tol)]
     turns = [LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* sum(N.V[j, k] .* As[j] for j in eachindex(As)))) for k in keep]
     M = Matrix(S)
     for _ in 1:200

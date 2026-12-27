@@ -37,8 +37,24 @@ A second round by Gemini found more, again reproduced first:
 - Whether a generator moves an answer was measured against the whole state. A small circle beside a large one, or a sphere beside a large fixed coordinate, was lost in Float32.
 - The matrix-free solver took the size of the curvature from one random direction. If that lay along the circle, the answer was dropped.
 
+A second check by Codex, on 2026-12-27 at `cabc612b8`, found three more. All were reproduced:
+
+- The result depended on the basis of the generators: with $A+B$ and $B$ instead of $A$ and $B$ the variance of finding 1 was 0.101 again. The generators are now separated first, and what the evidence keeps is found as a subspace of their span.
+- In Float32 a circle of radius 0.1 beside one of radius 50 was lost: an error in one order of the generators, a variance of $10^6$ instead of 0.055 in the other. A movement now counts from an absolute size on, plus the rounding of the large coordinates, and every part of the answer is looked at separately.
+- For the same reason a curve with the frequencies 1 and 2 got half its length in Float32.
+
+While these were corrected, three more came up in the same code:
+
+- One rotation that turns a small and a large circle together measured the pull on the small one by the size of both: variance 0.149 instead of 0.028. The call is now refused.
+- Evidence that breaks one rotation weakly was not noticed in Float32 beside strong evidence that keeps another. Precisions are now compared pair by pair.
+- At an answer on the axis of a rotation, the check of the symmetry compared rounding with rounding. It would have refused a valid query once the generator is a combination of the given ones.
+
+Gemini read these corrections (ten findings, by reasoning alone). Reproduced and corrected: a mean off the axis by rounding was refused; small entries of a generator were set to zero, which bent it, and in Float32 almost parallel generators were lost;
+a sphere and a circle in slightly turned coordinates were refused; a circle of size 0 was measured by the largest one. Not reproduced: a wrong average for generators of another scale (they are scaled before), and a refusal at an axis by rounding in the residual, for which the check now leaves room anyway.
+Not corrected: one rotation of two circles in turned coordinates, where the pull is measured by the size of both ([[orbits]] §5), and an answer at the centre of a well so flat that the solver stops farther from the centre than the limit for a movement, about 0.003 in Float32.
+
 Not a defect: rotations of frequency 1 and 5/4 (Codex). Its example gives the answer a curvature that the symmetry does not allow; Gemini gives the proof. Not reproduced: the refusal of a curved valley with `KrylovSolve` (Gemini); the search for the flat direction was made more careful anyway.
-Known limits, not corrected: evidence symmetric about the centre with a flat well there, $t^4$ without `generators`, or beside a coordinate that is flatter still, and the solver in Float32 under precise evidence ([[Backlog Q Quality and Engineering|Q58]]).
+Known limits, not corrected: evidence symmetric about the centre with a flat well there, $t^4$ without `generators`, or beside a coordinate that is flatter still, two circles with a coupling so weak that the energy almost has a second symmetry (`@test_broken`), and the solver in Float32 under precise evidence ([[Backlog Q Quality and Engineering|Q58]]).
 
 ## Open: for Lenticulum 1
 
@@ -55,6 +71,17 @@ Known limits, not corrected: evidence symmetric about the centre with a flat wel
 | 19 | A shape of $10^{-8}$ in Float32 becomes improper; `belief_mean` returns a mean for a shape up to 1/2, where none exists | `normal_gamma.jl` |
 | 20 | `shared_normal_plate!` with no observations leaves a half built graph; `belief_logdensity` broadcasts one pair over several dimensions | `normal_gamma.jl` |
 | 21 | The reverse rule of `_flatten_active` accepts a cotangent that is too long; the note says that all host trees have the rule, which leaves out a first leaf that is a view or `Diagonal` | `LenticulumCoreChainRulesCoreExt.jl`, [[parameter_tree]] |
+
+Added on 2026-12-27, from Codex's review of L5, I37 and Q14 at `37b34d709`:
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 54 | L5: with `adjoint = :implicit` and a straight-through factor the gradient is the surrogate, 2.09 instead of 0.09, and the report says `surrogate = false`. The note says that such factors always force a replay; with all couplings diagonal they do not | `gradient_semantics.jl`, `graph_adjoint.jl` |
+| 55 | L5: `held` is empty where the mixed implicit driver or a scheduled replay falls back to fixed messages: -0.275 instead of -0.149 for `u.h` on the loopy fixture with one diagonal edge | `gradient_semantics.jl`, `graph_adjoint.jl` |
+| 56 | L5: `train!` reports the semantics at the parameters before Nesterov's look-ahead, not where it differentiates | `train.jl` |
+| 57 | I37: the bound of 2 % does not follow. The benchmark compares a message with itself, where a sweep compares the old with the new one, and it leaves out the reads on the side of the factors and `excluded_marginal` | `bench/typed_store.jl`, [[blocks]] |
+| 58 | Q14: the 6 % and 4 % of dispatch cannot be attributed to the message store: runtime types are counted with them, and line 288 of `passing.jl` at that revision reads parameters | `bench/path_profiles.jl`, `path_profiles.md` |
+| 59 | Q14: the shares are of the samples with a frame in `lib/`, not of the whole run, and allocation counts as garbage collection, since `gc_` is tested first | `bench/path_profiles.jl` |
 
 ## Open: for Lenticulum 2
 
