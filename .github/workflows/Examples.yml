@@ -26,6 +26,8 @@ jobs:
           julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Instantiate the bench environment
         run: julia --project=bench -e 'using Pkg; Pkg.instantiate(update_registry = false)'
+      - name: Instantiate the environment of the comparisons with other packages
+        run: julia --project=bench/ecosystem -e 'using Pkg; Pkg.instantiate(update_registry = false)'
       - name: Run every benchmark and example at small size
         env:
           OUT: ${{ runner.temp }}/smoke

@@ -27,6 +27,7 @@ const BENCH = joinpath(ROOT, "bench")
 # `VariationalDiffusion.jl/examples/mnist/` (its own environment and data).
 const FOLDERS = [
     (dir = BENCH, project = BENCH, skip = ["divider.jl", "kalman_chain.jl", "smoke.jl"]),   # helpers, included
+    (dir = joinpath(BENCH, "ecosystem"), project = joinpath(BENCH, "ecosystem"), skip = String[]),             # NonlinearSolve and others beside our solvers (Q17)
     (dir = joinpath(ROOT, "lib", "Lenticulum.jl", "examples"), project = BENCH, skip = String[]),
     (dir = joinpath(ROOT, "lib", "VariationalDiffusion.jl", "examples"), project = BENCH, skip = ["gpu_energy.jl", "calibration_setup.jl"]),
 ]

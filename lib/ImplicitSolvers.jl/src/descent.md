@@ -101,3 +101,23 @@ so an arbitrary displacement could be accepted even though the model provides no
 move. Negative curvature still allows a boundary step. When the upper shift bound overflows,
 the solver takes a boundary step in the direction of the negative gradient, scaling before
 normalisation. `LP-113 IS-H2` checks these cases.
+
+## Why not NonlinearSolve.jl (Q17)
+
+The columns are stationary points of an energy, and a *minimum* is wanted. A root finder stops at any root. `bench/ecosystem/roots.jl`, part 3 (2026-12-27): the energy $\sum_i(u_i^2-1)^2/4+u^\top Cu/2-x^\top u$, 512 columns with random $x$ and starts, exact Hessians for all, bound $10^{-9}$, at most 200 steps:
+
+| | $n$ | stationary | minimum | evaluations per column | time |
+|---|---|---|---|---|---|
+| `NewtonDescent` | 2 | 100 % | 100 % | 41 | 8 ms |
+| `TrustRegion` | 2 | 100 % | 100 % | 9 | 26 ms |
+| NonlinearSolve, Newton | 2 | 99 % | 50 % | 12 | 1.3 ms |
+| NonlinearSolve, trust region | 2 | 83 % | 28 % | 16 | 4 ms |
+| `NewtonDescent` | 10 | 97 % | 97 % | 81 | 51 ms |
+| `TrustRegion` | 10 | 100 % | 100 % | 13 | 201 ms |
+| NonlinearSolve, Newton | 10 | 97 % | 67 % | 46 | 19 ms |
+| NonlinearSolve, trust region | 10 | 10 % | 0 % | 93 | 259 ms |
+
+NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit. An optimiser for energies (Optim.jl, Optimization.jl) would have the right goal; none of them was tried. The second reason is the batch: the residual is evaluated for all unfinished columns at once,
+which is what a network needs, and NonlinearSolve solves one column at a time.
+
+The residual here costs almost nothing, so the times are those of the drivers, and ours are 3 to 20 times slower than their Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. With a network as residual the evaluations count.

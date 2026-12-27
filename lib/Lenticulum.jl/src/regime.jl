@@ -140,7 +140,8 @@ parameter `L` with `learn_noise = true`.
 """
 function regime_covariances(f::RegimeFactor, ps)
     f.learn_noise || return _covariance_at(f.Q, ps)
-    return cat(map(k -> (L = _regime_cholesky(ps.L[:, :, k]); L * L'), 1:f.K)...; dims = 3)
+    Q = map(k -> (L = _regime_cholesky(ps.L[:, :, k]); L * L'), 1:f.K)
+    return reshape(reduce(hcat, Q), size(ps.L, 1), size(ps.L, 2), f.K)              # not `cat(Q...; dims = 3)`, whose type is not inferred (Q52)
 end
 
 Mycelium.cluster_switch(f::RegimeFactor) = f.switch
