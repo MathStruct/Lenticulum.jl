@@ -73,7 +73,7 @@ end
 # The precision of the computation: Float64 at least, and BigFloat where the quadratic forms mᵀS⁻¹m and μᵀP⁻¹μ are so large that rounding them would move the log odds
 # by more than 1e-9. They may cancel, so that no order of the operations helps (LP-124, 70).
 _gate_precision(::Type{T}, m, S, μ, P, O) where {T} = T
-function _gate_precision(::Type{<:Base.IEEEFloat}, m, S, μ, P, O)
+function _gate_precision(::Type{<:Union{Float16,Float32,Float64}}, m, S, μ, P, O)
     form(x, M) = (C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Float64.(M[O, O])); check = false); LinearAlgebra.issuccess(C) ? sum(abs2, C.L \ Float64.(x[O])) : Inf)
     return eps(Float64) * (form(m, S) + form(μ, P)) < 1e-9 ? Float64 : BigFloat
 end
