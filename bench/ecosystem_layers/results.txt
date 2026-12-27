@@ -1,0 +1,52 @@
+Not finished (Q17). One run each on 4 busy cores, 2026-12-27; times of one line can be off by several times. LimitedMemoryBroyden did not reach the tolerance (NaN), why is not known.
+1. Equilibria, tolerance 1e-10
+  n = 10, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                5e-11    7e-11      0.015      0.173       0.14
+  DEQFactor, state Jacobian by ForwardDiff                5e-11    7e-11      0.015      0.060       0.07
+  DEQFactor, GMRES adjoint                                5e-11    7e-11      0.015      0.335       0.28
+  DeepEquilibriumNetworks, Broyden                        4e-13    2e-11      0.030      0.525       0.20
+  DeepEquilibriumNetworks, limited-memory Broyden           NaN      NaN      0.548      1.334       0.76
+  DeepEquilibriumNetworks, Newton                         1e-14    3e-11      0.024      0.530       0.18
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         4e-13    5e-13      0.057      2.318       0.47
+  n = 10, 32 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                2e-11    3e-11      0.969      9.269       4.26
+  DEQFactor, state Jacobian by ForwardDiff                2e-11    3e-11      0.965      3.112       2.20
+  DEQFactor, GMRES adjoint                                2e-11    3e-11      1.232     17.142       8.72
+  DeepEquilibriumNetworks, Broyden                        4e-12    8e-09    506.730    505.055       8.28
+  DeepEquilibriumNetworks, limited-memory Broyden           NaN      NaN      5.457     75.865      26.44
+  DeepEquilibriumNetworks, Newton                         3e-14    8e-09    979.985    931.947      13.83
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         4e-12    3e-11    527.777    548.346       8.54
+  n = 100, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                6e-12    1e-11      0.393      4.926      20.09
+  DEQFactor, state Jacobian by ForwardDiff                6e-12    1e-11      0.387      1.773       3.20
+  DEQFactor, GMRES adjoint                                6e-12    6e-11      0.413      4.154      19.69
+  DeepEquilibriumNetworks, Broyden                        5e-12    1e-08      1.248      3.959       4.43
+  DeepEquilibriumNetworks, limited-memory Broyden           NaN      NaN      2.616     19.418      22.70
+  DeepEquilibriumNetworks, Newton                         1e-12    1e-08      1.616      4.314       4.79
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         5e-12    5e-11      1.284      4.522       5.21
+  n = 100, 32 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                1e-11    2e-11     15.326    186.146     642.73
+  DEQFactor, state Jacobian by ForwardDiff                1e-11    2e-11     12.715     56.414     102.33
+  DEQFactor, GMRES adjoint                                1e-11    9e-11     12.606    144.959     611.97
+  DeepEquilibriumNetworks, Broyden                        1e-12    2e-08   3811.079   3988.452     595.28
+  DeepEquilibriumNetworks, limited-memory Broyden           NaN      NaN     53.325  12981.890    1793.87
+  DeepEquilibriumNetworks, Newton                         1e-14    2e-08  19143.993  18344.789    1241.04
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         1e-12    7e-11   4417.887   3796.795     597.17
+  n = 300, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                9e-12    2e-11      3.425    105.126     464.77
+  DEQFactor, state Jacobian by ForwardDiff                9e-12    2e-11      3.474     29.246      27.36
+  DEQFactor, GMRES adjoint                                9e-12    9e-11      3.548     33.019     172.84
+  DeepEquilibriumNetworks, Broyden                        3e-12    1e-08    199.782    215.277      31.83
+  DeepEquilibriumNetworks, limited-memory Broyden           NaN      NaN     18.802    309.293     458.86
+  DeepEquilibriumNetworks, Newton                         5e-15    1e-08    599.990    469.450      36.64
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         3e-12    9e-11    119.439     64.081      37.77
+
+2. Neural ODE dz/dt = tanh(Wz + b), from an earlier run of the same script: solve / gradient in ms, error of the gradient
+  n = 2    RK4 100 steps 0.046 / 0.98 (3e-10); Tsit5 1e-10 with ForwardDiff 0.094 / 0.66 (2e-11), GaussAdjoint 6.2, InterpolatingAdjoint 4.5 (gradient)
+  n = 10   RK4 100 steps 0.081 / 1.25; Tsit5 1e-10, gradient: ForwardDiff 7.6, Gauss 10.2, Interpolating 6.8
+  n = 100  RK4 10 steps 0.107 / 0.85 (6e-6), 100 steps 0.97 / 13.3 (6e-10); Tsit5 gradient at 1e-6: Gauss 8.7, Interpolating 7.1; at 1e-10: 47, 36
