@@ -210,6 +210,19 @@ So the answer to the question of F35 is yes, up to a logarithm for one number pe
 | 64 | 0.100 (0.097–0.121) | 0.077 (0.077–0.086) | 0.047 (0.047–0.078) |
 | 144 | 0.062 (0.069–0.076) | 0.046 (0.051–0.052) | 0.041 (0.041–0.048) |
 
-The three kinds have 3, 4 and 6 numbers per branch. At $N=144$ the full matrices are only slightly better than one curvature each, although the construction reaches an error between 0.01 and 0.02 there. So the fit, not the family, sets the limit. The shared column cannot be compared with the table of §7, since the starts differ and the curvature is trained here.
+The three kinds have 3, 4 and 6 numbers per branch. The shared column cannot be compared with the table of §7, since the starts differ and the curvature is trained here.
+
+The explicit switches above are built for the disk of radius $\frac32$, not for the square: near a corner their error is larger. So the same fits were run on the disk (2026-12-26):
+
+| $N$ | shared | one curvature each | full matrices |
+|---|---|---|---|
+| 16 | 0.146 (0.190–0.338) | 0.170 (0.214–0.253) | 0.084 (0.145–0.186) |
+| 64 | 0.089 (0.103–0.137) | 0.092 (0.084–0.108) | 0.064 (0.047–0.095) |
+| 144 | 0.077 (0.077–0.091) | 0.054 (0.054–0.094) | 0.058 (0.048–0.065) |
+
+- **On the disk the fit, not the family, sets the limit.** With full matrices the construction needs 107 branches for the error 0.02, the best fit with 144 has 0.048 there, and the fit on the square, which contains the disk, at most 0.041. The construction is better for the other two kinds too:
+  113 branches for 0.05 with a shared curvature (fits 0.062 with 144), 73 for 0.05 with one each (0.046 with 144).
+- For the square itself no explicit switch was built, so nothing is said there.
+- The fits on the disk are not better than those on the square with 144 branches, although the domain is smaller. Both depend on the starts.
 
 **Not covered.** Soft switches, dimensions above two, other targets, better fits, and a computed bound on the uniform error of the fits.

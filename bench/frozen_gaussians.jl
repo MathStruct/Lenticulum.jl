@@ -105,13 +105,14 @@ function fit_link(rng, (a, Va), (b, Vb), K; steps = SMOKE ? 60 : 300, starts = K
     end
     return last(climb(last(argmax(first, runs)), Z, V, steps))
 end
-"EM steps from a given relation: the last likelihood and the relation."
+"EM steps from a given relation: the relation and its likelihood."
 function climb(link, Z, V, steps)
     (d, N), K, value = size(Z), length(link.w), -Inf
-    for _ in 1:steps
+    for step in 0:steps
         R = reduce(hcat, [log(link.w[k]) .+ lognormal(Z, link.μ[k], link.S[k] + V) for k in 1:K])
         total = logsumexp(R)
         value = mean(total)
+        step == steps && break                                 # the likelihood of the relation that is returned
         R = exp.(R .- total)
         n = vec(sum(R; dims = 1))
         μ, S = similar(link.μ), similar(link.S)

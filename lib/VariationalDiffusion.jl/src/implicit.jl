@@ -61,7 +61,7 @@ RED-Diff's training-time range ``t\\in[t_{\\min},1]`` smooths a unit circle into
 density peaks at the centre (`Implicit Diffusion Learners.md` §5).
 
 For root queries, [`noisefree_nodes`](@ref)`(n; levels)` is the recommended choice: one network
-evaluation per level, no draw, and on the calibration benchmark recall as high or higher in eight of nine
+evaluation per level, no draw, and on the calibration benchmark recall as high or higher in all nine
 settings, with less bias on the circle (`examples/nodes_calibration.md`).
 """
 function field_nodes(rng::AbstractRNG, n::Integer; levels = range(0.002, 0.05; length = 8),

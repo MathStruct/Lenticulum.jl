@@ -14,15 +14,18 @@ const mlp = Chain(Dense(12 => 64, swish), Dense(64 => 64, swish), Dense(64 => 2)
 const τ = 0.1
 
 # --- the relations: a sampler and the branches y(x) --------------------------------------------
+# distinct values: 0.0 and -0.0 are one branch, where two of them meet
+distinct(ys) = unique(ys .+ 0.0)
 circle_sample(rng, B) = (θ = 2π .* rand(rng, B); vcat(cos.(θ)', sin.(θ)'))
-circle_branches(x) = abs(x) <= 1 ? [sqrt(1 - x^2), -sqrt(1 - x^2)] : Float64[]
+circle_branches(x) = abs(x) <= 1 ? distinct([sqrt(1 - x^2), -sqrt(1 - x^2)]) : Float64[]
 gerono_sample(rng, B) = (θ = 2π .* rand(rng, B); vcat(cos.(θ)', (sin.(θ) .* cos.(θ))'))
-gerono_branches(x) = abs(x) <= 1 ? unique([x * sqrt(1 - x^2), -x * sqrt(1 - x^2)]) : Float64[]
+gerono_branches(x) = abs(x) <= 1 ? distinct([x * sqrt(1 - x^2), -x * sqrt(1 - x^2)]) : Float64[]
 function rings_sample(rng, B)
     r = [rand(rng) < 0.9 ? 1.0 : 2.0 for _ in 1:B]; θ = 2π .* rand(rng, B)
     return vcat((r .* cos.(θ))', (r .* sin.(θ))')
 end
-rings_branches(x) = reduce(vcat, [abs(x) <= r ? [sqrt(r^2 - x^2), -sqrt(r^2 - x^2)] : Float64[] for r in (1.0, 2.0)])
+rings_branches(x) = reduce(vcat, [abs(x) <= r ? distinct([sqrt(r^2 - x^2), -sqrt(r^2 - x^2)]) : Float64[] for r in (1.0, 2.0)])
+@assert length.(circle_branches.((-1, 0, 1))) == (1, 2, 1) && length.(gerono_branches.((-1, 0, 1))) == (1, 1, 1) && length.(rings_branches.((0, 1, 2))) == (4, 3, 1)
 const RELATIONS = (
     (name = "circle", sample = circle_sample, branches = circle_branches, xs = -1.4:0.1:1.4, radii = (1.0,)),
     (name = "lemniscate", sample = gerono_sample, branches = gerono_branches, xs = -1.4:0.1:1.4, radii = ()),
@@ -93,7 +96,7 @@ function calibrate(rel, grid, keep)
         total += length(br)
         found += count(b -> any(y -> abs(y - b) <= τ, ys), br)
         if rel.name == "two circles (0.9 / 0.1)"                       # the radius-2 branches alone
-            outer = abs(x) <= 2 ? [sqrt(4 - x^2), -sqrt(4 - x^2)] : Float64[]
+            outer = abs(x) <= 2 ? distinct([sqrt(4 - x^2), -sqrt(4 - x^2)]) : Float64[]
             minority_total += length(outer)
             minority_found += count(b -> any(y -> abs(y - b) <= τ, ys), outer)
         end

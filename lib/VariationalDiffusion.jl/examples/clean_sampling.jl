@@ -11,15 +11,16 @@
 # Two samplers of exp(-E) times the evidence:
 #   - importance: draws from the fitted mixture given the evidence, in closed form (with a tenth from the broad reference), weighted by the energy;
 #   - tempering: sequential Monte Carlo from the reference N(0, 1.5² I) with adaptive temperatures and at least three MALA moves at each.
-# The baseline is the energy network with noise levels: `resample = 3` for clamps, MALA at every level for the product, without and with `smc`. It has no soft evidence.
-# Tempering is repeated, because its shares vary from run to run; so are the baseline's products.
+# The baseline is the energy network with noise levels: `resample = 3` for clamps, MALA at every level for the product, without and with `smc`,
+# and `twisted` for soft evidence. Every sampler but the baseline's clamps is repeated. The variance of the shares over the runs gives the effective number of draws,
+# the number of independent draws with the same variance, and with it the cost of one. Without weights the chains of the baseline are independent.
 # References by quadrature with the law, and with the energy itself (the error of the sampler alone).
 const CLEAN_SETUP_ONLY = true
 include(joinpath(@__DIR__, "clean_energy.jl"))
 
 const LINE = [[u, u] for u in range(-2.4, 2.4; length = 97)]
 const WL = 0.05
-const RUNS = SMOKE ? 2 : 5
+const RUNS = SMOKE ? 2 : 10
 # the baseline's product: smc or not, MALA steps per level
 const PRODUCTS = ((false, 3), (false, 10), (true, 3))
 line(Z) = logsum(reduce(vcat, [.-(sum(abs2, Z .- c; dims = 1)) ./ (2WL^2) for c in LINE])) .- log(length(LINE) * 2π * WL^2)
@@ -46,6 +47,17 @@ function join_mixtures(ms, ls)
     return Mixture(reduce(vcat, [a .* m.w for (a, m) in zip(w ./ sum(w), ms)]), reduce(hcat, [m.μ for m in ms]), reduce(vcat, [m.Σ for m in ms]))
 end
 level(q::Mixture, c, v) = first(logsum(reduce(vcat, [log(q.w[k]) - logdet(q.Σ[k] + v * I) / 2 - dot(c - q.μ[:, k], (q.Σ[k] + v * I) \ (c - q.μ[:, k])) / 2 for k in eachindex(q.w)][:, :])))
+
+"The mixture for the free coordinate, given that coordinate c has the value v."
+function clamped(q::Mixture, c, v)
+    parts = map(eachindex(q.w)) do k
+        o, Σ = 3 - c, q.Σ[k]
+        (log(q.w[k]) - log(Σ[c, c]) / 2 - (v - q.μ[c, k])^2 / (2Σ[c, c]), q.μ[o, k] + Σ[o, c] / Σ[c, c] * (v - q.μ[c, k]), Σ[o, o] - Σ[o, c]^2 / Σ[c, c])
+    end
+    w = exp.(first.(parts) .- maximum(first.(parts)))
+    return Mixture(w ./ sum(w), reshape(getindex.(parts, 2), 1, :), [fill(x[3], 1, 1) for x in parts])
+end
+logmean(l) = maximum(l) + log(mean(exp, l .- maximum(l)))
 
 # --- the samplers. `target` is a log density on the free coordinates (a matrix with one column per point) ---------
 "Weighted draws from the proposal: the points, log weights, evaluations of the energy."
@@ -135,8 +147,9 @@ function sampling_rows(L, seed, fine, wf)
     # the number of proposals: a point costs one evaluation of the energy
     N = SMOKE ? 50 : 10_000
     s0 = 100seed + length(L.name)
-    logp = train_clean("NCE mix", s0, fine, wf)
-    q = fit_mixture(Xoshiro(s0 + 1), draw(Xoshiro(s0 + 1), fine, cumsum(wf), SMOKE ? 200 : 10_000), 8)
+    fitted = Ref{Any}()
+    logp = train_clean("NCE mix", s0, fine, wf; keep = fitted)
+    q = fitted[]::Mixture                                      # the noise of the training is the proposal here
     pred, ps, st, _ = train_energy(s0, fine, wf)
     m = ImplicitDiffusion(pred, field_nodes(Xoshiro(1), 2; samples = 2, levels = range(0.001, 0.01; length = 2)); batched = true)
     exact = truth(law(L.pieces, SMOKE ? 60 : 400)...)
@@ -147,23 +160,18 @@ function sampling_rows(L, seed, fine, wf)
         own = density_shares(logp, c, v, b)[1]
         full(Y) = c == 1 ? vcat(fill(v, 1, size(Y, 2)), Y) : vcat(Y, fill(v, 1, size(Y, 2)))
         target(Y) = logp(full(Y))
-        # condition the mixture on the clamp
-        parts = map(eachindex(q.w)) do k
-            o, Σ = 3 - c, q.Σ[k]
-            (log(q.w[k]) - log(Σ[c, c]) / 2 - (v - q.μ[c, k])^2 / (2Σ[c, c]), q.μ[o, k] + Σ[o, c] / Σ[c, c] * (v - q.μ[c, k]), Σ[o, o] - Σ[o, c]^2 / Σ[c, c])
-        end
-        w = exp.(first.(parts) .- maximum(first.(parts)))
-        proposal = Mixture(w ./ sum(w), reshape(getindex.(parts, 2), 1, :), [fill(x[3], 1, 1) for x in parts])
+        proposal = clamped(q, c, v)
         t1 = @elapsed (X, l, k1) = importance(rng, target, proposal, 1, N)
-        g = [nearest(b, y) for y in vec(X)]
-        sI = count_shares(g, exp.(l .- maximum(l)), length(b))
+        shares(X, l) = count_shares([nearest(b, y) for y in vec(X)], exp.(l .- maximum(l)), length(b))
+        sI = shares(X, l)
+        again = [shares(importance(rng, target, proposal, 1, N)[1:2]...) for _ in 1:RUNS]
         t2 = @elapsed runs = [tempering(rng, target, 1, n) for _ in 1:RUNS]
         sT = [measured(b, vec(Y[1]))[1] for Y in runs]
         t3 = @elapsed base = measured(b, query(m, ps, st, c, v; n, resample = 3, seed))
         # the log density of the clamp's value under the law, by quadrature
         lt = exact(slice(c, v, FINE)); zt = maximum(lt) + log(sum(exp, lt .- maximum(lt))) + log(step(FINE))
-        push!(out, (; law = L.name, seed, task = :clamp, p, own, importance = sI, tempering = sT, base = [[base[1]]], ess = ess(l), z = zt,
-                     zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = getindex.(runs, 2), calls = (k1, mean(getindex.(runs, 3)), [2 * 400n]), times = (t1, t2 / RUNS, [t3])))
+        push!(out, (; law = L.name, seed, task = :clamp, p, own, importance = sI, again, free = (true,), tempering = sT, base = [[base[1]]], ess = ess(l), z = zt,
+                     zI = logmean(l), zT = getindex.(runs, 2), calls = (k1, mean(getindex.(runs, 3)), [2 * 400n]), times = (t1, t2 / RUNS, [t3])))
     end
     for task in (:product, :soft)
         evidence = task == :product ? line : soft
@@ -177,13 +185,14 @@ function sampling_rows(L, seed, fine, wf)
             join_mixtures([given(q, c, [WL^2, WL^2]) for c in LINE], [level(q, c, WL^2) for c in LINE])
         end
         t1 = @elapsed (X, l, k1) = importance(rng, target, proposal, 2, N)
+        shares(X, l) = count_shares(group(L.name, task, X), exp.(l .- maximum(l)), k)
+        again = [shares(importance(rng, target, proposal, 2, N)[1:2]...) for _ in 1:RUNS]
         t2 = @elapsed runs = [tempering(rng, target, 2, n) for _ in 1:RUNS]
-        base, t3, k3 = nothing, [NaN], [0]
+        steps = SMOKE ? 5 : 100
         if task == :product
             mix = GaussianMixtureEps(sched, reduce(hcat, LINE); s = WL)
             other = NoisePredictor(mix, sched)
             pr = ProductRelation(m, ImplicitDiffusion(other, m.nodes))
-            steps = SMOKE ? 5 : 100
             so = LuxCore.setup(Xoshiro(0), other)
             function shares_of(smc, moves, k_)
                 Z, _ = implicit_sample(pr, zeros(2), zeros(2), (ps, so[1]), (st, so[2]); n, steps, smc, corrector = :mala, corrector_steps = moves,
@@ -192,18 +201,24 @@ function sampling_rows(L, seed, fine, wf)
             end
             timed = [@timed([shares_of(v..., k_) for k_ in 1:RUNS]) for v in PRODUCTS]
             base, t3, k3 = [x.value for x in timed], [x.time / RUNS for x in timed], [n * steps * (2 + 4v[2]) for v in PRODUCTS]
+        else
+            draws(k_) = count_shares(group(L.name, task, first(implicit_sample(m, [0.5, 0.0], [1 / 0.3, 0.0], ps, st; n, steps, twisted = true, rng = Xoshiro(100k_ + seed)))), ones(n), k)
+            timed = @timed([draws(k_) for k_ in 1:RUNS])
+            # per step and chain a noise prediction and its derivative by the input, each counted as two
+            base, t3, k3 = [timed.value], [timed.time / RUNS], [4n * steps]
         end
-        push!(out, (; law = L.name, seed, task, p, own, importance = count_shares(group(L.name, task, X), exp.(l .- maximum(l)), k),
-                     tempering = [count_shares(group(L.name, task, Y[1]), ones(n), k) for Y in runs], base, ess = ess(l), z = zt, zI = maximum(l) + log(mean(exp, l .- maximum(l))), zT = getindex.(runs, 2),
+        push!(out, (; law = L.name, seed, task, p, own, importance = shares(X, l), again, free = task == :product ? .!first.(PRODUCTS) : (false,),
+                     tempering = [count_shares(group(L.name, task, Y[1]), ones(n), k) for Y in runs], base, ess = ess(l), z = zt, zI = logmean(l), zT = getindex.(runs, 2),
                      calls = (k1, mean(getindex.(runs, 3)), k3), times = (t1, t2 / RUNS, t3)))
     end
     # is a value of x in the law's range? By the estimated log density of x
     span = L.name == "D-curve" ? 1.0 : 2.0
     xs = (-span - 0.4):0.1:(span + 0.4)
-    scores = [(l = logp(slice(1, x, FINE)); maximum(l) + log(sum(exp, l .- maximum(l)))) for x in xs]
+    by_quadrature = [(l = logp(slice(1, x, FINE)); maximum(l) + log(sum(exp, l .- maximum(l)))) for x in xs]
+    estimated = [logmean(importance(rng, Y -> logp(vcat(fill(x, 1, size(Y, 2)), Y)), clamped(q, 1, x), 1, N)[2]) for x in xs]
     inside = abs.(xs) .<= span + 1e-9
-    auc = mean((a > b) + (a == b) / 2 for a in scores[inside], b in scores[.!inside])
-    return (; rows = out, auc)
+    auc(s) = mean((a > b) + (a == b) / 2 for a in s[inside], b in s[.!inside])
+    return (; rows = out, auc = (auc(by_quadrature), auc(estimated)))
 end
 
 "Both samplers on a Gaussian of width 0.02, where every answer is known. This caught an error in the acceptance test."
@@ -231,7 +246,7 @@ function sampling_report()
             "); effective part of the proposals; log evidence: the law, importance, tempering")
     for r in rows
         @printf("%s, seed %d, %s: %s | %s | %s; %s | %s; %.3f; %.2f %.2f %s\n", r.law, r.seed, r.task, show_(r.p), show_(r.own), show_(r.importance), all_(r.tempering, r.p),
-                r.base === nothing ? "refused" : join([all_(b, r.p) for b in r.base], "; "), r.ess / r.calls[1], r.z, r.zI, join([@sprintf("%.2f", z) for z in r.zT], " "))
+                join([all_(b, r.p) for b in r.base], "; "), r.ess / r.calls[1], r.z, r.zI, join([@sprintf("%.2f", z) for z in r.zT], " "))
     end
     println("mean TV from the law | from the energy itself; mean error of the log evidence; evaluations and seconds per query")
     for L in laws, task in (:clamp, :product, :soft)
@@ -239,13 +254,28 @@ function sampling_report()
         a(f) = mean(f, rs)
         over(runs, p) = mean(x -> tv(x, p), runs)
         each(v) = join([@sprintf("%.3g", x) for x in v], " ")
-        base = first(rs).base === nothing ? "refused" : each([a(r -> over(r.base[i], r.p)) for i in eachindex(first(rs).base)])
+        base = each([a(r -> over(r.base[i], r.p)) for i in eachindex(first(rs).base)])
         @printf("%s, %s: energy %.3f, importance %.3f, tempering %.3f (means of single repetitions: %s), noise levels %s | %.3f, %.3f | %.3f, %.3f | effective part %.3f (smallest %.3f) | evaluations %d, %d, %s | seconds %.2f, %.2f, %s\n",
                 L.name, task, a(r -> tv(r.own, r.p)), a(r -> tv(r.importance, r.p)), a(r -> over(r.tempering, r.p)), each([a(r -> tv(r.tempering[i], r.p)) for i in 1:RUNS]), base,
                 a(r -> tv(r.importance, r.own)), a(r -> over(r.tempering, r.own)), a(r -> abs(r.zI - r.z)), a(r -> mean(z -> abs(z - r.z), r.zT)),
                 a(r -> r.ess / r.calls[1]), minimum(r -> r.ess / r.calls[1], rs), a(r -> r.calls[1]), a(r -> r.calls[2]), each(first(rs).calls[3]), a(r -> r.times[1]), a(r -> r.times[2]),
                 each([a(r -> r.times[3][i]) for i in eachindex(first(rs).times[3])]))
     end
-    println("AUROC of the log density of x for the range of the law, per network: ", join([@sprintf("%.3f", r.auc) for r in res], ", "))
+    println("median TV of the queries from the law: importance, tempering, noise levels | effective draws of one run (importance, tempering, noise levels) | evaluations per effective draw")
+    for L in laws, task in (:clamp, :product, :soft)
+        rs = [r for r in rows if r.law == L.name && r.task == task]
+        med(f) = median(map(f, rs))
+        over(runs, p) = mean(x -> tv(x, p), runs)
+        K = eachindex(first(rs).base)
+        # independent draws would have the variance p(1 - p)/n in each share
+        spread_(runs) = (s = reduce(hcat, runs); (m = vec(mean(s; dims = 2)); (sum(m .* (1 .- m)), sum(var(s; dims = 2)))))
+        effective(f) = (v = map(spread_ ∘ f, rs); sum(first, v) / sum(last, v))
+        ne = [effective(r -> r.again); effective(r -> r.tempering); [first(rs).free[i] ? float(SMOKE ? 20 : 1000) : effective(r -> r.base[i]) for i in K]]
+        calls = [mean(r -> r.calls[1], rs); mean(r -> r.calls[2], rs); [first(rs).calls[3][i] for i in K]]
+        show3(v, f) = join([Printf.format(Printf.Format(f), x) for x in v], " ")
+        @printf("%s, %s: %s | %s | %s\n", L.name, task, show3([med(r -> tv(r.importance, r.p)); med(r -> over(r.tempering, r.p)); [med(r -> over(r.base[i], r.p)) for i in K]], "%.3f"),
+                show3(ne, "%.0f"), show3(calls ./ ne, "%.1f"))
+    end
+    println("AUROC of the log density of x for the range of the law, per network, by quadrature and by importance sampling: ", join([@sprintf("%.3f %.3f", r.auc...) for r in res], ", "))
 end
 @isdefined(SAMPLING_SETUP_ONLY) || sampling_report()       # `clean_dimensions.jl` includes the samplers
