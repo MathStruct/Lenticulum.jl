@@ -96,6 +96,21 @@ From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are i
 | 64 | (11) The odds of a gate lose the prior probability at a mean of $10^8$: 0.576 instead of 0.5 | `edge_gates.jl` |
 | 65 | (14) After the last full step the report keeps the old objective: 1.5 where the returned trajectory has 0 | `trajectory.jl` |
 
+## Open: Codex on pull request 252 (L9), for Lenticulum 1
+
+The formula, its signs and transposes, the direct term, shared and frozen parameters and the change of `_pin_coordinates` are right. The orchestrator ran 81 to 84 and the derivatives in 87 on small graphs at `431c87c08` (Julia 1.13.1, on the CPU) and got what Codex describes; 85, 86 and the rest of 87 are confirmed by reading the code only.
+Relations are $y=Ax+b+\mathcal N(0,1)$ with $A$ frozen unless said otherwise.
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 81 | The order of the entries of `ps` matters: the active indices are those of `ps`, the gradient comes in the order of the graph. Two independent intercepts with `ps = (f2, f1)` are refused as a saddle; in the order of the graph the result is right. With `f1` frozen the zero gradient of `f1` is read for `f2` | `hypergradient.jl` |
+| 82 | A point that is no minimum passes: a learned noise on a perfectly predicted observation has the slope -1/2 and the curvature 0. The part of the slope along the directions that are left out is not looked at, and `step` is 0 | `hypergradient.jl` |
+| 83 | In Float32 the differences (`ad = nothing`, the default) refuse a fit that is exact and well conditioned: one intercept with unit noise. ForwardDiff gives the right 1 in Float32 | `hypergradient.jl` |
+| 84 | Couplings change the result without a word: behind a straight-through factor with the slope 2 the response is -2 instead of -1, with a detached data edge 0 instead of -1. Factors held at their messages are taken as well | `hypergradient.jl` |
+| 85 | The derivatives of the messages can be unconverged where the messages have converged: $m\leftarrow0.99m+\lambda$ at $\lambda=0$. The symmetry of the Hessian does not test the mixed block, nor anything with one parameter. The error message suggests damping, which cannot be passed | `hypergradient.jl` and its note |
+| 86 | One global scale for rank, step and free directions: an outer objective with the slope $10^{-5}$ along a free direction is accepted, and a large parameter hides that a small one is far from its minimum | `hypergradient.jl` |
+| 87 | `_plogp` at 0: ForwardDiff gives the slope -43.7 (Float32) or -354.2, Zygote 0 for a number and the same slopes for a broadcast. At extreme inputs only: `NaN` for BigFloat, and the entropy of the Poisson likelihood still has `x * log(x)` | `gaussian_belief.jl`, `likelihood.jl` |
+
 ## Open: Codex on pull requests 249 and 250, for Lenticulum 1
 
 54 to 59 and 61 to 65 are corrected in [PR 249](https://github.com/MathStruct/Lenticulum.jl/pull/249), 15 and 60 in [PR 250](https://github.com/MathStruct/Lenticulum.jl/pull/250) (I51). In the cases that were reported, the results are right now. Codex read both and found the following.
