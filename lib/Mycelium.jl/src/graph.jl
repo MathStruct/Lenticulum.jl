@@ -778,8 +778,8 @@ end
 # message; a mask, built outside AD (`_active_mask`), is linear (2026-11-04).
 _active_mask(n::Int, indices) = (m = falses(n); m[indices] .= true; m)
 function _pin_coordinates(θ, indices)
-    mask = _active_mask(length(θ), indices)
-    return [mask[i] ? θ[i] : LenticulumCore.stop_gradient(θ[i]) for i in eachindex(θ)]
+    mask = _active_mask(length(θ), indices); T = eltype(θ)                     # one type: duals beside plain numbers gave a `Vector{Real}` (L9)
+    return [mask[i] ? θ[i] : convert(T, LenticulumCore.stop_gradient(θ[i])) for i in eachindex(θ)]
 end
 
 # Whether a state tree holds nothing: tied factors and the implicit graph adjoint require it.

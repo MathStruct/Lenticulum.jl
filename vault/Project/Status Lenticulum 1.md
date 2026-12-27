@@ -10,7 +10,7 @@
 ## Next, in this order
 
 1. LP-124, 70 to 80 (Codex on #249 and #250), after L9. Then stop until Daniel asks for more.
-2. L9, Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+2. Q17, Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 3. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -24,6 +24,8 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **L9** (2026-12-27, not reviewed): `hypergradient` gives the derivative of an outer objective, such as held-out free energy, with respect to priors, noise or data of a graph through the parameters fitted to it, also on graphs with loops ([[hypergradient]]). It is an error where the formula would be wrong: away from the minimum, at a saddle, along undetermined directions. For up to some hundreds of parameters.
+  Two defects found on the way: the second derivative of a categorical entropy was infinite for probabilities below $10^{-154}$ (five places in the free energy), and a `RegimeFactor` with frozen and learned parameters failed under ForwardDiff.
 - **I51** (2026-12-27, not reviewed): `kalman_smoother` computes with square roots of the covariances, and smooths by a second scan from the end instead of a gain that divides by the predicted covariance ([[kalman]]). It cures findings 15 and 60 of LP-124.
   The host default, `:sequential`, was silently off by more than 1 % in 16 of 240 random models in `Float64` (decaying states with little noise); it is written anew in the same way. Largest error now $8\cdot10^{-4}$ in `Float32` and $3\cdot10^{-12}$ in `Float64`, against the dense joint covariance. On the host both take 2 to 3.5 times as long.
 - **LP-124, findings 60 to 65** (2026-12-27, not reviewed; Codex on #244): all six were right. 61: a `NormalGammaBelief` carries the rounding remainder of its mean. 62: the moments over gates are taken from the likeliest set's means. 63: the bounds of the probability no longer lift the objective, and a rise is never a step of `fit_edge_gates`.
