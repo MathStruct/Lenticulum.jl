@@ -9,14 +9,12 @@
 
 ## Next, in this order
 
-1. Nothing until Daniel asks for more (the orchestrator, 2026-12-27).
-2. Then the rest of Q17 and Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+1. Nothing until Daniel asks for more (Daniel, 2026-12-27).
+2. Then the rest of Q17 (DEQs, neural ODEs and Optim.jl: script and numbers are on `claude/q17-rest`, the note is not written) and of Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 3. Other open rows of the sections above.
 
-**Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
-MyceliumLearning and the three fast shards of Lenticulum pass. The type audits of the first three and of Lenticulum passed on the branches, before the last correction of Q57.
-Not run on that tree: the four slow shards of Lenticulum, the suites of AlgebraicFactors, AdversarialFactors and VariationalDiffusion, CUDA, the build of the API docs.
-The slow shards 1 to 3 and the suites of AlgebraicFactors and AdversarialFactors passed on I49.
+**Checked last** (2026-12-27): Q52 (first part) and LP-124, 70 to 87, in one tree. All suites pass: LenticulumCore, Mycelium, MyceliumLearning and ImplicitLayers with the device tests (the last in two runs, for memory), the three fast and four slow shards of Lenticulum,
+AlgebraicFactors, AdversarialFactors and VariationalDiffusion; the type audits of the four packages changed, the note check and the site build too. Not run: CUDA, the build of the API docs.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
