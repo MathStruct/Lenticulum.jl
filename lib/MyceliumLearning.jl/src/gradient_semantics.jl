@@ -20,7 +20,8 @@ end
 """
     gradient_semantics(store, g, ps, st; schedule = nothing, nsweeps = 1, adjoint = :unrolled, kwargs...) -> GradientSemantics
 
-Which derivative [`free_energy_gradient`](@ref LenticulumCore.free_energy_gradient) returns for the same arguments. Nothing is differentiated and no messages are sent.
+Which derivative [`free_energy_gradient`](@ref LenticulumCore.free_energy_gradient) returns for the same arguments. Nothing is differentiated. Messages are sent, in a store of its
+own, only if a replay or the converged fixed point holds some factor at messages (see `held`).
 
 - `kind`: what is differentiated.
   - `:envelope`: each factor's term at its fixed belief. That is the derivative of the free energy where the beliefs are a fixed point of message passing, which is not checked.
@@ -30,38 +31,54 @@ Which derivative [`free_energy_gradient`](@ref LenticulumCore.free_energy_gradie
 - `nsweeps`: the number of replayed sweeps, `nothing` if there is no replay. A `schedule` given for a graph with diagonal couplings only is not used, and this shows it.
 - `partial`: a replay in which some messages that depend on the parameters are held fixed. It is not the derivative of the free energy, even at convergence (LP-021).
 - `estimate`: a Monte Carlo estimate, returned as a [`GradientEstimate`](@ref).
-- `surrogate`: a replay through a [`StraightThroughFactor`](@ref), whose derivative is not that of its value.
+- `surrogate`: a replay or an implicit adjoint through a [`StraightThroughFactor`](@ref), whose derivative is not that of its value.
 - `held`: the parameter keys of factors that have no `factor_belief` here and are differentiated at fixed incoming messages, not all of them points. Their part is not the derivative of the
-  free energy in general (LP-020). Looked for only where `beliefs` is `:store`.
+  free energy in general (LP-020). With `beliefs = :replayed` or `:converged` it is asked at those messages, which takes the inference of the
+  gradient itself, without its derivative; it is skipped if no factor can be held.
 
-Arguments that `free_energy_gradient` refuses are not all refused here.
+Arguments that `free_energy_gradient` refuses are not all refused here. A score estimate is asked at one draw of a copy of `rng`.
 """
-function gradient_semantics(s::MessageStore, g::FactorGraph, ps, st; schedule = nothing, nsweeps = 1, adjoint = :unrolled, kwargs...)
+function gradient_semantics(s::MessageStore, g::FactorGraph, ps, st; schedule = nothing, nsweeps = 1, adjoint = :unrolled, damping = 0.0, maxsweeps = 1000, tol = 1e-10,
+                            rng = nothing, kwargs...)
     adjoint in (:unrolled, :implicit) || throw(ArgumentError("adjoint must be :unrolled or :implicit"))
     _uses_coupled_driver(g, adjoint, schedule) ||
         return GradientSemantics(:envelope, :store, nothing, false, false, false, _held_factors(s, g, ps, st))
     schedule === nothing && throw(ArgumentError("this gradient runs inference from empty messages and needs a `schedule`"))
     live = any(ei -> !_constant_edge(g, ei) && !_cut_edge(g.edges[ei]), eachindex(g.edges))
     mixed = _mixed_cuts(g)
+    through = any(f -> f.factor isa StraightThroughFactor, g.factors)
     if adjoint === :implicit
-        return GradientSemantics(live && !mixed ? :implicit : :envelope, :converged, nothing, false, false, false, Symbol[])
+        cut = !mixed                       # the mixed case takes the envelope gradient of the whole graph
+        held = _may_hold(g, ps, cut) ? _held_factors(_converged_reference(g, schedule, ps, st; damping, maxsweeps, tol), g, ps, st, cut) : Symbol[]
+        return GradientSemantics(live && !mixed ? :implicit : :envelope, :converged, nothing, false, false, live && !mixed && through, held)
     end
     estimate = any(e -> !e.detach && e.coupling isa LenticulumCore.ScoreFunctionCoupling, g.edges)
-    surrogate = any(f -> f.factor isa StraightThroughFactor, g.factors)
-    return GradientSemantics(live || estimate || surrogate ? :replay : :envelope, :replayed, nsweeps, mixed, estimate, surrogate, Symbol[])
+    held = Symbol[]
+    if _may_hold(g, ps, true)
+        ts = _realised_tasks(g, schedule, nsweeps, ps, st; damping)
+        _, reference, state = _reference_tape(g, ts, ps, st, rng === nothing ? Random.Xoshiro(0) : copy(rng), damping)
+        held = _held_factors(reference, g, ps, state, true)
+    end
+    return GradientSemantics(live || estimate || through ? :replay : :envelope, :replayed, nsweeps, mixed, estimate, through, held)
 end
 
-# The learnable keys whose term `_gradient_item` differentiates at fixed messages that leave the belief free to move
-function _held_factors(s, g, ps, st)
+# Whether a node's term can be differentiated at fixed messages. With `cut` only where all its edges are cut: elsewhere a coupled driver
+# differentiates the messages. The envelope gradient takes a mean-field node at its marginals, the coupled drivers take it at messages too.
+_can_be_held(g, f, p, cut) = LenticulumCore.islearnable(f.factor) && uses_cavity(f.factor) && (cut ? _all_cut(g, f) : !(f.rule isa MeanField)) &&
+    !isempty(_active_indices(f, p))
+_may_hold(g, ps, cut) = (psi = _indexed(ps); any(f -> _can_be_held(g, f, _subtree(psi, f.params), cut), g.factors))
+
+# The learnable keys whose term `_gradient_item` (with `cut`: `_frozen_beliefs`) differentiates at fixed messages that leave the belief free to move
+function _held_factors(s, g, ps, st, cut = false)
     psi, sti = _indexed(ps), _indexed(st)
     held = Symbol[]
     for f in g.factors
-        LenticulumCore.islearnable(f.factor) && uses_cavity(f.factor) && !(f.rule isa MeanField) || continue
         p = _subtree(psi, f.params)
-        isempty(_active_indices(f, p)) && continue
+        _can_be_held(g, f, p, cut) || continue
         msgs = messages_into(s, g, f.id)
         all(_point_message, values(msgs)) && continue
-        factor_belief(f.factor, msgs, p, _subtree(sti, f.params)) === nothing && push!(held, f.params)
+        (cut && !(f.rule isa BeliefPropagation)) || factor_belief(f.factor, msgs, p, _subtree(sti, f.params)) === nothing || continue
+        push!(held, f.params)
     end
     return unique!(held)
 end

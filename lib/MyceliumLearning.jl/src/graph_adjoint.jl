@@ -143,6 +143,19 @@ function _graph_linear_solve(::Union{Val{:gmres},Val{:krylov}}, A, rhs, ctx, tol
     return λ
 end
 
+# The messages the implicit adjoint is taken at, from empty ones. Do not trust TreeSchedule's one-sweep report when damping or a
+# hand-built task list is involved: iterate, and the caller verifies all message coordinates.
+function _converged_reference(g, schedule, ps, st; damping, maxsweeps, tol)
+    store = MessageStore(g)
+    for _ in 1:maxsweeps
+        res, nextstate = sweep!(store, g, schedule, ps, st; damping)
+        _only_data(g, nextstate) || throw(ArgumentError(
+            "implicit graph messages must preserve empty factor state"))
+        res <= tol && return store
+    end
+    throw(ArgumentError("implicit graph reference inference did not converge within maxsweeps"))
+end
+
 function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweeps, tol,
         linear_solver, linear_tol, linear_maxiter, rng, nsamples, return_state)
     _check_schedule_ad(ad)
@@ -174,20 +187,7 @@ function _implicit_graph_gradient(g, ps, st; ad, ε, schedule, damping, maxsweep
     else
         schedule.maxtasks > 0 || throw(ArgumentError("ResidualSchedule.maxtasks must be positive"))
     end
-    # Do not trust TreeSchedule's one-sweep report when damping or a hand-built
-    # task list is involved. Iterate and verify all message coordinates below.
-    store = MessageStore(g)
-    converged = false
-    for _ in 1:maxsweeps
-        res, nextstate = sweep!(store, g, schedule, ps, st; damping)
-        _only_data(g, nextstate) || throw(ArgumentError(
-            "implicit graph messages must preserve empty factor state"))
-        if res <= tol
-            converged = true
-            break
-        end
-    end
-    converged || throw(ArgumentError("implicit graph reference inference did not converge within maxsweeps"))
+    store = _converged_reference(g, schedule, ps, st; damping, maxsweeps, tol)
     all(t -> (t.kind === :to_factor ? store.to_factor[t.edge] : store.to_variable[t.edge]) !== nothing, ts) ||
         throw(ArgumentError("implicit graph reference did not populate every legal message"))
     _check_finite_free_energy(store, g, ps, st)          # I27, at the converged fixed point
