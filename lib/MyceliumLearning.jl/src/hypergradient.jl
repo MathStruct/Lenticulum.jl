@@ -18,7 +18,8 @@ parameters, for instance the result of [`fit_em`](@ref): by the implicit functio
 `response` is the matrix ``dθ^\\star/dλ``, a row for each learned entry of the flat vector of `ps`. `step` is the Newton step from `ps`, the largest of its entries relative to ``1+|θ_i|``:
 how far `ps` is from the minimum, and so the order of the error. Above `tol` it is an error.
 
-Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues of the Hessian below `rtol` times the largest. If `outer` or `F` has a slope along such a
+Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues below `rtol` (at least `10n` rounding units) of the largest, after the Hessian is scaled to a diagonal of ones, so that parameters
+of different size do not hide each other. A parameter whose own curvature is below that part of the largest (in `Float32` 4 rounding units, `5e-7`) is not scaled and so left out. If `outer` or `F` has a slope along such a
 direction, or the Hessian has a negative eigenvalue, there is no such derivative, and an `ArgumentError` says so. Refused are also graphs with a [`StraightThroughFactor`](@ref), whose derivative is not that of its value, and factors whose term is taken at fixed messages (`held` in
 [`gradient_semantics`](@ref)). Detached edges and frozen parameters stop no derivative here. The Hessian over the parameters is formed, with one inference and
 free-energy gradient for every few parameters: this is for tens to hundreds of them.
@@ -29,7 +30,7 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     _only_data(g, st) || throw(ArgumentError("hypergradient: factors with a state of their own are not supported"))
     θ0 = LenticulumCore._flatten(ps); active = findall(!iszero, _graph_posmap(g, ps)); n = length(active)
     n > 0 || throw(ArgumentError("hypergradient: the graph has no learned parameters"))
-    T = eps(eltype(θ0)) > eps(eltype(λ)) ? eltype(θ0) : float(eltype(λ))             # the coarser of the two
+    T = argmax(eps, (float(eltype(θ0)), float(eltype(λ))))                          # the coarser of the two
     ad === nothing && eps(T) > 1e-12 && throw(ArgumentError("hypergradient: second derivatives by differences need Float64, not $T; pass ad = AutoForwardDiff()"))
     any(f -> f.factor isa StraightThroughFactor, g.factors) &&
         throw(ArgumentError("hypergradient: the derivative of a StraightThroughFactor is not that of its value, so the response of the fit would be wrong"))
@@ -37,7 +38,7 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     ctx = (; build, outer, schedule, st, ad, damping, maxsweeps, ε, active, ps, n, still = max(1e-10, 4 * eps(T)))
     any(f -> LenticulumCore.isfrozen(f.factor) && !isempty(_subtree(ps, f.params)), g.factors) &&
         throw(ArgumentError("hypergradient: a factor with `isfrozen` and parameters stops their derivative; freeze its node instead"))
-    x = [θ0[active]; λ]
+    x = float.([θ0[active]; λ])
     s, gx, p, _, k = _hyper_messages(x, ctx); slope = _hyper_envelope(s, gx, p, ctx)
     held = _held_factors(s, g, p, st)
     isempty(held) || throw(ArgumentError("hypergradient: the terms of $(join(held, ", ")) have no belief of their own and are taken at fixed messages, so their gradient is not that of the free energy"))
@@ -47,17 +48,21 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     asymmetry = LinearAlgebra.norm(H - H') / max(LinearAlgebra.norm(H), floatmin(T))
     asymmetry <= (ad === nothing ? 1e-3 : max(tol, 10 * sqrt(eps(T)))) || throw(ArgumentError("hypergradient: the Hessian is not symmetric (relative $(round(asymmetry; sigdigits = 2))), \
         so the inference is not a stationary point of the free energy, or a factor stops a derivative"))
-    e = LinearAlgebra.eigen(LinearAlgebra.Symmetric((H + H') / 2)); top = maximum(abs, e.values); cut = max(rtol, ad === nothing ? 1e-6 : 10n * eps(T)) * top
-    first(e.values) >= -cut || throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: its Hessian has the eigenvalue $(first(e.values)) (largest: $top)"))
+    # In units in which every curvature is 1: beside a curvature of 1 one of 1e-6 is no rounding in Float32. A curvature that may be rounding keeps the unit of the largest.
+    c = abs.(LinearAlgebra.diag(H)); big = maximum(c); floor_ = max(rtol, ad === nothing ? 1e-6 : 4 * eps(T)) * big
+    d = [ci > floor_ ? sqrt(ci) : big > 0 ? sqrt(big) : one(big) for ci in c]
+    e = LinearAlgebra.eigen(LinearAlgebra.Symmetric((H + H') ./ (2 .* d .* d'))); top = maximum(abs, e.values); cut = max(rtol, ad === nothing ? 1e-6 : 10n * eps(T)) * top
+    first(e.values) >= -cut || throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: its Hessian, scaled to a diagonal of ones, has the eigenvalue $(first(e.values)) (largest: $top)"))
     keep = findall(>(cut), e.values); V, N = e.vectors[:, keep], e.vectors[:, setdiff(1:n, keep)]
+    free = Matrix(LinearAlgebra.qr(N ./ d).Q)[:, 1:size(N, 2)]                       # the free directions in the units of the parameters
     # what rounding can leave along a free direction: the eigenvectors are off by eps·top over the gap to the others
     small = ad === nothing || isempty(keep) ? 1e-4 : clamp(100 * eps(T) * top / e.values[first(keep)], sqrt(eps(T)), max(1e-4, sqrt(eps(T))))
-    loose(v, noise = 0) = LinearAlgebra.norm(N' * v) <= small * (LinearAlgebra.norm(v) + noise)
-    LinearAlgebra.norm(N' * slope) <= max(tol, (ad === nothing ? 1e-9 : 100 * eps(T)) * top) ||
-        throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: it has a slope of $(round(LinearAlgebra.norm(N' * slope); sigdigits = 2)) along a direction without curvature"))
+    loose(v, noise = 0) = LinearAlgebra.norm(N' * (v ./ d)) <= small * (LinearAlgebra.norm(v ./ d) + noise)
+    LinearAlgebra.norm(free' * slope) <= max(tol, (ad === nothing ? 1e-9 : 100 * eps(T)) * big) ||
+        throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: it has a slope of $(round(LinearAlgebra.norm(free' * slope); sigdigits = 2)) along a direction without curvature"))
     loose(oθ) || throw(ArgumentError("hypergradient: outer depends on a direction of the parameters that the free energy does not determine"))
-    noise = LinearAlgebra.norm(D) / 1000; all(b -> loose(b, noise), eachcol(B)) || throw(ArgumentError("hypergradient: the minimum moves without bound along a direction that the free energy does not determine"))
-    solve_(M) = V * ((V' * M) ./ e.values[keep])
+    noise = LinearAlgebra.norm(D ./ d) / 1000; all(b -> loose(b, noise), eachcol(B)) || throw(ArgumentError("hypergradient: the minimum moves without bound along a direction that the free energy does not determine"))
+    solve_(M) = (R = (V * ((V' * (M ./ d)) ./ e.values[keep])) ./ d; R - free * (free' * R))        # the shortest solution
     step = maximum(abs.(solve_(slope)) ./ (1 .+ abs.(θ0[active])))
     step <= tol || throw(ArgumentError("hypergradient: ps is not at the minimum: the Newton step to it is $(round(step; sigdigits = 2)) of 1 + |θ| in one of the parameters. Fit to a smaller tolerance (tol = $tol)"))
     response = -solve_(B)
@@ -107,10 +112,11 @@ function _hyper_slopes(x, _, ctx)
 end
 # Its derivative. That of the messages converges later than they do, and nothing in a sweep shows it: at messages of zero, m ← 0.99m + λ has converged at once, with the derivative 1
 # instead of 100 (LP-124, 85). If the slowest part shrinks as ρ^k, the two halves differ by δ = ρ^k − ρ^2k and the second is off by about δ².
+# With ForwardDiff each column is compared with itself alone: next to the Hessian a weak λ would look converged after the first sweeps. A difference has rounding of the size of the others.
 function _hyper_slope_derivative(x, ctx, k, tol)
     more = k; n = ctx.n
     while true
-        D = _hyper_derivative(ctx.ad, _hyper_slopes, x, (; ctx..., more)); A, B = D[1:n, :], D[n+1:end, :]; noise = LinearAlgebra.norm(B) / 1000
+        D = _hyper_derivative(ctx.ad, _hyper_slopes, x, (; ctx..., more)); A, B = D[1:n, :], D[n+1:end, :]; noise = ctx.ad === nothing ? LinearAlgebra.norm(B) / 1000 : 0.0
         all(j -> !(LinearAlgebra.norm(A[:, j] - B[:, j]) > tol * (LinearAlgebra.norm(B[:, j]) + noise)), axes(B, 2)) && return B      # what is not finite is refused by the caller
         more >= ctx.maxsweeps && throw(ArgumentError("hypergradient: the derivatives of the messages have not converged after $(2more) sweeps; a graph with loops can need `damping` or another schedule"))
         more = min(2more, ctx.maxsweeps)

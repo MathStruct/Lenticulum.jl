@@ -30,5 +30,5 @@ matrix-free adjoint paths require no dense finite-difference Jacobian.
 | FiniteDiff, central | 201 | $8\cdot10^{-11}$ | $5\cdot10^{-5}$ | $2\cdot10^{-4}$ | yes | yes |
 | FiniteDifferences, `central_fdm(5, 1)` | 1200 | $3\cdot10^{-13}$ | $4\cdot10^{-6}$ | $4\cdot10^{-3}$ | no | no |
 
-FiniteDiff.jl is the same stencil with the same step. Ours is thirty lines, used by tests and diagnostics on the host, and saves a dependency; it checks that the two probes differ after rounding. FiniteDifferences.jl, with an adaptive step of higher order, is what the gradient tests of the packages use as their reference: more accurate, at six times the evaluations.
+FiniteDiff.jl is the same stencil with the same step. Ours is thirty lines, used by tests and diagnostics on the host, and saves a dependency; it checks that the two probes differ after rounding. FiniteDifferences.jl, with an adaptive step of higher order, is what the gradient tests of the packages use as their reference: more accurate at arguments of ordinary size, at six times the evaluations with this stencil, but not in `Float32` at $u\approx10^3$. The last two columns of the table are from $u\mapsto u^2$ in three dimensions.
 On a device FiniteDiff.jl would be the choice.

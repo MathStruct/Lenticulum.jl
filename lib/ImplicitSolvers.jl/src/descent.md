@@ -120,4 +120,4 @@ The columns are stationary points of an energy, and a *minimum* is wanted. A roo
 NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit. An optimiser for energies (Optim.jl, Optimization.jl) would have the right goal; none of them was tried. The second reason is the batch: the residual is evaluated for all unfinished columns at once,
 which is what a network needs, and NonlinearSolve solves one column at a time.
 
-The residual here costs almost nothing, so the times are those of the drivers, and ours are 3 to 20 times slower than their Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. With a network as residual the evaluations count.
+The residual here costs almost nothing, so the times are those of the drivers, and ours are 3 to 20 times slower than their Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. With a network as residual the evaluations count. The table counts those of the residual only, not of the energy (`TrustRegion`) or the Hessians; a point counts as stationary up to $10^{-8}$.

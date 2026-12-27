@@ -70,7 +70,7 @@ the AD matrix); ForwardDiff and Mooncake still do.
 
 ## Why not NonlinearSolve.jl (Q17)
 
-Measured on 2026-12-27 with `bench/ecosystem/roots.jl` (NonlinearSolve 4.34, Julia 1.13.4, one thread, on a busy 4-core cloud host: read the times as ratios): the equilibrium $z=\tanh(Wz+b)$ with $\lVert W\rVert=\gamma$ from $z=0$, residual at most $10^{-9}$, 20 random systems per row, a repeated solve on a prepared cache with an in-place residual.
+Measured on 2026-12-27 with `bench/ecosystem/roots.jl` (NonlinearSolve 4.34, Julia 1.13.4, one thread, on a busy 4-core cloud host: read the times as ratios): the equilibrium $z=\tanh(Wz+b)$ with $\lVert W\rVert=\gamma$ from $z=0$, residual at most $10^{-9}$, 20 random systems per row (3 at $n=1000$), a repeated solve on a prepared cache with an in-place residual. Evaluations and times are medians over the systems that were solved, so rows with different counts are not over the same systems.
 
 | $n$, $\gamma$ | ours: solved, evaluations, time | NonlinearSolve, starting inverse $I$ (`alpha = 1`) | NonlinearSolve, defaults |
 |---|---|---|---|
@@ -85,8 +85,8 @@ Measured on 2026-12-27 with `bench/ecosystem/roots.jl` (NonlinearSolve 4.34, Jul
 for an equilibrium $u-T(u)$ the identity is the natural choice. At $n=1000$ its dense Broyden inverts a matrix after each reset (0.5 s against 0.04 s for our whole solve); the later steps cost the same.
 
 **Why ours stays:**
-- *Load time.* `using NonlinearSolve` takes 2.6 s and brings some fifty packages, `using ImplicitSolvers` 0.03 to 0.08 s. The solvers are a hard dependency of the whole library.
-- *What is needed around them:* the relative bound of [[Shared Solver Layer]] (D2), a report with the reason for stopping, the Broyden pairs handed to the adjoint (`BroydenIFT`), no allocation for limited memory (NonlinearSolve's allocates 4 to 10 kB per solve).
+- *Load time* (measured by hand, not by the script). `using NonlinearSolve` takes 2.6 s and brings some fifty packages, `using ImplicitSolvers` 0.03 to 0.08 s. The solvers are a hard dependency of the whole library.
+- *What is needed around them:* the relative bound of [[Shared Solver Layer]] (D2), the Broyden pairs handed to the adjoint (`BroydenIFT`), no allocation for limited memory (NonlinearSolve's allocates 4 to 10 kB per solve).
 
 **What theirs has and ours has not:** Newton's method with sparse or automatic Jacobians, line searches, and other quasi-Newton updates. With $\gamma=3$ Newton solved 19 or 20 of 20 systems, where limited memory failed; at $n=100$ it took nine times as long as Broyden. A DEQ on which Broyden fails is a case for it, and then as an optional extension.
 Both accept JLArrays, ForwardDiff duals and `BigFloat` with Broyden; its Newton refused a JLArray.
