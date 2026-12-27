@@ -96,7 +96,10 @@ From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are i
 | 64 | (11) The odds of a gate lose the prior probability at a mean of $10^8$: 0.576 instead of 0.5 | `edge_gates.jl` |
 | 65 | (14) After the last full step the report keeps the old objective: 1.5 where the returned trajectory has 0 | `trajectory.jl` |
 
-## Open: for Lenticulum 2
+## Corrected: Lenticulum 2
+
+All of 22 to 28 were right and are corrected in [PR 247](https://github.com/MathStruct/Lenticulum.jl/pull/247). The largest change: the gate X3 of [[RQ-009 Calibrated Samples from an Energy in Every Polarity|RQ-009]] is met on calibration, soft evidence and cost, but not on composition, and is open again.
+Codex read the corrections, confirmed the conclusions and found 66 to 69, corrected in [PR 248](https://github.com/MathStruct/Lenticulum.jl/pull/248), which no other model has read.
 
 | # | finding (Codex) | where |
 |---|---|---|
@@ -107,6 +110,10 @@ From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are i
 | 26 | F12: the AUROC comes from quadrature, not from the importance weights; the proposal is a second fit | [[clean_energy]] |
 | 27 | F4: the lower end of the range 0.15 to 0.6 depends on where the tuning grid stops: a factor of 32 gives 0.094 | [[posterior_samplers]] |
 | 28 | F45: starts are ranked by the likelihood before the last step. F46: medians are reported as bounds for single roots. F4: the last component is drawn 0.1 % too rarely | the scripts |
+| 66 | F12: the costs of the baselines leave out a few evaluations per chain. One of Codex's counts was wrong too: 10 moves cost 3502 evaluations, not 4202 | `clean_sampling.jl`, [[clean_energy]] |
+| 67 | F35: the conclusion compares errors on the square with errors on the disk | [[Universal Approximation by Switching Quadratics]] §8 |
+| 68 | F11: the search still misses roots that touch zero or lie closer than the grid, and took a pole for a root. The pole is refused, the rest is named | `bench/solve_sampler.jl` |
+| 69 | RQ-009 says that soft evidence is refused, and calls the learned calibration unmeasured | RQ-009 |
 
 ## Corrected: Lenticulum Lean
 
