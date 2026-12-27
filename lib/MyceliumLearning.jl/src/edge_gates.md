@@ -92,7 +92,7 @@ It never ended above the grid, and two more starts ($\pi = 0.1$ and $0.9$) gaine
 - The noise stays as given.
 - Where rounding makes a step of EM raise the objective, `fit_edge_gates` ends at the step before. `converged` is `true` if the rise was at most `tol` times $\max(1,|F|)$, with `tol` counted as at most $\sqrt\epsilon$ of `Float64`, and `false` if it was larger. The moments are taken about their means, so weights far from zero keep their variances (LP-124, 11 and 12).
 - The odds of a gate are computed from the differences $m-\mu$ and $P-S$, so data that say nothing leave the prior probability as it is, however large $\mu$ (LP-124, 64). These terms can cancel too, so beyond a size of $\mu^\top P^{-1}\mu+m^\top S^{-1}m$ of $5\cdot10^6$
-  the sets are computed in `BigFloat`, which is slower (70); `Float32` inputs are computed in `Float64`. The odds cannot be better than the inputs are given: the rounding of $S$ and $P$ alone moves
+  the sets are computed in `BigFloat`, with as many bits as these terms need, which is slower (70, 91); `Float32` inputs are computed in `Float64`. The odds cannot be better than the inputs are given: the rounding of $S$ and $P$ alone moves
   the log odds by about $\epsilon\,\mu^\top P^{-1}\mu$, which is 1 at $\mu=10^8\sqrt P$ in `Float64` and at $3\cdot10^3\sqrt P$ in `Float32`. `fit_edge_gates` rescales the slab, which rounds in the same way.
 - The slabs must be independent: every prior correlation between blocks at most $\sqrt{\epsilon}$.
 - `fit_edge_gates` enumerates the sets, so it takes at most `maxexact` edges, and one probability and one scale serve all of them.

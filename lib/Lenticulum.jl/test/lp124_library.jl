@@ -206,6 +206,9 @@ end
     μ, m = T(2)^30, T(3) * T(2)^28
     e = edge_gates([m], T[9/16;;], [μ], T[1;;]; blocks = [[1]])
     @test only(e.probability) ≈ 3 / 7 && eltype(e.probability) == T && e.shift isa T
+    for k in (T === Float32 ? (60, 120) : (60, 130, 500, 1000))     # beyond the 256 bits of a BigFloat, and beyond Float64 (91)
+        @test only(edge_gates([T(3) * T(2)^(k - 2)], T[9/16;;], [T(2)^k], T[1;;]; blocks = [[1]]).probability) ≈ 3 / 7
+    end
     # S = diag(s²) and m = sμ: the two quadratic forms are equal, and the odds are those of the determinants
     s = [3/4, 5/8, 1/2]; μ = [2.0^28, 2.0^29, -2.0^27]
     e = edge_gates(T.(s .* μ), T.(Matrix(Diagonal(s .^ 2))), T.(μ), Matrix{T}(I, 3, 3); blocks = [[1], [2, 3]], probability = 0.3)

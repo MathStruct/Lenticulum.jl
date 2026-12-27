@@ -65,17 +65,20 @@ function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P:
         throw(ArgumentError("edge_gates: the blocks must be disjoint, not empty, and within 1:$n"))
     π = probability isa Number ? fill(T(probability), E) : collect(T, probability)
     length(π) == E && all(p -> 0 < p < 1, π) || throw(ArgumentError("edge_gates: give one prior probability in (0, 1), or one per edge"))
-    W = _gate_precision(T, m, S, μ, P, reduce(vcat, B))
-    e = _edge_gates(W, m, S, μ, P, B, π, maxexact, sweeps, rng, T)
+    W, bits = _gate_precision(T, m, S, μ, P, reduce(vcat, B))
+    compute() = _edge_gates(W, m, S, μ, P, B, π, maxexact, sweeps, rng, T)
+    e = W === BigFloat && bits > precision(BigFloat) ? setprecision(compute, BigFloat, bits) : compute()
     return EdgeGates{T}(e.probability, e.patterns, e.weights, e.mean, e.cov, e.shift, e.exact)
 end
 
 # The precision of the computation: Float64 at least, and BigFloat where the quadratic forms mᵀS⁻¹m and μᵀP⁻¹μ are so large that rounding them would move the log odds
 # by more than 1e-9. They may cancel, so that no order of the operations helps (LP-124, 70).
-_gate_precision(::Type{T}, m, S, μ, P, O) where {T} = T
+# The bits are those of the forms and 200 more; the forms of Float64 inputs can be too large for Float64 themselves, and then have at most some 2200 bits for P and S of size one.
+_gate_precision(::Type{T}, m, S, μ, P, O) where {T} = T, 0
 function _gate_precision(::Type{<:Union{Float16,Float32,Float64}}, m, S, μ, P, O)
     form(x, M) = (C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Float64.(M[O, O])); check = false); LinearAlgebra.issuccess(C) ? sum(abs2, C.L \ Float64.(x[O])) : Inf)
-    return eps(Float64) * (form(m, S) + form(μ, P)) < 1e-9 ? Float64 : BigFloat
+    size = form(m, S) + form(μ, P)
+    return eps(Float64) * size < 1e-9 ? (Float64, 0) : (BigFloat, isfinite(size) ? 200 + exponent(size) : 2400)
 end
 
 function _edge_gates(::Type{T}, m, S, μ, P, B, π, maxexact, sweeps, rng, given) where {T}

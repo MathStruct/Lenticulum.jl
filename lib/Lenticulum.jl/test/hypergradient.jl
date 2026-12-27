@@ -272,3 +272,34 @@ end
     @test d2(-30.0) ≈ exp(-30) * (30 - 1) rtol = 1e-8
     @test abs(d2(-400.0)) < 1e-150 && abs(d2(-50f0)) < 1f-15
 end
+
+@testset "LP-124, 88 to 90: parameters of different curvature, a weak hyperparameter, integers" begin
+    # two independent intercepts with the curvatures 1 and 1/v: the second is λ
+    for (T, v) in ((Float32, 1f6), (Float64, 1e6), (Float64, 1e9))
+        graph(λ) = (b = GraphBuilder(); for (s, y, w) in ((:f1, zero(λ[1]), one(T)), (:f2, λ[1], v))
+            n(c) = Symbol(c, s); variable!(b, n(:x), 1); variable!(b, n(:y), 1)
+            factor!(b, n(:dx), DataFactor(:x, T[0])); connect!(b, n(:dx), :x, n(:x); direction = Emitting())
+            factor!(b, n(:dy), DataFactor(:y, [y])); connect!(b, n(:dy), :y, n(:y); direction = Emitting())
+            factor!(b, s, GaussianFactor(1 => 1; noise = w, channels = (:x, :y)); freeze = ((:A,),)); connect!(b, s, :x, n(:x)); connect!(b, s, :y, n(:y))
+        end; build(b))
+        g = graph(T[1]); ps = hy_only((f1 = hy_theta(T, 1, 0), f2 = hy_theta(T, 1, 1)), g)
+        r = hypergradient(graph, ps, T[1]; outer = (ps, λ) -> ps.f1.b[1] + 3ps.f2.b[1], schedule = hy_schedule(g), ad = AutoForwardDiff())
+        @test r.response ≈ [0; 1;;] && r.gradient ≈ [3] && eltype(r.gradient) == T
+    end
+    # the loop x ← 0.99x + λ seen through a coefficient a so small that its column is nothing beside the Hessian
+    for (T, a) in ((Float32, 1f-8), (Float64, 1e-12))
+        function graph(λ)
+            b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:l, :x, :y))
+            factor!(b, :dl, DataFactor(:x, [λ[1]])); connect!(b, :dl, :x, :l; direction = Emitting())
+            factor!(b, :loop, HyLoop(0.99)); connect!(b, :loop, :lam, :l; direction = Absorbing()); connect!(b, :loop, :in, :x; direction = Absorbing()); connect!(b, :loop, :out, :x; direction = Emitting())
+            factor!(b, :dy, DataFactor(:y, T[0])); connect!(b, :dy, :y, :y; direction = Emitting())
+            factor!(b, :f, GaussianFactor(1 => 1; noise = T(1), channels = (:x, :y)); freeze = ((:A,),)); connect!(b, :f, :x, :x; direction = Absorbing()); connect!(b, :f, :y, :y)
+            return build(b)
+        end
+        g = graph(T[0]); ps = hy_only((; f = hy_theta(T, a, 0)), g)
+        @test hypergradient(graph, ps, T[0]; outer = (ps, λ) -> ps.f.b[1] / a, schedule = hy_schedule(g), ad = AutoForwardDiff(), maxsweeps = 10_000).gradient ≈ [-100] rtol = 1e-5
+    end
+    # λ of integers
+    line(λ) = build(hy_line(; x = 0.0, y = float(λ[1]))); g = line([1]); ps = hy_only((; f = hy_theta(Float64, 1, 1)), g)
+    for ad in (AutoForwardDiff(), nothing); @test hypergradient(line, ps, [1]; outer = (ps, λ) -> ps.f.b[1], schedule = hy_schedule(g), ad).gradient ≈ [1]; end
+end

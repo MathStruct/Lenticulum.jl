@@ -1,6 +1,6 @@
 #problem
 
-> **Status: open (2026-12-26).** Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
+> **Status: worked on (2026-12-27).** 91 findings, each corrected or stated as a limit. Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
 > The others are for the sessions that wrote the work. They count as claims until a test reproduces them, except where the table says "checked".
 > Related: [[Status]], [[orbits]], [[implicit_factor]], [[edge_gates]], [[normal_gamma]], [[trajectory]], [[kalman]], [[grouped]].
 
@@ -96,7 +96,21 @@ From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are i
 | 64 | (11) The odds of a gate lose the prior probability at a mean of $10^8$: 0.576 instead of 0.5 | `edge_gates.jl` |
 | 65 | (14) After the last full step the report keeps the old objective: 1.5 where the returned trajectory has 0 | `trajectory.jl` |
 
-## Open: Codex on pull request 252 (L9), for Lenticulum 1
+## Corrected: Codex on pull requests 254 to 256
+
+Codex read the first part of Q52 ([PR 254](https://github.com/MathStruct/Lenticulum.jl/pull/254)) and the corrections of 70 to 87 ([PR 255](https://github.com/MathStruct/Lenticulum.jl/pull/255), [PR 256](https://github.com/MathStruct/Lenticulum.jl/pull/256)) at `2d6673500`. It found nothing in Q52. Of 70 to 87 it calls 70, 85 and 86 partly cured, 76, 79 and 83 stated as limits, and the others cured;
+72 to 75 and 81 to 84 it only read. The orchestrator's cases for 70 to 72, 77, 78, 80 to 82 and 84 give the right result or a refusal now. Four findings were left. The orchestrator ran all four on graphs, got wrong results or refusals, and corrected them; the tests are "LP-124, 88 to 90" in `hypergradient.jl` and "70" in `lp124_library.jl`.
+
+| # | finding (Codex) | done |
+|---|---|---|
+| 88 | (83, 86) In `Float32` with ForwardDiff a parameter of the curvature $10^{-6}$ beside one of 1 counts as undetermined: two intercepts with the noise variances 1 and $10^6$. Codex expected a wrong response; on the graph it was an error, for a valid fit | the Hessian is scaled to a diagonal of ones before its rank is read. Below $5\cdot10^{-7}$ of the largest curvature a parameter still counts as undetermined in `Float32`: there it cannot be told from rounding |
+| 89 | (85) A weak $\lambda$ passes the test of convergence at once, because its column was compared with the Hessian: the loop with 0.99 seen through a coefficient of $10^{-8}$ gives -8.6 instead of -100, without a warning, and in `Float64` with $10^{-12}$ too | with ForwardDiff each column is compared with itself |
+| 90 | A `λ` of integers throws a `MethodError` | made floating point |
+| 91 | (70) At extreme inputs only: the odds of a gate collapse again at $\mu=2^{130}$, where 256 bits do not hold the cancelling terms | the number of bits follows the size of the terms; right up to $\mu=2^{1000}$ |
+
+Left as a limit: in `Float32` a slope of `outer` along a free direction counts as rounding up to $3.5\cdot10^{-4}$ of its whole slope ([[hypergradient]]).
+
+## Corrected: Codex on pull request 252 (L9), by Lenticulum 1 in [PR 256](https://github.com/MathStruct/Lenticulum.jl/pull/256)
 
 The formula, its signs and transposes, the direct term, shared and frozen parameters and the change of `_pin_coordinates` are right. The orchestrator ran 81 to 84 and the derivatives in 87 on small graphs at `431c87c08` (Julia 1.13.1, on the CPU) and got what Codex describes; 85, 86 and the rest of 87 are confirmed by reading the code only.
 Relations are $y=Ax+b+\mathcal N(0,1)$ with $A$ frozen unless said otherwise.
@@ -116,7 +130,7 @@ Relations are $y=Ax+b+\mathcal N(0,1)$ with $A$ frozen unless said otherwise.
 The comparison with the solvers of other packages is fair, and its conclusion stands. Ten points; the orchestrator corrected these in the notes: what the counts leave out, how many systems and matrices there were, that the solutions for the indefinite matrix were not checked,
 the accuracy of FiniteDifferences.jl in `Float32` at large arguments, and that `_cg` throws with duals in the matrix only (run again; no caller in the library does this). The scripts are unchanged. Not taken over: points on overheads that change no conclusion.
 
-## Open: Codex on pull requests 249 and 250, for Lenticulum 1
+## Corrected: Codex on pull requests 249 and 250, by Lenticulum 1 in [PR 255](https://github.com/MathStruct/Lenticulum.jl/pull/255)
 
 54 to 59 and 61 to 65 are corrected in [PR 249](https://github.com/MathStruct/Lenticulum.jl/pull/249), 15 and 60 in [PR 250](https://github.com/MathStruct/Lenticulum.jl/pull/250) (I51). In the cases that were reported, the results are right now. Codex read both and found the following.
 The orchestrator ran 70 to 73 and 76 to 80 again on `f82510880` (Julia 1.13.1, on the CPU) and got the same results; 74 and 75 are confirmed by reading the code only.
