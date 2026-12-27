@@ -11,7 +11,7 @@ All four arguments are vectors of length ``d``. `count` says how many observatio
 
 Its density is ``\\prod_i \\lambda_i^{\\nu_i} \\exp(-\\lambda_i(\\kappa_i(\\mu_i - m_i)^2 + S_i)/2)`` up to a constant, with the fields `ν`, `κ`, `m`, `S`; the message from one observation ``x`` is
 ``(\\tfrac12, 1, x, 0)``. Combining two adds `ν`, `κ`, `S` and the squares between the two means, without subtracting large sums, so that `Float32` keeps its digits when a mean is large
-against the spread. A message need not have a finite integral ([`isproper`](@ref)).
+against the spread. The field `e` is what rounding took from the mean `m`, which is then ``m + e``. A message need not have a finite integral ([`isproper`](@ref)).
 
 [`belief_mean`](@ref) gives the mean of ``\\mu``, which exists for shapes above 1/2 only, [`predictive`](@ref) the distribution of a new observation, [`shared_moments`](@ref) the posterior means of ``\\mu`` and ``\\sigma^2``.
 """
@@ -20,7 +20,10 @@ struct NormalGammaBelief{V<:AbstractVector} <: LenticulumCore.AbstractBelief
     κ::V
     m::V
     S::V
-    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V) where {V<:AbstractVector} = new{V}(ν, κ, m, S)
+    e::V
+    # Two methods, not a default `e::V = zero(m)`: with it Julia 1.13.4 compiled a caller to an "Unreachable reached" crash (the `Dual` cases of `eltypes.jl`)
+    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V, e::V) where {V<:AbstractVector} = new{V}(ν, κ, m, S, e)
+    NormalGammaBelief(::Val{:centred}, ν::V, κ::V, m::V, S::V) where {V<:AbstractVector} = new{V}(ν, κ, m, S, zero(m))
 end
 function NormalGammaBelief(mean::AbstractVector, count::AbstractVector, shape::AbstractVector, rate::AbstractVector)
     length(mean) == length(count) == length(shape) == length(rate) || throw(DimensionMismatch("NormalGammaBelief: mean, count, shape and rate need one length"))
@@ -29,8 +32,9 @@ function NormalGammaBelief(mean::AbstractVector, count::AbstractVector, shape::A
     all(a -> a - T(0.5) > -T(0.5), a) || throw(ArgumentError("NormalGammaBelief: a shape of $(minimum(a)) is zero after rounding, since $T holds the shape minus 1/2; use a larger shape or a wider type"))
     return NormalGammaBelief(Val(:centred), a .- T(0.5), κ, m, 2 .* b)
 end
-_ng(ν, κ, m, S) = NormalGammaBelief(Val(:centred), ν, κ, m, S)
-_ng_fields(b::NormalGammaBelief) = (b.ν, b.κ, b.m, b.S)
+_ng(ν, κ, m, S, e = zero(m)) = NormalGammaBelief(Val(:centred), ν, κ, m, S, e)
+_ng_fields(b::NormalGammaBelief) = (b.ν, b.κ, b.m, b.S, b.e)
+_ng_apart(a::NormalGammaBelief, b::NormalGammaBelief) = (a.m .- b.m) .+ (a.e .- b.e)          # the distance of two means, to the last digit where they are close
 # mean, count, shape, rate
 _ng_moments(b::NormalGammaBelief) = (b.m, b.κ, b.ν .+ eltype(b.ν)(0.5), b.S ./ 2)
 
@@ -51,16 +55,18 @@ Base.show(io::IO, b::NormalGammaBelief) = isproper(b) ? ((m, κ, a, r) = _ng_mom
 function Mycelium.combine(a::NormalGammaBelief, b::NormalGammaBelief)
     length(a.ν) == length(b.ν) || throw(DimensionMismatch("NormalGammaBeliefs of dimensions $(length(a.ν)) and $(length(b.ν))"))
     device = _first_device((a, b)); a, b = _ng_on(device, a), _ng_on(device, b)
-    κ = a.κ .+ b.κ; w = b.κ ./ ifelse.(iszero.(κ), one(eltype(κ)), κ); Δ = b.m .- a.m
-    return _ng(a.ν .+ b.ν, κ, a.m .+ w .* Δ, a.S .+ b.S .+ a.κ .* w .* Δ .^ 2)
+    κ = a.κ .+ b.κ; w = b.κ ./ ifelse.(iszero.(κ), one(eltype(κ)), κ); Δ = _ng_apart(b, a)
+    # The rounded mean alone would put an error into every later distance, which counts where the spread is near the rounding error of the mean (LP-124, 61)
+    t = a.e .+ w .* Δ; m = a.m .+ t; back = m .- a.m
+    return _ng(a.ν .+ b.ν, κ, m, a.S .+ b.S .+ a.κ .* w .* Δ .^ 2, (a.m .- (m .- back)) .+ (t .- back))
 end
 _ng_on(device, b) = device === nothing ? b : _ng(map(v -> _on_device(device, v), _ng_fields(b))...)
 # the density to a power
-_ng_power(b::NormalGammaBelief, α) = _ng(α .* b.ν, α .* b.κ, one(α) .* b.m, α .* b.S)
+_ng_power(b::NormalGammaBelief, α) = _ng(α .* b.ν, α .* b.κ, one(α) .* b.m, α .* b.S, one(α) .* b.e)
 Mycelium.belief_distance(a::NormalGammaBelief, b::NormalGammaBelief) = length(a.ν) == length(b.ν) ?
-    maximum(((x, y),) -> maximum(abs, x .- y; init = 0.0), zip(_ng_fields(a), _ng_fields(b))) : Inf
+    maximum(((x, y),) -> maximum(abs, x .- y; init = 0.0), zip(_ng_fields(a)[1:4], _ng_fields(b)[1:4])) : Inf
 Mycelium.relative_residual(a::NormalGammaBelief, b::NormalGammaBelief, atol, rtol) = length(a.ν) == length(b.ν) ?
-    maximum(((x, y),) -> Mycelium._group_ratio(x, y, atol, rtol), zip(_ng_fields(a), _ng_fields(b))) : Inf
+    maximum(((x, y),) -> Mycelium._group_ratio(x, y, atol, rtol), zip(_ng_fields(a)[1:4], _ng_fields(b)[1:4])) : Inf
 Mycelium.can_damp(a::NormalGammaBelief, b::NormalGammaBelief) = length(a.ν) == length(b.ν)
 Mycelium._damp(a::NormalGammaBelief, b::NormalGammaBelief, α::Real) = Mycelium.combine(_ng_power(a, α), _ng_power(b, 1 - α))
 
@@ -73,15 +79,15 @@ end
 # E_b[log m], for m's unnormalised density
 function _ng_expected_log(m::NormalGammaBelief, b::NormalGammaBelief)
     m = _ng_on(_device_leaf(b), m)
-    μ, κ, a, r = _ng_proper(b, "the free energy")
+    _, κ, a, r = _ng_proper(b, "the free energy"); Δ = _ng_apart(b, m)
     Eλ = a ./ r                                             # E λ(μ − c)² = E λ · (E μ − c)² + 1/κ
-    return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (μ - m.m)^2 + inv(κ)) + m.S * Eλ) / 2)
+    return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * Δ^2 + inv(κ)) + m.S * Eλ) / 2)
 end
 # E_b[log m] for b = m ⊗ o: the distance of the two means from the messages, not from b's rounded mean (LP-124, 18)
 function _ng_expected_log_with(m::NormalGammaBelief, o::NormalGammaBelief)
     b = Mycelium.combine(m, o); m, o = _ng_on(_device_leaf(b), m), _ng_on(_device_leaf(b), o)
-    _, κ, a, r = _ng_proper(b, "the free energy"); Eλ = a ./ r
-    return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (o.κ / κ * (o.m - m.m))^2 + inv(κ)) + m.S * Eλ) / 2)
+    _, κ, a, r = _ng_proper(b, "the free energy"); Eλ = a ./ r; Δ = _ng_apart(o, m)
+    return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (o.κ / κ * Δ)^2 + inv(κ)) + m.S * Eλ) / 2)
 end
 Mycelium.variable_entropy(b::NormalGammaBelief) = _ng_logintegral(b) - _ng_expected_log(b, b)
 """
@@ -91,7 +97,7 @@ The log density of the means and precisions, two vectors.
 """
 function Mycelium.belief_logdensity(b::NormalGammaBelief, (μ, λ)::Tuple{AbstractVector,AbstractVector})
     length(μ) == length(λ) == length(b.ν) || throw(DimensionMismatch("belief_logdensity: $(length(μ)) means and $(length(λ)) precisions for a NormalGammaBelief of dimension $(length(b.ν))"))
-    return sum(@. b.ν * log(λ) - λ * (b.κ * (μ - b.m)^2 + b.S) / 2) - _ng_logintegral(b)
+    return sum(@. b.ν * log(λ) - λ * (b.κ * ((μ - b.m) - b.e)^2 + b.S) / 2) - _ng_logintegral(b)
 end
 
 """

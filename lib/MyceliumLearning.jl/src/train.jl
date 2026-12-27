@@ -124,9 +124,10 @@ function train!(s::MessageStore, g::FactorGraph, ps, st; schedule, steps::Int, r
         ids === nothing || _remember!(kept, now, ids, _batch_plate(now.g, points))
         F = first(LenticulumCore.scalar_free_energy(now.store, now.g, ps, st))
         push!(Fs, F)
-        t == 1 && (semantics = gradient_semantics(now.store, now.g, ps, st; kwargs...))
-        old, olds = ps, optimiser_state
+        old, olds, before = ps, optimiser_state, st
         ps, st, optimiser_state = parameter_step(now.store, now.g, ps, st; ad, rule, optimiser_state, kwargs...)
+        # where the step took its gradient (the rng of a score estimate has moved on: the kind of its messages has not)
+        t == 1 && (semantics = gradient_semantics(now.store, now.g, _look_ahead(now.g, old, rule, olds), before; kwargs...))
         if tol > 0
             Δ(a, b) = maximum(abs, a .- b; init = 0.0)
             moved = maximum(map(Δ, trained(ps), trained(old)))

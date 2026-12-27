@@ -229,10 +229,7 @@ function parameter_step(s::MessageStore, g::FactorGraph, ps, st;
         o !== nothing && length(o) == length(θ) || throw(ArgumentError(
             "optimiser_state for :$(f.params) must contain exactly $(length(θ)) active coordinates; reinitialise it after changing freeze paths"))
     end
-    look = map(fs, θs, indices) do f, θ, ii
-        _replace_active(_subtree(psi, f.params), ii, rule_get(rule, _stored(osi, f.params), θ))
-    end
-    at = merge(ps, NamedTuple{names}(look))
+    at = _look_ahead(g, ps, rule, os)
     if _uses_coupled_driver(g, get(kwargs, :adjoint, :unrolled), get(kwargs, :schedule, nothing))
         result, stnew = _coupled_gradient(s,g,at,st;ad,return_state=true,kwargs...)
     else
@@ -250,6 +247,19 @@ function parameter_step(s::MessageStore, g::FactorGraph, ps, st;
     output = (merge(ps, NamedTuple{names}(newps)), stnew,
               NamedTuple{names}(map(first, updates)))
     return result isa GradientEstimate ? (output..., result) : output
+end
+
+# Where a step takes its gradient: the parameters after the rule's `get`; `ps` itself at the start (`os === nothing`)
+function _look_ahead(g::FactorGraph, ps, rule, os)
+    groups, psi, osi = _key_groups(g), _indexed(ps), os === nothing ? nothing : _indexed(os)
+    look = Pair{Symbol,Any}[]
+    for k in parameter_keys(g)
+        p = _subtree(psi, k); ii = _active_indices(g.factors[first(groups[k])], p)
+        isempty(ii) && continue
+        θ = _gather_active(LenticulumCore._flatten(p), ii)
+        push!(look, k => _replace_active(p, ii, rule_get(rule, osi === nothing ? zero(θ) : _stored(osi, k), θ)))
+    end
+    return merge(ps, NamedTuple(look))
 end
 
 function _replace_active(ps, indices, active)

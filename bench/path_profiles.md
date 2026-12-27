@@ -20,20 +20,32 @@ not from `bench/Project.toml`.
 |---|---:|---:|---:|
 | time of one run | 24 ms | 1.3 ms | 57 ms |
 | allocated | 8.5 MiB | 1.6 MiB | 44.9 MiB |
-| Julia code | 54 % | 40 % | 35 % |
-| garbage collection | 19 % | 30 % | 26 % |
-| types and tuples built at run time | 14 % | 13 % | 21 % |
-| dynamic dispatch | 11 % | 12 % | 15 % |
-| BLAS and LAPACK | 2 % | 3 % | 1 % |
+
+The kinds of work were measured again on 2026-12-27 (37b34d709, after Q57, 2.1 GHz, one run):
+
+| | A | B | C |
+|---|---:|---:|---:|
+| time of one run | 13.5 ms | 0.8 ms | 40 ms |
+| Julia code | 49 % | 39 % | 37 % |
+| allocation | 14 % | 12 % | 11 % |
+| garbage collection | 10 % | 15 % | 14 % |
+| types and tuples built at run time | 13 % | 15 % | 22 % |
+| dynamic dispatch | 11 % | 14 % | 15 % |
+| BLAS and LAPACK | 3 % | 5 % | 2 % |
+
+The first version of this table gave garbage collection 19, 30 and 26 %. That was wrong: the script counted every allocation as a collection, because the names of Julia's allocation functions
+contain `gc_` as well (LP-124, 59).
 
 Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
-memory and run-time types take 44 to 63 %: at these sizes the cost is in the bookkeeping, not in the linear algebra.
+memory (allocation and collection) and run-time types take 36 to 47 %: at these sizes the cost is in the bookkeeping, not in the linear algebra.
 
 ## A: the sweep
 
 The rules of the factors take 23 % (`factor_message`), the products of the other messages 16 % (`excluded_marginal`),
-the comparison with the previous message 10 %. Most dispatch sits where a message is read from the store and
-combined (`messages.jl:492`, 6 %; `passing.jl:288`, 4 %), because a store holds beliefs of any type.
+the comparison with the previous message 10 %. The lines with most dispatch and run-time types
+are those that combine a message with the others (`messages.jl:492`, 5 to 6 %) and that call a factor's rule (`passing.jl:288` and the lines after it, 3 to 4 %).
+The profile says where, not why. The store holds beliefs of any type, but the product of the messages so far has no fixed type
+either, and with a typed store most of the time of that loop stays ([[blocks]], "What a typed store would save"; LP-124, 58).
 
 ## B: the implicit relation
 

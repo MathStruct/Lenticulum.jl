@@ -23,7 +23,7 @@ of 200 random models from far starts, 9 were not done after 50 iterations, with 
 
 **The end.** A full step moves no state by more than `tol` standard deviations, or $\delta^\top\Lambda\delta$ is below the rounding error of $E$, estimated from its size and from that of the states against the noise. In `Float32` the second rule is the usual one. A slope that is positive beyond
 that error ends the iteration without convergence. The result takes this last full step only if $E$ does not rise by more than rounding; otherwise the line search goes on from there, and the covariances and $\log Z$
-belong to the trajectory returned. The slope alone does not show a minimum: with $h(x)=x^2$ and a start at $3\cdot10^{-7}$ it vanishes in `Float32`, and the unchecked step ended at $E=362$ instead of $2\cdot10^{-6}$ (LP-124, 14).
+belong to the trajectory returned. Its objective is the last entry of the report. The slope alone does not show a minimum: with $h(x)=x^2$ and a start at $3\cdot10^{-7}$ it vanishes in `Float32`, and the unchecked step ended at $E=362$ instead of $2\cdot10^{-6}$ (LP-124, 14).
 
 **The start.** By default the means of an extended Kalman filter, which linearises each step at the best state known when it is reached, in `Float64` for `Float32` inputs.
 
