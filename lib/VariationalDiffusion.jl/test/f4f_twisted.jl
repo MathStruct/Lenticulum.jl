@@ -105,6 +105,5 @@
         ps, st = LuxCore.setup(Xoshiro(0), mix)
         @test_throws "twisted = true" implicit_sample(m, [0.3], [1.0], ps, st)
         @test_throws "does not combine" implicit_sample(m, [0.3], [1.0], ps, st; twisted = true, resample = 1)
-        @test_throws "not a product" implicit_sample(ProductRelation(m, m), [0.3], [1.0], (ps, ps), (st, st); twisted = true)
     end
 end

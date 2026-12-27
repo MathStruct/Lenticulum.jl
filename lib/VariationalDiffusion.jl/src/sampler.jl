@@ -76,8 +76,8 @@ with the held blocks at level 1, where they are noise (classifier-free guidance,
 **Soft evidence.** With `twisted = true` the draws follow the model's reverse process times the likelihood
 ``\\mathcal N(z_{0,i};\\ z_i,\\ \\rho_i^{-2})`` of every coordinate with ``\\rho_i > 0`` (the twisted diffusion sampler, Wu et al. 2023): each chain is
 steered by the gradient of a guess of that likelihood, and weights correct the guess, so that it is consistent as `n` grows. It
-needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. It takes an
-`ImplicitDiffusion` and none of the options above. Very sharp evidence leaves few effective chains.
+needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. A
+[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise (shifts below 0.1 standard deviations pass), if the steps are too few, and, from `n = 30` chains on, if a relation is narrower than the noise at `tmin` or the weights leave no normalisable law where the chains are. The weights should be of order one. Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
 per chain. The log-SNR grid requires `steps >= 1` and
@@ -93,7 +93,6 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
     s.tmin > 0 || throw(ArgumentError("implicit_sample needs tmin > 0; got $(s.tmin)"))
     T > s.tmin || throw(ArgumentError("implicit_sample needs T > tmin ($(s.tmin)); got T = $T"))
     if twisted
-        m isa ImplicitDiffusion || throw(ArgumentError("twisted = true takes an ImplicitDiffusion, not a product of relations"))
         (resample == 0 && corrector === :none && !smc && clamp_level === nothing && guidance == 0) ||
             throw(ArgumentError("twisted = true does not combine with resample, correctors, smc, clamp_level or guidance"))
         return _sample_twisted(m, z₀, ρ, ps, st, float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T)));
@@ -226,13 +225,16 @@ function _ess(logw)
     w = _relative_weights(logw)
     return sum(w)^2 / sum(abs2, w)
 end
-function _systematic(rng, logw)
+_systematic(rng, logw) = _systematic_indices(logw, _uniform(rng, float(eltype(logw))))
+function _systematic_indices(logw, uniform)
     w = _relative_weights(logw)
-    c = cumsum(w ./ sum(w))
+    c = cumsum(w)
+    top = something(findlast(>(0), w))
     T = float(eltype(w))
     n = length(w)
-    u0 = _uniform(rng, T) / n
-    return [min(searchsortedfirst(c, u0 + T(k - 1) / n), n) for k in 1:n]
+    u0 = uniform / n
+    # the first particle whose cumulative weight exceeds the point, so that one of weight zero is never drawn
+    return [min(searchsortedlast(c, (u0 + T(k - 1) / n) * c[end]) + 1, top) for k in 1:n]
 end
 
 # `steps` Langevin steps on the free rows F of X at level u, with a Metropolis–Hastings test when
@@ -297,7 +299,9 @@ function _logsnr_grid(s, T, tmin, steps)
         return (lo + hi) / 2
     end
     ls = range(ℓ(T), ℓ(tmin); length = steps + 1)
-    return [T; [time_of(l) for l in ls[2:(end - 1)]]; tmin]
+    ts = [T; [time_of(l) for l in ls[2:(end - 1)]]; tmin]
+    all(k -> ts[k] > ts[k + 1] && ℓ(ts[k]) < ℓ(ts[k + 1]), 1:steps) || throw(ArgumentError("$steps steps between T = $T and tmin = $tmin repeat a time or a noise level in $(typeof(tmin)); take fewer steps or a larger T"))
+    return ts
 end
 
 # the clamp's forward marginal at time t
