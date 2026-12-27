@@ -23,6 +23,8 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **LP-124, findings 60 to 65** (2026-12-27, not reviewed; Codex on #244): all six were right. 61: a `NormalGammaBelief` carries the rounding remainder of its mean. 62: the moments over gates are taken from the likeliest set's means. 63: the bounds of the probability no longer lift the objective, and a rise is never a step of `fit_edge_gates`.
+  64: the odds of a gate come from the differences of posterior and prior. 65: the report of `smooth_trajectory` ends with the result's objective. 60 is stated as a limit of the scan ([[kalman]]) and waits for I51. Tests: `lp124_library.jl`, 61, 62 and 64 against BigFloat.
 - **LP-124, findings 54 to 59** (2026-12-27, not reviewed; the orchestrator's request): all six were right. 54 to 56: `gradient_semantics` marks an implicit adjoint through a straight-through factor as a surrogate and names the factors that the coupled drivers hold at fixed messages, and `train!` asks it at the look-ahead (tests in `gradient_semantics.jl`).
   57: the script compares the messages of two sweeps, and the note no longer gives a bound. 58: the profile says where the dispatch is, not why. 59: the script counted allocations as garbage collection; measured again, collection takes 10 to 15 % (`bench/path_profiles.md`). The done line of Q14 in [[Backlog Done 2026-12]] still says 44 to 63 %; it is now 36 to 47 %.
 - **LP-124, findings 11 to 21** (2026-12-26, not reviewed, #244; the orchestrator's request): all eleven were right. Each has a test that fails on the old code (`lp124_library.jl`; 21 in LenticulumCore's `parameter_ad.jl`).

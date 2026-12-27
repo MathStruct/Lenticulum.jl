@@ -139,4 +139,79 @@ end
     @test_throws DimensionMismatch Mycelium.belief_logdensity(two, ([0.0], [1.0]))
     @test Mycelium.belief_logdensity(two, ([0.0, 1], [1.0, 2])) isa Float64
 end
+
+# The second round, findings 61 to 65 (60 is a limit of the scan, see `kalman.md`)
+@testset "61: the evidence of several observations near the rounding error of their mean, $T" for T in (Float32, Float64)
+    # −log p(X), row by row, in BigFloat from the numbers as T holds them
+    function evidence(X, m0, k, a, r)
+        n = size(X, 2); B = big
+        sum(axes(X, 1)) do i
+            x = B.(X[i, :]); x̄ = sum(x) / n; rn = B(r) + sum(abs2, x .- x̄) / 2 + B(k) * n * (x̄ - B(m0))^2 / (2(B(k) + n))
+            -(loggamma(B(a) + B(n) / 2) - loggamma(B(a)) + log(B(k) / (B(k) + n)) / 2 - n * log(2B(π)) / 2 + a * log(B(r)) - (B(a) + B(n) / 2) * log(rn))
+        end
+    end
+    function ours(X, m0, k, a, r, on = identity)
+        b = GraphBuilder(); shared_normal_plate!(b, :s, X; prior = (mean = m0, count = k, shape = a, rate = r)); g = adapt(on, build(b))
+        _, _, _, s = infer!(g, tree_schedule(g), NamedTuple(), NamedTuple()); return first(scalar_free_energy(s, g, NamedTuple(), NamedTuple()))
+    end
+    X, m0 = T === F ? (fill(1f6 + 0.0625f0, 1, 2), 1f6) : (fill(1e14 + 0.125, 1, 3), 1e14)
+    @test ours(X, m0, 1, 2, 1e-4) ≈ evidence(X, m0, 1, 2, T(1e-4)) rtol = 1e-4
+    for seed in 1:10
+        rng = Xoshiro(seed); d, n = rand(rng, 1:3), rand(rng, 2:30); c = T === F ? 1f5 : 1e13; unit = eps(c)
+        X = c .+ unit .* T.(rand(rng, -20:20, d, n)); m0 = c + 3unit; k, a, r = T.((rand(rng, 1:4), 1.5, 9 * unit^2))
+        @test ours(X, m0, k, a, r) ≈ evidence(X, m0, k, a, r) rtol = 2e-4
+    end
+end
+
+# the log weights of all sets of gates and their probabilities by the definition, in BigFloat
+function dense_gates(m, S, μ, P, B, π)
+    lognormal(m, S) = isempty(m) ? big(0.0) : (C = cholesky(Symmetric(S)); -(sum(abs2, C.L \ m) + logdet(C) + length(m) * log(2big(Base.π))) / 2)
+    m, S, μ, P = map(x -> big.(x), (m, S, μ, P)); E = length(B)
+    logs = map(0:2^E-1) do bits
+        O = [i for e in 1:E if !isodd(bits >> (e - 1)) for i in B[e]]
+        sum(e -> isodd(bits >> (e - 1)) ? log(big(π)) : log1p(-big(π)), 1:E) + lognormal(m[O], S[O, O]) - sum((lognormal(μ[B[e]], P[B[e], B[e]]) for e in 1:E if !isodd(bits >> (e - 1))); init = big(0.0))
+    end
+    top = maximum(logs); w = exp.(logs .- top); w ./= sum(w)
+    return [Float64(sum(w[bits+1] for bits in 0:2^E-1 if isodd(bits >> (e - 1)))) for e in 1:E], -Float64(top + log(sum(exp.(logs .- top))))
+end
+@testset "62 and 64: gates far from zero" begin
+    @test edge_gates([1e8], [1.0;;], [1e8], [1.0;;]; blocks = [[1]], probability = 0.5).probability == [0.5]      # the data say nothing
+    for (T, x, p) in ((F, 1f8, 0.6f0), (Float64, 1e17, 0.3))
+        m, P = T[0, 0, 0, x], Matrix{T}(I, 4, 4)
+        e = edge_gates(m, P, m, P; blocks = [[1], [2], [3]], probability = p)
+        @test e.cov ≈ Diagonal([p, p, p, 1]) rtol = 1e-5                                    # a gated weight is 0 or has variance 1
+        @test e.mean[4] == x
+    end
+    for seed in 1:12
+        # a posterior from random data on random weights: means of size 1 and of size 1e4, blocks of one and two, one coordinate without a gate
+        rng = Xoshiro(seed); B = [[1], [2, 3], [5]]; far = isodd(seed) ? 1e4 : 1.0; n = 5
+        P = zeros(n, n); for b in (B..., [4]); M = randn(rng, length(b), length(b)); P[b, b] .= M * M' + I; end
+        μ = far .* randn(rng, n); X = 0.3 .* randn(rng, 4, n) ./ (seed % 3 == 0 ? 1 : far); S = inv(Symmetric(inv(P) + X'X)); S = (S + S') / 2; m = μ + S * (X' * randn(rng, 4))
+        p, shift = dense_gates(m, S, μ, P, B, 0.4)
+        e = edge_gates(m, S, μ, P; blocks = B, probability = 0.4)
+        @test e.probability ≈ p atol = 1e-6
+        @test e.shift ≈ shift atol = 1e-6 rtol = 1e-9
+        sampled = edge_gates(m, S, μ, P; blocks = B, probability = 0.4, maxexact = 0, sweeps = 4000, rng = Xoshiro(seed))
+        @test !sampled.exact && maximum(abs, sampled.probability - p) < 0.06
+    end
+end
+
+@testset "63: a rise of the objective is no step" begin
+    r = fit_edge_gates([2.0], [0.5;;], [4.0], [1.0;;]; blocks = [[1]], learn = :probability, probability = 1e-8)
+    @test issorted(r.trace; rev = true) && r.probability <= 1e-8
+    for seed in 1:20                                                                       # also from starts near 0 and 1
+        rng = Xoshiro(seed); n = 3; M = randn(rng, n, n); P = Matrix(Diagonal(1 .+ rand(rng, n))); S = inv(Symmetric(inv(P) + M'M)); m = 3 .* randn(rng, n)
+        f = fit_edge_gates(m, S, zeros(n), P; blocks = [[1], [2], [3]], probability = (1e-9, 0.5, 1 - 1e-9)[mod1(seed, 3)], iters = 10^5)
+        @test f.converged && issorted(f.trace; rev = true)
+    end
+end
+
+@testset "65: the report's last objective is that of the result, $T" for T in (Float32, Float64)
+    for method in (:scan, :sequential), (tol, start) in ((2, 0), (1e-6, 0), (1e-6, 3))
+        r = smooth_trajectory(identity, X -> X .+ X .^ 2 ./ 10; Q = T[1;;], R = T[1;;], P0 = T[1;;], m0 = T[1], y = T[1 2], start = fill(T(start), 1, 2), tol, method)
+        x = Float64.(vec(r.mean)); objective = ((x[1] - 1)^2 + (x[2] - x[1])^2 + sum(abs2, [1, 2] .- x .- x .^ 2 ./ 10)) / 2
+        @test r.report.converged
+        @test r.report.objective[end] ≈ objective rtol = 1e-5
+    end
+end
 end
