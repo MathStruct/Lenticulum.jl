@@ -58,7 +58,7 @@ Known limits, not corrected: evidence symmetric about the centre with a flat wel
 
 ## Lenticulum 1
 
-11 to 21 are corrected in [PR 244](https://github.com/MathStruct/Lenticulum.jl/pull/244) by their author, with tests in `lib/Lenticulum.jl/test/lp124_library.jl`; no other model has read the corrections. 54 to 59 are open.
+11 to 21 are corrected in [PR 244](https://github.com/MathStruct/Lenticulum.jl/pull/244) by their author, with tests in `lib/Lenticulum.jl/test/lp124_library.jl`. Codex has read the corrections: the cases of 12 to 14 and 16 to 21 pass, 15 warns, 11 is partly corrected. 54 to 65 are open.
 
 | # | finding (Codex) | where |
 |---|---|---|
@@ -84,6 +84,17 @@ Added on 2026-12-27, from Codex's review of L5, I37 and Q14 at `37b34d709`:
 | 57 | I37: the bound of 2 % does not follow. The benchmark compares a message with itself, where a sweep compares the old with the new one, and it leaves out the reads on the side of the factors and `excluded_marginal` | `bench/typed_store.jl`, [[blocks]] |
 | 58 | Q14: the 6 % and 4 % of dispatch cannot be attributed to the message store: runtime types are counted with them, and line 288 of `passing.jl` at that revision reads parameters | `bench/path_profiles.jl`, `path_profiles.md` |
 | 59 | Q14: the shares are of the samples with a frame in `lib/`, not of the whole run, and allocation counts as garbage collection, since `gc_` is tested first | `bench/path_profiles.jl` |
+
+From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are in a [comment on PR 244](https://github.com/MathStruct/Lenticulum.jl/pull/244#issuecomment-8110983647):
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 60 | (15) The Float32 scan can still lose information without a warning: a variance of 1e-6 instead of 6.6e-7. Belongs to I51 | `kalman.jl` |
+| 61 | (18) The evidence of several observations is wrong if the mean is large, in both types: 2.195 instead of 0.405 | `normal_gamma.jl` |
+| 62 | (12) The centred mixture gives a coordinate without a gate the variance 65 instead of 1, at a mean of $10^8$ in Float32 | `edge_gates.jl` |
+| 63 | (11) A small increase of the objective still counts as convergence | `edge_gates.jl` |
+| 64 | (11) The odds of a gate lose the prior probability at a mean of $10^8$: 0.576 instead of 0.5 | `edge_gates.jl` |
+| 65 | (14) After the last full step the report keeps the old objective: 1.5 where the returned trajectory has 0 | `trajectory.jl` |
 
 ## Open: for Lenticulum 2
 
@@ -131,8 +142,7 @@ No false or empty Lean statement was found. The findings are on what the notes s
 | 52 | (Gemini, V99, V102, V103) Proof sketches: the two lengths $K$ and $K+1$, the cut in the mean of $1/(\lambda+\varepsilon)$, $N>k$ for `mean_trace`; `root_variance` needs a positive definite tree | read |
 | 53 | (Gemini, V98 to V103, V110) Earlier work: Kesten 1959 and McKay 1981 for the threshold on regular graphs, Nica 1994 for words in random permutations, Malioutov, Johnson and Willsky 2006 and Su and Wu 2015 for the means | from the model's memory, look each up first |
 
-## Before the merge: F56 ([PR 228](https://github.com/MathStruct/Lenticulum.jl/pull/228))
+## F56 ([PR 228](https://github.com/MathStruct/Lenticulum.jl/pull/228))
 
-Codex found cases in which the twisted sampler on products is far off without a warning, also with exact predictors: the start is not corrected for the density at $T$, and the last denoising step collapses narrow laws. The findings are in a comment there, and the pull request stays open.
-
-Not covered: Q14 (`bench/path_profiles.jl`).
+Codex found cases in which the twisted sampler on products was far off without a warning, also with exact predictors: a start that is not noise, and laws narrower than the noise at the last step. After the corrections it found two more,
+a narrow factor with a small weight and a product without a normalisable law. All four are now refused, and the pull request is merged. The findings, what was done and the limits that are only named are in its description and in [[product]] §5. No other model has read the second round of corrections.
