@@ -64,9 +64,10 @@ _ng_on(device, b) = device === nothing ? b : _ng(map(v -> _on_device(device, v),
 # the density to a power
 _ng_power(b::NormalGammaBelief, α) = _ng(α .* b.ν, α .* b.κ, one(α) .* b.m, α .* b.S, one(α) .* b.e)
 Mycelium.belief_distance(a::NormalGammaBelief, b::NormalGammaBelief) = length(a.ν) == length(b.ν) ?
-    maximum(((x, y),) -> maximum(abs, x .- y; init = 0.0), zip(_ng_fields(a)[1:4], _ng_fields(b)[1:4])) : Inf
+    max(maximum(abs, _ng_apart(a, b); init = 0.0), maximum(((x, y),) -> maximum(abs, x .- y; init = 0.0), ((a.ν, b.ν), (a.κ, b.κ), (a.S, b.S)))) : Inf
 Mycelium.relative_residual(a::NormalGammaBelief, b::NormalGammaBelief, atol, rtol) = length(a.ν) == length(b.ν) ?
-    maximum(((x, y),) -> Mycelium._group_ratio(x, y, atol, rtol), zip(_ng_fields(a)[1:4], _ng_fields(b)[1:4])) : Inf
+    max(Mycelium._ratio(maximum(abs, _ng_apart(a, b); init = 0.0), max(maximum(abs, a.m; init = 0.0), maximum(abs, b.m; init = 0.0)), atol, rtol),
+        maximum(((x, y),) -> Mycelium._group_ratio(x, y, atol, rtol), ((a.ν, b.ν), (a.κ, b.κ), (a.S, b.S)))) : Inf
 Mycelium.can_damp(a::NormalGammaBelief, b::NormalGammaBelief) = length(a.ν) == length(b.ν)
 Mycelium._damp(a::NormalGammaBelief, b::NormalGammaBelief, α::Real) = Mycelium.combine(_ng_power(a, α), _ng_power(b, 1 - α))
 

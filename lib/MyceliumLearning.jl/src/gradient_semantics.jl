@@ -21,7 +21,7 @@ end
     gradient_semantics(store, g, ps, st; schedule = nothing, nsweeps = 1, adjoint = :unrolled, kwargs...) -> GradientSemantics
 
 Which derivative [`free_energy_gradient`](@ref LenticulumCore.free_energy_gradient) returns for the same arguments. Nothing is differentiated. Messages are sent, in a store of its
-own, only if a replay or the converged fixed point holds some factor at messages (see `held`).
+own, only if a replay or the converged fixed point could hold some factor at messages (see `held`).
 
 - `kind`: what is differentiated.
   - `:envelope`: each factor's term at its fixed belief. That is the derivative of the free energy where the beliefs are a fixed point of message passing, which is not checked.
@@ -32,6 +32,7 @@ own, only if a replay or the converged fixed point holds some factor at messages
 - `partial`: a replay in which some messages that depend on the parameters are held fixed. It is not the derivative of the free energy, even at convergence (LP-021).
 - `estimate`: a Monte Carlo estimate, returned as a [`GradientEstimate`](@ref).
 - `surrogate`: a replay or an implicit adjoint through a [`StraightThroughFactor`](@ref), whose derivative is not that of its value.
+  Not set if one of the factor's edges is cut or carries no parameter: then its derivative is not used.
 - `held`: the parameter keys of factors that have no `factor_belief` here and are differentiated at fixed incoming messages, not all of them points. Their part is not the derivative of the
   free energy in general (LP-020). With `beliefs = :replayed` or `:converged` it is asked at those messages, which takes the inference of the
   gradient itself, without its derivative; it is skipped if no factor can be held.
@@ -46,7 +47,8 @@ function gradient_semantics(s::MessageStore, g::FactorGraph, ps, st; schedule = 
     schedule === nothing && throw(ArgumentError("this gradient runs inference from empty messages and needs a `schedule`"))
     live = any(ei -> !_constant_edge(g, ei) && !_cut_edge(g.edges[ei]), eachindex(g.edges))
     mixed = _mixed_cuts(g)
-    through = any(f -> f.factor isa StraightThroughFactor, g.factors)
+    # the surrogate enters only where the derivative passes both edges of the factor (LP-124, 74)
+    through = any(f -> f.factor isa StraightThroughFactor && all(ei -> !_constant_edge(g, ei) && !_cut_edge(g.edges[ei]), g.edges_of_factor[f.id]), g.factors)
     if adjoint === :implicit
         cut = !mixed                       # the mixed case takes the envelope gradient of the whole graph
         held = _may_hold(g, ps, cut) ? _held_factors(_converged_reference(g, schedule, ps, st; damping, maxsweeps, tol), g, ps, st, cut) : Symbol[]
@@ -59,7 +61,7 @@ function gradient_semantics(s::MessageStore, g::FactorGraph, ps, st; schedule = 
         _, reference, state = _reference_tape(g, ts, ps, st, rng === nothing ? Random.Xoshiro(0) : copy(rng), damping)
         held = _held_factors(reference, g, ps, state, true)
     end
-    return GradientSemantics(live || estimate || through ? :replay : :envelope, :replayed, nsweeps, mixed, estimate, through, held)
+    return GradientSemantics(live || estimate ? :replay : :envelope, :replayed, nsweeps, mixed, estimate, through, held)
 end
 
 # Whether a node's term can be differentiated at fixed messages. With `cut` only where all its edges are cut: elsewhere a coupled driver

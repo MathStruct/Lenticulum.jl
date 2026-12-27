@@ -95,6 +95,25 @@ Mycelium.local_free_energy(::PointSource, beliefs, ps, st) = (zero(eltype(ps.h))
     @test x.kind === :implicit && x.surrogate && occursin("surrogate", sprint(show, x))
 end
 
+# LP-124, 74: `surrogate` says that the gradient depends on the surrogate, asked of the gradient itself for every way of cutting the factor's edges
+@testset "a straight-through factor behind a cut" begin
+    for in_ in (ExactCoupling(), DiagonalCoupling()), out in (ExactCoupling(), DiagonalCoupling()), adjoint in (:unrolled, :implicit)
+        grads = map((identity, x -> 3 .* x)) do surrogate
+            b = GraphBuilder(); variable!(b, :x); variable!(b, :y)
+            factor!(b, :source, PointSource()); connect!(b, :source, :x, :x; direction = Emitting(), coupling = ExactCoupling())
+            factor!(b, :round, StraightThroughFactor(x -> round.(x), surrogate))
+            connect!(b, :round, :in, :x; direction = Absorbing(), coupling = in_); connect!(b, :round, :out, :y; direction = Emitting(), coupling = out)
+            factor!(b, :loss, LossFactor((:y,), y -> only(y)^2)); connect!(b, :loss, :y, :y; direction = Absorbing(), coupling = ExactCoupling())
+            g = build(b); ps, st = (source = (h = [1.2],), round = (;), loss = (;)), (source = (;), round = (;), loss = (;))
+            options = adjoint === :implicit ? (; schedule = flooding_schedule(g), adjoint) : (; schedule = flooding_schedule(g), nsweeps = 4)
+            x = gradient_semantics(MessageStore(g), g, ps, st; options...)
+            (only(free_energy_gradient(MessageStore(g), g, ps, st; ad = AutoForwardDiff(), options...).source.h), x)
+        end
+        @test grads[1][2].surrogate == (grads[1][1] != grads[2][1])
+        @test grads[1][2].surrogate == (in_ isa ExactCoupling && out isa ExactCoupling)
+    end
+end
+
 # LP-124, 55: the coupled drivers hold factors at fixed messages too, those of the replay or of the converged fixed point
 @testset "factors held by the coupled drivers" begin
     # `a` has diagonal edges only, the others exact ones; no factor has a `factor_belief`

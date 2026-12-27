@@ -9,8 +9,8 @@
 
 ## Next, in this order
 
-1. LP-124, 70 to 80 (on `claude/lp124-lenticulum1-d`) and 81 to 87 (Codex on #252). Then stop until Daniel asks for more.
-2. Then the rest of Q17 (DEQs and neural ODEs, begun on `claude/q17-rest`) and of Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+1. Nothing until Daniel asks for more (the orchestrator, 2026-12-27).
+2. Then the rest of Q17 and Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 3. Other open rows of the sections above.
 
 **Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
@@ -24,6 +24,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **LP-124, findings 70 to 80** (2026-12-27, not reviewed; Codex on #249 and #250): all eleven were right. Cured, each with a test that fails on the old code:
+  77: the root of a covariance is taken after scaling its diagonal to one. 78: ForwardDiff goes through rows of zeros ($H=0$ in a step) in both methods, checked on 200 random models against `BigFloat` differences ($2\cdot10^{-14}$); second derivatives there are refused. 80: one step with coefficients of size $(d,d,0)$.
+  70: the odds of the gates are computed in `BigFloat` where rounding would move them, and `Float32` in `Float64`. 71: the means over the gates are steps from the posterior mean. 72: the distance of two `NormalGammaBelief`s uses the remainders. 74: a straight-through factor with a cut edge is no surrogate.
+  Not cured but said: 76, the `Float32` scan now warns where an observation is more precise than the type resolves; 79, the error of `cross` is relative to the product of the standard deviations ([[kalman]]). 73 and 75 were wrong words in notes and docstrings.
 - **Q52, first part** (2026-12-27, not reviewed): `fit_em` on a plate of regime factors is 27 % faster at 1000 points and 43 % at 8 (`bench/path_profiles.md`, "After Q52"): loops over untyped values call one function per item, the graph remembers that its energy edges were checked, and the log-sum-exp allocates nothing.
 - **Q17, first part** (2026-12-27, not reviewed): our root and column solvers, conjugate gradients, Lanczos and finite differences beside NonlinearSolve.jl, Krylov.jl, KrylovKit.jl, FiniteDiff.jl and FiniteDifferences.jl (`bench/ecosystem/`). Ours stays each time, now with a reason and numbers in the source notes ([[roots]], [[descent]], [[krylov]], [[fd]]).
   The algorithms agree in evaluations and mostly in time. What decides: `using NonlinearSolve` takes 2.6 s; on an energy with many wells our column solvers end at a minimum in 97 to 100 % of the columns, a root finder in 0 to 67 %; our conjugate gradients refuse an indefinite matrix, which the other two solved.
