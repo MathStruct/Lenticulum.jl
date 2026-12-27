@@ -1081,8 +1081,7 @@ function belief_free_energy(c::ClusterFactor, b::FrozenClusterBelief, ps, st)
     end
     fit = all(t -> first(t) === false, terms) ? false : sum(first, terms)
     complexity = sum(last, terms)
-    floor = floatmin(typeof(float(LenticulumCore.stop_gradient(zero(eltype(b.q))))))
-    Hq = -sum(ifelse.(b.q .> 0, b.q .* log.(max.(b.q, floor)), zero(eltype(b.q))))
+    Hq = -sum(LenticulumCore._plogp.(b.q))
     Hx = sum(b.q .* b.H[b.class])
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -Hq - Hx)), st
 end

@@ -1329,6 +1329,7 @@ fast_include("map_noise.jl")              # L2
 fast_include("glue.jl")                   # U5
 fast_include("chain_schedule.jl")         # I34
 fast_include("kalman_smoother.jl")        # I50
+fast_include("hypergradient.jl")          # L9
 fast_include("trajectory.jl")             # I49
 fast_include("normal_gamma.jl")           # U4
 fast_include("collapsed_em.jl")           # S3

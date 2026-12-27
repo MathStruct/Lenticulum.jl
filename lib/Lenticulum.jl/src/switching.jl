@@ -418,7 +418,7 @@ function _switch_free_energy(f::SwitchingConstraintFactor, q, rbar, Cr, Hx, ps)
     ks = [k for k in 1:f.K if _entry(q, k) > 0]
     fit = (_trace(CQ \ Cr) + sum(_entry(q, k) * LinearAlgebra.dot(rbar[:, k], Qr[:, k]) for k in ks)) / 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 - sum(_entry(q, k) * _entry(lw, k) for k in ks)
-    Hq = -sum(_entry(q, k) * log(_entry(q, k)) for k in ks)
+    Hq = -sum(LenticulumCore._plogp(_entry(q, k)) for k in ks)
     return LenticulumCore.GradedEnergy((fit = fit, complexity = complexity, negentropy = -Hq - Hx))
 end
 
@@ -750,9 +750,7 @@ function Mycelium.belief_free_energies(fs::AbstractVector{<:SwitchingConstraintF
     lw = _logweights(ps, Q)
     fit = (_trace(CQ \ Cr) .+ vec(sum(b.q .* quad; dims = 1))) ./ 2
     complexity = (f.m * LenticulumCore._log2π(eltype(Q)) + logdet(CQ)) / 2 .- vec(sum(b.q .* ifelse.(b.q .> 0, lw, zero(eltype(lw))); dims = 1))
-    T = eltype(b.q)
-    floor = convert(T, floatmin(typeof(LenticulumCore.stop_gradient(zero(T)))))
-    Hq = -vec(sum(ifelse.(b.q .> 0, b.q .* log.(max.(b.q, floor)), zero(T)); dims = 1))
+    Hq = -vec(sum(LenticulumCore._plogp.(b.q); dims = 1))
     fit, complexity, Hq = map(LenticulumCore._host_values, (fit, complexity, Hq))
     return [LenticulumCore.GradedEnergy((fit = fit[i], complexity = complexity[i], negentropy = -Hq[i] - b.H)) for i in 1:n], st
 end

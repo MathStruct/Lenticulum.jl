@@ -52,6 +52,13 @@ Modules = [MyceliumLearning]
 Pages = ["src/structure_scores.jl"]
 ```
 
+## Hypergradients
+
+```@autodocs
+Modules = [MyceliumLearning]
+Pages = ["src/hypergradient.jl"]
+```
+
 ## Structure search and edges
 
 ```@autodocs

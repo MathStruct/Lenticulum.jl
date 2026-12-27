@@ -15,6 +15,7 @@ the beliefs.
 | `edge_diagnostics.jl` | what each edge of a fitted structure is worth: usage, gain, value, stability |
 | `edge_gates.jl` | whether each candidate edge exists: spike-and-slab gates from one Gaussian inference |
 | `structure_search.jl` | a beam search over structures, for any moves, fit and score |
+| `hypergradient.jl` | `hypergradient`: how an outer objective depends on hyperparameters through a fit |
 | `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` |
 
 Inference (graphs, messages, schedules, plates, cluster nodes, the free energy itself) is in
@@ -65,12 +66,14 @@ include("edge_diagnostics.jl")
 include("edge_gates.jl")
 include("structure_search.jl")
 include("train.jl")
+include("hypergradient.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
 export edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals
 export structure_search, StructureSearch, subset_moves
 export edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge
 export train!, check_rule
+export hypergradient
 export gradient_semantics, GradientSemantics
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
 export collapsed_em_step, offset_parameters, learns_offsets, learns_only_offsets
