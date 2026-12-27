@@ -36,6 +36,7 @@ shared_moments(marginals[:features]).variance
 ## Limits
 
 - $x$ must be observed or unknown. A Gaussian message on $x$ (a noisy measurement, a random effect below $\mu$) has no conjugate answer and throws; mean-field messages would be the next step.
+- $\mu$ has a mean for shapes above 1/2 only: `belief_mean` throws below, `shared_moments` gives `NaN`. The belief holds the shape minus 1/2, so a shape that rounds to zero there ($10^{-8}$ in `Float32`) is refused (LP-124, 19).
 - Dimensions are independent; a full covariance would need a normal-Wishart belief.
 - A message to an unknown $x$ keeps two moments of the Student-t only, and is flat until the shape exceeds 1. So the factor is not declared exact.
 - A plate with a weight (minibatches) cannot share a variable (`plate!`).

@@ -36,6 +36,7 @@ What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 202
 |---|---|---|
 | #230, #232, #234, the changes of the site | `56a7fa885` | tests pass |
 | the last version of the corrections 1 to 10 of LP-124 | this pull request | three rounds by Gemini and two by Codex, each corrected; nobody has read the corrections after the last one |
+| the corrections 11 to 21 of LP-124 | #244 | their author's tests pass |
 
 ## Branches and worktrees
 

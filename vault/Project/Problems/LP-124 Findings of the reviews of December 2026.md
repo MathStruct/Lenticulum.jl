@@ -56,7 +56,9 @@ Not corrected: one rotation of two circles in turned coordinates, where the pull
 Not a defect: rotations of frequency 1 and 5/4 (Codex). Its example gives the answer a curvature that the symmetry does not allow; Gemini gives the proof. Not reproduced: the refusal of a curved valley with `KrylovSolve` (Gemini); the search for the flat direction was made more careful anyway.
 Known limits, not corrected: evidence symmetric about the centre with a flat well there, $t^4$ without `generators`, or beside a coordinate that is flatter still, two circles with a coupling so weak that the energy almost has a second symmetry (`@test_broken`), and the solver in Float32 under precise evidence ([[Backlog Q Quality and Engineering|Q58]]).
 
-## Open: for Lenticulum 1
+## Lenticulum 1
+
+11 to 21 are corrected in [PR 244](https://github.com/MathStruct/Lenticulum.jl/pull/244) by their author, with tests in `lib/Lenticulum.jl/test/lp124_library.jl`; no other model has read the corrections. 54 to 59 are open.
 
 | # | finding (Codex) | where |
 |---|---|---|
