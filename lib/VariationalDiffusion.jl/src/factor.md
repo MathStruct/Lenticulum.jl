@@ -217,7 +217,8 @@ channel and no target still work), and the three calls are `@test_opt`. Bit for 
 
 ## LP-113 review fix
 
-Default message polarity now treats beliefs without a point as absent. The free-energy
+Default message polarity now treats beliefs without a point as absent, except a mixture and, with
+`evidence = :belief`, a Gaussian that is flat only in some directions: these are evidence (LP-124). The free-energy
 prox gives every channel a soft anchor when all have points. With incomplete inputs it
 hard-clamps the available points and assigns zero precision to the latent channels, which
 previously could be anchored to zero. `LP-113 VD-H2` checks the swap symmetry and compares

@@ -26,13 +26,13 @@ and $\varphi$ takes the law with the density on the left to the latent law restr
 
 **Leaving the determinant out.** The energy $E(\varphi(x))$ alone stands for the latent density $e^{-E(z)}/|\det\partial\varphi|$, taken at the data point behind $z$ (`untracked_law`). This needs
 $\det\partial\varphi\neq0$ on the data. An injective differentiable map can have the determinant zero on a set of positive measure. The encoder takes such a set to a set of measure zero, and the untracked law has no latent density there. For a proper energy this is the right law
-exactly if $|\det\partial\varphi|$ is constant almost everywhere on $S$ (`untracked_iff`), for example for a linear encoder.
+exactly if $|\det\partial\varphi|$ is constant almost everywhere on $S$ and the constant is not zero (`untracked_iff` for the constant), for example for an invertible linear encoder.
 
 *Example.* The latent law has two equal, well separated branches at $z=\pm3$. The encoder is $\varphi(x)=x$ for $x\le0$ and $\varphi(x)=4x$ for $x>0$. With the determinant the branches have the shares $\tfrac12,\tfrac12$ on the data. Without
 it they have $\tfrac45,\tfrac15$: the stretched branch loses. This is the error of calibration that F37 wants to measure.
 
 **A query tracks only the free channel.** For an energy $E(\chi(x),\psi(y))$ of two embeddings and a given $x$, the density of $y$ needs $|\det\partial\psi(y)|$ and not the determinant of $\chi$, which does not depend on $y$ and cancels
-(`conditional_mass`). So the correction depends on the polarity, and one untracked energy cannot serve both directions unless both determinants are constant.
+(`conditional_mass`). So the correction depends on the polarity, and one untracked energy cannot serve both directions unless both determinants are constant and not zero.
 
 ## 2. An encoder that drops something
 
@@ -48,7 +48,8 @@ so what counts is the volume $\varphi_*\mu$ of the fibres (`mass_eq_map`). With 
 - **A bounded energy.** If $E(\varphi(x))\le B$ on data of infinite volume, the integral is infinite, whatever the encoder is (`mass_top_of_bounded`). This covers a collapsed, constant encoder. It also covers every
   continuous energy on embeddings that are normalised to a sphere of finite dimension, the usual choice with a cosine similarity.
 
-On a bounded set of data with a bounded energy both are harmless: the integral is finite. The fibres then get the uniform law, by default and not by learning.
+On a bounded set of data with a bounded energy both are harmless: the integral is finite. The law along the fibres is then the one that the volume and the encoder give, by default and not by learning.
+It is uniform if the encoder drops coordinates of a product, but not in general: for $\varphi(x,y)=y/x$ on $[1,2]\times[0,1]$ the density along a fibre grows like $x$.
 
 ## 3. A reference law repairs it
 

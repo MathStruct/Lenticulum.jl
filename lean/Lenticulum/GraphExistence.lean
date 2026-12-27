@@ -7,7 +7,7 @@ import Mathlib.Analysis.Matrix.Order
 
 `vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphWords.lean`. Matrices are compared in the Loewner order: `X ≤ Y` if `Y - X` is positive semidefinite.
 
-* `next_mono`: larger messages give larger messages.
+* `next_mono`: larger messages give larger messages, if the larger ones are positive semidefinite and leave positive beliefs.
 * `Upper`: a certificate, messages that one step does not make larger and that leave positive beliefs.
 * `messages_converge`: with a certificate, the messages that start at zero increase to a fixed point, the least one.
 * `exists_fixed_iff`: there is a fixed point if and only if there is a certificate.
@@ -125,7 +125,7 @@ theorem next_nonneg (h : 0 ≤ y) (hp : ∀ v, (S v - load y v).PosDef) : 0 ≤ 
   rwa [conjTranspose_conjTranspose] at this
 
 omit [Fintype I] [DecidableEq ι] in
-/-- **Larger messages give larger messages**, as long as the beliefs stay positive. -/
+/-- **Larger messages give larger messages**, if the larger ones `y` are positive semidefinite and leave positive beliefs. Without `0 ≤ y` a cavity precision can fail to be positive although the beliefs are, and then it is false. -/
 theorem next_mono (h0 : 0 ≤ y) (hp : ∀ v, (S v - load y v).PosDef) (h : x ≤ y) : next S R x ≤ next S R y := by
   refine ⟨fun i => conj_inv_le (cavity_pos h0 hp i).2 (cavity_anti h i).2 _, fun i => ?_⟩
   have := conj_inv_le (cavity_pos h0 hp i).1 (cavity_anti (S := S) h i).1 (R i)ᴴ
@@ -239,7 +239,8 @@ theorem exists_fixed_iff : (∃ V V' B, GraphFixed S s t R V V' B) ↔ ∃ y : M
     exact ⟨_, _, _, fixed_of_messages h1 h2 h3⟩
 
 omit [Fintype I] [DecidableEq ι] in
-/-- **A certificate from a sum of edge terms.** Each edge has a positive semidefinite matrix with the coupling in its corner, and what is left on the diagonal is positive definite. -/
+/-- **A certificate from a sum of edge terms.** Each edge has a positive semidefinite matrix with the coupling in its corner, and what is left on the diagonal is positive definite.
+The matrix has one block for each end, also for an edge from a variable to itself. -/
 theorem upper_of_pairs (h1 : ∀ i, (y.1 i).PosDef) (h2 : ∀ i, (y.2 i).PosDef) (h : ∀ i, (fromBlocks (y.1 i) (R i) (R i)ᴴ (y.2 i)).PosSemidef) (hp : ∀ v, (S v - load y v).PosDef) : Upper S R y := by
   refine ⟨⟨fun i => nonneg_iff_posSemidef.2 (h1 i).posSemidef, fun i => nonneg_iff_posSemidef.2 (h2 i).posSemidef⟩, hp, fun i => ?_, fun i => ?_⟩
   · refine (conj_inv_le (h2 i) (le_add_of_nonneg_left (nonneg_iff_posSemidef.2 (hp _).posSemidef)) (R i)).trans ?_

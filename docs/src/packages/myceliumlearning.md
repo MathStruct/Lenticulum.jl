@@ -31,7 +31,7 @@ Pages = ["src/gradient.jl", "src/train.jl"]
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/gradient_couplings.jl", "src/graph_adjoint.jl"]
+Pages = ["src/gradient_couplings.jl", "src/graph_adjoint.jl", "src/gradient_semantics.jl"]
 ```
 
 ## Expectation maximisation
