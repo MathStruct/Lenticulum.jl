@@ -261,13 +261,12 @@ the result afterwards is the approach of <a href="/Lenticulum.jl/api/dev/tutoria
 <span data-line=""><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> m </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">in</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> calculate_pareto_frontier</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(hof)</span></span>
 <span data-line=""><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    @printf</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "complexity %2d   loss %.1e   %s</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> compute_complexity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(m, opts) m</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">loss </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">string_tree</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(m</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">tree, opts; variable_names </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"r"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">])</span></span>
 <span data-line=""><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">end</span></span></code></pre></figure>
-<pre><code>complexity  1   loss 3.6e-03   -2.7595063952736676
-complexity  5   loss 3.8e-04   (r * 0.0747005396802859) - 2.939831493584873
-complexity  9   loss 1.2e-04   (((0.968707613683617 / r) - 1.3564637580529157) / r) - 2.36597424038438
-complexity 11   loss 1.2e-05   (((-1.6606089440415894 - (-1.5807944857302074 / r)) / r) / r) + -2.581819784619423
-complexity 13   loss 3.7e-09   (((-1.000287252597777 - (-1.0002855914166953 / (r * r))) / r) / r) - 2.608837625170879
-complexity 15   loss 3.4e-09   ((((-0.9970537056981111 - ((-0.9987314479935089 / r) / r)) / r) - 0.00230060959298652) / r) + -2.608413222330452
-complexity 17   loss 3.4e-09   ((((-0.9970537056981111 - ((-0.9987314479935089 / r) / r)) / r) / r) - (0.00230060959298652 / r)) + -2.608413222330452
+<pre><code>complexity  1   loss 3.6e-03   -2.759506393983231
+complexity  5   loss 3.8e-04   (r * 0.07470054021480743) + -2.9398314941749684
+complexity 11   loss 9.9e-05   r / (((r - (-0.31346357748017456 / r)) + -0.43704763452339107) * -0.4150412708585934)
+complexity 13   loss 3.7e-05   (r - 0.5813965846962276) / (((r - 0.8710921517773345) * -0.4028466136560342) - (0.10361138674167467 / r))
+complexity 15   loss 4.7e-06   (r - 0.6356257032625493) / (((r - 0.8034959225634893) * -0.394456444779382) - (0.06312062083904507 / (r * r)))
+complexity 17   loss 5.3e-07   (r - 0.47475345046642015) / ((-0.39174067638676896 * (r - 0.6249631667120421)) - ((0.05486094718878356 / (r * r)) / r))
 
 </code></pre>
 <p>Read the front from the top. Simple formulas fit poorly; the loss drops by orders of
