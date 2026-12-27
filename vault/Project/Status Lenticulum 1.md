@@ -9,14 +9,12 @@
 
 ## Next, in this order
 
-1. LP-124, 70 to 80 (on `claude/lp124-lenticulum1-d`) and 81 to 87 (Codex on #252). Then stop until Daniel asks for more.
-2. Then the rest of Q17 (DEQs and neural ODEs, begun on `claude/q17-rest`) and of Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
+1. Nothing until Daniel asks for more (Daniel, 2026-12-27).
+2. Then the rest of Q17 (DEQs, neural ODEs and Optim.jl: script and numbers are on `claude/q17-rest`, the note is not written) and of Q52, and the rest of S8, Q51 and Q57. The rest of I35: its times on a GPU are measured (#246; [[grouped]]), the backlog row says what is open.
 3. Other open rows of the sections above.
 
-**Checked last** (2026-12-26): U4 (#218) and Q57 (#217, at 07070c362) merged into one tree. The full suites of LenticulumCore, ImplicitLayers, Mycelium and
-MyceliumLearning and the three fast shards of Lenticulum pass. The type audits of the first three and of Lenticulum passed on the branches, before the last correction of Q57.
-Not run on that tree: the four slow shards of Lenticulum, the suites of AlgebraicFactors, AdversarialFactors and VariationalDiffusion, CUDA, the build of the API docs.
-The slow shards 1 to 3 and the suites of AlgebraicFactors and AdversarialFactors passed on I49.
+**Checked last** (2026-12-27): Q52 (first part) and LP-124, 70 to 87, in one tree. All suites pass: LenticulumCore, Mycelium, MyceliumLearning and ImplicitLayers with the device tests (the last in two runs, for memory), the three fast and four slow shards of Lenticulum,
+AlgebraicFactors, AdversarialFactors and VariationalDiffusion; the type audits of the four packages changed, the note check and the site build too. Not run: CUDA, the build of the API docs.
 
 A row that turns out to be too large is split: do the first part, and write the rest as a row of its own.
 
@@ -24,6 +22,15 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **LP-124, findings 81 to 87** (2026-12-27, not reviewed; Codex on #252): all seven were right, and are cured in `hypergradient`, each with a test ([[hypergradient]]). 81: the slope is put in the order of `ps`; the other two callers of `_envelope_gradient` return its tree by name and do not mix the orders.
+  82: a slope along a direction without curvature is refused. 83: differences are refused in `Float32`, and the cuts follow the precision, so that ForwardDiff works there. 84: detached edges stop no derivative any more; straight-through factors and factors held at fixed messages are refused.
+  85: the second derivatives are taken after $n$ and $2n$ further sweeps, until they agree, and `damping` can be passed. 86: the slope along a free direction is compared to rounding, and the Newton step parameter by parameter. 87: `_plogp` has the same slope at 0 under every backend, is finite in `BigFloat`, and serves the Poisson entropy too.
+  Left as stated limits: differences where messages converge slowly, and a factor of one's own that stops a derivative in the mixed block.
+- **LP-124, findings 70 to 80** (2026-12-27, not reviewed; Codex on #249 and #250): all eleven were right. Cured, each with a test that fails on the old code:
+  77: the root of a covariance is taken after scaling its diagonal to one. 78: ForwardDiff goes through rows of zeros ($H=0$ in a step) in both methods, checked on 200 random models against `BigFloat` differences ($2\cdot10^{-14}$); second derivatives there are refused. 80: one step with coefficients of size $(d,d,0)$.
+  70: the odds of the gates are computed in `BigFloat` where rounding would move them, and `Float32` in `Float64`. 71: the means over the gates are steps from the posterior mean. 72: the distance of two `NormalGammaBelief`s uses the remainders. 74: a straight-through factor with a cut edge is no surrogate.
+  Not cured but said: 76, the `Float32` scan now warns where an observation is more precise than the type resolves; 79, the error of `cross` is relative to the product of the standard deviations ([[kalman]]). 73 and 75 were wrong words in notes and docstrings.
+- **Q52, first part** (2026-12-27, not reviewed): `fit_em` on a plate of regime factors is 27 % faster at 1000 points and 43 % at 8 (`bench/path_profiles.md`, "After Q52"): loops over untyped values call one function per item, the graph remembers that its energy edges were checked, and the log-sum-exp allocates nothing.
 - **Q17, first part** (2026-12-27, not reviewed): our root and column solvers, conjugate gradients, Lanczos and finite differences beside NonlinearSolve.jl, Krylov.jl, KrylovKit.jl, FiniteDiff.jl and FiniteDifferences.jl (`bench/ecosystem/`). Ours stays each time, now with a reason and numbers in the source notes ([[roots]], [[descent]], [[krylov]], [[fd]]).
   The algorithms agree in evaluations and mostly in time. What decides: `using NonlinearSolve` takes 2.6 s; on an energy with many wells our column solvers end at a minimum in 97 to 100 % of the columns, a root finder in 0 to 67 %; our conjugate gradients refuse an indefinite matrix, which the other two solved.
 - **L9** (2026-12-27, not reviewed): `hypergradient` gives the derivative of an outer objective, such as held-out free energy, with respect to priors, noise or data of a graph through the parameters fitted to it, also on graphs with loops ([[hypergradient]]). It is an error where the formula would be wrong: away from the minimum, at a saddle, along undetermined directions. For up to some hundreds of parameters.

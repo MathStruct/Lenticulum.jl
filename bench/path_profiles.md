@@ -36,7 +36,7 @@ The kinds of work were measured again on 2026-12-27 (37b34d709, after Q57, 2.1 G
 The first version of this table gave garbage collection 19, 30 and 26 %. That was wrong: the script counted every allocation as a collection, because the names of Julia's allocation functions
 contain `gc_` as well (LP-124, 59).
 
-Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
+The shares are of the samples that have a frame in `lib/`; the script leaves out the others, so time that Julia spends without such a frame, compiling for example, is not in them. Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
 memory (allocation and collection) and run-time types take 36 to 47 %: at these sizes the cost is in the bookkeeping, not in the linear algebra.
 
 ## A: the sweep
@@ -83,3 +83,22 @@ thread, on the same machine, 2026-12-26:
 The first two time columns were measured while test suites ran, the last two on an idle machine, with a slightly faster
 way of joining (`vcat(parts...)`) that was taken back because Enzyme refuses it. The default stays `state_ad = nothing`,
 the backend of the solve: ForwardDiff may not be loaded, and a cell need not accept dual numbers.
+
+## After Q52 (path C)
+
+`fit_em` with 5 iterations on the plate of path C, best of 60, one thread, interleaved runs before and after on a cloud host that also ran test suites (2026-12-27; read the ratios):
+
+| points | before | after | allocated before | after |
+|---:|---:|---:|---:|---:|
+| 8 | 9.3 ms | 5.3 ms | 2.79 MB | 2.34 MB |
+| 1000 | 40.6 ms | 29.7 ms | 47.1 MB | 37.4 MB |
+
+What changed, by what it saves:
+
+- **Loops over values without a type** now call a function per item, which costs one dispatch instead of one per line: the groups of the stacked joint (`_batch_group!`) and the replicas' energies (`_graded_replicas`, 7.7 % at 1000 points).
+- `regime_covariances` joined its matrices with `cat(Q...; dims = 3)`; `reduce(hcat, Q)` and a `reshape` do the same without the splatting.
+- `_check_energy_edges` looked at every factor in every iteration (5 % at 1000 points). The graph now remembers that it passed.
+- `_lse` and the switch messages allocate no array per replica and state.
+
+At 8 points 43 % of the time is still dispatch and run-time types, spread over many lines, none above 3 %: the enumeration of the assignments and the building of the one-factor cluster, which are repeated for every message although they depend on the graph only; `cluster_form` of a `RegimeFactor`,
+whose type depends on the values of `learn_noise` and `output`; `_has_m_step`, which asks for the method in every iteration.

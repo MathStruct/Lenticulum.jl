@@ -201,4 +201,38 @@ end
         @test r.report.objective[end] ≈ objective rtol = 1e-5
     end
 end
+
+@testset "70: the odds of a gate where large terms cancel, $T" for T in (Float32, Float64)
+    μ, m = T(2)^30, T(3) * T(2)^28
+    e = edge_gates([m], T[9/16;;], [μ], T[1;;]; blocks = [[1]])
+    @test only(e.probability) ≈ 3 / 7 && eltype(e.probability) == T && e.shift isa T
+    # S = diag(s²) and m = sμ: the two quadratic forms are equal, and the odds are those of the determinants
+    s = [3/4, 5/8, 1/2]; μ = [2.0^28, 2.0^29, -2.0^27]
+    e = edge_gates(T.(s .* μ), T.(Matrix(Diagonal(s .^ 2))), T.(μ), Matrix{T}(I, 3, 3); blocks = [[1], [2, 3]], probability = 0.3)
+    odds = 0.7 / 0.3 ./ [s[1], s[2] * s[3]]; @test e.probability ≈ 1 ./ (1 .+ odds)
+    sampled = edge_gates(T.(s .* μ), T.(Matrix(Diagonal(s .^ 2))), T.(μ), Matrix{T}(I, 3, 3); blocks = [[1], [2, 3]], probability = 0.3, maxexact = 0, sweeps = 200)
+    @test sampled.probability ≈ e.probability                       # the gates are independent here, so each conditional probability is the marginal one
+end
+
+@testset "71: the covariance over gates of a weight far away, $T" for T in (Float32, Float64)
+    cov(x) = edge_gates(T[1, x], T[1 0.5; 0.5 1], T[0, x], T[2 0; 0 2]; blocks = [[1]]).cov
+    @test cov(T === F ? 1f8 : 1e17) ≈ cov(zero(T)) rtol = 1e-5
+    @test cov(zero(T))[2, 2] ≈ 0.9467 atol = 1e-4
+end
+
+@testset "72: the remainder of a mean counts in the distance of two beliefs, $T" for T in (Float32, Float64)
+    x = T(1e6); u = eps(x); ng(e) = NormalGammaBelief(Val(:centred), T[2], T[1], [x], T[1], T[e])
+    @test belief_distance(ng(0), ng(u / 4)) == u / 4 && belief_distance(ng(0), ng(0)) == 0
+    @test Mycelium.relative_residual(ng(0), ng(u / 4), 0.0, 1e-3) ≈ u / 4 / (1e-3 * x) rtol = 1e-5
+end
+
+@testset "73: a rise within the tolerance is convergence" begin
+    # EM started at its optimum: what changes is rounding
+    for seed in 1:30
+        rng = Xoshiro(seed); n = 3; M = randn(rng, n, n); P = Matrix(Diagonal(1 .+ rand(rng, n))); S = inv(Symmetric(inv(P) + M'M)); m = 3 .* randn(rng, n)
+        f = fit_edge_gates(m, S, zeros(n), P; blocks = [[1], [2], [3]], tol = 0, iters = 3000)
+        @test issorted(f.trace; rev = true)
+        @test fit_edge_gates(m, S, zeros(n), P; blocks = [[1], [2], [3]], iters = 10^5).converged
+    end
+end
 end

@@ -814,7 +814,14 @@ end
 # also take mean-field nodes and expectation-propagation nodes (counted like belief propagation:
 # their free energy is the expectation-consistent Bethe free energy, `passing.md`); MixtureReduction()
 # nodes are refused everywhere, since no free energy has their fixed points as stationary points.
+# The graph remembers that it passed: the check looks at every factor, once per free energy (Q52).
 function _check_energy_edges(g; mean_field::Bool = true, what = "this computation")
+    lock(() -> g.energy_checked[][1 + mean_field], g.polarity_lock) && return nothing
+    _check_energy_factors(g, mean_field, what)
+    lock(() -> (c = g.energy_checked[]; g.energy_checked[] = (c[1] || !mean_field, true)), g.polarity_lock)      # what passes without mean-field nodes passes with them
+    return nothing
+end
+function _check_energy_factors(g, mean_field, what)
     for f in g.factors
         f.rule isa BeliefPropagation || (mean_field && (f.rule isa MeanField || f.rule isa ExpectationPropagationRule)) ||
             throw(ArgumentError(

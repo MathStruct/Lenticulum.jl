@@ -1,5 +1,5 @@
 # L9: how an outer objective depends on hyperparameters through a fit. Oracle: the fit repeated at λ ± h by Newton's method on the free energy, which shares only the inference.
-using Test, LuxCore, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, Random, ADTypes, DifferentiationInterface, ForwardDiff
+using Test, LuxCore, Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, Random, ADTypes, DifferentiationInterface, ForwardDiff, Zygote
 
 # A mixture of two regressions y = a_k x + c_k + noise
 function hy_graph(x, y; freeze = ())
@@ -142,4 +142,133 @@ end
         @test ForwardDiff.gradient(F, θ) ≈ ForwardDiff.gradient(nll, θ) rtol = 1e-8
         @test ForwardDiff.hessian(F, θ) ≈ ForwardDiff.hessian(nll, θ) rtol = 1e-8
     end
+end
+
+# LP-124, 81 to 87. Relations y = A x + b + N(0, σ²) with A frozen and x, y observed
+function hy_line(; x, y, T = Float64, freeze = ((:A,),), detach = false, learn_noise = false, name = :f, b = GraphBuilder())
+    n(s) = Symbol(s, name); variable!(b, n(:x), 1); variable!(b, n(:y), 1)
+    factor!(b, n(:dx), DataFactor(:x, [x])); connect!(b, n(:dx), :x, n(:x); direction = Emitting(), detach)
+    factor!(b, n(:dy), DataFactor(:y, [y])); connect!(b, n(:dy), :y, n(:y); direction = Emitting())
+    factor!(b, name, GaussianFactor(1 => 1; noise = T(1), learn_noise, channels = (:x, :y)); freeze); connect!(b, name, :x, n(:x)); connect!(b, name, :y, n(:y))
+    return b
+end
+hy_theta(T, A, b) = (A = T[A;;], b = T[b])
+hy_only(ps, g) = merge(NamedTuple(k => NamedTuple() for k in unique(f.params for f in g.factors)), ps)
+
+@testset "LP-124, 81: the parameters in any order" begin
+    graph(λ) = build(hy_line(; x = 0.5 * λ[1], y = 2λ[1], name = :f2, b = hy_line(; x = 0.0, y = λ[1], name = :f1))); g = graph([0.7])
+    f1, f2 = hy_theta(Float64, 1, 0.7), hy_theta(Float64, 1, 1.05); outer(ps, λ) = ps.f1.b[1] + 10ps.f2.b[1]
+    for (ps, R) in ((hy_only((; f1, f2), g), [1, 1.5]), (merge((; f2, f1), hy_only((;), g), (; f2, f1)), [1.5, 1])), ad in (nothing, AutoForwardDiff())
+        r = hypergradient(graph, ps, [0.7]; outer, schedule = hy_schedule(g), ad)
+        @test r.gradient ≈ [16] rtol = 1e-3
+        @test vec(r.response) ≈ R rtol = 1e-3
+    end
+end
+
+@testset "LP-124, 82: a slope where there is no curvature" begin
+    # the point lies on the line, so the free energy falls with log σ for ever
+    graph(λ) = build(hy_line(; x = 0.0, y = 0.0, learn_noise = true, freeze = ((:A,), (:b,)))); g = graph([1.0]); ps, _ = LuxCore.setup(Xoshiro(1), g)
+    ps = merge(ps, (; f = merge(ps.f, hy_theta(Float64, 1, 0))))
+    for ad in (nothing, AutoForwardDiff())
+        @test_throws "without curvature" hypergradient(graph, ps, [1.0]; outer = (ps, λ) -> λ[1], schedule = hy_schedule(g), ad)
+    end
+end
+
+@testset "LP-124, 83: Float32" begin
+    graph(λ) = build(hy_line(; x = 0f0, y = λ[1], T = Float32)); g = graph([1f0]); ps = hy_only((; f = hy_theta(Float32, 1, 1)), g); outer(ps, λ) = ps.f.b[1]
+    @test_throws "need Float64" hypergradient(graph, ps, [1f0]; outer, schedule = hy_schedule(g))
+    r = hypergradient(graph, ps, [1f0]; outer, schedule = hy_schedule(g), ad = AutoForwardDiff()); @test r.gradient ≈ [1] && eltype(r.gradient) === Float32
+    # a mixture in Float32, with the free constant of the logits, against Float64
+    rng = Xoshiro(2); N = 24; x, y = hy_data(rng, N); θ = hy_fit(θ -> hy_energy(hy_graph(x, y), hy_tree(θ, N)), [-1.0, 1.0, 0.0, 0.5, 0.0, 0.0, log(0.4), log(0.4)])
+    function go(T)
+        X, Y = T.(x), T.(y); graph(λ) = hy_graph(X, [λ; Y[3:end]])
+        return hypergradient(graph, hy_tree(T.(θ), N), Y[1:2]; outer = (ps, λ) -> sum(abs2, ps.reg.A.x) + ps.reg.b[1], schedule = hy_schedule(graph(Y[1:2])), ad = AutoForwardDiff(), tol = 1e-4).gradient
+    end
+    G = go(Float32); @test eltype(G) === Float32 && isapprox(G, go(Float64); rtol = 1e-3)
+end
+
+@testset "LP-124, 84: what stops a derivative" begin
+    # b = y − A x: the response to x = λ is −A
+    graph(λ) = build(hy_line(; x = λ[1], y = 0.0, detach = true)); g = graph([0.3]); ps = hy_only((; f = hy_theta(Float64, 1, -0.3)), g); outer(ps, λ) = ps.f.b[1]
+    @test hypergradient(graph, ps, [0.3]; outer, schedule = hy_schedule(g), ad = AutoForwardDiff()).gradient ≈ [-1]
+    @test hypergradient(graph, ps, [0.3]; outer, schedule = hy_schedule(g)).gradient ≈ [-1] rtol = 1e-3
+    function through(λ)
+        b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:u, :x, :y))
+        factor!(b, :du, DataFactor(:x, [λ[1]])); connect!(b, :du, :x, :u; direction = Emitting())
+        factor!(b, :ste, StraightThroughFactor(identity, x -> 2x)); connect!(b, :ste, :x, :u; direction = Absorbing()); connect!(b, :ste, :y, :x; direction = Emitting())
+        factor!(b, :dy, DataFactor(:y, [0.0])); connect!(b, :dy, :y, :y; direction = Emitting())
+        factor!(b, :f, GaussianFactor(1 => 1; noise = 1.0, channels = (:x, :y)); freeze = ((:A,),)); connect!(b, :f, :x, :x); connect!(b, :f, :y, :y)
+        return build(b)
+    end
+    g = through([0.3])
+    @test_throws "StraightThroughFactor" hypergradient(through, hy_only((; f = hy_theta(Float64, 1, -0.3)), g), [0.3]; outer, schedule = hy_schedule(g), ad = AutoForwardDiff())
+end
+
+@testset "LP-124, 85: derivatives that converge after the messages" begin
+    # a ring of relations z_{i+1} = 0.95 z_i + N(0, 1) and weak priors with the means λ: at λ = 0 and b = 0 all means are zero at once, their derivatives are not
+    K = 4; function ring(λ)
+        b = GraphBuilder(); z(i) = replica_name(:z, mod1(i, K)); foreach(i -> variable!(b, z(i), 1), 1:K)
+        for i in 1:K
+            p, r = replica_name(:p, i), replica_name(:r, i)
+            factor!(b, p, GaussianPrior(:z, [λ[1] * i], [100.0;;])); connect!(b, p, :z, z(i))
+            factor!(b, r, GaussianFactor(1 => 1; noise = 1.0, channels = (:u, :v)); params = :rel, freeze = ((:A,),)); connect!(b, r, :u, z(i)); connect!(b, r, :v, z(i + 1))
+        end
+        return build(b)
+    end
+    g = ring([0.0]); tree(b) = hy_only((; rel = (A = [0.95;;], b = [b])), g); sch = SequentialSchedule(all_tasks(g)); outer(ps, λ) = ps.rel.b[1]
+    # the exact joint has the same means as a converged loop, and F is quadratic in (b, λ); its minimum over b by Newton with 5000 sweeps
+    slope(b, λ) = (h = ring([λ]); s = MessageStore(h); for _ in 1:5000; sweep!(s, h, sch, tree(b), NamedTuple()); end; free_energy_gradient(s, h, tree(b), NamedTuple(); ad = AutoForwardDiff()).rel.b[1])
+    want = -(slope(0.0, 1.0) - slope(0.0, 0.0)) / (slope(1.0, 0.0) - slope(0.0, 0.0))
+    @test hypergradient(ring, tree(0.0), [0.0]; outer, schedule = sch, ad = AutoForwardDiff()).gradient ≈ [want] rtol = 1e-7
+    @test hypergradient(ring, tree(0.0), [0.0]; outer, schedule = sch, ad = AutoForwardDiff(), damping = 0.3, maxsweeps = 5000).gradient ≈ [want] rtol = 1e-7
+end
+
+# x ← ρ x + λ, sent by a factor whose input and output are the same variable
+struct HyLoop <: LenticulumCore.AbstractLenticulumFactor; ρ::Float64; end
+LenticulumCore.channels(::HyLoop) = (LenticulumCore.Channel(:lam, 1), LenticulumCore.Channel(:in, 1), LenticulumCore.Channel(:out, 1))
+LenticulumCore.supports_polarity(::HyLoop, p::LenticulumCore.Polarity) = keys(p.assignment) == (:lam, :in, :out) && p.assignment.lam isa LenticulumCore.Observed && p.assignment.out isa LenticulumCore.Unobserved
+LenticulumCore.islearnable(::HyLoop) = false
+Mycelium.factor_message(f::HyLoop, ::Symbol, pol, inputs, prior, ps, st) =
+    (LenticulumCore.DiracBelief(Mycelium.point(inputs[:lam]) .+ (haskey(inputs, :in) ? f.ρ .* Mycelium.point(inputs[:in]) : [0.0])), st)
+Mycelium.local_free_energy(::HyLoop, beliefs, ps, st) = (0.0, st)
+
+@testset "LP-124, 85: messages that stand still while their derivatives grow" begin
+    function graph(λ)
+        b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:l, :x, :y))
+        factor!(b, :dl, DataFactor(:x, [λ[1]])); connect!(b, :dl, :x, :l; direction = Emitting())
+        factor!(b, :loop, HyLoop(0.99)); connect!(b, :loop, :lam, :l; direction = Absorbing()); connect!(b, :loop, :in, :x; direction = Absorbing()); connect!(b, :loop, :out, :x; direction = Emitting())
+        factor!(b, :dy, DataFactor(:y, [0.0])); connect!(b, :dy, :y, :y; direction = Emitting())
+        factor!(b, :f, GaussianFactor(1 => 1; noise = 1.0, channels = (:x, :y)); freeze = ((:A,),)); connect!(b, :f, :x, :x; direction = Absorbing()); connect!(b, :f, :y, :y)
+        return build(b)
+    end
+    g = graph([0.0]); ps = hy_only((; f = hy_theta(Float64, 1, 0)), g); go(; kw...) = hypergradient(graph, ps, [0.0]; outer = (ps, λ) -> ps.f.b[1], schedule = hy_schedule(g), ad = AutoForwardDiff(), kw...)
+    @test go(; maxsweeps = 10_000).gradient ≈ [-100] rtol = 1e-10
+    @test_throws "derivatives of the messages have not converged" go(; maxsweeps = 100)
+end
+
+@testset "LP-124, 86: one scale for all" begin
+    # A free along A·0: x = 0, so the data determine b alone, and an outer slope along A of any size has no answer
+    graph(λ) = build(hy_line(; x = 0.0, y = λ[1], freeze = ())); g = graph([1.0]); ps = hy_only((; f = hy_theta(Float64, 1, 1)), g); go(outer, ps = ps) = hypergradient(graph, ps, [1.0]; outer, schedule = hy_schedule(g), ad = AutoForwardDiff())
+    @test go((ps, λ) -> ps.f.b[1]).gradient ≈ [1]
+    @test_throws "does not determine" go((ps, λ) -> ps.f.b[1] + 1e-5 * ps.f.A[1])
+    # a large parameter beside a small one that is not at its minimum
+    both(λ) = build(hy_line(; x = 0.0, y = λ[1], name = :f2, b = hy_line(; x = 0.0, y = 1e6, name = :f1))); h = both([1.0])
+    at(b) = hy_only((f1 = hy_theta(Float64, 1, 1e6), f2 = hy_theta(Float64, 1, b)), h); run(b) = hypergradient(both, at(b), [1.0]; outer = (ps, λ) -> ps.f2.b[1], schedule = hy_schedule(h), ad = AutoForwardDiff())
+    @test run(1.0).gradient ≈ [1]
+    @test_throws "not at the minimum" run(1.1)
+end
+
+@testset "LP-124, 87: p log p at zero" begin
+    for T in (Float32, Float64, BigFloat)
+        f = LenticulumCore._plogp; want = log(16 * sqrt(floatmin(T)))
+        @test f(zero(T)) === zero(T) || f(zero(T)) == 0
+        @test ForwardDiff.derivative(f, zero(T)) ≈ want
+        @test only(Zygote.gradient(f, zero(T))) ≈ want
+        @test only(only(Zygote.gradient(p -> sum(f.(p)), [zero(T)]))) ≈ want
+        for p in (nextfloat(zero(T)), floatmin(T), sqrt(floatmin(T)), 16sqrt(floatmin(T)), 17sqrt(floatmin(T))); @test isfinite(ForwardDiff.derivative(t -> ForwardDiff.derivative(f, t), p)); end
+    end
+    # the entropy of a Poisson variable at a tiny rate: H = λ(1 − log λ) + O(λ²), so with z = log λ all derivatives are of the size of λ
+    H(z) = Lenticulum._poisson_entropy(z); d2(z) = ForwardDiff.derivative(t -> ForwardDiff.derivative(H, t), z)
+    @test d2(-30.0) ≈ exp(-30) * (30 - 1) rtol = 1e-8
+    @test abs(d2(-400.0)) < 1e-150 && abs(d2(-50f0)) < 1f-15
 end

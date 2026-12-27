@@ -65,11 +65,26 @@ function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P:
         throw(ArgumentError("edge_gates: the blocks must be disjoint, not empty, and within 1:$n"))
     π = probability isa Number ? fill(T(probability), E) : collect(T, probability)
     length(π) == E && all(p -> 0 < p < 1, π) || throw(ArgumentError("edge_gates: give one prior probability in (0, 1), or one per edge"))
-    m, S, μ, P = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P)
+    W = _gate_precision(T, m, S, μ, P, reduce(vcat, B))
+    e = _edge_gates(W, m, S, μ, P, B, π, maxexact, sweeps, rng, T)
+    return EdgeGates{T}(e.probability, e.patterns, e.weights, e.mean, e.cov, e.shift, e.exact)
+end
+
+# The precision of the computation: Float64 at least, and BigFloat where the quadratic forms mᵀS⁻¹m and μᵀP⁻¹μ are so large that rounding them would move the log odds
+# by more than 1e-9. They may cancel, so that no order of the operations helps (LP-124, 70).
+_gate_precision(::Type{T}, m, S, μ, P, O) where {T} = T
+function _gate_precision(::Type{<:Union{Float16,Float32,Float64}}, m, S, μ, P, O)
+    form(x, M) = (C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Float64.(M[O, O])); check = false); LinearAlgebra.issuccess(C) ? sum(abs2, C.L \ Float64.(x[O])) : Inf)
+    return eps(Float64) * (form(m, S) + form(μ, P)) < 1e-9 ? Float64 : BigFloat
+end
+
+function _edge_gates(::Type{T}, m, S, μ, P, B, π, maxexact, sweeps, rng, given) where {T}
+    m, S, μ, P, π = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P), T.(π); n, E = length(m), length(B)
     sd = sqrt.(LinearAlgebra.diag(P))                           # correlations: the coordinates may have different units
+    tolerance = sqrt(eps(given))
     for b in B
         rest = setdiff(1:n, b)
-        all(abs(P[i, j]) <= sqrt(eps(T)) * sd[i] * sd[j] for i in b, j in rest) || throw(ArgumentError(
+        all(abs(P[i, j]) <= tolerance * sd[i] * sd[j] for i in b, j in rest) || throw(ArgumentError(
             "edge_gates: the prior correlates the weights of one edge with others; the slabs must be independent"))
     end
     # What closing a gate adds to the log weight of a set by itself; the rest, log N(θ_O = 0 | D) − log N(θ_O = 0) without the determinants of P, comes from the
@@ -157,28 +172,28 @@ end
 # the moments of the weights over the sets: the posterior conditioned on zeros where a gate is closed
 function _gates(m::Vector{T}, S, B, p, patterns, w, shift, exact) where {T}
     each = [(q, _given_zeros(m, S, B, on)...) for (on, q) in zip(patterns, w) if q > 0]
-    # From the means of the likeliest set, and about their mean: no difference of large second moments (LP-124, 11 and 12), and nothing for a
-    # coordinate that no gate moves (62)
+    # The means as steps from m: from those of the likeliest set, and about their mean. No difference of large second moments (LP-124, 11 and 12), nothing for a
+    # coordinate that no gate moves (62), and no step lost beside a large m (71)
     ref = each[1][2]; A, C, total = zero(m), zero(S), sum(first, each)
-    for (q, mo, _) in each
-        A .+= (q / total) .* (mo .- ref)
+    for (q, step, _) in each
+        A .+= (q / total) .* (step .- ref)
     end
-    for (q, mo, So) in each
-        δ = (mo .- ref) .- A
+    for (q, step, So) in each
+        δ = (step .- ref) .- A
         C .+= (q / total) .* (So .+ δ .* δ')
     end
-    M = ref .+ A
+    M = (m .+ ref) .+ A
     return EdgeGates{T}(p, patterns, w, M, (C .+ C') ./ 2, shift, exact)
 end
 
-# the mean and covariance given zeros where a gate of the set is closed
+# given zeros where a gate of the set is closed: the mean minus m, and the covariance
 function _given_zeros(m, S, B, on)
     O = reduce(vcat, (B[e] for e in eachindex(B) if !on[e]); init = Int[])
-    isempty(O) && return m, S
-    R = setdiff(eachindex(m), O); mo, So = zero(m), zero(S)
+    isempty(O) && return zero(m), S
+    R = setdiff(eachindex(m), O); step, So = zero(m), zero(S)
     G = S[R, O] / LinearAlgebra.cholesky(LinearAlgebra.Symmetric(S[O, O]))
-    mo[R] .= m[R] .- G * m[O]; So[R, R] .= S[R, R] .- G * S[O, R]
-    return mo, So
+    step[R] .= .-(G * m[O]); step[O] .= .-m[O]; So[R, R] .= S[R, R] .- G * S[O, R]
+    return step, So
 end
 
 function edge_gates(s::AbstractMessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st); weights, prior, blocks, kw...)
@@ -214,8 +229,8 @@ end
     GateFit
 
 What [`fit_edge_gates`](@ref) learned: `gates` (an [`EdgeGates`](@ref); its `shift` still counts from the free energy of the graph as it was given), `probability`, the prior
-probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective after every step, and `converged`. If rounding makes a step raise the objective, the fit ends at the step
-before, with `converged = false` if the rise is larger than `tol`.
+probability of an edge, `scale`, the factor by which the covariance of the slab grew, `trace`, the objective ``F`` after every step, and `converged`: the last step changed the objective by at most `tol * max(1, abs(F))`.
+If rounding makes a step raise it, the fit ends at the step before. `converged` is then true if the rise is within that bound, for which `tol` counts as at most `sqrt(eps(Float64))`.
 """
 struct GateFit{T<:AbstractFloat}
     gates::EdgeGates{T}
@@ -261,10 +276,10 @@ function fit_edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector
         if :scale in names
             # Σₑ E[(θₑ - μₑ)ᵀ Pₑ⁻¹ (θₑ - μₑ); gate open], from the differences themselves (LP-124, 11)
             q = sum((on, w) for (on, w) in zip(e.patterns, e.weights) if w > 0) do (on, w)
-                mo, So = _given_zeros(at.m, at.S, B, on)
+                step, So = _given_zeros(at.m, at.S, B, on)
                 w * sum(1:E) do k
                     on[k] || return zero(T)
-                    x = B[k]; δ = mo[x] .- μ[x]
+                    x = B[k]; δ = (at.m[x] .- μ[x]) .+ step[x]
                     LinearAlgebra.dot(W[k], So[x, x]) + LinearAlgebra.dot(δ, W[k], δ)
                 end
             end

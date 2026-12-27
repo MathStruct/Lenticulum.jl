@@ -932,7 +932,7 @@ function _poisson_entropy(z; maxterms::Int = 1_000_000)
         mass, entropy = _poisson_tail_bounds(q, λ, n)
         if mass < oftype(λ, _ENTROPY_TAIL / 10) && entropy < oftype(λ, _ENTROPY_TAIL / 10)
             Z = sum(terms)
-            return log(Z) - sum(x -> iszero(x) ? zero(x) : x * log(x), terms) / Z
+            return log(Z) - sum(LenticulumCore._plogp, terms) / Z
         end
     end
     error("Poisson entropy exceeded maxterms=$maxterms")

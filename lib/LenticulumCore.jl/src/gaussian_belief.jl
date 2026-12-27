@@ -364,9 +364,10 @@ end
 
 # p log p, zero at p = 0. The second derivative of `log` is −1/p², which overflows below 1e-154 (Float64) although the one of p log p along any log-weight is of the
 # size of p: under √floatmin the logarithm is held constant, which changes the value and the derivatives by less than that number times its logarithm (L9).
+# At p = 0 the slope is thus log of that bound under every backend, not −∞ (LP-124, 87). The factor 16 keeps 1/p² finite in `BigFloat`, whose range is not symmetric.
 function _plogp(p)
-    floor = sqrt(floatmin(typeof(float(stop_gradient(p)))))
-    return ifelse(p > 0, p * log(max(p, oftype(float(p), floor))), zero(float(p)))
+    floor = 16 * sqrt(floatmin(typeof(float(stop_gradient(p)))))
+    return p * log(max(p, oftype(float(p), floor)))
 end
 _at_eltype(::Type{T}, x::AbstractArray{T}) where {T} = x
 _at_eltype(::Type{T}, x::AbstractArray) where {T} = T.(x)
