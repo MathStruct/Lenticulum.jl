@@ -116,8 +116,32 @@ The columns are stationary points of an energy, and a *minimum* is wanted. A roo
 | `TrustRegion` | 10 | 100 % | 100 % | 13 | 201 ms |
 | NonlinearSolve, Newton | 10 | 97 % | 67 % | 46 | 19 ms |
 | NonlinearSolve, trust region | 10 | 10 % | 0 % | 93 | 259 ms |
+| Optim, `NewtonTrustRegion` | 2 | 100 % | 100 % | 8 | 7 ms |
+| Optim, `LBFGS` | 2 | 100 % | 100 % | 16 | 9 ms |
+| Optim, `NewtonTrustRegion` | 10 | 99 % | 99 % | 12 | 134 ms |
+| Optim, `LBFGS` | 10 | 99 % | 99 % | 38 | 27 ms |
 
-NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit. An optimiser for energies (Optim.jl, Optimization.jl) would have the right goal; none of them was tried. The second reason is the batch: the residual is evaluated for all unfinished columns at once,
-which is what a network needs, and NonlinearSolve solves one column at a time.
+NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit.
 
 The residual here costs almost nothing, so the times are those of the drivers, and ours are 3 to 20 times slower than their Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. With a network as residual the evaluations count.
+
+## Why not Optim.jl (Q17)
+
+Optim.jl minimises the energy itself. It finds the minima as reliably as `TrustRegion`, its trust region needs as many evaluations, and on the host **it is faster**. The rows above show it for a cheap residual. For an energy with $h$ hidden units (part 4 of the script; 512 columns, $n=10$, one BLAS thread; all reach the minimum in every column):
+
+| | $h$ | evaluations per column | time |
+|---|---|---|---|
+| `TrustRegion` | 256 | 7 | 191 ms |
+| Optim, `NewtonTrustRegion` | 256 | 6 | 112 ms |
+| Optim, `LBFGS` | 256 | 11 | 57 ms |
+| `TrustRegion` | 2048 | 7 | 733 ms |
+| Optim, `NewtonTrustRegion` | 2048 | 6 | 467 ms |
+| Optim, `LBFGS` | 2048 | 8 | 304 ms |
+
+Evaluating the residual of all columns together saves nothing on one thread. What keeps the own solver:
+
+- One call evaluates the residual of all unfinished columns. Optim solves one column at a time, so each step on a device would be a kernel per column. That this makes ours faster on a GPU is expected and not measured.
+- `NewtonDescent` needs no energy, only the residual and a linear system.
+- The report per column, a prepared cache, and a step in lower precision (`precision`).
+
+Whoever has a cheap energy with few columns on the host is served better by Optim. A batched limited-memory method would need no Hessians, which are most of the work here; this is an idea, not tried in this library.
