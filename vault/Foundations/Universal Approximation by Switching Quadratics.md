@@ -220,8 +220,8 @@ The explicit switches above are built for the disk of radius $\frac32$, not for 
 | 64 | 0.089 (0.103–0.137) | 0.092 (0.084–0.108) | 0.064 (0.047–0.095) |
 | 144 | 0.077 (0.077–0.091) | 0.054 (0.054–0.094) | 0.058 (0.048–0.065) |
 
-- **On the disk the fit, not the family, sets the limit.** With full matrices the construction needs 107 branches for the error 0.02, the best fit with 144 has 0.048 there, and the fit on the square, which contains the disk, at most 0.041. The construction is better for the other two kinds too:
-  113 branches for 0.05 with a shared curvature (fits 0.062 with 144), 73 for 0.05 with one each (0.046 with 144).
+- **On the disk the fit, not the family, sets the limit.** With 144 branches the selected fits have the errors 0.077, 0.054 and 0.058, and the best of the random starts with full matrices has 0.048. The construction reaches 0.05 with 113 branches (shared), 73 (one each) and 40 (full matrices),
+  and 0.02 with 107 full matrices. The error of a fit is the largest on the sample points, so its true error is at least that.
 - For the square itself no explicit switch was built, so nothing is said there.
 - The fits on the disk are not better than those on the square with 144 branches, although the domain is smaller. Both depend on the starts.
 

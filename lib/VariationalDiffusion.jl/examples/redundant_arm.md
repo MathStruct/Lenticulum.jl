@@ -66,7 +66,7 @@ of the exact mean. Their width is 0.096 to 0.130, against 0.087 to 0.099.
    only a few are stable: 2 to 4 from 65 starts for the learned field. They are good single answers, closer to the
    hand than typical draws in most cases, but no picture of the redundancy.
 4. **Out of reach there is still an answer, stable roots included,** and a single root does not show it. The closest root misses the hand by 0.22 or more there. For the reachable positions the roots miss it by up to 0.15, but one root
-   at the joint limits by 0.37, more than the closest roots at two of the three positions out of reach. The closest of several roots does separate the six positions: at most 0.14 within reach (the median is an upper bound for it), at least 0.22 beyond. For samples the check is weaker: 0.29 to 0.77 out of reach, but
+   at the joint limits by 0.37, more than the closest roots at two of the three positions out of reach. The closest of several roots does separate the six positions: at most 0.14 within reach (the median is an upper bound for it), at least 0.22 beyond. For the median of the learned samples the check is weaker: 0.29 to 0.77 out of reach, but
    0.285 also at the joint limits, where the sampler is off. The density of the clamp separates all six, if a model has one. An earlier version of this note compared medians and called them bounds for single roots.
 
 ## Not covered
