@@ -15,6 +15,7 @@
 | `graph_adjoint.jl` | the implicit adjoint of a converged message fixed point | [[graph_adjoint]] |
 | `em.jl` | `em_step`, `fit_em`, the `m_step` hook | [[em]] |
 | `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` | [[sample_gradient]] |
+| `energy_discrepancy.jl` | a loss for one learned energy that is no normalised density of its data | [[energy_discrepancy]] |
 
 ## The boundary
 

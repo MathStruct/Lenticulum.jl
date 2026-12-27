@@ -302,6 +302,9 @@ Options: a residual $z - h(x)$ with $z$ outside $h$, a loss on the solved state,
 $\log\lvert\det(I - \partial_z g)\rvert$ that would make the factor a density of $z$ (not implemented). See
 [[Why Learned Relations Do Not Collapse]].
 
+Since 2026-12-27 (L13) there is also a loss for the residual energy itself, [[energy_discrepancy]] with only the state perturbed. The linear cell then learns the regression and, through $1-W$, the
+precision of its noise; the identity cell has the loss $\log\frac{1+M}{M}$, above that of the fit (`lib/ImplicitLayers.jl/test/energy_discrepancy.jl`). Tested for that cell only.
+
 
 ## LP-113 regression checks
 

@@ -17,6 +17,7 @@ the beliefs.
 | `structure_search.jl` | a beam search over structures, for any moves, fit and score |
 | `hypergradient.jl` | `hypergradient`: how an outer objective depends on hyperparameters through a fit |
 | `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` |
+| `energy_discrepancy.jl` | `energy_discrepancy`: a loss for one learned energy that is no normalised density of its data |
 
 Inference (graphs, messages, schedules, plates, cluster nodes, the free energy itself) is in
 `Mycelium`, which does not depend on this package. A factor type opts in to learning by
@@ -67,6 +68,7 @@ include("edge_gates.jl")
 include("structure_search.jl")
 include("train.jl")
 include("hypergradient.jl")
+include("energy_discrepancy.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
 export edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals
@@ -74,6 +76,7 @@ export structure_search, StructureSearch, subset_moves
 export edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge
 export train!, check_rule
 export hypergradient
+export energy_discrepancy, perturbed_points, GaussianPerturbation, LabelPerturbation
 export gradient_semantics, GradientSemantics
 export parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient
 export collapsed_em_step, offset_parameters, learns_offsets, learns_only_offsets

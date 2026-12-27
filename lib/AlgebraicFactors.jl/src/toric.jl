@@ -251,12 +251,14 @@ function Mycelium.factor_message(f::ToricFactor, target::Symbol, polarity, input
 end
 
 _energies(f, l) = f.normalised ? -_lognormalise(l) : -l
+# `isinf`, not `== -Inf`: a ForwardDiff dual equals a number only if its partials are zero too, so the derivative at an
+# observed state was 0 · Inf = NaN (found with L13).
 _expected_energy(logq, energies) =
-    _device_leaf(logq) !== nothing ? sum(ifelse.(logq .== -Inf, zero(eltype(energies)), exp.(logq) .* energies)) :
-    sum(logq[k] == -Inf ? zero(eltype(energies)) : exp(logq[k]) * energies[k] for k in eachindex(energies))
+    _device_leaf(logq) !== nothing ? sum(ifelse.(isinf.(logq), zero(eltype(energies)), exp.(logq) .* energies)) :
+    sum(isinf(logq[k]) ? zero(eltype(energies)) : exp(logq[k]) * energies[k] for k in eachindex(energies))
 _shannon(logq) = _device_leaf(logq) === nothing ?
-    -sum(v == -Inf ? zero(v) : exp(v) * v for v in logq) :
-    -sum(v -> v == -Inf ? zero(v) : exp(v) * v, logq)
+    -sum(isinf(v) ? zero(v) : exp(v) * v for v in logq) :
+    -sum(v -> isinf(v) ? zero(v) : exp(v) * v, logq)
 
 function _factor_statistics(f, msgs, ps)
     l = _logits(f, ps, LenticulumCore._compute_eltype(Float64, ps, msgs), msgs)

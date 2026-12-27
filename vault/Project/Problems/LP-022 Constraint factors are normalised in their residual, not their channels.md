@@ -79,4 +79,6 @@ one in, so messages, free energies, cluster forms and `partial_sums` see the ful
 - A second fix (2026-11-05): `OverlayFactor(:rel => f; normalise = :y)` normalises a relation in its
   data channel, $\mathcal N(y; -A_y^{-1}(A_x x - c), A_y^{-1}QA_y^{-\top})$, with every coefficient learnable; $A = 0$ is
   refused and maximum likelihood is least squares with its variance (`lib/Lenticulum.jl/test/overlay.jl`).
-
+- For the toric factor and the DEQ there is now a loss that trains them on observed channels, `energy_discrepancy`
+  (L13, 2026-12-27, not reviewed; [[energy_discrepancy]]; tests `lib/AlgebraicFactors.jl/test/energy_discrepancy.jl`,
+  `lib/ImplicitLayers.jl/test/energy_discrepancy.jl`). The free energy itself still collapses, so the warning stays.
