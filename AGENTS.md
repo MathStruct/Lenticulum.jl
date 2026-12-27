@@ -31,11 +31,20 @@ own and target `dev`. The restructured repository (`refactor`, November 2026) is
 maintainer's checkout commits its work to `dev-danielb` at the end of each task, without being
 asked, once the task's gates pass (see Commits); it does not push or merge unless asked.
 
+## The orchestrator (Daniel, 2026-12-27)
+
+The orchestrator is the cloud session "Lenticulum Orchestrator". **If you are that session, read
+`vault/Project/Status Orchestrator.md` now, and again after every compaction or clear**: it holds your role, your rules and the current state. You manage the other
+sessions and their pull requests, and do not implement. A session with another title is not the orchestrator.
+
+A session that the orchestrator started does the task in its brief, opens one pull request against `master`, does not merge it, and does
+not take another task by itself. It does not need to read `Status.md`.
+
 ## The cloud sessions (Daniel, 2026-12-24, until further notice)
 
 This section holds for the sessions "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean". Where it
-differs from the rest of this file, it takes precedence. Do not stop to ask whether to open a pull request, whether to
-merge it, or whether to go on: the answer is yes.
+differs from the rest of this file, it takes precedence. Do not stop to ask whether to open a pull request
+or whether to go on: the answer is yes, unless your status note says that you are paused.
 
 1. **Take the next task** from the list in your own status note: [[Status Lenticulum 1]], [[Status Lenticulum 2]] or
    [[Status Lenticulum Lean]] (`vault/Project/`). Only take a task whose *needs* are done and that nobody else has: look
@@ -47,10 +56,9 @@ merge it, or whether to go on: the answer is yes.
 3. **Run the checks of what you touched** before the pull request: the suites of the changed packages and of those that depend on
    them, or `lake build` and the axiom check, or the script in full and at smoke size; for notes, `docs/site/check_notes.py`
    and the vault build. A task whose checks fail is not merged. Say in the pull request what was not run.
-4. **Merge it yourself** into `master`, with a merge commit, as soon as these checks pass. Wait neither for a review nor for the CI. If
-   `master` has moved and conflicts, merge `master` into your branch first. Never force-push, and leave `dev`,
-   `dev-danielb` and the branches of other sessions alone. If your session is not allowed to merge, do not work around it: leave the pull request
-   open and go on with the next task; the orchestrator merges it. Work that needs an open pull request starts from its branch.
+4. **Do not merge it.** The orchestrator merges into `master`, after a review by another model family where one is needed. Do not wait for that: go
+   on with the next task. If `master` has moved and conflicts, merge `master` into your branch. Never force-push, and leave `dev`,
+   `dev-danielb` and the branches of other sessions alone. Work that needs an open pull request starts from its branch.
 5. **Update your own status note** in the same pull request, and continue with the next task. In it: what was done
    and with which checks, "not reviewed", what is next, and questions for Daniel or the orchestrator.
    A question does not stop you: write it down, choose the sensible default or take another task.
@@ -62,11 +70,9 @@ merge it, or whether to go on: the answer is yes.
 **To avoid conflicts**, edit neither `Status.md`, nor another session's status note, nor the done notes, nor the problem log, nor the ordered
 lists in the index [[Feature Backlog]], where every finished task changes the same lines. Remove the finished row from its section of the backlog and write its done line in your status note. The orchestrator moves it on.
 
-**The orchestrator** is the session "Lenticulum Arch" on Daniel's computer. It has Codex review what was merged,
-writes the findings into the problem notes, corrects small ones itself and puts larger ones at the top of your list. It
-keeps `Status.md`, brings `dev` and `dev-danielb` to `master`, stops CI runs that a change does not need,
-and runs what needs a GPU: write "GPU" and the command into your status note. If Codex has no allowance left, work stays
-merged and is marked as unreviewed. Read your list again before each task.
+**The orchestrator** merges, arranges the reviews, puts findings into the problem notes and at the top of your list, and keeps `Status.md`.
+**"Lenticulum Arch"** on Daniel's computer runs what needs a GPU and calls Codex, Gemini and Mistral for reviews; its queue is in
+`vault/Project/Status Orchestrator.md`. For a GPU run, write "GPU" and the command into your status note. Read your list again before each task.
 
 ## Parallel work
 
