@@ -13,7 +13,7 @@ Its density is ``\\prod_i \\lambda_i^{\\nu_i} \\exp(-\\lambda_i(\\kappa_i(\\mu_i
 ``(\\tfrac12, 1, x, 0)``. Combining two adds `ν`, `κ`, `S` and the squares between the two means, without subtracting large sums, so that `Float32` keeps its digits when a mean is large
 against the spread. A message need not have a finite integral ([`isproper`](@ref)).
 
-[`belief_mean`](@ref) gives the mean of ``\\mu``, [`predictive`](@ref) the distribution of a new observation, [`shared_moments`](@ref) the posterior means of ``\\mu`` and ``\\sigma^2``.
+[`belief_mean`](@ref) gives the mean of ``\\mu``, which exists for shapes above 1/2 only, [`predictive`](@ref) the distribution of a new observation, [`shared_moments`](@ref) the posterior means of ``\\mu`` and ``\\sigma^2``.
 """
 struct NormalGammaBelief{V<:AbstractVector} <: LenticulumCore.AbstractBelief
     ν::V
@@ -26,6 +26,7 @@ function NormalGammaBelief(mean::AbstractVector, count::AbstractVector, shape::A
     length(mean) == length(count) == length(shape) == length(rate) || throw(DimensionMismatch("NormalGammaBelief: mean, count, shape and rate need one length"))
     all(>(0), count) && all(>(0), shape) && all(>(0), rate) || throw(ArgumentError("NormalGammaBelief: count, shape and rate must be positive"))
     T = float(promote_type(eltype(mean), eltype(count), eltype(shape), eltype(rate))); m, κ, a, b = map(v -> T.(v), (mean, count, shape, rate))
+    all(a -> a - T(0.5) > -T(0.5), a) || throw(ArgumentError("NormalGammaBelief: a shape of $(minimum(a)) is zero after rounding, since $T holds the shape minus 1/2; use a larger shape or a wider type"))
     return NormalGammaBelief(Val(:centred), a .- T(0.5), κ, m, 2 .* b)
 end
 _ng(ν, κ, m, S) = NormalGammaBelief(Val(:centred), ν, κ, m, S)
@@ -39,7 +40,11 @@ Adapt.adapt_structure(to, b::NormalGammaBelief) = _ng(map(v -> Adapt.adapt(to, v
 LenticulumCore.isuninformative(b::NormalGammaBelief) = all(v -> all(iszero, v), _ng_fields(b))
 LenticulumCore.isproper(b::NormalGammaBelief) = all(>(0), b.κ) && ((_, _, a, r) = _ng_moments(b); all(>(0), a) && all(>(0), r))
 _ng_proper(b, who) = isproper(b) ? _ng_moments(b) : throw(ArgumentError("$who: the NormalGammaBelief is improper; give the shared mean and variance a prior, or more observations"))
-LenticulumCore.belief_mean(b::NormalGammaBelief) = _ng_proper(b, "belief_mean")[1]
+function LenticulumCore.belief_mean(b::NormalGammaBelief)
+    m, _, a, _ = _ng_proper(b, "belief_mean")
+    all(>(eltype(a)(0.5)), a) || throw(ArgumentError("belief_mean: a NormalGammaBelief with a shape of 1/2 or less has no mean; `predictive` gives its location"))
+    return m
+end
 Base.show(io::IO, b::NormalGammaBelief) = isproper(b) ? ((m, κ, a, r) = _ng_moments(b); print(io, "NormalGammaBelief(mean = $m, count = $κ, shape = $a, rate = $r)")) :
     print(io, "NormalGammaBelief(improper, dimension $(length(b.ν)))")
 
@@ -72,23 +77,31 @@ function _ng_expected_log(m::NormalGammaBelief, b::NormalGammaBelief)
     Eλ = a ./ r                                             # E λ(μ − c)² = E λ · (E μ − c)² + 1/κ
     return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (μ - m.m)^2 + inv(κ)) + m.S * Eλ) / 2)
 end
+# E_b[log m] for b = m ⊗ o: the distance of the two means from the messages, not from b's rounded mean (LP-124, 18)
+function _ng_expected_log_with(m::NormalGammaBelief, o::NormalGammaBelief)
+    b = Mycelium.combine(m, o); m, o = _ng_on(_device_leaf(b), m), _ng_on(_device_leaf(b), o)
+    _, κ, a, r = _ng_proper(b, "the free energy"); Eλ = a ./ r
+    return sum(@. m.ν * (SpecialFunctions.digamma(a) - log(r)) - (m.κ * (Eλ * (o.κ / κ * (o.m - m.m))^2 + inv(κ)) + m.S * Eλ) / 2)
+end
 Mycelium.variable_entropy(b::NormalGammaBelief) = _ng_logintegral(b) - _ng_expected_log(b, b)
 """
     belief_logdensity(b::NormalGammaBelief, (μ, λ))
 
 The log density of the means and precisions, two vectors.
 """
-Mycelium.belief_logdensity(b::NormalGammaBelief, (μ, λ)::Tuple{AbstractVector,AbstractVector}) =
-    sum(@. b.ν * log(λ) - λ * (b.κ * (μ - b.m)^2 + b.S) / 2) - _ng_logintegral(b)
+function Mycelium.belief_logdensity(b::NormalGammaBelief, (μ, λ)::Tuple{AbstractVector,AbstractVector})
+    length(μ) == length(λ) == length(b.ν) || throw(DimensionMismatch("belief_logdensity: $(length(μ)) means and $(length(λ)) precisions for a NormalGammaBelief of dimension $(length(b.ν))"))
+    return sum(@. b.ν * log(λ) - λ * (b.κ * (μ - b.m)^2 + b.S) / 2) - _ng_logintegral(b)
+end
 
 """
     shared_moments(b::NormalGammaBelief) -> (; mean, variance)
 
-The posterior means of ``\\mu`` and of ``\\sigma^2`` (`Inf` for a shape of at most 1): what batch normalisation keeps as running averages.
+The posterior means of ``\\mu`` and of ``\\sigma^2`` (`Inf` for a shape of at most 1; the mean of ``\\mu`` is `NaN` for one of at most 1/2): what batch normalisation keeps as running averages.
 """
 function shared_moments(b::NormalGammaBelief)
     μ, _, a, r = _ng_proper(b, "shared_moments")
-    return (; mean = μ, variance = map((a, r) -> a > 1 ? r / (a - 1) : oftype(r, Inf), a, r))
+    return (; mean = map((m, a) -> a > oftype(a, 0.5) ? m : oftype(m, NaN), μ, a), variance = map((a, r) -> a > 1 ? r / (a - 1) : oftype(r, Inf), a, r))
 end
 
 """
@@ -159,14 +172,14 @@ function Mycelium.local_free_energy(f::NormalGammaPrior, msgs, ps, st)
     m = _get(msgs, f.channel); own = _ng_logintegral(f.belief)
     _no_information(m) && return zero(own), st
     b = Mycelium.combine(f.belief, m)
-    return own - _ng_logintegral(b) + _ng_expected_log(m, b), st
+    return own - _ng_logintegral(b) + _ng_expected_log_with(m, f.belief), st
 end
 function Mycelium.local_free_energy(f::SharedNormalFactor, msgs, ps, st)
     x, shared = f.channels; m = _get(msgs, shared); o = _shared_observation(f, _get(msgs, x), m)
     _no_information(m) && throw(ArgumentError("local_free_energy: no belief on :$shared; give the shared mean and variance a prior"))
     o === nothing && return -Mycelium.variable_entropy(m), st                 # an unknown x integrates to one
     b = Mycelium.combine(m, o); T = eltype(b.ν)
-    return -_ng_logintegral(b) + _ng_expected_log(m, b) + f.dim * T(log(2π)) / 2, st
+    return -_ng_logintegral(b) + _ng_expected_log_with(m, o) + f.dim * T(log(2π)) / 2, st
 end
 
 const _SharedNormal = Union{NormalGammaPrior,SharedNormalFactor}
@@ -197,9 +210,11 @@ After [`infer!`](@ref) the marginal of `name` is the exact posterior. A later ob
 function shared_normal_plate!(b::Mycelium.GraphBuilder, name::Symbol, X::AbstractMatrix; prior = NamedTuple())
     d, n = size(X); T = float(eltype(X)); p = merge((mean = 0, count = 1, shape = 1, rate = 1), prior)
     keys(p) == (:mean, :count, :shape, :rate) || throw(ArgumentError("shared_normal_plate!: prior has the entries mean, count, shape and rate; got $(keys(prior))"))
+    d >= 1 && n >= 1 || throw(ArgumentError("shared_normal_plate!: X needs a row and a column; got size $(size(X))"))     # before the builder is changed
     full(v) = v isa Number ? fill(T(v), d) : T.(v)
     at(s) = Symbol(name, s); x, obs, data = at("_x"), at("_obs"), at("_data")
-    Mycelium.variable!(b, name, d); Mycelium.factor!(b, at("_prior"), NormalGammaPrior(name, map(full, values(p))...))
+    own = NormalGammaPrior(name, map(full, values(p))...); dimension(own.belief) == d || throw(DimensionMismatch("shared_normal_plate!: a prior of dimension $(dimension(own.belief)) for $d rows"))
+    Mycelium.variable!(b, name, d); Mycelium.factor!(b, at("_prior"), own)
     Mycelium.connect!(b, at("_prior"), name, name; direction = Mycelium.Bidirectional())
     return Mycelium.plate!(b, at("_plate"), n) do q, i
         Mycelium.variable!(q, x, d); Mycelium.factor!(q, obs, SharedNormalFactor(d)); Mycelium.factor!(q, data, Mycelium.DataFactor(x, X[:, i]))

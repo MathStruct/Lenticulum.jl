@@ -59,6 +59,7 @@ const SHARD_UNITS = [
     (["edge_gates.jl"], 100, 0),
     (["device_transfers.jl"], 60, 0),
     (["grouped_schedule.jl"], 200, 0),
+    (["lp124_library.jl"], 90, 0),
     (["structure_search.jl"], 40, 0),
     (["device_spectrum.jl"], 120, 0),
     (["plate_block_duals.jl"], 9, 0),

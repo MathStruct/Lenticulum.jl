@@ -87,6 +87,7 @@ function ChainRulesCore.rrule(::typeof(LenticulumCore._flatten_active_tree), lea
     function flatten_pullback(Δ)
         Δ = unthunk(Δ)
         Δ isa AbstractZero && return NoTangent(), NoTangent(), ZeroTangent()
+        length(Δ) == length(y) || throw(DimensionMismatch("a cotangent of length $(length(Δ)) for a flat vector of length $(length(y))"))
         return NoTangent(), NoTangent(), _slice_cotangent(Δ, LenticulumCore.offset_tree(x), x)
     end
     return y, flatten_pullback
