@@ -1,6 +1,6 @@
 #problem
 
-> **Status: worked on (2026-12-27).** 91 findings, each corrected or stated as a limit. Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
+> **Status: worked on (2026-12-27).** 92 findings, each corrected or stated as a limit. Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
 > The others are for the sessions that wrote the work. They count as claims until a test reproduces them, except where the table says "checked".
 > Related: [[Status]], [[orbits]], [[implicit_factor]], [[edge_gates]], [[normal_gamma]], [[trajectory]], [[kalman]], [[grouped]].
 
@@ -107,6 +107,9 @@ Codex read the first part of Q52 ([PR 254](https://github.com/MathStruct/Lenticu
 | 89 | (85) A weak $\lambda$ passes the test of convergence at once, because its column was compared with the Hessian: the loop with 0.99 seen through a coefficient of $10^{-8}$ gives -8.6 instead of -100, without a warning, and in `Float64` with $10^{-12}$ too | with ForwardDiff each column is compared with itself |
 | 90 | A `λ` of integers throws a `MethodError` | made floating point |
 | 91 | (70) At extreme inputs only: the odds of a gate collapse again at $\mu=2^{130}$, where 256 bits do not hold the cancelling terms | the number of bits follows the size of the terms; right up to $\mu=2^{1000}$ |
+
+Found by the slow tests on `master`, not by the review: **92**, the first part of Q52 broke the gradient of `free_energy` with Mooncake. The graph remembered under a lock that its edges had been checked, and Mooncake refuses the `try`/`finally` of `lock`: an error, no wrong number.
+The check is now made once, when the graph is built; the test is the row `free_energy` of the slow AD matrix (`lib/Mycelium.jl/test/ad_matrix.jl`).
 
 Left as a limit: in `Float32` a slope of `outer` along a free direction counts as rounding up to $3.5\cdot10^{-4}$ of its whole slope ([[hypergradient]]).
 
