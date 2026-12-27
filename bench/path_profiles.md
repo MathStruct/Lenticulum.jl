@@ -36,7 +36,7 @@ The kinds of work were measured again on 2026-12-27 (37b34d709, after Q57, 2.1 G
 The first version of this table gave garbage collection 19, 30 and 26 %. That was wrong: the script counted every allocation as a collection, because the names of Julia's allocation functions
 contain `gc_` as well (LP-124, 59).
 
-Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
+The shares are of the samples that have a frame in `lib/`; the script leaves out the others, so time that Julia spends without such a frame, compiling for example, is not in them. Each sample is counted by its innermost frame. In all three paths the numerical libraries take next to nothing, and
 memory (allocation and collection) and run-time types take 36 to 47 %: at these sizes the cost is in the bookkeeping, not in the linear algebra.
 
 ## A: the sweep

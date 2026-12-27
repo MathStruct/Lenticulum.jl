@@ -138,3 +138,65 @@ end
         @test ForwardDiff.gradient(v -> F(v, method), v) ≈ [(F(v + h * (1:4 .== i), method) - F(v - h * (1:4 .== i), method)) / 2h for i in 1:4] rtol = 1e-6
     end
 end
+
+# LP-124, 77
+@testset "entries of different size in Q, R and P0, $T $method" for T in (Float32, Float64), method in (:scan, :sequential)
+    I2 = Matrix{T}(I, 2, 2); base = (A = I2, Q = I2, m0 = zeros(T, 2)); tiny = T(1e-16)
+    x = kalman_smoother(; base..., P0 = T[1 0; 0 tiny], H = T[0 1], R = fill(tiny, 1, 1), y = zeros(T, 1, 1), method); @test x.cov[2, 2, 1] ≈ tiny / 2 && x.cov[1, 1, 1] ≈ 1
+    x = kalman_smoother(; base..., P0 = I2, H = I2, R = T[1 0; 0 tiny], y = zeros(T, 2, 1), method); @test diag(x.cov[:, :, 1]) ≈ T[1/2, tiny] rtol = 1e-5
+    for P0 in (T[1 0; 0 -1e-6], T[1 1e-3; 1e-3 0], T[1 2e-4; 2e-4 1e-8], T[1 NaN; NaN 1])
+        @test_throws ArgumentError kalman_smoother(; base..., P0, H = I2, R = I2, y = zeros(T, 2, 1), method)
+    end
+    @test_throws ArgumentError kalman_smoother(; base..., P0 = I2, H = I2, R = T[1 0; 0 0], y = zeros(T, 2, 1), method)
+    # what a difference of matrices leaves of zero is zero
+    @test kalman_smoother(; base..., P0 = T[1 -eps(T)/2; -eps(T)/2 -eps(T)], H = I2, R = I2, y = zeros(T, 2, 1), method).cov[2, 2, 1] == 0
+end
+@testset "roots of matrices whose entries differ by up to 32 orders of magnitude (random)" begin
+    for seed in 1:50
+        rng = Xoshiro(seed); d = rand(rng, 1:5); B = randn(rng, d, rand(rng, 1:d)); s = 10.0 .^ rand(rng, -16:0, d); M = s .* (B * B') .* s'; M = (M + M') / 2
+        G = Mycelium._kalman_root(M, false); @test maximum(abs, (G * G' - M) ./ (s * s')) < 1e-12 * maximum(abs, B * B')
+    end
+end
+
+# LP-124, 80
+@testset "one step, with coefficients that change with the step" begin
+    for method in (:scan, :sequential), to in (identity, method === :scan ? JLArray : identity)
+        x = kalman_smoother(; A = to(zeros(2, 2, 0)), Q = to(zeros(2, 2, 0)), b = to(zeros(2, 0)), P0 = to(Matrix(1.0I, 2, 2)), H = to(ones(1, 2, 1)), R = to(ones(1, 1, 1)), y = to([3.0;;]), m0 = to(zeros(2)), method)
+        @test Array(x.mean) ≈ [1.0; 1.0;;] && Array(x.cov)[:, :, 1] ≈ [2/3 -1/3; -1/3 2/3] && size(x.cross) == (2, 2, 0)
+    end
+end
+
+# LP-124, 76 and 79
+@testset "an observation beyond the resolution of the type" begin
+    model(T) = (A = T[1 1; 0 0], Q = zeros(T, 2, 2), P0 = Matrix{T}(I, 2, 2), H = cat(T[1 1], T[1 0]; dims = 3), R = fill(T(1e-16), 1, 1), y = zeros(T, 1, 2), m0 = zeros(T, 2))
+    x = @test_logs kalman_smoother(; model(Float32)...); @test x.cov[1, 1, 2] ≈ 5e-17 && isapprox(x.logZ, 15.889656; rtol = 1e-5)
+    @test (@test_logs kalman_smoother(; model(Float64)..., method = :scan)).cov[1, 1, 2] ≈ 5e-17
+    @test_logs (:warn, r"more precise") kalman_smoother(; model(Float32)..., method = :scan)
+    # `cross` is accurate against the product of the two standard deviations, 7e3 here, and not by itself
+    slope(; kw...) = only(kalman_smoother(; A = [1f0;;], R = [1f0;;], P0 = [1f8;;], Q = [1f8;;], H = reshape(Float32[0, 1], 1, 1, 2), y = zeros(Float32, 1, 2), m0 = zeros(Float32, 1), kw...).cross)
+    @test slope() ≈ 0.5
+    @test abs(slope(; method = :scan) - 0.5) < 1e-3 * sqrt(5e7)
+end
+
+# LP-124, 78: derivatives with respect to A, H and b where rows of H, or all of A, are zero, against differences of the joint law in BigFloat
+@testset "derivatives through rows of zeros (random), $on" for on in (identity, JLArray)
+    unpack(θ, m) = (d = m.d; n = d * d; h = m.p * d * m.N; merge(m.fixed, (A = reshape(θ[1:n], d, d), H = reshape(θ[n+1:n+h], m.p, d, m.N), b = θ[n+h+1:n+h+d])))
+    entries(x) = vcat(map(v -> v isa Number ? [v] : vec(Array(v)), values(x))...)
+    for seed in 1:(on === identity ? 20 : 4)
+        rng = Xoshiro(seed); d, p, N = rand(rng, 1:3), rand(rng, 1:2), rand(rng, 1:5); pd(n) = (M = randn(rng, n, n); Matrix(Symmetric(M * M' + 0.3I)))
+        m = (; d, p, N, fixed = (Q = seed % 3 == 0 ? zeros(d, d) : pd(d), R = pd(p), P0 = pd(d), y = randn(rng, p, N), m0 = randn(rng, d)))
+        A = seed % 4 == 0 ? zeros(d, d) : randn(rng, d, d) ./ 1.5; H = randn(rng, p, d, N); foreach(k -> rand(rng) < 0.6 && (H[:, :, k] .= 0), 1:N)
+        θ = vcat(vec(A), vec(H), randn(rng, d)); v = randn(rng, length(θ)); h = big"1e-20"
+        exact = (entries(km_oracle(unpack(big.(θ) .+ h .* v, m))) .- entries(km_oracle(unpack(big.(θ) .- h .* v, m)))) ./ 2h
+        for method in (on === identity ? (:scan, :sequential) : (:scan,))
+            J = ForwardDiff.jacobian(t -> entries(kalman_smoother(; map(on, unpack(t, m))..., method)), θ, ForwardDiff.JacobianConfig(nothing, θ, ForwardDiff.Chunk{3}()))      # three partials at once, in several directions
+            @test J * v ≈ exact rtol = 1e-9
+        end
+    end
+    scalar(H; method = :scan) = kalman_smoother(; A = [1.0;;], Q = [1.0;;], R = [1.0;;], P0 = [1.0;;], H = reshape(H, 1, 1, 3), y = [0.0 1 0], m0 = zeros(1), method).mean[1]
+    for method in (:scan, :sequential)
+        @test_throws "second derivative" ForwardDiff.hessian(H -> scalar(H; method), zeros(3))
+        @test_throws "second derivative" ForwardDiff.hessian(t -> scalar([0, t[1]^2, 0]; method), zeros(1))
+        @test ForwardDiff.hessian(H -> scalar(H; method), [0.5, 0.2, -1])[1, 2] ≈ ForwardDiff.hessian(H -> scalar(H; method = :sequential), [0.5, 0.2, -1])[2, 1]
+    end
+end

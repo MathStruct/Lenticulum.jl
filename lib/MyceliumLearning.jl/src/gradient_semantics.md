@@ -19,7 +19,8 @@ An edge is *live* if its message can depend on the parameters, and *cut* if its 
 | `adjoint = :implicit` | live edges, none cut | `:implicit` | `:converged` |
 | `adjoint = :implicit` | some or all live edges cut | `:envelope` | `:converged` |
 
-A score coupling or a straight-through factor makes a replay in every case, marked `estimate` or `surrogate`. The implicit adjoint differentiates a straight-through factor by its surrogate too, and is marked.
+The table is read from the top, so with all couplings diagonal nothing below the first row applies. Beyond it, a score coupling makes a replay, marked `estimate`. A straight-through factor needs a `schedule` or the implicit adjoint. Either takes its surrogate
+derivative and is marked `surrogate`, unless one of the factor's edges is cut or carries no parameter: the derivative does not pass it then (LP-124, 74).
 
 The three agree at a fixed point where every factor has a `factor_belief`. They differ away from it, and a factor without `factor_belief` that is held at its messages gives an envelope term that is not the
 free energy's derivative even there; `held` names those.

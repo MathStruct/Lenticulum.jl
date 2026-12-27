@@ -26,11 +26,17 @@ given $x_k$ and all observations. $\log p(y)$ is the sum of the predictive densi
 **Refinement of the means.** For any trajectory $\hat x$ the difference $\delta=x-\hat x$ obeys the same model with $m_0-\hat x_1$, $b_k+A\hat x_k-\hat x_{k+1}$ and $y_k-H\hat x_k$. With $\hat x$ the computed means these numbers are small, and so are the rounding errors of
 smoothing them. The scan does it once by default in `Float32`. How far it moves the means tells how far off the first run was, and above a tenth of a standard deviation it warns. The covariances do not depend on it.
 
+**Derivatives.** ForwardDiff goes through the triangularisations, except where a row is zero with a tangent $p\,t$, as for a step with $H=0$ whose $H$ is a parameter (LP-124, 78). The reflection has no derivative there, and the columns behind the first, which it empties, held part of the tangent.
+But any orthogonal $\Theta$ is allowed, and the one that turns $p$ onto the first column does not depend on $t$ and loses nothing. A row that is zero up to rounding, against what it was before the reflections, is treated in the same way: dividing by the noise would spoil the derivative. Partials in several directions have
+no common $\Theta$; the smoother then runs once per partial. The test compares with differences of the joint law in `BigFloat`; in one larger run (200 random models with $d\le3$, $N\le6$, 60 % of the steps with $H=0$, all partials with respect to $A,H,b$) the largest error was $2\cdot10^{-14}$. Second derivatives at such a row are refused.
+
 ## Implementation
 
 - One code for hosts and devices, by broadcasts over arrays with the time as their first axis; no scalar indexing. A triangularisation is $d$ to $2d$ Householder reflections, each a few kernels over all steps.
-- Singular $Q$ and $P_0$ are allowed; $R$ must be positive definite. Their roots are computed on the host by elimination with diagonal pivoting, in `Float64` for narrower types, and moved to the device. What is indefinite by rounding to `Float32` is accepted, a matrix that is more
-  indefinite than that is refused.
+- Singular $Q$ and $P_0$ are allowed; $R$ must be positive definite. Their roots are computed on the host by elimination with diagonal pivoting, in `Float64` for narrower types, and moved to the device. The matrix is scaled to ones on its diagonal first, so a small variance beside a large one is kept (LP-124, 77).
+  What is indefinite by rounding to `Float32` is accepted, and a row that contradicts its diagonal by at most $d\,\epsilon_{32}$ of the largest entry counts as zero, also in a `Float64` matrix; a matrix that is more indefinite than that is refused.
+- The scan warns where an observation narrows what is known before it by more than the type resolves, $|R^{-1/2}HP^{1/2}|>1/(8\epsilon)$. In 1500 random `Float32` models ($d\le4$, $N\le6$, $R$ of scale $1$ to $10^{-17}$, $P_0\approx1$; one run, not a script of the repository) 440 were warned about, of which 93
+  had a variance or $\log p(y)$ off by more than 1 %. Of the other 1060 four had, by at most 3 %, and each of these gave the warning about the means.
 - `:sequential` does the same with LAPACK's QR on small matrices and is written separately, so the two check each other. For `Float32` inputs it computes in `Float64`. `:auto` takes it on the host.
 
 ## Measurements
@@ -73,8 +79,10 @@ $d=8$, $N=10^5$: 2800 / 4497 / 302; $d=8$, $N=1000$: 19 / 33 / 42.
 
 - Data that contradict the model by many standard deviations cost digits in the `Float32` scan: with $y$ drawn independently of the model at $r=10^{-4}$, $q=10^{-5}$, $d=8$ the means were off by up to 0.003 standard deviations (6 models; 0.8 in covariance form).
 - In `Float32` the results cannot be better than the numbers that hold them: with noise variances of $10^{-8}$ and states of size 1 to 10, rounding the exact means alone gives errors of 0.02 standard deviations; the scan had 0.04.
+- An observation more precise than $\epsilon$ against its prediction loses covariances and $\log p(y)$ in the scan, with a warning (LP-124, 76); `:sequential` computes `Float32` inputs in `Float64`.
+- `cross` is accurate against the product of the two standard deviations, not by itself: with $A=R=1$, $P_0=Q=10^8$ and only $x_2$ observed it is 0.5, the product is $7\cdot10^3$, and the `Float32` scan gives 0 (LP-124, 79). In the 1060 models above its error was at most $5\cdot10^{-3}$ of that product.
 - Variances below the smallest normal number of the type are lost.
 - The square roots and the second scan cost time: against the covariance form, on the host, the scan takes about twice as long and `:sequential` 2 to 3.5 times.
 - A derivative with respect to `Q` or `P0` misses directions in which the matrix is zero, since the root has none there.
 - No method for a graph: `chain_schedule` keeps the messages of the library, which are not in this form.
-- Reverse mode does not go through it (in-place kernels); ForwardDiff does.
+- Reverse mode does not go through it (in-place kernels); ForwardDiff does, twice too, except in the case above.

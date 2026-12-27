@@ -56,4 +56,41 @@ function Mycelium.column_jacobian(f, X::AbstractMatrix{T}) where {T}
     m = size(parts[1], 1)
     return reshape(reduce(vcat, parts), m, d, n)
 end
+
+# the largest value or partial of a number, at every level of nested duals
+_largest_part(x) = abs(x)
+_largest_part(x::ForwardDiff.Dual) = max(_largest_part(ForwardDiff.value(x)), maximum(_largest_part, ForwardDiff.partials(x)))
+
+# `kalman_smoother` through rows of zeros (LP-124, 78; `kalman.md`, "Derivatives"). A row that is zero with partials p t is turned onto the first column by the reflection for p, which
+# is a constant one and so exact for every t. For partials in several directions there is none, and the smoother is run once per partial.
+function Mycelium._reflection_row(v::AbstractArray{ForwardDiff.Dual{G,V,N}}, row) where {G,V,N}
+    D = ForwardDiff.Dual{G,V,N}
+    ε = 8 * size(row, 3) * eps(V); largest(x) = maximum(y -> abs(Mycelium._primal(y)), x; dims = 3)
+    empty_ = largest(v) .<= ε .* largest(row)                                     # what is left of a zero is noise, and dividing by it would spoil the derivative
+    any(empty_) || return v
+    size(v, 3) == 1 && return ifelse.(empty_, zero(D), v)                         # nothing to drop, no reflection
+    V <: ForwardDiff.Dual && any(empty_ .& (maximum(_largest_part, v; dims = 3) .> ε .* maximum(_largest_part, row; dims = 3))) &&
+        throw(ArgumentError("kalman_smoother: a second derivative at a row of zeros, such as H = 0 in a step, is not available"))
+    part(i) = map(x -> ForwardDiff.partials(x, i), v); len2(p) = sum(abs2, p; dims = 3)
+    noise = (ε .* maximum(y -> max(abs(ForwardDiff.value(y)), maximum(abs, ForwardDiff.partials(y))), row; dims = 3)) .^ 2
+    parts = map(i -> (q = part(i); ifelse.(len2(q) .<= noise, zero(q), q)), 1:N); p = zero(parts[1])
+    for q in parts
+        p = ifelse.(len2(p) .== 0, q, p)
+    end
+    for q in parts                                                                 # what is not along p
+        rest = q .- p .* (sum(q .* p; dims = 3) ./ max.(len2(p), floatmin(V)))
+        any(empty_ .& (len2(rest) .> max.(noise, (100 * eps(V))^2 .* len2(q)))) && throw(Mycelium._SplitPartials())
+    end
+    return ifelse.(empty_, D.(p), v)
+end
+Mycelium._upper(M::Matrix{<:ForwardDiff.Dual}, r = size(M, 2)) = permutedims(Mycelium._btria(reshape(permutedims(M), 1, size(M, 2), size(M, 1)), r)[1, :, :])
+
+function Mycelium._kalman_by_partials(run, arguments, ::Type{D}) where {G,V,N,D<:ForwardDiff.Dual{G,V,N}}
+    single(x, i) = x
+    single(x::D, i) = ForwardDiff.Dual{G}(ForwardDiff.value(x), ForwardDiff.partials(x, i))
+    single(x::AbstractArray{D}, i) = map(e -> ForwardDiff.Dual{G}(ForwardDiff.value(e), ForwardDiff.partials(e, i)), x)
+    join(xs...) = D(ForwardDiff.value(xs[1]), ForwardDiff.Partials(map(x -> ForwardDiff.partials(x, 1), xs)))
+    outs = ntuple(i -> run(map(x -> single(x, i), arguments)), Val(N))
+    return map((xs...) -> xs[1] isa Number ? join(xs...) : map(join, xs...), outs...)
+end
 end

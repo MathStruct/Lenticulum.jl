@@ -21,7 +21,7 @@ On a tree the Bethe free energy is $-\log p(x)$, exactly.
 **A new observation** has a Student-t distribution with $2a$ degrees of freedom (`predictive`). As a message it is sent as the Gaussian with its mean and variance.
 
 **Rounding.** The belief keeps its mean as a rounded number and the remainder that rounding took (`m` and `e`). Without the remainder every later distance to the mean is off by up to half a unit in the last place, which counts where the spread is as small:
-two `Float32` observations at $10^6+0.0625$ had the evidence 2.195 instead of 0.405 (LP-124, 61).
+two `Float32` observations at $10^6+0.0625$ had the evidence 2.195 instead of 0.405 (LP-124, 61). The residuals of message passing compare the means with their remainders (72).
 
 ## Against batch normalisation
 
