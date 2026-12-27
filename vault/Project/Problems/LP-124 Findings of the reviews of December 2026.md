@@ -96,6 +96,25 @@ From Codex's review of the corrections 11 to 21 at `196b196dc`; the inputs are i
 | 64 | (11) The odds of a gate lose the prior probability at a mean of $10^8$: 0.576 instead of 0.5 | `edge_gates.jl` |
 | 65 | (14) After the last full step the report keeps the old objective: 1.5 where the returned trajectory has 0 | `trajectory.jl` |
 
+## Open: Codex on pull requests 249 and 250, for Lenticulum 1
+
+54 to 59 and 61 to 65 are corrected in [PR 249](https://github.com/MathStruct/Lenticulum.jl/pull/249), 15 and 60 in [PR 250](https://github.com/MathStruct/Lenticulum.jl/pull/250) (I51). In the cases that were reported, the results are right now. Codex read both and found the following.
+The orchestrator ran 70 to 73 and 76 to 80 again on `f82510880` (Julia 1.13.1, on the CPU) and got the same results; 74 and 75 are confirmed by reading the code only.
+
+| # | finding (Codex) | where |
+|---|---|---|
+| 70 | (64) The odds of a gate collapse for exact inputs: $\mu=2^{30}$, $m=3\mu/4$, $P=1$, $S=9/16$, probability 0.5 gives 0 in Float32 and 1 in Float64 instead of $3/7$. The note names only the rounding of the inputs as a limit | `edge_gates.jl`, `edge_gates.md` |
+| 71 | (62) The differences of the conditional means are lost before the centring: $m=[1,x]$, $\mu=[0,x]$, $P=2I$, $S=[1\ .5;.5\ 1]$, gate on the first: `cov[2,2]` is 0.8846 instead of 0.9467 at $x=10^8$ in Float32 and $10^{17}$ in Float64 | `edge_gates.jl` |
+| 72 | (61) `belief_distance` and `relative_residual` ignore the remainder `e`: two beliefs whose means differ by `eps(x)` have the distance 0 | `normal_gamma.jl` |
+| 73 | (63) A rise within the tolerance ends the fit with `converged = true`, where the note says `false` for every rise; the docstring leaves out the scaling of the tolerance and its cap | `edge_gates.jl`, `edge_gates.md` |
+| 74 | (54) The note says that a straight-through factor makes a replay in every case, also with all couplings diagonal; and a replay is marked `surrogate` if such a factor exists, even if its edges are all cut | `gradient_semantics.jl` and its note |
+| 75 | (55, 59) The docstring says messages are sent only if a factor is held; they are sent if one could be. The profile does not say that its shares are of the samples with a frame in `lib/` | `gradient_semantics.jl`, `path_profiles.md` |
+| 76 | (I51) The Float32 scan is wrong without a warning where two very precise observations see the same direction: `A = [1 1; 0 0]`, `Q = 0`, `P0 = I`, `H = [1 1]`, then `[1 0]`, `R = 1f-16`: variance 3.6e-15 instead of 5e-17, `logZ` 14.42 instead of 15.89. `:sequential` is right | `kalman.jl` |
+| 77 | (I51) The threshold of the root is wrong for entries of different size, in both types and methods: `P0 = diag(1, 1e-16)` loses the small variance (0 instead of 5e-17), `R = diag(1, 1e-16)` is refused, and the indefinite `P0 = diag(1, -1e-6)` is accepted, in Float64 too | `kalman.jl` |
+| 78 | (I51) ForwardDiff through a zero observation row: `A = Q = R = P0 = 1`, `H = [0, t, 0]`, `y = [0, 1, 0]`. The first mean has the derivative 1 at $t=0$; the scan gives 0, `:sequential` `NaN`. The limits in the note do not cover it | `kalman.jl` |
+| 79 | (I51) `cross` loses a small slope: `A = R = 1`, `P0 = Q = 1f8`, `H = [0, 1]` gives 0 instead of 0.5 in the scan; `:sequential` is right there and gives 5.6e7 at `1f24` | `kalman.jl` |
+| 80 | (I51) `N = 1` with coefficients that change with the step (`Q` of size `(1, 1, 0)`), as the docstring allows, throws | `kalman.jl` |
+
 ## Corrected: Lenticulum 2
 
 All of 22 to 28 were right and are corrected in [PR 247](https://github.com/MathStruct/Lenticulum.jl/pull/247). The largest change: the gate X3 of [[RQ-009 Calibrated Samples from an Energy in Every Polarity|RQ-009]] is met on calibration, soft evidence and cost, but not on composition, and is open again.
