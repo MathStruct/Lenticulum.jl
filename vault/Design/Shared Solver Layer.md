@@ -346,6 +346,10 @@ its estimate above the bound (LP-082's case), which the wrapper's true-residual 
 P42; and a workspace built per call allocates 781 kB per solve at $n = 2000$ against 948 kB in-house
 (`bench/krylov_allocations.md`), so the allocation-free use waits for Q11's `init`/`solve!`.
 
+## The other packages (Q17)
+
+The comparisons with NonlinearSolve.jl, FiniteDiff.jl, FiniteDifferences.jl and KrylovKit.jl, and of conjugate gradients with Krylov.jl, are in the source notes, each under "Why not …": [[roots]], [[descent]], [[fd]], [[krylov]]. Ours stays in each case. The scripts are in `bench/ecosystem/`.
+
 ## Open questions
 
 - Whether `Anderson` belongs in the package as a root solver (Mycelium's `AndersonSchedule` mixes

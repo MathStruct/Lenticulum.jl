@@ -183,3 +183,22 @@ end
         @test plan === nothing || (plan.polarity == fresh.polarity && plan.edges == fresh.edges)
     end
 end
+
+@testset "the check of the energy edges is remembered per graph and mode (Q52)" begin
+    function graph(; rule = BeliefPropagation(), direction = Bidirectional())
+        b = GraphBuilder(); variable!(b, :x, 1); variable!(b, :y, 1)
+        factor!(b, :px, PriorFactor(:x, Gaussian(1, 2), _ -> 0.0)); connect!(b, :px, :x, :x)
+        factor!(b, :relay, RelayFactor(:x, :y); rule); connect!(b, :relay, :x, :x; direction); connect!(b, :relay, :y, :y)
+        return build(b)
+    end
+    check(g; kw...) = Mycelium._check_energy_edges(g; kw...)
+    g = graph(); @test g.energy_checked[] == (false, false)
+    @test check(g; mean_field = false) === nothing && g.energy_checked[] == (true, true)
+    g = graph(; rule = MeanField())                                              # allowed in one mode, refused in the other, in either order
+    @test check(g) === nothing && g.energy_checked[] == (false, true)
+    for _ in 1:2; @test_throws ArgumentError check(g; mean_field = false); end
+    @test check(g) === nothing
+    g = graph(; direction = Emitting())                                          # a refusal is not remembered as a pass
+    for _ in 1:2; @test_throws "LP-014" check(g); end
+    @test g.energy_checked[] == (false, false)
+end

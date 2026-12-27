@@ -836,7 +836,7 @@ end
 function _lse(v)
     isempty(v) && return convert(eltype(v), -Inf)
     m = maximum(v)
-    return m == -Inf ? m : m + log(sum(exp.(v .- m)))
+    return m == -Inf ? m : m + log(sum(x -> exp(x - m), v))            # no array: it is called per replica and state (Q52)
 end
 
 """

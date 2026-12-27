@@ -12,6 +12,7 @@ __pycache__/
 /lib/*/examples/*/Manifest.toml
 /docs/vault-build/
 /bench/Manifest.toml
+bench/ecosystem/Manifest.toml
 /benchmark/Manifest.toml
 /gpu/Manifest.toml
 /tools/Manifest.toml

@@ -129,24 +129,31 @@ function _batch_joint(cs, msgs, @nospecialize(ps), skip, jt1::_ClusterJoint)
     for v in jt1.free
         _batch_eta!(H, jt1.offset[v], msgs, v, skip)
     end
-    for (F, w, groups) in plan, (k, idx, G, CQ, Ck) in groups
-        chs = [ch for ch in keys(F.A) if haskey(pts, w[ch])]
-        m, na = size(Ck)
-        S = isempty(chs) ? _zeros_like(Ck, T, m, N) :
-            reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) * pts[w[ch]] for ch in chs])
-        R = reshape(reshape(Ck, m, na, 1) .- reshape(S, m, 1, N), m, na * N)
-        QR = CQ \ R
-        normalizer = (logdet(CQ) + m * LenticulumCore._log2π(T)) / 2
-        constants = reshape(-sum(R .* QR; dims = 1) ./ 2 .- normalizer, na, N)
-        info = reshape(G' * QR, n, na, N)
-        for (j, a) in enumerate(idx)
-            @views H[:, a, :] .+= info[:, j, :]
-            @views cst[a, :] .+= constants[j, :]
-        end
+    for (F, w, groups) in plan, group in groups
+        _batch_group!(H, cst, F, w, group, pts, device)
     end
     jt = _ClusterJoint(jt1.free, jt1.offset, Dict{Symbol,Vector{T}}(), jt1.assignments, jt1.J,
                        repeat(jt1.class, N), reshape(H, n, nA * N), vec(cst))
     return jt, jt1.class, pts, nA
+end
+
+# One group's constants and information, added to every replica's. The plan is not typed, so this is a function of its own: one dispatch per group, not one per line (Q52).
+function _batch_group!(H::AbstractArray{T,3}, cst, F, w, (k, idx, G, CQ, Ck), pts, device) where {T}
+    n, _, N = size(H)
+    chs = [ch for ch in keys(F.A) if haskey(pts, w[ch])]
+    m, na = size(Ck)
+    S = isempty(chs) ? _zeros_like(Ck, T, m, N) :
+        reduce(+, [_on_device(device, _at(getfield(F.A, ch), k)) * pts[w[ch]] for ch in chs])
+    R = reshape(reshape(Ck, m, na, 1) .- reshape(S, m, 1, N), m, na * N)
+    QR = CQ \ R
+    normalizer = (logdet(CQ) + m * LenticulumCore._log2π(T)) / 2
+    constants = reshape(-sum(R .* QR; dims = 1) ./ 2 .- normalizer, na, N)
+    info = reshape(G' * QR, n, na, N)
+    for (j, a) in enumerate(idx)
+        @views H[:, a, :] .+= info[:, j, :]
+        @views cst[a, :] .+= constants[j, :]
+    end
+    return nothing
 end
 
 # The inputs of `_batch_joint`: a vector of per-replica NamedTuples, or (a plate sweep) one
@@ -205,10 +212,10 @@ end
 function _discrete_block(target, l, sel, nA, N)
     L = reshape(l, nA, N)
     logp = similar(l, eltype(l), length(sel), N)
-    lk = Vector{eltype(l)}(undef, length(sel))
+    lk = Vector{eltype(l)}(undef, length(sel)); host = _device_leaf(l) === nothing
     for r in 1:N
         for (k, s) in enumerate(sel)
-            lk[k] = _lse(L[s, r])
+            lk[k] = _lse(host ? view(L, s, r) : L[s, r])      # a view of a device array with host indices would be read one by one
         end
         all(==(-Inf), lk) && throw(ArgumentError("cluster: every state of :$target has zero probability"))
         logp[:, r] .= _on_device(_device_leaf(l), lk .- _lse(lk))
@@ -362,8 +369,11 @@ function belief_free_energies(cs::AbstractVector{<:ClusterFactor}, B::FrozenClus
     Hq = vec(-sum(LenticulumCore._plogp.(B.q); dims = 1))
     Hx = vec(sum(B.q .* B.H[B.class]; dims = 1))
     fit, complexity, Hq, Hx = map(LenticulumCore._host_values, (fit, complexity, Hq, Hx))
-    return [LenticulumCore.GradedEnergy((fit = fit[r], complexity = complexity[r], negentropy = -Hq[r] - Hx[r])) for r in 1:N], st
+    return _graded_replicas(fit, complexity, Hq, Hx), st
 end
+# A function of its own: the vectors' types are known at run time only, and one dispatch per call replaces several per replica (Q52).
+_graded_replicas(fit, complexity, Hq, Hx) =
+    [LenticulumCore.GradedEnergy((fit = fit[r], complexity = complexity[r], negentropy = -Hq[r] - Hx[r])) for r in eachindex(Hq)]
 
 function local_free_energies(cs::AbstractVector{<:ClusterFactor}, msgs::NamedTuple, ps, st)
     B = factor_beliefs(cs, msgs, ps, st)
