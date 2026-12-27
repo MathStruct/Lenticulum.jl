@@ -52,6 +52,7 @@ const SHARD_UNITS = [
     (["glue.jl"], 45, 0),
     (["chain_schedule.jl"], 90, 0),
     (["kalman_smoother.jl"], 60, 0),
+    (["hypergradient.jl"], 200, 0),
     (["trajectory.jl"], 60, 0),
     (["normal_gamma.jl"], 30, 0),
     (["collapsed_em.jl"], 150, 0),

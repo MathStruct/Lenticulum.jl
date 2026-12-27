@@ -18,7 +18,7 @@
 > weight of a loss or of a penalty on the training objective makes zero optimal (§4, derived).
 >
 > A design note (2026-11-05, Daniel's question, written up by Claude). Nothing here is implemented
-> beyond what §7 lists as existing; nothing is measured.
+> beyond what §7 lists as existing (kept current); nothing is measured.
 
 > Sources: Cruttwell, Gavranović, Ghani, Wilson & Zanasi, *Categorical Foundations of Gradient-Based Learning*, ESOP 2022 (Def. 3.14 update lenses, Example 3.16 momentum); MacKay, *Bayesian Interpolation*, Neural Computation 4(3), 1992 (the evidence for hyperparameters); Mitchell & Beauchamp, *Bayesian Variable Selection in Linear Regression*, JASA 83(404), 1988 (spike-and-slab); Bissiri, Holmes & Walker, *A General Framework for Updating Belief Distributions*, JRSS B 78(5), 2016 (loss-based posteriors); Lorraine, Vicol & Duvenaud, *Optimizing Millions of Hyperparameters by Implicit Differentiation*, AISTATS 2020; Andrychowicz et al., *Learning to Learn by Gradient Descent by Gradient Descent*, NeurIPS 2016; Myers, *Double Categories of Open Dynamical Systems*, 2020. The decomposition and the derivations are original to this vault. code: `lib/Mycelium.jl/src/factors.jl` (`OptimiserFactor`, `LossFactor`, `PriorFactor`), `exposure.jl` (`expose`), `em.jl` (`fit_em`), `lib/LenticulumCore.jl/src/energy.jl` (scalarisations)
 >
@@ -191,7 +191,7 @@ $$
   wrong: for $F=\tfrac12(\theta-b)^2+\tfrac12(b-\lambda)^2$ and $\mathcal L_{\text{outer}}=\theta$ the derivative is 1, and the block gives 0.
 
   Lenticulum already differentiates through fixed points this way (the implicit learners'
-  adjoints, the DEQ factors), so the machinery is the same.
+  adjoints, the DEQ factors), so the machinery is the same. For the parameters of a fitted graph it is `hypergradient` ([[hypergradient]]), with $F$ minimised over $b$.
 
 The conditions of composition, in one place:
 
@@ -233,7 +233,7 @@ And the outer problem's own structure, a beam of inner solutions, is what
 | inferencer | message rules; `AmortisedInversion` per factor | a graph-wide amortised belief; the gap reported |
 | optimiser | `OptimiserFactor`, three rules satisfying (O); `fit_em`; `train!`, which interleaves inference and updates and tests (O) for a user's rule ([[train]]) | learned optimisers |
 | loss | `LossFactor`, scalarisations | learned scalarisations with (L) enforced: a warning, as for LP-022, when a learned weight's own objective is used |
-| outer problem | restarts, beams, refits in the examples | held-out scores; hypergradients through `fit_em` and the message fixed point |
+| outer problem | restarts, beams, refits in the examples; `hypergradient` through a fit and the message fixed point ([[hypergradient]]) | held-out scores; hypergradients for more than some hundreds of parameters |
 
 The rows are in [[Feature Backlog]] ("Learning" and "Structure search and editing").
 

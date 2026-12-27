@@ -99,7 +99,7 @@ function variable_entropy(m::LenticulumCore.MixtureBelief{<:LenticulumCore.Categ
     p = sum(eachindex(m.components)) do k
         view(weights, k:k) .* _on_device(device, LenticulumCore.probabilities(m.components[k]))
     end
-    return -sum(pk -> pk <= 0 ? zero(pk) : pk * log(pk), p)
+    return -sum(LenticulumCore._plogp, p)
 end
 variable_entropy(b) = throw(ArgumentError(
     "no `variable_entropy` for $(typeof(b)). The Bethe counting correction needs the \

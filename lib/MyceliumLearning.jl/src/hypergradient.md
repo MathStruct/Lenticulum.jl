@@ -1,0 +1,55 @@
+#implementation
+
+> `hypergradient(build, ps, λ; outer, schedule, ad)`: how an outer objective, such as the free energy of held-out data, depends on hyperparameters $\lambda$ of a graph through the parameters fitted to it, by the implicit function theorem.
+
+> Sources: Lorraine, Vicol & Duvenaud, *Optimizing Millions of Hyperparameters by Implicit Differentiation*, AISTATS 2020 (the formula); the treatment of the beliefs and of undetermined directions is original to this repository; code: `hypergradient.jl`; tests: `lib/Lenticulum.jl/test/hypergradient.jl`
+>
+> Bibliography: [[Bibliography#^lorraine2020hyperparameters|Lorraine et al. 2020]]
+
+## The formula
+
+Let $F(\theta,\lambda)$ be the free energy of the graph with its beliefs already minimised out, that is, at converged messages, and $\theta^\star(\lambda)$ a minimum over the parameters that are learned. Then ([[The Regulariser and the Loss]] §5)
+
+$$
+\frac{d}{d\lambda}\,\mathcal L\bigl(\theta^\star(\lambda),\lambda\bigr) = \partial_\lambda\mathcal L + \Bigl(\frac{d\theta^\star}{d\lambda}\Bigr)^{\!\top}\partial_\theta\mathcal L,
+\qquad \frac{d\theta^\star}{d\lambda} = -\bigl(\nabla^2_{\theta\theta}F\bigr)^{-1}\nabla^2_{\theta\lambda}F .
+$$
+
+The gradient $\nabla_\theta F$ at converged messages is the envelope gradient: the messages can be held. Its *derivative* cannot hold them, since the beliefs move with $\theta$ and $\lambda$. So both second derivatives are the forward-mode derivative of
+"build the graph, run the messages to their fixed point, take the envelope gradient". On a graph with loops the same holds for the Bethe energy, because a fixed point of belief propagation is a stationary point of it.
+
+The cost is one such evaluation for every few entries of $(\theta,\lambda)$, and an eigendecomposition of the Hessian: for tens to hundreds of parameters. The formula of the paper avoids the Hessian by a Neumann series; that is not built here.
+
+## What it checks
+
+The formula holds only at an isolated minimum, and gives a number anywhere. Each case where it would be wrong is an error:
+
+- **`ps` is not at the minimum.** The Newton step to it is returned as `step`, and may be at most `tol` times $1+|\theta|$. A `fit_em` that stopped at a loose tolerance fails here.
+- **A saddle or a maximum:** the Hessian has a negative eigenvalue.
+- **An undetermined direction.** The logits of weights are fixed only up to a constant, so the Hessian is singular along it. The direction is left out, provided that $\mathcal L$ does not depend on it and that no $\lambda$ pushes the minimum along it.
+- **Derivatives of the messages that have not converged.** They converge later than the messages, so the schedule runs as often again as the messages needed; and the Hessian must come out symmetric.
+
+With several minima, as in mixtures, the result belongs to the minimum that `ps` is.
+
+A frozen parameter can be a hyperparameter: `build` then returns `(graph, ps′)`. Inside the inference a freeze stops the derivative in the messages from one factor to another, so the freezes are taken off there (on the ring below the result is wrong without this); which parameters are learned is read before that. `outer` runs the user's own code, so a graph
+in it must not freeze a parameter that depends on $\lambda$.
+
+## Two defects found on the way
+
+- **The second derivative of an entropy was infinite.** The entropies of categorical beliefs were written $p\log p$, and the second derivative of $\log$, $-1/p^2$, overflows for $p<10^{-154}$. A point some 26 standard deviations from the other of two regression lines has such a probability.
+  All five places now use `LenticulumCore._plogp`, which holds the logarithm constant below the square root of the smallest normal number.
+- **Frozen beside learned parameters under ForwardDiff** made a `Vector{Real}` in the message path (`_pin_coordinates`), which failed with a `MethodError` in a `RegimeFactor`. They now have one element type.
+
+## Tests
+
+`test/hypergradient.jl` of Lenticulum, all with ForwardDiff:
+
+- a mixture of two regressions, four random data sets, $\lambda$ being an input and three observations, $\mathcal L$ the free energy of held-out data that also depends on $\lambda$: gradient and response against the fit repeated at $\lambda\pm h$ by a Newton method (relative error below $10^{-5}$);
+- the frozen noise of that mixture as $\lambda$, in the same way, and the refusals;
+- the prior mean and variance of a latent variable, against the closed form of probabilistic principal components ($10^{-8}$);
+- a ring of four variables, three random models, with the prior means, the prior variance and the frozen noise of the relations as $\lambda$, against repeated fits of the Bethe energy ($10^{-5}$), and against 50 times as many sweeps ($10^{-12}$);
+- the entropy term and its two derivatives against the exact values, and the Hessian of a point's free energy against its closed form, up to a distance where it used to be infinite.
+
+Without `ad` the derivatives are central differences of an inference; one test compares them (relative error below $10^{-3}$). Not covered: factors with a state of their own (refused), reverse-mode backends, device arrays, and `Float32`, where a Hessian by differences would have few digits.
+
+Related: [[em]], [[graph_adjoint]], [[structure_scores]], [[The Regulariser and the Loss]]

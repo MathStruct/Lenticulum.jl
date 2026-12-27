@@ -362,6 +362,12 @@ function _compute_eltype(default::Type{D}, inputs::Vararg{Any,N}) where {D,N}   
     return T === Union{} ? default : float(T)
 end
 
+# p log p, zero at p = 0. The second derivative of `log` is −1/p², which overflows below 1e-154 (Float64) although the one of p log p along any log-weight is of the
+# size of p: under √floatmin the logarithm is held constant, which changes the value and the derivatives by less than that number times its logarithm (L9).
+function _plogp(p)
+    floor = sqrt(floatmin(typeof(float(stop_gradient(p)))))
+    return ifelse(p > 0, p * log(max(p, oftype(float(p), floor))), zero(float(p)))
+end
 _at_eltype(::Type{T}, x::AbstractArray{T}) where {T} = x
 _at_eltype(::Type{T}, x::AbstractArray) where {T} = T.(x)
 _zeros_like(x::Array, ::Type{T}, dims::Int...) where {T} = zeros(T, dims)

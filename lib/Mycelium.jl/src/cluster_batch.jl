@@ -359,7 +359,7 @@ function belief_free_energies(cs::AbstractVector{<:ClusterFactor}, B::FrozenClus
         return (reduce(+, map(first, parts)), cx .+ reduce(+, map(last, parts)))
     end
     fit, complexity = reduce(+, map(first, terms)), reduce(+, map(last, terms))
-    Hq = vec(-sum(ifelse.(B.q .> 0, B.q .* log.(max.(B.q, floatmin(BT))), zero(BT)); dims = 1))
+    Hq = vec(-sum(LenticulumCore._plogp.(B.q); dims = 1))
     Hx = vec(sum(B.q .* B.H[B.class]; dims = 1))
     fit, complexity, Hq, Hx = map(LenticulumCore._host_values, (fit, complexity, Hq, Hx))
     return [LenticulumCore.GradedEnergy((fit = fit[r], complexity = complexity[r], negentropy = -Hq[r] - Hx[r])) for r in 1:N], st
