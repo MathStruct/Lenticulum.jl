@@ -28,7 +28,7 @@ function relation(μ, width, w)
     mix = GaussianMixtureEps(s, μ; s = width, weights = w)
     return (ImplicitDiffusion(NoisePredictor(mix, s), FieldNodes([0.01], zeros(size(μ, 1), 1), [1.0])), LuxCore.setup(Xoshiro(0), mix)...)
 end
-function case(d, seed; n = SMOKE ? 50 : 2000, steps = SMOKE ? 5 : 200)
+function case(d, seed; n = SMOKE ? 50 : 2000, steps = SMOKE ? 60 : 200)
     rng = Xoshiro(700 + seed)
     # the components lie close enough that several keep a share in every dimension
     a, b, w = randn(rng, d, 3) ./ sqrt(d), randn(rng, d, 2) ./ sqrt(d), normalize(0.3 .+ rand(rng, 3), 1)

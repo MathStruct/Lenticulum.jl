@@ -167,7 +167,7 @@ the product. Three remedies, all options of `implicit_sample`:
 
 - **The twisted sampler** (`twisted = true`, F56): reweighting without an energy, and with soft evidence. The scores alone give the rate at which the weights must grow. With $\ell=\log(\alpha/\sigma)$,
   $$d\log w=\Big(\lVert\hat\varepsilon_\Pi\rVert^2-\sum_i\beta_i\lVert\hat\varepsilon_i\rVert^2\Big)\,d\ell .$$
-  This follows from the Fokker–Planck equation of each $p_{i,t}$: in the sum over $i$ all other terms cancel or are the same for all chains (Skreta et al.). See below.
+  This follows from the Fokker–Planck equation of each $p_{i,t}$: in the sum over $i$ all other terms cancel or are the same for all chains (Skreta et al.). It assumes that every score belongs to one forward diffusion. See below.
 
 **Measured** (`examples/product_sampling.jl`). Two products with exact answers: the chain of §4,
 and circle (upper half three times heavier) ∩ line $y = x$ on shared variables, whose exact
@@ -183,7 +183,7 @@ main mode (exact 0.050), time per run in seconds:
 | MALA ×10, $c = 0.5$ | 0.780 ± 0.003 | 0.041 | 0.695 ± 0.012 | 0.007 | 0.049 | 10.7 |
 | SMC | 0.813 ± 0.035 | 0.000 | 0.760 ± 0.019 | 0.005 | 0.049 | 0.9 |
 | SMC + MALA ×3, $c = 0.5$ | 0.798 ± 0.013 | 0.000 | 0.744 ± 0.019 | 0.006 | 0.050 | 4.0 |
-| twisted (F56) | 0.790 ± 0.007 | 0.000 | 0.736 ± 0.011 | 0.012 | 0.053 | 2.5 × SMC |
+| twisted (F56) | 0.790 ± 0.007 | 0.000 | 0.739 ± 0.009 | 0.009 | 0.051 | 2.5 × SMC |
 | twisted, 200 steps | 0.806 ± 0.013 | 0.000 | 0.753 ± 0.013 | 0.010 | 0.051 | 5 × SMC |
 
 What this shows:
@@ -208,7 +208,7 @@ cost in higher dimensions is not measured.
 **The twisted sampler on products** (`twisted.jl`, F56). It draws from $\prod_i p_i^{\beta_i}$ times the likelihood of the soft evidence, for any weights and coordinates, separators and nested products included. Three things differ from a single relation ([[sampler]] §6):
 
 - **The estimate $\hat x_0$.** The $B=\sum_i\beta_i$ noise kernels that a coordinate sees multiply to one of variance $\sigma^2/B$. So the estimate is $(x-\sigma\hat\varepsilon_\Pi/B)/\alpha$, the average of the relations' estimates. Tweedie's formula with the summed prediction is off by a factor of about $1/\alpha$ at high noise, and the sampler diverges.
-- **Stronger noise.** With $\sqrt\gamma$ times the noise and $(1+\gamma)/2$ times the drift along the score the weights stay the same. At $\gamma=1$ the chains are narrower than the product where $B>1$, and the weights scatter. The code uses $\gamma=4$. A step is symmetric (half of the noise, the drift, the other half), so its error is of second order.
+- **Stronger noise.** With $\sqrt\gamma$ times the noise and $(1+\gamma)/2$ times the drift along the score the weights stay the same. At $\gamma=1$ the chains are narrower than the product where $B>1$, and the weights scatter. The code uses $\gamma=4$, or less where the steps would not resolve the drift: $\gamma B\,\Delta\ell\le0.4$. If that leaves $\gamma<1$ it refuses and names the number of steps. A step is symmetric (half of the noise, the drift, the other half), so its error is of second order.
 - **A cap on the weights.** At the edge between two answers the rate reaches 50 to 100, but the score takes a chain away from there within a fraction of a step. Charged for the whole step, a few chains took over: on the chain above, uncapped, the main mode got 0.67 ± 0.25 with 8000 chains and 200 steps (8 runs). So the growth of a weight in one step may exceed the mean over the chains by at most 0.3.
   With the cap it is 0.795 ± 0.007. The cap has no effect in the limit of many steps.
 
@@ -220,7 +220,20 @@ Products of two mixtures of 3 and 2 components with evidence on half of the coor
 | 8 | 0.020 | 0.042 | 1.03 |
 | 32 | 0.033 | 0.048 | 1.04 |
 
-Use 200 steps or more for products: with 100 steps the variances came out up to a third too large (a Gaussian squared, times a mixture). With finitely many steps the draws have this error even for infinitely many chains; `smc` has not. Not measured: trained networks.
+Steps: on three products of mixtures the variances came out 2 to 11 % too large, with 100 as with 200 steps (8000 chains). For $k$ copies of $\mathcal N(0,1)$, $k=3,5,10$, with 200 to 1600 steps (4000 chains, one run each) they were between 1 % too small and 19 % too large, and not clearly better with more
+steps. So the cap and the step rule keep an error of this size. With a fixed $\gamma=4$ the variance for $k=10$ was 0.288 instead of 0.1 (200 steps). The cap also acts on the shares of the modes; only the cases listed here were measured.
+
+**What it assumes, and refuses** (found by the review of F56, 2026-12-26):
+
+- **The start.** The chains start at $\mathcal N(0,1/B)$, without a correction for the law at $T$. If the noise at $T$ does not cover the data, no number of steps repairs that: two copies of $\mathcal N(3,1)$ gave the mean 1.0 with a schedule of constant $\beta=0.1$. The difference of the two scores measures the shift. From 0.1 standard deviations
+  on, in any coordinate, the sampler throws an error. It sees only where the chains start.
+- **The end.** The draws are the denoised estimates at `tmin`, without the variance that is left there, $\frac{\sigma^2}{\alpha^2B}\big(I-\frac{\sigma}{B}\,\partial_x\hat\varepsilon_\Pi\big)$. A law narrower than $\sigma(\texttt{tmin})$ (0.01 by default) collapses: two copies of $\mathcal N(0,0.001^2)$ kept 0.9 % of the variance. The sampler estimates
+  what is missing per coordinate and throws an error if it matters; a smaller `tmin` repairs it. *Not refused:* narrow pieces far apart, and a law that is narrow only along a slanted direction. Their widths are too small, by at most $\sigma(\texttt{tmin})/\sqrt B$ in standard deviation. `smc = true` ends with the same estimate and has the same error, without a check.
+- **The scores.** Each relation's prediction must be the score of *one* law under the forward diffusion. That a field is a gradient at every level is not enough. With the exact scores of $\mathcal N(\alpha(1-\alpha^2),1)$, weights 1/2 and 1/2, the mean is 0.27 instead of 0 (Codex). This cannot be checked from the predictions, so it is *not refused*.
+  A trained network satisfies it only approximately. The size of that error is not measured.
+- **Nested weights.** $B$ must be positive inside a nested product and in total; otherwise an error.
+
+Not measured: trained networks.
 
 ## 6. Limits
 

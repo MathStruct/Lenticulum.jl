@@ -141,7 +141,7 @@ also a simpler way: draw without evidence and weight the draws by the likelihood
 
 DPS, ΠGDM, DiffPIR, DDRM, DAPS and MCG were compared with it on known posteriors ([[posterior_samplers]]). None is as good, so the library has only this one.
 
-**Products** (F56). A `ProductRelation` works too, with or without evidence and without an energy; the weights also correct the summed scores ([[product]] §5). Use 200 steps or more.
+**Products** (F56). A `ProductRelation` works too, with or without evidence and without an energy; the weights also correct the summed scores ([[product]] §5). It refuses a start that is not noise, a law narrower than the noise at `tmin`, and too few steps. For a single relation the first two are not checked; the error is the same there, as in plain sampling.
 
 Limits: not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: the time on a GPU. Backlog F60.
 

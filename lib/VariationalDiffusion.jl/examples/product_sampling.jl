@@ -94,8 +94,8 @@ settings = [("plain", (;)),
             ("MALA ×10, c = 0.5", (corrector = :mala, corrector_steps = 10, corrector_step = 0.5)),
             ("SMC", (smc = true,)),
             ("SMC + MALA ×3, c = 0.5", (smc = true, corrector = :mala, corrector_steps = 3, corrector_step = 0.5)),
-            ("twisted", (twisted = true,)),
-            ("twisted, 200 steps", (twisted = true, steps = SMOKE ? 2 : 200))]
+            ("twisted", (twisted = true, steps = SMOKE ? 60 : 100)),
+            ("twisted, 200 steps", (twisted = true, steps = SMOKE ? 60 : 200))]
 @printf("  %-24s %-15s %-8s %-8s %-15s %-8s %-8s %s\n", "sampler", "chain main", "off", "spread", "circle main", "off", "spread", "s/run")
 pm(v) = @sprintf("%.3f ± %.3f", mean(v), std(v))
 for (name, kw) in settings

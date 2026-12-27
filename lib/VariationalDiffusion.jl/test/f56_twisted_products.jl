@@ -16,9 +16,20 @@ function mixture_product(factors, d, y, ρ)
     return (p ./ sum(p), reduce(hcat, getindex.(out, 2)), reduce(hcat, last.(out)))
 end
 
+@testset "F56: the grid and the resampling at their edges" begin
+    s = VPSDE(βmin = 0.1f0, βmax = 20.0f0)
+    @test_throws "repeat a time" VariationalDiffusion._logsnr_grid(s, nextfloat(s.tmin), s.tmin, 2)
+    # a uniform draw of 0 must not pick a particle of weight zero, and 1 must not pick one at the end
+    rng = Xoshiro(1)
+    for logw in ([-Inf, 0.0], [0.0, -Inf], [-Inf, 0.0, 0.0, -Inf]), _ in 1:200
+        @test all(i -> isfinite(logw[i]), VariationalDiffusion._systematic(rng, logw))
+    end
+    @test VariationalDiffusion._systematic_indices([-Inf, 0.0], 0.0) == [2, 2]
+end
+
 @testset "F56: the twisted sampler on products, $T" for T in (Float64, Float32)
     s = VPSDE(βmin = T(0.1), βmax = T(20))
-    function relation(μ, width, w)
+    function relation(μ, width, w, s = s)
         mix = GaussianMixtureEps(s, T.(μ); s = T(width), weights = T.(w))
         return (ImplicitDiffusion(NoisePredictor(mix, s), FieldNodes(T[0.01], zeros(T, size(μ, 1), 1), T[1])), LuxCore.setup(Xoshiro(0), mix)...)
     end
@@ -79,9 +90,30 @@ end
     @testset "a product of one relation is that relation" begin
         check([factor([-1.0 1; 0 0.5], 0.3, 1:2, 1, [0.4, 0.6])], 2, [0.3, 0], [2, 0], 8)
     end
+    @testset "ten factors on one variable" begin
+        # the noise of the reverse process must shrink with the number of factors; with a fixed one the variance was 0.288 here
+        m, ps, st = product([factor([0.0;;], 1.0, 1:1) for _ in 1:10], 1)
+        Z, = implicit_sample(m, T[0], T[0], ps, st; n = 4000, steps = 400, twisted = true, rng = Xoshiro(5))
+        @test std(vec(Z))^2 ≈ 0.1 rtol = 0.2
+        @test_throws "steps, got 100" implicit_sample(m, T[0], T[0], ps, st; n = 4, steps = 100, twisted = true)
+    end
+    @testset "refused: a start that is not noise, a law narrower than tmin, a negative start precision" begin
+        two(s, μ, width) = (r = relation(fill(μ, 1, 1), width, [1.0], s); (ProductRelation(r[1], r[1]), (r[2], r[2]), (r[3], r[3])))
+        sample((m, ps, st); ρ = 0, kw...) = first(implicit_sample(m, T[0], T[ρ], ps, st; n = 2000, steps = 200, twisted = true, rng = Xoshiro(6), kw...))
+        @test_throws "away from noise" sample(two(VPSDE(βmin = T(0.1), βmax = T(0.1)), 3.0, 1.0))
+        @test_throws "away from noise" sample(two(s, 3.0, 1.0); T = T(0.5))
+        @test_throws "smaller tmin" sample(two(s, 0.0, 0.001))
+        @test_throws "smaller tmin" sample(two(s, 0.0, 0.001); ρ = 1000)
+        # neither the evidence nor a smaller tmin is refused where the draws are right
+        @test std(sample(two(s, 0.0, 1.0); ρ = 1000)) ≈ 1e-3 rtol = 0.1
+        @test std(sample(two(VPSDE(βmin = T(0.1), βmax = T(20), tmin = T(1e-6)), 0.0, 0.001))) ≈ 1e-3 / sqrt(2) rtol = 0.1
+        p, q = relation([0.0;;], 0.5, [1.0]), relation([0.0;;], 1.0, [1.0])
+        nested = ProductRelation(ProductRelation(p[1], p[1]; weights = [0.25, 0.25]), q[1]; weights = [1, -0.75])
+        @test_throws "must be positive" sample((nested, ((p[2], p[2]), q[2]), ((p[3], p[3]), q[3])))
+    end
     @testset "nesting changes nothing" begin
         (m, ps, st), (k, qs, tt) = relation([-1.0 1; 0 0.5], 0.3, [0.4, 0.6]), relation([0.0 1; 1 0], 0.5, [0.5, 0.5])
-        draw(m, ps, st) = first(implicit_sample(m, T[0.3, 0], T[2, 0], ps, st; n = 50, steps = 20, twisted = true, rng = Xoshiro(7)))
+        draw(m, ps, st) = first(implicit_sample(m, T[0.3, 0], T[2, 0], ps, st; n = 50, steps = 60, twisted = true, rng = Xoshiro(7)))
         flat = draw(ProductRelation(m, k, k; weights = [1, 0.5, 0.5]), (ps, qs, qs), (st, tt, tt))
         @test draw(ProductRelation(m, ProductRelation(k, k; weights = [0.5, 0.5])), (ps, (qs, qs)), (st, (tt, tt))) ≈ flat
     end

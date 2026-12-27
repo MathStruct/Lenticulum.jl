@@ -52,18 +52,19 @@ function _start_precision(m::ProductRelation, d)
     for i in eachindex(m.relations)
         B[m.coords[i]] .+= m.weights[i] .* _start_precision(m.relations[i], length(m.coords[i]))
     end
+    all(>(0), B) || throw(ArgumentError("twisted = true starts at the noise of the product, whose precision must be positive; the weights of nested products give $B"))
     return B
 end
 
 # log g of every column and its gradient in x. `r²` is 0 at the last level and σ² before. The noise still ahead of a chain has the variance
-# γσ²/α² (`_proposal`), so the guess has γr².
+# γσ²/α² (`_proposal`), so the callers pass γσ² for a product.
 function _twist(m, X, t, z₀, D, r², ps, st)
     s = _schedule(m)
     a, σ = alpha(s, t), sigma(s, t)
     E, excess, st = _eps_and_excess(m, X, t, ps, st)
     T = eltype(X)
     B = T.(_start_precision(m, size(X, 1)))
-    W = 1 ./ (1 ./ D .+ T(_churn(m)) * r²)                                    # 0 on free coordinates (D = 0), 1/r² on hard clamps (D = Inf)
+    W = 1 ./ (1 ./ D .+ r²)                                    # 0 on free coordinates (D = 0), 1/r² on hard clamps (D = Inf)
     δ = z₀ .- (X .- σ .* E ./ B) ./ a
     V = W .* δ
     L = vec(sum(δ .* V; dims = 1)) ./ (-2)
@@ -77,22 +78,52 @@ function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng) w
     ts = _logsnr_grid(s, T(start), T(s.tmin), steps)
     B = T.(_start_precision(m, length(z)))
     X0 = randn(rng, T, length(z), n) ./ sqrt.(B)
-    first_ = _twist(m, X0, ts[1], z, D, T(sigma(s, ts[1]))^2, ps, st)
+    γ = _churn(m, log(T(alpha(s, ts[end]) / sigma(s, ts[end]))) - log(T(alpha(s, ts[1]) / sigma(s, ts[1]))), steps, B)
+    first_ = _twist(m, X0, ts[1], z, D, γ * T(sigma(s, ts[1]))^2, ps, st)
+    _check_start(m, X0, first_[3], B, T(sigma(s, ts[1])))
     state = (X = X0, L = first_[1], G = first_[2], E = first_[3], st = first_[4], excess = first_[5], logw = first_[1])
     for k in 1:steps
-        state = _twisted_step(m, state, ts[k], ts[k + 1], k == steps, z, D, ps, rng)
+        state = _twisted_step(m, state, ts[k], ts[k + 1], k == steps, z, D, γ, ps, rng)
     end
     i = _systematic(rng, state.logw)
     a, σ = T(alpha(s, last(ts))), T(sigma(s, last(ts)))
-    return (ifelse.(isinf.(D), z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a), state.st)
+    Z = ifelse.(isinf.(D), z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a)
+    _check_end(m, Z, state.X[:, i], last(ts), D, B, a, σ, ps, state.st, rng)
+    return (Z, state.st)
 end
 
-function _twisted_step(m, c, t, u, final, z, D, ps, rng)
+# The chains of a product start at N(0, 1/B), which is its law at T only if the noise there covers the data. The difference of the two scores, E/σ against Bx,
+# measures the error in standard deviations of the start: for a law shifted by δ it is δ√B.
+_check_start(::ImplicitDiffusion, X, E, B, σ) = nothing
+function _check_start(::ProductRelation, X, E, B, σ)
+    off = maximum(sqrt.(sum(abs2, B .* X .- E ./ σ; dims = 2) ./ (size(X, 2) .* B)))
+    off <= 0.1 || throw(ArgumentError("twisted = true: at the start T the product is $(round(off; sigdigits = 2)) standard deviations away from noise in some coordinate (at most 0.1). " *
+        "Use a schedule with more noise at T, a larger T, or data of unit scale"))
+    return nothing
+end
+# The denoised estimate leaves out the variance of x₀ given the last state, C = σ²/(α²B) (I - σ ∂E/∂x / B) (Tweedie's second formula). That is harmless where the law is
+# wider than σ(tmin), and where it is a point (C = 0). In between the draws are too narrow. `lost` is the share of the local variance that is missing, `C / (C + var)`
+# compares it with the spread of the draws. Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
+_check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng) = nothing
+function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng)
+    n = size(X, 2)
+    n >= 30 || return nothing
+    T = eltype(X)
+    V = ifelse.(randn(rng, T, size(X)...) .> 0, one(T), -one(T))
+    lost = clamp.(vec(sum(V .* _eps_vjp_columns(m, X, t, ps, st, V); dims = 2)) .* σ ./ (n .* B), zero(T), one(T))
+    C = 1 ./ (1 ./ ((σ / a)^2 .* (1 .- lost) ./ B) .+ D)              # with the evidence on the coordinate; 0 on a hard clamp
+    v = vec(sum(abs2, Z .- sum(Z; dims = 2) ./ n; dims = 2)) ./ n
+    worst = maximum(ifelse.(C .> 0, lost .* C ./ (C .+ v), zero(T)))
+    worst <= 0.1 || throw(ArgumentError("twisted = true: the product is narrower than the noise at tmin = $t in some coordinate, and the draws would be too narrow. Use a schedule with a smaller tmin"))
+    return nothing
+end
+
+function _twisted_step(m, c, t, u, final, z, D, γ, ps, rng)
     T = eltype(c.X)
     s = _schedule(m)
     H = final .& isinf.(D)                                     # the coordinates set to their clamp in this step
-    Y, correction, st = _proposal(m, s, c, t, u, H, T(alpha(s, u)) .* z, ps, rng)
-    r² = final ? zero(T) : T(sigma(s, u))^2
+    Y, correction, st = _proposal(m, s, c, t, u, H, T(alpha(s, u)) .* z, γ, ps, rng)
+    r² = final ? zero(T) : γ * T(sigma(s, u))^2
     L, G, E, st, excess = _twist(m, Y, u, z, ifelse.(H, zero(T), D), r², ps, st)
     Δℓ = log(T(alpha(s, u) / sigma(s, u))) - log(T(alpha(s, t) / sigma(s, t)))
     logw = c.logw .+ L .- c.L .+ correction .+ _capped((Δℓ / 2) .* (c.excess .+ excess), c.logw)
@@ -116,7 +147,7 @@ function _guided_draw(rng, M, sd, G, H, clamp)
     return (Y, (_column_squares(.!H .* noise) .- _column_squares((Y .- M) ./ sd)) ./ 2)
 end
 # One step of the reverse process, guided by c.G. For one relation it is the ancestral step.
-function _proposal(m::ImplicitDiffusion, s, c, t, u, H, clamp, ps, rng)
+function _proposal(m::ImplicitDiffusion, s, c, t, u, H, clamp, γ, ps, rng)
     M, sd = _ancestral_mean(s, c.X, c.E, t, u)
     Y, correction = _guided_draw(rng, M, sd, c.G, H, clamp)
     return (Y, correction, c.st)
@@ -125,9 +156,9 @@ end
 # around a point have the variance σ²/(2B - 1) instead of σ²/B, and the weights heavy tails; a larger γ brings them closer. In units y = x/α:
 # dy = -k (y - x̂₀(y)) dℓ + √(2γ) (σ/α) dW with k = (1 + γ)B. The step is symmetric, so its error is of second order: half of the noise, the drift
 # (exponential trapezoidal rule), the other half.
-function _proposal(m::ProductRelation, s, c, t, u, H, clamp, ps, rng)
+function _proposal(m::ProductRelation, s, c, t, u, H, clamp, γ, ps, rng)
     T = eltype(c.X)
-    B, γ = T.(_start_precision(m, size(c.X, 1))), T(_churn(m))
+    B = T.(_start_precision(m, size(c.X, 1)))
     a, b = T(alpha(s, t)), T(alpha(s, u))
     r, q = T(sigma(s, t)) / a, T(sigma(s, u)) / b
     Δ, k = log(r / q), (1 + γ) .* B
@@ -141,8 +172,13 @@ function _proposal(m::ProductRelation, s, c, t, u, H, clamp, ps, rng)
     return (Y, first_ .+ second, st)
 end
 # measured with 1 to 8: less scatters more, more needs more steps (`product.md` §5)
-_churn(::ProductRelation) = 4
-_churn(::ImplicitDiffusion) = 1
+# The step must resolve the drift: γBΔℓ is at most 0.4 (measured: 15 % too much variance at 0.6), and γ ≥ 1. The weights are right for any γ.
+function _churn(::ProductRelation, range, steps, B)
+    γ = typeof(range)(0.4) * steps / (range * maximum(B))
+    γ >= 1 || throw(ArgumentError("twisted = true: weights that sum to $(maximum(B)) on a coordinate need at least $(ceil(Int, range * maximum(B) / 0.4)) steps, got $steps"))
+    return min(γ, 4one(range))
+end
+_churn(::ImplicitDiffusion, range, steps, B) = one(range)
 # the mean and deviation of the ancestral step t → u from a noise prediction E at t
 function _ancestral_mean(s, X, E, t, u)
     a, σt², σu² = alpha(s, t) / alpha(s, u), sigma(s, t)^2, sigma(s, u)^2
