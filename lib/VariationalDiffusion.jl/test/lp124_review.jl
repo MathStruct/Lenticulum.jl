@@ -243,3 +243,113 @@ end
     @test sol.iters > 0
     @test sol.residual <= 1e-7
 end
+
+# The second reading of these corrections: a result may depend neither on the basis in which the symmetries are given nor on how large another circle is.
+@testset "LP-124: the basis of the generators, and circles of different size, $T" for T in (Float64, Float32)
+    VD = VariationalDiffusion
+    s, t = VPSDE(βmin = T(0.1), βmax = T(20)), T(0.05)
+    a, b = alpha(s, t), sigma(s, t)
+    predictor(f) = NoisePredictor(EnergyNetwork(FunctionEnergy(a, f)), s; ad = AutoForwardDiff())
+    nodes(n) = FieldNodes(T[t], zeros(T, n, 1), T[1])
+    turn(n, i, j) = T[(p, q) == (j, i) ? 1 : (p, q) == (i, j) ? -1 : 0 for p in 1:n, q in 1:n]
+    A, B = turn(4, 1, 2), turn(4, 3, 4)
+    function variance(mix, i)
+        w, m = mixture_weights(mix), [belief_mean(c)[i] for c in mix.components]
+        return sum(w .* ([belief_cov(c)[i, i] for c in mix.components] .+ (m .- sum(w .* m)) .^ 2))
+    end
+    # the posterior over all coordinates but a last one, which stands apart, for the evidence N(m, 1/w)
+    function posterior(E, generators, m, w)
+        n = length(m)
+        f = DiffusionFactor((x = n, y = 1), predictor(z -> E(z) + z[n+1]^2 / 2);
+                            prox = ImplicitProx(nodes(n + 1); message = :mixture, evidence = :belief, λ = (a / b)^2, generators = [[M zeros(T, n); zeros(T, 1, n + 1)] for M in generators]))
+        ps, st = LuxCore.setup(Xoshiro(0), f)
+        inverter = first(LenticulumCore.assemble(f, Polarity((x = Unobserved(), y = Observed())), ps, st))
+        return first(LenticulumCore.invert(inverter, GaussianBelief(T.(w .* m), T.(Matrix(Diagonal(w)))), (y = GaussianBelief(T[0], T[1;;]),), ps, st))
+    end
+    two(z) = 10 * (z[1]^2 + z[2]^2 - 1)^2 + T(0.1) * (z[3]^2 + z[4]^2 - 100)^2
+
+    @testset "every basis of the same symmetries" begin
+        for generators in ([A, B], [A + B, B], [A + B, A - B], [B, A + T(0.01) .* B])
+            post = posterior(two, generators, [0.01, 0, 10, 0], [100, 100, 0.1, 0.1])
+            @test variance(post, 2) ≈ 0.01599 rtol = 0.06      # by quadrature
+        end
+        # what the evidence keeps can be a combination of the generators
+        L = [T[0 0 0; 0 0 -1; 0 1 0], T[0 0 1; 0 0 0; -1 0 0], T[0 -1 0; 1 0 0; 0 0 0]]
+        kept, broken = VD._split_generators(L, T[1, 1, 0], T[2, 2, 2])
+        @test length(kept) == 1 && abs(dot(kept[1], L[1] + L[2])) ≈ norm(kept[1]) * norm(L[1] + L[2])
+        @test length(broken) >= 2
+        kept, broken = VD._split_generators([A + B, B], T[0, 0, 1, 0], T[0, 0, Inf, Inf])
+        @test length(kept) == 1 && isempty(broken) && iszero(kept[1][3:4, :])
+        # and the answer then lies on that axis, where nothing but rounding is left to compare
+        sphere(z) = 10 * (z[1]^2 + z[2]^2 + z[3]^2 - 1)^2
+        for (m, exact) in ((0.7, (0.1684, 0.1684, 0.2236)), (0.01, (0.3176, 0.3176, 0.3176))), i in 1:3
+            @test variance(posterior(sphere, L, [m, m, 0], [3, 3, 3]), i) ≈ exact[i] rtol = 0.03
+        end
+        # weak evidence that breaks a rotation is seen beside strong evidence that keeps another
+        kept, broken = VD._split_generators([A, B], T[1, 0, 0, 0], sqrt.(T[1000, 1000, 0.3, 0]))
+        @test isempty(kept) && length(broken) == 2
+        kept, broken = VD._split_generators([A, B], zeros(T, 4), sqrt.(T[1000, 1000, 0.3, 0]))
+        @test length(kept) == 1 && length(broken) == 1
+    end
+
+    @testset "a small circle beside a large one, as one answer" begin
+        small(z) = 125 * (z[1]^2 + z[2]^2 - T(0.01))^2 + (z[3]^2 + z[4]^2 - 2500)^2 / 20000
+        relation = ImplicitDiffusion(predictor(small), nodes(4); λ = (a / b)^2)
+        st = LuxCore.initialstates(Xoshiro(0), relation.predictor)
+        for generators in ((A, B), (B, A), (A + B, B))
+            mix, = implicit_mixture(relation, T[0.1, 0, 50, 0], zeros(T, 4), NamedTuple(), st; generators, nstarts = 0)
+            @test variance(mix, 1) ≈ 0.055 rtol = 1e-3
+            @test variance(mix, 2) ≈ 0.055 rtol = 1e-3
+        end
+        x, S = T[0.1, 0, 200, 0], Matrix{T}(Diagonal([1, 0, 1, 0]))
+        @test VD._average_over_kept([A, B], x, S, VD._orbit_tol(x)) ≈ S
+        # both circles seen in turned coordinates, and one rotation of both with the frequencies 1 and 2: the curve closes after a full turn of the small one
+        Q = T.([I(2) I(2); I(2) -I(2)] ./ sqrt(2))
+        G, z = Q * (A + 2B) * Q', Q * T[0.1, 0, 50, 0]
+        v = G * z
+        orbit = VD._orbit_of(z, trues(4), [G], VD._orbit_tol(z))
+        comps, logmass, = VD._orbit_components(Matrix{T}(I, 4, 4) .- v * v' ./ dot(v, v), orbit, z, 1:4)
+        @test orbit.top == [2]
+        @test logmass ≈ 5.52411 rtol = 1e-4
+        @test norm(sum(belief_mean, comps) ./ length(comps)) < 1e-4
+        @test length(VD._orbit_of(z, trues(4), [Q * A * Q', Q * B * Q'], VD._orbit_tol(z)).A) == 2
+    end
+
+    @testset "small entries and small evidence" begin
+        L = [T[0 0 0; 0 0 -1; 0 1 0], T[0 0 1; 0 0 0; -1 0 0], T[0 -1 0; 1 0 0; 0 0 0]]
+        sphere(z) = 10 * (z[1]^2 + z[2]^2 + z[3]^2 - 1)^2
+        reference = [variance(posterior(sphere, L, [0.7, 0, 0], [3, 3, 3]), i) for i in 1:3]
+        # a mean off the axis by rounding, or by little
+        for e in (T === Float32 ? (1e-20, 1e-7, 2e-4) : (1e-100, 1e-16, 1e-8))
+            post = posterior(sphere, L, [0.7, 0, e], [3, 3, 3])
+            @test [variance(post, i) for i in 1:3] ≈ reference rtol = 1e-4
+        end
+        # generators that are almost parallel, up to the highest frequency
+        @test length(VD._separated([A + 16B, A + 15B])) == 2
+        @test length(VD._separated([B, T(0.004) .* A + B])) == 2
+        @test length(VD._orbit_of(T[0.1, 0, 50, 0], trues(4), [15A + 16B, 16A + 15B], VD._orbit_tol(T[1])).A) == 2
+        # a sphere and a circle in coordinates that are turned a little
+        d = T(T === Float32 ? 2e-4 : 1e-8)
+        Q = Matrix{T}(I, 5, 5)
+        Q[3:4, 3:4] .= [sqrt(1 - d^2) -d; d sqrt(1 - d^2)]
+        G = [Q * M * Q' for M in [[[l zeros(T, 3, 2); zeros(T, 2, 5)] for l in L]; [turn(5, 4, 5)]]]
+        @test VD._orbit_of(Q * T[0, 0, 0, 100, 0], trues(5), G, VD._orbit_tol(T[1])) isa VD._Torus
+        @test VD._orbit_of(Q * T[0, 0, 100, 0, 0], trues(5), G, VD._orbit_tol(T[1])) isa VD._Sphere
+    end
+
+    @testset "one rotation of a small and a large circle" begin
+        # the evidence holds the small circle near its centre, which is little beside the size of the whole orbit
+        locked(c) = z -> two(z) - T(c) * (z[1] * z[3] + z[2] * z[4])
+        for (c, w) in ((0.01, 0.1), (1, 0.1), (1, 0))
+            @test_throws r"nor a single Gaussian|no stable answer found" posterior(locked(c), [A + B], [0.01, 0, 10, 0], [100, 100, w, w])
+        end
+        # a well beside the circle, which the evidence leaves for a region where the well is steeper
+        well(z) = 10 * (z[1]^2 + z[2]^2) + 100 * (z[1]^2 + z[2]^2)^2 + T(0.1) * (z[3]^2 + z[4]^2 - 100)^2
+        @test_throws r"nor a single Gaussian|no stable answer found" posterior(well, [A + B], [1, 0, 10, 0], [100, 100, 0, 0])
+        # A known limit: with a coupling this weak the energy almost has a second symmetry. The angle between the circles is then no Gaussian.
+        # Float32 refuses it.
+        if T === Float64
+            @test_broken isapprox(variance(posterior(locked(1e-4), [A + B], [0.01, 0, 10, 0], [100, 100, 0, 0]), 2), 0.01599; rtol = 0.1)
+        end
+    end
+end

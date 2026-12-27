@@ -232,8 +232,7 @@ end
 # The Gaussians of all answers to a factor's query and their log masses, not normalised. Known symmetries that the
 # evidence breaks too weakly to select a point go through the orbit without that evidence (F50, `orbits.md` §5).
 function _factor_components(prox, m, z₀, ρ, ps, st, r)
-    generators = _kept_generators(prox.generators, z₀, ρ)
-    broken = _softly_broken(prox.generators, z₀, ρ)
+    generators, broken = _split_generators(prox.generators, z₀, ρ)
     roots, st = _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken)
     if !isempty(broken)
         through = _without_evidence(prox, m, z₀, ρ, ps, st, r, broken, roots, generators)
@@ -276,23 +275,31 @@ function _components_through_orbit(prox, m, z₀, ρ, ps, st, r, broken, loosed)
     supports = map(g -> vec(any(!iszero, reduce(hcat, g); dims = 2)), loosed)
     moved = reduce((a, b) -> a .| b, supports)
     ρ₀ = ifelse.(moved, zero(eltype(ρ)), ρ)                       # a broken generator moves no clamped coordinate
-    generators = _kept_generators(prox.generators, z₀, ρ₀)
+    generators, = _split_generators(prox.generators, z₀, ρ₀)
     roots, st = _factor_roots(prox, m, z₀, ρ₀, ps, st, generators, filter(A -> !any(g -> A in g, loosed), broken))
     sensors = findall(i -> moved[i] && !isinf(ρ[i]) && ρ[i] > 0, eachindex(ρ))
     asked = [r; setdiff(sensors, r)]                              # fewer coordinates can need fewer Gaussians
     parts = map(q -> _answer_components(m, [q], z₀, ρ₀, ps, st, asked, prox.linsolve, generators), _some_answer(roots))
-    radii = map(q -> [_radius(g, q.z, _orbit_tol(m, q.z, ps)) for g in loosed], roots)
+    circles = map(_mixed_coordinates, loosed)
+    radii = map(q -> [[_radius(g, q.z, c, _orbit_tol(m, q.z, ps)) for c in cs] for (g, cs) in zip(loosed, circles)], roots)
     position(is) = [findfirst(==(i), asked)::Int for i in is]
-    groups = [(is = filter(i -> s[i], sensors); (position(is), z₀[is], ρ[is])) for s in supports]
+    groups = [(is = filter(i -> s[i], sensors); ((position(is), z₀[is], ρ[is]), [findall(in(c), is) for c in cs])) for (s, cs) in zip(supports, circles)]
     return (_all_times_evidence(parts, radii, (position(sensors), z₀[sensors], ρ[sensors]), groups, 1:length(r))..., st)
 end
-# the size of the orbit of z, zero for a fixed point
-function _radius(generators, z, tol)
-    size_ = maximum(A -> norm(A * z) / norm(A), generators)
-    return size_ > tol * (1 + size_) ? sqrt(oftype(size_, 2)) * size_ : zero(size_)
+# the size of the orbit of z on the coordinates `on`, zero for a fixed point
+function _radius(generators, z, on, tol)
+    size_ = maximum(A -> iszero(A[on, on]) ? zero(eltype(z)) : norm(A[on, on] * z[on]) / norm(A[on, on]), generators)
+    return _moves(size_, norm(z[on]), tol) ? sqrt(oftype(size_, 2)) * size_ : zero(size_)
 end
-# A barrier: the roots, and so the Gaussians, are not inferred. The averages over the weights of ½ d'Σ⁻¹d and of |d| in units of the orbit's
-# size, for the displacement d by the evidence of one group. A fixed point beside the orbits has no size: there only the first one counts.
+# The largest displacement |d| in units of the orbit's size, over the circles that one rotation turns together: a small one is not measured by a large
+# one. A circle of size 0 has no unit: there the shift counts as large if it is more than one width. Σ is the covariance before the evidence.
+_relative_shift(d, circles, sizes, Σ) = maximum(zip(circles, sizes)) do (c, a)
+    a > 0 && return norm(d[c]) / a
+    (isempty(c) || iszero(d[c])) && return zero(a)
+    return oftype(a, dot(d[c], LinearAlgebra.pinv(Symmetric(Σ[c, c])) * d[c]) > 1)
+end
+# A barrier: the roots, and so the Gaussians, are not inferred. The averages over the weights of ½ d'Σ⁻¹d and of `_relative_shift`, for the displacement
+# d by the evidence of one group. A fixed point beside the orbits has no size: there only the first one counts.
 function _all_times_evidence(parts, radii, (s, z, ρ), groups, pos)
     comps = reduce(vcat, map(first, parts))
     out = map(c -> _times_evidence(c, s, z, ρ, pos), comps)
@@ -300,16 +307,18 @@ function _all_times_evidence(parts, radii, (s, z, ρ), groups, pos)
     w = exp.(logw .- maximum(logw))
     w = w ./ sum(w)
     moves = map(eachindex(groups)) do j
-        size_ = reduce(vcat, map((p, q) -> fill(q[j], length(first(p))), parts, radii))
-        by = map(c -> _times_evidence(c, groups[j]..., pos), comps)
+        evidence, circles = groups[j]
+        sizes = reduce(vcat, map((p, q) -> fill(q[j], length(first(p))), parts, radii))
+        by = map(c -> _times_evidence(c, evidence..., pos), comps)
         pulls = map(q -> q[3], by)
-        shifts = map((q, a) -> a > 0 ? q[4] / a : oftype(q[4], q[3] > 0.5), by, size_)
-        (pull = sum(w .* pulls), shift = sum(w .* shifts), orbit = any(>(0), size_))
+        s_ = first(evidence)
+        shifts = map((q, a, c) -> any(>(0), a) ? _relative_shift(q[4], circles, a, LenticulumCore.belief_cov(c)[s_, s_]) : oftype(q[3], q[3] > 0.5), by, sizes, comps)
+        (pull = sum(w .* pulls), shift = sum(w .* shifts), orbit = any(a -> any(>(0), a), sizes))
     end
     return (map(first, out), logw, moves)
 end
 
-# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, the log of its mass, and by how much the mean moves: ½ d'Σ⁻¹d and |dₛ|.
+# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, the log of its mass, and by how much the mean moves: ½ d'Σ⁻¹d and dₛ.
 function _times_evidence(b, s, z, ρ, pos)
     μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
     W = ρ .* Σ[s, :]
@@ -320,7 +329,7 @@ function _times_evidence(b, s, z, ρ, pos)
     mean = μ .+ a' * e
     cov = Σ .- a' * a
     return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2,
-            (sum(abs2, e) - sum(abs2, F.L' \ e)) / 2, norm(mean[s] .- μ[s]))
+            (sum(abs2, e) - sum(abs2, F.L' \ e)) / 2, mean[s] .- μ[s])
 end
 
 # --- mixtures as evidence (F47) ---
