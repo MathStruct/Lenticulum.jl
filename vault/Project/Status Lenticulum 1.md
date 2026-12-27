@@ -24,6 +24,10 @@ A row that turns out to be too large is split: do the first part, and write the 
 
 Everything up to 2026-12-26 is in [[Backlog Done 2026-12]].
 
+- **LP-124, findings 81 to 87** (2026-12-27, not reviewed; Codex on #252): all seven were right, and are cured in `hypergradient`, each with a test ([[hypergradient]]). 81: the slope is put in the order of `ps`; the other two callers of `_envelope_gradient` return its tree by name and do not mix the orders.
+  82: a slope along a direction without curvature is refused. 83: differences are refused in `Float32`, and the cuts follow the precision, so that ForwardDiff works there. 84: detached edges stop no derivative any more; straight-through factors and factors held at fixed messages are refused.
+  85: the second derivatives are taken after $n$ and $2n$ further sweeps, until they agree, and `damping` can be passed. 86: the slope along a free direction is compared to rounding, and the Newton step parameter by parameter. 87: `_plogp` has the same slope at 0 under every backend, is finite in `BigFloat`, and serves the Poisson entropy too.
+  Left as stated limits: differences where messages converge slowly, and a factor of one's own that stops a derivative in the mixed block.
 - **LP-124, findings 70 to 80** (2026-12-27, not reviewed; Codex on #249 and #250): all eleven were right. Cured, each with a test that fails on the old code:
   77: the root of a covariance is taken after scaling its diagonal to one. 78: ForwardDiff goes through rows of zeros ($H=0$ in a step) in both methods, checked on 200 random models against `BigFloat` differences ($2\cdot10^{-14}$); second derivatives there are refused. 80: one step with coefficients of size $(d,d,0)$.
   70: the odds of the gates are computed in `BigFloat` where rounding would move them, and `Float32` in `Float64`. 71: the means over the gates are steps from the posterior mean. 72: the distance of two `NormalGammaBelief`s uses the remainders. 74: a straight-through factor with a cut edge is no surrogate.

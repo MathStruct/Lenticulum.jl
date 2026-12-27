@@ -1,7 +1,7 @@
 # L9: the derivative of an outer objective through a fitted graph's parameters; see `hypergradient.md`.
 
 """
-    hypergradient(build, ps, λ; outer, schedule, st = NamedTuple(), ad, maxsweeps = 1000, tol = 1e-6, rtol = 1e-10, ε = 1e-6)
+    hypergradient(build, ps, λ; outer, schedule, st = NamedTuple(), ad, damping = 0.0, maxsweeps = 1000, tol = 1e-6, rtol = 1e-10, ε = 1e-6)
         -> (; gradient, response, step)
 
 The gradient with respect to `λ` of ``\\mathcal L(θ^\\star(λ), λ)``, where ``θ^\\star(λ)`` minimises the free energy ``F(θ, λ)`` of the graph `build(λ)` over its learned
@@ -11,44 +11,57 @@ parameters, for instance the result of [`fit_em`](@ref): by the implicit functio
   frozen parameters, it returns `(graph, ps′)` with the tree that replaces those of `ps` in frozen places; the learned entries of `ps′` are ignored.
 - `ps` are the parameters at the minimum for this `λ`. The derivative is taken along the entries that are not frozen.
 - `outer(ps, λ)` is the outer objective, for example the free energy of held-out data. A graph in it must not freeze a parameter that depends on `λ`: inference stops the derivative there.
-- `ad` is a forward-mode backend, `AutoForwardDiff()`, which has to pass through `build`, the inference and `outer`. `nothing` takes central differences with step `ε`.
-- `schedule` is run from empty messages until they move by less than `1e-10` (at most `maxsweeps` times), and then as often again, since the derivatives of the messages converge later.
+- `ad` is a forward-mode backend, `AutoForwardDiff()`, which has to pass through `build`, the inference and `outer`. `nothing` takes central differences with step `ε`, and needs `Float64`.
+- `schedule` is run from empty messages, with `damping`, until they move by less than `1e-10` (in `Float32` `5e-7`), and then until doubling the number of further sweeps no longer changes the derivatives, since these
+  converge later than the messages. More than `maxsweeps` sweeps are an error in either part.
 
-`response` is the matrix ``dθ^\\star/dλ``, a row for each entry of the flat vector of the learned parameters. `step` is the size of the Newton step from `ps` relative to ``1+|θ|``:
+`response` is the matrix ``dθ^\\star/dλ``, a row for each learned entry of the flat vector of `ps`. `step` is the Newton step from `ps`, the largest of its entries relative to ``1+|θ_i|``:
 how far `ps` is from the minimum, and so the order of the error. Above `tol` it is an error.
 
-Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues of the Hessian below `rtol` times the largest. If `outer` depends on such a
-direction, or the Hessian has a negative eigenvalue, there is no such derivative, and an `ArgumentError` says so. The Hessian over the parameters is formed, with one inference and
+Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues of the Hessian below `rtol` times the largest. If `outer` or `F` has a slope along such a
+direction, or the Hessian has a negative eigenvalue, there is no such derivative, and an `ArgumentError` says so. Refused are also graphs with a [`StraightThroughFactor`](@ref), whose derivative is not that of its value, and factors whose term is taken at fixed messages (`held` in
+[`gradient_semantics`](@ref)). Detached edges and frozen parameters stop no derivative here. The Hessian over the parameters is formed, with one inference and
 free-energy gradient for every few parameters: this is for tens to hundreds of them.
 """
-function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = NamedTuple(), ad = nothing, maxsweeps::Int = 1000, tol::Real = 1e-6, rtol::Real = 1e-10, ε::Real = 1e-6)
+function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = NamedTuple(), ad = nothing, damping::Real = 0.0, maxsweeps::Int = 1000, tol::Real = 1e-6, rtol::Real = 1e-10, ε::Real = 1e-6)
     isempty(λ) && throw(ArgumentError("hypergradient: λ is empty"))
     g, ps = _hyper_graph(build, ps, λ)
     _only_data(g, st) || throw(ArgumentError("hypergradient: factors with a state of their own are not supported"))
     θ0 = LenticulumCore._flatten(ps); active = findall(!iszero, _graph_posmap(g, ps)); n = length(active)
     n > 0 || throw(ArgumentError("hypergradient: the graph has no learned parameters"))
-    ctx = (; build, outer, schedule, st, ad, maxsweeps, ε, active, ps, n)
+    T = eps(eltype(θ0)) > eps(eltype(λ)) ? eltype(θ0) : float(eltype(λ))             # the coarser of the two
+    ad === nothing && eps(T) > 1e-12 && throw(ArgumentError("hypergradient: second derivatives by differences need Float64, not $T; pass ad = AutoForwardDiff()"))
+    any(f -> f.factor isa StraightThroughFactor, g.factors) &&
+        throw(ArgumentError("hypergradient: the derivative of a StraightThroughFactor is not that of its value, so the response of the fit would be wrong"))
+    Mycelium._check_energy_edges(g; what = "hypergradient")
+    ctx = (; build, outer, schedule, st, ad, damping, maxsweeps, ε, active, ps, n, still = max(1e-10, 4 * eps(T)))
     any(f -> LenticulumCore.isfrozen(f.factor) && !isempty(_subtree(ps, f.params)), g.factors) &&
         throw(ArgumentError("hypergradient: a factor with `isfrozen` and parameters stops their derivative; freeze its node instead"))
-    x = [θ0[active]; λ]; T = eltype(x)
-    slope = _hyper_slope(x, ps, ctx)                                              # also checks that the messages converge
-    D = _hyper_derivative(ad, _hyper_slope, x, ctx); o = vec(_hyper_derivative(ad, _hyper_outer, x, ctx))
+    x = [θ0[active]; λ]
+    s, gx, p, _, k = _hyper_messages(x, ctx); slope = _hyper_envelope(s, gx, p, ctx)
+    held = _held_factors(s, g, p, st)
+    isempty(held) || throw(ArgumentError("hypergradient: the terms of $(join(held, ", ")) have no belief of their own and are taken at fixed messages, so their gradient is not that of the free energy"))
+    D = _hyper_slope_derivative(x, ctx, k, ad === nothing ? 1e-3 : sqrt(eps(T))); o = vec(_hyper_derivative(ad, _hyper_outer, x, ctx))
     H, B = D[:, 1:n], D[:, n+1:end]; oθ, oλ = o[1:n], o[n+1:end]
     all(isfinite, D) && all(isfinite, o) || throw(ArgumentError("hypergradient: a derivative is not finite"))
     asymmetry = LinearAlgebra.norm(H - H') / max(LinearAlgebra.norm(H), floatmin(T))
-    asymmetry <= (ad === nothing ? 1e-3 : max(tol, sqrt(eps(T)))) || throw(ArgumentError("hypergradient: the Hessian is not symmetric (relative $(round(asymmetry; sigdigits = 2))), \
-        so the derivatives of the messages have not converged, or the inference is not a stationary point of the free energy. A graph with loops can need damping or another schedule"))
-    e = LinearAlgebra.eigen(LinearAlgebra.Symmetric((H + H') / 2)); top = maximum(abs, e.values); cut = max(T(rtol), ad === nothing ? T(1e-6) : zero(T)) * top
+    asymmetry <= (ad === nothing ? 1e-3 : max(tol, 10 * sqrt(eps(T)))) || throw(ArgumentError("hypergradient: the Hessian is not symmetric (relative $(round(asymmetry; sigdigits = 2))), \
+        so the inference is not a stationary point of the free energy, or a factor stops a derivative"))
+    e = LinearAlgebra.eigen(LinearAlgebra.Symmetric((H + H') / 2)); top = maximum(abs, e.values); cut = max(rtol, ad === nothing ? 1e-6 : 10n * eps(T)) * top
     first(e.values) >= -cut || throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: its Hessian has the eigenvalue $(first(e.values)) (largest: $top)"))
     keep = findall(>(cut), e.values); V, N = e.vectors[:, keep], e.vectors[:, setdiff(1:n, keep)]
-    loose(M) = LinearAlgebra.norm(N' * M) <= 1e-4 * LinearAlgebra.norm(M)
+    # what rounding can leave along a free direction: the eigenvectors are off by eps·top over the gap to the others
+    small = ad === nothing || isempty(keep) ? 1e-4 : clamp(100 * eps(T) * top / e.values[first(keep)], sqrt(eps(T)), max(1e-4, sqrt(eps(T))))
+    loose(v, noise = 0) = LinearAlgebra.norm(N' * v) <= small * (LinearAlgebra.norm(v) + noise)
+    LinearAlgebra.norm(N' * slope) <= max(tol, (ad === nothing ? 1e-9 : 100 * eps(T)) * top) ||
+        throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: it has a slope of $(round(LinearAlgebra.norm(N' * slope); sigdigits = 2)) along a direction without curvature"))
     loose(oθ) || throw(ArgumentError("hypergradient: outer depends on a direction of the parameters that the free energy does not determine"))
-    loose(B) || throw(ArgumentError("hypergradient: the minimum moves without bound along a direction that the free energy does not determine"))
+    noise = LinearAlgebra.norm(D) / 1000; all(b -> loose(b, noise), eachcol(B)) || throw(ArgumentError("hypergradient: the minimum moves without bound along a direction that the free energy does not determine"))
     solve_(M) = V * ((V' * M) ./ e.values[keep])
-    step = LinearAlgebra.norm(solve_(slope)) / (1 + LinearAlgebra.norm(θ0[active]))
-    step <= tol || throw(ArgumentError("hypergradient: ps is not at the minimum: the Newton step to it is $(round(step; sigdigits = 2)) of 1 + |θ|. Fit to a smaller tolerance (tol = $tol)"))
+    step = maximum(abs.(solve_(slope)) ./ (1 .+ abs.(θ0[active])))
+    step <= tol || throw(ArgumentError("hypergradient: ps is not at the minimum: the Newton step to it is $(round(step; sigdigits = 2)) of 1 + |θ| in one of the parameters. Fit to a smaller tolerance (tol = $tol)"))
     response = -solve_(B)
-    return (; gradient = oλ + response' * oθ, response, step)
+    return (; gradient = eltype(x).(oλ + response' * oθ), response = eltype(x).(response), step)
 end
 
 # build's graph, and ps with its frozen entries from build
@@ -61,11 +74,12 @@ function _hyper_graph(build, ps, λ)
     h = T.(h); h[learned] .= θ[learned]
     return g, LenticulumCore._unflatten(h, ps)
 end
-# g without its freezes, which stop the derivative inside the inference: here a frozen parameter can depend on λ
+# g without its freezes and detached edges, which stop the derivative inside the inference: here a frozen parameter or a datum can depend on λ
 function _hyper_thawed(g)
-    all(f -> f.freeze == (), g.factors) && return g
+    all(f -> f.freeze == (), g.factors) && !any(e -> e.detach, g.edges) && return g
+    edges = [e.detach ? Mycelium.Edge(e.factor, e.channel, e.variable, e.direction, e.coupling) : e for e in g.edges]
     factors = [Mycelium.FactorNode(f.id, f.name, f.factor, (), f.rule, f.params) for f in g.factors]
-    return FactorGraph(g.variables, factors, g.edges, g.edges_of_factor, g.edges_of_variable, g.variable_index, g.factor_index, g.plates)
+    return FactorGraph(g.variables, factors, edges, g.edges_of_factor, g.edges_of_variable, g.variable_index, g.factor_index, g.plates)
 end
 # the graph and the parameters at x = (θ, λ)
 function _hyper_point(x, ctx)
@@ -73,13 +87,34 @@ function _hyper_point(x, ctx)
     θ = T.(θ); θ[ctx.active] .= view(x, 1:ctx.n)
     return g, LenticulumCore._unflatten(θ, ctx.ps), λ
 end
-# ∇_θ F with the beliefs minimised out: at converged messages the envelope gradient
-function _hyper_slope(x, _, ctx)
-    g, p, _ = _hyper_point(x, ctx); g = _hyper_thawed(g); s = MessageStore(g); sweep() = first(sweep!(s, g, ctx.schedule, p, ctx.st))
-    k = findfirst(_ -> sweep() <= 1e-10, 1:ctx.maxsweeps)
-    k === nothing && throw(ArgumentError("hypergradient: the messages have not converged after $(ctx.maxsweeps) sweeps"))
-    foreach(_ -> sweep(), 1:k)
-    return LenticulumCore._flatten(_envelope_gradient(s, g, p, ctx.st; ctx.ad, ctx.ε))[ctx.active]
+# the graph at x without its freezes, its parameters, converged messages and the number of sweeps they took
+function _hyper_messages(x, ctx)
+    g, p, _ = _hyper_point(x, ctx); g = _hyper_thawed(g); s = MessageStore(g); sweep() = first(sweep!(s, g, ctx.schedule, p, ctx.st; ctx.damping))
+    k = findfirst(_ -> sweep() <= ctx.still, 1:ctx.maxsweeps)
+    k === nothing && throw(ArgumentError("hypergradient: the messages have not converged after $(ctx.maxsweeps) sweeps; a graph with loops can need `damping` or another schedule"))
+    return s, g, p, sweep, k
+end
+# ∇_θ F with the beliefs minimised out: at converged messages the envelope gradient. Its keys are in the graph's order, the coordinates here in that of ps (LP-124, 81).
+function _hyper_envelope(s, g, p, ctx)
+    G = _envelope_gradient(s, g, p, ctx.st; ctx.ad, ctx.ε)
+    return reduce(vcat, [haskey(G, key) ? LenticulumCore._flatten(G[key]) : zeros(LenticulumCore._flatlen(p[key])) for key in keys(p)])[ctx.active]
+end
+# the slope after `more` further sweeps and after twice as many
+function _hyper_slopes(x, _, ctx)
+    s, g, p, sweep, _ = _hyper_messages(x, ctx)
+    foreach(_ -> sweep(), 1:ctx.more); a = _hyper_envelope(s, g, p, ctx)
+    foreach(_ -> sweep(), 1:ctx.more); return [a; _hyper_envelope(s, g, p, ctx)]
+end
+# Its derivative. That of the messages converges later than they do, and nothing in a sweep shows it: at messages of zero, m ← 0.99m + λ has converged at once, with the derivative 1
+# instead of 100 (LP-124, 85). If the slowest part shrinks as ρ^k, the two halves differ by δ = ρ^k − ρ^2k and the second is off by about δ².
+function _hyper_slope_derivative(x, ctx, k, tol)
+    more = k; n = ctx.n
+    while true
+        D = _hyper_derivative(ctx.ad, _hyper_slopes, x, (; ctx..., more)); A, B = D[1:n, :], D[n+1:end, :]; noise = LinearAlgebra.norm(B) / 1000
+        all(j -> !(LinearAlgebra.norm(A[:, j] - B[:, j]) > tol * (LinearAlgebra.norm(B[:, j]) + noise)), axes(B, 2)) && return B      # what is not finite is refused by the caller
+        more >= ctx.maxsweeps && throw(ArgumentError("hypergradient: the derivatives of the messages have not converged after $(2more) sweeps; a graph with loops can need `damping` or another schedule"))
+        more = min(2more, ctx.maxsweeps)
+    end
 end
 _hyper_outer(x, _, ctx) = ((_, p, λ) = _hyper_point(x, ctx); [ctx.outer(p, λ)])
 function _hyper_derivative(ad, f, x, ctx)
