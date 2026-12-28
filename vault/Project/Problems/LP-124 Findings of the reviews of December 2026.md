@@ -1,6 +1,6 @@
 #problem
 
-> **Status: worked on (2026-12-27).** 92 findings, each corrected or stated as a limit. Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
+> **Status: worked on (2026-12-27).** 93 findings, each corrected or stated as a limit. Reviews of the work that was merged while no other model family was available. The findings on orbits and evidence are corrected, and each has a regression test (`lib/VariationalDiffusion.jl/test/lp124_review.jl`).
 > The others are for the sessions that wrote the work. They count as claims until a test reproduces them, except where the table says "checked".
 > Related: [[Status]], [[orbits]], [[implicit_factor]], [[edge_gates]], [[normal_gamma]], [[trajectory]], [[kalman]], [[grouped]].
 
@@ -110,6 +110,12 @@ Codex read the first part of Q52 ([PR 254](https://github.com/MathStruct/Lenticu
 
 Found by the slow tests on `master`, not by the review: **92**, the first part of Q52 broke the gradient of `free_energy` with Mooncake. The graph remembered under a lock that its edges had been checked, and Mooncake refuses the `try`/`finally` of `lock`: an error, no wrong number.
 The check is now made once, when the graph is built; the test is the row `free_energy` of the slow AD matrix (`lib/Mycelium.jl/test/ad_matrix.jl`).
+
+Found by the CI on `master`, not by a review: **93**, by differences (`ad = nothing`) `hypergradient` refused valid fits as saddles. The slope is itself a difference with the step $10^{-6}$, and was differenced again with the same step. That leaves $\epsilon F/10^{-12}$, about $10^{-4}$, in the Hessian, scaled to a diagonal of ones,
+while an eigenvalue counted as negative from $-2\cdot10^{-6}$. The zero eigenvalue of the constant in the logits came out between $-1.5\cdot10^{-4}$ and $1.9\cdot10^{-4}$ on the first six seeds of the test, and four of them were refused; with ForwardDiff it is at most $3\cdot10^{-16}$ in size. The test asked seed 1 only, and that one depended on the processor:
+code compiled for `haswell`, `znver3` and `cascadelake` gives $-7.386\cdot10^{-5}$, the number of the CI, and code for `znver4` passes seed 1 and refuses seeds 2, 4, 5 and 6 (Julia 1.13.4, `julia -C`). The numbers of threads (1 and 4) and the kernels of OpenBLAS change nothing that matters. So the same tree, with the same Julia and packages, passed on its pull request and failed on `master`.
+Now second derivatives take the step $10^{-4}$, the error of the Hessian is measured by a second step, and what counts as zero follows from it ([[hypergradient]]). Sixteen seeds pass and agree with ForwardDiff to $10^{-7}$. Tests: the differences on all four seeds, the refusals without `ad`, and "LP-124, 93" in `hypergradient.jl`, a Hessian with the eigenvalue $\pm10^{-4}$ or 0.
+Not reviewed by another model.
 
 Left as a limit: in `Float32` a slope of `outer` along a free direction counts as rounding up to $3.5\cdot10^{-4}$ of its whole slope ([[hypergradient]]).
 
