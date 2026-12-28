@@ -334,3 +334,38 @@ Mycelium.local_free_energy(f::HyQuad, beliefs, ps, st) = (t = ps.t; ((t[1]^2 + t
         @test_throws "without bound" go(0.0, ad, (ps, λ) -> λ[1])
     end
 end
+
+# Any free energy F(t, x) of parameters t at an observed x
+struct HyFree{F} <: LenticulumCore.AbstractLenticulumFactor; fn::F; end
+LenticulumCore.channels(::HyFree) = (LenticulumCore.Channel(:x, 1),)
+LenticulumCore.supports_polarity(::HyFree, p::LenticulumCore.Polarity) = keys(p.assignment) == (:x,)
+LenticulumCore.islearnable(::HyFree) = true
+Mycelium.local_free_energy(f::HyFree, beliefs, ps, st) = (f.fn(ps.t, only(Mycelium.point(beliefs[:x]))), st)
+
+@testset "review L-006 of PR 268: what the error of the differences does not decide" begin
+    graph(F) = λ -> (b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :d, DataFactor(:x, [λ[1]])); connect!(b, :d, :x, :x; direction = Emitting());
+        factor!(b, :q, HyFree(F)); connect!(b, :q, :x, :x; direction = Absorbing()); build(b))
+    go(F, t, ad = nothing; λ = 0.0, outer = (ps, λ) -> ps.q.t[1]) = (g = graph(F)([λ]); hypergradient(graph(F), hy_only((; q = (; t)), g), [λ]; outer, schedule = hy_schedule(g), ad))
+    fd = AutoForwardDiff(); q4 = 1 / (24 * (1e-6)^(4 / 3))                                                       # q4·a t⁴ gives the Hessian by differences an error of about a
+    # 1b: a saddle of −0.004 beside an error of 6e-4
+    saddle(t, x) = t[1]^2 / 2 - 0.002 * t[2]^2 + 6e-4 * q4 * t[2]^4 - x * t[1]
+    @test_throws "not a minimum" go(saddle, [0.0, 0.0], fd)
+    @test_throws "too inaccurate" go(saddle, [0.0, 0.0])
+    # 2a, 2b: a slope of 0.008 along t₂, which F does not determine, of outer or of F with λ
+    flat(t, x) = (t[1] - x)^2 / 2 + 9e-4 * q4 * t[1]^4 + 0 * t[2]; tilted(t, x) = flat(t, x) - 0.008 * x * t[2]; o2(ps, λ) = ps.q.t[1] + 0.008 * ps.q.t[2]
+    @test_throws "does not determine" go(flat, [0.0, 0.0], fd; outer = o2)
+    @test_throws "without bound" go(tilted, [0.0, 0.0], fd)
+    for (F, kw) in ((flat, (; outer = o2)), (tilted, (;))); @test_throws "too inaccurate" go(F, [0.0, 0.0]; kw...); end
+    # the same slopes with an exact Hessian, and beside a weak curvature of 0.001, where an error of 3e-6 can turn the free direction by as much
+    exact(t, x) = (t[1] - x)^2 / 2 + 0 * t[2]
+    @test go(exact, [0.0, 0.0]).gradient ≈ [1]
+    @test_throws "does not determine" go(exact, [0.0, 0.0]; outer = o2)
+    @test_throws "without bound" go((t, x) -> exact(t, x) - 0.008 * x * t[2], [0.0, 0.0])
+    weak(t, x) = (u = (t[1] + t[2]) / sqrt(2); v = (t[1] - t[2]) / sqrt(2); (u - x)^2 / 2 + 0.0005 * (v - x)^2 + 3e-6 * q4 * t[1]^4 + 0 * t[3])
+    @test go(weak, [0.0, 0.0, 0.0]).gradient ≈ go(weak, [0.0, 0.0, 0.0], fd).gradient rtol = 1e-2
+    @test_throws "does not decide" go(weak, [0.0, 0.0, 0.0]; outer = (ps, λ) -> ps.q.t[1] + 0.005 * ps.q.t[3])
+    # 3: the rounding of F has the size of F. A small one is no reason to refuse, and a large one is, by its name
+    for c in (1e-7, 1e-12); @test go((t, x) -> c / 2 * (t[1] - x)^2, [0.0]).gradient ≈ [1] rtol = 1e-6; end
+    for t in ([0.0], [0.0, 0.0]); @test_throws "too inaccurate" go((t, x) -> 1e12 + sum(abs2, t .- x) / 2, t); end
+    @test go((t, x) -> 1e12 + sum(abs2, t .- x) / 2, [0.0], fd).gradient ≈ [1]
+end
