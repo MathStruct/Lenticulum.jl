@@ -66,7 +66,7 @@ the type of some objects and reports them as `Profile.Allocs.BufferType` (54 % o
 the tables by type are incomplete there; those by line are not affected. PProf.jl is not used: it would be a new dependency, and the tree profile holds
 the same data.
 
-What to do about it: Q52 (path C) and Q57 (path A) in the [[Feature Backlog]].
+What to do about it: Q52 (path C) in the [[Feature Backlog]]; path A is under "After Q57: the graph" below.
 
 ## After Q57 (path B)
 
@@ -102,3 +102,38 @@ What changed, by what it saves:
 
 At 8 points 43 % of the time is still dispatch and run-time types, spread over many lines, none above 3 %: the enumeration of the assignments and the building of the one-factor cluster, which are repeated for every message although they depend on the graph only; `cluster_form` of a `RegimeFactor`,
 whose type depends on the values of `learn_noise` and `output`; `_has_m_step`, which asks for the method in every iteration.
+
+## After Q57: the graph (path A, 2026-12-28)
+
+The sweep's dispatch at run time, and what causes it. Julia 1.13.4, one thread, a 4-core cloud machine (Xeon, 2.1 GHz),
+on 5be20ccbe, nothing else running. One sequential sweep of the chain of 800 steps.
+
+**Causes**, per message:
+
+| what is not known when `_step!` is compiled | what is dispatched | caused by |
+|---|---|---|
+| the node: `g.factors` holds nodes of any factor type | its factor, rule and parameters | the graph |
+| the plan: `g.emit_plans` holds values of any type | `_emit(plan, …)` | the graph |
+| the message: the store holds beliefs of any type | `combine`, the residual, building the rule's inputs and calling the rule | the store |
+
+The first two come with a list of factors of different types (I2). For the third, a throwaway patch declared the store's reads to
+be a small union of the chain's three belief types: on its own the sweep's mean fell by about 2 % (two rounds each, alternating);
+on top of the change below the two rounds disagreed (2 % more, 4 % less). So the store's type is the smaller part, and a typed store (I37) would not remove the dispatch.
+
+**Changed**: the second row also copied the immutable `FactorGraph` to the heap at each call ([[graph]], "The graph is passed by
+reference"); it is now a `mutable struct` with `const` fields. The dispatch itself stays. Six rounds each, alternating, of 600
+sweeps of 800 steps and 4000 of 100 steps (times in ms, the mean over the rounds of each round's figure):
+
+| steps | | minimum | median | mean | allocations | allocated |
+|---:|---|---:|---:|---:|---:|---:|
+| 800 | before | 9.54 | 10.73 | 11.99 | 214 714 | 8.59 MiB |
+| 800 | after | 9.27 | 10.41 | 11.61 | 210 713 | 8.11 MiB |
+| 100 | before | 1.01 | 1.12 | 1.27 | 25 443 | 1.08 MiB |
+| 100 | after | 0.98 | 1.07 | 1.23 | 24 942 | 1.01 MiB |
+
+About 3 % of the sweep (two earlier rounds gave 7 and 11 % on the mean at 800 steps; six rounds of `path_profiles.jl A`, best of 5,
+gave 10.89 ms before and 10.49 ms after). Path C, `fit_em` with 5 iterations on 1000 points, 150 runs a round, six rounds each:
+mean 31.87 ms before, 31.84 ms after, the same result.
+
+First calls (`first_call.jl none`, `em` and `first_call_paths.jl switches`, three processes each) took the same or less, and
+precompiling Lenticulum took 86 and 82 s before, 84 and 83 s after. Nothing is specialised anew: the types in every signature are the same.

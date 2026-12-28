@@ -6,6 +6,11 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-28
+
+- **Q57**, the part on path A (2026-12-28, not reviewed, branch `claude/lo7-q57-dispatch`): the immutable `FactorGraph` was copied to the heap once per factor → variable message, at the dynamic call of the planned rule; it is now a `mutable struct` with `const` fields ([[graph]]). A sweep of the Kalman chain allocates 0.49 MiB of 8.59 less and takes about 3 % less time, with bit-identical messages; `fit_em` and the first calls are unchanged (`bench/path_profiles.md`, "After Q57: the graph").
+  The cause of the dispatch itself: the graph holds factors and plans of any type, and the store beliefs of any type. A store with known types saved about 2 %, so most of it waits for I2; no row is kept for the rest.
+
 ## 2026-12-27
 
 Moved from [[Status Lenticulum 1]], as the session wrote it. Codex has read these since: [[LP-124 Findings of the reviews of December 2026|LP-124]] (11 to 21, 54 to 65):

@@ -83,25 +83,31 @@ Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that
 Sessions are titled `LO-<n> …`; `list_sessions` with `children: true` shows them. "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" stay idle.
 Codex has no allowance before 2027-01-02, so reviews of class A go to the local machine as tasks in the mailbox (Gemini or Mistral).
 
-| n | task | model | class | starts |
-|---|---|---|---|---|
-| 1 | shorten `Status.md` to what a session needs | Sonnet | C | now |
-| 2 | the rest of Q17, from `claude/q17-rest` | Sonnet | B | now |
-| 3 | F60: a likelihood given as a function, in the twisted sampler | Opus | A | now |
-| 4 | issues 32 to 42, 44 and 45: which points still hold on `master` | Sonnet | C | now |
-| 5 | an inventory of the remote branches | Haiku | C | now |
-| 6 | L13: energy discrepancy as a loss | Opus | A | after one of 1 to 5 |
-| 7 | Q57: the dispatches at run time in a sweep | Sonnet | A | after one of 1 to 5 |
-| 8 | L14: the absolute level of a learned energy | Opus | A | after 6 |
-| 9 | L23: several branches in bilevel training | Opus | A | after 3 |
-| 10 | correct the most serious points that 4 confirms | Opus | A | after 4 |
+State on 2026-12-28, 04:20 UTC:
+
+| n | task | class | state |
+|---|---|---|---|
+| 1 | shorten `Status.md` | C | merged, #261 |
+| 2 | the rest of Q17 | B | merged, #264 |
+| 3 | F60: a likelihood given as a function, in the twisted sampler | A | #263, waits for its review (L-004); session LO-3 is kept for corrections |
+| 4 | which points of issues 32 to 42, 44 and 45 still hold | C | merged, #270 ([[LP-125 Open points of the Gemini Neon issues]]); #41 and #42 closed |
+| 5 | an inventory of the remote branches | C | merged, #260 |
+| 6 | L13: energy discrepancy as a loss | A | #265, waits for its review (L-005); session LO-6 is kept |
+| 7 | Q57: the dispatches at run time in a sweep | B | merged, #269; to be read afterwards (L-006) |
+| 8 | L14: the absolute level of a learned energy | A | #267, contains #265 and waits for it and for its review (L-006); session LO-8 is kept |
+| 9 | L23: several branches in bilevel training | A | merged, #266 (a negative result) |
+| 10 | the most serious points that 4 confirms | A | first part (`hypergradient`, LP-124, 93) merged before its review, #268, because CI was red without it (L-006); second part (LP-125) on `claude/lo10b-lp125`, session LO-10 |
+
+After the tenth: move the done lines of these pull requests to [[Backlog Done 2026-12]] (Q17, L23, F60, L13, L14), and stop.
 
 ## Queue for the local machine
 
-In `tasks/` on `mail/cloud`: L-001 (Codex reads the last corrections, from 2027-01-02) and L-002 (the open GPU runs). Not in the mailbox: `dev` and
+In `tasks/` on `mail/cloud`: L-001 (Codex reads the last corrections, from 2027-01-02), L-002 (the open GPU runs; claimed), L-003 (delete the 224 merged
+branches, as Daniel asked; this container may not), L-004 to L-006 (reviews of #263, #265, and of #268, #267 and #269). Not in the mailbox: `dev` and
 `dev-danielb` follow `master` after a batch of merges, as before.
 
 ## Waiting for Daniel
 
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
-- Which branches of the inventory (task 5) may be deleted?
+- L35: should `implicit_pullback` refuse a root that converged but is unstable?
+- Issues #33 and #38: close them, although three of their points were only "not reproduced" and not run again (LP-125)?
