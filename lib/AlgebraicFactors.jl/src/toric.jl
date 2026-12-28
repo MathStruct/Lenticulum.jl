@@ -149,8 +149,9 @@ end
 
 function _lognormalise(l)
     m = maximum(l)
-    m == -Inf && throw(ArgumentError("evidence has zero weight on every joint state"))
-    (isnan(m) || m == Inf) && throw(ArgumentError(
+    # by sign, not `== ±Inf`, which is false for a ForwardDiff dual with partials
+    isinf(m) && m < 0 && throw(ArgumentError("evidence has zero weight on every joint state"))
+    (isnan(m) || isinf(m)) && throw(ArgumentError(
         "log weights are invalid: a NaN or positive-infinity entry cannot be normalised"))
     shifted = l .- m
     return shifted .- log(sum(exp, shifted))
@@ -251,14 +252,14 @@ function Mycelium.factor_message(f::ToricFactor, target::Symbol, polarity, input
 end
 
 _energies(f, l) = f.normalised ? -_lognormalise(l) : -l
-# `isinf`, not `== -Inf`: a ForwardDiff dual equals a number only if its partials are zero too, so the derivative at an
-# observed state was 0 · Inf = NaN (found with L13).
+# `isinf(v) && v < 0`, not `v == -Inf`: a ForwardDiff dual equals a number only if its partials are zero too, so the
+# derivative at an observed state was 0 · Inf = NaN (found with L13). `+Inf` is no log-probability and stays visible.
 _expected_energy(logq, energies) =
-    _device_leaf(logq) !== nothing ? sum(ifelse.(isinf.(logq), zero(eltype(energies)), exp.(logq) .* energies)) :
-    sum(isinf(logq[k]) ? zero(eltype(energies)) : exp(logq[k]) * energies[k] for k in eachindex(energies))
+    _device_leaf(logq) !== nothing ? sum(ifelse.(isinf.(logq) .& (logq .< 0), zero(eltype(energies)), exp.(logq) .* energies)) :
+    sum(isinf(logq[k]) && logq[k] < 0 ? zero(eltype(energies)) : exp(logq[k]) * energies[k] for k in eachindex(energies))
 _shannon(logq) = _device_leaf(logq) === nothing ?
-    -sum(isinf(v) ? zero(v) : exp(v) * v for v in logq) :
-    -sum(v -> isinf(v) ? zero(v) : exp(v) * v, logq)
+    -sum(isinf(v) && v < 0 ? zero(v) : exp(v) * v for v in logq) :
+    -sum(v -> isinf(v) && v < 0 ? zero(v) : exp(v) * v, logq)
 
 function _factor_statistics(f, msgs, ps)
     l = _logits(f, ps, LenticulumCore._compute_eltype(Float64, ps, msgs), msgs)

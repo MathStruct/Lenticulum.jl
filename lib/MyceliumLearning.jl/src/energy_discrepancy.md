@@ -73,7 +73,11 @@ at the true energy the gradient is below $10^{-14}$ for $w=1$ and $M=1,2,3$, and
 - `perturbed_points(rng, points, kernels; M)` draws. `GaussianPerturbation(σ)` or `GaussianPerturbation(lo, hi)`, one width per data point; `LabelPerturbation(labels; probability)`, which replaces a label by a uniform one. With `probability = 1` for
   all channels, $y$ tells nothing about $x$, and $\mathrm{ED}$ is the negative log-likelihood itself up to a constant.
 
-The logarithm of the sum is taken after subtracting $\max(\max_j(E(x)-E(x'_j)),\log w)$, which is held constant in the derivative (its derivative cancels). The result can neither overflow nor become $\log 0$.
+The logarithm of the sum is taken after subtracting $\max(\max_j(E(x)-E(x'_j)),\log w)$, which is held constant in the derivative (its derivative cancels). The result can neither overflow nor become $\log 0$
+while the differences $E(x)-E(x'_j)$ are numbers of the type of the energies. A difference too large for the type is refused, one too far below zero counts as $-\infty$ (with $w=0$ it is refused if every difference of a data point is).
+
+A perturbed point of energy $+\infty$ is one outside the support. It adds nothing to the sum, nor to its derivative, whatever the derivative of its energy. That is exact where the point stays outside when the parameters move. It is not where the
+parameter is just about to admit it: for $E(x')=-\log t$ at $t=0$ the term is $t\,e^{E(x)}$, with a slope that is not zero, but the derivative of $E$ is infinite and the loss takes 0.
 
 A training step, for any rule or optimiser:
 

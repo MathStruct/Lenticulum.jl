@@ -28,6 +28,8 @@ What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 202
 | the second round of corrections of F56 | #228 | 887 tests pass on Julia 1.13.1; Codex read the first round |
 | the corrections 66 to 69 of LP-124 | #248 | scripts and notes only |
 | the corrections 88 to 92 of LP-124 (`hypergradient`, `edge_gates`, the check of the energy edges) | #257 and the next | small, each with a test |
+| the correction 93 of LP-124 (`hypergradient` by differences) | #268 | CI passes, with the slow tier; merged before a review because CI was red without it; L-006 |
+| Q57: `FactorGraph` as a mutable struct with constant fields | #269 | CI passes, and ImplicitLayers, AlgebraicFactors and AdversarialFactors locally; L-006 |
 
 ## Branches and worktrees
 
