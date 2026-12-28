@@ -22,8 +22,7 @@ Everything up to 2026-12-27 is in [[Backlog Done 2026-12]].
 
 ## For a GPU
 
-- Q54: the messages of a `DiffusionFactor` in Float32 on the device, with the default tolerance (`test/q54_float32.jl` runs on the CPU only).
-
+Nothing. Q54 is done (#273; [[implicit]]).
 
 ## Questions
 

@@ -77,34 +77,30 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.
 
-## Running now: ten tasks, then stop
+## Running now: nothing
 
-Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that way then stop!" After these ten, start nothing until Daniel asks.
-Sessions are titled `LO-<n> …`; `list_sessions` with `children: true` shows them. "Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" stay idle.
-Codex has no allowance before 2027-01-02, so reviews of class A go to the local machine as tasks in the mailbox (Gemini or Mistral).
+Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that way then stop!" The ten are merged (2026-12-28), and all their sessions are archived. **Start nothing until Daniel asks.**
+"Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" stay idle. What was done: [[Backlog Done 2026-12]], 2026-12-28; the reviews: [[LP-126 Findings of the reviews of the ten tasks]].
 
-State on 2026-12-28, 04:20 UTC:
+| n | task | pull requests |
+|---|---|---|
+| 1 | shorten `Status.md` | #261 |
+| 2 | the rest of Q17 | #264 |
+| 3 | F60: a likelihood given as a function | #263 |
+| 4 | which points of issues 32 to 42, 44 and 45 still hold | #270 |
+| 5 | an inventory of the remote branches | #260 |
+| 6 | L13: energy discrepancy as a loss | #265 |
+| 7 | Q57: the dispatches at run time in a sweep | #269 |
+| 8 | L14: the absolute level of a learned energy | #267 |
+| 9 | L23: several branches in bilevel training | #266 |
+| 10 | the most serious points that 4 confirms, and `hypergradient` | #268, #272, #274 |
 
-| n | task | class | state |
-|---|---|---|---|
-| 1 | shorten `Status.md` | C | merged, #261 |
-| 2 | the rest of Q17 | B | merged, #264 |
-| 3 | F60: a likelihood given as a function, in the twisted sampler | A | #263, waits for its review (L-004); session LO-3 is kept for corrections |
-| 4 | which points of issues 32 to 42, 44 and 45 still hold | C | merged, #270 ([[LP-125 Open points of the Gemini Neon issues]]); #41 and #42 closed |
-| 5 | an inventory of the remote branches | C | merged, #260 |
-| 6 | L13: energy discrepancy as a loss | A | #265, waits for its review (L-005); session LO-6 is kept |
-| 7 | Q57: the dispatches at run time in a sweep | B | merged, #269; to be read afterwards (L-006) |
-| 8 | L14: the absolute level of a learned energy | A | #267, contains #265 and waits for it and for its review (L-006); session LO-8 is kept |
-| 9 | L23: several branches in bilevel training | A | merged, #266 (a negative result) |
-| 10 | the most serious points that 4 confirms | A | first part (`hypergradient`, LP-124, 93) merged before its review, #268, because CI was red without it (L-006); second part (LP-125) on `claude/lo10b-lp125`, session LO-10 |
-
-After the tenth: move the done lines of these pull requests to [[Backlog Done 2026-12]] (Q17, L23, F60, L13, L14), and stop.
+What worked: open the pull request as soon as the changed packages pass, since CI runs the rest in parallel; a second short review of the corrections, which found something in one of three; one merge to `master` at a time at the end, since a new push cancels CI on the one before.
 
 ## Queue for the local machine
 
-In `tasks/` on `mail/cloud`: L-001 (Codex reads the last corrections, from 2027-01-02), L-002 (the open GPU runs; claimed), L-003 (delete the 224 merged
-branches, as Daniel asked; this container may not), L-004 to L-006 (reviews of #263, #265, and of #268, #267 and #269). Not in the mailbox: `dev` and
-`dev-danielb` follow `master` after a batch of merges, as before.
+Only L-001 is open (Codex reads the last corrections of December, from 2027-01-02). L-002 to L-010 are done; L-003 deleted the 224 merged branches. The branches of the ten tasks are merged and can be deleted too.
+`dev` and `dev-danielb` follow `master` after a batch of merges; for this batch it is not done.
 
 ## Waiting for Daniel
 

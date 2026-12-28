@@ -1,6 +1,6 @@
 #problem
 
-> **Status: worked on (2026-12-28).** Reviews of the ten tasks that Daniel asked for on 2026-12-27. So far #263 (F60): two reviews, every finding reproduced, and corrected or stated as a limit. The corrections of the second are not reviewed by another model.
+> **Status: closed (2026-12-28).** Reviews by Gemini (Neon) of the ten tasks that Daniel asked for on 2026-12-27: #263, #265, #267, #268, #269, #272 and #274. Every finding was reproduced, and corrected or stated as a limit. Not read by another model: the last corrections of #263 and those of #265. #264 and #266 were not reviewed.
 > Related: [[sampler]], [[product]], [[Backlog F Families]].
 
 > Sources: the review of #263 by Gemini (Neon) on 2026-12-28 at `c2cee560b` and, for the corrections, at `3c0bf6ac6`, with probe scripts; code: `lib/VariationalDiffusion.jl/src/twisted.jl`
@@ -28,3 +28,44 @@ The second review read these corrections. Both examples of 1 are right now. Its 
 
 **Why the draws are too narrow beside a strong separator** (the reviewer's diagnosis; its derivation was not checked here). The rate of the weights is a positive quadratic form in the separator's prediction, and the total weight has an infinite second moment. At finite $n$ the chains in the tails are missing, and the effective sample size does not show it. The error shrinks slowly with $n$: the reviewer found 0.82 of the variance
 with 1000 chains and 0.91 with 50000. About 4 % come from `tmin` $=10^{-3}$. One prediction was checked: sharper evidence should help, and the variance is 0.82, 0.94, 0.97 and 0.98 of the exact one for $\rho=20$, 30, 40 and 60 (24 runs of 1000 chains, standard error 0.01). Not corrected: backlog F61.
+
+## Energy discrepancy (L13, #265)
+
+The argument for $w=1$, the kernels, the conditioning on unperturbed channels and the derivative at excluded states were found right.
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1 | ForwardDiff refuses an excluded perturbed point: `x == Inf` is false for a dual with partials | yes | The sign and `isinf` are asked instead, and an excluded point enters as a constant. Limit in the docstring: where a parameter is just about to admit the point, the effect on the loss is not seen |
+| 2 | A wrong message, "with w = 0", when finite energies overflow in the difference or a small $w$ underflows | yes | $\log w$ is taken before the conversion; the overflow has its own message |
+| 3 | `toric.jl` treats $+\infty$ like $-\infty$, and `_lognormalise` returned `NaN` for duals | yes | Both ask for the sign |
+
+## The level of an energy (L14, #267)
+
+The derivation was found exact, also for unequal sample sizes.
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1 | The midpoint of the bisection overflows in `Float32` for a large constant | yes | Corrected. Behind it was a worse case: at a constant of $10^7$ rounding made the result wrong by 83 standard errors without a word. It now refuses when the rounding of the energies exceeds the standard error |
+| 2 | A mode that neither sample reaches is missing without a sign: 82 standard errors in the example | yes | No statistic of these points can see it. Stated in the docstring and [[energy_level]] §4; `@test_broken` |
+
+The second review found the new refusal right, and conservative if the energy and the reference share a large constant.
+
+## `hypergradient` by differences (#268, #274)
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1a | A maximum passes if the errors at both steps are equal | yes | A limit in [[hypergradient]]: two steps cannot show it |
+| 1b, 2 | A saddle, or a slope along an undetermined direction, passes inside the error of the Hessian | yes | Refused as too inaccurate, with a pointer to ForwardDiff |
+| 3 | The rounding floor assumes a free energy of size 1, and one check was skipped | yes | Corrected |
+
+The second review fitted 18 mixtures. Those with up to 6 components, 1500 points and unequal weights pass. With parameters of very different size it can refuse at the default step, for example with inputs near 50 to 100; ForwardDiff takes these.
+
+## The corrections of LP-125 (#272)
+
+| # | finding | right? | what was done |
+|---|---|---|---|
+| 1 | The trust-region step stays far inside the ball when the shift underflows | yes | The step is completed to the boundary. The second review compared 15000 random problems and 35 extreme ones with a 256-bit reference and found no fault of the step; what differs in `Float32` is the rounding of `eigen` |
+| 2 | Partials of two equal clamps were compared by one pooled size | yes | Compared one by one, without an absolute floor. The price, measured by the second review: a clamp that is constant by a formula, as `sum(softmax(θ))`, beside the literal 1 is refused under ForwardDiff in 96 of 100 draws. It is an error, not a wrong result |
+| 3 | Comparisons with $\pm\infty$ left in `ratio.jl`, `sampler.jl` and `toric.jl` | yes | Corrected (`toric.jl` in #265) |
+
+`NoiseBlocks` passed on CUDA (37 of 37). The graph as a mutable struct (Q57, #269) had no findings: gradients agree before and after, at the same speed.
