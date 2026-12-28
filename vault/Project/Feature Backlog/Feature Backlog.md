@@ -136,8 +136,7 @@ graph LR
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
   I15 --> F36[F36 joint-embedding<br/>energy factor]
   L14[L14 NCE and<br/>absolute level] --> F36
-  L13[L13 energy<br/>discrepancy] --> L34[L34 collapse vs<br/>reference training]
-  L14 --> L34
+  L14 --> L34[L34 collapse vs<br/>reference training]
   F36 --> L34
   F36 --> F37[F37 latent vs data<br/>calibration]
   F12 --> F37

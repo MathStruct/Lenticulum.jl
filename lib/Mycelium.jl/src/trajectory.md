@@ -64,6 +64,16 @@ On a GPU, 2026-12-27 at `aab2c27d1`, before the smoother changed to square roots
 
 The errors agree with those of the host to three decimals. The runs that do not converge stall as described below and compare the time of an iteration only: the GPU is 2.6 and 12.6 times as fast. With the filter as start the host needs 2 iterations and 4 s for 100000 steps.
 
+On a GPU after I51 (square-root smoother), 2026-12-28 at `54fee5d603`: the same vehicle in `Float32` on the same RTX 3080 (CUDA.jl 6.6.0, CUDA runtime 13.5.0, driver 620.85.2, Julia 1.13.1) against one thread of the Ryzen 7 7800X3D, shortest of three, nothing else running:
+
+| N | iterations | converged | scan on the host, ms | sequential on the host, ms | scan on the GPU, ms |
+|---|---|---|---|---|---|
+| 1000 | 4 | true | 65.0 | 97.9 | 311.4 |
+| 10000 | 30 | false | 3597 | 6204 | 3053 |
+| 100000 | 30 | false | 37282 | 65619 | 9664 |
+
+RMS position errors agree with the host to four decimals (`0.0920`, `13.4147`, `28.5411`; largest mean difference `1.9e-6`, `4.2e-5`, `7.1e-4`). The square-root smoother costs 3.3 to 5.8 times as much on the GPU as the covariance form (1.8 to 2.1 times on host scan, 2.3 to 2.6 times on host sequential); at $N=10^4$ and $N=10^5$ the GPU is 1.2 and 3.9 times as fast as host scan (2.0 and 6.8 times as fast as host sequential).
+
 ## Limits
 
 - Local: the result depends on `start`, and Gauss–Newton can stall far away; `report.converged` is then false. Over $N=10^4$ steps from dead reckoning (off by 9.4) it stalled at 13.4. Levenberg–Marquardt damping, tried in a prototype (an extra observation $\delta_k\approx0$ with covariance $P_0/\lambda$, 60 iterations), stalled at the same place and was not kept.

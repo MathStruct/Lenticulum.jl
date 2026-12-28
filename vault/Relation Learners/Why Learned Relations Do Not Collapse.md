@@ -184,7 +184,10 @@ In order of preference:
 5. **Train by comparison**: classification against noise or a reference (`RatioFactor`, NCE),
    denoising, or a margin loss with negatives (LeCun et al.'s generalised margin losses). The
    framework has no slot for a loss *functional* ([[Energy-Based Learning]] §3), so this happens
-   outside the free energy.
+   outside the free energy. Since 2026-12-27 `energy_discrepancy` does it for one factor whose
+   channels are all observed ([[energy_discrepancy]]): an unnormalised toric factor, a DEQ with its
+   state observed or an energy of one's own then learns the law of its data up to a constant, and
+   the identity cell of a DEQ has a higher loss than the fit.
 
 ## 5. What the code enforces today
 

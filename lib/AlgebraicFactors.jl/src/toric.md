@@ -144,6 +144,10 @@ $t = 1, 10, 100$; normalised, $F = -\log p(x_{\text{obs}}) = 0.0$. `Mycelium.lea
 `free_energy_gradient` warns once for an unnormalised toric factor on `DataFactor` variables. See
 [[Why Learned Relations Do Not Collapse]].
 
+Such a factor is trained by [[energy_discrepancy]] (2026-12-27, L13): `lib/AlgebraicFactors.jl/test/energy_discrepancy.jl` finds the law of random models with an interaction,
+up to the sampling error. It needs no sum over all states in principle; here each point still costs one, since `local_free_energy` enumerates them.
+Found with it: the ForwardDiff derivative of `local_free_energy` at observed states was `NaN`, since a dual number with value $-\infty$ is not `== -Inf` while its partials are not zero. The test is now `isinf(v) && v < 0`; a value $+\infty$, which is no log-probability, is not masked.
+
 ## Element types (Q4)
 
 Logits, numeric evidence buffers and messages use the promoted type of `ps.η` and the
