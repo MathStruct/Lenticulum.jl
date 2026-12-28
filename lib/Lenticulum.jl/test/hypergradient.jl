@@ -53,8 +53,11 @@ end
         gauge(R) = (R = copy(R); R[5:6, :] .-= sum(R[5:6, :]; dims = 1) ./ 2; R)
         @test gauge(r.response) ≈ gauge(stack([(p[1] - m[1]) / 2h for (p, m) in ends])) rtol = 1e-5
         @test r.step < 1e-9
+        # by differences, on every seed: the zero eigenvalue of the logits has another rounding in each, and on each kind of processor (LP-124, 93)
+        q = hypergradient(graph, hy_tree(θ, N), λ; outer, schedule = sch, tol = 1e-4)
+        @test q.gradient ≈ r.gradient rtol = 1e-5
+        @test q.response ≈ r.response rtol = 1e-5
         if seed == 1
-            @test hypergradient(graph, hy_tree(θ, N), λ; outer, schedule = sch, tol = 1e-4).gradient ≈ r.gradient rtol = 1e-3                 # by differences
             # what the parameters do matters: the direct derivative alone is another number
             direct = ForwardDiff.gradient(λ -> outer(hy_tree(θ, N), λ), λ); @test norm(direct - r.gradient) > 0.05 * norm(r.gradient)
         end
@@ -75,6 +78,15 @@ end
     @test_throws "does not determine" go(; outer = (ps, λ) -> ps.reg.logw[1])                                                       # a logit alone has no meaning
     @test_throws "no learned parameters" hypergradient(λ -> hy_graph(x, y; freeze = :all), hy_tree(θ, N), λ; outer, schedule = sch)
     @test_throws "not converged" go(; maxsweeps = 1)
+    # the same by differences (LP-124, 93)
+    diff(ps = hy_tree(θ, N); kw...) = go(ps; ad = nothing, tol = 1e-4, kw...)
+    @test diff().gradient ≈ r.gradient rtol = 1e-5
+    @test_throws "not at the minimum" diff(hy_tree(θ + [1e-2; zeros(7)], N))
+    line = [x ones(N)] \ y                                                                                                         # two equal lines; at the slope 0 a difference would leave the graph's domain
+    @test_throws "not a minimum" diff(hy_tree([line[1], line[1], line[2], line[2], 0.0, 0.0, λ...], N))
+    @test_throws "does not determine" diff(; outer = (ps, λ) -> ps.reg.logw[1])
+    @test_throws "not converged" diff(; maxsweeps = 1)
+    @test_throws "inaccurate" diff(; ε = 1e-10)                                                                                     # steps in which rounding is all
 end
 
 @testset "the prior of a latent variable: a closed form" begin
@@ -302,4 +314,23 @@ end
     # λ of integers
     line(λ) = build(hy_line(; x = 0.0, y = float(λ[1]))); g = line([1]); ps = hy_only((; f = hy_theta(Float64, 1, 1)), g)
     for ad in (AutoForwardDiff(), nothing); @test hypergradient(line, ps, [1]; outer = (ps, λ) -> ps.f.b[1], schedule = hy_schedule(g), ad).gradient ≈ [1]; end
+end
+
+# F = θ'Kθ/2 − x θ₁ with K = [1 1−δ; 1−δ 1], whose eigenvalues are δ and 2 − δ, at an observed x
+struct HyQuad <: LenticulumCore.AbstractLenticulumFactor; δ::Float64; end
+LenticulumCore.channels(::HyQuad) = (LenticulumCore.Channel(:x, 1),)
+LenticulumCore.supports_polarity(::HyQuad, p::LenticulumCore.Polarity) = keys(p.assignment) == (:x,)
+LenticulumCore.islearnable(::HyQuad) = true
+Mycelium.local_free_energy(f::HyQuad, beliefs, ps, st) = (t = ps.t; ((t[1]^2 + t[2]^2) / 2 + (1 - f.δ) * t[1] * t[2] - only(Mycelium.point(beliefs[:x])) * t[1], st))
+
+@testset "LP-124, 93: small curvatures by differences" begin
+    graph(δ) = λ -> (b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :d, DataFactor(:x, [λ[1]])); connect!(b, :d, :x, :x; direction = Emitting());
+        factor!(b, :q, HyQuad(δ)); connect!(b, :q, :x, :x; direction = Absorbing()); build(b))
+    go(δ, ad, outer = (ps, λ) -> ps.q.t[1]) = (g = graph(δ)([0.0]); hypergradient(graph(δ), hy_only((; q = (; t = [0.0, 0.0])), g), [0.0]; outer, schedule = hy_schedule(g), ad))
+    for ad in (nothing, AutoForwardDiff())
+        for δ in (1e-3, 1e-4); @test go(δ, ad).gradient ≈ [1 / (δ * (2 - δ))] rtol = 1e-2; end               # no direction is taken for a flat one
+        for δ in (-1e-3, -1e-4); @test_throws "not a minimum" go(δ, ad); end                                     # and no saddle for rounding
+        @test_throws "does not determine" go(0.0, ad)
+        @test_throws "without bound" go(0.0, ad, (ps, λ) -> λ[1])
+    end
 end

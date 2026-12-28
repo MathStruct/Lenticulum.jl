@@ -66,7 +66,8 @@ the clamped ones fixed), keeps converged and stable answers, and removes duplica
 energy-parametrised predictor the answers are ordered by the query's energy. On the circle,
 "$y$ given $x = 0.6$" returns both branches; near $x = \pm 1$ they merge into one. It finds
 what its starts reach: no guarantee of completeness
-([[Open Problems in Implicit Diffusion Learning]] T1).
+([[Open Problems in Implicit Diffusion Learning]] T1). To train on a target with several valid answers, take the root nearest to
+it and call `implicit_pullback` there; a branch that the starts miss biases this ([[branch_exploration]]).
 
 **`implicit_laplace`** inverts the symmetric part of $J_{FF}$, the residual's Jacobian on the
 free coordinates at the answer, which is the curvature of the query's energy. The subtle part
@@ -316,7 +317,13 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
   field's rounding floor is 10 to 15 $\epsilon$ relative, with 10 free coordinates and with 784 (§11);
   the first version, $10\,\epsilon$, sat on it, and solves stalled just above. A state that is coarser than the
   field sets the tolerance (Q54). `ImplicitProx`, `ProxDM` and `prox_infer` use the same default; until Q54 theirs
-  was a fixed $10^{-9}$, which no solve in Float32 reaches. Test: `test/q54_float32.jl`.
+  was a fixed $10^{-9}$, which no solve in Float32 reaches. Test: `test/q54_float32.jl`. Checked on CUDA in `Float32`
+  (2026-12-28, `54fee5d603`, RTX 3080, CUDA.jl 6.6.0, CUDA runtime 13.5.0, Julia 1.13.1): `DiffusionFactor` messages
+  with `ImplicitProx` and the default tolerance (`tol = nothing`) match CPU `Float64` for both `EnergyNetwork` with
+  reference (`:polarity` and `:belief`, `:point` / `:gaussian` / `:mixture`, single and mixture evidence, `Float32` and
+  `Float64` beliefs; 14 cases, max difference $4.6\cdot10^{-6}$) and score `MLP` (`AutoZygote`, 12 single-evidence
+  cases, max difference $2.2\cdot10^{-4}$), keeping `Float32` beliefs for `Float32` evidence (`104/104` assertions);
+  `GaussianMixtureEps` is a host analytic oracle whose `epsilon` bypasses `DeviceTransfer`.
 - **Continuation in the noise level.** `implicit_infer(…; continuation = (8, 3))` solves first
   with every node's level multiplied by 8 (capped at 1), then by 3, each from the previous
   answer, then the actual relation. A smoother field has fewer, wider basins. With
