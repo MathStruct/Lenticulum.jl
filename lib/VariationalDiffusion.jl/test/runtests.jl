@@ -2328,6 +2328,7 @@ include("f58_rigid_body.jl")
 include("lp124_review.jl")
 include("f4f_twisted.jl")
 include("f56_twisted_products.jl")
+include("f60_likelihood.jl")
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")

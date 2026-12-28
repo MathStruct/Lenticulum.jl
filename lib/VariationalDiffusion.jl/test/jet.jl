@@ -173,6 +173,8 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN implicit_sample(m, x, ρ, ps, st; n=1, steps=2, rng)
         @test_opt target_modules = OWN implicit_sample(m, x, T[1, 0], ps, st; n=2, steps=2, twisted=true, rng)
         @test_opt target_modules = OWN implicit_sample(m, x, T[Inf, 1], ps, st; n=2, steps=2, twisted=true, rng)
+        @test_opt target_modules = OWN implicit_sample(m, x, T[1, 0], ps, st; n=2, steps=2, twisted=true, rng, likelihood=(Z, v) -> (-vec(sum(abs2, Z; dims=1)), -2 .* Z))
+        @test_opt target_modules = OWN implicit_sample(m, x, T[1, 0], ps, st; n=2, steps=2, twisted=true, rng, likelihood=(Z, v) -> -vec(sum(abs2, Z; dims=1)))
 
         units = (epsilon=T(0.1), energy=T(0.1), derivative=T(0.2))
         @test_opt target_modules = OWN pass_costs(p, X, t, ps, st; reps=1)

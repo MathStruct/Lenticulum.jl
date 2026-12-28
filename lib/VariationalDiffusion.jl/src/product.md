@@ -238,6 +238,8 @@ Steps: on three products of mixtures the variances came out 2 to 11 % too large,
   A trained network satisfies it only approximately. The size of that error is not measured.
 - **Nested weights.** $B$ must be positive inside a nested product and in total; otherwise an error.
 
+- **A likelihood given as a function** (F60, [[sampler]] §6) has an unknown curvature. Then the check for a normalisable law is left out, because the likelihood may supply what is missing, and the check of the width uses the local width of the relations alone.
+
 Not measured: trained networks.
 
 ## 6. Limits
