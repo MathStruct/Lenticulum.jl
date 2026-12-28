@@ -29,10 +29,14 @@ free energy ([`local_free_energy`](@ref Mycelium.local_free_energy)); `reference
 - `mismatch`: a check that the points come from ``e^{-E}/Z``, in standard errors; about standard normal if they do.
 
 **It refuses** (an `ArgumentError`) when the samples overlap so little that `stderror` would mean nothing: fewer than $(_MIN_CONFUSED)
-points of each sample could be taken for points of the other. **It warns** when `mismatch` exceeds $(_MAX_MISMATCH).
+points of each sample could be taken for points of the other; and when the energies are so large that their rounding exceeds `stderror`. **It warns** when `mismatch` exceeds $(_MAX_MISMATCH).
 
 **Which points.** Data serve as `x` only as far as the learned energy is that of the data. If it is not, `logZ` is wrong by an amount that `stderror` does not
 contain and `mismatch` does not always show; draw `x` from the model then. Take neither from the points that `E` was trained on, and fit the reference to other points too.
+
+**A mode that no point shows.** If ``e^{-E}`` has a mode that neither `x` nor the reference reaches, its mass is missing from `logZ`, and nothing here can
+tell: `overlap` is large, `stderror` small and `mismatch` quiet. This happens with points of a Markov chain that has not mixed, and with data when the learned
+energy has a mode of its own away from them. A mode that only the reference misses does no harm.
 
 **Too little overlap.** Use a reference closer to the energy, or go in steps. The reference may be any law with points and an energy: if its
 own constant is missing too, the result is the difference of both, ``\\log Z_E - \\log Z_r``. Along a chain of laws from a known one, such as the noise levels of a diffusion model,
@@ -46,14 +50,20 @@ function energy_level(e_x::AbstractVector{<:Real}, r_x::AbstractVector{<:Real}, 
     all(isfinite, e_x) && all(isfinite, r_y) || throw(ArgumentError("a point has no finite energy under the law it was drawn from"))
     all(v -> isfinite(v) || v == Inf, r_x) && all(v -> isfinite(v) || v == Inf, e_y) || throw(ArgumentError("a point has the energy -Inf or NaN"))
     T = float(promote_type(eltype(e_x), eltype(r_x), eltype(e_y), eltype(r_y)))
-    level = _contrast(T.(r_x) .- T.(e_x), T.(r_y) .- T.(e_y))
+    # Relative to the lowest energies, so that a large constant in one of them does no further harm.
+    e₀, r₀ = T(minimum(e_x)), T(minimum(r_y))
+    level = _contrast((T.(r_x) .- r₀) .- (T.(e_x) .- e₀), (T.(r_y) .- r₀) .- (T.(e_y) .- e₀))
+    rounding = eps(max(abs(e₀), abs(r₀)))
+    rounding <= max(level.stderror, sqrt(eps(T))) || throw(ArgumentError(
+        "the energies are too large for $T: near their minimum they are rounded to multiples of $rounding, more than the standard error of the " *
+        "estimate. Subtract a constant where they are computed, or compute them in a wider type"))
     level.confused >= _MIN_CONFUSED || throw(ArgumentError(
         "the energy and the reference overlap too little for an estimate with a standard error: about $(round(level.confused; sigdigits = 2)) of the " *
         "$(length(e_x)) and $(length(e_y)) points could belong to the other sample, and at least $_MIN_CONFUSED are needed. " *
         "Use a reference closer to the energy, more points, or a chain of laws between the two (see `energy_level`)"))
     abs(level.mismatch) <= _MAX_MISMATCH || @warn "energy_level: the points do not look like draws of this energy, so its logZ is " *
         "biased by more than the standard error says. Draw them from the model, or train the energy further." mismatch = level.mismatch
-    return (; level.logZ, level.stderror, level.overlap, level.mismatch)
+    return (; logZ = level.logZ + (r₀ - e₀), level.stderror, level.overlap, level.mismatch)
 end
 
 function energy_level(f::LenticulumCore.AbstractLenticulumFactor, reference, points::AbstractVector{<:NamedTuple},
@@ -82,10 +92,10 @@ function _contrast(a_x::AbstractVector{T}, a_y::AbstractVector{T}) where {T<:Abs
     margin = T(log(N₁ + N₀) + 1)
     lo, hi = min(lowest(a_x), lowest(a_y)) - margin, max(highest(a_x), highest(a_y)) + margin
     lo < hi || return (; logZ = T(NaN), stderror = T(Inf), overlap = zero(T), mismatch = zero(T), confused = zero(T))
-    c = (lo + hi) / 2
+    c = lo / 2 + hi / 2                                                        # lo + hi can overflow
     while lo < c < hi                                                          # to the last bit
         sum(_sigmoid.(c .- a_x)) < sum(_sigmoid.(a_y .- c)) ? (lo = c) : (hi = c)
-        c = (lo + hi) / 2
+        c = lo / 2 + hi / 2
     end
     u, w = _sigmoid.(c .- a_x), _sigmoid.(a_y .- c)
     confused = min(sum(u), sum(w))                                             # equal, up to rounding

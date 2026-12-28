@@ -105,13 +105,21 @@ $$
 
 So it sees a wrong width better than a wrong place, and a bias of twice the reported error passes without a warning ($m=0.3$). It cannot see a mode with a wrong weight where the reference has no mass. **Draws from the model itself have none of this bias.**
 
+**A mode that no point shows** (Gemini's review of pull request 267). If $e^{-E}$ has a mode that neither the points $x$ nor the reference reach, no statistic of these points can know of it. The energy of $\tfrac12\mathcal N(0,1)+\tfrac12\mathcal N(20,1)$, with
+$x$ from the mode at 0 only and the reference $\mathcal N(0,1.5^2)$: $\log Z$ is too low by $\log 2$, 82 standard errors, with an overlap of 0.93 and a `mismatch` of 1.1 (a `@test_broken`). It happens with a Markov chain that has not mixed, and with data when the
+learned energy has a mode of its own away from them. A reference broad enough to reach such modes is the only protection. A mode that $x$ has and only the reference misses does no harm (§1).
+
 With the energy $\frac\lambda2(x-m)^2$ learned by [[energy_discrepancy]] from $N$ data points (4 of the script), against its own $\log Z$: from $N$ other data the error is 0.041 ($N=300$) and 0.014 ($N=3000$), where 0.036 and 0.011 are reported; from draws of the model 0.034 and 0.012, where 0.036 and 0.011 are reported. Here the family contains the law of the data; for one that does not, the bias stays as $N$ grows.
 
 **The reference must not be fitted to the same points.** To first order this would not matter, since every reference has the same $\log Z$ as its limit. To second order it does (5 of the script; a Gaussian in three dimensions, nine fitted parameters): the bias is −1.22, −0.69 and −0.18 standard errors for 30, 100 and 1000 points, and at most 0.11 with a reference fitted to other points.
 
 ## 5. What is exact and what is not
 
-Exact: the root of the equation in §1, for given points; that $\log Z$ solves it in expectation if the points come from both laws. Approximate: the standard error and the normal law behind it (large $k$); `mismatch` as a standard normal number. It has somewhat heavier tails for few confusable points: with a right energy and $k$ around 12 and 24 it exceeded 5, a false alarm, in about 3 of 10 000 runs (2 of the script).
+Exact: the root of the equation in §1, for given points; that $\log Z$ solves it in expectation if the points come from both laws. The energies themselves are rounded, and a large free constant makes that matter: in Float32 with an offset of $10^7$ their steps are 1, and
+the estimate was wrong by 83 standard errors (root mean square of 200 runs with 2000 points; measured once, the script is not in the repository) before `energy_level` refused it. It now refuses when that step exceeds the standard error; an offset of $10^5$, a step of 0.008, still passes. Subtracting the constant afterwards
+does not bring the digits back.
+
+Approximate: the standard error and the normal law behind it (large $k$); `mismatch` as a standard normal number. It has somewhat heavier tails for few confusable points: with a right energy and $k$ around 12 and 24 it exceeded 5, a false alarm, in about 3 of 10 000 runs (2 of the script).
 
 ## 6. What it does not do
 

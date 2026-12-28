@@ -139,6 +139,39 @@ end
     @test same.logZ ≈ 3 && same.stderror < 1e-6 && same.overlap ≈ 1 && abs(same.mismatch) < 1e-3
 end
 
+# The known limit: a mode of the energy that neither the points nor the reference reach. No statistic of these points shows it.
+@testset "L14: a mode that no point shows" begin
+    rng = Xoshiro(202)
+    x, y = randn(rng, 2000), 1.5 .* randn(rng, 2000)
+    E(v) = -logsumexp([-v^2 / 2, -(v - 20)^2 / 2])
+    R(v) = (v / 1.5)^2 / 2 + log(1.5) + log(2π) / 2
+    r = energy_level(E.(x), R.(x), E.(y), R.(y))
+    @test r.overlap > 0.9 && r.stderror < 0.01                                     # it looks like a good estimate
+    @test r.logZ ≈ log(2π) / 2 atol = 4 * r.stderror                              # of the one mode
+    @test_broken abs(r.logZ - log(2) - log(2π) / 2) < 5 * r.stderror || abs(r.mismatch) > 5
+end
+
+@testset "L14: large constants and rounding" begin
+    rng = Xoshiro(404)
+    x, y = randn(rng, 2000), 1.5 .* randn(rng, 2000)
+    R(v) = (v / 1.5)^2 / 2 + log(1.5) + log(2π) / 2
+    at(T, shift) = energy_level(T.(x .^ 2 ./ 2 .+ shift), T.(R.(x)), T.(y .^ 2 ./ 2 .+ shift), T.(R.(y)))
+    plain = at(Float64, 0)
+    for (T, shift) in ((Float32, 1e4), (Float32, -1e4), (Float64, 1e10), (Float64, -1e10))
+        r = at(T, shift)
+        @test r.logZ ≈ plain.logZ - shift atol = 2eps(T(shift)) + 1e-3
+        @test r.stderror ≈ plain.stderror rtol = 1e-2
+    end
+    # Here the shape of the energy is lost in the rounding, and with it any estimate, whatever the overlap.
+    for shift in (1e7, -1e7, 2e38, -2e38)
+        @test_throws "too large for Float32" at(Float32, shift)
+    end
+    # a midpoint that overflows: (lo + hi)/2 = Inf would end the bisection at once
+    a = Float32[2.0f38, 2.5f38, 3.0f38, 3.2f38]
+    level = MyceliumLearning._contrast(a, a)
+    @test isfinite(level.logZ) && level.confused > 0
+end
+
 struct QuadraticEnergy <: AbstractLenticulumFactor end
 LC.channels(::QuadraticEnergy) = (LC.Channel(:x, 2),)
 LC.islearnable(::QuadraticEnergy) = true
