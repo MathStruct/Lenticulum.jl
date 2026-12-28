@@ -1,13 +1,15 @@
-# Q17: the root and column solvers of ImplicitSolvers against NonlinearSolve.jl on the same problems. Results: `lib/ImplicitSolvers.jl/src/roots.md` and `descent.md`, "Why not NonlinearSolve.jl".
+# Q17: the root and column solvers of ImplicitSolvers against NonlinearSolve.jl and Optim.jl on the same problems. Results: `lib/ImplicitSolvers.jl/src/roots.md` and `descent.md`, "Why not NonlinearSolve.jl".
 #
 # 1. Roots of z − tanh(Wz + b) (an equilibrium layer) with ‖W‖₂ = γ: how many are solved to the same bound, evaluations, time and bytes of a repeated solve on a prepared cache.
 # 2. Which kinds of arrays and numbers each accepts: JLArrays without scalar indexing, ForwardDiff duals in the problem, BigFloat.
-# 3. Columns: the stationary points of E(u) = Σ (uᵢ² − 1)²/4 + coupling, from random starts: how often the point is a minimum, evaluations of the residual, time.
+# 3. Columns: the stationary points of E(u) = Σ (uᵢ² − 1)²/4 + coupling, from random starts: how often the point is a minimum, evaluations of the residual, time; Optim.jl on the energy beside them.
+# 4. The same for the energy of a small network, against Optim.jl.
 #
 #   julia --project=bench/ecosystem bench/ecosystem/roots.jl          (LENTICULUM_SMOKE=true: fewer and smaller)
 using ImplicitSolvers, LinearAlgebra, Random, Printf, JLArrays, ForwardDiff, ADTypes
 import NonlinearSolve
 import NonlinearSolve as NS
+import Optim
 const IS = ImplicitSolvers
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 median(x) = isempty(x) ? NaN : sort(x)[(length(x) + 1) ÷ 2]
@@ -89,18 +91,18 @@ hess(C, u) = Symmetric(Matrix(Diagonal(3 .* u .^ 2 .- 1)) + C)
 energy(C, u, x) = sum((u .^ 2 .- 1) .^ 2; dims = 1) ./ 4 .+ sum(u .* (C * u); dims = 1) ./ 2 .- sum(x .* u; dims = 1)
 function columns()
     println("\n3. Stationary points of a many-well energy, columns with inputs and starts of their own; bound 1e-9, at most 200 steps")
-    @printf("  %3s %5s  %-28s %10s %10s %12s %10s\n", "n", "cols", "solver", "stationary", "minimum", "evals/column", "time (ms)")
+    @printf("  %3s %5s  %-28s %10s %10s %12s %10s %8s\n", "n", "cols", "solver", "stationary", "minimum", "evals/column", "time (ms)", "MB")
     for n in (2, 10), N in (SMOKE ? (4,) : (1, 64, 512))
         rng = Xoshiro(n + N); C = (A = randn(rng, n, n) ./ 5; A + A'); X = randn(rng, n, N) ./ 4; U0 = randn(rng, n, N); k = SMOKE ? 1 : 5
         minimal(u) = isposdef(hess(C, u))
-        report(name, U, evals, t) = (ok = [norm(grad(C, U[:, j], X[:, j])) < 1e-8 for j in 1:N]; @printf("  %3d %5d  %-28s %9.0f%% %9.0f%% %12.1f %10.3f\n", n, N, name, 100sum(ok) / N,
-            100count(j -> ok[j] && minimal(U[:, j]), 1:N) / N, sum(evals) / N, 1e3t))
+        report(name, U, evals, t, b) = (ok = [norm(grad(C, U[:, j], X[:, j])) < 1e-8 for j in 1:N]; @printf("  %3d %5d  %-28s %9.0f%% %9.0f%% %12.1f %10.3f %8.2f\n", n, N, name, 100sum(ok) / N,
+            100count(j -> ok[j] && minimal(U[:, j]), 1:N) / N, sum(evals) / N, 1e3t, b / 1e6))
         residual(U, cols) = grad(C, U, X[:, cols]); scale(U, cols) = zeros(length(cols))
         newton = (; residual, scale, system = (U, cols) -> (F = [cholesky(hess(C, U[:, j]); check = false) for j in axes(U, 2)]; (issuccess.(F), [r -> f \ r for f in F])))
         trust = (; residual, scale, merit = (U, R, cols) -> vec(energy(C, U, X[:, cols])), model = (U, R, cols) -> [(R[:, j], hess(C, U[:, j])) for j in axes(U, 2)], stable = (U, cols) -> [minimal(U[:, j]) for j in axes(U, 2)])
         for (name, problem, alg) in (("own NewtonDescent", newton, NewtonDescent()), ("own TrustRegion", trust, IS.TrustRegion()))
             go() = solve_columns(problem, U0, alg; tol = Tolerance(; atol = 1e-9, rtol = 0), maxiters = 200)
-            U, reports, _ = go(); report(name, U, [r.nfe for r in reports], least(go, k))
+            U, reports, _ = go(); report(name, U, [r.nfe for r in reports], least(go, k), @allocated go())
         end
         f!(r, u, p) = (mul!(r, p.C, u); r .+= u .^ 3 .- u .- p.x; r)
         jac!(J, u, p) = (J .= p.C; for i in eachindex(u); J[i, i] += 3u[i]^2 - 1; end; J)
@@ -109,12 +111,53 @@ function columns()
             c = NS.init(NS.NonlinearProblem(fun, U0[:, 1], (; C, x = X[:, 1])), alg; abstol = 1e-9, maxiters = 200, termination_condition = NS.AbsNormTerminationMode(norm))
             evals = zeros(Int, N); U = similar(U0)
             go() = for j in 1:N; NS.reinit!(c, U0[:, j]; p = (; C, x = X[:, j])); s = NS.solve!(c); U[:, j] .= s.u; evals[j] = s.stats.nf; end
-            go(); report(name, U, evals, least(go, k))
+            go(); report(name, U, evals, least(go, k), @allocated go())
+        end
+        # Optim minimises the energy itself, one column at a time. Its counts are of gradients, and it evaluates energies beside them; it stops on the gradient alone here, in the maximum norm.
+        value(u, x) = (v = 0.0; for i in eachindex(u); q = 0.0; for l in eachindex(u); q += C[l, i] * u[l]; end; v += (u[i]^2 - 1)^2 / 4 + u[i] * q / 2 - x[i] * u[i]; end; v)
+        options = Optim.Options(; g_abstol = 1e-9 / sqrt(n), x_abstol = 0.0, x_reltol = 0.0, f_abstol = 0.0, f_reltol = 0.0, iterations = 200, allow_f_increases = true)
+        for (name, alg) in (("Optim NewtonTrustRegion", Optim.NewtonTrustRegion()), ("Optim Newton", Optim.Newton()), ("Optim LBFGS", Optim.LBFGS()))
+            evals = zeros(Int, N); U = similar(U0)
+            go() = for j in 1:N
+                x = X[:, j]; p = (; C, x)
+                d = Optim.TwiceDifferentiable(u -> value(u, x), (g, u) -> f!(g, u, p), (H, u) -> jac!(H, u, p), U0[:, j])
+                s = Optim.optimize(d, U0[:, j], alg, options); U[:, j] .= Optim.minimizer(s); evals[j] = Optim.g_calls(s)
+            end
+            go(); report(name, U, evals, least(go, k), @allocated go())
+        end
+    end
+end
+
+# The same question where the residual costs something: E(u) = a|u|²/2 − Σ_k v_k log cosh(W_k u + b_k) − x·u with h hidden units. Ours evaluates all columns together, Optim one at a time without allocating.
+function network(; n = 10, N = SMOKE ? 4 : 512, a = 0.5)
+    println("\n4. The minima of an energy with h hidden units, $N columns, n = $n, one BLAS thread")
+    for h in (SMOKE ? (16,) : (256, 2048))
+        rng = Xoshiro(1); W = randn(rng, h, n) ./ sqrt(n); v = 4 .* randn(rng, h) ./ h; b = randn(rng, h); X = randn(rng, n, N) ./ 4; U0 = randn(rng, n, N); k = SMOKE ? 1 : 3
+        gradient(U, X) = a .* U .- W' * (v .* tanh.(W * U .+ b)) .- X
+        energies(U, X) = vec(a / 2 .* sum(abs2, U; dims = 1) .- sum(v .* log.(cosh.(W * U .+ b)); dims = 1) .- sum(X .* U; dims = 1))
+        hessian(u) = (th = tanh.(W * u .+ b); Symmetric(a * I - W' * ((v .* (1 .- th .^ 2)) .* W)))
+        minima(U) = 100count(j -> norm(gradient(U[:, j:j], X[:, j:j])) < 1e-8 && isposdef(hessian(U[:, j])), 1:N) / N
+        row(name, U, evals, seconds, b) = @printf("  h %4d  %-24s %4.0f%% minima %6.1f evals/column %8.1f ms %8.1f MB\n", h, name, minima(U), sum(evals) / N, 1e3seconds, b / 1e6)
+        problem = (; residual = (U, c) -> gradient(U, X[:, c]), scale = (U, c) -> zeros(length(c)), merit = (U, R, c) -> energies(U, X[:, c]),
+            model = (U, R, c) -> [(R[:, j], hessian(U[:, j])) for j in axes(U, 2)], stable = (U, c) -> [isposdef(hessian(U[:, j])) for j in axes(U, 2)])
+        own() = solve_columns(problem, U0, IS.TrustRegion(); tol = Tolerance(; atol = 1e-9, rtol = 0), maxiters = 200)
+        solved, reports, _ = own(); row("own TrustRegion", solved, [r.nfe for r in reports], least(own, k), @allocated own())
+        z = zeros(h)
+        g!(g, u, x) = (mul!(z, W, u); z .= v .* tanh.(z .+ b); mul!(g, W', z); g .= a .* u .- g .- x; g)
+        f(u, x) = (mul!(z, W, u); z .= v .* log.(cosh.(z .+ b)); a / 2 * dot(u, u) - sum(z) - dot(x, u))
+        options = Optim.Options(; g_abstol = 1e-9 / sqrt(n), x_abstol = 0.0, x_reltol = 0.0, f_abstol = 0.0, f_reltol = 0.0, iterations = 200, allow_f_increases = true)
+        for (name, alg) in (("Optim NewtonTrustRegion", Optim.NewtonTrustRegion()), ("Optim LBFGS", Optim.LBFGS()))
+            U = similar(U0); evals = zeros(Int, N)
+            go() = for j in 1:N
+                x = X[:, j]; d = Optim.TwiceDifferentiable(u -> f(u, x), (g, u) -> g!(g, u, x), (H, u) -> (H .= hessian(u)), U0[:, j])
+                r = Optim.optimize(d, U0[:, j], alg, options); U[:, j] .= Optim.minimizer(r); evals[j] = Optim.g_calls(r)
+            end
+            go(); row(name, U, evals, least(go, k), @allocated go())
         end
     end
 end
 
 BLAS.set_num_threads(1)
-for part in (isempty(ARGS) ? ("roots", "kinds", "columns") : ARGS)       # or name the parts to run
-    part == "roots" ? roots() : part == "kinds" ? kinds() : columns()
+for part in (isempty(ARGS) ? ("roots", "kinds", "columns", "network") : ARGS)       # or name the parts to run
+    part == "roots" ? roots() : part == "kinds" ? kinds() : part == "columns" ? columns() : network()
 end
