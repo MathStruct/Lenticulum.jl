@@ -66,7 +66,8 @@ the clamped ones fixed), keeps converged and stable answers, and removes duplica
 energy-parametrised predictor the answers are ordered by the query's energy. On the circle,
 "$y$ given $x = 0.6$" returns both branches; near $x = \pm 1$ they merge into one. It finds
 what its starts reach: no guarantee of completeness
-([[Open Problems in Implicit Diffusion Learning]] T1).
+([[Open Problems in Implicit Diffusion Learning]] T1). To train on a target with several valid answers, take the root nearest to
+it and call `implicit_pullback` there; a branch that the starts miss biases this ([[branch_exploration]]).
 
 **`implicit_laplace`** inverts the symmetric part of $J_{FF}$, the residual's Jacobian on the
 free coordinates at the answer, which is the curvature of the query's energy. The subtle part
