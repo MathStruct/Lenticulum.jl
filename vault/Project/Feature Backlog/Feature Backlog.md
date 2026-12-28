@@ -132,7 +132,6 @@ graph LR
   F9b --> F9f[F9f EBR baseline<br/>runs]
   F9e --> F9f
   F15a --> F9f
-  L23[L23 multi-branch<br/>exploration] --> F9f
   L24 --> F9f
   F9f --> F9[F9 energy-based<br/>reasoners baseline]
   I15 --> F36[F36 joint-embedding<br/>energy factor]
