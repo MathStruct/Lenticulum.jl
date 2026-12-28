@@ -202,3 +202,10 @@ end
     for _ in 1:2; @test_throws "LP-014" check(g); end
     @test g.energy_ok == (false, false)
 end
+
+# Q57: a sweep passes the graph to calls that dispatch at run time (`_emit`). An immutable graph was copied to the heap for each
+# of them, once per factor -> variable message. The test is of the declaration; the sweep's allocations are in `graph.md`.
+@testset "the graph is passed by reference (Q57)" begin
+    @test ismutabletype(Mycelium.FactorGraph)
+    @test all(i -> isconst(Mycelium.FactorGraph, i), 1:fieldcount(Mycelium.FactorGraph))
+end

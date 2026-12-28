@@ -1,7 +1,8 @@
 # Testing
 
 **Nix shell.** `nix develop` (`flake.nix`, optional) gives elan, Node and Python; Julia is the system's
-if `julia` is on the `PATH`, and nixpkgs' otherwise.
+if `julia` is on the `PATH`, and nixpkgs' otherwise. In a cloud container run
+`bash tools/cloud_setup.sh julia` (or `lean`) once instead: every later shell then has it.
 
 **Tests.** Each package is its own environment, and the packages find each other through
 `[sources]` paths:

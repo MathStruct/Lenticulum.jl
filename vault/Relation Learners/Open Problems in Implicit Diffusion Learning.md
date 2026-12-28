@@ -83,6 +83,10 @@ branch. Density training (the game's own gradient) shapes everything but ignores
 How to combine the two with guarantees is open. Observed: [[Backpropagation through Implicit Inference]]
 §7; [[The Implicit Diffusion Factor as a Statistical Game]] §4.
 
+Solving from several starts and differentiating only the answer nearest to the target (L23) is a partial remedy. On the circle it keeps both
+branches with 16 starts, but with $K$ starts it shrinks the circle to $1-2^{1-K}$ of its height. It sets no weights, creates no missing
+branch and removes no superfluous one ([[branch_exploration]]).
+
 ### T8. Hyperparameters without theory — **partly open**
 
 The field nodes (levels, samples), the weighting λ and the scale of the precisions decide

@@ -344,3 +344,24 @@ still conservatively forces `SolverInversion`.
 
 The solved-point lens game now evaluates the residual energy at the incoming
 state and returns the inversion's state; see [[point_game]] (IL-M3).
+
+## Against SciMLSensitivity (Q17)
+
+`bench/ecosystem_layers/layers.jl`, parts 2 and 3 (2026-12-28; SciMLSensitivity 7.119, Julia 1.12, CPU only, one BLAS thread). $\dot z=\tanh(Wz+b)$ from 0 to 1, loss $\tfrac12\lVert z(1)\rVert^2$, gradient in $W$ and $b$ by Zygote. "Ours" is `RK4Integrator` (discretise, then differentiate); the others are Tsit5 through `SciMLIntegrator`, which is our extension around OrdinaryDiffEq and SciMLSensitivity. Errors are against RK4 with 2000 steps, which agrees with Tsit5 at $10^{-13}$ to $2\cdot10^{-14}$. Times in ms after compilation, `solve / gradient`.
+
+| | $n=2$ | $n=10$ | $n=100$ | error of the gradient |
+|---|---|---|---|---|
+| RK4, 10 steps | 0.006 / 0.08 | 0.015 / 0.14 | 0.10 / 1.5 | 3e-6 to 6e-6 |
+| RK4, 100 steps | 0.04 / 0.79 | 0.12 / 1.4 | 0.97 / 11.7 | 3e-10 to 6e-10 |
+| Tsit5 $10^{-6}$, `ForwardDiffSensitivity` (the default) | 0.10 / 0.36 | 0.07 / 2.8 | not run | 5e-8 to 9e-8 |
+| Tsit5 $10^{-6}$, `InterpolatingAdjoint` | 0.04 / 1.4 | 0.06 / 1.9 | 0.35 / 9.0 | 4e-8 to 7e-8 |
+| Tsit5 $10^{-10}$, `ForwardDiffSensitivity` | 0.08 / 0.70 | 0.16 / 8.4 | not run | 2e-11 to 3e-11 |
+| Tsit5 $10^{-10}$, `InterpolatingAdjoint` | 0.08 / 4.0 | 0.24 / 7.6 | 1.2 / 42 | 6e-12 to 3e-11 |
+
+`GaussAdjoint` is 10 to 50 % slower here than `InterpolatingAdjoint` and allocates more (`results.txt`). Bytes of a gradient at $n=100$: RK4 10 steps 5 MB, 100 steps 45 MB; the adjoints 23 to 137 MB.
+
+Backends ($n=4$): Zygote, ForwardDiff, Enzyme reverse (with runtime activity) and Mooncake differentiate all routes tried (RK4, Tsit5 with the default and with `GaussAdjoint`). JLArrays without scalar indexing: RK4 and `GaussAdjoint` yes; **the default sensitivity of `SciMLIntegrator` no** (scalar indexing), so on a device an adjoint has to be chosen. No GPU was used.
+
+**What this says about our own integrators.** They are no faster for the same error in general: with a tolerance of $10^{-6}$ Tsit5 reaches a much smaller error than RK4 with 10 steps, at a few times its cost, and at $n=2$ its forward-mode gradient at $10^{-10}$ is cheaper and more accurate than RK4 with 100 steps. They stay because they need no dependency (SciML is an extension), differentiate with every backend tried, run on JLArrays, and are cheap where an error of $10^{-6}$ will do. Stiff problems and adaptive steps are SciML's, which we use rather than rewrite.
+
+Not measured: a GPU, a stiff or less smooth field, long time spans, the reverse direction, `BacksolveAdjoint`, a direct `ODEProblem` without our wrapper (so the wrapper's cost is not separated).

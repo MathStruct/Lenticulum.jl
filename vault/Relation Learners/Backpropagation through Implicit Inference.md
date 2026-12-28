@@ -201,6 +201,11 @@ relation, either train generatively as well (the statistical-game semantics of
 [[The Implicit Diffusion Factor as a Statistical Game]]), or anchor the output ($\rho_y > 0$) at an
 amortised guess.
 
+**With several valid targets per input** a single start is worse than blind to the other branches: it averages them. The adjoint is exact for a
+fixed start within its basin, but the gradient of the loss expected over random starts has a second part, from the motion of the basins' edges,
+which it does not contain. Differentiating the answer nearest to the target is exact for $\min_k \ell(z_k, y)$ if every branch was found, and
+biased otherwise. Measured, with the size of the bias, in [[branch_exploration]].
+
 ## 8. Where AD is needed, and where it is not
 
 | quantity | exact score (closed form) | learned network |

@@ -174,3 +174,14 @@ parameters per node) neither is measurable: 192.5 s with the frozen sum, 195.0 s
 Adapt moves variables, factors and couplings and rebuilds the graph’s inference caches, since
 cached emit plans can close over the original factors. The wiring, identifiers and plate index
 matrices stay on the host. Pass an adapted parameter and state tree alongside the graph.
+
+## The graph is passed by reference (Q57, 2026-12-28)
+
+`FactorGraph` is a `mutable struct` whose fields are all `const`: nothing can be reassigned.
+
+As an immutable struct it was copied to the heap (112 bytes, 128 with the header) at every call that passed it on and was
+dispatched at run time. In a sequential sweep that is the call of the planned rule, `_emit(plan, s, g, …)`, once per factor →
+variable message: the plan comes from `g.emit_plans`, a dictionary of values of any type. On the Kalman chain of 800 steps of
+path A (7202 tasks), `Profile.Allocs` with `sample_rate = 1` saw 4001 `FactorGraph` objects (500 KiB) at that line, of
+8.59 MiB a sweep; after the change there are 4001 allocations (0.49 MiB) less. The messages are bit-identical.
+Times in `bench/path_profiles.md`, "After Q57: the graph".

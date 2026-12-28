@@ -1,0 +1,130 @@
+Output of layers.jl, 2026-12-28: Julia 1.12.7, 4-core cloud host, CPU only, one BLAS thread; DeepEquilibriumNetworks 2.8.3, SciMLSensitivity 7.119, NonlinearSolve 4.34. Warnings removed. Read the times as ratios; between two runs some moved by 1.5×.
+1. Equilibria, ‖residual‖₂ ≤ 1e-10
+  n = 10, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                5e-11    7e-11      0.014      0.141       0.13
+  DEQFactor, state Jacobian by ForwardDiff                5e-11    7e-11      0.014      0.061       0.07
+  DEQFactor, GMRES adjoint                                5e-11    7e-11      0.015      0.343       0.28
+  DEQFactor, limited Broyden, ForwardDiff Jacobian        4e-11    5e-11      0.020      0.067       0.07
+  DEQFactor, limited Broyden, GMRES adjoint               4e-11    5e-11      0.017      0.278       0.28
+  DeepEquilibriumNetworks, Broyden                        5e-11    6e-11      0.014      0.586       0.18
+  DeepEquilibriumNetworks, limited-memory Broyden         4e-11    5e-11      0.018      0.620       0.19
+  DeepEquilibriumNetworks, Newton                         1e-11    3e-11      0.020      0.695       0.18
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         5e-11    7e-11      0.014      1.376       0.46
+  DeepEquilibriumNetworks, its defaults for the solver    2e-11    4e-11      0.046      0.681       0.23
+  n = 10, 32 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                2e-11    3e-11      0.429      4.707       4.23
+  DEQFactor, state Jacobian by ForwardDiff                2e-11    3e-11      0.426      1.757       2.16
+  DEQFactor, GMRES adjoint                                2e-11    3e-11      0.459      9.477       8.71
+  DEQFactor, limited Broyden, ForwardDiff Jacobian        3e-11    3e-11      0.784      2.416       2.29
+  DEQFactor, limited Broyden, GMRES adjoint               3e-11    3e-11      0.790      9.639       8.88
+  DeepEquilibriumNetworks, Broyden                        5e-12    8e-09      4.473      6.167       7.30
+  DeepEquilibriumNetworks, limited-memory Broyden         5e-12    8e-09      0.228      2.410       1.57
+  DeepEquilibriumNetworks, Newton                         4e-12    8e-09      4.933      7.891      13.83
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         5e-12    3e-11      3.141      6.642       7.56
+  DeepEquilibriumNetworks, its defaults for the solver    7e-12    8e-09     27.404     29.823      12.04
+  theirs, Broyden, one input at a time                    2e-11    5e-09      0.465     13.735       5.68
+  theirs, limited Broyden, one input at a time            3e-11    5e-09      0.566     13.368       5.78
+  n = 100, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                6e-12    1e-11      0.400      4.962      20.01
+  DEQFactor, state Jacobian by ForwardDiff                6e-12    1e-11      0.655      2.069       3.12
+  DEQFactor, GMRES adjoint                                6e-12    6e-11      0.404      8.554      19.61
+  DEQFactor, limited Broyden, ForwardDiff Jacobian        6e-12    1e-11      0.472      2.591       3.08
+  DEQFactor, limited Broyden, GMRES adjoint               6e-12    6e-11      0.505      4.438      19.57
+  DeepEquilibriumNetworks, Broyden                        6e-12    1e-08      0.550      3.197       4.14
+  DeepEquilibriumNetworks, limited-memory Broyden         6e-12    1e-08      0.111      3.529       3.61
+  DeepEquilibriumNetworks, Newton                         1e-12    1e-08      0.883      4.166       4.80
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         6e-12    6e-11      0.530      4.039       4.92
+  DeepEquilibriumNetworks, its defaults for the solver    6e-12    1e-08      2.856      5.998       5.17
+  n = 100, 32 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                1e-11    2e-11     13.311    246.524     640.16
+  DEQFactor, state Jacobian by ForwardDiff                1e-11    2e-11     13.132     59.239      99.76
+  DEQFactor, GMRES adjoint                                1e-11    9e-11     13.433    201.524     609.42
+  DEQFactor, limited Broyden, ForwardDiff Jacobian        1e-11    2e-11      7.372     51.474      98.41
+  DEQFactor, limited Broyden, GMRES adjoint               1e-11    9e-11      7.479    193.600     608.14
+  DeepEquilibriumNetworks, Broyden                        2e-12    2e-08   1343.230   1418.462     585.79
+  DeepEquilibriumNetworks, limited-memory Broyden         2e-12    2e-08      4.156     14.465      12.89
+  DeepEquilibriumNetworks, Newton                         1e-14    2e-08   2740.950   2181.660    1241.04
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         2e-12    7e-11   1192.548   1237.502     587.70
+  DeepEquilibriumNetworks, its defaults for the solver    2e-09    2e-08  11575.820  13206.232     635.04
+  theirs, Broyden, one input at a time                    1e-11    2e-08     17.490     95.286     128.85
+  theirs, limited Broyden, one input at a time            1e-11    2e-08      4.031     86.481     112.10
+  n = 300, 1 inputs
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  DEQFactor, dense adjoint                                9e-12    2e-11      4.146    107.185     464.05
+  DEQFactor, state Jacobian by ForwardDiff                9e-12    2e-11      4.082     28.052      26.64
+  DEQFactor, GMRES adjoint                                9e-12    9e-11      4.008     51.532     172.12
+  DEQFactor, limited Broyden, ForwardDiff Jacobian        9e-12    2e-11      1.943     25.956      26.03
+  DEQFactor, limited Broyden, GMRES adjoint               9e-12    9e-11      1.913     39.860     171.50
+  DeepEquilibriumNetworks, Broyden                        9e-12    1e-08      4.857     15.658      30.93
+  DeepEquilibriumNetworks, limited-memory Broyden         9e-12    1e-08      0.736     11.459      25.95
+  DeepEquilibriumNetworks, Newton                         5e-15    1e-08     17.710     29.662      36.65
+  DeepEquilibriumNetworks, Broyden, GMRES adjoint         9e-12    9e-11      3.867     16.944      36.87
+  DeepEquilibriumNetworks, its defaults for the solver    7e-12    1e-08     35.068     46.259      34.16
+
+2. Neural ODE, endpoint at t = 1; ForwardDiff only below 100 states
+  n = 2, 6 parameters
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  n = 2: the reference differs from Tsit5 at 1e-13 by 4e-15 in z and 1e-14 in ∇
+  own RK4, 10 steps                                       3e-07    3e-06      0.006      0.083       0.10
+  own RK4, 100 steps                                      3e-11    3e-10      0.039      0.789       0.90
+  Tsit5 1e-06, ForwardDiff (our default)                  9e-09    5e-08      0.096      0.356       0.32
+  Tsit5 1e-06, GaussAdjoint                               9e-09    2e-08      0.043      2.073       1.18
+  Tsit5 1e-06, InterpolatingAdjoint                       9e-09    4e-08      0.041      1.424       0.81
+  Tsit5 1e-10, ForwardDiff (our default)                  5e-12    2e-11      0.079      0.699       0.91
+  Tsit5 1e-10, GaussAdjoint                               5e-12    2e-11      0.079      5.246       3.70
+  Tsit5 1e-10, InterpolatingAdjoint                       5e-12    1e-11      0.077      3.952       2.62
+  n = 10, 110 parameters
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  n = 10: the reference differs from Tsit5 at 1e-13 by 4e-15 in z and 2e-14 in ∇
+  own RK4, 10 steps                                       6e-07    3e-06      0.015      0.136       0.17
+  own RK4, 100 steps                                      6e-11    3e-10      0.118      1.359       1.60
+  Tsit5 1e-06, ForwardDiff (our default)                  2e-08    9e-08      0.068      2.831       8.98
+  Tsit5 1e-06, GaussAdjoint                               2e-08    4e-08      0.062      2.712       1.94
+  Tsit5 1e-06, InterpolatingAdjoint                       2e-08    7e-08      0.060      1.916       1.38
+  Tsit5 1e-10, ForwardDiff (our default)                  9e-12    3e-11      0.163      8.392      31.40
+  Tsit5 1e-10, GaussAdjoint                               9e-12    3e-11      0.166     10.666       8.21
+  Tsit5 1e-10, InterpolatingAdjoint                       9e-12    3e-11      0.235      7.629       5.41
+  n = 100, 10100 parameters
+                                                        error z  error ∇ solve (ms)     ∇ (ms)     ∇ (MB)
+  n = 100: the reference differs from Tsit5 at 1e-13 by 3e-15 in z and 9e-15 in ∇
+  own RK4, 10 steps                                       9e-07    6e-06      0.095      1.519       4.63
+  own RK4, 100 steps                                      9e-11    6e-10      0.968     11.673      44.79
+  Tsit5 1e-06, GaussAdjoint                               6e-09    2e-08      0.385     10.700      33.17
+  Tsit5 1e-06, InterpolatingAdjoint                       6e-09    4e-08      0.353      9.020      23.21
+  Tsit5 1e-10, GaussAdjoint                               1e-12    4e-12      1.173     60.882     137.13
+  Tsit5 1e-10, InterpolatingAdjoint                       1e-12    6e-12      1.209     42.485      90.93
+
+
+3. AD backends (gradient of the loss in the parameters) and JLArrays without scalar indexing, n = 4, one input
+  DEQFactor              Zygote          yes
+  DeepEquilibriumNetworks Zygote         yes
+  DEQFactor              ForwardDiff     yes
+  DeepEquilibriumNetworks ForwardDiff    yes
+  DEQFactor              Enzyme reverse  yes
+  DeepEquilibriumNetworks Enzyme reverse no: IllegalTypeAnalysisException: Enzyme compilation failed due to illegal type analysis.  This usually indicates the use of a Union t
+  DEQFactor              Mooncake        yes
+  DeepEquilibriumNetworks Mooncake       no: ArgumentError: The fdata type @NamedTuple{ps::@NamedTuple{W::Matrix{Float64}, U::Matrix{Float64}, b::Vector{Float64}}, x::Matrix{F
+  JLArray DEQFactor, GMRES adjoint: yes
+  JLArray DEQFactor, dense adjoint: no: ArgumentError: DenseIFT requires a device LU factorisation, unavailable for JLArrays.JLArray{Float64, 2}; use KrylovIFT(). Underly
+  JLArray DeepEquilibriumNetworks, Broyden, default adjoint: solve yes | gradient no: Illegal conversion of a JLArray to a Ptr
+  JLArray DeepEquilibriumNetworks, Broyden, GMRES adjoint: solve yes | gradient yes
+  JLArray DeepEquilibriumNetworks, Newton: solve no: Illegal conversion of a JLArray to a Ptr | gradient no: Illegal conversion of a JLArray to a Ptr
+  own RK4                Zygote         yes
+  own RK4                ForwardDiff    yes
+  own RK4                Enzyme reverse yes
+  own RK4                Mooncake       yes
+  Tsit5, default         Zygote         yes
+  Tsit5, default         ForwardDiff    yes
+  Tsit5, default         Enzyme reverse yes
+  Tsit5, default         Mooncake       yes
+  Tsit5, GaussAdjoint    Zygote         yes
+  Tsit5, GaussAdjoint    ForwardDiff    yes
+  Tsit5, GaussAdjoint    Enzyme reverse yes
+  Tsit5, GaussAdjoint    Mooncake       yes
+  JLArray own RK4               yes
+  JLArray Tsit5, default        no: Scalar indexing is disallowed. Invocation of getindex resulted in scalar indexing of a GPU array. This is typically caused by call
+  JLArray Tsit5, GaussAdjoint   yes
