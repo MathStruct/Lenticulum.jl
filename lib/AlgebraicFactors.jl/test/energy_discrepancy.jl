@@ -3,6 +3,7 @@
 # models it finds the parameters of the maximum likelihood fit of the normalised factor, up to its sampling error.
 using AlgebraicFactors, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, Random, Test
 using ADTypes, DifferentiationInterface, ForwardDiff, Zygote
+using JLArrays: jl
 
 @testset "L13: toric factors by energy discrepancy" begin
     names, sizes = (:a, :b), (2, 3)
@@ -67,5 +68,27 @@ end
         F(η) = first(Mycelium.local_free_energy(f, msgs, (η = η,), (;)))
         @test ForwardDiff.gradient(F, η) ≈ exact rtol = 1e-12
         @test only(Zygote.gradient(F, η)) ≈ exact rtol = 1e-12
+    end
+end
+
+# Review L-005, finding 3: only −Inf is an excluded state. And states excluded beside others, against central differences.
+@testset "L13: excluded states of a toric factor" begin
+    for wrap in (identity, jl)                                                  # the two branches: host and device
+        expected(q, E) = AlgebraicFactors._expected_energy(wrap(q), wrap(E))
+        shannon(q) = AlgebraicFactors._shannon(wrap(q))
+        @test expected([-Inf, 0.0], [1.0, 2.0]) == 2 && shannon([-Inf, log(0.5), log(0.5)]) ≈ log(2)
+        @test expected([Inf, 0.0], [1.0, 2.0]) == Inf                             # +Inf is not masked
+        @test shannon([Inf, 0.0]) == -Inf
+        @test ForwardDiff.gradient(t -> expected(oftype.(t[1], [-Inf, 0.0]) .+ t, t .+ [1.0, 2.0]), zeros(2)) ≈ [0, 3]
+        @test ForwardDiff.gradient(shannon, [-Inf, 0.0]) ≈ [0, -1]
+    end
+    rng = Xoshiro(2)
+    A = rand(rng, 0:2, 3, 6)
+    for normalised in (false, true)
+        f, η = ToricFactor((:a, :b), (2, 3), A; normalised), randn(rng, 3)
+        msgs = (a = CategoricalBelief([0.6, 0.4]), b = CategoricalBelief([0.7, 0.0, 0.3]))
+        F(η) = first(Mycelium.local_free_energy(f, msgs, (η = η,), (;)))
+        slope = [(F(η .+ 1e-5 .* ((1:3) .== i)) - F(η .- 1e-5 .* ((1:3) .== i))) / 2e-5 for i in 1:3]
+        @test ForwardDiff.gradient(F, η) ≈ slope rtol = 1e-7
     end
 end

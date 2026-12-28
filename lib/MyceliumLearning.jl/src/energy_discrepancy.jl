@@ -109,7 +109,9 @@ nothing about that constant. With `w = 1`, the default, the expected loss is min
 minimiser is biased too: `w > 1` gives flatter energies, `w < 1` steeper ones, and `w = 0`, the plain Monte Carlo estimate, has no lower
 bound in general.
 
-Energies must be finite, except that a perturbed point may have energy `Inf`.
+Energies must be finite, except that a perturbed point may have energy `Inf`: it counts as no point, in the value and in
+the derivative. That derivative is right for a point that stays excluded when the parameters move. Where a parameter is just
+about to admit the point, as in `-log(p)` at `p = 0`, the slope of the energy is infinite and its effect on the loss is not seen.
 """
 function energy_discrepancy(e::AbstractVector{<:Real}, E::AbstractMatrix{<:Real}; w::Real = 1)
     M, N = size(E)
@@ -117,15 +119,26 @@ function energy_discrepancy(e::AbstractVector{<:Real}, E::AbstractMatrix{<:Real}
     M >= 1 && N >= 1 || throw(ArgumentError("energy_discrepancy needs data points and perturbed points"))
     0 <= w < Inf || throw(ArgumentError("energy_discrepancy needs a finite w ≥ 0; got $w"))
     all(isfinite, e) || throw(ArgumentError("a data point has an energy that is not finite"))
-    all(x -> isfinite(x) || x == Inf, E) || throw(ArgumentError("a perturbed point has the energy -Inf or NaN"))
+    # `isinf(x) && x > 0`, not `x == Inf`: a ForwardDiff dual equals a number only if its partials are zero too.
+    all(x -> isfinite(x) || (isinf(x) && x > 0), E) || throw(ArgumentError("a perturbed point has the energy -Inf or NaN"))
     T = float(promote_type(eltype(e), eltype(E)))
-    logw = LenticulumCore.stop_gradient(log(T(w)))
-    D = transpose(e) .- E
+    logw = LenticulumCore.stop_gradient(T(log(w)))                             # T(w) can be 0 or Inf where log(w) is neither
+    D = _energy_difference.(transpose(e), E)
     # The largest term, held constant: its derivative cancels. With w > 0 it is at least log w, so nothing overflows
     # or vanishes, whatever the energies.
     top = LenticulumCore.stop_gradient(max.(maximum(D; dims = 1), logw))
-    all(isfinite, top) || throw(ArgumentError("with w = 0 every data point needs a perturbed point of finite energy"))
-    return sum(top .+ log.(exp.(logw .- top) .+ sum(exp.(D .- top); dims = 1))) / N - T(log(M))
+    all(isfinite, top) || _refuse_differences(E, w, T)
+    # divided before the sum, which could overflow where the mean does not
+    return sum((top .+ log.(exp.(logw .- top) .+ sum(exp.(D .- top); dims = 1))) ./ N) - T(log(M))
+end
+
+# An excluded point gets a constant −Inf: an infinite partial of its energy would give 0 · Inf in the derivative of exp.
+_energy_difference(e, E) = (d = float(e) - float(E); isinf(E) ? oftype(d, -Inf) : d)
+
+function _refuse_differences(E, w, T)
+    iszero(w) && any(all(isinf, E; dims = 1)) &&
+        throw(ArgumentError("with w = 0 every data point needs a perturbed point of finite energy"))
+    throw(ArgumentError("the energies of a data point and its perturbed points are so far apart that their difference overflows; the energies have the type $T"))
 end
 
 function energy_discrepancy(f::LenticulumCore.AbstractLenticulumFactor, points::AbstractVector{<:NamedTuple},

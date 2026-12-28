@@ -169,7 +169,12 @@ end
     @test gE isa JLArray && Array(ge) ≈ first(Zygote.gradient(energy_discrepancy, e, E)) &&
           Array(gE) ≈ last(Zygote.gradient(energy_discrepancy, e, E))
 
+    Ex = copy(E); Ex[2, 1] = Inf
+    @test energy_discrepancy(jl(e), jl(Ex)) ≈ energy_discrepancy(e, Ex)
+    @test Array(last(Zygote.gradient(energy_discrepancy, jl(e), jl(Ex)))) ≈ last(Zygote.gradient(energy_discrepancy, e, Ex))
+
     @test @inferred(energy_discrepancy(Float32.(e), Float32.(E))) isa Float32
+    @test @inferred(energy_discrepancy([1, 2], [0 1; 2 3])) isa Float64
     rng = Xoshiro(1)
     points = [(x = Float32[i, 0], k = :a) for i in 1:3]
     P = perturbed_points(rng, points, (x = GaussianPerturbation(0.1, 1.0), k = LabelPerturbation([:a, :b])); M = 4)
@@ -193,6 +198,37 @@ end
     @test_throws ArgumentError LabelPerturbation([1, 1])
     @test_throws ArgumentError LabelPerturbation([1, 2]; probability = 0)
     @test_throws ArgumentError energy_discrepancy(QuadraticEnergy(2), points, P, (Λ = ones(2, 2), h = ones(2)), (;))
+end
+
+# Review L-005, finding 1: the energy of an excluded point may depend on what is differentiated.
+@testset "L13: the derivative at an excluded point" begin
+    excluded = reshape([Inf, 0.0], 2, 1)
+    for grad in (ForwardDiff.gradient, (g, v) -> only(Zygote.gradient(g, v)))
+        @test grad(v -> energy_discrepancy([0.0], v), excluded) ≈ [0.0; -0.5;;]
+        # the slopes are those of the loss without the excluded point; its value differs by log 2, from the 1/M
+        @test grad(θ -> energy_discrepancy([θ[1]], reshape([Inf + θ[1], θ[2]^2], 2, 1)), [0.3, 0.7]) ≈
+              grad(θ -> energy_discrepancy([θ[1]], reshape([θ[2]^2], 1, 1)), [0.3, 0.7])
+    end
+    dual(v, d) = ForwardDiff.Dual(v, d)
+    for slope in (1.0, -1.0, Inf, -Inf)                                         # no 0 · Inf = NaN either
+        loss = energy_discrepancy([dual(0.0, 1.0)], reshape([dual(Inf, slope), dual(0.0, 2.0)], 2, 1))
+        @test ForwardDiff.value(loss) ≈ 0 atol = 1e-15
+        @test only(ForwardDiff.partials(loss)) ≈ -0.5
+    end
+    @test_throws ArgumentError energy_discrepancy([0.0], reshape([dual(-Inf, 1.0), dual(0.0, 1.0)], 2, 1))
+end
+
+# Review L-005, finding 2.
+@testset "L13: energies and w at the ends of the number type" begin
+    far(e, E; w = 1) = energy_discrepancy(Float32[e], fill(Float32(E), 1, 1); w)
+    @test_throws "overflows" far(2f38, -2f38)                                    # the value itself is no Float32
+    @test far(-2f38, 2f38) === 0.0f0
+    @test_throws "overflows" far(-2f38, 2f38; w = 0)
+    @test_throws "with w = 0" far(0, Inf; w = 0)
+    @test far(0, Inf; w = 1e-50) ≈ log(1e-50)                                   # 1e-50 and 1e50 are no Float32, their logarithms are
+    @test far(0, Inf; w = 1e50) ≈ log(1e50)
+    @test energy_discrepancy(Float32[2f38, 2f38], zeros(Float32, 1, 2)) ≈ 2f38   # the sum overflows, the mean does not
+    @test energy_discrepancy([1, 2], [0 1; 2 3]) ≈ energy_discrepancy([1.0, 2.0], [0.0 1.0; 2.0 3.0])
 end
 
 # The known limit. Two narrow modes at ±4 with weights 0.9 and 0.1, and one parameter, the log odds. Steps far shorter than
