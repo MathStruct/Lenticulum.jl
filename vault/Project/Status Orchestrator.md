@@ -106,4 +106,3 @@ Only L-001 is open (Codex reads the last corrections of December, from 2027-01-0
 
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
 - L35: should `implicit_pullback` refuse a root that converged but is unstable?
-- Issues #33 and #38: close them, although three of their points were only "not reproduced" and not run again (LP-125)?
