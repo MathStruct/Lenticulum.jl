@@ -38,7 +38,9 @@ relative criterion. An explicit `radius` must be finite and positive.
 
 The unknown of the bisection is the shift $s=\lambda+\lambda_{\min}$ above the smallest eigenvalue, so the denominators $(\lambda_i-\lambda_{\min})+s$
 are sums of nonnegative terms. With $\lambda$ itself they cancel near the pole, and `Float32` steps went uphill (LP-125, R1). The hard case is
-the gradient having no part at all along the lowest eigenvectors; a tiny part gives a tiny $s$, which the bisection finds by geometric means.
+the gradient having no part at all along the lowest eigenvectors; a tiny part gives a tiny $s$, which the bisection finds by geometric means. Where $s$ is below rounding beside the next gap it is not
+sought, since it may be smaller than the smallest number: the other coefficients are taken at $s=0$, and the step is completed to the boundary
+against the gradient's part along the lowest eigenvectors.
 At $\lambda_{\min}=0$ the step is the minimiser of least norm.
 
 The ratio of actual to predicted reduction shrinks the radius to one quarter

@@ -1,5 +1,5 @@
 # LP-125, R2 (VD-H7): noise levels per block for x on a device, with the times on the host or on the device.
-using VariationalDiffusion, LuxCore, Test
+using VariationalDiffusion, LuxCore, Test, ForwardDiff
 using JLArrays: JLArrays, JLArray
 
 struct LP125Net <: LuxCore.AbstractLuxLayer end
@@ -20,4 +20,10 @@ struct LP125Net <: LuxCore.AbstractLuxLayer end
     end
     v = X[:, 1]
     @test Array(first(score(p, JLArray(v), [0.1f0, 0.5f0], (;), (;)))) ≈ first(score(p, v, [0.1f0, 0.5f0], (;), (;)))
+end
+
+@testset "LP-125: impossible particle weights under ForwardDiff" begin
+    D(v, p) = ForwardDiff.Dual{:lp125}(v, p)
+    @test_throws "cannot be normalised" VariationalDiffusion._relative_weights([D(-Inf, 1.0), D(-Inf, -2.0)])
+    @test ForwardDiff.value.(VariationalDiffusion._relative_weights([D(-Inf, 0.0), D(0.5, -2.0)])) == [0, 1]
 end

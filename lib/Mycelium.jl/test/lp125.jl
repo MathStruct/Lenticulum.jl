@@ -14,6 +14,18 @@ using LenticulumCore: DiracBelief, CategoricalBelief, MixtureBelief
     for (a, b) in ((1.0, D(1.0, 5.0)), (D(1.0, 0.0), D(1.0, 5.0)), ([1.0, 2.0], [D(1.0, 0.0), D(2.0, 5.0)])), (x, y) in ((a, b), (b, a))
         @test_throws "not in their derivatives" combine(DiracBelief(x), DiracBelief(y))
     end
+    # each partial of each coordinate and order by itself: a large one does not cover another (review L-007, 2)
+    for (x, y) in ((D(1.0f0, -5.0f-8), D(1.0f0, 5.0f-8)), (D(1.0, 0.0), D(1.0, 1e-16)), (D(1.0, 1e12, 0.0), D(1.0, 1e12, 100.0)),
+                   ([D(1.0, 1e12), D(2.0, 0.0)], [D(1.0, 1e12), D(2.0, 100.0)]), ([D(1.0, 1e12), D(2.0, 0.0)], [1.0, 2.0]))
+        @test_throws "not in their derivatives" combine(DiracBelief(x), DiracBelief(y))
+        @test_throws "not in their derivatives" combine(DiracBelief(y), DiracBelief(x))
+    end
+    second(f, t) = ForwardDiff.derivative(s -> ForwardDiff.derivative(f, s), t)
+    @test_throws "not in their derivatives" second(t -> combine(DiracBelief(1e12 * t), DiracBelief(1e12 * t + 50 * t^2)).value, 0.0)
+    @test second(t -> combine(DiracBelief(1e12 * t + 50 * t^2), DiracBelief(50 * t^2 + 1e12 * t)).value, 0.0) == 100
+    # an inner derivative of one clamp and none of the other
+    @test_throws "not in their derivatives" ForwardDiff.derivative(s -> ForwardDiff.derivative(t -> combine(DiracBelief(s), DiracBelief(s * t)).value, 1.0), 2.0)
+    @test combine(DiracBelief([D(1.0, 1e12, 3.0)]), DiracBelief([D(1.0, 1e12 * (1 + 1e-15), 3.0 * (1 - 1e-15))])).value[1] == D(1.0, 1e12, 3.0)
     @test_throws "contradictory" combine(DiracBelief(1.0), DiracBelief(D(2.0, 5.0)))
     @test_throws "contradictory" combine(DiracBelief(1.0), DiracBelief(2.0))
 end

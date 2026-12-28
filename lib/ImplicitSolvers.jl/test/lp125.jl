@@ -37,3 +37,30 @@ big_model(g, H, p) = (P = big.(p); dot(big.(g), P) + dot(P, big.(Matrix(H)) * P)
     # a singular Hessian: inside the ball the minimiser of least norm
     @test ImplicitSolvers._exact_tr_step([0.0, 1.0], Symmetric([0.0 0; 0 2]), 1.0) ≈ [0, -0.5]
 end
+
+# With a negative eigenvalue the step reaches the boundary, also where the shift above the lowest eigenvalue is smaller than the smallest number (review L-007, 1).
+@testset "LP-125 R1: a shift that underflows" begin
+    for (T, t, Δ) in ((Float32, 1e-30, 1e20), (Float32, 1e-20, 1e25), (Float32, 1e-38, 1e4), (Float64, 1e-300, 1e30), (Float64, 1e-300, 1e23)), σ in (1, -1)
+        p = ImplicitSolvers._exact_tr_step(T[σ * t, 1], Symmetric(T[-1 0; 0 3]), T(Δ))
+        @test p[1] ≈ -σ * T(Δ) rtol = 10eps(T)
+        @test p[2] ≈ -1 / 4 rtol = 10eps(T)
+        # the lowest eigenvalue twice: the part of g in its plane gives the direction; and next to the edge of the ball
+        q = ImplicitSolvers._exact_tr_step(T[3σ * t, 4t, 1], Symmetric(T[-1 0 0; 0 -1 0; 0 0 3]), T(Δ))
+        @test q[1:2] ≈ T(Δ) .* [-0.6σ, -0.8] rtol = 1e-4                  # 3t and 4t are rounded where they are subnormal
+    end
+    # against the minimiser in BigFloat, by bisection of the shift over all its orders of magnitude
+    function reference(g, λ, Δ)
+        p(s) = -big.(g) ./ (big.(λ) .- λ[1] .+ s); lo, hi = big(10.0)^-400, big(10.0)^60
+        for _ in 1:2000; mid = sqrt(lo * hi); norm(p(mid)) > Δ ? (lo = mid) : (hi = mid); end
+        return p(hi)
+    end
+    for T in (Float32, Float64)
+        rng = Xoshiro(7); worst = 0.0; low = T === Float32 ? 37 : 300; high = T === Float32 ? 25 : 60
+        for _ in 1:300
+            λ = T[-rand(rng) - 0.1, rand(rng), 1 + rand(rng)]; Δ = T(10.0^(high * rand(rng))); g = T[10.0^(-low * rand(rng)), randn(rng), randn(rng)]
+            p = ImplicitSolvers._exact_tr_step(g, Symmetric(Matrix(Diagonal(λ))), Δ); want = reference(g, λ, Δ)
+            worst = max(worst, Float64(norm(big.(p) - want) / Δ))
+        end
+        @test worst < 50eps(T)
+    end
+end

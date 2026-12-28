@@ -348,10 +348,13 @@ _host_hessian(H::AbstractMatrix) = Symmetric(_host_array(H))
 # A function of its own under a broadcast: a `map` over a closure here nests in the caller's `map`, and inference gives up on the step.
 _shifted_coefficient(c, gap, s) = iszero(c) ? zero(c / one(gap)) : -c / (gap + s)
 
+# `norm` loses digits where the squares are subnormal: a relative error of 0.1 at 3e-23 in Float32.
+_scaled_norm(x) = (m = maximum(abs, x; init = zero(real(eltype(x)))); iszero(m) || !isfinite(m) ? m : m * norm(x ./ m))
+
 # Moré–Sorensen in an eigenbasis: p = -(H + λI)⁻¹g with the smallest λ ≥ 0 for which H + λI ⪰ 0 and ‖p‖ ≤ Δ. The unknown is the shift s = λ + λmin
 # above the smallest eigenvalue, so the denominators λᵢ + λ = (λᵢ - λmin) + s are sums of nonnegative terms: with λ itself they cancel near the pole
 # -λmin, which in Float32 gave steps that go uphill (LP-125, R1). In the hard case (no part of g along the lowest eigenvectors) s = 0 and the step is
-# completed along one of them.
+# completed along one of them; where s is not zero but negligible, along the part of g there (LP-125, review L-007).
 function _exact_tr_step(g, H, Δ)
     isempty(g) && return zero(g)
     E = eigen(H)
@@ -361,23 +364,33 @@ function _exact_tr_step(g, H, Δ)
     λmin >= 0 && all(iszero, g) && return zero(g)
     gaps = λs .- λmin
     coefficients(s) = _shifted_coefficient.(gt, gaps, s)
-    outside(s) = norm(coefficients(s)) > Δ
+    outside(s) = _scaled_norm(coefficients(s)) > Δ
     lo = max(λmin, zero(λmin))
     λmin > 0 && !outside(lo) && return V * coefficients(lo)
-    hi = norm(g) / Δ                                            # ‖p(s)‖ ≤ ‖g‖/s
+    hi = _scaled_norm(g) / Δ                                    # ‖p(s)‖ ≤ ‖g‖/s
     if isinf(hi) && all(isfinite, g) && !all(iszero, g)
         # The gradient term of the shift overflows. Normalise before applying the radius.
         direction = g ./ maximum(abs, g)
-        return (-Δ / norm(direction)) .* direction
+        return (-Δ / _scaled_norm(direction)) .* direction
     end
-    if iszero(lo)
-        lo = norm(gt[iszero.(gaps)]) / Δ                        # and ‖p(s)‖ ≥ this over s
-        if iszero(lo) && all(i -> iszero(gt[i]) || !iszero(gaps[i]), eachindex(gt)) && !outside(lo)
-            c = coefficients(lo)
-            r = norm(c) / Δ
-            λmin < 0 && (c[1] = Δ * sqrt((1 - r) * (1 + r)))    # the boundary is reached; at λmin = 0 the step inside is a minimiser
+    if iszero(lo)                                               # λmin ≤ 0
+        lowest = iszero.(gaps)
+        s = eps(eltype(gaps)) * minimum(ifelse.(lowest, typemax(eltype(gaps)), gaps))
+        if !outside(s)
+            # The shift is below rounding beside every other gap, or zero: take the other coefficients at zero, and complete the step to the
+            # boundary against the part of g along the lowest eigenvectors. The shift itself may be smaller than the smallest number.
+            low = ifelse.(lowest, gt, zero(eltype(gt)))
+            c = _shifted_coefficient.(gt .- low, gaps, zero(s))
+            r = _scaled_norm(c) / Δ
+            rest = Δ * sqrt(max((1 - r) * (1 + r), zero(r)))
+            if !iszero(low)
+                c .-= rest .* (low ./ _scaled_norm(low))
+            elseif λmin < 0
+                c[1] = rest                                     # the hard case; at λmin = 0 the step inside is a minimiser
+            end
             return V * c
         end
+        lo = max(s, _scaled_norm(gt[lowest]) / Δ)               # and ‖p(s)‖ ≥ this over s
     end
     hi = max(hi, lo)
     while outside(hi)

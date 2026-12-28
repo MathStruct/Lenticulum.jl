@@ -6,7 +6,7 @@
 > and [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]. **149 points: 127 corrected,
 > 13 still hold (some only in part), 7 not reproduced, 2 need a GPU or Reactant.** Of the 13: 1 returns a
 > wrong result without an error, 6 crash, 2 are about performance, 4 are cosmetic (gates, display, notes).
-> The table and the reproductions are the state of `54fee5d60`. **Since then R1 to R8 are corrected** (2026-12-28, not reviewed; "Corrected" below); R9 to R13 are open.
+> The table and the reproductions are the state of `54fee5d60`. **Since then R1 to R8 are corrected** (2026-12-28; "Corrected" below); R9 to R13 are open.
 > Related: [[Backlog Q Quality and Engineering]].
 
 > Sources: GitHub issues #32–#42, #44, #45 of MathStruct/Lenticulum.jl; [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]] and
@@ -26,20 +26,30 @@ Rows marked "read" rest on reading. No CUDA, no Reactant.
 
 ## Corrected (2026-12-28)
 
-Each test is in `test/lp125.jl` of the package and fails on the code of `3f67d71a1`. Not reviewed by another model.
+Each test is in `test/lp125.jl` of the package and fails on the code of `3f67d71a1`. Reviewed by Gemini (L-007, "merge after corrections"); its findings are below.
 
 | point | what was done | package |
 |---|---|---|
-| R1 | The step is computed with the shift above the smallest eigenvalue as the unknown, so that no denominator cancels, and the hard case is recognised by the gradient's part along the lowest eigenvectors and not by a probe. The 66 of 2000 had the same cause: of 20000 random $3\times3$ draws, of which the indefinite ones were solved, 2569 `Float32` steps were worse than the `Float64` reference by more than 1 % before and 4 after, 75 went uphill before and none after. The 4 were not examined one by one. On 1800 problems with a known minimiser, built in `BigFloat`, 600 of them hard cases, the model value is within $50\epsilon(\lVert g\rVert\Delta+\lVert H\rVert\Delta^2)$ of the minimum in both types. With a singular positive semidefinite $H$ the step is now the minimiser of least norm, no longer one pushed to the boundary | ImplicitSolvers |
+| R1 | The step is computed with the shift above the smallest eigenvalue as the unknown, so that no denominator cancels, and the hard case is recognised by the gradient's part along the lowest eigenvectors and not by a probe. The 66 of 2000 had the same cause: of 20000 random $3\times3$ draws, of which the indefinite ones were solved, 2569 `Float32` steps were worse than the `Float64` reference by more than 1 % before and 4 after, 75 went uphill before and none after. The 4 come from the eigendecomposition: $\lVert H\rVert$ is 2e6 to 3e8 times the lowest eigenvalue there, which `Float32` then returns wrong; with an exact eigendecomposition rounded to `Float32` the step loses at most 3e-7 (table in PR 272). On 1800 problems with a known minimiser, built in `BigFloat`, 600 of them hard cases, the model value is within $50\epsilon(\lVert g\rVert\Delta+\lVert H\rVert\Delta^2)$ of the minimum in both types. With a singular positive semidefinite $H$ the step is now the minimiser of least norm, no longer one pushed to the boundary | ImplicitSolvers |
 | R2 | Times on the host go to the device of $x$, in its element type, for the network as for $\alpha$ and $\sigma$ | VariationalDiffusion |
-| R3 | Two clamps with equal values whose partials agree up to rounding are one clamp; before, a rounding difference in the partials was a contradiction. Partials that differ stay refused, with an error that names the reason: any change of the parameter makes the clamps contradict each other, so there is no derivative, and either answer would be wrong without a word ([[messages]]) | Mycelium, LenticulumCore |
+| R3 | Two clamps with equal values whose partials agree up to rounding, each by itself, are one clamp; before, a rounding difference in the partials was a contradiction. Partials that differ stay refused, with an error that names the reason: any change of the parameter makes the clamps contradict each other, so there is no derivative, and either answer would be wrong without a word ([[messages]]) | Mycelium, LenticulumCore |
 | R4, R5 | The host argument moves to the device of the other | LenticulumCore |
 | R6 | The entries are read on the host; a `Diagonal` device precision converts too | LenticulumCore |
 | R7 | Integer inputs are floated, as on the host; the Jacobian for an empty input is a device matrix without columns | LenticulumCore |
 | R8 | A `Symmetric` device precision prints as `Symmetric(…)` | LenticulumCore |
 
 **Found with L13, not a point of the issues.** A ForwardDiff dual equals a number only if its partials are zero too, so `l == -Inf` is false for an excluded state whose log-probability has partials. The derivative of `variable_entropy` was then `NaN`, and so were those of the entropy of ordinal outcomes, of
-`_logaddexp`, and of the normal law truncated at infinity (tested; the entropy of bivariate Poisson outcomes has the same line, changed by reading); refusals of disjoint supports did not trigger under differentiation. All such comparisons in Mycelium and Lenticulum now ask `_isimpossible` (`isinf(l) && l < 0`). Left: `toric.jl` of AlgebraicFactors (PR 265), and the check of particle weights in `sampler.jl` of VariationalDiffusion, which PR 263 changes and which was not examined.
+`_logaddexp`, and of the normal law truncated at infinity (tested; the entropy of bivariate Poisson outcomes has the same line, changed by reading); refusals of disjoint supports did not trigger under differentiation. All such comparisons in Mycelium and Lenticulum now ask `_isimpossible` (`isinf(l) && l < 0`). The particle weights in `sampler.jl` of VariationalDiffusion and `ratio.jl` of AdversarialFactors followed after the review. Left: `toric.jl` of AlgebraicFactors (PR 265).
+
+### Review L-007 (Gemini, of `0c261557e`)
+
+All three findings reproduced; each has a test in `lp125.jl` that fails on `0c261557e`. `NoiseBlocks` passed on CUDA in the review (37 of 37, not run here).
+
+| finding | what was done |
+|---|---|
+| 1. With $\lambda_{\min}<0$ and a tiny part of $g$ along the lowest eigenvector the shift underflowed, and the step stayed inside the ball | Right. Where the shift is below rounding beside the next gap, the step is completed to the boundary against that part of $g$. Found with it: `norm` is wrong by 11 % for one `Float32` number of 3e-23, whose square is subnormal; the function now scales first |
+| 2. One pooled size of the partials let a large one cover a difference in another | Right. Each partial of each coordinate and order is compared by itself, relative to the two (`sqrt(eps)`), without an absolute floor. The price: zero against rounding is refused, with the error of R3 |
+| 3. `== ±Inf` was left in `ratio.jl:139`, `sampler.jl:220` and `toric.jl:152` | Right. The first two are corrected; `toric.jl` is left to PR 265 |
 
 ## The most serious points that held at `54fee5d60`
 
