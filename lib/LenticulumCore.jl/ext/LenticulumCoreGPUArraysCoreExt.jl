@@ -139,7 +139,8 @@ const DeviceCholesky = LC.DeviceCholesky
 LC._cholesky_pivots(C::DeviceCholesky) = LC._device_diag(C.L)
 LC._lower_matrix(C::DeviceCholesky) = C.L
 
-function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,<:Union{AbstractGPUArray,Diagonal{<:Any,<:AbstractGPUArray}}})
+function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,
+        <:Union{AbstractGPUArray,Diagonal{<:Any,<:AbstractGPUArray},Symmetric{<:Any,<:AbstractGPUArray}}})
     print(io, "GaussianBelief(")
     show(io, b.η)
     print(io, ", ")
@@ -147,6 +148,7 @@ function Base.show(io::IO, b::LC.GaussianBelief{<:AbstractGPUArray,<:Union{Abstr
     print(io, ", ", b.improper, ")")
 end
 _show_precision(io, A) = show(io, A)
+_show_precision(io, A::Symmetric) = (print(io, "Symmetric("); show(io, LC._matrix(A)); print(io, ")"))      # LP-125, R8
 function _show_precision(io, A::Diagonal)
     print(io, "Diagonal(")
     show(io, A.diag)

@@ -119,7 +119,13 @@ _ncols(x::AbstractVector) = 1
 _ncols(x::AbstractArray) = prod(size(x)[2:end])
 
 # the times the network sees: unchanged without blocks, a (#blocks × B) matrix with them
-_times(p::NoisePredictor, x, t) = p.blocks === nothing ? t : _block_times(length(p.blocks.blocks), t, _ncols(x))
+# where x is: times given on the host go to the device of x, in its element type (LP-125, R2)
+_times(p::NoisePredictor, x, t) = p.blocks === nothing ? t : _beside(x, _host_times(p, x, t))
+_host_times(p::NoisePredictor, x, t) = _block_times(length(p.blocks.blocks), t, _ncols(x))
+function _beside(x, F)
+    device = LenticulumCore._device_leaf(x)
+    return device === nothing || LenticulumCore._device_leaf(F) !== nothing ? F : LenticulumCore._on_device(device, float(eltype(x)).(F))
+end
 _block_times(nb, t::Number, B) = fill(float(t), nb, B)
 function _block_times(nb, t::AbstractVector, B)
     length(t) == nb || throw(DimensionMismatch("one time per noise block: $(length(t)) for $nb blocks"))
@@ -139,7 +145,7 @@ function _coordwise(p::NoisePredictor, f, t, x)
     if p.blocks === nothing
         return t isa Number ? T(f(s, t)) : T.(f.(Ref(s), t))
     end
-    F = T.(f.(Ref(s), _times(p, x, t)))[p.blocks.owner, :]
+    F = _beside(x, T.(f.(Ref(s), _host_times(p, x, t)))[p.blocks.owner, :])
     return x isa AbstractVector ? vec(F) : reshape(F, size(x))
 end
 _alphas(p::NoisePredictor, t, x) = _coordwise(p, alpha, t, x)

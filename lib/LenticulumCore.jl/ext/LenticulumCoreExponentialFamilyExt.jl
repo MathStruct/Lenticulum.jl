@@ -12,11 +12,12 @@ using Distributions: Distributions, Normal, MvNormal, Categorical, Bernoulli, Mi
 # --- to distributions --------------------------------------------------------------------
 
 function LenticulumCore.as_distribution(b::GaussianBelief; univariate::Bool = false)
+    η, Λ = LenticulumCore._host_values(b.η), LenticulumCore._host_values(LenticulumCore._matrix(b.Λ))       # LP-125, R6
     if univariate
         length(b.η) == 1 || throw(ArgumentError("univariate = true needs a one-dimensional belief"))
-        return NormalWeightedMeanPrecision(b.η[1], b.Λ[1, 1])
+        return NormalWeightedMeanPrecision(only(η), only(Λ))
     end
-    return MvNormalWeightedMeanPrecision(collect(b.η), Matrix(b.Λ))
+    return MvNormalWeightedMeanPrecision(collect(η), Matrix(Λ))
 end
 LenticulumCore.as_distribution(b::DiracBelief; kw...) = PointMass(b.value)
 LenticulumCore.as_distribution(b::CategoricalBelief; kw...) = Categorical(probabilities(b))

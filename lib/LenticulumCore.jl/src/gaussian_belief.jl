@@ -210,12 +210,12 @@ AdversarialFactors, `ratio.jl`, and existed only with it loaded). See `open_mode
 """
 function belief_mean(b::SampleBelief)
     w = _moment_weights(b)
-    return vec(_samples_matrix(b) * w)
+    return vec(_on_device(_device_leaf(b), _samples_matrix(b)) * w)
 end
 
 function belief_cov(b::SampleBelief)
     w = _moment_weights(b)
-    S = _samples_matrix(b)
+    S = _on_device(_device_leaf(b), _samples_matrix(b))         # beside the weights (LP-125, R5)
     m = vec(S * w)
     X = S .- m
     return (X .* w') * X'
@@ -369,6 +369,11 @@ function _plogp(p)
     floor = 16 * sqrt(floatmin(typeof(float(stop_gradient(p)))))
     return p * log(max(p, oftype(float(p), floor)))
 end
+# Whether a log-probability is that of an impossible state. Not `l == -Inf`: a ForwardDiff dual equals a number only if its partials are zero too, so an
+# excluded state was taken for a possible one and 0 · Inf = NaN entered the derivative (LP-125).
+_isimpossible(l) = isinf(l) && l < 0
+# Whether two equal values also move together: the ForwardDiff extension compares the partials of dual numbers, up to rounding.
+_same_tangents(a, b) = true
 _at_eltype(::Type{T}, x::AbstractArray{T}) where {T} = x
 _at_eltype(::Type{T}, x::AbstractArray) where {T} = T.(x)
 _zeros_like(x::Array, ::Type{T}, dims::Int...) where {T} = zeros(T, dims)

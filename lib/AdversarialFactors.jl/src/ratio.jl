@@ -136,7 +136,7 @@ function _particle_logits(f, b, ps, st)
 end
 
 function _normalise_logweights(logw::AbstractVector)
-    all(w -> !isnan(w) && w != Inf, logw) || throw(ArgumentError(
+    all(w -> !isnan(w) && !(isinf(w) && w > 0), logw) || throw(ArgumentError(
         "the log weights are invalid (NaN or +Inf): importance log weights must be \
          finite, or -Inf for zero posterior mass"))
     m = maximum(logw)

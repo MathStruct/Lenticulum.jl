@@ -29,6 +29,22 @@ LenticulumCore.stop_gradient(b::SampleBelief) =
     SampleBelief(stop_gradient(b.samples), stop_gradient(b.weights))
 LenticulumCore.stop_gradient(e::GradedEnergy) = GradedEnergy(stop_gradient(e.parts))
 
+# Whether every partial of `a` is that of `b` up to rounding: each parameter, coordinate and order by itself, so that a large one does not cover another.
+# The tolerance is relative to the two partials alone. A partial that is zero on one side and rounding on the other is refused: how large the terms were
+# that cancelled is not known here, and a refusal is an error, while a floor would let a real difference below it pass without a word.
+const _DualValue = Union{ForwardDiff.Dual,AbstractArray{<:ForwardDiff.Dual}}
+_same_partials(a, b) = true
+_same_partials(a::D, b::D) where {D<:ForwardDiff.Dual} = _same_partials(ForwardDiff.value(a), ForwardDiff.value(b)) &&
+    all(k -> _same_partial(ForwardDiff.partials(a, k), ForwardDiff.partials(b, k)), 1:ForwardDiff.npartials(D))
+function _same_partial(p, q)
+    x, y = stop_gradient(p), stop_gradient(q)
+    return (x == y || abs(x - y) <= sqrt(eps(float(typeof(x)))) * max(abs(x), abs(y))) && _same_partials(p, q)
+end
+_same_dual_tangents(a, b) = all(xy -> _same_partials(promote(xy...)...), zip(LenticulumCore._host_values(a), LenticulumCore._host_values(b)))
+LenticulumCore._same_tangents(a::_DualValue, b::_DualValue) = _same_dual_tangents(a, b)
+LenticulumCore._same_tangents(a::_DualValue, b) = _same_dual_tangents(a, b)
+LenticulumCore._same_tangents(a, b::_DualValue) = _same_dual_tangents(a, b)
+
 LenticulumCore._has_nested_duals(::Type{<:ForwardDiff.Dual{Tag,<:ForwardDiff.Dual}}) where {Tag} = true
 
 _replace(x::ForwardDiff.Dual{T}, y) where {T} = ForwardDiff.Dual{T}(y, ForwardDiff.partials(x))

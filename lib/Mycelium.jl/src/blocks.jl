@@ -225,7 +225,7 @@ function combine_blocks(a::CategoricalBlock, b::CategoricalBlock)
     size(a.logp) == size(b.logp) && isequal(a.labels, b.labels) || return _combine_columns(a, b)
     l = a.logp .+ b.logp
     m = maximum(l; dims = 1)
-    any(==(-Inf), m) && return _combine_columns(a, b)   # throws: disjoint supports
+    any(_isimpossible, m) && return _combine_columns(a, b)   # throws: disjoint supports
     l = l .- m
     return CategoricalBlock(l .- log.(sum(exp.(l); dims = 1)), a.labels)
 end

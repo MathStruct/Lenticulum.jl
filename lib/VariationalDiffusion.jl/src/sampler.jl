@@ -217,7 +217,7 @@ end
 # the effective sample size of log-weights, and systematic resampling by them
 function _relative_weights(logw)
     peak = maximum(logw)
-    (peak == -Inf || isnan(peak)) && throw(ArgumentError("particle log weights cannot be normalised"))
+    (LenticulumCore._isimpossible(peak) || isnan(peak)) && throw(ArgumentError("particle log weights cannot be normalised"))
     return exp.(logw .- peak)
 end
 
