@@ -345,6 +345,9 @@ end
 _host_hessian(H::Symmetric) = Symmetric(_host_array(parent(H)), Symbol(H.uplo))
 _host_hessian(H::AbstractMatrix) = Symmetric(_host_array(H))
 
+# A function of its own under a broadcast: a `map` over a closure here nests in the caller's `map`, and inference gives up on the step.
+_shifted_coefficient(c, gap, s) = iszero(c) ? zero(c / one(gap)) : -c / (gap + s)
+
 # Moré–Sorensen in an eigenbasis: p = -(H + λI)⁻¹g with the smallest λ ≥ 0 for which H + λI ⪰ 0 and ‖p‖ ≤ Δ. The unknown is the shift s = λ + λmin
 # above the smallest eigenvalue, so the denominators λᵢ + λ = (λᵢ - λmin) + s are sums of nonnegative terms: with λ itself they cancel near the pole
 # -λmin, which in Float32 gave steps that go uphill (LP-125, R1). In the hard case (no part of g along the lowest eigenvectors) s = 0 and the step is
@@ -357,7 +360,7 @@ function _exact_tr_step(g, H, Δ)
     λmin = first(λs)
     λmin >= 0 && all(iszero, g) && return zero(g)
     gaps = λs .- λmin
-    coefficients(s) = map((c, gap) -> iszero(c) ? zero(c / one(gap)) : -c / (gap + s), gt, gaps)
+    coefficients(s) = _shifted_coefficient.(gt, gaps, s)
     outside(s) = norm(coefficients(s)) > Δ
     lo = max(λmin, zero(λmin))
     λmin > 0 && !outside(lo) && return V * coefficients(lo)
