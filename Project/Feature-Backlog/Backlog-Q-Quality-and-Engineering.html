@@ -11,7 +11,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-27">27 Dec 2026</time>, 12 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a><span aria-current="page">Backlog Q Quality and Engineering</span></nav><h1 class="article-title">Backlog Q Quality and Engineering</h1><p class="content-meta"><time datetime="2026-12-27">27 Dec 2026</time>, 13 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>Section Q of the <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: bringing the whole repository to the engineering standard of the
 SciML and JuliaHub packages (Krylov.jl, LinearSolve.jl, NonlinearSolve.jl, DifferentiationInterface.jl).
@@ -47,7 +47,7 @@ measured again.</p>
 </tr>
 <tr>
 <td>AD backend</td>
-<td>AD enters through weak dependencies and extensions (ChainRulesCore, ForwardDiff, DifferentiationInterface, EnzymeCore and Mooncake in ImplicitLayers); no package depends hard on an AD package. The tests run on a subset of backends. Mycelium and Lenticulum: Zygote and ForwardDiff only. LenticulumCore: Zygote, ForwardDiff and 7 Enzyme. MyceliumLearning: 2 Enzyme and 2 Mooncake beside Zygote and ForwardDiff. ImplicitLayers and VariationalDiffusion: all four. ImplicitSolvers: ForwardDiff only. Parts of Mycelium are written functional “for Zygote” (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/8202582646d6edc211cd32cc8e56608536c07fc1/lib/Mycelium.jl/src/free_energy.jl" class="external"><code>free_energy.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 139, 161), which works against in-place kernels</td>
+<td>AD enters through weak dependencies and extensions (ChainRulesCore, ForwardDiff, DifferentiationInterface, EnzymeCore and Mooncake in ImplicitLayers); no package depends hard on an AD package. The tests run on a subset of backends. Mycelium and Lenticulum: Zygote and ForwardDiff only. LenticulumCore: Zygote, ForwardDiff and 7 Enzyme. MyceliumLearning: 2 Enzyme and 2 Mooncake beside Zygote and ForwardDiff. ImplicitLayers and VariationalDiffusion: all four. ImplicitSolvers: ForwardDiff only. Parts of Mycelium are written functional “for Zygote” (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/free_energy.jl" class="external"><code>free_energy.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 139, 161), which works against in-place kernels</td>
 <td><code>grep -rhoE 'Auto(Zygote|ForwardDiff|Enzyme|Mooncake)|Enzyme\.|Mooncake' lib/&#x3C;Pkg>/test</code></td>
 </tr>
 <tr>
@@ -131,7 +131,7 @@ as a gate rather than a record.</p>
 </tr>
 <tr>
 <td>Q57</td>
-<td><strong>What the profile of path A points at</strong> (<code>bench/path_profiles.md</code>). The part on path B is done (<a href="/Lenticulum.jl/code/LenticulumCore/_flatten_active" class="internal" data-slug="code/LenticulumCore/_flatten_active"><code>_flatten_active</code></a>, <a href="/Lenticulum.jl/code/ImplicitLayers/DenseIFT" class="internal" data-slug="code/ImplicitLayers/DenseIFT"><code>DenseIFT(state_ad = …)</code></a>). Left: a sweep dispatches at run time below the lines that combine messages and call a rule (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/8202582646d6edc211cd32cc8e56608536c07fc1/lib/Mycelium.jl/src/messages.jl#L492" class="external"><code>messages.jl:492</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://github.com/MathStruct/Lenticulum.jl/blob/8202582646d6edc211cd32cc8e56608536c07fc1/lib/Mycelium.jl/src/passing.jl#L288" class="external"><code>passing.jl:288</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; 8 to 10 % of the sweep). Whether the store’s type or something else causes it is open</td>
+<td><strong>What the profile of path A points at</strong> (<code>bench/path_profiles.md</code>). The part on path B is done (<a href="/Lenticulum.jl/code/LenticulumCore/_flatten_active" class="internal" data-slug="code/LenticulumCore/_flatten_active"><code>_flatten_active</code></a>, <a href="/Lenticulum.jl/code/ImplicitLayers/DenseIFT" class="internal" data-slug="code/ImplicitLayers/DenseIFT"><code>DenseIFT(state_ad = …)</code></a>). Left: a sweep dispatches at run time below the lines that combine messages and call a rule (<a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/messages.jl#L492" class="external"><code>messages.jl:492</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/passing.jl#L288" class="external"><code>passing.jl:288</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; 8 to 10 % of the sweep). Whether the store’s type or something else causes it is open</td>
 <td>partial</td>
 <td>—</td>
 <td>low</td>
@@ -191,6 +191,33 @@ as a gate rather than a record.</p>
 <td>medium</td>
 <td>LP-124</td>
 <td>a sharp soft sensor in Float32 is then answered</td>
+</tr>
+<tr>
+<td>Q59</td>
+<td><strong>The implicit graph adjoint with <code>linear_solver = :gmres</code> under ForwardDiff grows faster than the chain</strong>: 4.6, 26 and 216 ms at 1, 3 and 8 Kalman steps, against 1.7, 6.3 and 31 ms with <code>:dense</code>. Not examined</td>
+<td>open</td>
+<td>—</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Project/Problems/LP-088-Findings-of-the-review-of-Q13" class="internal alias" data-slug="Project/Problems/LP-088-Findings-of-the-review-of-Q13">LP-088</a></td>
+<td>found while sizing Q13’s benchmark</td>
+</tr>
+<tr>
+<td>Q60</td>
+<td><strong>Low coverage left by the first coverage report</strong>: Mycelium <a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/anderson.jl" class="external"><code>anderson.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 29 %, <a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/blocks.jl" class="external"><code>blocks.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 55 %, <a href="https://github.com/MathStruct/Lenticulum.jl/blob/cbbd45ad59b16d2283061f30d1ec866f4888d1bc/lib/Mycelium.jl/src/plates.jl" class="external"><code>plates.jl</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 61 % (not measured again since); the device extensions run only with the device tests</td>
+<td>open</td>
+<td>—</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Project/Status" class="internal" data-slug="Project/Status">Status</a> until 2026-12-27; <a href="/Lenticulum.jl/Project/Problems/LP-067-Findings-of-the-review-of-P36" class="internal alias" data-slug="Project/Problems/LP-067-Findings-of-the-review-of-P36">LP-067</a></td>
+<td>untested paths</td>
+</tr>
+<tr>
+<td>Q61</td>
+<td><strong>Small points noted and not done</strong>: (a) single-query Newton boxes <code>st</code> in a closure (P39; not measured); (b) a <span class="katex" data-tex="O(d)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> free energy for <a href="/Lenticulum.jl/code/Lenticulum/ScaleShiftFactor" class="internal" data-slug="code/Lenticulum/ScaleShiftFactor"><code>ScaleShiftFactor</code></a> (U3); (c) the tutorials and the README still use <a href="/Lenticulum.jl/code/VariationalDiffusion/field_nodes" class="internal" data-slug="code/VariationalDiffusion/field_nodes"><code>field_nodes</code></a> for root queries (P10; not checked since)</td>
+<td>open</td>
+<td>—</td>
+<td>low</td>
+<td><a href="/Lenticulum.jl/Project/Status" class="internal" data-slug="Project/Status">Status</a> until 2026-12-27</td>
+<td>noted after P39, U3 and P10, recorded nowhere else</td>
 </tr>
 </tbody>
 </table></div>
