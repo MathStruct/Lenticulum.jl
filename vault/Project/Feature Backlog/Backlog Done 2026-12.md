@@ -8,7 +8,18 @@
 
 ## 2026-12-28
 
-- **Q57**, the part on path A (2026-12-28, not reviewed, branch `claude/lo7-q57-dispatch`): the immutable `FactorGraph` was copied to the heap once per factor → variable message, at the dynamic call of the planned rule; it is now a `mutable struct` with `const` fields ([[graph]]). A sweep of the Kalman chain allocates 0.49 MiB of 8.59 less and takes about 3 % less time, with bit-identical messages; `fit_em` and the first calls are unchanged (`bench/path_profiles.md`, "After Q57: the graph").
+The ten tasks of 2026-12-27 ([[Status Orchestrator]]). Gemini has read F60, L13, L14, Q57 and the corrections of LP-124, 93 and LP-125 ([[LP-126 Findings of the reviews of the ten tasks|LP-126]]); Q17 and L23 are not reviewed.
+
+- **F60**, first part (#263): `implicit_sample(...; twisted = true, likelihood = f)` takes a likelihood given as a function, for one relation and for products, beside soft evidence and clamps or alone ([[sampler]] §6, [[product]] §5). The rest of the row stays; the limit found with it is F61.
+- **L13**, first part (#265): `energy_discrepancy`, a loss for a learned energy from data points and perturbed points, without a normaliser ([[energy_discrepancy]]). Open in the row: latent neighbours.
+- **L14**, first part (#267): `energy_level`, the constant of a given energy from its points and those of a reference, with a standard error; it refuses when the two overlap too little ([[energy_level]]). Open in the row: a trained `EnergyNetwork`, and a loss for energy and constant together.
+- **LP-125**, R1 to R8 (#272), with the `-Inf` comparisons under ForwardDiff: the exact trust-region step no longer goes uphill in `Float32`; device and clamp errors ([[LP-125 Open points of the Gemini Neon issues|LP-125]]). R9 to R13 stay open there.
+- **LP-124, 93** (#268, #274): `hypergradient` by differences no longer takes rounding for a saddle, and refuses where the error of its Hessian does not decide ([[hypergradient]]).
+- **Q17, rest** (#264): `DEQFactor` beside DeepEquilibriumNetworks.jl, `NeuralODEFactor` beside SciMLSensitivity (`bench/ecosystem_layers/`), `TrustRegion` beside Optim.jl (`bench/ecosystem/roots.jl`). Ours stays for both polarities, the backends and the arrays it runs on, not for speed; the numbers are in [[deq]], [[neuralode]] and [[descent]].
+- **L23** (#266): measured on the circle, no function added (`branch_exploration`).
+- **GPU runs** (#273, RTX 3080, by the local machine): the square-root smoother (I51) in [[kalman]] and [[trajectory]], and the messages of a `DiffusionFactor` in `Float32` (Q54) in [[implicit]].
+
+- **Q57**, the part on path A (2026-12-28, #269): the immutable `FactorGraph` was copied to the heap once per factor → variable message, at the dynamic call of the planned rule; it is now a `mutable struct` with `const` fields ([[graph]]). A sweep of the Kalman chain allocates 0.49 MiB of 8.59 less and takes about 3 % less time, with bit-identical messages; `fit_em` and the first calls are unchanged (`bench/path_profiles.md`, "After Q57: the graph").
   The cause of the dispatch itself: the graph holds factors and plans of any type, and the store beliefs of any type. A store with known types saved about 2 %, so most of it waits for I2; no row is kept for the rest.
 
 ## 2026-12-27

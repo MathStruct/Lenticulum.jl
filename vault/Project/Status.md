@@ -11,7 +11,7 @@
 with relations and diffusion) and [[Status Lenticulum Lean]]. They open pull requests, and the orchestrator merges them (`AGENTS.md`). The orchestrator is since 2026-12-27 the cloud session
 "Lenticulum Orchestrator" ([[Status Orchestrator]]), which also keeps this note; the local session "Lenticulum Arch" has the GPU and calls the other model families.
 
-**Now (2026-12-27).** Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 92 findings, and all are corrected or stated as limits (70 to 87 by Lenticulum 1 in #255 and #256, 88 to 92 by the orchestrator).
+**Now (2026-12-28).** The ten tasks of 2026-12-27 are merged ([[Status Orchestrator]]), and nothing is running. Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 92 findings, and all are corrected or stated as limits (70 to 87 by Lenticulum 1 in #255 and #256, 88 to 92 by the orchestrator).
 The three sessions start no new task until Daniel asks them to. Their finished rows are in [[Backlog Done 2026-12]].
 
 **History.** Finished rows are in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]], review findings in the problem notes
@@ -28,8 +28,8 @@ What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 202
 | the second round of corrections of F56 | #228 | 887 tests pass on Julia 1.13.1; Codex read the first round |
 | the corrections 66 to 69 of LP-124 | #248 | scripts and notes only |
 | the corrections 88 to 92 of LP-124 (`hypergradient`, `edge_gates`, the check of the energy edges) | #257 and the next | small, each with a test |
-| the correction 93 of LP-124 (`hypergradient` by differences) | #268 | CI passes, with the slow tier; merged before a review because CI was red without it; L-006 |
-| Q57: `FactorGraph` as a mutable struct with constant fields | #269 | CI passes, and ImplicitLayers, AlgebraicFactors and AdversarialFactors locally; L-006 |
+| the last corrections of #263 (`_check_end`) and #265 (`energy_discrepancy`) | #263, #265 | tests pass; the orchestrator read them |
+| Q17, the rest, and L23 | #264, #266 | scripts and notes |
 
 ## Branches and worktrees
 

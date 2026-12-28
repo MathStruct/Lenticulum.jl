@@ -24,11 +24,7 @@ Everything up to 2026-12-27 is in [[Backlog Done 2026-12]].
 
 ## For a GPU
 
-GPU: `kalman_smoother` with `CuArray`s in `Float32` (I51): the cases and sizes of the table's last paragraph in [[kalman]] again, and the three rows of the GPU table in [[trajectory]]. How much do the square roots cost there, and are the errors within 0.05 without a warning?
-
-GPU: the timing of `graph_batch` on `claude/q56-one-relation` and again on `claude/q26-host-round-trips`, which shows what fewer reads bring; `device_transfers.jl` counts on JLArrays only and has nothing to run there.
-
-GPU: `julia --project=gpu gpu/runtests.jl` on `claude/lenticulum1-stack`, with the new files `schedule_other_graph.jl`, `graph_batch.jl` and `data_loader.jl` of Lenticulum's tests.
+Nothing. The three runs asked for here are done (#273; [[kalman]], [[trajectory]], [[graph_batch]]).
 
 ## Questions
 
