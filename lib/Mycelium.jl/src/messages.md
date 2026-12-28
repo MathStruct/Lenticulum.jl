@@ -309,6 +309,10 @@ normalised output weights on the same backend as the component arrays.
 
 Mixture log density collects the scalar component evaluations and moves them to the backend of the log weights before adding and reducing. The returned log density is a scalar.
 
+LP-125 R3. Two clamps at one value are one clamp. Under ForwardDiff they must also move together: the partials are compared up to
+rounding (`LenticulumCore._same_tangents`). If they differ, as for a datum $x=1$ and a computed $x=\theta$ at $\theta=1$, any change of
+$\theta$ makes the clamps contradict each other. No derivative exists there, and `combine` says so instead of returning one of the two.
+
 LP-113 ML-H7. A positional categorical support used to convert a dual clamp directly to an
 integer. The lookup now takes the primal value and the product returns the original clamp.
 `LP-113 ML-H7` exercises both argument orders with scalar and one-element dual clamps.

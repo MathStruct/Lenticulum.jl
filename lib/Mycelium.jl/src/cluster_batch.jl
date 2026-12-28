@@ -217,7 +217,7 @@ function _discrete_block(target, l, sel, nA, N)
         for (k, s) in enumerate(sel)
             lk[k] = _lse(host ? view(L, s, r) : L[s, r])      # a view of a device array with host indices would be read one by one
         end
-        all(==(-Inf), lk) && throw(ArgumentError("cluster: every state of :$target has zero probability"))
+        all(_isimpossible, lk) && throw(ArgumentError("cluster: every state of :$target has zero probability"))
         logp[:, r] .= _on_device(_device_leaf(l), lk .- _lse(lk))
     end
     return CategoricalBlock(logp, nothing)

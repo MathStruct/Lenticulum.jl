@@ -689,7 +689,9 @@ of the metric and is not the full Hessian of the point-dependent scalar energy.
 The pull-back `wrt` may differ from `SampsonNorm.wrt`, which defines the noise space.
 """
 function gauss_newton_metric(σ::SquaredNorm, J::AbstractMatrix)
-    G = σ.M === nothing ? J' * J : J' * σ.M * J
+    device = _first_device((J, σ.M))                            # either may be on a device (LP-125, R4)
+    J = _on_device(device, J)
+    G = σ.M === nothing ? J' * J : J' * _on_device(device, σ.M) * J
     return Symmetric((G .+ G') ./ 2)
 end
 

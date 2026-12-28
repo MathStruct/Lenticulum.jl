@@ -345,42 +345,48 @@ end
 _host_hessian(H::Symmetric) = Symmetric(_host_array(parent(H)), Symbol(H.uplo))
 _host_hessian(H::AbstractMatrix) = Symmetric(_host_array(H))
 
-# Moré–Sorensen optimality conditions in an eigenbasis. In the hard case,
-# augment the shifted solution along a lowest eigenvector.
+# Moré–Sorensen in an eigenbasis: p = -(H + λI)⁻¹g with the smallest λ ≥ 0 for which H + λI ⪰ 0 and ‖p‖ ≤ Δ. The unknown is the shift s = λ + λmin
+# above the smallest eigenvalue, so the denominators λᵢ + λ = (λᵢ - λmin) + s are sums of nonnegative terms: with λ itself they cancel near the pole
+# -λmin, which in Float32 gave steps that go uphill (LP-125, R1). In the hard case (no part of g along the lowest eigenvectors) s = 0 and the step is
+# completed along one of them.
 function _exact_tr_step(g, H, Δ)
     isempty(g) && return zero(g)
     E = eigen(H)
     λs, V = E.values, E.vectors
     gt = V' * g
-    pof(λ) = -(V * (gt ./ (λs .+ λ)))
     λmin = first(λs)
     λmin >= 0 && all(iszero, g) && return zero(g)
-    if λmin > 0
-        p = pof(zero(λmin))
-        norm(p) ≤ Δ && return p
-    end
-    lo = max(zero(λmin), -λmin)
-    gradient_shift = norm(g) / Δ
-    if isinf(gradient_shift) && all(isfinite, g) && !all(iszero, g)
+    gaps = λs .- λmin
+    coefficients(s) = map((c, gap) -> iszero(c) ? zero(c / one(gap)) : -c / (gap + s), gt, gaps)
+    outside(s) = norm(coefficients(s)) > Δ
+    lo = max(λmin, zero(λmin))
+    λmin > 0 && !outside(lo) && return V * coefficients(lo)
+    hi = norm(g) / Δ                                            # ‖p(s)‖ ≤ ‖g‖/s
+    if isinf(hi) && all(isfinite, g) && !all(iszero, g)
         # The gradient term of the shift overflows. Normalise before applying the radius.
         direction = g ./ maximum(abs, g)
         return (-Δ / norm(direction)) .* direction
     end
-    hi = lo + gradient_shift + abs(lo) + one(λmin)
-    while norm(pof(hi)) > Δ
+    if iszero(lo)
+        lo = norm(gt[iszero.(gaps)]) / Δ                        # and ‖p(s)‖ ≥ this over s
+        if iszero(lo) && all(i -> iszero(gt[i]) || !iszero(gaps[i]), eachindex(gt)) && !outside(lo)
+            c = coefficients(lo)
+            r = norm(c) / Δ
+            λmin < 0 && (c[1] = Δ * sqrt((1 - r) * (1 + r)))    # the boundary is reached; at λmin = 0 the step inside is a minimiser
+            return V * c
+        end
+    end
+    hi = max(hi, lo)
+    while outside(hi)
         hi *= 2
     end
-    if !(norm(pof(lo + sqrt(eps(λmin)) * (1 + abs(lo)))) > Δ)
-        p = pof(lo + sqrt(eps(λmin)) * (1 + abs(lo)))
-        v = V[:, 1]
-        τ = _to_boundary(p, v, Δ)
-        return p .+ τ .* v
+    # Bisection to neighbouring numbers, by the geometric mean where it can be taken: the shift may be many orders of magnitude below hi.
+    for _ in 1:200
+        mid = iszero(lo) ? hi / 2 : sqrt(lo) * sqrt(hi)
+        lo < mid < hi || break
+        outside(mid) ? (lo = mid) : (hi = mid)
     end
-    for _ in 1:100
-        mid = (lo + hi) / 2
-        norm(pof(mid)) > Δ ? (lo = mid) : (hi = mid)
-    end
-    return pof(hi)
+    return V * coefficients(hi)
 end
 
 # Steihaug's truncated CG stops on negative curvature, the boundary, or

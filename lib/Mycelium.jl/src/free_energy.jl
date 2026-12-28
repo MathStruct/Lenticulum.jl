@@ -86,8 +86,8 @@ observed nodes). Anything else throws rather than guess.
 variable_entropy(::LenticulumCore.DiracBelief) = false
 variable_entropy(::LenticulumCore.TrivialBelief) = false
 variable_entropy(b::LenticulumCore.CategoricalBelief) =                  # Shannon entropy, 0 log 0 = 0
-    _device_leaf(b.logp) === nothing ? -sum(l == -Inf ? zero(l) : exp(l) * l for l in b.logp) :
-    -sum(l -> l == -Inf ? zero(l) : exp(l) * l, b.logp)   # a reduction on the device (LP-092)
+    _device_leaf(b.logp) === nothing ? -sum(_isimpossible(l) ? zero(l) : exp(l) * l for l in b.logp) :
+    -sum(l -> _isimpossible(l) ? zero(l) : exp(l) * l, b.logp)   # a reduction on the device (LP-092)
 function variable_entropy(m::LenticulumCore.MixtureBelief{<:LenticulumCore.CategoricalBelief})
     # Exact Shannon entropy of the marginalized categorical distribution
     isempty(m.components) && return false
@@ -446,7 +446,7 @@ function _block_entropies(b::GaussianBlock)
     _shared(b) && all(==(b.improper[1]), b.improper) && return fill(variable_entropy(replica(b, 1)), nreplicas(b))
     return [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 end
-_categorical_plogp(l) = l == -Inf ? zero(l) : exp(l) * l
+_categorical_plogp(l) = _isimpossible(l) ? zero(l) : exp(l) * l
 _block_entropies(b::CategoricalBlock) = vec(-sum(_categorical_plogp.(b.logp); dims = 1))
 _block_entropies(b::BeliefBlock) = [variable_entropy(replica(b, i)) for i in 1:nreplicas(b)]
 

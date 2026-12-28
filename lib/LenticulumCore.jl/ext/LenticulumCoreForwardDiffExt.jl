@@ -29,6 +29,18 @@ LenticulumCore.stop_gradient(b::SampleBelief) =
     SampleBelief(stop_gradient(b.samples), stop_gradient(b.weights))
 LenticulumCore.stop_gradient(e::GradedEnergy) = GradedEnergy(stop_gradient(e.parts))
 
+# The largest partial, through nested duals.
+_tangent_size(x::Number) = false
+_tangent_size(x::ForwardDiff.Dual) = max(_tangent_size(ForwardDiff.value(x)),
+    maximum(p -> max(abs(stop_gradient(p)), _tangent_size(p)), ForwardDiff.partials(x); init = false))
+_tangent_size(x::AbstractArray) = maximum(_tangent_size, x; init = false)
+const _DualValue = Union{ForwardDiff.Dual,AbstractArray{<:ForwardDiff.Dual}}
+_same_dual_tangents(a, b) = (a = LenticulumCore._host_values(a); b = LenticulumCore._host_values(b); d = _tangent_size(a .- b);
+    e = eps(typeof(float(d))); d <= sqrt(e) * max(_tangent_size(a), _tangent_size(b)) + e)
+LenticulumCore._same_tangents(a::_DualValue, b::_DualValue) = _same_dual_tangents(a, b)
+LenticulumCore._same_tangents(a::_DualValue, b) = _same_dual_tangents(a, b)
+LenticulumCore._same_tangents(a, b::_DualValue) = _same_dual_tangents(a, b)
+
 LenticulumCore._has_nested_duals(::Type{<:ForwardDiff.Dual{Tag,<:ForwardDiff.Dual}}) where {Tag} = true
 
 _replace(x::ForwardDiff.Dual{T}, y) where {T} = ForwardDiff.Dual{T}(y, ForwardDiff.partials(x))

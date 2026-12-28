@@ -212,7 +212,7 @@ function _bp_terms(n1, n2, z)
             _logfact(n1 - j, z1) - _logfact(n2 - j, z2) - _logfact(j, z3) for j in 0:min(n1, n2)]
 end
 
-_logaddexp(a, b) = (m = max(a, b); m == -Inf ? m : m + log1p(exp(min(a, b) - m)))
+_logaddexp(a, b) = (m = max(a, b); _isimpossible(m) ? m : m + log1p(exp(min(a, b) - m)))
 
 function _logsumexp(v)
     m = maximum(v)
@@ -309,7 +309,7 @@ function _normal_tail_excess(x)
 end
 
 function _normal_lower_stats(a)
-    a == Inf && return zero(a), zero(a), zero(a), one(a)
+    isinf(a) && a > 0 && return zero(a), zero(a), zero(a), one(a)       # not `== Inf`, which a dual with partials is not
     if a <= -3.5
         d, v = _normal_tail_excess(-a)
         r = d - a
@@ -966,12 +966,12 @@ function _conditional_entropy(L::BivariatePoissonLikelihood, z;
     N1 ≤ maxcells ÷ N2 || error("Bivariate Poisson entropy exceeded maxcells=$maxcells")
     return -sum(begin
         l = loglikelihood(L, (i, j), z)
-        l == -Inf ? zero(l) : exp(l) * l
+        _isimpossible(l) ? zero(l) : exp(l) * l
     end for i in 0:(N1 - 1), j in 0:(N2 - 1))
 end
 function _conditional_entropy(L::OrdinalProbitLikelihood, z)
     lp = outcome_logprobs(L, z)
-    return -sum(l == -Inf ? zero(l) : exp(l) * l for l in lp)
+    return -sum(_isimpossible(l) ? zero(l) : exp(l) * l for l in lp)
 end
 
 Mycelium.uses_cavity(::LikelihoodFactor) = true

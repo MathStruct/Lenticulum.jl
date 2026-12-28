@@ -1381,6 +1381,7 @@ fast_include("lp092.jl")
 fast_include("lp094.jl")
 fast_include("lp113.jl")   # Q31: the Lenticulum findings of the Gemini Neon review, and ML-H10
 fast_include("lp114.jl")   # LP-114 review regressions from Q39 and Q42
+fast_include("lp125.jl")
 slow_include("lp114_slow.jl")   # Q42 switching plate score pullback
 slow_include("device_wide.jl")
 slow_include("device_inference.jl")

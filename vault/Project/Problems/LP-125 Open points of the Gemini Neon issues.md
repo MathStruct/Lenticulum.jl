@@ -6,7 +6,8 @@
 > and [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]. **149 points: 127 corrected,
 > 13 still hold (some only in part), 7 not reproduced, 2 need a GPU or Reactant.** Of the 13: 1 returns a
 > wrong result without an error, 6 crash, 2 are about performance, 4 are cosmetic (gates, display, notes).
-> No code was changed. Related: [[Backlog Q Quality and Engineering]].
+> The table and the reproductions are the state of `54fee5d60`. **Since then R1 to R8 are corrected** (2026-12-28, not reviewed; "Corrected" below); R9 to R13 are open.
+> Related: [[Backlog Q Quality and Engineering]].
 
 > Sources: GitHub issues #32–#42, #44, #45 of MathStruct/Lenticulum.jl; [[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]] and
 > [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]; the probes below, run at `54fee5d60`
@@ -23,7 +24,24 @@ pass. Lenticulum's stops in `test/hypergradient.jl` (row L9, no issue point; see
 its `lp113.jl`, `lp114.jl` and `lp114_slow.jl` were run by themselves and pass (6186 of 6186).
 Rows marked "read" rest on reading. No CUDA, no Reactant.
 
-## The most serious points that still hold
+## Corrected (2026-12-28)
+
+Each test is in `test/lp125.jl` of the package and fails on the code of `3f67d71a1`. Not reviewed by another model.
+
+| point | what was done | package |
+|---|---|---|
+| R1 | The step is computed with the shift above the smallest eigenvalue as the unknown, so that no denominator cancels, and the hard case is recognised by the gradient's part along the lowest eigenvectors and not by a probe. The 66 of 2000 had the same cause: of 20000 random $3\times3$ draws, of which the indefinite ones were solved, 2569 `Float32` steps were worse than the `Float64` reference by more than 1 % before and 4 after, 75 went uphill before and none after. The 4 were not examined one by one. On 1800 problems with a known minimiser, built in `BigFloat`, 600 of them hard cases, the model value is within $50\epsilon(\lVert g\rVert\Delta+\lVert H\rVert\Delta^2)$ of the minimum in both types. With a singular positive semidefinite $H$ the step is now the minimiser of least norm, no longer one pushed to the boundary | ImplicitSolvers |
+| R2 | Times on the host go to the device of $x$, in its element type, for the network as for $\alpha$ and $\sigma$ | VariationalDiffusion |
+| R3 | Two clamps with equal values whose partials agree up to rounding are one clamp; before, a rounding difference in the partials was a contradiction. Partials that differ stay refused, with an error that names the reason: any change of the parameter makes the clamps contradict each other, so there is no derivative, and either answer would be wrong without a word ([[messages]]) | Mycelium, LenticulumCore |
+| R4, R5 | The host argument moves to the device of the other | LenticulumCore |
+| R6 | The entries are read on the host; a `Diagonal` device precision converts too | LenticulumCore |
+| R7 | Integer inputs are floated, as on the host; the Jacobian for an empty input is a device matrix without columns | LenticulumCore |
+| R8 | A `Symmetric` device precision prints as `Symmetric(…)` | LenticulumCore |
+
+**Found with L13, not a point of the issues.** A ForwardDiff dual equals a number only if its partials are zero too, so `l == -Inf` is false for an excluded state whose log-probability has partials. The derivative of `variable_entropy` was then `NaN`, and so were those of the entropy of ordinal outcomes, of
+`_logaddexp`, and of the normal law truncated at infinity (tested; the entropy of bivariate Poisson outcomes has the same line, changed by reading); refusals of disjoint supports did not trigger under differentiation. All such comparisons in Mycelium and Lenticulum now ask `_isimpossible` (`isinf(l) && l < 0`). Left: `toric.jl` of AlgebraicFactors (PR 265), and the check of particle weights in `sampler.jl` of VariationalDiffusion, which PR 263 changes and which was not examined.
+
+## The most serious points that held at `54fee5d60`
 
 1. **R1, IS-H2 (wrong result).** The `Float32` trust-region step goes uphill.
 2. **R2, VD-H7 (crash).** `NoiseBlocks` does not work on device arrays.
@@ -115,17 +133,18 @@ documentation says.
 ## Which issues could be closed
 
 - **Every point corrected or not reproduced:** #33, #38, #41, #42.
-- **Closable if the recorded decisions are accepted:** #35 (R3), #37 (R11; also the host initial parameters
+- **Closable if the recorded decisions are accepted:** #37 (R11; also the host initial parameters
   of LT-M16 for a device covariance).
-- **Open:** #32 (R1), #34 (R4–R8), #36 (R10, one line of text; ML-M8 and ML-M14 are refused by name and
-  stay `@test_broken`), #39 (R2, VD-H5), #40 (IL-H5 needs a GPU), #44 (R9, R12), #45 (R13).
+- **Closable once the corrections above are merged:** #32 (R1), #34 (R4–R8), #35 (R3).
+- **Open:** #36 (R10, one line of text; ML-M8 and ML-M14 are refused by name and
+  stay `@test_broken`), #39 (VD-H5; R2 is corrected), #40 (IL-H5 needs a GPU), #44 (R9, R12), #45 (R13).
 
 ## Every point
 
 | issue | point | state | evidence | severity |
 |---|---|---|---|---|
 | #32 | IS-H1 | corrected | Q29 `49f6f82c7`, `lp113.jl`, "LP-113 IS-H1" | wrong result |
-| #32 | IS-H2 | **still holds** (in part) | see R1. Corrected by Q29 `49f6f82c7`: empty gradient, stationary PSD point, overflow of `norm(g)/Δ`, `BoundsError` (`lp113.jl`, "LP-113 IS-H2") | wrong result |
+| #32 | IS-H2 | held, **corrected** 2026-12-28 | see R1. Corrected by Q29 `49f6f82c7`: empty gradient, stationary PSD point, overflow of `norm(g)/Δ`, `BoundsError` (`lp113.jl`, "LP-113 IS-H2") | wrong result |
 | #32 | IS-H3 | corrected | Q29 `49f6f82c7`, `lp113.jl`, "LP-113 IS-H3" | wrong result |
 | #32 | IS-M1 | corrected | Q40 `272f1780c`, `lp114.jl`, "LP-114 IS-M1 …" | crash |
 | #32 | IS-M2 | corrected | Q40 `272f1780c`, `lp114.jl`, "LP-114 IS-M2 …" (five testsets) | wrong result |
@@ -138,17 +157,17 @@ documentation says.
 | #33 | LC-M3 | not reproduced | LP-114 (probe at `fc7799793`); not rerun | crash |
 | #33 | LC-M4 | not reproduced | LP-114 (probe at `fc7799793`); not rerun | crash |
 | #34 | `scalarise` | corrected | Q29 `49f6f82c7`, `lp113.jl`, "LP-113 LC-H3" | crash |
-| #34 | `show` of wrapped device precisions | **still holds** (in part) | R8. `Diagonal` and views print (Q29 `49f6f82c7`, `lp113.jl`, "LP-113 LC-H3") | cosmetic |
+| #34 | `show` of wrapped device precisions | held, **corrected** 2026-12-28 | R8. `Diagonal` and views print (Q29 `49f6f82c7`, `lp113.jl`, "LP-113 LC-H3") | cosmetic |
 | #34 | `_nearly_symmetric`, `_symmetric_inv`, `_symmetric_logdet`, `_host_matrix` | corrected | Q48 `8e3564993`, `lp114.jl`, "Q48(a) wrapped device symmetric operations"; rerun on `Diagonal`, `Symmetric`, strided and stepped views, adjoint | crash |
 | #34 | `logpartition` π | corrected | Q29 `49f6f82c7`, `lp113.jl`, "LP-113 LC-H3"; rerun: integer and mixed precisions agree with the host | crash |
 | #34 | `_dense_inv` non-symmetric | corrected | Q40 `272f1780c`, `lp114.jl`, "LC-M5 …" | wrong result |
-| #34 | DI extension: empty `u`, integer `u`, nested duals | **still holds** (in part) | R7. Nested duals: not reproduced | crash |
+| #34 | DI extension: empty `u`, integer `u`, nested duals | held, **corrected** 2026-12-28 | R7. Nested duals: not reproduced | crash |
 | #34 | ChainRules extension: `diag(dC)` | not reproduced | Zygote pullback of a device `Diagonal` covariance with a dense and a diagonal cotangent gives the right gradient (JLArrays) | crash |
-| #34 | `gauss_newton_metric` without `_on_device` | **still holds** | R4 | crash |
-| #34 | `SampleBelief` device weights, host samples | **still holds** | R5 | crash |
-| #34 | ExponentialFamily extension, device beliefs | **still holds** (in part) | R6. `CategoricalBelief` and the multivariate Gaussian convert | crash |
+| #34 | `gauss_newton_metric` without `_on_device` | held, **corrected** 2026-12-28 | R4 | crash |
+| #34 | `SampleBelief` device weights, host samples | held, **corrected** 2026-12-28 | R5 | crash |
+| #34 | ExponentialFamily extension, device beliefs | held, **corrected** 2026-12-28 | R6. `CategoricalBelief` and the multivariate Gaussian convert | crash |
 | #35 | ML-H1 | corrected | Q30 `874ca676b`, `lp113.jl`, "LP-113 ML-H1" | wrong result |
-| #35 | ML-H7 | **still holds** (in part) | R3. Corrected by Q30 `874ca676b`: `Dirac(Dual)` with a categorical, `NaN` point blocks (`lp113.jl`, "LP-113 ML-H7") | crash |
+| #35 | ML-H7 | held, **corrected** 2026-12-28 | R3. Corrected by Q30 `874ca676b`: `Dirac(Dual)` with a categorical, `NaN` point blocks (`lp113.jl`, "LP-113 ML-H7") | crash |
 | #35 | ML-H2 | corrected | Q30 `874ca676b`, `lp113.jl`, "LP-113 ML-H2" | wrong result |
 | #35 | ML-H6 | corrected | Q30 `874ca676b`, `lp113.jl`, "LP-113 ML-H6" | wrong result |
 | #35 | ML-H8 | corrected | Q30 `874ca676b`, `lp113.jl`, "LP-113 ML-H8" | crash |
@@ -207,7 +226,7 @@ documentation says.
 | #39 | VD-H8 | corrected | Q32 `68581afbf`, `lp113.jl`, "LP-113 VD-H8" | wrong result |
 | #39 | VD-H5 | GPU (Reactant) | not run; `_ew` still calls `vec` on the model's output (`ext/VariationalDiffusionReactantExt.jl:150`) | crash |
 | #39 | VD-H6 | corrected | Q32 `68581afbf`, `lp113.jl`, "LP-113 VD-H6" | crash |
-| #39 | VD-H7 | **still holds** | R2 | crash |
+| #39 | VD-H7 | held, **corrected** 2026-12-28 | R2 | crash |
 | #39 | VD-H9 | corrected | Q32 `68581afbf`, `lp113.jl`, "LP-113 VD-H9", "LP-113 Q32 review" | crash |
 | #39 | VD-H10 | corrected | Q32 `68581afbf`, `lp113.jl`, "LP-113 VD-H10" | wrong result |
 | #39 | VD-M14 | corrected | LP-113 `d4632db90`, `test/jet.jl` | cosmetic |
@@ -282,4 +301,5 @@ commit. Test files are those of the point's package (`lib/<Pkg>.jl/test/`).
 `lib/Lenticulum.jl/test/hypergradient.jl:57` ("hypergradient against repeated fits (random)", seed 1, the call
 without `ad`, `tol = 1e-4`) errors here, in the suite and alone: `ArgumentError: hypergradient: ps is not a
 minimum of the free energy`, eigenvalue $-7.4\cdot10^{-5}$. Run at `54fee5d60` with two threads. Whether it
-fails in CI or on another machine was not checked. It is no point of these issues and was not examined.
+fails in CI or on another machine was not checked. It is no point of these issues and was not examined
+here; it is finding 93 of LP-124, corrected in PR 268.

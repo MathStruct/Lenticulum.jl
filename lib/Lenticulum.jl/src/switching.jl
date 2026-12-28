@@ -367,7 +367,7 @@ function switch_statistics(f::SwitchingConstraintFactor{names}, msgs, ps) where 
         Hx = Mycelium.variable_entropy(GaussianBelief(_zeros_like(Λ, eltype(Λ), size(Λ, 1)), Λ))
     end
     lp = _switch_logp(_get(msgs, f.switch), f.K, eltype(Q))
-    all(==(-Inf), lp) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
+    all(_isimpossible, lp) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))
     l = _on_device(device, lp) .+ _on_device(device, _logweights(ps, msgs)) .+ logZ
     q = exp.(l .- _logsumexp(l))
     return q, rbar, Cr, Hx
@@ -571,7 +571,7 @@ function _expanded_message(A, Q, B, lw, lpk, dims, others, target, inputs, to_sw
         CΛ = proper ? _chol(Λ, "AₜᵀR⁻¹Aₜ") : nothing
         logweights = LenticulumCore._host_values(l)
         for k in 1:K
-            logweights[k] == -Inf && continue
+            _isimpossible(logweights[k]) && continue
             η = Ta' * Z[:, k]
             # A proper component is normalised: its mass ∫exp(ηᵀx − xᵀΛx/2) moves into the weight.
             lk = proper ? logweights[k] + LinearAlgebra.dot(η, CΛ \ η) / 2 - logdet(CΛ) / 2 + nt * LenticulumCore._log2π(eltype(Q)) / 2 : logweights[k]
@@ -581,7 +581,7 @@ function _expanded_message(A, Q, B, lw, lpk, dims, others, target, inputs, to_sw
     if to_switch
         L = reduce(hcat, lks)
         lk = _on_device(device, [any(>(-Inf), L[k, :]) ? _logsumexp(L[k, :]) : eltype(L)(-Inf) for k in 1:K])   # an outcome of weight 0: −Inf, not NaN
-        all(==(-Inf), lk) && throw(ArgumentError("every outcome has zero probability"))
+        all(_isimpossible, lk) && throw(ArgumentError("every outcome has zero probability"))
         return LenticulumCore.CategoricalBelief(Val(:log), lk .- _logsumexp(lk), nothing)
     end
     isempty(comps) && throw(ArgumentError("the incoming outcome belief gives every outcome zero probability"))

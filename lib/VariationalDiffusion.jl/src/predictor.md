@@ -162,6 +162,7 @@ relation queried in every direction needs ([[MNIST in Both Directions]] §6–7)
 - **An energy network** has $\varepsilon = \sigma\odot\nabla_x E$ and Jacobian $\operatorname{diag}(\sigma)\nabla^2E$:
   $J^\top w = \nabla^2E\,(\sigma\odot w)$ and $Jv = \sigma\odot\nabla^2E\,v$, one Hessian-vector product each.
   The mixed derivative takes $\sigma\odot w$ as before.
+- **With $x$ already on a device**, and no `device`, times given on the host move to it in the element type of $x$ (LP-125, R2).
 - **On a device** the time matrix moves with $x$, and $\sigma$ is spread over the coordinates
   there; tested on JLArrays.
 

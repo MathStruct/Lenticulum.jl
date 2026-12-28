@@ -112,7 +112,7 @@ struct TableFactor{names,T<:AbstractArray{<:Real}} <: LenticulumCore.AbstractLen
         size(logtable) == Tuple(values(dims)) || throw(DimensionMismatch(
             "TableFactor: the table has size $(size(logtable)), the channels $(Tuple(values(dims)))"))
         any(isnan, logtable) && throw(ArgumentError("TableFactor: the table has NaN entries"))
-        all(==(-Inf), logtable) && throw(ArgumentError("TableFactor: every combination is impossible"))
+        all(_isimpossible, logtable) && throw(ArgumentError("TableFactor: every combination is impossible"))
         return new{names,typeof(logtable)}(dims, logtable)
     end
 end
@@ -175,7 +175,7 @@ function factor_message(f::TableFactor{names}, target::Symbol, _, inputs, _, ps,
         T = T .+ reshape(_on_device(device, l), ntuple(i -> i == j ? length(l) : 1, length(names)))
     end
     lk = [_lse(vec(selectdim(T, t, k))) for k in 1:Int(f.dims[target])]
-    all(==(-Inf), lk) && throw(ArgumentError("TableFactor: every state of :$target has zero probability"))
+    all(_isimpossible, lk) && throw(ArgumentError("TableFactor: every state of :$target has zero probability"))
     return LenticulumCore.CategoricalBelief(Val(:log), _on_device(device, lk .- _lse(lk)), nothing), st
 end
 
@@ -836,7 +836,7 @@ end
 function _lse(v)
     isempty(v) && return convert(eltype(v), -Inf)
     m = maximum(v)
-    return m == -Inf ? m : m + log(sum(x -> exp(x - m), v))            # no array: it is called per replica and state (Q52)
+    return _isimpossible(m) ? m : m + log(sum(x -> exp(x - m), v))            # no array: it is called per replica and state (Q52)
 end
 
 """
@@ -878,7 +878,7 @@ end
 # The message to a discrete channel from the columns `cols` (one replica's assignments).
 function _discrete_message(c::ClusterFactor, target::Symbol, l, sel, cols)
     lk = _on_device(_device_leaf(l), [_lse(l[cols[s]]) for s in sel])
-    all(==(-Inf), lk) && throw(ArgumentError("cluster: every state of :$target has zero probability"))
+    all(_isimpossible, lk) && throw(ArgumentError("cluster: every state of :$target has zero probability"))
     return LenticulumCore.CategoricalBelief(Val(:log), lk .- _lse(lk), nothing)
 end
 
@@ -992,7 +992,7 @@ function _belief_parts(jt::_ClusterJoint, chol, nA::Int)
     q = similar(l)
     for r in axes(l, 2)
         lr = l[:, r]
-        all(==(-Inf), lr) && throw(ArgumentError("cluster: every assignment has zero probability"))
+        all(_isimpossible, lr) && throw(ArgumentError("cluster: every assignment has zero probability"))
         q[:, r] .= exp.(lr .- _lse(lr))
     end
     T = eltype(jt.H)
@@ -1048,7 +1048,7 @@ function _cluster_layout(c::ClusterFactor, i::Int, F::ClusterForm, b::FrozenClus
     return kcol, groups, feeds, pts
 end
 
-_finite_logw(lw) = map(x -> x == -Inf ? zero(x) : x, lw)
+_finite_logw(lw) = map(x -> _isimpossible(x) ? zero(x) : x, lw)
 
 function belief_free_energy(c::ClusterFactor, b::FrozenClusterBelief, ps, st)
     n = size(b.M, 1)

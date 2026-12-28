@@ -129,12 +129,18 @@ combine(a::LenticulumCore.AbstractBelief, ::LenticulumCore.TrivialBelief) = a
 
 function combine(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief)
     (a.value == b.value || _same_point(a.value, b.value)) && return a
-    throw(ArgumentError(
+    va, vb = LenticulumCore.stop_gradient(a.value), LenticulumCore.stop_gradient(b.value)
+    (va == vb || _same_point(va, vb)) || throw(ArgumentError(
         "contradictory hard clamps on one variable: $(a.value) vs $(b.value). \
          Two Dirac beliefs disagreeing is a wiring error — soften one of them \
          (a finite Observed precision) if disagreement is expected."))
+    LenticulumCore._same_tangents(a.value, b.value) && return a
+    throw(ArgumentError(
+        "two hard clamps on one variable agree in their value, $va, but not in their derivatives: a small change of \
+         what is differentiated makes them contradict each other, so there is no derivative here. Soften one of them \
+         (a finite Observed precision), or stop its derivative (`stop_gradient`)."))
 end
-# Two clamps to one computed value may differ by rounding; that is not a contradiction.
+# Two clamps to one computed value may differ by rounding; that is not a contradiction. For dual numbers `_same_tangents` asks the same of the partials (LP-125, R3).
 _same_point(a::T, b::T) where {T<:AbstractFloat} = isapprox(a, b; rtol = sqrt(eps(T)), atol = eps(T))
 _same_point(a::AbstractArray{T}, b::AbstractArray{T}) where {T<:AbstractFloat} =
     size(a) == size(b) && isapprox(a, b; rtol = sqrt(eps(T)), atol = eps(T))
@@ -156,7 +162,7 @@ function combine(a::LenticulumCore.DiracBelief, b::LenticulumCore.CategoricalBel
         max(something(findfirst(isequal(a.value), b.labels), 0) > 0 ? belief_logdensity(b, a.value) : -Inf,
             something(findfirst(isequal(u), b.labels), 0) > 0 ? belief_logdensity(b, u) : -Inf)
     end
-    lp == -Inf && throw(ArgumentError(
+    _isimpossible(lp) && throw(ArgumentError(
         "contradictory beliefs: the clamped state $(a.value) has probability zero under the categorical belief"))
     return a
 end
@@ -168,7 +174,7 @@ function combine(a::LenticulumCore.CategoricalBelief, b::LenticulumCore.Categori
         "categorical beliefs over different supports ($(length(a.logp)) vs $(length(b.logp)) states, or different labels)"))
     l = a.logp .+ b.logp
     m = maximum(l)
-    m == -Inf && throw(ArgumentError(
+    _isimpossible(m) && throw(ArgumentError(
         "contradictory categorical beliefs: their supports are disjoint, so the product is zero everywhere"))
     return LenticulumCore.CategoricalBelief(Val(:log), l .- (m + log(sum(exp.(l .- m)))), a.labels)
 end
@@ -214,7 +220,7 @@ function _reweight(s::LenticulumCore.SampleBelief, b)
     logw0 = s.weights === nothing ? zero.(densities) : log.(s.weights)
     l = logw0 .+ densities
     m = maximum(l)
-    m == -Inf && throw(ArgumentError("every sample has zero density under the other belief: disjoint supports"))
+    _isimpossible(m) && throw(ArgumentError("every sample has zero density under the other belief: disjoint supports"))
     w = exp.(l .- m)
     w = w ./ sum(w)
     ess = 1 / sum(abs2, w)                                    # effective sample size
@@ -242,8 +248,8 @@ function combine_with_overlap end
 function combine_with_overlap(c::LenticulumCore.CategoricalBelief, d::LenticulumCore.CategoricalBelief)
     l = c.logp .+ d.logp
     m = maximum(l)
-    logZ = m == -Inf ? -Inf : m + log(sum(exp.(l .- m)))
-    return (logZ == -Inf ? c : combine(c, d)), logZ
+    logZ = _isimpossible(m) ? -Inf : m + log(sum(exp.(l .- m)))
+    return (_isimpossible(logZ) ? c : combine(c, d)), logZ
 end
 
 # Gaussian pairs re-centre an improper second operand at the reference of the other side.
@@ -280,7 +286,7 @@ function _mixture_product(a, b)
         # The Gaussian rule needs a proper first operand; the product itself is symmetric, so
         # put an improper site second whichever side of the product it came from (LP-019).
         cd, logZ = _improper_first(c, d) ? _pair_overlap(d, c, rb) : _pair_overlap(c, d, ra)
-        logZ == -Inf && continue                              # disjoint: this pair contributes nothing
+        _isimpossible(logZ) && continue                              # disjoint: this pair contributes nothing
         push!(comps, cd)
         w = _entry(la, i) + _entry(lb, j) + logZ
         T = promote_type(eltype(logw), typeof(w))
@@ -321,7 +327,7 @@ function belief_logdensity(m::LenticulumCore.MixtureBelief, x)
     densities = [belief_logdensity(c, x) for c in m.components]
     l = m.logw .+ _on_device(_device_leaf(m.logw), densities)
     mx = maximum(l)
-    return mx == -Inf ? -Inf : mx + log(sum(exp.(l .- mx)))
+    return _isimpossible(mx) ? -Inf : mx + log(sum(exp.(l .- mx)))
 end
 
 """

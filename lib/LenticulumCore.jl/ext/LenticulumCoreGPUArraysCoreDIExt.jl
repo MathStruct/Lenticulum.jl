@@ -6,7 +6,10 @@ const AD = DI.ADTypes
 
 # ForwardDiff's native vector API scalar-indexes during seeding/extraction. DI's
 # directional pushforward broadcasts dual seeds; assemble columns without indexing.
+_float(u) = eltype(u) <: Integer ? float.(u) : u                 # as on the host (LP-125, R7)
 function LC._jacobian(ad::AD.AutoForwardDiff, fun, u::AbstractGPUArray, args...; ε=1e-6)
+    u = _float(u)
+    isempty(u) && return (y = fun(u, args...); similar(y, float(eltype(y)), length(y), 0))
     ctx = map(DI.Constant, args)
     columns = map(eachindex(u)) do j
         e = similar(u)
@@ -16,6 +19,7 @@ function LC._jacobian(ad::AD.AutoForwardDiff, fun, u::AbstractGPUArray, args...;
     return hcat(columns...)
 end
 function LC._gradient(ad::AD.AutoForwardDiff, fun, u::AbstractGPUArray, args...; ε=1e-6)
+    u = _float(u)
     ctx = map(DI.Constant, args)
     out = similar(u)
     for j in eachindex(u)
