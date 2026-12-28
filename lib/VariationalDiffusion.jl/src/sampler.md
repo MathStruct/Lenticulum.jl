@@ -154,7 +154,7 @@ $$\tilde g_T(x_T)\prod_{t\to u}\frac{r(x_u\mid x_t)}{\tilde r(x_u\mid x_t)}\,\fr
 - *The guidance is limited* to 10 standard deviations of the noise per step and coordinate, only when a function is given. The weights are right for any guidance, and good guesses asked for 0.1 to 4 in trial runs (root mean square over the chains, the largest of a run). Without the limit the case $d=2$, $\rho=100$ with $v$ ignored in the table below had the error 822 instead of 0.19: some runs threw all chains far away, and 41 % distinct draws did not show it.
 - *Not checked:* that $g$ times the model has a finite integral, and that the gradient belongs to $f$.
 
-- *The checks of a product* at the end ([[product]] §5) need the curvature of $g$. They measure it at the draws and count it like soft evidence.
+- *The checks of a product* at the end ([[product]] §5) need the curvature of $g$. They measure it at the draws and count it like soft evidence. The measurement can miss narrow peaks and walls, so for a function they warn, instead of refusing, where they find no normalisable law.
 
 What the guess costs, for a Gaussian of width $1/\rho$ given as a function (`examples/twisted_likelihood.jl`: mixtures of 4 Gaussians of width 0.1, 100 steps, 2000 chains, means of 10 random cases). Error of the mean in posterior standard deviations, and in brackets the share of distinct draws:
 

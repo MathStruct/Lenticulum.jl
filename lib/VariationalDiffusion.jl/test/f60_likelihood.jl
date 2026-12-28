@@ -257,7 +257,9 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         sep = one_([1.0, 0.5], [1, -0.5])
         Zs = runs(k -> run_(sep, gaussian([0.0], [3.0]); n = 1000, seed = k))
         @test near([mean(abs2, Z) for Z in Zs], 1 / 8; extra = 0.11 / 8)
-        @test_throws "no normalisable law" run_(sep, gaussian([0.0], [0.5]))
+        @test_logs (:warn, r"no normalisable law") match_mode = :any run_(sep, gaussian([0.0], [0.5]))
+        # for soft evidence the curvature is known, and it is refused
+        @test_throws "no normalisable law" implicit_sample(sep[1], [0.0], [0.5], sep[2], sep[3]; n = 2000, steps = 200, twisted = true, rng = Xoshiro(6))
         # so does a wall, which has no curvature: exp(z²/2) on [-1, 1]
         Z = run_(sep, (Z, v) -> vec(v > 0 ? -Z .^ 2 ./ (1 + v) : ifelse.(abs.(Z) .< 1, 0.0, -Inf)))
         @test maximum(abs, Z) < 1
@@ -280,7 +282,19 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         # a likelihood that widens the law from the precision 2222 to 222: the draws had 57 % of the variance, and were accepted
         @test_throws "smaller tmin" run_(one_([0.03, 0.03], [1, 1]), curved(-0.9 * 2 / 0.03^2))
 
-        # random widths and curvatures of either sign: what is refused must have no law or a wrong width by the theory of `_check_end`, what is accepted must be right
+        # The second review, findings 2a and 2b. Valid laws whose curvature sits where no draw may be: in a peak of g narrower than σ(tmin), or in a wall. They were refused in 3, 2 and 5 of these 5 seeds
+        root(Z, v) = vec(-0.5 .* (Z .^ 2 .+ 1e-6 .+ v) .^ 0.25)
+        wall(c, inner, outer) = (Z, v) -> vec(v > 0 ? -outer .* Z .^ 2 ./ (1 + v) : ifelse.(abs.(Z) .< c, inner .* Z .^ 2, -Inf))
+        silent = (one_([10.0, 10.0], [1, 1]), root), (one_([1.0, 1.0], [1, 1]), wall(2.5, 1.2, 0.2))
+        for (m, f) in silent, seed in 1:5
+            @test_logs run_(m, f; n = 1000, seed)                                   # neither an error nor a warning: the relations alone have a law
+        end
+        Zs = runs(k -> run_(sep, wall(2.0, 0.0, 0.25); n = 1000, seed = k))         # may warn: the relations alone have none
+        exact = second(z -> abs(z) < 2 ? z^2 / 2 : -Inf)
+        @test near([mean(abs2, Z) for Z in Zs], exact; extra = 0.11exact)
+
+        # random widths and curvatures of either sign: what is refused must have a wrong width by the theory of `_check_end`, what is accepted must be right. Without a law there is nothing to compare with,
+        # and no warning either, since the relations have one
         rng, outcomes = Xoshiro(12), Int[]
         s = VPSDE()
         a², σ² = alpha(s, s.tmin)^2, sigma(s, s.tmin)^2
@@ -293,14 +307,15 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
             B, L = sum(weights), sum(weights .* σ² ./ (a² .* widths .^ 2 .+ σ²))
             drawn = L * a² / σ² / (1 - L / B)^2 + c
             Z = try run_(one_(widths, weights), curved(c); n) catch e; e isa ArgumentError || rethrow(); nothing end
-            if Z === nothing
-                @test Λ <= 0 || abs(Λ / drawn - 1) > 0.05
+            if Λ <= 0
+                # no law
+            elseif Z === nothing
+                @test abs(Λ / drawn - 1) > 0.05
             else
-                @test Λ > 0
                 # the check allows 10 % of the variance, the standard deviation of n/2 effective draws scatters by 1/√n
                 @test std(vec(Z)) ≈ 1 / sqrt(max(Λ, 0)) rtol = 0.05 + 6 / sqrt(n)
             end
-            push!(outcomes, Z === nothing ? (Λ <= 0 ? 1 : 2) : 3)
+            push!(outcomes, Λ <= 0 ? 1 : Z === nothing ? 2 : 3)
         end
         @test sort(unique(outcomes)) == [1, 2, 3]
 

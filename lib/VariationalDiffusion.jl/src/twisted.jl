@@ -135,7 +135,8 @@ end
 # 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
 # The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
 # Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
-# A likelihood given as a function counts like soft evidence, with its average curvature at the draws.
+# A likelihood given as a function counts like soft evidence, with its average curvature at the draws. But that average can miss a narrow peak or a wall where no draw is, so it can
+# be negative for a valid law. Then nothing is refused: there is a warning if the relations and the soft evidence alone do not hold the law together either.
 _check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
 function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likelihood)
     n = size(X, 2)
@@ -150,13 +151,22 @@ function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likel
     free = isfinite.(e)
     k = average(clean)
     se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
-    all(.!free .| wall .| (k .+ e .+ 3 .* se .> 0)) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
+    held = .!free .| wall .| (k .+ e .+ 3 .* se .> 0)
+    known = likelihood === nothing
+    known || all(held .| (k .+ e .- h .> 0)) || @warn "twisted = true: the relations of the product have no normalisable law where the chains end, and no curvature of the likelihood was found that makes up for it. If the likelihood does not hold the law together, the draws mean nothing"
+    !known || all(held) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
         "so the product has no normalisable law there. The weights of its separators are too large"))
     l = average(noised)
     v = average((Z .- average(Z)) .^ 2) ./ (σ / a)^2
     drawn = l ./ (1 .- l ./ B) .^ 2 .+ e                                # the local precision of the draws, and that of the product
     ratio = drawn ./ (k .+ e)
     s = min.(1 ./ max.(drawn, floatmin(T)), v)
+    if !known
+        # The relations are off by the precision drawn - (k + e), whatever the likelihood adds. Times the variance of the draws, which is at least that of their local law, this bounds the
+        # relative error, so a small one is no error even if h is wrong. Where the precision is not positive the ratio means nothing, and the width is not checked
+        bound = v .* abs.(drawn .- (k .+ e))
+        free = free .& (bound .> 0.1) .& (k .+ e .> 0)
+    end
     worst = maximum(ifelse.(free .& (v .> 0), s .* abs.(ratio .- 1) ./ (v .+ s .* max.(ratio .- 1, 0)), zero(T)))
     worst <= 0.1 || throw(ArgumentError("twisted = true: a relation of the product is narrower than the noise at tmin = $t in some coordinate, and the draws would have a wrong width. Use a schedule with a smaller tmin"))
     return nothing
