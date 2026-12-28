@@ -316,7 +316,13 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
   field's rounding floor is 10 to 15 $\epsilon$ relative, with 10 free coordinates and with 784 (§11);
   the first version, $10\,\epsilon$, sat on it, and solves stalled just above. A state that is coarser than the
   field sets the tolerance (Q54). `ImplicitProx`, `ProxDM` and `prox_infer` use the same default; until Q54 theirs
-  was a fixed $10^{-9}$, which no solve in Float32 reaches. Test: `test/q54_float32.jl`.
+  was a fixed $10^{-9}$, which no solve in Float32 reaches. Test: `test/q54_float32.jl`. Checked on CUDA in `Float32`
+  (2026-12-28, `54fee5d603`, RTX 3080, CUDA.jl 6.6.0, CUDA runtime 13.5.0, Julia 1.13.1): `DiffusionFactor` messages
+  with `ImplicitProx` and the default tolerance (`tol = nothing`) match CPU `Float64` for both `EnergyNetwork` with
+  reference (`:polarity` and `:belief`, `:point` / `:gaussian` / `:mixture`, single and mixture evidence, `Float32` and
+  `Float64` beliefs; 14 cases, max difference $4.6\cdot10^{-6}$) and score `MLP` (`AutoZygote`, 12 single-evidence
+  cases, max difference $2.2\cdot10^{-4}$), keeping `Float32` beliefs for `Float32` evidence (`104/104` assertions);
+  `GaussianMixtureEps` is a host analytic oracle whose `epsilon` bypasses `DeviceTransfer`.
 - **Continuation in the noise level.** `implicit_infer(…; continuation = (8, 3))` solves first
   with every node's level multiplied by 8 (capped at 1), then by 3, each from the previous
   answer, then the actual relation. A smoother field has fewer, wider basins. With
