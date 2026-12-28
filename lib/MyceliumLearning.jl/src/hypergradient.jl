@@ -19,7 +19,7 @@ parameters, for instance the result of [`fit_em`](@ref): by the implicit functio
 `response` is the matrix ``dθ^\\star/dλ``, a row for each learned entry of the flat vector of `ps`. `step` is the Newton step from `ps`, the largest of its entries relative to ``1+|θ_i|``:
 how far `ps` is from the minimum, and so the order of the error. Above `tol` it is an error.
 
-Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues below `rtol` (at least `10n` rounding units; by differences at least `1e-6`) of the largest, or below ten times the measured error of the Hessian, after the Hessian is scaled to a diagonal of ones, so that parameters
+Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues below `rtol` (at least `10n` rounding units; by differences at least `1e-6`) of the largest, or below ten times the measured error of the Hessian (which by differences must then be below `1e-5` of the largest), after the Hessian is scaled to a diagonal of ones, so that parameters
 of different size do not hide each other. A parameter whose own curvature is below that part of the largest (in `Float32` 4 rounding units, `5e-7`) is not scaled and so left out. If `outer` or `F` has a slope along such a
 direction, or the Hessian has an eigenvalue further below zero than that, there is no such derivative, and an `ArgumentError` says so. Refused are also graphs with a [`StraightThroughFactor`](@ref), whose derivative is not that of its value, and factors whose term is taken at fixed messages (`held` in
 [`gradient_semantics`](@ref)). Detached edges and frozen parameters stop no derivative here. The Hessian over the parameters is formed, with one inference and
@@ -43,7 +43,8 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     s, gx, p, _, k = _hyper_messages(x, ctx); slope = _hyper_envelope(s, gx, p, ctx)
     held = _held_factors(s, g, p, st)
     isempty(held) || throw(ArgumentError("hypergradient: the terms of $(join(held, ", ")) have no belief of their own and are taken at fixed messages, so their gradient is not that of the free energy"))
-    D, E = _hyper_second_derivatives(x, ctx, k, T); o = vec(_hyper_derivative(ad, _hyper_outer, x, ctx))
+    size_ = ad === nothing ? abs(first(LenticulumCore.scalar_free_energy(s, gx, p, st))) : zero(T)      # the rounding of a difference is that of the free energy
+    D, E = _hyper_second_derivatives(x, ctx, k, T, size_); o = vec(_hyper_derivative(ad, _hyper_outer, x, ctx))
     H, B = D[:, 1:n], D[:, n+1:end]; oθ, oλ = o[1:n], o[n+1:end]
     all(isfinite, D) && all(isfinite, o) || throw(ArgumentError("hypergradient: a derivative is not finite"))
     asymmetry = LinearAlgebra.norm(H - H') / max(LinearAlgebra.norm(H), floatmin(T))
@@ -58,15 +59,24 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     first(e.values) >= -cut || throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: its Hessian, scaled to a diagonal of ones, has the eigenvalue $(first(e.values)) (largest: $top)"))
     keep = findall(>(cut), e.values); V, N = e.vectors[:, keep], e.vectors[:, setdiff(1:n, keep)]
     free = Matrix(LinearAlgebra.qr(N ./ d).Q)[:, 1:size(N, 2)]                       # the free directions in the units of the parameters
-    # what the error of H can leave along a free direction: the eigenvectors are off by that error over the gap to the others
-    small = isempty(keep) ? 1e-4 : clamp(max(100 * eps(T) * top, 10 * err) / e.values[first(keep)], (ad === nothing ? (1e-4, 1e-2) : (sqrt(eps(T)), max(1e-4, sqrt(eps(T)))))...)
-    loose(v, noise = 0) = LinearAlgebra.norm(N' * (v ./ d)) <= small * (LinearAlgebra.norm(v ./ d) + noise)
-    LinearAlgebra.norm(free' * slope) <= max(tol, (ad === nothing ? 1e-9 : 100 * eps(T)) * big) ||
-        throw(ArgumentError("hypergradient: ps is not a minimum of the free energy: it has a slope of $(round(LinearAlgebra.norm(free' * slope); sigdigits = 2)) along a direction without curvature"))
-    isempty(keep) || err <= 1e-3 * top || throw(ArgumentError("hypergradient: the second derivatives are too inaccurate (relative error about $(round(err / top; sigdigits = 2))); \
-        pass ad = AutoForwardDiff()$(ad === nothing ? " or another step ε" : "")"))
-    loose(oθ) || throw(ArgumentError("hypergradient: outer depends on a direction of the parameters that the free energy does not determine"))
-    noise = LinearAlgebra.norm(D ./ d) / 1000; all(b -> loose(b, noise), eachcol(B)) || throw(ArgumentError("hypergradient: the minimum moves without bound along a direction that the free energy does not determine"))
+    # What rounding leaves along a free direction. By differences the error of H can turn the direction by more, by that error over the gap to the others: up to there it is undecided.
+    turn = isempty(keep) ? zero(T) : max(100 * eps(T) * top, 10 * err) / e.values[first(keep)]
+    small = ad === nothing ? 1e-4 : clamp(turn, sqrt(eps(T)), max(1e-4, sqrt(eps(T))))
+    function loose(v, what, noise = 0)
+        along, whole = LinearAlgebra.norm(N' * (v ./ d)), LinearAlgebra.norm(v ./ d) + noise
+        along <= small * whole && return nothing
+        ad === nothing && along <= turn * whole && throw(ArgumentError("hypergradient: the error of the second derivatives does not decide whether $what; pass ad = AutoForwardDiff()"))
+        throw(ArgumentError("hypergradient: $what"))
+    end
+    steep = LinearAlgebra.norm(free' * slope); blur = ad === nothing ? 10 * eps(T) * size_ / ε : zero(T)         # and what the rounding of the free energy leaves of a slope
+    steep <= max(tol, (ad === nothing ? 1e-9 : 100 * eps(T)) * big) || throw(ArgumentError(steep <= blur ?
+        "hypergradient: the derivatives are too inaccurate: a slope of $(round(steep; sigdigits = 2)) along a direction without curvature can be the rounding of a free energy of $(round(size_; sigdigits = 2)); pass ad = AutoForwardDiff()" :
+        "hypergradient: ps is not a minimum of the free energy: it has a slope of $(round(steep; sigdigits = 2)) along a direction without curvature"))
+    # Whether a direction is free, falls or rises slowly is told only down to 10 err. So where one is left out, err has to be small; for a mixture it is about 1e-7.
+    err <= (ad === nothing && !isempty(N) ? 1e-5 : 1e-3) * top || throw(ArgumentError("hypergradient: the second derivatives are too inaccurate (relative error about $(round(err / top; sigdigits = 2)))\
+        $(isempty(N) ? "" : " to tell a direction that the free energy does not determine from a saddle or a small curvature"); pass ad = AutoForwardDiff()$(ad === nothing ? " or another step ε" : "")"))
+    loose(oθ, "outer depends on a direction of the parameters that the free energy does not determine")
+    noise = LinearAlgebra.norm(D ./ d) / 1000; foreach(b -> loose(b, "the minimum moves without bound along a direction that the free energy does not determine", noise), eachcol(B))
     solve_(M) = (R = (V * ((V' * (M ./ d)) ./ e.values[keep])) ./ d; R - free * (free' * R))        # the shortest solution
     step = maximum(abs.(solve_(slope)) ./ (1 .+ abs.(θ0[active])))
     step <= tol || throw(ArgumentError("hypergradient: ps is not at the minimum: the Newton step to it is $(round(step; sigdigits = 2)) of 1 + |θ| in one of the parameters. Fit to a smaller tolerance (tol = $tol)"))
@@ -129,12 +139,13 @@ function _hyper_slope_derivative(x, ctx, k, tol)
 end
 # The derivative of the slope, and an estimate of the error of its first n columns, the Hessian (LP-124, 93). By differences the slope is itself a difference, so its rounding, eps·F/ε, is divided by a step
 # again: at the step ε = 1e-6 of a first derivative that leaves 1e-4 of the Hessian and more. The step here is ε^(2/3), 1e-4 by default, near the eps^(1/4) at which rounding, eps·F/ε², and truncation, ε², balance.
-# Both change with the step, so the change from a step twice as long measures them; the rounding of a free energy of one nat is added, below which that change is chance.
-function _hyper_second_derivatives(x, ctx, k, T)
+# Both change with the step, so the change from a step twice as long measures them; the rounding of the free energy, whose size is `size_`, is the least, below which that change is chance.
+# Two steps cannot show an error that is the same at both.
+function _hyper_second_derivatives(x, ctx, k, T, size_)
     n = ctx.n
     ctx.ad === nothing || return _hyper_slope_derivative(x, ctx, k, sqrt(eps(T))), zeros(T, n, n)
     ε = ctx.ε^(2 / 3); D, C = (_hyper_slope_derivative(x, (; ctx..., ε = m * ε), k, 1e-3) for m in (1, 2)); h = ε .* (1 .+ abs.(x[1:n]))
-    return D, max.(abs.(D[:, 1:n] .- C[:, 1:n]), eps(T) ./ (h .* h'))
+    return D, max.(abs.(D[:, 1:n] .- C[:, 1:n]), eps(T) * size_ ./ (h .* h'))
 end
 _hyper_outer(x, _, ctx) = ((_, p, λ) = _hyper_point(x, ctx); [ctx.outer(p, λ)])
 function _hyper_derivative(ad, f, x, ctx)
