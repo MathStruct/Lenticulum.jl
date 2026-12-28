@@ -83,6 +83,17 @@ lists in the index [[Feature Backlog]], where every finished task changes the sa
 
 Use separate sibling worktrees for writers and reviewers running probes. Start from the assigned dev-danielb revision and include pending changes under review. Check existing branches before reuse. Instantiate each untracked environment. Keep probes isolated and raw reviews in private scratch. Helpers leave changes for integration without committing or pushing.
 
+## Julia and Lean in a cloud container
+
+Neither is installed there, but Nix is. Do not download them by hand:
+
+```bash
+bash tools/cloud_setup.sh julia   # about 5 s; packages then come from GitHub, since the network refuses the package server
+bash tools/cloud_setup.sh lean    # elan, Lean and Mathlib's prebuilt files: about 1 min, 8 GB; only for work in lean/
+```
+
+Afterwards `julia`, `lake` and `lean` are on the `PATH` of every shell. On a computer of your own use the installed ones, or `nix develop`.
+
 ## Evidence and checks
 
 Distinguish proofs, conjectures and measured results. Record assumptions and scope. Numerical agreement alone cannot establish a theorem.

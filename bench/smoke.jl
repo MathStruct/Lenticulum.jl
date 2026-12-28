@@ -28,6 +28,7 @@ const BENCH = joinpath(ROOT, "bench")
 const FOLDERS = [
     (dir = BENCH, project = BENCH, skip = ["divider.jl", "kalman_chain.jl", "smoke.jl"]),   # helpers, included
     (dir = joinpath(BENCH, "ecosystem"), project = joinpath(BENCH, "ecosystem"), skip = String[]),             # NonlinearSolve and others beside our solvers (Q17)
+    (dir = joinpath(BENCH, "ecosystem_layers"), project = joinpath(BENCH, "ecosystem_layers"), skip = String[]),  # the SciML layers beside ImplicitLayers (Q17)
     (dir = joinpath(ROOT, "lib", "Lenticulum.jl", "examples"), project = BENCH, skip = String[]),
     (dir = joinpath(ROOT, "lib", "VariationalDiffusion.jl", "examples"), project = BENCH, skip = ["gpu_energy.jl", "calibration_setup.jl"]),
 ]

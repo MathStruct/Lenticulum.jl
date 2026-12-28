@@ -323,3 +323,37 @@ DI preparation. This reuses the work of preparing the residual product while
 preventing concurrent pullbacks from sharing its buffers at the same time.
 The solve observer runs after releasing the lock. `test/lp113.jl` (IL-H2)
 compares concurrent calls of one saved pullback with serial calls.
+
+## Against DeepEquilibriumNetworks.jl (Q17)
+
+`bench/ecosystem_layers/layers.jl`, parts 1 and 3 (2026-12-28; DeepEquilibriumNetworks 2.8.3, Julia 1.12, CPU only, one BLAS thread; the full output is in `results.txt` beside it). The cell is $z=\tanh(Wz+Ux+b)$ with $\lVert W\rVert_2=0.9$, the loss $\tfrac12\lVert z^*\rVert^2$, the gradient in $W$, $U$, $b$ by Zygote. Both stop at a residual 2-norm of $10^{-10}$. Errors are against the closed form; time is the least of repeated calls after compilation, in ms; bytes are those of a gradient. Their solver gets `alpha = -1`: its residual is $g(u)-u$, and with the identity instead of minus the identity their limited-memory Broyden does not converge.
+
+| $n$, inputs | | solve | gradient | allocated | error of the gradient |
+|---|---|---|---|---|---|
+| 10, 1 | ours, ForwardDiff state Jacobian | 0.014 | 0.061 | 0.07 MB | 7e-11 |
+| | theirs, Broyden | 0.014 | 0.59 | 0.18 MB | 6e-11 |
+| 100, 1 | ours, ForwardDiff state Jacobian | 0.66 (dense adjoint: 0.40) | 2.1 | 3 MB | 1e-11 |
+| | theirs, limited-memory Broyden | **0.11** | 3.5 | 4 MB | 1e-08 |
+| | theirs, Broyden with GMRES adjoint | 0.53 | 4.0 | 5 MB | 6e-11 |
+| 100, 32 | ours, limited Broyden, ForwardDiff Jacobian | 7.4 | 51 | 98 MB | 2e-11 |
+| | theirs, limited-memory Broyden | **4.2** | **14** | 13 MB | 2e-08 |
+| | theirs, Broyden | 1343 | 1418 | 586 MB | 2e-08 |
+| | theirs, limited Broyden, one input at a time | 4.0 | 86 | 112 MB | 2e-08 |
+| 300, 1 | ours, limited Broyden, ForwardDiff Jacobian | 1.9 | 26 | 26 MB | 2e-11 |
+| | theirs, limited-memory Broyden | **0.74** | **11** | 26 MB | 1e-08 |
+
+**Where ours is worse.** Their limited-memory Broyden on one system solves about 2 to 4 times faster from $n=100$ on (and on the batch at $n=10$), and with a batch of 32 or at $n=300$ its gradient is 2 to 4 times cheaper than our best, at a looser accuracy (their default adjoint stops at an error of $10^{-8}$; their GMRES adjoint with tight tolerances gives $10^{-10}$ to $10^{-11}$, and was measured with dense Broyden only). `DEQFactor` solves a batch one column at a time; they solve it as one system, which with limited memory is fast and with dense Broyden or Newton is not (seconds at $n=100$, 32 inputs). Our default `DenseIFT()` takes the state Jacobian from Zygote and allocates 640 MB there; `DenseIFT(; state_ad = AutoForwardDiff())` needs 100 MB and is the one to use for a small state. Why our GMRES adjoint allocates 600 MB was not examined.
+
+**Where ours is better.** For one input of a small state the gradient is up to 10 times cheaper. Backends and arrays ($n=4$, part 3):
+
+| | ours | theirs |
+|---|---|---|
+| Zygote, ForwardDiff | yes | yes |
+| Enzyme reverse, Mooncake | yes | no (errors in these versions, as the script calls them) |
+| JLArrays, solve and gradient | yes with `KrylovIFT()`; `DenseIFT()` no | solve with Broyden yes; gradient only with a GMRES adjoint; Newton no |
+
+JLArrays refuses BLAS and LAPACK, so a "no" for a dense factorisation need not be a "no" on CUDA. No GPU was used.
+
+**Why keep our own.** Not speed, except for small states. A `DeepEquilibriumNetwork` is solved in one direction; the factor keeps the residual and solves for either channel (§1, §3), with the same rules for both. Enzyme and Mooncake differentiate it. There is a second-order adjoint (`deq_hvp`; theirs was not tried for second order). The solvers and adjoints are [[roots]] and [[adjoint]], which the other packages share. A cell written as a Lux layer of `(z, x)` runs in both, as the script's does.
+
+Left open: a batch solved and differentiated as one (their limited-memory numbers show what it is worth). Not measured: a GPU, Float32, a cell with layers that keep state, a contraction constant near or above 1.

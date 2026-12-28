@@ -40,7 +40,7 @@ per-key noise. `Benchmarks.yml` runs it on pull requests to `dev` and `master`. 
   steps the run takes 216 ms for `:gmres`, so the size stays small.
 - The implicit graph adjoint with `linear_solver = :gmres` under ForwardDiff grows faster than the chain: 4.6,
   26 and 216 ms at 1, 3 and 8 steps, with allocations of 48 k, 401 k and 4.1 M. `:dense` takes 1.7, 6.3 and 31 ms.
-  Not examined; recorded as open in [[Status]].
+  Not examined; open as row Q59 of [[Backlog Q Quality and Engineering]].
 
 ## Gates
 

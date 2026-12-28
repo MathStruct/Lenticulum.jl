@@ -24,3 +24,4 @@ bench/ecosystem/Manifest.toml
 # workspace*.json is one person's window layout
 /.obsidian/plugins/
 /.obsidian/workspace*.json
+bench/ecosystem_layers/Manifest.toml
