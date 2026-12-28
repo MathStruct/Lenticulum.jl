@@ -116,7 +116,7 @@ function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng, l
     i = _systematic(rng, state.logw)
     a, σ = T(alpha(s, last(ts))), T(sigma(s, last(ts)))
     Z = ifelse.(C, z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a)
-    _check_end(m, Z, state.X[:, i], last(ts), D, B, a, σ, ps, state.st, rng, likelihood === nothing)
+    _check_end(m, Z, state.X[:, i], last(ts), D, B, a, σ, ps, state.st, rng, likelihood)
     return (Z, state.st)
 end
 
@@ -135,10 +135,9 @@ end
 # 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
 # The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
 # Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
-# The curvature of a likelihood given as a function is not `known`. It may be what makes the law normalisable, so that is not checked then. The width is: the draws have the
-# local variance s, at most, and the precision of the relations is off by `drawn` minus the true one, whatever the likelihood adds to both.
-_check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng, known) = nothing
-function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, known)
+# A likelihood given as a function counts like soft evidence, with its average curvature at the draws.
+_check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
+function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likelihood)
     n = size(X, 2)
     n >= 30 || return nothing
     T = eltype(X)
@@ -146,21 +145,46 @@ function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, known
     noised, clean = zero(X), zero(X)
     _add_curvatures!(noised, clean, m, X, t, σ, ps, st, V, one(T))
     average(K) = vec(sum(K; dims = 2)) ./ n
-    e = (σ / a)^2 .* D                                                 # the evidence in the same unit α²/σ²; Inf on a hard clamp
+    h, hvar, wall = _likelihood_curvature(likelihood, Z, isinf.(D), T(σ / a))
+    e = (σ / a)^2 .* D .+ h                                            # the evidence in the same unit α²/σ²; Inf on a hard clamp
     free = isfinite.(e)
     k = average(clean)
-    se = sqrt.(average((clean .- k) .^ 2) ./ n)
-    !known || all(.!free .| (k .+ e .+ 3 .* se .> 0)) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
+    se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
+    all(.!free .| wall .| (k .+ e .+ 3 .* se .> 0)) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
         "so the product has no normalisable law there. The weights of its separators are too large"))
     l = average(noised)
     v = average((Z .- average(Z)) .^ 2) ./ (σ / a)^2
     drawn = l ./ (1 .- l ./ B) .^ 2 .+ e                                # the local precision of the draws, and that of the product
+    ratio = drawn ./ (k .+ e)
     s = min.(1 ./ max.(drawn, floatmin(T)), v)
-    # the true local variance over the drawn one
-    ratio = known ? drawn ./ (k .+ e) : 1 ./ max.(1 .- s .* ifelse.(free, drawn .- (k .+ e), zero(T)), eps(T))
     worst = maximum(ifelse.(free .& (v .> 0), s .* abs.(ratio .- 1) ./ (v .+ s .* max.(ratio .- 1, 0)), zero(T)))
     worst <= 0.1 || throw(ArgumentError("twisted = true: a relation of the product is narrower than the noise at tmin = $t in some coordinate, and the draws would have a wrong width. Use a schedule with a smaller tmin"))
     return nothing
+end
+# The average over the draws of -∂²ᵢ f(⋅, 0) in every coordinate, in the unit 1/δ², with the variance of that average, and whether g vanishes near a draw (a `wall`).
+# From second differences at the distance δ = σ/α: finer structure of g does not matter beside the noise at `tmin`. Pairs with a point where g = 0 are left out: the wall holds
+# the law together there, but has no curvature. At most 10000 draws over all coordinates, and at least 100 for each.
+_likelihood_curvature(::Nothing, Z, C, δ) = (zeros(eltype(Z), size(Z, 1)), zeros(eltype(Z), size(Z, 1)), falses(size(Z, 1)))
+function _likelihood_curvature(f, Z, C, δ)
+    T, d = eltype(Z), size(Z, 1)
+    h, hvar, wall = zeros(T, d), zeros(T, d), falses(d)
+    Y = Z[:, unique(round.(Int, range(1, size(Z, 2); length = min(size(Z, 2), max(100, 10_000 ÷ d)))))]
+    value(X) = T.(first(_loglikelihood(f(X, zero(T)))))
+    l = value(copy(Y))
+    for i in 1:d
+        C[i] && continue
+        up, down = copy(Y), copy(Y)
+        up[i, :] .+= δ
+        down[i, :] .-= δ
+        c = 2 .* l .- value(up) .- value(down)
+        inside = isfinite.(c)
+        wall[i] = !all(inside)
+        n = count(inside)
+        n > 1 || continue
+        h[i] = sum(c[inside]) / n
+        hvar[i] = sum(abs2, c[inside] .- h[i]) / n^2
+    end
+    return (h, hvar, wall)
 end
 # adds β σ V .* (∂ε/∂x)ᵀV of every single relation to `noised`, and the same over 1 - l to `clean`
 function _add_curvatures!(noised, clean, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)

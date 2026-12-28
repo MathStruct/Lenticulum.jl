@@ -1,5 +1,6 @@
 # F60: a likelihood given as a function, in the twisted sampler. Four oracles:
-#   - a Gaussian likelihood as a function takes the same draws, digit for digit, as the same soft evidence through ρ (`sampler.md` §6);
+#   - a Gaussian likelihood as a function takes the same draws, up to rounding, as the same soft evidence through ρ, as long as the limit on the guidance (`_most`),
+#     which only a function has, does not act (`sampler.md` §6);
 #   - in one dimension the law of the sampler's own reverse process is computed on a grid, for few steps, so that nothing but Monte Carlo error is left;
 #   - quadrature of the clean law in two dimensions;
 #   - for a product also the weighted draws of the sampler without a likelihood, which has the same discretisation.
@@ -12,6 +13,14 @@ struct AnyLikelihood
     f::Any
 end
 (l::AnyLikelihood)(Z, v) = l.f(Z, v)
+
+# the same with a guidance limit of half a standard deviation, which acts all the time but leaves enough effective chains to test the law. With the usual 10 a step that is
+# limited costs a chain nearly all its weight, so no feasible number of chains shows the law
+struct GentlyLimited
+    f::Any
+end
+(l::GentlyLimited)(Z, v) = l.f(Z, v)
+VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
 
 @testset "F60: a likelihood given as a function" begin
     RUNS, STEP_ERROR = 16, 0.0133
@@ -112,6 +121,35 @@ end
         logg === positive && @test all(Z -> all(>(0), Z), Zs)
     end
 
+    @testset "the law while the limit on the guidance acts, $steps steps" for (steps, seed, r, (z, prior)) in processes
+        l = twopeaks.(z)
+        p = normalize(prior .* exp.(l .- maximum(l)), 1)
+        moved, all_ = Threads.Atomic{Int}(0), Threads.Atomic{Int}(0)
+        # a gradient a thousand times too large
+        function f(Z, v)
+            G = 1000 .* slope.(twopeaks, Z)
+            v > 0 && (Threads.atomic_add!(moved, count(>(50), abs.(G))); Threads.atomic_add!(all_, length(G)))
+            return (vec(twopeaks.(Z)) ./ (1 + 5v), G)
+        end
+        Zs = runs(k -> first(implicit_sample(r[1], [0.0], [0.0], r[2], r[3]; n = 2000, steps, twisted = true, likelihood = GentlyLimited(f), rng = Xoshiro(300seed + k))))
+        @test moved[] > 0.9all_[]
+        for q in (0.1, 0.3, 0.5, 0.7, 0.9)
+            a = quantile_(z, p, q)
+            @test near([mean(<(a), Z) for Z in Zs], q)
+        end
+    end
+    @testset "the weight of a limited step" begin
+        # log N(Y; M, sd²) - log N(Y; M + sd² G, sd²) with G limited to ±10/sd, and N(clamp; M, sd²) without its constant where the coordinate is set
+        rng = Xoshiro(64)
+        M, G, z, sd = randn(rng, 3, 50), 200 .* randn(rng, 3, 50), [0.0, 0.0, 0.4], 0.3
+        Y, w = VariationalDiffusion._guided_draw(rng, M, sd, G, [false, false, true], z, 10.0)
+        L = clamp.(G, -10 / sd, 10 / sd)
+        @test count(L .!= G) > 100
+        logn(y, m) = -abs2((y - m) / sd) / 2
+        @test w ≈ [sum(logn(Y[i, j], M[i, j]) - (i == 3 ? 0.0 : logn(Y[i, j], M[i, j] + sd^2 * L[i, j])) for i in 1:3) for j in 1:50]
+        @test all(==(0.4), Y[3, :])
+    end
+
     # A likelihood that couples two variables
     coupled(z₁, z₂) = -2log1p(abs2(z₁ * z₂ - 0.4) / 0.04) - abs(z₁ + 0.5z₂)
     function coupled(Z::AbstractMatrix, v)
@@ -128,8 +166,9 @@ end
             f(Z, v) = (push!(seen, (copy(Z), v)); coupled(Z, v))
             Z, = implicit_sample(m, [0.0, 0.2], [0.0, Inf], ps, st; n = 40, steps = 60, twisted = true, likelihood = AnyLikelihood(f), rng = Xoshiro(1))
             @test all(all(==(0.2), S[2, :]) for (S, _) in seen)
-            @test issorted(last.(seen); rev = true) && count(iszero, last.(seen)) == 1 && length(seen) == 61
-            @test issubset(eachcol(Z), eachcol(last(seen)[1]))
+            # 61 levels. For a product the check at the end then asks for the draws and their neighbours on the free coordinate, all at v = 0
+            @test issorted(last.(seen); rev = true) && findfirst(iszero, last.(seen)) == 61 && length(seen) == (m isa ProductRelation ? 64 : 61)
+            @test issubset(eachcol(Z), eachcol(seen[61][1]))
         end
     end
     @testset "a gradient that is far too large throws no chain away, trial $trial" for trial in 3:5
@@ -198,19 +237,78 @@ end
         compare(Z -> Z[1, :] .> Z[2, :], above)
     end
 
-    @testset "the checks of a product know nothing of the likelihood's curvature" begin
-        two(width) = product([relation([0.0;;], width) => 1:1, relation([0.0;;], width) => 1:1], 1)
-        run_((m, ps, st), f; kw...) = first(implicit_sample(m, [0.0], [0.0], ps, st; n = 2000, steps = 200, twisted = true, likelihood = AnyLikelihood(f), rng = Xoshiro(6), kw...))
-        @test_throws "smaller tmin" run_(two(0.001), gaussian([0.0], [1.0]))
+    @testset "the checks of a product measure the likelihood's curvature" begin
+        one_(widths, weights) = product([relation([0.0;;], w) => 1:1 for w in widths], 1; weights)
+        run_((m, ps, st), f; n = 2000, seed = 6) = first(implicit_sample(m, [0.0], [0.0], ps, st; n, steps = 200, twisted = true, likelihood = AnyLikelihood(f), rng = Xoshiro(seed)))
+        # exp(-c z²/2), widened; for c < 0 it widens the law
+        curved(c) = (Z, v) -> (λ = c / (1 + abs(c) * v); (-λ / 2 .* vec(Z .^ 2), -λ .* Z))
+        @test_throws "smaller tmin" run_(one_([0.001, 0.001], [1, 1]), gaussian([0.0], [1.0]))
         # sharp evidence on a wide product is no error, as for ρ
-        @test std(run_(two(1.0), gaussian([0.0], [1000.0]))) ≈ 1e-3 rtol = 0.1
-        # draws in the valley between two components, where the curvature of the relations is negative. For soft evidence it is known, and the same draws pass
+        @test std(run_(one_([1.0, 1.0], [1, 1]), gaussian([0.0], [1000.0]))) ≈ 1e-3 rtol = 0.1
+        # draws in the valley between two components, where the curvature of the relations is negative
         valley = product([relation([-1.0 1.0], 0.5) => 1:1, relation([0.0;;], 3.0) => 1:1], 1)
-        @test abs(mean(run_(valley, gaussian([0.0], [5.0])))) < 0.05
-        # N(0, 1) over the root of N(0, 1/4) has the precision 1 - 2, which the likelihood lifts to 1 - 2 + 9: variance 1/8
-        sep = product([relation([0.0;;], 1.0) => 1:1, relation([0.0;;], 0.5) => 1:1], 1; weights = [1, -0.5])
-        Zs = runs(k -> first(implicit_sample(sep[1], [0.0], [0.0], sep[2], sep[3]; n = 1000, steps = 100, twisted = true, likelihood = AnyLikelihood(gaussian([0.0], [3.0])), rng = Xoshiro(k))))
+        x = range(-6.0, 6.0; length = 6001)
+        second(logp) = (l = logp.(x); p = exp.(l .- maximum(l)); sum(p .* x .^ 2) / sum(p))
+        exact = second(z -> logmix((z,), [-1.0 1.0], 0.5, [0.5, 0.5]) - z^2 / 18 - 25z^2 / 2)
+        Zs = runs(k -> run_(valley, gaussian([0.0], [5.0]); n = 1000, seed = k))
+        @test near(mean.(Zs), 0)
+        @test near([mean(abs2, Z) for Z in Zs], exact; extra = 0.11exact)
+        # N(0, 1) over the root of N(0, 1/4) has the precision 1 - 2. The likelihood lifts it to 1 - 2 + 9, or not far enough
+        sep = one_([1.0, 0.5], [1, -0.5])
+        Zs = runs(k -> run_(sep, gaussian([0.0], [3.0]); n = 1000, seed = k))
         @test near([mean(abs2, Z) for Z in Zs], 1 / 8; extra = 0.11 / 8)
+        @test_throws "no normalisable law" run_(sep, gaussian([0.0], [0.5]))
+        # so does a wall, which has no curvature: exp(z²/2) on [-1, 1]
+        Z = run_(sep, (Z, v) -> vec(v > 0 ? -Z .^ 2 ./ (1 + v) : ifelse.(abs.(Z) .< 1, 0.0, -Inf)))
+        @test maximum(abs, Z) < 1
+
+        # Review of #263, finding 1. Two far peaks beside a wide separator: valid, and was refused as "narrower than the noise at tmin"
+        function peaks(c, width)
+            return function (Z, v)
+                u = width^2 + v
+                l₁, l₂ = -(Z .+ c) .^ 2 ./ (2u), -(Z .- c) .^ 2 ./ (2u)
+                l = logsumexp2.(l₁, l₂)
+                q = exp.(l₂ .- l)
+                return (vec(l), ((1 .- q) .* (-c .- Z) .+ q .* (c .- Z)) ./ u)
+            end
+        end
+        for (width, c) in ((0.15, 1.0), (0.2, 1.5))
+            exact = second(z -> -z^2 / 2 + z^2 / (4width^2) + first(first(peaks(c, 0.05)([z;;], 0.0))))
+            Zs = runs(k -> run_(one_([1.0, width], [1, -0.5]), peaks(c, 0.05); n = 1000, seed = k))
+            @test near([mean(abs2, Z) for Z in Zs], exact; extra = 0.11exact)
+        end
+        # a likelihood that widens the law from the precision 2222 to 222: the draws had 57 % of the variance, and were accepted
+        @test_throws "smaller tmin" run_(one_([0.03, 0.03], [1, 1]), curved(-0.9 * 2 / 0.03^2))
+
+        # random widths and curvatures of either sign: what is refused must have no law or a wrong width by the theory of `_check_end`, what is accepted must be right
+        rng, outcomes = Xoshiro(12), Int[]
+        s = VPSDE()
+        a², σ² = alpha(s, s.tmin)^2, sigma(s, s.tmin)^2
+        n = 2000
+        for _ in 1:24
+            widths, weights = [exp(-6rand(rng)), 1.0], [0.3 + rand(rng), 1.0]
+            Λ₀ = sum(weights ./ widths .^ 2)
+            c = rand(rng, (exp(8rand(rng)), -Λ₀ * (0.3 + rand(rng))))
+            Λ = Λ₀ + c
+            B, L = sum(weights), sum(weights .* σ² ./ (a² .* widths .^ 2 .+ σ²))
+            drawn = L * a² / σ² / (1 - L / B)^2 + c
+            Z = try run_(one_(widths, weights), curved(c); n) catch e; e isa ArgumentError || rethrow(); nothing end
+            if Z === nothing
+                @test Λ <= 0 || abs(Λ / drawn - 1) > 0.05
+            else
+                @test Λ > 0
+                # the check allows 10 % of the variance, the standard deviation of n/2 effective draws scatters by 1/√n
+                @test std(vec(Z)) ≈ 1 / sqrt(max(Λ, 0)) rtol = 0.05 + 6 / sqrt(n)
+            end
+            push!(outcomes, Z === nothing ? (Λ <= 0 ? 1 : 2) : 3)
+        end
+        @test sort(unique(outcomes)) == [1, 2, 3]
+
+        # A known limit, for soft evidence as for a function: where a separator outweighs the relations (precision 1 - 139, with the evidence 262) the draws are too narrow,
+        # by 18 % of the variance, with 1000 as with 12000 chains and 200 as with 800 steps. The cause is not known (`product.md` §5)
+        m, ps, st = one_([1.0, 0.06], [1, -0.5])
+        Zs = runs(k -> first(implicit_sample(m, [0.0], [20.0], ps, st; n = 1000, steps = 200, twisted = true, rng = Xoshiro(k))))
+        @test_broken mean(mean(abs2, Z) for Z in Zs) ≈ 1 / (1 - 0.5 / 0.06^2 + 400) rtol = 0.1
     end
 
     @testset "Float32, and a network" begin

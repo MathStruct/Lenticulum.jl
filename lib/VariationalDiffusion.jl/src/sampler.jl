@@ -86,6 +86,7 @@ constant, or a tuple `(l, G)` with the gradients by `Z` as the columns of `G`.
 - At `v > 0` it is a guess for a state that is known only up to noise of about the variance `v`, ideally ``\\log\\mathbb E\\,g(Z + \\sqrt v\\,\\xi)``. Any finite value is corrected by the
   weights as `n` grows, and so is a gradient that is wrong or missing (then nothing steers the chains, they are only weighted). But a bad guess costs effective chains, and if few are left the draws are
   wrong without an error. So widen a sharp likelihood: if ``-\\log g`` has curvatures up to `κ`, divide `f(Z, 0)` and its gradient by `1 + κ * v`, which is exact for an isotropic Gaussian.
+For a product the checks at the end also evaluate `f(Z, 0)` beside the draws, to measure its curvature. With few steps the shares of far, sharp peaks can be wrong by 0.2 and more, without an error (`sampler.md` §6).
 ``g`` times the model must have a finite integral, which is not checked. A result of the wrong size, `NaN`, `Inf`, or `-Inf` at `v > 0` raises an `ArgumentError`, and so do draws that all have ``g = 0`` (`sampler.md` §6).
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call

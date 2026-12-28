@@ -238,7 +238,10 @@ Steps: on three products of mixtures the variances came out 2 to 11 % too large,
   A trained network satisfies it only approximately. The size of that error is not measured.
 - **Nested weights.** $B$ must be positive inside a nested product and in total; otherwise an error.
 
-- **A likelihood given as a function** (F60, [[sampler]] §6) has an unknown curvature. Then the check for a normalisable law is left out, because the likelihood may supply what is missing, and the check of the width uses the local width of the relations alone.
+- **A likelihood given as a function** (F60, [[sampler]] §6) counts in both checks like soft evidence. Its precision is the average over the draws of $-\partial_i^2\log g$, from second differences at the distance $\sigma/\alpha$ of `tmin`. This takes two more evaluations per free coordinate, each on at most 10000 draws divided by the number of coordinates (at least 100).
+  A wall ($g=0$) holds a law together without a curvature, so a coordinate with a wall near a draw is not checked for a normalisable law. *Not refused* are structures of $g$ finer than that distance, and a curvature that sits in so few places that no draw meets it.
+- **A separator that outweighs the relations.** $\mathcal N(0,1)$ over the root of $\mathcal N(0,0.06^2)$ has the precision $1-139$. Evidence with $\rho=20$ makes it $262$, but the draws have only 82 to 83 % of the exact variance, with 1000 as with 12000 chains, with 200 as with 800 steps, and without the cap too (24 runs each). It is the same through `ρ` and as a function.
+  The cause is not known, and it is *not refused* (`@test_broken` in `f60_likelihood.jl`). With $\mathcal N(0,\frac14)$ or with half that weight ($-0.25$) the variance is right within 3 %.
 
 Not measured: trained networks.
 
