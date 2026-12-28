@@ -82,6 +82,17 @@ end
         @test ForwardDiff.gradient(t -> expected(oftype.(t[1], [-Inf, 0.0]) .+ t, t .+ [1.0, 2.0]), zeros(2)) ≈ [0, 3]
         @test ForwardDiff.gradient(shannon, [-Inf, 0.0]) ≈ [0, -1]
     end
+    # and invalid log weights are refused also as duals (review L-007, finding 3.1)
+    dual(v, d) = ForwardDiff.Dual(v, d)
+    for wrap in (identity, jl)
+        lognormalise(l) = AlgebraicFactors._lognormalise(wrap(l))
+        @test_throws "zero weight" lognormalise([dual(-Inf, 1.0), dual(-Inf, -2.0)])
+        @test_throws "invalid" lognormalise([dual(Inf, 1.0), dual(0.0, 1.0)])
+        @test_throws "invalid" lognormalise([dual(NaN, 1.0), dual(0.0, 1.0)])
+        some = Array(lognormalise([dual(-Inf, 1.0), dual(log(3.0), 1.0), dual(0.0, 0.0)]))
+        @test ForwardDiff.value.(some) ≈ [-Inf, log(0.75), log(0.25)]
+        @test [ForwardDiff.partials(s, 1) for s in some[2:3]] ≈ [0.25, -0.75]
+    end
     rng = Xoshiro(2)
     A = rand(rng, 0:2, 3, 6)
     for normalised in (false, true)

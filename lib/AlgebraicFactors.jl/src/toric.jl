@@ -149,8 +149,9 @@ end
 
 function _lognormalise(l)
     m = maximum(l)
-    m == -Inf && throw(ArgumentError("evidence has zero weight on every joint state"))
-    (isnan(m) || m == Inf) && throw(ArgumentError(
+    # by sign, not `== ±Inf`, which is false for a ForwardDiff dual with partials
+    isinf(m) && m < 0 && throw(ArgumentError("evidence has zero weight on every joint state"))
+    (isnan(m) || isinf(m)) && throw(ArgumentError(
         "log weights are invalid: a NaN or positive-infinity entry cannot be normalised"))
     shifted = l .- m
     return shifted .- log(sum(exp, shifted))
