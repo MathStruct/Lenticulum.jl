@@ -19,7 +19,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><span aria-current="page">Status Orchestrator</span></nav><h1 class="article-title">Status Orchestrator</h1><p class="content-meta"><time datetime="2026-12-28">28 Dec 2026</time>, 7 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><span aria-current="page">Status Orchestrator</span></nav><h1 class="article-title">Status Orchestrator</h1><p class="content-meta"><time datetime="2026-12-28">28 Dec 2026</time>, 6 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
 <blockquote>
 <p>The role, the rules and the current state of the orchestrator, the cloud session “Lenticulum Orchestrator”. It is written so that
 this session can go on after its context was compacted or cleared, or a new session can take over. The orchestrator keeps it.</p>
@@ -152,93 +152,78 @@ on it, since <code>CI.yml</code> runs only for pull requests to <code>master</co
 </tbody>
 </table></div>
 <p>No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.</p>
-<h2 id="running-now-ten-tasks-then-stop">Running now: ten tasks, then stop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#running-now-ten-tasks-then-stop" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
-<p>Daniel, 2026-12-27: “Merge and start. Maybe do let’s say the next ten tasks that way then stop!” After these ten, start nothing until Daniel asks.
-Sessions are titled <code>LO-&#x3C;n> …</code>; <code>list_sessions</code> with <code>children: true</code> shows them. “Lenticulum 1”, “Lenticulum 2” and “Lenticulum Lean” stay idle.
-Codex has no allowance before 2027-01-02, so reviews of class A go to the local machine as tasks in the mailbox (Gemini or Mistral).</p>
-<p>State on 2026-12-28, 04:20 UTC:</p>
+<h2 id="running-now-nothing">Running now: nothing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#running-now-nothing" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Daniel, 2026-12-27: “Merge and start. Maybe do let’s say the next ten tasks that way then stop!” The ten are merged (2026-12-28), and all their sessions are archived. <strong>Start nothing until Daniel asks.</strong>
+“Lenticulum 1”, “Lenticulum 2” and “Lenticulum Lean” stay idle. What was done: <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a>, 2026-12-28; the reviews: <a href="/Lenticulum.jl/Project/Problems/LP-126-Findings-of-the-reviews-of-the-ten-tasks" class="internal alias" data-slug="Project/Problems/LP-126-Findings-of-the-reviews-of-the-ten-tasks">LP-126 Findings of the reviews of the ten tasks</a>.</p>
 <div class="table-container"><table>
 <thead>
 <tr>
 <th>n</th>
 <th>task</th>
-<th>class</th>
-<th>state</th>
+<th>pull requests</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
 <td>shorten <code>Status.md</code></td>
-<td>C</td>
-<td>merged, #261</td>
+<td>#261</td>
 </tr>
 <tr>
 <td>2</td>
 <td>the rest of Q17</td>
-<td>B</td>
-<td>merged, #264</td>
+<td>#264</td>
 </tr>
 <tr>
 <td>3</td>
-<td>F60: a likelihood given as a function, in the twisted sampler</td>
-<td>A</td>
-<td>#263, waits for its review (L-004); session LO-3 is kept for corrections</td>
+<td>F60: a likelihood given as a function</td>
+<td>#263</td>
 </tr>
 <tr>
 <td>4</td>
 <td>which points of issues 32 to 42, 44 and 45 still hold</td>
-<td>C</td>
-<td>merged, #270 (<a href="/Lenticulum.jl/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues" class="internal alias" data-slug="Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues">LP-125 Open points of the Gemini Neon issues</a>); #41 and #42 closed</td>
+<td>#270</td>
 </tr>
 <tr>
 <td>5</td>
 <td>an inventory of the remote branches</td>
-<td>C</td>
-<td>merged, #260</td>
+<td>#260</td>
 </tr>
 <tr>
 <td>6</td>
 <td>L13: energy discrepancy as a loss</td>
-<td>A</td>
-<td>#265, waits for its review (L-005); session LO-6 is kept</td>
+<td>#265</td>
 </tr>
 <tr>
 <td>7</td>
 <td>Q57: the dispatches at run time in a sweep</td>
-<td>B</td>
-<td>merged, #269; to be read afterwards (L-006)</td>
+<td>#269</td>
 </tr>
 <tr>
 <td>8</td>
 <td>L14: the absolute level of a learned energy</td>
-<td>A</td>
-<td>#267, contains #265 and waits for it and for its review (L-006); session LO-8 is kept</td>
+<td>#267</td>
 </tr>
 <tr>
 <td>9</td>
 <td>L23: several branches in bilevel training</td>
-<td>A</td>
-<td>merged, #266 (a negative result)</td>
+<td>#266</td>
 </tr>
 <tr>
 <td>10</td>
-<td>the most serious points that 4 confirms</td>
-<td>A</td>
-<td>first part (<a href="/Lenticulum.jl/code/MyceliumLearning/hypergradient" class="internal" data-slug="code/MyceliumLearning/hypergradient"><code>hypergradient</code></a>, LP-124, 93) merged before its review, #268, because CI was red without it (L-006); second part (LP-125) on <code>claude/lo10b-lp125</code>, session LO-10</td>
+<td>the most serious points that 4 confirms, and <a href="/Lenticulum.jl/code/MyceliumLearning/hypergradient" class="internal" data-slug="code/MyceliumLearning/hypergradient"><code>hypergradient</code></a></td>
+<td>#268, #272, #274</td>
 </tr>
 </tbody>
 </table></div>
-<p>After the tenth: move the done lines of these pull requests to <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a> (Q17, L23, F60, L13, L14), and stop.</p>
+<p>What worked: open the pull request as soon as the changed packages pass, since CI runs the rest in parallel; a second short review of the corrections, which found something in one of three; one merge to <code>master</code> at a time at the end, since a new push cancels CI on the one before.</p>
 <h2 id="queue-for-the-local-machine">Queue for the local machine<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#queue-for-the-local-machine" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
-<p>In <code>tasks/</code> on <code>mail/cloud</code>: L-001 (Codex reads the last corrections, from 2027-01-02), L-002 (the open GPU runs; claimed), L-003 (delete the 224 merged
-branches, as Daniel asked; this container may not), L-004 to L-006 (reviews of #263, #265, and of #268, #267 and #269). Not in the mailbox: <code>dev</code> and
-<code>dev-danielb</code> follow <code>master</code> after a batch of merges, as before.</p>
+<p>Only L-001 is open (Codex reads the last corrections of December, from 2027-01-02). L-002 to L-010 are done; L-003 deleted the 224 merged branches. The branches of the ten tasks are merged and can be deleted too.
+<code>dev</code> and <code>dev-danielb</code> follow <code>master</code> after a batch of merges; for this batch it is not done.</p>
 <h2 id="waiting-for-daniel">Waiting for Daniel<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#waiting-for-daniel" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <ul>
 <li>Is Codex connected to the repository on GitHub, and which other review services are paid for?</li>
 <li>L35: should <a href="/Lenticulum.jl/code/VariationalDiffusion/implicit_pullback" class="internal" data-slug="code/VariationalDiffusion/implicit_pullback"><code>implicit_pullback</code></a> refuse a root that converged but is unstable?</li>
-<li>Issues #33 and #38: close them, although three of their points were only “not reproduced” and not run again (LP-125)?</li>
 </ul></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.DA29ZjtF.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
-  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#the-role-daniel-2026-12-27">The role (Daniel, 2026-12-27)</a></li><li><a href="#the-mailbox">The mailbox</a></li><li><a href="#after-a-clear-or-a-compaction">After a clear or a compaction</a></li><li><a href="#which-model">Which model</a></li><li><a href="#pull-requests-and-reviews">Pull requests and reviews</a></li><li><a href="#running-now-ten-tasks-then-stop">Running now: ten tasks, then stop</a></li><li><a href="#queue-for-the-local-machine">Queue for the local machine</a></li><li><a href="#waiting-for-daniel">Waiting for Daniel</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Status">Status</a><p>The orchestrator is since 2026-12-27 the cloud session “Lenticulum Orchestrator” (<b>Status Orchestrator</b>), which also keeps this note; the local session “Lenticulum Arch” has the GPU and calls the other …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#the-role-daniel-2026-12-27">The role (Daniel, 2026-12-27)</a></li><li><a href="#the-mailbox">The mailbox</a></li><li><a href="#after-a-clear-or-a-compaction">After a clear or a compaction</a></li><li><a href="#which-model">Which model</a></li><li><a href="#pull-requests-and-reviews">Pull requests and reviews</a></li><li><a href="#running-now-nothing">Running now: nothing</a></li><li><a href="#queue-for-the-local-machine">Queue for the local machine</a></li><li><a href="#waiting-for-daniel">Waiting for Daniel</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a><p>The ten tasks of 2026-12-27 (<b>Status Orchestrator</b>).</p></li><li><a href="/Lenticulum.jl/Project/Status">Status</a><p>The orchestrator is since 2026-12-27 the cloud session “Lenticulum Orchestrator” (<b>Status Orchestrator</b>), which also keeps this note; the local session “Lenticulum Arch” has the GPU and calls the other …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>
