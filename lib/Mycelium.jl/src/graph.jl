@@ -258,32 +258,35 @@ A bipartite graph of variables and factors with named, directed channel attachme
 
 Build one with [`GraphBuilder`](@ref); do not construct directly, since the adjacency
 indices must stay consistent with the edge list.
+
+No field can be reassigned. The struct is `mutable` only so that a call that dispatches at run
+time takes the graph by reference (Q57; `graph.md`).
 """
-struct FactorGraph
-    variables::Vector{VariableNode}
-    factors::Vector{FactorNode}
-    edges::Vector{Edge}
-    edges_of_factor::Vector{Vector{Int}}
-    edges_of_variable::Vector{Vector{Int}}
-    variable_index::Dict{Symbol,Int}
-    factor_index::Dict{Symbol,Int}
-    plates::Vector{Plate}
+mutable struct FactorGraph
+    const variables::Vector{VariableNode}
+    const factors::Vector{FactorNode}
+    const edges::Vector{Edge}
+    const edges_of_factor::Vector{Vector{Int}}
+    const edges_of_variable::Vector{Vector{Int}}
+    const variable_index::Dict{Symbol,Int}
+    const factor_index::Dict{Symbol,Int}
+    const plates::Vector{Plate}
     # The polarities `resolve_polarity` built, per factor, by (target, available channels): a new
     # polarity's type is built at run time, which cost a quarter of a sweep (`polarity_resolution.md`).
-    polarities::Vector{Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}}
-    polarity_lock::ReentrantLock
+    const polarities::Vector{Dict{Tuple{Symbol,Tuple{Vararg{Symbol}}},LenticulumCore.Polarity}}
+    const polarity_lock::ReentrantLock
     # The checked plans of factor -> variable messages (`_EmitPlan`, `passing.jl`), by (edge, the
     # bit mask of the factor's edges whose incoming message is informative); guarded by
     # `polarity_lock` (I18; `polarity_resolution.md`, difficulty 3).
-    emit_plans::Dict{Tuple{Int,UInt64},Any}
+    const emit_plans::Dict{Tuple{Int,UInt64},Any}
     # The plate factor rows the free energy takes in one call (`_energy_rows`, `free_energy.jl`),
     # with the store layout they were found for: `nothing` or `(rows of the layout, rows)`; guarded
     # by `polarity_lock` (I21).
-    energy_rows::Base.RefValue{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}
+    const energy_rows::Base.RefValue{Union{Nothing,Tuple{Vector{Vector{Int}},Vector{_EnergyRow}}}}
     # Whether residual probes can be reused (`repeatable_messages`), guarded by `polarity_lock`.
-    repeatable::Base.RefValue{Union{Nothing,Bool}}
+    const repeatable::Base.RefValue{Union{Nothing,Bool}}
     # Whether the graph passes `_check_energy_edges`, with mean-field nodes refused and allowed (Q52).
-    energy_ok::Tuple{Bool,Bool}
+    const energy_ok::Tuple{Bool,Bool}
 end
 FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates) =
     FactorGraph(variables, factors, edges, eof, eov, vindex, findex, plates,
