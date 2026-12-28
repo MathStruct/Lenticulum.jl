@@ -1,0 +1,1 @@
+import"./tabs.D0TTuPz2.js";

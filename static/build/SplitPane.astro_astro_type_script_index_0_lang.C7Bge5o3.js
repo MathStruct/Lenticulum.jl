@@ -1,0 +1,1 @@
+import{t as e}from"./divider.CJ-RCYCg.js";import{t}from"./inView.DID18vcT.js";e(document.querySelector(`.divider.of-rail`),{side:`right`,name:`rail`,key:`split:${location.pathname}`,range:[20,60]});var n=new Map([...document.querySelectorAll(`.rail .card[data-of]`)].map(e=>[e.dataset.of,[e]]));t(({dataset:e})=>n.get(e.slug)??[]);
