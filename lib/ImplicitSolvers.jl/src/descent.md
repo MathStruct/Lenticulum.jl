@@ -104,20 +104,47 @@ normalisation. `LP-113 IS-H2` checks these cases.
 
 ## Why not NonlinearSolve.jl (Q17)
 
-The columns are stationary points of an energy, and a *minimum* is wanted. A root finder stops at any root. `bench/ecosystem/roots.jl`, part 3 (2026-12-27): the energy $\sum_i(u_i^2-1)^2/4+u^\top Cu/2-x^\top u$, 512 columns with random $x$ and starts, exact Hessians for all, bound $10^{-9}$, at most 200 steps:
+The columns are stationary points of an energy, and a *minimum* is wanted. A root finder stops at any root. `bench/ecosystem/roots.jl`, part 3 (2026-12-28, Julia 1.12, CPU): the energy $\sum_i(u_i^2-1)^2/4+u^\top Cu/2-x^\top u$, 512 columns with random $x$ and starts, exact Hessians for all, bound $10^{-9}$, at most 200 steps:
 
-| | $n$ | stationary | minimum | evaluations per column | time |
-|---|---|---|---|---|---|
-| `NewtonDescent` | 2 | 100 % | 100 % | 41 | 8 ms |
-| `TrustRegion` | 2 | 100 % | 100 % | 9 | 26 ms |
-| NonlinearSolve, Newton | 2 | 99 % | 50 % | 12 | 1.3 ms |
-| NonlinearSolve, trust region | 2 | 83 % | 28 % | 16 | 4 ms |
-| `NewtonDescent` | 10 | 97 % | 97 % | 81 | 51 ms |
-| `TrustRegion` | 10 | 100 % | 100 % | 13 | 201 ms |
-| NonlinearSolve, Newton | 10 | 97 % | 67 % | 46 | 19 ms |
-| NonlinearSolve, trust region | 10 | 10 % | 0 % | 93 | 259 ms |
+| | $n$ | stationary | minimum | evaluations per column | time | allocated |
+|---|---|---|---|---|---|---|
+| `NewtonDescent` | 2 | 100 % | 100 % | 41 | 8 ms | 20 MB |
+| `TrustRegion` | 2 | 100 % | 100 % | 9 | 22 ms | 52 MB |
+| NonlinearSolve, Newton | 2 | 99 % | 50 % | 12 | 1.0 ms | 0.1 MB |
+| NonlinearSolve, trust region | 2 | 83 % | 28 % | 16 | 3.5 ms | 0.1 MB |
+| Optim, `NewtonTrustRegion` | 2 | 100 % | 100 % | 8 | 6 ms | 8 MB |
+| Optim, `Newton` | 2 | 100 % | 100 % | 11 | 4 ms | 4 MB |
+| Optim, `LBFGS` | 2 | 100 % | 100 % | 16 | 10 ms | 7 MB |
+| `NewtonDescent` | 10 | 97 % | 97 % | 81 | 79 ms | 162 MB |
+| `TrustRegion` | 10 | 100 % | 100 % | 13 | 215 ms | 228 MB |
+| NonlinearSolve, Newton | 10 | 97 % | 67 % | 46 | 18 ms | 0.2 MB |
+| NonlinearSolve, trust region | 10 | 10 % | 0 % | 92 | 242 ms | 0.2 MB |
+| Optim, `NewtonTrustRegion` | 10 | 99 % | 99 % | 12 | 136 ms | 78 MB |
+| Optim, `Newton` | 10 | 100 % | 100 % | 42 | 17 ms | 10 MB |
+| Optim, `LBFGS` | 10 | 99 % | 99 % | 38 | 32 ms | 15 MB |
 
-NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit. An optimiser for energies (Optim.jl, Optimization.jl) would have the right goal; none of them was tried. The second reason is the batch: the residual is evaluated for all unfinished columns at once,
-which is what a network needs, and NonlinearSolve solves one column at a time.
+NonlinearSolve's trust region minimises $\lVert F\rVert^2$, which has minima that are no roots; ours takes the energy itself as its merit.
 
-The residual here costs almost nothing, so the times are those of the drivers, and ours are 3 to 20 times slower than their Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. With a network as residual the evaluations count. The table counts those of the residual only, not of the energy (`TrustRegion`) or the Hessians; a point counts as stationary up to $10^{-8}$.
+The residual here costs almost nothing, so the times are those of the drivers, and ours are 4 to 22 times slower than NonlinearSolve's Newton: the callbacks allocate, and `TrustRegion` decomposes a Hessian per column and step. The counts are of the residual only (of gradients for Optim), not of energies or Hessians; a point counts as stationary up to $10^{-8}$.
+
+## Why not Optim.jl (Q17)
+
+Optim.jl minimises the energy itself. Here it finds minima in 99 to 100 % of the columns, as `TrustRegion` does in 100 %, its trust region needs about as many evaluations, and on this host **it is faster and allocates less**, also with one column ($n=10$: 0.33 ms against 0.39 ms for the two trust regions, and 0.03 ms for Optim's `Newton`). For an energy with $h$ hidden units (part 4; 512 columns, $n=10$, one BLAS thread; all reach a minimum in every column):
+
+| | $h$ | evaluations per column | time | allocated |
+|---|---|---|---|---|
+| `TrustRegion` | 256 | 7 | 213 ms | 232 MB |
+| Optim, `NewtonTrustRegion` | 256 | 6 | 127 ms | 113 MB |
+| Optim, `LBFGS` | 256 | 11 | 53 ms | 9 MB |
+| `TrustRegion` | 2048 | 7 | 805 ms | 1034 MB |
+| Optim, `NewtonTrustRegion` | 2048 | 6 | 537 ms | 598 MB |
+| Optim, `LBFGS` | 2048 | 8 | 281 ms | 8 MB |
+
+The residual of all columns evaluated together does not make up the difference at these sizes on one thread. What keeps the own solver:
+
+- One call evaluates the residual of all unfinished columns. Optim solves one column at a time, so on a device each step would be a kernel per column. That this makes ours faster on a GPU is expected and **not measured**.
+- `NewtonDescent` needs no energy, only the residual and a linear system.
+- The solvers' interface: a report per column, and a step in lower precision (`precision`).
+
+Whoever has a cheap energy with few columns on the host is served better by Optim. Nothing here was tuned: our callbacks are those of the script and allocate. A batched limited-memory method would need no Hessians; this is an idea, not tried in this library. Not compared: Optimization.jl, devices, Float32.
+

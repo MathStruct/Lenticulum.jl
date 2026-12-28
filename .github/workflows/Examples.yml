@@ -28,6 +28,8 @@ jobs:
         run: julia --project=bench -e 'using Pkg; Pkg.instantiate(update_registry = false)'
       - name: Instantiate the environment of the comparisons with other packages
         run: julia --project=bench/ecosystem -e 'using Pkg; Pkg.instantiate(update_registry = false)'
+      - name: Instantiate the environment of the comparisons with the SciML layers
+        run: julia --project=bench/ecosystem_layers -e 'using Pkg; Pkg.instantiate(update_registry = false)'
       - name: Run every benchmark and example at small size
         env:
           OUT: ${{ runner.temp }}/smoke
