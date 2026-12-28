@@ -11,6 +11,9 @@
 # pass through these densities. A chain's log weight must grow by (|E|² - Σ βᵢ|εᵢ|²) dℓ, with ℓ = log α/σ (Skreta et al. 2025, arXiv:2503.02819; `product.md` §5).
 # For a single relation this is 0. It needs no energy. The B = Σ βᵢ noise kernels that a coordinate sees multiply to one of variance σ²/B, so its estimate is
 # x̂₀ = (x - σE/B)/α, the average of the relations' estimates.
+#
+# A likelihood given as a function f(Z, v) (F60) is one more factor of g: exp f(x̂₀, v) before the last level, exp f(Z, 0) of the draws Z themselves at the last.
+# So only f(⋅, 0) decides the law; its guesses at v > 0 and its gradients are corrected by the same weights.
 # ---------------------------------------------------------------------------
 
 # The noise prediction of every column and `excess` = |E|² - Σ βᵢ|εᵢ|² over the single relations of a product
@@ -57,39 +60,63 @@ function _start_precision(m::ProductRelation, d)
 end
 
 # log g of every column and its gradient in x. `r²` is 0 at the last level and σ² before. The noise still ahead of a chain has the variance
-# γσ²/α² (`_proposal`), so the callers pass γσ² for a product.
-function _twist(m, X, t, z₀, D, r², ps, st)
+# γσ²/α² (`_proposal`), so the callers pass γσ² for a product. `C` marks the hard clamps: the function `f` sees their values, not an estimate of them.
+function _twist(m, X, t, z₀, D, r², ps, st, f = nothing, C = isinf.(D))
     s = _schedule(m)
     a, σ = alpha(s, t), sigma(s, t)
     E, excess, st = _eps_and_excess(m, X, t, ps, st)
     T = eltype(X)
     B = T.(_start_precision(m, size(X, 1)))
     W = 1 ./ (1 ./ D .+ r²)                                    # 0 on free coordinates (D = 0), 1/r² on hard clamps (D = Inf)
-    δ = z₀ .- (X .- σ .* E ./ B) ./ a
+    x̂ = (X .- σ .* E ./ B) ./ a
+    δ = z₀ .- x̂
     V = W .* δ
     L = vec(sum(δ .* V; dims = 1)) ./ (-2)
+    L, V = _add_likelihood(f, L, V, x̂, z₀, C, r²)
     G = (V .- σ .* _eps_vjp_columns(m, X, t, ps, st, V ./ B)) ./ a
     return (L, G, E, st, excess)
 end
 
-function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng) where {T}
+# Adds the log-likelihood `f(Z, v)` of the clean states Z and its gradient, if it gives one, to L and V. At v = 0 no step follows, so the gradient is not used.
+_add_likelihood(::Nothing, L, V, x̂, z₀, C, v) = (L, V)
+function _add_likelihood(f, L, V, x̂, z₀, C, v)
+    l, G = _loglikelihood(f(ifelse.(C, z₀, x̂), v))
+    l isa AbstractVector{<:Real} && length(l) == length(L) || throw(ArgumentError("the likelihood must return a vector with one log-likelihood per column, $(length(L)) here, or a tuple of it and the gradient"))
+    iszero(v) || all(isfinite, l) || throw(ArgumentError("the likelihood returned a value that is not finite at v = $v. Only at v = 0 may it be -Inf: a chain that is excluded earlier cannot come back"))
+    any(x -> isnan(x) || x == Inf, l) && throw(ArgumentError("the likelihood returned NaN or Inf at v = 0"))
+    L = L .+ eltype(L).(l)
+    (G === nothing || iszero(v)) && return (L, V)
+    G isa AbstractMatrix{<:Real} && size(G) == size(V) || throw(ArgumentError("the gradient of the likelihood must be a matrix of the size of the states, $(size(V))"))
+    all(isfinite, G) || throw(ArgumentError("the gradient of the likelihood is not finite at v = $v"))
+    return (L, V .+ .!C .* eltype(V).(G))
+end
+_loglikelihood(l) = (l, nothing)
+_loglikelihood(l::Tuple{Any,Any}) = l
+
+function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng, likelihood = nothing) where {T}
     s = _schedule(m)
     z, D = T.(z₀), T.(ρ) .^ 2
-    all(isinf, D) && return (repeat(z, 1, n), st)                      # nothing is asked
+    C = isinf.(D)
+    if all(C)                                                           # nothing is asked, unless the likelihood excludes the clamp
+        Z = repeat(z, 1, n)
+        L, = _add_likelihood(likelihood, zeros(T, n), zero(Z), Z, z, C, zero(T))
+        n > 0 && _relative_weights(L)
+        return (Z, st)
+    end
     ts = _logsnr_grid(s, T(start), T(s.tmin), steps)
     B = T.(_start_precision(m, length(z)))
     X0 = randn(rng, T, length(z), n) ./ sqrt.(B)
     γ = _churn(m, log(T(alpha(s, ts[end]) / sigma(s, ts[end]))) - log(T(alpha(s, ts[1]) / sigma(s, ts[1]))), steps, B)
-    first_ = _twist(m, X0, ts[1], z, D, γ * T(sigma(s, ts[1]))^2, ps, st)
+    first_ = _twist(m, X0, ts[1], z, D, γ * T(sigma(s, ts[1]))^2, ps, st, likelihood, C)
     _check_start(m, X0, first_[3], B, T(sigma(s, ts[1])))
     state = (X = X0, L = first_[1], G = first_[2], E = first_[3], st = first_[4], excess = first_[5], logw = first_[1])
     for k in 1:steps
-        state = _twisted_step(m, state, ts[k], ts[k + 1], k == steps, z, D, γ, ps, rng)
+        state = _twisted_step(m, state, ts[k], ts[k + 1], k == steps, z, D, γ, ps, rng, likelihood)
     end
     i = _systematic(rng, state.logw)
     a, σ = T(alpha(s, last(ts))), T(sigma(s, last(ts)))
-    Z = ifelse.(isinf.(D), z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a)
-    _check_end(m, Z, state.X[:, i], last(ts), D, B, a, σ, ps, state.st, rng)
+    Z = ifelse.(C, z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a)
+    _check_end(m, Z, state.X[:, i], last(ts), D, B, a, σ, ps, state.st, rng, likelihood)
     return (Z, state.st)
 end
 
@@ -108,8 +135,10 @@ end
 # 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
 # The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
 # Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
-_check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng) = nothing
-function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng)
+# A likelihood given as a function counts like soft evidence, with its average curvature at the draws. But that average can miss a narrow peak or a wall where no draw is, so it can
+# be negative for a valid law. Then nothing is refused: there is a warning if the relations and the soft evidence alone do not hold the law together either.
+_check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
+function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likelihood)
     n = size(X, 2)
     n >= 30 || return nothing
     T = eltype(X)
@@ -117,20 +146,55 @@ function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng)
     noised, clean = zero(X), zero(X)
     _add_curvatures!(noised, clean, m, X, t, σ, ps, st, V, one(T))
     average(K) = vec(sum(K; dims = 2)) ./ n
-    e = (σ / a)^2 .* D                                                 # the evidence in the same unit α²/σ²; Inf on a hard clamp
+    h, hvar, wall = _likelihood_curvature(likelihood, Z, isinf.(D), T(σ / a))
+    e = (σ / a)^2 .* D .+ h                                            # the evidence in the same unit α²/σ²; Inf on a hard clamp
     free = isfinite.(e)
     k = average(clean)
-    se = sqrt.(average((clean .- k) .^ 2) ./ n)
-    all(.!free .| (k .+ e .+ 3 .* se .> 0)) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
+    se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
+    held = .!free .| wall .| (k .+ e .+ 3 .* se .> 0)
+    known = likelihood === nothing
+    known || all(held .| (k .+ e .- h .> 0)) || @warn "twisted = true: the relations of the product have no normalisable law where the chains end, and no curvature of the likelihood was found that makes up for it. If the likelihood does not hold the law together, the draws mean nothing"
+    !known || all(held) || throw(ArgumentError("twisted = true: where the chains end, the weighted relations and the evidence have no positive curvature in some coordinate, " *
         "so the product has no normalisable law there. The weights of its separators are too large"))
     l = average(noised)
     v = average((Z .- average(Z)) .^ 2) ./ (σ / a)^2
     drawn = l ./ (1 .- l ./ B) .^ 2 .+ e                                # the local precision of the draws, and that of the product
     ratio = drawn ./ (k .+ e)
     s = min.(1 ./ max.(drawn, floatmin(T)), v)
+    if !known
+        # The relations are off by the precision drawn - (k + e), whatever the likelihood adds. Times the variance of the draws, which is at least that of their local law, this bounds the
+        # relative error, so a small one is no error even if h is wrong. Where the precision is not positive the ratio means nothing, and the width is not checked
+        bound = v .* abs.(drawn .- (k .+ e))
+        free = free .& (bound .> 0.1) .& (k .+ e .> 0)
+    end
     worst = maximum(ifelse.(free .& (v .> 0), s .* abs.(ratio .- 1) ./ (v .+ s .* max.(ratio .- 1, 0)), zero(T)))
     worst <= 0.1 || throw(ArgumentError("twisted = true: a relation of the product is narrower than the noise at tmin = $t in some coordinate, and the draws would have a wrong width. Use a schedule with a smaller tmin"))
     return nothing
+end
+# The average over the draws of -∂²ᵢ f(⋅, 0) in every coordinate, in the unit 1/δ², with the variance of that average, and whether g vanishes near a draw (a `wall`).
+# From second differences at the distance δ = σ/α: finer structure of g does not matter beside the noise at `tmin`. Pairs with a point where g = 0 are left out: the wall holds
+# the law together there, but has no curvature. At most 10000 draws over all coordinates, and at least 100 for each.
+_likelihood_curvature(::Nothing, Z, C, δ) = (zeros(eltype(Z), size(Z, 1)), zeros(eltype(Z), size(Z, 1)), falses(size(Z, 1)))
+function _likelihood_curvature(f, Z, C, δ)
+    T, d = eltype(Z), size(Z, 1)
+    h, hvar, wall = zeros(T, d), zeros(T, d), falses(d)
+    Y = Z[:, unique(round.(Int, range(1, size(Z, 2); length = min(size(Z, 2), max(100, 10_000 ÷ d)))))]
+    value(X) = T.(first(_loglikelihood(f(X, zero(T)))))
+    l = value(copy(Y))
+    for i in 1:d
+        C[i] && continue
+        up, down = copy(Y), copy(Y)
+        up[i, :] .+= δ
+        down[i, :] .-= δ
+        c = 2 .* l .- value(up) .- value(down)
+        inside = isfinite.(c)
+        wall[i] = !all(inside)
+        n = count(inside)
+        n > 1 || continue
+        h[i] = sum(c[inside]) / n
+        hvar[i] = sum(abs2, c[inside] .- h[i]) / n^2
+    end
+    return (h, hvar, wall)
 end
 # adds β σ V .* (∂ε/∂x)ᵀV of every single relation to `noised`, and the same over 1 - l to `clean`
 function _add_curvatures!(noised, clean, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)
@@ -148,13 +212,13 @@ function _add_curvatures!(noised, clean, m::ProductRelation, X, t, σ, ps, st, V
     return nothing
 end
 
-function _twisted_step(m, c, t, u, final, z, D, γ, ps, rng)
+function _twisted_step(m, c, t, u, final, z, D, γ, ps, rng, likelihood)
     T = eltype(c.X)
     s = _schedule(m)
     H = final .& isinf.(D)                                     # the coordinates set to their clamp in this step
-    Y, correction, st = _proposal(m, s, c, t, u, H, T(alpha(s, u)) .* z, γ, ps, rng)
+    Y, correction, st = _proposal(m, s, c, t, u, H, T(alpha(s, u)) .* z, γ, ps, rng, _most(likelihood, T))
     r² = final ? zero(T) : γ * T(sigma(s, u))^2
-    L, G, E, st, excess = _twist(m, Y, u, z, ifelse.(H, zero(T), D), r², ps, st)
+    L, G, E, st, excess = _twist(m, Y, u, z, ifelse.(H, zero(T), D), r², ps, st, likelihood, isinf.(D))
     Δℓ = log(T(alpha(s, u) / sigma(s, u))) - log(T(alpha(s, t) / sigma(s, t)))
     logw = c.logw .+ L .- c.L .+ correction .+ _capped((Δℓ / 2) .* (c.excess .+ excess), c.logw)
     if !final && _ess(logw) < size(Y, 2) / 2
@@ -170,35 +234,41 @@ function _capped(growth, logw)
     p = exp.(logw .- maximum(logw))
     return min.(growth, sum(p .* growth) / sum(p) + eltype(growth)(0.3))
 end
-# A draw from N(M + sd² G, sd²), or `clamp` where H, and the log of N(Y; M, sd²) / N(Y; M + sd² G, sd²), without the second term where Y was set
-function _guided_draw(rng, M, sd, G, H, clamp)
+# The guess of a likelihood given as a function may be much too sharp at high noise, and its gradient then throws the chains far away: with `v` ignored at ρ = 100 the mean was
+# off by 800 standard deviations in some runs, with every chain equally wrong. The weights are right for any G, so it is limited. Good guesses asked for 0.1 to 4 (`sampler.md` §6).
+_most(::Nothing, T) = T(Inf)
+_most(likelihood, T) = T(10)
+# A draw from N(M + sd² G, sd²), or `z` where H, and the log of N(Y; M, sd²) / N(Y; M + sd² G, sd²), without the second term where Y was set.
+# G moves a coordinate by `most` standard deviations of the noise at most
+function _guided_draw(rng, M, sd, G, H, z, most)
+    G = clamp.(G, -most / sd, most / sd)
     noise = randn(rng, eltype(M), size(M)...)
-    Y = ifelse.(H, clamp, M .+ sd .^ 2 .* G .+ sd .* noise)
+    Y = ifelse.(H, z, M .+ sd .^ 2 .* G .+ sd .* noise)
     return (Y, (_column_squares(.!H .* noise) .- _column_squares((Y .- M) ./ sd)) ./ 2)
 end
 # One step of the reverse process, guided by c.G. For one relation it is the ancestral step.
-function _proposal(m::ImplicitDiffusion, s, c, t, u, H, clamp, γ, ps, rng)
+function _proposal(m::ImplicitDiffusion, s, c, t, u, H, clamp, γ, ps, rng, most)
     M, sd = _ancestral_mean(s, c.X, c.E, t, u)
-    Y, correction = _guided_draw(rng, M, sd, c.G, H, clamp)
+    Y, correction = _guided_draw(rng, M, sd, c.G, H, clamp, most)
     return (Y, correction, c.st)
 end
 # For a product the noise may be √γ times stronger if the drift along the score is (1 + γ)/2 times stronger; the weights stay the same. With γ = 1 the chains
 # around a point have the variance σ²/(2B - 1) instead of σ²/B, and the weights heavy tails; a larger γ brings them closer. In units y = x/α:
 # dy = -k (y - x̂₀(y)) dℓ + √(2γ) (σ/α) dW with k = (1 + γ)B. The step is symmetric, so its error is of second order: half of the noise, the drift
 # (exponential trapezoidal rule), the other half.
-function _proposal(m::ProductRelation, s, c, t, u, H, clamp, γ, ps, rng)
+function _proposal(m::ProductRelation, s, c, t, u, H, clamp, γ, ps, rng, most)
     T = eltype(c.X)
     B = T.(_start_precision(m, size(c.X, 1)))
     a, b = T(alpha(s, t)), T(alpha(s, u))
     r, q = T(sigma(s, t)) / a, T(sigma(s, u)) / b
     Δ, k = log(r / q), (1 + γ) .* B
-    X, first_ = _guided_draw(rng, c.X, a * sqrt(γ * (r^2 - r * q)), c.G, falses(length(B)), clamp)
+    X, first_ = _guided_draw(rng, c.X, a * sqrt(γ * (r^2 - r * q)), c.G, falses(length(B)), clamp, most)
     E, st = _eps_columns(m, X, t, ps, c.st)
     x̂ = X ./ a .- r .* E ./ B
     y = x̂ .+ exp.(-k .* Δ) .* (X ./ a .- x̂)
     E, st = _eps_columns(m, b .* y, u, ps, st)
     y = y .+ (1 .+ expm1.(-k .* Δ) ./ (k .* Δ)) .* (y .- q .* E ./ B .- x̂)
-    Y, second = _guided_draw(rng, b .* y, b * sqrt(γ * (r * q - q^2)), c.G, H, clamp)
+    Y, second = _guided_draw(rng, b .* y, b * sqrt(γ * (r * q - q^2)), c.G, H, clamp, most)
     return (Y, first_ .+ second, st)
 end
 # measured with 1 to 8: less scatters more, more needs more steps (`product.md` §5)

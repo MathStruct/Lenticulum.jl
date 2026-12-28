@@ -238,6 +238,13 @@ Steps: on three products of mixtures the variances came out 2 to 11 % too large,
   A trained network satisfies it only approximately. The size of that error is not measured.
 - **Nested weights.** $B$ must be positive inside a nested product and in total; otherwise an error.
 
+- **A likelihood given as a function** (F60, [[sampler]] §6) counts in both checks like soft evidence. Its precision is the average over the draws of $-\partial_i^2\log g$, from second differences at the distance $\sigma/\alpha$ of `tmin`. This takes two more evaluations per free coordinate, each on at most 10000 draws divided by the number of coordinates (at least 100).
+  This average can miss a peak of $g$ narrower than that distance, or a wall ($g=0$) that no draw is near, and is then negative for a valid law. So for a function a law without a precision is *not refused*. There is a warning if the relations and the soft evidence alone do not hold it together, and no wall was seen.
+  A wrong width is refused where the measured precision is positive and the error of the relations, $\lvert\text{drawn}-\text{clean}\rvert$ times the variance of the draws, exceeds 0.1. Otherwise the width is harmless or cannot be judged.
+- **A separator that outweighs the relations.** $\mathcal N(0,1)$ over the root of $\mathcal N(0,0.06^2)$ has the precision $1-139$. Evidence with $\rho=20$ makes it $262$, but the draws have only 82 to 83 % of the exact variance, with 1000 as with 12000 chains, with 200 as with 800 steps, and without the cap too (24 runs each). It is the same through `ρ` and as a function.
+  It is *not refused* (`@test_broken` in `f60_likelihood.jl`). The diagnosis of the second review of #263 (Gemini), whose derivation was not checked here: the total weight of a chain has an infinite second moment, so at finite $n$ the tails are missing, the effective sample size does not show it, and the error shrinks only slowly with $n$. About 4 % come from `tmin` $=10^{-3}$.
+  It fits that sharper evidence helps: the draws have 82, 94, 97 and 98 % of the variance for $\rho=20$, 30, 40 and 60 (24 runs of 1000 chains, standard error 1 %). Backlog F61. With $\mathcal N(0,\frac14)$ or with half that weight ($-0.25$) the variance is right within 3 %.
+
 Not measured: trained networks.
 
 ## 6. Limits

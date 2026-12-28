@@ -143,6 +143,41 @@ DPS, ΠGDM, DiffPIR, DDRM, DAPS and MCG were compared with it on known posterior
 
 **Products** (F56). A `ProductRelation` works too, with or without evidence and without an energy; the weights also correct the summed scores ([[product]] §5). It refuses a start that is not noise, a relation narrower than the noise at `tmin`, weights that leave no normalisable law, and too few steps. For a single relation the first two are not checked; the error is the same there, as in plain sampling.
 
+**A likelihood as a function** (F60, `likelihood = f`; `test/f60_likelihood.jl`). `f(Z, v)` returns the log-likelihoods of the clean states in the columns of $Z$, and their gradients if it has them. It is one more factor of $\tilde g$: $\exp f(\hat x_0(x_t), v)$ with $v=\sigma_t^2$ ($\gamma\sigma_t^2$ for a product) before the last level, and
+$g(Z)=\exp f(Z,0)$ of the draws at the last. With $r$ the unguided step and $\tilde r$ the guided one, the weights of a chain multiply to
+
+$$\tilde g_T(x_T)\prod_{t\to u}\frac{r(x_u\mid x_t)}{\tilde r(x_u\mid x_t)}\,\frac{\tilde g_u(x_u)}{\tilde g_t(x_t)}=g(Z)\prod_{t\to u}\frac{r(x_u\mid x_t)}{\tilde r(x_u\mid x_t)} .$$
+
+- *Exact as $n$ grows:* the law is that of the model's reverse process in the given number of steps, times $g$. The guesses at $v>0$ cancel. The vector that moves a step may be anything computed from the present state, so the gradient may be wrong or missing. For this the guesses must be finite: a chain excluded early cannot come back. `-Inf` is allowed at $v=0$, so $g$ may be a hard constraint.
+- *Approximate:* the reverse process itself (steps, `tmin`, the network), as without a likelihood; the cap on the weights of a product, also as before; and everything at finite $n$, as in the table below.
+- *Clamps* are filled in before the function is called.
+- *The guidance is limited* to 10 standard deviations of the noise per step and coordinate, only when a function is given. The weights are right for any guidance, and good guesses asked for 0.1 to 4 in trial runs (root mean square over the chains, the largest of a run). Without the limit the case $d=2$, $\rho=100$ with $v$ ignored in the table below had the error 822 instead of 0.19: some runs threw all chains far away, and 41 % distinct draws did not show it.
+- *Not checked:* that $g$ times the model has a finite integral, and that the gradient belongs to $f$.
+
+- *The checks of a product* at the end ([[product]] §5) need the curvature of $g$. They measure it at the draws and count it like soft evidence. The measurement can miss narrow peaks and walls, so for a function they warn, instead of refusing, where they find no normalisable law.
+
+What the guess costs, for a Gaussian of width $1/\rho$ given as a function (`examples/twisted_likelihood.jl`: mixtures of 4 Gaussians of width 0.1, 100 steps, 2000 chains, means of 10 random cases). Error of the mean in posterior standard deviations, and in brackets the share of distinct draws:
+
+| $d$ | $\rho$ | widened by $v$ | $v$ ignored | widened, no gradient | 0 before $v=0$ |
+|---|---|---|---|---|---|
+| 2 | 1 | 0.04 (90 %) | 0.03 (89 %) | 0.03 (71 %) | 0.03 (64 %) |
+| 2 | 10 | 0.08 (79 %) | 0.14 (88 %) | 0.08 (74 %) | 0.10 (20 %) |
+| 2 | 100 | 0.03 (59 %) | 0.19 (83 %) | 0.04 (54 %) | 1.11 (1 %) |
+| 8 | 1 | 0.03 (89 %) | 0.03 (90 %) | 0.03 (87 %) | 0.04 (25 %) |
+| 8 | 10 | 0.06 (82 %) | 0.07 (82 %) | 0.07 (78 %) | 0.27 (8 %) |
+| 8 | 100 | 0.06 (36 %) | 0.22 (71 %) | 0.08 (30 %) | 5.15 (0 %) |
+
+The share of distinct draws does not show the error of the second column. So widen a sharp likelihood. If $-\log g$ has curvatures up to $\kappa$, a factor $1/(1+\kappa v)$ does it, which is exact for a Gaussian of the same width in all directions. The gradient matters less here than the width.
+
+What the cap on the weights of a product costs (`_capped`, [[product]] §5). It acts strongly where a sharp $g$ has peaks at places with different rates. Example: $\mathcal N(0,1)^2$ and two peaks of width 0.02 at 0 and 3, scaled so that each has half of the posterior. Share of the far peak in 24 runs of 2000 chains (the same script; mean ± standard error, exact 0.5):
+
+| steps | 60 | 150 | 400 |
+|---|---|---|---|
+| with the cap | 0.590 ± 0.017 | 0.604 ± 0.023 | 0.623 ± 0.025 |
+| without | 0.784 ± 0.010 | 0.633 ± 0.021 | 0.572 ± 0.020 |
+
+So at 60 steps the cap moves 0.19 of the mass; the review of #263 measured 0.27 with another guess. Here it happens to help. With more steps the difference is within the scatter, but the share is still about 0.1 off, with the cap or without: 2000 chains are too few for such peaks, and one run scatters by about 0.1. Do not trust the shares of far, sharp peaks.
+
 Limits: not combined with correctors, `smc`, held clamps or guidance; the weights are not returned (the last resampling gives equal weights). Not measured: the time on a GPU. Backlog F60.
 
 Related: [[implicit]], [[product]], [[proxdm]], [[MNIST in Both Directions]]

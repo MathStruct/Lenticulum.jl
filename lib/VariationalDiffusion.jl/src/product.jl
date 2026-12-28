@@ -48,6 +48,7 @@ Pooling smoothed densities is exact only at zero noise: at the field's noise lev
 product of the smoothed densities is not the smoothed product, so intersections are found
 with the same kind of smoothing bias as single relations, and sampling needs correction steps
 (`product.md` §3, §5).
+Where a separator outweighs the relations that see the same coordinate, `implicit_sample(...; twisted = true)` gives draws that are too narrow, without an error (18 % of the variance in the example of `product.md` §5).
 An empty explicit coordinate mapping raises `ArgumentError`.
 """
 struct ProductRelation{M<:Tuple,W<:AbstractVector} <: AbstractImplicitRelation

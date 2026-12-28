@@ -18,7 +18,7 @@
 """
     implicit_sample(m, z₀, ρ, ps, st; n = 1, steps = 100, resample = 0, corrector = :none,
                     corrector_steps = 1, corrector_step = 0.1, T = one(schedule.tmin), twisted = false,
-                    rng = Random.default_rng()) -> (Z, st)
+                    likelihood = nothing, rng = Random.default_rng()) -> (Z, st)
 
 `n` samples of the free coordinates given the hard-clamped ones, as the columns of `Z`
 (``\\dim z\\times n``): the conditional ``p(z_F \\mid z_C = z_{0,C})`` of the model's data
@@ -77,7 +77,17 @@ with the held blocks at level 1, where they are noise (classifier-free guidance,
 ``\\mathcal N(z_{0,i};\\ z_i,\\ \\rho_i^{-2})`` of every coordinate with ``\\rho_i > 0`` (the twisted diffusion sampler, Wu et al. 2023): each chain is
 steered by the gradient of a guess of that likelihood, and weights correct the guess, so that it is consistent as `n` grows. It
 needs no energy, only the noise prediction and its derivative by the input (an `ad` backend for a network). Hard clamps (`ρ = Inf`) may stand beside it or alone. A
-[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise (shifts below 0.1 standard deviations pass), if the steps are too few, and, from `n = 30` chains on, if a relation is narrower than the noise at `tmin` or the weights leave no normalisable law where the chains are. The weights should be of order one. Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
+[`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise (shifts below 0.1 standard deviations pass), if the steps are too few, and, from `n = 30` chains on, if a relation is narrower than the noise at `tmin` or the weights leave no normalisable law where the chains are. The weights should be of order one. Where a separator outweighs the relations that see the same coordinate, the draws are too narrow, without an error (18 % of the variance in the example of `product.md` §5). Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
+
+**A likelihood as a function.** With `twisted = true`, `likelihood = f` multiplies the law by ``g(z) = \\exp f(z, 0)``, for any `m`, beside soft evidence and clamps or alone (`ρ = 0`).
+`f(Z, v)` takes clean states as the columns of a matrix (``\\dim z\\times n``, clamps filled in) and a number ``v \\ge 0``. It returns the `n` log-likelihoods as a vector `l`, each up to the same
+constant, or a tuple `(l, G)` with the gradients by `Z` as the columns of `G`.
+- At `v = 0` it must be the log-likelihood itself; `-Inf` is allowed. It is evaluated on the draws, so the law depends on nothing else, and the gradient is not used.
+- At `v > 0` it is a guess for a state that is known only up to noise of about the variance `v`, ideally ``\\log\\mathbb E\\,g(Z + \\sqrt v\\,\\xi)``. Any finite value is corrected by the
+  weights as `n` grows, and so is a gradient that is wrong or missing (then nothing steers the chains, they are only weighted). But a bad guess costs effective chains, and if few are left the draws are
+  wrong without an error. So widen a sharp likelihood: if ``-\\log g`` has curvatures up to `κ`, divide `f(Z, 0)` and its gradient by `1 + κ * v`, which is exact for an isotropic Gaussian.
+For a product the checks at the end also evaluate `f(Z, 0)` beside the draws, to measure its curvature. For a function they only warn if they find nothing that makes the law normalisable. With few steps the shares of far, sharp peaks can be wrong by 0.2 and more, without an error (`sampler.md` §6).
+``g`` times the model must have a finite integral, which is not checked. A result of the wrong size, `NaN`, `Inf`, or `-Inf` at `v > 0` raises an `ArgumentError`, and so do draws that all have ``g = 0`` (`sampler.md` §6).
 
 With `m.batched` all `n` chains go through the network in one call per step; otherwise one call
 per chain. The log-SNR grid requires `steps >= 1` and
@@ -87,7 +97,7 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
                          resample::Integer = 0, corrector::Symbol = :none, corrector_steps::Integer = 1,
                          corrector_step::Real = oftype(_schedule(m).tmin, 0.1), smc::Bool = false,
                          T = one(_schedule(m).tmin), clamp_level = nothing,
-                         guidance::Real = 0.0, twisted::Bool = false, rng::AbstractRNG = Random.default_rng())
+                         guidance::Real = 0.0, twisted::Bool = false, likelihood = nothing, rng::AbstractRNG = Random.default_rng())
     steps >= 1 || throw(ArgumentError("implicit_sample needs steps ≥ 1; got $steps"))
     s = _schedule(m)
     s.tmin > 0 || throw(ArgumentError("implicit_sample needs tmin > 0; got $(s.tmin)"))
@@ -96,8 +106,9 @@ function implicit_sample(m::AbstractImplicitRelation, z₀, ρ, ps, st; n::Integ
         (resample == 0 && corrector === :none && !smc && clamp_level === nothing && guidance == 0) ||
             throw(ArgumentError("twisted = true does not combine with resample, correctors, smc, clamp_level or guidance"))
         return _sample_twisted(m, z₀, ρ, ps, st, float(promote_type(eltype(z₀), _precision_eltype(ρ), typeof(s.tmin), typeof(T)));
-                               n, steps, start = T, rng)
+                               n, steps, start = T, rng, likelihood)
     end
+    likelihood === nothing || throw(ArgumentError("a likelihood given as a function needs twisted = true"))
     all(r -> r == 0 || isinf(r), ρ) || throw(ArgumentError(
         "implicit_sample takes hard clamps (ρ = Inf) and free coordinates (ρ = 0); soft evidence needs twisted = true"))
     if clamp_level !== nothing
