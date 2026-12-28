@@ -17,6 +17,7 @@ package.
 | scores for comparing structures: the parameters integrated out by Laplace's method, and predictions of held-out data | [`laplace_evidence`](@ref), [`predictive_free_energy`](@ref) |
 | the gradient averaged over samples (Monte Carlo EM) | [`sample_gradient`](@ref) |
 | a loss for one learned energy that is no normalised density of its data | [`energy_discrepancy`](@ref), [`perturbed_points`](@ref) |
+| the constant an energy lacks, against a reference of known density | [`energy_level`](@ref) |
 
 At a fixed point of message passing on a tree whose messages are exact, the envelope gradient is
 the gradient of ``-\log p`` of the data; the condition is in the vault's *Bethe Free Energy*.
@@ -67,11 +68,11 @@ Modules = [MyceliumLearning]
 Pages = ["src/structure_search.jl", "src/edge_gates.jl", "src/edge_diagnostics.jl"]
 ```
 
-## Energy discrepancy
+## Energies: a loss, and the constant
 
 ```@autodocs
 Modules = [MyceliumLearning]
-Pages = ["src/energy_discrepancy.jl"]
+Pages = ["src/energy_discrepancy.jl", "src/energy_level.jl"]
 ```
 
 ## Sample gradients

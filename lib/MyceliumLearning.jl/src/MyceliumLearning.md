@@ -16,6 +16,7 @@
 | `em.jl` | `em_step`, `fit_em`, the `m_step` hook | [[em]] |
 | `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` | [[sample_gradient]] |
 | `energy_discrepancy.jl` | a loss for one learned energy that is no normalised density of its data | [[energy_discrepancy]] |
+| `energy_level.jl` | the constant that makes an energy a normalised density, with its standard error | [[energy_level]] |
 
 ## The boundary
 

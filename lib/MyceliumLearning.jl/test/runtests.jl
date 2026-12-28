@@ -28,6 +28,7 @@ include("thread_safety.jl")
 include("lp113.jl")
 include("lp114.jl")
 include("energy_discrepancy.jl")   # L13
+include("energy_level.jl")         # L14
 include("aqua.jl")
 include("jet.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)
