@@ -1,0 +1,31 @@
+name: Changed files
+description: >
+  Whether a pull request changes a file that a workflow's jobs read. Notes beside the code (lib/**/*.md) do not
+  count. Check out first, with the default ref and fetch-depth 2. On every other event, and in doubt, the answer is true.
+inputs:
+  pattern:
+    description: Extended regular expression over the changed paths
+    required: true
+outputs:
+  hit:
+    description: true or false
+    value: ${{ steps.diff.outputs.hit }}
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        PATTERN: ${{ inputs.pattern }}
+      run: |
+        hit=true
+        # a pull request is checked out as its merge into the base, so its first parent is the base
+        if [[ "$EVENT" == pull_request ]] && changed=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD); then
+          read_by=$(grep -Ev '^lib/.*\.md$' <<< "$changed" | grep -E "$PATTERN" || true)
+          if [[ -z "$read_by" ]]; then
+            hit=false
+            echo "Nothing these jobs read has changed; they are skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
+        echo "hit=$hit" >> "$GITHUB_OUTPUT"

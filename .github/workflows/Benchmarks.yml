@@ -30,7 +30,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # On a pull request the jobs below run only when a file they read has changed
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      hit: ${{ steps.changed.outputs.hit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/changed
+        id: changed
+        with:
+          pattern: '^(lib/|benchmark/|\.github/workflows/Benchmarks\.yml$|\.github/actions/changed/)'
   compare:
+    needs: changes
+    if: needs.changes.outputs.hit == 'true'
     runs-on: ubuntu-latest
     env:
       # Use one Julia worker thread for more stable timings.

@@ -3,7 +3,7 @@ name: Slow tests
 # differentiate through replays, plates and element types, about 22 of the suite's 48 min (2026-11-21), most of
 # it compilation. CI.yml runs the fast tier on every push; this workflow runs the slow tier beside it, so the
 # two take the time of the longer rather than their sum. It runs once a week, on demand (Actions → Slow tests →
-# Run workflow), on pull requests to master and dev, and on pushes that touch the code these tests
+# Run workflow), on pull requests to master and dev that change what they test, and on pushes that touch the code these tests
 # differentiate through. A change elsewhere can break a slow test between two weekly runs; run the workflow
 # before relying on one. The job `ad-matrix` runs the slow rows of the AD backend matrix (Q5,
 # test/ad_matrix.jl) of the other packages, whose suites have no other slow tier: with
@@ -47,7 +47,22 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # On a pull request the jobs below run only when a file they read has changed
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      hit: ${{ steps.changed.outputs.hit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/changed
+        id: changed
+        with:
+          pattern: '^(lib/(ImplicitSolvers|LenticulumCore|Mycelium|MyceliumLearning|Lenticulum)\.jl/|bench/kalman_chain\.jl$|\.github/workflows/Slow\.yml$|\.github/actions/)'
   slow:
+    needs: changes
+    if: needs.changes.outputs.hit == 'true'
     env:
       JULIA_NUM_THREADS: auto
     name: lib/Lenticulum.jl · slow tier · Julia 1 · ${{ matrix.shard }}
@@ -71,6 +86,8 @@ jobs:
           LENTICULUM_TEST_SHARD: ${{ matrix.shard }}
         run: julia --project=lib/Lenticulum.jl -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
   ad-matrix:
+    needs: changes
+    if: needs.changes.outputs.hit == 'true'
     env:
       JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · AD matrix slow rows · Julia 1

@@ -19,13 +19,14 @@ Run times (2026-11-10, one machine, thread count not recorded): LenticulumCore 1
 through replays, plates and element types, about 22 min more (28 min alone, with its own compilation). `LENTICULUM_SLOW_TESTS=true` runs both,
 `=only` the slow tier alone (`lib/Lenticulum.jl/test/runtests.jl` says which files and testsets are
 slow; a new test that compiles for minutes goes there). CI runs the fast tier on every push and the slow
-tier beside it in `Slow.yml`: weekly, on pull requests, and on pushes that touch the AD code (the
+tier beside it in `Slow.yml`: weekly, on pull requests that change what it tests, and on pushes that touch the AD code (the
 workflow's `paths`). Locally, run the slow tier too before a commit that touches those paths. The suites are
 independent; run up to three at once, each with its output sent to a file, and read the tail of
 a file only when its suite failed. While working, run the narrowest gate that covers the change:
 to iterate on one testset, run the file's header (everything before the outer `@testset`) plus
 that testset as a script. Run the suites of every package the change touches, and of the
-packages that depend on it, once before a commit. Tests compare
+packages that depend on it, once before a commit that no pull request will test; for a pull request GitHub
+runs them (`AGENTS.md`, rule 3 of the cloud sessions). Tests compare
 against closed forms (Gaussian mixtures, linear-Gaussian models, enumeration) wherever one
 exists; keep it that way.
 

@@ -47,11 +47,13 @@ the hash in `lead.md`, have Claude review what no other family has read, and bri
 
 A task that fails twice at one size goes to the next size with a fresh session.
 
-**A brief contains** the backlog row, the files to start from, the suites to run, the branch name, "one pull request against `master`, do not merge",
+**A brief contains** the backlog row, the files to start from, the test files to run (not whole suites), the branch name, "one pull request against `master`, do not merge",
 and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session reports in the pull request, not in a long message.
 
 ## Pull requests and reviews
 
+- **Nobody watches CI** (Daniel, 2026-12-29). Do not subscribe to pull requests. After one is opened, schedule one look: after 10 minutes for notes,
+  after 75 for code. All checks green: merge. A failure: send the session that wrote it the failing test and its lines, not the log.
 - **Branches**: `<family>/<row>-<topic>` from `origin/master`, where the family is the one that wrote the code: `claude/`, `codex/`, `gemini/`, `vibe/`.
   The prefix says who must not be the only reviewer. A correction goes on the same branch.
 - **The orchestrator merges**, with a merge commit, when the checks named in the brief pass and the review rule of the class is met.
