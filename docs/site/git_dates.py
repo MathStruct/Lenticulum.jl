@@ -17,7 +17,7 @@ CONTENT = Path(sys.argv[1]).resolve()
 
 
 def git(*args):
-    # quoted, a name such as zh/因子图.md would not be found in what git prints
+    # quoted, a name such as 因子图.md would not be found in what git prints
     return subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", *args], capture_output=True, text=True, check=True).stdout
 
 
@@ -42,6 +42,8 @@ def source_of(rel: Path):
         return src if (ROOT / src).exists() else Path(parts[0], parts[1], "ext", parts[2])
     if rel == Path("README.md"):
         return rel
+    if rel == Path("README.zh.md"):
+        return Path("README.zh-CN.md")
     if parts[:3] == ("api", "dev", "tutorials"):           # stage_api.py
         return Path("docs", "literate", rel.stem + ".jl")
     if parts[:2] == ("api", "dev"):

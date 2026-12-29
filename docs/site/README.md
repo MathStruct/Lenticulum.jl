@@ -53,6 +53,12 @@ The vault is the whole repository, so the notes live in three places — `vault/
 copies them together. Wikilinks resolve by basename, exactly as in Obsidian, so the staged
 directory structure only affects breadcrumbs.
 
+A translation is a file beside the English note, `Factor Graphs.zh.md` or `Factor Graphs.de.md`; `title:` in its
+frontmatter is its title. It is not in the explorer, the search or the graph: a reader chooses the language at the
+upper right of a page, and the site remembers it. A note without that translation is shown in English. In a translation, wikilinks
+use the English names and lead to the translations that exist. `README.zh-CN.md` is staged as `README.zh.md`.
+The addresses the Chinese notes had until December 2026, `zh/…`, are `aliases:` in their frontmatter.
+
 ## The API documentation
 
 `docs/src/` is written in Documenter.jl's syntax, which the engine reads: `@autodocs` is a list of the

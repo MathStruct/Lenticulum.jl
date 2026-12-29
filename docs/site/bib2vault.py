@@ -99,6 +99,8 @@ def citations():
     """key -> sorted note names whose generated Bibliography line links to it (link_sources.py)."""
     found = {}
     files = list((ROOT / "vault").rglob("*.md")) + list((ROOT / "lib").glob("*/src/*.md"))
+    # a translation (Factor Graphs.zh.md) cites what its original does
+    files = [f for f in files if not re.search(r"\.(de|en|zh)$", f.stem)]
     # two notes can share a name (lib/Lenticulum.jl/src/gaussian.md and lib/Mycelium.jl/src/gaussian.md): link those
     # by their repository path, which Obsidian resolves and docs/site/build.sh maps onto the site
     stems = {}

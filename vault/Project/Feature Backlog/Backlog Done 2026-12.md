@@ -6,6 +6,12 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-29
+
+**Q36** (Daniel, 2026-12-06 and 2026-12-29): translated pages mirror the English ones. The seven Chinese notes of `vault/zh/` stand beside their originals as `<note>.zh.md`, and `README.zh-CN.md` is on the site as the translation of the README; the page that listed them is a section of `Start Here.zh.md`. They are in the site's explorer, search, graph and bibliography no longer. Every note offers English, German and Chinese at its upper right (the engine's option `languages`), and is shown in English where there is no translation; the choice is kept. The old addresses `zh/…` lead to the new ones. How to add one: `docs/site/README.md`.
+
+Checked: the site built, no address lost, no link newly broken; the choice, the fallback and the old addresses in Chromium; `docs/site/tests`. Not checked: Firefox, Safari; the translations against the present English text. There is no German translation yet.
+
 ## 2026-12-28
 
 The ten tasks of 2026-12-27 ([[Status Orchestrator]]). Gemini has read F60, L13, L14, Q57 and the corrections of LP-124, 93 and LP-125 ([[LP-126 Findings of the reviews of the ten tasks|LP-126]]); Q17 and L23 are not reviewed.

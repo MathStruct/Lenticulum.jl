@@ -1,6 +1,14 @@
+---
+title: 从这里开始
+aliases:
+  - zh/从这里开始
+  - zh/中文翻译索引
+  - zh/index
+---
+
 #overview
 
-> **中文翻译。** 本页是 [[Start Here]] 的中文译页；wikilink 指向英文原页，术语以原文为准。已译页面见 [[中文翻译索引]]。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > 本 vault 如何组织、每条笔记遵循的约定，以及如何阅读或扩充它。笔记的索引在 [[Map of Content]]；代码的现状见 [[Refactor 2026-11]]。
 
@@ -68,3 +76,13 @@
 
 贡献如何署名见
 [CONTRIBUTING.md](https://github.com/MathStruct/Lenticulum.jl/blob/master/CONTRIBUTING.md)。
+
+## 已有中文版的页面
+
+页面右上角可选择语言；尚无中文版的页面显示英文原文。中文版以 `<笔记名>.zh.md` 放在英文笔记旁边。
+
+- 入口：[[Start Here|从这里开始]]、[[Map of Content|内容地图]]、[[README]]
+- Foundations：[[Implicit Learners|隐式学习器]]
+- 路径 A：[[Factor Graphs|因子图]]、[[Bethe Free Energy|Bethe 自由能]]
+- 路径 B：[[Implicit Diffusion Learners|隐式扩散学习器]]
+- 路径 C：[[Switching Constraint Factors|切换约束因子]]

@@ -1,6 +1,12 @@
+---
+title: 隐式扩散学习器
+aliases:
+  - zh/隐式扩散学习器
+---
+
 #definition #theorem #derivation #design
 
-> **中文翻译。** 本页是 [[Implicit Diffusion Learners]] 的中文译页；wikilink 指向英文原页，术语以原文为准。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > **[[ImplicitREDDiff]] 背后的推导，完整推演。** 扩散模型把一个关系 $R_\theta \subseteq Z$ 定义为残差场的零点集。推断是在该场上求根，反向传播是根的伴随。经 Tweedie 公式读出：RED-Diff 的 stop-gradient 场是某个势的**精确梯度**——带噪边缘分布的负对数密度的加权平均，在节点移位后的点处求值。于是最初素描中的标量能量与多变量能量是同一个对象，而推断是一个近端步（proximal step）。这个势比数据密度平滑，且当节点带噪时平滑两次（§5）。
 >

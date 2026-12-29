@@ -1,6 +1,12 @@
+---
+title: 因子图
+aliases:
+  - zh/因子图
+---
+
 #definition #algorithm
 
-> **中文翻译。** 本页是 [[Factor Graphs]] 的中文译页；wikilink 指向英文原页，术语以原文为准。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > `Mycelium.jl` 建于其上的数据结构，以及两个常被混为一谈的无环性问题。
 
