@@ -17,6 +17,8 @@ The three sessions start no new task until Daniel asks them to. Their finished r
 **History.** Finished rows are in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]], review findings in the problem notes
 ([[Problem Log]]), research proposals in the notes under `vault/Research Questions/`.
 
+**Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.
+
 ## Waiting for a review
 
 What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 2026]]; what the orchestrator checked itself before that is in the history of this note (`56a7fa885`). Codex has a new week from 2027-01-02. Still unread by another model family:
