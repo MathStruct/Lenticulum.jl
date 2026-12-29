@@ -115,10 +115,11 @@ end
     used = 0
     for seed in 1:(on === identity ? 24 : 6)
         rng = Xoshiro(100 + seed)
-        g, ps, st = random_graph(rng, rand(rng, 4:9); T, dims = seed % 3 == 0 ? (1, 3) : (2,), extra = seed % 2 == 0 ? 2 : 0, weak = seed % 4 < 2)
+        weak = seed % 4 < 2        # flat messages: the two sweeps measure their residuals in different coordinates (`grouped.md`)
+        g, ps, st = random_graph(rng, rand(rng, 4:9); T, dims = seed % 3 == 0 ? (1, 3) : (2,), extra = seed % 2 == 0 ? 2 : 0, weak)
         for sched in (flooding_schedule(g), (istree(g) ? (tree_schedule(g),) : ())...), damping in (0.0, 0.25)
             sch = grouped_schedule(g, sched; atleast = 2, stacked = on === identity ? true : nothing)
-            ok, c = same_sweeps(g, ps, st, sched, sch, tol; damping, on)
+            ok, c = same_sweeps(g, ps, st, sched, sch, tol; damping, on, residuals = !weak)
             @test ok
             used += stacked(sch, c)
             @test all(b -> b === nothing || b isa TrivialBelief || eltype(first(bits(b))) === T, messages(c))

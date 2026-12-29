@@ -179,7 +179,7 @@ Pkg.add("Lenticulum")             # paths A and C
 Pkg.add("VariationalDiffusion")   # path B
 ```
 
-The registered versions are a snapshot of November 2026; some of what this page describes is newer. For the
+The registered versions are a snapshot (the last of 29 December 2026); this page may describe something newer. For the
 newest code, use a clone, and add the packages together, because they depend on each other:
 
 ```julia
