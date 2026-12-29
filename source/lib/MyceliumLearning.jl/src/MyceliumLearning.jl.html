@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MyceliumLearning.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="MyceliumLearning.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/MyceliumLearning.jl/src/MyceliumLearning.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/MyceliumLearning.jl/src/MyceliumLearning.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">MyceliumLearning.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/MyceliumLearning.jl/src/MyceliumLearning.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/MyceliumLearning.jl/src/MyceliumLearning.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="2"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    MyceliumLearning</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Learning on a `Mycelium` factor graph: what changes the parameters, as opposed to what infers</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">the beliefs.</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s032F629ECBFF">| file | what |</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">|---|---|</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">| `gradient.jl` | `free_energy_gradient` of a graph (the envelope gradient at fixed factor beliefs, LP-020) and `parameter_step` |</b></span>
+<span data-line id="l10"><b class="s032F629ECBFF">| `gradient_couplings.jl` | per-edge couplings: replay of a finite schedule, score estimates, `StraightThroughFactor` |</b></span>
+<span data-line id="l11"><b class="s032F629ECBFF">| `graph_adjoint.jl` | the implicit adjoint of a converged message fixed point |</b></span>
+<span data-line id="l12"><b class="s032F629ECBFF">| `gradient_semantics.jl` | `gradient_semantics`: which of these derivatives a call returns |</b></span>
+<span data-line id="l13"><b class="s032F629ECBFF">| `em.jl` | closed-form M-steps from cluster beliefs: `em_step`, `fit_em`, the `m_step` hook |</b></span>
+<span data-line id="l14"><b class="s032F629ECBFF">| `collapsed_em.jl` | `collapsed_em_step`: the M-step with intermediate variables integrated out |</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">| `edge_diagnostics.jl` | what each edge of a fitted structure is worth: usage, gain, value, stability |</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">| `edge_gates.jl` | whether each candidate edge exists: spike-and-slab gates from one Gaussian inference |</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">| `structure_search.jl` | a beam search over structures, for any moves, fit and score |</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">| `hypergradient.jl` | `hypergradient`: how an outer objective depends on hyperparameters through a fit |</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">| `sample_gradient.jl` | the gradient averaged over the samples of a `SampleBuffer` |</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">| `energy_discrepancy.jl` | `energy_discrepancy`: a loss for one learned energy that is no normalised density of its data |</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">| `energy_level.jl` | `energy_level`: the constant that makes an energy a normalised density, with its standard error |</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">Inference (graphs, messages, schedules, plates, cluster nodes, the free energy itself) is in</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">`Mycelium`, which does not depend on this package. A factor type opts in to learning by</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">implementing `Mycelium.factor_belief` and `Mycelium.belief_free_energy` (for the gradient)</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">and `MyceliumLearning.m_step` (for EM).</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">module</b> MyceliumLearning</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">import</b> Adapt</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">import</b> CommonSolve<b class="sD73A49F97583">:</b> init, solve, solve!</span>
+<span data-line id="l33"><b class="sD73A49F97583">import</b> ImplicitSolvers</span>
+<span data-line id="l34"><b class="sD73A49F97583">using</b> Random<b class="sD73A49F97583">:</b> Random, AbstractRNG</span>
+<span data-line id="l35"><b class="sD73A49F97583">using</b> LuxCore<b class="sD73A49F97583">:</b> LuxCore</span>
+<span data-line id="l36"><b class="sD73A49F97583">using</b> LinearAlgebra<b class="sD73A49F97583">:</b> LinearAlgebra</span>
+<span data-line id="l37"><b class="sD73A49F97583">using</b> LenticulumCore<b class="sD73A49F97583">:</b> LenticulumCore, DiagonalCoupling, GaussianBelief</span>
+<span data-line id="l38"><b class="sD73A49F97583">using</b> Mycelium<b class="sD73A49F97583">:</b> Mycelium</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D"># The names of Mycelium this package uses or adds methods to. Generated from the sources; add a</b></span>
+<span data-line id="l41"><b class="s6A737D6A737D"># name here when a new one is needed.</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">import</b> Mycelium<b class="sD73A49F97583">:</b></span>
+<span data-line id="l43">    Absorbing, AbstractMessageStore, BeliefPropagation, ClusterFactor, ClusterForm,</span>
+<span data-line id="l44">    FactorGraph, FloodingSchedule, ForwardBackwardSchedule, FrozenClusterBelief,</span>
+<span data-line id="l45">    FrozenClusterBeliefs, GibbsSampler, GradientDescent, InputFactor, MeanField, Message, MessageStore,</span>
+<span data-line id="l46">    MessageTask, ResidualSchedule, SampleBuffer, SequentialSchedule, TreeSchedule, _EnergyRow,</span>
+<span data-line id="l47">    _active_indices, _beliefs_scalar, _check_energy_edges, _check_parameter_keys, _energy_rows,</span>
+<span data-line id="l48">    _factor_nodes, _factor_parameters, _gather_active, _indexed, _inputs, _key_groups, _key_node,</span>
+<span data-line id="l49">    _mask_gradient, _polarity, _row_messages, _stored, _subtree, _switch_columns, _variable_nodes,</span>
+<span data-line id="l50">    _node_weight, _node_weights, _Observation, _only_data, _variable_term, _weigh_terms, _without_factors,</span>
+<span data-line id="l51">    all_tasks, as_cluster, available_channels, belief_distance, belief_free_energy,</span>
+<span data-line id="l52">    belief_logdensity, can_absorb, can_emit, check_legal, cluster_form, damp, emits,</span>
+<span data-line id="l53">    excluded_marginal, first_replicas, factor_belief, factor_beliefs, factor_free_energies, factor_message,</span>
+<span data-line id="l54">    factornode, has_to_variable, islegal, issink, learns_unnormalised, local_free_energy, marginal, marginals_into,</span>
+<span data-line id="l55">    mean_field_energy, messages_into, nedges, parameter_keys, pin!, point, propagate!, reinit!, reset!,</span>
+<span data-line id="l56">    replica_free_energies, resolve_polarity, rule_get, rule_put, sample_weights,</span>
+<span data-line id="l57">    step!, sweep!, tasks, transfer, uses_cavity, with_data</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;gradient.jl&quot;</b>)</span>
+<span data-line id="l60"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;gradient_couplings.jl&quot;</b>)</span>
+<span data-line id="l61"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;graph_adjoint.jl&quot;</b>)</span>
+<span data-line id="l62"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;gradient_semantics.jl&quot;</b>)</span>
+<span data-line id="l63"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;sample_gradient.jl&quot;</b>)</span>
+<span data-line id="l64"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;em.jl&quot;</b>)</span>
+<span data-line id="l65"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;collapsed_em.jl&quot;</b>)</span>
+<span data-line id="l66"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;structure_scores.jl&quot;</b>)</span>
+<span data-line id="l67"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;edge_diagnostics.jl&quot;</b>)</span>
+<span data-line id="l68"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;edge_gates.jl&quot;</b>)</span>
+<span data-line id="l69"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;structure_search.jl&quot;</b>)</span>
+<span data-line id="l70"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;train.jl&quot;</b>)</span>
+<span data-line id="l71"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;hypergradient.jl&quot;</b>)</span>
+<span data-line id="l72"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;energy_discrepancy.jl&quot;</b>)</span>
+<span data-line id="l73"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;energy_level.jl&quot;</b>)</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="sD73A49F97583">export</b> laplace_evidence, LaplaceEvidence, predictive_free_energy</span>
+<span data-line id="l76"><b class="sD73A49F97583">export</b> edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals</span>
+<span data-line id="l77"><b class="sD73A49F97583">export</b> structure_search, StructureSearch, subset_moves</span>
+<span data-line id="l78"><b class="sD73A49F97583">export</b> edge_diagnostics, EdgeCandidate, EdgeDiagnostics, without_edge</span>
+<span data-line id="l79"><b class="sD73A49F97583">export</b> train!, check_rule</span>
+<span data-line id="l80"><b class="sD73A49F97583">export</b> hypergradient</span>
+<span data-line id="l81"><b class="sD73A49F97583">export</b> energy_discrepancy, perturbed_points, GaussianPerturbation, LabelPerturbation</span>
+<span data-line id="l82"><b class="sD73A49F97583">export</b> energy_level</span>
+<span data-line id="l83"><b class="sD73A49F97583">export</b> gradient_semantics, GradientSemantics</span>
+<span data-line id="l84"><b class="sD73A49F97583">export</b> parameter_step, GradientEstimate, StraightThroughFactor, sample_gradient</span>
+<span data-line id="l85"><b class="sD73A49F97583">export</b> collapsed_em_step, offset_parameters, learns_offsets, learns_only_offsets</span>
+<span data-line id="l86"><b class="sD73A49F97583">export</b> em_step, em_step!, RunningStatistics, fit_em, m_step, m_step_signature, moment_statistics, MomentStats</span>
+<span data-line id="l87"><b class="s6A737D6A737D"># The problem/cache form of EM (Q11c, C9). The verbs are CommonSolve&#039;s and are not re-exported</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># (see Mycelium.jl); `step!` and `reinit!` are exported by Mycelium.</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">export</b> EMProblem, EM, EMCache</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

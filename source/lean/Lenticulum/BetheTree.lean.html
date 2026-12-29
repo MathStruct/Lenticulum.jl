@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BetheTree.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BetheTree.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/BetheTree.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/BetheTree.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BetheTree.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BetheTree.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/BetheTree.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The Bethe free energy is exact on a tree</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Bethe Free Energy`, &quot;Why it is exact on a tree&quot;. Julia: `bethe_free_energy`</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">(`lib/Mycelium.jl/src/free_energy.jl`).</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">Finitely many variables `v` with values in finite types `X v`, and finitely many factors `f` with a scope</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">`s f : Finset V` and a potential `ψ f ≥ 0` on the assignments of the scope. The beliefs are the exact</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">marginals of the normalised law. When the factor graph has no cycle:</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `junction_tree`: the law is the product of the factor marginals times `∏ v, b_v ^ (1 - d_v)`;</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `betheFreeEnergy_eq_neg_log`: the Bethe free energy of the exact marginals is `-log Z`.</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s6A737D6A737D">The graph may be a forest, a scope may be empty and a variable may be in no scope.</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s6A737D6A737D">The proof removes a leaf edge `(f, u)` at a time. If the leaf is the variable `u`, the law is replaced by the</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">one in which `u` is independent of the rest, with the same marginal (`decouple`): all marginals that the</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">smaller graph needs stay the same. If the leaf is the factor `f`, its potential moves into the variable.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">open</b> Finset Function</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {F V : <b class="sD73A49F97583">Type</b>*} [Fintype F] [Fintype V] [DecidableEq F] [DecidableEq V]</span>
+<span data-line id="l28">  {X : V → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-! ### The factor graph -/</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The bipartite graph of factors and variables, with an edge when the variable is in the scope. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">factorGraph</b> (s : F → Finset V) : SimpleGraph (F ⊕ V) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l34">  Adj</span>
+<span data-line id="l35">    | .inl f, .inr v =&gt; v ∈ s f</span>
+<span data-line id="l36">    | .inr v, .inl f =&gt; v ∈ s f</span>
+<span data-line id="l37">    | _, _ =&gt; False</span>
+<span data-line id="l38">  symm := ⟨<b class="sD73A49F97583">by</b> rintro (f | v) (g | w) h &lt;;&gt; exact h⟩</span>
+<span data-line id="l39">  loopless := ⟨<b class="sD73A49F97583">by</b> rintro (f | v) h &lt;;&gt; exact h⟩</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- The number of factors at `v`. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">factorDegree</b> (s : F → Finset V) (v : V) : ℕ := #{f | v ∈ s f}</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s6A737D6A737D">/-- A finite forest with an edge has a vertex with exactly one neighbour. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_leaf</b> {W : <b class="sD73A49F97583">Type</b>*} [Finite W] {G : SimpleGraph W} (hG : G.IsAcyclic) {a b : W}</span>
+<span data-line id="l46">    (hab : G.Adj a b) : ∃ u, ∃! w, G.Adj u w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  <b class="sD73A49F97583">have</b> : Nonempty W := ⟨a⟩</span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> ⟨u, v, p, hp, hmax⟩ := SimpleGraph.Walk.exists_isPath_forall_isPath_length_le_length G</span>
+<span data-line id="l49">  <b class="sD73A49F97583">have</b> hnil : ¬p.Nil := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">    intro h</span>
+<span data-line id="l51">    <b class="sD73A49F97583">have</b> h1 := hmax a b (.cons hab .nil) (<b class="sD73A49F97583">by</b> simp [hab.ne])</span>
+<span data-line id="l52">    <b class="sD73A49F97583">have</b> h0 := SimpleGraph.Walk.length_eq_zero_iff.mpr h</span>
+<span data-line id="l53">    simp [h0] at h1</span>
+<span data-line id="l54">  refine ⟨u, _, p.adj_snd hnil, <b class="sD73A49F97583">fun</b> w hadj =&gt; ?_⟩</span>
+<span data-line id="l55">  apply hG.eq_snd_of_adj_start hp hadj</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> : ¬(p.cons hadj.symm).IsPath := <b class="sD73A49F97583">by</b> grind [SimpleGraph.Walk.length_cons]</span>
+<span data-line id="l57">  grind [hp.cons]</span>
+<span data-line id="l58"></span>
+<span data-line id="l59">omit [DecidableEq F] [DecidableEq V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l60"><b class="s6A737D6A737D">/-- A forest of factors with a nonempty scope has a leaf edge: a variable in one scope only, or a scope</b></span>
+<span data-line id="l61"><b class="s6A737D6A737D">with one variable. -/</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_leaf_edge</b> {s : F → Finset V} (hs : (factorGraph s).IsAcyclic) {f₀ : F}</span>
+<span data-line id="l63">    (h₀ : (s f₀).Nonempty) : ∃ f, ∃ u ∈ s f, (∀ g, g ≠ f → u ∉ s g) ∨ s f = {u} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  obtain ⟨v₀, hv₀⟩ := h₀</span>
+<span data-line id="l65">  obtain ⟨u | u, w, hw, huniq⟩ := exists_leaf hs (a := .inl f₀) (b := .inr v₀) hv₀</span>
+<span data-line id="l66">  · obtain w | w := w</span>
+<span data-line id="l67">    · exact hw.elim</span>
+<span data-line id="l68">    · refine ⟨u, w, hw, .inr ?_⟩</span>
+<span data-line id="l69">      ext v</span>
+<span data-line id="l70">      rw [mem_singleton]</span>
+<span data-line id="l71">      refine ⟨<b class="sD73A49F97583">fun</b> hv =&gt; Sum.inr_injective (huniq (.inr v) hv), ?_⟩</span>
+<span data-line id="l72">      rintro rfl</span>
+<span data-line id="l73">      exact hw</span>
+<span data-line id="l74">  · obtain w | w := w</span>
+<span data-line id="l75">    · exact ⟨w, u, hw, .inl <b class="sD73A49F97583">fun</b> g hg hu =&gt; hg (Sum.inl_injective (huniq (.inl g) hu))⟩</span>
+<span data-line id="l76">    · exact hw.elim</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s6A737D6A737D">/-- The scopes with the edge `(f, u)` removed. -/</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">eraseEdge</b> (s : F → Finset V) (f : F) (u : V) : F → Finset V := update s f ((s f).erase u)</span>
+<span data-line id="l80"></span>
+<span data-line id="l81">omit [Fintype F] [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eraseEdge_subset</b> (s : F → Finset V) (f : F) (u : V) (g : F) : eraseEdge s f u g ⊆ s g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">  by_cases h : g = f</span>
+<span data-line id="l84">  · subst h; simp [eraseEdge, erase_subset]</span>
+<span data-line id="l85">  · simp [eraseEdge, h]</span>
+<span data-line id="l86"></span>
+<span data-line id="l87">omit [Fintype F] [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAcyclic_eraseEdge</b> {s : F → Finset V} (hs : (factorGraph s).IsAcyclic) (f : F) (u : V) :</span>
+<span data-line id="l89">    (factorGraph (eraseEdge s f u)).IsAcyclic := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  refine hs.anti <b class="sD73A49F97583">fun</b> a b h =&gt; ?_</span>
+<span data-line id="l91">  rcases a <b class="sD73A49F97583">with</b> a | a &lt;;&gt; rcases b <b class="sD73A49F97583">with</b> b | b</span>
+<span data-line id="l92">  · exact h</span>
+<span data-line id="l93">  · exact eraseEdge_subset s f u a h</span>
+<span data-line id="l94">  · exact eraseEdge_subset s f u b h</span>
+<span data-line id="l95">  · exact h</span>
+<span data-line id="l96"></span>
+<span data-line id="l97">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">card_eraseEdge_lt</b> {s : F → Finset V} {f : F} {u : V} (hu : u ∈ s f) :</span>
+<span data-line id="l99">    ∑ g, #(eraseEdge s f u g) &lt; ∑ g, #(s g) :=</span>
+<span data-line id="l100">  sum_lt_sum (<b class="sD73A49F97583">fun</b> g _ =&gt; card_le_card (eraseEdge_subset s f u g))</span>
+<span data-line id="l101">    ⟨f, mem_univ f, <b class="sD73A49F97583">by</b> simpa [eraseEdge] using card_erase_lt_of_mem hu⟩</span>
+<span data-line id="l102"></span>
+<span data-line id="l103">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">factorDegree_eraseEdge</b> {s : F → Finset V} {f : F} {u : V} (hu : u ∈ s f) (v : V) :</span>
+<span data-line id="l105">    factorDegree s v = factorDegree (eraseEdge s f u) v + <b class="sD73A49F97583">if</b> v = u <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  unfold factorDegree</span>
+<span data-line id="l107">  simp only [card_filter]</span>
+<span data-line id="l108">  rw [← add_sum_erase _ _ (mem_univ f), ← add_sum_erase _ _ (mem_univ f)]</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> h : ∀ g ∈ univ.erase f, (<b class="sD73A49F97583">if</b> v ∈ eraseEdge s f u g <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="sD73A49F97583">if</b> v ∈ s g <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    intro g hg</span>
+<span data-line id="l111">    simp [eraseEdge, ne_of_mem_erase hg]</span>
+<span data-line id="l112">  rw [sum_congr rfl h]</span>
+<span data-line id="l113">  by_cases hv : v = u</span>
+<span data-line id="l114">  · subst hv; simp [eraseEdge, hu]; ring</span>
+<span data-line id="l115">  · simp [eraseEdge, hv]</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_pow_factorDegree</b> {s : F → Finset V} {f : F} {u : V} (hu : u ∈ s f) (b : V → ℝ) :</span>
+<span data-line id="l118">    ∏ v, b v ^ factorDegree s v = b u * ∏ v, b v ^ factorDegree (eraseEdge s f u) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">  simp only [factorDegree_eraseEdge hu, pow_add, prod_mul_distrib]</span>
+<span data-line id="l120">  rw [mul_comm]</span>
+<span data-line id="l121">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l122">  simp [pow_ite]</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-! ### Marginals -/</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-- The marginal of `p` on the variables in `A`, at the values that `x` gives them. -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">marg</b> (A : Finset V) (p : (∀ v, X v) → ℝ) (x : ∀ v, X v) : ℝ :=</span>
+<span data-line id="l128">  ∑ y, <b class="sD73A49F97583">if</b> ∀ v ∈ A, y v = x v <b class="sD73A49F97583">then</b> p y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s6A737D6A737D">/-- The marginal of `p` on the variables in `A`, as a function of their values: the belief of a factor</b></span>
+<span data-line id="l131"><b class="s6A737D6A737D">with scope `A`. -/</b></span>
+<span data-line id="l132"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">belief</b> (A : Finset V) (p : (∀ v, X v) → ℝ) (a : ∀ v : A, X v) : ℝ :=</span>
+<span data-line id="l133">  ∑ y, <b class="sD73A49F97583">if</b> A.restrict y = a <b class="sD73A49F97583">then</b> p y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- The marginal of `p` on the variable `v`. -/</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">varBelief</b> (p : (∀ v, X v) → ℝ) (v : V) (t : X v) : ℝ := ∑ y, <b class="sD73A49F97583">if</b> y v = t <b class="sD73A49F97583">then</b> p y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">belief_restrict</b> (A : Finset V) (p : (∀ v, X v) → ℝ) (x : ∀ v, X v) :</span>
+<span data-line id="l139">    belief A p (A.restrict x) = marg A p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">  simp [belief, marg, funext_iff]</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_singleton</b> (p : (∀ v, X v) → ℝ) (v : V) (x : ∀ v, X v) :</span>
+<span data-line id="l143">    marg {v} p x = varBelief p v (x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">  simp [varBelief, marg]</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_empty</b> (p : (∀ v, X v) → ℝ) (x : ∀ v, X v) : marg ∅ p x = ∑ y, p y := <b class="sD73A49F97583">by</b> simp [marg]</span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_belief_mul</b> (A : Finset V) (p : (∀ v, X v) → ℝ) (h : (∀ v : A, X v) → ℝ) :</span>
+<span data-line id="l149">    ∑ a, belief A p a * h a = ∑ x, p x * h (A.restrict x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">  simp only [belief, sum_mul]</span>
+<span data-line id="l151">  rw [sum_comm]</span>
+<span data-line id="l152">  simp [ite_mul]</span>
+<span data-line id="l153"></span>
+<span data-line id="l154"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_varBelief_mul</b> (p : (∀ v, X v) → ℝ) (v : V) (h : X v → ℝ) :</span>
+<span data-line id="l155">    ∑ t, varBelief p v t * h t = ∑ x, p x * h (x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">  simp only [varBelief, sum_mul]</span>
+<span data-line id="l157">  rw [sum_comm]</span>
+<span data-line id="l158">  simp [ite_mul]</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_varBelief</b> (p : (∀ v, X v) → ℝ) (v : V) : ∑ t, varBelief p v t = ∑ x, p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">  simpa using sum_varBelief_mul p v <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l162"></span>
+<span data-line id="l163">omit [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l164"><b class="s6A737D6A737D">/-- Exchanging the value of `u` with a free one. -/</b></span>
+<span data-line id="l165"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_swap</b> (u : V) (h : (∀ v, X v) → X u → ℝ) :</span>
+<span data-line id="l166">    ∑ y : ∀ v, X v, ∑ t, h (update y u t) (y u) = ∑ y, ∑ t, h y t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">  rw [← Fintype.sum_prod_type&#039;, ← Fintype.sum_prod_type&#039;]</span>
+<span data-line id="l168">  <b class="sD73A49F97583">let</b> e : (∀ v, X v) × X u → (∀ v, X v) × X u := <b class="sD73A49F97583">fun</b> q =&gt; (update q.<b class="s005CC579B8FF">1</b> u q.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b> u)</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> he : Involutive e := <b class="sD73A49F97583">fun</b> q =&gt; <b class="sD73A49F97583">by</b> simp [e]</span>
+<span data-line id="l170">  exact Fintype.sum_equiv he.toPerm _ _ <b class="sD73A49F97583">fun</b> q =&gt; rfl</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_nonneg</b> (A : Finset V) {p : (∀ v, X v) → ℝ} (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ p x) (x : ∀ v, X v) :</span>
+<span data-line id="l173">    <b class="s005CC579B8FF">0</b> ≤ marg A p x := sum_nonneg <b class="sD73A49F97583">fun</b> y _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; simp [h0]</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_le_marg</b> {A B : Finset V} (h : B ⊆ A) {p : (∀ v, X v) → ℝ} (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ p x)</span>
+<span data-line id="l176">    (x : ∀ v, X v) : marg A p x ≤ marg B p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l177">  refine sum_le_sum <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l178">  by_cases hA : ∀ v ∈ A, y v = x v</span>
+<span data-line id="l179">  · rw [ite_eq_left hA, ite_eq_left <b class="sD73A49F97583">fun</b> v hv =&gt; hA v (h hv)]</span>
+<span data-line id="l180">  · rw [ite_eq_right hA]</span>
+<span data-line id="l181">    split_ifs &lt;;&gt; simp [h0]</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_marg</b> (A : Finset V) {p : (∀ v, X v) → ℝ} (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ p x) (x : ∀ v, X v) :</span>
+<span data-line id="l184">    p x ≤ marg A p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> := single_le_sum (f := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">if</b> ∀ v ∈ A, y v = x v <b class="sD73A49F97583">then</b> p y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l186">    (<b class="sD73A49F97583">fun</b> y _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; simp [h0]) (mem_univ x)</span>
+<span data-line id="l187">  simpa [marg] using this</span>
+<span data-line id="l188"></span>
+<span data-line id="l189"><b class="s6A737D6A737D">/-! ### Making one variable independent -/</b></span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="s6A737D6A737D">/-- The law with the variable `u` made independent of the others, with the same marginals. -/</b></span>
+<span data-line id="l192"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">decouple</b> (u : V) (p : (∀ v, X v) → ℝ) (x : ∀ v, X v) : ℝ :=</span>
+<span data-line id="l193">  (∑ t, p (update x u t)) * varBelief p u (x u)</span>
+<span data-line id="l194"></span>
+<span data-line id="l195"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_decouple_of_notMem</b> {u : V} {A : Finset V} (hu : u ∉ A) {p : (∀ v, X v) → ℝ}</span>
+<span data-line id="l196">    (hp : ∑ x, p x = <b class="s005CC579B8FF">1</b>) (x : ∀ v, X v) : marg A (decouple u p) x = marg A p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l197">  <b class="sD73A49F97583">have</b> h := sum_swap u <b class="sD73A49F97583">fun</b> y t =&gt; <b class="sD73A49F97583">if</b> ∀ v ∈ A, y v = x v <b class="sD73A49F97583">then</b> p y * varBelief p u t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> h1 : ∀ (y : ∀ v, X v) (t : X u), (∀ v ∈ A, update y u t v = x v) ↔ ∀ v ∈ A, y v = x v :=</span>
+<span data-line id="l199">    <b class="sD73A49F97583">fun</b> y t =&gt; forall₂_congr <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (ne_of_mem_of_not_mem hv hu)]</span>
+<span data-line id="l200">  simp only [h1] at h</span>
+<span data-line id="l201">  <b class="sD73A49F97583">calc</b> marg A (decouple u p) x</span>
+<span data-line id="l202">      = ∑ y : ∀ v, X v, ∑ t, <b class="sD73A49F97583">if</b> ∀ v ∈ A, y v = x v <b class="sD73A49F97583">then</b> p (update y u t) * varBelief p u (y u) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l203">        refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l204">        split_ifs &lt;;&gt; simp [decouple, sum_mul]</span>
+<span data-line id="l205">    _ = _ := h</span>
+<span data-line id="l206">    _ = marg A p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">        refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l208">        split_ifs</span>
+<span data-line id="l209">        · rw [← mul_sum, sum_varBelief, hp, mul_one]</span>
+<span data-line id="l210">        · simp</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">varBelief_decouple_self</b> (u : V) {p : (∀ v, X v) → ℝ} (hp : ∑ x, p x = <b class="s005CC579B8FF">1</b>) (a : X u) :</span>
+<span data-line id="l213">    varBelief (decouple u p) u a = varBelief p u a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l214">  <b class="sD73A49F97583">have</b> h := sum_swap u <b class="sD73A49F97583">fun</b> y t =&gt; <b class="sD73A49F97583">if</b> t = a <b class="sD73A49F97583">then</b> p y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l215">  <b class="sD73A49F97583">calc</b> varBelief (decouple u p) u a</span>
+<span data-line id="l216">      = ∑ y : ∀ v, X v, (∑ t, <b class="sD73A49F97583">if</b> y u = a <b class="sD73A49F97583">then</b> p (update y u t) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * varBelief p u a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l217">        refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l218">        split_ifs <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l219">        · simp [decouple, hy]</span>
+<span data-line id="l220">        · simp</span>
+<span data-line id="l221">    _ = _ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">        rw [← sum_mul, h]</span>
+<span data-line id="l223">        simp [hp]</span>
+<span data-line id="l224"></span>
+<span data-line id="l225"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">marg_singleton_decouple</b> (u v : V) {p : (∀ v, X v) → ℝ} (hp : ∑ x, p x = <b class="s005CC579B8FF">1</b>) (x : ∀ v, X v) :</span>
+<span data-line id="l226">    marg {v} (decouple u p) x = marg {v} p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l227">  by_cases h : u = v</span>
+<span data-line id="l228">  · subst h</span>
+<span data-line id="l229">    rw [marg_singleton, marg_singleton, varBelief_decouple_self u hp]</span>
+<span data-line id="l230">  · exact marg_decouple_of_notMem (<b class="sD73A49F97583">by</b> simpa using h) hp x</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s6A737D6A737D">/-- If `u` meets the other variables only through `S`, it is independent of the rest given `S \ {u}`. -/</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_marg_erase</b> {u : V} {S : Finset V} (hu : u ∈ S) {p G R : (∀ v, X v) → ℝ}</span>
+<span data-line id="l234">    (hG : DependsOn G (S : Set V)) (hR : ∀ x t, R (update x u t) = R x) (hp : ∀ x, p x = G x * R x)</span>
+<span data-line id="l235">    (x : ∀ v, X v) :</span>
+<span data-line id="l236">    p x * marg (S.erase u) p x = marg S p x * ∑ t, p (update x u t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> h := sum_swap u <b class="sD73A49F97583">fun</b> y t =&gt; <b class="sD73A49F97583">if</b> ∀ v ∈ S, y v = x v <b class="sD73A49F97583">then</b> R y * G (update x u t) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l238">  <b class="sD73A49F97583">have</b> h1 : ∀ (y : ∀ v, X v) (t : X u),</span>
+<span data-line id="l239">      (∀ v ∈ S, update y u t v = x v) ↔ t = x u ∧ ∀ v ∈ S.erase u, y v = x v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">    intro y t</span>
+<span data-line id="l241">    constructor</span>
+<span data-line id="l242">    · intro h</span>
+<span data-line id="l243">      refine ⟨<b class="sD73A49F97583">by</b> simpa using h u hu, <b class="sD73A49F97583">fun</b> v hv =&gt; ?_⟩</span>
+<span data-line id="l244">      simpa [ne_of_mem_erase hv] using h v (mem_of_mem_erase hv)</span>
+<span data-line id="l245">    · rintro ⟨rfl, h⟩ v hv</span>
+<span data-line id="l246">      by_cases hvu : v = u</span>
+<span data-line id="l247">      · subst hvu; simp</span>
+<span data-line id="l248">      · simpa [hvu] using h v (mem_erase.mpr ⟨hvu, hv⟩)</span>
+<span data-line id="l249">  <b class="sD73A49F97583">have</b> h2 : marg (S.erase u) p x =</span>
+<span data-line id="l250">      ∑ y : ∀ v, X v, ∑ t, <b class="sD73A49F97583">if</b> ∀ v ∈ S, y v = x v <b class="sD73A49F97583">then</b> R y * G (update x u t) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">    rw [← h]</span>
+<span data-line id="l252">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l253">    simp only [h1, hR, ite_and, sum_ite_eq&#039;, mem_univ, ite_true]</span>
+<span data-line id="l254">    split_ifs <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l255">    · rw [hp, mul_comm]</span>
+<span data-line id="l256">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l257">      refine hG <b class="sD73A49F97583">fun</b> v hv =&gt; ?_</span>
+<span data-line id="l258">      by_cases hvu : v = u</span>
+<span data-line id="l259">      · subst hvu; simp</span>
+<span data-line id="l260">      · simpa [hvu] using hy v (mem_erase.mpr ⟨hvu, hv⟩)</span>
+<span data-line id="l261">    · rfl</span>
+<span data-line id="l262">  rw [h2, marg, sum_mul, mul_sum]</span>
+<span data-line id="l263">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l264">  split_ifs <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l265">  · rw [mul_sum, mul_sum]</span>
+<span data-line id="l266">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> t _ =&gt; ?_</span>
+<span data-line id="l267">    rw [hp, hp, hp, hR, hG (<b class="sD73A49F97583">fun</b> v hv =&gt; hy v hv : ∀ v ∈ (S : Set V), y v = x v)]</span>
+<span data-line id="l268">    ring</span>
+<span data-line id="l269">  · simp</span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="s6A737D6A737D">/-! ### The junction-tree factorisation -/</b></span>
+<span data-line id="l272"></span>
+<span data-line id="l273"><b class="s6A737D6A737D">/-- A law without interactions is the product of its marginals. -/</b></span>
+<span data-line id="l274"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_prod_varBelief</b> {p : (∀ v, X v) → ℝ} {K : ℝ} {φ : ∀ v, X v → ℝ}</span>
+<span data-line id="l275">    (hp : ∀ x, p x = K * ∏ v, φ v (x v)) (h1 : ∑ x, p x = <b class="s005CC579B8FF">1</b>) (x : ∀ v, X v) :</span>
+<span data-line id="l276">    p x = ∏ v, varBelief p v (x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> hZ : K * ∏ v, ∑ t, φ v t = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l278">    rw [prod_univ_sum, Fintype.piFinset_univ, mul_sum, ← h1]</span>
+<span data-line id="l279">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; (hp y).symm</span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> hm : ∀ v, ∑ t, φ v t ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">    intro v hv</span>
+<span data-line id="l282">    rw [prod_eq_zero (mem_univ v) hv] at hZ</span>
+<span data-line id="l283">    simp at hZ</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> hb : ∀ v a, varBelief p v a = φ v a / ∑ t, φ v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l285">    intro v a</span>
+<span data-line id="l286">    <b class="sD73A49F97583">have</b> h2 : varBelief p v a = K * ∏ w, ∑ t, φ w t * <b class="sD73A49F97583">if</b> h : w = v <b class="sD73A49F97583">then if</b> h ▸ t = a <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l287">      rw [prod_univ_sum, Fintype.piFinset_univ, mul_sum]</span>
+<span data-line id="l288">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l289">      rw [prod_mul_distrib, hp]</span>
+<span data-line id="l290">      <b class="sD73A49F97583">have</b> : (∏ w, <b class="sD73A49F97583">if</b> h : w = v <b class="sD73A49F97583">then if</b> h ▸ y w = a <b class="sD73A49F97583">then</b> (<b class="s005CC579B8FF">1</b> : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b>) = <b class="sD73A49F97583">if</b> y v = a <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l291">        rw [prod_eq_single v] &lt;;&gt; simp +contextual</span>
+<span data-line id="l292">      rw [this]</span>
+<span data-line id="l293">      split_ifs &lt;;&gt; simp</span>
+<span data-line id="l294">    rw [h2, eq_div_iff (hm v), ← mul_prod_erase _ _ (mem_univ v)]</span>
+<span data-line id="l295">    <b class="sD73A49F97583">have</b> h3 : ∏ w ∈ univ.erase v, ∑ t, φ w t * (<b class="sD73A49F97583">if</b> h : w = v <b class="sD73A49F97583">then if</b> h ▸ t = a <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b>) =</span>
+<span data-line id="l296">        ∏ w ∈ univ.erase v, ∑ t, φ w t :=</span>
+<span data-line id="l297">      prod_congr rfl <b class="sD73A49F97583">fun</b> w hw =&gt; <b class="sD73A49F97583">by</b> simp [ne_of_mem_erase hw]</span>
+<span data-line id="l298">    rw [h3]</span>
+<span data-line id="l299">    rw [← mul_prod_erase _ _ (mem_univ v)] at hZ</span>
+<span data-line id="l300">    simp only [dite_true, mul_ite, mul_one, mul_zero, sum_ite_eq&#039;, mem_univ, ite_true]</span>
+<span data-line id="l301">    linear_combination φ v a * hZ</span>
+<span data-line id="l302">  simp only [hb, prod_div_distrib]</span>
+<span data-line id="l303">  rw [hp, eq_div_iff (prod_ne_zero_iff.mpr <b class="sD73A49F97583">fun</b> v _ =&gt; hm v)]</span>
+<span data-line id="l304">  linear_combination (∏ v, φ v (x v)) * hZ</span>
+<span data-line id="l305"></span>
+<span data-line id="l306">omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l307"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_factors_update</b> (ψ : F → (∀ v, X v) → ℝ) (f : F) (ψ&#039; x) :</span>
+<span data-line id="l308">    ∏ g, update ψ f ψ&#039; g x = ψ&#039; x * ∏ g ∈ univ.erase f, ψ g x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l309">  rw [← mul_prod_erase _ _ (mem_univ f), update_self]</span>
+<span data-line id="l310">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l311">  exact prod_congr rfl <b class="sD73A49F97583">fun</b> g hg =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (ne_of_mem_erase hg)]</span>
+<span data-line id="l312"></span>
+<span data-line id="l313">omit [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l314"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_vars_update</b> (φ : ∀ v, X v → ℝ) (u : V) (φ&#039; : X u → ℝ) (x : ∀ v, X v) :</span>
+<span data-line id="l315">    ∏ v, update φ u φ&#039; v (x v) = φ&#039; (x u) * ∏ v ∈ univ.erase u, φ v (x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l316">  rw [← mul_prod_erase _ _ (mem_univ u), update_self]</span>
+<span data-line id="l317">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l318">  exact prod_congr rfl <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (ne_of_mem_erase hv)]</span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="s6A737D6A737D">/-- The junction-tree factorisation without a division. Unary potentials `φ` are kept apart, for the</b></span>
+<span data-line id="l321"><b class="s6A737D6A737D">induction. -/</b></span>
+<span data-line id="l322"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">junction_tree_mul</b> (s : F → Finset V) (hs : (factorGraph s).IsAcyclic)</span>
+<span data-line id="l323">    (ψ : F → (∀ v, X v) → ℝ) (φ : ∀ v, X v → ℝ) (p : (∀ v, X v) → ℝ)</span>
+<span data-line id="l324">    (hψ : ∀ f, DependsOn (ψ f) (s f : Set V)) (hp : ∀ x, p x = (∏ f, ψ f x) * ∏ v, φ v (x v))</span>
+<span data-line id="l325">    (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ p x) (h1 : ∑ x, p x = <b class="s005CC579B8FF">1</b>) (x : ∀ v, X v) :</span>
+<span data-line id="l326">    p x * ∏ v, marg {v} p x ^ factorDegree s v = (∏ f, marg (s f) p x) * ∏ v, marg {v} p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">  induction hn : ∑ f, #(s f) using Nat.strong_induction_on generalizing s ψ φ p <b class="sD73A49F97583">with</b></span>
+<span data-line id="l328">  | _ n ih =&gt;</span>
+<span data-line id="l329">  subst hn</span>
+<span data-line id="l330">  by_cases h₀ : ∃ f, (s f).Nonempty</span>
+<span data-line id="l331">  swap</span>
+<span data-line id="l332">  · <b class="sD73A49F97583">have</b> hs0 : ∀ f, s f = ∅ := <b class="sD73A49F97583">by</b> simpa [not_nonempty_iff_eq_empty] using h₀</span>
+<span data-line id="l333">    <b class="sD73A49F97583">have</b> hd : ∀ v, factorDegree s v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [factorDegree, hs0]</span>
+<span data-line id="l334">    <b class="sD73A49F97583">have</b> hK : ∀ y, p y = (∏ f, ψ f x) * ∏ v, φ v (y v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l335">      intro y</span>
+<span data-line id="l336">      rw [hp y]</span>
+<span data-line id="l337">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l338">      exact prod_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; hψ f (<b class="sD73A49F97583">by</b> simp [hs0])</span>
+<span data-line id="l339">    simp only [hd, hs0, marg_empty, h1, marg_singleton, pow_zero, prod_const_one, mul_one, one_mul]</span>
+<span data-line id="l340">    exact eq_prod_varBelief hK h1 x</span>
+<span data-line id="l341">  obtain ⟨f₀, h₀⟩ := h₀</span>
+<span data-line id="l342">  obtain ⟨f, u, hu, hleaf⟩ := exists_leaf_edge hs h₀</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> hac := isAcyclic_eraseEdge hs f u</span>
+<span data-line id="l344">  <b class="sD73A49F97583">have</b> hlt := card_eraseEdge_lt hu</span>
+<span data-line id="l345">  <b class="sD73A49F97583">have</b> hscope : ∀ g ∈ univ.erase f, eraseEdge s f u g = s g := <b class="sD73A49F97583">fun</b> g hg =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">    simp [eraseEdge, ne_of_mem_erase hg]</span>
+<span data-line id="l347">  <b class="sD73A49F97583">have</b> hscopef : eraseEdge s f u f = (s f).erase u := <b class="sD73A49F97583">by</b> simp [eraseEdge]</span>
+<span data-line id="l348">  rw [prod_pow_factorDegree hu, ← mul_prod_erase _ _ (mem_univ f)]</span>
+<span data-line id="l349">  rcases hleaf <b class="sD73A49F97583">with</b> hleaf | hleaf</span>
+<span data-line id="l350">  · -- the leaf is the <b class="sD73A49F97583">variable </b><b class="s6F42C1B392F0">`u`</b></span>
+<span data-line id="l351">    set R : (∀ v, X v) → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; (∏ g ∈ univ.erase f, ψ g x) * ∏ v ∈ univ.erase u, φ v (x v)</span>
+<span data-line id="l352">    set G : (∀ v, X v) → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; ψ f x * φ u (x u)</span>
+<span data-line id="l353">    <b class="sD73A49F97583">have</b> hR : ∀ x t, R (update x u t) = R x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l354">      intro x t</span>
+<span data-line id="l355">      simp only [R]</span>
+<span data-line id="l356">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l357">      · refine prod_congr rfl <b class="sD73A49F97583">fun</b> g hg =&gt; hψ g <b class="sD73A49F97583">fun</b> v hv =&gt; ?_</span>
+<span data-line id="l358">        rw [update_of_ne]</span>
+<span data-line id="l359">        rintro rfl</span>
+<span data-line id="l360">        exact hleaf g (ne_of_mem_erase hg) hv</span>
+<span data-line id="l361">      · exact prod_congr rfl <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (ne_of_mem_erase hv)]</span>
+<span data-line id="l362">    <b class="sD73A49F97583">have</b> hG : DependsOn G (s f : Set V) := <b class="sD73A49F97583">fun</b> y z h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l363">      simp only [G]</span>
+<span data-line id="l364">      rw [hψ f h, h u hu]</span>
+<span data-line id="l365">    <b class="sD73A49F97583">have</b> hGR : ∀ x, p x = G x * R x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l366">      intro x</span>
+<span data-line id="l367">      rw [hp, ← mul_prod_erase _ _ (mem_univ f), ← mul_prod_erase _ _ (mem_univ u)]</span>
+<span data-line id="l368">      simp only [G, R]</span>
+<span data-line id="l369">      ring</span>
+<span data-line id="l370">    <b class="sD73A49F97583">have</b> h1&#039; : ∑ x, decouple u p x = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l371">      <b class="sD73A49F97583">have</b> := marg_decouple_of_notMem (notMem_empty u) h1 x</span>
+<span data-line id="l372">      rwa [marg_empty, marg_empty, h1] at this</span>
+<span data-line id="l373">    <b class="sD73A49F97583">have</b> h0&#039; : ∀ x, <b class="s005CC579B8FF">0</b> ≤ decouple u p x := <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l374">      mul_nonneg (sum_nonneg <b class="sD73A49F97583">fun</b> t _ =&gt; h0 _) (<b class="sD73A49F97583">by</b> rw [← marg_singleton]; exact marg_nonneg _ h0 x)</span>
+<span data-line id="l375">    <b class="sD73A49F97583">have</b> key := mul_marg_erase hu hG hR hGR x</span>
+<span data-line id="l376">    <b class="sD73A49F97583">have</b> := ih _ hlt (eraseEdge s f u) hac (update ψ f <b class="sD73A49F97583">fun</b> x =&gt; ∑ t, G (update x u t))</span>
+<span data-line id="l377">      (update φ u (varBelief p u)) (decouple u p) ?_ ?_ h0&#039; h1&#039; rfl</span>
+<span data-line id="l378">    · <b class="sD73A49F97583">have</b> hrest : ∏ g ∈ univ.erase f, marg (eraseEdge s f u g) (decouple u p) x =</span>
+<span data-line id="l379">          ∏ g ∈ univ.erase f, marg (s g) p x := prod_congr rfl <b class="sD73A49F97583">fun</b> g hg =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">        rw [hscope g hg, marg_decouple_of_notMem (hleaf g (ne_of_mem_erase hg)) h1]</span>
+<span data-line id="l381">      simp only [marg_singleton_decouple u _ h1] at this</span>
+<span data-line id="l382">      rw [← mul_prod_erase _ _ (mem_univ f), hscopef, marg_decouple_of_notMem (notMem_erase u _) h1,</span>
+<span data-line id="l383">        hrest, decouple, ← marg_singleton] at this</span>
+<span data-line id="l384">      by_cases hz : marg ((s f).erase u) p x = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l385">      · <b class="sD73A49F97583">have</b> hx : p x = <b class="s005CC579B8FF">0</b> := le_antisymm (hz ▸ le_marg _ h0 x) (h0 x)</span>
+<span data-line id="l386">        <b class="sD73A49F97583">have</b> hS : marg (s f) p x = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l387">          le_antisymm (hz ▸ marg_le_marg (erase_subset u _) h0 x) (marg_nonneg _ h0 x)</span>
+<span data-line id="l388">        rw [hx, hS]</span>
+<span data-line id="l389">        ring</span>
+<span data-line id="l390">      · refine mul_left_cancel₀ hz ?_</span>
+<span data-line id="l391">        linear_combination (marg {u} p x * ∏ v, marg {v} p x ^ factorDegree (eraseEdge s f u) v) * key +</span>
+<span data-line id="l392">          marg (s f) p x * this</span>
+<span data-line id="l393">    · intro g</span>
+<span data-line id="l394">      by_cases hg : g = f</span>
+<span data-line id="l395">      · subst hg</span>
+<span data-line id="l396">        rw [update_self, hscopef]</span>
+<span data-line id="l397">        intro y z h</span>
+<span data-line id="l398">        refine sum_congr rfl <b class="sD73A49F97583">fun</b> t _ =&gt; hG <b class="sD73A49F97583">fun</b> v hv =&gt; ?_</span>
+<span data-line id="l399">        by_cases hvu : v = u</span>
+<span data-line id="l400">        · subst hvu; simp</span>
+<span data-line id="l401">        · simpa [hvu] using h v (<b class="sD73A49F97583">by</b> simpa [hvu] using hv)</span>
+<span data-line id="l402">      · rw [update_of_ne hg, hscope g (<b class="sD73A49F97583">by</b> simp [hg])]</span>
+<span data-line id="l403">        exact hψ g</span>
+<span data-line id="l404">    · intro x</span>
+<span data-line id="l405">      rw [prod_factors_update, prod_vars_update, decouple]</span>
+<span data-line id="l406">      simp only [hGR, hR, ← sum_mul]</span>
+<span data-line id="l407">      simp only [R]</span>
+<span data-line id="l408">      ring</span>
+<span data-line id="l409">  · -- the leaf is the factor <b class="s6F42C1B392F0">`f`</b></span>
+<span data-line id="l410">    <b class="sD73A49F97583">have</b> hf : ∀ y z : ∀ v, X v, y u = z u → ψ f y = ψ f z := <b class="sD73A49F97583">fun</b> y z h =&gt;</span>
+<span data-line id="l411">      hψ f (<b class="sD73A49F97583">by</b> simpa [hleaf] using h)</span>
+<span data-line id="l412">    <b class="sD73A49F97583">have</b> := ih _ hlt (eraseEdge s f u) hac (update ψ f <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l413">      (update φ u <b class="sD73A49F97583">fun</b> t =&gt; ψ f (update x u t) * φ u t) p ?_ ?_ h0 h1 rfl</span>
+<span data-line id="l414">    · <b class="sD73A49F97583">have</b> hrest : ∏ g ∈ univ.erase f, marg (eraseEdge s f u g) p x =</span>
+<span data-line id="l415">          ∏ g ∈ univ.erase f, marg (s g) p x := prod_congr rfl <b class="sD73A49F97583">fun</b> g hg =&gt; <b class="sD73A49F97583">by</b> rw [hscope g hg]</span>
+<span data-line id="l416">      rw [← mul_prod_erase _ _ (mem_univ f), hscopef, hleaf, erase_singleton, marg_empty, h1, one_mul,</span>
+<span data-line id="l417">        hrest] at this</span>
+<span data-line id="l418">      rw [hleaf]</span>
+<span data-line id="l419">      linear_combination marg {u} p x * this</span>
+<span data-line id="l420">    · intro g</span>
+<span data-line id="l421">      by_cases hg : g = f</span>
+<span data-line id="l422">      · subst hg</span>
+<span data-line id="l423">        rw [update_self]</span>
+<span data-line id="l424">        exact <b class="sD73A49F97583">fun</b> _ _ _ =&gt; rfl</span>
+<span data-line id="l425">      · rw [update_of_ne hg, hscope g (<b class="sD73A49F97583">by</b> simp [hg])]</span>
+<span data-line id="l426">        exact hψ g</span>
+<span data-line id="l427">    · intro y</span>
+<span data-line id="l428">      rw [prod_factors_update, prod_vars_update, hp, ← mul_prod_erase _ _ (mem_univ f),</span>
+<span data-line id="l429">        ← mul_prod_erase _ _ (mem_univ u), hf (update x u (y u)) y (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l430">      simp only [Pi.one_apply]</span>
+<span data-line id="l431">      ring</span>
+<span data-line id="l432"></span>
+<span data-line id="l433"><b class="s6A737D6A737D">/-! ### The normalised law and its Bethe free energy -/</b></span>
+<span data-line id="l434"></span>
+<span data-line id="l435"><b class="sD73A49F97583">section</b> Bethe</span>
+<span data-line id="l436"></span>
+<span data-line id="l437"><b class="sD73A49F97583">variable</b> (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ)</span>
+<span data-line id="l438"></span>
+<span data-line id="l439"><b class="s6A737D6A737D">/-- The product of the potentials. -/</b></span>
+<span data-line id="l440"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">weight</b> (x : ∀ v, X v) : ℝ := ∏ f, ψ f ((s f).restrict x)</span>
+<span data-line id="l441"></span>
+<span data-line id="l442"><b class="s6A737D6A737D">/-- The normalisation constant `Z`. -/</b></span>
+<span data-line id="l443"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">partitionFunction</b> : ℝ := ∑ x, weight s ψ x</span>
+<span data-line id="l444"></span>
+<span data-line id="l445"><b class="s6A737D6A737D">/-- The normalised law of the graph. -/</b></span>
+<span data-line id="l446"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">gibbs</b> (x : ∀ v, X v) : ℝ := weight s ψ x / partitionFunction s ψ</span>
+<span data-line id="l447"></span>
+<span data-line id="l448"><b class="s6A737D6A737D">/-- Shannon&#039;s entropy, with `0 log 0 = 0`. -/</b></span>
+<span data-line id="l449"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">entropy</b> {α : <b class="sD73A49F97583">Type</b>*} [Fintype α] (b : α → ℝ) : ℝ := ∑ a, Real.negMulLog (b a)</span>
+<span data-line id="l450"></span>
+<span data-line id="l451"><b class="s6A737D6A737D">/-- The Bethe free energy of factor beliefs `bF` and variable beliefs `bV`:</b></span>
+<span data-line id="l452"><b class="s6A737D6A737D">`∑ f, (E_{b_f}[-log ψ_f] - H(b_f)) + ∑ v, (1 - d_v) (-H(b_v))`. -/</b></span>
+<span data-line id="l453"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">betheFreeEnergy</b> (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) : ℝ :=</span>
+<span data-line id="l454">  ∑ f, (∑ a, bF f a * -Real.log (ψ f a) - entropy (bF f)) +</span>
+<span data-line id="l455">    ∑ v, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * -entropy (bV v)</span>
+<span data-line id="l456"></span>
+<span data-line id="l457"><b class="sD73A49F97583">variable</b> {s ψ}</span>
+<span data-line id="l458"></span>
+<span data-line id="l459">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l460"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gibbs_nonneg</b> (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ ψ f a) (x : ∀ v, X v) : <b class="s005CC579B8FF">0</b> ≤ gibbs s ψ x :=</span>
+<span data-line id="l461">  div_nonneg (prod_nonneg <b class="sD73A49F97583">fun</b> f _ =&gt; hψ f _) (sum_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; prod_nonneg <b class="sD73A49F97583">fun</b> f _ =&gt; hψ f _)</span>
+<span data-line id="l462"></span>
+<span data-line id="l463">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l464"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_gibbs</b> (hZ : partitionFunction s ψ ≠ <b class="s005CC579B8FF">0</b>) : ∑ x, gibbs s ψ x = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l465">  simp only [gibbs, ← sum_div]</span>
+<span data-line id="l466">  exact div_self hZ</span>
+<span data-line id="l467"></span>
+<span data-line id="l468"><b class="s6A737D6A737D">/-- `junction_tree_mul` for the normalised law. -/</b></span>
+<span data-line id="l469"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gibbs_mul_prod</b> (hs : (factorGraph s).IsAcyclic) (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ ψ f a)</span>
+<span data-line id="l470">    (hZ : partitionFunction s ψ ≠ <b class="s005CC579B8FF">0</b>) (x : ∀ v, X v) :</span>
+<span data-line id="l471">    gibbs s ψ x * ∏ v, varBelief (gibbs s ψ) v (x v) ^ factorDegree s v =</span>
+<span data-line id="l472">      (∏ f, belief (s f) (gibbs s ψ) ((s f).restrict x)) * ∏ v, varBelief (gibbs s ψ) v (x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l473">  classical</span>
+<span data-line id="l474">  simp only [belief_restrict, ← marg_singleton]</span>
+<span data-line id="l475">  by_cases hF : Nonempty F</span>
+<span data-line id="l476">  · obtain ⟨f₀⟩ := hF</span>
+<span data-line id="l477">    refine junction_tree_mul s hs</span>
+<span data-line id="l478">      (update (<b class="sD73A49F97583">fun</b> f y =&gt; ψ f ((s f).restrict y)) f₀</span>
+<span data-line id="l479">        <b class="sD73A49F97583">fun</b> y =&gt; ψ f₀ ((s f₀).restrict y) / partitionFunction s ψ)</span>
+<span data-line id="l480">      (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">1</b>) (gibbs s ψ) ?_ ?_ (gibbs_nonneg hψ) (sum_gibbs hZ) x</span>
+<span data-line id="l481">    · intro f y z h</span>
+<span data-line id="l482">      <b class="sD73A49F97583">have</b> h&#039; : (s f).restrict y = (s f).restrict z := funext <b class="sD73A49F97583">fun</b> v =&gt; h v v.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l483">      by_cases hf : f = f₀</span>
+<span data-line id="l484">      · subst hf; simp [h&#039;]</span>
+<span data-line id="l485">      · simp [hf, h&#039;]</span>
+<span data-line id="l486">    · intro y</span>
+<span data-line id="l487">      rw [prod_factors_update, gibbs, weight, ← mul_prod_erase _ _ (mem_univ f₀)]</span>
+<span data-line id="l488">      simp only [prod_const_one, mul_one]</span>
+<span data-line id="l489">      ring</span>
+<span data-line id="l490">  · rw [not_nonempty_iff] at hF</span>
+<span data-line id="l491">    <b class="sD73A49F97583">have</b> hd : ∀ v, factorDegree s v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [factorDegree]</span>
+<span data-line id="l492">    simp only [hd, pow_zero, prod_const_one, mul_one, univ_eq_empty, prod_empty, one_mul,</span>
+<span data-line id="l493">      marg_singleton]</span>
+<span data-line id="l494">    exact eq_prod_varBelief (K := (partitionFunction s ψ)⁻¹) (φ := <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l495">      (<b class="sD73A49F97583">by</b> simp [gibbs, weight]) (sum_gibbs hZ) x</span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="s6A737D6A737D">/-- **The junction-tree factorisation.** On a factor graph without cycles the normalised law is</b></span>
+<span data-line id="l498"><b class="s6A737D6A737D">`∏ f, b_f(x_f) * ∏ v, b_v(x_v) ^ (1 - d_v)`, with `b` its exact marginals. -/</b></span>
+<span data-line id="l499"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">junction_tree</b> (hs : (factorGraph s).IsAcyclic) (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ ψ f a)</span>
+<span data-line id="l500">    (hZ : partitionFunction s ψ ≠ <b class="s005CC579B8FF">0</b>) (x : ∀ v, X v) :</span>
+<span data-line id="l501">    gibbs s ψ x = (∏ f, belief (s f) (gibbs s ψ) ((s f).restrict x)) *</span>
+<span data-line id="l502">      ∏ v, varBelief (gibbs s ψ) v (x v) ^ (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℤ)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l503">  <b class="sD73A49F97583">have</b> h0 := gibbs_nonneg hψ</span>
+<span data-line id="l504">  rcases (h0 x).eq_or_lt <b class="sD73A49F97583">with</b> hx | hx</span>
+<span data-line id="l505">  · -- some potential vanishes at <b class="s6F42C1B392F0">`x`,</b> and <b class="sD73A49F97583">with</b> it the belief of its factor</span>
+<span data-line id="l506">    obtain ⟨f, -, hf⟩ := prod_eq_zero_iff.mp ((div_eq_zero_iff.mp hx.symm).resolve_right hZ)</span>
+<span data-line id="l507">    <b class="sD73A49F97583">have</b> hb : belief (s f) (gibbs s ψ) ((s f).restrict x) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l508">      refine sum_eq_zero <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l509">      split_ifs <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l510">      · rw [gibbs, weight, prod_eq_zero (mem_univ f) (<b class="sD73A49F97583">by</b> rw [hy, hf]), zero_div]</span>
+<span data-line id="l511">      · rfl</span>
+<span data-line id="l512">    rw [prod_eq_zero (mem_univ f) hb, zero_mul, ← hx]</span>
+<span data-line id="l513">  · <b class="sD73A49F97583">have</b> hv : ∀ v, varBelief (gibbs s ψ) v (x v) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l514">      rw [← marg_singleton]</span>
+<span data-line id="l515">      exact (hx.trans_le (le_marg _ h0 x)).ne&#039;</span>
+<span data-line id="l516">    simp only [zpow_sub₀ (hv _), zpow_one, zpow_natCast, prod_div_distrib]</span>
+<span data-line id="l517">    rw [← mul_div_assoc, eq_div_iff (prod_ne_zero_iff.mpr <b class="sD73A49F97583">fun</b> v _ =&gt; pow_ne_zero _ (hv v))]</span>
+<span data-line id="l518">    exact gibbs_mul_prod hs hψ hZ x</span>
+<span data-line id="l519"></span>
+<span data-line id="l520"><b class="s6A737D6A737D">/-- **The Bethe free energy is exact on a tree**: at the exact marginals it is `-log Z`. -/</b></span>
+<span data-line id="l521"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">betheFreeEnergy_eq_neg_log</b> (hs : (factorGraph s).IsAcyclic) (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ ψ f a)</span>
+<span data-line id="l522">    (hZ : partitionFunction s ψ ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l523">    betheFreeEnergy s ψ (<b class="sD73A49F97583">fun</b> f =&gt; belief (s f) (gibbs s ψ)) (varBelief (gibbs s ψ)) =</span>
+<span data-line id="l524">      -Real.log (partitionFunction s ψ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l525">  set p := gibbs s ψ <b class="sD73A49F97583">with</b> hp</span>
+<span data-line id="l526">  <b class="sD73A49F97583">have</b> h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ p x := gibbs_nonneg hψ</span>
+<span data-line id="l527">  <b class="sD73A49F97583">have</b> hF : ∀ f, ∑ a, belief (s f) p a * -Real.log (ψ f a) - entropy (belief (s f) p) =</span>
+<span data-line id="l528">      ∑ x, p x * (Real.log (belief (s f) p ((s f).restrict x)) - Real.log (ψ f ((s f).restrict x))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l529">    intro f</span>
+<span data-line id="l530">    rw [← sum_belief_mul (s f) p <b class="sD73A49F97583">fun</b> a =&gt; Real.log (belief (s f) p a) - Real.log (ψ f a), entropy,</span>
+<span data-line id="l531">      ← sum_sub_distrib]</span>
+<span data-line id="l532">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> rw [Real.negMulLog]; ring</span>
+<span data-line id="l533">  <b class="sD73A49F97583">have</b> hV : ∀ v, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * -entropy (varBelief p v) =</span>
+<span data-line id="l534">      ∑ x, p x * ((<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * Real.log (varBelief p v (x v))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l535">    intro v</span>
+<span data-line id="l536">    rw [← sum_varBelief_mul p v <b class="sD73A49F97583">fun</b> t =&gt; (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * Real.log (varBelief p v t),</span>
+<span data-line id="l537">      entropy, ← sum_neg_distrib, mul_sum]</span>
+<span data-line id="l538">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> rw [Real.negMulLog]; ring</span>
+<span data-line id="l539">  simp only [betheFreeEnergy, hF, hV]</span>
+<span data-line id="l540">  rw [sum_comm, sum_comm (s := (univ : Finset V)), ← sum_add_distrib]</span>
+<span data-line id="l541">  <b class="sD73A49F97583">have</b> hx : ∀ x, (∑ f, p x * (Real.log (belief (s f) p ((s f).restrict x)) -</span>
+<span data-line id="l542">        Real.log (ψ f ((s f).restrict x))) +</span>
+<span data-line id="l543">      ∑ v, p x * ((<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * Real.log (varBelief p v (x v)))) =</span>
+<span data-line id="l544">      p x * -Real.log (partitionFunction s ψ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l545">    intro x</span>
+<span data-line id="l546">    rw [← mul_sum, ← mul_sum, ← mul_add]</span>
+<span data-line id="l547">    rcases (h0 x).eq_or_lt <b class="sD73A49F97583">with</b> hx | hx</span>
+<span data-line id="l548">    · rw [← hx, zero_mul, zero_mul]</span>
+<span data-line id="l549">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l550">    <b class="sD73A49F97583">have</b> hb : ∀ f, belief (s f) p ((s f).restrict x) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> f =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l551">      rw [belief_restrict]</span>
+<span data-line id="l552">      exact (hx.trans_le (le_marg _ h0 x)).ne&#039;</span>
+<span data-line id="l553">    <b class="sD73A49F97583">have</b> hv : ∀ v, varBelief p v (x v) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l554">      rw [← marg_singleton]</span>
+<span data-line id="l555">      exact (hx.trans_le (le_marg _ h0 x)).ne&#039;</span>
+<span data-line id="l556">    <b class="sD73A49F97583">have</b> hw : weight s ψ x ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; hx.ne&#039; (<b class="sD73A49F97583">by</b> rw [hp, gibbs, h, zero_div])</span>
+<span data-line id="l557">    <b class="sD73A49F97583">have</b> hlog := congrArg Real.log (gibbs_mul_prod hs hψ hZ x)</span>
+<span data-line id="l558">    rw [← hp, Real.log_mul hx.ne&#039; (prod_ne_zero_iff.mpr <b class="sD73A49F97583">fun</b> v _ =&gt; pow_ne_zero _ (hv v)),</span>
+<span data-line id="l559">      Real.log_mul (prod_ne_zero_iff.mpr <b class="sD73A49F97583">fun</b> f _ =&gt; hb f) (prod_ne_zero_iff.mpr <b class="sD73A49F97583">fun</b> v _ =&gt; hv v),</span>
+<span data-line id="l560">      Real.log_prod <b class="sD73A49F97583">fun</b> v _ =&gt; pow_ne_zero _ (hv v), Real.log_prod <b class="sD73A49F97583">fun</b> f _ =&gt; hb f,</span>
+<span data-line id="l561">      Real.log_prod <b class="sD73A49F97583">fun</b> v _ =&gt; hv v] at hlog</span>
+<span data-line id="l562">    <b class="sD73A49F97583">have</b> hlogp : Real.log (p x) = ∑ f, Real.log (ψ f ((s f).restrict x)) -</span>
+<span data-line id="l563">        Real.log (partitionFunction s ψ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l564">      rw [hp, gibbs, Real.log_div hw hZ, weight, Real.log_prod (prod_ne_zero_iff.mp hw)]</span>
+<span data-line id="l565">    simp only [Real.log_pow] at hlog</span>
+<span data-line id="l566">    simp only [sum_sub_distrib, sub_mul, one_mul]</span>
+<span data-line id="l567">    linarith</span>
+<span data-line id="l568">  rw [sum_congr rfl <b class="sD73A49F97583">fun</b> x _ =&gt; hx x, ← sum_mul, hp, sum_gibbs hZ, one_mul]</span>
+<span data-line id="l569"></span>
+<span data-line id="l570"><b class="sD73A49F97583">end</b> Bethe</span>
+<span data-line id="l571"></span>
+<span data-line id="l572"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

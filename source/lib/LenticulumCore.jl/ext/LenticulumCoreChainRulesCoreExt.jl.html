@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LenticulumCoreChainRulesCoreExt.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LenticulumCoreChainRulesCoreExt.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/LenticulumCore.jl/ext/LenticulumCoreChainRulesCoreExt.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/LenticulumCore.jl/ext/LenticulumCoreChainRulesCoreExt.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LenticulumCoreChainRulesCoreExt.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/ext/LenticulumCoreChainRulesCoreExt.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/LenticulumCore.jl/ext/LenticulumCoreChainRulesCoreExt.jl">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">module</b> LenticulumCoreChainRulesCoreExt</span>
+<span data-line id="l2"><b class="sD73A49F97583">using</b> LenticulumCore<b class="sD73A49F97583">:</b> LenticulumCore, GaussianBelief, SmallCholesky, belief_cov, belief_mean, stop_gradient</span>
+<span data-line id="l3"><b class="sD73A49F97583">using</b> ChainRulesCore<b class="sD73A49F97583">:</b> ChainRulesCore, AbstractZero, HasReverseMode, NoTangent, ProjectTo, RuleConfig, Tangent, ZeroTangent,</span>
+<span data-line id="l4">    rrule_via_ad, unthunk</span>
+<span data-line id="l5"><b class="sD73A49F97583">using</b> LinearAlgebra<b class="sD73A49F97583">:</b> LinearAlgebra, Adjoint, Diagonal, PosDefException, Symmetric, Transpose, UpperTriangular, diag, issuccess, logdet, tril, triu</span>
+<span data-line id="l6">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_trainable_indices</b>(ps, freeze)</span>
+<span data-line id="l7">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">offset_tree</b>(ps)</span>
+<span data-line id="l8">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatlen</b>(ps)</span>
+<span data-line id="l9">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_nearly_symmetric</b>(M)</span>
+<span data-line id="l10">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isproper</b>(b)</span>
+<span data-line id="l11">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_isproper</b>(M)</span>
+<span data-line id="l12">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_isposdef</b>(A)</span>
+<span data-line id="l13">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_well_conditioned_cholesky</b>(C, A)</span>
+<span data-line id="l14">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(default, inputs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l15">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(x, T, dims<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l16">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_identity</b>(prototype, T, n)</span>
+<span data-line id="l17"><b class="s6A737D6A737D"># The decompositions of an extended Gaussian are of values: their outputs are constants of the</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D"># constant-rank formulas, which carry the derivative (`extended_gaussian.jl`, P4; before P4 the</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D"># basis `_complement` was held fixed, P23).</b></span>
+<span data-line id="l20">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_values</b>(X)</span>
+<span data-line id="l21">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_value_eigen</b>(S)</span>
+<span data-line id="l22">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_value_svd</b>(M)</span>
+<span data-line id="l23">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_psd</b>(S, what)</span>
+<span data-line id="l24">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_scale</b>(λ)</span>
+<span data-line id="l25">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_logsum</b>(λ)</span>
+<span data-line id="l26">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@non_differentiable</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_constant_rank</b>(X, Δ, scale, what)</span>
+<span data-line id="l27"><b class="s6A737D6A737D"># d(M⁻¹) = -M⁻¹ dM M⁻¹ (P23: `inv(::Cholesky)` has no Zygote rule). `_chol` factors (M + Mᵀ)/2, so</b></span>
+<span data-line id="l28"><b class="s6A737D6A737D"># only the symmetric part of the tangent reaches the result.</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_spd_inv), M, name)</span>
+<span data-line id="l30">    P <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_spd_inv</b>(M, name)</span>
+<span data-line id="l31">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">spd_inv_pullback</b>(dP)</span>
+<span data-line id="l32">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dP)</span>
+<span data-line id="l33">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l34">        G <b class="sD73A49F97583">= -</b>(P<b class="sD73A49F97583">&#039; *</b> D <b class="sD73A49F97583">*</b> P<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l35">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), (G <b class="sD73A49F97583">+</b> G<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l36">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l37">    <b class="sD73A49F97583">return</b> P, spd_inv_pullback</span>
+<span data-line id="l38"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_normalised_logweights), weights)</span>
+<span data-line id="l40">    y <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_normalised_logweights</b>(weights)</span>
+<span data-line id="l41">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dy)</span>
+<span data-line id="l42">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dy)</span>
+<span data-line id="l43">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l44">        <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>),weights) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l45">            <b class="s032F629ECBFF">&quot;normalised log-weight derivatives require strictly positive weights; support-boundary derivatives are undefined&quot;</b>))</span>
+<span data-line id="l46">        <b class="s6A737D6A737D"># ∂ log(wᵢ/Σw)/∂wⱼ = δᵢⱼ/wᵢ − 1/Σw, so the pullback is (Dⱼ − pⱼ ΣD)/wⱼ with p = w/Σw.</b></span>
+<span data-line id="l47">        <b class="s6A737D6A737D"># Form the cancelling numerator first: ΣD/Σw overflows for tiny w (LP-019 item 7).</b></span>
+<span data-line id="l48">        <b class="s6A737D6A737D"># Where pⱼ underflows (wⱼ ≪ max w) that loses 1/Σw, so use Dⱼ/wⱼ − ΣD/Σw there, which</b></span>
+<span data-line id="l49">        <b class="s6A737D6A737D"># is then safe because Σw ≥ max w is not small (LP-019 review).</b></span>
+<span data-line id="l50">        <b class="s6A737D6A737D"># The rule is linear in D: scale D by its largest entry so that ΣD cannot overflow,</b></span>
+<span data-line id="l51">        <b class="s6A737D6A737D"># and multiply back at the end (LP-019 third review).</b></span>
+<span data-line id="l52">        Dm <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, D)</span>
+<span data-line id="l53">        <b class="s005CC579B8FF">iszero</b>(Dm) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">zero</b>(D) <b class="sD73A49F97583">./</b> weights</span>
+<span data-line id="l54">        Ds <b class="sD73A49F97583">=</b> D <b class="sD73A49F97583">./</b> Dm</span>
+<span data-line id="l55">        m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(weights)</span>
+<span data-line id="l56">        s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(weights <b class="sD73A49F97583">./</b> m)</span>
+<span data-line id="l57">        p <b class="sD73A49F97583">=</b> (weights <b class="sD73A49F97583">./</b> m) <b class="sD73A49F97583">./</b> s</span>
+<span data-line id="l58">        SD <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(Ds)</span>
+<span data-line id="l59">        tiny <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">.&lt; </b><b class="s005CC579B8FF">floatmin</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(weights)))</span>
+<span data-line id="l60">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), Dm <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">ifelse</b>.(tiny, Ds <b class="sD73A49F97583">./</b> weights <b class="sD73A49F97583">.-</b> (SD <b class="sD73A49F97583">/</b> m) <b class="sD73A49F97583">/</b> s, (Ds <b class="sD73A49F97583">.-</b> p <b class="sD73A49F97583">.*</b> SD) <b class="sD73A49F97583">./</b> weights)</span>
+<span data-line id="l61">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l62">    <b class="sD73A49F97583">return</b> y, back</span>
+<span data-line id="l63"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l64"><b class="s6A737D6A737D"># θ rebuilt into the parameter tree (I1): the cotangent of each leaf is added into its slice of</b></span>
+<span data-line id="l65"><b class="s6A737D6A737D"># one vector. Zygote through `_rebuild` mapped over the tree&#039;s tuples with its generic adjoints,</b></span>
+<span data-line id="l66"><b class="s6A737D6A737D"># compiled for every tree type (a graph-wide tree changes type with every structure: 3.7 s of the</b></span>
+<span data-line id="l67"><b class="s6A737D6A737D"># 7.4 s that a Zygote replay compiled on a new 31-factor chain). On the top-level call only: a rule</b></span>
+<span data-line id="l68"><b class="s6A737D6A737D"># on `_rebuild` would apply at every level and give a cotangent as long as θ per subtree.</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_unflatten), θ, offs, like)</span>
+<span data-line id="l70">    y <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(θ, offs, like)</span>
+<span data-line id="l71">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">unflatten_pullback</b>(Δ)</span>
+<span data-line id="l72">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l73">        Δ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l74">        <b class="s6A737D6A737D"># The element type the plain pullbacks give: θ&#039;s promoted with the cotangents&#039; (review of</b></span>
+<span data-line id="l75">        <b class="s6A737D6A737D"># I1, Codex finding 3).</b></span>
+<span data-line id="l76">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cotangent_type</b>(<b class="s005CC579B8FF">eltype</b>(θ), offs, Δ)</span>
+<span data-line id="l77">        dθ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(θ, T), <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l78">        <b class="s005CC579B8FF">_scatter!</b>(dθ, offs, Δ)</span>
+<span data-line id="l79">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), dθ, <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l80">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l81">    <b class="sD73A49F97583">return</b> y, unflatten_pullback</span>
+<span data-line id="l82"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l83"><b class="s6A737D6A737D"># The other direction (Q57): each leaf gets its slice of the vector&#039;s cotangent, instead of generic</b></span>
+<span data-line id="l84"><b class="s6A737D6A737D"># adjoints for every level of the tree. For host trees; a tree with a device leaf keeps those.</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_flatten_active_tree), leaf<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Number,Array}</b>, x)</span>
+<span data-line id="l86">    y <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten_active_tree</b>(leaf, x)</span>
+<span data-line id="l87">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">flatten_pullback</b>(Δ)</span>
+<span data-line id="l88">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l89">        Δ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l90">        <b class="s005CC579B8FF">length</b>(Δ) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(y) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;a cotangent of length </b><b class="s005CC579B8FF">$(length(Δ))</b><b class="s032F629ECBFF"> for a flat vector of length </b><b class="s005CC579B8FF">$(length(y))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l91">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">_slice_cotangent</b>(Δ, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">offset_tree</b>(x), x)</span>
+<span data-line id="l92">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l93">    <b class="sD73A49F97583">return</b> y, flatten_pullback</span>
+<span data-line id="l94"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l95"><b class="s6F42C1B392F0">_slice_cotangent</b>(Δ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ProjectTo</b>(x)(Δ[o])</span>
+<span data-line id="l96"><b class="s6F42C1B392F0">_slice_cotangent</b>(Δ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l97">    <b class="s005CC579B8FF">isempty</b>(x) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">ZeroTangent</b>() <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">ProjectTo</b>(x)(<b class="s005CC579B8FF">reshape</b>(Δ[o<b class="sD73A49F97583">:</b>(o <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)], <b class="s005CC579B8FF">size</b>(x)))</span>
+<span data-line id="l98"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_slice_cotangent</b>(Δ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>, x)</span>
+<span data-line id="l99">    <b class="s005CC579B8FF">isempty</b>(x) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l100">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((oi, xi) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_slice_cotangent</b>(Δ, oi, xi), <b class="s005CC579B8FF">values</b>(o), <b class="s005CC579B8FF">values</b>(x))</span>
+<span data-line id="l101">    <b class="sD73A49F97583">return</b> x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Tangent{typeof(x)}</b>(; <b class="s005CC579B8FF">NamedTuple{keys(x)}</b>(d)<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Tangent{typeof(x)}</b>(d<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l102"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l103"><b class="s6A737D6A737D"># I30, step 2: the same rebuild, boxed. The pullback unboxes the cotangent of the box (a</b></span>
+<span data-line id="l104"><b class="s6A737D6A737D"># `Tangent{_Erased}`, a `NamedTuple` `(tree = Δ,)`, or a zero) and calls `_unflatten`&#039;s rule above.</b></span>
+<span data-line id="l105"><b class="s6A737D6A737D"># The call goes through a barrier so that the pullback closure&#039;s captures are inferred as `Any`,</b></span>
+<span data-line id="l106"><b class="s6A737D6A737D"># not as the tree&#039;s type: the rule is compiled once for all structures.</b></span>
+<span data-line id="l107"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_unflatten_erased), θ, offs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore._Erased</b>, like<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore._Erased</b>)</span>
+<span data-line id="l108">    y, back <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_unflatten_barrier</b>(θ, offs<b class="sD73A49F97583">.</b>tree, like<b class="sD73A49F97583">.</b>tree)</span>
+<span data-line id="l109">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">unflatten_erased_pullback</b>(Δ)</span>
+<span data-line id="l110">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l111">        Δ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l112">        d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_erased_cotangent</b>(Δ, like)</span>
+<span data-line id="l113">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">back</b>(d)[<b class="s005CC579B8FF">2</b>], <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l114">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l115">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_Erased</b>(y), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_ErasedPullback</b>(unflatten_erased_pullback)</span>
+<span data-line id="l116"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l117"><b class="s005CC579B8FF">@noinline </b><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_unflatten_barrier</b>(θ, <b class="s005CC579B8FF">@nospecialize</b>(offs), <b class="s005CC579B8FF">@nospecialize</b>(like))</span>
+<span data-line id="l118">    <b class="sD73A49F97583">return</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rrule</b>(LenticulumCore<b class="sD73A49F97583">.</b>_unflatten, θ, offs, like)</span>
+<span data-line id="l119"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l120"><b class="s6A737D6A737D"># The cotangent of a box: `Tangent{_Erased}`, a `NamedTuple` `(tree = Δ,)`, or the tree&#039;s own</b></span>
+<span data-line id="l121"><b class="s6A737D6A737D"># cotangent when the caller handed it over directly. A direct cotangent of a primal that is</b></span>
+<span data-line id="l122"><b class="s6A737D6A737D"># itself a one-field NamedTuple named `tree` has the same shape as the box: unwrap only</b></span>
+<span data-line id="l123"><b class="s6A737D6A737D"># when the primal is not of that shape, or when the cotangent nests one `tree` level deeper</b></span>
+<span data-line id="l124"><b class="s6A737D6A737D"># than the primal (LC-L3).</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_erased_cotangent</b>(<b class="s005CC579B8FF">@nospecialize</b>(Δ), <b class="s005CC579B8FF">@nospecialize</b>(like))</span>
+<span data-line id="l126">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l127">    Δ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return</b> Δ</span>
+<span data-line id="l128">    Δ <b class="sD73A49F97583">isa</b> Tangent <b class="sD73A49F97583">&amp;&amp;</b> (Δ <b class="sD73A49F97583">=</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">backing</b>(Δ))</span>
+<span data-line id="l129">    primal <b class="sD73A49F97583">=</b> like <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>_Erased <b class="sD73A49F97583">?</b> like<b class="sD73A49F97583">.</b>tree <b class="sD73A49F97583">:</b> like</span>
+<span data-line id="l130">    <b class="sD73A49F97583">if</b> Δ <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(Δ) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(Δ, <b class="s005CC579B8FF">:tree</b>)</span>
+<span data-line id="l131">        (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">_is_tree_field</b>(primal) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_tree_levels</b>(Δ) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">_tree_levels</b>(primal)) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">unthunk</b>(Δ<b class="sD73A49F97583">.</b>tree)</span>
+<span data-line id="l132">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l133">    <b class="sD73A49F97583">return</b> Δ</span>
+<span data-line id="l134"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l135"><b class="s6F42C1B392F0">_is_tree_field</b>(<b class="s005CC579B8FF">@nospecialize</b>(x)) <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(x, <b class="s005CC579B8FF">:tree</b>)</span>
+<span data-line id="l136"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tree_levels</b>(<b class="s005CC579B8FF">@nospecialize</b>(x))</span>
+<span data-line id="l137">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tree_backing</b>(<b class="s005CC579B8FF">unthunk</b>(x))</span>
+<span data-line id="l138">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_is_tree_field</b>(x) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_tree_levels</b>(x<b class="sD73A49F97583">.</b>tree) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l140"><b class="s6F42C1B392F0">_tree_backing</b>(<b class="s005CC579B8FF">@nospecialize</b>(x)) <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">isa</b> Tangent <b class="sD73A49F97583">?</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">backing</b>(x) <b class="sD73A49F97583">:</b> x</span>
+<span data-line id="l141"><b class="s6A737D6A737D"># `@nospecialize`: the walks are compiled once, not per tree type.</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cotangent_type</b>(T, <b class="s005CC579B8FF">@nospecialize</b>(o), <b class="s005CC579B8FF">@nospecialize</b>(Δ))</span>
+<span data-line id="l143">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l144">    (Δ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> Δ <b class="sD73A49F97583">isa</b> AbstractZero) <b class="sD73A49F97583">&amp;&amp; return</b> T</span>
+<span data-line id="l145">    o <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">promote_type</b>(T, <b class="s005CC579B8FF">eltype</b>(Δ))</span>
+<span data-line id="l146">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_backing</b>(Δ)</span>
+<span data-line id="l147">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(o)</span>
+<span data-line id="l148">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cotangent_type</b>(T, o[i], <b class="s005CC579B8FF">_component</b>(d, o, i))</span>
+<span data-line id="l149">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l150">    <b class="sD73A49F97583">return</b> T</span>
+<span data-line id="l151"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_scatter!</b>(dθ, <b class="s005CC579B8FF">@nospecialize</b>(o), <b class="s005CC579B8FF">@nospecialize</b>(Δ))</span>
+<span data-line id="l153">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(Δ)</span>
+<span data-line id="l154">    (Δ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> Δ <b class="sD73A49F97583">isa</b> AbstractZero) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l155">    <b class="sD73A49F97583">if</b> o <b class="sD73A49F97583">isa</b> Int</span>
+<span data-line id="l156">        <b class="s005CC579B8FF">view</b>(dθ, o<b class="sD73A49F97583">:</b>(o <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">length</b>(Δ) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">.+=</b> (Δ <b class="sD73A49F97583">isa</b> Number <b class="sD73A49F97583">?</b> Δ <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">vec</b>(Δ))</span>
+<span data-line id="l157">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l159">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_backing</b>(Δ)</span>
+<span data-line id="l160">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(o)</span>
+<span data-line id="l161">        <b class="s005CC579B8FF">_scatter!</b>(dθ, o[i], <b class="s005CC579B8FF">_component</b>(d, o, i))</span>
+<span data-line id="l162">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l163">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l165"><b class="s6F42C1B392F0">_backing</b>(<b class="s005CC579B8FF">@nospecialize</b>(Δ)) <b class="sD73A49F97583">=</b> Δ <b class="sD73A49F97583">isa</b> Tangent <b class="sD73A49F97583">?</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">backing</b>(Δ) <b class="sD73A49F97583">:</b> Δ</span>
+<span data-line id="l166"><b class="s6A737D6A737D"># The cotangent of field `i`: by position when the cotangent has the tree&#039;s fields in order (the</b></span>
+<span data-line id="l167"><b class="s6A737D6A737D"># usual case, so that a wide tree is not searched by name per field: review of I1, Codex finding 5),</b></span>
+<span data-line id="l168"><b class="s6A737D6A737D"># by name when it has some fields only (a `Tangent` built with keywords).</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_component</b>(<b class="s005CC579B8FF">@nospecialize</b>(d), <b class="s005CC579B8FF">@nospecialize</b>(o), i)</span>
+<span data-line id="l170">    o <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| return</b> d[i]</span>
+<span data-line id="l171">    d <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(d) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(o) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">keys</b>(d)[i] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">keys</b>(o)[i] <b class="sD73A49F97583">&amp;&amp; return</b> d[i]</span>
+<span data-line id="l172">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">keys</b>(o)[i]</span>
+<span data-line id="l173">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">hasproperty</b>(d, k) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getproperty</b>(d, k) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l175">ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(stop_gradient), x) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l176">    (x, _ <b class="sD73A49F97583">-&gt;</b> (<b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()))</span>
+<span data-line id="l177"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(belief_cov), b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBelief</b>)</span>
+<span data-line id="l178">    C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">belief_cov</b>(b)</span>
+<span data-line id="l179">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dC)</span>
+<span data-line id="l180">        dC <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dC)</span>
+<span data-line id="l181">        dC <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l182">        <b class="s6A737D6A737D"># Forward evaluation inverts the symmetric part of Λ, so its cotangent is symmetric too.</b></span>
+<span data-line id="l183">        G <b class="sD73A49F97583">= -</b>(C<b class="sD73A49F97583">&#039; *</b> dC <b class="sD73A49F97583">*</b> C<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l184">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(b)}</b>(;η<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">ZeroTangent</b>(),Λ<b class="sD73A49F97583">=</b>(G <b class="sD73A49F97583">+</b> G<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l185">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l186">    <b class="sD73A49F97583">return</b> C, back</span>
+<span data-line id="l187"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l188"><b class="s6A737D6A737D"># The fused `_mean_cov` differentiates as its two parts would (I18).</b></span>
+<span data-line id="l189"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(config<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RuleConfig{&gt;:HasReverseMode}</b>,</span>
+<span data-line id="l190">                             <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_mean_cov), b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBelief</b>)</span>
+<span data-line id="l191">    μ, back_μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rrule_via_ad</b>(config, belief_mean, b)</span>
+<span data-line id="l192">    Σ, back_Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rrule_via_ad</b>(config, belief_cov, b)</span>
+<span data-line id="l193">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dy)</span>
+<span data-line id="l194">        dy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dy)</span>
+<span data-line id="l195">        dy <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l196">        dμ, dΣ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dy[<b class="s005CC579B8FF">1</b>]), <b class="s005CC579B8FF">unthunk</b>(dy[<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l197">        gμ <b class="sD73A49F97583">=</b> dμ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">ZeroTangent</b>() <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">back_μ</b>(dμ)[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l198">        gΣ <b class="sD73A49F97583">=</b> dΣ <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">ZeroTangent</b>() <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">back_Σ</b>(dΣ)[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l199">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), gμ <b class="sD73A49F97583">+</b> gΣ</span>
+<span data-line id="l200">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l201">    <b class="sD73A49F97583">return</b> (μ, Σ), back</span>
+<span data-line id="l202"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l203"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(config<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RuleConfig{&gt;:HasReverseMode}</b>,</span>
+<span data-line id="l204">                             <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>straight_through), f, s, x)</span>
+<span data-line id="l205">    _, back <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rrule_via_ad</b>(config, s, x)</span>
+<span data-line id="l206">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">f</b>(x), dy <b class="sD73A49F97583">-&gt;</b> (<b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">back</b>(dy)[<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l207"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l208"></span>
+<span data-line id="l209"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l210"><b class="s6A737D6A737D"># Reverse-mode rules for `SmallCholesky` (Q28).</b></span>
+<span data-line id="l211"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="s6A737D6A737D"># Given upper Cholesky factor U (U&#039;U = S, S symmetric) and cotangent dU (only upper triangle</b></span>
+<span data-line id="l214"><b class="s6A737D6A737D"># active), return the symmetric cotangent G = ∂ℓ/∂S = U⁻¹ Q U⁻ᵀ where Q_ij = P_ij/2 (i&lt;j),</b></span>
+<span data-line id="l215"><b class="s6A737D6A737D"># Q_ii = P_ii/2 for P = triu(dU) * U&#039;.</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_cholesky_sym_grad</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, dU) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Float32,Float64}</b>}</span>
+<span data-line id="l217">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l218">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l219">    Uu <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">UpperTriangular</b>(U)</span>
+<span data-line id="l220">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">triu</b>(<b class="s005CC579B8FF">Matrix</b>(dU)) <b class="sD73A49F97583">*</b> Uu<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l221">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">promote_type</b>(T, <b class="s005CC579B8FF">eltype</b>(P)), n, n)</span>
+<span data-line id="l222">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l223">        Q[j, j] <b class="sD73A49F97583">=</b> P[j, j] <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l224">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l225">            v <b class="sD73A49F97583">=</b> P[i, j] <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l226">            Q[i, j] <b class="sD73A49F97583">=</b> v</span>
+<span data-line id="l227">            Q[j, i] <b class="sD73A49F97583">=</b> v</span>
+<span data-line id="l228">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l229">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l230">    Y <b class="sD73A49F97583">=</b> Uu <b class="sD73A49F97583">\</b> Q</span>
+<span data-line id="l231">    G <b class="sD73A49F97583">=</b> Uu <b class="sD73A49F97583">\</b> Y<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l232">    <b class="sD73A49F97583">return</b> (G <b class="sD73A49F97583">+</b> G<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l234"></span>
+<span data-line id="l235"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_extract_small_chol_factors</b>(dC)</span>
+<span data-line id="l236">    dC <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dC)</span>
+<span data-line id="l237">    dC <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l238">    b <b class="sD73A49F97583">=</b> dC <b class="sD73A49F97583">isa</b> Tangent <b class="sD73A49F97583">?</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">backing</b>(dC) <b class="sD73A49F97583">:</b> dC</span>
+<span data-line id="l239">    f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hasproperty</b>(b, <b class="s005CC579B8FF">:factors</b>) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">unthunk</b>(<b class="s005CC579B8FF">getproperty</b>(b, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l240">    <b class="sD73A49F97583">return</b> f <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">:</b> f</span>
+<span data-line id="l241"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l242"></span>
+<span data-line id="l243"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_upper_triangle_grad</b>(G<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l244">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(G, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l245">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(G), n, n)</span>
+<span data-line id="l246">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l247">        M[j, j] <b class="sD73A49F97583">=</b> G[j, j]</span>
+<span data-line id="l248">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l249">            M[i, j] <b class="sD73A49F97583">=</b> G[i, j] <b class="sD73A49F97583">+</b> G[j, i]</span>
+<span data-line id="l250">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l251">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l252">    <b class="sD73A49F97583">return</b> M</span>
+<span data-line id="l253"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lower_triangle_grad</b>(G<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l256">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(G, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l257">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(G), n, n)</span>
+<span data-line id="l258">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l259">        M[j, j] <b class="sD73A49F97583">=</b> G[j, j]</span>
+<span data-line id="l260">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l261">            M[i, j] <b class="sD73A49F97583">=</b> G[i, j] <b class="sD73A49F97583">+</b> G[j, i]</span>
+<span data-line id="l262">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l263">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l264">    <b class="sD73A49F97583">return</b> M</span>
+<span data-line id="l265"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_dense_cotangent</b>(D)</span>
+<span data-line id="l268">    D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(D)</span>
+<span data-line id="l269">    D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l270">    <b class="sD73A49F97583">if</b> D <b class="sD73A49F97583">isa</b> Tangent</span>
+<span data-line id="l271">        b <b class="sD73A49F97583">=</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">backing</b>(D)</span>
+<span data-line id="l272">        <b class="s005CC579B8FF">isempty</b>(b) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l273">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">hasproperty</b>(b, <b class="s005CC579B8FF">:data</b>)</span>
+<span data-line id="l274">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_dense_cotangent</b>(<b class="s005CC579B8FF">getproperty</b>(b, <b class="s005CC579B8FF">:data</b>))</span>
+<span data-line id="l275">        <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">hasproperty</b>(b, <b class="s005CC579B8FF">:parent</b>)</span>
+<span data-line id="l276">            inner <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(<b class="s005CC579B8FF">getproperty</b>(b, <b class="s005CC579B8FF">:parent</b>))</span>
+<span data-line id="l277">            inner <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l278">            D <b class="sD73A49F97583">isa</b> Tangent{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Adjoint</b>} <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">Matrix</b>(inner<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l279">            D <b class="sD73A49F97583">isa</b> Tangent{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Transpose</b>} <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">transpose</b>(inner))</span>
+<span data-line id="l280">            <b class="sD73A49F97583">return</b> inner</span>
+<span data-line id="l281">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l282">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l283">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Matrix</b>(D)</span>
+<span data-line id="l284"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_small_cholesky_sym), M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Float32,Float64}</b>}</span>
+<span data-line id="l287">    C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky_sym</b>(M; check)</span>
+<span data-line id="l288">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l289">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dC)</span>
+<span data-line id="l290">        dU <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_extract_small_chol_factors</b>(dC)</span>
+<span data-line id="l291">        dU <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l292">        <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l293">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">_small_cholesky_sym_grad</b>(U, dU)</span>
+<span data-line id="l294">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l295">    <b class="sD73A49F97583">return</b> C, back</span>
+<span data-line id="l296"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l297"></span>
+<span data-line id="l298"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_small_cholesky), A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Float32,Float64}</b>}</span>
+<span data-line id="l299">    C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky</b>(A; check)</span>
+<span data-line id="l300">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l301">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dC)</span>
+<span data-line id="l302">        dU <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_extract_small_chol_factors</b>(dC)</span>
+<span data-line id="l303">        dU <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l304">        <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l305">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">_upper_triangle_grad</b>(<b class="s005CC579B8FF">_small_cholesky_sym_grad</b>(U, dU))</span>
+<span data-line id="l306">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l307">    <b class="sD73A49F97583">return</b> C, back</span>
+<span data-line id="l308"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_small_cholesky), A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symmetric{T,&lt;:Matrix{T}}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Float32,Float64}</b>}</span>
+<span data-line id="l311">    C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky</b>(A; check)</span>
+<span data-line id="l312">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l313">    uplo <b class="sD73A49F97583">=</b> A<b class="sD73A49F97583">.</b>uplo</span>
+<span data-line id="l314">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dC)</span>
+<span data-line id="l315">        dU <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_extract_small_chol_factors</b>(dC)</span>
+<span data-line id="l316">        dU <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l317">        <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l318">        G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_small_cholesky_sym_grad</b>(U, dU)</span>
+<span data-line id="l319">        ddata <b class="sD73A49F97583">=</b> uplo <b class="sD73A49F97583">== </b><b class="s032F629ECBFF">&#039;U&#039; </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_upper_triangle_grad</b>(G) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_lower_triangle_grad</b>(G)</span>
+<span data-line id="l320">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(A)}</b>(; data <b class="sD73A49F97583">=</b> ddata, uplo <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l321">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l322">    <b class="sD73A49F97583">return</b> C, back</span>
+<span data-line id="l323"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(<b class="sD73A49F97583">\</b>), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l326">    x <b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">\</b> b</span>
+<span data-line id="l327">    proj_b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ProjectTo</b>(b)</span>
+<span data-line id="l328">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dx)</span>
+<span data-line id="l329">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dx)</span>
+<span data-line id="l330">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l331">        w <b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">\</b> D</span>
+<span data-line id="l332">        dU <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">triu</b>(<b class="s005CC579B8FF">UpperTriangular</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">*</b> (x <b class="sD73A49F97583">*</b> w<b class="sD73A49F97583">&#039; +</b> w <b class="sD73A49F97583">*</b> x<b class="sD73A49F97583">&#039;</b>))</span>
+<span data-line id="l333">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">=</b> dU, info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>()), <b class="s005CC579B8FF">proj_b</b>(w)</span>
+<span data-line id="l334">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l335">    <b class="sD73A49F97583">return</b> x, back</span>
+<span data-line id="l336"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l337"></span>
+<span data-line id="l338"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(<b class="sD73A49F97583">\</b>), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l339">    X <b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">\</b> B</span>
+<span data-line id="l340">    proj_B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ProjectTo</b>(B)</span>
+<span data-line id="l341">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dX)</span>
+<span data-line id="l342">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dX)</span>
+<span data-line id="l343">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l344">        W <b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">\</b> D</span>
+<span data-line id="l345">        dU <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">triu</b>(<b class="s005CC579B8FF">UpperTriangular</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">*</b> (X <b class="sD73A49F97583">*</b> W<b class="sD73A49F97583">&#039; +</b> W <b class="sD73A49F97583">*</b> X<b class="sD73A49F97583">&#039;</b>))</span>
+<span data-line id="l346">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">=</b> dU, info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>()), <b class="s005CC579B8FF">proj_B</b>(W)</span>
+<span data-line id="l347">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l348">    <b class="sD73A49F97583">return</b> X, back</span>
+<span data-line id="l349"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l350"></span>
+<span data-line id="l351"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(inv), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l352">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
+<span data-line id="l353">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dP)</span>
+<span data-line id="l354">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dP)</span>
+<span data-line id="l355">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l356">        G <b class="sD73A49F97583">=</b> P <b class="sD73A49F97583">*</b> (D <b class="sD73A49F97583">+</b> D<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">*</b> P</span>
+<span data-line id="l357">        dU <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">triu</b>(<b class="s005CC579B8FF">UpperTriangular</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">*</b> G)</span>
+<span data-line id="l358">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">=</b> dU, info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l359">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l360">    <b class="sD73A49F97583">return</b> P, back</span>
+<span data-line id="l361"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l362"></span>
+<span data-line id="l363"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(logdet), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l364">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">logdet</b>(C)</span>
+<span data-line id="l365">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l366">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dy)</span>
+<span data-line id="l367">        d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dy)</span>
+<span data-line id="l368">        d <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l369">        dU <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Diagonal</b>((<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">*</b> d) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">diag</b>(U)))</span>
+<span data-line id="l370">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">=</b> dU, info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l371">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l372">    <b class="sD73A49F97583">return</b> y, back</span>
+<span data-line id="l373"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l374"></span>
+<span data-line id="l375"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_triangular_inverse), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l376">    Li <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_triangular_inverse</b>(C)</span>
+<span data-line id="l377">    Lm <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(Li)</span>
+<span data-line id="l378">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dLi)</span>
+<span data-line id="l379">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(dLi)</span>
+<span data-line id="l380">        D <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l381">        dU <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">triu</b>(Lm <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">tril</b>(D)<b class="sD73A49F97583">&#039; *</b> Lm)</span>
+<span data-line id="l382">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">=</b> dU, info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l383">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l384">    <b class="sD73A49F97583">return</b> Li, back</span>
+<span data-line id="l385"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l386"></span>
+<span data-line id="l387"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_lower_matrix), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l388">    L <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_lower_matrix</b>(C)</span>
+<span data-line id="l389">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dL)</span>
+<span data-line id="l390">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(dL)</span>
+<span data-line id="l391">        D <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l392">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">triu</b>(D<b class="sD73A49F97583">&#039;</b>), info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l393">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l394">    <b class="sD73A49F97583">return</b> L, back</span>
+<span data-line id="l395"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l396"></span>
+<span data-line id="l397"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b>_cholesky_pivots), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l398">    d <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_cholesky_pivots</b>(C)</span>
+<span data-line id="l399">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dd)</span>
+<span data-line id="l400">        D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unthunk</b>(dd)</span>
+<span data-line id="l401">        D <b class="sD73A49F97583">isa</b> AbstractZero <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>()</span>
+<span data-line id="l402">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Diagonal</b>(D)), info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>())</span>
+<span data-line id="l403">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l404">    <b class="sD73A49F97583">return</b> d, back</span>
+<span data-line id="l405"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l406"></span>
+<span data-line id="l407"><b class="sD73A49F97583">function</b> ChainRulesCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rrule</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">typeof</b>(Base<b class="sD73A49F97583">.</b>getproperty), C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>)</span>
+<span data-line id="l408">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getproperty</b>(C, s)</span>
+<span data-line id="l409">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">back</b>(dy)</span>
+<span data-line id="l410">        <b class="sD73A49F97583">if</b> s <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:U</b></span>
+<span data-line id="l411">            D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(dy)</span>
+<span data-line id="l412">            D <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l413">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">triu</b>(D), info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>()), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l414">        <b class="sD73A49F97583">elseif</b> s <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:L</b></span>
+<span data-line id="l415">            D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(dy)</span>
+<span data-line id="l416">            D <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l417">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">triu</b>(D<b class="sD73A49F97583">&#039;</b>), info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>()), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l418">        <b class="sD73A49F97583">elseif</b> s <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:factors</b></span>
+<span data-line id="l419">            D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_dense_cotangent</b>(dy)</span>
+<span data-line id="l420">            D <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l421">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">Tangent{typeof(C)}</b>(; factors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">triu</b>(D), info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NoTangent</b>()), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l422">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l423">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoTangent</b>(), <b class="s005CC579B8FF">ZeroTangent</b>(), <b class="s005CC579B8FF">NoTangent</b>()</span>
+<span data-line id="l424">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l425">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l426">    <b class="sD73A49F97583">return</b> y, back</span>
+<span data-line id="l427"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l428"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

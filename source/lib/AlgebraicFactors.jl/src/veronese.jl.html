@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>veronese.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="veronese.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/AlgebraicFactors.jl/src/veronese.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/veronese.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">veronese.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/veronese.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/AlgebraicFactors.jl/src/veronese.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    ExponentTable(N, d; basis=:monomial, homogeneous=false)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Columns of `exponents::Matrix{Int}` are all N-variable multi-indices of total</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">degree ≤ d (exactly d when homogeneous). Order: increasing total degree, then</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">descending lexicographic order, e.g. `(1,x,y,x²,xy,y²)` for N=2,d=2.</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">Chebyshev entries are products of first-kind T polynomials, intended for data</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">scaled to [-1,1]; the domain is not enforced. With `homogeneous=true` the</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">*indices* have degree d; Chebyshev polynomials need not be homogeneous.</b></span>
+<span data-line id="l10"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l11"><b class="sD73A49F97583">struct</b> ExponentTable</span>
+<span data-line id="l12">    exponents<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{Int}</b></span>
+<span data-line id="l13">    basis<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l14">    degree<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l15">    homogeneous<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l16">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ExponentTable</b>(N<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; basis<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">:monomial</b>, homogeneous<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l17">        N <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; !</b>(N <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;N must be a positive integer&quot;</b>))</span>
+<span data-line id="l18">        d <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; !</b>(d <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;d must be a nonnegative integer&quot;</b>))</span>
+<span data-line id="l19">        basis <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:monomial</b>, <b class="s005CC579B8FF">:chebyshev</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown polynomial basis </b><b class="s005CC579B8FF">$basis</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l20">        cols <b class="sD73A49F97583">=</b> Vector{Int}[]</span>
+<span data-line id="l21">        α <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(Int, N)</span>
+<span data-line id="l22">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">visit</b>(i, left)</span>
+<span data-line id="l23">            <b class="sD73A49F97583">if</b> i <b class="sD73A49F97583">==</b> N</span>
+<span data-line id="l24">                α[i] <b class="sD73A49F97583">=</b> left</span>
+<span data-line id="l25">                <b class="s005CC579B8FF">push!</b>(cols, <b class="s005CC579B8FF">copy</b>(α))</span>
+<span data-line id="l26">            <b class="sD73A49F97583">else</b></span>
+<span data-line id="l27">                <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in</b> left<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l28">                    α[i] <b class="sD73A49F97583">=</b> a</span>
+<span data-line id="l29">                    <b class="s005CC579B8FF">visit</b>(i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>, left<b class="sD73A49F97583">-</b>a)</span>
+<span data-line id="l30">                <b class="sD73A49F97583">end</b></span>
+<span data-line id="l31">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l32">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l33">        <b class="sD73A49F97583">for</b> δ <b class="sD73A49F97583">in</b> (homogeneous <b class="sD73A49F97583">?</b> (d<b class="sD73A49F97583">:</b>d) <b class="sD73A49F97583">:</b> (<b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>d))</span>
+<span data-line id="l34">            <b class="s005CC579B8FF">visit</b>(<b class="s005CC579B8FF">1</b>, δ)</span>
+<span data-line id="l35">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l36">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new</b>(<b class="s005CC579B8FF">reduce</b>(hcat, cols), basis, d, homogeneous)</span>
+<span data-line id="l37">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_basis_values</b>(tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l41">    N, d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents, <b class="s005CC579B8FF">1</b>), tab<b class="sD73A49F97583">.</b>degree</span>
+<span data-line id="l42">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">==</b> N <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;expected </b><b class="s005CC579B8FF">$N</b><b class="s032F629ECBFF"> coordinates&quot;</b>))</span>
+<span data-line id="l43">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l44">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(x, T, d<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>, N), <b class="s005CC579B8FF">one</b>(T))</span>
+<span data-line id="l45">    Q <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(x, T, d<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>, N)</span>
+<span data-line id="l46">    <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N</span>
+<span data-line id="l47">        <b class="sD73A49F97583">if</b> d <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l48">            P[<b class="s005CC579B8FF">2</b>,j], Q[<b class="s005CC579B8FF">2</b>,j] <b class="sD73A49F97583">=</b> x[j], <b class="s005CC579B8FF">one</b>(T)</span>
+<span data-line id="l49">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l50">        <b class="s6A737D6A737D"># U₀=1, U₁=2x; Q[n+1]=n U_{n-1} for Chebyshev.</b></span>
+<span data-line id="l51">        u0, u1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(T), x[j]<b class="sD73A49F97583">+</b>x[j]</span>
+<span data-line id="l52">        <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l53">            <b class="sD73A49F97583">if</b> tab<b class="sD73A49F97583">.</b>basis <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:monomial</b></span>
+<span data-line id="l54">                P[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j] <b class="sD73A49F97583">=</b> P[n,j]<b class="sD73A49F97583">*</b>x[j]</span>
+<span data-line id="l55">                Q[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j] <b class="sD73A49F97583">=</b> n<b class="sD73A49F97583">*</b>P[n,j]</span>
+<span data-line id="l56">            <b class="sD73A49F97583">else</b></span>
+<span data-line id="l57">                P[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">*</b>x[j]<b class="sD73A49F97583">*</b>P[n,j]<b class="sD73A49F97583">-</b>P[n<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>,j]</span>
+<span data-line id="l58">                Q[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j] <b class="sD73A49F97583">=</b> n<b class="sD73A49F97583">*</b>u1</span>
+<span data-line id="l59">                u0, u1 <b class="sD73A49F97583">=</b> u1, <b class="s005CC579B8FF">2</b><b class="sD73A49F97583">*</b>x[j]<b class="sD73A49F97583">*</b>u1<b class="sD73A49F97583">-</b>u0</span>
+<span data-line id="l60">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l61">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l62">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l63">    <b class="sD73A49F97583">return</b> P, Q</span>
+<span data-line id="l64"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s6A737D6A737D"># Each degree is one vector over the coordinates. The exponent table stays</b></span>
+<span data-line id="l67"><b class="s6A737D6A737D"># on the host and supplies the gathers used to assemble the basis.</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_device_basis_values</b>(tab, x)</span>
+<span data-line id="l69">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;coordinate count does not match exponent table&quot;</b>))</span>
+<span data-line id="l70">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l71">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(x), <b class="s005CC579B8FF">one</b>(T))</span>
+<span data-line id="l72">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(x), <b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l73">    rows, derivs <b class="sD73A49F97583">=</b> [p], [q]</span>
+<span data-line id="l74">    prev <b class="sD73A49F97583">=</b> p</span>
+<span data-line id="l75">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>tab<b class="sD73A49F97583">.</b>degree</span>
+<span data-line id="l76">        <b class="sD73A49F97583">if</b> tab<b class="sD73A49F97583">.</b>basis <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:monomial</b></span>
+<span data-line id="l77">            q <b class="sD73A49F97583">=</b> n <b class="sD73A49F97583">.*</b> p</span>
+<span data-line id="l78">            p <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">.*</b> x</span>
+<span data-line id="l79">        <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l80">            p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(x)</span>
+<span data-line id="l81">            q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(x), <b class="s005CC579B8FF">one</b>(T))</span>
+<span data-line id="l82">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l83">            p, prev, q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> x <b class="sD73A49F97583">.*</b> p <b class="sD73A49F97583">.-</b> prev, p, <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> p <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> x <b class="sD73A49F97583">.*</b> q <b class="sD73A49F97583">.-</b> derivs[<b class="s005CC579B8FF">end</b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l84">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l85">        <b class="s005CC579B8FF">push!</b>(rows, p)</span>
+<span data-line id="l86">        <b class="s005CC579B8FF">push!</b>(derivs, q)</span>
+<span data-line id="l87">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l88">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">reduce</b>(vcat, <b class="s005CC579B8FF">transpose</b>.(rows)), <b class="s005CC579B8FF">reduce</b>(vcat, <b class="s005CC579B8FF">transpose</b>.(derivs))</span>
+<span data-line id="l89"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_device_veronese</b>(tab, x, differentiate)</span>
+<span data-line id="l92">    P, Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_basis_values</b>(tab, x)</span>
+<span data-line id="l93">    E <b class="sD73A49F97583">=</b> tab<b class="sD73A49F97583">.</b>exponents</span>
+<span data-line id="l94">    stride <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(P, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l95">    <b class="s6F42C1B392F0">indices</b>(j) <b class="sD73A49F97583">=</b> E[j, :] <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">.+</b> (j <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> stride</span>
+<span data-line id="l96">    <b class="s6F42C1B392F0">column</b>(j, k) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(j <b class="sD73A49F97583">==</b> k <b class="sD73A49F97583">?</b> Q <b class="sD73A49F97583">:</b> P)[<b class="s005CC579B8FF">indices</b>(j)]</span>
+<span data-line id="l97">    <b class="s6F42C1B392F0">term</b>(k) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>((a, b) <b class="sD73A49F97583">-&gt;</b> a <b class="sD73A49F97583">.*</b> b, (<b class="s005CC579B8FF">column</b>(j, k) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E, <b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l98">    <b class="sD73A49F97583">return</b> differentiate <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">reduce</b>(hcat, (<b class="s005CC579B8FF">term</b>(k) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E, <b class="s005CC579B8FF">1</b>))) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">term</b>(<b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l99"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="s032F629ECBFF">&quot;&quot;&quot;    veronese(tab, x)</b></span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s032F629ECBFF">Evaluate the ordered polynomial basis. Monomial arithmetic preserves the input</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">element type (including integers and rationals); there is no scaling.</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">veronese</b>(tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l107">    <b class="s005CC579B8FF">_device_leaf</b>(x) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_device_veronese</b>(tab, x, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l108">    P, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_basis_values</b>(tab, x)</span>
+<span data-line id="l109">    E <b class="sD73A49F97583">=</b> tab<b class="sD73A49F97583">.</b>exponents</span>
+<span data-line id="l110">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">prod</b>(P[E[j,a]<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j] <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l111"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s032F629ECBFF">&quot;&quot;&quot;    veronese_jacobian(tab, x)</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s032F629ECBFF">Exact polynomial Jacobian, m × N. Products avoid division by coordinates, so</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">zero coordinates and Chebyshev endpoints are supported.</b></span>
+<span data-line id="l117"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">veronese_jacobian</b>(tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l119">    <b class="s005CC579B8FF">_device_leaf</b>(x) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_device_veronese</b>(tab, x, <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l120">    P, Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_basis_values</b>(tab, x)</span>
+<span data-line id="l121">    E <b class="sD73A49F97583">=</b> tab<b class="sD73A49F97583">.</b>exponents</span>
+<span data-line id="l122">    <b class="sD73A49F97583">return</b> [Q[E[j,a]<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,j]<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">prod</b>((P[E[l,a]<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>,l] <b class="sD73A49F97583">for</b> l <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">if</b> l <b class="sD73A49F97583">!=</b> j); init<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">eltype</b>(P)))</span>
+<span data-line id="l123">            <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">2</b>), j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">    basis_change(mon, cheb)</b></span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s032F629ECBFF">Exact BigInt matrix C with `veronese(cheb,x) == C*veronese(mon,x)` and</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">`Θ_mon = Θ_cheb*C`. Tables must have identical indices and the indicated bases.</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">Degree-exact Chebyshev tables generally contain lower-degree terms outside the</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">homogeneous monomial span; those incompatible tables throw (d≥2).</b></span>
+<span data-line id="l133"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">basis_change</b>(mon<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, cheb<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>)</span>
+<span data-line id="l135">    mon<b class="sD73A49F97583">.</b>basis <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:monomial </b><b class="sD73A49F97583">&amp;&amp;</b> cheb<b class="sD73A49F97583">.</b>basis <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:chebyshev </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l136">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expected monomial and Chebyshev tables, in that order&quot;</b>))</span>
+<span data-line id="l137">    mon<b class="sD73A49F97583">.</b>exponents <b class="sD73A49F97583">==</b> cheb<b class="sD73A49F97583">.</b>exponents <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;tables must have identical indices&quot;</b>))</span>
+<span data-line id="l138">    d <b class="sD73A49F97583">=</b> cheb<b class="sD73A49F97583">.</b>degree</span>
+<span data-line id="l139">    polys <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">zeros</b>(BigInt,d<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>d]</span>
+<span data-line id="l140">    polys[<b class="s005CC579B8FF">1</b>][<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l141">    d <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> (polys[<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l142">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l143">        polys[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>][<b class="s005CC579B8FF">2</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> polys[n][<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l144">        polys[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">.-=</b> polys[n<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l145">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l146">    E <b class="sD73A49F97583">=</b> mon<b class="sD73A49F97583">.</b>exponents</span>
+<span data-line id="l147">    lookup <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(<b class="s005CC579B8FF">Tuple</b>(E[:,a])<b class="sD73A49F97583">=&gt;</b>a <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l148">    C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(BigInt,<b class="s005CC579B8FF">size</b>(E,<b class="s005CC579B8FF">2</b>),<b class="s005CC579B8FF">size</b>(E,<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l149">    <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l150">        <b class="sD73A49F97583">for</b> β <b class="sD73A49F97583">in</b> Iterators<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">product</b>((<b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>E[j,a] <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">1</b>))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l151">            c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prod</b>(polys[E[j,a]<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>][β[j]<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E,<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l152">            <b class="s005CC579B8FF">iszero</b>(c) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l153">            <b class="s005CC579B8FF">haskey</b>(lookup,β) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Chebyshev polynomial leaves the homogeneous monomial span&quot;</b>))</span>
+<span data-line id="l154">            C[a,lookup[β]] <b class="sD73A49F97583">=</b> c</span>
+<span data-line id="l155">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l156">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l157">    <b class="sD73A49F97583">return</b> C</span>
+<span data-line id="l158"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

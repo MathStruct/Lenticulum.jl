@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DenoiserFixedPoint.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="DenoiserFixedPoint.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/DenoiserFixedPoint.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/DenoiserFixedPoint.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">DenoiserFixedPoint.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/DenoiserFixedPoint.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/DenoiserFixedPoint.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.ImplicitDiffusion</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># One noise level without noise: a fixed point of the denoiser</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Relation Learners/Deterministic Relaxation.md` §2, §3. `eps` is the noise predictor at one level with `α, σ`, and `denoiser` its Tweedie denoiser.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">* `nodeField_single`: the field of one node with the noise 0. `nodeField_antithetic`: a pair of nodes `±e` has no control-variate term.</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `isAnswer_iff_fixed`: with free outputs the answers are the clamped fixed points of the denoiser on the free coordinates.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `isAnswer_iff_anchored`: with a soft anchor they are anchored fixed points.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `hasFDerivAt_layer`: the Jacobian of the field is `λ α / σ` times `1 - ∂T` for the layer `T z = denoiser (α z)`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `fixed_iff_score`: for the exact predictor the fixed points are the critical points of the density of that level.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum.ImplicitDiffusion</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">section</b> Layer</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-- Tweedie&#039;s denoiser. -/</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">denoiser</b> (α σ : ℝ) (eps : E → E) (x : E) : E := α⁻¹ • (x - σ • eps x)</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The equilibrium layer `T`. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">layer</b> (α σ : ℝ) (eps : E → E) (z : E) : E := denoiser α σ eps (α • z)</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">layer_eq</b> {α : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (σ : ℝ) (eps : E → E) (z : E) : layer α σ eps z = z - (σ / α) • eps (α • z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  rw [layer, denoiser, smul_sub, smul_smul, smul_smul, inv_mul_cancel₀ hα, one_smul, div_eq_inv_mul]</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The predictor is 0 exactly at the fixed points of the layer. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_iff</b> {α σ : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (hσ : σ ≠ <b class="s005CC579B8FF">0</b>) (eps : E → E) (z : E) : layer α σ eps z = z ↔ eps (α • z) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l34">  rw [layer_eq hα, sub_eq_self, smul_eq_zero, or_iff_right (div_ne_zero hσ hα)]</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- For the exact predictor these are the critical points of the noised density. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_iff_score</b> {α σ : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (hσ : σ ≠ <b class="s005CC579B8FF">0</b>) {eps score : E → E} (h : ∀ x, eps x = -σ • score x) (z : E) :</span>
+<span data-line id="l38">    layer α σ eps z = z ↔ score (α • z) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  rw [fixed_iff hα hσ, h, smul_eq_zero, or_iff_right (neg_ne_zero.<b class="s005CC579B8FF">2</b> hσ)]</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- The field of one node with the noise 0. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeField_single</b> (c α σ : ℝ) (eps : E → E) (z : E) :</span>
+<span data-line id="l43">    nodeField (<b class="sD73A49F97583">fun</b> _ : Unit =&gt; c) (<b class="sD73A49F97583">fun</b> _ =&gt; α) (<b class="sD73A49F97583">fun</b> _ =&gt; σ) (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>) (<b class="sD73A49F97583">fun</b> _ =&gt; eps) z = c • eps (α • z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l44">  simp [nodeField]</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-- **Antithetic pairs cancel the control variate**: `k` runs over the pairs, and `±e k` are its two noises. -/</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeField_antithetic</b> {K : <b class="sD73A49F97583">Type</b>*} [Fintype K] (c α σ : K → ℝ) (e : K → E) (eps : K → E → E) (z : E) :</span>
+<span data-line id="l48">    nodeField (<b class="sD73A49F97583">fun</b> k : K × Bool =&gt; c k.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> k =&gt; α k.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> k =&gt; σ k.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">if</b> k.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> e k.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> -e k.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> k =&gt; eps k.<b class="s005CC579B8FF">1</b>) z =</span>
+<span data-line id="l49">      ∑ k, c k • (eps k (α k • z + σ k • e k) + eps k (α k • z - σ k • e k)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">  rw [nodeField, Fintype.sum_prod_type]</span>
+<span data-line id="l51">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l52">  rw [Fintype.sum_bool, ← smul_add]</span>
+<span data-line id="l53">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l54">  simp only [ite_true, Bool.false_eq_true, ite_false, smul_neg, ← sub_eq_add_neg]</span>
+<span data-line id="l55">  abel</span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="s6A737D6A737D">/-- **The Jacobians agree up to a scale**: `J` is the derivative of the predictor at `α z`. -/</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_layer</b> {c α σ : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (hσ : σ ≠ <b class="s005CC579B8FF">0</b>) {eps : E → E} {J : E →L[ℝ] E} {z : E} (h : HasFDerivAt eps J (α • z)) :</span>
+<span data-line id="l59">    HasFDerivAt (<b class="sD73A49F97583">fun</b> z =&gt; c • eps (α • z)) ((c * α) • J) z ∧ HasFDerivAt (layer α σ eps) (ContinuousLinearMap.id ℝ E - σ • J) z ∧</span>
+<span data-line id="l60">      (c * α) • J = (c * α / σ) • (ContinuousLinearMap.id ℝ E - (ContinuousLinearMap.id ℝ E - σ • J)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> z =&gt; eps (α • z)) (α • J) z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">    refine (h.comp z ((hasFDerivAt_id z).const_smul α)).congr_fderiv ?_</span>
+<span data-line id="l63">    ext v</span>
+<span data-line id="l64">    simp</span>
+<span data-line id="l65">  refine ⟨?_, ?_, ?_⟩</span>
+<span data-line id="l66">  · refine (h1.const_smul c).congr_fderiv ?_</span>
+<span data-line id="l67">    rw [smul_smul]</span>
+<span data-line id="l68">  · <b class="sD73A49F97583">have</b> h2 : layer α σ eps = <b class="sD73A49F97583">fun</b> z =&gt; z - (σ / α) • eps (α • z) := funext <b class="sD73A49F97583">fun</b> z =&gt; layer_eq hα σ eps z</span>
+<span data-line id="l69">    rw [h2]</span>
+<span data-line id="l70">    refine ((hasFDerivAt_id z).sub (h1.const_smul (σ / α))).congr_fderiv ?_</span>
+<span data-line id="l71">    rw [smul_smul, div_mul_cancel₀ _ hα]</span>
+<span data-line id="l72">  · rw [sub_sub_cancel, smul_smul, div_mul_cancel₀ _ hσ]</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">end</b> Layer</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="sD73A49F97583">section</b> Query</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] {F : Set ι} {z₀ z : EuclideanSpace ℝ ι}</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D">/-- **A deep equilibrium model whose layer is the denoiser**: with the anchor 0 on the free coordinates, the answers are the clamped points that the layer</b></span>
+<span data-line id="l81"><b class="s6A737D6A737D">leaves fixed there. -/</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAnswer_iff_fixed</b> {c α σ : ℝ} (hc : c ≠ <b class="s005CC579B8FF">0</b>) (hα : α ≠ <b class="s005CC579B8FF">0</b>) (hσ : σ ≠ <b class="s005CC579B8FF">0</b>) (eps : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) {ρ : ι → ℝ} (hρ : ∀ i ∈ F, ρ i = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l83">    IsAnswer (<b class="sD73A49F97583">fun</b> z =&gt; c • eps (α • z)) F ρ z₀ z ↔ IsClamped F z₀ z ∧ ∀ i ∈ F, layer α σ eps z i = z i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  refine and_congr_right <b class="sD73A49F97583">fun</b> _ =&gt; forall₂_congr <b class="sD73A49F97583">fun</b> i hi =&gt; ?_</span>
+<span data-line id="l85">  rw [hρ i hi, layer_eq hα]</span>
+<span data-line id="l86">  simp [hc, hα, hσ]</span>
+<span data-line id="l87"></span>
+<span data-line id="l88">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-- **With a soft anchor** the answers are anchored fixed points. -/</b></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAnswer_iff_anchored</b> (c α : ℝ) (eps : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) {ρ : ι → ℝ} (hρ : ∀ i ∈ F, ρ i ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l91">    IsAnswer (<b class="sD73A49F97583">fun</b> z =&gt; c • eps (α • z)) F ρ z₀ z ↔ IsClamped F z₀ z ∧ ∀ i ∈ F, z i = z₀ i - c / ρ i ^ <b class="s005CC579B8FF">2</b> * eps (α • z) i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">  refine and_congr_right <b class="sD73A49F97583">fun</b> _ =&gt; forall₂_congr <b class="sD73A49F97583">fun</b> i hi =&gt; ?_</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> h := hρ i hi</span>
+<span data-line id="l94">  rw [PiLp.smul_apply, smul_eq_mul]</span>
+<span data-line id="l95">  constructor</span>
+<span data-line id="l96">  · intro h1; field_simp; linarith</span>
+<span data-line id="l97">  · intro h1; rw [h1]; field_simp; ring</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">end</b> Query</span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="sD73A49F97583">end</b> Lenticulum.ImplicitDiffusion</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

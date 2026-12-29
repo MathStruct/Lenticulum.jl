@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LocalClocks.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LocalClocks.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/LocalClocks.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/LocalClocks.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LocalClocks.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LocalClocks.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/LocalClocks.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="2"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Algebra.BigOperators.Field</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Basic.Real.Basic</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Gaussian messages from factors with their own noise times</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-019 Calibrating Local Diffusion Clocks.md`. A likelihood of a scalar clean variable has a precision `p` and a mean `m`. Its frozen factor smooths it by a</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">Gaussian of the variance `v`, which keeps the mean and makes the precision `smooth v p = p / (1 + p v)`. For the variance preserving process with the factor `α` this is after</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">rescaling, with `v = σ² / α²`.</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `clean_smooth`, `clean_sum`: with its own time each message can be cleaned, and the clean messages add up to the clean product, whatever the times are.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `smooth_add_lt`: smoothing does not commute with products. The product of the smoothed messages is too certain. `smoothed_mean_iff`: its mean is wrong as well, unless the precisions or the means agree.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `clean_wrong_time`, `clean_error_le`: the error from a wrong time.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `posterior_count`: if every factor sends a posterior, the prior is counted once per factor.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.LocalClocks</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s6A737D6A737D">/-- The precision after adding noise of the variance `v`. -/</b></span>
+<span data-line id="l23"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">smooth</b> (v p : ℝ) : ℝ := p / (<b class="s005CC579B8FF">1</b> + p * v)</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- The precision before, for a known `v`. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clean</b> (v s : ℝ) : ℝ := s / (<b class="s005CC579B8FF">1</b> - s * v)</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The variance grows by `v`. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smooth_inv</b> {v p : ℝ} (hp : <b class="s005CC579B8FF">0</b> &lt; p) : (smooth v p)⁻¹ = p⁻¹ + v := <b class="sD73A49F97583">by</b> rw [smooth, inv_div]; field_simp</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clean_smooth</b> {v p : ℝ} (hv : <b class="s005CC579B8FF">0</b> ≤ v) (hp : <b class="s005CC579B8FF">0</b> ≤ p) : clean v (smooth v p) = p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> h : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + p * v := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">1</b> - p / (<b class="s005CC579B8FF">1</b> + p * v) * v = <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> + p * v) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l34">  rw [clean, smooth, h1]; field_simp</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- **Likelihood messages with their own times are enough**: cleaned, they add up to the clean precision, and their information vectors `p m` to the clean one. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clean_sum</b> {ι : <b class="sD73A49F97583">Type</b>*} (t : Finset ι) {v p : ι → ℝ} (m : ι → ℝ) (hv : ∀ i ∈ t, <b class="s005CC579B8FF">0</b> ≤ v i) (hp : ∀ i ∈ t, <b class="s005CC579B8FF">0</b> ≤ p i) :</span>
+<span data-line id="l38">    ∑ i ∈ t, clean (v i) (smooth (v i) (p i)) = ∑ i ∈ t, p i ∧ ∑ i ∈ t, clean (v i) (smooth (v i) (p i)) * m i = ∑ i ∈ t, p i * m i :=</span>
+<span data-line id="l39">  ⟨sum_congr rfl <b class="sD73A49F97583">fun</b> i hi =&gt; clean_smooth (hv i hi) (hp i hi), sum_congr rfl <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> rw [clean_smooth (hv i hi) (hp i hi)]⟩</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- **Smoothing does not commute with products**, at equal times already: multiplying the smoothed messages gives more precision than smoothing the product. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smooth_add_lt</b> {v p q : ℝ} (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hp : <b class="s005CC579B8FF">0</b> &lt; p) (hq : <b class="s005CC579B8FF">0</b> &lt; q) : smooth v (p + q) &lt; smooth v p + smooth v q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  <b class="sD73A49F97583">have</b> h1 : p / (<b class="s005CC579B8FF">1</b> + (p + q) * v) &lt; p / (<b class="s005CC579B8FF">1</b> + p * v) := div_lt_div_of_pos_left hp (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> nlinarith [mul_pos hq hv])</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> h2 : q / (<b class="s005CC579B8FF">1</b> + (p + q) * v) &lt; q / (<b class="s005CC579B8FF">1</b> + q * v) := div_lt_div_of_pos_left hq (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> nlinarith [mul_pos hp hv])</span>
+<span data-line id="l45">  simp only [smooth]; rw [add_div]; exact add_lt_add h1 h2</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="s6A737D6A737D">/-- **The mean moves too**, towards the message that was less certain, unless the two precisions or the two means agree. -/</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smoothed_mean_iff</b> {v p q m n : ℝ} (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hp : <b class="s005CC579B8FF">0</b> &lt; p) (hq : <b class="s005CC579B8FF">0</b> &lt; q) :</span>
+<span data-line id="l49">    (smooth v p * m + smooth v q * n) / (smooth v p + smooth v q) = (p * m + q * n) / (p + q) ↔ p = q ∨ m = n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + p * v := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + q * v := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l52">  <b class="sD73A49F97583">have</b> hs : <b class="s005CC579B8FF">0</b> &lt; smooth v p + smooth v q := add_pos (div_pos hp h1) (div_pos hq h2)</span>
+<span data-line id="l53">  <b class="sD73A49F97583">have</b> hpq : <b class="s005CC579B8FF">0</b> &lt; p + q := add_pos hp hq</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> key : (smooth v p * m + smooth v q * n) * (p + q) - (p * m + q * n) * (smooth v p + smooth v q) = p * q * v * (q - p) * (m - n) / ((<b class="s005CC579B8FF">1</b> + p * v) * (<b class="s005CC579B8FF">1</b> + q * v)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">    simp only [smooth]; field_simp; ring</span>
+<span data-line id="l56">  rw [div_eq_div_iff hs.ne&#039; hpq.ne&#039;, ← sub_eq_zero, key, div_eq_zero_iff, or_iff_left (<b class="sD73A49F97583">by</b> positivity),</span>
+<span data-line id="l57">    mul_eq_zero, mul_eq_zero, or_iff_right (mul_pos (mul_pos hp hq) hv).ne&#039;, sub_eq_zero, sub_eq_zero]</span>
+<span data-line id="l58">  constructor</span>
+<span data-line id="l59">  · rintro (h | h)</span>
+<span data-line id="l60">    · exact Or.inl h.symm</span>
+<span data-line id="l61">    · exact Or.inr h</span>
+<span data-line id="l62">  · rintro (h | h)</span>
+<span data-line id="l63">    · exact Or.inl h.symm</span>
+<span data-line id="l64">    · exact Or.inr h</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s6A737D6A737D">/-- **Cleaning with a wrong time** `w`. -/</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clean_wrong_time</b> {v w p : ℝ} (hv : <b class="s005CC579B8FF">0</b> ≤ v) (hp : <b class="s005CC579B8FF">0</b> ≤ p) : clean w (smooth v p) = p / (<b class="s005CC579B8FF">1</b> + p * (v - w)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> h : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + p * v := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l69">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">1</b> - p / (<b class="s005CC579B8FF">1</b> + p * v) * w = (<b class="s005CC579B8FF">1</b> + p * (v - w)) / (<b class="s005CC579B8FF">1</b> + p * v) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l70">  rw [clean, smooth, h1, div_div_div_cancel_right₀ h.ne&#039;]</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D">/-- **The error of the precision** is of the first order in the mismatch, relative to the variance `1 / p` of the message. -/</b></span>
+<span data-line id="l73"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clean_error_le</b> {v w p : ℝ} (hv : <b class="s005CC579B8FF">0</b> ≤ v) (hp : <b class="s005CC579B8FF">0</b> ≤ p) (h : p * |v - w| &lt; <b class="s005CC579B8FF">1</b>) : |clean w (smooth v p) - p| ≤ p * (p * |v - w| / (<b class="s005CC579B8FF">1</b> - p * |v - w|)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> h1 : p * |v - w| = |p * (v - w)| := <b class="sD73A49F97583">by</b> rw [abs_mul, abs_of_nonneg hp]</span>
+<span data-line id="l75">  rw [h1] at h ⊢</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - |p * (v - w)| := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l77">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">1</b> - |p * (v - w)| ≤ <b class="s005CC579B8FF">1</b> + p * (v - w) := <b class="sD73A49F97583">by</b> linarith [neg_abs_le (p * (v - w))]</span>
+<span data-line id="l78">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + p * (v - w) := h2.trans_le h3</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> e : clean w (smooth v p) - p = p * -(p * (v - w) / (<b class="s005CC579B8FF">1</b> + p * (v - w))) := <b class="sD73A49F97583">by</b> rw [clean_wrong_time hv hp]; field_simp; ring</span>
+<span data-line id="l80">  rw [e, abs_mul, abs_of_nonneg hp, abs_neg, abs_div, abs_of_pos h4]</span>
+<span data-line id="l81">  exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (abs_nonneg _) h2 h3) hp</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- **Posteriors instead of likelihoods** count the prior once per factor. A receiver can correct this only if it knows the prior precision `p₀` in each of them. -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posterior_count</b> {ι : <b class="sD73A49F97583">Type</b>*} (t : Finset ι) (p₀ : ℝ) (p : ι → ℝ) : ∑ i ∈ t, (p₀ + p i) = (p₀ + ∑ i ∈ t, p i) + ((t.card : ℝ) - <b class="s005CC579B8FF">1</b>) * p₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">  rw [sum_add_distrib, sum_const, nsmul_eq_mul]; ring</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="sD73A49F97583">end</b> Lenticulum.LocalClocks</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

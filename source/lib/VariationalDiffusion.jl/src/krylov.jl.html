@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>krylov.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="krylov.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/krylov.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/krylov.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">krylov.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/krylov.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/krylov.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Matrix-free linear algebra for the implicit solver: the four places it meets J_FF.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#     Newton step       J_FF d = -r_F              GMRES on JVPs or MINRES on VJPs</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#     adjoint           J_FFᵀ λ = -z̄_F             GMRES or MINRES on VJPs</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#     stability         λ_min(sym J_FF) &gt; 0        Lanczos on sym J_FF</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     Laplace           (sym J_FF)⁻¹ on a few coordinates, log det sym J_FF</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#                                                  conjugate gradients, stochastic Lanczos quadrature</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># None of them forms J_FF, so the cost of an iteration grows with the number of Krylov steps,</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># not with the number of free coordinates. Every product is one JVP or VJP per noise level.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># GMRES and MINRES live in ImplicitSolvers. See `krylov.md`.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">    AbstractLinearSolve</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">How the implicit solver handles its linear algebra on the free coordinates:</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">[`DenseSolve`](@ref) (form the block ``J_{FF}``) or [`KrylovSolve`](@ref) (matrix-free).</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l21"><b class="sD73A49F97583">abstract type</b> AbstractLinearSolve <b class="sD73A49F97583">end</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">    DenseSolve()</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s032F629ECBFF">Form the free-coordinate block ``J_{FF}`` ([`prior_jacobian`](@ref) with `coords = free`) and use</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">dense factorisations: exact, and the right choice while few coordinates are free (one derivative</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">pass per free coordinate and noise level). The default.</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">struct</b> DenseSolve <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">end</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">    KrylovSolve(; rtol = 1e-8, maxiters = 200, restart = 40, lanczos = 30, probes = 8, seed = 0, method = :auto)</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s032F629ECBFF">Matrix-free linear algebra, for queries with many free coordinates (generating an image):</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">- the Newton step and the adjoint solve ``J_{FF}d = -r_F`` and ``J_{FF}^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar z_F`` by</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">  GMRES or MINRES (relative tolerance `rtol`, at most `maxiters` Krylov steps). The default</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">  `method = :auto` selects MINRES where ``J_{FF}`` is symmetric, for an energy (an</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">  [`EnergyNetwork`](@ref) or a closed-form mixture, at any block times), and GMRES otherwise. `method = :minres` requires that symmetry and throws `ArgumentError`</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">  otherwise. `method = :gmres` always uses GMRES and `restart` applies only to GMRES.</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">  MINRES uses vector-Jacobian products ([`prior_vjp`](@ref)) for both solves. GMRES uses</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">  Jacobian-vector products ([`prior_jvp`](@ref)) for Newton and VJPs for the adjoint;</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">- stability (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym}J_{FF}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">succ0``) is decided by the smallest Ritz value of</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">  `lanczos` Lanczos steps on the symmetric part;</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">- the Laplace approximation solves for the covariance on the requested coordinates only, by</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">  conjugate gradients, and estimates ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">det`` by stochastic Lanczos quadrature with `probes`</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">  Rademacher probes of `lanczos` steps each.</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s032F629ECBFF">A nonpositive `lanczos` count raises `ArgumentError`. Lanczos and the probes draw from `Xoshiro(seed)`, so the answers are deterministic. With at most</b></span>
+<span data-line id="l51"><b class="s032F629ECBFF">`lanczos` free coordinates the stability test is exact, and with at most `probes` the log</b></span>
+<span data-line id="l52"><b class="s032F629ECBFF">determinant is too (the probes are then the unit vectors, each with full Lanczos depth</b></span>
+<span data-line id="l53"><b class="s032F629ECBFF">regardless of the `lanczos` setting). Otherwise both are estimates: the</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">smallest Ritz value approaches ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min}`` from above, so a barely unstable point can be</b></span>
+<span data-line id="l55"><b class="s032F629ECBFF">reported stable (`krylov.md` §3).</b></span>
+<span data-line id="l56"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l57">Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@kwdef </b><b class="sD73A49F97583">struct</b> KrylovSolve{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLinearSolve</b></span>
+<span data-line id="l58">    rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b></span>
+<span data-line id="l59">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b></span>
+<span data-line id="l60">    restart<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">40</b></span>
+<span data-line id="l61">    lanczos<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">30</b></span>
+<span data-line id="l62">    probes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">8</b></span>
+<span data-line id="l63">    seed<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l64">    method<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:auto</b></span>
+<span data-line id="l65"></span>
+<span data-line id="l66">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">KrylovSolve</b>(rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, maxiters, restart, lanczos, probes, seed, method) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>}</span>
+<span data-line id="l67">        lanczos <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;lanczos must be positive&quot;</b>))</span>
+<span data-line id="l68">        method <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:auto</b>, <b class="s005CC579B8FF">:gmres</b>, <b class="s005CC579B8FF">:minres</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l69">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;KrylovSolve method must be :auto, :gmres or :minres, got </b><b class="s005CC579B8FF">$method</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l70">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{T}</b>(rtol, maxiters, restart, lanczos, probes, seed, method)</span>
+<span data-line id="l71">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="s6F42C1B392F0">KrylovSolve</b>(rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>, maxiters, restart, lanczos, probes, seed) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l75">    <b class="s005CC579B8FF">KrylovSolve</b>(rtol, maxiters, restart, lanczos, probes, seed, <b class="s005CC579B8FF">:auto</b>)</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s6F42C1B392F0">_shared_solver</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>) <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DenseSolve</b>()</span>
+<span data-line id="l78"><b class="s6F42C1B392F0">_shared_solver</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>) <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GMRES</b>(; ls<b class="sD73A49F97583">.</b>restart, ls<b class="sD73A49F97583">.</b>maxiters)</span>
+<span data-line id="l79"><b class="s6F42C1B392F0">_linear_tolerance</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>) <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Tolerance</b>(; atol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>, ls<b class="sD73A49F97583">.</b>rtol)</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_krylov_solver</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, m, ρ)</span>
+<span data-line id="l82">    ls<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:gmres </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_shared_solver</b>(ls)</span>
+<span data-line id="l83">    <b class="s005CC579B8FF">_symmetric_block</b>(m) <b class="sD73A49F97583">&amp;&amp; return</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">MINRES</b>(; ls<b class="sD73A49F97583">.</b>maxiters)</span>
+<span data-line id="l84">    ls<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:minres </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l85">        <b class="s032F629ECBFF">&quot;KrylovSolve(method = :minres) requires a symmetric free block: an ImplicitDiffusion whose predictor is an energy (EnergyNetwork or GaussianMixtureEps)&quot;</b>))</span>
+<span data-line id="l86">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_shared_solver</b>(ls)</span>
+<span data-line id="l87"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_dense_adjoint_solve</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>, At, b)</span>
+<span data-line id="l90">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(At), <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(b)))</span>
+<span data-line id="l91">    x, report <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">linsolve</b>(At, b, <b class="s005CC579B8FF">_shared_solver</b>(ls); eltype <b class="sD73A49F97583">=</b> T)</span>
+<span data-line id="l92">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(b) <b class="sD73A49F97583">&amp;&amp;</b> report<b class="sD73A49F97583">.</b>iterations <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l93">        report<b class="sD73A49F97583">.</b>reason <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:nonfinite </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;nonfinite dense adjoint system&quot;</b>))</span>
+<span data-line id="l94">        <b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SingularException</b>(<b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l95">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l96">    <b class="s6A737D6A737D"># The dense workspace allocates its solution with similar(b, T, length(b)).</b></span>
+<span data-line id="l97">    <b class="sD73A49F97583">return</b> b <b class="sD73A49F97583">isa</b> Vector <b class="sD73A49F97583">?</b> x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T} </b><b class="sD73A49F97583">:</b> x</span>
+<span data-line id="l98"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s6A737D6A737D"># --- the operators on the free coordinates --------------------------------------------</b></span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6A737D6A737D"># Is J_FF symmetric? For an energy (an `EnergyNetwork`, or a mixture&#039;s exact ε) the node&#039;s noise</b></span>
+<span data-line id="l103"><b class="s6A737D6A737D"># Jacobian is diag(σ) H diag(α) and the field weights coordinate i by c α_i/σ_i (`_node_coefs`),</b></span>
+<span data-line id="l104"><b class="s6A737D6A737D"># so each node adds c diag(α) H diag(α): symmetric at any block times (P37; checked in</b></span>
+<span data-line id="l105"><b class="s6A737D6A737D"># test/p37_minres.jl). The predictor&#039;s Jacobian alone is not symmetric under unequal times (LP-018).</b></span>
+<span data-line id="l106"><b class="s6F42C1B392F0">_symmetric_block</b>(m) <b class="sD73A49F97583">=</b> m <b class="sD73A49F97583">isa</b> ImplicitDiffusion <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s6A737D6A737D"># Abstractly typed precision vectors still carry the types of their values.</b></span>
+<span data-line id="l109"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_precision_eltype</b>(ρ)</span>
+<span data-line id="l110">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(ρ)</span>
+<span data-line id="l111">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">isconcretetype</b>(T) <b class="sD73A49F97583">?</b> T <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">mapreduce</b>(typeof, promote_type, ρ; init <b class="sD73A49F97583">=</b> Union{})</span>
+<span data-line id="l112"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s6A737D6A737D"># x ↦ J_FF x, x ↦ J_FFᵀ x and the symmetric part, all with the precision diagonal, at z</b></span>
+<span data-line id="l115"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_free_operators</b>(m, z, ρ, ps, st)</span>
+<span data-line id="l116">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l117">    ρF <b class="sD73A49F97583">=</b> ρ[free]</span>
+<span data-line id="l118">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(z), <b class="s005CC579B8FF">_precision_eltype</b>(ρ)))</span>
+<span data-line id="l119">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">apply</b>(product, v)</span>
+<span data-line id="l120">        R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(T, <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(v)))</span>
+<span data-line id="l121">        u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(R, <b class="s005CC579B8FF">length</b>(z))</span>
+<span data-line id="l122">        u[free] .<b class="sD73A49F97583">=</b> v</span>
+<span data-line id="l123">        point <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(z) <b class="sD73A49F97583">===</b> R <b class="sD73A49F97583">?</b> z <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">R</b>.(z)</span>
+<span data-line id="l124">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">product</b>(m, point, u, ps, st)[free] <b class="sD73A49F97583">.+</b> (<b class="s005CC579B8FF">R</b>.(ρF) <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> v</span>
+<span data-line id="l125">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l126">    <b class="s6F42C1B392F0">J</b>(v) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">apply</b>(prior_jvp, v)</span>
+<span data-line id="l127">    <b class="s6F42C1B392F0">Jt</b>(v) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">apply</b>(prior_vjp, v)</span>
+<span data-line id="l128">    <b class="s6F42C1B392F0">S</b>(v) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_block</b>(m) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">J</b>(v) <b class="sD73A49F97583">:</b> (<b class="s005CC579B8FF">J</b>(v) <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Jt</b>(v)) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l129">    <b class="sD73A49F97583">return</b> (J <b class="sD73A49F97583">=</b> J, Jt <b class="sD73A49F97583">=</b> Jt, S <b class="sD73A49F97583">=</b> S, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(free), T <b class="sD73A49F97583">=</b> T)</span>
+<span data-line id="l130"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s6A737D6A737D"># --- conjugate gradients ---------------------------------------------------------------------</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cg</b>(A, b; rtol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>, maxiters <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b>)</span>
+<span data-line id="l135">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(b))</span>
+<span data-line id="l136">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">length</b>(b))</span>
+<span data-line id="l137">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(<b class="s005CC579B8FF">float</b>.(b)); p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(r)</span>
+<span data-line id="l138">    rr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(r, r)</span>
+<span data-line id="l139">    bn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(rr)</span>
+<span data-line id="l140">    bn <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (x, <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l141">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>maxiters</span>
+<span data-line id="l142">        Ap <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">A</b>(p)</span>
+<span data-line id="l143">        pAp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(p, Ap)</span>
+<span data-line id="l144">        pAp <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| return</b> (x, <b class="s005CC579B8FF">false</b>)                   <b class="s6A737D6A737D"># not positive definite on this direction</b></span>
+<span data-line id="l145">        a <b class="sD73A49F97583">=</b> rr <b class="sD73A49F97583">/</b> pAp</span>
+<span data-line id="l146">        x <b class="sD73A49F97583">.+=</b> a <b class="sD73A49F97583">.*</b> p</span>
+<span data-line id="l147">        r <b class="sD73A49F97583">.-=</b> a <b class="sD73A49F97583">.*</b> Ap</span>
+<span data-line id="l148">        rr₊ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(r, r)</span>
+<span data-line id="l149">        <b class="s005CC579B8FF">sqrt</b>(rr₊) <b class="sD73A49F97583">≤</b> rtol <b class="sD73A49F97583">*</b> bn <b class="sD73A49F97583">&amp;&amp; return</b> (x, <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l150">        p .<b class="sD73A49F97583">=</b> r <b class="sD73A49F97583">.+</b> (rr₊ <b class="sD73A49F97583">/</b> rr) <b class="sD73A49F97583">.*</b> p</span>
+<span data-line id="l151">        rr <b class="sD73A49F97583">=</b> rr₊</span>
+<span data-line id="l152">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l153">    <b class="sD73A49F97583">return</b> (x, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l154"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="s6A737D6A737D"># --- Lanczos ----------------------------------------------------------------------------------</b></span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D"># k steps of Lanczos on the symmetric S from q, with full reorthogonalisation: the tridiagonal</b></span>
+<span data-line id="l159"><b class="s6A737D6A737D"># matrix&#039;s diagonal and off-diagonal (shorter if an invariant subspace is found first)</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lanczos</b>(S, q, k)</span>
+<span data-line id="l161">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(q))</span>
+<span data-line id="l162">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
+<span data-line id="l163">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(q)</span>
+<span data-line id="l164">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(k, n)</span>
+<span data-line id="l165">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n, k)</span>
+<span data-line id="l166">    α <b class="sD73A49F97583">=</b> T[]; β <b class="sD73A49F97583">=</b> T[]</span>
+<span data-line id="l167">    nq <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(q)</span>
+<span data-line id="l168">    nq <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (α, β)</span>
+<span data-line id="l169">    q <b class="sD73A49F97583">=</b> q <b class="sD73A49F97583">./</b> nq</span>
+<span data-line id="l170">    <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k</span>
+<span data-line id="l171">        Q[:, j] .<b class="sD73A49F97583">=</b> q</span>
+<span data-line id="l172">        w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">S</b>(q)</span>
+<span data-line id="l173">        <b class="s005CC579B8FF">push!</b>(α, <b class="s005CC579B8FF">dot</b>(q, w))</span>
+<span data-line id="l174">        <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l175">            Qj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(Q, :, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j)</span>
+<span data-line id="l176">            w <b class="sD73A49F97583">.-=</b> Qj <b class="sD73A49F97583">*</b> (Qj<b class="sD73A49F97583">&#039; *</b> w)</span>
+<span data-line id="l177">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l178">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(w)</span>
+<span data-line id="l179">        (j <b class="sD73A49F97583">==</b> k <b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">≤ </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(F)) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">abs</b>(α[<b class="s005CC579B8FF">end</b>]) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(α) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">F</b>(j)))) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l180">        <b class="s005CC579B8FF">push!</b>(β, b)</span>
+<span data-line id="l181">        q <b class="sD73A49F97583">=</b> w <b class="sD73A49F97583">./</b> b</span>
+<span data-line id="l182">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l183">    <b class="sD73A49F97583">return</b> (α, β)</span>
+<span data-line id="l184"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="s6A737D6A737D"># the smallest Ritz value of sym J_FF: exact once the Krylov space is the whole space</b></span>
+<span data-line id="l187"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lambda_min</b>(S, n, ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l188">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">Inf</b>)</span>
+<span data-line id="l189">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
+<span data-line id="l190">    α, β <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lanczos</b>(S, <b class="s005CC579B8FF">randn</b>(Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(ls<b class="sD73A49F97583">.</b>seed), F, n), ls<b class="sD73A49F97583">.</b>lanczos)</span>
+<span data-line id="l191">    <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigmin</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SymTridiagonal</b>(α, β))</span>
+<span data-line id="l192"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s6A737D6A737D"># log det S by stochastic Lanczos quadrature: E[vᵀ log(S) v] over Rademacher probes, or the exact</b></span>
+<span data-line id="l195"><b class="s6A737D6A737D"># trace over unit vectors when there are no more coordinates than probes</b></span>
+<span data-line id="l196"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_logdet</b>(S, n, ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l197">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l198">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
+<span data-line id="l199">    rng <b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(ls<b class="sD73A49F97583">.</b>seed <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l200">    exact <b class="sD73A49F97583">=</b> n <b class="sD73A49F97583">≤</b> ls<b class="sD73A49F97583">.</b>probes</span>
+<span data-line id="l201">    probes <b class="sD73A49F97583">=</b> exact <b class="sD73A49F97583">?</b> [(e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(F, n); e[i] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>; e) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n] <b class="sD73A49F97583">:</b> [<b class="s005CC579B8FF">rand</b>(rng, (<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">one</b>(F), <b class="s005CC579B8FF">one</b>(F)), n) <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>ls<b class="sD73A49F97583">.</b>probes]</span>
+<span data-line id="l202">    total <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(F)</span>
+<span data-line id="l203">    <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in</b> probes</span>
+<span data-line id="l204">        α, β <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lanczos</b>(S, v, exact <b class="sD73A49F97583">?</b> n <b class="sD73A49F97583">:</b> ls<b class="sD73A49F97583">.</b>lanczos)</span>
+<span data-line id="l205">        θ, U <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SymTridiagonal</b>(α, β))</span>
+<span data-line id="l206">        <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), θ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;log det: the symmetric part of J_FF is not positive definite&quot;</b>))</span>
+<span data-line id="l207">        total <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">dot</b>(v, v) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sum</b>(U[<b class="s005CC579B8FF">1</b>, :] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">log</b>.(θ))</span>
+<span data-line id="l208">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l209">    <b class="sD73A49F97583">return</b> exact <b class="sD73A49F97583">?</b> total <b class="sD73A49F97583">:</b> total <b class="sD73A49F97583">/</b> ls<b class="sD73A49F97583">.</b>probes             <b class="s6A737D6A737D"># Hutchinson: E[v vᵀ] = I</b></span>
+<span data-line id="l210"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>anderson.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="anderson.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/Mycelium.jl/src/anderson.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/Mycelium.jl/src/anderson.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">anderson.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/anderson.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/Mycelium.jl/src/anderson.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Anderson acceleration of a schedule: a sweep is a map G on the message store, and</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D"># AndersonSchedule replaces G(x_k) by a combination of the last m + 1 images that best cancels</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># the residuals G(x) − x. It keeps G&#039;s fixed points. See `anderson.md`.</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="sD73A49F97583">mutable struct</b> _AndersonMemory{T}</span>
+<span data-line id="l8">    layout<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Tuple{Symbol,Int,Int}}   </b><b class="s6A737D6A737D"># (kind, edge, dimension) of each mixed message</b></span>
+<span data-line id="l9">    w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Float64}                      </b><b class="s6A737D6A737D"># coordinate scales, fixed when the memory starts</b></span>
+<span data-line id="l10">    X<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Vector{Float64}}              </b><b class="s6A737D6A737D"># primal scaled iterates x_k</b></span>
+<span data-line id="l11">    G<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Vector{T}}                    </b><b class="s6A737D6A737D"># scaled images G(x_k), including tangents</b></span>
+<span data-line id="l12">    restarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l13"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">    AndersonSchedule(inner; m = 3, ridge = 1e-14)</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">Anderson acceleration (Walker &amp; Ni, 2011; type II, undamped) of the schedule `inner`. One</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">sweep runs one sweep of `inner`, a map ``G`` on the stored messages, and then replaces its</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">result by</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">x^+ = G(x_k) - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Delta G</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">arg</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert f_k - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Delta F</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert_2,</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s032F629ECBFF">where ``f = G(x) - x`` and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Delta F``, ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Delta G`` hold the differences of the last `m + 1`</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">residuals and images. A fixed point of ``G`` has ``f = 0``, so the fixed points are `inner`&#039;s.</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">The cost is one sweep of `inner` per sweep, plus a least-squares problem of `m` columns.</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s032F629ECBFF">Gaussian messages in host arrays of `Float64` or `Float64`-based ForwardDiff duals are mixed in</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">natural parameters (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">eta`` and the lower triangle of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Lambda``), with the means and the</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">precisions each scaled by their largest primal entry when the memory starts. Mixing coefficients</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">are fitted to primal residuals and applied to the full message vectors. Where any stored message</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">is of another kind the sweep is `inner`&#039;s. A mixed primal precision that loses positive</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">semidefiniteness, or a non-finite primal step, is</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">replaced by `inner`&#039;s result and the memory cleared (a restart). The memory is kept per</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">`MessageStore` and cleared when the set of stored messages changes, so one schedule can</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">serve several stores.</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s032F629ECBFF">There is no convergence guarantee. Measured on the resistive divider</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">(`bench/bp_anderson.jl`; `vault/Control/Composing Optimisers.md` §4.3), around</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">[`spanning_tree_schedule`](@ref) with `m = 2` or 3 it needs 0.09 to 0.19 of flooding&#039;s message</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">evaluations, and about 700 times fewer than the plain spanning-tree order when the loop gain is</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">near 1; around a flooding schedule it was slower in three of four settings, or failed. On Gaussian</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">grids (`bench/bp_grid.jl`, §4.4) it needs 5 to 19 times fewer sweeps than the plain spanning-tree</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">order in the slow regime, and there it also speeds up flooding. Parameter</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">gradients through an `AndersonSchedule` (schedule replay) are not supported.</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">struct</b> AndersonSchedule{S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractSchedule</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractSchedule</b></span>
+<span data-line id="l50">    inner<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l51">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l52">    ridge<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l53">    memory<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">WeakKeyDict{MessageStore,_AndersonMemory}</b></span>
+<span data-line id="l54">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">AndersonSchedule</b>(inner<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b>; m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">3</b>, ridge<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-14</b>) <b class="sD73A49F97583">where</b> {S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractSchedule</b>}</span>
+<span data-line id="l55">        m <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;AndersonSchedule needs a memory m ≥ 1; got </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l56">        ridge <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;ridge must be ≥ 0; got </b><b class="s005CC579B8FF">$ridge</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l57">        inner <b class="sD73A49F97583">isa</b> ResidualSchedule <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l58">            <b class="s032F629ECBFF">&quot;AndersonSchedule wraps a static schedule; a ResidualSchedule&#039;s sweep is not a fixed map&quot;</b>))</span>
+<span data-line id="l59">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{S}</b>(inner, m, <b class="s005CC579B8FF">float</b>(ridge), <b class="s005CC579B8FF">WeakKeyDict{MessageStore,_AndersonMemory}</b>())</span>
+<span data-line id="l60">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l61"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s6F42C1B392F0">_default_criterion</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AndersonSchedule</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_default_criterion</b>(a<b class="sD73A49F97583">.</b>inner)</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="sD73A49F97583">const</b> _HostMatrix{T} <b class="sD73A49F97583">=</b> Union{Matrix{T},LinearAlgebra<b class="sD73A49F97583">.</b>Symmetric{T,Matrix{T}},LinearAlgebra<b class="sD73A49F97583">.</b>Diagonal{T,Vector{T}}}</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6F42C1B392F0">_anderson_scalar</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l68"><b class="s6F42C1B392F0">_anderson_scalar</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Float64}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l69"><b class="s6F42C1B392F0">_anderson_primal</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Float64}</b>) <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l70"><b class="s6F42C1B392F0">_anderson_primal</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal</b>.(x)</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D"># the stored Gaussian messages as one vector, and their layout; `nothing` if a stored message</b></span>
+<span data-line id="l73"><b class="s6A737D6A737D"># cannot be mixed (another belief type, another element type, a device array)</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_anderson_state</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>)</span>
+<span data-line id="l75">    x <b class="sD73A49F97583">=</b> Float64[]; layout <b class="sD73A49F97583">=</b> Tuple{Symbol,Int,Int}[]</span>
+<span data-line id="l76">    <b class="sD73A49F97583">for</b> (kind, msgs) <b class="sD73A49F97583">in</b> ((<b class="s005CC579B8FF">:to_factor</b>, s<b class="sD73A49F97583">.</b>to_factor), (<b class="s005CC579B8FF">:to_variable</b>, s<b class="sD73A49F97583">.</b>to_variable))</span>
+<span data-line id="l77">        <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(msgs)</span>
+<span data-line id="l78">            m <b class="sD73A49F97583">=</b> msgs[e]</span>
+<span data-line id="l79">            m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l80">            b <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>belief</span>
+<span data-line id="l81">            b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l82">            (b<b class="sD73A49F97583">.</b>η <b class="sD73A49F97583">isa</b> Vector <b class="sD73A49F97583">&amp;&amp;</b> b<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">isa</b> _HostMatrix <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l83">             <b class="s005CC579B8FF">_anderson_scalar</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_anderson_scalar</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>Λ))) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l84">            T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(x), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>Λ))</span>
+<span data-line id="l85">            x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">convert</b>(Vector{T}, x)</span>
+<span data-line id="l86">            d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>η)</span>
+<span data-line id="l87">            <b class="s005CC579B8FF">append!</b>(x, b<b class="sD73A49F97583">.</b>η)</span>
+<span data-line id="l88">            <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d, i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l89">                <b class="s005CC579B8FF">push!</b>(x, b<b class="sD73A49F97583">.</b>Λ[i, j])</span>
+<span data-line id="l90">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l91">            <b class="s005CC579B8FF">push!</b>(layout, (kind, e, d))</span>
+<span data-line id="l92">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l93">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l94">    <b class="sD73A49F97583">return</b> x, layout</span>
+<span data-line id="l95"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s6A737D6A737D"># a precision-like block must not lose positive semidefiniteness</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_anderson_admissible</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Float64}</b>, gx<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Float64}</b>, layout)</span>
+<span data-line id="l99">    <b class="s005CC579B8FF">all</b>(isfinite, x) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l100">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l101">    <b class="sD73A49F97583">for</b> (_, _, d) <b class="sD73A49F97583">in</b> layout</span>
+<span data-line id="l102">        k <b class="sD73A49F97583">+=</b> d</span>
+<span data-line id="l103">        Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(d, d); Λg <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(d, d)</span>
+<span data-line id="l104">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d, i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l105">            k <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l106">            Λ[i, j] <b class="sD73A49F97583">=</b> Λ[j, i] <b class="sD73A49F97583">=</b> x[k]; Λg[i, j] <b class="sD73A49F97583">=</b> Λg[j, i] <b class="sD73A49F97583">=</b> gx[k]</span>
+<span data-line id="l107">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l108">        λ <b class="sD73A49F97583">=</b> d <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> Λ[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">:</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigmin</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Λ))</span>
+<span data-line id="l109">        λg <b class="sD73A49F97583">=</b> d <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> Λg[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">:</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigmin</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Λg))</span>
+<span data-line id="l110">        <b class="s6A737D6A737D"># a proper fixed point needs a proper candidate (ML-M3: −5e-13 passed the rounding allowance)</b></span>
+<span data-line id="l111">        <b class="sD73A49F97583">if</b> λg <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l112">            λ <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l113">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l114">            λ <b class="sD73A49F97583">&gt;=</b> λg <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1e-12 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1.0</b>, <b class="s005CC579B8FF">maximum</b>(abs, Λg)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l115">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l116">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l117">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_anderson_write!</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b>, layout) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l121">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l122">    <b class="sD73A49F97583">for</b> (kind, e, d) <b class="sD73A49F97583">in</b> layout</span>
+<span data-line id="l123">        msgs <b class="sD73A49F97583">=</b> kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:to_factor </b><b class="sD73A49F97583">?</b> s<b class="sD73A49F97583">.</b>to_factor <b class="sD73A49F97583">:</b> s<b class="sD73A49F97583">.</b>to_variable</span>
+<span data-line id="l124">        old <b class="sD73A49F97583">=</b> msgs[e]</span>
+<span data-line id="l125">        η <b class="sD73A49F97583">=</b> x[k<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k<b class="sD73A49F97583">+</b>d]; k <b class="sD73A49F97583">+=</b> d</span>
+<span data-line id="l126">        Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, d, d)</span>
+<span data-line id="l127">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d, i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l128">            k <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l129">            Λ[i, j] <b class="sD73A49F97583">=</b> Λ[j, i] <b class="sD73A49F97583">=</b> x[k]</span>
+<span data-line id="l130">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l131">        msgs[e] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Message</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GaussianBelief</b>(η, Λ, old<b class="sD73A49F97583">.</b>belief<b class="sD73A49F97583">.</b>improper), old<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l132">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l133">    <b class="sD73A49F97583">return</b> s</span>
+<span data-line id="l134"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="s6A737D6A737D"># the scale of each coordinate: means by the largest |η|, precisions by the largest |Λ|</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_anderson_scales</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Float64}</b>, layout)</span>
+<span data-line id="l138">    isη <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">falses</b>(<b class="s005CC579B8FF">length</b>(x)); k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l139">    <b class="sD73A49F97583">for</b> (_, _, d) <b class="sD73A49F97583">in</b> layout</span>
+<span data-line id="l140">        isη[k<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k<b class="sD73A49F97583">+</b>d] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l141">        k <b class="sD73A49F97583">+=</b> d <b class="sD73A49F97583">+</b> d <b class="sD73A49F97583">*</b> (d <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">÷ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l142">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l143">    sη <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, x[isη]; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>); sΛ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, x[.<b class="sD73A49F97583">!</b>isη]; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l144">    <b class="sD73A49F97583">return</b> [isη[i] <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">max</b>(sη, <b class="s005CC579B8FF">eps</b>()) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">max</b>(sΛ, <b class="s005CC579B8FF">eps</b>()) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(x)]</span>
+<span data-line id="l145"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_anderson_mix</b>(mem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_AndersonMemory</b>, ridge)</span>
+<span data-line id="l148">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(mem<b class="sD73A49F97583">.</b>X)</span>
+<span data-line id="l149">    F <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_anderson_primal</b>(mem<b class="sD73A49F97583">.</b>G[i]) <b class="sD73A49F97583">.-</b> mem<b class="sD73A49F97583">.</b>X[i] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l150">    ΔF <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(hcat, [F[i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">.-</b> F[i] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l151">    ΔG <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(hcat, [mem<b class="sD73A49F97583">.</b>G[i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">.-</b> mem<b class="sD73A49F97583">.</b>G[i] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l152">    A <b class="sD73A49F97583">=</b> ΔF<b class="sD73A49F97583">&#039; *</b> ΔF</span>
+<span data-line id="l153">    γ <b class="sD73A49F97583">= try</b></span>
+<span data-line id="l154">        (A <b class="sD73A49F97583">+</b> ridge <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tr</b>(A), <b class="s005CC579B8FF">eps</b>()) <b class="sD73A49F97583">*</b> LinearAlgebra<b class="sD73A49F97583">.</b>I) <b class="sD73A49F97583">\</b> (ΔF<b class="sD73A49F97583">&#039; *</b> F[<b class="s005CC579B8FF">end</b>])</span>
+<span data-line id="l155">    <b class="sD73A49F97583">catch</b> e</span>
+<span data-line id="l156">        <b class="s6A737D6A737D"># only with `ridge = 0`: singular normal equations (an exact fixed point gives ΔF = 0); the</b></span>
+<span data-line id="l157">        <b class="s6A737D6A737D"># least-squares solution of ΔF γ ≈ f_k by pivoted QR (γ = 0 when ΔF = 0)</b></span>
+<span data-line id="l158">        e <b class="sD73A49F97583">isa</b> LinearAlgebra<b class="sD73A49F97583">.</b>SingularException <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">rethrow</b>()</span>
+<span data-line id="l159">        ΔF <b class="sD73A49F97583">\</b> F[<b class="s005CC579B8FF">end</b>]</span>
+<span data-line id="l160">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l161">    <b class="sD73A49F97583">return</b> (mem<b class="sD73A49F97583">.</b>G[<b class="s005CC579B8FF">end</b>] <b class="sD73A49F97583">.-</b> ΔG <b class="sD73A49F97583">*</b> γ) <b class="sD73A49F97583">./</b> mem<b class="sD73A49F97583">.</b>w</span>
+<span data-line id="l162"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l163"></span>
+<span data-line id="l164"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">sweep!</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AndersonSchedule</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st);</span>
+<span data-line id="l165">                damping<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l166">    before <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_anderson_state</b>(s)</span>
+<span data-line id="l167">    res, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sweep!</b>(s, g, sched<b class="sD73A49F97583">.</b>inner, ps, st; damping)</span>
+<span data-line id="l168">    after <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_anderson_state</b>(s)</span>
+<span data-line id="l169">    mem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(sched<b class="sD73A49F97583">.</b>memory, s, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l170">    <b class="sD73A49F97583">if</b> before <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> after <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> before[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">!=</b> after[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l171">        mem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">empty!</b>(mem<b class="sD73A49F97583">.</b>X); <b class="s005CC579B8FF">empty!</b>(mem<b class="sD73A49F97583">.</b>G); mem<b class="sD73A49F97583">.</b>layout <b class="sD73A49F97583">=</b> Tuple{Symbol,Int,Int}[])</span>
+<span data-line id="l172">        <b class="sD73A49F97583">return</b> res, st</span>
+<span data-line id="l173">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l174">    x, layout <b class="sD73A49F97583">=</b> before; gx <b class="sD73A49F97583">=</b> after[<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l175">    gx0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_anderson_primal</b>(gx)</span>
+<span data-line id="l176">    <b class="sD73A49F97583">if</b> mem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> mem<b class="sD73A49F97583">.</b>layout <b class="sD73A49F97583">!=</b> layout</span>
+<span data-line id="l177">        mem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_AndersonMemory</b>(layout, <b class="s005CC579B8FF">_anderson_scales</b>(gx0, layout), Vector{Float64}[], <b class="s005CC579B8FF">typeof</b>(gx)[],</span>
+<span data-line id="l178">                              mem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">:</b> mem<b class="sD73A49F97583">.</b>restarts)</span>
+<span data-line id="l179">        sched<b class="sD73A49F97583">.</b>memory[s] <b class="sD73A49F97583">=</b> mem</span>
+<span data-line id="l180">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l181">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">eltype</b>(mem<b class="sD73A49F97583">.</b>G)), <b class="s005CC579B8FF">eltype</b>(gx))</span>
+<span data-line id="l182">        <b class="sD73A49F97583">if !</b>(mem <b class="sD73A49F97583">isa</b> _AndersonMemory{T})</span>
+<span data-line id="l183">            <b class="s6A737D6A737D"># Lift past images when a new sweep introduces duals into an existing layout.</b></span>
+<span data-line id="l184">            mem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_AndersonMemory</b>(layout, mem<b class="sD73A49F97583">.</b>w, mem<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">convert</b>(Vector{Vector{T}}, mem<b class="sD73A49F97583">.</b>G), mem<b class="sD73A49F97583">.</b>restarts)</span>
+<span data-line id="l185">            sched<b class="sD73A49F97583">.</b>memory[s] <b class="sD73A49F97583">=</b> mem</span>
+<span data-line id="l186">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l187">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l188">    w <b class="sD73A49F97583">=</b> mem<b class="sD73A49F97583">.</b>w</span>
+<span data-line id="l189">    <b class="s005CC579B8FF">push!</b>(mem<b class="sD73A49F97583">.</b>X, w <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">_anderson_primal</b>(x)); <b class="s005CC579B8FF">push!</b>(mem<b class="sD73A49F97583">.</b>G, w <b class="sD73A49F97583">.*</b> gx)</span>
+<span data-line id="l190">    <b class="s005CC579B8FF">length</b>(mem<b class="sD73A49F97583">.</b>X) <b class="sD73A49F97583">&gt;</b> sched<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">popfirst!</b>(mem<b class="sD73A49F97583">.</b>X); <b class="s005CC579B8FF">popfirst!</b>(mem<b class="sD73A49F97583">.</b>G))</span>
+<span data-line id="l191">    <b class="s005CC579B8FF">length</b>(mem<b class="sD73A49F97583">.</b>X) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp; return</b> res, st</span>
+<span data-line id="l192">    xn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_anderson_mix</b>(mem, sched<b class="sD73A49F97583">.</b>ridge)</span>
+<span data-line id="l193">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_anderson_admissible</b>(<b class="s005CC579B8FF">_anderson_primal</b>(xn), gx0, layout)</span>
+<span data-line id="l194">        <b class="s005CC579B8FF">_anderson_write!</b>(s, xn, layout)</span>
+<span data-line id="l195">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l196">        mem<b class="sD73A49F97583">.</b>restarts <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l197">        <b class="s005CC579B8FF">empty!</b>(mem<b class="sD73A49F97583">.</b>X); <b class="s005CC579B8FF">empty!</b>(mem<b class="sD73A49F97583">.</b>G)</span>
+<span data-line id="l198">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l199">    <b class="sD73A49F97583">return</b> res, st</span>
+<span data-line id="l200"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">    anderson_restarts(sched::AndersonSchedule, store) -&gt; Int</b></span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s032F629ECBFF">How many times the acceleration fell back to the plain sweep on `store` (a step that was not</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">finite or would have made a precision indefinite).</b></span>
+<span data-line id="l207"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l208"><b class="s6F42C1B392F0">anderson_restarts</b>(sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AndersonSchedule</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l209">    (mem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(sched<b class="sD73A49F97583">.</b>memory, s, <b class="s005CC579B8FF">nothing</b>); mem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">:</b> mem<b class="sD73A49F97583">.</b>restarts)</span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="s6A737D6A737D"># `reinit!(cache; reset = true)` of an inference or EM cache drops this store&#039;s memory and restart</b></span>
+<span data-line id="l212"><b class="s6A737D6A737D"># count, so the next solve equals one on a fresh store (`passing.jl`, `_forget!`).</b></span>
+<span data-line id="l213"><b class="s6F42C1B392F0">_forget!</b>(sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AndersonSchedule</b>, store) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">delete!</b>(sched<b class="sD73A49F97583">.</b>memory, store); <b class="s005CC579B8FF">nothing</b>)</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

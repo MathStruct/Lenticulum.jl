@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>parameter_tree.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="parameter_tree.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/LenticulumCore.jl/src/parameter_tree.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/LenticulumCore.jl/src/parameter_tree.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">parameter_tree.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/parameter_tree.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/LenticulumCore.jl/src/parameter_tree.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># Shared numeric Lux trees: depth-first tuple order, column-major array order.</b></span>
+<span data-line id="l2"><b class="s6F42C1B392F0">_flatlen</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(x)</span>
+<span data-line id="l3"><b class="s6F42C1B392F0">_flatlen</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l4"><b class="s6F42C1B392F0">_flatlen</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(_flatlen, <b class="s005CC579B8FF">values</b>(x); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6F42C1B392F0">_flatfill!</b>(v, i, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">=</b> (n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(x); <b class="s005CC579B8FF">copyto!</b>(v, i, <b class="s005CC579B8FF">vec</b>(x), <b class="s005CC579B8FF">1</b>, n); i <b class="sD73A49F97583">+</b> n)</span>
+<span data-line id="l7"><b class="s6F42C1B392F0">_flatfill!</b>(v, i, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">view</b>(v, i<b class="sD73A49F97583">:</b>i), x); i <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l8"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flatfill!</b>(v, i, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>)</span>
+<span data-line id="l9">    <b class="sD73A49F97583">for</b> y <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">values</b>(x)</span>
+<span data-line id="l10">        i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_flatfill!</b>(v, i, y)</span>
+<span data-line id="l11">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l12">    <b class="sD73A49F97583">return</b> i</span>
+<span data-line id="l13"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l14"><b class="s6F42C1B392F0">_eltype</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l15"><b class="s6F42C1B392F0">_eltype</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(x)</span>
+<span data-line id="l16"><b class="s6A737D6A737D"># A splat, not a loop: inferred to a constant, which Enzyme needs where it differentiates `_flatten`</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># (a loop under `@nospecialize` broke ImplicitLayers&#039; Enzyme tests, I1).</b></span>
+<span data-line id="l18"><b class="s6F42C1B392F0">_eltype</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(x) <b class="sD73A49F97583">?</b> Union{} <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">map</b>(_eltype, <b class="s005CC579B8FF">values</b>(x))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s6A737D6A737D"># the vector lives where the parameters do (a GPU array for parameters on a GPU); a mixed</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D"># tree with any device leaf lives on the first device leaf&#039;s device, whatever the leaf</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D"># order, with host leaves copied there in leaf order (LC-L2)</b></span>
+<span data-line id="l23"><b class="s6F42C1B392F0">_firstleaf</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l24"><b class="s6F42C1B392F0">_firstleaf</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_firstleaf</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>)</span>
+<span data-line id="l26">    <b class="sD73A49F97583">for</b> y <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">values</b>(x)</span>
+<span data-line id="l27">        l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_firstleaf</b>(y)</span>
+<span data-line id="l28">        l <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> l</span>
+<span data-line id="l29">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l30">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D"># The first device leaf if there is one, else the first leaf (host).</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_placement_leaf</b>(ps)</span>
+<span data-line id="l35">    leaf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(ps)</span>
+<span data-line id="l36">    <b class="sD73A49F97583">return</b> leaf <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_firstleaf</b>(ps) <b class="sD73A49F97583">:</b> leaf</span>
+<span data-line id="l37"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flatten</b>(ps)</span>
+<span data-line id="l40">    leaf_type, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eltype</b>(ps), <b class="s005CC579B8FF">_flatlen</b>(ps)</span>
+<span data-line id="l41">    T <b class="sD73A49F97583">=</b> leaf_type <b class="sD73A49F97583">===</b> Union{} <b class="sD73A49F97583">?</b> Float64 <b class="sD73A49F97583">:</b> leaf_type</span>
+<span data-line id="l42">    leaf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_placement_leaf</b>(ps)</span>
+<span data-line id="l43">    v <b class="sD73A49F97583">=</b> leaf <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Vector{T}</b>(undef, n) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">similar</b>(leaf, T, n)</span>
+<span data-line id="l44">    <b class="s005CC579B8FF">_flatfill!</b>(v, <b class="s005CC579B8FF">1</b>, ps)</span>
+<span data-line id="l45">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l46"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D"># The offsets of every leaf are computed once, outside the differentiated function (they do not</b></span>
+<span data-line id="l49"><b class="s6A737D6A737D"># depend on θ); rebuilding then only slices and reshapes θ, which every backend differentiates.</b></span>
+<span data-line id="l50"><b class="s6F42C1B392F0">_offsets</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>, i) <b class="sD73A49F97583">=</b> (i, i <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">length</b>(x))</span>
+<span data-line id="l51"><b class="s6F42C1B392F0">_offsets</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>, i) <b class="sD73A49F97583">=</b> (i, i <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l52"><b class="s6A737D6A737D"># Two forms (I1). The recursion on the tuple&#039;s tail is inferred to a constant type, which Enzyme</b></span>
+<span data-line id="l53"><b class="s6A737D6A737D"># needs where it differentiates through `offset_tree` (ImplicitLayers&#039; solves); but it infers one</b></span>
+<span data-line id="l54"><b class="s6A737D6A737D"># tuple type per step, O(keys²) of compilation for a graph-wide tree on every new structure (2.4 s</b></span>
+<span data-line id="l55"><b class="s6A737D6A737D"># of a Zygote replay&#039;s first call on a 61-factor chain). A tree wider than `_WIDE` fields takes a</b></span>
+<span data-line id="l56"><b class="s6A737D6A737D"># loop compiled once instead.</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">const</b> _WIDE <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">32</b></span>
+<span data-line id="l58"><b class="s6F42C1B392F0">_offset_sequence</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{}</b>, i) <b class="sD73A49F97583">=</b> ((), i)</span>
+<span data-line id="l59"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_offset_sequence</b>(xs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, i)</span>
+<span data-line id="l60">    o, j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offsets</b>(<b class="s005CC579B8FF">first</b>(xs), i)</span>
+<span data-line id="l61">    rest, k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offset_sequence</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(xs), j)</span>
+<span data-line id="l62">    <b class="sD73A49F97583">return</b> (o, rest<b class="sD73A49F97583">...</b>), k</span>
+<span data-line id="l63"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l64"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_offsets</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>, i)</span>
+<span data-line id="l65">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">&gt;</b> _WIDE <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_wide_offsets</b>(x, i)</span>
+<span data-line id="l66">    r, j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offset_sequence</b>(<b class="s005CC579B8FF">values</b>(x), i)</span>
+<span data-line id="l67">    <b class="sD73A49F97583">return</b> (x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">NamedTuple{keys(x)}</b>(r) <b class="sD73A49F97583">:</b> r), j</span>
+<span data-line id="l68"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_wide_offsets</b>(<b class="s005CC579B8FF">@nospecialize</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>), i)</span>
+<span data-line id="l70">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Any}</b>(undef, <b class="s005CC579B8FF">length</b>(x))</span>
+<span data-line id="l71">    <b class="sD73A49F97583">for</b> (k, y) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(<b class="s005CC579B8FF">values</b>(x))</span>
+<span data-line id="l72">        r[k], i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offsets</b>(y, i)</span>
+<span data-line id="l73">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l74">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(r)</span>
+<span data-line id="l75">    <b class="sD73A49F97583">return</b> (x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">NamedTuple{keys(x)}</b>(t) <b class="sD73A49F97583">:</b> t), i</span>
+<span data-line id="l76"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l77"><b class="s6F42C1B392F0">offset_tree</b>(ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_offsets</b>(ps, <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s6F42C1B392F0">_rebuild</b>(θ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">view</b>(θ, o<b class="sD73A49F97583">:</b>(o <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)), <b class="s005CC579B8FF">size</b>(x))</span>
+<span data-line id="l80"><b class="s6F42C1B392F0">_rebuild</b>(θ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">only</b>(<b class="s005CC579B8FF">view</b>(θ, o<b class="sD73A49F97583">:</b>o))</span>
+<span data-line id="l81"><b class="s6F42C1B392F0">_rebuild</b>(θ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{keys(x)}</b>(<b class="s005CC579B8FF">map</b>((oi, xi) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_rebuild</b>(θ, oi, xi), <b class="s005CC579B8FF">values</b>(o), <b class="s005CC579B8FF">values</b>(x)))</span>
+<span data-line id="l82"><b class="s6F42C1B392F0">_rebuild</b>(θ, o<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((oi, xi) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_rebuild</b>(θ, oi, xi), o, x)</span>
+<span data-line id="l83"><b class="s6F42C1B392F0">_unflatten</b>(θ, offs, like) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rebuild</b>(θ, offs, like)</span>
+<span data-line id="l84"><b class="s6F42C1B392F0">_unflatten</b>(θ, like) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rebuild</b>(θ, <b class="s005CC579B8FF">offset_tree</b>(like), like)</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D"># I30: a box for the graph-wide trees inside a differentiated region. Its type does not depend on</b></span>
+<span data-line id="l87"><b class="s6A737D6A737D"># the structure of the tree it holds, so Zygote&#039;s `Pullback` types (which hold the types of every</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># argument of every function it transforms) are the same for every graph structure, and the glue</b></span>
+<span data-line id="l89"><b class="s6A737D6A737D"># is compiled once. Every use of the tree is explicit: `_flatten`, `offset_tree`, `_unflatten`,</b></span>
+<span data-line id="l90"><b class="s6A737D6A737D"># `keys` and `isempty` are deliberately not defined for `_Erased`, so a path that forgets to unbox</b></span>
+<span data-line id="l91"><b class="s6A737D6A737D"># fails loudly instead of silently differentiating through `getfield`.</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">struct</b> _Erased</span>
+<span data-line id="l93">    tree<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Any</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s6A737D6A737D"># A rule&#039;s pullback, boxed the same way. Zygote&#039;s `Pullback` types hold the run-time types of the</b></span>
+<span data-line id="l97"><b class="s6A737D6A737D"># pullbacks they store, and a closure&#039;s type holds the types of what it captures: a rule whose</b></span>
+<span data-line id="l98"><b class="s6A737D6A737D"># pullback captures the unboxed tree made the enclosing `Pullback` type, and so the backward pass,</b></span>
+<span data-line id="l99"><b class="s6A737D6A737D"># depend on the structure again (a SnoopCompile profile, I30). The rules on boxed trees return</b></span>
+<span data-line id="l100"><b class="s6A737D6A737D"># their pullback in this box.</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">struct</b> _ErasedPullback</span>
+<span data-line id="l102">    back<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Any</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l104">(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ErasedPullback</b>)(Δ) <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">back</b>(Δ)</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D"># θ rebuilt into a boxed tree (I30, step 2): the rule of `_unflatten` (the ChainRulesCore</b></span>
+<span data-line id="l107"><b class="s6A737D6A737D"># extension) does the work on the unboxed trees; this rule only unboxes the cotangent.</b></span>
+<span data-line id="l108"><b class="s6F42C1B392F0">_unflatten_erased</b>(θ, offs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Erased</b>, like<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Erased</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Erased</b>(<b class="s005CC579B8FF">_unflatten</b>(θ, offs<b class="sD73A49F97583">.</b>tree, like<b class="sD73A49F97583">.</b>tree))</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s6A737D6A737D"># Materialise views so concatenation does not merge array/view union activities.</b></span>
+<span data-line id="l112"><b class="s6F42C1B392F0">_flatten_active</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">copy</b>(x))</span>
+<span data-line id="l113"><b class="s6F42C1B392F0">_flatten_active</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">=</b> [x]</span>
+<span data-line id="l114"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flatten_active</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>)</span>
+<span data-line id="l115">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_flatten_active_tree</b>(<b class="s005CC579B8FF">_placement_leaf</b>(x), x)</span>
+<span data-line id="l116"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flatten_active_tree</b>(leaf, x)</span>
+<span data-line id="l118">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">filter</b>(<b class="sD73A49F97583">!</b>isempty, <b class="s005CC579B8FF">map</b>(_flatten_active, <b class="s005CC579B8FF">values</b>(x)))</span>
+<span data-line id="l119">    <b class="s6A737D6A737D"># Not `vcat(parts...)`, which copies less but which Enzyme refuses (Q57; ImplicitLayers&#039; `parameter_ad.jl`).</b></span>
+<span data-line id="l120">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">isempty</b>(parts) <b class="sD73A49F97583">?</b> Float64[] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">reduce</b>(vcat, parts)</span>
+<span data-line id="l121"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s6A737D6A737D"># A tuple of symbols is one path; a tuple of tuples denotes several paths.</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_freeze_paths</b>(freeze)</span>
+<span data-line id="l125">    freeze <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">:all</b></span>
+<span data-line id="l126">    freeze <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;freeze must be :all, a tuple path, or a tuple of paths&quot;</b>))</span>
+<span data-line id="l127">    <b class="s005CC579B8FF">isempty</b>(freeze) <b class="sD73A49F97583">&amp;&amp; return</b> ()</span>
+<span data-line id="l128">    <b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt;</b> x <b class="sD73A49F97583">isa</b> Union{Symbol,Int}, freeze) <b class="sD73A49F97583">&amp;&amp; return</b> (freeze,)</span>
+<span data-line id="l129">    <b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt;</b> x <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isempty</b>(x) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(k <b class="sD73A49F97583">-&gt;</b> k <b class="sD73A49F97583">isa</b> Union{Symbol,Int}, x), freeze) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l130">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;invalid parameter freeze paths: </b><b class="s005CC579B8FF">$freeze</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l131">    <b class="sD73A49F97583">return</b> freeze</span>
+<span data-line id="l132"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l133"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_trainable_indices</b>(ps, freeze)</span>
+<span data-line id="l134">    paths <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_freeze_paths</b>(freeze)</span>
+<span data-line id="l135">    paths <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; return</b> Int[]</span>
+<span data-line id="l136">    frozen <b class="sD73A49F97583">=</b> Int[]</span>
+<span data-line id="l137">    <b class="sD73A49F97583">for</b> path <b class="sD73A49F97583">in</b> paths</span>
+<span data-line id="l138">        <b class="s6A737D6A737D"># The start of the frozen range is accumulated while walking the path: the flat length of</b></span>
+<span data-line id="l139">        <b class="s6A737D6A737D"># every sibling before the key at each level. Reading it off the subtree&#039;s first leaf is</b></span>
+<span data-line id="l140">        <b class="s6A737D6A737D"># wrong when that subtree begins with an empty entry (a parameterless first layer).</b></span>
+<span data-line id="l141">        x, start <b class="sD73A49F97583">=</b> ps, <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l142">        <b class="sD73A49F97583">for</b> key <b class="sD73A49F97583">in</b> path</span>
+<span data-line id="l143">            valid <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">?</b> key <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(x) <b class="sD73A49F97583">:</b> x <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">&amp;&amp;</b> key <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> key <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">length</b>(x)</span>
+<span data-line id="l144">            valid <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;freeze path </b><b class="s005CC579B8FF">$path</b><b class="s032F629ECBFF"> does not exist in the parameter tree&quot;</b>))</span>
+<span data-line id="l145">            <b class="sD73A49F97583">for</b> (k, y) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">pairs</b>(x)</span>
+<span data-line id="l146">                k <b class="sD73A49F97583">==</b> key <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l147">                start <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">_flatlen</b>(y)</span>
+<span data-line id="l148">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l149">            x <b class="sD73A49F97583">=</b> x[key]</span>
+<span data-line id="l150">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l151">        <b class="s005CC579B8FF">append!</b>(frozen, start<b class="sD73A49F97583">:</b>(start <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_flatlen</b>(x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l152">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l153">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">setdiff</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">_flatlen</b>(ps), frozen)</span>
+<span data-line id="l154"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l157"><b class="s032F629ECBFF">    stop_gradient(x)</b></span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="s032F629ECBFF">Identity on values, zero derivative. ChainRules, ForwardDiff and EnzymeCore</b></span>
+<span data-line id="l160"><b class="s032F629ECBFF">extensions implement the AD rule. The result may alias `x`; do not mutate it.</b></span>
+<span data-line id="l161"><b class="s032F629ECBFF">Reference differences require a fixed reference value at the boundary.</b></span>
+<span data-line id="l162"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l163"><b class="s6F42C1B392F0">stop_gradient</b>(x) <b class="sD73A49F97583">=</b> x</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

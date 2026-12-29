@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>roots.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="roots.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/ImplicitSolvers.jl/src/roots.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/ImplicitSolvers.jl/src/roots.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">roots.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/ImplicitSolvers.jl/src/roots.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/ImplicitSolvers.jl/src/roots.jl">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">abstract type</b> AbstractRootSolver <b class="sD73A49F97583">end</b></span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l4"><b class="s032F629ECBFF">    Picard(; damping=1)</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s032F629ECBFF">Fixed-point iteration `u ← u - damping * F(u)`. A contractive iteration converges</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">from initial guesses in its contraction region.</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l9"><b class="sD73A49F97583">struct</b> Picard{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractRootSolver</b></span>
+<span data-line id="l10">    damping<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l11"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l12"><b class="s6F42C1B392F0">Picard</b>(; damping<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Picard</b>(damping)</span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">    Broyden(; init_scale=1)</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">Good inverse Broyden with initial inverse `init_scale * I`. Stores a dense</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">approximate inverse Jacobian and updates it from successive secant pairs.</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l20"><b class="sD73A49F97583">struct</b> Broyden{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractRootSolver</b></span>
+<span data-line id="l21">    init_scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l22"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l23"><b class="s6F42C1B392F0">Broyden</b>(; init_scale<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Broyden</b>(init_scale)</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">    LimitedBroyden(; memory=20, init_scale=1)</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s032F629ECBFF">Good inverse Broyden with at most `memory` rank-one corrections to `init_scale * I`.</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">Drops the oldest correction when the history fills.</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">struct</b> LimitedBroyden{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractRootSolver</b></span>
+<span data-line id="l32">    memory<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l33">    init_scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">LimitedBroyden</b>(; memory<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">20</b>, init_scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l36">        memory <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;memory must be positive&quot;</b>))</span>
+<span data-line id="l37">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{typeof(init_scale)}</b>(memory, init_scale)</span>
+<span data-line id="l38">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">    RootEquation(F, u0)</b></span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s032F629ECBFF">The root equation `F(u) = 0` started from `u0`. `F` is an out-of-place residual</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">`u -&gt; F(u)` returning a vector of the same length, or an [`InPlace`](@ref) residual</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">`F!(r, u)` that writes it into `r`.</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">struct</b> RootEquation{F,U<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>}</span>
+<span data-line id="l49">    F<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l50">    u0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">U</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="sD73A49F97583">struct</b> BroydenState{M,S,XR,X}</span>
+<span data-line id="l54">    H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l55">    scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l56">    dr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">XR</b></span>
+<span data-line id="l57">    Hdr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l58">    direction<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l59">    tmp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l60">    left<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l61">    right<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D"># The retained secant pairs are a ring of preallocated vectors, read oldest first.</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">    LimitedBroydenState</b></span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="s032F629ECBFF">Preallocated secant pairs and scratch buffers for a limited-memory Broyden solve.</b></span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">mutable struct</b> LimitedBroydenState{S,XR,X}</span>
+<span data-line id="l73">    a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{X}</b></span>
+<span data-line id="l74">    b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{X}</b></span>
+<span data-line id="l75">    scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l76">    start<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l77">    len<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l78">    dr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">XR</b></span>
+<span data-line id="l79">    Hdr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l80">    direction<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l81">    tmp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l82">    left<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l83">    right<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D"># The start and a step-zero result stay in `float(eltype(u0))`, or in the requested element</b></span>
+<span data-line id="l87"><b class="s6A737D6A737D"># type when `eltype` is supplied, and the residuals in the type `F` returns, as in the</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># out-of-place code before the cache: the first step adds to the start in its own type, and</b></span>
+<span data-line id="l89"><b class="s6A737D6A737D"># the stopping bound is taken in the residual&#039;s precision.</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">    RootCache</b></span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s032F629ECBFF">Reusable root solve data and scratch buffers.</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">mutable struct</b> RootCache{F,G,X0,X,XR,S,O}</span>
+<span data-line id="l98">    F<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l99">    alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l100">    start<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X0</b></span>
+<span data-line id="l101">    out0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X0</b></span>
+<span data-line id="l102">    start_type<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type</b></span>
+<span data-line id="l103">    u<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l104">    unew<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l105">    r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">XR</b></span>
+<span data-line id="l106">    rnew<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">XR</b></span>
+<span data-line id="l107">    step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l108">    scratch<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l109">    state<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l110">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">O</b></span>
+<span data-line id="l111">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l112">    pending<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">    init(problem::RootEquation, alg; tol=Tolerance(), maxiters=100, eltype)</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s032F629ECBFF">Prepare a root-solver cache for one task. The iterates&#039; element type defaults to that</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">of `float.(u0)` promoted with the residual&#039;s, and the residuals keep the type `F`</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">returns: an out-of-place `F` is evaluated once at `float.(u0)` to find it, and that</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">evaluation is the first `solve!`&#039;s initial one. With an [`InPlace`](@ref) residual both</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">default to `float(eltype(u0))`; `eltype` sets both. An out-of-place `F` is passed a copy</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">of the iterate, so it may keep its argument, and its result is copied into the cache;</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">a later result of a wider type throws an `ArgumentError` naming `eltype`. An `InPlace`</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">residual must not keep its arguments, which are the cache&#039;s buffers. With an explicit</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">`eltype` the start and every buffer are allocated in that type, so an `InPlace` residual</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">sees its output buffer and its iterates in it. The solver&#039;s</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">coefficients (`damping`, `init_scale`) are checked here, even if no step is taken.</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l130"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">init</b>(problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RootEquation</b>, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRootSolver</b>;</span>
+<span data-line id="l131">              tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tolerance</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Tolerance</b>(), maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>, eltype<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Type}</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l132">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative&quot;</b>))</span>
+<span data-line id="l133">    F, u0 <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b>F, problem<b class="sD73A49F97583">.</b>u0</span>
+<span data-line id="l134">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(u0)</span>
+<span data-line id="l135">    r0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l136">    <b class="sD73A49F97583">if</b> eltype <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l137">        T <b class="sD73A49F97583">=</b> TR <b class="sD73A49F97583">=</b> eltype</span>
+<span data-line id="l138">    <b class="sD73A49F97583">elseif</b> F <b class="sD73A49F97583">isa</b> InPlace</span>
+<span data-line id="l139">        T <b class="sD73A49F97583">=</b> TR <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eltype</b>(u0))</span>
+<span data-line id="l140">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l141">        uf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(u0)</span>
+<span data-line id="l142">        r0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_vector_value</b>(<b class="s005CC579B8FF">F</b>(uf), n)</span>
+<span data-line id="l143">        TR <b class="sD73A49F97583">=</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eltype</b>(r0)</span>
+<span data-line id="l144">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eltype</b>(uf), TR)</span>
+<span data-line id="l145">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l146">    <b class="s6A737D6A737D"># The start keeps `float(eltype(u0))` unless an element type was requested: an InPlace</b></span>
+<span data-line id="l147">    <b class="s6A737D6A737D"># residual&#039;s first callback then sees its buffers in that type (IS-M4).</b></span>
+<span data-line id="l148">    start <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copyto!</b>(<b class="s005CC579B8FF">similar</b>(u0, eltype <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">float</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eltype</b>(u0)) <b class="sD73A49F97583">:</b> T, n), u0)</span>
+<span data-line id="l149">    u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(u0, T, n)</span>
+<span data-line id="l150">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(u0, TR, n)</span>
+<span data-line id="l151">    r0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_copy_product!</b>(r, r0)</span>
+<span data-line id="l152">    state <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_cache_state</b>(alg, start, r, u, maxiters)</span>
+<span data-line id="l153">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">RootCache</b>(F, alg, start, <b class="s005CC579B8FF">similar</b>(start), Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eltype</b>(u0), u, <b class="s005CC579B8FF">similar</b>(u), r, <b class="s005CC579B8FF">similar</b>(r),</span>
+<span data-line id="l154">                     <b class="s005CC579B8FF">similar</b>(u), <b class="s005CC579B8FF">similar</b>(u), state, tol, maxiters, r0 <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l155"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D"># The coefficient takes the precision of the start and the residual, as before the cache.</b></span>
+<span data-line id="l158"><b class="s6F42C1B392F0">_root_cache_state</b>(alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Picard</b>, start, r, u, maxiters) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_coefficient</b>(start, r, alg<b class="sD73A49F97583">.</b>damping)</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_cache_state</b>(alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Broyden</b>, start, r, u, maxiters)</span>
+<span data-line id="l161">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_coefficient</b>(start, r, alg<b class="sD73A49F97583">.</b>init_scale)</span>
+<span data-line id="l162">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(u)</span>
+<span data-line id="l163">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">BroydenState</b>(<b class="s005CC579B8FF">similar</b>(u, n, n), scale, <b class="s005CC579B8FF">similar</b>(r), <b class="s005CC579B8FF">ntuple</b>(_ <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">similar</b>(u), <b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">5</b>))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l164"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l165"></span>
+<span data-line id="l166"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_cache_state</b>(alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroyden</b>, start, r, u, maxiters)</span>
+<span data-line id="l167">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_coefficient</b>(start, r, alg<b class="sD73A49F97583">.</b>init_scale)</span>
+<span data-line id="l168">    <b class="s6A737D6A737D"># At most one pair per step is kept, so a budget below `memory` never drops one.</b></span>
+<span data-line id="l169">    capacity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(alg<b class="sD73A49F97583">.</b>memory, maxiters)</span>
+<span data-line id="l170">    a <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">similar</b>(u) <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>capacity]</span>
+<span data-line id="l171">    b <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">similar</b>(u) <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>capacity]</span>
+<span data-line id="l172">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">LimitedBroydenState</b>(a, b, scale, <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">similar</b>(r), <b class="s005CC579B8FF">ntuple</b>(_ <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">similar</b>(u), <b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">5</b>))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l173"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l176"><b class="s032F629ECBFF">    reinit!(cache::RootCache; F, u0)</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="s032F629ECBFF">Replace the residual or the start and reuse the cache. A new `F` must have the</b></span>
+<span data-line id="l179"><b class="s032F629ECBFF">cache&#039;s residual type (a new closure of the same method does); a new `u0` must have</b></span>
+<span data-line id="l180"><b class="s032F629ECBFF">the length and element type of the original.</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">reinit!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RootCache</b>; F<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>, u0<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l183">    <b class="sD73A49F97583">if</b> F <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l184">        <b class="s005CC579B8FF">typeof</b>(F) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">typeof</b>(cache<b class="sD73A49F97583">.</b>F) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expected residual type </b><b class="s005CC579B8FF">$(typeof(cache</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">F))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l185">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l186">    u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_check_replacement</b>(u0, <b class="s005CC579B8FF">length</b>(cache<b class="sD73A49F97583">.</b>u), cache<b class="sD73A49F97583">.</b>start_type)</span>
+<span data-line id="l187">    F <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (cache<b class="sD73A49F97583">.</b>F <b class="sD73A49F97583">=</b> F)</span>
+<span data-line id="l188">    u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">copyto!</b>(cache<b class="sD73A49F97583">.</b>start, u0)</span>
+<span data-line id="l189">    (F <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">||</b> (cache<b class="sD73A49F97583">.</b>pending <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l190">    <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l191"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="s6F42C1B392F0">_root_residual!</b>(y, F<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InPlace</b>, u) <b class="sD73A49F97583">=</b> (F<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">f!</b>(y, u); y)</span>
+<span data-line id="l194"><b class="s6A737D6A737D"># An out-of-place residual gets its own copy of the iterate, which it may keep.</b></span>
+<span data-line id="l195"><b class="s6F42C1B392F0">_root_residual!</b>(y, F, u) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_copy_product!</b>(y, <b class="s005CC579B8FF">F</b>(<b class="s005CC579B8FF">copy</b>(u)))</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">    solve!(cache::RootCache)</b></span>
+<span data-line id="l199"></span>
+<span data-line id="l200"><b class="s032F629ECBFF">Return `(u, report)`. `u` is one of the cache&#039;s buffers, and the next `solve!`</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">overwrites it: copy it to keep this solution. Each solve starts from the cache&#039;s</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">`u0`. The report counts the initial evaluation and one per completed step. A solve</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">that takes no step returns `u` in the start&#039;s type: `float(eltype(u0))`, or the</b></span>
+<span data-line id="l204"><b class="s032F629ECBFF">element type requested at `init` when one was supplied.</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RootCache</b>)</span>
+<span data-line id="l207">    start, maxiters <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>start, cache<b class="sD73A49F97583">.</b>maxiters</span>
+<span data-line id="l208">    r, rnew <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>r, cache<b class="sD73A49F97583">.</b>rnew</span>
+<span data-line id="l209">    cache<b class="sD73A49F97583">.</b>pending <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_root_residual!</b>(r, cache<b class="sD73A49F97583">.</b>F, start)</span>
+<span data-line id="l210">    cache<b class="sD73A49F97583">.</b>pending <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l211">    <b class="s005CC579B8FF">_clear_history!</b>(cache<b class="sD73A49F97583">.</b>state)</span>
+<span data-line id="l212">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_norm</b>(r)</span>
+<span data-line id="l213">    status <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_status</b>(n, <b class="s005CC579B8FF">_primal_norm</b>(start), cache<b class="sD73A49F97583">.</b>tol)</span>
+<span data-line id="l214">    <b class="sD73A49F97583">if</b> status <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">iszero</b>(maxiters)</span>
+<span data-line id="l215">        reason <b class="sD73A49F97583">=</b> status <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:maxiters </b><b class="sD73A49F97583">:</b> status</span>
+<span data-line id="l216">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">copyto!</b>(cache<b class="sD73A49F97583">.</b>out0, start), <b class="s005CC579B8FF">_report</b>(reason, <b class="s005CC579B8FF">0</b>, n, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l217">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l218"></span>
+<span data-line id="l219">    <b class="s005CC579B8FF">_reset_inverse!</b>(cache<b class="sD73A49F97583">.</b>state)</span>
+<span data-line id="l220">    u, unew <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>u, cache<b class="sD73A49F97583">.</b>unew</span>
+<span data-line id="l221">    status, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_try!</b>(cache, start, r, unew, rnew)</span>
+<span data-line id="l222">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l223">    <b class="sD73A49F97583">while </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l224">        status <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">|| return</b> unew, <b class="s005CC579B8FF">_report</b>(status, k, n, k <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l225">        k <b class="sD73A49F97583">==</b> maxiters <b class="sD73A49F97583">&amp;&amp; return</b> unew, <b class="s005CC579B8FF">_report</b>(<b class="s005CC579B8FF">:maxiters</b>, maxiters, n, maxiters <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l226">        u, unew <b class="sD73A49F97583">=</b> unew, u</span>
+<span data-line id="l227">        r, rnew <b class="sD73A49F97583">=</b> rnew, r</span>
+<span data-line id="l228">        k <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l229">        status, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_try!</b>(cache, u, r, unew, rnew)</span>
+<span data-line id="l230">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l231"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l232"></span>
+<span data-line id="l233"><b class="s6A737D6A737D"># One step from `u` with residual `r` into `unew` and `rnew`. The first step starts from the</b></span>
+<span data-line id="l234"><b class="s6A737D6A737D"># cache&#039;s start, in its own type; a function barrier keeps both calls type-stable.</b></span>
+<span data-line id="l235"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_try!</b>(cache, u, r, unew, rnew)</span>
+<span data-line id="l236">    state, step <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>state, cache<b class="sD73A49F97583">.</b>step</span>
+<span data-line id="l237">    <b class="s005CC579B8FF">_root_step!</b>(step, state, r)</span>
+<span data-line id="l238">    unew .<b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">.+</b> step</span>
+<span data-line id="l239">    <b class="s005CC579B8FF">_root_residual!</b>(rnew, cache<b class="sD73A49F97583">.</b>F, unew)</span>
+<span data-line id="l240">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_norm</b>(rnew)</span>
+<span data-line id="l241">    status <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_status</b>(n, <b class="s005CC579B8FF">_primal_norm</b>(unew), cache<b class="sD73A49F97583">.</b>tol)</span>
+<span data-line id="l242">    status <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:nonfinite </b><b class="sD73A49F97583">&amp;&amp; return</b> status, n</span>
+<span data-line id="l243">    status <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_unchanged!</b>(cache<b class="sD73A49F97583">.</b>scratch, unew, u) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">:stalled</b>, n</span>
+<span data-line id="l244">    <b class="s005CC579B8FF">_update_inverse!</b>(state, cache<b class="sD73A49F97583">.</b>alg, rnew, r, step)</span>
+<span data-line id="l245">    <b class="sD73A49F97583">return</b> status, n</span>
+<span data-line id="l246"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l249"><b class="s032F629ECBFF">    broyden_history(cache::RootCache)</b></span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="s032F629ECBFF">Return `(; a, b, scale)` for a [`LimitedBroyden`](@ref) cache after `solve!`: the final</b></span>
+<span data-line id="l252"><b class="s032F629ECBFF">inverse approximation `scale * I + sum(ai * bi&#039;)`, with copies of the retained pairs,</b></span>
+<span data-line id="l253"><b class="s032F629ECBFF">oldest first.</b></span>
+<span data-line id="l254"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l255"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">broyden_history</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RootCache{&lt;:Any,&lt;:LimitedBroyden}</b>)</span>
+<span data-line id="l256">    h <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>state</span>
+<span data-line id="l257">    X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(cache<b class="sD73A49F97583">.</b>u)</span>
+<span data-line id="l258">    a, b <b class="sD73A49F97583">=</b> X[], X[]</span>
+<span data-line id="l259">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>h<b class="sD73A49F97583">.</b>len</span>
+<span data-line id="l260">        k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mod1</b>(h<b class="sD73A49F97583">.</b>start <b class="sD73A49F97583">+</b> i <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">length</b>(h<b class="sD73A49F97583">.</b>a))</span>
+<span data-line id="l261">        <b class="s005CC579B8FF">push!</b>(a, <b class="s005CC579B8FF">copy</b>(h<b class="sD73A49F97583">.</b>a[k]))</span>
+<span data-line id="l262">        <b class="s005CC579B8FF">push!</b>(b, <b class="s005CC579B8FF">copy</b>(h<b class="sD73A49F97583">.</b>b[k]))</span>
+<span data-line id="l263">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l264">    <b class="sD73A49F97583">return</b> (; a, b, scale<b class="sD73A49F97583">=</b>h<b class="sD73A49F97583">.</b>scale)</span>
+<span data-line id="l265"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l268"><b class="s032F629ECBFF">    solve_root(F, u0::AbstractVector, alg; tol=Tolerance(), maxiters=100, history=nothing)</b></span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="s032F629ECBFF">Return `(u, report)` for the root equation `F(u) = 0` using a fresh cache; see</b></span>
+<span data-line id="l271"><b class="s032F629ECBFF">[`RootEquation`](@ref). Supply an out-of-place residual with the same length as `u0`,</b></span>
+<span data-line id="l272"><b class="s032F629ECBFF">or an [`InPlace`](@ref) one. The report counts the initial evaluation and one</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">evaluation per completed step. With [`LimitedBroyden`](@ref), pass a `Ref{Any}()` as</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">`history` to receive `(; a, b, scale)` describing the final inverse approximation</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">`scale * I + sum(ai * bi&#039;)`.</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l277"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve_root</b>(F, u0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRootSolver</b>;</span>
+<span data-line id="l278">                    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tolerance</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Tolerance</b>(), maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>, history<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l279">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative&quot;</b>))</span>
+<span data-line id="l280">    history <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> alg <b class="sD73A49F97583">isa</b> LimitedBroyden <b class="sD73A49F97583">||</b></span>
+<span data-line id="l281">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;history is available with LimitedBroyden&quot;</b>))</span>
+<span data-line id="l282">    cache <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">init</b>(<b class="s005CC579B8FF">RootEquation</b>(F, u0), alg; tol, maxiters)</span>
+<span data-line id="l283">    result <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">solve!</b>(cache)</span>
+<span data-line id="l284">    history <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (history[] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">broyden_history</b>(cache))</span>
+<span data-line id="l285">    <b class="sD73A49F97583">return</b> result</span>
+<span data-line id="l286"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l287"></span>
+<span data-line id="l288"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_vector_value</b>(v, n)</span>
+<span data-line id="l289">    v <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">||</b></span>
+<span data-line id="l290">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;expected an output vector of length </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l291">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l292"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_coefficient</b>(u, r, x)</span>
+<span data-line id="l295">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">_primal_type</b>(<b class="s005CC579B8FF">eltype</b>(u)), <b class="s005CC579B8FF">_primal_type</b>(<b class="s005CC579B8FF">eltype</b>(r)))</span>
+<span data-line id="l296">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">primal</b>(x))</span>
+<span data-line id="l297">    <b class="s005CC579B8FF">isfinite</b>(scale) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l298">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;root solver coefficients must be finite in the working precision&quot;</b>))</span>
+<span data-line id="l299">    <b class="sD73A49F97583">return</b> scale</span>
+<span data-line id="l300"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l301"></span>
+<span data-line id="l302"><b class="s6F42C1B392F0">_clear_history!</b>(state) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l303"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_clear_history!</b>(h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroydenState</b>)</span>
+<span data-line id="l304">    h<b class="sD73A49F97583">.</b>start, h<b class="sD73A49F97583">.</b>len <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l305">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="s6F42C1B392F0">_reset_inverse!</b>(state) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l309"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_reset_inverse!</b>(h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BroydenState</b>)</span>
+<span data-line id="l310">    indices <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">size</b>(h<b class="sD73A49F97583">.</b>H, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l311">    h<b class="sD73A49F97583">.</b>H .<b class="sD73A49F97583">=</b> h<b class="sD73A49F97583">.</b>scale <b class="sD73A49F97583">.*</b> (indices <b class="sD73A49F97583">.==</b> indices<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l312">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l313"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l314"></span>
+<span data-line id="l315"><b class="s6A737D6A737D"># H = scale * I + Σ aᵢ bᵢ&#039;. Swapping the histories applies H&#039;. Used on retained histories.</b></span>
+<span data-line id="l316"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_broyden_product</b>(a, b, scale, v)</span>
+<span data-line id="l317">    out <b class="sD73A49F97583">=</b> scale <b class="sD73A49F97583">.*</b> v</span>
+<span data-line id="l318">    <b class="sD73A49F97583">for</b> (ai, bi) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(a, b)</span>
+<span data-line id="l319">        out <b class="sD73A49F97583">.+=</b> ai <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">dot</b>(bi, v)</span>
+<span data-line id="l320">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l321">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l322"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s6A737D6A737D"># The same sum over the ring, in place and oldest first. `transpose` swaps the roles of a and b.</b></span>
+<span data-line id="l325"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ring_product!</b>(out, h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroydenState</b>, v, transpose<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>)</span>
+<span data-line id="l326">    out .<b class="sD73A49F97583">=</b> h<b class="sD73A49F97583">.</b>scale <b class="sD73A49F97583">.*</b> v</span>
+<span data-line id="l327">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>h<b class="sD73A49F97583">.</b>len</span>
+<span data-line id="l328">        k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mod1</b>(h<b class="sD73A49F97583">.</b>start <b class="sD73A49F97583">+</b> i <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">length</b>(h<b class="sD73A49F97583">.</b>a))</span>
+<span data-line id="l329">        ai, bi <b class="sD73A49F97583">=</b> transpose <b class="sD73A49F97583">?</b> (h<b class="sD73A49F97583">.</b>b[k], h<b class="sD73A49F97583">.</b>a[k]) <b class="sD73A49F97583">:</b> (h<b class="sD73A49F97583">.</b>a[k], h<b class="sD73A49F97583">.</b>b[k])</span>
+<span data-line id="l330">        out <b class="sD73A49F97583">.+=</b> ai <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">dot</b>(bi, v)</span>
+<span data-line id="l331">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l332">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l333"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l334"></span>
+<span data-line id="l335"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_step!</b>(step, scale, r)</span>
+<span data-line id="l336">    step .<b class="sD73A49F97583">=</b> (<b class="sD73A49F97583">-</b>scale) <b class="sD73A49F97583">.*</b> r</span>
+<span data-line id="l337">    <b class="sD73A49F97583">return</b> step</span>
+<span data-line id="l338"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l339"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_step!</b>(step, h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BroydenState</b>, r)</span>
+<span data-line id="l340">    <b class="s005CC579B8FF">mul!</b>(step, h<b class="sD73A49F97583">.</b>H, r)</span>
+<span data-line id="l341">    step .<b class="sD73A49F97583">= .-</b>step</span>
+<span data-line id="l342">    <b class="sD73A49F97583">return</b> step</span>
+<span data-line id="l343"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l344"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_root_step!</b>(step, h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroydenState</b>, r)</span>
+<span data-line id="l345">    <b class="s005CC579B8FF">_ring_product!</b>(step, h, r, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l346">    step .<b class="sD73A49F97583">= .-</b>step</span>
+<span data-line id="l347">    <b class="sD73A49F97583">return</b> step</span>
+<span data-line id="l348"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l349"></span>
+<span data-line id="l350"><b class="s6A737D6A737D"># Normalizing the secant vectors makes the denominator guard relative to ‖step‖‖HΔr‖.</b></span>
+<span data-line id="l351"><b class="s6A737D6A737D"># Keeping the norms as primal scaling factors also avoids forming their product.</b></span>
+<span data-line id="l352"><b class="s6A737D6A737D"># Reads `h.Hdr`; writes `h.direction` and `h.left`, and returns whether to update.</b></span>
+<span data-line id="l353"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_broyden_update!</b>(h, step)</span>
+<span data-line id="l354">    nstep, nHdr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_norm</b>(step), <b class="s005CC579B8FF">_primal_norm</b>(h<b class="sD73A49F97583">.</b>Hdr)</span>
+<span data-line id="l355">    (<b class="s005CC579B8FF">isfinite</b>(nstep) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(nHdr) <b class="sD73A49F97583">&amp;&amp;</b> nstep <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> nHdr <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l356">    h<b class="sD73A49F97583">.</b>direction .<b class="sD73A49F97583">=</b> step <b class="sD73A49F97583">./</b> nstep</span>
+<span data-line id="l357">    h<b class="sD73A49F97583">.</b>tmp .<b class="sD73A49F97583">=</b> h<b class="sD73A49F97583">.</b>Hdr <b class="sD73A49F97583">./</b> nHdr</span>
+<span data-line id="l358">    denom <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(h<b class="sD73A49F97583">.</b>direction, h<b class="sD73A49F97583">.</b>tmp)</span>
+<span data-line id="l359">    value <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">primal</b>(denom))</span>
+<span data-line id="l360">    value <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">typeof</b>(value))) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l361">    h<b class="sD73A49F97583">.</b>left .<b class="sD73A49F97583">=</b> (step <b class="sD73A49F97583">.-</b> h<b class="sD73A49F97583">.</b>Hdr) <b class="sD73A49F97583">./</b> nHdr <b class="sD73A49F97583">./</b> denom</span>
+<span data-line id="l362">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l363"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l364"></span>
+<span data-line id="l365"><b class="s6F42C1B392F0">_update_inverse!</b>(scale, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Picard</b>, rnew, r, step) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_update_inverse!</b>(h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BroydenState</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Broyden</b>, rnew, r, step)</span>
+<span data-line id="l368">    h<b class="sD73A49F97583">.</b>dr .<b class="sD73A49F97583">=</b> rnew <b class="sD73A49F97583">.-</b> r</span>
+<span data-line id="l369">    <b class="s005CC579B8FF">mul!</b>(h<b class="sD73A49F97583">.</b>Hdr, h<b class="sD73A49F97583">.</b>H, h<b class="sD73A49F97583">.</b>dr)</span>
+<span data-line id="l370">    <b class="s005CC579B8FF">_broyden_update!</b>(h, step) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l371">    <b class="s005CC579B8FF">mul!</b>(h<b class="sD73A49F97583">.</b>right, h<b class="sD73A49F97583">.</b>H<b class="sD73A49F97583">&#039;</b>, h<b class="sD73A49F97583">.</b>direction)</span>
+<span data-line id="l372">    h<b class="sD73A49F97583">.</b>H <b class="sD73A49F97583">.+=</b> h<b class="sD73A49F97583">.</b>left <b class="sD73A49F97583">.*</b> h<b class="sD73A49F97583">.</b>right<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l373">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l374"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l375"></span>
+<span data-line id="l376"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_update_inverse!</b>(h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroydenState</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LimitedBroyden</b>, rnew, r, step)</span>
+<span data-line id="l377">    h<b class="sD73A49F97583">.</b>dr .<b class="sD73A49F97583">=</b> rnew <b class="sD73A49F97583">.-</b> r</span>
+<span data-line id="l378">    <b class="s005CC579B8FF">_ring_product!</b>(h<b class="sD73A49F97583">.</b>Hdr, h, h<b class="sD73A49F97583">.</b>dr, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l379">    <b class="s005CC579B8FF">_broyden_update!</b>(h, step) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l380">    <b class="s005CC579B8FF">_ring_product!</b>(h<b class="sD73A49F97583">.</b>right, h, h<b class="sD73A49F97583">.</b>direction, <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l381">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(h<b class="sD73A49F97583">.</b>a)</span>
+<span data-line id="l382">    <b class="sD73A49F97583">if</b> h<b class="sD73A49F97583">.</b>len <b class="sD73A49F97583">==</b> m</span>
+<span data-line id="l383">        k <b class="sD73A49F97583">=</b> h<b class="sD73A49F97583">.</b>start</span>
+<span data-line id="l384">        h<b class="sD73A49F97583">.</b>start <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mod1</b>(h<b class="sD73A49F97583">.</b>start <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, m)</span>
+<span data-line id="l385">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l386">        h<b class="sD73A49F97583">.</b>len <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l387">        k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mod1</b>(h<b class="sD73A49F97583">.</b>start <b class="sD73A49F97583">+</b> h<b class="sD73A49F97583">.</b>len <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>, m)</span>
+<span data-line id="l388">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l389">    <b class="s005CC579B8FF">copyto!</b>(h<b class="sD73A49F97583">.</b>a[k], h<b class="sD73A49F97583">.</b>left)</span>
+<span data-line id="l390">    <b class="s005CC579B8FF">copyto!</b>(h<b class="sD73A49F97583">.</b>b[k], h<b class="sD73A49F97583">.</b>right)</span>
+<span data-line id="l391">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l392"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

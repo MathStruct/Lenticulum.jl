@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LoopWords.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LoopWords.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/LoopWords.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/LoopWords.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LoopWords.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LoopWords.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/LoopWords.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SeveralLoops</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.GroupTheory.FreeGroup.Reduce</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.CStarAlgebra.Matrix</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Normed.Group.Tannery</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Data.List.OfFn</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Data.Set.Finite.List</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Permutation</span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># The words behind Gaussian belief propagation with several loops</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `SeveralLoops.lean`. The setting is several loops through one variable, whose sum over words converges absolutely (`Summing`; `Small.summing` for small</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">transports). A word is</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">a list of loops with directions, and it is reduced if it never goes back at once along the loop it came from.</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `mul_words`: a sum over the reduced words inverts `S + ∑ a l`, in any complete topological ring.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `twisted_inverse`, `trace_formula`: with unitary matrices on the loops, the exact covariance is a sum over reduced words, weighted with the traces of the words. **The empty word is belief propagation.**</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `tendsto_belief`: if the normalised traces of the other words vanish, the covariances converge to that of belief propagation.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `exists_group`, `exists_covers`: there are permutation matrices with this property. So belief propagation is the limit of the exact covariances on finite covers.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l23"><b class="sD73A49F97583">open scoped</b> ComplexOrder Kronecker</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">universe</b> u</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">namespace</b> Lenticulum.LoopWords</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">open</b> SeveralLoops</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-! ### Sums over words -/</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The same loop in the other direction. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">bar</b> (l : ι × Bool) : ι × Bool := (l.<b class="s005CC579B8FF">1</b>, !l.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l37"></span>
+<span data-line id="l38">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">@[simp] theorem </b><b class="s6F42C1B392F0">bar_bar</b> (l : ι × Bool) : bar (bar l) = l := <b class="sD73A49F97583">by</b> simp [bar]</span>
+<span data-line id="l40"></span>
+<span data-line id="l41">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reduced_cons</b> (l : ι × Bool) (w : List (ι × Bool)) : FreeGroup.IsReduced (l :: w) ↔ FreeGroup.IsReduced w ∧ w.head? ≠ some (bar l) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  cases w <b class="sD73A49F97583">with</b></span>
+<span data-line id="l44">  | nil =&gt; simp</span>
+<span data-line id="l45">  | cons k w =&gt;</span>
+<span data-line id="l46">    rw [FreeGroup.isReduced_cons_cons, and_comm]</span>
+<span data-line id="l47">    refine and_congr_right <b class="sD73A49F97583">fun</b> _ =&gt; ?_</span>
+<span data-line id="l48">    obtain ⟨i, b⟩ := l</span>
+<span data-line id="l49">    obtain ⟨j, c⟩ := k</span>
+<span data-line id="l50">    simp only [List.head?_cons, bar, ne_eq, Option.some.injEq, Prod.mk.injEq, not_and]</span>
+<span data-line id="l51">    constructor</span>
+<span data-line id="l52">    · rintro h rfl; <b class="sD73A49F97583">have</b> := h rfl; subst this; simp</span>
+<span data-line id="l53">    · rintro h rfl; <b class="sD73A49F97583">have</b> := h rfl; revert this; cases b &lt;;&gt; cases c &lt;;&gt; simp</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D">/-- The product along a word, zero if it is not reduced. -/</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">along</b> {𝔸 : <b class="sD73A49F97583">Type</b>*} [Ring 𝔸] (t : ι × Bool → 𝔸) (w : List (ι × Bool)) : 𝔸 :=</span>
+<span data-line id="l57">  @ite _ (FreeGroup.IsReduced w) (Classical.propDecidable _) (w.map t).prod <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l58"></span>
+<span data-line id="l59">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">along_cons</b> {𝔸 : <b class="sD73A49F97583">Type</b>*} [Ring 𝔸] (t : ι × Bool → 𝔸) (l : ι × Bool) (w : List (ι × Bool)) :</span>
+<span data-line id="l61">    along t (l :: w) = t l * (along t w - <b class="sD73A49F97583">if</b> w.head? = some (bar l) <b class="sD73A49F97583">then</b> along t w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">  by_cases h : w.head? = some (bar l)</span>
+<span data-line id="l63">  · rw [ite_eq_left h, sub_self, mul_zero, along, ite_eq_right (<b class="sD73A49F97583">by</b> rw [reduced_cons]; exact <b class="sD73A49F97583">fun</b> h1 =&gt; h1.<b class="s005CC579B8FF">2</b> h)]</span>
+<span data-line id="l64">  · rw [ite_eq_right h, sub_zero, along, along]</span>
+<span data-line id="l65">    by_cases h1 : FreeGroup.IsReduced w</span>
+<span data-line id="l66">    · rw [ite_eq_left ((reduced_cons l w).<b class="s005CC579B8FF">2</b> ⟨h1, h⟩), ite_eq_left h1, List.map_cons, List.prod_cons]</span>
+<span data-line id="l67">    · rw [ite_eq_right <b class="sD73A49F97583">fun</b> h2 =&gt; h1 ((reduced_cons l w).<b class="s005CC579B8FF">1</b> h2).<b class="s005CC579B8FF">1</b>, ite_eq_right h1, mul_zero]</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- A word is empty or has a first letter. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">consEquiv</b> (L : <b class="sD73A49F97583">Type</b>*) : Unit ⊕ (L × List L) ≃ List L <b class="sD73A49F97583">where</b></span>
+<span data-line id="l71">  toFun := Sum.elim (<b class="sD73A49F97583">fun</b> _ =&gt; []) <b class="sD73A49F97583">fun</b> q =&gt; q.<b class="s005CC579B8FF">1</b> :: q.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l72">  invFun</span>
+<span data-line id="l73">    | [] =&gt; Sum.inl ()</span>
+<span data-line id="l74">    | l :: w =&gt; Sum.inr (l, w)</span>
+<span data-line id="l75">  left_inv := <b class="sD73A49F97583">by</b> rintro (_ | _) &lt;;&gt; rfl</span>
+<span data-line id="l76">  right_inv := <b class="sD73A49F97583">by</b> rintro (_ | _) &lt;;&gt; rfl</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tsum_list</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [UniformSpace E] [IsUniformAddGroup E] [CompleteSpace E] [T2Space E] {L : <b class="sD73A49F97583">Type</b>*} [Fintype L] {g : List L → E} (hg : Summable g) :</span>
+<span data-line id="l79">    ∑&#039; w, g w = g [] + ∑ l, ∑&#039; w, g (l :: w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">  <b class="sD73A49F97583">have</b> h1 : ∀ l, Summable <b class="sD73A49F97583">fun</b> w =&gt; g (l :: w) := <b class="sD73A49F97583">fun</b> l =&gt; hg.comp_injective <b class="sD73A49F97583">fun</b> a b h =&gt; (List.cons.inj h).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> h2 : HasSum (<b class="sD73A49F97583">fun</b> q : L × List L =&gt; g (q.<b class="s005CC579B8FF">1</b> :: q.<b class="s005CC579B8FF">2</b>)) (∑ l, ∑&#039; w, g (l :: w)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    <b class="sD73A49F97583">have</b> h3 : Summable <b class="sD73A49F97583">fun</b> q : L × List L =&gt; g (q.<b class="s005CC579B8FF">1</b> :: q.<b class="s005CC579B8FF">2</b>) := hg.comp_injective <b class="sD73A49F97583">fun</b> a b h =&gt; Prod.ext (List.cons.inj h).<b class="s005CC579B8FF">1</b> (List.cons.inj h).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l83">    <b class="sD73A49F97583">have</b> h4 := h3.hasSum.prod_fiberwise <b class="sD73A49F97583">fun</b> l =&gt; (h1 l).hasSum</span>
+<span data-line id="l84">    rw [(hasSum_fintype _).unique h4]</span>
+<span data-line id="l85">    exact h3.hasSum</span>
+<span data-line id="l86">  refine ((consEquiv L).hasSum_iff.<b class="s005CC579B8FF">1</b> ?_).tsum_eq</span>
+<span data-line id="l87">  exact HasSum.sum (f := g ∘ consEquiv L) (hasSum_unique _) h2</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">section</b> Ring</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">variable</b> {𝔸 : <b class="sD73A49F97583">Type</b>*} [Ring 𝔸] [UniformSpace 𝔸] [IsUniformAddGroup 𝔸] [CompleteSpace 𝔸] [T2Space 𝔸] [IsTopologicalRing 𝔸]</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-- **The sum over reduced words is an inverse.** For a fixed point of belief propagation with the transports `t`, whose words can be summed. -/</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_words</b> {S B W : 𝔸} {a t V : ι × Bool → 𝔸} (hW : B * W = <b class="s005CC579B8FF">1</b>) (hV : ∀ l, V l = B - a l * t (bar l)) (ht : ∀ l, V l * t l = -a l) (hB : B = S + ∑ l, a l * t (bar l))</span>
+<span data-line id="l95">    (hs : Summable (along t)) : (S + ∑ l, a l) * ((∑&#039; w, along t w) * W) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">  set X := ∑&#039; w, along t w <b class="sD73A49F97583">with</b> hX</span>
+<span data-line id="l97">  set Y : ι × Bool → 𝔸 := <b class="sD73A49F97583">fun</b> l =&gt; ∑&#039; w, along t (l :: w) <b class="sD73A49F97583">with</b> hY</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h1 : X = <b class="s005CC579B8FF">1</b> + ∑ l, Y l := <b class="sD73A49F97583">by</b> rw [hX, tsum_list hs]; simp [along, hY]</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> hi : ∀ l, Summable <b class="sD73A49F97583">fun</b> w : List (ι × Bool) =&gt; <b class="sD73A49F97583">if</b> w.head? = some l <b class="sD73A49F97583">then</b> along t w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l100">    <b class="sD73A49F97583">have</b> := hs.indicator {w : List (ι × Bool) | w.head? = some l}</span>
+<span data-line id="l101">    refine this.congr <b class="sD73A49F97583">fun</b> w =&gt; ?_</span>
+<span data-line id="l102">    simp [Set.indicator_apply]</span>
+<span data-line id="l103">  <b class="sD73A49F97583">have</b> h2 : ∀ l, (∑&#039; w : List (ι × Bool), <b class="sD73A49F97583">if</b> w.head? = some l <b class="sD73A49F97583">then</b> along t w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = Y l := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">    rw [tsum_list (hi l)]</span>
+<span data-line id="l105">    simp only [List.head?_nil, reduceCtorEq, ite_false, zero_add, List.head?_cons, Option.some.injEq]</span>
+<span data-line id="l106">    rw [Finset.sum_eq_single l (<b class="sD73A49F97583">fun</b> k _ hk =&gt; <b class="sD73A49F97583">by</b> simp [hk]) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l107">    simp [hY]</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> h3 : ∀ l, Y l = t l * (X - Y (bar l)) := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">    rw [<b class="sD73A49F97583">show</b> Y l = ∑&#039; w, t l * (along t w - <b class="sD73A49F97583">if</b> w.head? = some (bar l) <b class="sD73A49F97583">then</b> along t w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">from</b> tsum_congr <b class="sD73A49F97583">fun</b> w =&gt; along_cons t l w, Summable.tsum_mul_left _ (hs.sub (hi (bar l))), Summable.tsum_sub hs (hi (bar l)), h2]</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> h4 : ∀ l, a l * X = a l * t (bar l) * X - B * Y l := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">    <b class="sD73A49F97583">have</b> e1 : V l * Y l = -a l * (X - Y (bar l)) := <b class="sD73A49F97583">by</b> conv_lhs =&gt; rw [h3 l]</span>
+<span data-line id="l112">                                                       rw [← mul_assoc, ht]</span>
+<span data-line id="l113">    <b class="sD73A49F97583">have</b> e2 : a l * Y (bar l) = a l * t (bar l) * (X - Y l) := <b class="sD73A49F97583">by</b> conv_lhs =&gt; rw [h3 (bar l), bar_bar]</span>
+<span data-line id="l114">                                                                  rw [mul_assoc]</span>
+<span data-line id="l115">    rw [hV l] at e1</span>
+<span data-line id="l116">    <b class="sD73A49F97583">have</b> e3 : a l * X = a l * Y (bar l) - (B - a l * t (bar l)) * Y l := <b class="sD73A49F97583">by</b> rw [e1]; noncomm_ring</span>
+<span data-line id="l117">    rw [e3, e2]; noncomm_ring</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> h5 : (S + ∑ l, a l) * X = B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">    <b class="sD73A49F97583">have</b> e : ∑ l, Y l = X - <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [h1]; abel</span>
+<span data-line id="l120">    rw [add_mul, Finset.sum_mul, Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; h4 l, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, e]</span>
+<span data-line id="l121">    <b class="sD73A49F97583">have</b> : S * X + ((∑ l, a l * t (bar l)) * X - B * (X - <b class="s005CC579B8FF">1</b>)) = (S + ∑ l, a l * t (bar l)) * X - B * X + B := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l122">    rw [this, ← hB]; abel</span>
+<span data-line id="l123">  rw [← mul_assoc, h5, hW]</span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="sD73A49F97583">end</b> Ring</span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s6A737D6A737D">/-- Words of a small weight can be summed. -/</b></span>
+<span data-line id="l128"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">summable_pow_length</b> {L : <b class="sD73A49F97583">Type</b>*} [Fintype L] {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> ≤ q) (h : Fintype.card L * q &lt; <b class="s005CC579B8FF">1</b>) : Summable <b class="sD73A49F97583">fun</b> w : List L =&gt; q ^ w.length := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">  rw [← List.equivSigmaTuple.symm.summable_iff]</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> e : ((<b class="sD73A49F97583">fun</b> w : List L =&gt; q ^ w.length) ∘ List.equivSigmaTuple.symm) = <b class="sD73A49F97583">fun</b> x : Σ k, Fin k → L =&gt; q ^ x.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">    funext x; simp [List.equivSigmaTuple]</span>
+<span data-line id="l132">  rw [e, summable_sigma_of_nonneg <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> positivity]</span>
+<span data-line id="l133">  refine ⟨<b class="sD73A49F97583">fun</b> k =&gt; Summable.of_finite, ?_⟩</span>
+<span data-line id="l134">  simp only [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, ← mul_pow]</span>
+<span data-line id="l135">  exact summable_geometric_of_lt_one (<b class="sD73A49F97583">by</b> positivity) h</span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="s6A737D6A737D">/-! ### Matrices -/</b></span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="sD73A49F97583">section</b> Matrices</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="sD73A49F97583">variable</b> {n p : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]</span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s6A737D6A737D">/-- The coupling of a loop in a direction. -/</b></span>
+<span data-line id="l144"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">coupling</b> (R : ι → Matrix n n ℂ) (l : ι × Bool) : Matrix n n ℂ := bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> R l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> (R l.<b class="s005CC579B8FF">1</b>)ᴴ</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="s6A737D6A737D">/-- The transport of a loop in a direction. -/</b></span>
+<span data-line id="l147"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">turn</b> (R V V&#039; : ι → Matrix n n ℂ) (l : ι × Bool) : Matrix n n ℂ := -((bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> V&#039; l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> V l.<b class="s005CC579B8FF">1</b>)⁻¹ * coupling R l)</span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6A737D6A737D">/-- A unitary matrix for each loop, or its inverse. -/</b></span>
+<span data-line id="l150"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">unit</b> (U : ι → Matrix p p ℂ) (l : ι × Bool) : Matrix p p ℂ := bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> U l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> (U l.<b class="s005CC579B8FF">1</b>)ᴴ</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D">/-- The joint precision with unitary matrices on the loops. -/</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">twisted</b> (S : Matrix n n ℂ) (R : ι → Matrix n n ℂ) (U : ι → Matrix p p ℂ) : Matrix (n × p) (n × p) ℂ := S ⊗ₖ <b class="s005CC579B8FF">1</b> + ∑ i, (R i ⊗ₖ U i + (R i)ᴴ ⊗ₖ (U i)ᴴ)</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="s6A737D6A737D">/-- The rows of the transports are smaller than `q`. -/</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Small</b> (R V V&#039; : ι → Matrix n n ℂ) (q : ℝ) : <b class="sD73A49F97583">Prop</b> := <b class="s005CC579B8FF">0</b> ≤ q ∧ Fintype.card (ι × Bool) * q &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ l i, ∑ j, ‖turn R V V&#039; l i j‖ ≤ q</span>
+<span data-line id="l157"></span>
+<span data-line id="l158">omit [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sub_kron</b> (M N : Matrix n n ℂ) (W : Matrix p p ℂ) : (M - N) ⊗ₖ W = M ⊗ₖ W - N ⊗ₖ W := <b class="sD73A49F97583">by</b> ext x y; simp [kroneckerMap_apply, sub_mul]</span>
+<span data-line id="l160"></span>
+<span data-line id="l161">omit [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">neg_kron</b> (M : Matrix n n ℂ) (W : Matrix p p ℂ) : (-M) ⊗ₖ W = -(M ⊗ₖ W) := <b class="sD73A49F97583">by</b> ext x y; simp [kroneckerMap_apply]</span>
+<span data-line id="l163"></span>
+<span data-line id="l164">omit [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l165"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_kron</b> {L : <b class="sD73A49F97583">Type</b>*} (s : Finset L) (M : L → Matrix n n ℂ) (W : Matrix p p ℂ) : (∑ l ∈ s, M l) ⊗ₖ W = ∑ l ∈ s, M l ⊗ₖ W := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">  ext x y; simp [kroneckerMap_apply, Matrix.sum_apply, Finset.sum_mul]</span>
+<span data-line id="l167"></span>
+<span data-line id="l168">omit [Fintype ι] [DecidableEq ι] [DecidableEq p] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">unit_mul_bar</b> {U : ι → Matrix p p ℂ} [DecidableEq p] (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (l : ι × Bool) : unit U l * unit U (bar l) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l170">  obtain ⟨i, b⟩ := l</span>
+<span data-line id="l171">  cases b</span>
+<span data-line id="l172">  · exact mem_unitaryGroup_iff&#039;.<b class="s005CC579B8FF">1</b> (hU i)</span>
+<span data-line id="l173">  · exact mem_unitaryGroup_iff.<b class="s005CC579B8FF">1</b> (hU i)</span>
+<span data-line id="l174"></span>
+<span data-line id="l175">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">unit_mem</b> {U : ι → Matrix p p ℂ} (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (l : ι × Bool) : unit U l ∈ unitaryGroup p ℂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l177">  obtain ⟨i, b⟩ := l</span>
+<span data-line id="l178">  cases b</span>
+<span data-line id="l179">  · exact Unitary.star_mem (hU i)</span>
+<span data-line id="l180">  · exact hU i</span>
+<span data-line id="l181"></span>
+<span data-line id="l182">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l183"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_mem</b> {U : ι → Matrix p p ℂ} (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (w : List (ι × Bool)) : (w.map (unit U)).prod ∈ unitaryGroup p ℂ :=</span>
+<span data-line id="l184">  Submonoid.list_prod_mem _ <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b> obtain ⟨l, _, rfl⟩ := List.mem_map.<b class="s005CC579B8FF">1</b> hx; exact unit_mem hU l</span>
+<span data-line id="l185"></span>
+<span data-line id="l186">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l187"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">row_le</b> {T : ι × Bool → Matrix n n ℂ} {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> ≤ q) (h : ∀ l i, ∑ j, ‖T l i j‖ ≤ q) : ∀ (w : List (ι × Bool)) (i : n), ∑ j, ‖(w.map T).prod i j‖ ≤ q ^ w.length</span>
+<span data-line id="l188">  | [], i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">    simp only [List.map_nil, List.prod_nil, List.length_nil, pow_zero, Matrix.one_apply]</span>
+<span data-line id="l190">    rw [Finset.sum_eq_single i (<b class="sD73A49F97583">fun</b> j _ hj =&gt; <b class="sD73A49F97583">by</b> simp [hj.symm]) (<b class="sD73A49F97583">by</b> simp)]; simp</span>
+<span data-line id="l191">  | l :: w, i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l192">    rw [List.map_cons, List.prod_cons, List.length_cons, pow_succ&#039;]</span>
+<span data-line id="l193">    <b class="sD73A49F97583">calc</b> ∑ j, ‖(T l * (w.map T).prod) i j‖ ≤ ∑ j, ∑ k, ‖T l i k‖ * ‖(w.map T).prod k j‖ := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l194">          rw [Matrix.mul_apply]; exact (norm_sum_le _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; norm_mul_le _ _)</span>
+<span data-line id="l195">      _ = ∑ k, ‖T l i k‖ * ∑ j, ‖(w.map T).prod k j‖ := <b class="sD73A49F97583">by</b> rw [Finset.sum_comm]; simp only [Finset.mul_sum]</span>
+<span data-line id="l196">      _ ≤ ∑ k, ‖T l i k‖ * q ^ w.length := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; mul_le_mul_of_nonneg_left (row_le hq h w k) (norm_nonneg _)</span>
+<span data-line id="l197">      _ ≤ q * q ^ w.length := <b class="sD73A49F97583">by</b> rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right (h l i) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l198"></span>
+<span data-line id="l199">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">along_row_le</b> {T : ι × Bool → Matrix n n ℂ} {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> ≤ q) (h : ∀ l i, ∑ j, ‖T l i j‖ ≤ q) (w : List (ι × Bool)) (i : n) : ∑ j, ‖along T w i j‖ ≤ q ^ w.length := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">  by_cases hw : FreeGroup.IsReduced w</span>
+<span data-line id="l202">  · rw [along, ite_eq_left hw]; exact row_le hq h w i</span>
+<span data-line id="l203">  · rw [along, ite_eq_right hw]; simp only [Matrix.zero_apply, norm_zero, Finset.sum_const_zero]; positivity</span>
+<span data-line id="l204"></span>
+<span data-line id="l205">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">along_kronecker</b> (T : ι × Bool → Matrix n n ℂ) (U : ι × Bool → Matrix p p ℂ) (w : List (ι × Bool)) : along (<b class="sD73A49F97583">fun</b> l =&gt; T l ⊗ₖ U l) w = along T w ⊗ₖ (w.map U).prod := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">  by_cases hw : FreeGroup.IsReduced w</span>
+<span data-line id="l208">  · rw [along, along, ite_eq_left hw, ite_eq_left hw]</span>
+<span data-line id="l209">    clear hw</span>
+<span data-line id="l210">    induction w <b class="sD73A49F97583">with</b></span>
+<span data-line id="l211">    | nil =&gt; simp</span>
+<span data-line id="l212">    | cons l w ih =&gt; rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, mul_kronecker_mul]</span>
+<span data-line id="l213">  · rw [along, along, ite_eq_right hw, ite_eq_right hw, zero_kronecker]</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- The sum over the reduced words converges absolutely. -/</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Summing</b> (T : ι × Bool → Matrix n n ℂ) : <b class="sD73A49F97583">Prop</b> := ∀ i j, Summable <b class="sD73A49F97583">fun</b> w =&gt; ‖along T w i j‖</span>
+<span data-line id="l217"></span>
+<span data-line id="l218">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l219"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Small.summing</b> {R V V&#039; : ι → Matrix n n ℂ} {q : ℝ} (hq : Small R V V&#039; q) : Summing (turn R V V&#039;) := <b class="sD73A49F97583">fun</b> i j =&gt;</span>
+<span data-line id="l220">  Summable.of_nonneg_of_le (<b class="sD73A49F97583">fun</b> _ =&gt; norm_nonneg _) (<b class="sD73A49F97583">fun</b> w =&gt; (Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> j =&gt; ‖along (turn R V V&#039;) w i j‖) (<b class="sD73A49F97583">fun</b> _ _ =&gt; norm_nonneg _) (Finset.mem_univ j)).trans</span>
+<span data-line id="l221">    (along_row_le hq.<b class="s005CC579B8FF">1</b> hq.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> w i)) (summable_pow_length hq.<b class="s005CC579B8FF">1</b> hq.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l222"></span>
+<span data-line id="l223"><b class="sD73A49F97583">variable</b> {S B : Matrix n n ℂ} {R V V&#039; : ι → Matrix n n ℂ} {U : ι → Matrix p p ℂ}</span>
+<span data-line id="l224"></span>
+<span data-line id="l225">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l226"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">summable_along</b> {T : ι × Bool → Matrix n n ℂ} (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing T) : Summable (along <b class="sD73A49F97583">fun</b> l =&gt; T l ⊗ₖ unit U l) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l227">  refine Pi.summable.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> x =&gt; Pi.summable.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l228">  refine Summable.of_norm_bounded (hq x.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> w =&gt; ?_</span>
+<span data-line id="l229">  rw [along_kronecker, kroneckerMap_apply, norm_mul]</span>
+<span data-line id="l230">  exact mul_le_of_le_one_right (norm_nonneg _) (entry_norm_bound_of_unitary (prod_mem hU w) x.<b class="s005CC579B8FF">2</b> y.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s6A737D6A737D">/-- **The exact covariance is a sum over reduced words**, for all unitary matrices on the loops. -/</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">twisted_inverse</b> (h : Bouquet S R V V&#039; B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing (turn R V V&#039;)) :</span>
+<span data-line id="l234">    (twisted S R U)⁻¹ = (∑&#039; w, along (<b class="sD73A49F97583">fun</b> l =&gt; turn R V V&#039; l ⊗ₖ unit U l) w) * (B⁻¹ ⊗ₖ <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l235">  refine inv_eq_right_inv ?_</span>
+<span data-line id="l236">  set C : ι × Bool → Matrix n n ℂ := <b class="sD73A49F97583">fun</b> l =&gt; bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> V&#039; l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> V l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hC</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> hCu : ∀ l, IsUnit (C l).det := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">    obtain ⟨i, b⟩ := l</span>
+<span data-line id="l239">    cases b</span>
+<span data-line id="l240">    · exact VectorLoop.det_unit (h.posV i)</span>
+<span data-line id="l241">    · exact VectorLoop.det_unit (h.posV&#039; i)</span>
+<span data-line id="l242">  <b class="sD73A49F97583">have</b> hm : ∀ l, coupling R l * turn R V V&#039; (bar l) = B - C l := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l243">    obtain ⟨i, b⟩ := l</span>
+<span data-line id="l244">    cases b</span>
+<span data-line id="l245">    · simp only [coupling, turn, bar, hC, Bool.cond_false, Bool.cond_true, Bool.not_false, Matrix.mul_neg]; rw [h.cavity i]; noncomm_ring</span>
+<span data-line id="l246">    · simp only [coupling, turn, bar, hC, Bool.cond_false, Bool.cond_true, Bool.not_true, Matrix.mul_neg]; rw [h.cavity&#039; i]; noncomm_ring</span>
+<span data-line id="l247">  <b class="sD73A49F97583">have</b> hk : ∀ l, (coupling R l ⊗ₖ unit U l) * (turn R V V&#039; (bar l) ⊗ₖ unit U (bar l)) = (B - C l) ⊗ₖ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b> rw [← mul_kronecker_mul, hm, unit_mul_bar hU]</span>
+<span data-line id="l248">  <b class="sD73A49F97583">have</b> hs : ∑ l, (B - C l) = B - S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">    rw [Fintype.sum_prod_type]</span>
+<span data-line id="l250">    simp only [Fintype.sum_bool, hC, Bool.cond_true, Bool.cond_false]</span>
+<span data-line id="l251">    <b class="sD73A49F97583">have</b> e1 : ∀ i, B - V&#039; i + (B - V i) = -(R i * (V i)⁻¹ * (R i)ᴴ + (R i)ᴴ * (V&#039; i)⁻¹ * R i) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l252">      <b class="sD73A49F97583">have</b> a : B - V&#039; i = -(R i * (V i)⁻¹ * (R i)ᴴ) := <b class="sD73A49F97583">by</b> rw [sub_eq_iff_eq_add]; conv_rhs =&gt; rw [h.cavity&#039; i]</span>
+<span data-line id="l253">                                                          abel</span>
+<span data-line id="l254">      <b class="sD73A49F97583">have</b> b : B - V i = -((R i)ᴴ * (V&#039; i)⁻¹ * R i) := <b class="sD73A49F97583">by</b> rw [sub_eq_iff_eq_add]; conv_rhs =&gt; rw [h.cavity i]</span>
+<span data-line id="l255">                                                          abel</span>
+<span data-line id="l256">      rw [a, b]; abel</span>
+<span data-line id="l257">    <b class="sD73A49F97583">have</b> e2 : B - S = -∑ i, (R i * (V i)⁻¹ * (R i)ᴴ + (R i)ᴴ * (V&#039; i)⁻¹ * R i) := <b class="sD73A49F97583">by</b> rw [sub_eq_iff_eq_add]; exact h.belief.trans (<b class="sD73A49F97583">by</b> abel)</span>
+<span data-line id="l258">    rw [e2, ← Finset.sum_neg_distrib]</span>
+<span data-line id="l259">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; e1 i</span>
+<span data-line id="l260">  <b class="sD73A49F97583">have</b> e : twisted S R U = S ⊗ₖ <b class="s005CC579B8FF">1</b> + ∑ l, coupling R l ⊗ₖ unit U l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l261">    rw [twisted, Fintype.sum_prod_type]; simp only [Fintype.sum_bool, coupling, unit, Bool.cond_true, Bool.cond_false]</span>
+<span data-line id="l262">  rw [e]</span>
+<span data-line id="l263">  refine mul_words (B := B ⊗ₖ <b class="s005CC579B8FF">1</b>) (V := <b class="sD73A49F97583">fun</b> l =&gt; C l ⊗ₖ <b class="s005CC579B8FF">1</b>) ?_ (<b class="sD73A49F97583">fun</b> l =&gt; ?_) (<b class="sD73A49F97583">fun</b> l =&gt; ?_) ?_ (summable_along hU hq)</span>
+<span data-line id="l264">  · rw [← mul_kronecker_mul, mul_nonsing_inv _ (VectorLoop.det_unit h.pos), Matrix.one_mul, one_kronecker_one]</span>
+<span data-line id="l265">  · rw [hk, ← sub_kron, sub_sub_cancel]</span>
+<span data-line id="l266">  · rw [← mul_kronecker_mul, Matrix.one_mul, turn, Matrix.mul_neg, ← Matrix.mul_assoc, mul_nonsing_inv _ (hCu l), Matrix.one_mul, neg_kron]</span>
+<span data-line id="l267">  · simp only [hk]</span>
+<span data-line id="l268">    rw [← sum_kron, hs, ← add_kronecker, add_sub_cancel]</span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="s6A737D6A737D">/-- The average over the copies. -/</b></span>
+<span data-line id="l271"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">average</b> (M : Matrix (n × p) (n × p) ℂ) : Matrix n n ℂ := <b class="sD73A49F97583">fun</b> i j =&gt; (Fintype.card p : ℂ)⁻¹ * ∑ a, M (i, a) (j, a)</span>
+<span data-line id="l272"></span>
+<span data-line id="l273">omit [Fintype n] [DecidableEq n] [DecidableEq p] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l274"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">average_kronecker</b> (T : Matrix n n ℂ) (W : Matrix p p ℂ) (i j : n) : average (T ⊗ₖ W) i j = T i j * ((Fintype.card p : ℂ)⁻¹ * W.trace) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">  simp only [average, kroneckerMap_apply, ← Finset.mul_sum, trace, diag_apply]; ring</span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s6A737D6A737D">/-- **The trace formula.** The empty word contributes the covariance of belief propagation, and every other word its normalised trace. -/</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trace_formula</b> (h : Bouquet S R V V&#039; B) (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (hq : Summing (turn R V V&#039;)) (i j : n) :</span>
+<span data-line id="l279">    average (twisted S R U)⁻¹ i j = ∑&#039; w, (along (turn R V V&#039;) w * B⁻¹) i j * ((Fintype.card p : ℂ)⁻¹ * (w.map (unit U)).prod.trace) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> hs := (summable_along hU hq).hasSum.mul_right (B⁻¹ ⊗ₖ (<b class="s005CC579B8FF">1</b> : Matrix p p ℂ))</span>
+<span data-line id="l281">  rw [← twisted_inverse h hU hq] at hs</span>
+<span data-line id="l282">  <b class="sD73A49F97583">let</b> φ : Matrix (n × p) (n × p) ℂ →+ ℂ :=</span>
+<span data-line id="l283">    { toFun := <b class="sD73A49F97583">fun</b> M =&gt; average M i j</span>
+<span data-line id="l284">      map_zero&#039; := <b class="sD73A49F97583">by</b> simp [average]</span>
+<span data-line id="l285">      map_add&#039; := <b class="sD73A49F97583">fun</b> M N =&gt; <b class="sD73A49F97583">by</b> simp [average, Finset.sum_add_distrib, mul_add] }</span>
+<span data-line id="l286">  <b class="sD73A49F97583">have</b> hφ : Continuous φ := <b class="sD73A49F97583">by</b> change Continuous <b class="sD73A49F97583">fun</b> M : Matrix (n × p) (n × p) ℂ =&gt; (Fintype.card p : ℂ)⁻¹ * ∑ a, M (i, a) (j, a); fun_prop</span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> h1 := hs.map φ hφ</span>
+<span data-line id="l288">  refine h1.tsum_eq.symm.trans (tsum_congr <b class="sD73A49F97583">fun</b> w =&gt; ?_)</span>
+<span data-line id="l289">  change average _ i j = _</span>
+<span data-line id="l290">  rw [along_kronecker, ← mul_kronecker_mul, Matrix.mul_one, average_kronecker]</span>
+<span data-line id="l291"></span>
+<span data-line id="l292">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l293"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_trace_le</b> (hU : ∀ i, U i ∈ unitaryGroup p ℂ) (w : List (ι × Bool)) : ‖(Fintype.card p : ℂ)⁻¹ * (w.map (unit U)).prod.trace‖ ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l294">  rw [norm_mul, norm_inv, Complex.norm_natCast]</span>
+<span data-line id="l295">  <b class="sD73A49F97583">have</b> h1 : ‖(w.map (unit U)).prod.trace‖ ≤ Fintype.card p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum <b class="sD73A49F97583">fun</b> a _ =&gt; entry_norm_bound_of_unitary (prod_mem hU w) a a).trans ?_)</span>
+<span data-line id="l297">    simp</span>
+<span data-line id="l298">  rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card p)).eq_or_lt <b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l299">  · rw [← h0]; simp</span>
+<span data-line id="l300">  · rw [inv_mul_le_iff₀ h0, mul_one]; exact h1</span>
+<span data-line id="l301"></span>
+<span data-line id="l302"><b class="sD73A49F97583">end</b> Matrices</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="s6A737D6A737D">/-- **The limit is belief propagation**, if the normalised traces of all nonempty reduced words vanish. -/</b></span>
+<span data-line id="l305"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_belief</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] {S B : Matrix n n ℂ} {R V V&#039; : ι → Matrix n n ℂ} (h : Bouquet S R V V&#039; B) (hq : Summing (turn R V V&#039;))</span>
+<span data-line id="l306">    {p : ℕ → <b class="sD73A49F97583">Type</b>*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ} (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ)</span>
+<span data-line id="l307">    (ht : ∀ w : List (ι × Bool), FreeGroup.IsReduced w → w ≠ [] → Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℂ)⁻¹ * (w.map (unit (U N))).prod.trace) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) (i j : n) :</span>
+<span data-line id="l308">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l309">  classical</span>
+<span data-line id="l310">  simp only [trace_formula h (hU _) hq]</span>
+<span data-line id="l311">  <b class="sD73A49F97583">have</b> e : B⁻¹ i j = ∑&#039; w : List (ι × Bool), <b class="sD73A49F97583">if</b> w = [] <b class="sD73A49F97583">then</b> B⁻¹ i j <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := (tsum_ite_eq [] <b class="sD73A49F97583">fun</b> _ =&gt; B⁻¹ i j).symm</span>
+<span data-line id="l312">  rw [e]</span>
+<span data-line id="l313">  refine tendsto_tsum_of_dominated_convergence (summable_sum <b class="sD73A49F97583">fun</b> k (_ : k ∈ Finset.univ) =&gt; (hq i k).mul_right ‖B⁻¹ k j‖) (<b class="sD73A49F97583">fun</b> w =&gt; ?_) (Eventually.of_forall <b class="sD73A49F97583">fun</b> N w =&gt; ?_)</span>
+<span data-line id="l314">  · by_cases hw : w = []</span>
+<span data-line id="l315">    · subst hw</span>
+<span data-line id="l316">      rw [ite_eq_left rfl]</span>
+<span data-line id="l317">      refine tendsto_const_nhds.congr <b class="sD73A49F97583">fun</b> N =&gt; ?_</span>
+<span data-line id="l318">      <b class="sD73A49F97583">have</b> : (Fintype.card (p N) : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_ne_zero</span>
+<span data-line id="l319">      simp [along, trace_one, this]</span>
+<span data-line id="l320">    · rw [ite_eq_right hw]</span>
+<span data-line id="l321">      by_cases hr : FreeGroup.IsReduced w</span>
+<span data-line id="l322">      · simpa using (ht w hr hw).const_mul ((along (turn R V V&#039;) w * B⁻¹) i j)</span>
+<span data-line id="l323">      · simp [along, hr]</span>
+<span data-line id="l324">  · rw [norm_mul]</span>
+<span data-line id="l325">    refine (mul_le_of_le_one_right (norm_nonneg _) (norm_trace_le (hU N) w)).trans ?_</span>
+<span data-line id="l326">    rw [Matrix.mul_apply]</span>
+<span data-line id="l327">    exact (norm_sum_le _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; norm_mul_le _ _)</span>
+<span data-line id="l328"></span>
+<span data-line id="l329"><b class="s6A737D6A737D">/-! ### Finite covers -/</b></span>
+<span data-line id="l330"></span>
+<span data-line id="l331"><b class="s6A737D6A737D">/-- A generator or its inverse. -/</b></span>
+<span data-line id="l332"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">letter</b> {G : <b class="sD73A49F97583">Type</b>*} [Group G] (g : ι → G) (l : ι × Bool) : G := bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> g l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> (g l.<b class="s005CC579B8FF">1</b>)⁻¹</span>
+<span data-line id="l333"></span>
+<span data-line id="l334"><b class="s6A737D6A737D">/-- **Short words can be seen in a finite group**: for each length `K` there is a finite group with elements `g i` in which no nonempty reduced word up to this length is one. -/</b></span>
+<span data-line id="l335"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_group</b> {ι : <b class="sD73A49F97583">Type</b> u} [Finite ι] (K : ℕ) : ∃ (G : <b class="sD73A49F97583">Type</b> u) (_ : Group G) (_ : Finite G) (g : ι → G), ∀ w : List (ι × Bool), FreeGroup.IsReduced w → w ≠ [] → w.length ≤ K →</span>
+<span data-line id="l336">    (w.map (letter g)).prod ≠ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l337">  classical</span>
+<span data-line id="l338">  <b class="sD73A49F97583">let</b> F := {x : FreeGroup ι // x.toWord.length ≤ K}</span>
+<span data-line id="l339">  <b class="sD73A49F97583">have</b> hF : Finite F := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l340">    <b class="sD73A49F97583">have</b> : Finite {l : List (ι × Bool) // l.length ≤ K} := (List.finite_length_le (ι × Bool) K).to_subtype</span>
+<span data-line id="l341">    exact Finite.of_injective (<b class="sD73A49F97583">fun</b> x : F =&gt; (⟨x.<b class="s005CC579B8FF">1</b>.toWord, x.<b class="s005CC579B8FF">2</b>⟩ : {l : List (ι × Bool) // l.length ≤ K})) <b class="sD73A49F97583">fun</b> x y h =&gt; Subtype.ext (FreeGroup.toWord_injective (congrArg Subtype.val h))</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> := Fintype.ofFinite F</span>
+<span data-line id="l343">  <b class="sD73A49F97583">let</b> e : ∀ i, {x : F // (FreeGroup.of i * x.<b class="s005CC579B8FF">1</b>).toWord.length ≤ K} ≃ {y : F // ((FreeGroup.of i)⁻¹ * y.<b class="s005CC579B8FF">1</b>).toWord.length ≤ K} := <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l344">    { toFun := <b class="sD73A49F97583">fun</b> x =&gt; ⟨⟨FreeGroup.of i * x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>⟩, <b class="sD73A49F97583">by</b> rw [inv_mul_cancel_left]; exact x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l345">      invFun := <b class="sD73A49F97583">fun</b> y =&gt; ⟨⟨(FreeGroup.of i)⁻¹ * y.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, y.<b class="s005CC579B8FF">2</b>⟩, <b class="sD73A49F97583">by</b> rw [mul_inv_cancel_left]; exact y.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l346">      left_inv := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l347">      right_inv := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> simp }</span>
+<span data-line id="l348">  refine ⟨Equiv.Perm F, inferInstance, inferInstance, <b class="sD73A49F97583">fun</b> i =&gt; (e i).extendSubtype, <b class="sD73A49F97583">fun</b> w hw h0 hK =&gt; ?_⟩</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> key : ∀ v : List (ι × Bool), ∀ hv : v.length ≤ K, (v.map (letter <b class="sD73A49F97583">fun</b> i =&gt; (e i).extendSubtype)).prod ⟨<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">by</b> simp⟩ = ⟨FreeGroup.mk v, FreeGroup.norm_mk_le.trans hv⟩ := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l350">    induction v <b class="sD73A49F97583">with</b></span>
+<span data-line id="l351">    | nil =&gt; intro _; rfl</span>
+<span data-line id="l352">    | cons l v ih =&gt;</span>
+<span data-line id="l353">      intro hv</span>
+<span data-line id="l354">      <b class="sD73A49F97583">have</b> hv&#039; : v.length ≤ K := (Nat.le_succ _).trans hv</span>
+<span data-line id="l355">      rw [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply, ih hv&#039;]</span>
+<span data-line id="l356">      obtain ⟨i, b⟩ := l</span>
+<span data-line id="l357">      <b class="sD73A49F97583">have</b> hmk : FreeGroup.mk ((i, b) :: v) = (bif b <b class="sD73A49F97583">then</b> FreeGroup.of i <b class="sD73A49F97583">else</b> (FreeGroup.of i)⁻¹) * FreeGroup.mk v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l358">        cases b &lt;;&gt; simp [FreeGroup.of, FreeGroup.inv_mk, FreeGroup.mul_mk, FreeGroup.invRev]</span>
+<span data-line id="l359">      <b class="sD73A49F97583">have</b> hl : (FreeGroup.mk ((i, b) :: v)).toWord.length ≤ K := FreeGroup.norm_mk_le.trans hv</span>
+<span data-line id="l360">      cases b</span>
+<span data-line id="l361">      · change (e i).extendSubtype⁻¹ _ = _</span>
+<span data-line id="l362">        rw [Equiv.Perm.inv_eq_iff_eq, Equiv.extendSubtype_apply_of_mem _ _ (<b class="sD73A49F97583">by</b> change (FreeGroup.of i * FreeGroup.mk ((i, <b class="s005CC579B8FF">false</b>) :: v)).toWord.length ≤ K</span>
+<span data-line id="l363">                                                                               rw [hmk, Bool.cond_false, mul_inv_cancel_left]; exact FreeGroup.norm_mk_le.trans hv&#039;)]</span>
+<span data-line id="l364">        refine Subtype.ext ?_</span>
+<span data-line id="l365">        change FreeGroup.mk v = FreeGroup.of i * FreeGroup.mk ((i, <b class="s005CC579B8FF">false</b>) :: v)</span>
+<span data-line id="l366">        rw [hmk]; simp</span>
+<span data-line id="l367">      · change (e i).extendSubtype _ = _</span>
+<span data-line id="l368">        rw [Equiv.extendSubtype_apply_of_mem _ _ (<b class="sD73A49F97583">by</b> change (FreeGroup.of i * FreeGroup.mk v).toWord.length ≤ K; rw [hmk] at hl; exact hl)]</span>
+<span data-line id="l369">        exact Subtype.ext hmk.symm</span>
+<span data-line id="l370">  intro h1</span>
+<span data-line id="l371">  <b class="sD73A49F97583">have</b> h2 := key w hK</span>
+<span data-line id="l372">  rw [h1] at h2</span>
+<span data-line id="l373">  <b class="sD73A49F97583">have</b> h3 : FreeGroup.mk w = <b class="s005CC579B8FF">1</b> := (congrArg Subtype.val h2).symm</span>
+<span data-line id="l374">  <b class="sD73A49F97583">have</b> h4 := congrArg FreeGroup.toWord h3</span>
+<span data-line id="l375">  rw [FreeGroup.toWord_mk, hw.reduce_eq, FreeGroup.toWord_one] at h4</span>
+<span data-line id="l376">  exact h0 h4</span>
+<span data-line id="l377"></span>
+<span data-line id="l378"><b class="sD73A49F97583">section</b> Regular</span>
+<span data-line id="l379"></span>
+<span data-line id="l380"><b class="sD73A49F97583">variable</b> {G : <b class="sD73A49F97583">Type</b>*} [Group G] [Fintype G] [DecidableEq G]</span>
+<span data-line id="l381"></span>
+<span data-line id="l382"><b class="s6A737D6A737D">/-- The permutation of a group by a multiplication, as a matrix. -/</b></span>
+<span data-line id="l383"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">regular</b> (g : G) : Matrix G G ℂ := (Equiv.mulLeft g⁻¹).permMatrix ℂ</span>
+<span data-line id="l384"></span>
+<span data-line id="l385">omit [Fintype G] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l386"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_apply</b> (g a b : G) : regular g a b = <b class="sD73A49F97583">if</b> a = g * b <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l387">  rw [regular, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]</span>
+<span data-line id="l388">  simp [Equiv.toPEquiv_apply, inv_mul_eq_iff_eq_mul]</span>
+<span data-line id="l389"></span>
+<span data-line id="l390"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_mul</b> (g h : G) : regular (g * h) = regular g * regular h := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l391">  ext a b</span>
+<span data-line id="l392">  simp [Matrix.mul_apply, regular_apply, mul_assoc]</span>
+<span data-line id="l393"></span>
+<span data-line id="l394">omit [Fintype G] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l395"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_one</b> : regular (<b class="s005CC579B8FF">1</b> : G) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> ext a b; simp [regular_apply, Matrix.one_apply]</span>
+<span data-line id="l396"></span>
+<span data-line id="l397">omit [Fintype G] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l398"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_star</b> (g : G) : (regular g)ᴴ = regular g⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l399">  ext a b</span>
+<span data-line id="l400">  simp only [conjTranspose_apply, regular_apply, eq_inv_mul_iff_mul_eq, eq_comm (a := b)]</span>
+<span data-line id="l401">  split_ifs &lt;;&gt; simp</span>
+<span data-line id="l402"></span>
+<span data-line id="l403"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_mem</b> (g : G) : regular g ∈ unitaryGroup G ℂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l404">  rw [mem_unitaryGroup_iff, star_eq_conjTranspose, regular_star, ← regular_mul, mul_inv_cancel, regular_one]</span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_trace</b> {g : G} (hg : g ≠ <b class="s005CC579B8FF">1</b>) : (regular g).trace = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [trace, regular_apply, hg]</span>
+<span data-line id="l407"></span>
+<span data-line id="l408"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_regular</b> {ι : <b class="sD73A49F97583">Type</b>*} (g : ι → G) (w : List (ι × Bool)) : (w.map (unit <b class="sD73A49F97583">fun</b> i =&gt; regular (g i))).prod = regular (w.map (letter g)).prod := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l409">  induction w <b class="sD73A49F97583">with</b></span>
+<span data-line id="l410">  | nil =&gt; simp [regular_one]</span>
+<span data-line id="l411">  | cons l w ih =&gt;</span>
+<span data-line id="l412">    obtain ⟨i, b⟩ := l</span>
+<span data-line id="l413">    rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, regular_mul, ih]</span>
+<span data-line id="l414">    cases b &lt;;&gt; simp [unit, letter, regular_star]</span>
+<span data-line id="l415"></span>
+<span data-line id="l416"><b class="sD73A49F97583">end</b> Regular</span>
+<span data-line id="l417"></span>
+<span data-line id="l418"><b class="s6A737D6A737D">/-- **Belief propagation is the limit of finite covers.** There are permutations of finite sets, the same for all models with loops in `ι`, such that the exact covariances of the covers, averaged over</b></span>
+<span data-line id="l419"><b class="s6A737D6A737D">the copies of the variable, converge to the covariance of belief propagation. -/</b></span>
+<span data-line id="l420"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_covers</b> (ι : <b class="sD73A49F97583">Type</b> u) [Fintype ι] [DecidableEq ι] : ∃ (p : ℕ → <b class="sD73A49F97583">Type</b> u) (_ : ∀ N, Fintype (p N)) (_ : ∀ N, DecidableEq (p N)) (σ : ∀ N, ι → Equiv.Perm (p N)),</span>
+<span data-line id="l421">    ∀ (n : <b class="sD73A49F97583">Type</b>) [Fintype n] [DecidableEq n] (S B : Matrix n n ℂ) (R V V&#039; : ι → Matrix n n ℂ), Bouquet S R V V&#039; B → Summing (turn R V V&#039;) → ∀ i j,</span>
+<span data-line id="l422">      Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (twisted S R <b class="sD73A49F97583">fun</b> i =&gt; (σ N i).permMatrix ℂ)⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l423">  classical</span>
+<span data-line id="l424">  choose G hG hf g hg using <b class="sD73A49F97583">fun</b> K =&gt; exists_group (ι := ι) K</span>
+<span data-line id="l425">  <b class="sD73A49F97583">let</b> hF : ∀ N, Fintype (G N) := <b class="sD73A49F97583">fun</b> N =&gt; Fintype.ofFinite _</span>
+<span data-line id="l426">  refine ⟨G, hF, <b class="sD73A49F97583">fun</b> N =&gt; Classical.decEq _, <b class="sD73A49F97583">fun</b> N i =&gt; Equiv.mulLeft (g N i)⁻¹, <b class="sD73A49F97583">fun</b> n _ _ S B R V V&#039; h hq i j =&gt; ?_⟩</span>
+<span data-line id="l427">  refine tendsto_belief (U := <b class="sD73A49F97583">fun</b> N i =&gt; regular (g N i)) h hq (<b class="sD73A49F97583">fun</b> N i =&gt; regular_mem _) (<b class="sD73A49F97583">fun</b> w hw h0 =&gt; ?_) i j</span>
+<span data-line id="l428">  refine tendsto_const_nhds.congr&#039; ?_</span>
+<span data-line id="l429">  filter_upwards [eventually_ge_atTop w.length] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l430">  rw [prod_regular, regular_trace (hg N w hw h0 hN), mul_zero]</span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s6A737D6A737D">/-- **An example within the bound**: two scalar loops with the coupling `2/13`. Propagation gives the precision `35/39`. -/</b></span>
+<span data-line id="l433"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">small_example</b> : Bouquet (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">1</b>) (Fin <b class="s005CC579B8FF">1</b>) ℂ) (<b class="sD73A49F97583">fun</b> _ : Fin <b class="s005CC579B8FF">2</b> =&gt; (<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b>) ((<b class="s005CC579B8FF">35</b> / <b class="s005CC579B8FF">39</b> : ℂ) • <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l434">    Small (<b class="sD73A49F97583">fun</b> _ : Fin <b class="s005CC579B8FF">2</b> =&gt; (<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">13</b> : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">1</b>) (Fin <b class="s005CC579B8FF">1</b>) ℂ)) (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b>) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">6</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l435">  <b class="sD73A49F97583">have</b> hi : ((<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">1</b>) (Fin <b class="s005CC579B8FF">1</b>) ℂ))⁻¹ = (<b class="s005CC579B8FF">13</b> / <b class="s005CC579B8FF">12</b> : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [VectorLoop.inv_smul_one (<b class="sD73A49F97583">by</b> norm_num)]; norm_num</span>
+<span data-line id="l436">  <b class="sD73A49F97583">have</b> hR : ((<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">13</b> : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">1</b>) (Fin <b class="s005CC579B8FF">1</b>) ℂ))ᴴ = (<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">13</b> : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [conjTranspose_smul, conjTranspose_one]; simp</span>
+<span data-line id="l437">  <b class="sD73A49F97583">have</b> hV : ((<b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b> : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">1</b>) (Fin <b class="s005CC579B8FF">1</b>) ℂ)).PosDef := <b class="sD73A49F97583">by</b> simpa using VectorLoop.posDef_smul_one (n := Fin <b class="s005CC579B8FF">1</b>) (c := <b class="s005CC579B8FF">12</b> / <b class="s005CC579B8FF">13</b>) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l438">  refine ⟨⟨?_, <b class="sD73A49F97583">fun</b> _ =&gt; ?_, <b class="sD73A49F97583">fun</b> _ =&gt; ?_, ?_, <b class="sD73A49F97583">fun</b> _ =&gt; hV, <b class="sD73A49F97583">fun</b> _ =&gt; hV⟩, <b class="sD73A49F97583">by</b> norm_num, <b class="sD73A49F97583">by</b> norm_num [Fintype.card_prod], ?_⟩</span>
+<span data-line id="l439">  · rw [hi, hR]; ext i j; fin_cases i; fin_cases j; simp only [Fin.sum_univ_two, Matrix.sub_apply, Matrix.add_apply]; norm_num</span>
+<span data-line id="l440">  · rw [hi, hR]; ext i j; fin_cases i; fin_cases j; norm_num</span>
+<span data-line id="l441">  · rw [hi, hR]; ext i j; fin_cases i; fin_cases j; norm_num</span>
+<span data-line id="l442">  · simpa using VectorLoop.posDef_smul_one (n := Fin <b class="s005CC579B8FF">1</b>) (c := <b class="s005CC579B8FF">35</b> / <b class="s005CC579B8FF">39</b>) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l443">  · rintro ⟨_, b⟩ i</span>
+<span data-line id="l444">    fin_cases i</span>
+<span data-line id="l445">    cases b &lt;;&gt; simp only [turn, coupling, Bool.cond_true, Bool.cond_false, hR, hi] &lt;;&gt; norm_num</span>
+<span data-line id="l446"></span>
+<span data-line id="l447"><b class="sD73A49F97583">end</b> Lenticulum.LoopWords</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

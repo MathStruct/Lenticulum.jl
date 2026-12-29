@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DiffusionGame.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="DiffusionGame.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/DiffusionGame.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/DiffusionGame.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">DiffusionGame.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/DiffusionGame.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/DiffusionGame.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.StatisticalGame</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.ImplicitDiffusion</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># The implicit diffusion learner as a statistical game</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">Vault note: `The Implicit Diffusion Factor as a Statistical Game`, §2. The learner is the composite of</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `priorGame`, from the one-point space: the prior law with energy `Φ`, the potential of the field;</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `clampGame`: the evidence `z₀` with energy `½ ∑ ρᵢ² (zᵢ - z₀ᵢ)²`, inverted by some kernel.</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">Both entropies are `0`. That is a choice: the Shannon entropy of a Dirac inversion is `-∞`</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">(`klDiv_dirac_eq_top`), so the loss below is a generalised free energy and not a bound on the evidence.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">The observation kernel `obs` and the prior law stay parameters that the energies are not derived from.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">`GaussianGame.lean` has the version with Shannon&#039;s entropy and all parts tied together.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">Julia: `implicit_infer`, `implicit_energy` (`lib/VariationalDiffusion.jl/src`).</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">section</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> {Z W : <b class="sD73A49F97583">Type</b>} [MeasurableSpace Z] [MeasurableSpace W]</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- A prior as a game from the one-point space, with trivial inversion and entropy `0` (AutoBayes,</b></span>
+<span data-line id="l28"><b class="s6A737D6A737D">Remark 24). -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">priorGame</b> (π : ProbabilityMeasure Z) (Φ : Z → ℝ) : Game Unit Z <b class="sD73A49F97583">where</b></span>
+<span data-line id="l30">  Latent := Unit</span>
+<span data-line id="l31">  model := Kernel.const Unit ((π : Measure Z).map <b class="sD73A49F97583">fun</b> z =&gt; ((), z))</span>
+<span data-line id="l32">  markovModel := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l33">    <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((π : Measure Z).map <b class="sD73A49F97583">fun</b> z =&gt; ((), z)) := inferInstance</span>
+<span data-line id="l34">    infer_instance</span>
+<span data-line id="l35">  inv _ := Kernel.const Z (Measure.dirac ((), ()))</span>
+<span data-line id="l36">  E := ℝ</span>
+<span data-line id="l37">  energy _ z := Φ z</span>
+<span data-line id="l38">  entropy _ _ := <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l39">  scal := id</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- An observation without latent space: any energy, any inversion, any entropy, `0` by default. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pureGame</b> (obs : Kernel Z W) [IsMarkovKernel obs]</span>
+<span data-line id="l43">    (inv : ProbabilityMeasure Z → Kernel W Z) [∀ π, IsMarkovKernel (inv π)] (l : Z → W → ℝ)</span>
+<span data-line id="l44">    (H : ProbabilityMeasure Z → W → ℝ := <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">0</b>) : Game Z W <b class="sD73A49F97583">where</b></span>
+<span data-line id="l45">  Latent := Unit</span>
+<span data-line id="l46">  model := obs.map <b class="sD73A49F97583">fun</b> w =&gt; ((), w)</span>
+<span data-line id="l47">  markovModel := Kernel.IsMarkovKernel.map _ (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l48">  inv π := (inv π).map <b class="sD73A49F97583">fun</b> z =&gt; (z, ())</span>
+<span data-line id="l49">  markovInv _ := Kernel.IsMarkovKernel.map _ (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l50">  E := ℝ</span>
+<span data-line id="l51">  energy p w := l p.<b class="s005CC579B8FF">1</b> w</span>
+<span data-line id="l52">  entropy := H</span>
+<span data-line id="l53">  scal := id</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">push_priorGame</b> (π : ProbabilityMeasure Z) (Φ : Z → ℝ) (π₀ : ProbabilityMeasure Unit) :</span>
+<span data-line id="l56">    (priorGame π Φ).push π₀ = π := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">  apply Subtype.ext</span>
+<span data-line id="l58">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l59">  refine (BayesianLens.lintegral_push _ _ hf).trans ?_</span>
+<span data-line id="l60">  change ∫⁻ _, ∫⁻ q : Unit × Z, f q.<b class="s005CC579B8FF">2</b> ∂((π : Measure Z).map <b class="sD73A49F97583">fun</b> z =&gt; ((), z)) ∂(π₀ : Measure Unit) = _</span>
+<span data-line id="l61">  rw [lintegral_const, lintegral_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l62">  simp</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-- The loss of prior and observation is the pair of the two mean energies under the inversion, the second</b></span>
+<span data-line id="l65"><b class="s6A737D6A737D">less the entropy. -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loss_pureGame_comp_priorGame</b> [MeasurableSingletonClass Z] (π : ProbabilityMeasure Z) (Φ : Z → ℝ)</span>
+<span data-line id="l67">    (obs : Kernel Z W) [IsMarkovKernel obs]</span>
+<span data-line id="l68">    (inv : ProbabilityMeasure Z → Kernel W Z) [∀ π, IsMarkovKernel (inv π)] (l : Z → W → ℝ)</span>
+<span data-line id="l69">    (H : ProbabilityMeasure Z → W → ℝ) (π₀ : ProbabilityMeasure Unit) (w : W)</span>
+<span data-line id="l70">    (hΦ : Integrable Φ (inv π w)) (hl : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; l z w) (inv π w)) :</span>
+<span data-line id="l71">    ((pureGame obs inv l H).comp (priorGame π Φ)).loss π₀ w =</span>
+<span data-line id="l72">      (∫ z, Φ z ∂inv π w, ∫ z, l z w ∂inv π w - H π w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> hp : (priorGame π Φ).push π₀ = π := push_priorGame π Φ π₀</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> z : Z =&gt; (z, ()) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> hinv : ∀ π, (pureGame obs inv l H).inv π w = (inv π w).map <b class="sD73A49F97583">fun</b> z =&gt; (z, ()) := <b class="sD73A49F97583">fun</b> π =&gt;</span>
+<span data-line id="l76">    Kernel.map_apply _ hm w</span>
+<span data-line id="l77">  <b class="sD73A49F97583">have</b> hem : MeasurableEmbedding <b class="sD73A49F97583">fun</b> z : Z =&gt; (z, ()) :=</span>
+<span data-line id="l78">    (MeasurableEquiv.prodPUnit.{_, <b class="s005CC579B8FF">0</b>} (α := Z)).symm.measurableEmbedding</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> h := Game.loss_comp (pureGame obs inv l H) (priorGame π Φ) π₀ w ?_ ?_ ?_</span>
+<span data-line id="l80">  · refine h.trans ?_</span>
+<span data-line id="l81">    rw [hp]</span>
+<span data-line id="l82">    refine Prod.ext ?_ ?_</span>
+<span data-line id="l83">    · change ∫ yb, vectorLoss _ _ _ yb.<b class="s005CC579B8FF">1</b> ∂(pureGame obs inv l H).inv π w = _</span>
+<span data-line id="l84">      rw [hinv]</span>
+<span data-line id="l85">      refine (hem.integral_map _).trans (integral_congr_ae (Filter.Eventually.of_forall <b class="sD73A49F97583">fun</b> z =&gt; ?_))</span>
+<span data-line id="l86">      change ∫ _, Φ z ∂(Measure.dirac ((), ())) - (<b class="s005CC579B8FF">0</b> : ℝ) = Φ z</span>
+<span data-line id="l87">      simp</span>
+<span data-line id="l88">    · change ∫ yb, l yb.<b class="s005CC579B8FF">1</b> w ∂(pureGame obs inv l H).inv π w - H π w = _</span>
+<span data-line id="l89">      rw [hinv]</span>
+<span data-line id="l90">      exact congrArg (· - H π w) (hem.integral_map _)</span>
+<span data-line id="l91">  · <b class="sD73A49F97583">let</b> e : (Z × Unit) × Unit × Unit ≃ᵐ Unit × Unit × Z × Unit :=</span>
+<span data-line id="l92">      { toFun := <b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l93">        invFun := <b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l94">        left_inv := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l95">        right_inv := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l96">        measurable_toFun := <b class="sD73A49F97583">by</b> simp only [Equiv.coe_fn_mk]; fun_prop</span>
+<span data-line id="l97">        measurable_invFun := <b class="sD73A49F97583">by</b> simp only [Equiv.coe_fn_symm_mk]; fun_prop }</span>
+<span data-line id="l98">    rw [Game.comp_inv_apply, hp, hinv]</span>
+<span data-line id="l99">    refine (e.measurableEmbedding.integrable_map_iff (g := <b class="sD73A49F97583">fun</b> p =&gt; Φ p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)).<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l100">    change Integrable (<b class="sD73A49F97583">fun</b> p : (Z × Unit) × Unit × Unit =&gt; Φ p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l101">      (((inv π w).map <b class="sD73A49F97583">fun</b> z =&gt; (z, ())) ⊗ₘ Kernel.const (Z × Unit) (Measure.dirac ((), ())))</span>
+<span data-line id="l102">    rw [Measure.compProd_const]</span>
+<span data-line id="l103">    exact (hem.integrable_map_iff (g := <b class="sD73A49F97583">fun</b> p : Z × Unit =&gt; Φ p.<b class="s005CC579B8FF">1</b>) |&gt;.<b class="s005CC579B8FF">2</b> hΦ).comp_fst _</span>
+<span data-line id="l104">  · rw [hp]</span>
+<span data-line id="l105">    change Integrable (<b class="sD73A49F97583">fun</b> yb : Z × Unit =&gt; l yb.<b class="s005CC579B8FF">1</b> w) ((pureGame obs inv l H).inv π w)</span>
+<span data-line id="l106">    rw [hinv]</span>
+<span data-line id="l107">    exact hem.integrable_map_iff.<b class="s005CC579B8FF">2</b> hl</span>
+<span data-line id="l108">  · exact integrable_const (<b class="s005CC579B8FF">0</b> : ℝ)</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="sD73A49F97583">section</b> Diffusion</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι]</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D">/-- The learner as a game: the prior with energy `Φ`, then the clamp with precisions `ρ²`. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">diffusionGame</b> (π : ProbabilityMeasure (EuclideanSpace ℝ ι))</span>
+<span data-line id="l118">    (Φ : EuclideanSpace ℝ ι → ℝ) (ρ : ι → ℝ)</span>
+<span data-line id="l119">    (obs : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι)) [IsMarkovKernel obs]</span>
+<span data-line id="l120">    (inv : ProbabilityMeasure (EuclideanSpace ℝ ι) → Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι))</span>
+<span data-line id="l121">    [∀ π, IsMarkovKernel (inv π)] : Game Unit (EuclideanSpace ℝ ι) :=</span>
+<span data-line id="l122">  (pureGame obs inv <b class="sD73A49F97583">fun</b> z z₀ =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>).comp (priorGame π Φ)</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="sD73A49F97583">variable</b> (π : ProbabilityMeasure (EuclideanSpace ℝ ι)) (Φ : EuclideanSpace ℝ ι → ℝ) (ρ : ι → ℝ)</span>
+<span data-line id="l125">  (obs : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι)) [IsMarkovKernel obs]</span>
+<span data-line id="l126">  (inv : ProbabilityMeasure (EuclideanSpace ℝ ι) → Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι))</span>
+<span data-line id="l127">  [∀ π, IsMarkovKernel (inv π)] (π₀ : ProbabilityMeasure Unit) (z₀ : EuclideanSpace ℝ ι)</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s6A737D6A737D">/-- The scalar loss is the mean of the query&#039;s energy under the inversion. -/</b></span>
+<span data-line id="l130"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_diffusionGame</b> (hΦ : Integrable Φ (inv π z₀))</span>
+<span data-line id="l131">    (hc : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) (inv π z₀)) :</span>
+<span data-line id="l132">    (diffusionGame π Φ ρ obs inv).scalarLoss π₀ z₀ = ∫ z, queryEnergy Φ ρ z₀ z ∂inv π z₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> h := loss_pureGame_comp_priorGame π Φ obs inv</span>
+<span data-line id="l134">    (<b class="sD73A49F97583">fun</b> z z₀ =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">0</b>) π₀ z₀ hΦ hc</span>
+<span data-line id="l135">  rw [sub_zero] at h</span>
+<span data-line id="l136">  refine (congrArg (<b class="sD73A49F97583">fun</b> e : ℝ × ℝ =&gt; e.<b class="s005CC579B8FF">1</b> + e.<b class="s005CC579B8FF">2</b>) h).trans ?_</span>
+<span data-line id="l137">  exact (integral_add hΦ hc).symm</span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="sD73A49F97583">variable</b> (sol : ProbabilityMeasure (EuclideanSpace ℝ ι) → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)</span>
+<span data-line id="l140">  (hsol : ∀ π, Measurable (sol π))</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-- With the deterministic inversion `z₀ ↦ sol z₀` the loss is the energy at the answer. -/</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_diffusionGame_deterministic</b> :</span>
+<span data-line id="l144">    (diffusionGame π Φ ρ obs <b class="sD73A49F97583">fun</b> π =&gt; Kernel.deterministic (sol π) (hsol π)).scalarLoss π₀ z₀ =</span>
+<span data-line id="l145">      queryEnergy Φ ρ z₀ (sol π z₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">  rw [scalarLoss_diffusionGame]</span>
+<span data-line id="l147">  · rw [Kernel.deterministic_apply, integral_dirac]</span>
+<span data-line id="l148">  · rw [Kernel.deterministic_apply]; exact integrable_dirac eNorm_lt_top</span>
+<span data-line id="l149">  · rw [Kernel.deterministic_apply]; exact integrable_dirac eNorm_lt_top</span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="sD73A49F97583">variable</b> {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {F : Set ι} {Φ ρ z₀}</span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s6A737D6A737D">/-- **The proximal inversion is optimal.** For a convex potential, no inversion that respects the</b></span>
+<span data-line id="l154"><b class="s6A737D6A737D">evidence on the clamped coordinates, random or not, has a smaller loss than the one returning the</b></span>
+<span data-line id="l155"><b class="s6A737D6A737D">answer. -/</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_prox_le</b> (hconv : ConvexOn ℝ Set.univ Φ) (hg : ∀ z, HasGradientAt Φ (g z) z)</span>
+<span data-line id="l157">    (hans : IsAnswer g F ρ z₀ (sol π z₀))</span>
+<span data-line id="l158">    (hclamp : ∀ᵐ z ∂inv π z₀, IsClamped F z₀ z) (hΦ : Integrable Φ (inv π z₀))</span>
+<span data-line id="l159">    (hc : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) (inv π z₀)) :</span>
+<span data-line id="l160">    (diffusionGame π Φ ρ obs <b class="sD73A49F97583">fun</b> π =&gt; Kernel.deterministic (sol π) (hsol π)).scalarLoss π₀ z₀ ≤</span>
+<span data-line id="l161">      (diffusionGame π Φ ρ obs inv).scalarLoss π₀ z₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">  rw [scalarLoss_diffusionGame_deterministic, scalarLoss_diffusionGame π Φ ρ obs inv π₀ z₀ hΦ hc]</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h := integral_mono_ae (integrable_const (queryEnergy Φ ρ z₀ (sol π z₀))) (hΦ.add hc)</span>
+<span data-line id="l164">    (hclamp.mono <b class="sD73A49F97583">fun</b> z hz =&gt; isMinOn_of_isAnswer hconv (hg _) hans z hz)</span>
+<span data-line id="l165">  rw [integral_const, probReal_univ, one_smul] at h</span>
+<span data-line id="l166">  exact h</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s6A737D6A737D">/-- **And it is the only optimal one** when every free coordinate is anchored: an inversion with the</b></span>
+<span data-line id="l169"><b class="s6A737D6A737D">same loss is the Dirac law at the answer. -/</b></span>
+<span data-line id="l170"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_eq_dirac_of_scalarLoss_le</b> (hconv : ConvexOn ℝ Set.univ Φ)</span>
+<span data-line id="l171">    (hg : ∀ z, HasGradientAt Φ (g z) z) (hρ : ∀ i ∈ F, ρ i ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l172">    (hans : IsAnswer g F ρ z₀ (sol π z₀))</span>
+<span data-line id="l173">    (hclamp : ∀ᵐ z ∂inv π z₀, IsClamped F z₀ z) (hΦ : Integrable Φ (inv π z₀))</span>
+<span data-line id="l174">    (hc : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) (inv π z₀))</span>
+<span data-line id="l175">    (hle : (diffusionGame π Φ ρ obs inv).scalarLoss π₀ z₀ ≤</span>
+<span data-line id="l176">      (diffusionGame π Φ ρ obs <b class="sD73A49F97583">fun</b> π =&gt; Kernel.deterministic (sol π) (hsol π)).scalarLoss π₀ z₀) :</span>
+<span data-line id="l177">    inv π z₀ = Measure.dirac (sol π z₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">  rw [scalarLoss_diffusionGame_deterministic, scalarLoss_diffusionGame π Φ ρ obs inv π₀ z₀ hΦ hc]</span>
+<span data-line id="l179">    at hle</span>
+<span data-line id="l180">  set e := queryEnergy Φ ρ z₀ (sol π z₀)</span>
+<span data-line id="l181">  <b class="sD73A49F97583">have</b> hi : Integrable (queryEnergy Φ ρ z₀) (inv π z₀) := hΦ.add hc</span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">0</b> ≤ᵐ[inv π z₀] <b class="sD73A49F97583">fun</b> z =&gt; queryEnergy Φ ρ z₀ z - e :=</span>
+<span data-line id="l183">    hclamp.mono <b class="sD73A49F97583">fun</b> z hz =&gt; sub_nonneg.<b class="s005CC579B8FF">2</b> (isMinOn_of_isAnswer hconv (hg _) hans z hz)</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> hz : ∫ z, (queryEnergy Φ ρ z₀ z - e) ∂inv π z₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">    refine le_antisymm ?_ (integral_nonneg_of_ae h0)</span>
+<span data-line id="l186">    rw [integral_sub hi (integrable_const _)]</span>
+<span data-line id="l187">    simpa using hle</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hae := (integral_eq_zero_iff_of_nonneg_ae h0 (hi.sub (integrable_const _))).<b class="s005CC579B8FF">1</b> hz</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> hpt : ∀ᵐ z ∂inv π z₀, z = sol π z₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">    filter_upwards [hae, hclamp] <b class="sD73A49F97583">with</b> z h1 h2</span>
+<span data-line id="l191">    <b class="sD73A49F97583">have</b> h3 := queryEnergy_add_le hconv (hg _) hans h2</span>
+<span data-line id="l192">    <b class="sD73A49F97583">have</b> h4 : queryEnergy Φ ρ z₀ z - e = <b class="s005CC579B8FF">0</b> := h1</span>
+<span data-line id="l193">    <b class="sD73A49F97583">have</b> hn : ∀ i ∈ Finset.univ, <b class="s005CC579B8FF">0</b> ≤ ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - sol π z₀ i) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l194">    <b class="sD73A49F97583">have</b> h5 : ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - sol π z₀ i) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l195">      le_antisymm (<b class="sD73A49F97583">by</b> linarith) (Finset.sum_nonneg hn)</span>
+<span data-line id="l196">    ext i</span>
+<span data-line id="l197">    by_cases hi : i ∈ F</span>
+<span data-line id="l198">    · <b class="sD73A49F97583">have</b> := (Finset.sum_eq_zero_iff_of_nonneg hn).<b class="s005CC579B8FF">1</b> h5 i (Finset.mem_univ i)</span>
+<span data-line id="l199">      <b class="sD73A49F97583">have</b> := (mul_eq_zero.<b class="s005CC579B8FF">1</b> this).resolve_left (pow_ne_zero <b class="s005CC579B8FF">2</b> (hρ i hi))</span>
+<span data-line id="l200">      linarith [pow_eq_zero_iff (two_ne_zero) |&gt;.<b class="s005CC579B8FF">1</b> this]</span>
+<span data-line id="l201">    · rw [h2 i hi, hans.<b class="s005CC579B8FF">1</b> i hi]</span>
+<span data-line id="l202">  <b class="sD73A49F97583">have</b> := Measure.map_congr (mβ := inferInstance) (f := id) (g := <b class="sD73A49F97583">fun</b> _ =&gt; sol π z₀) hpt</span>
+<span data-line id="l203">  simpa [Measure.map_const] using this</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="sD73A49F97583">end</b> Diffusion</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s6A737D6A737D">/-- The entropy of a Dirac inversion, relative to a law without atoms such as Lebesgue measure, is</b></span>
+<span data-line id="l208"><b class="s6A737D6A737D">`-∞`: its relative entropy is `∞`. -/</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_dirac_eq_top</b> {Z : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Z] [MeasurableSingletonClass Z] (μ : Measure Z)</span>
+<span data-line id="l210">    [NullSingletonClass μ] (z : Z) : InformationTheory.klDiv (Measure.dirac z) μ = ⊤ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l211">  refine InformationTheory.klDiv_of_not_ac <b class="sD73A49F97583">fun</b> h =&gt; ?_</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> := h (measure_singleton z)</span>
+<span data-line id="l213">  simp at this</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

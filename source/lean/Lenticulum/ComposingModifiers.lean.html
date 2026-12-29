@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComposingModifiers.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ComposingModifiers.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ComposingModifiers.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ComposingModifiers.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ComposingModifiers.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ComposingModifiers.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/ComposingModifiers.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Complex.Polynomial.Basic</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Charpoly.Basic</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Modifiers of a fixed-point map</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Composing Optimisers.md`, §2–§4: what relaxation, heavy ball and alternation keep of a map `T`, and when they converge.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `relax_fixed_iff`, `heavyBall_fixed_iff`, `stack_fixed_iff`, `alternate_fixed_iff`: fixed points compose.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `dist_comp_le`, `nilpotent_diverge`: convergence composes for contractions in one metric, and in general it does not.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `heavyBall_stable_iff`: heavy ball is stable at the eigenvalue `λ` exactly if `λ` lies in the open ellipse with the centre `-β` and the half axes `1 + β`</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  (real) and `1 - β` (imaginary). `heavyBall_stable_real`, `heavyBall_unstable`: the interval for real `λ`, and the momenta that no `λ` off the axis survives.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `relax_stable_iff`: relaxation is stable at `λ` exactly if `α |λ - 1|² &lt; 2 (1 - Re λ)`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `eigen_through`, `card_nonzero_eigenvalues`: a sweep that factors through `r` numbers has at most `r` nonzero eigenvalues.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">open</b> Function</span>
+<span data-line id="l19"><b class="sD73A49F97583">open scoped</b> ComplexConjugate</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum.Modifiers</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### Fixed points -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Fixed</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [Module ℝ E]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- Relaxation, or damping. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">relax</b> (α : ℝ) (T : E → E) (x : E) : E := x + α • (T x - x)</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- Heavy ball, on the state `(x, v)`. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">heavyBall</b> (α β : ℝ) (T : E → E) (p : E × E) : E × E := (p.<b class="s005CC579B8FF">1</b> + (β • p.<b class="s005CC579B8FF">2</b> + α • (T p.<b class="s005CC579B8FF">1</b> - p.<b class="s005CC579B8FF">1</b>)), β • p.<b class="s005CC579B8FF">2</b> + α • (T p.<b class="s005CC579B8FF">1</b> - p.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">relax_fixed_iff</b> {α : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (T : E → E) (x : E) : IsFixedPt (relax α T) x ↔ IsFixedPt T x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  rw [IsFixedPt, IsFixedPt, relax, add_eq_left, smul_eq_zero, sub_eq_zero]</span>
+<span data-line id="l37">  exact or_iff_right hα</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s6A737D6A737D">/-- For every momentum `β`, also for one that makes the iteration diverge. -/</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_fixed_iff</b> {α : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) (β : ℝ) (T : E → E) (p : E × E) : IsFixedPt (heavyBall α β T) p ↔ IsFixedPt T p.<b class="s005CC579B8FF">1</b> ∧ p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">  rw [IsFixedPt, heavyBall, Prod.ext_iff]</span>
+<span data-line id="l42">  constructor</span>
+<span data-line id="l43">  · rintro ⟨h1, h2⟩</span>
+<span data-line id="l44">    <b class="sD73A49F97583">have</b> h3 : p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l45">      rw [← h2]; exact add_eq_left.<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l46">    refine ⟨?_, h3⟩</span>
+<span data-line id="l47">    <b class="sD73A49F97583">have</b> h4 : α • (T p.<b class="s005CC579B8FF">1</b> - p.<b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa [h3] using h2</span>
+<span data-line id="l48">    exact sub_eq_zero.<b class="s005CC579B8FF">1</b> ((smul_eq_zero.<b class="s005CC579B8FF">1</b> h4).resolve_left hα)</span>
+<span data-line id="l49">  · rintro ⟨h1, h2⟩</span>
+<span data-line id="l50">    <b class="sD73A49F97583">have</b> h1&#039; : T p.<b class="s005CC579B8FF">1</b> = p.<b class="s005CC579B8FF">1</b> := h1</span>
+<span data-line id="l51">    simp [h1&#039;, h2]</span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="sD73A49F97583">end</b> Fixed</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D">/-- **A stack of modifiers** that keep the fixed points of every map keeps them, in every order. -/</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stack_fixed_iff</b> {X : <b class="sD73A49F97583">Type</b>*} (Ms : List ((X → X) → X → X)) (h : ∀ M ∈ Ms, ∀ T x, IsFixedPt (M T) x ↔ IsFixedPt T x) (T : X → X) (x : X) :</span>
+<span data-line id="l57">    IsFixedPt (Ms.foldr (<b class="sD73A49F97583">fun</b> M T =&gt; M T) T) x ↔ IsFixedPt T x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  induction Ms <b class="sD73A49F97583">with</b></span>
+<span data-line id="l59">  | nil =&gt; rfl</span>
+<span data-line id="l60">  | cons M Ms ih =&gt; exact (h M (<b class="sD73A49F97583">by</b> simp) _ x).trans (ih <b class="sD73A49F97583">fun</b> N hN =&gt; h N (<b class="sD73A49F97583">by</b> simp [hN]))</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- **Alternation on two blocks** rests exactly at the joint fixed points. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">alternate_fixed_iff</b> {B Θ : <b class="sD73A49F97583">Type</b>*} (S : B → Θ → B) (R : B → Θ → Θ) (b : B) (θ : Θ) :</span>
+<span data-line id="l64">    IsFixedPt (<b class="sD73A49F97583">fun</b> p : B × Θ =&gt; (S p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>, R (S p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) p.<b class="s005CC579B8FF">2</b>)) (b, θ) ↔ S b θ = b ∧ R b θ = θ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  simp only [IsFixedPt, Prod.mk.injEq]</span>
+<span data-line id="l66">  constructor</span>
+<span data-line id="l67">  · rintro ⟨h1, h2⟩; exact ⟨h1, <b class="sD73A49F97583">by</b> rwa [h1] at h2⟩</span>
+<span data-line id="l68">  · rintro ⟨h1, h2⟩; exact ⟨h1, <b class="sD73A49F97583">by</b> rwa [h1]⟩</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s6A737D6A737D">/-! ### Convergence -/</b></span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D">/-- Contractions in the same metric with a common fixed point compose. -/</b></span>
+<span data-line id="l73"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">dist_comp_le</b> {X : <b class="sD73A49F97583">Type</b>*} [PseudoMetricSpace X] {T₁ T₂ : X → X} {c₁ c₂ : NNReal} (h₁ : LipschitzWith c₁ T₁) (h₂ : LipschitzWith c₂ T₂) {p : X}</span>
+<span data-line id="l74">    (hp₁ : T₁ p = p) (hp₂ : T₂ p = p) (n : ℕ) (x : X) : dist ((T₂ ∘ T₁)^[n] x) p ≤ (c₂ * c₁ : ℝ) ^ n * dist x p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h := ((h₂.comp h₁).iterate n).dist_le_mul x p</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> hp : (T₂ ∘ T₁)^[n] p = p := iterate_fixed (<b class="sD73A49F97583">by</b> simp [hp₁, hp₂]) n</span>
+<span data-line id="l77">  rw [hp] at h</span>
+<span data-line id="l78">  exact_mod_cast h</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D">/-- **Two maps that reach their fixed point in two steps, and whose alternation diverges.** -/</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nilpotent_diverge</b> (n : ℕ) : (!![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">2</b>; <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℝ) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∧ (!![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>; <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>] : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℝ) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∧</span>
+<span data-line id="l82">    ((!![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>; <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>] * !![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">2</b>; <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℝ) ^ n).mulVec ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] = ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">4</b> ^ n] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">  refine ⟨<b class="sD73A49F97583">by</b> ext i j; fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; simp [sq], <b class="sD73A49F97583">by</b> ext i j; fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; simp [sq], ?_⟩</span>
+<span data-line id="l84">  induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l85">  | zero =&gt; simp</span>
+<span data-line id="l86">  | succ n ih =&gt;</span>
+<span data-line id="l87">    rw [pow_succ&#039;, ← Matrix.mulVec_mulVec, ih]</span>
+<span data-line id="l88">    ext i; fin_cases i</span>
+<span data-line id="l89">    · simp [Matrix.mulVec, dotProduct]</span>
+<span data-line id="l90">    · simp [Matrix.mulVec, dotProduct, pow_succ&#039;]; ring</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s6A737D6A737D">/-! ### The spectrum of heavy ball -/</b></span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- An identity of Schur and Cohn for two roots. -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">schur_cohn_identity</b> (a b : ℂ) : (<b class="s005CC579B8FF">1</b> - ‖a * b‖ ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> - ‖a + b - a * b * conj (a + b)‖ ^ <b class="s005CC579B8FF">2</b> = (<b class="s005CC579B8FF">1</b> - ‖a‖ ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - ‖b‖ ^ <b class="s005CC579B8FF">2</b>) * ‖<b class="s005CC579B8FF">1</b> - a * conj b‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">  simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,</span>
+<span data-line id="l97">    Complex.conj_re, Complex.conj_im, Complex.one_re, Complex.one_im]</span>
+<span data-line id="l98">  ring</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s6A737D6A737D">/-- **Both roots lie in the open unit disc** exactly if this holds for their sum and product. -/</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">schur_cohn</b> (a b : ℂ) (hab : ‖a * b‖ &lt; <b class="s005CC579B8FF">1</b>) : (‖a‖ &lt; <b class="s005CC579B8FF">1</b> ∧ ‖b‖ &lt; <b class="s005CC579B8FF">1</b>) ↔ ‖a + b - a * b * conj (a + b)‖ ^ <b class="s005CC579B8FF">2</b> &lt; (<b class="s005CC579B8FF">1</b> - ‖a * b‖ ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> hid := schur_cohn_identity a b</span>
+<span data-line id="l103">  <b class="sD73A49F97583">have</b> ha := norm_nonneg a</span>
+<span data-line id="l104">  <b class="sD73A49F97583">have</b> hb := norm_nonneg b</span>
+<span data-line id="l105">  constructor</span>
+<span data-line id="l106">  · rintro ⟨h1, h2⟩</span>
+<span data-line id="l107">    <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> &lt; ‖<b class="s005CC579B8FF">1</b> - a * conj b‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">      rw [norm_pos_iff, sub_ne_zero]</span>
+<span data-line id="l109">      intro h</span>
+<span data-line id="l110">      <b class="sD73A49F97583">have</b> h4 : ‖a‖ * ‖b‖ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simpa using (congrArg norm h).symm</span>
+<span data-line id="l111">      nlinarith</span>
+<span data-line id="l112">    <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> &lt; (<b class="s005CC579B8FF">1</b> - ‖a‖ ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - ‖b‖ ^ <b class="s005CC579B8FF">2</b>) * ‖<b class="s005CC579B8FF">1</b> - a * conj b‖ ^ <b class="s005CC579B8FF">2</b> := mul_pos (mul_pos (<b class="sD73A49F97583">by</b> nlinarith) (<b class="sD73A49F97583">by</b> nlinarith)) (pow_pos h3 <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l113">    linarith</span>
+<span data-line id="l114">  · intro h</span>
+<span data-line id="l115">    <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> &lt; (<b class="s005CC579B8FF">1</b> - ‖a‖ ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - ‖b‖ ^ <b class="s005CC579B8FF">2</b>) := pos_of_mul_pos_left (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">0</b> &lt; (<b class="s005CC579B8FF">1</b> - ‖a‖ ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - ‖b‖ ^ <b class="s005CC579B8FF">2</b>) * ‖<b class="s005CC579B8FF">1</b> - a * conj b‖ ^ <b class="s005CC579B8FF">2</b>) (sq_nonneg _)</span>
+<span data-line id="l116">    rw [norm_mul] at hab</span>
+<span data-line id="l117">    rcases pos_and_pos_or_neg_and_neg_of_mul_pos h5 <b class="sD73A49F97583">with</b> ⟨h1, h2⟩ | ⟨h1, h2⟩</span>
+<span data-line id="l118">    · exact ⟨<b class="sD73A49F97583">by</b> nlinarith, <b class="sD73A49F97583">by</b> nlinarith⟩</span>
+<span data-line id="l119">    · <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">1</b> &lt; ‖a‖ := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l120">      <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">1</b> &lt; ‖b‖ := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l121">      nlinarith</span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s6A737D6A737D">/-- `μ` is an eigenvalue of heavy ball (`α = 1`, momentum `β`) at the eigenvalue `l` of the map. -/</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsRoot</b> (β : ℝ) (l μ : ℂ) : <b class="sD73A49F97583">Prop</b> := μ ^ <b class="s005CC579B8FF">2</b> - (l + β) * μ + β = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-- What the roots mean: along an eigenvector `e` of a linear map `J` the iteration `x (k+1) = J (x k) + β (x k - x (k-1))` has the solution `μ ^ k e`. -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_mode</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [Module ℂ E] {J : E →ₗ[ℂ] E} {β : ℝ} {l μ : ℂ} (h : IsRoot β l μ) {e : E} (he : J e = l • e) (k : ℕ) :</span>
+<span data-line id="l128">    μ ^ (k + <b class="s005CC579B8FF">2</b>) • e = J (μ ^ (k + <b class="s005CC579B8FF">1</b>) • e) + (β : ℂ) • (μ ^ (k + <b class="s005CC579B8FF">1</b>) • e - μ ^ k • e) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">  rw [map_smul, he, smul_smul, ← sub_smul, smul_smul, ← add_smul]</span>
+<span data-line id="l130">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l131">  rw [IsRoot] at h</span>
+<span data-line id="l132">  linear_combination μ ^ k * h</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s6A737D6A737D">/-- **The region of stability of heavy ball is an ellipse.** -/</b></span>
+<span data-line id="l135"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_stable_iff</b> {β : ℝ} (h0 : -<b class="s005CC579B8FF">1</b> &lt; β) (h1 : β &lt; <b class="s005CC579B8FF">1</b>) (l : ℂ) :</span>
+<span data-line id="l136">    (∀ μ, IsRoot β l μ → ‖μ‖ &lt; <b class="s005CC579B8FF">1</b>) ↔ ((l.re + β) / (<b class="s005CC579B8FF">1</b> + β)) ^ <b class="s005CC579B8FF">2</b> + (l.im / (<b class="s005CC579B8FF">1</b> - β)) ^ <b class="s005CC579B8FF">2</b> &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">  obtain ⟨a, ha⟩ : ∃ a, IsRoot β l a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l138">    obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq ((l + β) ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">4</b> * β) (n := <b class="s005CC579B8FF">2</b>) two_pos</span>
+<span data-line id="l139">    exact ⟨(l + β + d) / <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> rw [IsRoot]; linear_combination hd / <b class="s005CC579B8FF">4</b>⟩</span>
+<span data-line id="l140">  set b : ℂ := l + β - a <b class="sD73A49F97583">with</b> hb</span>
+<span data-line id="l141">  <b class="sD73A49F97583">have</b> hs : a + b = l + β := <b class="sD73A49F97583">by</b> rw [hb]; ring</span>
+<span data-line id="l142">  <b class="sD73A49F97583">have</b> hp : a * b = β := <b class="sD73A49F97583">by</b> rw [IsRoot] at ha; rw [hb]; linear_combination -ha</span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> hroots : (∀ μ, IsRoot β l μ → ‖μ‖ &lt; <b class="s005CC579B8FF">1</b>) ↔ ‖a‖ &lt; <b class="s005CC579B8FF">1</b> ∧ ‖b‖ &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">    constructor</span>
+<span data-line id="l145">    · intro h</span>
+<span data-line id="l146">      refine ⟨h a ha, h b ?_⟩</span>
+<span data-line id="l147">      rw [IsRoot, ← hs, ← hp]; ring</span>
+<span data-line id="l148">    · rintro ⟨h2, h3⟩ μ hμ</span>
+<span data-line id="l149">      <b class="sD73A49F97583">have</b> h4 : (μ - a) * (μ - b) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [IsRoot, ← hs, ← hp] at hμ; linear_combination hμ</span>
+<span data-line id="l150">      rcases mul_eq_zero.<b class="s005CC579B8FF">1</b> h4 <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l151">      · rwa [sub_eq_zero.<b class="s005CC579B8FF">1</b> h]</span>
+<span data-line id="l152">      · rwa [sub_eq_zero.<b class="s005CC579B8FF">1</b> h]</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> hn : ‖a * b‖ = |β| := <b class="sD73A49F97583">by</b> rw [hp, Complex.norm_real, Real.norm_eq_abs]</span>
+<span data-line id="l154">  rw [hroots, schur_cohn a b (<b class="sD73A49F97583">by</b> rw [hn]; exact abs_lt.<b class="s005CC579B8FF">2</b> ⟨h0, h1⟩), hn, sq_abs, hs, hp, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]</span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> e1 : (l + β - β * conj (l + β)).re = (<b class="s005CC579B8FF">1</b> - β) * (l.re + β) := <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> e2 : (l + β - β * conj (l + β)).im = (<b class="s005CC579B8FF">1</b> + β) * l.im := <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> p1 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + β := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l158">  <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - β := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l159">  rw [e1, e2, div_pow, div_pow, div_add_div _ _ (pow_pos p1 <b class="s005CC579B8FF">2</b>).ne&#039; (pow_pos p2 <b class="s005CC579B8FF">2</b>).ne&#039;, div_lt_one (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l160">  constructor &lt;;&gt; intro h &lt;;&gt; nlinarith</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="s6A737D6A737D">/-- **Real eigenvalues**: the interval of the note. So a momentum `0 ≤ β &lt; 1` never destabilises a convergent real spectrum. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_stable_real</b> {β : ℝ} (h0 : -<b class="s005CC579B8FF">1</b> &lt; β) (h1 : β &lt; <b class="s005CC579B8FF">1</b>) (l : ℝ) : (∀ μ, IsRoot β l μ → ‖μ‖ &lt; <b class="s005CC579B8FF">1</b>) ↔ -<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * β &lt; l ∧ l &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> p1 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + β := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l165">  rw [heavyBall_stable_iff h0 h1, Complex.ofReal_re, Complex.ofReal_im, zero_div, zero_pow two_ne_zero, add_zero, sq_lt_one_iff_abs_lt_one, abs_lt, lt_div_iff₀ p1,</span>
+<span data-line id="l166">    div_lt_one p1]</span>
+<span data-line id="l167">  constructor &lt;;&gt; rintro ⟨h2, h3⟩ &lt;;&gt; constructor &lt;;&gt; linarith</span>
+<span data-line id="l168"></span>
+<span data-line id="l169"><b class="s6A737D6A737D">/-- **Complex eigenvalues**: a momentum of at least `1 - |Im l|` destabilises, however small `|l|` is. -/</b></span>
+<span data-line id="l170"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_unstable</b> {β : ℝ} (h0 : -<b class="s005CC579B8FF">1</b> &lt; β) (h1 : β &lt; <b class="s005CC579B8FF">1</b>) {l : ℂ} (h : <b class="s005CC579B8FF">1</b> - |l.im| ≤ β) : ∃ μ, IsRoot β l μ ∧ <b class="s005CC579B8FF">1</b> ≤ ‖μ‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">  by_contra hc</span>
+<span data-line id="l172">  push Not at hc</span>
+<span data-line id="l173">  <b class="sD73A49F97583">have</b> h2 := (heavyBall_stable_iff h0 h1 l).<b class="s005CC579B8FF">1</b> hc</span>
+<span data-line id="l174">  <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - β := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l175">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">1</b> ≤ (l.im / (<b class="s005CC579B8FF">1</b> - β)) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">    rw [one_le_sq_iff_one_le_abs, abs_div, abs_of_pos p2, one_le_div p2]; linarith</span>
+<span data-line id="l177">  linarith [sq_nonneg ((l.re + β) / (<b class="s005CC579B8FF">1</b> + β))]</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s6A737D6A737D">/-- On the imaginary axis, where the slowest sweep of a ring has eigenvalues: a momentum of at least `1 - |l|` destabilises. -/</b></span>
+<span data-line id="l180"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">heavyBall_unstable_imaginary</b> {β ρ : ℝ} (h0 : -<b class="s005CC579B8FF">1</b> &lt; β) (h1 : β &lt; <b class="s005CC579B8FF">1</b>) (h : <b class="s005CC579B8FF">1</b> - |ρ| ≤ β) : ∃ μ, IsRoot β (ρ * Complex.I) μ ∧ <b class="s005CC579B8FF">1</b> ≤ ‖μ‖ :=</span>
+<span data-line id="l181">  heavyBall_unstable h0 h1 (<b class="sD73A49F97583">by</b> simpa using h)</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6A737D6A737D">/-- **Relaxation**: it can cure every eigenvalue with a real part below `1`, whatever its modulus, and no other. -/</b></span>
+<span data-line id="l184"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">relax_stable_iff</b> {α : ℝ} (hα : <b class="s005CC579B8FF">0</b> &lt; α) (l : ℂ) : ‖<b class="s005CC579B8FF">1</b> - α + α * l‖ &lt; <b class="s005CC579B8FF">1</b> ↔ α * ‖l - <b class="s005CC579B8FF">1</b>‖ ^ <b class="s005CC579B8FF">2</b> &lt; <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - l.re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> h : ‖<b class="s005CC579B8FF">1</b> - α + α * l‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> + α * (α * ‖l - <b class="s005CC579B8FF">1</b>‖ ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - l.re)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">    simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]</span>
+<span data-line id="l187">    simp</span>
+<span data-line id="l188">    ring</span>
+<span data-line id="l189">  rw [← sq_lt_one_iff₀ (norm_nonneg _), h]</span>
+<span data-line id="l190">  constructor</span>
+<span data-line id="l191">  · intro h1</span>
+<span data-line id="l192">    by_contra h2</span>
+<span data-line id="l193">    nlinarith [mul_nonneg hα.le (sub_nonneg.<b class="s005CC579B8FF">2</b> (not_lt.<b class="s005CC579B8FF">1</b> h2))]</span>
+<span data-line id="l194">  · intro h1</span>
+<span data-line id="l195">    nlinarith [mul_pos hα (sub_pos.<b class="s005CC579B8FF">2</b> h1)]</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s6A737D6A737D">/-! ### A sweep that factors through few messages -/</b></span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="sD73A49F97583">section</b> Rank</span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">variable</b> {m r : <b class="sD73A49F97583">Type</b>*} [Fintype m] [Fintype r] {K : <b class="sD73A49F97583">Type</b>*} [Field K]</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="s6A737D6A737D">/-- **Every nonzero eigenvalue of `T O` is one of the small matrix `O T`**, with the eigenvector `O v`. -/</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eigen_through</b> {T : Matrix m r K} {O : Matrix r m K} {v : m → K} {μ : K} (hμ : μ ≠ <b class="s005CC579B8FF">0</b>) (hv : v ≠ <b class="s005CC579B8FF">0</b>) (h : (T * O).mulVec v = μ • v) :</span>
+<span data-line id="l205">    O.mulVec v ≠ <b class="s005CC579B8FF">0</b> ∧ (O * T).mulVec (O.mulVec v) = μ • O.mulVec v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">  constructor</span>
+<span data-line id="l207">  · intro h0</span>
+<span data-line id="l208">    rw [← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero] at h</span>
+<span data-line id="l209">    exact (smul_ne_zero hμ hv) h.symm</span>
+<span data-line id="l210">  · rw [← Matrix.mulVec_mulVec, Matrix.mulVec_mulVec _ T O, h, Matrix.mulVec_smul]</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="sD73A49F97583">open</b> Polynomial <b class="sD73A49F97583">in</b></span>
+<span data-line id="l213"><b class="s6A737D6A737D">/-- **At most `r` nonzero eigenvalues**, with their multiplicities. -/</b></span>
+<span data-line id="l214"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">card_nonzero_eigenvalues</b> [DecidableEq m] [DecidableEq r] [DecidableEq K] (T : Matrix m r K) (O : Matrix r m K) :</span>
+<span data-line id="l215">    ((T * O).charpoly.roots.filter (· ≠ <b class="s005CC579B8FF">0</b>)).card ≤ Fintype.card r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l216">  <b class="sD73A49F97583">have</b> h := congrArg (<b class="sD73A49F97583">fun</b> p =&gt; p.roots.filter (· ≠ <b class="s005CC579B8FF">0</b>)) (Matrix.charpoly_mul_comm&#039; T O)</span>
+<span data-line id="l217">  <b class="sD73A49F97583">have</b> h1 : ∀ (k : ℕ) (p : K[X]), p.Monic → (X ^ k * p).roots.filter (· ≠ <b class="s005CC579B8FF">0</b>) = p.roots.filter (· ≠ <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> k p hp =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l218">    rw [roots_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hp.ne_zero), Multiset.filter_add, roots_X_pow, Multiset.filter_eq_nil.<b class="s005CC579B8FF">2</b>, zero_add]</span>
+<span data-line id="l219">    intro a ha</span>
+<span data-line id="l220">    rw [Multiset.mem_nsmul] at ha</span>
+<span data-line id="l221">    simpa using Multiset.mem_singleton.<b class="s005CC579B8FF">1</b> ha.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l222">  simp only [h1 _ _ (Matrix.charpoly_monic _)] at h</span>
+<span data-line id="l223">  rw [h]</span>
+<span data-line id="l224">  exact (Multiset.card_le_card (Multiset.filter_le _ _)).trans ((card_roots&#039; _).trans_eq (Matrix.charpoly_natDegree_eq_dim _))</span>
+<span data-line id="l225"></span>
+<span data-line id="l226"><b class="sD73A49F97583">end</b> Rank</span>
+<span data-line id="l227"></span>
+<span data-line id="l228"><b class="sD73A49F97583">end</b> Lenticulum.Modifiers</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

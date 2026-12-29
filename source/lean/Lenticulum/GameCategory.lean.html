@@ -1,0 +1,733 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GameCategory.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GameCategory.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/GameCategory.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/GameCategory.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GameCategory.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GameCategory.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/GameCategory.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.StatisticalGame</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Identity games, associativity, and games side by side</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Foundations/Scalar and Multivariate Energy.md` §4; AutoBayes (St Clere Smithe &amp; Perin, arXiv:2503.18608):</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">the composition of games &quot;yields a bicategory&quot; with the identity game of zero energy and entropy (remark after</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">the chain rule), and the parallel composition of lenses and games.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `Regrouping c c&#039;`: the lens `c&#039;` is `c` with its latent space rewritten, by a map that may also look at the two</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">  end points and can be undone. `Game.Regrouping` adds a linear equivalence of the energy spaces.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `compId`, `idComp`, `assoc`: the laws, for lenses and for games. The unit laws are **not** a renaming of the</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  latent space: composing with an identity stores a second copy of the end point there. They go from the lens to the</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  composite only, since `back` has to undo `fwd` at every latent value.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `tensor`: two lenses, or games, side by side; `interchange`; `Game.loss_tensor`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `isExactAt_tensor`, `not_isExact_tensor`: side by side, exact inversions are exact for independent priors, and in</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  general not for others, since each inversion sees its own marginal only.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory</span>
+<span data-line id="l21"><b class="sD73A49F97583">open scoped</b> ENNReal</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">universe</b> u</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {X Y Z W X&#039; Y&#039; Z&#039; : <b class="sD73A49F97583">Type</b> u} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z]</span>
+<span data-line id="l28">  [MeasurableSpace W] [MeasurableSpace X&#039;] [MeasurableSpace Y&#039;] [MeasurableSpace Z&#039;]</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">namespace</b> BayesianLens</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- `c&#039;` is `c` with its latent space rewritten by `fwd`, which `back` undoes. Both may look at the end points. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Regrouping</b> (c c&#039; : BayesianLens X Y) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l34">  <b class="s6A737D6A737D">/-- the new latent value -/</b></span>
+<span data-line id="l35">  fwd : X × c.Latent × Y → c&#039;.Latent</span>
+<span data-line id="l36">  <b class="s6A737D6A737D">/-- the old latent value -/</b></span>
+<span data-line id="l37">  back : X × c&#039;.Latent × Y → c.Latent</span>
+<span data-line id="l38">  measurable_fwd : Measurable fwd</span>
+<span data-line id="l39">  measurable_back : Measurable back</span>
+<span data-line id="l40">  back_fwd : ∀ x a y, back (x, fwd (x, a, y), y) = a</span>
+<span data-line id="l41">  model_eq : ∀ x, c&#039;.model x = (c.model x).map <b class="sD73A49F97583">fun</b> p =&gt; (fwd (x, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l42">  inv_eq : ∀ π y, c&#039;.inv π y = (c.inv π y).map <b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">1</b>, fwd (p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>, y))</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">namespace</b> Regrouping</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">variable</b> {c c&#039; c&#039;&#039; : BayesianLens X Y}</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D">/-- Nothing is lost: `back` gives the old model from the new one. -/</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">model_back</b> (r : Regrouping c c&#039;) (x : X) :</span>
+<span data-line id="l50">    (c&#039;.model x).map (<b class="sD73A49F97583">fun</b> p =&gt; (r.back (x, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)) = c.model x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> h1 := r.measurable_fwd</span>
+<span data-line id="l52">  <b class="sD73A49F97583">have</b> h2 := r.measurable_back</span>
+<span data-line id="l53">  rw [r.model_eq, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l54">  simp [Function.comp_def, r.back_fwd]</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s6A737D6A737D">/-- Nothing is lost: `back` gives the old inversion from the new one. -/</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_back</b> (r : Regrouping c c&#039;) (π : ProbabilityMeasure X) (y : Y) :</span>
+<span data-line id="l58">    (c&#039;.inv π y).map (<b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">1</b>, r.back (p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>, y))) = c.inv π y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> h1 := r.measurable_fwd</span>
+<span data-line id="l60">  <b class="sD73A49F97583">have</b> h2 := r.measurable_back</span>
+<span data-line id="l61">  rw [r.inv_eq, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l62">  simp [Function.comp_def, r.back_fwd]</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-- `fwd` also undoes `back`, almost surely. -/</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fwd_back_ae</b> [MeasurableEq c&#039;.Latent] (r : Regrouping c c&#039;) (x : X) :</span>
+<span data-line id="l66">    ∀ᵐ p ∂c&#039;.model x, r.fwd (x, r.back (x, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>) = p.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> h1 := r.measurable_fwd</span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> h2 := r.measurable_back</span>
+<span data-line id="l69">  rw [r.model_eq, ae_map_iff (<b class="sD73A49F97583">by</b> fun_prop) (measurableSet_eq_fun (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop))]</span>
+<span data-line id="l70">  exact .of_forall <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b> simp [r.back_fwd]</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D">/-- Regroupings can be done one after the other. -/</b></span>
+<span data-line id="l73"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">trans</b> (r : Regrouping c c&#039;) (s : Regrouping c&#039; c&#039;&#039;) : Regrouping c c&#039;&#039; <b class="sD73A49F97583">where</b></span>
+<span data-line id="l74">  fwd p := s.fwd (p.<b class="s005CC579B8FF">1</b>, r.fwd p, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l75">  back p := r.back (p.<b class="s005CC579B8FF">1</b>, s.back p, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l76">  measurable_fwd := <b class="sD73A49F97583">by have</b> := r.measurable_fwd; <b class="sD73A49F97583">have</b> := s.measurable_fwd; fun_prop</span>
+<span data-line id="l77">  measurable_back := <b class="sD73A49F97583">by have</b> := r.measurable_back; <b class="sD73A49F97583">have</b> := s.measurable_back; fun_prop</span>
+<span data-line id="l78">  back_fwd x a y := <b class="sD73A49F97583">by</b> simp [s.back_fwd, r.back_fwd]</span>
+<span data-line id="l79">  model_eq x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">    <b class="sD73A49F97583">have</b> h1 := r.measurable_fwd</span>
+<span data-line id="l81">    <b class="sD73A49F97583">have</b> h2 := s.measurable_fwd</span>
+<span data-line id="l82">    rw [s.model_eq, r.model_eq, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]; rfl</span>
+<span data-line id="l83">  inv_eq π y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">    <b class="sD73A49F97583">have</b> h1 := r.measurable_fwd</span>
+<span data-line id="l85">    <b class="sD73A49F97583">have</b> h2 := s.measurable_fwd</span>
+<span data-line id="l86">    rw [s.inv_eq, r.inv_eq, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]; rfl</span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="sD73A49F97583">end</b> Regrouping</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="s6A737D6A737D">/-! ### Identities -/</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="sD73A49F97583">variable</b> (X) <b class="sD73A49F97583">in</b></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-- The identity lens: the model and the inversion pass their input on. -/</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">id</b> : BayesianLens X X <b class="sD73A49F97583">where</b></span>
+<span data-line id="l95">  Latent := PUnit</span>
+<span data-line id="l96">  model := Kernel.deterministic (<b class="sD73A49F97583">fun</b> x =&gt; (PUnit.unit, x)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l97">  inv _ := Kernel.deterministic (<b class="sD73A49F97583">fun</b> x =&gt; (x, PUnit.unit)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_id_model</b> (x : X) {f : (id X).Latent × X → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : Measurable f) :</span>
+<span data-line id="l100">    ∫⁻ q, f q ∂(id X).model x = f (PUnit.unit, x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l101">  exact lintegral_dirac&#039; _ hf</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_id_inv</b> (π : ProbabilityMeasure X) (x : X) {f : X × (id X).Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l104">    (hf : Measurable f) : ∫⁻ q, f q ∂(id X).inv π x = f (x, PUnit.unit) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  exact lintegral_dirac&#039; _ hf</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">push_id</b> (π : ProbabilityMeasure X) : (id X).push π = π := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  apply Subtype.ext</span>
+<span data-line id="l109">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l110">  refine (lintegral_push (id X) π hf).trans (lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l111">  exact lintegral_id_model x (f := <b class="sD73A49F97583">fun</b> q =&gt; f q.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- The identity&#039;s inversion is exact. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isExact_id</b> : (id X).IsExact := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">  intro π</span>
+<span data-line id="l116">  rw [push_id]</span>
+<span data-line id="l117">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l118">  rw [Measure.lintegral_compProd hf, lintegral_map hf (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l119">    Measure.lintegral_compProd (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l120">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l121">  rw [lintegral_id_inv π x (f := <b class="sD73A49F97583">fun</b> q =&gt; f (x, q)) (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l122">    lintegral_id_model x (f := <b class="sD73A49F97583">fun</b> q =&gt; f (q.<b class="s005CC579B8FF">2</b>, x, q.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-- **Right unit law**: `d ⋄ id` is `d`, with a copy of `x` in the latent space. -/</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">compId</b> (d : BayesianLens X Y) : Regrouping d (d.comp (id X)) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l126">  fwd p := (PUnit.unit, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l127">  back p := p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l128">  measurable_fwd := Measurable.prodMk measurable_const (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l129">  measurable_back := measurable_snd.comp (measurable_snd.comp (measurable_fst.comp measurable_snd))</span>
+<span data-line id="l130">  back_fwd _ _ _ := rfl</span>
+<span data-line id="l131">  model_eq x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l132">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l133">    refine (lintegral_comp_model d (id X) x hf).trans ?_</span>
+<span data-line id="l134">    refine Eq.trans ?_ (lintegral_map hf</span>
+<span data-line id="l135">      (Measurable.prodMk (Measurable.prodMk measurable_const (<b class="sD73A49F97583">by</b> fun_prop)) (<b class="sD73A49F97583">by</b> fun_prop))).symm</span>
+<span data-line id="l136">    exact lintegral_id_model x (f := <b class="sD73A49F97583">fun</b> ay =&gt; ∫⁻ bz, f ((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>) ∂d.model ay.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l137">      (Measurable.lintegral_kernel_prod_right (κ := d.model.comap Prod.snd measurable_snd)</span>
+<span data-line id="l138">        (f := <b class="sD73A49F97583">fun</b> ay bz =&gt; f ((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop))</span>
+<span data-line id="l139">  inv_eq π z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l141">    refine (lintegral_comp_inv d (id X) π z hf).trans ?_</span>
+<span data-line id="l142">    rw [push_id]</span>
+<span data-line id="l143">    refine Eq.trans ?_ (lintegral_map hf</span>
+<span data-line id="l144">      (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) (Measurable.prodMk measurable_const (<b class="sD73A49F97583">by</b> fun_prop)))).symm</span>
+<span data-line id="l145">    exact lintegral_congr <b class="sD73A49F97583">fun</b> yb =&gt;</span>
+<span data-line id="l146">      lintegral_id_inv π yb.<b class="s005CC579B8FF">1</b> (f := <b class="sD73A49F97583">fun</b> xa =&gt; f (xa.<b class="s005CC579B8FF">1</b>, xa.<b class="s005CC579B8FF">2</b>, yb)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="s6A737D6A737D">/-- **Left unit law**: `id ⋄ c` is `c`, with a copy of `y` in the latent space. -/</b></span>
+<span data-line id="l149"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">idComp</b> (c : BayesianLens X Y) : Regrouping c ((id Y).comp c) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l150">  fwd p := (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, PUnit.unit)</span>
+<span data-line id="l151">  back p := p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l152">  measurable_fwd := Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) measurable_const)</span>
+<span data-line id="l153">  measurable_back := measurable_fst.comp (measurable_fst.comp measurable_snd)</span>
+<span data-line id="l154">  back_fwd _ _ _ := rfl</span>
+<span data-line id="l155">  model_eq x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l157">    refine (lintegral_comp_model (id Y) c x hf).trans ?_</span>
+<span data-line id="l158">    refine Eq.trans ?_ (lintegral_map hf (Measurable.prodMk</span>
+<span data-line id="l159">      (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) measurable_const)) (<b class="sD73A49F97583">by</b> fun_prop))).symm</span>
+<span data-line id="l160">    exact lintegral_congr <b class="sD73A49F97583">fun</b> ay =&gt;</span>
+<span data-line id="l161">      lintegral_id_model ay.<b class="s005CC579B8FF">2</b> (f := <b class="sD73A49F97583">fun</b> bz =&gt; f ((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l162">  inv_eq π z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l164">    refine (lintegral_comp_inv (id Y) c π z hf).trans ?_</span>
+<span data-line id="l165">    refine Eq.trans ?_ (lintegral_map hf (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l166">      (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) (Measurable.prodMk (<b class="sD73A49F97583">by</b> fun_prop) measurable_const)))).symm</span>
+<span data-line id="l167">    exact lintegral_id_inv (c.push π) z (f := <b class="sD73A49F97583">fun</b> yb =&gt; ∫⁻ xa, f (xa.<b class="s005CC579B8FF">1</b>, xa.<b class="s005CC579B8FF">2</b>, yb) ∂c.inv π yb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l168">      (Measurable.lintegral_kernel_prod_right (κ := (c.inv π).comap Prod.fst measurable_fst)</span>
+<span data-line id="l169">        (f := <b class="sD73A49F97583">fun</b> yb xa =&gt; f (xa.<b class="s005CC579B8FF">1</b>, xa.<b class="s005CC579B8FF">2</b>, yb)) (<b class="sD73A49F97583">by</b> fun_prop))</span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="s6A737D6A737D">/-! ### Associativity -/</b></span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- **Associativity**, by moving a bracket in the latent space. -/</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">assoc</b> (e : BayesianLens Z W) (d : BayesianLens Y Z) (c : BayesianLens X Y) :</span>
+<span data-line id="l175">    Regrouping ((e.comp d).comp c) (e.comp (d.comp c)) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l176">  fwd p := ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l177">  back p := (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l178">  measurable_fwd := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l179">    change Measurable <b class="sD73A49F97583">fun</b> p : X × (c.Latent × Y × d.Latent × Z × e.Latent) × W =&gt;</span>
+<span data-line id="l180">      ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l181">    fun_prop</span>
+<span data-line id="l182">  measurable_back := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">    change Measurable <b class="sD73A49F97583">fun</b> p : X × ((c.Latent × Y × d.Latent) × Z × e.Latent) × W =&gt;</span>
+<span data-line id="l184">      (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l185">    fun_prop</span>
+<span data-line id="l186">  back_fwd _ _ _ := rfl</span>
+<span data-line id="l187">  model_eq x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l189">    <b class="sD73A49F97583">have</b> hf&#039; : Measurable <b class="sD73A49F97583">fun</b> q : ((c.Latent × Y × d.Latent) × Z × e.Latent) × W =&gt; f q := hf</span>
+<span data-line id="l190">    refine (lintegral_comp_model e (d.comp c) x hf).trans ?_</span>
+<span data-line id="l191">    refine (lintegral_comp_model d c x (f := <b class="sD73A49F97583">fun</b> ay =&gt; ∫⁻ bz, f ((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>) ∂e.model ay.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l192">      (Measurable.lintegral_kernel_prod_right (κ := e.model.comap Prod.snd measurable_snd)</span>
+<span data-line id="l193">        (f := <b class="sD73A49F97583">fun</b> ay bz =&gt; f ((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop))).trans ?_</span>
+<span data-line id="l194">    refine Eq.symm ((lintegral_map (μ := (e.comp d).compModel c x)</span>
+<span data-line id="l195">      (g := <b class="sD73A49F97583">fun</b> p : (c.Latent × Y × d.Latent × Z × e.Latent) × W =&gt;</span>
+<span data-line id="l196">        (((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)) hf&#039; (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_)</span>
+<span data-line id="l197">    refine (lintegral_comp_model (e.comp d) c x (f := <b class="sD73A49F97583">fun</b> p : (c.Latent × Y × d.Latent × Z × e.Latent) × W =&gt;</span>
+<span data-line id="l198">        f (((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l199">    exact lintegral_congr <b class="sD73A49F97583">fun</b> ay =&gt; lintegral_comp_model e d ay.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l200">      (f := <b class="sD73A49F97583">fun</b> q : (d.Latent × Z × e.Latent) × W =&gt; f (((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>), q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>), q.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l201">  inv_eq π w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l203">    <b class="sD73A49F97583">have</b> hf&#039; : Measurable <b class="sD73A49F97583">fun</b> q : X × (c.Latent × Y × d.Latent) × Z × e.Latent =&gt; f q := hf</span>
+<span data-line id="l204">    refine (lintegral_comp_inv e (d.comp c) π w hf).trans ?_</span>
+<span data-line id="l205">    rw [push_comp]</span>
+<span data-line id="l206">    refine Eq.symm ((lintegral_map (μ := (e.comp d).compInv c π w)</span>
+<span data-line id="l207">      (g := <b class="sD73A49F97583">fun</b> p : X × c.Latent × Y × d.Latent × Z × e.Latent =&gt;</span>
+<span data-line id="l208">        (p.<b class="s005CC579B8FF">1</b>, (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) hf&#039; (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_)</span>
+<span data-line id="l209">    refine (lintegral_comp_inv (e.comp d) c π w (f := <b class="sD73A49F97583">fun</b> p : X × c.Latent × Y × d.Latent × Z × e.Latent =&gt;</span>
+<span data-line id="l210">        f (p.<b class="s005CC579B8FF">1</b>, (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l211">    refine (lintegral_comp_inv e d (c.push π) w</span>
+<span data-line id="l212">      (f := <b class="sD73A49F97583">fun</b> yb : Y × d.Latent × Z × e.Latent =&gt;</span>
+<span data-line id="l213">        ∫⁻ xa, f (xa.<b class="s005CC579B8FF">1</b>, (xa.<b class="s005CC579B8FF">2</b>, yb.<b class="s005CC579B8FF">1</b>, yb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), yb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) ∂c.inv π yb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l214">      (Measurable.lintegral_kernel_prod_right (κ := (c.inv π).comap Prod.fst measurable_fst)</span>
+<span data-line id="l215">        (f := <b class="sD73A49F97583">fun</b> (yb : Y × d.Latent × Z × e.Latent) xa =&gt; f (xa.<b class="s005CC579B8FF">1</b>, (xa.<b class="s005CC579B8FF">2</b>, yb.<b class="s005CC579B8FF">1</b>, yb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), yb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l216">        (<b class="sD73A49F97583">by</b> fun_prop))).trans ?_</span>
+<span data-line id="l217">    exact lintegral_congr <b class="sD73A49F97583">fun</b> zb =&gt; (lintegral_comp_inv d c π zb.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l218">      (f := <b class="sD73A49F97583">fun</b> q : X × c.Latent × Y × d.Latent =&gt; f (q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>, zb)) (<b class="sD73A49F97583">by</b> fun_prop)).symm</span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="s6A737D6A737D">/-! ### Side by side -/</b></span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="s6A737D6A737D">/-- The first marginal of a joint prior. -/</b></span>
+<span data-line id="l223"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">margFst</b> (ω : ProbabilityMeasure (X × X&#039;)) : ProbabilityMeasure X :=</span>
+<span data-line id="l224">  ⟨(ω : Measure (X × X&#039;)).map Prod.fst, inferInstance⟩</span>
+<span data-line id="l225"></span>
+<span data-line id="l226"><b class="s6A737D6A737D">/-- The second marginal of a joint prior. -/</b></span>
+<span data-line id="l227"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">margSnd</b> (ω : ProbabilityMeasure (X × X&#039;)) : ProbabilityMeasure X&#039; :=</span>
+<span data-line id="l228">  ⟨(ω : Measure (X × X&#039;)).map Prod.snd, inferInstance⟩</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="s6A737D6A737D">/-- Two lenses side by side. The models are independent given `(x, x&#039;)`; each inversion is taken at its own</b></span>
+<span data-line id="l231"><b class="s6A737D6A737D">marginal of the joint prior, which is all it can see. -/</b></span>
+<span data-line id="l232"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">tensor</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) : BayesianLens (X × X&#039;) (Y × Y&#039;) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l233">  Latent := c.Latent × d.Latent</span>
+<span data-line id="l234">  model := (c.model ∥ₖ d.model).map <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l235">  markovModel := Kernel.IsMarkovKernel.map _ (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l236">  inv ω := (c.inv (margFst ω) ∥ₖ d.inv (margSnd ω)).map <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l237">  markovInv _ := Kernel.IsMarkovKernel.map _ (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l238"></span>
+<span data-line id="l239"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_tensor_model</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) (x : X × X&#039;)</span>
+<span data-line id="l240">    {f : (c.Latent × d.Latent) × Y × Y&#039; → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : Measurable f) :</span>
+<span data-line id="l241">    ∫⁻ q, f q ∂(c.tensor d).model x =</span>
+<span data-line id="l242">      ∫⁻ p, ∫⁻ p&#039;, f ((p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>, p&#039;.<b class="s005CC579B8FF">2</b>) ∂d.model x.<b class="s005CC579B8FF">2</b> ∂c.model x.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l243">  change ∫⁻ q, f q ∂((c.model ∥ₖ d.model).map <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) x = _</span>
+<span data-line id="l244">  rw [Kernel.map_apply _ (<b class="sD73A49F97583">by</b> fun_prop), lintegral_map hf (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l245">    Kernel.lintegral_parallelComp _ (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l246"></span>
+<span data-line id="l247"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_tensor_inv</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) (ω : ProbabilityMeasure (X × X&#039;))</span>
+<span data-line id="l248">    (y : Y × Y&#039;) {f : (X × X&#039;) × c.Latent × d.Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : Measurable f) :</span>
+<span data-line id="l249">    ∫⁻ q, f q ∂(c.tensor d).inv ω y =</span>
+<span data-line id="l250">      ∫⁻ p, ∫⁻ p&#039;, f ((p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>, p&#039;.<b class="s005CC579B8FF">2</b>) ∂d.inv (margSnd ω) y.<b class="s005CC579B8FF">2</b> ∂c.inv (margFst ω) y.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">  change ∫⁻ q, f q ∂((c.inv (margFst ω) ∥ₖ d.inv (margSnd ω)).map</span>
+<span data-line id="l252">    <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) y = _</span>
+<span data-line id="l253">  rw [Kernel.map_apply _ (<b class="sD73A49F97583">by</b> fun_prop), lintegral_map hf (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l254">    Kernel.lintegral_parallelComp _ (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D">/-- The marginal of the pushforward is the pushforward of the marginal. -/</b></span>
+<span data-line id="l257"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margFst_push</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) (ω : ProbabilityMeasure (X × X&#039;)) :</span>
+<span data-line id="l258">    margFst ((c.tensor d).push ω) = c.push (margFst ω) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l259">  apply Subtype.ext</span>
+<span data-line id="l260">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l261">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ q, f q.<b class="s005CC579B8FF">2</b> ∂c.model x :=</span>
+<span data-line id="l262">    Measurable.lintegral_kernel (f := <b class="sD73A49F97583">fun</b> q : c.Latent × Y =&gt; f q.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l263">  refine (lintegral_map hf measurable_fst).trans ?_</span>
+<span data-line id="l264">  refine (lintegral_push (c.tensor d) ω (f := <b class="sD73A49F97583">fun</b> y =&gt; f y.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l265">  refine Eq.trans ?_ (lintegral_push c (margFst ω) hf).symm</span>
+<span data-line id="l266">  refine Eq.trans ?_ (lintegral_map hm measurable_fst).symm</span>
+<span data-line id="l267">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l268">  refine (lintegral_tensor_model c d x (f := <b class="sD73A49F97583">fun</b> q =&gt; f q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l269">  simp</span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margSnd_push</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) (ω : ProbabilityMeasure (X × X&#039;)) :</span>
+<span data-line id="l272">    margSnd ((c.tensor d).push ω) = d.push (margSnd ω) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">  apply Subtype.ext</span>
+<span data-line id="l274">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l275">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ q, f q.<b class="s005CC579B8FF">2</b> ∂d.model x :=</span>
+<span data-line id="l276">    Measurable.lintegral_kernel (f := <b class="sD73A49F97583">fun</b> q : d.Latent × Y&#039; =&gt; f q.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l277">  refine (lintegral_map hf measurable_snd).trans ?_</span>
+<span data-line id="l278">  refine (lintegral_push (c.tensor d) ω (f := <b class="sD73A49F97583">fun</b> y =&gt; f y.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l279">  refine Eq.trans ?_ (lintegral_push d (margSnd ω) hf).symm</span>
+<span data-line id="l280">  refine Eq.trans ?_ (lintegral_map hm measurable_snd).symm</span>
+<span data-line id="l281">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l282">  refine (lintegral_tensor_model c d x (f := <b class="sD73A49F97583">fun</b> q =&gt; f q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l283">  simp</span>
+<span data-line id="l284"></span>
+<span data-line id="l285"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">measurable_swapped</b> {A B C D Q : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace A] [MeasurableSpace B]</span>
+<span data-line id="l286">    [MeasurableSpace C] [MeasurableSpace D] [MeasurableSpace Q] (κ : Kernel Q D) [IsSFiniteKernel κ]</span>
+<span data-line id="l287">    {g : C → Q} (hg : Measurable g) {F : A × C × B × D → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hF : Measurable F) :</span>
+<span data-line id="l288">    Measurable <b class="sD73A49F97583">fun</b> p : A × B × C =&gt; ∫⁻ d, F (p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, d) ∂κ (g p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l289">  Measurable.lintegral_kernel_prod_right&#039; (κ := κ.comap (<b class="sD73A49F97583">fun</b> p : A × B × C =&gt; g p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop))</span>
+<span data-line id="l290">    (f := <b class="sD73A49F97583">fun</b> q =&gt; F (q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">measurable_swapped&#039;</b> {A B C D Q : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace A] [MeasurableSpace B]</span>
+<span data-line id="l293">    [MeasurableSpace C] [MeasurableSpace D] [MeasurableSpace Q] (κ : Kernel Q D) [IsSFiniteKernel κ]</span>
+<span data-line id="l294">    {g : C → Q} (hg : Measurable g) {F : B × D × A × C → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hF : Measurable F) :</span>
+<span data-line id="l295">    Measurable <b class="sD73A49F97583">fun</b> p : A × B × C =&gt; ∫⁻ d, F (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, d, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) ∂κ (g p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l296">  Measurable.lintegral_kernel_prod_right&#039; (κ := κ.comap (<b class="sD73A49F97583">fun</b> p : A × B × C =&gt; g p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop))</span>
+<span data-line id="l297">    (f := <b class="sD73A49F97583">fun</b> q =&gt; F (q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">measurable_partial</b> {A B C : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace A] [MeasurableSpace B]</span>
+<span data-line id="l300">    [MeasurableSpace C] (μ : Measure B) [IsProbabilityMeasure μ] {F : A × B → C} {G : C → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l301">    (hF : Measurable F) (hG : Measurable G) : Measurable <b class="sD73A49F97583">fun</b> a =&gt; ∫⁻ b, G (F (a, b)) ∂μ :=</span>
+<span data-line id="l302">  Measurable.lintegral_prod_right&#039; (f := <b class="sD73A49F97583">fun</b> q =&gt; G (F q)) (hG.comp hF)</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">lintegral_swapped</b> {A B C D Q : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace A] [MeasurableSpace B]</span>
+<span data-line id="l305">    [MeasurableSpace C] [MeasurableSpace D] [MeasurableSpace Q] (κ : Kernel Q D) [IsSFiniteKernel κ]</span>
+<span data-line id="l306">    (μ : Measure C) [SFinite μ] (ν : Measure B) [SFinite ν] {g : C → Q} (hg : Measurable g)</span>
+<span data-line id="l307">    {F : A × C × B × D → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hF : Measurable F) (a : A) :</span>
+<span data-line id="l308">    ∫⁻ c, ∫⁻ b, ∫⁻ d, F (a, c, b, d) ∂κ (g c) ∂ν ∂μ =</span>
+<span data-line id="l309">      ∫⁻ b, ∫⁻ c, ∫⁻ d, F (a, c, b, d) ∂κ (g c) ∂μ ∂ν :=</span>
+<span data-line id="l310">  lintegral_lintegral_swap (Measurable.aemeasurable ((measurable_swapped κ hg hF).comp</span>
+<span data-line id="l311">    (f := <b class="sD73A49F97583">fun</b> q : C × B =&gt; (a, q.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)))</span>
+<span data-line id="l312"></span>
+<span data-line id="l313"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">lintegral_swapped&#039;</b> {A B C D Q : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace A] [MeasurableSpace B]</span>
+<span data-line id="l314">    [MeasurableSpace C] [MeasurableSpace D] [MeasurableSpace Q] (κ : Kernel Q D) [IsSFiniteKernel κ]</span>
+<span data-line id="l315">    (μ : Measure C) [SFinite μ] (ν : Measure B) [SFinite ν] {g : C → Q} (hg : Measurable g)</span>
+<span data-line id="l316">    {F : B × D × A × C → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hF : Measurable F) (a : A) :</span>
+<span data-line id="l317">    ∫⁻ c, ∫⁻ b, ∫⁻ d, F (b, d, a, c) ∂κ (g c) ∂ν ∂μ =</span>
+<span data-line id="l318">      ∫⁻ b, ∫⁻ c, ∫⁻ d, F (b, d, a, c) ∂κ (g c) ∂μ ∂ν :=</span>
+<span data-line id="l319">  lintegral_lintegral_swap (Measurable.aemeasurable ((measurable_swapped&#039; κ hg hF).comp</span>
+<span data-line id="l320">    (f := <b class="sD73A49F97583">fun</b> q : C × B =&gt; (a, q.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)))</span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="s6A737D6A737D">/-- **Interchange**: composing two side-by-side lenses is putting the two composites side by side, for every</b></span>
+<span data-line id="l323"><b class="s6A737D6A737D">joint prior, up to the order of the latent variables. -/</b></span>
+<span data-line id="l324"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">interchange</b> (c : BayesianLens X Y) (d : BayesianLens Y Z) (c&#039; : BayesianLens X&#039; Y&#039;)</span>
+<span data-line id="l325">    (d&#039; : BayesianLens Y&#039; Z&#039;) :</span>
+<span data-line id="l326">    Regrouping ((d.tensor d&#039;).comp (c.tensor c&#039;)) ((d.comp c).tensor (d&#039;.comp c&#039;)) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l327">  fwd p := ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l328">  back p := ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l329">  measurable_fwd := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l330">    change Measurable <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × ((c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent) × Z × Z&#039; =&gt;</span>
+<span data-line id="l331">      ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l332">    fun_prop</span>
+<span data-line id="l333">  measurable_back := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l334">    change Measurable <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × ((c.Latent × Y × d.Latent) × c&#039;.Latent × Y&#039; × d&#039;.Latent) × Z × Z&#039; =&gt;</span>
+<span data-line id="l335">      ((p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l336">    fun_prop</span>
+<span data-line id="l337">  back_fwd _ _ _ := rfl</span>
+<span data-line id="l338">  model_eq x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l340">    <b class="sD73A49F97583">have</b> hf&#039; : Measurable <b class="sD73A49F97583">fun</b> q : ((c.Latent × Y × d.Latent) × c&#039;.Latent × Y&#039; × d&#039;.Latent) × Z × Z&#039; =&gt; f q := hf</span>
+<span data-line id="l341">    <b class="sD73A49F97583">let</b> F : (c.Latent × Y) × (c&#039;.Latent × Y&#039;) × (d.Latent × Z) × (d&#039;.Latent × Z&#039;) → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l342">      f (((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l343">    <b class="sD73A49F97583">have</b> hF : Measurable F := <b class="sD73A49F97583">by</b> unfold F; fun_prop</span>
+<span data-line id="l344">    trans ∫⁻ ay, ∫⁻ bz, ∫⁻ ay&#039;, ∫⁻ bz&#039;, F (ay, ay&#039;, bz, bz&#039;) ∂d&#039;.model ay&#039;.<b class="s005CC579B8FF">2</b> ∂c&#039;.model x.<b class="s005CC579B8FF">2</b> ∂d.model ay.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l345">      ∂c.model x.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l346">    · refine (lintegral_tensor_model (d.comp c) (d&#039;.comp c&#039;) x hf).trans ?_</span>
+<span data-line id="l347">      refine (lintegral_comp_model d c x.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l348">        (f := <b class="sD73A49F97583">fun</b> p =&gt; ∫⁻ p&#039;, f ((p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>, p&#039;.<b class="s005CC579B8FF">2</b>) ∂(d&#039;.comp c&#039;).model x.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l349">        (measurable_partial ((d&#039;.compModel c&#039;) x.<b class="s005CC579B8FF">2</b>) (F := <b class="sD73A49F97583">fun</b> q : ((c.Latent × Y × d.Latent) × Z) ×</span>
+<span data-line id="l350">          ((c&#039;.Latent × Y&#039; × d&#039;.Latent) × Z&#039;) =&gt; ((q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop) hf)).trans ?_</span>
+<span data-line id="l351">      refine lintegral_congr <b class="sD73A49F97583">fun</b> ay =&gt; lintegral_congr <b class="sD73A49F97583">fun</b> bz =&gt; ?_</span>
+<span data-line id="l352">      exact lintegral_comp_model d&#039; c&#039; x.<b class="s005CC579B8FF">2</b> (f := <b class="sD73A49F97583">fun</b> p&#039; : (c&#039;.Latent × Y&#039; × d&#039;.Latent) × Z&#039; =&gt;</span>
+<span data-line id="l353">        f (((ay.<b class="s005CC579B8FF">1</b>, ay.<b class="s005CC579B8FF">2</b>, bz.<b class="s005CC579B8FF">1</b>), p&#039;.<b class="s005CC579B8FF">1</b>), bz.<b class="s005CC579B8FF">2</b>, p&#039;.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l354">    · refine Eq.symm ((lintegral_map (μ := ((d.tensor d&#039;).comp (c.tensor c&#039;)).model x)</span>
+<span data-line id="l355">        (g := <b class="sD73A49F97583">fun</b> p : ((c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent) × Z × Z&#039; =&gt;</span>
+<span data-line id="l356">          (((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)) hf&#039; (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_)</span>
+<span data-line id="l357">      <b class="sD73A49F97583">let</b> G : ((c.Latent × c&#039;.Latent) × Y × Y&#039;) × (d.Latent × d&#039;.Latent) × Z × Z&#039; → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l358">        F ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l359">      <b class="sD73A49F97583">have</b> hG : Measurable G := <b class="sD73A49F97583">by</b> unfold G; fun_prop</span>
+<span data-line id="l360">      <b class="sD73A49F97583">have</b> hGin : Measurable <b class="sD73A49F97583">fun</b> ay : (c.Latent × c&#039;.Latent) × Y × Y&#039; =&gt;</span>
+<span data-line id="l361">          ∫⁻ bz, G (ay, bz) ∂(d.tensor d&#039;).model ay.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l362">        Measurable.lintegral_kernel_prod_right&#039; (κ := (d.tensor d&#039;).model.comap Prod.snd measurable_snd) hG</span>
+<span data-line id="l363">      refine (lintegral_comp_model (d.tensor d&#039;) (c.tensor c&#039;) x</span>
+<span data-line id="l364">        (f := <b class="sD73A49F97583">fun</b> p : ((c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent) × Z × Z&#039; =&gt;</span>
+<span data-line id="l365">          f (((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l366">      refine (lintegral_tensor_model c c&#039; x (f := <b class="sD73A49F97583">fun</b> ay =&gt; ∫⁻ bz, G (ay, bz) ∂(d.tensor d&#039;).model ay.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l367">        hGin).trans ?_</span>
+<span data-line id="l368">      refine lintegral_congr <b class="sD73A49F97583">fun</b> ay =&gt; ?_</span>
+<span data-line id="l369">      refine Eq.trans (lintegral_congr <b class="sD73A49F97583">fun</b> ay&#039; =&gt; lintegral_tensor_model d d&#039; (ay.<b class="s005CC579B8FF">2</b>, ay&#039;.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l370">        (f := <b class="sD73A49F97583">fun</b> bz =&gt; G (((ay.<b class="s005CC579B8FF">1</b>, ay&#039;.<b class="s005CC579B8FF">1</b>), ay.<b class="s005CC579B8FF">2</b>, ay&#039;.<b class="s005CC579B8FF">2</b>), bz)) (<b class="sD73A49F97583">by</b> fun_prop)) ?_</span>
+<span data-line id="l371">      exact lintegral_swapped d&#039;.model (c&#039;.model x.<b class="s005CC579B8FF">2</b>) (d.model ay.<b class="s005CC579B8FF">2</b>) measurable_snd hF ay</span>
+<span data-line id="l372">  inv_eq ω z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l373">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l374">    <b class="sD73A49F97583">have</b> hf&#039; : Measurable <b class="sD73A49F97583">fun</b> q : (X × X&#039;) × (c.Latent × Y × d.Latent) × c&#039;.Latent × Y&#039; × d&#039;.Latent =&gt; f q := hf</span>
+<span data-line id="l375">    <b class="sD73A49F97583">let</b> F : (X × c.Latent) × (X&#039; × c&#039;.Latent) × (Y × d.Latent) × (Y&#039; × d&#039;.Latent) → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l376">      f ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l377">    <b class="sD73A49F97583">have</b> hF : Measurable F := <b class="sD73A49F97583">by</b> unfold F; fun_prop</span>
+<span data-line id="l378">    trans ∫⁻ yb, ∫⁻ xa, ∫⁻ yb&#039;, ∫⁻ xa&#039;, F (xa, xa&#039;, yb, yb&#039;) ∂c&#039;.inv (margSnd ω) yb&#039;.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l379">      ∂d&#039;.inv (c&#039;.push (margSnd ω)) z.<b class="s005CC579B8FF">2</b> ∂c.inv (margFst ω) yb.<b class="s005CC579B8FF">1</b> ∂d.inv (c.push (margFst ω)) z.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l380">    · refine (lintegral_tensor_inv (d.comp c) (d&#039;.comp c&#039;) ω z hf).trans ?_</span>
+<span data-line id="l381">      refine (lintegral_comp_inv d c (margFst ω) z.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l382">        (f := <b class="sD73A49F97583">fun</b> p =&gt; ∫⁻ p&#039;, f ((p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>, p&#039;.<b class="s005CC579B8FF">2</b>) ∂(d&#039;.comp c&#039;).inv (margSnd ω) z.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l383">        (measurable_partial ((d&#039;.compInv c&#039; (margSnd ω)) z.<b class="s005CC579B8FF">2</b>) (F := <b class="sD73A49F97583">fun</b> q : (X × c.Latent × Y × d.Latent) ×</span>
+<span data-line id="l384">          (X&#039; × c&#039;.Latent × Y&#039; × d&#039;.Latent) =&gt; ((q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop) hf)).trans ?_</span>
+<span data-line id="l385">      refine lintegral_congr <b class="sD73A49F97583">fun</b> yb =&gt; lintegral_congr <b class="sD73A49F97583">fun</b> xa =&gt; ?_</span>
+<span data-line id="l386">      exact lintegral_comp_inv d&#039; c&#039; (margSnd ω) z.<b class="s005CC579B8FF">2</b> (f := <b class="sD73A49F97583">fun</b> p&#039; : X&#039; × c&#039;.Latent × Y&#039; × d&#039;.Latent =&gt;</span>
+<span data-line id="l387">        f ((xa.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>), (xa.<b class="s005CC579B8FF">2</b>, yb), p&#039;.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l388">    · refine Eq.symm ((lintegral_map (μ := ((d.tensor d&#039;).comp (c.tensor c&#039;)).inv ω z)</span>
+<span data-line id="l389">        (g := <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × (c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent =&gt;</span>
+<span data-line id="l390">          (p.<b class="s005CC579B8FF">1</b>, (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) hf&#039; (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_)</span>
+<span data-line id="l391">      <b class="sD73A49F97583">let</b> G : ((X × X&#039;) × c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l392">        F ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l393">      <b class="sD73A49F97583">have</b> hG : Measurable G := <b class="sD73A49F97583">by</b> unfold G; fun_prop</span>
+<span data-line id="l394">      refine (lintegral_comp_inv (d.tensor d&#039;) (c.tensor c&#039;) ω z</span>
+<span data-line id="l395">        (f := <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × (c.Latent × c&#039;.Latent) × (Y × Y&#039;) × d.Latent × d&#039;.Latent =&gt;</span>
+<span data-line id="l396">          f (p.<b class="s005CC579B8FF">1</b>, (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l397">      refine (lintegral_tensor_inv d d&#039; _ z (f := <b class="sD73A49F97583">fun</b> yb =&gt; ∫⁻ xa, G (xa, yb) ∂(c.tensor c&#039;).inv ω yb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l398">        (Measurable.lintegral_kernel_prod_right (κ := ((c.tensor c&#039;).inv ω).comap Prod.fst measurable_fst)</span>
+<span data-line id="l399">          (f := <b class="sD73A49F97583">fun</b> yb xa =&gt; G (xa, yb)) (<b class="sD73A49F97583">by</b> exact hG.comp measurable_swap))).trans ?_</span>
+<span data-line id="l400">      rw [margFst_push, margSnd_push]</span>
+<span data-line id="l401">      refine lintegral_congr <b class="sD73A49F97583">fun</b> yb =&gt; ?_</span>
+<span data-line id="l402">      refine Eq.trans (lintegral_congr <b class="sD73A49F97583">fun</b> yb&#039; =&gt; lintegral_tensor_inv c c&#039; ω (yb.<b class="s005CC579B8FF">1</b>, yb&#039;.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l403">        (f := <b class="sD73A49F97583">fun</b> xa =&gt; G (xa, ((yb.<b class="s005CC579B8FF">1</b>, yb&#039;.<b class="s005CC579B8FF">1</b>), yb.<b class="s005CC579B8FF">2</b>, yb&#039;.<b class="s005CC579B8FF">2</b>))) (<b class="sD73A49F97583">by</b> fun_prop)) ?_</span>
+<span data-line id="l404">      exact lintegral_swapped&#039; (c&#039;.inv (margSnd ω)) (d&#039;.inv (c&#039;.push (margSnd ω)) z.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l405">        (c.inv (margFst ω) yb.<b class="s005CC579B8FF">1</b>) measurable_fst hF yb</span>
+<span data-line id="l406"></span>
+<span data-line id="l407"><b class="s6A737D6A737D">/-! ### Exactness side by side -/</b></span>
+<span data-line id="l408"></span>
+<span data-line id="l409"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isExact_iff</b> (c : BayesianLens X Y) : c.IsExact ↔ ∀ π, c.IsExactAt π := Iff.rfl</span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsExactAt.lintegral</b> {c : BayesianLens X Y} {π : ProbabilityMeasure X} (hc : c.IsExactAt π)</span>
+<span data-line id="l412">    {f : Y × X × c.Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : Measurable f) :</span>
+<span data-line id="l413">    ∫⁻ y, ∫⁻ q, f (y, q) ∂c.inv π y ∂(c.push π : Measure Y) =</span>
+<span data-line id="l414">      ∫⁻ x, ∫⁻ q, f (q.<b class="s005CC579B8FF">2</b>, x, q.<b class="s005CC579B8FF">1</b>) ∂c.model x ∂(π : Measure X) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l415">  rw [← Measure.lintegral_compProd hf, hc, lintegral_map hf (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l416">    Measure.lintegral_compProd (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l417"></span>
+<span data-line id="l418"><b class="s6A737D6A737D">/-- The joint prior of two independent variables. -/</b></span>
+<span data-line id="l419"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">indep</b> (π : ProbabilityMeasure X) (π&#039; : ProbabilityMeasure X&#039;) : ProbabilityMeasure (X × X&#039;) :=</span>
+<span data-line id="l420">  ⟨(π : Measure X).prod (π&#039; : Measure X&#039;), inferInstance⟩</span>
+<span data-line id="l421"></span>
+<span data-line id="l422"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margFst_indep</b> (π : ProbabilityMeasure X) (π&#039; : ProbabilityMeasure X&#039;) :</span>
+<span data-line id="l423">    margFst (indep π π&#039;) = π := Subtype.ext (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l424">  change ((π : Measure X).prod (π&#039; : Measure X&#039;)).map Prod.fst = _</span>
+<span data-line id="l425">  simp [Measure.map_fst_prod])</span>
+<span data-line id="l426"></span>
+<span data-line id="l427"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margSnd_indep</b> (π : ProbabilityMeasure X) (π&#039; : ProbabilityMeasure X&#039;) :</span>
+<span data-line id="l428">    margSnd (indep π π&#039;) = π&#039; := Subtype.ext (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l429">  change ((π : Measure X).prod (π&#039; : Measure X&#039;)).map Prod.snd = _</span>
+<span data-line id="l430">  simp [Measure.map_snd_prod])</span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s6A737D6A737D">/-- Independent priors are pushed forward to independent ones. -/</b></span>
+<span data-line id="l433"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">push_indep</b> (c : BayesianLens X Y) (d : BayesianLens X&#039; Y&#039;) (π : ProbabilityMeasure X)</span>
+<span data-line id="l434">    (π&#039; : ProbabilityMeasure X&#039;) : (c.tensor d).push (indep π π&#039;) = indep (c.push π) (d.push π&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l435">  apply Subtype.ext</span>
+<span data-line id="l436">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l437">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x : X × X&#039; =&gt; ∫⁻ q, f q.<b class="s005CC579B8FF">2</b> ∂(c.tensor d).model x :=</span>
+<span data-line id="l438">    Measurable.lintegral_kernel (f := <b class="sD73A49F97583">fun</b> q : (c.tensor d).Latent × Y × Y&#039; =&gt; f q.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l439">  <b class="sD73A49F97583">have</b> hd : ∀ y, ∫⁻ y&#039;, f (y, y&#039;) ∂(d.push π&#039; : Measure Y&#039;) =</span>
+<span data-line id="l440">      ∫⁻ x&#039;, ∫⁻ q&#039;, f (y, q&#039;.<b class="s005CC579B8FF">2</b>) ∂d.model x&#039; ∂(π&#039; : Measure X&#039;) := <b class="sD73A49F97583">fun</b> y =&gt;</span>
+<span data-line id="l441">    lintegral_push d π&#039; (f := <b class="sD73A49F97583">fun</b> y&#039; =&gt; f (y, y&#039;)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l442">  <b class="sD73A49F97583">have</b> hin : Measurable <b class="sD73A49F97583">fun</b> y =&gt; ∫⁻ y&#039;, f (y, y&#039;) ∂(d.push π&#039; : Measure Y&#039;) :=</span>
+<span data-line id="l443">    Measurable.lintegral_prod_right&#039; hf</span>
+<span data-line id="l444">  refine (lintegral_push (c.tensor d) (indep π π&#039;) hf).trans ?_</span>
+<span data-line id="l445">  refine (lintegral_prod _ hm.aemeasurable).trans ?_</span>
+<span data-line id="l446">  refine Eq.trans ?_ (lintegral_prod _ hf.aemeasurable).symm</span>
+<span data-line id="l447">  refine Eq.trans ?_ (lintegral_push c π hin).symm</span>
+<span data-line id="l448">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l449">  refine Eq.trans (lintegral_congr <b class="sD73A49F97583">fun</b> x&#039; =&gt;</span>
+<span data-line id="l450">    lintegral_tensor_model c d (x, x&#039;) (f := <b class="sD73A49F97583">fun</b> q =&gt; f q.<b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> fun_prop)) ?_</span>
+<span data-line id="l451">  refine (lintegral_swapped d.model (π&#039; : Measure X&#039;) (c.model x) (g := <b class="sD73A49F97583">fun</b> x&#039; =&gt; x&#039;) measurable_id</span>
+<span data-line id="l452">    (F := <b class="sD73A49F97583">fun</b> q : X × X&#039; × (c.Latent × Y) × (d.Latent × Y&#039;) =&gt; f (q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop) x).trans ?_</span>
+<span data-line id="l453">  exact lintegral_congr <b class="sD73A49F97583">fun</b> q =&gt; (hd q.<b class="s005CC579B8FF">2</b>).symm</span>
+<span data-line id="l454"></span>
+<span data-line id="l455"><b class="s6A737D6A737D">/-- **Exact inversions side by side are exact for independent priors.** -/</b></span>
+<span data-line id="l456"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsExactAt.tensor</b> {c : BayesianLens X Y} {d : BayesianLens X&#039; Y&#039;} {π : ProbabilityMeasure X}</span>
+<span data-line id="l457">    {π&#039; : ProbabilityMeasure X&#039;} (hc : c.IsExactAt π) (hd : d.IsExactAt π&#039;) :</span>
+<span data-line id="l458">    (c.tensor d).IsExactAt (indep π π&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l459">  unfold IsExactAt</span>
+<span data-line id="l460">  rw [push_indep]</span>
+<span data-line id="l461">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l462">  <b class="sD73A49F97583">have</b> hf&#039; : Measurable <b class="sD73A49F97583">fun</b> q : (Y × Y&#039;) × (X × X&#039;) × c.Latent × d.Latent =&gt; f q := hf</span>
+<span data-line id="l463">  <b class="sD73A49F97583">let</b> F : (Y × X × c.Latent) × (Y&#039; × X&#039; × d.Latent) → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> q =&gt;</span>
+<span data-line id="l464">    f ((q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l465">  <b class="sD73A49F97583">have</b> hF : Measurable F := <b class="sD73A49F97583">by</b> unfold F; fun_prop</span>
+<span data-line id="l466">  -- the joint law of `(y&#039;, x&#039;, a&#039;)`, <b class="sD73A49F97583">from</b> the side of <b class="s6F42C1B392F0">`y&#039;`</b> and <b class="sD73A49F97583">from</b> the side of <b class="s6F42C1B392F0">`x&#039;`</b></span>
+<span data-line id="l467">  <b class="sD73A49F97583">let</b> R : Y × X × c.Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l468">    ∫⁻ x&#039;, ∫⁻ q&#039;, F (p, (q&#039;.<b class="s005CC579B8FF">2</b>, x&#039;, q&#039;.<b class="s005CC579B8FF">1</b>)) ∂d.model x&#039; ∂(π&#039; : Measure X&#039;)</span>
+<span data-line id="l469">  <b class="sD73A49F97583">have</b> hR : Measurable R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l470">    <b class="sD73A49F97583">have</b> h1 : Measurable <b class="sD73A49F97583">fun</b> p : (Y × X × c.Latent) × X&#039; =&gt;</span>
+<span data-line id="l471">        ∫⁻ q&#039;, F (p.<b class="s005CC579B8FF">1</b>, (q&#039;.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>, q&#039;.<b class="s005CC579B8FF">1</b>)) ∂d.model p.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l472">      Measurable.lintegral_kernel_prod_right&#039; (κ := d.model.comap Prod.snd measurable_snd)</span>
+<span data-line id="l473">        (f := <b class="sD73A49F97583">fun</b> q : ((Y × X × c.Latent) × X&#039;) × (d.Latent × Y&#039;) =&gt; F (q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, (q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l474">        (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l475">    exact Measurable.lintegral_prod_right&#039; h1</span>
+<span data-line id="l476">  <b class="sD73A49F97583">have</b> hd&#039; : ∀ p, ∫⁻ y&#039;, ∫⁻ q&#039;, F (p, (y&#039;, q&#039;)) ∂d.inv π&#039; y&#039; ∂(d.push π&#039; : Measure Y&#039;) = R p := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l477">    hd.lintegral (f := <b class="sD73A49F97583">fun</b> q =&gt; F (p, q)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l478">  <b class="sD73A49F97583">have</b> hin : Measurable <b class="sD73A49F97583">fun</b> y : Y × Y&#039; =&gt; ∫⁻ q, f (y, q) ∂(c.tensor d).inv (indep π π&#039;) y :=</span>
+<span data-line id="l479">    Measurable.lintegral_kernel_prod_right&#039; hf</span>
+<span data-line id="l480">  <b class="sD73A49F97583">have</b> hmod : Measurable <b class="sD73A49F97583">fun</b> x : X × X&#039; =&gt;</span>
+<span data-line id="l481">      ∫⁻ q : (c.tensor d).Latent × Y × Y&#039;, f (q.<b class="s005CC579B8FF">2</b>, x, q.<b class="s005CC579B8FF">1</b>) ∂(c.tensor d).model x :=</span>
+<span data-line id="l482">    Measurable.lintegral_kernel_prod_right&#039; (κ := (c.tensor d).model)</span>
+<span data-line id="l483">      (f := <b class="sD73A49F97583">fun</b> q : (X × X&#039;) × (c.tensor d).Latent × Y × Y&#039; =&gt; f (q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l484">  trans ∫⁻ y, ∫⁻ p, R (y, p) ∂c.inv π y ∂(c.push π : Measure Y)</span>
+<span data-line id="l485">  · refine (Measure.lintegral_compProd hf).trans ((lintegral_prod _ hin.aemeasurable).trans ?_)</span>
+<span data-line id="l486">    refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l487">    refine Eq.trans (lintegral_congr <b class="sD73A49F97583">fun</b> y&#039; =&gt; (lintegral_tensor_inv c d (indep π π&#039;) (y, y&#039;)</span>
+<span data-line id="l488">      (f := <b class="sD73A49F97583">fun</b> q =&gt; f ((y, y&#039;), q)) (<b class="sD73A49F97583">by</b> fun_prop))) ?_</span>
+<span data-line id="l489">    rw [margFst_indep, margSnd_indep]</span>
+<span data-line id="l490">    refine (lintegral_swapped (d.inv π&#039;) (d.push π&#039; : Measure Y&#039;) (c.inv π y) (g := <b class="sD73A49F97583">fun</b> y&#039; =&gt; y&#039;) measurable_id</span>
+<span data-line id="l491">      (F := <b class="sD73A49F97583">fun</b> q : Y × Y&#039; × (X × c.Latent) × (X&#039; × d.Latent) =&gt; F ((q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), (q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l492">      (<b class="sD73A49F97583">by</b> fun_prop) y).trans ?_</span>
+<span data-line id="l493">    exact lintegral_congr <b class="sD73A49F97583">fun</b> p =&gt; hd&#039; (y, p)</span>
+<span data-line id="l494">  · refine (hc.lintegral hR).trans ?_</span>
+<span data-line id="l495">    refine Eq.symm ((lintegral_map (g := <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × (c.Latent × d.Latent) × Y × Y&#039; =&gt;</span>
+<span data-line id="l496">      (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) hf&#039; (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_)</span>
+<span data-line id="l497">    refine (Measure.lintegral_compProd (κ := (c.tensor d).model)</span>
+<span data-line id="l498">      (f := <b class="sD73A49F97583">fun</b> p : (X × X&#039;) × (c.tensor d).Latent × Y × Y&#039; =&gt; f (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans</span>
+<span data-line id="l499">      ((lintegral_prod _ hmod.aemeasurable).trans ?_)</span>
+<span data-line id="l500">    refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l501">    refine Eq.trans (lintegral_congr <b class="sD73A49F97583">fun</b> x&#039; =&gt; lintegral_tensor_model c d (x, x&#039;)</span>
+<span data-line id="l502">      (f := <b class="sD73A49F97583">fun</b> q =&gt; f (q.<b class="s005CC579B8FF">2</b>, (x, x&#039;), q.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)) ?_</span>
+<span data-line id="l503">    exact lintegral_swapped d.model (π&#039; : Measure X&#039;) (c.model x) (g := <b class="sD73A49F97583">fun</b> x&#039; =&gt; x&#039;) measurable_id</span>
+<span data-line id="l504">      (F := <b class="sD73A49F97583">fun</b> q : X × X&#039; × (c.Latent × Y) × (d.Latent × Y&#039;) =&gt;</span>
+<span data-line id="l505">        F ((q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>), (q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>))) (<b class="sD73A49F97583">by</b> fun_prop) x</span>
+<span data-line id="l506"></span>
+<span data-line id="l507"><b class="sD73A49F97583">variable</b> (X) <b class="sD73A49F97583">in</b></span>
+<span data-line id="l508"><b class="s6A737D6A737D">/-- The lens that observes nothing. Its inversion returns the prior. -/</b></span>
+<span data-line id="l509"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">discard</b> : BayesianLens X PUnit <b class="sD73A49F97583">where</b></span>
+<span data-line id="l510">  Latent := PUnit</span>
+<span data-line id="l511">  model := Kernel.deterministic (<b class="sD73A49F97583">fun</b> _ =&gt; (PUnit.unit, PUnit.unit)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l512">  inv π := Kernel.const _ ((π : Measure X).map <b class="sD73A49F97583">fun</b> x =&gt; (x, PUnit.unit))</span>
+<span data-line id="l513">  markovInv π := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l514">    <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((π : Measure X).map <b class="sD73A49F97583">fun</b> x =&gt; (x, (PUnit.unit : PUnit.{u + <b class="s005CC579B8FF">1</b>}))) :=</span>
+<span data-line id="l515">      (Measure.isProbabilityMeasure_map_iff (<b class="sD73A49F97583">by</b> fun_prop)).<b class="s005CC579B8FF">2</b> inferInstance</span>
+<span data-line id="l516">    infer_instance</span>
+<span data-line id="l517"></span>
+<span data-line id="l518"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_discard_inv</b> (π : ProbabilityMeasure X) (y : PUnit) {f : X × (discard X).Latent → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l519">    (hf : Measurable f) : ∫⁻ q, f q ∂(discard X).inv π y = ∫⁻ x, f (x, PUnit.unit) ∂(π : Measure X) :=</span>
+<span data-line id="l520">  lintegral_map (μ := (π : Measure X)) (g := <b class="sD73A49F97583">fun</b> x =&gt; (x, (PUnit.unit : PUnit.{u + <b class="s005CC579B8FF">1</b>}))) hf (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l521"></span>
+<span data-line id="l522"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_discard_model</b> (x : X) {f : (discard X).Latent × PUnit → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l523">    (hf : Measurable f) : ∫⁻ q, f q ∂(discard X).model x = f (PUnit.unit, PUnit.unit) :=</span>
+<span data-line id="l524">  lintegral_dirac&#039; _ hf</span>
+<span data-line id="l525"></span>
+<span data-line id="l526"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isExact_discard</b> : (discard X).IsExact := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l527">  intro π</span>
+<span data-line id="l528">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l529">  rw [Measure.lintegral_compProd hf, lintegral_map hf (<b class="sD73A49F97583">by</b> fun_prop),</span>
+<span data-line id="l530">    Measure.lintegral_compProd (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l531">  <b class="sD73A49F97583">have</b> h1 : ∀ y, ∫⁻ q, f (y, q) ∂(discard X).inv π y = ∫⁻ x, f (PUnit.unit, x, PUnit.unit) ∂(π : Measure X) :=</span>
+<span data-line id="l532">    <b class="sD73A49F97583">fun</b> y =&gt; lintegral_discard_inv π y (f := <b class="sD73A49F97583">fun</b> q =&gt; f (y, q)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l533">  <b class="sD73A49F97583">have</b> h2 : ∀ x, ∫⁻ q, f (q.<b class="s005CC579B8FF">2</b>, x, q.<b class="s005CC579B8FF">1</b>) ∂(discard X).model x = f (PUnit.unit, x, PUnit.unit) :=</span>
+<span data-line id="l534">    <b class="sD73A49F97583">fun</b> x =&gt; lintegral_discard_model x (f := <b class="sD73A49F97583">fun</b> q =&gt; f (q.<b class="s005CC579B8FF">2</b>, x, q.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l535">  rw [lintegral_congr h1, lintegral_congr h2]</span>
+<span data-line id="l536">  simp</span>
+<span data-line id="l537"></span>
+<span data-line id="l538"><b class="s6A737D6A737D">/-- Two equal fair coins. -/</b></span>
+<span data-line id="l539"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">equalCoins</b> : ProbabilityMeasure (Bool × Bool) :=</span>
+<span data-line id="l540">  ⟨(<b class="s005CC579B8FF">2</b>⁻¹ : ℝ≥<b class="s005CC579B8FF">0</b>∞) • Measure.dirac (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">true</b>) + (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ≥<b class="s005CC579B8FF">0</b>∞) • Measure.dirac (<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">false</b>),</span>
+<span data-line id="l541">    ⟨<b class="sD73A49F97583">by</b> simp [ENNReal.inv_two_add_inv_two]⟩⟩</span>
+<span data-line id="l542"></span>
+<span data-line id="l543"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_equalCoins</b> (f : Bool × Bool → ℝ≥<b class="s005CC579B8FF">0</b>∞) :</span>
+<span data-line id="l544">    ∫⁻ x, f x ∂(equalCoins : Measure (Bool × Bool)) = <b class="s005CC579B8FF">2</b>⁻¹ * f (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">true</b>) + <b class="s005CC579B8FF">2</b>⁻¹ * f (<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">false</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l545">  change ∫⁻ x, f x ∂((<b class="s005CC579B8FF">2</b>⁻¹ : ℝ≥<b class="s005CC579B8FF">0</b>∞) • Measure.dirac (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">true</b>) + (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ≥<b class="s005CC579B8FF">0</b>∞) • Measure.dirac (<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">false</b>)) = _</span>
+<span data-line id="l546">  simp [lintegral_add_measure, lintegral_smul_measure]</span>
+<span data-line id="l547"></span>
+<span data-line id="l548"><b class="s6A737D6A737D">/-- **In general exact inversions side by side are not exact** (AutoBayes, the remark on the lax tensor): with two</b></span>
+<span data-line id="l549"><b class="s6A737D6A737D">equal coins as the prior and nothing observed, the inversion returns two independent coins. -/</b></span>
+<span data-line id="l550"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">not_isExact_tensor</b> :</span>
+<span data-line id="l551">    (discard Bool).IsExact ∧ ¬ ((discard Bool).tensor (discard Bool)).IsExactAt equalCoins := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l552">  refine ⟨isExact_discard, <b class="sD73A49F97583">fun</b> h =&gt; ?_⟩</span>
+<span data-line id="l553">  <b class="sD73A49F97583">let</b> g : Bool × Bool → ℝ≥<b class="s005CC579B8FF">0</b>∞ := <b class="sD73A49F97583">fun</b> b =&gt; <b class="sD73A49F97583">if</b> b = (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">false</b>) <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l554">  <b class="sD73A49F97583">have</b> hg : Measurable g := .of_discrete</span>
+<span data-line id="l555">  <b class="sD73A49F97583">have</b> h1 := h.lintegral (f := <b class="sD73A49F97583">fun</b> q =&gt; g q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l556">  <b class="sD73A49F97583">have</b> hu : ∀ u : Bool → ℝ≥<b class="s005CC579B8FF">0</b>∞, ∫⁻ b, u b ∂(margFst equalCoins : Measure Bool) = <b class="s005CC579B8FF">2</b>⁻¹ * u <b class="s005CC579B8FF">true</b> + <b class="s005CC579B8FF">2</b>⁻¹ * u <b class="s005CC579B8FF">false</b> :=</span>
+<span data-line id="l557">    <b class="sD73A49F97583">fun</b> u =&gt; (lintegral_map .of_discrete measurable_fst).trans (lintegral_equalCoins <b class="sD73A49F97583">fun</b> b =&gt; u b.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l558">  <b class="sD73A49F97583">have</b> hv : ∀ u : Bool → ℝ≥<b class="s005CC579B8FF">0</b>∞, ∫⁻ b, u b ∂(margSnd equalCoins : Measure Bool) = <b class="s005CC579B8FF">2</b>⁻¹ * u <b class="s005CC579B8FF">true</b> + <b class="s005CC579B8FF">2</b>⁻¹ * u <b class="s005CC579B8FF">false</b> :=</span>
+<span data-line id="l559">    <b class="sD73A49F97583">fun</b> u =&gt; (lintegral_map .of_discrete measurable_snd).trans (lintegral_equalCoins <b class="sD73A49F97583">fun</b> b =&gt; u b.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l560">  <b class="sD73A49F97583">have</b> h2 : ∀ y, ∫⁻ q, g q.<b class="s005CC579B8FF">1</b> ∂((discard Bool).tensor (discard Bool)).inv equalCoins y = <b class="s005CC579B8FF">2</b>⁻¹ * <b class="s005CC579B8FF">2</b>⁻¹ := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l561">    refine (lintegral_tensor_inv (discard Bool) (discard Bool) equalCoins y (f := <b class="sD73A49F97583">fun</b> q =&gt; g q.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l562">      (<b class="sD73A49F97583">by</b> fun_prop)).trans ?_</span>
+<span data-line id="l563">    <b class="sD73A49F97583">have</b> h3 : ∀ p : Bool × (discard Bool).Latent, ∫⁻ p&#039; : Bool × (discard Bool).Latent, g (p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l564">        ∂(discard Bool).inv (margSnd equalCoins) y.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">2</b>⁻¹ * g (p.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">true</b>) + <b class="s005CC579B8FF">2</b>⁻¹ * g (p.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">false</b>) := <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l565">      (lintegral_discard_inv _ _ (f := <b class="sD73A49F97583">fun</b> p&#039; =&gt; g (p.<b class="s005CC579B8FF">1</b>, p&#039;.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans (hv _)</span>
+<span data-line id="l566">    refine (lintegral_congr h3).trans ((lintegral_discard_inv _ _</span>
+<span data-line id="l567">      (f := <b class="sD73A49F97583">fun</b> p =&gt; <b class="s005CC579B8FF">2</b>⁻¹ * g (p.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">true</b>) + <b class="s005CC579B8FF">2</b>⁻¹ * g (p.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">false</b>)) (<b class="sD73A49F97583">by</b> fun_prop)).trans ((hu _).trans ?_))</span>
+<span data-line id="l568">    simp [g]</span>
+<span data-line id="l569">  rw [lintegral_congr h2, lintegral_equalCoins] at h1</span>
+<span data-line id="l570">  simp [g] at h1</span>
+<span data-line id="l571"></span>
+<span data-line id="l572"><b class="sD73A49F97583">end</b> BayesianLens</span>
+<span data-line id="l573"></span>
+<span data-line id="l574"><b class="sD73A49F97583">namespace</b> Game</span>
+<span data-line id="l575"></span>
+<span data-line id="l576"><b class="s6A737D6A737D">/-- `c&#039;` is `c` with its latent space and its energy space rewritten. -/</b></span>
+<span data-line id="l577"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Regrouping</b> (c c&#039; : Game X Y) <b class="sD73A49F97583">extends</b></span>
+<span data-line id="l578">    BayesianLens.Regrouping c.toBayesianLens c&#039;.toBayesianLens <b class="sD73A49F97583">where</b></span>
+<span data-line id="l579">  <b class="s6A737D6A737D">/-- the energy spaces are linearly equivalent -/</b></span>
+<span data-line id="l580">  onEnergy : c.E ≃L[ℝ] c&#039;.E</span>
+<span data-line id="l581">  energy_eq : ∀ x a y, c&#039;.energy (x, fwd (x, a, y)) y = onEnergy (c.energy (x, a) y)</span>
+<span data-line id="l582">  entropy_eq : ∀ π y, c&#039;.entropy π y = onEnergy (c.entropy π y)</span>
+<span data-line id="l583">  scal_eq : ∀ v, c&#039;.scal (onEnergy v) = c.scal v</span>
+<span data-line id="l584"></span>
+<span data-line id="l585"><b class="s6A737D6A737D">/-- **A regrouped game has the same loss.** The new energy has to be integrable. -/</b></span>
+<span data-line id="l586"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Regrouping.loss_eq</b> {c c&#039; : Game X Y} (r : Regrouping c c&#039;) (π : ProbabilityMeasure X) (y : Y)</span>
+<span data-line id="l587">    (h : Integrable (<b class="sD73A49F97583">fun</b> q =&gt; c&#039;.energy q y) (c&#039;.inv π y)) : c&#039;.loss π y = r.onEnergy (c.loss π y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l588">  <b class="sD73A49F97583">have</b> hm := r.measurable_fwd</span>
+<span data-line id="l589">  <b class="sD73A49F97583">have</b> h&#039; := h.aestronglyMeasurable</span>
+<span data-line id="l590">  rw [r.inv_eq] at h&#039;</span>
+<span data-line id="l591">  simp only [loss, vectorLoss]</span>
+<span data-line id="l592">  rw [r.inv_eq, integral_map (<b class="sD73A49F97583">by</b> fun_prop) h&#039;, r.entropy_eq, map_sub, ← ContinuousLinearEquiv.integral_comp_comm]</span>
+<span data-line id="l593">  simp only [r.energy_eq]</span>
+<span data-line id="l594"></span>
+<span data-line id="l595"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Regrouping.scalarLoss_eq</b> {c c&#039; : Game X Y} (r : Regrouping c c&#039;) (π : ProbabilityMeasure X) (y : Y)</span>
+<span data-line id="l596">    (h : Integrable (<b class="sD73A49F97583">fun</b> q =&gt; c&#039;.energy q y) (c&#039;.inv π y)) : c&#039;.scalarLoss π y = c.scalarLoss π y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l597">  simp only [scalarLoss, r.loss_eq π y h, r.scal_eq]</span>
+<span data-line id="l598"></span>
+<span data-line id="l599"><b class="sD73A49F97583">variable</b> (X) <b class="sD73A49F97583">in</b></span>
+<span data-line id="l600"><b class="s6A737D6A737D">/-- The identity game: no energy, no entropy. -/</b></span>
+<span data-line id="l601"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">id</b> : Game X X <b class="sD73A49F97583">where</b></span>
+<span data-line id="l602">  toBayesianLens := BayesianLens.id X</span>
+<span data-line id="l603">  E := PUnit</span>
+<span data-line id="l604">  spaceE := { norm_smul_le := <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> simp }</span>
+<span data-line id="l605">  energy _ _ := <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l606">  entropy _ _ := <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l607">  scal _ := <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l608"></span>
+<span data-line id="l609"><b class="s6A737D6A737D">/-- **Right unit law** for games. -/</b></span>
+<span data-line id="l610"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">compId</b> (d : Game X Y) : Regrouping d (d.comp (id X)) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l611">  toRegrouping := d.toBayesianLens.compId</span>
+<span data-line id="l612">  onEnergy := (ContinuousLinearEquiv.uniqueProd ℝ d.E PUnit.{u + <b class="s005CC579B8FF">1</b>}).symm</span>
+<span data-line id="l613">  energy_eq _ _ _ := rfl</span>
+<span data-line id="l614">  entropy_eq π y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l615">    refine Prod.ext (Subsingleton.elim (α := PUnit.{u + <b class="s005CC579B8FF">1</b>}) _ _) ?_</span>
+<span data-line id="l616">    change d.entropy ((BayesianLens.id X).push π) y = d.entropy π y</span>
+<span data-line id="l617">    rw [BayesianLens.push_id]</span>
+<span data-line id="l618">  scal_eq v := <b class="sD73A49F97583">by</b> change (<b class="s005CC579B8FF">0</b> : ℝ) + d.scal v = d.scal v; simp</span>
+<span data-line id="l619"></span>
+<span data-line id="l620"><b class="s6A737D6A737D">/-- **Left unit law** for games. The averaged entropy is that at the point `y`, for which `{y}` has to be measurable. -/</b></span>
+<span data-line id="l621"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">idComp</b> [MeasurableSingletonClass Y] (c : Game X Y) : Regrouping c ((id Y).comp c) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l622">  toRegrouping := c.toBayesianLens.idComp</span>
+<span data-line id="l623">  onEnergy := (ContinuousLinearEquiv.prodUnique ℝ c.E PUnit.{u + <b class="s005CC579B8FF">1</b>}).symm</span>
+<span data-line id="l624">  energy_eq _ _ _ := rfl</span>
+<span data-line id="l625">  entropy_eq π y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l626">    refine Prod.ext ?_ (Subsingleton.elim (α := PUnit.{u + <b class="s005CC579B8FF">1</b>}) _ _)</span>
+<span data-line id="l627">    exact integral_dirac (<b class="sD73A49F97583">fun</b> yb : Y × PUnit.{u + <b class="s005CC579B8FF">1</b>} =&gt; c.entropy π yb.<b class="s005CC579B8FF">1</b>) (y, PUnit.unit)</span>
+<span data-line id="l628">  scal_eq v := <b class="sD73A49F97583">by</b> change c.scal v + (<b class="s005CC579B8FF">0</b> : ℝ) = c.scal v; simp</span>
+<span data-line id="l629"></span>
+<span data-line id="l630"><b class="s6A737D6A737D">/-- **Associativity** for games. The averaged entropies have to be integrable. -/</b></span>
+<span data-line id="l631"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">assoc</b> (e : Game Z W) (d : Game Y Z) (c : Game X Y)</span>
+<span data-line id="l632">    (hc : ∀ π w, Integrable (<b class="sD73A49F97583">fun</b> yb : Y × d.Latent × Z × e.Latent =&gt; c.entropy π yb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l633">      ((e.toBayesianLens.compInv d.toBayesianLens (c.push π)) w))</span>
+<span data-line id="l634">    (hd : ∀ π w, Integrable (<b class="sD73A49F97583">fun</b> zb : Z × e.Latent =&gt; d.entropy (c.push π) zb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l635">      (e.inv (d.push (c.push π)) w)) :</span>
+<span data-line id="l636">    Regrouping ((e.comp d).comp c) (e.comp (d.comp c)) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l637">  toRegrouping := BayesianLens.assoc e.toBayesianLens d.toBayesianLens c.toBayesianLens</span>
+<span data-line id="l638">  onEnergy := (ContinuousLinearEquiv.prodAssoc ℝ c.E d.E e.E).symm</span>
+<span data-line id="l639">  energy_eq _ _ _ := rfl</span>
+<span data-line id="l640">  entropy_eq π w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l641">    change (∫ zb, ((d.comp c).entropy π zb.<b class="s005CC579B8FF">1</b>) ∂e.inv ((d.toBayesianLens.comp c.toBayesianLens).push π) w,</span>
+<span data-line id="l642">      e.entropy ((d.toBayesianLens.comp c.toBayesianLens).push π) w) =</span>
+<span data-line id="l643">      ((∫ yb, c.entropy π yb.<b class="s005CC579B8FF">1</b> ∂(e.toBayesianLens.compInv d.toBayesianLens (c.push π)) w,</span>
+<span data-line id="l644">        ∫ zb, d.entropy (c.push π) zb.<b class="s005CC579B8FF">1</b> ∂e.inv (d.push (c.push π)) w), e.entropy (d.push (c.push π)) w)</span>
+<span data-line id="l645">    rw [BayesianLens.push_comp]</span>
+<span data-line id="l646">    refine Prod.ext ?_ rfl</span>
+<span data-line id="l647">    <b class="sD73A49F97583">have</b> h := hc π w</span>
+<span data-line id="l648">    rw [comp_inv_apply] at h ⊢</span>
+<span data-line id="l649">    <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> p : (Z × e.Latent) × Y × d.Latent =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l650">    <b class="sD73A49F97583">have</b> h&#039; := h.comp_measurable hm</span>
+<span data-line id="l651">    <b class="sD73A49F97583">have</b> h2 : ∫ yb : Y × d.Latent × Z × e.Latent, c.entropy π yb.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l652">        ∂((e.inv (d.push (c.push π)) w) ⊗ₘ (d.inv (c.push π)).prodMkRight e.Latent).map</span>
+<span data-line id="l653">          (<b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>)) =</span>
+<span data-line id="l654">        ∫ zb : Z × e.Latent, ∫ yb : Y × d.Latent, c.entropy π yb.<b class="s005CC579B8FF">1</b> ∂d.inv (c.push π) zb.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l655">          ∂e.inv (d.push (c.push π)) w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l656">      rw [integral_map hm.aemeasurable h.aestronglyMeasurable]</span>
+<span data-line id="l657">      exact Measure.integral_compProd h&#039;</span>
+<span data-line id="l658">    refine Eq.trans ?_ (congrArg (<b class="sD73A49F97583">fun</b> v =&gt; (v, ∫ zb, d.entropy (c.push π) zb.<b class="s005CC579B8FF">1</b> ∂e.inv (d.push (c.push π)) w)) h2.symm)</span>
+<span data-line id="l659">    exact integral_pair (Integrable.integral_compProd (κ := Kernel.const Unit (e.inv (d.push (c.push π)) w))</span>
+<span data-line id="l660">      (η := Kernel.prodMkLeft Unit ((d.inv (c.push π)).prodMkRight e.Latent)) (a := ()) h&#039;) (hd π w)</span>
+<span data-line id="l661">  scal_eq v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l662">    change c.scal v.<b class="s005CC579B8FF">1</b> + d.scal v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + e.scal v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = c.scal v.<b class="s005CC579B8FF">1</b> + (d.scal v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + e.scal v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l663">    ring</span>
+<span data-line id="l664"></span>
+<span data-line id="l665"><b class="s6A737D6A737D">/-- Two games side by side: energies and entropies are paired, the scalarisations add. -/</b></span>
+<span data-line id="l666"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">tensor</b> (c : Game X Y) (d : Game X&#039; Y&#039;) : Game (X × X&#039;) (Y × Y&#039;) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l667">  toBayesianLens := c.toBayesianLens.tensor d.toBayesianLens</span>
+<span data-line id="l668">  E := c.E × d.E</span>
+<span data-line id="l669">  energy p y := (c.energy (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) y.<b class="s005CC579B8FF">1</b>, d.energy (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) y.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l670">  entropy ω y := (c.entropy (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b>, d.entropy (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l671">  scal v := c.scal v.<b class="s005CC579B8FF">1</b> + d.scal v.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l672"></span>
+<span data-line id="l673"><b class="s6A737D6A737D">/-- **The loss of two games side by side** is the pair of their losses, each at its own marginal of the prior. -/</b></span>
+<span data-line id="l674"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loss_tensor</b> (c : Game X Y) (d : Game X&#039; Y&#039;) (ω : ProbabilityMeasure (X × X&#039;)) (y : Y × Y&#039;)</span>
+<span data-line id="l675">    (hc : Integrable (<b class="sD73A49F97583">fun</b> p =&gt; c.energy p y.<b class="s005CC579B8FF">1</b>) (c.inv (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l676">    (hd : Integrable (<b class="sD73A49F97583">fun</b> p =&gt; d.energy p y.<b class="s005CC579B8FF">2</b>) (d.inv (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b>)) :</span>
+<span data-line id="l677">    (c.tensor d).loss ω y = (c.loss (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b>, d.loss (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l678">  set μ := c.inv (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l679">  set ν := d.inv (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l680">  <b class="sD73A49F97583">let</b> e : (X × c.Latent) × X&#039; × d.Latent ≃ᵐ (X × X&#039;) × c.Latent × d.Latent :=</span>
+<span data-line id="l681">    { toFun := <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l682">      invFun := <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l683">      left_inv := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l684">      right_inv := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l685">      measurable_toFun := <b class="sD73A49F97583">by</b> simp only [Equiv.coe_fn_mk]; fun_prop</span>
+<span data-line id="l686">      measurable_invFun := <b class="sD73A49F97583">by</b> simp only [Equiv.coe_fn_symm_mk]; fun_prop }</span>
+<span data-line id="l687">  <b class="sD73A49F97583">have</b> hinv : (c.tensor d).inv ω y = (μ.prod ν).map e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l688">    change ((c.inv (BayesianLens.margFst ω) ∥ₖ d.inv (BayesianLens.margSnd ω)).map</span>
+<span data-line id="l689">      <b class="sD73A49F97583">fun</b> p =&gt; ((p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>), p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) y = _</span>
+<span data-line id="l690">    rw [Kernel.map_apply _ (<b class="sD73A49F97583">by</b> fun_prop), Kernel.parallelComp_apply]</span>
+<span data-line id="l691">    rfl</span>
+<span data-line id="l692">  <b class="sD73A49F97583">have</b> key : ∫ q, (c.tensor d).energy q y ∂(c.tensor d).inv ω y =</span>
+<span data-line id="l693">      (∫ p, c.energy p y.<b class="s005CC579B8FF">1</b> ∂μ, ∫ p, d.energy p y.<b class="s005CC579B8FF">2</b> ∂ν) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l694">    rw [hinv]</span>
+<span data-line id="l695">    refine (integral_map_equiv _ _).trans ?_</span>
+<span data-line id="l696">    refine (integral_pair (hc.comp_fst ν) (hd.comp_snd μ)).trans ?_</span>
+<span data-line id="l697">    refine Prod.ext ((integral_fun_fst <b class="sD73A49F97583">fun</b> p =&gt; c.energy p y.<b class="s005CC579B8FF">1</b>).trans ?_)</span>
+<span data-line id="l698">      ((integral_fun_snd <b class="sD73A49F97583">fun</b> p =&gt; d.energy p y.<b class="s005CC579B8FF">2</b>).trans ?_) &lt;;&gt; simp</span>
+<span data-line id="l699">  change _ - _ = _</span>
+<span data-line id="l700">  rw [key]</span>
+<span data-line id="l701">  rfl</span>
+<span data-line id="l702"></span>
+<span data-line id="l703"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_tensor</b> (c : Game X Y) (d : Game X&#039; Y&#039;) (ω : ProbabilityMeasure (X × X&#039;)) (y : Y × Y&#039;)</span>
+<span data-line id="l704">    (hc : Integrable (<b class="sD73A49F97583">fun</b> p =&gt; c.energy p y.<b class="s005CC579B8FF">1</b>) (c.inv (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l705">    (hd : Integrable (<b class="sD73A49F97583">fun</b> p =&gt; d.energy p y.<b class="s005CC579B8FF">2</b>) (d.inv (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b>)) :</span>
+<span data-line id="l706">    (c.tensor d).scalarLoss ω y =</span>
+<span data-line id="l707">      c.scalarLoss (BayesianLens.margFst ω) y.<b class="s005CC579B8FF">1</b> + d.scalarLoss (BayesianLens.margSnd ω) y.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l708">  simp only [scalarLoss, loss_tensor c d ω y hc hd]; rfl</span>
+<span data-line id="l709"></span>
+<span data-line id="l710"><b class="sD73A49F97583">end</b> Game</span>
+<span data-line id="l711"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

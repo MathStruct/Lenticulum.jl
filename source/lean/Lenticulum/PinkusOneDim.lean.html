@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PinkusOneDim.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="PinkusOneDim.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/PinkusOneDim.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/PinkusOneDim.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">PinkusOneDim.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/PinkusOneDim.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/PinkusOneDim.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.BumpFunction.Convolution</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.ContDiff.Convolution</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.FDeriv.Symmetric</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.Topology.ContinuousMap.Compact</span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># One hidden layer in one dimension</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">The one-dimensional part of Pinkus 1999, Theorem 4.1 (`Pinkus.lean`): if the `Cᵐ` activation `σ` is not a polynomial, every monomial is a limit of sums</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">`∑ c σ(λ t + b)`, with its derivatives up to order `m`, uniformly on a compact set (`good_pow`).</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6A737D6A737D">The limits are taken in the space of jets `C(K, Fin (m + 1) → ℝ)`; `Good σ m K f` says that the jet of `f` is in the closed span of the jets of the</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">`σ(λ t + b)`.</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `good_mollified`: a smoothing `ψ = φ ⋆ σ` is good, since it is an integral of shifts of `σ`.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `good_partial`: the derivative in `λ` of a smooth family of good functions is good.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `good_pow_mul`: so `t^k ψ^{(k)}(λ t + b)` is good, and for `λ = 0` this is a multiple of `t^k`.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">* `eq_polynomial_of_mollified`: if `ψ^{(k)} = 0` for every `φ`, then `σ` is a polynomial.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">open</b> MeasureTheory Filter Topology Set Function</span>
+<span data-line id="l25"><b class="sD73A49F97583">open scoped</b> ContDiff</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">namespace</b> Lenticulum.Pinkus</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-! ### Jets -/</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">section</b> Jets</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="sD73A49F97583">variable</b> (σ : ℝ → ℝ) (m : ℕ) (K : Set ℝ) [CompactSpace K]</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The closed span of the jets of `t ↦ σ(λ t + b)`. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">jetSpan</b> : Submodule ℝ C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ) :=</span>
+<span data-line id="l37">  (Submodule.span ℝ {g | ∃ l b : ℝ, ∀ (t : K) (i : Fin (m + <b class="s005CC579B8FF">1</b>)), g t i = iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + b)) t}).topologicalClosure</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s6A737D6A737D">/-- `f` is a limit of sums `∑ c σ(λ t + b)`, with its derivatives up to order `m`, uniformly on `K`. -/</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Good</b> (f : ℝ → ℝ) : <b class="sD73A49F97583">Prop</b> := ∃ g ∈ jetSpan σ m K, ∀ (t : K) (i : Fin (m + <b class="s005CC579B8FF">1</b>)), g t i = iteratedDeriv i f t</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">variable</b> {σ m K}</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isClosed_jetSpan</b> : IsClosed (jetSpan σ m K : Set C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ)) := Submodule.isClosed_topologicalClosure _</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_iff</b> {f : ℝ → ℝ} (g : C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ)) (hg : ∀ t i, g t i = iteratedDeriv i f t) : Good σ m K f ↔ g ∈ jetSpan σ m K := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  refine ⟨<b class="sD73A49F97583">fun</b> ⟨g&#039;, hg&#039;, h⟩ =&gt; ?_, <b class="sD73A49F97583">fun</b> h =&gt; ⟨g, h, hg⟩⟩</span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> : g = g&#039; := <b class="sD73A49F97583">by</b> ext t i; rw [hg, h]</span>
+<span data-line id="l49">  rwa [this]</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Good.add</b> {f g : ℝ → ℝ} (hf : Good σ m K f) (hg : Good σ m K g) (hfm : ContDiff ℝ m f) (hgm : ContDiff ℝ m g) : Good σ m K (f + g) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  obtain ⟨a, ha, ha&#039;⟩ := hf</span>
+<span data-line id="l53">  obtain ⟨b, hb, hb&#039;⟩ := hg</span>
+<span data-line id="l54">  refine ⟨a + b, Submodule.add_mem _ ha hb, <b class="sD73A49F97583">fun</b> t i =&gt; ?_⟩</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> hi : ((i : ℕ) : WithTop ℕ∞) ≤ m := <b class="sD73A49F97583">by</b> exact_mod_cast Nat.lt_succ_iff.mp i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l56">  rw [iteratedDeriv_add (hfm.of_le hi).contDiffAt (hgm.of_le hi).contDiffAt, ← ha&#039;, ← hb&#039;]</span>
+<span data-line id="l57">  rfl</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Good.smul</b> {f : ℝ → ℝ} (hf : Good σ m K f) (c : ℝ) : Good σ m K (c • f) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">  obtain ⟨a, ha, ha&#039;⟩ := hf</span>
+<span data-line id="l61">  refine ⟨c • a, Submodule.smul_mem _ c ha, <b class="sD73A49F97583">fun</b> t i =&gt; ?_⟩</span>
+<span data-line id="l62">  rw [iteratedDeriv_const_smul_field, ← ha&#039;]</span>
+<span data-line id="l63">  rfl</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s6A737D6A737D">/-- A jointly continuous family of jets, as a curve. -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">jetCurve</b> (F : ℝ → ℝ → Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ) (hF : Continuous <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; F p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) : C(ℝ, C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ)) :=</span>
+<span data-line id="l67">  ContinuousMap.curry ⟨<b class="sD73A49F97583">fun</b> p : ℝ × K =&gt; F p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>, hF.comp (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))⟩</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- Evaluation of a jet. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">evalJet</b> (t : K) (i : Fin (m + <b class="s005CC579B8FF">1</b>)) : C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ) →L[ℝ] ℝ :=</span>
+<span data-line id="l71">  (ContinuousLinearMap.proj i).comp (ContinuousMap.evalCLM ℝ t)</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- An integral of good functions is good. -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_integral</b> {F : ℝ → ℝ → ℝ} (hF : Continuous <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i : Fin (m + <b class="s005CC579B8FF">1</b>) =&gt; iteratedDeriv i (F p.<b class="s005CC579B8FF">1</b>) p.<b class="s005CC579B8FF">2</b>) (hG : ∀ y, Good σ m K (F y))</span>
+<span data-line id="l75">    {w : ℝ → ℝ} (hw : Continuous w) (hwc : HasCompactSupport w) {f : ℝ → ℝ} (hf : ∀ i ≤ m, ∀ t, iteratedDeriv i f t = ∫ y, w y * iteratedDeriv i (F y) t) :</span>
+<span data-line id="l76">    Good σ m K f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l77">  set W := jetSpan σ m K <b class="sD73A49F97583">with</b> hW</span>
+<span data-line id="l78">  set c := jetCurve (K := K) (<b class="sD73A49F97583">fun</b> y t i =&gt; iteratedDeriv i (F y) t) hF</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> hc : ∀ y, c y ∈ W := <b class="sD73A49F97583">fun</b> y =&gt; (good_iff (c y) <b class="sD73A49F97583">fun</b> t i =&gt; rfl).mp (hG y)</span>
+<span data-line id="l80">  <b class="sD73A49F97583">let</b> c&#039; : ℝ → W := <b class="sD73A49F97583">fun</b> y =&gt; ⟨c y, hc y⟩</span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hc&#039; : Continuous c&#039; := c.continuous.subtype_mk _</span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> : CompleteSpace W := isClosed_jetSpan.completeSpace_coe</span>
+<span data-line id="l83">  <b class="sD73A49F97583">have</b> hi : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; w y • c&#039; y) := (hw.smul hc&#039;).integrable_of_hasCompactSupport hwc.smul_right</span>
+<span data-line id="l84">  refine ⟨((∫ y, w y • c&#039; y : W) : C(K, Fin (m + <b class="s005CC579B8FF">1</b>) → ℝ)), Submodule.coe_mem _, <b class="sD73A49F97583">fun</b> t i =&gt; ?_⟩</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h1 := ContinuousLinearMap.integral_comp_comm (𝕜 := ℝ) (E := W) (Fₗ := ℝ) ((evalJet t i).comp W.subtypeL) hi</span>
+<span data-line id="l86">  rw [hf i (Nat.lt_succ_iff.mp i.<b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l87">  exact h1.symm</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">end</b> Jets</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s6A737D6A737D">/-! ### Families that are smooth in both variables -/</b></span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="sD73A49F97583">section</b> Families</span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s6A737D6A737D">/-- The partial derivatives. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">d₁</b> (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := fderiv ℝ F p (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l97"><b class="s6A737D6A737D">/-- The partial derivative in the second variable. -/</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">d₂</b> (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := fderiv ℝ F p (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiff_d₁</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (d₁ F) := (hF.fderiv_right (<b class="sD73A49F97583">by</b> simp)).clm_apply contDiff_const</span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiff_d₂</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (d₂ F) := (hF.fderiv_right (<b class="sD73A49F97583">by</b> simp)).clm_apply contDiff_const</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_d₁</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (l t : ℝ) : HasDerivAt (<b class="sD73A49F97583">fun</b> l =&gt; F (l, t)) (d₁ F (l, t)) l :=</span>
+<span data-line id="l104">  (hF.differentiable (<b class="sD73A49F97583">by</b> simp) (l, t)).hasFDerivAt.comp_hasDerivAt l ((hasDerivAt_id l).prodMk (hasDerivAt_const l t))</span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_d₂</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (l t : ℝ) : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; F (l, t)) (d₂ F (l, t)) t :=</span>
+<span data-line id="l106">  (hF.differentiable (<b class="sD73A49F97583">by</b> simp) (l, t)).hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t l).prodMk (hasDerivAt_id t))</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">d₁_d₂</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) : d₁ (d₂ F) = d₂ (d₁ F) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> h1 : Differentiable ℝ (fderiv ℝ F) := (hF.fderiv_right (m := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> norm_cast)).differentiable one_ne_zero</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> h2 : ∀ p v w, fderiv ℝ (<b class="sD73A49F97583">fun</b> p =&gt; fderiv ℝ F p v) p w = fderiv ℝ (fderiv ℝ F) p w v := <b class="sD73A49F97583">fun</b> p v w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">    rw [((h1 p).hasFDerivAt.clm_apply (hasFDerivAt_const v p)).fderiv]</span>
+<span data-line id="l112">    simp</span>
+<span data-line id="l113">  funext p</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> h3 := second_derivative_symmetric (f := F) (f&#039; := fderiv ℝ F) (f&#039;&#039; := fderiv ℝ (fderiv ℝ F) p) (x := p)</span>
+<span data-line id="l115">    (<b class="sD73A49F97583">fun</b> y =&gt; (hF.differentiable (<b class="sD73A49F97583">by</b> simp) y).hasFDerivAt) (h1 p).hasFDerivAt (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l116">  change fderiv ℝ (<b class="sD73A49F97583">fun</b> p =&gt; fderiv ℝ F p (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>)) p (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) = fderiv ℝ (<b class="sD73A49F97583">fun</b> p =&gt; fderiv ℝ F p (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>)) p (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l117">  rw [h2, h2, h3]</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">iterate_d₂</b> (i : ℕ) : ∀ {F : ℝ × ℝ → ℝ}, ContDiff ℝ ∞ F → ContDiff ℝ ∞ (d₂^[i] F) ∧ d₁ (d₂^[i] F) = d₂^[i] (d₁ F) ∧</span>
+<span data-line id="l120">    ∀ l t, iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; F (l, t)) t = d₂^[i] F (l, t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">  induction i <b class="sD73A49F97583">with</b></span>
+<span data-line id="l122">  | zero =&gt; intro F hF; exact ⟨hF, rfl, <b class="sD73A49F97583">fun</b> l t =&gt; <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l123">  | succ i ih =&gt;</span>
+<span data-line id="l124">    intro F hF</span>
+<span data-line id="l125">    obtain ⟨h1, h2, h3⟩ := ih (contDiff_d₂ hF)</span>
+<span data-line id="l126">    refine ⟨h1, h2.trans (<b class="sD73A49F97583">by</b> rw [d₁_d₂ hF]; rfl), <b class="sD73A49F97583">fun</b> l t =&gt; ?_⟩</span>
+<span data-line id="l127">    rw [iteratedDeriv_succ&#039;, <b class="sD73A49F97583">show</b> deriv (<b class="sD73A49F97583">fun</b> t =&gt; F (l, t)) = <b class="sD73A49F97583">fun</b> t =&gt; d₂ F (l, t) <b class="sD73A49F97583">from</b> funext <b class="sD73A49F97583">fun</b> t =&gt; (hasDerivAt_d₂ hF l t).deriv, h3]</span>
+<span data-line id="l128">    rfl</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="sD73A49F97583">variable</b> {σ : ℝ → ℝ} {m : ℕ} {K : Set ℝ} [CompactSpace K]</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s6A737D6A737D">/-- **The derivative in the parameter of a smooth family of good functions is good.** -/</b></span>
+<span data-line id="l133"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_partial</b> {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ∀ l, Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; F (l, t)) (l : ℝ) : Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; d₁ F (l, t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hcF : Continuous <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i : Fin (m + <b class="s005CC579B8FF">1</b>) =&gt; d₂^[i] F (p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>) := continuous_pi <b class="sD73A49F97583">fun</b> i =&gt; (iterate_d₂ i hF).<b class="s005CC579B8FF">1</b>.continuous</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> hcD : Continuous <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i : Fin (m + <b class="s005CC579B8FF">1</b>) =&gt; d₂^[i] (d₁ F) (p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l136">    continuous_pi <b class="sD73A49F97583">fun</b> i =&gt; (iterate_d₂ i (contDiff_d₁ hF)).<b class="s005CC579B8FF">1</b>.continuous</span>
+<span data-line id="l137">  set c := jetCurve (K := K) (<b class="sD73A49F97583">fun</b> l t i =&gt; d₂^[i] F (l, t)) hcF</span>
+<span data-line id="l138">  set d := jetCurve (K := K) (<b class="sD73A49F97583">fun</b> l t i =&gt; d₂^[i] (d₁ F) (l, t)) hcD</span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> h1 : ∀ u, c u - c l = ∫ s <b class="sD73A49F97583">in</b> l..u, d s := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">    ext t i</span>
+<span data-line id="l141">    <b class="sD73A49F97583">have</b> h2 := (evalJet t i).intervalIntegral_comp_comm (d.continuous.intervalIntegrable (μ := volume) l u)</span>
+<span data-line id="l142">    <b class="sD73A49F97583">have</b> h3 : ∀ s, HasDerivAt (<b class="sD73A49F97583">fun</b> s =&gt; d₂^[i] F (s, (t : ℝ))) (d₂^[i] (d₁ F) (s, t)) s := <b class="sD73A49F97583">fun</b> s =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">      <b class="sD73A49F97583">have</b> := hasDerivAt_d₁ (iterate_d₂ i hF).<b class="s005CC579B8FF">1</b> s t</span>
+<span data-line id="l144">      rwa [(iterate_d₂ i hF).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>] at this</span>
+<span data-line id="l145">    <b class="sD73A49F97583">have</b> h4 : Continuous <b class="sD73A49F97583">fun</b> s =&gt; d₂^[i] (d₁ F) (s, (t : ℝ)) := (iterate_d₂ i (contDiff_d₁ hF)).<b class="s005CC579B8FF">1</b>.continuous.comp (continuous_id.prodMk continuous_const)</span>
+<span data-line id="l146">    exact (intervalIntegral.integral_eq_sub_of_hasDerivAt (<b class="sD73A49F97583">fun</b> s _ =&gt; h3 s) (h4.intervalIntegrable l u)).symm.trans h2</span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> h5 : HasDerivAt c (d l) l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> h6 := (intervalIntegral.integral_hasDerivAt_right (d.continuous.intervalIntegrable (μ := volume) l l)</span>
+<span data-line id="l149">      d.continuous.aestronglyMeasurable.stronglyMeasurableAtFilter d.continuous.continuousAt).add_const (c l)</span>
+<span data-line id="l150">    refine h6.congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l151">    simp only [← h1 u, sub_add_cancel]</span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> hc : ∀ u, c u ∈ jetSpan σ m K := <b class="sD73A49F97583">fun</b> u =&gt; (good_iff (c u) <b class="sD73A49F97583">fun</b> t i =&gt; ((iterate_d₂ i hF).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> u t).symm).mp (hG u)</span>
+<span data-line id="l153">  refine (good_iff (d l) <b class="sD73A49F97583">fun</b> t i =&gt; ((iterate_d₂ i (contDiff_d₁ hF)).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> l t).symm).mpr ?_</span>
+<span data-line id="l154">  refine isClosed_jetSpan.mem_of_tendsto (hasDerivAt_iff_tendsto_slope.mp h5) (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l155">  rw [slope_def_module]</span>
+<span data-line id="l156">  exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (hc u) (hc l))</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="sD73A49F97583">end</b> Families</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="s6A737D6A737D">/-! ### Smoothing the activation -/</b></span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="sD73A49F97583">section</b> Mollify</span>
+<span data-line id="l163"></span>
+<span data-line id="l164"><b class="s6A737D6A737D">/-- `∫ φ(y) σ(u - y) dy`. -/</b></span>
+<span data-line id="l165"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mollified</b> (φ σ : ℝ → ℝ) (u : ℝ) : ℝ := ∫ y, φ y * σ (u - y)</span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="sD73A49F97583">variable</b> {φ σ : ℝ → ℝ}</span>
+<span data-line id="l168"></span>
+<span data-line id="l169"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiff_mollified</b> (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) (hσ : Continuous σ) : ContDiff ℝ ∞ (mollified φ σ) :=</span>
+<span data-line id="l170">  hc.contDiff_convolution_left (ContinuousLinearMap.mul ℝ ℝ) hφ (hσ.locallyIntegrable (μ := volume))</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_mollified</b> (hφ : Continuous φ) (hc : HasCompactSupport φ) (hσ : ContDiff ℝ <b class="s005CC579B8FF">1</b> σ) (u : ℝ) :</span>
+<span data-line id="l173">    HasDerivAt (mollified φ σ) (mollified φ (deriv σ) u) u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">  <b class="sD73A49F97583">have</b> hσ&#039; : Continuous (deriv σ) := hσ.continuous_deriv le_rfl</span>
+<span data-line id="l175">  obtain ⟨C, hC⟩ := (((isCompact_closedBall u <b class="s005CC579B8FF">1</b>).prod hc.isCompact).image continuous_sub).exists_bound_of_continuousOn hσ&#039;.continuousOn</span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> c1 : ∀ v, Continuous <b class="sD73A49F97583">fun</b> y =&gt; φ y * σ (v - y) := <b class="sD73A49F97583">fun</b> v =&gt; hφ.mul (hσ.continuous.comp (continuous_const.sub continuous_id))</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> c2 : Continuous <b class="sD73A49F97583">fun</b> y =&gt; φ y * deriv σ (u - y) := hφ.mul (hσ&#039;.comp (continuous_const.sub continuous_id))</span>
+<span data-line id="l178">  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := <b class="sD73A49F97583">fun</b> v y =&gt; φ y * σ (v - y)) (F&#039; := <b class="sD73A49F97583">fun</b> v y =&gt; φ y * deriv σ (v - y))</span>
+<span data-line id="l179">    (bound := <b class="sD73A49F97583">fun</b> y =&gt; ‖φ y‖ * C) (Metric.ball_mem_nhds u one_pos) (.of_forall <b class="sD73A49F97583">fun</b> v =&gt; (c1 v).aestronglyMeasurable)</span>
+<span data-line id="l180">    ((c1 u).integrable_of_hasCompactSupport hc.mul_right) c2.aestronglyMeasurable (.of_forall <b class="sD73A49F97583">fun</b> y v hv =&gt; ?_)</span>
+<span data-line id="l181">    ((hφ.norm.integrable_of_hasCompactSupport hc.norm).mul_const C) (.of_forall <b class="sD73A49F97583">fun</b> y v _ =&gt; ?_)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l182">  · rw [norm_mul]</span>
+<span data-line id="l183">    by_cases hy : y ∈ tsupport φ</span>
+<span data-line id="l184">    · exact mul_le_mul_of_nonneg_left (hC _ ⟨(v, y), ⟨Metric.ball_subset_closedBall hv, hy⟩, rfl⟩) (norm_nonneg _)</span>
+<span data-line id="l185">    · rw [image_eq_zero_of_notMem_tsupport hy]; simp</span>
+<span data-line id="l186">  · <b class="sD73A49F97583">have</b> h1 := ((hσ.differentiable one_ne_zero (v - y)).hasDerivAt.comp v ((hasDerivAt_id v).sub_const y)).const_mul (φ y)</span>
+<span data-line id="l187">    simpa using h1</span>
+<span data-line id="l188"></span>
+<span data-line id="l189"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">iteratedDeriv_mollified</b> (hφ : Continuous φ) (hc : HasCompactSupport φ) (i : ℕ) :</span>
+<span data-line id="l190">    ∀ {σ : ℝ → ℝ}, ContDiff ℝ i σ → iteratedDeriv i (mollified φ σ) = mollified φ (iteratedDeriv i σ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l191">  induction i <b class="sD73A49F97583">with</b></span>
+<span data-line id="l192">  | zero =&gt; intro σ _; simp</span>
+<span data-line id="l193">  | succ i ih =&gt;</span>
+<span data-line id="l194">    intro σ hσ</span>
+<span data-line id="l195">    <b class="sD73A49F97583">have</b> h1 : ContDiff ℝ <b class="s005CC579B8FF">1</b> σ := hσ.of_le (<b class="sD73A49F97583">by</b> exact_mod_cast Nat.succ_le_succ (Nat.zero_le i))</span>
+<span data-line id="l196">    rw [iteratedDeriv_succ&#039;, iteratedDeriv_succ&#039;, funext <b class="sD73A49F97583">fun</b> u =&gt; (hasDerivAt_mollified hφ hc h1 u).deriv]</span>
+<span data-line id="l197">    exact ih ((contDiff_succ_iff_deriv.mp (<b class="sD73A49F97583">by</b> exact_mod_cast hσ)).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">iteratedDeriv_affine</b> {i : ℕ} {g : ℝ → ℝ} (hg : ContDiff ℝ i g) (l b t : ℝ) :</span>
+<span data-line id="l200">    iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; g (l * t + b)) t = l ^ i * iteratedDeriv i g (l * t + b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> h1 : ContDiff ℝ i <b class="sD73A49F97583">fun</b> u =&gt; g (u + b) := hg.comp (contDiff_id.add contDiff_const)</span>
+<span data-line id="l202">  <b class="sD73A49F97583">have</b> h2 := congrFun (iteratedDeriv_comp_const_mul h1 l) t</span>
+<span data-line id="l203">  rw [h2, iteratedDeriv_comp_add_const]</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="sD73A49F97583">variable</b> {m : ℕ} {K : Set ℝ} [CompactSpace K]</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_shift</b> (l b : ℝ) (hσ : ContDiff ℝ m σ) : Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i : Fin (m + <b class="s005CC579B8FF">1</b>) =&gt; iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + b)) p.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">    refine continuous_pi <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l210">    <b class="sD73A49F97583">have</b> h1 : ContDiff ℝ m <b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + b) := hσ.comp ((contDiff_const.mul contDiff_id).add contDiff_const)</span>
+<span data-line id="l211">    exact (h1.continuous_iteratedDeriv i (<b class="sD73A49F97583">by</b> exact_mod_cast Nat.lt_succ_iff.mp i.<b class="s005CC579B8FF">2</b>)).comp continuous_snd</span>
+<span data-line id="l212">  exact ⟨jetCurve (K := K) (<b class="sD73A49F97583">fun</b> _ t i =&gt; iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + b)) t) hc <b class="s005CC579B8FF">0</b>,</span>
+<span data-line id="l213">    Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨l, b, <b class="sD73A49F97583">fun</b> t i =&gt; rfl⟩), <b class="sD73A49F97583">fun</b> t i =&gt; rfl⟩</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- **The smoothed activation is good.** -/</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_mollified</b> (hσ : ContDiff ℝ m σ) (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) (l b : ℝ) :</span>
+<span data-line id="l217">    Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; mollified φ σ (l * t + b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l218">  <b class="sD73A49F97583">have</b> hle : ∀ i ≤ m, ((i : ℕ) : WithTop ℕ∞) ≤ m := <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> exact_mod_cast hi</span>
+<span data-line id="l219">  <b class="sD73A49F97583">have</b> h1 : ∀ i ≤ m, ∀ y t, iteratedDeriv i (<b class="sD73A49F97583">fun</b> t =&gt; σ (l * t + (b - y))) t = l ^ i * iteratedDeriv i σ (l * t + (b - y)) := <b class="sD73A49F97583">fun</b> i hi y t =&gt;</span>
+<span data-line id="l220">    iteratedDeriv_affine (hσ.of_le (hle i hi)) l (b - y) t</span>
+<span data-line id="l221">  refine good_integral (F := <b class="sD73A49F97583">fun</b> y t =&gt; σ (l * t + (b - y))) (w := φ) (continuous_pi <b class="sD73A49F97583">fun</b> i =&gt; ?_) (<b class="sD73A49F97583">fun</b> y =&gt; good_shift l (b - y) hσ) hφ.continuous hc</span>
+<span data-line id="l222">    <b class="sD73A49F97583">fun</b> i hi t =&gt; ?_</span>
+<span data-line id="l223">  · <b class="sD73A49F97583">have</b> hi := Nat.lt_succ_iff.mp i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l224">    simp only [h1 i hi]</span>
+<span data-line id="l225">    exact continuous_const.mul ((hσ.continuous_iteratedDeriv i (hle i hi)).comp (<b class="sD73A49F97583">by</b> fun_prop))</span>
+<span data-line id="l226">  · rw [iteratedDeriv_affine ((contDiff_mollified hφ hc hσ.continuous).of_le (<b class="sD73A49F97583">by</b> exact_mod_cast le_top)),</span>
+<span data-line id="l227">      iteratedDeriv_mollified hφ.continuous hc i (hσ.of_le (hle i hi)), mollified, ← integral_const_mul]</span>
+<span data-line id="l228">    refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l229">    beta_reduce</span>
+<span data-line id="l230">    rw [h1 i hi, add_sub_assoc]</span>
+<span data-line id="l231">    ring</span>
+<span data-line id="l232"></span>
+<span data-line id="l233"><b class="s6A737D6A737D">/-- `t^k ψ^{(k)}(λ t + b)` is good, for a smooth `ψ` whose dilations and shifts are good. -/</b></span>
+<span data-line id="l234"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_pow_mul</b> {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hG : ∀ l b, Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; ψ (l * t + b)) (b : ℝ) (k : ℕ) :</span>
+<span data-line id="l235">    ∀ l, Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; t ^ k * iteratedDeriv k ψ (l * t + b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">  induction k <b class="sD73A49F97583">with</b></span>
+<span data-line id="l237">  | zero =&gt; intro l; simpa using hG l b</span>
+<span data-line id="l238">  | succ k ih =&gt;</span>
+<span data-line id="l239">    intro l</span>
+<span data-line id="l240">    <b class="sD73A49F97583">have</b> h1 : ContDiff ℝ ∞ (iteratedDeriv k ψ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">      rw [iteratedDeriv_eq_iterate]; exact hψ.iterate_deriv k</span>
+<span data-line id="l242">    <b class="sD73A49F97583">have</b> h2 : ContDiff ℝ ∞ <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; p.<b class="s005CC579B8FF">2</b> ^ k * iteratedDeriv k ψ (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b> + b) :=</span>
+<span data-line id="l243">      (contDiff_snd.pow k).mul (h1.comp ((contDiff_fst.mul contDiff_snd).add contDiff_const))</span>
+<span data-line id="l244">    <b class="sD73A49F97583">have</b> h3 := good_partial (F := <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; p.<b class="s005CC579B8FF">2</b> ^ k * iteratedDeriv k ψ (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b> + b)) h2 ih l</span>
+<span data-line id="l245">    convert h3 using <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> t</span>
+<span data-line id="l246">    <b class="sD73A49F97583">have</b> h4 : HasDerivAt (<b class="sD73A49F97583">fun</b> l =&gt; t ^ k * iteratedDeriv k ψ (l * t + b)) (t ^ k * (deriv (iteratedDeriv k ψ) (l * t + b) * (<b class="s005CC579B8FF">1</b> * t))) l :=</span>
+<span data-line id="l247">      (((h1.differentiable (<b class="sD73A49F97583">by</b> simp) _).hasDerivAt).comp l (((hasDerivAt_id l).mul_const t).add_const b)).const_mul _</span>
+<span data-line id="l248">    rw [(hasDerivAt_d₁ h2 l t).unique h4, iteratedDeriv_succ]</span>
+<span data-line id="l249">    ring</span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="sD73A49F97583">end</b> Mollify</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D">/-! ### Polynomials -/</b></span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">section</b> Polynomials</span>
+<span data-line id="l256"></span>
+<span data-line id="l257"><b class="s6A737D6A737D">/-- The polynomial functions of degree less than `k`. -/</b></span>
+<span data-line id="l258"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">polys</b> (k : ℕ) : Submodule ℝ (ℝ → ℝ) := Submodule.span ℝ (range <b class="sD73A49F97583">fun</b> (j : Fin k) (x : ℝ) =&gt; x ^ (j : ℕ))</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_polys_of_iteratedDeriv</b> (k : ℕ) : ∀ {ψ : ℝ → ℝ}, ContDiff ℝ ∞ ψ → (∀ x, iteratedDeriv k ψ x = <b class="s005CC579B8FF">0</b>) → ψ ∈ polys k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l261">  induction k <b class="sD73A49F97583">with</b></span>
+<span data-line id="l262">  | zero =&gt;</span>
+<span data-line id="l263">    intro ψ _ h</span>
+<span data-line id="l264">    <b class="sD73A49F97583">have</b> : ψ = <b class="s005CC579B8FF">0</b> := funext <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simpa using h x</span>
+<span data-line id="l265">    rw [this]; exact Submodule.zero_mem _</span>
+<span data-line id="l266">  | succ k ih =&gt;</span>
+<span data-line id="l267">    intro ψ hψ h</span>
+<span data-line id="l268">    <b class="sD73A49F97583">have</b> h1 := ih (ψ := deriv ψ) ((contDiff_infty_iff_deriv.mp hψ).<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [← iteratedDeriv_succ&#039;]; exact h x</span>
+<span data-line id="l269">    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp h1</span>
+<span data-line id="l270">    set q : ℝ → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; ∑ j, a j / ((j : ℕ) + <b class="s005CC579B8FF">1</b>) * x ^ ((j : ℕ) + <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">with</b> hq</span>
+<span data-line id="l271">    <b class="sD73A49F97583">have</b> hq&#039; : ∀ x, HasDerivAt q (deriv ψ x) x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l272">      rw [← ha, Finset.sum_apply]</span>
+<span data-line id="l273">      refine HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l274">      refine ((hasDerivAt_pow ((j : ℕ) + <b class="s005CC579B8FF">1</b>) x).const_mul (a j / ((j : ℕ) + <b class="s005CC579B8FF">1</b>))).congr_deriv ?_</span>
+<span data-line id="l275">      <b class="sD73A49F97583">have</b> : ((j : ℕ) + <b class="s005CC579B8FF">1</b> : ℝ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l276">      simp only [Pi.smul_apply, smul_eq_mul, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]</span>
+<span data-line id="l277">      field_simp</span>
+<span data-line id="l278">    <b class="sD73A49F97583">have</b> h2 : ∀ x, HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; ψ x - q x) <b class="s005CC579B8FF">0</b> x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">      exact ((hψ.differentiable (<b class="sD73A49F97583">by</b> simp) x).hasDerivAt.sub (hq&#039; x)).congr_deriv (sub_self _)</span>
+<span data-line id="l280">    <b class="sD73A49F97583">have</b> h3 : ψ = q + (ψ <b class="s005CC579B8FF">0</b> - q <b class="s005CC579B8FF">0</b>) • <b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">      funext x</span>
+<span data-line id="l282">      <b class="sD73A49F97583">have</b> := is_const_of_deriv_eq_zero (<b class="sD73A49F97583">fun</b> x =&gt; (h2 x).differentiableAt) (<b class="sD73A49F97583">fun</b> x =&gt; (h2 x).deriv) x <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l283">      simp only [Pi.add_apply, Pi.smul_apply, pow_zero, smul_eq_mul, mul_one]</span>
+<span data-line id="l284">      linarith</span>
+<span data-line id="l285">    <b class="sD73A49F97583">have</b> hmem : ∀ j : ℕ, j &lt; k + <b class="s005CC579B8FF">1</b> → (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ j) ∈ polys (k + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">fun</b> j hj =&gt; Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩</span>
+<span data-line id="l286">    <b class="sD73A49F97583">have</b> h4 : q = ∑ j : Fin k, (a j / ((j : ℕ) + <b class="s005CC579B8FF">1</b>)) • <b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ ((j : ℕ) + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l287">      funext x; simp [hq]</span>
+<span data-line id="l288">    rw [h3, h4]</span>
+<span data-line id="l289">    exact Submodule.add_mem _ (Submodule.sum_mem _ <b class="sD73A49F97583">fun</b> j _ =&gt; Submodule.smul_mem _ _ (hmem _ (Nat.succ_lt_succ j.<b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l290">      (Submodule.smul_mem _ _ (hmem <b class="s005CC579B8FF">0</b> (Nat.succ_pos k)))</span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_polynomial_of_mem</b> {k : ℕ} {f : ℝ → ℝ} (h : f ∈ polys k) : ∃ p : Polynomial ℝ, ∀ x, f x = p.eval x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">  obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp h</span>
+<span data-line id="l294">  exact ⟨∑ j, Polynomial.C (a j) * Polynomial.X ^ (j : ℕ), <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simp [Polynomial.eval_finsetSum]⟩</span>
+<span data-line id="l295"></span>
+<span data-line id="l296"><b class="s6A737D6A737D">/-- **If a derivative of every smoothing vanishes, the function is a polynomial.** -/</b></span>
+<span data-line id="l297"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_polynomial_of_mollified</b> {σ : ℝ → ℝ} (hσ : Continuous σ) {k : ℕ}</span>
+<span data-line id="l298">    (h : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → ∀ b, iteratedDeriv k (mollified φ σ) b = <b class="s005CC579B8FF">0</b>) : ∃ p : Polynomial ℝ, ∀ x, σ x = p.eval x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">  <b class="sD73A49F97583">have</b> hr : ∀ n : ℕ, (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">1</b> / (n + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">fun</b> n =&gt; Nat.one_div_pos_of_nat</span>
+<span data-line id="l300">  <b class="sD73A49F97583">let</b> φ : ℕ → ContDiffBump (<b class="s005CC579B8FF">0</b> : ℝ) := <b class="sD73A49F97583">fun</b> n =&gt; ⟨<b class="s005CC579B8FF">1</b> / (n + <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / (n + <b class="s005CC579B8FF">1</b>), half_pos (hr n), half_lt_self (hr n)⟩</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> h1 : ∀ n, mollified ((φ n).normed volume) σ ∈ polys k := <b class="sD73A49F97583">fun</b> n =&gt;</span>
+<span data-line id="l302">    mem_polys_of_iteratedDeriv k (contDiff_mollified (φ n).contDiff_normed (φ n).hasCompactSupport_normed hσ)</span>
+<span data-line id="l303">      (h _ (φ n).contDiff_normed (φ n).hasCompactSupport_normed)</span>
+<span data-line id="l304">  <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; mollified ((φ n).normed volume) σ) atTop (𝓝 σ) := tendsto_pi_nhds.mpr <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l305">    ContDiffBump.convolution_tendsto_right_of_continuous (φ := φ) (μ := volume) (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)) hσ x</span>
+<span data-line id="l306">  <b class="sD73A49F97583">have</b> : FiniteDimensional ℝ (polys k) := FiniteDimensional.span_of_finite ℝ (finite_range _)</span>
+<span data-line id="l307">  exact exists_polynomial_of_mem ((polys k).isClosed_of_finiteDimensional.mem_of_tendsto h2 (.of_forall h1))</span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="s6A737D6A737D">/-- **Every monomial is good**, if the activation is not a polynomial. -/</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_pow</b> {σ : ℝ → ℝ} {m : ℕ} (hσ : ContDiff ℝ m σ) (hσp : ¬ ∃ p : Polynomial ℝ, ∀ x, σ x = p.eval x) (K : Set ℝ) [CompactSpace K] (k : ℕ) :</span>
+<span data-line id="l311">    Good σ m K <b class="sD73A49F97583">fun</b> t =&gt; t ^ k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">  <b class="sD73A49F97583">have</b> h1 : ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ ∃ b, iteratedDeriv k (mollified φ σ) b ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l313">    by_contra h</span>
+<span data-line id="l314">    push Not at h</span>
+<span data-line id="l315">    exact hσp (eq_polynomial_of_mollified hσ.continuous h)</span>
+<span data-line id="l316">  obtain ⟨φ, hφ, hc, b, hb⟩ := h1</span>
+<span data-line id="l317">  <b class="sD73A49F97583">have</b> h2 := (good_pow_mul (contDiff_mollified hφ hc hσ.continuous) (<b class="sD73A49F97583">fun</b> l b =&gt; good_mollified (K := K) hσ hφ hc l b) b k <b class="s005CC579B8FF">0</b>).smul</span>
+<span data-line id="l318">    (iteratedDeriv k (mollified φ σ) b)⁻¹</span>
+<span data-line id="l319">  convert h2 using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l320">  funext t</span>
+<span data-line id="l321">  simp only [Pi.smul_apply, zero_mul, zero_add, smul_eq_mul]</span>
+<span data-line id="l322">  field_simp</span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="sD73A49F97583">end</b> Polynomials</span>
+<span data-line id="l325"></span>
+<span data-line id="l326"><b class="sD73A49F97583">end</b> Lenticulum.Pinkus</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

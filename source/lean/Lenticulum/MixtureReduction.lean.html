@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MixtureReduction.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="MixtureReduction.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/MixtureReduction.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/MixtureReduction.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">MixtureReduction.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/MixtureReduction.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/MixtureReduction.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SwitchingFactors</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.InformationTheory.KullbackLeibler.DataProcessing</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Merging components of a Gaussian mixture (Runnalls 2007)</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`reduce_mixture` replaces pairs of components by one Gaussian with the weight, mean and covariance of the pair. Here:</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* the relative entropy of sums of measures is at most the sum of the relative entropies (`klDiv_add_le`, `klDiv_sum_le`);</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* the relative entropy of two Gaussians (`toReal_klDiv_gaussian`);</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* the Gaussian with the mean and covariance of a law is the closest one in relative entropy, and by how much</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  (`klDiv_eq_add_of_hasMoments`): the projection step of expectation propagation (`moment_match`);</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* Runnalls&#039; bound for any grouping of the components (`klDiv_merge_le`), which adds up over several merges (`IsMerge.comp`), and the</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  code&#039;s formula for a pair (`isMerge_pair`);</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* a merge keeps the mean and the second moments of the mixture (`integral_merge`, `integral_merge_mul`);</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* dropping components and renormalising changes no probability by more than the dropped mass (`abs_prune_sub_le`), but it can move the mean by any amount</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  (`integral_prune_sub`, `exists_prune_mean`).</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory InformationTheory Matrix</span>
+<span data-line id="l21"><b class="sD73A49F97583">open scoped</b> ENNReal NNReal MatrixOrder</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-! ### Relative entropy of sums -/</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">section</b> Sums</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">variable</b> {α : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace α]</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- Two measures side by side on the disjoint union. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">sideBySide</b> (μ₁ μ₂ : Measure α) : Measure (α ⊕ α) := μ₁.map Sum.inl + μ₂.map Sum.inr</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">instance</b> (μ₁ μ₂ : Measure α) [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂] : IsFiniteMeasure (sideBySide μ₁ μ₂) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l35">  unfold sideBySide; infer_instance</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_sideBySide</b> (μ₁ μ₂ : Measure α) {g : α ⊕ α → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hg : Measurable g) :</span>
+<span data-line id="l38">    ∫⁻ z, g z ∂sideBySide μ₁ μ₂ = ∫⁻ x, g (.inl x) ∂μ₁ + ∫⁻ x, g (.inr x) ∂μ₂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  rw [sideBySide, lintegral_add_measure, lintegral_map hg measurable_inl, lintegral_map hg measurable_inr]</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">map_sideBySide</b> (μ₁ μ₂ : Measure α) : (sideBySide μ₁ μ₂).map (Sum.elim id id) = μ₁ + μ₂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">  <b class="sD73A49F97583">have</b> h : Measurable (Sum.elim id id : α ⊕ α → α) := measurable_id.sumElim measurable_id</span>
+<span data-line id="l43">  rw [sideBySide, Measure.map_add _ _ h, Measure.map_map h measurable_inl, Measure.map_map h measurable_inr]</span>
+<span data-line id="l44">  simp</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_sideBySide</b> {μ₁ μ₂ ν₁ ν₂ : Measure α} [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂] [IsFiniteMeasure ν₁]</span>
+<span data-line id="l47">    [IsFiniteMeasure ν₂] (h₁ : μ₁ ≪ ν₁) (h₂ : μ₂ ≪ ν₂) :</span>
+<span data-line id="l48">    klDiv (sideBySide μ₁ μ₂) (sideBySide ν₁ ν₂) = klDiv μ₁ ν₁ + klDiv μ₂ ν₂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l49">  set f : α ⊕ α → ℝ≥<b class="s005CC579B8FF">0</b>∞ := Sum.elim (μ₁.rnDeriv ν₁) (μ₂.rnDeriv ν₂) <b class="sD73A49F97583">with</b> hf</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> hfm : Measurable f := (Measure.measurable_rnDeriv _ _).sumElim (Measure.measurable_rnDeriv _ _)</span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> e : sideBySide μ₁ μ₂ = (sideBySide ν₁ ν₂).withDensity f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> φ hφ =&gt; ?_</span>
+<span data-line id="l53">    rw [lintegral_withDensity_eq_lintegral_mul _ hfm hφ, lintegral_sideBySide _ _ hφ, lintegral_sideBySide _ _ (hfm.mul hφ)]</span>
+<span data-line id="l54">    simp only [Pi.mul_apply, hf, Sum.elim_inl, Sum.elim_inr]</span>
+<span data-line id="l55">    <b class="sD73A49F97583">have</b> e₁ := lintegral_rnDeriv_mul h₁ (hφ.comp measurable_inl).aemeasurable</span>
+<span data-line id="l56">    <b class="sD73A49F97583">have</b> e₂ := lintegral_rnDeriv_mul h₂ (hφ.comp measurable_inr).aemeasurable</span>
+<span data-line id="l57">    simp only [Function.comp_apply] at e₁ e₂</span>
+<span data-line id="l58">    rw [e₁, e₂]</span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> hac : sideBySide μ₁ μ₂ ≪ sideBySide ν₁ ν₂ := e ▸ withDensity_absolutelyContinuous _ _</span>
+<span data-line id="l60">  <b class="sD73A49F97583">have</b> hr : (sideBySide μ₁ μ₂).rnDeriv (sideBySide ν₁ ν₂) =ᵐ[sideBySide ν₁ ν₂] f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">    rw [e]; exact Measure.rnDeriv_withDensity _ hfm</span>
+<span data-line id="l62">  <b class="sD73A49F97583">have</b> hk : Measurable <b class="sD73A49F97583">fun</b> z =&gt; ENNReal.ofReal (klFun (f z).toReal) := (measurable_klFun.comp hfm.ennreal_toReal).ennreal_ofReal</span>
+<span data-line id="l63">  rw [klDiv_eq_lintegral_klFun_of_ac hac, klDiv_eq_lintegral_klFun_of_ac h₁, klDiv_eq_lintegral_klFun_of_ac h₂,</span>
+<span data-line id="l64">    lintegral_congr_ae (hr.mono <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b> rw [hz]), lintegral_sideBySide _ _ hk]</span>
+<span data-line id="l65">  simp [hf]</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6A737D6A737D">/-- **The relative entropy of a sum** is at most the sum of the relative entropies, for finite measures. -/</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_add_le</b> (μ₁ μ₂ ν₁ ν₂ : Measure α) [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂] [IsFiniteMeasure ν₁]</span>
+<span data-line id="l69">    [IsFiniteMeasure ν₂] : klDiv (μ₁ + μ₂) (ν₁ + ν₂) ≤ klDiv μ₁ ν₁ + klDiv μ₂ ν₂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  by_cases h₁ : μ₁ ≪ ν₁</span>
+<span data-line id="l71">  swap; · simp [h₁]</span>
+<span data-line id="l72">  by_cases h₂ : μ₂ ≪ ν₂</span>
+<span data-line id="l73">  swap; · simp [h₂]</span>
+<span data-line id="l74">  rw [← klDiv_sideBySide h₁ h₂, ← map_sideBySide, ← map_sideBySide]</span>
+<span data-line id="l75">  exact klDiv_map_le _ _ (measurable_id.sumElim measurable_id)</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_sum_le</b> {κ : <b class="sD73A49F97583">Type</b>*} (s : Finset κ) (μ ν : κ → Measure α) [∀ k, IsFiniteMeasure (μ k)] [∀ k, IsFiniteMeasure (ν k)] :</span>
+<span data-line id="l78">    klDiv (∑ k ∈ s, μ k) (∑ k ∈ s, ν k) ≤ ∑ k ∈ s, klDiv (μ k) (ν k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">  classical</span>
+<span data-line id="l80">  induction s using Finset.induction_on <b class="sD73A49F97583">with</b></span>
+<span data-line id="l81">  | empty =&gt; simp</span>
+<span data-line id="l82">  | insert k s hk ih =&gt;</span>
+<span data-line id="l83">    rw [Finset.sum_insert hk, Finset.sum_insert hk, Finset.sum_insert hk]</span>
+<span data-line id="l84">    exact (klDiv_add_le _ _ _ _).trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="sD73A49F97583">end</b> Sums</span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s6A737D6A737D">/-! ### Gaussians -/</b></span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">section</b> Gaussians</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- `p` has second moments, the mean `m` and the covariance matrix `S`. -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">HasMoments</b> (p : Measure (EuclideanSpace ℝ ι)) (m : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l96">  memLp : MemLp (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x) <b class="s005CC579B8FF">2</b> p</span>
+<span data-line id="l97">  mean : ∀ i, ∫ x : EuclideanSpace ℝ ι, x i ∂p = m i</span>
+<span data-line id="l98">  cov : ∀ i j, cov[<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x i, <b class="sD73A49F97583">fun</b> x =&gt; x j; p] = S i j</span>
+<span data-line id="l99"></span>
+<span data-line id="l100">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">HasMoments.memLp_apply</b> {p : Measure (EuclideanSpace ℝ ι)} {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (h : HasMoments p m S) (i : ι) :</span>
+<span data-line id="l102">    MemLp (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x i) <b class="s005CC579B8FF">2</b> p := (EuclideanSpace.proj (𝕜 := ℝ) i).comp_memLp&#039; h.memLp</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasMoments_gaussian</b> (m : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ} (hS : S.PosSemidef) : HasMoments (multivariateGaussian m S) m S <b class="sD73A49F97583">where</b></span>
+<span data-line id="l105">  memLp := IsGaussian.memLp_two_id</span>
+<span data-line id="l106">  mean i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">    <b class="sD73A49F97583">have</b> h := (EuclideanSpace.proj (𝕜 := ℝ) i).integral_comp_comm (μ := multivariateGaussian m S) (φ := <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x)</span>
+<span data-line id="l108">      IsGaussian.integrable_fun_id</span>
+<span data-line id="l109">    rw [integral_id_multivariateGaussian] at h</span>
+<span data-line id="l110">    simpa using h</span>
+<span data-line id="l111">  cov i j := covariance_eval_multivariateGaussian hS i j</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- The density of `N(m, S)`. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">multivariateGaussian_eq_withDensity</b> (m : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ} (hS : S.PosDef) :</span>
+<span data-line id="l115">    multivariateGaussian m S = volume.withDensity <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (normalDensity S (x - m).ofLp) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">  <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">0</b> ≤ S := Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> hS.posSemidef</span>
+<span data-line id="l117">  <b class="sD73A49F97583">have</b> h1 : CFC.sqrt S * CFC.sqrt S = S := CFC.sqrt_mul_sqrt_self _ h0</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> h2 : (CFC.sqrt S)ᵀ = CFC.sqrt S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">    <b class="sD73A49F97583">have</b> := (Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">1</b> (CFC.sqrt_nonneg S)).isHermitian</span>
+<span data-line id="l120">    simpa [Matrix.IsHermitian] using this</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hd : (CFC.sqrt S).det ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; hS.det_pos.ne&#039; (<b class="sD73A49F97583">by</b> rw [← h1, det_mul, h, zero_mul])</span>
+<span data-line id="l122">  rw [multivariateGaussian, map_affine_eq_withDensity hd]</span>
+<span data-line id="l123">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l124">  funext x</span>
+<span data-line id="l125">  rw [gaussianPdf_eq_normalDensity _ hd, h2, h1]</span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_normalDensity</b> (S : Matrix ι ι ℝ) (m : EuclideanSpace ℝ ι) : Continuous <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; normalDensity S (x - m).ofLp := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">  unfold normalDensity</span>
+<span data-line id="l129">  refine continuous_const.mul (Real.continuous_exp.comp ?_)</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> h : Continuous <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; (x - m).ofLp := (PiLp.continuous_ofLp <b class="s005CC579B8FF">2</b> _).comp (continuous_id.sub continuous_const)</span>
+<span data-line id="l131">  exact ((h.dotProduct (continuous_const.matrix_mulVec h)).neg).div_const <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_eq_withDensity_gaussian</b> (m m&#039; : EuclideanSpace ℝ ι) {S S&#039; : Matrix ι ι ℝ} (hS : S.PosDef) (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l134">    multivariateGaussian m S = (multivariateGaussian m&#039; S&#039;).withDensity <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l135">      ENNReal.ofReal (normalDensity S (x - m).ofLp / normalDensity S&#039; (x - m&#039;).ofLp) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> c := continuous_normalDensity S m</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> c&#039; := continuous_normalDensity S&#039; m&#039;</span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> c2 : Continuous <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; normalDensity S (x - m).ofLp / normalDensity S&#039; (x - m&#039;).ofLp :=</span>
+<span data-line id="l139">    c.div c&#039; <b class="sD73A49F97583">fun</b> x =&gt; (normalDensity_pos hS&#039; _).ne&#039;</span>
+<span data-line id="l140">  rw [multivariateGaussian_eq_withDensity m&#039; hS&#039;, ← withDensity_mul _ c&#039;.measurable.ennreal_ofReal c2.measurable.ennreal_ofReal,</span>
+<span data-line id="l141">    multivariateGaussian_eq_withDensity m hS]</span>
+<span data-line id="l142">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l143">  funext x</span>
+<span data-line id="l144">  rw [Pi.mul_apply, ← ENNReal.ofReal_mul (normalDensity_pos hS&#039; _).le, mul_div_cancel₀ _ (normalDensity_pos hS&#039; _).ne&#039;]</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_ac_gaussian</b> (m m&#039; : EuclideanSpace ℝ ι) {S S&#039; : Matrix ι ι ℝ} (hS : S.PosDef) (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l147">    multivariateGaussian m S ≪ multivariateGaussian m&#039; S&#039; :=</span>
+<span data-line id="l148">  gaussian_eq_withDensity_gaussian m m&#039; hS hS&#039; ▸ withDensity_absolutelyContinuous _ _</span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">llr_gaussian</b> (m m&#039; : EuclideanSpace ℝ ι) {S S&#039; : Matrix ι ι ℝ} (hS : S.PosDef) (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l151">    llr (multivariateGaussian m S) (multivariateGaussian m&#039; S&#039;) =ᵐ[multivariateGaussian m&#039; S&#039;]</span>
+<span data-line id="l152">      <b class="sD73A49F97583">fun</b> x =&gt; Real.log (normalDensity S (x - m).ofLp) - Real.log (normalDensity S&#039; (x - m&#039;).ofLp) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> c2 : Continuous <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; normalDensity S (x - m).ofLp / normalDensity S&#039; (x - m&#039;).ofLp :=</span>
+<span data-line id="l154">    (continuous_normalDensity S m).div (continuous_normalDensity S&#039; m&#039;) <b class="sD73A49F97583">fun</b> x =&gt; (normalDensity_pos hS&#039; _).ne&#039;</span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> h := Measure.rnDeriv_withDensity (multivariateGaussian m&#039; S&#039;) c2.measurable.ennreal_ofReal</span>
+<span data-line id="l156">  rw [← gaussian_eq_withDensity_gaussian m m&#039; hS hS&#039;] at h</span>
+<span data-line id="l157">  filter_upwards [h] <b class="sD73A49F97583">with</b> x hx</span>
+<span data-line id="l158">  rw [llr, hx, ENNReal.toReal_ofReal (div_pos (normalDensity_pos hS _) (normalDensity_pos hS&#039; _)).le,</span>
+<span data-line id="l159">    Real.log_div (normalDensity_pos hS _).ne&#039; (normalDensity_pos hS&#039; _).ne&#039;]</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D">/-- The mean of the logarithm of a Gaussian density depends on the law only through its mean and covariance. -/</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_log_normalDensity</b> {p : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure p] {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (hp : HasMoments p m S)</span>
+<span data-line id="l163">    (c : EuclideanSpace ℝ ι) {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) :</span>
+<span data-line id="l164">    Integrable (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; Real.log (normalDensity Q (x - c).ofLp)) p ∧</span>
+<span data-line id="l165">    ∫ x : EuclideanSpace ℝ ι, Real.log (normalDensity Q (x - c).ofLp) ∂p =</span>
+<span data-line id="l166">      -((m - c).ofLp ⬝ᵥ Q⁻¹ *ᵥ (m - c).ofLp + (Q⁻¹ * S).trace) / <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> hi : ∀ i, MemLp (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; (x - c).ofLp i) <b class="s005CC579B8FF">2</b> p := <b class="sD73A49F97583">fun</b> i =&gt; (hp.memLp_apply i).sub (memLp_const (c i))</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> hm : meanResidual p (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; (x - c).ofLp) = (m - c).ofLp := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">    funext i</span>
+<span data-line id="l170">    simp only [meanResidual, one_mul, WithLp.ofLp_sub, Pi.sub_apply]</span>
+<span data-line id="l171">    rw [integral_sub ((hp.memLp_apply i).integrable one_le_two) (integrable_const _), hp.mean]</span>
+<span data-line id="l172">    simp</span>
+<span data-line id="l173">  <b class="sD73A49F97583">have</b> hc : covResidual p (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; (x - c).ofLp) = S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">    ext i j</span>
+<span data-line id="l175">    rw [covResidual, of_apply, ← hp.cov, covariance, hp.mean, hp.mean, hm]</span>
+<span data-line id="l176">    simp</span>
+<span data-line id="l177">  obtain ⟨h1, h2⟩ := integral_quadratic (ν := p) (ρ := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (r := <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; (x - c).ofLp) Q⁻¹ (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l178">    (integrable_const _) (<b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> simpa using (hi i).integrable one_le_two)</span>
+<span data-line id="l179">    (<b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b> simpa [Pi.mul_def] using (hi i).integrable_mul (hi j))</span>
+<span data-line id="l180">  rw [hm, hc] at h2</span>
+<span data-line id="l181">  simp only [one_mul] at h1 h2</span>
+<span data-line id="l182">  simp only [log_normalDensity hQ]</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> h3 : Integrable (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; -((x - c).ofLp ⬝ᵥ Q⁻¹ *ᵥ (x - c).ofLp) / <b class="s005CC579B8FF">2</b>) p := h1.neg.div_const <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l184">  refine ⟨h3.sub (integrable_const _), ?_⟩</span>
+<span data-line id="l185">  rw [integral_sub h3 (integrable_const _), integral_div, integral_neg, h2]</span>
+<span data-line id="l186">  simp</span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s6A737D6A737D">/-- **The relative entropy of two Gaussians**, finite and in closed form. -/</b></span>
+<span data-line id="l189"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">toReal_klDiv_gaussian</b> (m m&#039; : EuclideanSpace ℝ ι) {S S&#039; : Matrix ι ι ℝ} (hS : S.PosDef) (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l190">    klDiv (multivariateGaussian m S) (multivariateGaussian m&#039; S&#039;) ≠ ∞ ∧</span>
+<span data-line id="l191">    (klDiv (multivariateGaussian m S) (multivariateGaussian m&#039; S&#039;)).toReal =</span>
+<span data-line id="l192">      <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (Real.log S&#039;.det - Real.log S.det - Fintype.card ι + (S&#039;⁻¹ * S).trace + (m - m&#039;).ofLp ⬝ᵥ S&#039;⁻¹ *ᵥ (m - m&#039;).ofLp) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> hac := gaussian_ac_gaussian m m&#039; hS hS&#039;</span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> hl : llr (multivariateGaussian m S) (multivariateGaussian m&#039; S&#039;) =ᵐ[multivariateGaussian m S] _ := hac.ae_le (llr_gaussian m m&#039; hS hS&#039;)</span>
+<span data-line id="l195">  <b class="sD73A49F97583">have</b> hM := hasMoments_gaussian m hS.posSemidef</span>
+<span data-line id="l196">  obtain ⟨a1, a2⟩ := integral_log_normalDensity hM m hS</span>
+<span data-line id="l197">  obtain ⟨b1, b2⟩ := integral_log_normalDensity hM m&#039; hS&#039;</span>
+<span data-line id="l198">  refine ⟨klDiv_ne_top hac ((a1.sub b1).congr hl.symm), ?_⟩</span>
+<span data-line id="l199">  rw [toReal_klDiv_of_measure_eq hac (<b class="sD73A49F97583">by</b> simp), integral_congr_ae hl, integral_sub a1 b1, a2, b2, det_smul, det_smul,</span>
+<span data-line id="l200">    Real.log_mul (<b class="sD73A49F97583">by</b> positivity) hS.det_pos.ne&#039;, Real.log_mul (<b class="sD73A49F97583">by</b> positivity) hS&#039;.det_pos.ne&#039;,</span>
+<span data-line id="l201">    Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> hS.det_pos.ne&#039;)]</span>
+<span data-line id="l202">  simp</span>
+<span data-line id="l203">  ring</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">llr_add_of_ac</b> {α : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace α] {p N N&#039; : Measure α} [IsFiniteMeasure p] [IsFiniteMeasure N] [IsFiniteMeasure N&#039;]</span>
+<span data-line id="l206">    (h : p ≪ N) (hac : N ≪ N&#039;) : llr p N&#039; =ᵐ[p] <b class="sD73A49F97583">fun</b> x =&gt; llr p N x + llr N N&#039; x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> h&#039; : p ≪ N&#039; := h.trans hac</span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> e1 := h&#039;.ae_le (Measure.rnDeriv_mul_rnDeriv (κ := N&#039;) h)</span>
+<span data-line id="l209">  <b class="sD73A49F97583">have</b> e2 := Measure.rnDeriv_pos h</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> e3 := h.ae_le (Measure.rnDeriv_ne_top p N)</span>
+<span data-line id="l211">  <b class="sD73A49F97583">have</b> e4 := h.ae_le (Measure.rnDeriv_pos hac)</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> e5 := h&#039;.ae_le (Measure.rnDeriv_ne_top N N&#039;)</span>
+<span data-line id="l213">  filter_upwards [e1, e2, e3, e4, e5] <b class="sD73A49F97583">with</b> x h1 h2 h3 h4 h5</span>
+<span data-line id="l214">  simp only [llr]</span>
+<span data-line id="l215">  rw [← h1, Pi.mul_apply, ENNReal.toReal_mul, Real.log_mul (ENNReal.toReal_pos h2.ne&#039; h3).ne&#039; (ENNReal.toReal_pos h4.ne&#039; h5).ne&#039;]</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s6A737D6A737D">/-- **The projection onto Gaussians** (the step `moment_match` of expectation propagation). For a law `p` with mean `m` and covariance `S`, the</b></span>
+<span data-line id="l218"><b class="s6A737D6A737D">relative entropy to any Gaussian is the one to `N(m, S)` plus the one from `N(m, S)`. So `N(m, S)` is the closest Gaussian. `p` need not</b></span>
+<span data-line id="l219"><b class="s6A737D6A737D">have a density; then both sides are infinite. -/</b></span>
+<span data-line id="l220"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_eq_add_of_hasMoments</b> {p : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure p] {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (hp : HasMoments p m S)</span>
+<span data-line id="l221">    (hS : S.PosDef) (m&#039; : EuclideanSpace ℝ ι) {S&#039; : Matrix ι ι ℝ} (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l222">    klDiv p (multivariateGaussian m&#039; S&#039;) =</span>
+<span data-line id="l223">      klDiv p (multivariateGaussian m S) + klDiv (multivariateGaussian m S) (multivariateGaussian m&#039; S&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">  set N := multivariateGaussian m S <b class="sD73A49F97583">with</b> hN</span>
+<span data-line id="l225">  set N&#039; := multivariateGaussian m&#039; S&#039; <b class="sD73A49F97583">with</b> hN&#039;</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure N := <b class="sD73A49F97583">by</b> rw [hN]; infer_instance</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure N&#039; := <b class="sD73A49F97583">by</b> rw [hN&#039;]; infer_instance</span>
+<span data-line id="l228">  <b class="sD73A49F97583">have</b> hac : N ≪ N&#039; := gaussian_ac_gaussian m m&#039; hS hS&#039;</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> hac&#039; : N&#039; ≪ N := gaussian_ac_gaussian m&#039; m hS&#039; hS</span>
+<span data-line id="l230">  by_cases h : p ≪ N</span>
+<span data-line id="l231">  swap</span>
+<span data-line id="l232">  · rw [klDiv_of_not_ac h, klDiv_of_not_ac <b class="sD73A49F97583">fun</b> h&#039; =&gt; h (h&#039;.trans hac&#039;), top_add]</span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> h&#039; : p ≪ N&#039; := h.trans hac</span>
+<span data-line id="l234">  <b class="sD73A49F97583">have</b> hM := hasMoments_gaussian m hS.posSemidef</span>
+<span data-line id="l235">  obtain ⟨a1, a2⟩ := integral_log_normalDensity hp m hS</span>
+<span data-line id="l236">  obtain ⟨b1, b2⟩ := integral_log_normalDensity hp m&#039; hS&#039;</span>
+<span data-line id="l237">  obtain ⟨c1, c2⟩ := integral_log_normalDensity hM m hS</span>
+<span data-line id="l238">  obtain ⟨d1, d2⟩ := integral_log_normalDensity hM m&#039; hS&#039;</span>
+<span data-line id="l239">  <b class="sD73A49F97583">have</b> hl := llr_gaussian m m&#039; hS hS&#039;</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> hl1 : llr N N&#039; =ᵐ[p] _ := h&#039;.ae_le hl</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> hl2 : llr N N&#039; =ᵐ[N] _ := hac.ae_le hl</span>
+<span data-line id="l242">  <b class="sD73A49F97583">have</b> hlp : Integrable (llr N N&#039;) p := (a1.sub b1).congr hl1.symm</span>
+<span data-line id="l243">  <b class="sD73A49F97583">have</b> hlN : Integrable (llr N N&#039;) N := (c1.sub d1).congr hl2.symm</span>
+<span data-line id="l244">  <b class="sD73A49F97583">have</b> heq : ∫ x, llr N N&#039; x ∂p = ∫ x, llr N N&#039; x ∂N := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">    rw [integral_congr_ae hl1, integral_congr_ae hl2, integral_sub a1 b1, integral_sub c1 d1, a2, b2, c2, d2]</span>
+<span data-line id="l246">  <b class="sD73A49F97583">have</b> hsum : llr p N&#039; =ᵐ[p] <b class="sD73A49F97583">fun</b> x =&gt; llr p N x + llr N N&#039; x := llr_add_of_ac h hac</span>
+<span data-line id="l247">  by_cases hi : Integrable (llr p N) p</span>
+<span data-line id="l248">  swap</span>
+<span data-line id="l249">  · <b class="sD73A49F97583">have</b> : ¬ Integrable (llr p N&#039;) p := <b class="sD73A49F97583">fun</b> hc =&gt; hi (((hc.congr hsum).sub hlp).congr (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l250">    rw [klDiv_of_not_integrable hi, klDiv_of_not_integrable this, top_add]</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> hi&#039; : Integrable (llr p N&#039;) p := (hi.add hlp).congr hsum.symm</span>
+<span data-line id="l252">  rw [← ENNReal.toReal_eq_toReal_iff&#039; (klDiv_ne_top h&#039; hi&#039;) (ENNReal.add_ne_top.<b class="s005CC579B8FF">2</b> ⟨klDiv_ne_top h hi, klDiv_ne_top hac hlN⟩),</span>
+<span data-line id="l253">    ENNReal.toReal_add (klDiv_ne_top h hi) (klDiv_ne_top hac hlN), toReal_klDiv_of_measure_eq h&#039; (<b class="sD73A49F97583">by</b> simp [hN&#039;]),</span>
+<span data-line id="l254">    toReal_klDiv_of_measure_eq h (<b class="sD73A49F97583">by</b> simp [hN]), toReal_klDiv_of_measure_eq hac (<b class="sD73A49F97583">by</b> simp [hN, hN&#039;]), integral_congr_ae hsum,</span>
+<span data-line id="l255">    integral_add hi hlp, heq]</span>
+<span data-line id="l256"></span>
+<span data-line id="l257"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_moment_match_le</b> {p : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure p] {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (hp : HasMoments p m S)</span>
+<span data-line id="l258">    (hS : S.PosDef) (m&#039; : EuclideanSpace ℝ ι) {S&#039; : Matrix ι ι ℝ} (hS&#039; : S&#039;.PosDef) :</span>
+<span data-line id="l259">    klDiv p (multivariateGaussian m S) ≤ klDiv p (multivariateGaussian m&#039; S&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l260">  rw [klDiv_eq_add_of_hasMoments hp hS m&#039; hS&#039;]; exact le_self_add</span>
+<span data-line id="l261"></span>
+<span data-line id="l262"><b class="s6A737D6A737D">/-! ### Merging components -/</b></span>
+<span data-line id="l263"></span>
+<span data-line id="l264"><b class="sD73A49F97583">variable</b> {κ γ δ : <b class="sD73A49F97583">Type</b>*} [Fintype κ] [Fintype γ] [Fintype δ]</span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="s6A737D6A737D">/-- A mixture of Gaussians with weights `w`, means `m` and covariances `S`; the weights need not add up to 1. -/</b></span>
+<span data-line id="l267"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">gaussianMix</b> (w : κ → ℝ) (m : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) : Measure (EuclideanSpace ℝ ι) :=</span>
+<span data-line id="l268">  ∑ k, ENNReal.ofReal (w k) • multivariateGaussian (m k) (S k)</span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l271"><b class="s6A737D6A737D">/-- The components `k` with `f k = g` are merged into the component `g`: it has their weight, their mean and their second moments. -/</b></span>
+<span data-line id="l272"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">IsMerge</b> (f : κ → γ) (w : κ → ℝ) (m : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) (w&#039; : γ → ℝ) (m&#039; : γ → EuclideanSpace ℝ ι) (S&#039; : γ → Matrix ι ι ℝ) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l273">  weight : ∀ g, w&#039; g = ∑ k <b class="sD73A49F97583">with</b> f k = g, w k</span>
+<span data-line id="l274">  mean : ∀ g i, w&#039; g * m&#039; g i = ∑ k <b class="sD73A49F97583">with</b> f k = g, w k * m k i</span>
+<span data-line id="l275">  moment : ∀ g i j, w&#039; g * (S&#039; g i j + m&#039; g i * m&#039; g j) = ∑ k <b class="sD73A49F97583">with</b> f k = g, w k * (S k i j + m k i * m k j)</span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s6A737D6A737D">/-- Runnalls&#039; cost, `(∑ w&#039; log det S&#039; - ∑ w log det S) / 2`. -/</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mergeCost</b> (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) (w&#039; : γ → ℝ) (S&#039; : γ → Matrix ι ι ℝ) : ℝ :=</span>
+<span data-line id="l279">  <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (∑ g, w&#039; g * Real.log (S&#039; g).det - ∑ k, w k * Real.log (S k).det)</span>
+<span data-line id="l280"></span>
+<span data-line id="l281"><b class="sD73A49F97583">variable</b> {f : κ → γ} {w : κ → ℝ} {m : κ → EuclideanSpace ℝ ι} {S : κ → Matrix ι ι ℝ} {w&#039; : γ → ℝ} {m&#039; : γ → EuclideanSpace ℝ ι} {S&#039; : γ → Matrix ι ι ℝ}</span>
+<span data-line id="l282"></span>
+<span data-line id="l283">omit [Fintype ι] [DecidableEq ι] [Fintype γ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l284"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l285"><b class="s6A737D6A737D">/-- The second moments about the new mean add up to the new covariance. -/</b></span>
+<span data-line id="l286"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsMerge.centred</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (g : γ) (i j : ι) :</span>
+<span data-line id="l287">    ∑ k <b class="sD73A49F97583">with</b> f k = g, w k * (S k i j + (m k i - m&#039; g i) * (m k j - m&#039; g j)) = w&#039; g * S&#039; g i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> e : ∀ k, w k * (S k i j + (m k i - m&#039; g i) * (m k j - m&#039; g j)) =</span>
+<span data-line id="l289">      w k * (S k i j + m k i * m k j) - w k * m k i * m&#039; g j - w k * m k j * m&#039; g i + w k * (m&#039; g i * m&#039; g j) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l290">  simp only [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← h.weight, ← h.mean, ← h.moment]</span>
+<span data-line id="l291">  ring</span>
+<span data-line id="l292"></span>
+<span data-line id="l293">omit [DecidableEq ι] [Fintype γ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l294"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l295"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsMerge.sum_trace</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (P : Matrix ι ι ℝ) (g : γ) :</span>
+<span data-line id="l296">    ∑ k <b class="sD73A49F97583">with</b> f k = g, w k * ((P * S k).trace + (m k - m&#039; g).ofLp ⬝ᵥ P *ᵥ (m k - m&#039; g).ofLp) = w&#039; g * (P * S&#039; g).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> e : ∀ k, w k * ((P * S k).trace + (m k - m&#039; g).ofLp ⬝ᵥ P *ᵥ (m k - m&#039; g).ofLp) =</span>
+<span data-line id="l298">      ∑ i, ∑ j, P i j * (w k * (S k j i + (m k j - m&#039; g j) * (m k i - m&#039; g i))) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, dotProduct, mulVec, ← Finset.sum_add_distrib, Finset.mul_sum]</span>
+<span data-line id="l300">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l301">  simp only [e]</span>
+<span data-line id="l302">  rw [Finset.sum_comm]</span>
+<span data-line id="l303">  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Finset.mul_sum]</span>
+<span data-line id="l304">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l305">  rw [Finset.sum_comm]</span>
+<span data-line id="l306">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l307">  rw [← Finset.mul_sum, h.centred]</span>
+<span data-line id="l308">  ring</span>
+<span data-line id="l309"></span>
+<span data-line id="l310">omit [DecidableEq ι] [Fintype γ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l311"><b class="s6A737D6A737D">/-- The merged covariances are positive definite again. -/</b></span>
+<span data-line id="l312"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsMerge.posDef</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (hf : Function.Surjective f) (hw : ∀ k, <b class="s005CC579B8FF">0</b> &lt; w k) (hS : ∀ k, (S k).PosDef) (g : γ) :</span>
+<span data-line id="l313">    (S&#039; g).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l314">  classical</span>
+<span data-line id="l315">  obtain ⟨k₀, hk₀⟩ := hf g</span>
+<span data-line id="l316">  <b class="sD73A49F97583">have</b> hne : ({k | f k = g} : Finset κ).Nonempty := ⟨k₀, <b class="sD73A49F97583">by</b> simpa using hk₀⟩</span>
+<span data-line id="l317">  <b class="sD73A49F97583">have</b> hw&#039; : <b class="s005CC579B8FF">0</b> &lt; w&#039; g := <b class="sD73A49F97583">by</b> rw [h.weight]; exact Finset.sum_pos (<b class="sD73A49F97583">fun</b> k _ =&gt; hw k) hne</span>
+<span data-line id="l318">  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ <b class="sD73A49F97583">fun</b> x hx =&gt; ?_</span>
+<span data-line id="l319">  · ext i j</span>
+<span data-line id="l320">    <b class="sD73A49F97583">have</b> h1 := h.centred g i j</span>
+<span data-line id="l321">    <b class="sD73A49F97583">have</b> h2 := h.centred g j i</span>
+<span data-line id="l322">    <b class="sD73A49F97583">have</b> h3 : ∀ k, S k j i = S k i j := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b> simpa using (hS k).isHermitian.apply i j</span>
+<span data-line id="l323">    simp only [h3, mul_comm (m _ j - m&#039; g j)] at h2</span>
+<span data-line id="l324">    rw [h1] at h2</span>
+<span data-line id="l325">    simpa using (mul_left_cancel₀ hw&#039;.ne&#039; h2).symm</span>
+<span data-line id="l326">  · <b class="sD73A49F97583">have</b> e : w&#039; g * (star x ⬝ᵥ S&#039; g *ᵥ x) = ∑ k <b class="sD73A49F97583">with</b> f k = g, w k * (star x ⬝ᵥ S k *ᵥ x + (∑ i, x i * (m k i - m&#039; g i)) ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">      <b class="sD73A49F97583">have</b> e1 : ∀ k, w k * (star x ⬝ᵥ S k *ᵥ x + (∑ i, x i * (m k i - m&#039; g i)) ^ <b class="s005CC579B8FF">2</b>) =</span>
+<span data-line id="l328">          ∑ i, ∑ j, x i * x j * (w k * (S k i j + (m k i - m&#039; g i) * (m k j - m&#039; g j))) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l329">        rw [sq, Finset.sum_mul_sum]</span>
+<span data-line id="l330">        simp only [dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_add_distrib]</span>
+<span data-line id="l331">        exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l332">      simp only [e1]</span>
+<span data-line id="l333">      rw [Finset.sum_comm]</span>
+<span data-line id="l334">      simp only [dotProduct, mulVec, Finset.mul_sum]</span>
+<span data-line id="l335">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l336">      rw [Finset.sum_comm]</span>
+<span data-line id="l337">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l338">      rw [← Finset.mul_sum, h.centred]</span>
+<span data-line id="l339">      simp; ring</span>
+<span data-line id="l340">    refine pos_of_mul_pos_right (a := w&#039; g) ?_ hw&#039;.le</span>
+<span data-line id="l341">    rw [e]</span>
+<span data-line id="l342">    exact Finset.sum_pos (<b class="sD73A49F97583">fun</b> k _ =&gt; mul_pos (hw k) (add_pos_of_pos_of_nonneg ((hS k).dotProduct_mulVec_pos hx) (sq_nonneg _))) hne</span>
+<span data-line id="l343"></span>
+<span data-line id="l344">omit [Fintype ι] [DecidableEq ι] [Fintype δ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l345"><b class="s6A737D6A737D">/-- **Merges compose**: merging merged components is one merge of the original ones. -/</b></span>
+<span data-line id="l346"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsMerge.comp</b> {f₂ : γ → δ} {w&#039;&#039; : δ → ℝ} {m&#039;&#039; : δ → EuclideanSpace ℝ ι} {S&#039;&#039; : δ → Matrix ι ι ℝ} (h : IsMerge f w m S w&#039; m&#039; S&#039;)</span>
+<span data-line id="l347">    (h₂ : IsMerge f₂ w&#039; m&#039; S&#039; w&#039;&#039; m&#039;&#039; S&#039;&#039;) : IsMerge (f₂ ∘ f) w m S w&#039;&#039; m&#039;&#039; S&#039;&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l348">  classical</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> e : ∀ (φ : κ → ℝ) (d : δ), ∑ g <b class="sD73A49F97583">with</b> f₂ g = d, ∑ k <b class="sD73A49F97583">with</b> f k = g, φ k = ∑ k <b class="sD73A49F97583">with</b> (f₂ ∘ f) k = d, φ k := <b class="sD73A49F97583">fun</b> φ d =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l350">    rw [← Finset.sum_fiberwise_of_maps_to (s := {k | (f₂ ∘ f) k = d}) (t := {g | f₂ g = d}) (g := f) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l351">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> g hg =&gt; Finset.sum_congr ?_ <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl</span>
+<span data-line id="l352">    ext k</span>
+<span data-line id="l353">    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] at hg ⊢</span>
+<span data-line id="l354">    exact ⟨<b class="sD73A49F97583">fun</b> hk =&gt; ⟨hk ▸ hg, hk⟩, <b class="sD73A49F97583">fun</b> hk =&gt; hk.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l355">  constructor</span>
+<span data-line id="l356">  · intro d; rw [h₂.weight, ← e]; exact Finset.sum_congr (<b class="sD73A49F97583">by</b> congr) <b class="sD73A49F97583">fun</b> g _ =&gt; <b class="sD73A49F97583">by</b> rw [h.weight]</span>
+<span data-line id="l357">  · intro d i; rw [h₂.mean, ← e]; exact Finset.sum_congr (<b class="sD73A49F97583">by</b> congr) <b class="sD73A49F97583">fun</b> g _ =&gt; <b class="sD73A49F97583">by</b> rw [h.mean]</span>
+<span data-line id="l358">  · intro d i j; rw [h₂.moment, ← e]; exact Finset.sum_congr (<b class="sD73A49F97583">by</b> congr) <b class="sD73A49F97583">fun</b> g _ =&gt; <b class="sD73A49F97583">by</b> rw [h.moment]</span>
+<span data-line id="l359"></span>
+<span data-line id="l360"><b class="s6A737D6A737D">/-- The costs of successive merges add up. -/</b></span>
+<span data-line id="l361"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mergeCost_add</b> (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) (w&#039; : γ → ℝ) (S&#039; : γ → Matrix ι ι ℝ) (w&#039;&#039; : δ → ℝ) (S&#039;&#039; : δ → Matrix ι ι ℝ) :</span>
+<span data-line id="l362">    mergeCost w S w&#039; S&#039; + mergeCost w&#039; S&#039; w&#039;&#039; S&#039;&#039; = mergeCost w S w&#039;&#039; S&#039;&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l363">  unfold mergeCost; ring</span>
+<span data-line id="l364"></span>
+<span data-line id="l365"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsMerge.gaussianMix_eq</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) :</span>
+<span data-line id="l366">    gaussianMix w&#039; m&#039; S&#039; = ∑ k, ENNReal.ofReal (w k) • multivariateGaussian (m&#039; (f k)) (S&#039; (f k)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l367">  classical</span>
+<span data-line id="l368">  rw [gaussianMix, ← Finset.sum_fiberwise (g := f) (f := <b class="sD73A49F97583">fun</b> k =&gt; ENNReal.ofReal (w k) • multivariateGaussian (m&#039; (f k)) (S&#039; (f k)))]</span>
+<span data-line id="l369">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> g _ =&gt; ?_</span>
+<span data-line id="l370">  rw [h.weight, ENNReal.ofReal_sum_of_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; hw k, Finset.sum_smul]</span>
+<span data-line id="l371">  refine Finset.sum_congr (<b class="sD73A49F97583">by</b> congr) <b class="sD73A49F97583">fun</b> k hk =&gt; ?_</span>
+<span data-line id="l372">  rw [(Finset.mem_filter.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l373"></span>
+<span data-line id="l374"><b class="s6A737D6A737D">/-- **Runnalls&#039; bound.** The relative entropy of a Gaussian mixture to the one with merged components is at most the cost. The components</b></span>
+<span data-line id="l375"><b class="s6A737D6A737D">may be merged in any groups, and by `IsMerge.comp` and `mergeCost_add` the costs of successive merges may be added. -/</b></span>
+<span data-line id="l376"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_merge_le</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hS : ∀ k, (S k).PosDef) (hS&#039; : ∀ g, (S&#039; g).PosDef) :</span>
+<span data-line id="l377">    klDiv (gaussianMix w m S) (gaussianMix w&#039; m&#039; S&#039;) ≤ ENNReal.ofReal (mergeCost w S w&#039; S&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l378">  classical</span>
+<span data-line id="l379">  <b class="sD73A49F97583">have</b> hk : ∀ k, klDiv (ENNReal.ofReal (w k) • multivariateGaussian (m k) (S k))</span>
+<span data-line id="l380">      (ENNReal.ofReal (w k) • multivariateGaussian (m&#039; (f k)) (S&#039; (f k))) =</span>
+<span data-line id="l381">      ENNReal.ofReal (w k * (klDiv (multivariateGaussian (m k) (S k)) (multivariateGaussian (m&#039; (f k)) (S&#039; (f k)))).toReal) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l382">    <b class="sD73A49F97583">have</b> h1 := klDiv_smul_same (μ := multivariateGaussian (m k) (S k)) (ν := multivariateGaussian (m&#039; (f k)) (S&#039; (f k))) (w k).toNNReal</span>
+<span data-line id="l383">    rw [ENNReal.ofReal_mul (hw k), ENNReal.ofReal_toReal (toReal_klDiv_gaussian _ _ (hS k) (hS&#039; _)).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l384">    exact h1</span>
+<span data-line id="l385">  <b class="sD73A49F97583">have</b> : ∀ k, IsFiniteMeasure (ENNReal.ofReal (w k) • multivariateGaussian (m k) (S k)) := <b class="sD73A49F97583">fun</b> k =&gt;</span>
+<span data-line id="l386">    Measure.smul_finite _ ENNReal.ofReal_ne_top</span>
+<span data-line id="l387">  <b class="sD73A49F97583">have</b> : ∀ k, IsFiniteMeasure (ENNReal.ofReal (w k) • multivariateGaussian (m&#039; (f k)) (S&#039; (f k))) := <b class="sD73A49F97583">fun</b> k =&gt;</span>
+<span data-line id="l388">    Measure.smul_finite _ ENNReal.ofReal_ne_top</span>
+<span data-line id="l389">  rw [h.gaussianMix_eq hw]</span>
+<span data-line id="l390">  refine (klDiv_sum_le _ _ _).trans (le_of_eq ?_)</span>
+<span data-line id="l391">  simp only [hk]</span>
+<span data-line id="l392">  rw [← ENNReal.ofReal_sum_of_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; mul_nonneg (hw k) ENNReal.toReal_nonneg]</span>
+<span data-line id="l393">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l394">  simp only [<b class="sD73A49F97583">fun</b> k =&gt; (toReal_klDiv_gaussian (m k) (m&#039; (f k)) (hS k) (hS&#039; (f k))).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l395">  <b class="sD73A49F97583">have</b> e : ∀ k, w k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (Real.log (S&#039; (f k)).det - Real.log (S k).det - Fintype.card ι + ((S&#039; (f k))⁻¹ * S k).trace +</span>
+<span data-line id="l396">      (m k - m&#039; (f k)).ofLp ⬝ᵥ (S&#039; (f k))⁻¹ *ᵥ (m k - m&#039; (f k)).ofLp)) =</span>
+<span data-line id="l397">      <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (w k * (Real.log (S&#039; (f k)).det - Fintype.card ι) + w k * (((S&#039; (f k))⁻¹ * S k).trace +</span>
+<span data-line id="l398">        (m k - m&#039; (f k)).ofLp ⬝ᵥ (S&#039; (f k))⁻¹ *ᵥ (m k - m&#039; (f k)).ofLp)) - <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (w k * Real.log (S k).det) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l399">  simp only [e]</span>
+<span data-line id="l400">  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, mergeCost, mul_sub, ← Finset.sum_fiberwise (g := f)]</span>
+<span data-line id="l401">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l402">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> g _ =&gt; ?_</span>
+<span data-line id="l403">  <b class="sD73A49F97583">have</b> e2 : ∀ k ∈ ({k | f k = g} : Finset κ), w k * (Real.log (S&#039; (f k)).det - Fintype.card ι) + w k * (((S&#039; (f k))⁻¹ * S k).trace +</span>
+<span data-line id="l404">        (m k - m&#039; (f k)).ofLp ⬝ᵥ (S&#039; (f k))⁻¹ *ᵥ (m k - m&#039; (f k)).ofLp) =</span>
+<span data-line id="l405">      w k * (Real.log (S&#039; g).det - Fintype.card ι) + w k * (((S&#039; g)⁻¹ * S k).trace + (m k - m&#039; g).ofLp ⬝ᵥ (S&#039; g)⁻¹ *ᵥ (m k - m&#039; g).ofLp) :=</span>
+<span data-line id="l406">    <b class="sD73A49F97583">fun</b> k hk =&gt; <b class="sD73A49F97583">by</b> rw [(Finset.mem_filter.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l407">  <b class="sD73A49F97583">have</b> h3 := h.sum_trace (S&#039; g)⁻¹ g</span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> h4 := h.weight g</span>
+<span data-line id="l409">  rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> (hS&#039; g).det_pos.ne&#039;), Matrix.trace_one] at h3</span>
+<span data-line id="l410">  rw [Finset.sum_congr rfl e2, Finset.sum_add_distrib, ← Finset.sum_mul]</span>
+<span data-line id="l411">  convert congrArg₂ (<b class="sD73A49F97583">fun</b> a b =&gt; a * (Real.log (S&#039; g).det - Fintype.card ι) + b) h4.symm h3 using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l412">  ring</span>
+<span data-line id="l413">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l414"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">HasMoments.integral_mul</b> {p : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure p] {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (h : HasMoments p m S) (i j : ι) :</span>
+<span data-line id="l415">    Integrable (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x i * x j) p ∧ ∫ x : EuclideanSpace ℝ ι, x i * x j ∂p = S i j + m i * m j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l416">  refine ⟨(h.memLp_apply i).integrable_mul (h.memLp_apply j), ?_⟩</span>
+<span data-line id="l417">  <b class="sD73A49F97583">have</b> := covariance_eq_sub (h.memLp_apply i) (h.memLp_apply j)</span>
+<span data-line id="l418">  rw [h.cov, h.mean, h.mean] at this</span>
+<span data-line id="l419">  simp only [Pi.mul_apply] at this</span>
+<span data-line id="l420">  linarith</span>
+<span data-line id="l421"></span>
+<span data-line id="l422"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_gaussianMix</b> {φ : EuclideanSpace ℝ ι → ℝ} (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hφ : ∀ k, Integrable φ (multivariateGaussian (m k) (S k))) :</span>
+<span data-line id="l423">    ∫ x, φ x ∂gaussianMix w m S = ∑ k, w k * ∫ x, φ x ∂multivariateGaussian (m k) (S k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l424">  rw [gaussianMix, integral_finsetSum_measure <b class="sD73A49F97583">fun</b> k _ =&gt; (hφ k).smul_measure ENNReal.ofReal_ne_top]</span>
+<span data-line id="l425">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [integral_smul_measure, ENNReal.toReal_ofReal (hw k), smul_eq_mul]</span>
+<span data-line id="l426"></span>
+<span data-line id="l427"><b class="s6A737D6A737D">/-- A merge keeps the mean of the whole mixture. -/</b></span>
+<span data-line id="l428"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_merge</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hS : ∀ k, (S k).PosDef) (hS&#039; : ∀ g, (S&#039; g).PosDef) (i : ι) :</span>
+<span data-line id="l429">    ∫ x : EuclideanSpace ℝ ι, x i ∂gaussianMix w&#039; m&#039; S&#039; = ∫ x : EuclideanSpace ℝ ι, x i ∂gaussianMix w m S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l430">  classical</span>
+<span data-line id="l431">  <b class="sD73A49F97583">have</b> M := <b class="sD73A49F97583">fun</b> k =&gt; hasMoments_gaussian (m k) (hS k).posSemidef</span>
+<span data-line id="l432">  <b class="sD73A49F97583">have</b> M&#039; := <b class="sD73A49F97583">fun</b> g =&gt; hasMoments_gaussian (m&#039; g) (hS&#039; g).posSemidef</span>
+<span data-line id="l433">  <b class="sD73A49F97583">have</b> hw&#039; : ∀ g, <b class="s005CC579B8FF">0</b> ≤ w&#039; g := <b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">by</b> rw [h.weight]; exact Finset.sum_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; hw k</span>
+<span data-line id="l434">  rw [integral_gaussianMix hw <b class="sD73A49F97583">fun</b> k =&gt; ((M k).memLp_apply i).integrable one_le_two,</span>
+<span data-line id="l435">    integral_gaussianMix hw&#039; <b class="sD73A49F97583">fun</b> k =&gt; ((M&#039; k).memLp_apply i).integrable one_le_two]</span>
+<span data-line id="l436">  simp only [<b class="sD73A49F97583">fun</b> k =&gt; (M k).mean i, <b class="sD73A49F97583">fun</b> g =&gt; (M&#039; g).mean i, h.mean]</span>
+<span data-line id="l437">  rw [← Finset.sum_fiberwise (g := f)]</span>
+<span data-line id="l438"></span>
+<span data-line id="l439"><b class="s6A737D6A737D">/-- A merge keeps the second moments of the whole mixture, so with `integral_merge` its covariance. -/</b></span>
+<span data-line id="l440"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_merge_mul</b> (h : IsMerge f w m S w&#039; m&#039; S&#039;) (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hS : ∀ k, (S k).PosDef) (hS&#039; : ∀ g, (S&#039; g).PosDef) (i j : ι) :</span>
+<span data-line id="l441">    ∫ x : EuclideanSpace ℝ ι, x i * x j ∂gaussianMix w&#039; m&#039; S&#039; = ∫ x : EuclideanSpace ℝ ι, x i * x j ∂gaussianMix w m S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l442">  classical</span>
+<span data-line id="l443">  <b class="sD73A49F97583">have</b> M := <b class="sD73A49F97583">fun</b> k =&gt; (hasMoments_gaussian (m k) (hS k).posSemidef).integral_mul i j</span>
+<span data-line id="l444">  <b class="sD73A49F97583">have</b> M&#039; := <b class="sD73A49F97583">fun</b> g =&gt; (hasMoments_gaussian (m&#039; g) (hS&#039; g).posSemidef).integral_mul i j</span>
+<span data-line id="l445">  <b class="sD73A49F97583">have</b> hw&#039; : ∀ g, <b class="s005CC579B8FF">0</b> ≤ w&#039; g := <b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">by</b> rw [h.weight]; exact Finset.sum_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; hw k</span>
+<span data-line id="l446">  rw [integral_gaussianMix hw <b class="sD73A49F97583">fun</b> k =&gt; (M k).<b class="s005CC579B8FF">1</b>, integral_gaussianMix hw&#039; <b class="sD73A49F97583">fun</b> k =&gt; (M&#039; k).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l447">  simp only [<b class="sD73A49F97583">fun</b> k =&gt; (M k).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> g =&gt; (M&#039; g).<b class="s005CC579B8FF">2</b>, h.moment]</span>
+<span data-line id="l448">  rw [← Finset.sum_fiberwise (g := f)]</span>
+<span data-line id="l449"></span>
+<span data-line id="l450"><b class="s6A737D6A737D">/-! ### The merge of one pair, as in the code -/</b></span>
+<span data-line id="l451"></span>
+<span data-line id="l452"><b class="sD73A49F97583">section</b> Pair</span>
+<span data-line id="l453"></span>
+<span data-line id="l454"><b class="sD73A49F97583">variable</b> [DecidableEq κ] {a b : κ}</span>
+<span data-line id="l455"></span>
+<span data-line id="l456"><b class="s6A737D6A737D">/-- Component `b` goes into component `a`, the others stay. -/</b></span>
+<span data-line id="l457"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">mergeInto</b> (hab : a ≠ b) (k : κ) : {k // k ≠ b} := <b class="sD73A49F97583">if</b> h : k = b <b class="sD73A49F97583">then</b> ⟨a, hab⟩ <b class="sD73A49F97583">else</b> ⟨k, h⟩</span>
+<span data-line id="l458"></span>
+<span data-line id="l459"><b class="s6A737D6A737D">/-- The mean of the pair. -/</b></span>
+<span data-line id="l460"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pairMean</b> (w : κ → ℝ) (m : κ → EuclideanSpace ℝ ι) (a b : κ) : EuclideanSpace ℝ ι := (w a + w b)⁻¹ • (w a • m a + w b • m b)</span>
+<span data-line id="l461"></span>
+<span data-line id="l462"><b class="s6A737D6A737D">/-- The covariance of the pair, as `reduce_mixture` computes it. -/</b></span>
+<span data-line id="l463"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pairCov</b> (w : κ → ℝ) (m : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) (a b : κ) : Matrix ι ι ℝ :=</span>
+<span data-line id="l464">  <b class="sD73A49F97583">let</b> d := <b class="sD73A49F97583">fun</b> k =&gt; (m k - pairMean w m a b).ofLp</span>
+<span data-line id="l465">  (w a + w b)⁻¹ • (w a • (S a + vecMulVec (d a) (d a)) + w b • (S b + vecMulVec (d b) (d b)))</span>
+<span data-line id="l466"></span>
+<span data-line id="l467">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l468"><b class="s6A737D6A737D">/-- The code&#039;s formulas are a merge in the sense of `IsMerge`. -/</b></span>
+<span data-line id="l469"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isMerge_pair</b> (hab : a ≠ b) (hw : <b class="s005CC579B8FF">0</b> &lt; w a + w b) :</span>
+<span data-line id="l470">    IsMerge (mergeInto hab) w m S (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> w a + w b <b class="sD73A49F97583">else</b> w g) (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairMean w m a b <b class="sD73A49F97583">else</b> m g)</span>
+<span data-line id="l471">      (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairCov w m S a b <b class="sD73A49F97583">else</b> S g) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l472">  <b class="sD73A49F97583">have</b> e : ∀ (φ : κ → ℝ) (g : {k // k ≠ b}) [DecidablePred <b class="sD73A49F97583">fun</b> k =&gt; mergeInto hab k = g],</span>
+<span data-line id="l473">      ∑ k <b class="sD73A49F97583">with</b> mergeInto hab k = g, φ k = <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> φ a + φ b <b class="sD73A49F97583">else</b> φ g := <b class="sD73A49F97583">fun</b> φ g _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l474">    by_cases hg : g.<b class="s005CC579B8FF">1</b> = a</span>
+<span data-line id="l475">    · <b class="sD73A49F97583">have</b> : ({k | mergeInto hab k = g} : Finset κ) = {a, b} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l476">        ext k</span>
+<span data-line id="l477">        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Finset.mem_singleton, mergeInto, Subtype.ext_iff, hg]</span>
+<span data-line id="l478">        by_cases hk : k = b &lt;;&gt; simp [hk]</span>
+<span data-line id="l479">      rw [this, Finset.sum_pair hab, ite_eq_left hg]</span>
+<span data-line id="l480">    · <b class="sD73A49F97583">have</b> : ({k | mergeInto hab k = g} : Finset κ) = {g.<b class="s005CC579B8FF">1</b>} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l481">        ext k</span>
+<span data-line id="l482">        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, mergeInto, Subtype.ext_iff]</span>
+<span data-line id="l483">        by_cases hk : k = b</span>
+<span data-line id="l484">        · simp only [hk, dite_true]; exact ⟨<b class="sD73A49F97583">fun</b> h =&gt; absurd h.symm hg, <b class="sD73A49F97583">fun</b> h =&gt; absurd h.symm g.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l485">        · simp [hk]</span>
+<span data-line id="l486">      rw [this, Finset.sum_singleton, ite_eq_right hg]</span>
+<span data-line id="l487">  <b class="sD73A49F97583">have</b> hc : (w a + w b) * (w a + w b)⁻¹ = <b class="s005CC579B8FF">1</b> := mul_inv_cancel₀ hw.ne&#039;</span>
+<span data-line id="l488">  <b class="sD73A49F97583">have</b> hm : ∀ i, (w a + w b) * pairMean w m a b i = w a * m a i + w b * m b i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l489">    simp only [pairMean, WithLp.ofLp_smul, WithLp.ofLp_add, Pi.smul_apply, Pi.add_apply, smul_eq_mul]</span>
+<span data-line id="l490">    linear_combination (w a * m a i + w b * m b i) * hc</span>
+<span data-line id="l491">  constructor</span>
+<span data-line id="l492">  · intro g; rw [e]</span>
+<span data-line id="l493">  · intro g i; rw [e]; split_ifs</span>
+<span data-line id="l494">    · exact hm i</span>
+<span data-line id="l495">    · rfl</span>
+<span data-line id="l496">  · intro g i j; rw [e]; split_ifs</span>
+<span data-line id="l497">    · <b class="sD73A49F97583">have</b> h1 : (w a + w b) * pairCov w m S a b i j =</span>
+<span data-line id="l498">          w a * (S a i j + (m a i - pairMean w m a b i) * (m a j - pairMean w m a b j)) +</span>
+<span data-line id="l499">          w b * (S b i j + (m b i - pairMean w m a b i) * (m b j - pairMean w m a b j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l500">        simp only [pairCov, vecMulVec_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, WithLp.ofLp_sub, Pi.sub_apply]</span>
+<span data-line id="l501">        linear_combination (w a * (S a i j + (m a i - pairMean w m a b i) * (m a j - pairMean w m a b j)) +</span>
+<span data-line id="l502">          w b * (S b i j + (m b i - pairMean w m a b i) * (m b j - pairMean w m a b j))) * hc</span>
+<span data-line id="l503">      <b class="sD73A49F97583">have</b> h2 := hm i</span>
+<span data-line id="l504">      <b class="sD73A49F97583">have</b> h3 := hm j</span>
+<span data-line id="l505">      rw [mul_add, h1]</span>
+<span data-line id="l506">      linear_combination pairMean w m a b j * h2 + pairMean w m a b i * h3</span>
+<span data-line id="l507">    · rfl</span>
+<span data-line id="l508"></span>
+<span data-line id="l509"><b class="s6A737D6A737D">/-- The cost of a pair is the expression in the code. -/</b></span>
+<span data-line id="l510"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mergeCost_pair</b> (hab : a ≠ b) :</span>
+<span data-line id="l511">    mergeCost w S (<b class="sD73A49F97583">fun</b> g : {k // k ≠ b} =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> w a + w b <b class="sD73A49F97583">else</b> w g) (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairCov w m S a b <b class="sD73A49F97583">else</b> S g) =</span>
+<span data-line id="l512">      <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ((w a + w b) * Real.log (pairCov w m S a b).det - w a * Real.log (S a).det - w b * Real.log (S b).det) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l513">  <b class="sD73A49F97583">have</b> h1 : ∑ g : {k // k ≠ b}, (<b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> w a + w b <b class="sD73A49F97583">else</b> w g) * Real.log (<b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairCov w m S a b <b class="sD73A49F97583">else</b> S g).det =</span>
+<span data-line id="l514">      (w a + w b) * Real.log (pairCov w m S a b).det - w a * Real.log (S a).det + ∑ g : {k // k ≠ b}, w g * Real.log (S g).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l515">    rw [← sub_eq_iff_eq_add, ← Finset.sum_sub_distrib, Finset.sum_eq_single ⟨a, hab⟩]</span>
+<span data-line id="l516">    · simp</span>
+<span data-line id="l517">    · intro g _ hg</span>
+<span data-line id="l518">      <b class="sD73A49F97583">have</b> : g.<b class="s005CC579B8FF">1</b> ≠ a := <b class="sD73A49F97583">fun</b> h =&gt; hg (Subtype.ext h)</span>
+<span data-line id="l519">      simp [this]</span>
+<span data-line id="l520">    · simp</span>
+<span data-line id="l521">  <b class="sD73A49F97583">have</b> h2 : ∑ k, w k * Real.log (S k).det = w b * Real.log (S b).det + ∑ g : {k // k ≠ b}, w g * Real.log (S g).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l522">    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ b)]</span>
+<span data-line id="l523">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l524">    exact (Finset.sum_subtype _ (<b class="sD73A49F97583">by</b> simp) <b class="sD73A49F97583">fun</b> k =&gt; w k * Real.log (S k).det)</span>
+<span data-line id="l525">  rw [mergeCost, h1, h2]</span>
+<span data-line id="l526">  ring</span>
+<span data-line id="l527"></span>
+<span data-line id="l528"><b class="s6A737D6A737D">/-- **Runnalls&#039; bound for one step of `reduce_mixture`**, with the cost as the code computes it. The other components of the mixture do not</b></span>
+<span data-line id="l529"><b class="s6A737D6A737D">enter the bound. -/</b></span>
+<span data-line id="l530"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">klDiv_merge_pair_le</b> (hab : a ≠ b) (hw : ∀ k, <b class="s005CC579B8FF">0</b> &lt; w k) (hS : ∀ k, (S k).PosDef) :</span>
+<span data-line id="l531">    klDiv (gaussianMix w m S) (gaussianMix (<b class="sD73A49F97583">fun</b> g : {k // k ≠ b} =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> w a + w b <b class="sD73A49F97583">else</b> w g)</span>
+<span data-line id="l532">        (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairMean w m a b <b class="sD73A49F97583">else</b> m g) (<b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">if</b> g.<b class="s005CC579B8FF">1</b> = a <b class="sD73A49F97583">then</b> pairCov w m S a b <b class="sD73A49F97583">else</b> S g)) ≤</span>
+<span data-line id="l533">      ENNReal.ofReal (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ((w a + w b) * Real.log (pairCov w m S a b).det - w a * Real.log (S a).det - w b * Real.log (S b).det)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l534">  <b class="sD73A49F97583">have</b> h := isMerge_pair (m := m) (S := S) hab (add_pos (hw a) (hw b))</span>
+<span data-line id="l535">  <b class="sD73A49F97583">have</b> hf : Function.Surjective (mergeInto hab) := <b class="sD73A49F97583">fun</b> g =&gt; ⟨g.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">by</b> simp [mergeInto, g.<b class="s005CC579B8FF">2</b>]⟩</span>
+<span data-line id="l536">  rw [← mergeCost_pair (m := m) (S := S) hab]</span>
+<span data-line id="l537">  exact klDiv_merge_le h (<b class="sD73A49F97583">fun</b> k =&gt; (hw k).le) hS (h.posDef hf hw hS)</span>
+<span data-line id="l538"></span>
+<span data-line id="l539"><b class="sD73A49F97583">end</b> Pair</span>
+<span data-line id="l540"></span>
+<span data-line id="l541"><b class="sD73A49F97583">end</b> Gaussians</span>
+<span data-line id="l542"></span>
+<span data-line id="l543"><b class="s6A737D6A737D">/-! ### Dropping components -/</b></span>
+<span data-line id="l544"></span>
+<span data-line id="l545"><b class="s6A737D6A737D">/-- **Pruning.** Split a probability law into a kept part `μ` and a dropped part `ν`. After dropping `ν` and renormalising no probability has</b></span>
+<span data-line id="l546"><b class="s6A737D6A737D">changed by more than the dropped mass. -/</b></span>
+<span data-line id="l547"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">abs_prune_sub_le</b> {α : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace α] (μ ν : Measure α) [IsFiniteMeasure μ] [IsFiniteMeasure ν]</span>
+<span data-line id="l548">    (h1 : (μ + ν).real Set.univ = <b class="s005CC579B8FF">1</b>) (h0 : <b class="s005CC579B8FF">0</b> &lt; μ.real Set.univ) (B : Set α) :</span>
+<span data-line id="l549">    |((μ Set.univ)⁻¹ • μ).real B - (μ + ν).real B| ≤ ν.real Set.univ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l550">  <b class="sD73A49F97583">have</b> e : ((μ Set.univ)⁻¹ • μ).real B = (μ.real Set.univ)⁻¹ * μ.real B := <b class="sD73A49F97583">by</b> simp [measureReal_def]</span>
+<span data-line id="l551">  <b class="sD73A49F97583">have</b> a1 : (μ + ν).real B = μ.real B + ν.real B := measureReal_add_apply</span>
+<span data-line id="l552">  <b class="sD73A49F97583">have</b> a2 : (μ + ν).real Set.univ = μ.real Set.univ + ν.real Set.univ := measureReal_add_apply</span>
+<span data-line id="l553">  <b class="sD73A49F97583">have</b> b1 : μ.real B ≤ μ.real Set.univ := measureReal_mono (Set.subset_univ _)</span>
+<span data-line id="l554">  <b class="sD73A49F97583">have</b> b2 : ν.real B ≤ ν.real Set.univ := measureReal_mono (Set.subset_univ _)</span>
+<span data-line id="l555">  <b class="sD73A49F97583">have</b> c1 : <b class="s005CC579B8FF">0</b> ≤ μ.real B := measureReal_nonneg</span>
+<span data-line id="l556">  <b class="sD73A49F97583">have</b> c2 : <b class="s005CC579B8FF">0</b> ≤ ν.real B := measureReal_nonneg</span>
+<span data-line id="l557">  rw [e, a1]</span>
+<span data-line id="l558">  rw [a2] at h1</span>
+<span data-line id="l559">  set M := μ.real Set.univ</span>
+<span data-line id="l560">  set x := M⁻¹ * μ.real B <b class="sD73A49F97583">with</b> hx</span>
+<span data-line id="l561">  <b class="sD73A49F97583">have</b> d1 : M * x = μ.real B := <b class="sD73A49F97583">by</b> rw [hx, mul_inv_cancel_left₀ h0.ne&#039;]</span>
+<span data-line id="l562">  <b class="sD73A49F97583">have</b> d2 : <b class="s005CC579B8FF">0</b> ≤ x := mul_nonneg (inv_nonneg.<b class="s005CC579B8FF">2</b> h0.le) c1</span>
+<span data-line id="l563">  <b class="sD73A49F97583">have</b> d3 : x ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hx, inv_mul_le_iff₀ h0]; linarith</span>
+<span data-line id="l564">  <b class="sD73A49F97583">have</b> d4 : ν.real Set.univ = <b class="s005CC579B8FF">1</b> - M := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l565">  rw [d4, abs_le]</span>
+<span data-line id="l566">  rw [d4] at b2</span>
+<span data-line id="l567">  constructor &lt;;&gt; nlinarith</span>
+<span data-line id="l568"></span>
+<span data-line id="l569"><b class="s6A737D6A737D">/-- **Pruning moves the mean** by the dropped weight times the distance between the mean of the dropped part `ν` and the mean of the kept part `μ`. -/</b></span>
+<span data-line id="l570"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_prune_sub</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] {μ ν : Measure E} {r : ℝ} (h0 : <b class="s005CC579B8FF">0</b> ≤ r) (h1 : r ≤ <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l571">    (hμ : Integrable id μ) (hν : Integrable id ν) :</span>
+<span data-line id="l572">    ∫ x, x ∂μ - ∫ x, x ∂(ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - r) • μ + ENNReal.ofReal r • ν) = r • (∫ x, x ∂μ - ∫ x, x ∂ν) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l573">  <b class="sD73A49F97583">have</b> a1 : Integrable (<b class="sD73A49F97583">fun</b> x : E =&gt; x) (ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - r) • μ) := hμ.smul_measure ENNReal.ofReal_ne_top</span>
+<span data-line id="l574">  <b class="sD73A49F97583">have</b> a2 : Integrable (<b class="sD73A49F97583">fun</b> x : E =&gt; x) (ENNReal.ofReal r • ν) := hν.smul_measure ENNReal.ofReal_ne_top</span>
+<span data-line id="l575">  rw [integral_add_measure a1 a2, integral_smul_measure, integral_smul_measure, ENNReal.toReal_ofReal (<b class="sD73A49F97583">by</b> linarith), ENNReal.toReal_ofReal h0]</span>
+<span data-line id="l576">  module</span>
+<span data-line id="l577"></span>
+<span data-line id="l578"><b class="s6A737D6A737D">/-- **The mean can move by any amount,** however small the dropped weight `r`: here both components have the variance 1. -/</b></span>
+<span data-line id="l579"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_prune_mean</b> {r : ℝ} (h0 : <b class="s005CC579B8FF">0</b> &lt; r) (h1 : r ≤ <b class="s005CC579B8FF">1</b>) (m M : ℝ) :</span>
+<span data-line id="l580">    ∃ m&#039;, ∫ x, x ∂gaussianReal m <b class="s005CC579B8FF">1</b> - ∫ x, x ∂(ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - r) • gaussianReal m <b class="s005CC579B8FF">1</b> + ENNReal.ofReal r • gaussianReal m&#039; <b class="s005CC579B8FF">1</b>) = M := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l581">  refine ⟨m - M / r, ?_⟩</span>
+<span data-line id="l582">  <b class="sD73A49F97583">have</b> hi : ∀ m : ℝ, Integrable id (gaussianReal m <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">fun</b> m =&gt; (memLp_id_gaussianReal <b class="s005CC579B8FF">1</b>).integrable le_rfl</span>
+<span data-line id="l583">  rw [integral_prune_sub h0.le h1 (hi _) (hi _), integral_id_gaussianReal, integral_id_gaussianReal, smul_eq_mul]</span>
+<span data-line id="l584">  field_simp</span>
+<span data-line id="l585">  ring</span>
+<span data-line id="l586"></span>
+<span data-line id="l587"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

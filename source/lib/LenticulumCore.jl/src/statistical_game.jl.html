@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>statistical_game.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="statistical_game.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/LenticulumCore.jl/src/statistical_game.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/LenticulumCore.jl/src/statistical_game.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">statistical_game.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/statistical_game.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/LenticulumCore.jl/src/statistical_game.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Statistical games (AutoBayes Defs. 20, 22, 27, 28) — the factor interface.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#     factor  =  (Bayesian lens, vector energy 𝐥, vector entropy 𝐇, scalarisation σ)</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#                parameterized by ps, exactly as a Lux layer is.</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     Lux.jl        :  Para(Lens(C))</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#     Lenticulum.jl :  Para(StatGame)</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># See `statistical_game.md`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l14"><b class="s032F629ECBFF">    free_energy(factor, π::AbstractBelief, y, ps, st) -&gt; (𝐅, st)</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s032F629ECBFF">The **vector** loss</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l19"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi, y) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{(x,a)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim c&#039;_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi(y)}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^c(x,a,y)] - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{H}^c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi, y)</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">an element of `energyspace(factor)` — *not* a number. Collapse it with</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">[`scalar_free_energy`](@ref) when you want a loss.</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s032F629ECBFF">Concrete families may also implement `free_energy(lens, π, inputs, ps, st)` for an</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">assembled `AbstractBayesianLens`: this evaluates the expectation under that inversion.</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">Its domain and prior cost must be specified by the family; no generic lens game is assumed.</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">For DEQ/NeuralODE, the factor game scores incoming points, while the assembled lens game</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">scores the solved point plus an anchor cost. Arbitrary point scoring uses `energy` or</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">`scalar_energy` (L-ADR-0003), not a keyword on `free_energy`.</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">function</b> free_energy <b class="sD73A49F97583">end</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">    FreeEnergyUpperBound(value)</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">An evaluated variational upper bound on scalar negative log evidence. This is deliberately</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">neither a number nor an energy: use `.value` explicitly. It cannot enter `scalarise` or</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">`scalar_free_energy` accidentally. The model and variational law belong to the producing API.</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">struct</b> FreeEnergyUpperBound{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>}</span>
+<span data-line id="l42">    value<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">    FreeEnergyBoundEstimate(value, standard_error, nsamples)</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s032F629ECBFF">A Monte Carlo estimate of a variational upper bound. The expectation is a bound;</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">the sampled `value` need not lie above negative log evidence. No confidence bound is implied.</b></span>
+<span data-line id="l50"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">struct</b> FreeEnergyBoundEstimate{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>}</span>
+<span data-line id="l52">    value<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l53">    standard_error<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l54">    nsamples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="sD73A49F97583">function</b> free_energy_upper_bound <b class="sD73A49F97583">end</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">function</b> estimate_free_energy_upper_bound <b class="sD73A49F97583">end</b></span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l61"><b class="s032F629ECBFF">    scalar_free_energy(factor, π, y, ps, st; polarity = nothing, σ) -&gt; (Real, st)</b></span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s032F629ECBFF">``F^c = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">circ </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c``: AutoBayes&#039; Definition 20 loss.</b></span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s032F629ECBFF">`σ` defaults to [`scalarisation`](@ref)`(factor)`, or to `scalarisation(factor, polarity)` when a</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">polarity is given; pass another to weigh the summands differently without rebuilding the factor.</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">Also accepts an assembled lens when its family implements `free_energy` and `scalarisation`.</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">The lens already fixes a polarity; omit the `polarity` override in that case.</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">scalar_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{AbstractLenticulumFactor,AbstractBayesianLens}</b>, <b class="s005CC579B8FF">π</b>, y, ps, st; polarity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l71">                            σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scalarisation</b>(f, polarity))</span>
+<span data-line id="l72">    F, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l73">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">scalarise</b>(σ, F), st</span>
+<span data-line id="l74"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l75"></span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s6A737D6A737D"># --- Learnability traits ---------------------------------------------------</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l80"><b class="s032F629ECBFF">    islearnable(factor) -&gt; Bool</b></span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s032F629ECBFF">Whether `factor` contributes trainable parameters.</b></span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s032F629ECBFF">Defaults to `LuxCore.parameterlength(factor) &gt; 0`. Override to `false` when a factor</b></span>
+<span data-line id="l85"><b class="s032F629ECBFF">intrinsically contributes no trainable parameters. Mycelium&#039;s `learnable_factors` uses</b></span>
+<span data-line id="l86"><b class="s032F629ECBFF">this trait as the candidate list. Parameters of nonlearnable factors are fixed in graph</b></span>
+<span data-line id="l87"><b class="s032F629ECBFF">parameter gradients, while input derivatives still propagate through their computations.</b></span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s032F629ECBFF">See also [`isfrozen`](@ref).</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l91"><b class="s6F42C1B392F0">islearnable</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">    isfrozen(factor) -&gt; Bool</b></span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s032F629ECBFF">Whether `factor`&#039;s parameters exist but are pinned for this run.</b></span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s032F629ECBFF">Defaults to `false`. True pins all parameter updates for this run, excludes them</b></span>
+<span data-line id="l99"><b class="s032F629ECBFF">from optimiser state, and preserves input cotangents. Unlike `islearnable`, it does</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">not remove a factor from `learnable_factors`. Mycelium also accepts `factor!(...;</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">freeze=(:encoder,))`, a tuple of paths, or `freeze=:all` for graph-local selection.</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l103"><b class="s6F42C1B392F0">isfrozen</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">    straight_through(forward, surrogate, x)</b></span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s032F629ECBFF">Evaluate `forward(x)` with the input Jacobian of `surrogate(x)`. Supported by</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">ForwardDiff and ChainRules reverse AD; finite differences of this primal do not</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">compute the surrogate derivative. The callables are fixed, parameterless functions.</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l112"><b class="s6F42C1B392F0">straight_through</b>(f, s, x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(x)</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">    ComposedFactor(first, second; coupling = DiagonalCoupling())</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s032F629ECBFF">``d </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">diamond c`` of AutoBayes Definitions 22 and 28.</b></span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="s032F629ECBFF">The composite&#039;s parameter space is the product ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Phi </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">times </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Theta``, realised as the</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">`NamedTuple` `(first = ..., second = ...)` — literally the same data structure Lux uses for</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">`Chain`.</b></span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s032F629ECBFF">Lenticulum implements a pair of GaussianFactors as a collapsed endpoint game, integrating</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">out the internal channel. Its energy space is that collapsed Gaussian&#039;s, distinct from</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">the generic path-energy pairs of `compose_energy` / `compose_free_energy`.</b></span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s032F629ECBFF">`coupling` selects the composite parameter-gradient rule. Non-diagonal rules require</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">an implemented family and otherwise throw at gradient evaluation. Lenticulum&#039;s collapsed</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">Gaussian pair supports analytic exact/pathwise gradients and an explicit posterior</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">score estimator; its historical diagonal endpoint gradient already marginalises the</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">internal channel. A collapsed endpoint game is distinct from a graph exposing that wire.</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l133"><b class="sD73A49F97583">struct</b> ComposedFactor{A,B,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractGradientCoupling</b>} <b class="sD73A49F97583">&lt;</b>:</span>
+<span data-line id="l134">       AbstractLenticulumContainerFactor{(<b class="s005CC579B8FF">:first</b>, <b class="s005CC579B8FF">:second</b>)}</span>
+<span data-line id="l135">    first<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A   </b><b class="s6A737D6A737D"># c : X ⊸ Y</b></span>
+<span data-line id="l136">    second<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B  </b><b class="s6A737D6A737D"># d : Y ⊸ Z</b></span>
+<span data-line id="l137">    coupling<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l138">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ComposedFactor</b><b class="s005CC579B8FF">{A,B,C}</b>(a, b, coupling) <b class="sD73A49F97583">where</b> {A,B,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractGradientCoupling</b>}</span>
+<span data-line id="l139">        <b class="s005CC579B8FF">_check_gradient_coupling</b>(coupling)</span>
+<span data-line id="l140">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{A,B,C}</b>(a, b, coupling)</span>
+<span data-line id="l141">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ComposedFactor</b>(a, b, coupling)</span>
+<span data-line id="l144">    <b class="s005CC579B8FF">_check_gradient_coupling</b>(coupling)</span>
+<span data-line id="l145">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ComposedFactor{typeof(a),typeof(b),typeof(coupling)}</b>(a, b, coupling)</span>
+<span data-line id="l146"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l147"><b class="s6F42C1B392F0">ComposedFactor</b>(a, b; coupling <b class="sD73A49F97583">= </b><b class="s6F42C1B392F0">DiagonalCoupling</b>()) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ComposedFactor</b>(a, b, coupling)</span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6F42C1B392F0">compose</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>; kwargs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l150">    <b class="s005CC579B8FF">ComposedFactor</b>(a, b; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">free_energy_gradient</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st; ad<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>, ε<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-6</b>, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l153">    <b class="s005CC579B8FF">_check_composed_members</b>(ad, f, st)</span>
+<span data-line id="l154">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_composed_parameter_gradient</b>(f<b class="sD73A49F97583">.</b>coupling, f, <b class="s005CC579B8FF">π</b>, y, ps, st; ad, ε, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l155"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l156"><b class="s6A737D6A737D"># The composite is checked by its own rule (Lenticulum&#039;s collapsed Gaussian pair refuses a</b></span>
+<span data-line id="l157"><b class="s6A737D6A737D"># score coupling inside a graph gradient), then each member with its part of the state</b></span>
+<span data-line id="l158"><b class="s6A737D6A737D"># (`AbstractLenticulumContainerFactor` states are `(first = ..., second = ...)`).</b></span>
+<span data-line id="l159"><b class="s6A737D6A737D"># A graph gradient checks the composite&#039;s own rule, then its members. `free_energy_gradient`</b></span>
+<span data-line id="l160"><b class="s6A737D6A737D"># above is the composite&#039;s own estimator entry point and checks the members only: the</b></span>
+<span data-line id="l161"><b class="s6A737D6A737D"># composite&#039;s rule (Lenticulum&#039;s collapsed Gaussian refuses a score coupling) is about</b></span>
+<span data-line id="l162"><b class="s6A737D6A737D"># nesting the composite inside a graph gradient.</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_factor_ad</b>(ad, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>, st)</span>
+<span data-line id="l164">    <b class="s005CC579B8FF">_check_factor_ad</b>(ad, f)</span>
+<span data-line id="l165">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_check_composed_members</b>(ad, f, st)</span>
+<span data-line id="l166"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_composed_members</b>(ad, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>, st)</span>
+<span data-line id="l168">    <b class="s005CC579B8FF">_check_factor_ad</b>(ad, f<b class="sD73A49F97583">.</b>first, <b class="s005CC579B8FF">_member_state</b>(st, <b class="s005CC579B8FF">:first</b>))</span>
+<span data-line id="l169">    <b class="s005CC579B8FF">_check_factor_ad</b>(ad, f<b class="sD73A49F97583">.</b>second, <b class="s005CC579B8FF">_member_state</b>(st, <b class="s005CC579B8FF">:second</b>))</span>
+<span data-line id="l170">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l171"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l172"><b class="s6F42C1B392F0">_member_state</b>(st<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, name) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">haskey</b>(st, name) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getfield</b>(st, name) <b class="sD73A49F97583">:</b> st</span>
+<span data-line id="l173"><b class="s6F42C1B392F0">_member_state</b>(st, name) <b class="sD73A49F97583">=</b> st</span>
+<span data-line id="l174"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_composed_parameter_gradient</b>(coupling, f, <b class="s005CC579B8FF">π</b>, y, ps, st; ad, ε, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l175">    coupling <b class="sD73A49F97583">isa</b> DiagonalCoupling <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l176">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF"> has no compositional gradient rule for </b><b class="s005CC579B8FF">$(typeof(coupling))</b><b class="s032F629ECBFF">; only the implemented Gaussian pair supplies non-diagonal gradients&quot;</b>))</span>
+<span data-line id="l177">    <b class="s005CC579B8FF">isempty</b>(kwargs) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unsupported composite gradient keywords: </b><b class="s005CC579B8FF">$(keys(kwargs))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l178">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_parameter_gradient</b>(ad, _scalar_free_energy_params, ps, f, <b class="s005CC579B8FF">π</b>, y, st, (;); ε)</span>
+<span data-line id="l179"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s6F42C1B392F0">energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l182">    <b class="s005CC579B8FF">GradedEnergySpace</b>((; first <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">energyspace</b>(f<b class="sD73A49F97583">.</b>first), second <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">energyspace</b>(f<b class="sD73A49F97583">.</b>second)))</span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s6F42C1B392F0">scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l185">    <b class="s005CC579B8FF">GradedScalarisation</b>((; first <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">scalarisation</b>(f<b class="sD73A49F97583">.</b>first), second <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">scalarisation</b>(f<b class="sD73A49F97583">.</b>second)))</span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="s6F42C1B392F0">pointwise_energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l188">    <b class="s005CC579B8FF">GradedEnergySpace</b>((;</span>
+<span data-line id="l189">        first <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pointwise_energyspace</b>(f<b class="sD73A49F97583">.</b>first),</span>
+<span data-line id="l190">        second <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pointwise_energyspace</b>(f<b class="sD73A49F97583">.</b>second),</span>
+<span data-line id="l191">    ))</span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="s6F42C1B392F0">pointwise_scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l194">    <b class="s005CC579B8FF">GradedScalarisation</b>((;</span>
+<span data-line id="l195">        first <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pointwise_scalarisation</b>(f<b class="sD73A49F97583">.</b>first),</span>
+<span data-line id="l196">        second <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pointwise_scalarisation</b>(f<b class="sD73A49F97583">.</b>second),</span>
+<span data-line id="l197">    ))</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l200"><b class="s032F629ECBFF">    TensorFactor(parts::NamedTuple)</b></span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="s032F629ECBFF">``c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">otimes d`` of AutoBayes Definition 25. Both energies and entropies add across</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">summands, because in parallel there is no upstream/downstream.</b></span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s032F629ECBFF">Exact games accept only explicit independent products: `π` and `y` are NamedTuples keyed</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">by `parts`, whose entries supply each component&#039;s complete channel game. Only declared</b></span>
+<span data-line id="l207"><b class="s032F629ECBFF">exact linear-Gaussian components are supported. Correlated joint beliefs throw, so no</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">mean-field projection is silently applied. Tensor graph wiring/inversion is not supplied.</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l210"><b class="sD73A49F97583">struct</b> TensorFactor{names,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLenticulumFactor</b></span>
+<span data-line id="l211">    parts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names,T}</b></span>
+<span data-line id="l212"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="s6F42C1B392F0">energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l215">    <b class="s005CC579B8FF">GradedEnergySpace</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(energyspace, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts))))</span>
+<span data-line id="l216"><b class="s6F42C1B392F0">scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l217">    <b class="s005CC579B8FF">GradedScalarisation</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(scalarisation, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts))))</span>
+<span data-line id="l218"><b class="s6F42C1B392F0">pointwise_energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l219">    <b class="s005CC579B8FF">GradedEnergySpace</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(pointwise_energyspace, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts))))</span>
+<span data-line id="l220"><b class="s6F42C1B392F0">pointwise_scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l221">    <b class="s005CC579B8FF">GradedScalarisation</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(pointwise_scalarisation, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts))))</span>
+<span data-line id="l222"></span>
+<span data-line id="l223"><b class="s6A737D6A737D"># Explicit products, keyed by branch, carry independence rather than discarding correlations</b></span>
+<span data-line id="l224"><b class="s6A737D6A737D"># from a joint belief. These are game combinators; they do not invent graph wiring.</b></span>
+<span data-line id="l225"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tensor_game</b>(op, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names}</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names}</b>, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l226">    <b class="s005CC579B8FF">all</b>(exact_product_game, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l227">        <b class="s032F629ECBFF">&quot;TensorFactor requires components with a declared exact product game; currently only linear-Gaussian components are supported&quot;</b>))</span>
+<span data-line id="l228">    results <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l229">        <b class="s005CC579B8FF">op</b>(f<b class="sD73A49F97583">.</b>parts[n], <b class="s005CC579B8FF">π</b>[n], y[n], ps[n], st[n])</span>
+<span data-line id="l230">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l231">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GradedEnergy</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">first</b>.(results))), <b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">last</b>.(results))</span>
+<span data-line id="l232"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l233"><b class="s6F42C1B392F0">exact_product_game</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l234"><b class="s6F42C1B392F0">exact_product_game</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(exact_product_game, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts))</span>
+<span data-line id="l235"><b class="sD73A49F97583">for</b> op <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:free_energy</b>, <b class="s005CC579B8FF">:entropy</b>)</span>
+<span data-line id="l236">    <b class="s005CC579B8FF">@eval </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l237">        <b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l238">            <b class="s005CC579B8FF">_tensor_game</b>(<b class="sD73A49F97583">$</b>op, f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l239">        <b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l240">            <b class="s032F629ECBFF">&quot;TensorFactor games require independent product beliefs: NamedTuples keyed by parts for both π and y; correlated joint beliefs are unsupported&quot;</b>))</span>
+<span data-line id="l241">        <b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ComposedFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l242">            <b class="s032F629ECBFF">&quot;ComposedFactor games require an exact pushforward law; only the linear-Gaussian pair implemented by Lenticulum is supported&quot;</b>))</span>
+<span data-line id="l243">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l245"><b class="s6F42C1B392F0">_tensor_game</b>(op, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l246">    <b class="s032F629ECBFF">&quot;TensorFactor product keys must equal keys(parts), in order&quot;</b>))</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6A737D6A737D"># --- The composite chain rule ---------------------------------------------</b></span>
+<span data-line id="l249"></span>
+<span data-line id="l250"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l251"><b class="s032F629ECBFF">    compose_energy(𝐥c, 𝐥d)</b></span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s032F629ECBFF">The composite **vector** energy of AutoBayes Definition 22, adapted:</b></span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l256"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^{dc}(x,a,y,b,z) = (</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^c(x,a,y),</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mathbf{l}^d(y,b,z))</b></span>
+<span data-line id="l257"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="s032F629ECBFF">The paper writes `+` here; we write a pair. Applying a `GradedScalarisation` to the pair</b></span>
+<span data-line id="l260"><b class="s032F629ECBFF">recovers the paper&#039;s `+` exactly, and does so *strictly* — the direct sum is where no</b></span>
+<span data-line id="l261"><b class="s032F629ECBFF">information is lost. Laxness enters only through [`compose_entropy`](@ref)&#039;s expectation.</b></span>
+<span data-line id="l262"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l263"><b class="s6F42C1B392F0">compose_energy</b>(lc, ld) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GradedEnergy</b>((; first <b class="sD73A49F97583">=</b> lc, second <b class="sD73A49F97583">=</b> ld))</span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">    compose_entropy(𝐇c_samples, 𝐇d)</b></span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s032F629ECBFF">The composite **vector** entropy of AutoBayes Definition 22, adapted:</b></span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l271"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{H}^{dc}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,z) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{(y,b)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim d&#039;_{c_*</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi}(z)}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{H}^c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,y)],</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mathbf{H}^d(c_*</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,z)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigr)</b></span>
+<span data-line id="l272"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l273"></span>
+<span data-line id="l274"><b class="s032F629ECBFF">`𝐇c_samples` are evaluations of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{H}^c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi, y)`` at samples `(y,b)` drawn from the</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">**downstream** inversion at the **pushforward** prior. Getting those two adjectives right is</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">the whole content of the definition, and the commonest place to go wrong.</b></span>
+<span data-line id="l277"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">compose_entropy</b>(Hc_samples, Hd)</span>
+<span data-line id="l279">    Hc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(<b class="sD73A49F97583">+</b>, Hc_samples) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(Hc_samples))</span>
+<span data-line id="l280">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GradedEnergy</b>((; first <b class="sD73A49F97583">=</b> Hc, second <b class="sD73A49F97583">=</b> Hd))</span>
+<span data-line id="l281"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l284"><b class="s032F629ECBFF">    compose_free_energy(𝐅c_samples, 𝐅d)</b></span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="s032F629ECBFF">The multivariate chain rule:</b></span>
+<span data-line id="l287"></span>
+<span data-line id="l288"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l289"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^{dc}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,z) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{(y,b)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim d&#039;_{c_*</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi}(z)}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,y)],</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mathbf{F}^d(c_*</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi,z)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigr)</b></span>
+<span data-line id="l290"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="s032F629ECBFF">Compare AutoBayes Theorem 23, which is this composed with a scalarisation. The two agree</b></span>
+<span data-line id="l293"><b class="s032F629ECBFF">strictly iff `σ` is linear; otherwise they differ by [`jensen_gap`](@ref), and the</b></span>
+<span data-line id="l294"><b class="s032F629ECBFF">multivariate one is the smaller (Jensen).</b></span>
+<span data-line id="l295"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l296"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">compose_free_energy</b>(Fc_samples, Fd)</span>
+<span data-line id="l297">    Fc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(<b class="sD73A49F97583">+</b>, Fc_samples) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(Fc_samples))</span>
+<span data-line id="l298">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GradedEnergy</b>((; first <b class="sD73A49F97583">=</b> Fc, second <b class="sD73A49F97583">=</b> Fd))</span>
+<span data-line id="l299"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l300"></span>
+<span data-line id="l301"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l302"><b class="s032F629ECBFF">    chain_rule_defect(σ, 𝐅c_samples)</b></span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="s032F629ECBFF">How far AutoBayes&#039; Theorem 23 and the multivariate chain rule disagree across one edge:</b></span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l307"><b class="s032F629ECBFF">F^{dc} - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_{dc}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^{dc}) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c)] - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_c(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c]) </b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">ge 0</b></span>
+<span data-line id="l308"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="s032F629ECBFF">Zero for linear `σ`. For `SquaredNorm` it is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{tr}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{Cov}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{F}^c)``:</b></span>
+<span data-line id="l311"><b class="s032F629ECBFF">how much the downstream posterior disagrees with itself about what the upstream factor</b></span>
+<span data-line id="l312"><b class="s032F629ECBFF">should be doing.</b></span>
+<span data-line id="l313"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l314"><b class="s6F42C1B392F0">chain_rule_defect</b>(σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractScalarisation</b>, Fc_samples) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">jensen_gap</b>(σ, Fc_samples)</span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="s6A737D6A737D"># --- LuxCore interface, inherited -----------------------------------------</b></span>
+<span data-line id="l317"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l318"><b class="s6A737D6A737D"># The parameter/state machinery is taken over unchanged: a factor&#039;s ps/st tree is built</b></span>
+<span data-line id="l319"><b class="s6A737D6A737D"># from its fields exactly as a Lux layer&#039;s is. Only the *interpretation* of a factor</b></span>
+<span data-line id="l320"><b class="s6A737D6A737D"># differs, not how its parameters are stored.</b></span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="sD73A49F97583">for</b> op <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:initialparameters</b>, <b class="s005CC579B8FF">:initialstates</b>)</span>
+<span data-line id="l323">    <b class="s005CC579B8FF">@eval </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l324">        LuxCore.<b class="sD73A49F97583">$</b>(op)(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l325">        <b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">$</b>(op)(</span>
+<span data-line id="l326">            rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumContainerFactor{factors}</b></span>
+<span data-line id="l327">        ) <b class="sD73A49F97583">where</b> {factors}</span>
+<span data-line id="l328">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{factors}</b>(<b class="s005CC579B8FF">map</b>(x <b class="sD73A49F97583">-&gt;</b> LuxCore.<b class="sD73A49F97583">$</b>(op)(rng, x), <b class="s005CC579B8FF">getfield</b>.((f,), factors)))</span>
+<span data-line id="l329">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l330">        <b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">$</b>(op)(</span>
+<span data-line id="l331">            rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor{names}</b></span>
+<span data-line id="l332">        ) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l333">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(x <b class="sD73A49F97583">-&gt;</b> LuxCore.<b class="sD73A49F97583">$</b>(op)(rng, x), <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts)))</span>
+<span data-line id="l334">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l335">        <b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">$</b>(op)(</span>
+<span data-line id="l336">            rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumWrapperFactor{factor}</b></span>
+<span data-line id="l337">        ) <b class="sD73A49F97583">where</b> {factor}</span>
+<span data-line id="l338">            <b class="sD73A49F97583">return</b> LuxCore.<b class="sD73A49F97583">$</b>(op)(rng, <b class="s005CC579B8FF">getfield</b>(f, factor))</span>
+<span data-line id="l339">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l340">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l341"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l342"></span>
+<span data-line id="l343"><b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumContainerFactor{factors}</b>) <b class="sD73A49F97583">where</b> {factors}</span>
+<span data-line id="l344">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(LuxCore<b class="sD73A49F97583">.</b>parameterlength, <b class="s005CC579B8FF">getfield</b>.((f,), factors); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l345"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l346"><b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumContainerFactor{factors}</b>) <b class="sD73A49F97583">where</b> {factors}</span>
+<span data-line id="l347">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(LuxCore<b class="sD73A49F97583">.</b>statelength, <b class="s005CC579B8FF">getfield</b>.((f,), factors); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l348"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l349"><b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>)</span>
+<span data-line id="l350">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(LuxCore<b class="sD73A49F97583">.</b>parameterlength, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l351"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l352"><b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>)</span>
+<span data-line id="l353">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(LuxCore<b class="sD73A49F97583">.</b>statelength, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>parts); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l354"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l355">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumWrapperFactor{factor}</b>) <b class="sD73A49F97583">where</b> {factor} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l356">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(<b class="s005CC579B8FF">getfield</b>(f, factor))</span>
+<span data-line id="l357">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumWrapperFactor{factor}</b>) <b class="sD73A49F97583">where</b> {factor} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l358">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(<b class="s005CC579B8FF">getfield</b>(f, factor))</span>
+<span data-line id="l359"></span>
+<span data-line id="l360"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l361"><b class="s032F629ECBFF">    setup(rng, factor) -&gt; (ps, st)</b></span>
+<span data-line id="l362"></span>
+<span data-line id="l363"><b class="s032F629ECBFF">As `LuxCore.setup`. Provided so that factors and Lux layers are set up identically.</b></span>
+<span data-line id="l364"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l365"><b class="s6F42C1B392F0">setup</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLenticulumFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l366">    (LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f), LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f))</span>
+<span data-line id="l367"></span>
+<span data-line id="l368">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> ComposedFactor</span>
+<span data-line id="l369"></span>
+<span data-line id="l370">Adapt<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">adapt_structure</b>(to, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TensorFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">TensorFactor</b>(Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, f<b class="sD73A49F97583">.</b>parts))</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

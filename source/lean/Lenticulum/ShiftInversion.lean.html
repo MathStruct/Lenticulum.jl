@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShiftInversion.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ShiftInversion.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ShiftInversion.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ShiftInversion.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ShiftInversion.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ShiftInversion.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/ShiftInversion.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.ImplicitDiffusion</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The node sum can realise any target</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Universal Approximation for Implicit Diffusion Learners`, §3, Lemma 2 (inverting a finite sum</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">of shifts) and Proposition 3 (exact realisation). Julia: `field_nodes`</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">(`lib/VariationalDiffusion.jl/src/implicit.jl`), the energy network of `energy_network.jl`.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">The proof is the note&#039;s recursion, with one simplification: the shift `s₁` farthest from the origin is</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">itself a direction in which it lies strictly above all others, so no generic direction is chosen. Only</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">the weight of that shift has to be nonzero.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> Filter Topology Set</span>
+<span data-line id="l16"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ContDiff</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]</span>
+<span data-line id="l21">  {G : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup G] [NormedSpace ℝ G]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">section</b> Recursion</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> (S : Finset V) (γ : V → ℝ) (a : V) (f : V → G)</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- The iterates of the note&#039;s recursion `H(u) = γ₁⁻¹ (f(u - s₁) - ∑_{j ≥ 2} γ_j H(u - s₁ + s_j))`. -/</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">shiftIter</b> [DecidableEq V] : ℕ → V → G</span>
+<span data-line id="l29">  | <b class="s005CC579B8FF">0</b>, _ =&gt; <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l30">  | N + <b class="s005CC579B8FF">1</b>, u =&gt; (γ a)⁻¹ • (f (u - a) - ∑ s ∈ S.erase a, γ s • shiftIter N (u - a + s))</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">variable</b> {S γ a f} [DecidableEq V]</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiff_shiftIter</b> {n : ℕ∞ω} (hf : ContDiff ℝ n f) (N : ℕ) :</span>
+<span data-line id="l35">    ContDiff ℝ n (shiftIter S γ a f N) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  induction N <b class="sD73A49F97583">with</b></span>
+<span data-line id="l37">  | zero =&gt; exact contDiff_const</span>
+<span data-line id="l38">  | succ N ih =&gt;</span>
+<span data-line id="l39">    refine ContDiff.const_smul _ (ContDiff.sub (hf.comp (<b class="sD73A49F97583">by</b> fun_prop)) ?_)</span>
+<span data-line id="l40">    exact ContDiff.sum <b class="sD73A49F97583">fun</b> s _ =&gt; (ih.comp (<b class="sD73A49F97583">by</b> fun_prop : ContDiff ℝ n <b class="sD73A49F97583">fun</b> u =&gt; u - a + s)).const_smul _</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- Below the slab `⟪u, a⟫ &lt; m + N d` the iterates no longer change. -/</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">shiftIter_stable</b> {d m : ℝ} (hd : ∀ s ∈ S.erase a, ⟪s, a⟫_ℝ + d ≤ ⟪a, a⟫_ℝ)</span>
+<span data-line id="l44">    (hm : ∀ z, ⟪z, a⟫_ℝ &lt; m - ⟪a, a⟫_ℝ → f z = <b class="s005CC579B8FF">0</b>) (N : ℕ) :</span>
+<span data-line id="l45">    ∀ u, ⟪u, a⟫_ℝ &lt; m + N * d → shiftIter S γ a f (N + <b class="s005CC579B8FF">1</b>) u = shiftIter S γ a f N u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">  induction N <b class="sD73A49F97583">with</b></span>
+<span data-line id="l47">  | zero =&gt;</span>
+<span data-line id="l48">    intro u hu</span>
+<span data-line id="l49">    <b class="sD73A49F97583">have</b> : f (u - a) = <b class="s005CC579B8FF">0</b> := hm _ (<b class="sD73A49F97583">by</b> rw [inner_sub_left]; simp at hu; linarith)</span>
+<span data-line id="l50">    simp [shiftIter, this]</span>
+<span data-line id="l51">  | succ N ih =&gt;</span>
+<span data-line id="l52">    intro u hu</span>
+<span data-line id="l53">    rw [shiftIter, shiftIter]</span>
+<span data-line id="l54">    congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l55">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l56">    rw [ih]</span>
+<span data-line id="l57">    rw [inner_add_left, inner_sub_left]</span>
+<span data-line id="l58">    push_cast at hu</span>
+<span data-line id="l59">    linarith [hd s hs]</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="sD73A49F97583">end</b> Recursion</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s6A737D6A737D">/-- **Lemma 2 (inverting a finite sum of shifts).** Any `Cⁿ` function with compact support is</b></span>
+<span data-line id="l64"><b class="s6A737D6A737D">`∑ γ_s H(· + s)` over the distinct shifts `s ∈ S`, for some `Cⁿ` function `H`. -/</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_shift_inverse</b> {n : ℕ∞ω} {S : Finset V} (hS : S.Nonempty) {γ : V → ℝ}</span>
+<span data-line id="l66">    (hγ : ∀ s ∈ S, γ s ≠ <b class="s005CC579B8FF">0</b>) {f : V → G} (hf : ContDiff ℝ n f) (hc : HasCompactSupport f) :</span>
+<span data-line id="l67">    ∃ H : V → G, ContDiff ℝ n H ∧ ∀ z, ∑ s ∈ S, γ s • H (z + s) = f z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">  classical</span>
+<span data-line id="l69">  obtain ⟨a, haS, hamax⟩ := S.exists_max_image (<b class="sD73A49F97583">fun</b> s =&gt; ‖s‖) hS</span>
+<span data-line id="l70">  -- <b class="s6F42C1B392F0">`a`</b> lies strictly above the other shifts <b class="sD73A49F97583">in</b> its own direction</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> hlt : ∀ s ∈ S.erase a, ⟪s, a⟫_ℝ &lt; ⟪a, a⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">    intro s hs</span>
+<span data-line id="l73">    <b class="sD73A49F97583">have</b> hne := Finset.ne_of_mem_erase hs</span>
+<span data-line id="l74">    <b class="sD73A49F97583">have</b> hle := hamax s (Finset.mem_of_mem_erase hs)</span>
+<span data-line id="l75">    <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; ‖s - a‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">      <b class="sD73A49F97583">have</b> := norm_pos_iff.<b class="s005CC579B8FF">2</b> (sub_ne_zero.<b class="s005CC579B8FF">2</b> hne); positivity</span>
+<span data-line id="l77">    rw [norm_sub_sq_real] at h1</span>
+<span data-line id="l78">    <b class="sD73A49F97583">have</b> h2 : ‖s‖ ^ <b class="s005CC579B8FF">2</b> ≤ ‖a‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l79">    rw [real_inner_self_eq_norm_sq]</span>
+<span data-line id="l80">    linarith</span>
+<span data-line id="l81">  obtain ⟨d, hd0, hd⟩ : ∃ d &gt; <b class="s005CC579B8FF">0</b>, ∀ s ∈ S.erase a, ⟪s, a⟫_ℝ + d ≤ ⟪a, a⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    rcases (S.erase a).eq_empty_or_nonempty <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l83">    · exact ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">by</b> simp [h]⟩</span>
+<span data-line id="l84">    · obtain ⟨t, ht, htm⟩ := (S.erase a).exists_max_image (<b class="sD73A49F97583">fun</b> s =&gt; ⟪s, a⟫_ℝ) h</span>
+<span data-line id="l85">      exact ⟨⟪a, a⟫_ℝ - ⟪t, a⟫_ℝ, sub_pos.<b class="s005CC579B8FF">2</b> (hlt t ht), <b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b> linarith [htm s hs]⟩</span>
+<span data-line id="l86">  obtain ⟨m₀, hm₀⟩ : ∃ m₀, ∀ z ∈ tsupport f, m₀ ≤ ⟪z, a⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">    obtain ⟨m₀, h⟩ := (IsCompact.image hc</span>
+<span data-line id="l88">      (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> z : V =&gt; ⟪z, a⟫_ℝ)).bddBelow</span>
+<span data-line id="l89">    exact ⟨m₀, <b class="sD73A49F97583">fun</b> z hz =&gt; h (mem_image_of_mem _ hz)⟩</span>
+<span data-line id="l90">  set m := m₀ + ⟪a, a⟫_ℝ <b class="sD73A49F97583">with</b> hmdef</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> hm : ∀ z, ⟪z, a⟫_ℝ &lt; m - ⟪a, a⟫_ℝ → f z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">    by_contra h</span>
+<span data-line id="l93">    <b class="sD73A49F97583">have</b> := hm₀ z (subset_tsupport f h)</span>
+<span data-line id="l94">    linarith</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> mono : ∀ {N M : ℕ}, N ≤ M → ∀ u, ⟪u, a⟫_ℝ &lt; m + N * d →</span>
+<span data-line id="l96">      shiftIter S γ a f M u = shiftIter S γ a f N u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">    intro N M hNM</span>
+<span data-line id="l98">    induction M, hNM using Nat.le_induction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l99">    | base =&gt; exact <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl</span>
+<span data-line id="l100">    | succ M hM ih =&gt;</span>
+<span data-line id="l101">      intro u hu</span>
+<span data-line id="l102">      <b class="sD73A49F97583">have</b> : (N : ℝ) * d ≤ M * d := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l103">      rw [shiftIter_stable hd hm M u (<b class="sD73A49F97583">by</b> linarith), ih u hu]</span>
+<span data-line id="l104">  <b class="sD73A49F97583">have</b> hex : ∀ u : V, ∃ N : ℕ, ⟪u, a⟫_ℝ &lt; m + N * d := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">    obtain ⟨N, hN⟩ := exists_nat_gt ((⟪u, a⟫_ℝ - m) / d)</span>
+<span data-line id="l106">    exact ⟨N, <b class="sD73A49F97583">by</b> rw [div_lt_iff₀ hd0] at hN; linarith⟩</span>
+<span data-line id="l107">  choose N hN using hex</span>
+<span data-line id="l108">  set H : V → G := <b class="sD73A49F97583">fun</b> u =&gt; shiftIter S γ a f (N u) u <b class="sD73A49F97583">with</b> hH</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hHeq : ∀ (M : ℕ) (u), ⟪u, a⟫_ℝ &lt; m + M * d → H u = shiftIter S γ a f M u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    intro M u hu</span>
+<span data-line id="l111">    rcases le_total (N u) M <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l112">    · exact (mono h u (hN u)).symm</span>
+<span data-line id="l113">    · exact mono h u hu</span>
+<span data-line id="l114">  refine ⟨H, contDiff_iff_contDiffAt.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> u =&gt; ?_, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l115">  · <b class="sD73A49F97583">have</b> hev : H =ᶠ[𝓝 u] shiftIter S γ a f (N u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">      <b class="sD73A49F97583">have</b> : ∀ᶠ u&#039; <b class="sD73A49F97583">in</b> 𝓝 u, ⟪u&#039;, a⟫_ℝ &lt; m + N u * d :=</span>
+<span data-line id="l117">        (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> z : V =&gt; ⟪z, a⟫_ℝ).continuousAt.eventually_lt_const (hN u)</span>
+<span data-line id="l118">      exact this.mono <b class="sD73A49F97583">fun</b> u&#039; hu&#039; =&gt; hHeq _ u&#039; hu&#039;</span>
+<span data-line id="l119">    exact (contDiff_shiftIter hf _).contDiffAt.congr_of_eventuallyEq hev</span>
+<span data-line id="l120">  · set M := N (z + a)</span>
+<span data-line id="l121">    <b class="sD73A49F97583">have</b> hM : ⟪z + a, a⟫_ℝ &lt; m + M * d := hN (z + a)</span>
+<span data-line id="l122">    <b class="sD73A49F97583">have</b> h1 : H (z + a) = shiftIter S γ a f (M + <b class="s005CC579B8FF">1</b>) (z + a) :=</span>
+<span data-line id="l123">      hHeq _ _ (<b class="sD73A49F97583">by</b> push_cast; linarith)</span>
+<span data-line id="l124">    <b class="sD73A49F97583">have</b> h2 : ∀ s ∈ S.erase a, H (z + s) = shiftIter S γ a f M (z + s) := <b class="sD73A49F97583">fun</b> s hs =&gt;</span>
+<span data-line id="l125">      hHeq _ _ (<b class="sD73A49F97583">by</b> rw [inner_add_left] at hM ⊢; linarith [hlt s hs])</span>
+<span data-line id="l126">    <b class="sD73A49F97583">have</b> h3 : ∑ s ∈ S.erase a, γ s • H (z + s) =</span>
+<span data-line id="l127">        ∑ s ∈ S.erase a, γ s • shiftIter S γ a f M (z + s) :=</span>
+<span data-line id="l128">      Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b> rw [h2 s hs]</span>
+<span data-line id="l129">    rw [← Finset.add_sum_erase S _ haS, h3, h1, shiftIter, smul_smul, mul_inv_cancel₀ (hγ a haS), one_smul]</span>
+<span data-line id="l130">    simp only [add_sub_cancel_right, sub_add_cancel]</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="sD73A49F97583">variable</b> {K : <b class="sD73A49F97583">Type</b>*} [Fintype K]</span>
+<span data-line id="l133">  {T : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup T] [NormedSpace ℝ T] [HasContDiffBump T]</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- **Proposition 3**, for values in any space: with positive weights, a network `E(u, τ)`, `Cⁿ` in both</b></span>
+<span data-line id="l136"><b class="s6A737D6A737D">arguments, has a node sum equal to the target near a compact set, and it vanishes at every node level</b></span>
+<span data-line id="l137"><b class="s6A737D6A737D">other than `τ⋆`. `τ k` is the level of node `k`, or its time features. -/</b></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_node_realisation</b> [FiniteDimensional ℝ V] {n : ℕ∞} (c α σ : K → ℝ) (hc : ∀ k, <b class="s005CC579B8FF">0</b> &lt; c k)</span>
+<span data-line id="l139">    (e : K → V) (τ : K → T) (k₀ : K) (hα : α k₀ ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l140">    (hlevel : ∀ k, τ k = τ k₀ → α k = α k₀ ∧ σ k = σ k₀)</span>
+<span data-line id="l141">    {C : Set V} (hC : IsCompact C) {f : V → G} (hf : ContDiff ℝ n f) :</span>
+<span data-line id="l142">    ∃ E : V × T → G, ContDiff ℝ n E ∧ (∀ k u, τ k ≠ τ k₀ → E (u, τ k) = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l143">      ∀ᶠ z <b class="sD73A49F97583">in</b> 𝓝ˢ C, ∑ k, c k • E (α k • z + σ k • e k, τ k) = f z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">  classical</span>
+<span data-line id="l145">  -- a cutoff that is <b class="s6F42C1B392F0">`1`</b> near <b class="s6F42C1B392F0">`C`</b></span>
+<span data-line id="l146">  obtain ⟨χ, hχ, hχc, hχ1⟩ : ∃ χ : V → ℝ, ContDiff ℝ n χ ∧ HasCompactSupport χ ∧</span>
+<span data-line id="l147">      ∀ᶠ z <b class="sD73A49F97583">in</b> 𝓝ˢ C, χ z = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">    obtain ⟨C&#039;, hC&#039;, hCC&#039;⟩ := exists_compact_superset hC</span>
+<span data-line id="l149">    obtain ⟨χ, hχ, -, hsup, hone⟩ := exists_contDiff_support_eq_eq_one_iff (E := V)</span>
+<span data-line id="l150">      (s := Metric.thickening <b class="s005CC579B8FF">1</b> C&#039;) Metric.isOpen_thickening hC&#039;.isClosed</span>
+<span data-line id="l151">      (Metric.self_subset_thickening one_pos C&#039;)</span>
+<span data-line id="l152">    refine ⟨χ, hχ.of_le (<b class="sD73A49F97583">by</b> exact_mod_cast le_top), ?_, ?_⟩</span>
+<span data-line id="l153">    · refine HasCompactSupport.of_support_subset_isCompact (hC&#039;.cthickening (r := <b class="s005CC579B8FF">1</b>)) ?_</span>
+<span data-line id="l154">      rw [hsup]; exact Metric.thickening_subset_cthickening _ _</span>
+<span data-line id="l155">    · exact Filter.mem_of_superset (subset_interior_iff_mem_nhdsSet.<b class="s005CC579B8FF">1</b> hCC&#039;) <b class="sD73A49F97583">fun</b> z hz =&gt; (hone z).<b class="s005CC579B8FF">1</b> hz</span>
+<span data-line id="l156">  -- a bump <b class="sD73A49F97583">in</b> the level</span>
+<span data-line id="l157">  obtain ⟨b, hb, hb1, hb0⟩ : ∃ b : T → ℝ, ContDiff ℝ n b ∧ b (τ k₀) = <b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l158">      ∀ k, τ k ≠ τ k₀ → b (τ k) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l159">    obtain ⟨R, hR, hRk⟩ : ∃ R &gt; <b class="s005CC579B8FF">0</b>, ∀ k, τ k ≠ τ k₀ → R ≤ dist (τ k) (τ k₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">      rcases (Finset.univ.filter <b class="sD73A49F97583">fun</b> k =&gt; τ k ≠ τ k₀).eq_empty_or_nonempty <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l161">      · refine ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">fun</b> k hk =&gt; ?_⟩</span>
+<span data-line id="l162">        <b class="sD73A49F97583">have</b> : k ∈ Finset.univ.filter <b class="sD73A49F97583">fun</b> k =&gt; τ k ≠ τ k₀ := <b class="sD73A49F97583">by</b> simp [hk]</span>
+<span data-line id="l163">        simp [h] at this</span>
+<span data-line id="l164">      · obtain ⟨t, ht, hmin⟩ := Finset.exists_min_image _ (<b class="sD73A49F97583">fun</b> k =&gt; dist (τ k) (τ k₀)) h</span>
+<span data-line id="l165">        exact ⟨_, dist_pos.<b class="s005CC579B8FF">2</b> (Finset.mem_filter.<b class="s005CC579B8FF">1</b> ht).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> k hk =&gt; hmin k (<b class="sD73A49F97583">by</b> simp [hk])⟩</span>
+<span data-line id="l166">    <b class="sD73A49F97583">let</b> B : ContDiffBump (τ k₀) := ⟨R / <b class="s005CC579B8FF">2</b>, R, half_pos hR, half_lt_self hR⟩</span>
+<span data-line id="l167">    exact ⟨B, B.contDiff, B.one_of_mem_closedBall (Metric.mem_closedBall_self (half_pos hR).le),</span>
+<span data-line id="l168">      <b class="sD73A49F97583">fun</b> k hk =&gt; B.zero_of_le_dist (hRk k hk)⟩</span>
+<span data-line id="l169">  -- group the equal shifts of level <b class="s6F42C1B392F0">`τ⋆`</b></span>
+<span data-line id="l170">  set s : K → V := <b class="sD73A49F97583">fun</b> k =&gt; (σ k₀ / α k₀) • e k <b class="sD73A49F97583">with</b> hs</span>
+<span data-line id="l171">  set I := Finset.univ.filter <b class="sD73A49F97583">fun</b> k =&gt; τ k = τ k₀ <b class="sD73A49F97583">with</b> hI</span>
+<span data-line id="l172">  set γ : V → ℝ := <b class="sD73A49F97583">fun</b> v =&gt; ∑ k ∈ I <b class="sD73A49F97583">with</b> s k = v, c k <b class="sD73A49F97583">with</b> hγ</span>
+<span data-line id="l173">  <b class="sD73A49F97583">have</b> hk₀ : k₀ ∈ I := <b class="sD73A49F97583">by</b> simp [hI]</span>
+<span data-line id="l174">  obtain ⟨H, hH, hHs⟩ := exists_shift_inverse (S := I.image s) (γ := γ) ⟨s k₀, Finset.mem_image_of_mem _ hk₀⟩</span>
+<span data-line id="l175">    (<b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.<b class="s005CC579B8FF">1</b> hv</span>
+<span data-line id="l177">      exact (Finset.sum_pos (<b class="sD73A49F97583">fun</b> k _ =&gt; hc k) ⟨k, <b class="sD73A49F97583">by</b> simp [hk]⟩).ne&#039;)</span>
+<span data-line id="l178">    (hχ.smul hf) (hχc.smul_right (f&#039; := f))</span>
+<span data-line id="l179">  refine ⟨<b class="sD73A49F97583">fun</b> p =&gt; b p.<b class="s005CC579B8FF">2</b> • H ((α k₀)⁻¹ • p.<b class="s005CC579B8FF">1</b>), ?_, <b class="sD73A49F97583">fun</b> k u hk =&gt; <b class="sD73A49F97583">by</b> simp [hb0 k hk], ?_⟩</span>
+<span data-line id="l180">  · exact (hb.comp contDiff_snd).smul (hH.comp (contDiff_fst.const_smul _))</span>
+<span data-line id="l181">  · refine hχ1.mono <b class="sD73A49F97583">fun</b> z hz =&gt; ?_</span>
+<span data-line id="l182">    <b class="sD73A49F97583">have</b> h1 : ∑ k, c k • (b (τ k) • H ((α k₀)⁻¹ • (α k • z + σ k • e k))) =</span>
+<span data-line id="l183">        ∑ k ∈ I, c k • H (z + s k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">      rw [hI, Finset.sum_filter]</span>
+<span data-line id="l185">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l186">      split_ifs <b class="sD73A49F97583">with</b> h</span>
+<span data-line id="l187">      · obtain ⟨h2, h3⟩ := hlevel k h</span>
+<span data-line id="l188">        rw [h, hb1, one_smul, h2, h3, smul_add, smul_smul, smul_smul, inv_mul_cancel₀ hα, one_smul]</span>
+<span data-line id="l189">        simp only [hs]</span>
+<span data-line id="l190">        rw [div_eq_inv_mul]</span>
+<span data-line id="l191">      · simp [hb0 k h]</span>
+<span data-line id="l192">    <b class="sD73A49F97583">have</b> h2 : ∑ k ∈ I, c k • H (z + s k) = ∑ v ∈ I.image s, γ v • H (z + v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">      rw [← Finset.sum_fiberwise_of_maps_to (t := I.image s) (g := s)</span>
+<span data-line id="l194">        <b class="sD73A49F97583">fun</b> k hk =&gt; Finset.mem_image_of_mem _ hk]</span>
+<span data-line id="l195">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; ?_</span>
+<span data-line id="l196">      rw [hγ, Finset.sum_smul]</span>
+<span data-line id="l197">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k hk =&gt; ?_</span>
+<span data-line id="l198">      rw [(Finset.mem_filter.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l199">    change ∑ k, c k • (b (τ k) • H ((α k₀)⁻¹ • (α k • z + σ k • e k))) = f z</span>
+<span data-line id="l200">    rw [h1, h2, hHs z]</span>
+<span data-line id="l201">    simp [hz]</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="sD73A49F97583">variable</b> [FiniteDimensional ℝ V] {n : ℕ∞} (w α σ : K → ℝ) (hw : ∀ k, <b class="s005CC579B8FF">0</b> &lt; w k) (e : K → V) (τ : K → T)</span>
+<span data-line id="l204">  (k₀ : K) (hlevel : ∀ k, τ k = τ k₀ → α k = α k₀ ∧ σ k = σ k₀) {C : Set V} (hC : IsCompact C)</span>
+<span data-line id="l205"></span>
+<span data-line id="l206">include hw hlevel hC</span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D">/-- **Proposition 3 for energy networks.** The learner&#039;s energy</b></span>
+<span data-line id="l209"><b class="s6A737D6A737D">`U(z) = ∑ c_k E(α_k z + σ_k ε_k, t_k) - ⟪ℓ, z⟫` can be any `Cⁿ` target near a compact set. -/</b></span>
+<span data-line id="l210"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_energy_realisation</b> (hα : α k₀ ≠ <b class="s005CC579B8FF">0</b>) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ n Ψ) :</span>
+<span data-line id="l211">    ∃ E : V × T → ℝ, ContDiff ℝ n E ∧ (∀ k u, τ k ≠ τ k₀ → E (u, τ k) = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l212">      ∀ᶠ z <b class="sD73A49F97583">in</b> 𝓝ˢ C, ∑ k, w k * E (α k • z + σ k • e k, τ k) - ⟪l, z⟫_ℝ = Ψ z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">  obtain ⟨E, hE, h0, h⟩ := exists_node_realisation w α σ hw e τ k₀ hα hlevel hC</span>
+<span data-line id="l214">    (hΨ.add (innerSL ℝ l).contDiff)</span>
+<span data-line id="l215">  exact ⟨E, hE, h0, h.mono <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b> simp only [smul_eq_mul] at hz; rw [hz]; simp⟩</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s6A737D6A737D">/-- **Proposition 3 for noise predictors.** The learner&#039;s field `nodeField` can be any `Cⁿ` vector field</b></span>
+<span data-line id="l218"><b class="s6A737D6A737D">near a compact set. `w k` stands for the note&#039;s `w_k λ_k`. -/</b></span>
+<span data-line id="l219"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_field_realisation</b> (hα : α k₀ ≠ <b class="s005CC579B8FF">0</b>) {g : V → V} (hg : ContDiff ℝ n g) :</span>
+<span data-line id="l220">    ∃ eps : V × T → V, ContDiff ℝ n eps ∧ (∀ k u, τ k ≠ τ k₀ → eps (u, τ k) = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l221">      ∀ᶠ z <b class="sD73A49F97583">in</b> 𝓝ˢ C, nodeField w α σ e (<b class="sD73A49F97583">fun</b> k u =&gt; eps (u, τ k)) z = g z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">  obtain ⟨E, hE, h0, h⟩ := exists_node_realisation w α σ hw e τ k₀ hα hlevel hC</span>
+<span data-line id="l223">    (hg.add (contDiff_const (c := ∑ k, w k • e k)))</span>
+<span data-line id="l224">  exact ⟨E, hE, h0, h.mono <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">    simp only [nodeField, smul_sub, Finset.sum_sub_distrib]; rw [hz]; simp⟩</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CoverSpectrum.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="CoverSpectrum.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/CoverSpectrum.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/CoverSpectrum.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">CoverSpectrum.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/CoverSpectrum.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/CoverSpectrum.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.Margin</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.Eigenvectors</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Few small eigenvalues on covers</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `CoverLimit.lean` and `Margin.lean`. A model with a margin `δ`, and covers whose word traces vanish. Nothing else is assumed of the covers.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `few_low`, `graph_few_low`: for `t &lt; δ`, the number of eigenvalues of the joint precision below `t`, divided by the number of copies, tends to zero.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `cut_limit`, `graph_cut_limit`: the covariances without the eigenvalues below `t`, for `0 &lt; t &lt; δ`, tend to the covariances of belief propagation.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `low_limit`, `graph_low_limit`: the full covariances have this limit if the sum of `1 / |λ|` over the eigenvalues below `t`, divided by the number of copies, tends to zero.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `graph_gap_limit`: that is so if their share, divided by a positive lower bound for all `|λ|`, tends to zero.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">The limits are the covariances of the fixed point whose squares can be summed. It has the largest precisions; a model can have other fixed points.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> ComplexOrder Kronecker</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.CoverSpectrum</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> SeveralLoops LoopWords GraphWords CoverLimit</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-! ### One Hermitian matrix -/</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">section</b> One</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">variable</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] {A : Matrix q q ℂ}</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">apply_one</b> (hA : A.IsHermitian) : apply hA (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simp [apply, vecs_right]</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">apply_mul</b> (hA : A.IsHermitian) (f g : ℝ → ℝ) : apply hA f * apply hA g = apply hA <b class="sD73A49F97583">fun</b> x =&gt; f x * g x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> e : vecs hA * diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((f (hA.eigenvalues i) : ℝ) : ℂ)) * (vecs hA)ᴴ * (vecs hA * diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((g (hA.eigenvalues i) : ℝ) : ℂ)) * (vecs hA)ᴴ) =</span>
+<span data-line id="l34">      vecs hA * (diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((f (hA.eigenvalues i) : ℝ) : ℂ)) * ((vecs hA)ᴴ * vecs hA) * diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((g (hA.eigenvalues i) : ℝ) : ℂ))) * (vecs hA)ᴴ := <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc]</span>
+<span data-line id="l35">  rw [apply, apply, e, vecs_left, Matrix.mul_one, diagonal_mul_diagonal, apply]</span>
+<span data-line id="l36">  simp only [Complex.ofReal_mul]</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">apply_add</b> (hA : A.IsHermitian) (f g : ℝ → ℝ) : apply hA f + apply hA g = apply hA <b class="sD73A49F97583">fun</b> x =&gt; f x + g x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  rw [apply, apply, apply, ← Matrix.add_mul, ← Matrix.mul_add, diagonal_add]</span>
+<span data-line id="l40">  simp only [Complex.ofReal_add]</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">apply_congr</b> (hA : A.IsHermitian) {f g : ℝ → ℝ} (h : ∀ i, f (hA.eigenvalues i) = g (hA.eigenvalues i)) : apply hA f = apply hA g := <b class="sD73A49F97583">by</b> rw [apply, apply]; simp only [h]</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sq_unitary</b> {k : <b class="sD73A49F97583">Type</b>*} [Fintype k] {W : Matrix q q ℂ} (hW : Wᴴ * W = <b class="s005CC579B8FF">1</b>) (M : Matrix q k ℂ) : CoverLimit.sq (W * M) = CoverLimit.sq M := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> h1 : ((CoverLimit.sq (W * M) : ℝ) : ℂ) = ((CoverLimit.sq M : ℝ) : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">    rw [sq_eq_trace, sq_eq_trace, conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]</span>
+<span data-line id="l47">  exact_mod_cast h1</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sq_apply</b> (hA : A.IsHermitian) (f : ℝ → ℝ) : CoverLimit.sq (apply hA f) = ∑ i, f (hA.eigenvalues i) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> h1 : ((CoverLimit.sq (apply hA f) : ℝ) : ℂ) = ((∑ i, f (hA.eigenvalues i) ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">    <b class="sD73A49F97583">have</b> h2 : (apply hA f)ᴴ = apply hA f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">      rw [apply, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, diagonal_conjTranspose, Matrix.mul_assoc]</span>
+<span data-line id="l53">      congr <b class="s005CC579B8FF">3</b></span>
+<span data-line id="l54">    rw [sq_eq_trace, h2, apply_mul, apply, trace_mul_comm, ← Matrix.mul_assoc, vecs_left, Matrix.one_mul, trace_diagonal]</span>
+<span data-line id="l55">    push_cast</span>
+<span data-line id="l56">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l57">  exact_mod_cast h1</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="s6A737D6A737D">/-- The number of eigenvalues below `t`. -/</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">low</b> (hA : A.IsHermitian) (t : ℝ) : ℝ := ∑ i, <b class="sD73A49F97583">if</b> hA.eigenvalues i &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_nonneg</b> (hA : A.IsHermitian) (t : ℝ) : <b class="s005CC579B8FF">0</b> ≤ low hA t := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_mono</b> (hA : A.IsHermitian) {t u : ℝ} (h : t ≤ u) : low hA t ≤ low hA u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l66">  by_cases h1 : hA.eigenvalues i &lt; t</span>
+<span data-line id="l67">  · rw [ite_eq_left h1, ite_eq_left (h1.trans_le h)]</span>
+<span data-line id="l68">  · rw [ite_eq_right h1]; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_le_card</b> (hA : A.IsHermitian) (t : ℝ) : low hA t ≤ Fintype.card q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  refine (Finset.sum_le_sum (g := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) <b class="sD73A49F97583">fun</b> i _ =&gt; ?_).trans (le_of_eq (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l72">  split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="s6A737D6A737D">/-- Few eigenvalues are far below zero. -/</b></span>
+<span data-line id="l75"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_le_sq</b> (hA : A.IsHermitian) {a : ℝ} (ha : <b class="s005CC579B8FF">0</b> &lt; a) : low hA (-a) ≤ CoverLimit.sq A / a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">  rw [le_div_iff₀ (<b class="sD73A49F97583">by</b> positivity), low, Finset.sum_mul]</span>
+<span data-line id="l77">  conv_rhs =&gt; rw [← apply_id hA, sq_apply]</span>
+<span data-line id="l78">  refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l79">  split_ifs <b class="sD73A49F97583">with</b> h</span>
+<span data-line id="l80">  · nlinarith</span>
+<span data-line id="l81">  · rw [zero_mul]; positivity</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- **An approximate inverse of `A - t` leaves few eigenvalues near `t`.** -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_step</b> (hA : A.IsHermitian) {t u v h : ℝ} (hu : t - h ≤ u) (hv : v ≤ t + h) (X : Matrix q q ℂ) : low hA v - low hA u ≤ <b class="s005CC579B8FF">2</b> * (h ^ <b class="s005CC579B8FF">2</b> * CoverLimit.sq X + CoverLimit.sq ((A - (t : ℂ) • <b class="s005CC579B8FF">1</b>) * X - <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">  obtain ⟨Y, hY⟩ : ∃ Y, Y = (vecs hA)ᴴ * X := ⟨_, rfl⟩</span>
+<span data-line id="l86">  obtain ⟨F, hF⟩ : ∃ F, F = (vecs hA)ᴴ * ((A - (t : ℂ) • <b class="s005CC579B8FF">1</b>) * X - <b class="s005CC579B8FF">1</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> hW : (vecs hA)ᴴᴴ * (vecs hA)ᴴ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [conjTranspose_conjTranspose, vecs_right]</span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> h1 : (vecs hA)ᴴ * (A - (t : ℂ) • <b class="s005CC579B8FF">1</b>) = diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((hA.eigenvalues i - t : ℝ) : ℂ)) * (vecs hA)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> h2 : (vecs hA)ᴴ * A = diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((hA.eigenvalues i : ℝ) : ℂ)) * (vecs hA)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">      <b class="sD73A49F97583">have</b> h3 : (vecs hA)ᴴ * apply hA (<b class="sD73A49F97583">fun</b> x =&gt; x) = diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((hA.eigenvalues i : ℝ) : ℂ)) * (vecs hA)ᴴ := <b class="sD73A49F97583">by</b> rw [apply, ← Matrix.mul_assoc, ← Matrix.mul_assoc, vecs_left, Matrix.one_mul]</span>
+<span data-line id="l91">      rwa [apply_id] at h3</span>
+<span data-line id="l92">    rw [Matrix.mul_sub, h2, Matrix.mul_smul, Matrix.mul_one]</span>
+<span data-line id="l93">    ext i j</span>
+<span data-line id="l94">    simp only [Matrix.sub_apply, Matrix.smul_apply, diagonal_mul, smul_eq_mul]</span>
+<span data-line id="l95">    push_cast; ring</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> h2 : ∀ i j, (vecs hA)ᴴ i j = ((hA.eigenvalues i - t : ℝ) : ℂ) * Y i j - F i j := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">    <b class="sD73A49F97583">have</b> h3 : (vecs hA)ᴴ = diagonal (<b class="sD73A49F97583">fun</b> i =&gt; ((hA.eigenvalues i - t : ℝ) : ℂ)) * Y - F := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">      rw [hF, hY, Matrix.mul_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h1, Matrix.mul_one, sub_sub_cancel]</span>
+<span data-line id="l99">    conv_lhs =&gt; rw [h3]</span>
+<span data-line id="l100">    rw [Matrix.sub_apply, diagonal_mul]</span>
+<span data-line id="l101">  <b class="sD73A49F97583">have</b> h3 : ∀ i, ∑ j, ‖(vecs hA)ᴴ i j‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">    <b class="sD73A49F97583">have</b> h4 := congrFun (congrFun (vecs_left hA) i) i</span>
+<span data-line id="l103">    rw [Matrix.mul_apply, one_apply_eq] at h4</span>
+<span data-line id="l104">    <b class="sD73A49F97583">have</b> h5 : ((∑ j, ‖(vecs hA)ᴴ i j‖ ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">      rw [← h4]; push_cast</span>
+<span data-line id="l106">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l107">      <b class="sD73A49F97583">have</b> h6 : vecs hA j i = star ((vecs hA)ᴴ i j) := <b class="sD73A49F97583">by</b> rw [conjTranspose_apply, star_star]</span>
+<span data-line id="l108">      rw [h6, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl</span>
+<span data-line id="l109">    exact_mod_cast h5</span>
+<span data-line id="l110">  rw [low, low, ← Finset.sum_sub_distrib, ← sq_unitary hW X, ← sq_unitary hW ((A - (t : ℂ) • <b class="s005CC579B8FF">1</b>) * X - <b class="s005CC579B8FF">1</b>), ← hY, ← hF, CoverLimit.sq, CoverLimit.sq, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]</span>
+<span data-line id="l111">  refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">2</b> * (h ^ <b class="s005CC579B8FF">2</b> * ∑ j, ‖Y i j‖ ^ <b class="s005CC579B8FF">2</b> + ∑ j, ‖F i j‖ ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l113">  by_cases hiv : hA.eigenvalues i &lt; v</span>
+<span data-line id="l114">  · by_cases hiu : hA.eigenvalues i &lt; u</span>
+<span data-line id="l115">    · rw [ite_eq_left hiv, ite_eq_left hiu, sub_self]; exact h0</span>
+<span data-line id="l116">    · rw [ite_eq_left hiv, ite_eq_right hiu, sub_zero, ← h3 i, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]</span>
+<span data-line id="l117">      refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l118">      <b class="sD73A49F97583">have</b> h4 : (hA.eigenvalues i - t) ^ <b class="s005CC579B8FF">2</b> ≤ h ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">        push Not at hiu</span>
+<span data-line id="l120">        exact sq_le_sq&#039; (<b class="sD73A49F97583">by</b> linarith) (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l121">      <b class="sD73A49F97583">have</b> h5 : ‖(vecs hA)ᴴ i j‖ ≤ |hA.eigenvalues i - t| * ‖Y i j‖ + ‖F i j‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">        rw [h2 i j]</span>
+<span data-line id="l123">        refine (norm_sub_le _ _).trans (le_of_eq ?_)</span>
+<span data-line id="l124">        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]</span>
+<span data-line id="l125">      <b class="sD73A49F97583">have</b> h6 := pow_le_pow_left₀ (norm_nonneg _) h5 <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l126">      <b class="sD73A49F97583">have</b> h7 : |hA.eigenvalues i - t| ^ <b class="s005CC579B8FF">2</b> * ‖Y i j‖ ^ <b class="s005CC579B8FF">2</b> ≤ h ^ <b class="s005CC579B8FF">2</b> * ‖Y i j‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [sq_abs]; exact mul_le_mul_of_nonneg_right h4 (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l127">      nlinarith [sq_nonneg (|hA.eigenvalues i - t| * ‖Y i j‖ - ‖F i j‖)]</span>
+<span data-line id="l128">  · <b class="sD73A49F97583">have</b> : (<b class="sD73A49F97583">if</b> hA.eigenvalues i &lt; u <b class="sD73A49F97583">then</b> (<b class="s005CC579B8FF">1</b> : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) ≥ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l129">    rw [ite_eq_right hiv]; linarith</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="s6A737D6A737D">/-- The inverse without the eigenvalues below `t`. -/</b></span>
+<span data-line id="l132"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">cut</b> (hA : A.IsHermitian) (t : ℝ) : Matrix q q ℂ := apply hA <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> x⁻¹</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sq_cut_le</b> (hA : A.IsHermitian) {t : ℝ} (ht : <b class="s005CC579B8FF">0</b> &lt; t) : CoverLimit.sq (cut hA t) ≤ Fintype.card q / t ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">  rw [cut, sq_apply]</span>
+<span data-line id="l136">  refine (Finset.sum_le_sum (g := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b> / t ^ <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> i _ =&gt; ?_).trans (le_of_eq (<b class="sD73A49F97583">by</b> simp [div_eq_mul_inv]))</span>
+<span data-line id="l137">  split_ifs <b class="sD73A49F97583">with</b> h</span>
+<span data-line id="l138">  · rw [zero_pow two_ne_zero]; positivity</span>
+<span data-line id="l139">  · push Not at h</span>
+<span data-line id="l140">    rw [one_div, ← inv_pow]</span>
+<span data-line id="l141">    exact pow_le_pow_left₀ (inv_nonneg.<b class="s005CC579B8FF">2</b> (ht.le.trans h)) (inv_anti₀ ht h) <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s6A737D6A737D">/-- What an approximate inverse and the cut inverse differ by. -/</b></span>
+<span data-line id="l144"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sub_cut</b> (hA : A.IsHermitian) {t : ℝ} (ht : <b class="s005CC579B8FF">0</b> &lt; t) (X : Matrix q q ℂ) : X - cut hA t = apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * X + cut hA t * (A * X - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> h1 : cut hA t * A = apply hA <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">    <b class="sD73A49F97583">have</b> h2 : cut hA t * apply hA (<b class="sD73A49F97583">fun</b> x =&gt; x) = apply hA <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">      rw [cut, apply_mul]</span>
+<span data-line id="l148">      refine apply_congr hA <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l149">      split_ifs <b class="sD73A49F97583">with</b> h</span>
+<span data-line id="l150">      · rw [zero_mul]</span>
+<span data-line id="l151">      · exact inv_mul_cancel₀ (ht.trans_le (not_lt.<b class="s005CC579B8FF">1</b> h)).ne&#039;</span>
+<span data-line id="l152">    rwa [apply_id] at h2</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> h3 : apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) + apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">    rw [apply_add, ← apply_one hA]</span>
+<span data-line id="l155">    exact apply_congr hA <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l156">  rw [Matrix.mul_sub, ← Matrix.mul_assoc, h1, Matrix.mul_one, ← add_sub_assoc, ← Matrix.add_mul, h3, Matrix.one_mul]</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- The inverse is the cut inverse and the part of the eigenvalues below `t`. -/</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_eq_cut</b> (hA : A.IsHermitian) (hu : IsUnit A.det) (t : ℝ) : A⁻¹ = cut hA t + apply hA <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then</b> x⁻¹ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h0 : ∀ i, hA.eigenvalues i ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">    rw [hA.det_eq_prod_eigenvalues, Finset.prod_eq_zero (Finset.mem_univ i) (<b class="sD73A49F97583">by</b> rw [h]; simp)] at hu</span>
+<span data-line id="l162">    exact not_isUnit_zero hu</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h1 : cut hA t + apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then</b> x⁻¹ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = apply hA <b class="sD73A49F97583">fun</b> x =&gt; x⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">    rw [cut, apply_add]</span>
+<span data-line id="l165">    exact apply_congr hA <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; simp</span>
+<span data-line id="l166">  rw [h1]</span>
+<span data-line id="l167">  refine inv_eq_right_inv ?_</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> h2 : apply hA (<b class="sD73A49F97583">fun</b> x =&gt; x) * apply hA (<b class="sD73A49F97583">fun</b> x =&gt; x⁻¹) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">    rw [apply_mul, ← apply_one hA]</span>
+<span data-line id="l170">    exact apply_congr hA <b class="sD73A49F97583">fun</b> i =&gt; mul_inv_cancel₀ (h0 i)</span>
+<span data-line id="l171">  rwa [apply_id] at h2</span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="sD73A49F97583">end</b> One</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s6A737D6A737D">/-! ### Covers -/</b></span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="sD73A49F97583">section</b> Covers</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] {S : Matrix n n ℂ} {R : ι → Matrix n n ℂ}</span>
+<span data-line id="l180"></span>
+<span data-line id="l181">omit [DecidableEq ι] [Fintype n] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">twisted_hermitian</b> (hS : S.IsHermitian) {q : <b class="sD73A49F97583">Type</b>*} [DecidableEq q] (W : ι → Matrix q q ℂ) : (twisted S R W).IsHermitian := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">  rw [IsHermitian, twisted, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one, hS.eq, conjTranspose_sum]</span>
+<span data-line id="l184">  refine congrArg _ (Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_)</span>
+<span data-line id="l185">  rw [conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker, conjTranspose_conjTranspose, conjTranspose_conjTranspose, add_comm]</span>
+<span data-line id="l186"></span>
+<span data-line id="l187">omit [DecidableEq ι] [Fintype n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l188"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">twisted_shift</b> {q : <b class="sD73A49F97583">Type</b>*} [DecidableEq q] (W : ι → Matrix q q ℂ) (t : ℝ) : twisted (S - (t : ℂ) • <b class="s005CC579B8FF">1</b>) R W = twisted S R W - (t : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">  rw [twisted, twisted, sub_kron, smul_kronecker, one_kronecker_one]; abel</span>
+<span data-line id="l190"></span>
+<span data-line id="l191">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l192"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sq_kron</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] (M : Matrix n n ℂ) {W : Matrix q q ℂ} (hW : Wᴴ * W = <b class="s005CC579B8FF">1</b>) : CoverLimit.sq (M ⊗ₖ W) = CoverLimit.sq M * Fintype.card q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> h1 : ((CoverLimit.sq (M ⊗ₖ W) : ℝ) : ℂ) = ((CoverLimit.sq M * Fintype.card q : ℝ) : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l194">    rw [sq_eq_trace, conjTranspose_kronecker, ← mul_kronecker_mul, hW, trace_kronecker, trace_one, ← sq_eq_trace]; push_cast; rfl</span>
+<span data-line id="l195">  exact_mod_cast h1</span>
+<span data-line id="l196"></span>
+<span data-line id="l197">omit [DecidableEq ι] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l198"><b class="s6A737D6A737D">/-- The mean squares of the joint precisions are bounded. -/</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_square_bound</b> (S : Matrix n n ℂ) (R : ι → Matrix n n ℂ) : ∃ K : ℝ, <b class="s005CC579B8FF">0</b> ≤ K ∧</span>
+<span data-line id="l200">    ∀ {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] {W : ι → Matrix q q ℂ}, (∀ i, W i ∈ unitaryGroup q ℂ) → CoverLimit.sq (twisted S R W) ≤ K * Fintype.card q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">  refine ⟨<b class="s005CC579B8FF">2</b> * (CoverLimit.sq S + (Finset.univ : Finset ι).card * ∑ i, <b class="s005CC579B8FF">2</b> * (CoverLimit.sq (R i) + CoverLimit.sq (R i)ᴴ)), ?_, <b class="sD73A49F97583">fun</b> {q} _ _ {W} hW =&gt; ?_⟩</span>
+<span data-line id="l202">  · <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ ∑ i, <b class="s005CC579B8FF">2</b> * (CoverLimit.sq (R i) + CoverLimit.sq (R i)ᴴ) := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> linarith [sq_nonneg&#039; (R i), sq_nonneg&#039; (R i)ᴴ]</span>
+<span data-line id="l203">    <b class="sD73A49F97583">have</b> := sq_nonneg&#039; S</span>
+<span data-line id="l204">    positivity</span>
+<span data-line id="l205">  · refine (sq_add_le _ _).trans ?_</span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h1 : ∑ i, CoverLimit.sq (R i ⊗ₖ W i + (R i)ᴴ ⊗ₖ (W i)ᴴ) ≤ (∑ i, <b class="s005CC579B8FF">2</b> * (CoverLimit.sq (R i) + CoverLimit.sq (R i)ᴴ)) * Fintype.card q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">      rw [Finset.sum_mul]</span>
+<span data-line id="l208">      refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; (sq_add_le _ _).trans (le_of_eq ?_)</span>
+<span data-line id="l209">      rw [sq_kron _ (mem_unitaryGroup_iff&#039;.<b class="s005CC579B8FF">1</b> (hW i)), sq_kron _ (<b class="sD73A49F97583">by</b> rw [conjTranspose_conjTranspose]; exact mem_unitaryGroup_iff.<b class="s005CC579B8FF">1</b> (hW i))]; ring</span>
+<span data-line id="l210">    <b class="sD73A49F97583">have</b> h2 := (sq_sum_le Finset.univ <b class="sD73A49F97583">fun</b> i =&gt; R i ⊗ₖ W i + (R i)ᴴ ⊗ₖ (W i)ᴴ).trans (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _))</span>
+<span data-line id="l211">    rw [sq_kron S (<b class="sD73A49F97583">by</b> rw [conjTranspose_one, Matrix.one_mul])]</span>
+<span data-line id="l212">    linarith</span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="sD73A49F97583">variable</b> {p : ℕ → <b class="sD73A49F97583">Type</b>*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ} {δ : ℝ}</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s6A737D6A737D">/-- For every diagonal `S - t` with `t &lt; δ` there is a fixed point whose squares can be summed. -/</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Regular</b> (S : Matrix n n ℂ) (R : ι → Matrix n n ℂ) (δ : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ t &lt; δ, ∃ V V&#039; B, Bouquet (S - (t : ℂ) • <b class="s005CC579B8FF">1</b>) R V V&#039; B ∧ Squares (turn R V V&#039;)</span>
+<span data-line id="l218"></span>
+<span data-line id="l219"><b class="s6A737D6A737D">/-- **Few eigenvalues lie below the margin**: their number, divided by the number of copies, tends to zero. -/</b></span>
+<span data-line id="l220"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">few_low</b> (hS : S.IsHermitian) (hR : Regular S R δ) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {t : ℝ} (htδ : t &lt; δ) :</span>
+<span data-line id="l221">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * low (twisted_hermitian (R := R) hS (U N)) t) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">  <b class="sD73A49F97583">have</b> hp : ∀ N, (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card (p N) := <b class="sD73A49F97583">fun</b> N =&gt; <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l223">  obtain ⟨u, hu⟩ : ∃ u : ℝ → ℕ → ℝ, u = <b class="sD73A49F97583">fun</b> t N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * low (twisted_hermitian (R := R) hS (U N)) t := ⟨_, rfl⟩</span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> hu0 : ∀ t N, <b class="s005CC579B8FF">0</b> ≤ u t N := <b class="sD73A49F97583">fun</b> t N =&gt; <b class="sD73A49F97583">by</b> rw [hu]; exact mul_nonneg (inv_nonneg.<b class="s005CC579B8FF">2</b> (hp N).le) (low_nonneg _ _)</span>
+<span data-line id="l225">  <b class="sD73A49F97583">have</b> hu1 : ∀ t N, u t N ≤ Fintype.card n := <b class="sD73A49F97583">fun</b> t N =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l226">    rw [hu]</span>
+<span data-line id="l227">    change _ * _ ≤ _</span>
+<span data-line id="l228">    rw [inv_mul_le_iff₀ (hp N)]</span>
+<span data-line id="l229">    refine (low_le_card _ _).trans (le_of_eq ?_)</span>
+<span data-line id="l230">    rw [Fintype.card_prod]; push_cast; ring</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> hum : ∀ {a b : ℝ}, a ≤ b → ∀ N, u a N ≤ u b N := <b class="sD73A49F97583">fun</b> h N =&gt; <b class="sD73A49F97583">by</b> rw [hu]; exact mul_le_mul_of_nonneg_left (low_mono _ h) (inv_nonneg.<b class="s005CC579B8FF">2</b> (hp N).le)</span>
+<span data-line id="l232">  <b class="sD73A49F97583">have</b> hbd : ∀ t, IsBoundedUnder (· ≤ ·) atTop (u t) := <b class="sD73A49F97583">fun</b> t =&gt; isBoundedUnder_of ⟨_, hu1 t⟩</span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> hbd&#039; : ∀ t, IsBoundedUnder (· ≥ ·) atTop (u t) := <b class="sD73A49F97583">fun</b> t =&gt; isBoundedUnder_of ⟨_, hu0 t⟩</span>
+<span data-line id="l234">  obtain ⟨F, hF⟩ : ∃ F : ℝ → ℝ, F = <b class="sD73A49F97583">fun</b> t =&gt; limsup (u t) atTop := ⟨_, rfl⟩</span>
+<span data-line id="l235">  <b class="sD73A49F97583">have</b> hF0 : ∀ t, <b class="s005CC579B8FF">0</b> ≤ F t := <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">    rw [hF]; exact le_limsup_of_frequently_le (Frequently.of_forall (hu0 t)) (hbd t)</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> hle : ∀ {a b c : ℝ}, (∀ᶠ N <b class="sD73A49F97583">in</b> atTop, u b N ≤ u a N + c) → F b ≤ F a + c := <b class="sD73A49F97583">fun</b> {a b c} h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">    rw [hF]</span>
+<span data-line id="l239">    refine le_of_forall_pos_le_add <b class="sD73A49F97583">fun</b> e he =&gt; ?_</span>
+<span data-line id="l240">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ N <b class="sD73A49F97583">in</b> atTop, u a N &lt; limsup (u a) atTop + e := eventually_lt_of_limsup_lt (lt_add_of_pos_right _ he) (hbd a)</span>
+<span data-line id="l241">    refine limsup_le_of_le (hbd&#039; b).isCoboundedUnder_flip ?_</span>
+<span data-line id="l242">    filter_upwards [h, h1] <b class="sD73A49F97583">with</b> N h2 h3</span>
+<span data-line id="l243">    linarith</span>
+<span data-line id="l244">  <b class="sD73A49F97583">have</b> hFm : ∀ {a b : ℝ}, a ≤ b → F a ≤ F b := <b class="sD73A49F97583">fun</b> {a b} h =&gt; <b class="sD73A49F97583">by</b> simpa using hle (a := b) (b := a) (c := <b class="s005CC579B8FF">0</b>) (Eventually.of_forall <b class="sD73A49F97583">fun</b> N =&gt; <b class="sD73A49F97583">by</b> simpa using hum h N)</span>
+<span data-line id="l245">  -- the number of eigenvalues near <b class="s6F42C1B392F0">`t`</b> is quadratic <b class="sD73A49F97583">in</b> the distance</span>
+<span data-line id="l246">  <b class="sD73A49F97583">have</b> hq : ∀ t &lt; δ, ∃ M : ℝ, ∀ y, |F y - F t| ≤ M * (y - t) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> t htδ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l247">    obtain ⟨V, V&#039;, B, hb, hsq⟩ := hR t htδ</span>
+<span data-line id="l248">    obtain ⟨M, hM0, hM⟩ := exists_approx hb hsq hU ht</span>
+<span data-line id="l249">    refine ⟨<b class="s005CC579B8FF">2</b> * M, <b class="sD73A49F97583">fun</b> y =&gt; ?_⟩</span>
+<span data-line id="l250">    <b class="sD73A49F97583">have</b> h1 : ∀ {a b h : ℝ}, t - h ≤ a → b ≤ t + h → F b ≤ F a + <b class="s005CC579B8FF">2</b> * M * h ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> {a b h} ha hb =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">      refine le_of_forall_pos_le_add <b class="sD73A49F97583">fun</b> e he =&gt; ?_</span>
+<span data-line id="l252">      obtain ⟨X, hX, -⟩ := hM (e / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l253">      rw [add_assoc]</span>
+<span data-line id="l254">      refine hle ?_</span>
+<span data-line id="l255">      filter_upwards [hX] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l256">      <b class="sD73A49F97583">have</b> h2 := mul_le_mul_of_nonneg_left (low_step (twisted_hermitian (R := R) hS (U N)) ha hb (X N)) (inv_nonneg.<b class="s005CC579B8FF">2</b> (hp N).le)</span>
+<span data-line id="l257">      rw [← twisted_shift] at h2</span>
+<span data-line id="l258">      <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left hN.<b class="s005CC579B8FF">1</b> (sq_nonneg h)</span>
+<span data-line id="l259">      rw [hu]</span>
+<span data-line id="l260">      change _ * _ ≤ _ * _ + _</span>
+<span data-line id="l261">      nlinarith [hN.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l262">    rcases le_total t y <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l263">    · rw [abs_of_nonneg (sub_nonneg.<b class="s005CC579B8FF">2</b> (hFm h))]</span>
+<span data-line id="l264">      <b class="sD73A49F97583">have</b> := h1 (a := t) (b := y) (h := y - t) (<b class="sD73A49F97583">by</b> linarith) (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l265">      linarith</span>
+<span data-line id="l266">    · rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.<b class="s005CC579B8FF">2</b> (hFm h))]</span>
+<span data-line id="l267">      <b class="sD73A49F97583">have</b> := h1 (a := y) (b := t) (h := t - y) (<b class="sD73A49F97583">by</b> linarith) (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l268">      nlinarith</span>
+<span data-line id="l269">  <b class="sD73A49F97583">have</b> hd : ∀ t &lt; δ, HasDerivAt F <b class="s005CC579B8FF">0</b> t := <b class="sD73A49F97583">fun</b> t htδ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l270">    obtain ⟨M, hM⟩ := hq t htδ</span>
+<span data-line id="l271">    rw [hasDerivAt_iff_isLittleO]</span>
+<span data-line id="l272">    <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> y =&gt; F y - F t - (y - t) • (<b class="s005CC579B8FF">0</b> : ℝ)) =O[𝓝 t] <b class="sD73A49F97583">fun</b> y =&gt; (y - t) ^ <b class="s005CC579B8FF">2</b> := Asymptotics.IsBigO.of_bound M (Eventually.of_forall <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">      rw [smul_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (y - t))]; exact hM y)</span>
+<span data-line id="l274">    refine h1.trans_isLittleO ?_</span>
+<span data-line id="l275">    <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> y =&gt; y - t) (𝓝 t) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b> simpa using (continuous_sub_right t).tendsto t</span>
+<span data-line id="l276">    exact (Asymptotics.isLittleO_pow_id one_lt_two).comp_tendsto h2</span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> hc : ∀ a ≤ t, F t = F a := <b class="sD73A49F97583">fun</b> a ha =&gt;</span>
+<span data-line id="l278">    constant_of_has_deriv_right_zero (<b class="sD73A49F97583">fun</b> x hx =&gt; (hd x (hx.<b class="s005CC579B8FF">2</b>.trans_lt htδ)).continuousAt.continuousWithinAt) (<b class="sD73A49F97583">fun</b> x hx =&gt; (hd x (hx.<b class="s005CC579B8FF">2</b>.trans htδ)).hasDerivWithinAt) t ⟨ha, le_rfl⟩</span>
+<span data-line id="l279">  obtain ⟨K, hK0, hK⟩ := exists_square_bound S R</span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> hsmall : ∀ a : ℝ, <b class="s005CC579B8FF">0</b> &lt; a → F (-a) ≤ K / a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> a ha =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">    rw [hF]</span>
+<span data-line id="l282">    refine limsup_le_of_le (hbd&#039; _).isCoboundedUnder_flip (Eventually.of_forall <b class="sD73A49F97583">fun</b> N =&gt; ?_)</span>
+<span data-line id="l283">    rw [hu]</span>
+<span data-line id="l284">    change _ * _ ≤ _</span>
+<span data-line id="l285">    rw [inv_mul_le_iff₀ (hp N)]</span>
+<span data-line id="l286">    refine (low_le_sq _ ha).trans ?_</span>
+<span data-line id="l287">    rw [← mul_div_assoc, mul_comm _ K]</span>
+<span data-line id="l288">    exact div_le_div_of_nonneg_right (hK (hU N)) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l289">  <b class="sD73A49F97583">have</b> hFt : F t ≤ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l290">    <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> a : ℝ =&gt; K / a ^ <b class="s005CC579B8FF">2</b>) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := tendsto_const_nhds.div_atTop (tendsto_pow_atTop two_ne_zero)</span>
+<span data-line id="l291">    refine ge_of_tendsto h1 ?_</span>
+<span data-line id="l292">    filter_upwards [eventually_gt_atTop <b class="s005CC579B8FF">0</b>, eventually_ge_atTop (-t)] <b class="sD73A49F97583">with</b> a ha hat</span>
+<span data-line id="l293">    rw [hc (-a) (<b class="sD73A49F97583">by</b> linarith)]; exact hsmall a ha</span>
+<span data-line id="l294">  <b class="sD73A49F97583">have</b> h1 : Tendsto (u t) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">    refine tendsto_of_le_liminf_of_limsup_le ?_ ?_ (hbd t) (hbd&#039; t)</span>
+<span data-line id="l296">    · exact le_liminf_of_le (hbd t).isCoboundedUnder_flip (Eventually.of_forall (hu0 t))</span>
+<span data-line id="l297">    · rw [hF] at hFt; exact hFt</span>
+<span data-line id="l298">  rw [hu] at h1; exact h1</span>
+<span data-line id="l299"></span>
+<span data-line id="l300">omit [DecidableEq ι] [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l301"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">average_cut</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] {A : Matrix (n × q) (n × q) ℂ} (hA : A.IsHermitian) {t : ℝ} (ht : <b class="s005CC579B8FF">0</b> &lt; t) (X : Matrix (n × q) (n × q) ℂ) {i j : n} {z : ℂ} :</span>
+<span data-line id="l302">    average (cut hA t) i j - z = average X i j - z - average (apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * X) i j - average (cut hA t * (A * X - <b class="s005CC579B8FF">1</b>)) i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">  obtain ⟨P, hP⟩ : ∃ P, P = apply hA (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * X := ⟨_, rfl⟩</span>
+<span data-line id="l304">  obtain ⟨Q, hQ⟩ : ∃ Q, Q = cut hA t * (A * X - <b class="s005CC579B8FF">1</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l305">  <b class="sD73A49F97583">have</b> h1 : cut hA t = X - P - Q := <b class="sD73A49F97583">by</b> rw [sub_sub, hP, hQ, ← sub_cut hA ht, sub_sub_cancel]</span>
+<span data-line id="l306">  rw [← hP, ← hQ, h1]</span>
+<span data-line id="l307">  simp only [average, Matrix.sub_apply, Finset.sum_sub_distrib]; ring</span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="s6A737D6A737D">/-- **The limit without the small eigenvalues.** For all covers with vanishing traces, the covariances without the eigenvalues below `t` tend to those of propagation. -/</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cut_limit</b> (hS : S.IsHermitian) (hR : Regular S R δ) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {t : ℝ} (ht0 : <b class="s005CC579B8FF">0</b> &lt; t) (htδ : t &lt; δ) {V V&#039; : ι → Matrix n n ℂ} {B : Matrix n n ℂ}</span>
+<span data-line id="l311">    (h : Bouquet S R V V&#039; B) (hq : Squares (turn R V V&#039;)) (i j : n) : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (cut (twisted_hermitian (R := R) hS (U N)) t) i j) atTop (𝓝 (B⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">  <b class="sD73A49F97583">have</b> hp : ∀ N, (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card (p N) := <b class="sD73A49F97583">fun</b> N =&gt; <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l313">  obtain ⟨M, hM0, hM⟩ := exists_approx h hq hU ht</span>
+<span data-line id="l314">  obtain ⟨D, hD⟩ : ∃ D : ℝ, D = Fintype.card n / t ^ <b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l315">  <b class="sD73A49F97583">have</b> hD0 : <b class="s005CC579B8FF">0</b> ≤ D := <b class="sD73A49F97583">by</b> rw [hD]; positivity</span>
+<span data-line id="l316">  rw [Metric.tendsto_atTop]</span>
+<span data-line id="l317">  intro ε hε</span>
+<span data-line id="l318">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; (ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> / (D + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l319">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; (ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> / (M + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l320">  obtain ⟨X, hX1, hX2⟩ := hM _ h1</span>
+<span data-line id="l321">  obtain ⟨N₀, hN⟩ := eventually_atTop.<b class="s005CC579B8FF">1</b> (((few_low hS hR hU ht htδ).eventually (gt_mem_nhds h2)).and (hX1.and ((hX2 i j).eventually (Metric.ball_mem_nhds _ (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; ε / <b class="s005CC579B8FF">3</b>)))))</span>
+<span data-line id="l322">  refine ⟨N₀, <b class="sD73A49F97583">fun</b> N hN&#039; =&gt; ?_⟩</span>
+<span data-line id="l323">  obtain ⟨h3, ⟨h4, h5⟩, h6⟩ := hN N hN&#039;</span>
+<span data-line id="l324">  obtain ⟨hJ, hJ&#039;⟩ : ∃ hJ : (twisted S R (U N)).IsHermitian, hJ = twisted_hermitian (R := R) hS (U N) := ⟨_, rfl⟩</span>
+<span data-line id="l325">  rw [← hJ&#039;] at h3 ⊢</span>
+<span data-line id="l326">  <b class="sD73A49F97583">have</b> hroot : ∀ {x b c : ℝ}, <b class="s005CC579B8FF">0</b> ≤ b → <b class="s005CC579B8FF">0</b> ≤ c → x ^ <b class="s005CC579B8FF">2</b> ≤ b * ((ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> / (c + <b class="s005CC579B8FF">1</b>)) → b ≤ c → x &lt; ε / <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">fun</b> {x b c} hb hc hx hbc =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">    refine lt_of_pow_lt_pow_left₀ <b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> positivity) (hx.trans_lt ?_)</span>
+<span data-line id="l328">    <b class="sD73A49F97583">calc</b> _ ≤ c * ((ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> / (c + <b class="s005CC579B8FF">1</b>)) := mul_le_mul_of_nonneg_right hbc (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l329">      _ &lt; (c + <b class="s005CC579B8FF">1</b>) * ((ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> / (c + <b class="s005CC579B8FF">1</b>)) := mul_lt_mul_of_pos_right (lt_add_one _) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l330">      _ = (ε / <b class="s005CC579B8FF">3</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by have</b> : c + <b class="s005CC579B8FF">1</b> ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l331">                            field_simp</span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> h7 : ‖average (apply hJ (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * X N) i j‖ &lt; ε / <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l333">    refine hroot hM0 hM0 ((average_mul_le _ _ i j).trans ?_) le_rfl</span>
+<span data-line id="l334">    rw [mul_comm]</span>
+<span data-line id="l335">    refine mul_le_mul h4 (le_trans (le_of_eq ?_) h3.le) (mul_nonneg (<b class="sD73A49F97583">by</b> positivity) (sq_nonneg&#039; _)) hM0</span>
+<span data-line id="l336">    rw [sq_apply, low]</span>
+<span data-line id="l337">    exact congrArg _ (Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; norm_num)</span>
+<span data-line id="l338">  <b class="sD73A49F97583">have</b> h8 : ‖average (cut hJ t * (twisted S R (U N) * X N - <b class="s005CC579B8FF">1</b>)) i j‖ &lt; ε / <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">    refine hroot hD0 hD0 ((average_mul_le _ _ i j).trans (mul_le_mul ?_ h5 (mul_nonneg (<b class="sD73A49F97583">by</b> positivity) (sq_nonneg&#039; _)) hD0)) le_rfl</span>
+<span data-line id="l340">    rw [inv_mul_le_iff₀ (hp N), hD]</span>
+<span data-line id="l341">    refine (sq_cut_le hJ ht0).trans (le_of_eq ?_)</span>
+<span data-line id="l342">    rw [Fintype.card_prod]; push_cast; ring</span>
+<span data-line id="l343">  change dist _ _ &lt; _ at h6</span>
+<span data-line id="l344">  rw [dist_eq_norm] at h6 ⊢</span>
+<span data-line id="l345">  rw [average_cut hJ ht0 (X N)]</span>
+<span data-line id="l346">  refine ((norm_sub_le _ _).trans (add_le_add_left (norm_sub_le _ _) _)).trans_lt ?_</span>
+<span data-line id="l347">  linarith</span>
+<span data-line id="l348"></span>
+<span data-line id="l349">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l350"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">average_apply_le</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] {A : Matrix (n × q) (n × q) ℂ} (hA : A.IsHermitian) (f : ℝ → ℝ) (i j : n) : ‖average (apply hA f) i j‖ ≤ (Fintype.card q : ℝ)⁻¹ * ∑ x, |f (hA.eigenvalues x)| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l351">  <b class="sD73A49F97583">have</b> h1 : ∀ x, ∑ y, ‖vecs hA y x‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l352">    <b class="sD73A49F97583">have</b> h4 := congrFun (congrFun (vecs_left hA) x) x</span>
+<span data-line id="l353">    rw [Matrix.mul_apply, one_apply_eq] at h4</span>
+<span data-line id="l354">    <b class="sD73A49F97583">have</b> h5 : ((∑ y, ‖vecs hA y x‖ ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l355">      rw [← h4]; push_cast</span>
+<span data-line id="l356">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l357">      rw [conjTranspose_apply, Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl</span>
+<span data-line id="l358">    exact_mod_cast h5</span>
+<span data-line id="l359">  <b class="sD73A49F97583">have</b> h2 : ∀ (i : n) x, ∑ a, ‖vecs hA (i, a) x‖ ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> i x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l360">    rw [← h1 x, Fintype.sum_prod_type]</span>
+<span data-line id="l361">    exact Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> i =&gt; ∑ a, ‖vecs hA (i, a) x‖ ^ <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity) (Finset.mem_univ i)</span>
+<span data-line id="l362">  rw [average, norm_mul, norm_inv, Complex.norm_natCast]</span>
+<span data-line id="l363">  refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l364">  <b class="sD73A49F97583">have</b> h3 : ∀ a, ‖apply hA f (i, a) (j, a)‖ ≤ ∑ x, |f (hA.eigenvalues x)| * ((‖vecs hA (i, a) x‖ ^ <b class="s005CC579B8FF">2</b> + ‖vecs hA (j, a) x‖ ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l365">    rw [apply, Matrix.mul_apply]</span>
+<span data-line id="l366">    refine (norm_sum_le _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> x _ =&gt; ?_)</span>
+<span data-line id="l367">    rw [mul_diagonal, conjTranspose_apply, norm_mul, norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs]</span>
+<span data-line id="l368">    <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left (two_mul_le_add_sq ‖vecs hA (i, a) x‖ ‖vecs hA (j, a) x‖) (abs_nonneg (f (hA.eigenvalues x)))</span>
+<span data-line id="l369">    linarith</span>
+<span data-line id="l370">  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum <b class="sD73A49F97583">fun</b> a _ =&gt; h3 a).trans ?_)</span>
+<span data-line id="l371">  rw [Finset.sum_comm]</span>
+<span data-line id="l372">  refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> x _ =&gt; ?_</span>
+<span data-line id="l373">  rw [← Finset.mul_sum, ← Finset.sum_div, Finset.sum_add_distrib]</span>
+<span data-line id="l374">  exact mul_le_of_le_one_right (abs_nonneg _) (<b class="sD73A49F97583">by</b> linarith [h2 i x, h2 j x])</span>
+<span data-line id="l375"></span>
+<span data-line id="l376"><b class="s6A737D6A737D">/-- What the eigenvalues below `t` can contribute: the sum of `1 / |λ|`. -/</b></span>
+<span data-line id="l377"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">lowSum</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] [DecidableEq q] {A : Matrix q q ℂ} (hA : A.IsHermitian) (t : ℝ) : ℝ := ∑ i, <b class="sD73A49F97583">if</b> hA.eigenvalues i &lt; t <b class="sD73A49F97583">then</b> |hA.eigenvalues i|⁻¹ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l378"></span>
+<span data-line id="l379"><b class="s6A737D6A737D">/-- **The condition on the covers**: the full covariances have the limit if the eigenvalues below `t` contribute nothing in the mean over the copies. -/</b></span>
+<span data-line id="l380"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">low_limit</b> (hS : S.IsHermitian) (hR : Regular S R δ) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {t : ℝ} (ht0 : <b class="s005CC579B8FF">0</b> &lt; t) (htδ : t &lt; δ) {V V&#039; : ι → Matrix n n ℂ} {B : Matrix n n ℂ}</span>
+<span data-line id="l381">    (h : Bouquet S R V V&#039; B) (hq : Squares (turn R V V&#039;)) (hu : ∀ᶠ N <b class="sD73A49F97583">in</b> atTop, IsUnit (twisted S R (U N)).det)</span>
+<span data-line id="l382">    (hl : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * lowSum (twisted_hermitian (R := R) hS (U N)) t) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) (i j : n) :</span>
+<span data-line id="l383">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (twisted S R (U N))⁻¹ i j) atTop (𝓝 (B⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l384">  <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (apply (twisted_hermitian (R := R) hS (U N)) <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x &lt; t <b class="sD73A49F97583">then</b> x⁻¹ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) i j) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l385">    refine squeeze_zero_norm (<b class="sD73A49F97583">fun</b> N =&gt; (average_apply_le _ _ i j).trans (le_of_eq ?_)) hl</span>
+<span data-line id="l386">    rw [lowSum]</span>
+<span data-line id="l387">    refine congrArg _ (Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> x _ =&gt; ?_)</span>
+<span data-line id="l388">    split_ifs</span>
+<span data-line id="l389">    · exact abs_inv _</span>
+<span data-line id="l390">    · exact abs_zero</span>
+<span data-line id="l391">  <b class="sD73A49F97583">have</b> h2 := (cut_limit hS hR hU ht ht0 htδ h hq i j).add h1</span>
+<span data-line id="l392">  rw [add_zero] at h2</span>
+<span data-line id="l393">  refine h2.congr&#039; ?_</span>
+<span data-line id="l394">  filter_upwards [hu] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l395">  rw [inv_eq_cut (twisted_hermitian (R := R) hS (U N)) hN t]</span>
+<span data-line id="l396">  simp only [average, Matrix.add_apply, Finset.sum_add_distrib]; ring</span>
+<span data-line id="l397"></span>
+<span data-line id="l398"><b class="sD73A49F97583">end</b> Covers</span>
+<span data-line id="l399"></span>
+<span data-line id="l400"><b class="s6A737D6A737D">/-! ### Graphs with a margin -/</b></span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="sD73A49F97583">section</b> Graph</span>
+<span data-line id="l403"></span>
+<span data-line id="l404"><b class="sD73A49F97583">open</b> Margin</span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {s t : ι → I}</span>
+<span data-line id="l407">  {S : ∀ v, Matrix (m v) (m v) ℂ} {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {δ : ℝ}</span>
+<span data-line id="l408">  {p : ℕ → <b class="sD73A49F97583">Type</b>*} [∀ N, Fintype (p N)] [∀ N, DecidableEq (p N)] [∀ N, Nonempty (p N)] {U : ∀ N, ι → Matrix (p N) (p N) ℂ}</span>
+<span data-line id="l409"></span>
+<span data-line id="l410">omit [Fintype I] [∀ v, Fintype (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l411"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">block_shift</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (c : ℂ) : blockDiagonal&#039; (<b class="sD73A49F97583">fun</b> v =&gt; S v - c • <b class="s005CC579B8FF">1</b>) = blockDiagonal&#039; S - c • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> v =&gt; S v - c • <b class="s005CC579B8FF">1</b>) = S - c • (<b class="s005CC579B8FF">1</b> : ∀ v, Matrix (m v) (m v) ℂ) := rfl</span>
+<span data-line id="l413">  rw [e, blockDiagonal&#039;_sub, blockDiagonal&#039;_smul, blockDiagonal&#039;_one]</span>
+<span data-line id="l414"></span>
+<span data-line id="l415"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">regular_of_margin</b> (h : ∃ V V&#039; B, GraphFixed (<b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b>) s t R V V&#039; B) : Regular (blockDiagonal&#039; S) (join s t R) δ := <b class="sD73A49F97583">fun</b> c hc =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l416">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> v =&gt; (S v - (c : ℂ) • <b class="s005CC579B8FF">1</b>) - ((δ - c : ℝ) : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix (m v) (m v) ℂ)) = <b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l417">    funext v; rw [sub_sub, ← add_smul, ← Complex.ofReal_add, add_sub_cancel]</span>
+<span data-line id="l418">  obtain ⟨V, V&#039;, B, hf, hq⟩ := squares_of_margin (S := <b class="sD73A49F97583">fun</b> v =&gt; S v - (c : ℂ) • <b class="s005CC579B8FF">1</b>) (sub_pos.<b class="s005CC579B8FF">2</b> hc) (<b class="sD73A49F97583">by</b> rw [e]; exact h)</span>
+<span data-line id="l419">  <b class="sD73A49F97583">have</b> h1 := hf.bouquet</span>
+<span data-line id="l420">  rw [block_shift] at h1</span>
+<span data-line id="l421">  exact ⟨_, _, _, h1, hq⟩</span>
+<span data-line id="l422"></span>
+<span data-line id="l423">omit [Fintype I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l424"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">block_hermitian</b> (hS : ∀ v, (S v).IsHermitian) : (blockDiagonal&#039; S).IsHermitian := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l425">  rw [IsHermitian, blockDiagonal&#039;_conjTranspose]; exact congrArg _ (funext <b class="sD73A49F97583">fun</b> v =&gt; hS v)</span>
+<span data-line id="l426"></span>
+<span data-line id="l427">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l428"><b class="s6A737D6A737D">/-- The joint precision is Hermitian if the diagonal blocks are. -/</b></span>
+<span data-line id="l429"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">joint_hermitian</b> (hS : ∀ v, (S v).IsHermitian) {q : <b class="sD73A49F97583">Type</b>*} [DecidableEq q] (W : ι → Matrix q q ℂ) : (joint S s t R W).IsHermitian :=</span>
+<span data-line id="l430">  twisted_hermitian (block_hermitian hS) W</span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s6A737D6A737D">/-- **Few eigenvalues below the margin.** Let the model have a margin `δ`. On all covers with vanishing traces, the number of eigenvalues of the joint precision below `c &lt; δ`, divided by the number of copies, tends to zero. -/</b></span>
+<span data-line id="l433"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">graph_few_low</b> (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V&#039; B, GraphFixed (<b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b>) s t R V V&#039; B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc : c &lt; δ) :</span>
+<span data-line id="l434">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := few_low (block_hermitian hS) (regular_of_margin h) hU ht hc</span>
+<span data-line id="l435"></span>
+<span data-line id="l436"><b class="s6A737D6A737D">/-- **The limit for all covers with vanishing traces**, without the eigenvalues below `c`, where `0 &lt; c &lt; δ` and `δ` is a margin. The fixed point is the one with summable squares, which is the largest. -/</b></span>
+<span data-line id="l437"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">graph_cut_limit</b> (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V&#039; B, GraphFixed (<b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b>) s t R V V&#039; B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc0 : <b class="s005CC579B8FF">0</b> &lt; c)</span>
+<span data-line id="l438">    (hc : c &lt; δ) {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V&#039; : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V&#039; B) (hq : Squares (steps s t R V V&#039; B)) (v : I) (i j : m v) :</span>
+<span data-line id="l439">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (cut (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c) ⟨v, i⟩ ⟨v, j⟩) atTop (𝓝 ((B v)⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">  <b class="sD73A49F97583">have</b> h1 := cut_limit (block_hermitian hS) (regular_of_margin h) hU ht hc0 hc hf.bouquet hq ⟨v, i⟩ ⟨v, j⟩</span>
+<span data-line id="l441">  rw [block_inv hf.pos, blockDiagonal&#039;_apply_eq] at h1</span>
+<span data-line id="l442">  exact h1</span>
+<span data-line id="l443"></span>
+<span data-line id="l444"><b class="s6A737D6A737D">/-- **The limit of the full covariances**, if the eigenvalues below `c` contribute nothing in the mean over the copies. -/</b></span>
+<span data-line id="l445"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">graph_low_limit</b> (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V&#039; B, GraphFixed (<b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b>) s t R V V&#039; B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc0 : <b class="s005CC579B8FF">0</b> &lt; c)</span>
+<span data-line id="l446">    (hc : c &lt; δ) {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V&#039; : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V&#039; B) (hq : Squares (steps s t R V V&#039; B))</span>
+<span data-line id="l447">    (hu : ∀ᶠ N <b class="sD73A49F97583">in</b> atTop, IsUnit (joint S s t R (U N)).det) (hl : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * lowSum (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) (v : I) (i j : m v) :</span>
+<span data-line id="l448">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (joint S s t R (U N))⁻¹ ⟨v, i⟩ ⟨v, j⟩) atTop (𝓝 ((B v)⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l449">  <b class="sD73A49F97583">have</b> h1 := low_limit (block_hermitian hS) (regular_of_margin h) hU ht hc0 hc hf.bouquet hq hu hl ⟨v, i⟩ ⟨v, j⟩</span>
+<span data-line id="l450">  rw [block_inv hf.pos, blockDiagonal&#039;_apply_eq] at h1</span>
+<span data-line id="l451">  exact h1</span>
+<span data-line id="l452"></span>
+<span data-line id="l453"><b class="s6A737D6A737D">/-- **A gap around zero is enough if the share of the small eigenvalues, divided by the gap `g N &gt; 0`, tends to zero.** -/</b></span>
+<span data-line id="l454"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">graph_gap_limit</b> (hS : ∀ v, (S v).IsHermitian) (h : ∃ V V&#039; B, GraphFixed (<b class="sD73A49F97583">fun</b> v =&gt; S v - (δ : ℂ) • <b class="s005CC579B8FF">1</b>) s t R V V&#039; B) (hU : ∀ N i, U N i ∈ unitaryGroup (p N) ℂ) (ht : Vanishing U) {c : ℝ} (hc0 : <b class="s005CC579B8FF">0</b> &lt; c)</span>
+<span data-line id="l455">    (hc : c &lt; δ) {V : ∀ i, Matrix (m (t i)) (m (t i)) ℂ} {V&#039; : ∀ i, Matrix (m (s i)) (m (s i)) ℂ} {B : ∀ v, Matrix (m v) (m v) ℂ} (hf : GraphFixed S s t R V V&#039; B) (hq : Squares (steps s t R V V&#039; B))</span>
+<span data-line id="l456">    {g : ℕ → ℝ} (hg : ∀ᶠ N <b class="sD73A49F97583">in</b> atTop, <b class="s005CC579B8FF">0</b> &lt; g N ∧ ∀ x, g N ≤ |(joint_hermitian (s := s) (t := t) (R := R) hS (U N)).eigenvalues x|)</span>
+<span data-line id="l457">    (hl : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; (Fintype.card (p N) : ℝ)⁻¹ * low (joint_hermitian (s := s) (t := t) (R := R) hS (U N)) c / g N) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) (v : I) (i j : m v) :</span>
+<span data-line id="l458">    Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; average (joint S s t R (U N))⁻¹ ⟨v, i⟩ ⟨v, j⟩) atTop (𝓝 ((B v)⁻¹ i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l459">  refine graph_low_limit hS h hU ht hc0 hc hf hq ?_ ?_ v i j</span>
+<span data-line id="l460">  · filter_upwards [hg] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l461">    rw [(joint_hermitian (s := s) (t := t) (R := R) hS (U N)).det_eq_prod_eigenvalues, isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]</span>
+<span data-line id="l462">    intro x _ h0</span>
+<span data-line id="l463">    <b class="sD73A49F97583">have</b> h1 : (joint_hermitian (s := s) (t := t) (R := R) hS (U N)).eigenvalues x = <b class="s005CC579B8FF">0</b> := RCLike.ofReal_eq_zero.<b class="s005CC579B8FF">1</b> h0</span>
+<span data-line id="l464">    <b class="sD73A49F97583">have</b> := hN.<b class="s005CC579B8FF">2</b> x</span>
+<span data-line id="l465">    rw [h1, abs_zero] at this</span>
+<span data-line id="l466">    exact absurd hN.<b class="s005CC579B8FF">1</b> (not_lt.<b class="s005CC579B8FF">2</b> this)</span>
+<span data-line id="l467">  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le&#039; tendsto_const_nhds hl (Eventually.of_forall <b class="sD73A49F97583">fun</b> N =&gt; ?_) ?_</span>
+<span data-line id="l468">    · exact mul_nonneg (<b class="sD73A49F97583">by</b> positivity) (Finset.sum_nonneg <b class="sD73A49F97583">fun</b> x _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; positivity)</span>
+<span data-line id="l469">    · filter_upwards [hg] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l470">      rw [mul_div_assoc]</span>
+<span data-line id="l471">      refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l472">      rw [low, lowSum, Finset.sum_div]</span>
+<span data-line id="l473">      refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> x _ =&gt; ?_</span>
+<span data-line id="l474">      split_ifs</span>
+<span data-line id="l475">      · rw [one_div]; exact inv_anti₀ hN.<b class="s005CC579B8FF">1</b> (hN.<b class="s005CC579B8FF">2</b> x)</span>
+<span data-line id="l476">      · rw [zero_div]</span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="sD73A49F97583">end</b> Graph</span>
+<span data-line id="l479"></span>
+<span data-line id="l480"><b class="sD73A49F97583">end</b> Lenticulum.CoverSpectrum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

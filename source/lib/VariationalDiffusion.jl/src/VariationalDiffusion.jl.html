@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VariationalDiffusion.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="VariationalDiffusion.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/VariationalDiffusion.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/VariationalDiffusion.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">VariationalDiffusion.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/VariationalDiffusion.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/VariationalDiffusion.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    VariationalDiffusion</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">A diffusion model as a **statistical game**: the third of the three</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">`Implicit Learners.md` families, and the only one whose Bayesian inversion is neither exact</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">nor a root-find but a *proximal solve*.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s032F629ECBFF">## The chain</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s032F629ECBFF">1. `schedule.jl` — the **VP-SDE** of Song et al. 2021 (arXiv:2011.13456), presented through</b></span>
+<span data-line id="l11"><b class="s032F629ECBFF">   its perturbation kernel ``p_{0t}(x_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid x_0) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t x_0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2 I)``</b></span>
+<span data-line id="l12"><b class="s032F629ECBFF">   with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2 = 1``.</b></span>
+<span data-line id="l13"><b class="s032F629ECBFF">2. `predictor.jl` — [`NoisePredictor`](@ref) wraps any **Lux model** as</b></span>
+<span data-line id="l14"><b class="s032F629ECBFF">   ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(x,t)`` and derives from it the score ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t``</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">   and Tweedie&#039;s denoiser ``(x - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta)/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t``.</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">3. `reddiff.jl` — [`REDDiff`](@ref), the proximal operator of Mardani et al. 2023</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">   (arXiv:2305.04391): variational inference with a point-mass posterior, whose regulariser</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">   gradient is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(x_t,t)-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)]``</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">   under a stop-gradient.</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">4. `factor.jl` — [`DiffusionFactor`](@ref), where `ImplicitREDDiff.md`&#039;s selection matrices</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">   ``P_{in} + P_{out} + P_{latent} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{Id}`` become a `LenticulumCore.Polarity` and</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">   ```math</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">   E(x_0, x) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">underbrace{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">omega(t)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t x + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon,t)-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr]}_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{denoising surrogate}}</b></span>
+<span data-line id="l25">   <b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;+</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">underbrace{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|P(x_0-x)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2}_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{energy } </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^c}</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">   ```</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s032F629ECBFF">## Two things worth knowing before reading the code</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s032F629ECBFF">**No automatic differentiation anywhere.** RED-Diff&#039;s stop-gradient means the denoiser&#039;s</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">Jacobian is never formed, and the clamp&#039;s gradient is ``P^2(x-x_0)`` in closed form. So the</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">entire RED-Diff inversion is forward passes plus arithmetic. The solver code for implicit</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">and proximal inference uses `ImplicitSolvers`. The model wrapper only needs `LuxCore`&#039;s</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">`AbstractLuxLayer` interface.</b></span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s032F629ECBFF">**The inversion returns a `DiracBelief`,** because RED-Diff&#039;s variational family is</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma^2 I)`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to 0``. That is the paper&#039;s own choice, not</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">a simplification made here, and it has consequences on a graph — see `factor.md` §5.</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s032F629ECBFF">Concept notes are in `vault/Families/Diffusion/`; per-file implementation notes sit next to</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">each source file, per `vault/Start Here.md`.</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">module</b> VariationalDiffusion</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">import</b> ImplicitSolvers</span>
+<span data-line id="l46"><b class="sD73A49F97583">using</b> LinearAlgebra<b class="sD73A49F97583">:</b> LinearAlgebra, I, norm, dot, Diagonal, Symmetric, isposdef, eigen</span>
+<span data-line id="l47"><b class="sD73A49F97583">using</b> Random<b class="sD73A49F97583">:</b> Random, AbstractRNG</span>
+<span data-line id="l48"><b class="sD73A49F97583">using</b> LuxCore<b class="sD73A49F97583">:</b> LuxCore</span>
+<span data-line id="l49"><b class="sD73A49F97583">using</b> LenticulumCore<b class="sD73A49F97583">:</b> LenticulumCore</span>
+<span data-line id="l50"><b class="sD73A49F97583">using</b> Mycelium<b class="sD73A49F97583">:</b> Mycelium</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;schedule.jl&quot;</b>)</span>
+<span data-line id="l53"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;predictor.jl&quot;</b>)</span>
+<span data-line id="l54"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;reddiff.jl&quot;</b>)</span>
+<span data-line id="l55"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;analytic.jl&quot;</b>)</span>
+<span data-line id="l56"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;kernel.jl&quot;</b>)</span>
+<span data-line id="l57"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;krylov.jl&quot;</b>)</span>
+<span data-line id="l58"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;implicit.jl&quot;</b>)</span>
+<span data-line id="l59"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;orbits.jl&quot;</b>)</span>
+<span data-line id="l60"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;energy_network.jl&quot;</b>)</span>
+<span data-line id="l61"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;answers.jl&quot;</b>)</span>
+<span data-line id="l62"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;sampler.jl&quot;</b>)</span>
+<span data-line id="l63"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;coverage.jl&quot;</b>)</span>
+<span data-line id="l64"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;many.jl&quot;</b>)</span>
+<span data-line id="l65"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;cost.jl&quot;</b>)</span>
+<span data-line id="l66"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;product.jl&quot;</b>)</span>
+<span data-line id="l67"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;twisted.jl&quot;</b>)</span>
+<span data-line id="l68"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;report.jl&quot;</b>)</span>
+<span data-line id="l69"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;proxdm.jl&quot;</b>)</span>
+<span data-line id="l70"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;factor.jl&quot;</b>)</span>
+<span data-line id="l71"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;bound.jl&quot;</b>)</span>
+<span data-line id="l72"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;implicit_factor.jl&quot;</b>)</span>
+<span data-line id="l73"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;proxdm_factor.jl&quot;</b>)</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s6A737D6A737D"># --- Schedules -------------------------------------------------------------</b></span>
+<span data-line id="l76"><b class="sD73A49F97583">export</b> AbstractNoiseSchedule, VPSDE</span>
+<span data-line id="l77"><b class="sD73A49F97583">export</b> beta, integrated_beta, alpha, sigma, snr, drift, diffusion</span>
+<span data-line id="l78"><b class="sD73A49F97583">export</b> perturb, sample_time, marginal_variance</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D"># --- The noise predictor ---------------------------------------------------</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">export</b> NoisePredictor, DeviceTransfer, NoiseBlocks, nblocks, noise_schedule, epsilon, score, denoise, denoising_loss</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D"># --- RED-Diff --------------------------------------------------------------</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">export</b> REDDiff, reddiff_weight, regulariser_gradient, reddiff_solve, calibrate_lambda</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D"># --- The factor ------------------------------------------------------------</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">export</b> DiffusionFactor, DiffusionModel</span>
+<span data-line id="l88"><b class="sD73A49F97583">export</b> statedim, blockranges, precision_vector, assemble_state</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="s6A737D6A737D"># --- Closed-form predictors (oracles) ----------------------------------------</b></span>
+<span data-line id="l91"><b class="sD73A49F97583">export</b> GaussianMixtureEps, mixture_logdensity, epsilon_jacobian, epsilon_vjp_params</span>
+<span data-line id="l92"><b class="sD73A49F97583">export</b> epsilon_jacobian_block, epsilon_vjp_input, epsilon_jvp_input</span>
+<span data-line id="l93"><b class="sD73A49F97583">export</b> kde_predictor, kde_bandwidth, OnlineKDE, observe!</span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s6A737D6A737D"># --- Implicit inference and its backward pass -----------------------------</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">export</b> FieldNodes, field_nodes, noisefree_nodes, ImplicitDiffusion, ImplicitSolution, conditional_levels</span>
+<span data-line id="l97"><b class="sD73A49F97583">export</b> prior_field, prior_jacobian, prior_vjp, prior_jvp, implicit_residual, implicit_infer, implicit_pullback, default_tolerance</span>
+<span data-line id="l98"><b class="sD73A49F97583">export</b> AbstractLinearSolve, DenseSolve, KrylovSolve</span>
+<span data-line id="l99"><b class="sD73A49F97583">export</b> orbit_tangents</span>
+<span data-line id="l100"><b class="sD73A49F97583">export</b> ImplicitProx, implicit_solution, implicit_factor_pullback</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6A737D6A737D"># --- Proximal diffusion models (ProxDM) ----------------------------------------</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">export</b> EnergyNetwork, GaussianReference, energy, implicit_energy, denoising_gradient, block_times</span>
+<span data-line id="l104"><b class="sD73A49F97583">export</b> implicit_roots, round_trip, ridge_residual, implicit_laplace, density_lambda, laplace_belief, implicit_mixture, implicit_sample</span>
+<span data-line id="l105"><b class="sD73A49F97583">export</b> categorical_answer, code_posterior, calibrate_temperature, implicit_classify, implicit_infer_many</span>
+<span data-line id="l106"><b class="sD73A49F97583">export</b> pass_costs, root_cost, classifier_cost, break_even_classes</span>
+<span data-line id="l107"><b class="sD73A49F97583">export</b> CoverageReference, coverage_reference, coverage</span>
+<span data-line id="l108"><b class="sD73A49F97583">export</b> QueryReport, query_report, trusted</span>
+<span data-line id="l109"><b class="sD73A49F97583">export</b> AbstractImplicitRelation, ProductRelation</span>
+<span data-line id="l110"><b class="sD73A49F97583">export</b> AbstractProximalPredictor, proximal, ProxNetwork, MixtureProx</span>
+<span data-line id="l111"><b class="sD73A49F97583">export</b> proxdm_sample, prox_infer, proximal_matching_loss</span>
+<span data-line id="l112"><b class="sD73A49F97583">export</b> prox_pullback, prox_vjp_input, prox_vjp_params, prox_jacobian, ProxDM</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">    clear_reactant_cache!()</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s032F629ECBFF">Release cached strong references to compiled Reactant programs and their</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">predictors after loading Reactant. Calls already using an entry may finish.</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l120"><b class="sD73A49F97583">function</b> clear_reactant_cache! <b class="sD73A49F97583">end</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">export</b> clear_reactant_cache!</span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShiftSymbol.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ShiftSymbol.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ShiftSymbol.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ShiftSymbol.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ShiftSymbol.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ShiftSymbol.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/ShiftSymbol.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Complex.Exponential</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.LinearMap</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.Continuous</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Normed.Module.FiniteDimension</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.GroupTheory.CosetCover</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Vandermonde</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Constructions.BorelSpace.Metric</span>
+<span data-line id="l8"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Constructions.BorelSpace.Order</span>
+<span data-line id="l9"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># A circle on which the symbol of a sum of shifts is not small</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">Vault note: `RQ-002 Shift Deconvolution with Three or More Noise Draws`, &quot;A circle for each frequency&quot;. The symbol `∑ⱼ cⱼ exp (h bⱼ z)` with distinct real `bⱼ` and</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">coefficients of fixed modulus: for every small `h` one of `q` fixed circles carries the lower bound `C h ^ (q - 1)`.</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `exists_circle`: a polynomial of degree below `q` is bounded below, by its largest coefficient, on one of `q` fixed circles.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `exists_symbol_lower`: the bound for the symbol.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `exists_radius`: a measurable choice of the radius for all frequencies `ξ`, with the bound `1 ≤ C (1 + ‖ξ‖) ^ (q - 1) |symbol|`, in which `h` does not occur.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">variable</b> {q : ℕ}</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The radii `1, 1 + 1/q, …` in `[1, 2)`. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">circleRadius</b> (q i : ℕ) : ℝ := <b class="s005CC579B8FF">1</b> + i / q</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">circleRadius_mem</b> {i : ℕ} (hi : i &lt; q) : <b class="s005CC579B8FF">1</b> ≤ circleRadius q i ∧ circleRadius q i ≤ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> hq : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; q := <b class="sD73A49F97583">by</b> exact_mod_cast (Nat.zero_le i).trans_lt hi</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> h1 : (i : ℝ) / q ≤ <b class="s005CC579B8FF">1</b> := (div_le_one hq).mpr (<b class="sD73A49F97583">by</b> exact_mod_cast hi.le)</span>
+<span data-line id="l34">  <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ i / q := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l35">  unfold circleRadius; constructor &lt;;&gt; linarith</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- **A polynomial of degree below `q` is not small on all of `q` circles.** -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_circle</b> (hq : <b class="s005CC579B8FF">0</b> &lt; q) : ∃ κ &gt; <b class="s005CC579B8FF">0</b>, ∀ p : Fin q → ℂ, ∃ i : Fin q, ∀ z : ℂ, ‖z‖ = circleRadius q i →</span>
+<span data-line id="l39">    κ * ‖p‖ ≤ ‖∑ l, p l * z ^ (l : ℕ)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  haveI : Nonempty (Fin q) := ⟨⟨<b class="s005CC579B8FF">0</b>, hq⟩⟩</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> hq&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; q := <b class="sD73A49F97583">by</b> exact_mod_cast hq</span>
+<span data-line id="l42">  set K : Set ((Fin q → ℂ) × (Fin q → ℂ)) := Metric.sphere <b class="s005CC579B8FF">0 1</b> ×ˢ Set.univ.pi <b class="sD73A49F97583">fun</b> i : Fin q =&gt; Metric.sphere <b class="s005CC579B8FF">0</b> (circleRadius q i) <b class="sD73A49F97583">with</b> hK</span>
+<span data-line id="l43">  <b class="sD73A49F97583">have</b> hKc : IsCompact K := (isCompact_sphere _ _).prod (isCompact_univ_pi <b class="sD73A49F97583">fun</b> i =&gt; isCompact_sphere _ _)</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> hr : ∀ i : Fin q, <b class="s005CC579B8FF">0</b> ≤ circleRadius q i := <b class="sD73A49F97583">fun</b> i =&gt; zero_le_one.trans (circleRadius_mem i.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> hKn : K.Nonempty := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">    refine ⟨(<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> i =&gt; (circleRadius q i : ℂ)), ?_, <b class="sD73A49F97583">fun</b> i _ =&gt; ?_⟩</span>
+<span data-line id="l47">    · simp [pi_norm_const]</span>
+<span data-line id="l48">    · simp [abs_of_nonneg (hr i)]</span>
+<span data-line id="l49">  <b class="sD73A49F97583">let</b> f : (Fin q → ℂ) × (Fin q → ℂ) → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; ∑ i, ‖∑ l, x.<b class="s005CC579B8FF">1</b> l * x.<b class="s005CC579B8FF">2</b> i ^ (l : ℕ)‖</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> hf : Continuous f := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l51">  obtain ⟨x, hx, hmin⟩ := hKc.exists_isMinOn hKn hf.continuousOn</span>
+<span data-line id="l52">  <b class="sD73A49F97583">have</b> hpos : <b class="s005CC579B8FF">0</b> &lt; f x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">    refine lt_of_le_of_ne (sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; norm_nonneg _) <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l54">    <b class="sD73A49F97583">have</b> h1 := (sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; norm_nonneg _).mp h0.symm</span>
+<span data-line id="l55">    <b class="sD73A49F97583">have</b> hinj : Function.Injective x.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">      <b class="sD73A49F97583">have</b> hi : ‖x.<b class="s005CC579B8FF">2</b> i‖ = circleRadius q i := <b class="sD73A49F97583">by</b> simpa using hx.<b class="s005CC579B8FF">2</b> i (Set.mem_univ i)</span>
+<span data-line id="l57">      <b class="sD73A49F97583">have</b> hj : ‖x.<b class="s005CC579B8FF">2</b> j‖ = circleRadius q j := <b class="sD73A49F97583">by</b> simpa using hx.<b class="s005CC579B8FF">2</b> j (Set.mem_univ j)</span>
+<span data-line id="l58">      rw [hij, hj, circleRadius, circleRadius, add_right_inj, div_left_inj&#039; hq&#039;.ne&#039;] at hi</span>
+<span data-line id="l59">      exact Fin.ext (<b class="sD73A49F97583">by</b> exact_mod_cast hi.symm)</span>
+<span data-line id="l60">    <b class="sD73A49F97583">have</b> h2 := Matrix.eq_zero_of_forall_index_sum_mul_pow_eq_zero hinj <b class="sD73A49F97583">fun</b> j =&gt; norm_eq_zero.mp (h1 j (mem_univ j))</span>
+<span data-line id="l61">    <b class="sD73A49F97583">have</b> h3 : ‖x.<b class="s005CC579B8FF">1</b>‖ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simpa using hx.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l62">    rw [h2, norm_zero] at h3</span>
+<span data-line id="l63">    exact zero_ne_one h3</span>
+<span data-line id="l64">  refine ⟨f x / (<b class="s005CC579B8FF">2</b> * q), <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> p =&gt; ?_⟩</span>
+<span data-line id="l65">  rcases eq_or_ne p <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hp</span>
+<span data-line id="l66">  · exact ⟨⟨<b class="s005CC579B8FF">0</b>, hq⟩, <b class="sD73A49F97583">fun</b> z _ =&gt; <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> hpn : <b class="s005CC579B8FF">0</b> &lt; ‖p‖ := norm_pos_iff.mpr hp</span>
+<span data-line id="l68">  by_contra hcon</span>
+<span data-line id="l69">  push Not at hcon</span>
+<span data-line id="l70">  choose z hz hlt using hcon</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> hmem : ((‖p‖⁻¹ : ℂ) • p, z) ∈ K := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">    refine ⟨?_, <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> simpa using hz i⟩</span>
+<span data-line id="l73">    simp [norm_smul, hpn.ne&#039;]</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> h4 : f x ≤ ∑ i, ‖p‖⁻¹ * ‖∑ l, p l * z i ^ (l : ℕ)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">    refine (hmin hmem).trans (le_of_eq (sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_))</span>
+<span data-line id="l76">    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]</span>
+<span data-line id="l77">    rw [← mul_sum, norm_mul]</span>
+<span data-line id="l78">    simp</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> h5 : ∑ i, ‖p‖⁻¹ * ‖∑ l, p l * z i ^ (l : ℕ)‖ ≤ ∑ _i : Fin q, f x / (<b class="s005CC579B8FF">2</b> * q) := sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">    rw [inv_mul_le_iff₀ hpn, mul_comm]; exact (hlt i).le</span>
+<span data-line id="l81">  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at h5</span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> h6 : (q : ℝ) * (f x / (<b class="s005CC579B8FF">2</b> * q)) = f x / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l83">  linarith</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- The moments of distinct points determine the coefficients, with a constant. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_moments_lower</b> {b : Fin q → ℝ} (hb : Function.Injective b) :</span>
+<span data-line id="l87">    ∃ κ &gt; <b class="s005CC579B8FF">0</b>, ∀ c : Fin q → ℂ, κ * ‖c‖ ≤ ‖<b class="sD73A49F97583">fun</b> l : Fin q =&gt; ∑ j, c j * (b j : ℂ) ^ (l : ℕ)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">  <b class="sD73A49F97583">let</b> T : (Fin q → ℂ) →ₗ[ℂ] Fin q → ℂ :=</span>
+<span data-line id="l89">    { toFun := <b class="sD73A49F97583">fun</b> c l =&gt; ∑ j, c j * (b j : ℂ) ^ (l : ℕ)</span>
+<span data-line id="l90">      map_add&#039; := <b class="sD73A49F97583">fun</b> c d =&gt; <b class="sD73A49F97583">by</b> funext l; simp [add_mul, sum_add_distrib]</span>
+<span data-line id="l91">      map_smul&#039; := <b class="sD73A49F97583">fun</b> r c =&gt; <b class="sD73A49F97583">by</b> funext l; simp [mul_sum, mul_assoc] }</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> hT : LinearMap.ker T = ⊥ := LinearMap.ker_eq_bot&#039;.mpr <b class="sD73A49F97583">fun</b> c hc =&gt;</span>
+<span data-line id="l93">    Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero (<b class="sD73A49F97583">fun</b> i j hij =&gt; hb (Complex.ofReal_injective hij)) <b class="sD73A49F97583">fun</b> i =&gt; congrFun hc i</span>
+<span data-line id="l94">  obtain ⟨K, hK, hKT⟩ := T.exists_antilipschitzWith hT</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> hK&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; K := hK</span>
+<span data-line id="l96">  refine ⟨(K : ℝ)⁻¹, <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> c =&gt; ?_⟩</span>
+<span data-line id="l97">  rw [inv_mul_le_iff₀ hK&#039;]</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> := hKT.le_mul_dist c <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l99">  simp only [dist_zero_right, map_zero] at this</span>
+<span data-line id="l100">  exact this</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6A737D6A737D">/-- The symbol `∑ⱼ cⱼ exp (h bⱼ z)`. -/</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">shiftSymbol</b> (b : Fin q → ℝ) (h : ℝ) (c : Fin q → ℂ) (z : ℂ) : ℂ := ∑ j, c j * Complex.exp (h * b j * z)</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s6A737D6A737D">/-- **The symbol on the best circle** is at least `κ h ^ (q - 1)`, uniformly over coefficients with the moduli `g`. -/</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_symbol_lower</b> {b : Fin q → ℝ} (hb : Function.Injective b) {g : Fin q → ℝ} (hg : g ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l107">    ∃ κ &gt; <b class="s005CC579B8FF">0</b>, ∃ h₀ &gt; <b class="s005CC579B8FF">0</b>, h₀ ≤ <b class="s005CC579B8FF">1</b> ∧ ∀ h, <b class="s005CC579B8FF">0</b> &lt; h → h ≤ h₀ → ∀ c : Fin q → ℂ, (∀ j, ‖c j‖ = |g j|) →</span>
+<span data-line id="l108">      ∃ i : Fin q, ∀ z : ℂ, ‖z‖ = circleRadius q i → κ * h ^ (q - <b class="s005CC579B8FF">1</b>) ≤ ‖shiftSymbol b h c z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hq : <b class="s005CC579B8FF">0</b> &lt; q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    rcases Nat.eq_zero_or_pos q <b class="sD73A49F97583">with</b> rfl | h</span>
+<span data-line id="l111">    · exact absurd (Subsingleton.elim g <b class="s005CC579B8FF">0</b>) hg</span>
+<span data-line id="l112">    · exact h</span>
+<span data-line id="l113">  obtain ⟨κ₁, h₁, H₁⟩ := exists_circle hq</span>
+<span data-line id="l114">  obtain ⟨κ₂, h₂, H₂⟩ := exists_moments_lower hb</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> hgn : <b class="s005CC579B8FF">0</b> &lt; ‖g‖ := norm_pos_iff.mpr hg</span>
+<span data-line id="l116">  set B := ‖b‖ <b class="sD73A49F97583">with</b> hB</span>
+<span data-line id="l117">  <b class="sD73A49F97583">have</b> hB0 : <b class="s005CC579B8FF">0</b> ≤ B := norm_nonneg b</span>
+<span data-line id="l118">  set A := κ₁ * (κ₂ * ‖g‖ / (q - <b class="s005CC579B8FF">1</b>).factorial) <b class="sD73A49F97583">with</b> hA</span>
+<span data-line id="l119">  <b class="sD73A49F97583">have</b> hA0 : <b class="s005CC579B8FF">0</b> &lt; A := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l120">  set R := ∑ j, |g j| * ((<b class="s005CC579B8FF">2</b> * B) ^ q * Real.exp (<b class="s005CC579B8FF">2</b> * B)) <b class="sD73A49F97583">with</b> hR</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hR0 : <b class="s005CC579B8FF">0</b> ≤ R := sum_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l122">  refine ⟨A / <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> positivity, min <b class="s005CC579B8FF">1</b> (A / (<b class="s005CC579B8FF">2</b> * (R + <b class="s005CC579B8FF">1</b>))), <b class="sD73A49F97583">by</b> positivity, min_le_left _ _, <b class="sD73A49F97583">fun</b> h hh hh0 c hc =&gt; ?_⟩</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> hh1 : h ≤ <b class="s005CC579B8FF">1</b> := hh0.trans (min_le_left _ _)</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> hh2 : h * R ≤ A / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l125">    <b class="sD73A49F97583">have</b> : h * (<b class="s005CC579B8FF">2</b> * (R + <b class="s005CC579B8FF">1</b>)) ≤ A := (le_div_iff₀ (<b class="sD73A49F97583">by</b> positivity)).mp (hh0.trans (min_le_right _ _))</span>
+<span data-line id="l126">    nlinarith</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> hcn : ‖c‖ = ‖g‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">    refine le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr <b class="sD73A49F97583">fun</b> j =&gt; ?_) ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr <b class="sD73A49F97583">fun</b> j =&gt; ?_)</span>
+<span data-line id="l129">    · rw [hc]; exact norm_le_pi_norm g j</span>
+<span data-line id="l130">    · rw [Real.norm_eq_abs, ← hc]; exact norm_le_pi_norm c j</span>
+<span data-line id="l131">  <b class="sD73A49F97583">let</b> p : Fin q → ℂ := <b class="sD73A49F97583">fun</b> l =&gt; (h ^ (l : ℕ) / (l : ℕ).factorial : ℝ) * ∑ j, c j * (b j : ℂ) ^ (l : ℕ)</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> hp : κ₂ * ‖g‖ / (q - <b class="s005CC579B8FF">1</b>).factorial * h ^ (q - <b class="s005CC579B8FF">1</b>) ≤ ‖p‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">    <b class="sD73A49F97583">have</b> hf : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; (q - <b class="s005CC579B8FF">1</b>).factorial := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l134">    <b class="sD73A49F97583">have</b> h3 := H₂ c</span>
+<span data-line id="l135">    rw [hcn] at h3</span>
+<span data-line id="l136">    <b class="sD73A49F97583">have</b> h4 : ‖<b class="sD73A49F97583">fun</b> l : Fin q =&gt; ∑ j, c j * (b j : ℂ) ^ (l : ℕ)‖ ≤ (q - <b class="s005CC579B8FF">1</b>).factorial / h ^ (q - <b class="s005CC579B8FF">1</b>) * ‖p‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">      refine (pi_norm_le_iff_of_nonneg (<b class="sD73A49F97583">by</b> positivity)).mpr <b class="sD73A49F97583">fun</b> l =&gt; ?_</span>
+<span data-line id="l138">      <b class="sD73A49F97583">have</b> h5 : h ^ (q - <b class="s005CC579B8FF">1</b>) / (q - <b class="s005CC579B8FF">1</b>).factorial * ‖∑ j, c j * (b j : ℂ) ^ (l : ℕ)‖ ≤ ‖p l‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">        <b class="sD73A49F97583">have</b> hl : (l : ℕ) ≤ q - <b class="s005CC579B8FF">1</b> := Nat.le_sub_one_of_lt l.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l140">        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l141">        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)</span>
+<span data-line id="l142">        exact div_le_div₀ (<b class="sD73A49F97583">by</b> positivity) (pow_le_pow_of_le_one hh.le hh1 hl) (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> exact_mod_cast Nat.factorial_le hl)</span>
+<span data-line id="l143">      <b class="sD73A49F97583">have</b> h6 := h5.trans (norm_le_pi_norm p l)</span>
+<span data-line id="l144">      <b class="sD73A49F97583">have</b> h7 : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; h ^ (q - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l145">      rw [div_mul_eq_mul_div, div_le_iff₀ hf] at h6</span>
+<span data-line id="l146">      rw [div_mul_eq_mul_div, le_div_iff₀ h7]</span>
+<span data-line id="l147">      linarith</span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> h8 := h3.trans h4</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h7 : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; h ^ (q - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l150">    rw [div_mul_eq_mul_div, le_div_iff₀ h7] at h8</span>
+<span data-line id="l151">    rw [div_mul_eq_mul_div, div_le_iff₀ hf]</span>
+<span data-line id="l152">    linarith</span>
+<span data-line id="l153">  obtain ⟨i, hi⟩ := H₁ p</span>
+<span data-line id="l154">  refine ⟨i, <b class="sD73A49F97583">fun</b> z hz =&gt; ?_⟩</span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> hz2 : ‖z‖ ≤ <b class="s005CC579B8FF">2</b> := hz ▸ (circleRadius_mem i.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hrem : ‖shiftSymbol b h c z - ∑ l, p l * z ^ (l : ℕ)‖ ≤ h ^ q * R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">    <b class="sD73A49F97583">have</b> e : ∑ l, p l * z ^ (l : ℕ) = ∑ j, c j * ∑ l ∈ range q, (h * b j * z) ^ l / l.factorial := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">      simp_rw [← Fin.sum_univ_eq_sum_range (<b class="sD73A49F97583">fun</b> l =&gt; (h * (b _ : ℂ) * z) ^ l / (l.factorial : ℂ)) q, mul_sum]</span>
+<span data-line id="l159">      rw [sum_comm]</span>
+<span data-line id="l160">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; ?_</span>
+<span data-line id="l161">      simp only [p, mul_sum, sum_mul]</span>
+<span data-line id="l162">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l163">      push_cast; ring</span>
+<span data-line id="l164">    rw [e, shiftSymbol, ← sum_sub_distrib, hR, mul_sum]</span>
+<span data-line id="l165">    refine norm_sum_le_of_le _ <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l166">    <b class="sD73A49F97583">have</b> hw : ‖(h * b j * z : ℂ)‖ ≤ h * (<b class="s005CC579B8FF">2</b> * B) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">      rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hh.le]</span>
+<span data-line id="l168">      <b class="sD73A49F97583">have</b> := norm_le_pi_norm b j</span>
+<span data-line id="l169">      <b class="sD73A49F97583">calc</b> h * ‖b j‖ * ‖z‖ ≤ h * B * <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l170">        _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l171">    <b class="sD73A49F97583">have</b> hw&#039; : h * (<b class="s005CC579B8FF">2</b> * B) ≤ <b class="s005CC579B8FF">2</b> * B := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l172">    rw [← mul_sub, norm_mul, hc]</span>
+<span data-line id="l173">    <b class="sD73A49F97583">calc</b> |g j| * _ ≤ |g j| * ((h * (<b class="s005CC579B8FF">2</b> * B)) ^ q * Real.exp (<b class="s005CC579B8FF">2</b> * B)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">          refine mul_le_mul_of_nonneg_left ((Complex.norm_exp_sub_sum_le_norm_mul_exp _ q).trans ?_) (abs_nonneg _)</span>
+<span data-line id="l175">          gcongr</span>
+<span data-line id="l176">          exact hw.trans hw&#039;</span>
+<span data-line id="l177">      _ = _ := <b class="sD73A49F97583">by</b> rw [mul_pow]; ring</span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> h9 := hi z hz</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> h10 : ‖∑ l, p l * z ^ (l : ℕ)‖ ≤ ‖shiftSymbol b h c z‖ + h ^ q * R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">    <b class="sD73A49F97583">have</b> := norm_sub_norm_le (∑ l, p l * z ^ (l : ℕ)) (shiftSymbol b h c z)</span>
+<span data-line id="l181">    rw [norm_sub_rev] at this</span>
+<span data-line id="l182">    linarith</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> h11 : h ^ q * R ≤ A / <b class="s005CC579B8FF">2</b> * h ^ (q - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">    <b class="sD73A49F97583">have</b> : h ^ q = h ^ (q - <b class="s005CC579B8FF">1</b>) * h := <b class="sD73A49F97583">by</b> rw [← pow_succ, Nat.sub_add_cancel hq]</span>
+<span data-line id="l185">    rw [this, mul_assoc, mul_comm (A / <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l186">    exact mul_le_mul_of_nonneg_left hh2 (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l187">  <b class="sD73A49F97583">have</b> h12 : A * h ^ (q - <b class="s005CC579B8FF">1</b>) ≤ κ₁ * ‖p‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">    rw [hA, mul_assoc]; exact mul_le_mul_of_nonneg_left hp h₁.le</span>
+<span data-line id="l189">  linarith</span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="sD73A49F97583">section</b> Frequencies</span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]</span>
+<span data-line id="l194"></span>
+<span data-line id="l195"><b class="s6A737D6A737D">/-- A direction that separates finitely many points. -/</b></span>
+<span data-line id="l196"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_separating_direction</b> {a : Fin q → E} (ha : Function.Injective a) : ∃ v : E, Function.Injective <b class="sD73A49F97583">fun</b> j =&gt; inner ℝ v (a j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l197">  by_contra hcon</span>
+<span data-line id="l198">  push Not at hcon</span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> hcov : ⋃ x : {x : Fin q × Fin q // x.<b class="s005CC579B8FF">1</b> ≠ x.<b class="s005CC579B8FF">2</b>}, ((LinearMap.ker (innerSL ℝ (a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)).toLinearMap : Submodule ℝ E) : Set E) =</span>
+<span data-line id="l200">      Set.univ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">    refine Set.eq_univ_of_forall <b class="sD73A49F97583">fun</b> v =&gt; ?_</span>
+<span data-line id="l202">    obtain ⟨i, j, hij, hne⟩ := Function.not_injective_iff.mp (hcon v)</span>
+<span data-line id="l203">    refine Set.mem_iUnion.mpr ⟨⟨(i, j), hne⟩, ?_⟩</span>
+<span data-line id="l204">    simp only [SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, innerSL_apply_apply]</span>
+<span data-line id="l205">    rw [real_inner_comm, inner_sub_right, sub_eq_zero]; exact hij</span>
+<span data-line id="l206">  obtain ⟨x, hx⟩ := Subspace.exists_eq_top_of_iUnion_eq_univ hcov</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> h1 : a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ∈ LinearMap.ker (innerSL ℝ (a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)).toLinearMap := hx ▸ Submodule.mem_top</span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> h2 : inner ℝ (a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) (a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - a x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) = (<b class="s005CC579B8FF">0</b> : ℝ) := LinearMap.mem_ker.mp h1</span>
+<span data-line id="l209">  exact x.<b class="s005CC579B8FF">2</b> (ha (sub_eq_zero.mp (inner_self_eq_zero.mp h2)))</span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="s6A737D6A737D">/-- The coefficients of the symbol at the frequency `ξ`: weights times phases. -/</b></span>
+<span data-line id="l212"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">shiftCoeff</b> (g : Fin q → ℝ) (a : Fin q → E) (h : ℝ) (ξ : E) (j : Fin q) : ℂ :=</span>
+<span data-line id="l213">  g j * Complex.exp ((<b class="s005CC579B8FF">2</b> * Real.pi * (h * inner ℝ ξ (a j)) : ℝ) * Complex.I)</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_shiftCoeff</b> (g : Fin q → ℝ) (a : Fin q → E) (h : ℝ) (ξ : E) (j : Fin q) : ‖shiftCoeff g a h ξ j‖ = |g j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l216">  rw [shiftCoeff, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real, Real.norm_eq_abs]</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_shiftCoeff</b> (g : Fin q → ℝ) (a : Fin q → E) (h : ℝ) (j : Fin q) : Continuous <b class="sD73A49F97583">fun</b> ξ =&gt; shiftCoeff g a h ξ j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">  unfold shiftCoeff; fun_prop</span>
+<span data-line id="l220"></span>
+<span data-line id="l221"><b class="s6A737D6A737D">/-- **A measurable radius for every frequency.** Radius 0 for low frequencies, one of the `q` circles for the others. The bound does not contain `h`. -/</b></span>
+<span data-line id="l222"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_radius</b> [MeasurableSpace E] [BorelSpace E] {b : Fin q → ℝ} (hb : Function.Injective b) (a : Fin q → E) {g : Fin q → ℝ}</span>
+<span data-line id="l223">    (hg : ∑ j, g j ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l224">    ∃ C &gt; <b class="s005CC579B8FF">0</b>, ∃ h₀ &gt; <b class="s005CC579B8FF">0</b>, ∀ h, <b class="s005CC579B8FF">0</b> &lt; h → h ≤ h₀ → ∃ ρ : E → ℝ, Measurable ρ ∧ (∀ ξ, <b class="s005CC579B8FF">0</b> ≤ ρ ξ ∧ ρ ξ ≤ <b class="s005CC579B8FF">2</b>) ∧</span>
+<span data-line id="l225">      ∀ ξ z, ‖z‖ = ρ ξ → <b class="s005CC579B8FF">1</b> ≤ C * (<b class="s005CC579B8FF">1</b> + ‖ξ‖) ^ (q - <b class="s005CC579B8FF">1</b>) * ‖shiftSymbol b h (shiftCoeff g a h ξ) z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l226">  classical</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> hg0 : g ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; hg (<b class="sD73A49F97583">by</b> simp [h])</span>
+<span data-line id="l228">  <b class="sD73A49F97583">have</b> hq : <b class="s005CC579B8FF">0</b> &lt; q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l229">    rcases Nat.eq_zero_or_pos q <b class="sD73A49F97583">with</b> rfl | h</span>
+<span data-line id="l230">    · exact absurd (Subsingleton.elim g <b class="s005CC579B8FF">0</b>) hg0</span>
+<span data-line id="l231">    · exact h</span>
+<span data-line id="l232">  obtain ⟨κ, hκ, h₀, hh₀, hh₁, H⟩ := exists_symbol_lower hb hg0</span>
+<span data-line id="l233">  set G := |∑ j, g j| <b class="sD73A49F97583">with</b> hG</span>
+<span data-line id="l234">  <b class="sD73A49F97583">have</b> hG0 : <b class="s005CC579B8FF">0</b> &lt; G := abs_pos.mpr hg</span>
+<span data-line id="l235">  set Q := ∑ j, |g j| * (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖)) <b class="sD73A49F97583">with</b> hQ</span>
+<span data-line id="l236">  <b class="sD73A49F97583">have</b> hQ0 : <b class="s005CC579B8FF">0</b> ≤ Q := sum_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by have</b> := Real.pi_pos; positivity</span>
+<span data-line id="l237">  set P := ∑ j, <b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖ <b class="sD73A49F97583">with</b> hP</span>
+<span data-line id="l238">  <b class="sD73A49F97583">have</b> hP0 : <b class="s005CC579B8FF">0</b> ≤ P := sum_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by have</b> := Real.pi_pos; positivity</span>
+<span data-line id="l239">  set δ := min (<b class="s005CC579B8FF">1</b> / (P + <b class="s005CC579B8FF">1</b>)) (G / (<b class="s005CC579B8FF">2</b> * (Q + <b class="s005CC579B8FF">1</b>))) <b class="sD73A49F97583">with</b> hδ</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> hδ0 : <b class="s005CC579B8FF">0</b> &lt; δ := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> low : ∀ h, <b class="s005CC579B8FF">0</b> &lt; h → ∀ ξ : E, h * ‖ξ‖ ≤ δ → G / <b class="s005CC579B8FF">2</b> ≤ ‖shiftSymbol b h (shiftCoeff g a h ξ) <b class="s005CC579B8FF">0</b>‖ := <b class="sD73A49F97583">fun</b> h hh ξ hξ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">    <b class="sD73A49F97583">have</b> e0 : shiftSymbol b h (shiftCoeff g a h ξ) <b class="s005CC579B8FF">0</b> = ∑ j, shiftCoeff g a h ξ j := <b class="sD73A49F97583">by</b> simp [shiftSymbol]</span>
+<span data-line id="l243">    <b class="sD73A49F97583">have</b> hin : ∀ j, ‖((<b class="s005CC579B8FF">2</b> * Real.pi * (h * inner ℝ ξ (a j)) : ℝ) * Complex.I : ℂ)‖ ≤ <b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖ * (h * ‖ξ‖) := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, norm_mul, norm_mul h, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity), Real.norm_of_nonneg hh.le]</span>
+<span data-line id="l245">      <b class="sD73A49F97583">have</b> := norm_inner_le_norm (𝕜 := ℝ) ξ (a j)</span>
+<span data-line id="l246">      <b class="sD73A49F97583">calc</b> _ ≤ <b class="s005CC579B8FF">2</b> * Real.pi * (h * (‖ξ‖ * ‖a j‖)) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l247">        _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l248">    <b class="sD73A49F97583">have</b> hsmall : ∀ j, <b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖ * (h * ‖ξ‖) ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">      <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖ ≤ P := single_le_sum (f := <b class="sD73A49F97583">fun</b> j =&gt; <b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖) (<b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by have</b> := Real.pi_pos; positivity) (mem_univ j)</span>
+<span data-line id="l250">      <b class="sD73A49F97583">have</b> h2 : h * ‖ξ‖ ≤ <b class="s005CC579B8FF">1</b> / (P + <b class="s005CC579B8FF">1</b>) := hξ.trans (min_le_left _ _)</span>
+<span data-line id="l251">      <b class="sD73A49F97583">calc</b> _ ≤ P * (<b class="s005CC579B8FF">1</b> / (P + <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l252">        _ ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [mul_one_div, div_le_one (<b class="sD73A49F97583">by</b> positivity)]; linarith</span>
+<span data-line id="l253">    <b class="sD73A49F97583">have</b> hdiff : ‖∑ j, shiftCoeff g a h ξ j - ((∑ j, g j : ℝ) : ℂ)‖ ≤ G / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">      push_cast</span>
+<span data-line id="l255">      rw [← sum_sub_distrib]</span>
+<span data-line id="l256">      <b class="sD73A49F97583">calc</b> _ ≤ ∑ j, |g j| * (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">2</b> * Real.pi * ‖a j‖)) * (h * ‖ξ‖) := norm_sum_le_of_le _ <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">            rw [shiftCoeff, ← mul_sub_one, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc |g j|]</span>
+<span data-line id="l258">            refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)</span>
+<span data-line id="l259">            refine (Complex.norm_exp_sub_one_le ((hin j).trans (hsmall j))).trans ?_</span>
+<span data-line id="l260">            linarith [hin j]</span>
+<span data-line id="l261">        _ = Q * (h * ‖ξ‖) := <b class="sD73A49F97583">by</b> rw [hQ, sum_mul]</span>
+<span data-line id="l262">        _ ≤ Q * (G / (<b class="s005CC579B8FF">2</b> * (Q + <b class="s005CC579B8FF">1</b>))) := <b class="sD73A49F97583">by</b> gcongr; exact hξ.trans (min_le_right _ _)</span>
+<span data-line id="l263">        _ ≤ G / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l264">            rw [mul_div_assoc&#039;, div_le_div_iff₀ (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> norm_num)]; nlinarith</span>
+<span data-line id="l265">    rw [e0]</span>
+<span data-line id="l266">    <b class="sD73A49F97583">have</b> h1 := norm_sub_norm_le (((∑ j, g j : ℝ) : ℂ)) (∑ j, shiftCoeff g a h ξ j)</span>
+<span data-line id="l267">    rw [norm_sub_rev, Complex.norm_real, Real.norm_eq_abs] at h1</span>
+<span data-line id="l268">    linarith</span>
+<span data-line id="l269">  refine ⟨max (<b class="s005CC579B8FF">2</b> / G) (<b class="s005CC579B8FF">1</b> / (κ * δ ^ (q - <b class="s005CC579B8FF">1</b>))), <b class="sD73A49F97583">by</b> positivity, h₀, hh₀, <b class="sD73A49F97583">fun</b> h hh hle =&gt; ?_⟩</span>
+<span data-line id="l270">  <b class="sD73A49F97583">let</b> good : E → ℕ → <b class="sD73A49F97583">Prop</b> := <b class="sD73A49F97583">fun</b> ξ i =&gt; ∀ z : ℂ, ‖z‖ = circleRadius q i → κ * h ^ (q - <b class="s005CC579B8FF">1</b>) ≤ ‖shiftSymbol b h (shiftCoeff g a h ξ) z‖</span>
+<span data-line id="l271">  <b class="sD73A49F97583">have</b> hex : ∀ ξ, ∃ i, good ξ i := <b class="sD73A49F97583">fun</b> ξ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l272">    obtain ⟨i, hi⟩ := H h hh hle (shiftCoeff g a h ξ) (norm_shiftCoeff g a h ξ)</span>
+<span data-line id="l273">    exact ⟨i, hi⟩</span>
+<span data-line id="l274">  <b class="sD73A49F97583">have</b> hlt : ∀ ξ, Nat.find (hex ξ) &lt; q := <b class="sD73A49F97583">fun</b> ξ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">    obtain ⟨i, hi⟩ := H h hh hle (shiftCoeff g a h ξ) (norm_shiftCoeff g a h ξ)</span>
+<span data-line id="l276">    exact (Nat.find_min&#039; (hex ξ) hi).trans_lt i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> hgm : ∀ i, MeasurableSet {ξ | good ξ i} := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l278">    <b class="sD73A49F97583">have</b> : {ξ | good ξ i} = ⋂ z : {z : ℂ // ‖z‖ = circleRadius q i}, {ξ | κ * h ^ (q - <b class="s005CC579B8FF">1</b>) ≤ ‖shiftSymbol b h (shiftCoeff g a h ξ) z‖} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">      ext ξ; simp [good]</span>
+<span data-line id="l280">    rw [this]</span>
+<span data-line id="l281">    refine (isClosed_iInter <b class="sD73A49F97583">fun</b> z =&gt; isClosed_le continuous_const ?_).measurableSet</span>
+<span data-line id="l282">    unfold shiftSymbol</span>
+<span data-line id="l283">    exact (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; (continuous_shiftCoeff g a h j).mul continuous_const).norm</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> hfm : Measurable <b class="sD73A49F97583">fun</b> ξ =&gt; Nat.find (hex ξ) := measurable_find hex hgm</span>
+<span data-line id="l285">  refine ⟨<b class="sD73A49F97583">fun</b> ξ =&gt; <b class="sD73A49F97583">if</b> h * ‖ξ‖ ≤ δ <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> circleRadius q (Nat.find (hex ξ)), ?_, <b class="sD73A49F97583">fun</b> ξ =&gt; ?_, <b class="sD73A49F97583">fun</b> ξ z hz =&gt; ?_⟩</span>
+<span data-line id="l286">  · refine Measurable.ite (measurableSet_le (<b class="sD73A49F97583">by</b> fun_prop) measurable_const) measurable_const ?_</span>
+<span data-line id="l287">    exact (measurable_from_nat (f := circleRadius q)).comp hfm</span>
+<span data-line id="l288">  · dsimp only</span>
+<span data-line id="l289">    split_ifs</span>
+<span data-line id="l290">    · norm_num</span>
+<span data-line id="l291">    · <b class="sD73A49F97583">have</b> := circleRadius_mem (hlt ξ)</span>
+<span data-line id="l292">      exact ⟨<b class="sD73A49F97583">by</b> linarith [this.<b class="s005CC579B8FF">1</b>], this.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l293">  · dsimp only at hz</span>
+<span data-line id="l294">    <b class="sD73A49F97583">have</b> h1 : (<b class="s005CC579B8FF">1</b> : ℝ) ≤ (<b class="s005CC579B8FF">1</b> + ‖ξ‖) ^ (q - <b class="s005CC579B8FF">1</b>) := one_le_pow₀ (<b class="sD73A49F97583">by</b> linarith [norm_nonneg ξ])</span>
+<span data-line id="l295">    split_ifs at hz <b class="sD73A49F97583">with</b> hc</span>
+<span data-line id="l296">    · obtain rfl := norm_eq_zero.mp hz</span>
+<span data-line id="l297">      <b class="sD73A49F97583">have</b> h2 := low h hh ξ hc</span>
+<span data-line id="l298">      <b class="sD73A49F97583">calc</b> (<b class="s005CC579B8FF">1</b> : ℝ) = <b class="s005CC579B8FF">2</b> / G * <b class="s005CC579B8FF">1</b> * (G / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l299">        _ ≤ _ := <b class="sD73A49F97583">by</b> gcongr; exact le_max_left _ _</span>
+<span data-line id="l300">    · <b class="sD73A49F97583">have</b> h2 := Nat.find_spec (hex ξ) z hz</span>
+<span data-line id="l301">      <b class="sD73A49F97583">have</b> h3 : δ ≤ h * (<b class="s005CC579B8FF">1</b> + ‖ξ‖) := <b class="sD73A49F97583">by</b> nlinarith [not_le.mp hc]</span>
+<span data-line id="l302">      <b class="sD73A49F97583">calc</b> (<b class="s005CC579B8FF">1</b> : ℝ) = <b class="s005CC579B8FF">1</b> / (κ * δ ^ (q - <b class="s005CC579B8FF">1</b>)) * (κ * δ ^ (q - <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l303">        _ ≤ <b class="s005CC579B8FF">1</b> / (κ * δ ^ (q - <b class="s005CC579B8FF">1</b>)) * (κ * (h * (<b class="s005CC579B8FF">1</b> + ‖ξ‖)) ^ (q - <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l304">        _ = <b class="s005CC579B8FF">1</b> / (κ * δ ^ (q - <b class="s005CC579B8FF">1</b>)) * (<b class="s005CC579B8FF">1</b> + ‖ξ‖) ^ (q - <b class="s005CC579B8FF">1</b>) * (κ * h ^ (q - <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b> rw [mul_pow]; ring</span>
+<span data-line id="l305">        _ ≤ _ := <b class="sD73A49F97583">by</b> gcongr; exact le_max_right _ _</span>
+<span data-line id="l306"></span>
+<span data-line id="l307"><b class="sD73A49F97583">end</b> Frequencies</span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

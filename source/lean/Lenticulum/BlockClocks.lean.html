@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BlockClocks.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BlockClocks.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/BlockClocks.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/BlockClocks.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BlockClocks.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BlockClocks.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/BlockClocks.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Probability.Distributions.Gaussian.Real</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Probability.Independence.InfinitePi</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Probability.Independence.Integration</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Probability.Kernel.Composition.Comp</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Notation</span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># Block clocks of a diffusion</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">`vault/Relation Learners/Local Clocks for Diffusion Factors.md` §2–§5. `clock u` is the transition of the VP diffusion over the integrated time</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`u ≥ 0`: `x ↦ N(exp (-u/2) x, 1 - exp (-u))`. `blockClock u` gives every coordinate its own time, with independent innovations; coordinates of</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">one block get the same one.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `blockClock_comp`, `blockClock_comm`, `blockClock_zero`: the kernels add their times, so they commute.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `reverse_comp`: the cancellation behind the composition of exact reverse steps: in Bayes&#039; formula the density in the middle drops out. The reverse</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  kernels themselves are not constructed.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `diffuse_gaussian`, `product_gap`: diffusing the product of two experts is not the product of the diffused experts.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `port_law`, `port_message`: a noisy copy of a shared clean variable, and the message that it sends.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `order_gap`, `order_gap_example`: noise along overlapping directions depends on the order.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `adaptive_choice`: a choice between two kernels that preserve a law can break it.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory</span>
+<span data-line id="l24"><b class="sD73A49F97583">open scoped</b> NNReal ENNReal</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">namespace</b> Lenticulum.BlockClocks</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-! ### One clock -/</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-- **A Gaussian step** `y ↦ N(a y, w)` after a Gaussian. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_step</b> (m a : ℝ) (v w : ℝ≥<b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l32">    (gaussianReal m v).bind (<b class="sD73A49F97583">fun</b> y =&gt; gaussianReal (a * y) w) = gaussianReal (a * m) (.mk (a ^ <b class="s005CC579B8FF">2</b>) (sq_nonneg _) * v + w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (a * y) w :=</span>
+<span data-line id="l34">    measurable_gaussianReal.comp ((measurable_const.mul measurable_id).prodMk measurable_const)</span>
+<span data-line id="l35">  <b class="sD73A49F97583">have</b> h := gaussianReal_conv_gaussianReal (m₁ := a * m) (m₂ := <b class="s005CC579B8FF">0</b>) (v₁ := .mk (a ^ <b class="s005CC579B8FF">2</b>) (sq_nonneg _) * v) (v₂ := w)</span>
+<span data-line id="l36">  rw [add_zero, ← gaussianReal_map_const_mul] at h</span>
+<span data-line id="l37">  rw [← h]</span>
+<span data-line id="l38">  ext s hs</span>
+<span data-line id="l39">  rw [Measure.bind_apply hs hm.aemeasurable, Measure.conv, Measure.map_apply measurable_add hs, Measure.prod_apply (measurable_add hs),</span>
+<span data-line id="l40">    lintegral_map (measurable_measure_prodMk_left (measurable_add hs)) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l41">  refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l42">  <b class="sD73A49F97583">have</b> h1 := gaussianReal_map_const_add (μ := <b class="s005CC579B8FF">0</b>) (v := w) (a * y)</span>
+<span data-line id="l43">  rw [zero_add] at h1</span>
+<span data-line id="l44">  rw [← h1, Measure.map_apply (<b class="sD73A49F97583">by</b> fun_prop) hs]</span>
+<span data-line id="l45">  rfl</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="s6A737D6A737D">/-- The variance `1 - exp (-u)` that is added over the time `u`. -/</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">var</b> (u : ℝ) : ℝ≥<b class="s005CC579B8FF">0</b> := (<b class="s005CC579B8FF">1</b> - Real.exp (-u)).toNNReal</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coe_var</b> {u : ℝ} (hu : <b class="s005CC579B8FF">0</b> ≤ u) : (var u : ℝ) = <b class="s005CC579B8FF">1</b> - Real.exp (-u) :=</span>
+<span data-line id="l51">  Real.coe_toNNReal _ (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (<b class="sD73A49F97583">by</b> linarith)))</span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s6A737D6A737D">/-- The transition over the integrated time `u`. -/</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clock</b> (u : ℝ) : Kernel ℝ ℝ <b class="sD73A49F97583">where</b></span>
+<span data-line id="l55">  toFun x := gaussianReal (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * x) (var u)</span>
+<span data-line id="l56">  measurable&#039; := measurable_gaussianReal.comp ((measurable_const.mul measurable_id).prodMk measurable_const)</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clock_apply</b> (u x : ℝ) : clock u x = gaussianReal (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * x) (var u) := rfl</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="sD73A49F97583">instance</b> (u : ℝ) : IsMarkovKernel (clock u) := ⟨<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [clock_apply]; infer_instance⟩</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- A diffused Gaussian: the mean shrinks and the variance moves towards 1. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">diffuse_gaussian</b> {u : ℝ} (hu : <b class="s005CC579B8FF">0</b> ≤ u) (m : ℝ) (v : ℝ≥<b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l64">    ∃ v&#039; : ℝ≥<b class="s005CC579B8FF">0</b>, (v&#039; : ℝ) = Real.exp (-u) * v + (<b class="s005CC579B8FF">1</b> - Real.exp (-u)) ∧</span>
+<span data-line id="l65">      (gaussianReal m v).bind (clock u) = gaussianReal (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * m) v&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">  refine ⟨_, ?_, gaussian_step m (Real.exp (-u / <b class="s005CC579B8FF">2</b>)) v (var u)⟩</span>
+<span data-line id="l67">  rw [NNReal.coe_add, NNReal.coe_mul, coe_var hu, NNReal.coe_mk, ← Real.exp_natCast_mul]</span>
+<span data-line id="l68">  congr <b class="s005CC579B8FF">3</b></span>
+<span data-line id="l69">  push_cast; ring</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D">/-- **The times add.** -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clock_bind</b> {u v : ℝ} (hu : <b class="s005CC579B8FF">0</b> ≤ u) (hv : <b class="s005CC579B8FF">0</b> ≤ v) (x : ℝ) : (clock u x).bind (clock v) = clock (u + v) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">  obtain ⟨w, hw, h⟩ := diffuse_gaussian hv (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * x) (var u)</span>
+<span data-line id="l74">  rw [clock_apply, h, clock_apply, ← mul_assoc, ← Real.exp_add]</span>
+<span data-line id="l75">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l76">  · ring_nf</span>
+<span data-line id="l77">  · refine NNReal.coe_injective ?_</span>
+<span data-line id="l78">    rw [hw, coe_var hu, coe_var (add_nonneg hu hv), neg_add, Real.exp_add]</span>
+<span data-line id="l79">    ring</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s6A737D6A737D">/-! ### A clock for every coordinate -/</b></span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι]</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- **Block clocks**: the coordinate `i` diffuses over the time `u i`, with independent innovations. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">blockClock</b> (u : ι → ℝ) : Kernel (ι → ℝ) (ι → ℝ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l87">  toFun x := Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; clock (u i) (x i)</span>
+<span data-line id="l88">  measurable&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">    refine Measurable.measure_of_isPiSystem_of_isProbabilityMeasure generateFrom_pi.symm isPiSystem_pi ?_</span>
+<span data-line id="l90">    rintro _ ⟨s, hs, rfl⟩</span>
+<span data-line id="l91">    simp only [Measure.pi_pi]</span>
+<span data-line id="l92">    exact Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ((clock (u i)).measurable_coe (hs i trivial)).comp (measurable_pi_apply i)</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">blockClock_apply</b> (u x : ι → ℝ) : blockClock u x = Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; clock (u i) (x i) := rfl</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s6A737D6A737D">/-- A product of functions of separate coordinates integrates to the product. -/</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_pi_prod</b> {μ : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (μ i)] {f : ι → ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : ∀ i, Measurable (f i)) :</span>
+<span data-line id="l98">    ∫⁻ x, ∏ i, f i (x i) ∂Measure.pi μ = ∏ i, ∫⁻ t, f i t ∂μ i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> h := lintegral_prod_eq_prod_lintegral_of_indepFun Finset.univ (<b class="sD73A49F97583">fun</b> i (x : ι → ℝ) =&gt; f i (x i))</span>
+<span data-line id="l100">    (iIndepFun_pi (μ := μ) (X := f) <b class="sD73A49F97583">fun</b> i =&gt; (hf i).aemeasurable) <b class="sD73A49F97583">fun</b> i =&gt; (hf i).comp (measurable_pi_apply i)</span>
+<span data-line id="l101">  rw [h]</span>
+<span data-line id="l102">  exact Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; (measurePreserving_eval μ i).lintegral_comp (hf i)</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- **The forward kernels form an action**: the times add, coordinate by coordinate. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">blockClock_comp</b> {u v : ι → ℝ} (hu : ∀ i, <b class="s005CC579B8FF">0</b> ≤ u i) (hv : ∀ i, <b class="s005CC579B8FF">0</b> ≤ v i) : blockClock v ∘ₖ blockClock u = blockClock (u + v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  ext x : <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l107">  rw [Kernel.comp_apply, blockClock_apply, blockClock_apply]</span>
+<span data-line id="l108">  symm</span>
+<span data-line id="l109">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l110">  rw [Measure.bind_apply (MeasurableSet.univ_pi hs) (Kernel.aemeasurable _)]</span>
+<span data-line id="l111">  simp only [blockClock_apply, Measure.pi_pi]</span>
+<span data-line id="l112">  rw [lintegral_pi_prod (f := <b class="sD73A49F97583">fun</b> i t =&gt; clock (v i) t (s i)) <b class="sD73A49F97583">fun</b> i =&gt; (clock (v i)).measurable_coe (hs i)]</span>
+<span data-line id="l113">  refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l114">  rw [← Measure.bind_apply (hs i) (Kernel.aemeasurable _), clock_bind (hu i) (hv i)]</span>
+<span data-line id="l115">  rfl</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- **The order does not matter**, from every start. -/</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">blockClock_comm</b> {u v : ι → ℝ} (hu : ∀ i, <b class="s005CC579B8FF">0</b> ≤ u i) (hv : ∀ i, <b class="s005CC579B8FF">0</b> ≤ v i) : blockClock v ∘ₖ blockClock u = blockClock u ∘ₖ blockClock v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">  rw [blockClock_comp hu hv, blockClock_comp hv hu, add_comm]</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s6A737D6A737D">/-- No time, no change. A coordinate with the time 0 is held. -/</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clock_zero</b> (x : ℝ) : clock <b class="s005CC579B8FF">0</b> x = Measure.dirac x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> : var <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [var]</span>
+<span data-line id="l124">  rw [clock_apply, this, gaussianReal_zero_var]; simp</span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">blockClock_zero</b> : blockClock (<b class="s005CC579B8FF">0</b> : ι → ℝ) = Kernel.id := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">  ext x : <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l128">  rw [blockClock_apply, Kernel.id_apply]</span>
+<span data-line id="l129">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l130">  simp only [Pi.zero_apply, clock_zero]</span>
+<span data-line id="l131">  rw [Measure.dirac_apply&#039; _ (MeasurableSet.univ_pi hs)]</span>
+<span data-line id="l132">  simp only [Measure.dirac_apply&#039; _ (hs _)]</span>
+<span data-line id="l133">  by_cases h : ∀ i, x i ∈ s i</span>
+<span data-line id="l134">  · rw [Set.indicator_of_mem (Set.mem_univ_pi.mpr h)]</span>
+<span data-line id="l135">    exact (Finset.prod_eq_one <b class="sD73A49F97583">fun</b> i _ =&gt; Set.indicator_of_mem (h i) _).symm</span>
+<span data-line id="l136">  · rw [Set.indicator_of_notMem (<b class="sD73A49F97583">fun</b> h&#039; =&gt; h (Set.mem_univ_pi.mp h&#039;))]</span>
+<span data-line id="l137">    obtain ⟨i, hi⟩ := not_forall.mp h</span>
+<span data-line id="l138">    exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="s6A737D6A737D">/-- **The cancellation behind composing exact reverse steps.** The marginal `p₁` in the middle cancels in Bayes&#039; formula. -/</b></span>
+<span data-line id="l141"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reverse_comp</b> {Y : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Y] (μ : Measure Y) (p₀ p₂ : ℝ) {p₁ K₁ K₂ : Y → ℝ} (h : ∀ y, p₁ y ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l142">    ∫ y, p₀ * K₁ y / p₁ y * (p₁ y * K₂ y / p₂) ∂μ = p₀ * (∫ y, K₁ y * K₂ y ∂μ) / p₂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  rw [← integral_const_mul, ← integral_div]</span>
+<span data-line id="l144">  refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> := h y</span>
+<span data-line id="l146">  field_simp</span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="s6A737D6A737D">/-! ### Products and ports -/</b></span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="s6A737D6A737D">/-- **The product of diffused experts is not the diffused product.** Two experts `N(0, 1)` are left unchanged by every clock. The product</b></span>
+<span data-line id="l151"><b class="s6A737D6A737D">of their densities is that of `N(0, 1/2)` up to a constant, and this law does change. -/</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">product_gap</b> {u : ℝ} (hu : <b class="s005CC579B8FF">0</b> &lt; u) :</span>
+<span data-line id="l153">    (gaussianReal <b class="s005CC579B8FF">0 1</b>).bind (clock u) = gaussianReal <b class="s005CC579B8FF">0 1</b> ∧</span>
+<span data-line id="l154">      (∀ x, gaussianPDFReal <b class="s005CC579B8FF">0 1</b> x * gaussianPDFReal <b class="s005CC579B8FF">0 1</b> x = (√(<b class="s005CC579B8FF">4</b> * Real.pi))⁻¹ * gaussianPDFReal <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) x) ∧</span>
+<span data-line id="l155">      (∃ v : ℝ≥<b class="s005CC579B8FF">0</b>, (v : ℝ) = <b class="s005CC579B8FF">1</b> - Real.exp (-u) / <b class="s005CC579B8FF">2</b> ∧ (gaussianReal <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)).bind (clock u) = gaussianReal <b class="s005CC579B8FF">0</b> v) ∧</span>
+<span data-line id="l156">      (gaussianReal <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)).bind (clock u) ≠ gaussianReal <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">  obtain ⟨v, hv, h1⟩ := diffuse_gaussian hu.le <b class="s005CC579B8FF">0 1</b></span>
+<span data-line id="l158">  obtain ⟨w, hw, h2⟩ := diffuse_gaussian hu.le <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l159">  rw [mul_zero] at h1 h2</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> hv1 : v = <b class="s005CC579B8FF">1</b> := NNReal.coe_injective (<b class="sD73A49F97583">by</b> rw [hv]; push_cast; ring)</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hw1 : (w : ℝ) = <b class="s005CC579B8FF">1</b> - Real.exp (-u) / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [hw]; push_cast; ring</span>
+<span data-line id="l162">  refine ⟨<b class="sD73A49F97583">by</b> rw [h1, hv1], <b class="sD73A49F97583">fun</b> x =&gt; ?_, ⟨w, hw1, h2⟩, <b class="sD73A49F97583">fun</b> h =&gt; ?_⟩</span>
+<span data-line id="l163">  · simp only [gaussianPDFReal]</span>
+<span data-line id="l164">    push_cast</span>
+<span data-line id="l165">    rw [mul_mul_mul_comm, ← Real.exp_add, ← mul_assoc]</span>
+<span data-line id="l166">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l167">    · rw [← mul_inv, ← mul_inv, ← Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity), ← Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l168">      ring_nf</span>
+<span data-line id="l169">    · ring_nf</span>
+<span data-line id="l170">  · rw [h2, gaussianReal_ext_iff] at h</span>
+<span data-line id="l171">    <b class="sD73A49F97583">have</b> h3 := congrArg NNReal.toReal h.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l172">    rw [hw1] at h3</span>
+<span data-line id="l173">    push_cast at h3</span>
+<span data-line id="l174">    <b class="sD73A49F97583">have</b> : Real.exp (-u) &lt; <b class="s005CC579B8FF">1</b> := Real.exp_lt_one_iff.mpr (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l175">    linarith</span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="s6A737D6A737D">/-- **A port**: a copy of `y` that has been diffused over the time `u` and is then read with the variance `r`. -/</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">port_law</b> {u : ℝ} (hu : <b class="s005CC579B8FF">0</b> ≤ u) (y : ℝ) (r : ℝ≥<b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l179">    ∃ V : ℝ≥<b class="s005CC579B8FF">0</b>, (V : ℝ) = r + (<b class="s005CC579B8FF">1</b> - Real.exp (-u)) ∧</span>
+<span data-line id="l180">      (clock u y).bind (<b class="sD73A49F97583">fun</b> z =&gt; gaussianReal z r) = gaussianReal (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * y) V := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l181">  <b class="sD73A49F97583">have</b> h := gaussian_step (Real.exp (-u / <b class="s005CC579B8FF">2</b>) * y) <b class="s005CC579B8FF">1</b> (var u) r</span>
+<span data-line id="l182">  simp only [one_mul] at h</span>
+<span data-line id="l183">  refine ⟨_, ?_, h⟩</span>
+<span data-line id="l184">  rw [NNReal.coe_add, NNReal.coe_mul, coe_var hu, NNReal.coe_mk]; ring</span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="s6A737D6A737D">/-- **The message of a port** as a function of the clean `y`: for `V &gt; 0` the precision `a² / V` and the information `a m / V`. The</b></span>
+<span data-line id="l187"><b class="s6A737D6A737D">identity itself needs no condition on `V`. -/</b></span>
+<span data-line id="l188"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">port_message</b> (a m y V : ℝ) :</span>
+<span data-line id="l189">    Real.exp (-(m - a * y) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * V)) = Real.exp (-m ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * V)) * Real.exp (a * m / V * y - a ^ <b class="s005CC579B8FF">2</b> / V * y ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">  rw [← Real.exp_add]; congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l191"></span>
+<span data-line id="l192"><b class="s6A737D6A737D">/-! ### Overlapping generators -/</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s6A737D6A737D">/-- **The gap between two orders** of shrinking along `A` by `p` and along `B` by `q`. The note has projectors `A`, `B`, `p = exp (-u/2)` and</b></span>
+<span data-line id="l195"><b class="s6A737D6A737D">`q = exp (-v/2)`. -/</b></span>
+<span data-line id="l196"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">order_gap</b> {R : <b class="sD73A49F97583">Type</b>*} [Ring R] [Algebra ℝ R] (A B : R) (p q : ℝ) :</span>
+<span data-line id="l197">    (<b class="s005CC579B8FF">1</b> + (q - <b class="s005CC579B8FF">1</b>) • B) * (<b class="s005CC579B8FF">1</b> + (p - <b class="s005CC579B8FF">1</b>) • A) - (<b class="s005CC579B8FF">1</b> + (p - <b class="s005CC579B8FF">1</b>) • A) * (<b class="s005CC579B8FF">1</b> + (q - <b class="s005CC579B8FF">1</b>) • B) = ((<b class="s005CC579B8FF">1</b> - p) * (<b class="s005CC579B8FF">1</b> - q)) • (B * A - A * B) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l198">  simp only [mul_add, add_mul, one_mul, mul_one, smul_mul_assoc, mul_smul_comm]</span>
+<span data-line id="l199">  module</span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="s6A737D6A737D">/-- The projectors onto `(1, 0)` and `(1, 1) / √2` do not commute. Started at `(1, 0)` the gap is a multiple of `(0, 1/2)`. -/</b></span>
+<span data-line id="l202"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">order_gap_example</b> :</span>
+<span data-line id="l203">    (!![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>] * !![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>; <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] - !![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>; <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] * !![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>] : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℝ).mulVec ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] =</span>
+<span data-line id="l204">      ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l205">  ext i; fin_cases i &lt;;&gt; simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s6A737D6A737D">/-- **An adaptive choice needs its own check.** Keeping and flipping a fair bit both preserve its law, but flipping exactly when the bit</b></span>
+<span data-line id="l208"><b class="s6A737D6A737D">is 1 always gives 0. -/</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">adaptive_choice</b> :</span>
+<span data-line id="l210">    (∀ b : Bool, (Finset.univ.filter <b class="sD73A49F97583">fun</b> a : Bool =&gt; id a = b).card = <b class="s005CC579B8FF">1</b>) ∧ (∀ b : Bool, (Finset.univ.filter <b class="sD73A49F97583">fun</b> a : Bool =&gt; (!a) = b).card = <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l211">      ∀ a : Bool, (<b class="sD73A49F97583">if</b> a <b class="sD73A49F97583">then</b> !a <b class="sD73A49F97583">else</b> id a) = <b class="s005CC579B8FF">false</b> := <b class="sD73A49F97583">by</b> decide</span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="sD73A49F97583">end</b> Lenticulum.BlockClocks</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

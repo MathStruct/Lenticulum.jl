@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>toric.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="toric.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/AlgebraicFactors.jl/src/toric.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/toric.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">toric.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/toric.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/AlgebraicFactors.jl/src/toric.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    ToricFactor(names::Tuple, alphabets::Tuple, A::AbstractMatrix{&lt;:Integer};</b></span>
+<span data-line id="l3"><b class="s032F629ECBFF">                normalised = false, labels = nothing)</b></span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s032F629ECBFF">Finite potential `exp(dot(ps.η, A[:, x]))`, with one channel per name. Joint states</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">follow `CartesianIndices(alphabets)`: the first variable varies fastest. `A` has one</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">column per joint state; its rows need not be independent or contain a constant.</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">Parameters are `(η = zeros(size(A, 1)),)` initially (Float64); state is empty.</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">The normalised distributions agree exactly when `A&#039; * (η - η′)` is constant.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s032F629ECBFF">States are `1:alphabets[i]`, or `labels[i]` when a tuple of unique-label vectors is</b></span>
+<span data-line id="l12"><b class="s032F629ECBFF">provided. Pointwise tuples and Diracs match labels by `isequal`, never by interpreting</b></span>
+<span data-line id="l13"><b class="s032F629ECBFF">an integer label as a position. Unlabelled categorical inputs are positional; labelled</b></span>
+<span data-line id="l14"><b class="s032F629ECBFF">ones must have exactly the channel&#039;s support and are reordered by label. Outgoing</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">categoricals use the factor&#039;s label order (`labels = nothing` for default states).</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">Every polarity with one unobserved channel and all others observed or latent is supported.</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">Missing, `nothing`, `missing`, `TrivialBelief()` and `Latent()` inputs have unit weight.</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">Messages exclude both the target input and its prior. Enumeration visits all</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">`prod(alphabets)` states; scoring also costs `size(A, 1)` per state. See [`fit_mle`](@ref)</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">for fitting and [`inmodel`](@ref) for positive model membership.</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l23"><b class="sD73A49F97583">struct</b> ToricFactor{N,S,M,L} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l24">    names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l25">    alphabets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l26">    A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l27">    labels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l28">    customlabels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l29">    normalised<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l30">    <b class="s6F42C1B392F0">ToricFactor</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{:checked}</b>, names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b>, alphabets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b>, A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b>, labels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b>, custom, normalised) <b class="sD73A49F97583">where</b> {N,S,M,L} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l31">        <b class="s005CC579B8FF">new{N,S,M,L}</b>(names, alphabets, A, labels, custom, normalised)</span>
+<span data-line id="l32">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ToricFactor</b>(names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, alphabets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Integer}</b>;</span>
+<span data-line id="l33">                         normalised<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l34">        sizes, nstates <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sizes</b>(names, alphabets)</span>
+<span data-line id="l35">        <b class="s005CC579B8FF">size</b>(A, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">==</b> nstates <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;A needs </b><b class="s005CC579B8FF">$nstates</b><b class="s032F629ECBFF"> columns&quot;</b>))</span>
+<span data-line id="l36">        labs <b class="sD73A49F97583">= if</b> labels <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l37">            <b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n), sizes)</span>
+<span data-line id="l38">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l39">            labels <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(labels) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l40">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;labels must be a tuple with one vector per channel&quot;</b>))</span>
+<span data-line id="l41">            <b class="s005CC579B8FF">all</b>(i <b class="sD73A49F97583">-&gt;</b> labels[i] <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(labels[i]) <b class="sD73A49F97583">==</b> sizes[i] <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l42">                     <b class="s005CC579B8FF">allunique</b>(labels[i]), <b class="s005CC579B8FF">eachindex</b>(names)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l43">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;each label vector must have the alphabet&#039;s size and unique labels&quot;</b>))</span>
+<span data-line id="l44">            <b class="s005CC579B8FF">map</b>(collect, labels)</span>
+<span data-line id="l45">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l46">        mat <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(A)</span>
+<span data-line id="l47">        <b class="s005CC579B8FF">new{typeof(names),typeof(sizes),typeof(mat),typeof(labs)}</b>(</span>
+<span data-line id="l48">            names, sizes, mat, labs, labels <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>, normalised)</span>
+<span data-line id="l49">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sizes</b>(names, alphabets)</span>
+<span data-line id="l53">    <b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isempty</b>(names) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">isa</b> Symbol, names) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">allunique</b>(names) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l54">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;names must be nonempty, unique Symbols&quot;</b>))</span>
+<span data-line id="l55">    <b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(alphabets) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;one alphabet per name is required&quot;</b>))</span>
+<span data-line id="l56">    <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp; !</b>(n <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">&amp;&amp;</b> n <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>, alphabets) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l57">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;alphabet sizes must be positive integers&quot;</b>))</span>
+<span data-line id="l58">    <b class="sD73A49F97583">try</b></span>
+<span data-line id="l59">        sizes <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(Int, alphabets)</span>
+<span data-line id="l60">        <b class="sD73A49F97583">return</b> sizes, <b class="s005CC579B8FF">foldl</b>(Base<b class="sD73A49F97583">.</b>Checked<b class="sD73A49F97583">.</b>checked_mul, sizes; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l61">    <b class="sD73A49F97583">catch</b> err</span>
+<span data-line id="l62">        err <b class="sD73A49F97583">isa</b> Union{InexactError,OverflowError} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">rethrow</b>()</span>
+<span data-line id="l63">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;joint alphabet size does not fit in Int&quot;</b>))</span>
+<span data-line id="l64">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">    hierarchical(names, alphabets, generators) -&gt; Matrix{Int}</b></span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s032F629ECBFF">Design matrix with one block of marginal-cell indicator rows per generator, in the</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">supplied order. Each generator is a tuple of distinct channel names or 1-based indices.</b></span>
+<span data-line id="l72"><b class="s032F629ECBFF">Within a block, cells follow the generator&#039;s order, first listed variable fastest.</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">Columns follow `CartesianIndices(alphabets)`. Empty generators give a constant row;</b></span>
+<span data-line id="l74"><b class="s032F629ECBFF">an empty generator collection gives a zero-row (uniform) model. Redundant blocks are kept.</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l76"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">hierarchical</b>(names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, alphabets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, generators)</span>
+<span data-line id="l77">    sizes, nstates <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sizes</b>(names, alphabets)</span>
+<span data-line id="l78">    blocks <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">collect</b>(generators)) <b class="sD73A49F97583">do</b> gen</span>
+<span data-line id="l79">        gen <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;each generator must be a tuple&quot;</b>))</span>
+<span data-line id="l80">        inds <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(gen) <b class="sD73A49F97583">do</b> g</span>
+<span data-line id="l81">            i <b class="sD73A49F97583">=</b> g <b class="sD73A49F97583">isa</b> Symbol <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">findfirst</b>(<b class="s005CC579B8FF">isequal</b>(g), names) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l82">                g <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp; !</b>(g <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">?</b> g <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l83">            i <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> i <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l84">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown generator channel </b><b class="s005CC579B8FF">$g</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l85">            <b class="s005CC579B8FF">Int</b>(i)</span>
+<span data-line id="l86">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l87">        <b class="s005CC579B8FF">allunique</b>(inds) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;generator channels must be distinct&quot;</b>))</span>
+<span data-line id="l88">        inds</span>
+<span data-line id="l89">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l90">    rows <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">prod</b>(i <b class="sD73A49F97583">-&gt;</b> sizes[i], inds; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">for</b> inds <b class="sD73A49F97583">in</b> blocks]</span>
+<span data-line id="l91">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(Int, <b class="s005CC579B8FF">sum</b>(rows; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>), nstates)</span>
+<span data-line id="l92">    offset <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l93">    <b class="sD73A49F97583">for</b> (inds, nrows) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(blocks, rows)</span>
+<span data-line id="l94">        dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(i <b class="sD73A49F97583">-&gt;</b> sizes[i], inds)</span>
+<span data-line id="l95">        <b class="sD73A49F97583">for</b> (col, state) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(<b class="s005CC579B8FF">CartesianIndices</b>(sizes))</span>
+<span data-line id="l96">            cell <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">LinearIndices</b>(dims)[<b class="s005CC579B8FF">map</b>(i <b class="sD73A49F97583">-&gt;</b> state[i], inds)<b class="sD73A49F97583">...</b>]</span>
+<span data-line id="l97">            A[offset <b class="sD73A49F97583">+</b> cell, col] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l98">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l99">        offset <b class="sD73A49F97583">+=</b> nrows</span>
+<span data-line id="l100">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l101">    <b class="sD73A49F97583">return</b> A</span>
+<span data-line id="l102"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">    independence(names, alphabets) -&gt; Matrix{Int}</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">The hierarchical design with singleton generators in channel order. For a 2×3 table</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">there are five rows: two indicators for the first variable, then three for the second.</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l110"><b class="s6F42C1B392F0">independence</b>(names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, alphabets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l111">    <b class="s005CC579B8FF">hierarchical</b>(names, alphabets, <b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> (n,), names))</span>
+<span data-line id="l112"></span>
+<span data-line id="l113">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l114">    <b class="s005CC579B8FF">map</b>((n, s) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n, s), f<b class="sD73A49F97583">.</b>names, f<b class="sD73A49F97583">.</b>alphabets)</span>
+<span data-line id="l115">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l116"><b class="s6A737D6A737D"># Unnormalised, the potential is not a distribution of its channels: learning η on observed states</b></span>
+<span data-line id="l117"><b class="s6A737D6A737D"># lowers −η&#039;a_x without bound (LP-022, `vault/Energy-Based/Why Learned Relations Do Not Collapse.md`);</b></span>
+<span data-line id="l118"><b class="s6A737D6A737D"># `free_energy_gradient` warns.</b></span>
+<span data-line id="l119">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">learns_unnormalised</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= !</b>f<b class="sD73A49F97583">.</b>normalised</span>
+<span data-line id="l120">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">=</b> (η <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>A, <b class="s005CC579B8FF">1</b>)),)</span>
+<span data-line id="l121">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l122">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>A, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l123">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>)</span>
+<span data-line id="l126">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(f<b class="sD73A49F97583">.</b>names)</span>
+<span data-line id="l127">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{f.names}</b>(<b class="s005CC579B8FF">ntuple</b>(n) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l128">        i <b class="sD73A49F97583">==</b> t <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>() <b class="sD73A49F97583">:</b></span>
+<span data-line id="l129">        <b class="s005CC579B8FF">iszero</b>(mask <b class="sD73A49F97583">&amp;</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;&lt;</b> (i <b class="sD73A49F97583">&lt;</b> t <b class="sD73A49F97583">?</b> i <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">:</b> i <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">2</b>))) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l130">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Latent</b>() <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>()</span>
+<span data-line id="l131">    <b class="sD73A49F97583">end</b>)) <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n <b class="sD73A49F97583">for</b> mask <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(<b class="s005CC579B8FF">2</b><b class="sD73A49F97583">^</b>(n <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l132"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l133"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l134">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>names <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l135">        <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt;</b> p[n] <b class="sD73A49F97583">isa</b> Union{LenticulumCore<b class="sD73A49F97583">.</b>Observed,LenticulumCore<b class="sD73A49F97583">.</b>Unobserved,</span>
+<span data-line id="l136">                               LenticulumCore<b class="sD73A49F97583">.</b>Latent}, f<b class="sD73A49F97583">.</b>names)</span>
+<span data-line id="l137"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_logits</b>(f, ps, T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>η)), inputs <b class="sD73A49F97583">=</b> ())</span>
+<span data-line id="l140">    ps<b class="sD73A49F97583">.</b>η <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(ps<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>A, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l141">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;ps.η must be a real vector with one entry per row of A&quot;</b>))</span>
+<span data-line id="l142">    <b class="s005CC579B8FF">all</b>(isfinite, ps<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;ps.η must be finite&quot;</b>))</span>
+<span data-line id="l143">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((ps, f<b class="sD73A49F97583">.</b>A, inputs))</span>
+<span data-line id="l144">    A <b class="sD73A49F97583">=</b> device <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>A <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">T</b>.(f<b class="sD73A49F97583">.</b>A))</span>
+<span data-line id="l145">    l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">transpose</b>(A) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_at_eltype</b>(T, ps<b class="sD73A49F97583">.</b>η)))</span>
+<span data-line id="l146">    <b class="s005CC579B8FF">all</b>(isfinite, l) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;logits must be finite&quot;</b>))</span>
+<span data-line id="l147">    <b class="sD73A49F97583">return</b> l</span>
+<span data-line id="l148"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lognormalise</b>(l)</span>
+<span data-line id="l151">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(l)</span>
+<span data-line id="l152">    <b class="s6A737D6A737D"># by sign, not `== ±Inf`, which is false for a ForwardDiff dual with partials</b></span>
+<span data-line id="l153">    <b class="s005CC579B8FF">isinf</b>(m) <b class="sD73A49F97583">&amp;&amp;</b> m <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;evidence has zero weight on every joint state&quot;</b>))</span>
+<span data-line id="l154">    (<b class="s005CC579B8FF">isnan</b>(m) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">isinf</b>(m)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l155">        <b class="s032F629ECBFF">&quot;log weights are invalid: a NaN or positive-infinity entry cannot be normalised&quot;</b>))</span>
+<span data-line id="l156">    shifted <b class="sD73A49F97583">=</b> l <b class="sD73A49F97583">.-</b> m</span>
+<span data-line id="l157">    <b class="sD73A49F97583">return</b> shifted <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">sum</b>(exp, shifted))</span>
+<span data-line id="l158"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l159"><b class="s6F42C1B392F0">_outlabels</b>(f, i) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>customlabels <b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>labels[i] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_labelindex</b>(f, i, x)</span>
+<span data-line id="l161">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(<b class="s005CC579B8FF">isequal</b>(x), f<b class="sD73A49F97583">.</b>labels[i])</span>
+<span data-line id="l162">    k <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown label </b><b class="s005CC579B8FF">$x</b><b class="s032F629ECBFF"> on channel :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">names[i])</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l163">    <b class="sD73A49F97583">return</b> k</span>
+<span data-line id="l164"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l165"></span>
+<span data-line id="l166"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l167"><b class="s032F629ECBFF">    LenticulumCore.energy(f::ToricFactor, x::Tuple, a, y, ps, st)</b></span>
+<span data-line id="l168"></span>
+<span data-line id="l169"><b class="s032F629ECBFF">Pointwise scalar energy `-dot(ps.η, a_x)` (plus log partition when normalised).</b></span>
+<span data-line id="l170"><b class="s032F629ECBFF">`x` contains all channel labels in channel order; `a` and `y` are unused. The shorter</b></span>
+<span data-line id="l171"><b class="s032F629ECBFF">`energy(f, x, ps, st)` is equivalent. Both return `(energy, st)`.</b></span>
+<span data-line id="l172"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, a, y, ps, st)</span>
+<span data-line id="l174">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(f<b class="sD73A49F97583">.</b>names) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;one label per channel is required&quot;</b>))</span>
+<span data-line id="l175">    inds <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(i <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_labelindex</b>(f, i, x[i]), <b class="s005CC579B8FF">eachindex</b>(f<b class="sD73A49F97583">.</b>names))</span>
+<span data-line id="l176">    col <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">LinearIndices</b>(f<b class="sD73A49F97583">.</b>alphabets)[inds<b class="sD73A49F97583">...</b>]</span>
+<span data-line id="l177">    l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logits</b>(f, ps)</span>
+<span data-line id="l178">    <b class="sD73A49F97583">return</b> (f<b class="sD73A49F97583">.</b>normalised <b class="sD73A49F97583">? -</b><b class="s005CC579B8FF">_entry</b>(<b class="s005CC579B8FF">_lognormalise</b>(l), col) <b class="sD73A49F97583">: -</b><b class="s005CC579B8FF">_entry</b>(l, col), st)</span>
+<span data-line id="l179"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l180">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l181">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">energy</b>(f, x, <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b>, ps, st)</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6F42C1B392F0">_incoming</b>(msgs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, n) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(msgs, n, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l184"><b class="s6F42C1B392F0">_incoming</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, n) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_weights</b>(f, i, b, l)</span>
+<span data-line id="l186">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(l)</span>
+<span data-line id="l187">    <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">isa</b> Union{LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief,LenticulumCore<b class="sD73A49F97583">.</b>Latent}</span>
+<span data-line id="l188">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(l, T, f<b class="sD73A49F97583">.</b>alphabets[i])</span>
+<span data-line id="l189">    <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l190">        k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_labelindex</b>(f, i, b<b class="sD73A49F97583">.</b>value)</span>
+<span data-line id="l191">        <b class="sD73A49F97583">return</b> [j <b class="sD73A49F97583">==</b> k <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">Inf</b>) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>f<b class="sD73A49F97583">.</b>alphabets[i]]</span>
+<span data-line id="l192">    <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>CategoricalBelief</span>
+<span data-line id="l193">        <b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>logp) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>alphabets[i] <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;categorical alphabet size mismatch&quot;</b>))</span>
+<span data-line id="l194">        b<b class="sD73A49F97583">.</b>labels <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> b<b class="sD73A49F97583">.</b>logp</span>
+<span data-line id="l195">        <b class="s005CC579B8FF">allunique</b>(b<b class="sD73A49F97583">.</b>labels) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;categorical labels must be unique&quot;</b>))</span>
+<span data-line id="l196">        inds <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_labelindex</b>(f, i, x) <b class="sD73A49F97583">for</b> x <b class="sD73A49F97583">in</b> b<b class="sD73A49F97583">.</b>labels]</span>
+<span data-line id="l197">        <b class="sD73A49F97583">return</b> b<b class="sD73A49F97583">.</b>logp[<b class="s005CC579B8FF">invperm</b>(inds)]</span>
+<span data-line id="l198">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l199">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expected Dirac, categorical, or latent input on :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">names[i])</b><b class="s032F629ECBFF">; got </b><b class="s005CC579B8FF">$(typeof(b))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l200"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_joint_logweights</b>(f, msgs, l; skip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l203">    weights <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">eachindex</b>(f<b class="sD73A49F97583">.</b>names)) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l204">        i <b class="sD73A49F97583">==</b> skip <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(l, <b class="s005CC579B8FF">eltype</b>(l), f<b class="sD73A49F97583">.</b>alphabets[i]) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l205">        <b class="s005CC579B8FF">_weights</b>(f, i, <b class="s005CC579B8FF">_incoming</b>(msgs, f<b class="sD73A49F97583">.</b>names[i]), l)</span>
+<span data-line id="l206">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l207">    <b class="s6A737D6A737D"># Remove a common logit before adding evidence: even a huge constant potential</b></span>
+<span data-line id="l208">    <b class="s6A737D6A737D"># must not round away finite log-probabilities supplied by incoming messages.</b></span>
+<span data-line id="l209">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(l)</span>
+<span data-line id="l210">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(l)</span>
+<span data-line id="l211">    <b class="sD73A49F97583">if</b> device <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l212">        joint <b class="sD73A49F97583">=</b> l <b class="sD73A49F97583">.-</b> m</span>
+<span data-line id="l213">        grid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">CartesianIndices</b>(f<b class="sD73A49F97583">.</b>alphabets)</span>
+<span data-line id="l214">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(weights)</span>
+<span data-line id="l215">            inds <b class="sD73A49F97583">=</b> [x[i] <b class="sD73A49F97583">for</b> x <b class="sD73A49F97583">in</b> grid]</span>
+<span data-line id="l216">            joint <b class="sD73A49F97583">.+= </b><b class="s005CC579B8FF">_on_device</b>(device, weights[i])[<b class="s005CC579B8FF">vec</b>(inds)]</span>
+<span data-line id="l217">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l218">        <b class="sD73A49F97583">return</b> joint</span>
+<span data-line id="l219">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l220">    <b class="sD73A49F97583">return</b> [(l[k] <b class="sD73A49F97583">-</b> m) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sum</b>(i <b class="sD73A49F97583">-&gt;</b> weights[i][x[i]], <b class="s005CC579B8FF">eachindex</b>(f<b class="sD73A49F97583">.</b>names))</span>
+<span data-line id="l221">            <b class="sD73A49F97583">for</b> (k, x) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(<b class="s005CC579B8FF">CartesianIndices</b>(f<b class="sD73A49F97583">.</b>alphabets))]</span>
+<span data-line id="l222"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l225"><b class="s032F629ECBFF">    Mycelium.factor_message(f::ToricFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s032F629ECBFF">Exact sum-product site on `target`, integrating every other channel. `prior` and any</b></span>
+<span data-line id="l228"><b class="s032F629ECBFF">target entry in `inputs` are excluded. `normalised` changes only a constant and hence</b></span>
+<span data-line id="l229"><b class="s032F629ECBFF">does not affect the returned categorical probabilities. Returns `(belief, st)`.</b></span>
+<span data-line id="l230"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l231"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st)</span>
+<span data-line id="l232">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(f, polarity) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l233">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(polarity) <b class="sD73A49F97583">==</b> (target,) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l234">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unsupported target/polarity&quot;</b>))</span>
+<span data-line id="l235">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(<b class="s005CC579B8FF">isequal</b>(target), f<b class="sD73A49F97583">.</b>names)</span>
+<span data-line id="l236">    l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logits</b>(f, ps, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, ps, inputs), inputs)</span>
+<span data-line id="l237">    joint <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_joint_logweights</b>(f, inputs, l; skip <b class="sD73A49F97583">=</b> t)</span>
+<span data-line id="l238">    <b class="s6A737D6A737D"># Shift once before marginalising so a large common logit never overflows.</b></span>
+<span data-line id="l239">    joint <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(joint)</span>
+<span data-line id="l240">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(joint)</span>
+<span data-line id="l241">    <b class="sD73A49F97583">if</b> device <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l242">        grid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">CartesianIndices</b>(f<b class="sD73A49F97583">.</b>alphabets)))</span>
+<span data-line id="l243">        out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, [Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_lse</b>(joint[<b class="s005CC579B8FF">findall</b>(x <b class="sD73A49F97583">-&gt;</b> x[t] <b class="sD73A49F97583">==</b> k, grid)]) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>f<b class="sD73A49F97583">.</b>alphabets[t]])</span>
+<span data-line id="l244">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">CategoricalBelief</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:log</b>), <b class="s005CC579B8FF">_lognormalise</b>(out), <b class="s005CC579B8FF">_outlabels</b>(f, t)), st</span>
+<span data-line id="l245">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l246">    <b class="s6A737D6A737D"># Grouped log-sum-exp without array mutation, so reverse-mode AD can differentiate</b></span>
+<span data-line id="l247">    <b class="s6A737D6A737D"># the marginalisation (AF-M2-zygote); values match the sequential accumulation.</b></span>
+<span data-line id="l248">    grid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">CartesianIndices</b>(f<b class="sD73A49F97583">.</b>alphabets)</span>
+<span data-line id="l249">    out <b class="sD73A49F97583">=</b> [Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_lse</b>([joint[k] <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(joint) <b class="sD73A49F97583">if</b> grid[k][t] <b class="sD73A49F97583">==</b> j])</span>
+<span data-line id="l250">           <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>f<b class="sD73A49F97583">.</b>alphabets[t]]</span>
+<span data-line id="l251">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">CategoricalBelief</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:log</b>), <b class="s005CC579B8FF">_lognormalise</b>(out), <b class="s005CC579B8FF">_outlabels</b>(f, t)), st)</span>
+<span data-line id="l252"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="s6F42C1B392F0">_energies</b>(f, l) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>normalised <b class="sD73A49F97583">? -</b><b class="s005CC579B8FF">_lognormalise</b>(l) <b class="sD73A49F97583">: -</b>l</span>
+<span data-line id="l255"><b class="s6A737D6A737D"># `isinf(v) &amp;&amp; v &lt; 0`, not `v == -Inf`: a ForwardDiff dual equals a number only if its partials are zero too, so the</b></span>
+<span data-line id="l256"><b class="s6A737D6A737D"># derivative at an observed state was 0 · Inf = NaN (found with L13). `+Inf` is no log-probability and stays visible.</b></span>
+<span data-line id="l257"><b class="s6F42C1B392F0">_expected_energy</b>(logq, energies) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l258">    <b class="s005CC579B8FF">_device_leaf</b>(logq) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">ifelse</b>.(<b class="s005CC579B8FF">isinf</b>.(logq) <b class="sD73A49F97583">.&amp;</b> (logq <b class="sD73A49F97583">.&lt; </b><b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(energies)), <b class="s005CC579B8FF">exp</b>.(logq) <b class="sD73A49F97583">.*</b> energies)) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l259">    <b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">isinf</b>(logq[k]) <b class="sD73A49F97583">&amp;&amp;</b> logq[k] <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(energies)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(logq[k]) <b class="sD73A49F97583">*</b> energies[k] <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(energies))</span>
+<span data-line id="l260"><b class="s6F42C1B392F0">_shannon</b>(logq) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(logq) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b></span>
+<span data-line id="l261">    <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">isinf</b>(v) <b class="sD73A49F97583">&amp;&amp;</b> v <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(v) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(v) <b class="sD73A49F97583">*</b> v <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in</b> logq) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l262">    <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sum</b>(v <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isinf</b>(v) <b class="sD73A49F97583">&amp;&amp;</b> v <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(v) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(v) <b class="sD73A49F97583">*</b> v, logq)</span>
+<span data-line id="l263"></span>
+<span data-line id="l264"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_factor_statistics</b>(f, msgs, ps)</span>
+<span data-line id="l265">    l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logits</b>(f, ps, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, ps, msgs), msgs)</span>
+<span data-line id="l266">    logq <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(<b class="s005CC579B8FF">_joint_logweights</b>(f, msgs, l))</span>
+<span data-line id="l267">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_expected_energy</b>(logq, <b class="s005CC579B8FF">_energies</b>(f, l)), <b class="s005CC579B8FF">_shannon</b>(logq)</span>
+<span data-line id="l268"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l269"></span>
+<span data-line id="l270">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">    Mycelium.local_free_energy(f::ToricFactor, msgs, ps, st)</b></span>
+<span data-line id="l274"></span>
+<span data-line id="l275"><b class="s032F629ECBFF">`E_q[energy] - H(q)` for the joint factor belief</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">`q ∝ exp(A&#039;η) * prod(msgs)`. These are variable-to-factor messages, not variable</b></span>
+<span data-line id="l277"><b class="s032F629ECBFF">marginals. No incoming-message energy is charged. Mycelium separately adds</b></span>
+<span data-line id="l278"><b class="s032F629ECBFF">`sum((degree(v)-1) * H(b_v))`; adding that correction here would count it twice.</b></span>
+<span data-line id="l279"><b class="s032F629ECBFF">Returns a scalar and the unchanged state.</b></span>
+<span data-line id="l280"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, msgs, ps, st)</span>
+<span data-line id="l282">    U, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_factor_statistics</b>(f, msgs, ps)</span>
+<span data-line id="l283">    <b class="sD73A49F97583">return</b> (U <b class="sD73A49F97583">-</b> H, st)</span>
+<span data-line id="l284"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l287"><b class="s032F629ECBFF">    ToricBelief(logq)</b></span>
+<span data-line id="l288"></span>
+<span data-line id="l289"><b class="s032F629ECBFF">A frozen joint factor belief of a [`ToricFactor`](@ref): log-probabilities over the joint</b></span>
+<span data-line id="l290"><b class="s032F629ECBFF">states, in `CartesianIndices(alphabets)` order. Returned by `Mycelium.factor_belief` and read</b></span>
+<span data-line id="l291"><b class="s032F629ECBFF">by `Mycelium.belief_free_energy`, which re-scores it at the current parameters.</b></span>
+<span data-line id="l292"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l293"><b class="sD73A49F97583">struct</b> ToricBelief{V<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>}</span>
+<span data-line id="l294">    logq<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">V</b></span>
+<span data-line id="l295"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l296"></span>
+<span data-line id="l297"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l298"><b class="s032F629ECBFF">    Mycelium.factor_belief(f::ToricFactor, msgs, ps, st) -&gt; ToricBelief</b></span>
+<span data-line id="l299"><b class="s032F629ECBFF">    Mycelium.belief_free_energy(f::ToricFactor, b::ToricBelief, ps, st)</b></span>
+<span data-line id="l300"></span>
+<span data-line id="l301"><b class="s032F629ECBFF">The joint belief `q ∝ exp(A&#039;η) * prod(msgs)` of `local_free_energy`, frozen, and</b></span>
+<span data-line id="l302"><b class="s032F629ECBFF">`E_q[energy_η] - H(q)` at that `q` for the current `η`. At the belief they were evaluated</b></span>
+<span data-line id="l303"><b class="s032F629ECBFF">at the two free energies agree, and the parameter derivative of the second is the envelope</b></span>
+<span data-line id="l304"><b class="s032F629ECBFF">gradient of the Bethe free energy (LP-020): `E_q[-a_x]` plus, when `normalised`,</b></span>
+<span data-line id="l305"><b class="s032F629ECBFF">`E_{p_η}[a_x]`. Holding the messages fixed instead differentiates `q` too, which is not</b></span>
+<span data-line id="l306"><b class="s032F629ECBFF">that gradient once the messages are not points.</b></span>
+<span data-line id="l307"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l308">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_belief</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, msgs, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l309">    <b class="s005CC579B8FF">ToricBelief</b>(<b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">_lognormalise</b>(<b class="s005CC579B8FF">_joint_logweights</b>(f, msgs,</span>
+<span data-line id="l310">        <b class="s6A737D6A737D"># the messages&#039; type, as `factor_message` and `local_free_energy` do: an integer η must not</b></span>
+<span data-line id="l311">        <b class="s6A737D6A737D"># widen a Float32 call (LP-094 finding 8)</b></span>
+<span data-line id="l312">        <b class="s005CC579B8FF">_logits</b>(f, ps, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, ps, msgs), msgs)))))</span>
+<span data-line id="l313"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">belief_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricBelief</b>, ps, st)</span>
+<span data-line id="l314">    <b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>logq) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>A, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l315">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;a ToricBelief needs one entry per joint state (</b><b class="s005CC579B8FF">$(size(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">A, 2))</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l316">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_expected_energy</b>(b<b class="sD73A49F97583">.</b>logq, <b class="s005CC579B8FF">_energies</b>(f, <b class="s005CC579B8FF">_logits</b>(f, ps,</span>
+<span data-line id="l317">            LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, ps, b<b class="sD73A49F97583">.</b>logq), (b<b class="sD73A49F97583">.</b>logq,)))) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_shannon</b>(b<b class="sD73A49F97583">.</b>logq), st)</span>
+<span data-line id="l318"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">belief_free_energies</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:ToricFactor}</b>, bs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:ToricBelief}</b>, ps, st)</span>
+<span data-line id="l321">    <b class="s6A737D6A737D"># `map` truncates vectors of different lengths; say so instead (AF-M3).</b></span>
+<span data-line id="l322">    <b class="s005CC579B8FF">length</b>(fs) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(bs) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l323">        <b class="s032F629ECBFF">&quot;belief_free_energies needs one ToricBelief per ToricFactor (</b><b class="s005CC579B8FF">$(length(fs))</b><b class="s032F629ECBFF"> factors, </b><b class="s005CC579B8FF">$(length(bs))</b><b class="s032F629ECBFF"> beliefs)&quot;</b>))</span>
+<span data-line id="l324">    energies <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((f, b) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">first</b>(Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_free_energy</b>(f, b, ps, st)), fs, bs)</span>
+<span data-line id="l325">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(bs) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_first_device</b>((ps, <b class="s005CC579B8FF">first</b>(bs)<b class="sD73A49F97583">.</b>logq))</span>
+<span data-line id="l326">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_on_device</b>(device, energies), st</span>
+<span data-line id="l327"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l328"></span>
+<span data-line id="l329"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_game_messages</b>(f, <b class="s005CC579B8FF">π</b>, y)</span>
+<span data-line id="l330">    f<b class="sD73A49F97583">.</b>normalised <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;game quantities require normalised = true&quot;</b>))</span>
+<span data-line id="l331">    y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> (y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>())</span>
+<span data-line id="l332">    y <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;game observations must be a NamedTuple of channel beliefs or labels&quot;</b>))</span>
+<span data-line id="l333">    <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">in</b> f<b class="sD73A49F97583">.</b>names, <b class="s005CC579B8FF">keys</b>(y)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown observation channel&quot;</b>))</span>
+<span data-line id="l334">    obs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(v <b class="sD73A49F97583">-&gt;</b> v <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>AbstractBelief <b class="sD73A49F97583">||</b> v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l335">                   v <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Latent <b class="sD73A49F97583">?</b> v <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(v), y)</span>
+<span data-line id="l336">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> NamedTuple</span>
+<span data-line id="l337">        <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">in</b> f<b class="sD73A49F97583">.</b>names, <b class="s005CC579B8FF">keys</b>(<b class="s005CC579B8FF">π</b>)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown prior channel&quot;</b>))</span>
+<span data-line id="l338">        <b class="s005CC579B8FF">isempty</b>(<b class="s005CC579B8FF">intersect</b>(<b class="s005CC579B8FF">keys</b>(<b class="s005CC579B8FF">π</b>), <b class="s005CC579B8FF">keys</b>(y))) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;prior and observation channels must be disjoint&quot;</b>))</span>
+<span data-line id="l339">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(<b class="s005CC579B8FF">π</b>, obs)</span>
+<span data-line id="l340">    <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief</span>
+<span data-line id="l341">        <b class="sD73A49F97583">return</b> obs</span>
+<span data-line id="l342">    <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>AbstractBelief</span>
+<span data-line id="l343">        remaining <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">filter</b>(n <b class="sD73A49F97583">-&gt; !</b>(n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(y)), f<b class="sD73A49F97583">.</b>names)</span>
+<span data-line id="l344">        <b class="s005CC579B8FF">length</b>(remaining) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a single prior needs exactly one channel omitted from y; use a NamedTuple otherwise&quot;</b>))</span>
+<span data-line id="l345">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(<b class="s005CC579B8FF">NamedTuple{remaining}</b>((<b class="s005CC579B8FF">π</b>,)), obs)</span>
+<span data-line id="l346">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l347">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;prior must be a belief, NamedTuple of beliefs, or nothing&quot;</b>))</span>
+<span data-line id="l348"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l349"></span>
+<span data-line id="l350"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l351"><b class="s032F629ECBFF">    LenticulumCore.free_energy(f::ToricFactor, π, y, ps, st)</b></span>
+<span data-line id="l352"><b class="s032F629ECBFF">    LenticulumCore.entropy(f::ToricFactor, π, y, ps, st)</b></span>
+<span data-line id="l353"></span>
+<span data-line id="l354"><b class="s032F629ECBFF">Exact scalar game quantities for `normalised = true`, using the same joint factor</b></span>
+<span data-line id="l355"><b class="s032F629ECBFF">belief as `local_free_energy`. `π` is a NamedTuple of incoming channel beliefs and `y`</b></span>
+<span data-line id="l356"><b class="s032F629ECBFF">a disjoint NamedTuple of observations (beliefs or labels). A single belief `π` is</b></span>
+<span data-line id="l357"><b class="s032F629ECBFF">assigned to the sole channel omitted from `y`. `nothing` supplies no evidence;</b></span>
+<span data-line id="l358"><b class="s032F629ECBFF">unspecified channels are summed with unit weight. Entropy is positive Shannon entropy.</b></span>
+<span data-line id="l359"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l360">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l361">    Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">local_free_energy</b>(f, <b class="s005CC579B8FF">_game_messages</b>(f, <b class="s005CC579B8FF">π</b>, y), ps, st)</span>
+<span data-line id="l362"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l363">    _, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_factor_statistics</b>(f, <b class="s005CC579B8FF">_game_messages</b>(f, <b class="s005CC579B8FF">π</b>, y), ps)</span>
+<span data-line id="l364">    <b class="sD73A49F97583">return</b> (H, st)</span>
+<span data-line id="l365"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> ToricBelief</span>
+<span data-line id="l368"></span>
+<span data-line id="l369">Adapt<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">adapt_structure</b>(to, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ToricFactor</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:checked</b>),</span>
+<span data-line id="l370">    f<b class="sD73A49F97583">.</b>names, f<b class="sD73A49F97583">.</b>alphabets, Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, f<b class="sD73A49F97583">.</b>A), f<b class="sD73A49F97583">.</b>labels, f<b class="sD73A49F97583">.</b>customlabels, f<b class="sD73A49F97583">.</b>normalised)</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

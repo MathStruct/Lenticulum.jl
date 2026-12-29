@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>schedule.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="schedule.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/schedule.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/schedule.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">schedule.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/schedule.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/schedule.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The VP-SDE of Song et al. 2021 (arXiv:2011.13456), §3.4 / Eq. 32-33.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#     forward SDE:          dx = -½β(t)x dt + √β(t) dw,        t ∈ [0,1]</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#     β(t)                = β_min + t(β_max - β_min)</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#     perturbation kernel:  p_{0t}(x_t | x_0) = N(x_t; α_t x_0, σ_t² I)</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     α_t                 = exp(-½B(t)),   B(t) = ∫₀ᵗ β(s)ds</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#     σ_t²                = 1 - exp(-B(t)) = 1 - α_t²</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># &quot;Variance preserving&quot; is that last identity: α_t² + σ_t² = 1, so a unit-variance data</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># distribution keeps unit variance for every t. It is checked in the test suite rather than</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># asserted here, because it is the one property the whole file exists to have.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># See `schedule.md`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">    abstract type AbstractNoiseSchedule</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">A forward corruption process, presented through its **perturbation kernel** rather than its</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">SDE: everything downstream needs only `alpha(s, t)` and `sigma(s, t)`.</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">That is a deliberate narrowing. The SDE is the definition; the Gaussian marginal is what</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">RED-Diff and score matching actually touch, and a schedule whose marginal is not Gaussian</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">would not fit this interface. [`drift`](@ref) and [`diffusion`](@ref) are provided for</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">completeness and are not used by the inversion.</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">abstract type</b> AbstractNoiseSchedule <b class="sD73A49F97583">end</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">    VPSDE(; βmin = 0.1, βmax = 20.0, tmin = 1e-3)</b></span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s032F629ECBFF">The variance-preserving SDE, in the floating promotion of the given values (the default `tmin`</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">takes the type of `βmin` and `βmax`). Defaults are Song et al.&#039;s, which are in turn DDPM&#039;s</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">discretisation in the continuous limit.</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">`tmin` is a **sampling floor**, not part of the mathematics: at `t = 0` we have `σ_t = 0`,</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">the score `-ε_θ/σ_t` is a division by zero, and the RED-Diff weight `λ_t = λσ_t/α_t`</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">degenerates. Every published implementation carries such a floor and most do not say so.</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">Times are drawn from `[tmin, 1]`; see [`sample_time`](@ref).</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">struct</b> VPSDE{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractNoiseSchedule</b></span>
+<span data-line id="l43">    βmin<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l44">    βmax<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l45">    tmin<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">VPSDE</b>(; βmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.1</b>, βmax <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">20.0</b>, tmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l49">    βmin, βmax <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote</b>(<b class="s005CC579B8FF">float</b>(βmin), <b class="s005CC579B8FF">float</b>(βmax))</span>
+<span data-line id="l50">    <b class="s6A737D6A737D"># the default floor in the type of βmin, βmax, so a Float32 schedule stays Float32 (Q24)</b></span>
+<span data-line id="l51">    βmin, βmax, tmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote</b>(βmin, βmax, tmin <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">oftype</b>(βmin, <b class="s005CC579B8FF">1e-3</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(tmin))</span>
+<span data-line id="l52">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&lt;</b> βmin <b class="sD73A49F97583">&lt;=</b> βmax <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;need 0 &lt; βmin ≤ βmax; got </b><b class="s005CC579B8FF">$βmin</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$βmax</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l53">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&lt;=</b> tmin <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;need 0 ≤ tmin &lt; 1; got </b><b class="s005CC579B8FF">$tmin</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l54">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">VPSDE</b>(βmin, βmax, tmin)</span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l58"><b class="s032F629ECBFF">    beta(s::VPSDE, t) -&gt; Real</b></span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta(t) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min} + t(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">max} - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min})``, the SDE&#039;s noise rate.</b></span>
+<span data-line id="l61"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l62"><b class="s6F42C1B392F0">beta</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, t) <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>βmin <b class="sD73A49F97583">+</b> t <b class="sD73A49F97583">*</b> (s<b class="sD73A49F97583">.</b>βmax <b class="sD73A49F97583">-</b> s<b class="sD73A49F97583">.</b>βmin)</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">    integrated_beta(s::VPSDE, t) -&gt; Real</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s032F629ECBFF">``B(t) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">int_0^t </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta(u)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,du = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min}t + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">max}-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min})t^2``.</b></span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s032F629ECBFF">In closed form, which is the only reason the VP-SDE is convenient: a schedule needing</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">numerical quadrature here would put a solve inside every message.</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l72"><b class="s6F42C1B392F0">integrated_beta</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, t) <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>βmin <b class="sD73A49F97583">*</b> t <b class="sD73A49F97583">+</b> (s<b class="sD73A49F97583">.</b>βmax <b class="sD73A49F97583">-</b> s<b class="sD73A49F97583">.</b>βmin) <b class="sD73A49F97583">*</b> t<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">    alpha(s, t) -&gt; Real</b></span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s032F629ECBFF">The signal coefficient ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">exp(-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12 B(t))`` of the perturbation kernel.</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l79"><b class="s6F42C1B392F0">alpha</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">integrated_beta</b>(s, t) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l82"><b class="s032F629ECBFF">    sigma(s, t) -&gt; Real</b></span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s032F629ECBFF">The noise coefficient ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{1 - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">exp(-B(t))} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{1 - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2}``.</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s032F629ECBFF">Computed from `expm1` rather than as `sqrt(1 - alpha^2)`: near `t = 0` the latter is</b></span>
+<span data-line id="l87"><b class="s032F629ECBFF">`sqrt(1 - (1-ε)²)` and loses half its significant digits to cancellation.</b></span>
+<span data-line id="l88"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l89"><b class="s6F42C1B392F0">sigma</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">expm1</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">integrated_beta</b>(s, t)))</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l92"><b class="s032F629ECBFF">    snr(s, t) -&gt; Real</b></span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s032F629ECBFF">The amplitude ratio ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{SNR}_t}``, where the power SNR is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2``. RED-Diff&#039;s weighting is</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{SNR}_t}``; see [`REDDiff`](@ref).</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l97"><b class="s6F42C1B392F0">snr</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">alpha</b>(s, t) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sigma</b>(s, t)</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">    drift(s::VPSDE, x, t)</b></span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s032F629ECBFF">The SDE&#039;s drift coefficient ``f(x,t) = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta(t)x``; see [`diffusion`](@ref) for</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">``g(t)``.</b></span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">Provided for completeness and to document what the schedule *is*. Nothing in this package</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">integrates the SDE — RED-Diff replaces sampling with optimisation, which is the whole point</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">(`RED-Diff as a Statistical Game.md` §2).</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l109"><b class="s6F42C1B392F0">drift</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, x, t) <b class="sD73A49F97583">=</b> (<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">beta</b>(s, t) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> x</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">    diffusion(s::VPSDE, t) -&gt; Real</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">The SDE&#039;s diffusion coefficient ``g(t) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta(t)}``. See [`drift`](@ref).</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l116"><b class="s6F42C1B392F0">diffusion</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>, t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">beta</b>(s, t))</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">    perturb(s, x₀, t, ε) -&gt; x_t</b></span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s032F629ECBFF">``x_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t x_0 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon``: one draw from the perturbation kernel,</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">written as a **reparametrisation** so it is differentiable in `x₀`.</b></span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s032F629ECBFF">That differentiability is exactly what RED-Diff keeps and what its stop-gradient does *not*</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">discard — see `reddiff.md` §2.</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l127"><b class="s6F42C1B392F0">perturb</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, x₀, t, ε) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">alpha</b>(s, t) <b class="sD73A49F97583">.*</b> x₀ <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sigma</b>(s, t) <b class="sD73A49F97583">.*</b> ε</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s6A737D6A737D"># Retain the scalar Float64 RNG entry point for wrappers that implement `rand(rng)`.</b></span>
+<span data-line id="l130"><b class="s6F42C1B392F0">_uniform</b>(rng, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Float64}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(<b class="s005CC579B8FF">rand</b>(rng))</span>
+<span data-line id="l131"><b class="s6F42C1B392F0">_uniform</b>(rng, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rand</b>(rng, T)</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l134"><b class="s032F629ECBFF">    sample_time(rng, s) -&gt; Real</b></span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="s032F629ECBFF">A time drawn uniformly from `[tmin, 1]`, the outer expectation of the score-matching</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">regulariser.</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">sample_time</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>)</span>
+<span data-line id="l140">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(s<b class="sD73A49F97583">.</b>tmin))</span>
+<span data-line id="l141">    <b class="sD73A49F97583">return</b> s<b class="sD73A49F97583">.</b>tmin <b class="sD73A49F97583">+</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> s<b class="sD73A49F97583">.</b>tmin) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_uniform</b>(rng, T)</span>
+<span data-line id="l142"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">    marginal_variance(s, t, v₀) -&gt; Real</b></span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="s032F629ECBFF">The variance of ``x_t`` when ``x_0`` has variance `v₀`: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2 v_0 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2``.</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s032F629ECBFF">For `v₀ = 1` this is identically `1` — the variance-preserving property. It is used by the</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">analytic Gaussian oracle in the test suite, which is the only closed-form ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta``</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">available and therefore the only thing the inversion can be checked against.</b></span>
+<span data-line id="l152"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l153"><b class="s6F42C1B392F0">marginal_variance</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, t, v₀) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">alpha</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">*</b> v₀ <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sigma</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

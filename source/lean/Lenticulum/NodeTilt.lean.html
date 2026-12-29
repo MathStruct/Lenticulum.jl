@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NodeTilt.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="NodeTilt.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/NodeTilt.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/NodeTilt.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">NodeTilt.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/NodeTilt.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/NodeTilt.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.NodeAverage</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Measure.Tilted</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Noise nodes that do not cancel</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Relation Learners/The Implicit Diffusion Factor as a Statistical Game.md` §6, item 1. If the weighted noise of the nodes does not add up to 0, the</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">potential of the field has a linear term `-⟪v, z⟫`, `v = ∑ c ε` (`nodePotential_eq_averagedPotential`).</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `nodeDensity_mul_exp`: the factor `e^{⟪v, z⟫}` is, up to a constant, a change of the data law and of the shifts: the data law is tilted by</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">  `e^{⟪v, y⟫ / W}`, with `W ≠ 0` the sum of the weights, and the node `k` is shifted by `-s_k² v / W`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `nodePotential_eq_tilted`: so the potential of the field is an `averagedPotential` for the tilted data law, up to a constant, and</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  `NodeAverage.lean` applies to it, with its own conditions on the weights. The conditions here are that `W ≠ 0` and that `e^{⟪v, y⟫ / W}` is integrable under the data law, as it is for bounded data.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `integrable_tilt_iff`: for one node of weight 1 the condition is necessary: otherwise `e^{-Φ}` is not integrable and there is no prior.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Module</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ENNReal</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l23">  {μ : Measure E}</span>
+<span data-line id="l24"></span>
+<span data-line id="l25">omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- Completing the square. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussianDensity_mul_exp</b> {s : ℝ} (hs : <b class="s005CC579B8FF">0</b> &lt; s) (v b y z : E) :</span>
+<span data-line id="l28">    gaussianDensity s (z + b - y) * Real.exp ⟪v, z⟫_ℝ =</span>
+<span data-line id="l29">      Real.exp (s ^ <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> - ⟪v, b⟫_ℝ) * (Real.exp ⟪v, y⟫_ℝ * gaussianDensity s (z + (b - s ^ <b class="s005CC579B8FF">2</b> • v) - y)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> h1 : z + (b - s ^ <b class="s005CC579B8FF">2</b> • v) - y = (z + b - y) - s ^ <b class="s005CC579B8FF">2</b> • v := <b class="sD73A49F97583">by</b> abel</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> h2 : ⟪v, z⟫_ℝ = ⟪v, z + b - y⟫_ℝ - ⟪v, b⟫_ℝ + ⟪v, y⟫_ℝ := <b class="sD73A49F97583">by</b> rw [inner_sub_right, inner_add_right]; ring</span>
+<span data-line id="l32">  rw [h1, h2]</span>
+<span data-line id="l33">  generalize z + b - y = u</span>
+<span data-line id="l34">  rw [gaussianDensity, gaussianDensity, norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_of_nonneg (sq_nonneg s), real_inner_comm]</span>
+<span data-line id="l35">  set c := ((√(<b class="s005CC579B8FF">2</b> * Real.pi) * s) ^ finrank ℝ E)⁻¹</span>
+<span data-line id="l36">  <b class="sD73A49F97583">have</b> h3 : ∀ p q r t k : ℝ, p + q = r + (t + k) → c * Real.exp p * Real.exp q = Real.exp r * (Real.exp t * (c * Real.exp k)) := <b class="sD73A49F97583">fun</b> p q r t k h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">    rw [mul_assoc, ← Real.exp_add, h, Real.exp_add, Real.exp_add]; ring</span>
+<span data-line id="l38">  refine h3 _ _ _ _ _ ?_</span>
+<span data-line id="l39">  field_simp</span>
+<span data-line id="l40">  ring</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">variable</b> [IsProbabilityMeasure μ]</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s6A737D6A737D">/-- The constant of the tilt, for one node. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">tiltConst</b> (μ : Measure E) (s : ℝ) (b v : E) : ℝ :=</span>
+<span data-line id="l46">  Real.exp (s ^ <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> - ⟪v, b⟫_ℝ) * ∫ y, Real.exp ⟪v, y⟫_ℝ ∂μ</span>
+<span data-line id="l47"></span>
+<span data-line id="l48">omit [FiniteDimensional ℝ E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tiltConst_pos</b> {v : E} (hv : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪v, y⟫_ℝ) μ) (s : ℝ) (b : E) : <b class="s005CC579B8FF">0</b> &lt; tiltConst μ s b v :=</span>
+<span data-line id="l50">  mul_pos (Real.exp_pos _) (integral_exp_pos hv)</span>
+<span data-line id="l51"></span>
+<span data-line id="l52">omit [FiniteDimensional ℝ E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l53"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noisedDensity_mul_exp</b> {v : E} (hv : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪v, y⟫_ℝ) μ) {s : ℝ} (hs : <b class="s005CC579B8FF">0</b> &lt; s) (b z : E) :</span>
+<span data-line id="l54">    noisedDensity μ <b class="s005CC579B8FF">1</b> s (z + b) * Real.exp ⟪v, z⟫_ℝ =</span>
+<span data-line id="l55">      tiltConst μ s b v * noisedDensity (μ.tilted <b class="sD73A49F97583">fun</b> y =&gt; ⟪v, y⟫_ℝ) <b class="s005CC579B8FF">1</b> s (z + (b - s ^ <b class="s005CC579B8FF">2</b> • v)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h0 := (integral_exp_pos hv).ne&#039;</span>
+<span data-line id="l57">  simp only [noisedDensity, one_smul, tiltConst]</span>
+<span data-line id="l58">  rw [integral_tilted, ← integral_mul_const, mul_assoc, ← integral_const_mul, ← integral_const_mul]</span>
+<span data-line id="l59">  refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l60">  simp only [smul_eq_mul]</span>
+<span data-line id="l61">  rw [gaussianDensity_mul_exp hs]</span>
+<span data-line id="l62">  field_simp</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="sD73A49F97583">section</b> Nodes</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">variable</b> {K : <b class="sD73A49F97583">Type</b>*} [Fintype K] {w s : K → ℝ} {b : K → E}</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="s6A737D6A737D">/-- **A linear term is a change of the data law**: `e^{-Φ + ⟪v, z⟫}` is, up to a constant, the `e^{-Φ}` of the tilted data law with shifted nodes. -/</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeDensity_mul_exp</b> (hs : ∀ k, <b class="s005CC579B8FF">0</b> &lt; s k) (hW : ∑ k, w k ≠ <b class="s005CC579B8FF">0</b>) {v : E}</span>
+<span data-line id="l70">    (hv : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪(∑ k, w k)⁻¹ • v, y⟫_ℝ) μ) (z : E) :</span>
+<span data-line id="l71">    nodeDensity μ w s b z * Real.exp ⟪v, z⟫_ℝ =</span>
+<span data-line id="l72">      (∏ k, tiltConst μ (s k) (b k) ((∑ k, w k)⁻¹ • v) ^ w k) *</span>
+<span data-line id="l73">        nodeDensity (μ.tilted <b class="sD73A49F97583">fun</b> y =&gt; ⟪(∑ k, w k)⁻¹ • v, y⟫_ℝ) w s (<b class="sD73A49F97583">fun</b> k =&gt; b k - s k ^ <b class="s005CC579B8FF">2</b> • (∑ k, w k)⁻¹ • v) z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> := isProbabilityMeasure_tilted hv</span>
+<span data-line id="l75">  set v&#039; := (∑ k, w k)⁻¹ • v <b class="sD73A49F97583">with</b> hv&#039;</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> h1 : Real.exp ⟪v, z⟫_ℝ = ∏ k, Real.exp ⟪v&#039;, z⟫_ℝ ^ w k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l77">    simp only [← Real.exp_mul]</span>
+<span data-line id="l78">    rw [← Real.exp_sum, ← Finset.mul_sum, hv&#039;, real_inner_smul_left]</span>
+<span data-line id="l79">    congr <b class="s005CC579B8FF">1</b>; field_simp</span>
+<span data-line id="l80">  rw [nodeDensity, nodeDensity, h1, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]</span>
+<span data-line id="l81">  refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l82">  rw [← Real.mul_rpow (noisedDensity_pos (hs k) _).le (Real.exp_pos _).le, noisedDensity_mul_exp hv (hs k),</span>
+<span data-line id="l83">    Real.mul_rpow (tiltConst_pos hv _ _).le (noisedDensity_pos (hs k) _).le]</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- The same for the potentials. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">averagedPotential_sub_inner</b> (hs : ∀ k, <b class="s005CC579B8FF">0</b> &lt; s k) (hW : ∑ k, w k ≠ <b class="s005CC579B8FF">0</b>) {v : E}</span>
+<span data-line id="l87">    (hv : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪(∑ k, w k)⁻¹ • v, y⟫_ℝ) μ) (z : E) :</span>
+<span data-line id="l88">    averagedPotential μ w s b z - ⟪v, z⟫_ℝ =</span>
+<span data-line id="l89">      averagedPotential (μ.tilted <b class="sD73A49F97583">fun</b> y =&gt; ⟪(∑ k, w k)⁻¹ • v, y⟫_ℝ) w s (<b class="sD73A49F97583">fun</b> k =&gt; b k - s k ^ <b class="s005CC579B8FF">2</b> • (∑ k, w k)⁻¹ • v) z -</span>
+<span data-line id="l90">        Real.log (∏ k, tiltConst μ (s k) (b k) ((∑ k, w k)⁻¹ • v) ^ w k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> := isProbabilityMeasure_tilted hv</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> h := congrArg Real.log (nodeDensity_mul_exp (b := b) hs hW hv z)</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> hc : <b class="s005CC579B8FF">0</b> &lt; ∏ k, tiltConst μ (s k) (b k) ((∑ k, w k)⁻¹ • v) ^ w k := Finset.prod_pos <b class="sD73A49F97583">fun</b> k _ =&gt; Real.rpow_pos_of_pos (tiltConst_pos hv _ _) _</span>
+<span data-line id="l94">  rw [Real.log_mul (nodeDensity_pos hs z).ne&#039; (Real.exp_pos _).ne&#039;, Real.log_mul hc.ne&#039; (nodeDensity_pos hs z).ne&#039;, log_nodeDensity hs,</span>
+<span data-line id="l95">    log_nodeDensity hs, Real.log_exp] at h</span>
+<span data-line id="l96">  linarith</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- **The potential of the field for any nodes**, whether or not their noise cancels, is an averaged potential up to a constant. With weights that are</b></span>
+<span data-line id="l99"><b class="s6A737D6A737D">nonnegative and add up to at least 1 the learner&#039;s loss is therefore a variational free energy (`averagedGame_loss`), for a tilted data law. -/</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodePotential_eq_tilted</b> {c α σ : K → ℝ} {e : K → E} (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k) (hσ : ∀ k, <b class="s005CC579B8FF">0</b> &lt; σ k) (hW : ∑ k, c k * (σ k / α k) ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l101">    (hv : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪(∑ k, c k * (σ k / α k))⁻¹ • ∑ k, c k • e k, y⟫_ℝ) μ) :</span>
+<span data-line id="l102">    ∃ C : ℝ, ∀ z, nodePotential c α σ e (<b class="sD73A49F97583">fun</b> k x =&gt; Real.log (noisedDensity μ (α k) (σ k) x)) z =</span>
+<span data-line id="l103">      averagedPotential (μ.tilted <b class="sD73A49F97583">fun</b> y =&gt; ⟪(∑ k, c k * (σ k / α k))⁻¹ • ∑ k, c k • e k, y⟫_ℝ) (<b class="sD73A49F97583">fun</b> k =&gt; c k * (σ k / α k)) (<b class="sD73A49F97583">fun</b> k =&gt; σ k / α k)</span>
+<span data-line id="l104">        (<b class="sD73A49F97583">fun</b> k =&gt; (σ k / α k) • e k - (σ k / α k) ^ <b class="s005CC579B8FF">2</b> • (∑ k, c k * (σ k / α k))⁻¹ • ∑ k, c k • e k) z + C := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  <b class="sD73A49F97583">have</b> h := averagedPotential_sub_inner (b := <b class="sD73A49F97583">fun</b> k =&gt; (σ k / α k) • e k) (<b class="sD73A49F97583">fun</b> k =&gt; div_pos (hσ k) (hα k)) hW hv</span>
+<span data-line id="l106">  refine ⟨∑ k, c k * (σ k / α k) * (finrank ℝ E * Real.log (α k)) - Real.log (∏ k, tiltConst μ (σ k / α k) ((σ k / α k) • e k)</span>
+<span data-line id="l107">    ((∑ k, c k * (σ k / α k))⁻¹ • ∑ k, c k • e k) ^ (c k * (σ k / α k))), <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l108">  rw [nodePotential_eq_averagedPotential hα hσ, h]</span>
+<span data-line id="l109">  ring</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="sD73A49F97583">end</b> Nodes</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- **The condition is necessary** for one node of weight 1: `e^{-Φ + ⟪v, z⟫}` is integrable if and only if `e^{⟪v, y⟫}` is under the data law. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_tilt_iff</b> {s : ℝ} (hs : <b class="s005CC579B8FF">0</b> &lt; s) (v : E) :</span>
+<span data-line id="l115">    Integrable (<b class="sD73A49F97583">fun</b> z =&gt; noisedDensity μ <b class="s005CC579B8FF">1</b> s z * Real.exp ⟪v, z⟫_ℝ) ↔ Integrable (<b class="sD73A49F97583">fun</b> y =&gt; Real.exp ⟪v, y⟫_ℝ) μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">  constructor</span>
+<span data-line id="l117">  · intro h</span>
+<span data-line id="l118">    refine ⟨<b class="sD73A49F97583">by</b> fun_prop, ?_⟩</span>
+<span data-line id="l119">    rw [hasFiniteIntegral_iff_ofReal (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; (Real.exp_pos _).le)]</span>
+<span data-line id="l120">    <b class="sD73A49F97583">have</b> h1 := h.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l121">    rw [hasFiniteIntegral_iff_ofReal (.of_forall <b class="sD73A49F97583">fun</b> z =&gt; (mul_pos (noisedDensity_pos hs z) (Real.exp_pos _)).le)] at h1</span>
+<span data-line id="l122">    set I := ∫⁻ z : E, ENNReal.ofReal (gaussianDensity s z)</span>
+<span data-line id="l123">    <b class="sD73A49F97583">have</b> hI : I ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">      refine (lintegral_pos_iff_support (<b class="sD73A49F97583">by</b> fun_prop)).mpr ?_ |&gt;.ne&#039;</span>
+<span data-line id="l125">      rw [Set.eq_univ_of_forall (s := Function.support _) <b class="sD73A49F97583">fun</b> z =&gt; (ENNReal.ofReal_pos.mpr (gaussianDensity_pos hs z)).ne&#039;]</span>
+<span data-line id="l126">      exact Measure.measure_univ_pos.mpr (NeZero.ne volume)</span>
+<span data-line id="l127">    <b class="sD73A49F97583">have</b> h2 : ∀ z : E, ENNReal.ofReal (noisedDensity μ <b class="s005CC579B8FF">1</b> s z * Real.exp ⟪v, z⟫_ℝ) =</span>
+<span data-line id="l128">        ∫⁻ y, ENNReal.ofReal (gaussianDensity s (z - y) * Real.exp ⟪v, z⟫_ℝ) ∂μ := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">      <b class="sD73A49F97583">have</b> hi := integrable_gaussianDensity_sub (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs z</span>
+<span data-line id="l130">      simp only [one_smul] at hi</span>
+<span data-line id="l131">      rw [noisedDensity, ← integral_mul_const]</span>
+<span data-line id="l132">      simp only [one_smul]</span>
+<span data-line id="l133">      exact ofReal_integral_eq_lintegral_ofReal (hi.mul_const _) (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; (mul_pos (gaussianDensity_pos hs _) (Real.exp_pos _)).le)</span>
+<span data-line id="l134">    <b class="sD73A49F97583">have</b> h3 : ∀ y : E, ∫⁻ z, ENNReal.ofReal (gaussianDensity s (z - y) * Real.exp ⟪v, z⟫_ℝ) =</span>
+<span data-line id="l135">        ENNReal.ofReal (Real.exp (s ^ <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>)) * I * ENNReal.ofReal (Real.exp ⟪v, y⟫_ℝ) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">      <b class="sD73A49F97583">have</b> h4 : ∀ z : E, ENNReal.ofReal (gaussianDensity s (z - y) * Real.exp ⟪v, z⟫_ℝ) =</span>
+<span data-line id="l137">          ENNReal.ofReal (Real.exp (s ^ <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>)) * ENNReal.ofReal (Real.exp ⟪v, y⟫_ℝ) *</span>
+<span data-line id="l138">            ENNReal.ofReal (gaussianDensity s (z - (s ^ <b class="s005CC579B8FF">2</b> • v + y))) := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">        <b class="sD73A49F97583">have</b> h5 := gaussianDensity_mul_exp hs v <b class="s005CC579B8FF">0</b> y z</span>
+<span data-line id="l140">        rw [add_zero, inner_zero_right, sub_zero, zero_sub] at h5</span>
+<span data-line id="l141">        rw [h5, ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_assoc]</span>
+<span data-line id="l142">        congr <b class="s005CC579B8FF">4</b>; abel</span>
+<span data-line id="l143">      simp only [h4]</span>
+<span data-line id="l144">      rw [lintegral_const_mul _ (<b class="sD73A49F97583">by</b> fun_prop), lintegral_sub_right_eq_self (<b class="sD73A49F97583">fun</b> z =&gt; ENNReal.ofReal (gaussianDensity s z))]</span>
+<span data-line id="l145">      ring</span>
+<span data-line id="l146">    simp only [h2] at h1</span>
+<span data-line id="l147">    rw [lintegral_lintegral_swap (<b class="sD73A49F97583">by</b> fun_prop)] at h1</span>
+<span data-line id="l148">    simp only [h3] at h1</span>
+<span data-line id="l149">    rw [lintegral_const_mul _ (<b class="sD73A49F97583">by</b> fun_prop)] at h1</span>
+<span data-line id="l150">    refine lt_top_iff_ne_top.mpr <b class="sD73A49F97583">fun</b> htop =&gt; ?_</span>
+<span data-line id="l151">    rw [htop, ENNReal.mul_top (mul_ne_zero (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne&#039; hI)] at h1</span>
+<span data-line id="l152">    exact lt_irrefl _ h1</span>
+<span data-line id="l153">  · intro hv</span>
+<span data-line id="l154">    <b class="sD73A49F97583">have</b> := isProbabilityMeasure_tilted hv</span>
+<span data-line id="l155">    <b class="sD73A49F97583">have</b> h := <b class="sD73A49F97583">fun</b> z =&gt; noisedDensity_mul_exp hv hs <b class="s005CC579B8FF">0</b> z</span>
+<span data-line id="l156">    simp only [add_zero] at h</span>
+<span data-line id="l157">    simp only [h]</span>
+<span data-line id="l158">    exact ((integrable_noisedDensity hs).comp_add_right _).const_mul _</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

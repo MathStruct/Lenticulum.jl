@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BlockReverse.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BlockReverse.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/BlockReverse.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/BlockReverse.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BlockReverse.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BlockReverse.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/BlockReverse.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BlockClocks</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.FeedbackSchedules</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># The reverse kernels of independent block noise, for any law of the data</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">Vault note: `Relation and Clock Experiments`, §8 (F26), part 2. The clean law `μ` on `ι → ℝ` is any probability measure. A state has one decay `α i` for every coordinate:</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`x i = α i * z i + √(1 - α i ^ 2) * ε i` with the clean state `z`. A reverse step from the decays `α` to `a` draws the clean state from its posterior given `x`, and then the state at the</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">decays `a` from its law given both.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `reverse_exact`: this kernel inverts the diffusion from `a` to `α`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `reverse_comp_apply`: reverse steps compose at **every** state, not only almost everywhere, also if a step leaves some coordinates alone.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `block_feedback`: so the law of the end is the exact one when the next clocks are chosen from everything known so far.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Complex</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> ENNReal NNReal</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum.BlockReverse</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-! ### One coordinate -/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-- The variance of the noise at the decay `t`. -/</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">noiseVar</b> (t : ℝ) : ℝ≥<b class="s005CC579B8FF">0</b> := (<b class="s005CC579B8FF">1</b> - t ^ <b class="s005CC579B8FF">2</b>).toNNReal</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The weight of the noisy state in the law of the state at the decay `a`, given the state at the decay `α` and the clean state. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">noisyWeight</b> (α a : ℝ) : ℝ := α / a * (<b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The weight of the clean state. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">cleanWeight</b> (α a : ℝ) : ℝ := a * (<b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The variance of that law. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bridgeVar</b> (α a : ℝ) : ℝ≥<b class="s005CC579B8FF">0</b> := ((<b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b>)).toNNReal</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- A step of one coordinate. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Step</b> (α a : ℝ) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l37">  pos : <b class="s005CC579B8FF">0</b> &lt; α</span>
+<span data-line id="l38">  lt : α &lt; <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l39">  le : α ≤ a</span>
+<span data-line id="l40">  le_one : a ≤ <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- Completing the square, for the exponents of `pdf_bayes`. -/</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">square_bayes</b> {A R V r : ℝ} (hA : A ≠ <b class="s005CC579B8FF">0</b>) (hR : R ≠ <b class="s005CC579B8FF">0</b>) (hV : V ≠ <b class="s005CC579B8FF">0</b>) (e : V = A * r ^ <b class="s005CC579B8FF">2</b> + R) (m x y : ℝ) :</span>
+<span data-line id="l44">    -(x - r * m) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * V) + -(y - (r * A / V * x + R / V * m)) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * (A * R / V)) = -(y - m) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * A) + -(x - r * y) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> h1 : y - (r * A / V * x + R / V * m) = (V * y - r * A * x - R * m) / V := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l46">  rw [h1]</span>
+<span data-line id="l47">  field_simp</span>
+<span data-line id="l48">  rw [e]</span>
+<span data-line id="l49">  ring</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D">/-- Bayes&#039; formula for real Gaussian densities: the prior `N(m, A)` and the observation `x ~ N(r y, R)`. -/</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pdfReal_bayes</b> {A R V D : ℝ≥<b class="s005CC579B8FF">0</b>} (hA : <b class="s005CC579B8FF">0</b> &lt; A) (hR : <b class="s005CC579B8FF">0</b> &lt; R) {r : ℝ} (hV : (V : ℝ) = A * r ^ <b class="s005CC579B8FF">2</b> + R) (hD : (D : ℝ) = A * R / V) (m x y : ℝ) :</span>
+<span data-line id="l53">    gaussianPDFReal (r * m) V x * gaussianPDFReal (r * A / V * x + R / V * m) D y = gaussianPDFReal m A y * gaussianPDFReal (r * y) R x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> hA&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; A := hA</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> hR&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; R := hR</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> hV&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; V := <b class="sD73A49F97583">by</b> rw [hV]; positivity</span>
+<span data-line id="l57">  simp only [gaussianPDFReal]</span>
+<span data-line id="l58">  rw [mul_mul_mul_comm _ (Real.exp _), mul_mul_mul_comm _ (Real.exp _), ← Real.exp_add, ← Real.exp_add, hD, square_bayes hA&#039;.ne&#039; hR&#039;.ne&#039; hV&#039;.ne&#039; hV m x y]</span>
+<span data-line id="l59">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l60">  rw [← mul_inv, ← mul_inv, ← Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity), ← Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l61">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l62">  field_simp</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="sD73A49F97583">section</b> Scalar</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">variable</b> {α a b : ℝ} (h : Step α a)</span>
+<span data-line id="l67">include h</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.pos&#039;</b> : <b class="s005CC579B8FF">0</b> &lt; a := h.pos.trans_le h.le</span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.noise_pos</b> : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith [h.pos, h.lt]</span>
+<span data-line id="l71"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.noise_nonneg</b> : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith [h.pos&#039;, h.le_one]</span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.ratio_nonneg</b> : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> ≤ α / a := (div_pos h.pos h.pos&#039;).le</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> h2 : α / a ≤ <b class="s005CC579B8FF">1</b> := (div_le_one h.pos&#039;).<b class="s005CC579B8FF">2</b> h.le</span>
+<span data-line id="l75">  nlinarith</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.coe_noiseVar</b> : (noiseVar α : ℝ) = <b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b> := Real.coe_toNNReal _ h.noise_pos.le</span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.coe_noiseVar&#039;</b> : (noiseVar a : ℝ) = <b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b> := Real.coe_toNNReal _ h.noise_nonneg</span>
+<span data-line id="l79"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.coe_noiseVar_ratio</b> : (noiseVar (α / a) : ℝ) = <b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b> := Real.coe_toNNReal _ h.ratio_nonneg</span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.coe_bridgeVar</b> : (bridgeVar α a : ℝ) = (<b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α ^ <b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l81">  Real.coe_toNNReal _ (div_nonneg (mul_nonneg h.noise_nonneg h.ratio_nonneg) h.noise_pos.le)</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Step.noiseVar_ne</b> : noiseVar α ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; h.noise_pos.ne&#039; (<b class="sD73A49F97583">by</b> rw [← h.coe_noiseVar, h0]; rfl)</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- The law of a coordinate at the decay `a`, given the noisy one `x` and the clean one `z`, after a further step. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_bind</b> (h&#039; : Step a b) (x z : ℝ) :</span>
+<span data-line id="l87">    (gaussianReal (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a)).bind</span>
+<span data-line id="l88">      (<b class="sD73A49F97583">fun</b> y =&gt; gaussianReal (noisyWeight a b * y + cleanWeight a b * z) (bridgeVar a b)) =</span>
+<span data-line id="l89">      gaussianReal (noisyWeight α b * x + cleanWeight α b * z) (bridgeVar α b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  <b class="sD73A49F97583">have</b> h&#039;&#039; : Step α b := ⟨h.pos, h.lt, h.le.trans h&#039;.le, h&#039;.le_one⟩</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> ha := h.pos&#039;.ne&#039;</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> hb := h&#039;.pos&#039;.ne&#039;</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> n1 := h.noise_pos.ne&#039;</span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> n2 := h&#039;.noise_pos.ne&#039;</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> e : ∀ y, gaussianReal (noisyWeight a b * y + cleanWeight a b * z) (bridgeVar a b) =</span>
+<span data-line id="l96">      (gaussianReal (noisyWeight a b * y) (bridgeVar a b)).map (· + cleanWeight a b * z) := <b class="sD73A49F97583">fun</b> y =&gt; (gaussianReal_map_add_const _).symm</span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (noisyWeight a b * y) (bridgeVar a b) :=</span>
+<span data-line id="l98">    measurable_gaussianReal.comp ((measurable_const.mul measurable_id).prodMk measurable_const)</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> e2 : (gaussianReal (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a)).bind</span>
+<span data-line id="l100">      (<b class="sD73A49F97583">fun</b> y =&gt; (gaussianReal (noisyWeight a b * y) (bridgeVar a b)).map (· + cleanWeight a b * z)) =</span>
+<span data-line id="l101">      ((gaussianReal (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a)).bind <b class="sD73A49F97583">fun</b> y =&gt; gaussianReal (noisyWeight a b * y) (bridgeVar a b)).map</span>
+<span data-line id="l102">        (· + cleanWeight a b * z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l103">    ext s hs</span>
+<span data-line id="l104">    <b class="sD73A49F97583">have</b> hf : Measurable <b class="sD73A49F97583">fun</b> t : ℝ =&gt; t + cleanWeight a b * z := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l105">    <b class="sD73A49F97583">have</b> hm2 : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; (gaussianReal (noisyWeight a b * y) (bridgeVar a b)).map (· + cleanWeight a b * z) :=</span>
+<span data-line id="l106">      (Measure.measurable_map _ hf).comp hm</span>
+<span data-line id="l107">    rw [Measure.map_apply hf hs, Measure.bind_apply hs hm2.aemeasurable, Measure.bind_apply (hf hs) hm.aemeasurable]</span>
+<span data-line id="l108">    simp only [Measure.map_apply hf hs]</span>
+<span data-line id="l109">  simp only [e]</span>
+<span data-line id="l110">  rw [e2, BlockClocks.gaussian_step, gaussianReal_map_add_const]</span>
+<span data-line id="l111">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l112">  · simp only [noisyWeight, cleanWeight]</span>
+<span data-line id="l113">    field_simp</span>
+<span data-line id="l114">    ring</span>
+<span data-line id="l115">  · refine NNReal.coe_injective ?_</span>
+<span data-line id="l116">    rw [NNReal.coe_add, NNReal.coe_mul, NNReal.coe_mk, h.coe_bridgeVar, h&#039;.coe_bridgeVar, h&#039;&#039;.coe_bridgeVar, noisyWeight]</span>
+<span data-line id="l117">    field_simp</span>
+<span data-line id="l118">    ring</span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="s6A737D6A737D">/-- Bayes&#039; formula for the densities of one coordinate, if the step changes it and stays noisy. -/</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pdf_bayes</b> (hlt : α &lt; a) (ha1 : a &lt; <b class="s005CC579B8FF">1</b>) (x y z : ℝ) :</span>
+<span data-line id="l122">    gaussianPDF (α * z) (noiseVar α) x * gaussianPDF (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a) y =</span>
+<span data-line id="l123">      gaussianPDF (a * z) (noiseVar a) y * gaussianPDF (α / a * y) (noiseVar (α / a)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> ha := h.pos&#039;</span>
+<span data-line id="l125">  <b class="sD73A49F97583">have</b> p1 := h.noise_pos</span>
+<span data-line id="l126">  <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> p3 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> : α / a &lt; <b class="s005CC579B8FF">1</b> := (div_lt_one ha).<b class="s005CC579B8FF">2</b> hlt</span>
+<span data-line id="l129">    nlinarith [div_pos h.pos ha]</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> hv : (noiseVar α : ℝ) = noiseVar a * (α / a) ^ <b class="s005CC579B8FF">2</b> + noiseVar (α / a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">    rw [h.coe_noiseVar, h.coe_noiseVar&#039;, h.coe_noiseVar_ratio]; field_simp; ring</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> hd : (bridgeVar α a : ℝ) = noiseVar a * noiseVar (α / a) / noiseVar α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">    rw [h.coe_noiseVar, h.coe_noiseVar&#039;, h.coe_noiseVar_ratio, h.coe_bridgeVar]</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hA : <b class="s005CC579B8FF">0</b> &lt; noiseVar a := Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> p2</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> hR : <b class="s005CC579B8FF">0</b> &lt; noiseVar (α / a) := Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> p3</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> e1 : α / a * (a * z) = α * z := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> e2 : α / a * (noiseVar a : ℝ) / noiseVar α * x + noiseVar (α / a) / noiseVar α * (a * z) = noisyWeight α a * x + cleanWeight α a * z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l138">    rw [h.coe_noiseVar, h.coe_noiseVar&#039;, h.coe_noiseVar_ratio, noisyWeight, cleanWeight]; ring</span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> key := pdfReal_bayes hA hR hv hd (a * z) x y</span>
+<span data-line id="l140">  rw [e1, e2] at key</span>
+<span data-line id="l141">  rw [gaussianPDF, gaussianPDF, gaussianPDF, gaussianPDF, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _), ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _), key]</span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s6A737D6A737D">/-- What the clean state sees of a step: the density of the new state times a measure that does not depend on the clean state. -/</b></span>
+<span data-line id="l144"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_reference</b> (hs : a &lt; <b class="s005CC579B8FF">1</b>) (x : ℝ) : ∃ ρ : Measure ℝ, SigmaFinite ρ ∧ ∀ z,</span>
+<span data-line id="l145">    gaussianPDF (α * z) (noiseVar α) x • gaussianReal (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a) =</span>
+<span data-line id="l146">      ρ.withDensity (gaussianPDF (a * z) (noiseVar a)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> ha := h.pos&#039;</span>
+<span data-line id="l148">  rcases h.le.eq_or_lt <b class="sD73A49F97583">with</b> heq | hlt</span>
+<span data-line id="l149">  · subst heq</span>
+<span data-line id="l150">    <b class="sD73A49F97583">have</b> e1 : noisyWeight α α = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [noisyWeight, div_self ha.ne&#039;, one_mul, div_self h.noise_pos.ne&#039;]</span>
+<span data-line id="l151">    <b class="sD73A49F97583">have</b> e2 : cleanWeight α α = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [cleanWeight, div_self ha.ne&#039;]; simp</span>
+<span data-line id="l152">    <b class="sD73A49F97583">have</b> e3 : bridgeVar α α = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [bridgeVar, div_self ha.ne&#039;]; simp</span>
+<span data-line id="l153">    refine ⟨Measure.dirac x, inferInstance, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l154">    rw [e1, e2, e3, gaussianReal_zero_var, one_mul, zero_mul, add_zero]</span>
+<span data-line id="l155">    ext s hs</span>
+<span data-line id="l156">    classical</span>
+<span data-line id="l157">    rw [withDensity_apply _ hs, _root_.smul_apply, smul_eq_mul, Measure.dirac_apply&#039; _ hs, setLIntegral_dirac&#039; (measurable_gaussianPDF _ _) hs]</span>
+<span data-line id="l158">    by_cases hx : x ∈ s &lt;;&gt; simp [hx]</span>
+<span data-line id="l159">  · <b class="sD73A49F97583">have</b> hv : bridgeVar α a ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">      <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l161">      <b class="sD73A49F97583">have</b> p3 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">        <b class="sD73A49F97583">have</b> : α / a &lt; <b class="s005CC579B8FF">1</b> := (div_lt_one ha).<b class="s005CC579B8FF">2</b> hlt</span>
+<span data-line id="l163">        nlinarith [div_pos h.pos ha]</span>
+<span data-line id="l164">      exact (Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> (div_pos (mul_pos p2 p3) h.noise_pos)).ne&#039;</span>
+<span data-line id="l165">    <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> y =&gt; gaussianPDF (α / a * y) (noiseVar (α / a)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">      simp only [gaussianPDF, gaussianPDFReal]; fun_prop</span>
+<span data-line id="l167">    obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞, g = <b class="sD73A49F97583">fun</b> y =&gt; gaussianPDF (α / a * y) (noiseVar (α / a)) x := ⟨_, rfl⟩</span>
+<span data-line id="l168">    rw [← hg] at hm</span>
+<span data-line id="l169">    <b class="sD73A49F97583">have</b> hσ : SigmaFinite (volume.withDensity g) := SigmaFinite.withDensity_of_ne_top (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [hg]; exact gaussianPDF_lt_top.ne)</span>
+<span data-line id="l170">    refine ⟨volume.withDensity g, hσ, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l171">    rw [gaussianReal_of_var_ne_zero _ hv, ← withDensity_smul _ (measurable_gaussianPDF _ _), ← withDensity_mul _ hm (measurable_gaussianPDF _ _)]</span>
+<span data-line id="l172">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l173">    funext y</span>
+<span data-line id="l174">    simp only [Pi.smul_apply, Pi.mul_apply, smul_eq_mul]</span>
+<span data-line id="l175">    rw [pdf_bayes h hlt hs, mul_comm, hg]</span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="s6A737D6A737D">/-- The two orders of drawing the states at the decays `a` and `α` of one coordinate, given its clean state. -/</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_exact_real</b> (z : ℝ) :</span>
+<span data-line id="l179">    ∀ f : ℝ → ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞, Measurable (Function.uncurry f) →</span>
+<span data-line id="l180">    ∫⁻ y, ∫⁻ x, f x y ∂gaussianReal (α / a * y) (noiseVar (α / a)) ∂gaussianReal (a * z) (noiseVar a) =</span>
+<span data-line id="l181">      ∫⁻ x, ∫⁻ y, f x y ∂gaussianReal (noisyWeight α a * x + cleanWeight α a * z) (bridgeVar α a) ∂gaussianReal (α * z) (noiseVar α) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">  intro f hf</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> ha := h.pos&#039;</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> hx : ∀ y, Measurable <b class="sD73A49F97583">fun</b> x =&gt; f x y := <b class="sD73A49F97583">fun</b> y =&gt; hf.comp (measurable_id.prodMk measurable_const)</span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> hy : ∀ x, Measurable <b class="sD73A49F97583">fun</b> y =&gt; f x y := <b class="sD73A49F97583">fun</b> x =&gt; hf.comp (measurable_const.prodMk measurable_id)</span>
+<span data-line id="l186">  rcases h.le_one.eq_or_lt <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l187">  · subst h1</span>
+<span data-line id="l188">    <b class="sD73A49F97583">have</b> e1 : noiseVar <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [noiseVar]</span>
+<span data-line id="l189">    <b class="sD73A49F97583">have</b> e2 : noisyWeight α <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [noisyWeight]</span>
+<span data-line id="l190">    <b class="sD73A49F97583">have</b> e3 : cleanWeight α <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [cleanWeight, div_one, one_mul, div_self h.noise_pos.ne&#039;]</span>
+<span data-line id="l191">    <b class="sD73A49F97583">have</b> e4 : bridgeVar α <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [bridgeVar]</span>
+<span data-line id="l192">    <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> y =&gt; ∫⁻ x, f x y ∂gaussianReal (α / <b class="s005CC579B8FF">1</b> * y) (noiseVar (α / <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">      <b class="sD73A49F97583">have</b> hk : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (α / <b class="s005CC579B8FF">1</b> * y) (noiseVar (α / <b class="s005CC579B8FF">1</b>)) :=</span>
+<span data-line id="l194">        measurable_gaussianReal.comp ((measurable_const.mul measurable_id).prodMk measurable_const)</span>
+<span data-line id="l195">      <b class="sD73A49F97583">let</b> κ : Kernel ℝ ℝ := ⟨_, hk⟩</span>
+<span data-line id="l196">      <b class="sD73A49F97583">have</b> : IsMarkovKernel κ := ⟨<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> change IsProbabilityMeasure (gaussianReal _ _); infer_instance⟩</span>
+<span data-line id="l197">      exact Measurable.lintegral_kernel_prod_right&#039; (κ := κ) (f := <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; f p.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">1</b>) (hf.comp measurable_swap)</span>
+<span data-line id="l198">    simp only [e1, e2, e3, e4, gaussianReal_zero_var, one_mul, zero_mul, zero_add]</span>
+<span data-line id="l199">    rw [lintegral_dirac&#039; _ hm, div_one]</span>
+<span data-line id="l200">    refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l201">    rw [lintegral_dirac&#039; _ (hy _)]</span>
+<span data-line id="l202">  rcases h.le.eq_or_lt <b class="sD73A49F97583">with</b> heq | hlt</span>
+<span data-line id="l203">  · subst heq</span>
+<span data-line id="l204">    <b class="sD73A49F97583">have</b> e1 : noisyWeight α α = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [noisyWeight, div_self ha.ne&#039;, one_mul, div_self h.noise_pos.ne&#039;]</span>
+<span data-line id="l205">    <b class="sD73A49F97583">have</b> e2 : cleanWeight α α = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [cleanWeight, div_self ha.ne&#039;]; simp</span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> e3 : bridgeVar α α = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [bridgeVar, div_self ha.ne&#039;]; simp</span>
+<span data-line id="l207">    <b class="sD73A49F97583">have</b> e5 : noiseVar <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [noiseVar]</span>
+<span data-line id="l208">    simp only [e1, e2, e3, e5, div_self ha.ne&#039;, gaussianReal_zero_var, one_mul, zero_mul, add_zero]</span>
+<span data-line id="l209">    refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l210">    rw [lintegral_dirac&#039; _ (hx _), lintegral_dirac&#039; _ (hy _)]</span>
+<span data-line id="l211">  · <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - a ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l212">    <b class="sD73A49F97583">have</b> p3 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - (α / a) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">      <b class="sD73A49F97583">have</b> : α / a &lt; <b class="s005CC579B8FF">1</b> := (div_lt_one ha).<b class="s005CC579B8FF">2</b> hlt</span>
+<span data-line id="l214">      nlinarith [div_pos h.pos ha]</span>
+<span data-line id="l215">    <b class="sD73A49F97583">have</b> v1 : bridgeVar α a ≠ <b class="s005CC579B8FF">0</b> := (Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> (div_pos (mul_pos p2 p3) h.noise_pos)).ne&#039;</span>
+<span data-line id="l216">    <b class="sD73A49F97583">have</b> v2 : noiseVar a ≠ <b class="s005CC579B8FF">0</b> := (Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> p2).ne&#039;</span>
+<span data-line id="l217">    <b class="sD73A49F97583">have</b> v3 : noiseVar (α / a) ≠ <b class="s005CC579B8FF">0</b> := (Real.toNNReal_pos.<b class="s005CC579B8FF">2</b> p3).ne&#039;</span>
+<span data-line id="l218">    <b class="sD73A49F97583">have</b> e1 : ∀ (m : ℝ) {v : ℝ≥<b class="s005CC579B8FF">0</b>}, v ≠ <b class="s005CC579B8FF">0</b> → ∀ g : ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞, ∫⁻ t, g t ∂gaussianReal m v = ∫⁻ t, gaussianPDF m v t * g t := <b class="sD73A49F97583">fun</b> m v hv g =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">      rw [gaussianReal_of_var_ne_zero _ hv, lintegral_withDensity_eq_lintegral_mul_non_measurable _ (measurable_gaussianPDF _ _)</span>
+<span data-line id="l220">        (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; gaussianPDF_lt_top)]</span>
+<span data-line id="l221">      rfl</span>
+<span data-line id="l222">    simp only [e1 _ v1, e1 _ v2, e1 _ v3, e1 _ h.noiseVar_ne]</span>
+<span data-line id="l223">    simp only [← lintegral_const_mul&#039; _ _ gaussianPDF_lt_top.ne, ← mul_assoc]</span>
+<span data-line id="l224">    rw [lintegral_lintegral_swap]</span>
+<span data-line id="l225">    · refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l226">      rw [pdf_bayes h hlt h1]</span>
+<span data-line id="l227">    · refine Measurable.aemeasurable ?_</span>
+<span data-line id="l228">      refine Measurable.mul ?_ (hf.comp measurable_swap)</span>
+<span data-line id="l229">      simp only [gaussianPDF, gaussianPDFReal]</span>
+<span data-line id="l230">      fun_prop</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="sD73A49F97583">end</b> Scalar</span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="s6A737D6A737D">/-! ### Products -/</b></span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- A product of functions of separate coordinates integrates to the product, for σ-finite measures. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_fin_prod</b> : ∀ {n : ℕ} (ν : Fin n → Measure ℝ) [∀ i, SigmaFinite (ν i)] {f : Fin n → ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞}, (∀ i, Measurable (f i)) →</span>
+<span data-line id="l238">    ∫⁻ x, ∏ i, f i (x i) ∂Measure.pi ν = ∏ i, ∫⁻ t, f i t ∂ν i</span>
+<span data-line id="l239">  | <b class="s005CC579B8FF">0</b>, ν, _, f, _ =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l240">  | n + <b class="s005CC579B8FF">1</b>, ν, _, f, hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">    <b class="sD73A49F97583">have</b> h1 := ((measurePreserving_piFinSuccAbove ν <b class="s005CC579B8FF">0</b>).symm).lintegral_comp (f := <b class="sD73A49F97583">fun</b> x =&gt; ∏ i, f i (x i))</span>
+<span data-line id="l242">      (Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; (hf i).comp (measurable_pi_apply i))</span>
+<span data-line id="l243">    rw [← h1]</span>
+<span data-line id="l244">    <b class="sD73A49F97583">have</b> h2 : ∀ p : ℝ × (Fin n → ℝ), ∏ i, f i ((MeasurableEquiv.piFinSuccAbove (<b class="sD73A49F97583">fun</b> _ =&gt; ℝ) <b class="s005CC579B8FF">0</b>).symm p i) = f <b class="s005CC579B8FF">0</b> p.<b class="s005CC579B8FF">1</b> * ∏ i, f i.succ (p.<b class="s005CC579B8FF">2</b> i) := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">      rw [Fin.prod_univ_succ]</span>
+<span data-line id="l246">      simp [MeasurableEquiv.piFinSuccAbove]</span>
+<span data-line id="l247">    simp only [h2]</span>
+<span data-line id="l248">    <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x : Fin n → ℝ =&gt; ∏ i, f i.succ (x i) := Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; (hf i.succ).comp (measurable_pi_apply i)</span>
+<span data-line id="l249">    <b class="sD73A49F97583">have</b> h3 := lintegral_prod_mul (μ := ν <b class="s005CC579B8FF">0</b>) (ν := Measure.pi <b class="sD73A49F97583">fun</b> j : Fin n =&gt; ν (Fin.succAbove <b class="s005CC579B8FF">0</b> j)) (hf <b class="s005CC579B8FF">0</b>).aemeasurable hm.aemeasurable</span>
+<span data-line id="l250">    refine h3.trans ?_</span>
+<span data-line id="l251">    rw [Fin.prod_univ_succ]</span>
+<span data-line id="l252">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l253">    exact lintegral_fin_prod (<b class="sD73A49F97583">fun</b> i =&gt; ν i.succ) <b class="sD73A49F97583">fun</b> i =&gt; hf i.succ</span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι]</span>
+<span data-line id="l256"></span>
+<span data-line id="l257"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_prod_pi</b> (ν : ι → Measure ℝ) [∀ i, SigmaFinite (ν i)] {f : ι → ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : ∀ i, Measurable (f i)) :</span>
+<span data-line id="l258">    ∫⁻ x, ∏ i, f i (x i) ∂Measure.pi ν = ∏ i, ∫⁻ t, f i t ∂ν i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l259">  <b class="sD73A49F97583">let</b> e := (Fintype.equivFin ι).symm</span>
+<span data-line id="l260">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x : ι → ℝ =&gt; ∏ i, f i (x i) := Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; (hf i).comp (measurable_pi_apply i)</span>
+<span data-line id="l261">  rw [← (measurePreserving_piCongrLeft ν e).lintegral_comp hm]</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> h : ∀ x : Fin (Fintype.card ι) → ℝ, ∏ i, f i (MeasurableEquiv.piCongrLeft (<b class="sD73A49F97583">fun</b> _ =&gt; ℝ) e x i) = ∏ j, f (e j) (x j) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l263">    rw [← e.prod_comp]</span>
+<span data-line id="l264">    refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l265">    rw [MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply_apply]</span>
+<span data-line id="l266">  simp only [h]</span>
+<span data-line id="l267">  rw [lintegral_fin_prod (<b class="sD73A49F97583">fun</b> j =&gt; ν (e j)) <b class="sD73A49F97583">fun</b> j =&gt; hf (e j), e.prod_comp (<b class="sD73A49F97583">fun</b> i =&gt; ∫⁻ t, f i t ∂ν i)]</span>
+<span data-line id="l268"></span>
+<span data-line id="l269"><b class="s6A737D6A737D">/-- Densities of products. -/</b></span>
+<span data-line id="l270"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">withDensity_pi</b> (ν : ι → Measure ℝ) [∀ i, SigmaFinite (ν i)] {f : ι → ℝ → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : ∀ i, Measurable (f i))</span>
+<span data-line id="l271">    [∀ i, SigmaFinite ((ν i).withDensity (f i))] :</span>
+<span data-line id="l272">    (Measure.pi ν).withDensity (<b class="sD73A49F97583">fun</b> x =&gt; ∏ i, f i (x i)) = Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; (ν i).withDensity (f i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">  symm</span>
+<span data-line id="l274">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l275">  rw [withDensity_apply _ (MeasurableSet.univ_pi hs), Measure.restrict_pi_pi, lintegral_prod_pi _ hf]</span>
+<span data-line id="l276">  exact Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; (withDensity_apply _ (hs i)).symm</span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="s6A737D6A737D">/-- Constants of products. -/</b></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smul_pi</b> (ν : ι → Measure ℝ) [∀ i, SigmaFinite (ν i)] (c : ι → ℝ≥<b class="s005CC579B8FF">0</b>∞) [∀ i, SigmaFinite (c i • ν i)] :</span>
+<span data-line id="l280">    (∏ i, c i) • Measure.pi ν = Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; c i • ν i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">  symm</span>
+<span data-line id="l282">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l283">  rw [_root_.smul_apply, Measure.pi_pi, smul_eq_mul, ← Finset.prod_mul_distrib]</span>
+<span data-line id="l284">  rfl</span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="s6A737D6A737D">/-! ### The kernels -/</b></span>
+<span data-line id="l287"></span>
+<span data-line id="l288"><b class="s6A737D6A737D">/-- The density of the noisy state `x` at the decays `α`, given the clean state `z`. -/</b></span>
+<span data-line id="l289"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">likelihood</b> (α z x : ι → ℝ) : ℝ≥<b class="s005CC579B8FF">0</b>∞ := ∏ i, gaussianPDF (α i * z i) (noiseVar (α i)) (x i)</span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="s6A737D6A737D">/-- The density of the noisy state. -/</b></span>
+<span data-line id="l292"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">evidence</b> (μ : Measure (ι → ℝ)) (α x : ι → ℝ) : ℝ≥<b class="s005CC579B8FF">0</b>∞ := ∫⁻ z, likelihood α z x ∂μ</span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_likelihood</b> : Measurable <b class="sD73A49F97583">fun</b> p : ((ι → ℝ) × (ι → ℝ)) × (ι → ℝ) =&gt; likelihood p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">  refine Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l296">  simp only [gaussianPDF, gaussianPDFReal, noiseVar]</span>
+<span data-line id="l297">  fun_prop</span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_likelihood_clean</b> (α x : ι → ℝ) : Measurable <b class="sD73A49F97583">fun</b> z =&gt; likelihood α z x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l300">  refine Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l301">  simp only [gaussianPDF, gaussianPDFReal]</span>
+<span data-line id="l302">  fun_prop</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_likelihood_noisy</b> (α z : ι → ℝ) : Measurable <b class="sD73A49F97583">fun</b> x =&gt; likelihood α z x :=</span>
+<span data-line id="l305">  Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; (measurable_gaussianPDF _ _).comp (measurable_pi_apply i)</span>
+<span data-line id="l306"></span>
+<span data-line id="l307"><b class="s6A737D6A737D">/-- For a fixed clock, jointly in the clean and the noisy state. -/</b></span>
+<span data-line id="l308"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_likelihood_pair</b> (α : ι → ℝ) : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; likelihood α p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l309">  refine Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l310">  simp only [gaussianPDF, gaussianPDFReal]</span>
+<span data-line id="l311">  fun_prop</span>
+<span data-line id="l312"></span>
+<span data-line id="l313"><b class="sD73A49F97583">variable</b> (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]</span>
+<span data-line id="l314"></span>
+<span data-line id="l315"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_evidence</b> : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l316">  measurable_likelihood.lintegral_prod_right&#039;</span>
+<span data-line id="l317"></span>
+<span data-line id="l318"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussianPDF_le</b> (m : ℝ) (v : ℝ≥<b class="s005CC579B8FF">0</b>) (x : ℝ) : gaussianPDF m v x ≤ ENNReal.ofReal (√(<b class="s005CC579B8FF">2</b> * Real.pi * v))⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l319">  refine ENNReal.ofReal_le_ofReal ?_</span>
+<span data-line id="l320">  rw [gaussianPDFReal]</span>
+<span data-line id="l321">  refine mul_le_of_le_one_right (<b class="sD73A49F97583">by</b> positivity) (Real.exp_le_one_iff.<b class="s005CC579B8FF">2</b> ?_)</span>
+<span data-line id="l322">  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.<b class="s005CC579B8FF">2</b> (sq_nonneg _)) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_ne_top</b> (α x : ι → ℝ) : evidence μ α x ≠ ∞ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l325">  refine ne_top_of_le_ne_top (b := ∏ i, ENNReal.ofReal (√(<b class="s005CC579B8FF">2</b> * Real.pi * noiseVar (α i)))⁻¹) (ENNReal.prod_ne_top <b class="sD73A49F97583">fun</b> i _ =&gt; ENNReal.ofReal_ne_top) ?_</span>
+<span data-line id="l326">  <b class="sD73A49F97583">calc</b> _ ≤ ∫⁻ _, ∏ i, ENNReal.ofReal (√(<b class="s005CC579B8FF">2</b> * Real.pi * noiseVar (α i)))⁻¹ ∂μ :=</span>
+<span data-line id="l327">        lintegral_mono <b class="sD73A49F97583">fun</b> z =&gt; Finset.prod_le_prod <b class="sD73A49F97583">fun</b> i _ =&gt; gaussianPDF_le _ _ _</span>
+<span data-line id="l328">    _ = _ := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l329"></span>
+<span data-line id="l330"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_ne_zero</b> {α : ι → ℝ} (h : ∀ i, noiseVar (α i) ≠ <b class="s005CC579B8FF">0</b>) (x : ι → ℝ) : evidence μ α x ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l331">  intro h0</span>
+<span data-line id="l332">  rw [evidence, lintegral_eq_zero_iff (measurable_likelihood_clean α x)] at h0</span>
+<span data-line id="l333">  obtain ⟨z, hz⟩ := h0.exists</span>
+<span data-line id="l334">  exact (Finset.prod_ne_zero_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i _ =&gt; (gaussianPDF_pos _ (h i) _).ne&#039;) hz</span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l337"><b class="s6A737D6A737D">/-- The posterior of the clean state given the decays and the noisy state. Where the noisy state has no positive density, which does not happen while every coordinate is noisy,</b></span>
+<span data-line id="l338"><b class="s6A737D6A737D">the value is arbitrary. -/</b></span>
+<span data-line id="l339"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">posterior</b> : Kernel ((ι → ℝ) × (ι → ℝ)) (ι → ℝ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l340">  toFun p := <b class="sD73A49F97583">if</b> evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> Measure.dirac <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> (evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>)⁻¹ • μ.withDensity <b class="sD73A49F97583">fun</b> z =&gt; likelihood p.<b class="s005CC579B8FF">1</b> z p.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l341">  measurable&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l342">    refine Measurable.ite (measurable_evidence μ (measurableSet_singleton <b class="s005CC579B8FF">0</b>)) measurable_const ?_</span>
+<span data-line id="l343">    refine Measure.measurable_of_measurable_coe _ <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l344">    <b class="sD73A49F97583">have</b> e : ∀ p : (ι → ℝ) × (ι → ℝ), ((evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>)⁻¹ • μ.withDensity <b class="sD73A49F97583">fun</b> z =&gt; likelihood p.<b class="s005CC579B8FF">1</b> z p.<b class="s005CC579B8FF">2</b>) s =</span>
+<span data-line id="l345">        (evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>)⁻¹ * ∫⁻ z <b class="sD73A49F97583">in</b> s, likelihood p.<b class="s005CC579B8FF">1</b> z p.<b class="s005CC579B8FF">2</b> ∂μ := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">      rw [_root_.smul_apply, smul_eq_mul, withDensity_apply _ hs]</span>
+<span data-line id="l347">    simp only [e]</span>
+<span data-line id="l348">    exact (measurable_evidence μ).inv.mul measurable_likelihood.lintegral_prod_right&#039;</span>
+<span data-line id="l349"></span>
+<span data-line id="l350"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posterior_apply</b> {α x : ι → ℝ} (h : evidence μ α x ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l351">    posterior μ (α, x) = (evidence μ α x)⁻¹ • μ.withDensity <b class="sD73A49F97583">fun</b> z =&gt; likelihood α z x := ite_eq_right h</span>
+<span data-line id="l352"></span>
+<span data-line id="l353"><b class="sD73A49F97583">instance</b> : IsMarkovKernel (posterior μ) := ⟨<b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l354">  by_cases h : evidence μ p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l355">  · <b class="sD73A49F97583">have</b> : posterior μ p = Measure.dirac <b class="s005CC579B8FF">0</b> := ite_eq_left h</span>
+<span data-line id="l356">    rw [this]; infer_instance</span>
+<span data-line id="l357">  · refine ⟨?_⟩</span>
+<span data-line id="l358">    rw [<b class="sD73A49F97583">show</b> posterior μ p = _ <b class="sD73A49F97583">from</b> posterior_apply μ h, _root_.smul_apply, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, smul_eq_mul]</span>
+<span data-line id="l359">    exact ENNReal.inv_mul_cancel h (evidence_ne_top μ _ _)⟩</span>
+<span data-line id="l360"></span>
+<span data-line id="l361"><b class="s6A737D6A737D">/-- The law of the state at the decays `p.1.1.2`, given the state `p.1.2` at the decays `p.1.1.1` and the clean state `p.2`. -/</b></span>
+<span data-line id="l362"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bridge</b> : Kernel ((((ι → ℝ) × (ι → ℝ)) × (ι → ℝ)) × (ι → ℝ)) (ι → ℝ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l363">  toFun p := Measure.pi <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l364">    gaussianReal (noisyWeight (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) * p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i + cleanWeight (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) * p.<b class="s005CC579B8FF">2</b> i) (bridgeVar (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i))</span>
+<span data-line id="l365">  measurable&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l366">    refine Measurable.measure_of_isPiSystem_of_isProbabilityMeasure generateFrom_pi.symm isPiSystem_pi ?_</span>
+<span data-line id="l367">    rintro _ ⟨s, hs, rfl⟩</span>
+<span data-line id="l368">    simp only [Measure.pi_pi]</span>
+<span data-line id="l369">    refine Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l370">    <b class="sD73A49F97583">have</b> h : Measurable <b class="sD73A49F97583">fun</b> p : (((ι → ℝ) × (ι → ℝ)) × (ι → ℝ)) × (ι → ℝ) =&gt;</span>
+<span data-line id="l371">        (noisyWeight (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) * p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i + cleanWeight (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) * p.<b class="s005CC579B8FF">2</b> i, bridgeVar (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l372">      simp only [noisyWeight, cleanWeight, bridgeVar]</span>
+<span data-line id="l373">      fun_prop</span>
+<span data-line id="l374">    exact (Measure.measurable_coe (hs i trivial)).comp (measurable_gaussianReal.comp h)</span>
+<span data-line id="l375"></span>
+<span data-line id="l376"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_apply</b> (α a x z : ι → ℝ) : bridge (((α, a), x), z) = Measure.pi <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l377">    gaussianReal (noisyWeight (α i) (a i) * x i + cleanWeight (α i) (a i) * z i) (bridgeVar (α i) (a i)) := rfl</span>
+<span data-line id="l378"></span>
+<span data-line id="l379"><b class="sD73A49F97583">instance</b> : IsMarkovKernel (bridge (ι := ι)) := ⟨<b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">  change IsProbabilityMeasure (Measure.pi _); infer_instance⟩</span>
+<span data-line id="l381"></span>
+<span data-line id="l382"><b class="s6A737D6A737D">/-- **The reverse kernel** from the decays `p.1.1` to `p.1.2` at the state `p.2`: draw the clean state from its posterior, then the new state given both. -/</b></span>
+<span data-line id="l383"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">reverse</b> : Kernel (((ι → ℝ) × (ι → ℝ)) × (ι → ℝ)) (ι → ℝ) :=</span>
+<span data-line id="l384">  (((posterior μ).comap (<b class="sD73A49F97583">fun</b> p : ((ι → ℝ) × (ι → ℝ)) × (ι → ℝ) =&gt; (p.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>)) (<b class="sD73A49F97583">by</b> fun_prop)) ⊗ₖ bridge).snd</span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="sD73A49F97583">instance</b> : IsMarkovKernel (reverse μ) := <b class="sD73A49F97583">by</b> unfold reverse; infer_instance</span>
+<span data-line id="l387"></span>
+<span data-line id="l388"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_reverse</b> {α a x : ι → ℝ} (h : evidence μ α x ≠ <b class="s005CC579B8FF">0</b>) {f : (ι → ℝ) → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : Measurable f) :</span>
+<span data-line id="l389">    ∫⁻ y, f y ∂reverse μ ((α, a), x) = (evidence μ α x)⁻¹ * ∫⁻ z, likelihood α z x * ∫⁻ y, f y ∂bridge (((α, a), x), z) ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l390">  <b class="sD73A49F97583">have</b> hz : Measurable <b class="sD73A49F97583">fun</b> z : ι → ℝ =&gt; (((α, a), x), z) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l391">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> z =&gt; ∫⁻ y, f y ∂bridge (((α, a), x), z) := (hf.lintegral_kernel (κ := bridge)).comp hz</span>
+<span data-line id="l392">  <b class="sD73A49F97583">have</b> hf2 : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; f p.<b class="s005CC579B8FF">2</b> := hf.comp measurable_snd</span>
+<span data-line id="l393">  rw [reverse, Kernel.lintegral_snd _ _ hf, Kernel.lintegral_compProd _ _ _ hf2, Kernel.comap_apply, posterior_apply μ h, lintegral_smul_measure,</span>
+<span data-line id="l394">    lintegral_withDensity_eq_lintegral_mul _ (measurable_likelihood_clean α x) hm]</span>
+<span data-line id="l395">  rfl</span>
+<span data-line id="l396"></span>
+<span data-line id="l397"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reverse_apply</b> {α a x : ι → ℝ} (h : evidence μ α x ≠ <b class="s005CC579B8FF">0</b>) {s : Set (ι → ℝ)} (hs : MeasurableSet s) :</span>
+<span data-line id="l398">    reverse μ ((α, a), x) s = (evidence μ α x)⁻¹ * ∫⁻ z, likelihood α z x * bridge (((α, a), x), z) s ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l399">  <b class="sD73A49F97583">have</b> := lintegral_reverse μ (a := a) h (measurable_one.indicator hs)</span>
+<span data-line id="l400">  simpa only [lintegral_indicator_one hs] using this</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_reverse_apply</b> (α a : ι → ℝ) {s : Set (ι → ℝ)} (hs : MeasurableSet s) : Measurable <b class="sD73A49F97583">fun</b> x =&gt; reverse μ ((α, a), x) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l403">  <b class="sD73A49F97583">have</b> h : Measurable <b class="sD73A49F97583">fun</b> x : ι → ℝ =&gt; ((α, a), x) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l404">  exact ((reverse μ).measurable_coe hs).comp h</span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_bridge_pair</b> (α a : ι → ℝ) {s : Set (ι → ℝ)} (hs : MeasurableSet s) :</span>
+<span data-line id="l407">    Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; bridge (((α, a), p.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">1</b>) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> h : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; (((α, a), p.<b class="s005CC579B8FF">2</b>), p.<b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l409">  exact (bridge.measurable_coe hs).comp h</span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_bridge_noisy</b> (α a z : ι → ℝ) {s : Set (ι → ℝ)} (hs : MeasurableSet s) : Measurable <b class="sD73A49F97583">fun</b> x =&gt; bridge (((α, a), x), z) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> h : Measurable <b class="sD73A49F97583">fun</b> x : ι → ℝ =&gt; (((α, a), x), z) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l413">  exact (bridge.measurable_coe hs).comp h</span>
+<span data-line id="l414"></span>
+<span data-line id="l415">omit [Fintype ι] [IsProbabilityMeasure μ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l416"><b class="s6A737D6A737D">/-- The evidence cancels: `G` is the mean of `B` under the posterior with the likelihood `L`. -/</b></span>
+<span data-line id="l417"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_evidence_cancel</b> [SFinite μ] {ρ : Measure (ι → ℝ)} [SFinite ρ] {L B : (ι → ℝ) → (ι → ℝ) → ℝ≥<b class="s005CC579B8FF">0</b>∞} {G ev : (ι → ℝ) → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l418">    (hL : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; L p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (hB : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; B p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (hGm : Measurable G)</span>
+<span data-line id="l419">    (hev : ∀ y, ev y = ∫⁻ z, L z y ∂μ) (h0 : ∀ y, ev y ≠ <b class="s005CC579B8FF">0</b>) (ht : ∀ y, ev y ≠ ∞) (hG : ∀ y, G y = (ev y)⁻¹ * ∫⁻ z, L z y * B z y ∂μ) :</span>
+<span data-line id="l420">    ∫⁻ z, ∫⁻ y, L z y * G y ∂ρ ∂μ = ∫⁻ z, ∫⁻ y, L z y * B z y ∂ρ ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l421">  <b class="sD73A49F97583">have</b> m1 : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; L p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> * G p.<b class="s005CC579B8FF">2</b> := hL.mul (hGm.comp measurable_snd)</span>
+<span data-line id="l422">  <b class="sD73A49F97583">have</b> m2 : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; L p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> * B p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> := hL.mul hB</span>
+<span data-line id="l423">  rw [lintegral_lintegral_swap (f := <b class="sD73A49F97583">fun</b> z y =&gt; L z y * G y) m1.aemeasurable, lintegral_lintegral_swap (f := <b class="sD73A49F97583">fun</b> z y =&gt; L z y * B z y) m2.aemeasurable]</span>
+<span data-line id="l424">  refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l425">  <b class="sD73A49F97583">have</b> m3 : Measurable <b class="sD73A49F97583">fun</b> z =&gt; L z y := hL.comp measurable_prodMk_right</span>
+<span data-line id="l426">  rw [lintegral_mul_const _ m3, ← hev, hG, ← mul_assoc, ENNReal.mul_inv_cancel (h0 y) (ht y), one_mul]</span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s6A737D6A737D">/-! ### Reverse steps compose -/</b></span>
+<span data-line id="l429"></span>
+<span data-line id="l430"><b class="sD73A49F97583">variable</b> {α a b : ι → ℝ}</span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s6A737D6A737D">/-- `exists_reference` for all coordinates. -/</b></span>
+<span data-line id="l433"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_reference_pi</b> (h : ∀ i, Step (α i) (a i)) (hs : ∀ i, a i &lt; <b class="s005CC579B8FF">1</b>) (x : ι → ℝ) : ∃ ρ : Measure (ι → ℝ), SFinite ρ ∧ ∀ z,</span>
+<span data-line id="l434">    likelihood α z x • bridge (((α, a), x), z) = ρ.withDensity (likelihood a z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l435">  choose ρ hρ he using <b class="sD73A49F97583">fun</b> i =&gt; exists_reference (h i) (hs i) (x i)</span>
+<span data-line id="l436">  refine ⟨Measure.pi ρ, inferInstance, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l437">  <b class="sD73A49F97583">have</b> h1 : ∀ i, SigmaFinite ((ρ i).withDensity (gaussianPDF (a i * z i) (noiseVar (a i)))) := <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l438">    SigmaFinite.withDensity_of_ne_top (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; gaussianPDF_lt_top.ne)</span>
+<span data-line id="l439">  <b class="sD73A49F97583">have</b> h2 : ∀ i, SigmaFinite (gaussianPDF (α i * z i) (noiseVar (α i)) (x i) •</span>
+<span data-line id="l440">      gaussianReal (noisyWeight (α i) (a i) * x i + cleanWeight (α i) (a i) * z i) (bridgeVar (α i) (a i))) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [he i]; exact h1 i</span>
+<span data-line id="l441">  rw [bridge_apply, likelihood, smul_pi]</span>
+<span data-line id="l442">  simp only [he]</span>
+<span data-line id="l443">  rw [← withDensity_pi ρ <b class="sD73A49F97583">fun</b> i =&gt; measurable_gaussianPDF _ _]</span>
+<span data-line id="l444">  rfl</span>
+<span data-line id="l445"></span>
+<span data-line id="l446"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_comp</b> (h : ∀ i, Step (α i) (a i)) (h&#039; : ∀ i, Step (a i) (b i)) (x z : ι → ℝ) {s : Set (ι → ℝ)} (hs : MeasurableSet s) :</span>
+<span data-line id="l447">    ∫⁻ y, bridge (((a, b), y), z) s ∂bridge (((α, a), x), z) = bridge (((α, b), x), z) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l448">  <b class="sD73A49F97583">let</b> κ : Kernel (ι → ℝ) (ι → ℝ) := bridge.comap (<b class="sD73A49F97583">fun</b> y =&gt; (((a, b), y), z)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l449">  change ∫⁻ y, κ y s ∂_ = _</span>
+<span data-line id="l450">  rw [← Measure.bind_apply hs κ.aemeasurable]</span>
+<span data-line id="l451">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l452">  symm</span>
+<span data-line id="l453">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> t ht =&gt; ?_</span>
+<span data-line id="l454">  rw [Measure.bind_apply (MeasurableSet.univ_pi ht) κ.aemeasurable]</span>
+<span data-line id="l455">  <b class="sD73A49F97583">have</b> hm : ∀ i, Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (noisyWeight (a i) (b i) * y + cleanWeight (a i) (b i) * z i) (bridgeVar (a i) (b i)) := <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l456">    measurable_gaussianReal.comp (<b class="sD73A49F97583">by</b> fun_prop : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; (noisyWeight (a i) (b i) * y + cleanWeight (a i) (b i) * z i, bridgeVar (a i) (b i)))</span>
+<span data-line id="l457">  <b class="sD73A49F97583">have</b> e : ∀ y, κ y (Set.univ.pi t) = ∏ i, gaussianReal (noisyWeight (a i) (b i) * y i + cleanWeight (a i) (b i) * z i) (bridgeVar (a i) (b i)) (t i) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l458">    change bridge (((a, b), y), z) _ = _</span>
+<span data-line id="l459">    rw [bridge_apply, Measure.pi_pi]</span>
+<span data-line id="l460">  simp only [e]</span>
+<span data-line id="l461">  rw [bridge_apply, lintegral_prod_pi _ (f := <b class="sD73A49F97583">fun</b> i y =&gt; gaussianReal (noisyWeight (a i) (b i) * y + cleanWeight (a i) (b i) * z i) (bridgeVar (a i) (b i)) (t i))</span>
+<span data-line id="l462">    <b class="sD73A49F97583">fun</b> i =&gt; (Measure.measurable_coe (ht i)).comp (hm i)]</span>
+<span data-line id="l463">  refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l464">  rw [← Measure.bind_apply (ht i) (hm i).aemeasurable, bridge_bind (h i) (h&#039; i)]</span>
+<span data-line id="l465"></span>
+<span data-line id="l466"><b class="s6A737D6A737D">/-- **Exact reverse steps compose, at every state.** A step from `α` to `a` followed by one from `a` to `b` has the law of the step from `α` to `b`. Coordinates may stay as they are. -/</b></span>
+<span data-line id="l467"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reverse_comp_apply</b> (h : ∀ i, Step (α i) (a i)) (h&#039; : ∀ i, Step (a i) (b i)) (x : ι → ℝ) {s : Set (ι → ℝ)} (hs : MeasurableSet s) :</span>
+<span data-line id="l468">    ∫⁻ y, reverse μ ((a, b), y) s ∂reverse μ ((α, a), x) = reverse μ ((α, b), x) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l469">  <b class="sD73A49F97583">have</b> h1 : ∀ x, evidence μ α x ≠ <b class="s005CC579B8FF">0</b> := evidence_ne_zero μ <b class="sD73A49F97583">fun</b> i =&gt; (h i).noiseVar_ne</span>
+<span data-line id="l470">  <b class="sD73A49F97583">have</b> h2 : ∀ y, evidence μ a y ≠ <b class="s005CC579B8FF">0</b> := evidence_ne_zero μ <b class="sD73A49F97583">fun</b> i =&gt; (h&#039; i).noiseVar_ne</span>
+<span data-line id="l471">  <b class="sD73A49F97583">have</b> hR := measurable_reverse_apply μ a b hs</span>
+<span data-line id="l472">  obtain ⟨ρ, hρ, hr⟩ := exists_reference_pi h (<b class="sD73A49F97583">fun</b> i =&gt; (h&#039; i).lt) x</span>
+<span data-line id="l473">  <b class="sD73A49F97583">have</b> hr&#039; : ∀ z {f : (ι → ℝ) → ℝ≥<b class="s005CC579B8FF">0</b>∞}, Measurable f → likelihood α z x * ∫⁻ y, f y ∂bridge (((α, a), x), z) = ∫⁻ y, likelihood a z y * f y ∂ρ := <b class="sD73A49F97583">fun</b> z f hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l474">    rw [← smul_eq_mul, ← lintegral_smul_measure, hr z, lintegral_withDensity_eq_lintegral_mul _ (measurable_likelihood_noisy a z) hf]</span>
+<span data-line id="l475">    rfl</span>
+<span data-line id="l476">  <b class="sD73A49F97583">have</b> key := lintegral_evidence_cancel μ (ρ := ρ) (L := likelihood a) (B := <b class="sD73A49F97583">fun</b> z y =&gt; bridge (((a, b), y), z) s) (measurable_likelihood_pair a) (measurable_bridge_pair a b hs) hR</span>
+<span data-line id="l477">    (ev := evidence μ a) (<b class="sD73A49F97583">fun</b> _ =&gt; rfl) h2 (evidence_ne_top μ a) <b class="sD73A49F97583">fun</b> y =&gt; reverse_apply μ (h2 y) hs</span>
+<span data-line id="l478">  rw [lintegral_reverse μ (h1 x) hR, reverse_apply μ (h1 x) hs]</span>
+<span data-line id="l479">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l480">  rw [lintegral_congr <b class="sD73A49F97583">fun</b> z =&gt; hr&#039; z hR, key]</span>
+<span data-line id="l481">  refine lintegral_congr <b class="sD73A49F97583">fun</b> z =&gt; ?_</span>
+<span data-line id="l482">  rw [← hr&#039; z (measurable_bridge_noisy a b z hs), bridge_comp h h&#039; x z hs]</span>
+<span data-line id="l483"></span>
+<span data-line id="l484"><b class="s6A737D6A737D">/-! ### The kernel is the reverse one -/</b></span>
+<span data-line id="l485"></span>
+<span data-line id="l486"><b class="s6A737D6A737D">/-- Diffusion of all coordinates: from the clean state to the decays `α`, or by the ratio of two decays. -/</b></span>
+<span data-line id="l487"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">diffusion</b> (α : ι → ℝ) : Kernel (ι → ℝ) (ι → ℝ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l488">  toFun z := Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; gaussianReal (α i * z i) (noiseVar (α i))</span>
+<span data-line id="l489">  measurable&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l490">    refine Measurable.measure_of_isPiSystem_of_isProbabilityMeasure generateFrom_pi.symm isPiSystem_pi ?_</span>
+<span data-line id="l491">    rintro _ ⟨s, hs, rfl⟩</span>
+<span data-line id="l492">    simp only [Measure.pi_pi]</span>
+<span data-line id="l493">    refine Finset.measurable_prod _ <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l494">    <b class="sD73A49F97583">have</b> h : Measurable <b class="sD73A49F97583">fun</b> z : ι → ℝ =&gt; (α i * z i, noiseVar (α i)) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l495">    exact (Measure.measurable_coe (hs i trivial)).comp (measurable_gaussianReal.comp h)</span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">diffusion_apply</b> (α z : ι → ℝ) : diffusion α z = Measure.pi <b class="sD73A49F97583">fun</b> i =&gt; gaussianReal (α i * z i) (noiseVar (α i)) := rfl</span>
+<span data-line id="l498"></span>
+<span data-line id="l499"><b class="sD73A49F97583">instance</b> (α : ι → ℝ) : IsMarkovKernel (diffusion α) := ⟨<b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [diffusion_apply]; infer_instance⟩</span>
+<span data-line id="l500"></span>
+<span data-line id="l501"><b class="s6A737D6A737D">/-- `bridge_exact_real` for all coordinates. -/</b></span>
+<span data-line id="l502"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_exact_pi</b> (h : ∀ i, Step (α i) (a i)) (z : ι → ℝ) {s t : Set (ι → ℝ)} (hs : MeasurableSet s) (ht : MeasurableSet t) :</span>
+<span data-line id="l503">    ∫⁻ y <b class="sD73A49F97583">in</b> s, diffusion (<b class="sD73A49F97583">fun</b> i =&gt; α i / a i) y t ∂diffusion a z = ∫⁻ x <b class="sD73A49F97583">in</b> t, bridge (((α, a), x), z) s ∂diffusion α z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l504">  <b class="sD73A49F97583">have</b> hq : Measurable <b class="sD73A49F97583">fun</b> x : ι → ℝ =&gt; (((α, a), x), z) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l505">  <b class="sD73A49F97583">let</b> κ : Kernel (ι → ℝ) (ι → ℝ) := bridge.comap _ hq</span>
+<span data-line id="l506">  <b class="sD73A49F97583">have</b> m1 : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">2</b> i, p.<b class="s005CC579B8FF">1</b> i) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l507">  <b class="sD73A49F97583">have</b> m2 : Measurable <b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">1</b> i, p.<b class="s005CC579B8FF">2</b> i) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l508">  <b class="sD73A49F97583">have</b> hG : ∀ {k v : ℝ} (c : ℝ) {S : Set (ℝ × ℝ)}, MeasurableSet S → Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (k * y + c) v.toNNReal {x | (x, y) ∈ S} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l509">    intro k v c S hS</span>
+<span data-line id="l510">    <b class="sD73A49F97583">have</b> hk : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gaussianReal (k * y + c) v.toNNReal := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l511">      <b class="sD73A49F97583">have</b> : Measurable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; (k * y + c, v.toNNReal) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l512">      exact measurable_gaussianReal.comp this</span>
+<span data-line id="l513">    <b class="sD73A49F97583">let</b> η : Kernel ℝ ℝ := ⟨_, hk⟩</span>
+<span data-line id="l514">    <b class="sD73A49F97583">have</b> : IsMarkovKernel η := ⟨<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> change IsProbabilityMeasure (gaussianReal _ _); infer_instance⟩</span>
+<span data-line id="l515">    exact Kernel.measurable_kernel_prodMk_left (κ := η) (measurable_swap hS)</span>
+<span data-line id="l516">  <b class="sD73A49F97583">have</b> key : (diffusion a z ⊗ₘ diffusion <b class="sD73A49F97583">fun</b> i =&gt; α i / a i).map (<b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">2</b> i, p.<b class="s005CC579B8FF">1</b> i)) = (diffusion α z ⊗ₘ κ).map <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">1</b> i, p.<b class="s005CC579B8FF">2</b> i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l517">    <b class="sD73A49F97583">have</b> p1 : IsProbabilityMeasure ((diffusion a z ⊗ₘ diffusion <b class="sD73A49F97583">fun</b> i =&gt; α i / a i).map (<b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">2</b> i, p.<b class="s005CC579B8FF">1</b> i))) := (Measure.isProbabilityMeasure_map_iff m1.aemeasurable).<b class="s005CC579B8FF">2</b> inferInstance</span>
+<span data-line id="l518">    <b class="sD73A49F97583">have</b> p2 : IsProbabilityMeasure ((diffusion α z ⊗ₘ κ).map <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">1</b> i, p.<b class="s005CC579B8FF">2</b> i)) := (Measure.isProbabilityMeasure_map_iff m2.aemeasurable).<b class="s005CC579B8FF">2</b> inferInstance</span>
+<span data-line id="l519">    refine ext_of_generate_finite _ generateFrom_pi.symm isPiSystem_pi ?_ (<b class="sD73A49F97583">by</b> rw [measure_univ, measure_univ])</span>
+<span data-line id="l520">    rintro _ ⟨S, hS, rfl⟩</span>
+<span data-line id="l521">    <b class="sD73A49F97583">have</b> hS&#039; : ∀ i, MeasurableSet (S i) := <b class="sD73A49F97583">fun</b> i =&gt; hS i trivial</span>
+<span data-line id="l522">    <b class="sD73A49F97583">have</b> hU := MeasurableSet.univ_pi hS&#039;</span>
+<span data-line id="l523">    rw [Measure.map_apply m1 hU, Measure.map_apply m2 hU, Measure.compProd_apply (m1 hU), Measure.compProd_apply (m2 hU)]</span>
+<span data-line id="l524">    <b class="sD73A49F97583">have</b> e1 : ∀ y, diffusion (<b class="sD73A49F97583">fun</b> i =&gt; α i / a i) y (Prod.mk y ⁻¹&#039; ((<b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">2</b> i, p.<b class="s005CC579B8FF">1</b> i)) ⁻¹&#039; Set.univ.pi S)) =</span>
+<span data-line id="l525">        ∏ i, gaussianReal (α i / a i * y i) (noiseVar (α i / a i)) {x | (x, y i) ∈ S i} := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l526">      rw [diffusion_apply, ← Measure.pi_pi]</span>
+<span data-line id="l527">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l528">    <b class="sD73A49F97583">have</b> e2 : ∀ x, κ x (Prod.mk x ⁻¹&#039; ((<b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">1</b> i, p.<b class="s005CC579B8FF">2</b> i)) ⁻¹&#039; Set.univ.pi S)) =</span>
+<span data-line id="l529">        ∏ i, gaussianReal (noisyWeight (α i) (a i) * x i + cleanWeight (α i) (a i) * z i) (bridgeVar (α i) (a i)) {y | (x i, y) ∈ S i} := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l530">      change bridge (((α, a), x), z) _ = _</span>
+<span data-line id="l531">      rw [bridge_apply, ← Measure.pi_pi]</span>
+<span data-line id="l532">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l533">    simp only [e1, e2]</span>
+<span data-line id="l534">    simp only [diffusion_apply]</span>
+<span data-line id="l535">    rw [lintegral_prod_pi _ (f := <b class="sD73A49F97583">fun</b> i y =&gt; gaussianReal (α i / a i * y) (noiseVar (α i / a i)) {x | (x, y) ∈ S i}) <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l536">        <b class="sD73A49F97583">have</b> := hG (k := α i / a i) (v := <b class="s005CC579B8FF">1</b> - (α i / a i) ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b> (hS&#039; i)</span>
+<span data-line id="l537">        simp only [add_zero] at this</span>
+<span data-line id="l538">        exact this,</span>
+<span data-line id="l539">      lintegral_prod_pi _ (f := <b class="sD73A49F97583">fun</b> i x =&gt; gaussianReal (noisyWeight (α i) (a i) * x + cleanWeight (α i) (a i) * z i) (bridgeVar (α i) (a i)) {y | (x, y) ∈ S i}) <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l540">        hG (S := Prod.swap ⁻¹&#039; S i) _ (measurable_swap (hS&#039; i))]</span>
+<span data-line id="l541">    refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l542">    <b class="sD73A49F97583">have</b> := bridge_exact_real (h i) (z i) (<b class="sD73A49F97583">fun</b> x y =&gt; (S i).indicator <b class="s005CC579B8FF">1</b> (x, y)) (measurable_one.indicator (hS&#039; i))</span>
+<span data-line id="l543">    <b class="sD73A49F97583">have</b> c1 : ∀ (y : ℝ) (ν : Measure ℝ), ∫⁻ x, (S i).indicator <b class="s005CC579B8FF">1</b> (x, y) ∂ν = ν {x | (x, y) ∈ S i} := <b class="sD73A49F97583">fun</b> y ν =&gt;</span>
+<span data-line id="l544">      lintegral_indicator_one (measurable_prodMk_right (hS&#039; i))</span>
+<span data-line id="l545">    <b class="sD73A49F97583">have</b> c2 : ∀ (x : ℝ) (ν : Measure ℝ), ∫⁻ y, (S i).indicator <b class="s005CC579B8FF">1</b> (x, y) ∂ν = ν {y | (x, y) ∈ S i} := <b class="sD73A49F97583">fun</b> x ν =&gt;</span>
+<span data-line id="l546">      lintegral_indicator_one (measurable_prodMk_left (hS&#039; i))</span>
+<span data-line id="l547">    simpa only [c1, c2] using this</span>
+<span data-line id="l548">  <b class="sD73A49F97583">have</b> hst : MeasurableSet {w : ι → ℝ × ℝ | (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">1</b>) ∈ t ∧ (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">2</b>) ∈ s} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l549">    <b class="sD73A49F97583">have</b> n1 : Measurable <b class="sD73A49F97583">fun</b> w : ι → ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l550">    <b class="sD73A49F97583">have</b> n2 : Measurable <b class="sD73A49F97583">fun</b> w : ι → ℝ × ℝ =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l551">    exact (n1 ht).inter (n2 hs)</span>
+<span data-line id="l552">  <b class="sD73A49F97583">have</b> := congrArg (<b class="sD73A49F97583">fun</b> ν =&gt; ν {w : ι → ℝ × ℝ | (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">1</b>) ∈ t ∧ (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">2</b>) ∈ s}) key</span>
+<span data-line id="l553">  simp only [Measure.map_apply m1 hst, Measure.map_apply m2 hst] at this</span>
+<span data-line id="l554">  <b class="sD73A49F97583">have</b> s1 : (<b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">2</b> i, p.<b class="s005CC579B8FF">1</b> i)) ⁻¹&#039; {w : ι → ℝ × ℝ | (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">1</b>) ∈ t ∧ (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">2</b>) ∈ s} = s ×ˢ t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l555">    ext p; simp [and_comm]</span>
+<span data-line id="l556">  <b class="sD73A49F97583">have</b> s2 : (<b class="sD73A49F97583">fun</b> p : (ι → ℝ) × (ι → ℝ) =&gt; <b class="sD73A49F97583">fun</b> i =&gt; (p.<b class="s005CC579B8FF">1</b> i, p.<b class="s005CC579B8FF">2</b> i)) ⁻¹&#039; {w : ι → ℝ × ℝ | (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">1</b>) ∈ t ∧ (<b class="sD73A49F97583">fun</b> i =&gt; (w i).<b class="s005CC579B8FF">2</b>) ∈ s} = t ×ˢ s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l557">    ext p; simp</span>
+<span data-line id="l558">  rw [s1, s2, Measure.compProd_apply_prod hs ht, Measure.compProd_apply_prod ht hs] at this</span>
+<span data-line id="l559">  exact this</span>
+<span data-line id="l560"></span>
+<span data-line id="l561"><b class="s6A737D6A737D">/-- The diffusion to noisy decays has the density `likelihood`. -/</b></span>
+<span data-line id="l562"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">diffusion_eq_withDensity</b> (hα : ∀ i, noiseVar (α i) ≠ <b class="s005CC579B8FF">0</b>) (z : ι → ℝ) : diffusion α z = volume.withDensity (likelihood α z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l563">  <b class="sD73A49F97583">have</b> h1 : ∀ i, (volume : Measure ℝ).withDensity (gaussianPDF (α i * z i) (noiseVar (α i))) = gaussianReal (α i * z i) (noiseVar (α i)) := <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l564">    (gaussianReal_of_var_ne_zero _ (hα i)).symm</span>
+<span data-line id="l565">  <b class="sD73A49F97583">have</b> h2 : ∀ i, SigmaFinite ((volume : Measure ℝ).withDensity (gaussianPDF (α i * z i) (noiseVar (α i)))) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [h1 i]; infer_instance</span>
+<span data-line id="l566">  <b class="sD73A49F97583">have</b> := withDensity_pi (<b class="sD73A49F97583">fun</b> _ : ι =&gt; (volume : Measure ℝ)) (f := <b class="sD73A49F97583">fun</b> i =&gt; gaussianPDF (α i * z i) (noiseVar (α i))) <b class="sD73A49F97583">fun</b> i =&gt; measurable_gaussianPDF _ _</span>
+<span data-line id="l567">  simp only [h1] at this</span>
+<span data-line id="l568">  rw [diffusion_apply, ← this, volume_pi]</span>
+<span data-line id="l569">  rfl</span>
+<span data-line id="l570"></span>
+<span data-line id="l571"><b class="s6A737D6A737D">/-- **`reverse` inverts the diffusion.** Draw a state at the decays `a` and diffuse it to `α`, or draw a state at the decays `α` and take a reverse step to `a`: the pair has the same law. -/</b></span>
+<span data-line id="l572"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reverse_exact</b> (h : ∀ i, Step (α i) (a i)) :</span>
+<span data-line id="l573">    μ.bind (diffusion a) ⊗ₘ diffusion (<b class="sD73A49F97583">fun</b> i =&gt; α i / a i) =</span>
+<span data-line id="l574">      (μ.bind (diffusion α) ⊗ₘ (reverse μ).comap (<b class="sD73A49F97583">fun</b> x =&gt; ((α, a), x)) (<b class="sD73A49F97583">by</b> fun_prop)).map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l575">  <b class="sD73A49F97583">have</b> hv : ∀ i, noiseVar (α i) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i =&gt; (h i).noiseVar_ne</span>
+<span data-line id="l576">  <b class="sD73A49F97583">have</b> h1 := evidence_ne_zero μ hv</span>
+<span data-line id="l577">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure (μ.bind (diffusion a)) := inferInstance</span>
+<span data-line id="l578">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure (μ.bind (diffusion α)) := inferInstance</span>
+<span data-line id="l579">  refine Measure.ext_prod <b class="sD73A49F97583">fun</b> {s t} hs ht =&gt; ?_</span>
+<span data-line id="l580">  <b class="sD73A49F97583">have</b> hD : Measurable <b class="sD73A49F97583">fun</b> y =&gt; diffusion (<b class="sD73A49F97583">fun</b> i =&gt; α i / a i) y t := (diffusion _).measurable_coe ht</span>
+<span data-line id="l581">  <b class="sD73A49F97583">have</b> hR := measurable_reverse_apply μ α a hs</span>
+<span data-line id="l582">  rw [Measure.map_apply measurable_swap (hs.prod ht), Set.preimage_swap_prod, Measure.compProd_apply_prod hs ht, Measure.compProd_apply_prod ht hs]</span>
+<span data-line id="l583">  simp only [Kernel.comap_apply]</span>
+<span data-line id="l584">  rw [← lintegral_indicator hs, ← lintegral_indicator ht, Measure.lintegral_bind (diffusion a).aemeasurable (hD.indicator hs).aemeasurable,</span>
+<span data-line id="l585">    Measure.lintegral_bind (diffusion α).aemeasurable (hR.indicator ht).aemeasurable]</span>
+<span data-line id="l586">  simp only [lintegral_indicator hs, lintegral_indicator ht]</span>
+<span data-line id="l587">  <b class="sD73A49F97583">have</b> a0 : ∀ z {f : (ι → ℝ) → ℝ≥<b class="s005CC579B8FF">0</b>∞}, Measurable f → ∫⁻ x <b class="sD73A49F97583">in</b> t, f x ∂diffusion α z = ∫⁻ x <b class="sD73A49F97583">in</b> t, likelihood α z x * f x := <b class="sD73A49F97583">fun</b> z f hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l588">    rw [diffusion_eq_withDensity hv, restrict_withDensity ht, lintegral_withDensity_eq_lintegral_mul _ (measurable_likelihood_noisy α z) hf]</span>
+<span data-line id="l589">    rfl</span>
+<span data-line id="l590">  <b class="sD73A49F97583">have</b> key := lintegral_evidence_cancel μ (ρ := volume.restrict t) (L := likelihood α) (B := <b class="sD73A49F97583">fun</b> z x =&gt; bridge (((α, a), x), z) s) (measurable_likelihood_pair α)</span>
+<span data-line id="l591">    (measurable_bridge_pair α a hs) hR (ev := evidence μ α) (<b class="sD73A49F97583">fun</b> _ =&gt; rfl) h1 (evidence_ne_top μ α) <b class="sD73A49F97583">fun</b> x =&gt; reverse_apply μ (h1 x) hs</span>
+<span data-line id="l592">  rw [lintegral_congr <b class="sD73A49F97583">fun</b> z =&gt; (bridge_exact_pi h z hs ht).trans (a0 z (measurable_bridge_noisy α a z hs)), lintegral_congr <b class="sD73A49F97583">fun</b> z =&gt; a0 z hR, key]</span>
+<span data-line id="l593"></span>
+<span data-line id="l594"><b class="s6A737D6A737D">/-! ### Feedback -/</b></span>
+<span data-line id="l595"></span>
+<span data-line id="l596"><b class="s6A737D6A737D">/-- **Reverse block clocks may be chosen with feedback, for any law of the data.** Every step is the exact reverse kernel, and the next clocks may depend on everything known so</b></span>
+<span data-line id="l597"><b class="s6A737D6A737D">far. Then, on every event known at the start, the end has the law of the one exact step from the clocks of the start to the clocks `e` of the end. -/</b></span>
+<span data-line id="l598"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">block_feedback</b> {Ω : <b class="sD73A49F97583">Type</b>*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {ℱ : Filtration ℕ mΩ} {u x : ℕ → Ω → ι → ℝ} {n : ℕ} {e : ι → ℝ}</span>
+<span data-line id="l599">    (h : IsRun (reverse μ) (<b class="sD73A49F97583">fun</b> α a =&gt; ∀ i, Step (α i) (a i)) P ℱ u x (n + <b class="s005CC579B8FF">1</b>)) (he : ∀ᵐ ω ∂P, u (n + <b class="s005CC579B8FF">1</b>) ω = e) {A : Set Ω} (hA : MeasurableSet[ℱ <b class="s005CC579B8FF">0</b>] A)</span>
+<span data-line id="l600">    {s : Set (ι → ℝ)} (hs : MeasurableSet s) : P (A ∩ x (n + <b class="s005CC579B8FF">1</b>) ⁻¹&#039; s) = ∫⁻ ω <b class="sD73A49F97583">in</b> A, reverse μ ((u <b class="s005CC579B8FF">0</b> ω, e), x <b class="s005CC579B8FF">0</b> ω) s ∂P :=</span>
+<span data-line id="l601">  h.law_end (<b class="sD73A49F97583">fun</b> _ _ _ h1 h2 i =&gt; ⟨(h1 i).pos, (h1 i).lt, (h1 i).le.trans (h2 i).le, (h2 i).le_one⟩) rfl he</span>
+<span data-line id="l602">    (<b class="sD73A49F97583">fun</b> _ _ y _ h1 h2 hs =&gt; reverse_comp_apply μ h1 h2 y hs) hA hs</span>
+<span data-line id="l603"></span>
+<span data-line id="l604"><b class="sD73A49F97583">end</b> Lenticulum.BlockReverse</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

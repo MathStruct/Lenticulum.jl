@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MeanFieldNodes.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="MeanFieldNodes.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/MeanFieldNodes.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/MeanFieldNodes.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">MeanFieldNodes.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/MeanFieldNodes.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/MeanFieldNodes.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SwitchingFactors</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.InformationTheory.KullbackLeibler.Basic</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Integral.Pi</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Mean-field nodes</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">Vault notes: `L-SPEC-005 The Hybrid Free Energy`, `Switching Constraint Factors` §6. Julia: `MeanField`, `mean_field_message`,</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`mean_field_energy`, `bethe_free_energy`.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">Finitely many blocks `j` with values in any measurable spaces `X j`, reference measures `ν j`, a joint potential `exp G` and a belief that is a</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">product of probability laws `q j`. A block is one variable, or all variables of one cluster of a graph.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `meanFieldEnergy_eq`: the free energy `∑ (-entropy) - E_q G` is `KL(q ‖ p) - log Z`; so it is at least `-log Z`, with equality only for `q = p`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `meanFieldEnergy_update`, `meanFieldEnergy_update_le`: with the other blocks fixed, the law proportional to `exp E_q[G | x_j]` is the best one for</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  block `j`, and the only best one. `coordField_sum`: this law is a product of one message per factor.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `coordField_linear`: for a linear-Gaussian factor the message needs only the means of the other inputs.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> MeasureTheory InformationTheory Function Matrix</span>
+<span data-line id="l21"><b class="sD73A49F97583">open scoped</b> ENNReal</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> {J : <b class="sD73A49F97583">Type</b>*} [Fintype J] [DecidableEq J] {X : J → <b class="sD73A49F97583">Type</b>*} [∀ j, MeasurableSpace (X j)]</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-! ### Products of laws -/</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">section</b> Products</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">variable</b> {ν q : ∀ j, Measure (X j)} [∀ j, SigmaFinite (ν j)] [∀ j, IsProbabilityMeasure (q j)]</span>
+<span data-line id="l32"></span>
+<span data-line id="l33">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pi_eq_withDensity</b> (h : ∀ j, q j ≪ ν j) :</span>
+<span data-line id="l35">    Measure.pi q = (Measure.pi ν).withDensity <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (∏ j, ((q j).rnDeriv (ν j) (x j)).toReal) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l37">  <b class="sD73A49F97583">have</b> hi : ∀ j, Integrable ((s j).indicator <b class="sD73A49F97583">fun</b> x =&gt; ((q j).rnDeriv (ν j) x).toReal) (ν j) := <b class="sD73A49F97583">fun</b> j =&gt;</span>
+<span data-line id="l38">    Measure.integrable_toReal_rnDeriv.indicator (hs j)</span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> h0 : ∀ x : ∀ j, X j, <b class="s005CC579B8FF">0</b> ≤ ∏ j, (s j).indicator (<b class="sD73A49F97583">fun</b> x =&gt; ((q j).rnDeriv (ν j) x).toReal) (x j) := <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l40">    Finset.prod_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; Set.indicator_nonneg (<b class="sD73A49F97583">fun</b> _ _ =&gt; ENNReal.toReal_nonneg) _</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> e : ∀ x : ∀ j, X j, (Set.univ.pi s).indicator (<b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (∏ j, ((q j).rnDeriv (ν j) (x j)).toReal)) x =</span>
+<span data-line id="l42">      ENNReal.ofReal (∏ j, (s j).indicator (<b class="sD73A49F97583">fun</b> x =&gt; ((q j).rnDeriv (ν j) x).toReal) (x j)) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">    by_cases hx : x ∈ Set.univ.pi s</span>
+<span data-line id="l44">    · rw [Set.indicator_of_mem hx]</span>
+<span data-line id="l45">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l46">      exact Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> rw [Set.indicator_of_mem (hx j trivial)]</span>
+<span data-line id="l47">    · rw [Set.indicator_of_notMem hx]</span>
+<span data-line id="l48">      obtain ⟨j, hj⟩ : ∃ j, x j ∉ s j := <b class="sD73A49F97583">by</b> simpa [Set.mem_pi] using hx</span>
+<span data-line id="l49">      rw [Finset.prod_eq_zero (Finset.mem_univ j) (Set.indicator_of_notMem hj _), ENNReal.ofReal_zero]</span>
+<span data-line id="l50">  rw [withDensity_apply _ (MeasurableSet.univ_pi hs), ← lintegral_indicator (MeasurableSet.univ_pi hs), lintegral_congr e,</span>
+<span data-line id="l51">    ← ofReal_integral_eq_lintegral_ofReal (Integrable.fintype_prod_dep hi) (.of_forall h0),</span>
+<span data-line id="l52">    integral_fintype_prod_eq_prod, ENNReal.ofReal_prod_of_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt;</span>
+<span data-line id="l53">      integral_nonneg <b class="sD73A49F97583">fun</b> x =&gt; Set.indicator_nonneg (<b class="sD73A49F97583">fun</b> _ _ =&gt; ENNReal.toReal_nonneg) _]</span>
+<span data-line id="l54">  refine Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l55">  rw [integral_indicator (hs j), Measure.setIntegral_toReal_rnDeriv (h j), ofReal_measureReal]</span>
+<span data-line id="l56"></span>
+<span data-line id="l57">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pi_ac_pi</b> (h : ∀ j, q j ≪ ν j) : Measure.pi q ≪ Measure.pi ν := pi_eq_withDensity h ▸ withDensity_absolutelyContinuous _ _</span>
+<span data-line id="l59"></span>
+<span data-line id="l60">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l61"><b class="s6A737D6A737D">/-- The log-density of a product is the sum of the log-densities. -/</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">llr_pi</b> (h : ∀ j, q j ≪ ν j) :</span>
+<span data-line id="l63">    llr (Measure.pi q) (Measure.pi ν) =ᵐ[Measure.pi q] <b class="sD73A49F97583">fun</b> x =&gt; ∑ j, llr (q j) (ν j) (x j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x : ∀ j, X j =&gt; ENNReal.ofReal (∏ j, ((q j).rnDeriv (ν j) (x j)).toReal) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">    refine (Finset.measurable_fun_prod _ <b class="sD73A49F97583">fun</b> j _ =&gt; ?_).ennreal_ofReal</span>
+<span data-line id="l66">    exact ((Measure.measurable_rnDeriv _ _).comp (measurable_pi_apply j)).ennreal_toReal</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> h1 := Measure.rnDeriv_withDensity (Measure.pi ν) hm</span>
+<span data-line id="l68">  rw [← pi_eq_withDensity h] at h1</span>
+<span data-line id="l69">  <b class="sD73A49F97583">have</b> h2 : ∀ᵐ x ∂Measure.pi q, ∀ j, <b class="s005CC579B8FF">0</b> &lt; ((q j).rnDeriv (ν j) (x j)).toReal := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">    rw [ae_all_iff]</span>
+<span data-line id="l71">    intro j</span>
+<span data-line id="l72">    <b class="sD73A49F97583">have</b> h3 : ∀ᵐ y ∂q j, <b class="s005CC579B8FF">0</b> &lt; ((q j).rnDeriv (ν j) y).toReal := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">      filter_upwards [Measure.rnDeriv_pos (h j), (h j).ae_le (Measure.rnDeriv_lt_top (q j) (ν j))] <b class="sD73A49F97583">with</b> y a b</span>
+<span data-line id="l74">      exact ENNReal.toReal_pos a.ne&#039; b.ne</span>
+<span data-line id="l75">    exact (measurePreserving_eval q j).quasiMeasurePreserving.ae h3</span>
+<span data-line id="l76">  filter_upwards [(pi_ac_pi h).ae_le h1, h2] <b class="sD73A49F97583">with</b> x hx hp</span>
+<span data-line id="l77">  rw [llr, hx, ENNReal.toReal_ofReal (Finset.prod_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; (hp j).le), Real.log_prod <b class="sD73A49F97583">fun</b> j _ =&gt; (hp j).ne&#039;]</span>
+<span data-line id="l78">  rfl</span>
+<span data-line id="l79"></span>
+<span data-line id="l80">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_llr_pi</b> (h : ∀ j, q j ≪ ν j) (hl : ∀ j, Integrable (llr (q j) (ν j)) (q j)) :</span>
+<span data-line id="l82">    Integrable (llr (Measure.pi q) (Measure.pi ν)) (Measure.pi q) ∧</span>
+<span data-line id="l83">    ∫ x, llr (Measure.pi q) (Measure.pi ν) x ∂Measure.pi q = ∑ j, ∫ x, llr (q j) (ν j) x ∂q j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> hi : ∀ j, Integrable (<b class="sD73A49F97583">fun</b> x : ∀ j, X j =&gt; llr (q j) (ν j) (x j)) (Measure.pi q) := <b class="sD73A49F97583">fun</b> j =&gt; integrable_comp_eval (hl j)</span>
+<span data-line id="l85">  refine ⟨(integrable_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; hi j).congr (llr_pi h).symm, ?_⟩</span>
+<span data-line id="l86">  rw [integral_congr_ae (llr_pi h), integral_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; hi j]</span>
+<span data-line id="l87">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; integral_comp_eval (hl j).aestronglyMeasurable</span>
+<span data-line id="l88"></span>
+<span data-line id="l89">omit [Fintype J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_overwrite</b> (j : J) : Measurable <b class="sD73A49F97583">fun</b> z : X j × (∀ i, X i) =&gt; update z.<b class="s005CC579B8FF">2</b> j z.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">  refine measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l92">  by_cases h : i = j</span>
+<span data-line id="l93">  · subst h; simpa using measurable_fst</span>
+<span data-line id="l94">  · simp only [update_of_ne h]; fun_prop</span>
+<span data-line id="l95"></span>
+<span data-line id="l96">omit [∀ j, SigmaFinite (ν j)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l97"><b class="s6A737D6A737D">/-- Draw `x` from `r` and overwrite block `j` of a draw from `q`: the product with `q j` replaced by `r`. -/</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">map_overwrite</b> (j : J) (r : Measure (X j)) [IsProbabilityMeasure r] :</span>
+<span data-line id="l99">    (r.prod (Measure.pi q)).map (<b class="sD73A49F97583">fun</b> z =&gt; update z.<b class="s005CC579B8FF">2</b> j z.<b class="s005CC579B8FF">1</b>) = Measure.pi (update q j r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> : ∀ i, IsProbabilityMeasure (update q j r i) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l101">    by_cases h : i = j</span>
+<span data-line id="l102">    · subst h; simpa</span>
+<span data-line id="l103">    · simpa [h] using (inferInstance : IsProbabilityMeasure (q i))</span>
+<span data-line id="l104">  symm</span>
+<span data-line id="l105">  refine Measure.pi_eq <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l106">  rw [Measure.map_apply (measurable_overwrite j) (MeasurableSet.univ_pi hs)]</span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> z : X j × (∀ i, X i) =&gt; update z.<b class="s005CC579B8FF">2</b> j z.<b class="s005CC579B8FF">1</b>) ⁻¹&#039; Set.univ.pi s = s j ×ˢ Set.univ.pi (update s j Set.univ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">    ext z</span>
+<span data-line id="l109">    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_prod]</span>
+<span data-line id="l110">    refine ⟨<b class="sD73A49F97583">fun</b> h =&gt; ⟨<b class="sD73A49F97583">by</b> simpa using h j, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩, <b class="sD73A49F97583">fun</b> h i =&gt; ?_⟩</span>
+<span data-line id="l111">    · by_cases hi : i = j</span>
+<span data-line id="l112">      · subst hi; simp</span>
+<span data-line id="l113">      · simpa [hi] using h i</span>
+<span data-line id="l114">    · by_cases hi : i = j</span>
+<span data-line id="l115">      · subst hi; simpa using h.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l116">      · simpa [hi] using h.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l117">  rw [e, Measure.prod_prod, Measure.pi_pi, ← Finset.mul_prod_erase _ _ (Finset.mem_univ j), ← Finset.mul_prod_erase _ _ (Finset.mem_univ j)]</span>
+<span data-line id="l118">  simp only [update_self, measure_univ, one_mul]</span>
+<span data-line id="l119">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l120">  exact Finset.prod_congr rfl <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (Finset.ne_of_mem_erase hi), update_of_ne (Finset.ne_of_mem_erase hi)]</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="sD73A49F97583">end</b> Products</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-! ### The free energy -/</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="sD73A49F97583">section</b> Energy</span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="sD73A49F97583">variable</b> {ν q : ∀ j, Measure (X j)} [∀ j, SigmaFinite (ν j)] [∀ j, IsProbabilityMeasure (q j)] {G : (∀ j, X j) → ℝ}</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s6A737D6A737D">/-- The free energy of a product belief: minus the entropies of the blocks (relative to `ν`), minus the average of the log-potential `G`. -/</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">meanFieldEnergy</b> (ν q : ∀ j, Measure (X j)) (G : (∀ j, X j) → ℝ) : ℝ :=</span>
+<span data-line id="l132">  ∑ j, ∫ x, llr (q j) (ν j) x ∂q j - ∫ x, G x ∂Measure.pi q</span>
+<span data-line id="l133"></span>
+<span data-line id="l134">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- **The free energy is a divergence minus `log Z`**, with `p = exp G / Z`, the law `(Measure.pi ν).tilted G`. -/</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">meanFieldEnergy_eq</b> (h : ∀ j, q j ≪ ν j) (hl : ∀ j, Integrable (llr (q j) (ν j)) (q j)) (hG : Integrable G (Measure.pi q))</span>
+<span data-line id="l137">    (hZ : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (G x)) (Measure.pi ν)) :</span>
+<span data-line id="l138">    klDiv (Measure.pi q) ((Measure.pi ν).tilted G) ≠ ∞ ∧</span>
+<span data-line id="l139">    meanFieldEnergy ν q G = (klDiv (Measure.pi q) ((Measure.pi ν).tilted G)).toReal - Real.log (∫ x, Real.exp (G x) ∂Measure.pi ν) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">  <b class="sD73A49F97583">have</b> hac := pi_ac_pi h</span>
+<span data-line id="l141">  obtain ⟨h1, h2⟩ := integral_llr_pi h hl</span>
+<span data-line id="l142">  <b class="sD73A49F97583">have</b> hne : NeZero (Measure.pi ν) := ⟨<b class="sD73A49F97583">fun</b> h0 =&gt; IsProbabilityMeasure.ne_zero (Measure.pi q) (Measure.absolutelyContinuous_zero_iff.<b class="s005CC579B8FF">1</b> (h0 ▸ hac))⟩</span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((Measure.pi ν).tilted G) := isProbabilityMeasure_tilted hZ</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> hac&#039; : Measure.pi q ≪ (Measure.pi ν).tilted G := hac.trans (absolutelyContinuous_tilted hZ)</span>
+<span data-line id="l145">  refine ⟨klDiv_ne_top hac&#039; (integrable_llr_tilted_right hac hG h1 hZ), ?_⟩</span>
+<span data-line id="l146">  rw [toReal_klDiv_of_measure_eq hac&#039; (<b class="sD73A49F97583">by</b> simp), integral_llr_tilted_right hac hG hZ h1, h2, meanFieldEnergy]</span>
+<span data-line id="l147">  ring</span>
+<span data-line id="l148"></span>
+<span data-line id="l149">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l150"><b class="s6A737D6A737D">/-- **The free energy bounds the evidence**: it is at least `-log Z`. -/</b></span>
+<span data-line id="l151"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">neg_log_le_meanFieldEnergy</b> (h : ∀ j, q j ≪ ν j) (hl : ∀ j, Integrable (llr (q j) (ν j)) (q j)) (hG : Integrable G (Measure.pi q))</span>
+<span data-line id="l152">    (hZ : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (G x)) (Measure.pi ν)) :</span>
+<span data-line id="l153">    -Real.log (∫ x, Real.exp (G x) ∂Measure.pi ν) ≤ meanFieldEnergy ν q G := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">  rw [(meanFieldEnergy_eq h hl hG hZ).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l155">  linarith [ENNReal.toReal_nonneg (a := klDiv (Measure.pi q) ((Measure.pi ν).tilted G))]</span>
+<span data-line id="l156"></span>
+<span data-line id="l157">omit [DecidableEq J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- The bound is attained exactly when the normalised potential is the product belief itself. -/</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">meanFieldEnergy_eq_neg_log_iff</b> (h : ∀ j, q j ≪ ν j) (hl : ∀ j, Integrable (llr (q j) (ν j)) (q j)) (hG : Integrable G (Measure.pi q))</span>
+<span data-line id="l160">    (hZ : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (G x)) (Measure.pi ν)) :</span>
+<span data-line id="l161">    meanFieldEnergy ν q G = -Real.log (∫ x, Real.exp (G x) ∂Measure.pi ν) ↔ Measure.pi q = (Measure.pi ν).tilted G := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">  obtain ⟨h1, h2⟩ := meanFieldEnergy_eq h hl hG hZ</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> hne : NeZero (Measure.pi ν) :=</span>
+<span data-line id="l164">    ⟨<b class="sD73A49F97583">fun</b> h0 =&gt; IsProbabilityMeasure.ne_zero (Measure.pi q) (Measure.absolutelyContinuous_zero_iff.<b class="s005CC579B8FF">1</b> (h0 ▸ pi_ac_pi h))⟩</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((Measure.pi ν).tilted G) := isProbabilityMeasure_tilted hZ</span>
+<span data-line id="l166">  rw [h2, sub_eq_neg_self, ENNReal.toReal_eq_zero_iff, or_iff_left h1, klDiv_eq_zero_iff]</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="sD73A49F97583">end</b> Energy</span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="s6A737D6A737D">/-! ### The update of one block -/</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="sD73A49F97583">section</b> Update</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">variable</b> {ν q : ∀ j, Measure (X j)} [∀ j, SigmaFinite (ν j)] [∀ j, IsProbabilityMeasure (q j)] {G : (∀ j, X j) → ℝ} {j : J}</span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- The average of `G` over the other blocks, as a function of block `j`. Block `j` of the draw from `q` is overwritten, so `q j` does not matter. -/</b></span>
+<span data-line id="l177"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">coordField</b> (q : ∀ j, Measure (X j)) (G : (∀ j, X j) → ℝ) (j : J) (x : X j) : ℝ := ∫ y, G (update y j x) ∂Measure.pi q</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="sD73A49F97583">instance</b> (r : Measure (X j)) [IsProbabilityMeasure r] (i : J) : IsProbabilityMeasure (update q j r i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">  by_cases h : i = j</span>
+<span data-line id="l181">  · subst h; simpa</span>
+<span data-line id="l182">  · simpa [h] using (inferInstance : IsProbabilityMeasure (q i))</span>
+<span data-line id="l183"></span>
+<span data-line id="l184">omit [∀ j, SigmaFinite (ν j)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l185"><b class="s6A737D6A737D">/-- The average of `G` with `q j` replaced by `r` is the average of the field under `r`. -/</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_coordField</b> (r : Measure (X j)) [IsProbabilityMeasure r] (hG : Integrable G (Measure.pi (update q j r))) :</span>
+<span data-line id="l187">    Integrable (coordField q G j) r ∧ ∫ x, G x ∂Measure.pi (update q j r) = ∫ x, coordField q G j x ∂r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">  rw [← map_overwrite] at hG ⊢</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h1 := (integrable_map_measure hG.aestronglyMeasurable (measurable_overwrite j).aemeasurable).<b class="s005CC579B8FF">1</b> hG</span>
+<span data-line id="l190">  refine ⟨h1.integral_prod_left, ?_⟩</span>
+<span data-line id="l191">  rw [integral_map (measurable_overwrite j).aemeasurable hG.aestronglyMeasurable]</span>
+<span data-line id="l192">  exact integral_prod _ h1</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s6A737D6A737D">/-- The free energy as a function of the law of block `j`: a divergence from the best law, plus terms without it. -/</b></span>
+<span data-line id="l195"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">meanFieldEnergy_update</b> (r : Measure (X j)) [IsProbabilityMeasure r] (hr : r ≪ ν j) (hl : Integrable (llr r (ν j)) r)</span>
+<span data-line id="l196">    (hG : Integrable G (Measure.pi (update q j r))) (hZ : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (coordField q G j x)) (ν j)) :</span>
+<span data-line id="l197">    klDiv r ((ν j).tilted (coordField q G j)) ≠ ∞ ∧</span>
+<span data-line id="l198">    meanFieldEnergy ν (update q j r) G = (klDiv r ((ν j).tilted (coordField q G j))).toReal +</span>
+<span data-line id="l199">      (∑ i ∈ Finset.univ.erase j, ∫ x, llr (q i) (ν i) x ∂q i - Real.log (∫ x, Real.exp (coordField q G j x) ∂ν j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">  obtain ⟨h1, h2⟩ := integral_coordField r hG</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> hne : NeZero (ν j) := ⟨<b class="sD73A49F97583">fun</b> h0 =&gt; IsProbabilityMeasure.ne_zero r (Measure.absolutelyContinuous_zero_iff.<b class="s005CC579B8FF">1</b> (h0 ▸ hr))⟩</span>
+<span data-line id="l202">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((ν j).tilted (coordField q G j)) := isProbabilityMeasure_tilted hZ</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> hac&#039; : r ≪ (ν j).tilted (coordField q G j) := hr.trans (absolutelyContinuous_tilted hZ)</span>
+<span data-line id="l204">  refine ⟨klDiv_ne_top hac&#039; (integrable_llr_tilted_right hr h1 hl hZ), ?_⟩</span>
+<span data-line id="l205">  <b class="sD73A49F97583">have</b> e : ∑ i ∈ Finset.univ.erase j, ∫ x, llr (update q j r i) (ν i) x ∂update q j r i =</span>
+<span data-line id="l206">      ∑ i ∈ Finset.univ.erase j, ∫ x, llr (q i) (ν i) x ∂q i :=</span>
+<span data-line id="l207">    Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (Finset.ne_of_mem_erase hi)]</span>
+<span data-line id="l208">  rw [toReal_klDiv_of_measure_eq hac&#039; (<b class="sD73A49F97583">by</b> simp), integral_llr_tilted_right hr h1 hZ hl, meanFieldEnergy, h2,</span>
+<span data-line id="l209">    ← Finset.add_sum_erase _ _ (Finset.mem_univ j), e, update_self]</span>
+<span data-line id="l210">  ring</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s6A737D6A737D">/-- The best law for block `j`: proportional to `exp` of the averaged log-potential. -/</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bestBlock</b> (ν q : ∀ j, Measure (X j)) (G : (∀ j, X j) → ℝ) (j : J) : Measure (X j) := (ν j).tilted (coordField q G j)</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- **The mean-field update is the best one.** With the other blocks fixed no law of block `j` has a smaller free energy than</b></span>
+<span data-line id="l216"><b class="s6A737D6A737D">`bestBlock`, and only `bestBlock` attains it. In particular the update never raises the free energy (`r = q j`). -/</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">meanFieldEnergy_update_le</b> [NeZero (ν j)] (hZ : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (coordField q G j x)) (ν j))</span>
+<span data-line id="l218">    (hB : Integrable G (Measure.pi (update q j (bestBlock ν q G j)))) (r : Measure (X j)) [IsProbabilityMeasure r] (hr : r ≪ ν j)</span>
+<span data-line id="l219">    (hl : Integrable (llr r (ν j)) r) (hG : Integrable G (Measure.pi (update q j r))) :</span>
+<span data-line id="l220">    meanFieldEnergy ν (update q j (bestBlock ν q G j)) G ≤ meanFieldEnergy ν (update q j r) G ∧</span>
+<span data-line id="l221">    (meanFieldEnergy ν (update q j r) G = meanFieldEnergy ν (update q j (bestBlock ν q G j)) G ↔ r = bestBlock ν q G j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">  <b class="sD73A49F97583">have</b> hP : IsProbabilityMeasure (bestBlock ν q G j) := isProbabilityMeasure_tilted hZ</span>
+<span data-line id="l223">  <b class="sD73A49F97583">have</b> hac : bestBlock ν q G j ≪ ν j := tilted_absolutelyContinuous _ _</span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> hi := (integral_coordField (bestBlock ν q G j) hB).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l225">  <b class="sD73A49F97583">have</b> hll : llr (bestBlock ν q G j) (ν j) =ᵐ[bestBlock ν q G j] _ := hac.ae_le (log_rnDeriv_tilted_left_self hZ)</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> hlB : Integrable (llr (bestBlock ν q G j) (ν j)) (bestBlock ν q G j) :=</span>
+<span data-line id="l227">    (hi.sub (integrable_const (Real.log (∫ x, Real.exp (coordField q G j x) ∂ν j)))).congr hll.symm</span>
+<span data-line id="l228">  <b class="sD73A49F97583">have</b> h1 := (meanFieldEnergy_update (bestBlock ν q G j) hac hlB hB hZ).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l229">  obtain ⟨h3, h2⟩ := meanFieldEnergy_update r hr hl hG hZ</span>
+<span data-line id="l230">  change klDiv r (bestBlock ν q G j) ≠ ∞ at h3</span>
+<span data-line id="l231">  rw [← bestBlock, klDiv_self, ENNReal.toReal_zero, zero_add] at h1</span>
+<span data-line id="l232">  rw [← bestBlock] at h2</span>
+<span data-line id="l233">  rw [h1, h2]</span>
+<span data-line id="l234">  refine ⟨le_add_of_nonneg_left ENNReal.toReal_nonneg, ?_⟩</span>
+<span data-line id="l235">  rw [add_eq_right, ENNReal.toReal_eq_zero_iff, or_iff_left h3, klDiv_eq_zero_iff]</span>
+<span data-line id="l236"></span>
+<span data-line id="l237">omit [∀ j, SigmaFinite (ν j)] [∀ j, IsProbabilityMeasure (q j)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l238"><b class="s6A737D6A737D">/-- One message per factor: the field of a sum of log-potentials is the sum of their fields, so `exp` of it is a product of messages. -/</b></span>
+<span data-line id="l239"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coordField_sum</b> {A : <b class="sD73A49F97583">Type</b>*} [Fintype A] (g : A → (∀ j, X j) → ℝ) (x : X j)</span>
+<span data-line id="l240">    (hg : ∀ a, Integrable (<b class="sD73A49F97583">fun</b> y =&gt; g a (update y j x)) (Measure.pi q)) :</span>
+<span data-line id="l241">    Real.exp (coordField q (<b class="sD73A49F97583">fun</b> x =&gt; ∑ a, g a x) j x) = ∏ a, Real.exp (coordField q (g a) j x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">  rw [← Real.exp_sum]</span>
+<span data-line id="l243">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l244">  exact integral_finsetSum _ <b class="sD73A49F97583">fun</b> a _ =&gt; hg a</span>
+<span data-line id="l245"></span>
+<span data-line id="l246">omit [∀ j, SigmaFinite (ν j)] [∀ j, IsProbabilityMeasure (q j)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l247"><b class="s6A737D6A737D">/-- A factor without block `j` sends it a constant. -/</b></span>
+<span data-line id="l248"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coordField_const</b> {g : (∀ j, X j) → ℝ} (h : ∀ y x, g (update y j x) = g y) (x : X j) : coordField q g j x = ∫ y, g y ∂Measure.pi q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">  simp only [coordField, h]</span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="sD73A49F97583">end</b> Update</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D">/-! ### A linear-Gaussian factor -/</b></span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">section</b> Linear</span>
+<span data-line id="l256"></span>
+<span data-line id="l257"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι] {q : ∀ j, Measure (X j)} [∀ j, IsProbabilityMeasure (q j)] {j : J}</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="s6A737D6A737D">/-- The message of a factor `N(r; 0, Q)` whose residual is `r = u x + s y`, with `s` free of block `j`: the density at the residual with `s`</b></span>
+<span data-line id="l260"><b class="s6A737D6A737D">replaced by its mean, times a constant. The spread of the other inputs only enters the constant. -/</b></span>
+<span data-line id="l261"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coordField_linear</b> {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) (u : X j → ι → ℝ) (s : (∀ j, X j) → ι → ℝ)</span>
+<span data-line id="l262">    (hs : ∀ y x, s (update y j x) = s y) (h2 : ∀ i, MemLp (<b class="sD73A49F97583">fun</b> y =&gt; s y i) <b class="s005CC579B8FF">2</b> (Measure.pi q)) (x : X j) :</span>
+<span data-line id="l263">    Real.exp (coordField q (<b class="sD73A49F97583">fun</b> y =&gt; Real.log (normalDensity Q (u (y j) + s y))) j x) =</span>
+<span data-line id="l264">      Real.exp (-(Q⁻¹ * covResidual (Measure.pi q) (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) s).trace / <b class="s005CC579B8FF">2</b>) *</span>
+<span data-line id="l265">        normalDensity Q (u x + <b class="sD73A49F97583">fun</b> i =&gt; ∫ y, s y i ∂Measure.pi q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l266">  set P := Measure.pi q <b class="sD73A49F97583">with</b> hP</span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> hr : ∀ i, MemLp (<b class="sD73A49F97583">fun</b> y =&gt; (u x + s y) i) <b class="s005CC579B8FF">2</b> P := <b class="sD73A49F97583">fun</b> i =&gt; (memLp_const (u x i)).add (h2 i)</span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> hm : meanResidual P (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> y =&gt; u x + s y) = u x + <b class="sD73A49F97583">fun</b> i =&gt; ∫ y, s y i ∂P := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l269">    funext i</span>
+<span data-line id="l270">    simp only [meanResidual, one_mul, Pi.add_apply]</span>
+<span data-line id="l271">    rw [integral_add (integrable_const _) ((h2 i).integrable one_le_two)]</span>
+<span data-line id="l272">    simp</span>
+<span data-line id="l273">  <b class="sD73A49F97583">have</b> hc : covResidual P (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> y =&gt; u x + s y) = covResidual P (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">    ext i k</span>
+<span data-line id="l275">    simp only [covResidual, of_apply, hm]</span>
+<span data-line id="l276">    simp [meanResidual]</span>
+<span data-line id="l277">  obtain ⟨a, b⟩ := integral_quadratic (ν := P) (ρ := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (r := <b class="sD73A49F97583">fun</b> y =&gt; u x + s y) Q⁻¹ (<b class="sD73A49F97583">by</b> simp) (integrable_const _)</span>
+<span data-line id="l278">    (<b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> simpa using (hr i).integrable one_le_two) (<b class="sD73A49F97583">fun</b> i k =&gt; <b class="sD73A49F97583">by</b> simpa [Pi.mul_def] using (hr i).integrable_mul (hr k))</span>
+<span data-line id="l279">  rw [hm, hc] at b</span>
+<span data-line id="l280">  simp only [one_mul] at a b</span>
+<span data-line id="l281">  rw [← Real.exp_log (normalDensity_pos hQ (u x + <b class="sD73A49F97583">fun</b> i =&gt; ∫ y, s y i ∂P)), ← Real.exp_add]</span>
+<span data-line id="l282">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l283">  simp only [coordField, update_self, hs, log_normalDensity hQ]</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> a&#039; : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; -((u x + s y) ⬝ᵥ Q⁻¹ *ᵥ (u x + s y)) / <b class="s005CC579B8FF">2</b>) P := a.neg.div_const <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l285">  rw [integral_sub a&#039; (integrable_const _), integral_div, integral_neg, b]</span>
+<span data-line id="l286">  simp</span>
+<span data-line id="l287">  ring</span>
+<span data-line id="l288"></span>
+<span data-line id="l289"><b class="sD73A49F97583">end</b> Linear</span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

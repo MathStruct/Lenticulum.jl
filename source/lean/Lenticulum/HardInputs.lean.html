@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HardInputs.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="HardInputs.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/HardInputs.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/HardInputs.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">HardInputs.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/HardInputs.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/HardInputs.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianStationary</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.GaussianGame</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Lenticulum.NodeAverage</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Probability.Kernel.Disintegration.StandardBorel</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># Hard inputs</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`vault/Relation Learners/The Implicit Diffusion Factor as a Statistical Game.md` §6, item 1. A hard input (`ρ = ∞`) fixes a coordinate exactly. It is not an</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">observation with noise, so it has no density given the full configuration. The game is therefore one on the free coordinates `x` alone: its output is the</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">clamped part `y`, its model the joint law of `x` and `y`, its energy minus the log of the joint density, and its exact inversion the conditional law.</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `hardGame`, `hard_bayes`, `hardGame_loss`: for any joint law with a positive density `p(x, y)` that is integrable in `x` for every `y`. The loss is the</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  relative entropy to the conditional law minus `log p(y)`, with `p(y) = ∫ p(x, y) dx` the density of the clamped part, if the inversion has a density and</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  `log p` and its own log-density are integrable under it. `hardGame_loss` alone is about the conditional law of `p`; `hardGame_loss_of_density` adds that `p`</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  is the density of the model `J`, and then this is the conditional law of `J`.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `glue`, `clampedGame`, `clampedGame_loss`, `clampedGame_loss_eq`: the learner with several nodes, hard inputs on the coordinates `hard` and soft ones with</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">  the precisions `ρ²`. The loss is the mean query energy of the completed configuration minus the entropy, up to constants, for an inversion with second</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">  moments (`clampedGame_loss_eq`); it is a variational free energy if the inversion also has a density and an integrable log-density (`clampedGame_loss`).</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `clamped_bayes`: the exact inversion of `clampedGame` is the conditional law under the prior.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">* `clampedGame_gaussian`: with a Gaussian inversion on the free coordinates the loss is a `gaussianLoss`. `HardStationary.lean` has its stationary points.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory InformationTheory Module Matrix</span>
+<span data-line id="l25"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ENNReal</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-! ### Conditioning on a part of the variables -/</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">section</b> General</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="sD73A49F97583">variable</b> {X Y : <b class="sD73A49F97583">Type</b>} [MeasurableSpace X] [MeasurableSpace Y] {ν : Measure X} [SigmaFinite ν] {lam : Measure Y} [SigmaFinite lam]</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The conditional law of `x` given `y`: the density `p(x, y) / ∫ p(x&#039;, y) dx&#039;`. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">conditionalLaw</b> (ν : Measure X) [SFinite ν] (p : X → Y → ℝ) : Kernel Y X := bayesPosterior ν (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) p</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- The density of the clamped part. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clampedDensity</b> (ν : Measure X) (p : X → Y → ℝ) (y : Y) : ℝ := ∫ x, p x y ∂ν</span>
+<span data-line id="l40"></span>
+<span data-line id="l41">omit [SigmaFinite ν] [MeasurableSpace Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_one</b> (p : X → Y → ℝ) (y : Y) : evidence ν (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) p y = clampedDensity ν p y := <b class="sD73A49F97583">by</b> simp [evidence, clampedDensity]</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s6A737D6A737D">/-- **What the names say**: if `J` has the density `p`, its second part has the density `clampedDensity`, and `conditionalLaw` disintegrates it. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hard_bayes</b> [NeZero ν] {J : Measure (X × Y)} {p : X → Y → ℝ} (hp : Measurable (Function.uncurry p)) (hp0 : ∀ x y, <b class="s005CC579B8FF">0</b> &lt; p x y)</span>
+<span data-line id="l46">    (hi : ∀ y, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; p x y) ν) (hJ : J = (ν.prod lam).withDensity <b class="sD73A49F97583">fun</b> q =&gt; ENNReal.ofReal (p q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>)) :</span>
+<span data-line id="l47">    J.snd = lam.withDensity (<b class="sD73A49F97583">fun</b> y =&gt; ENNReal.ofReal (clampedDensity ν p y)) ∧ J.snd ⊗ₘ conditionalLaw ν p = J.map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> hi&#039; : ∀ y, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; <b class="s005CC579B8FF">1</b> * p x y) ν := <b class="sD73A49F97583">by</b> simpa using hi</span>
+<span data-line id="l49">  <b class="sD73A49F97583">have</b> hmk : IsMarkovKernel (conditionalLaw ν p) := isMarkovKernel_bayesPosterior measurable_const hp (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 hi&#039;</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> hpy : ∀ y, Measurable <b class="sD73A49F97583">fun</b> x =&gt; p x y := <b class="sD73A49F97583">fun</b> y =&gt; hp.comp measurable_prodMk_right</span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> hem : Measurable (clampedDensity ν p) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">    <b class="sD73A49F97583">have</b> h := measurable_evidence (ν := ν) (p := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) measurable_const hp</span>
+<span data-line id="l53">    rwa [<b class="sD73A49F97583">show</b> evidence ν (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) p = clampedDensity ν p <b class="sD73A49F97583">from</b> funext (evidence_one p)] at h</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> hpos : ∀ y, <b class="s005CC579B8FF">0</b> &lt; clampedDensity ν p y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">    rw [← evidence_one]; exact evidence_pos (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 y (hi&#039; y)</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> key : ∀ f : Y × X → ℝ≥<b class="s005CC579B8FF">0</b>∞, Measurable f → ∫⁻ q, f q.swap ∂J = ∫⁻ y, ∫⁻ x, ENNReal.ofReal (p x y) * f (y, x) ∂ν ∂lam := <b class="sD73A49F97583">fun</b> f hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">    <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> q : X × Y =&gt; ENNReal.ofReal (p q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) := hp.ennreal_ofReal</span>
+<span data-line id="l58">    <b class="sD73A49F97583">have</b> hfs : Measurable <b class="sD73A49F97583">fun</b> q : X × Y =&gt; f q.swap := hf.comp measurable_swap</span>
+<span data-line id="l59">    rw [hJ, lintegral_withDensity_eq_lintegral_mul _ hm hfs, lintegral_prod_symm _ (hm.mul hfs).aemeasurable]</span>
+<span data-line id="l60">    rfl</span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> hlaw : J.snd = lam.withDensity <b class="sD73A49F97583">fun</b> y =&gt; ENNReal.ofReal (clampedDensity ν p y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l63">    rw [Measure.snd, lintegral_map hf measurable_snd, lintegral_withDensity_eq_lintegral_mul _ hem.ennreal_ofReal hf]</span>
+<span data-line id="l64">    refine (key (<b class="sD73A49F97583">fun</b> q =&gt; f q.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> fun_prop)).trans (lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l65">    refine (lintegral_mul_const (f y) (hpy y).ennreal_ofReal).trans ?_</span>
+<span data-line id="l66">    rw [← ofReal_integral_eq_lintegral_ofReal (hi y) (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; (hp0 x y).le)]</span>
+<span data-line id="l67">    rfl</span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> hsf : SFinite J.snd := <b class="sD73A49F97583">by</b> rw [hlaw]; infer_instance</span>
+<span data-line id="l69">  refine ⟨hlaw, Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_⟩</span>
+<span data-line id="l70">  rw [Measure.lintegral_compProd hf, lintegral_map hf measurable_swap, key f hf, hlaw,</span>
+<span data-line id="l71">    lintegral_withDensity_eq_lintegral_mul _ hem.ennreal_ofReal hf.lintegral_kernel_prod_right&#039;]</span>
+<span data-line id="l72">  refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> hd : Measurable <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (<b class="s005CC579B8FF">1</b> * p x y / evidence ν (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) p y) := ((measurable_const.mul (hpy y)).div_const _).ennreal_ofReal</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hfy : Measurable <b class="sD73A49F97583">fun</b> x =&gt; f (y, x) := hf.comp measurable_prodMk_left</span>
+<span data-line id="l75">  simp only [Pi.mul_apply]</span>
+<span data-line id="l76">  rw [conditionalLaw, bayesPosterior_apply measurable_const hp, lintegral_withDensity_eq_lintegral_mul _ hd hfy, ← lintegral_const_mul _ (hd.mul hfy)]</span>
+<span data-line id="l77">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l78">  simp only [Pi.mul_apply]</span>
+<span data-line id="l79">  rw [← mul_assoc, ← ENNReal.ofReal_mul (hpos y).le, evidence_one, one_mul, mul_div_cancel₀ _ (hpos y).ne&#039;]</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">variable</b> [StandardBorelSpace Y] [Nonempty Y]</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- **The game of a hard input.** The model is the joint law `J` of the free part `x` and the clamped part `y`, drawn as `x` and then `y` given `x`. The</b></span>
+<span data-line id="l84"><b class="s6A737D6A737D">energy is `-log p(x, y)` and the entropy is Shannon&#039;s. `p` is meant to be the density of `J`; the definition does not ask for it, `hardGame_loss_of_density`</b></span>
+<span data-line id="l85"><b class="s6A737D6A737D">does. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">hardGame</b> (ν : Measure X) (J : ProbabilityMeasure (X × Y)) (p : X → Y → ℝ) (inv : ProbabilityMeasure X → Kernel Y X)</span>
+<span data-line id="l87">    [∀ π, IsMarkovKernel (inv π)] : Game Unit Y :=</span>
+<span data-line id="l88">  variationalGame ν ⟨(J : Measure (X × Y)).fst, inferInstance⟩ (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (J : Measure (X × Y)).condKernel p inv</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">variable</b> (J : ProbabilityMeasure (X × Y)) {p : X → Y → ℝ} (q : Kernel Y X) [IsMarkovKernel q] (π₀ : ProbabilityMeasure Unit) (y : Y)</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="sD73A49F97583">variable</b> [MeasurableSingletonClass X]</span>
+<span data-line id="l93"></span>
+<span data-line id="l94">omit [SigmaFinite ν] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l95"><b class="s6A737D6A737D">/-- The loss is the mean energy minus the entropy. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hardGame_loss_eq</b> (h2 : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.log (p x y)) (q y)) :</span>
+<span data-line id="l97">    (hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y = ∫ x, -Real.log (p x y) ∂q y - shannonEntropy ν (q y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">  refine (scalarLoss_variationalGame_eq (ν := ν) (p := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) (ℓ := p) _ _ (<b class="sD73A49F97583">fun</b> _ =&gt; q) π₀ y (<b class="sD73A49F97583">by</b> simp) h2).trans ?_</span>
+<span data-line id="l99">  simp</span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="s6A737D6A737D">/-- The loss is the relative entropy to the conditional law of `p`, minus the log of `∫ p(x, y) dx`. It bounds minus that logarithm, with equality for this</b></span>
+<span data-line id="l102"><b class="s6A737D6A737D">conditional law only. Nothing here ties `p` to the model `J`; see `hardGame_loss_of_density`. -/</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hardGame_loss</b> [NeZero ν] (hp : Measurable (Function.uncurry p)) (hp0 : ∀ x y, <b class="s005CC579B8FF">0</b> &lt; p x y) (hi : ∀ y, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; p x y) ν)</span>
+<span data-line id="l104">    (hq : q y ≪ ν) (h2 : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.log (p x y)) (q y)) (h3 : Integrable (llr (q y) ν) (q y)) :</span>
+<span data-line id="l105">    (hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y = (klDiv (q y) (conditionalLaw ν p y)).toReal - Real.log (clampedDensity ν p y) ∧</span>
+<span data-line id="l106">      -Real.log (clampedDensity ν p y) ≤ (hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y ∧</span>
+<span data-line id="l107">      ((hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y = -Real.log (clampedDensity ν p y) ↔ q y = conditionalLaw ν p y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> hi&#039; : ∀ y, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; <b class="s005CC579B8FF">1</b> * p x y) ν := <b class="sD73A49F97583">by</b> simpa using hi</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hmk : IsMarkovKernel (bayesPosterior ν (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) p) := isMarkovKernel_bayesPosterior measurable_const hp (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 hi&#039;</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> := hmk.isProbabilityMeasure y</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> he := evidence_pos (p := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 y (hi&#039; y)</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h1 : Integrable (<b class="sD73A49F97583">fun</b> x : X =&gt; Real.log ((<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) x)) (q y) := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l113">  rw [← evidence_one]</span>
+<span data-line id="l114">  exact ⟨scalarLoss_variationalGame _ _ (<b class="sD73A49F97583">fun</b> _ =&gt; q) π₀ y measurable_const hp (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 he hq h1 h2 h3,</span>
+<span data-line id="l115">    neg_log_evidence_le_scalarLoss _ _ (<b class="sD73A49F97583">fun</b> _ =&gt; q) π₀ y measurable_const hp (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 he hq h1 h2 h3,</span>
+<span data-line id="l116">    scalarLoss_eq_neg_log_evidence_iff _ _ (<b class="sD73A49F97583">fun</b> _ =&gt; q) π₀ y measurable_const hp (<b class="sD73A49F97583">fun</b> _ =&gt; one_pos) hp0 he hq h1 h2 h3⟩</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-- **With hard inputs the loss is a variational free energy.** If `p` is the density of the model `J`, then `clampedDensity` is the density of the clamped</b></span>
+<span data-line id="l119"><b class="s6A737D6A737D">part, `conditionalLaw` is the conditional law of `J`, and the loss is the relative entropy to it minus the log of that density. -/</b></span>
+<span data-line id="l120"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hardGame_loss_of_density</b> [NeZero ν] (hp : Measurable (Function.uncurry p)) (hp0 : ∀ x y, <b class="s005CC579B8FF">0</b> &lt; p x y) (hi : ∀ y, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; p x y) ν)</span>
+<span data-line id="l121">    (hJ : (J : Measure (X × Y)) = (ν.prod lam).withDensity <b class="sD73A49F97583">fun</b> q =&gt; ENNReal.ofReal (p q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l122">    (hq : q y ≪ ν) (h2 : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.log (p x y)) (q y)) (h3 : Integrable (llr (q y) ν) (q y)) :</span>
+<span data-line id="l123">    ((J : Measure (X × Y)).snd = lam.withDensity (<b class="sD73A49F97583">fun</b> y =&gt; ENNReal.ofReal (clampedDensity ν p y)) ∧</span>
+<span data-line id="l124">      (J : Measure (X × Y)).snd ⊗ₘ conditionalLaw ν p = (J : Measure (X × Y)).map Prod.swap) ∧</span>
+<span data-line id="l125">    (hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y = (klDiv (q y) (conditionalLaw ν p y)).toReal - Real.log (clampedDensity ν p y) ∧</span>
+<span data-line id="l126">      -Real.log (clampedDensity ν p y) ≤ (hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y ∧</span>
+<span data-line id="l127">      ((hardGame ν J p <b class="sD73A49F97583">fun</b> _ =&gt; q).scalarLoss π₀ y = -Real.log (clampedDensity ν p y) ↔ q y = conditionalLaw ν p y) :=</span>
+<span data-line id="l128">  ⟨hard_bayes hp hp0 hi hJ, hardGame_loss J q π₀ y hp hp0 hi hq h2 h3⟩</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="sD73A49F97583">end</b> General</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s6A737D6A737D">/-! ### The learner with hard and soft inputs -/</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">section</b> Learner</span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-- The coordinates in `q`, put into a configuration that is 0 elsewhere. -/</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">padZero</b> (q : ι → <b class="sD73A49F97583">Prop</b>) [DecidablePred q] : EuclideanSpace ℝ {i // q i} →L[ℝ] EuclideanSpace ℝ ι :=</span>
+<span data-line id="l140">  LinearMap.toContinuousLinearMap</span>
+<span data-line id="l141">    { toFun := <b class="sD73A49F97583">fun</b> x =&gt; WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">if</b> h : q i <b class="sD73A49F97583">then</b> x ⟨i, h⟩ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l142">      map_add&#039; := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b> ext i; by_cases h : q i &lt;;&gt; simp [h]</span>
+<span data-line id="l143">      map_smul&#039; := <b class="sD73A49F97583">fun</b> c x =&gt; <b class="sD73A49F97583">by</b> ext i; by_cases h : q i &lt;;&gt; simp [h] }</span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="s6A737D6A737D">/-- The coordinates in `q` of a configuration. -/</b></span>
+<span data-line id="l146"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">part</b> (q : ι → <b class="sD73A49F97583">Prop</b>) (z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ {i // q i} := WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; z i</span>
+<span data-line id="l147"></span>
+<span data-line id="l148">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l149"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">padZero_apply</b> (q : ι → <b class="sD73A49F97583">Prop</b>) [DecidablePred q] (x : EuclideanSpace ℝ {i // q i}) (i : ι) : padZero q x i = <b class="sD73A49F97583">if</b> h : q i <b class="sD73A49F97583">then</b> x ⟨i, h⟩ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := rfl</span>
+<span data-line id="l150"></span>
+<span data-line id="l151">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">@[fun_prop]</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_part</b> (q : ι → <b class="sD73A49F97583">Prop</b>) : Continuous (part q) := <b class="sD73A49F97583">by</b> unfold part; fun_prop</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="sD73A49F97583">variable</b> (hard : ι → <b class="sD73A49F97583">Prop</b>) [DecidablePred hard]</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D">/-- The free coordinates. -/</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">abbrev </b><b class="s6F42C1B392F0">Free</b> (hard : ι → <b class="sD73A49F97583">Prop</b>) : <b class="sD73A49F97583">Type</b> := {i // ¬hard i}</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="s6A737D6A737D">/-- The configuration with the free part `x` and the clamped part `y`. -/</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">glue</b> (x : EuclideanSpace ℝ (Free hard)) (y : EuclideanSpace ℝ {i // hard i}) : EuclideanSpace ℝ ι :=</span>
+<span data-line id="l162">  padZero (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) x + padZero hard y</span>
+<span data-line id="l163"></span>
+<span data-line id="l164">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l165"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_free</b> (x : EuclideanSpace ℝ (Free hard)) (y : EuclideanSpace ℝ {i // hard i}) (i : Free hard) : glue hard x y i = x i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">  simp [glue, padZero_apply, i.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l167"></span>
+<span data-line id="l168">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_hard</b> (x : EuclideanSpace ℝ (Free hard)) (y : EuclideanSpace ℝ {i // hard i}) (i : {i // hard i}) : glue hard x y i = y i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l170">  simp [glue, padZero_apply, i.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l171"></span>
+<span data-line id="l172">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">part_glue</b> (x : EuclideanSpace ℝ (Free hard)) (y : EuclideanSpace ℝ {i // hard i}) : part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) (glue hard x y) = x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">  ext i; exact glue_free hard x y i</span>
+<span data-line id="l175"></span>
+<span data-line id="l176">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l177"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">part_glue_hard</b> (x : EuclideanSpace ℝ (Free hard)) (y : EuclideanSpace ℝ {i // hard i}) : part hard (glue hard x y) = y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">  ext i; exact glue_hard hard x y i</span>
+<span data-line id="l179"></span>
+<span data-line id="l180">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l181"><b class="sD73A49F97583">@[fun_prop]</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_glue</b> {T : <b class="sD73A49F97583">Type</b>*} [TopologicalSpace T] {f : T → EuclideanSpace ℝ (Free hard)} {g : T → EuclideanSpace ℝ {i // hard i}}</span>
+<span data-line id="l183">    (hf : Continuous f) (hg : Continuous g) : Continuous <b class="sD73A49F97583">fun</b> t =&gt; glue hard (f t) (g t) := <b class="sD73A49F97583">by</b> unfold glue; fun_prop</span>
+<span data-line id="l184"></span>
+<span data-line id="l185">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l186"><b class="s6A737D6A737D">/-- Gluing preserves the volume. -/</b></span>
+<span data-line id="l187"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurePreserving_glue</b> : MeasurePreserving <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × EuclideanSpace ℝ {i // hard i} =&gt; glue hard q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> h1 := (volume_preserving_piEquivPiSubtypeProd (<b class="sD73A49F97583">fun</b> _ : ι =&gt; ℝ) hard).symm</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h2 := ((PiLp.volume_preserving_ofLp {i // hard i}).prod (PiLp.volume_preserving_ofLp (Free hard)))</span>
+<span data-line id="l190">  <b class="sD73A49F97583">have</b> h3 := (PiLp.volume_preserving_toLp ι).comp ((h1.comp h2).comp Measure.measurePreserving_swap)</span>
+<span data-line id="l191">  <b class="sD73A49F97583">have</b> h4 : (<b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × EuclideanSpace ℝ {i // hard i} =&gt; glue hard q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) =</span>
+<span data-line id="l192">      WithLp.toLp <b class="s005CC579B8FF">2</b> ∘ ((MeasurableEquiv.piEquivPiSubtypeProd (<b class="sD73A49F97583">fun</b> _ : ι =&gt; ℝ) hard).symm ∘ Prod.map WithLp.ofLp WithLp.ofLp) ∘ Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">    funext q</span>
+<span data-line id="l194">    ext i</span>
+<span data-line id="l195">    by_cases h : hard i</span>
+<span data-line id="l196">    · simp [glue, padZero_apply, h, MeasurableEquiv.piEquivPiSubtypeProd]</span>
+<span data-line id="l197">    · simp [glue, padZero_apply, h, MeasurableEquiv.piEquivPiSubtypeProd]</span>
+<span data-line id="l198">  rw [h4]; exact h3</span>
+<span data-line id="l199"></span>
+<span data-line id="l200">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l201"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_part_le</b> (z : EuclideanSpace ℝ ι) : ‖part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) z‖ ≤ ‖z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]</span>
+<span data-line id="l203">  refine Real.sqrt_le_sqrt ?_</span>
+<span data-line id="l204">  rw [← Fintype.sum_subtype_add_sum_subtype hard <b class="sD73A49F97583">fun</b> i =&gt; ‖z i‖ ^ <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l205">  exact le_add_of_nonneg_left (Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; sq_nonneg _)</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="sD73A49F97583">variable</b> (μ : Measure (EuclideanSpace ℝ ι)) [IsProbabilityMeasure μ] {K : <b class="sD73A49F97583">Type</b>*} [Fintype K] {w s : K → ℝ} (b : K → EuclideanSpace ℝ ι) (ρ : ι → ℝ)</span>
+<span data-line id="l208"></span>
+<span data-line id="l209">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l210"><b class="s6A737D6A737D">/-- Along the free coordinates the smoothed density is integrable, for every value of the others. -/</b></span>
+<span data-line id="l211"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_noisedDensity_glue</b> {t : ℝ} (ht : <b class="s005CC579B8FF">0</b> &lt; t) (c : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ {i // hard i}) :</span>
+<span data-line id="l212">    Integrable <b class="sD73A49F97583">fun</b> x =&gt; noisedDensity μ <b class="s005CC579B8FF">1</b> t (glue hard x y + c) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">  set P := part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) <b class="sD73A49F97583">with</b> hP</span>
+<span data-line id="l214">  <b class="sD73A49F97583">have</b> hPm : Measurable P := (continuous_part _).measurable</span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure (μ.map P) := inferInstance</span>
+<span data-line id="l216">  set C := ((√(<b class="s005CC579B8FF">2</b> * Real.pi) * t) ^ finrank ℝ (EuclideanSpace ℝ ι))⁻¹ * (√(<b class="s005CC579B8FF">2</b> * Real.pi) * t) ^ finrank ℝ (EuclideanSpace ℝ (Free hard))</span>
+<span data-line id="l217">  <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> x =&gt; noisedDensity μ <b class="s005CC579B8FF">1</b> t (glue hard x y + c) := (continuous_noisedDensity ht).comp (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l218">  refine (((integrable_noisedDensity (μ := μ.map P) ht).comp_add_right (P c)).const_mul C).mono&#039; hc.aestronglyMeasurable (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l219">  rw [Real.norm_of_nonneg (noisedDensity_pos ht _).le, noisedDensity, noisedDensity, integral_map hPm.aemeasurable</span>
+<span data-line id="l220">    (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).aestronglyMeasurable, ← integral_const_mul]</span>
+<span data-line id="l221">  <b class="sD73A49F97583">have</b> hi := (integrable_gaussianDensity_sub (μ := μ.map P) (α := <b class="s005CC579B8FF">1</b>) ht (x + P c)).comp_measurable hPm</span>
+<span data-line id="l222">  refine integral_mono (integrable_gaussianDensity_sub ht _) (hi.const_mul C) <b class="sD73A49F97583">fun</b> d =&gt; ?_</span>
+<span data-line id="l223">  simp only [one_smul, gaussianDensity, C]</span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> h1 : x + P c - P d = P (glue hard x y + c - d) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">    ext i; simp [hP, part, glue_free]</span>
+<span data-line id="l226">  rw [h1, <b class="sD73A49F97583">show</b> ∀ a b c e : ℝ, a * b * (c * e) = a * (b * c) * e <b class="sD73A49F97583">from fun</b> a b c e =&gt; <b class="sD73A49F97583">by</b> ring, mul_inv_cancel₀ (<b class="sD73A49F97583">by</b> positivity), mul_one]</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> h2 := norm_part_le hard (glue hard x y + c - d)</span>
+<span data-line id="l228">  gcongr</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="sD73A49F97583">variable</b> (hs : ∀ k, <b class="s005CC579B8FF">0</b> &lt; s k) (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hW : <b class="s005CC579B8FF">1</b> ≤ ∑ k, w k)</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s6A737D6A737D">/-- What is given in a query: the hard inputs, exactly, and the soft inputs. -/</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">abbrev </b><b class="s6F42C1B392F0">Given</b> (hard : ι → <b class="sD73A49F97583">Prop</b>) (ρ : ι → ℝ) : <b class="sD73A49F97583">Type</b> := EuclideanSpace ℝ {i // hard i} × EuclideanSpace ℝ (Observed ρ)</span>
+<span data-line id="l234"></span>
+<span data-line id="l235"><b class="s6A737D6A737D">/-- The joint law of the free part and of what is given, under the prior of the learner. -/</b></span>
+<span data-line id="l236"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clampedLaw</b> : ProbabilityMeasure (EuclideanSpace ℝ (Free hard) × Given hard ρ) :=</span>
+<span data-line id="l237">  ⟨((nodeLaw (μ := μ) (b := b) hs hw hW : Measure (EuclideanSpace ℝ ι)) ⊗ₘ obsKernel ρ).map</span>
+<span data-line id="l238">    <b class="sD73A49F97583">fun</b> q =&gt; (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) q.<b class="s005CC579B8FF">1</b>, part hard q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>), inferInstance⟩</span>
+<span data-line id="l239"></span>
+<span data-line id="l240"><b class="s6A737D6A737D">/-- Its density. -/</b></span>
+<span data-line id="l241"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clampedJoint</b> (w s : K → ℝ) (x : EuclideanSpace ℝ (Free hard)) (g : Given hard ρ) : ℝ :=</span>
+<span data-line id="l242">  nodeDensity μ w s b (glue hard x g.<b class="s005CC579B8FF">1</b>) / nodeMass μ w s b * obsDensity ρ (glue hard x g.<b class="s005CC579B8FF">1</b>) g.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- What is given in the query `z₀`. -/</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">given</b> (z₀ : EuclideanSpace ℝ ι) : Given hard ρ := (part hard z₀, observe ρ z₀)</span>
+<span data-line id="l246"></span>
+<span data-line id="l247">include hs hw hW</span>
+<span data-line id="l248"></span>
+<span data-line id="l249"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clampedJoint_pos</b> (x : EuclideanSpace ℝ (Free hard)) (g : Given hard ρ) : <b class="s005CC579B8FF">0</b> &lt; clampedJoint hard μ b ρ w s x g :=</span>
+<span data-line id="l250">  mul_pos (div_pos (nodeDensity_pos hs _) (nodeMass_pos hs hw hW)) (obsDensity_pos _ _)</span>
+<span data-line id="l251"></span>
+<span data-line id="l252">omit hw hW <b class="sD73A49F97583">in</b></span>
+<span data-line id="l253"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_clampedJoint</b> : Continuous (Function.uncurry (clampedJoint hard μ b ρ w s)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">  <b class="sD73A49F97583">have</b> h1 : Continuous (nodeDensity μ w s b) := continuous_nodeDensity hs</span>
+<span data-line id="l255">  <b class="sD73A49F97583">have</b> h2 : Continuous (Function.uncurry (obsDensity ρ)) := continuous_obsDensity</span>
+<span data-line id="l256">  <b class="sD73A49F97583">have</b> h3 : Continuous <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; glue hard q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l257">  <b class="sD73A49F97583">have</b> h4 : Continuous <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> := continuous_snd.comp continuous_snd</span>
+<span data-line id="l258">  <b class="sD73A49F97583">have</b> h5 : Continuous <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; obsDensity ρ (glue hard q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l259">    <b class="sD73A49F97583">have</b> h7 := h3.prodMk h4</span>
+<span data-line id="l260">    <b class="sD73A49F97583">have</b> h8 := h2.comp h7</span>
+<span data-line id="l261">    exact h8</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> h6 : Continuous <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; nodeDensity μ w s b (glue hard q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) / nodeMass μ w s b :=</span>
+<span data-line id="l263">    (h1.comp h3).div_const _</span>
+<span data-line id="l264">  exact h6.mul h5</span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_clampedJoint</b> (g : Given hard ρ) : Integrable <b class="sD73A49F97583">fun</b> x =&gt; clampedJoint hard μ b ρ w s x g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l267">  obtain ⟨D, hD⟩ := exists_nodeDensity_le (μ := μ) (b := b) hs hw hW</span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h0 := nodeMass_pos (μ := μ) (b := b) hs hw hW</span>
+<span data-line id="l269">  <b class="sD73A49F97583">have</b> h1 : Integrable <b class="sD73A49F97583">fun</b> x =&gt; D * ∑ k, w k / (∑ k, w k) * noisedDensity μ <b class="s005CC579B8FF">1</b> (s k) (glue hard x g.<b class="s005CC579B8FF">1</b> + b k) :=</span>
+<span data-line id="l270">    (integrable_finsetSum _ <b class="sD73A49F97583">fun</b> k _ =&gt; (integrable_noisedDensity_glue hard μ (hs k) (b k) g.<b class="s005CC579B8FF">1</b>).const_mul _).const_mul D</span>
+<span data-line id="l271">  refine ((h1.div_const (nodeMass μ w s b)).mul_const (|(obsScale ρ).det|⁻¹ *</span>
+<span data-line id="l272">    ((√(<b class="s005CC579B8FF">2</b> * Real.pi) * <b class="s005CC579B8FF">1</b>) ^ finrank ℝ (EuclideanSpace ℝ (Observed ρ)))⁻¹)).mono&#039;</span>
+<span data-line id="l273">    ((continuous_clampedJoint hard μ b ρ hs).comp (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> x =&gt; (x, g))).aestronglyMeasurable (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l274">  rw [Real.norm_of_nonneg (clampedJoint_pos hard μ b ρ hs hw hW x g).le]</span>
+<span data-line id="l275">  <b class="sD73A49F97583">have</b> h3 : nodeDensity μ w s b (glue hard x g.<b class="s005CC579B8FF">1</b>) / nodeMass μ w s b ≤</span>
+<span data-line id="l276">      (D * ∑ k, w k / (∑ k, w k) * noisedDensity μ <b class="s005CC579B8FF">1</b> (s k) (glue hard x g.<b class="s005CC579B8FF">1</b> + b k)) / nodeMass μ w s b := div_le_div_of_nonneg_right (hD _) h0.le</span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> &lt; nodeDensity μ w s b (glue hard x g.<b class="s005CC579B8FF">1</b>) / nodeMass μ w s b := div_pos (nodeDensity_pos hs _) h0</span>
+<span data-line id="l278">  exact mul_le_mul h3 (obsDensity_le _ _) (obsDensity_pos _ _).le (h4.le.trans h3)</span>
+<span data-line id="l279"></span>
+<span data-line id="l280"><b class="s6A737D6A737D">/-- `clampedJoint` is the density of the joint law. -/</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clampedLaw_eq_withDensity</b> : (clampedLaw hard μ b ρ hs hw hW : Measure (EuclideanSpace ℝ (Free hard) × Given hard ρ)) =</span>
+<span data-line id="l282">    (volume.prod volume).withDensity <b class="sD73A49F97583">fun</b> q =&gt; ENNReal.ofReal (clampedJoint hard μ b ρ w s q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l283">  <b class="sD73A49F97583">have</b> h0 := nodeMass_pos (μ := μ) (b := b) hs hw hW</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> hJ : Measurable <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; ENNReal.ofReal (clampedJoint hard μ b ρ w s q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l285">    (continuous_clampedJoint hard μ b ρ hs).measurable.ennreal_ofReal</span>
+<span data-line id="l286">  <b class="sD73A49F97583">have</b> hN : Measurable <b class="sD73A49F97583">fun</b> z =&gt; ENNReal.ofReal (nodeDensity μ w s b z / nodeMass μ w s b) := ((continuous_nodeDensity hs).div_const _).measurable.ennreal_ofReal</span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> hO : Measurable (Function.uncurry (obsDensity ρ)) := continuous_obsDensity.measurable</span>
+<span data-line id="l288">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> f hf =&gt; ?_</span>
+<span data-line id="l289">  change ∫⁻ q, f q ∂((nodeLaw (μ := μ) (b := b) hs hw hW : Measure (EuclideanSpace ℝ ι)) ⊗ₘ obsKernel ρ).map _ = _</span>
+<span data-line id="l290">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ ι × EuclideanSpace ℝ (Observed ρ) =&gt; (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) q.<b class="s005CC579B8FF">1</b>, part hard q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> hfm : Measurable <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ ι × EuclideanSpace ℝ (Observed ρ) =&gt; f (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) q.<b class="s005CC579B8FF">1</b>, part hard q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>) := hf.comp hm</span>
+<span data-line id="l292">  rw [lintegral_map hf hm, Measure.lintegral_compProd hfm]</span>
+<span data-line id="l293">  <b class="sD73A49F97583">have</b> hF : Measurable <b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ ι × EuclideanSpace ℝ (Observed ρ) =&gt;</span>
+<span data-line id="l294">      ENNReal.ofReal (obsDensity ρ q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) * f (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) q.<b class="s005CC579B8FF">1</b>, part hard q.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">2</b>) := hO.ennreal_ofReal.mul (hf.comp hm)</span>
+<span data-line id="l295">  <b class="sD73A49F97583">have</b> h1 : ∀ z, ∫⁻ o, f (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) z, part hard z, o) ∂obsKernel ρ z =</span>
+<span data-line id="l296">      ∫⁻ o, ENNReal.ofReal (obsDensity ρ z o) * f (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) z, part hard z, o) := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">    <b class="sD73A49F97583">have</b> m1 : Measurable <b class="sD73A49F97583">fun</b> o =&gt; ENNReal.ofReal (obsDensity ρ z o) := (hO.comp measurable_prodMk_left).ennreal_ofReal</span>
+<span data-line id="l298">    <b class="sD73A49F97583">have</b> m2 : Measurable <b class="sD73A49F97583">fun</b> o : EuclideanSpace ℝ (Observed ρ) =&gt; f (part (<b class="sD73A49F97583">fun</b> i =&gt; ¬hard i) z, part hard z, o) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l299">    rw [obsKernel_apply, lintegral_withDensity_eq_lintegral_mul _ m1 m2]</span>
+<span data-line id="l300">    rfl</span>
+<span data-line id="l301">  simp only [h1]</span>
+<span data-line id="l302">  change ∫⁻ z, _ ∂(volume.withDensity <b class="sD73A49F97583">fun</b> z =&gt; ENNReal.ofReal (nodeDensity μ w s b z / nodeMass μ w s b)) = _</span>
+<span data-line id="l303">  rw [lintegral_withDensity_eq_lintegral_mul _ hN hF.lintegral_prod_right&#039;, ← (measurePreserving_glue hard).lintegral_comp (hN.mul hF.lintegral_prod_right&#039;),</span>
+<span data-line id="l304">    lintegral_withDensity_eq_lintegral_mul _ hJ hf, Measure.volume_eq_prod, lintegral_prod _ (<b class="sD73A49F97583">by</b> fun_prop), lintegral_prod _ (hJ.mul hf).aemeasurable]</span>
+<span data-line id="l305">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l306">  <b class="sD73A49F97583">have</b> m3 : Measurable <b class="sD73A49F97583">fun</b> g : Given hard ρ =&gt; ((<b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ (Free hard) × Given hard ρ =&gt; ENNReal.ofReal (clampedJoint hard μ b ρ w s q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>)) * f) (x, g) :=</span>
+<span data-line id="l307">    (hJ.mul hf).comp measurable_prodMk_left</span>
+<span data-line id="l308">  rw [Measure.volume_eq_prod, lintegral_prod _ m3.aemeasurable]</span>
+<span data-line id="l309">  refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l310">  simp only [Pi.mul_apply, part_glue, part_glue_hard]</span>
+<span data-line id="l311">  rw [← lintegral_const_mul _ (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l312">  refine lintegral_congr <b class="sD73A49F97583">fun</b> o =&gt; ?_</span>
+<span data-line id="l313">  rw [← mul_assoc, ← ENNReal.ofReal_mul (div_pos (nodeDensity_pos hs _) h0).le]</span>
+<span data-line id="l314">  rfl</span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="s6A737D6A737D">/-- The exact inversion is the conditional law of the free coordinates given the hard inputs and the soft observation, under the prior of the learner. -/</b></span>
+<span data-line id="l317"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clamped_bayes</b> :</span>
+<span data-line id="l318">    (clampedLaw hard μ b ρ hs hw hW : Measure (EuclideanSpace ℝ (Free hard) × Given hard ρ)).snd ⊗ₘ conditionalLaw volume (clampedJoint hard μ b ρ w s) =</span>
+<span data-line id="l319">      (clampedLaw hard μ b ρ hs hw hW : Measure (EuclideanSpace ℝ (Free hard) × Given hard ρ)).map Prod.swap :=</span>
+<span data-line id="l320">  (hard_bayes (ν := volume) (lam := volume) (continuous_clampedJoint hard μ b ρ hs).measurable (clampedJoint_pos hard μ b ρ hs hw hW)</span>
+<span data-line id="l321">    (integrable_clampedJoint hard μ b ρ hs hw hW) (clampedLaw_eq_withDensity hard μ b ρ hs hw hW)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l322"></span>
+<span data-line id="l323"><b class="s6A737D6A737D">/-- **The learner&#039;s game with hard and soft inputs**: the free coordinates given the hard inputs exactly and the soft inputs with noise. -/</b></span>
+<span data-line id="l324"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">clampedGame</b> (q : Kernel (Given hard ρ) (EuclideanSpace ℝ (Free hard))) [IsMarkovKernel q] : Game Unit (Given hard ρ) :=</span>
+<span data-line id="l325">  hardGame volume (clampedLaw hard μ b ρ hs hw hW) (clampedJoint hard μ b ρ w s) <b class="sD73A49F97583">fun</b> _ =&gt; q</span>
+<span data-line id="l326"></span>
+<span data-line id="l327">omit hw hW <b class="sD73A49F97583">in</b></span>
+<span data-line id="l328"><b class="s6A737D6A737D">/-- **The energy**, minus the log of the joint density, is the query energy of the completed configuration, up to constants. -/</b></span>
+<span data-line id="l329"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">neg_log_clampedJoint</b> (h0 : <b class="s005CC579B8FF">0</b> &lt; nodeMass μ w s b) (x : EuclideanSpace ℝ (Free hard)) (z₀ : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l330">    -Real.log (clampedJoint hard μ b ρ w s x (given hard ρ z₀)) =</span>
+<span data-line id="l331">      queryEnergy (averagedPotential μ w s b) ρ z₀ (glue hard x (part hard z₀)) + (Real.log (nodeMass μ w s b) + obsConst ρ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> h1 := neg_log_obsDensity (ρ := ρ) (glue hard x (part hard z₀)) z₀</span>
+<span data-line id="l333">  rw [clampedJoint, given, Real.log_mul (div_pos (nodeDensity_pos hs _) h0).ne&#039; (obsDensity_pos _ _).ne&#039;, Real.log_div (nodeDensity_pos hs _).ne&#039; h0.ne&#039;,</span>
+<span data-line id="l334">    log_nodeDensity hs, queryEnergy]</span>
+<span data-line id="l335">  linarith</span>
+<span data-line id="l336"></span>
+<span data-line id="l337"><b class="sD73A49F97583">variable</b> (q : Kernel (Given hard ρ) (EuclideanSpace ℝ (Free hard))) [IsMarkovKernel q] (π₀ : ProbabilityMeasure Unit) (z₀ : EuclideanSpace ℝ ι)</span>
+<span data-line id="l338"></span>
+<span data-line id="l339">omit hw hW [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l340"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_queryEnergy_glue</b> {r : Measure (EuclideanSpace ℝ (Free hard))} [IsProbabilityMeasure r] (h2 : MemLp id <b class="s005CC579B8FF">2</b> r) :</span>
+<span data-line id="l341">    Integrable (<b class="sD73A49F97583">fun</b> x =&gt; queryEnergy (averagedPotential μ w s b) ρ z₀ (glue hard x (part hard z₀))) r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> hm : Measurable <b class="sD73A49F97583">fun</b> x =&gt; glue hard x (part hard z₀) := (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).measurable</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> h3 : MemLp id <b class="s005CC579B8FF">2</b> (r.map <b class="sD73A49F97583">fun</b> x =&gt; glue hard x (part hard z₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">    refine (memLp_map_measure_iff aestronglyMeasurable_id hm.aemeasurable).mpr ?_</span>
+<span data-line id="l345">    exact ((padZero <b class="sD73A49F97583">fun</b> i =&gt; ¬hard i).comp_memLp&#039; h2).add (memLp_const _)</span>
+<span data-line id="l346">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure (r.map <b class="sD73A49F97583">fun</b> x =&gt; glue hard x (part hard z₀)) := inferInstance</span>
+<span data-line id="l347">  exact ((integrable_averagedPotential (μ := μ) (w := w) (b := b) hs h3).add (integrable_clamp z₀ h3)).comp_measurable hm</span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="s6A737D6A737D">/-- **What the learner minimises over the free coordinates**: the mean query energy of the completed configuration minus the entropy, up to constants that</b></span>
+<span data-line id="l350"><b class="s6A737D6A737D">do not depend on the inversion. -/</b></span>
+<span data-line id="l351"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clampedGame_loss_eq</b> (h2 : MemLp id <b class="s005CC579B8FF">2</b> (q (given hard ρ z₀))) :</span>
+<span data-line id="l352">    (clampedGame hard μ b ρ hs hw hW q).scalarLoss π₀ (given hard ρ z₀) =</span>
+<span data-line id="l353">      ∫ x, queryEnergy (averagedPotential μ w s b) ρ z₀ (glue hard x (part hard z₀)) ∂q (given hard ρ z₀) - shannonEntropy volume (q (given hard ρ z₀)) +</span>
+<span data-line id="l354">        (Real.log (nodeMass μ w s b) + obsConst ρ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l355">  <b class="sD73A49F97583">have</b> h0 := nodeMass_pos (μ := μ) (b := b) hs hw hW</span>
+<span data-line id="l356">  <b class="sD73A49F97583">have</b> hi := integrable_queryEnergy_glue (w := w) hard μ b ρ hs z₀ h2</span>
+<span data-line id="l357">  <b class="sD73A49F97583">have</b> hlog := <b class="sD73A49F97583">fun</b> x =&gt; neg_log_clampedJoint hard μ b ρ hs h0 x z₀</span>
+<span data-line id="l358">  <b class="sD73A49F97583">have</b> hi&#039; : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.log (clampedJoint hard μ b ρ w s x (given hard ρ z₀))) (q (given hard ρ z₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l359">    refine (hi.add (integrable_const (Real.log (nodeMass μ w s b) + obsConst ρ))).neg.congr (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l360">    simp only [Pi.neg_apply, Pi.add_apply, ← hlog, neg_neg]</span>
+<span data-line id="l361">  rw [clampedGame, hardGame_loss_eq _ q π₀ _ hi&#039;]</span>
+<span data-line id="l362">  simp only [hlog]</span>
+<span data-line id="l363">  rw [integral_add hi (integrable_const _), integral_const, probReal_univ, one_smul]</span>
+<span data-line id="l364">  ring</span>
+<span data-line id="l365"></span>
+<span data-line id="l366"><b class="s6A737D6A737D">/-- **With hard and soft inputs the learner&#039;s loss is a variational free energy** for the conditional law of the free coordinates given the hard inputs and</b></span>
+<span data-line id="l367"><b class="s6A737D6A737D">the soft observation. The inversion needs a density, second moments and an integrable log-density. -/</b></span>
+<span data-line id="l368"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clampedGame_loss</b> (hac : q (given hard ρ z₀) ≪ volume) (h2 : MemLp id <b class="s005CC579B8FF">2</b> (q (given hard ρ z₀)))</span>
+<span data-line id="l369">    (hH : Integrable (llr (q (given hard ρ z₀)) volume) (q (given hard ρ z₀))) :</span>
+<span data-line id="l370">    (clampedGame hard μ b ρ hs hw hW q).scalarLoss π₀ (given hard ρ z₀) =</span>
+<span data-line id="l371">        (klDiv (q (given hard ρ z₀)) (conditionalLaw volume (clampedJoint hard μ b ρ w s) (given hard ρ z₀))).toReal -</span>
+<span data-line id="l372">          Real.log (clampedDensity volume (clampedJoint hard μ b ρ w s) (given hard ρ z₀)) ∧</span>
+<span data-line id="l373">      -Real.log (clampedDensity volume (clampedJoint hard μ b ρ w s) (given hard ρ z₀)) ≤</span>
+<span data-line id="l374">        (clampedGame hard μ b ρ hs hw hW q).scalarLoss π₀ (given hard ρ z₀) ∧</span>
+<span data-line id="l375">      ((clampedGame hard μ b ρ hs hw hW q).scalarLoss π₀ (given hard ρ z₀) =</span>
+<span data-line id="l376">          -Real.log (clampedDensity volume (clampedJoint hard μ b ρ w s) (given hard ρ z₀)) ↔</span>
+<span data-line id="l377">        q (given hard ρ z₀) = conditionalLaw volume (clampedJoint hard μ b ρ w s) (given hard ρ z₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> h0 := nodeMass_pos (μ := μ) (b := b) hs hw hW</span>
+<span data-line id="l379">  <b class="sD73A49F97583">have</b> hi&#039; : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.log (clampedJoint hard μ b ρ w s x (given hard ρ z₀))) (q (given hard ρ z₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">    refine ((integrable_queryEnergy_glue (w := w) hard μ b ρ hs z₀ h2).add (integrable_const (Real.log (nodeMass μ w s b) + obsConst ρ))).neg.congr</span>
+<span data-line id="l381">      (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l382">    simp only [Pi.neg_apply, Pi.add_apply, ← neg_log_clampedJoint hard μ b ρ hs h0 x z₀, neg_neg]</span>
+<span data-line id="l383">  exact hardGame_loss _ q π₀ _ (continuous_clampedJoint hard μ b ρ hs).measurable (clampedJoint_pos hard μ b ρ hs hw hW)</span>
+<span data-line id="l384">    (integrable_clampedJoint hard μ b ρ hs hw hW) hac hi&#039; hH</span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s6A737D6A737D">/-- **With a Gaussian inversion** `N(m, A Aᵀ)` on the free coordinates the loss is `gaussianLoss` of the query energy, up to constants. -/</b></span>
+<span data-line id="l387"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">clampedGame_gaussian</b> {m : Given hard ρ → EuclideanSpace ℝ (Free hard)} {A : Given hard ρ → Matrix (Free hard) (Free hard) ℝ} (hm : Measurable m)</span>
+<span data-line id="l388">    (hA : ∀ i j, Measurable <b class="sD73A49F97583">fun</b> g =&gt; A g i j) [IsMarkovKernel (gaussianKernel m A)] (hdet : (A (given hard ρ z₀)).det ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l389">    (clampedGame hard μ b ρ hs hw hW (gaussianKernel m A)).scalarLoss π₀ (given hard ρ z₀) =</span>
+<span data-line id="l390">      gaussianLoss (<b class="sD73A49F97583">fun</b> x =&gt; queryEnergy (averagedPotential μ w s b) ρ z₀ (glue hard x (part hard z₀))) (m (given hard ρ z₀)) (A (given hard ρ z₀)) +</span>
+<span data-line id="l391">        (Real.log (nodeMass μ w s b) + obsConst ρ - Fintype.card (Free hard) / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + Real.log (<b class="s005CC579B8FF">2</b> * Real.pi))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l392">  <b class="sD73A49F97583">have</b> hq := gaussianKernel_apply hm hA (given hard ρ z₀)</span>
+<span data-line id="l393">  <b class="sD73A49F97583">have</b> h2 : MemLp id <b class="s005CC579B8FF">2</b> (gaussianKernel m A (given hard ρ z₀)) := <b class="sD73A49F97583">by</b> rw [hq]; exact memLp_affine</span>
+<span data-line id="l394">  <b class="sD73A49F97583">have</b> hi := integrable_queryEnergy_glue (w := w) hard μ b ρ hs z₀ h2</span>
+<span data-line id="l395">  rw [clampedGame_loss_eq hard μ b ρ hs hw hW _ π₀ z₀ h2, hq, shannonEntropy_affine hdet, gaussianLoss]</span>
+<span data-line id="l396">  rw [hq] at hi</span>
+<span data-line id="l397">  rw [integral_map (<b class="sD73A49F97583">by</b> fun_prop) hi.aestronglyMeasurable]</span>
+<span data-line id="l398">  ring</span>
+<span data-line id="l399"></span>
+<span data-line id="l400"><b class="sD73A49F97583">end</b> Learner</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

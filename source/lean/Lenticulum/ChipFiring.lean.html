@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChipFiring.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ChipFiring.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ChipFiring.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ChipFiring.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ChipFiring.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ChipFiring.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/ChipFiring.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Algebra.BigOperators.Ring.Finset</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Algebra.Order.BigOperators.Group.Finset</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Data.Fintype.BigOperators</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Data.List.Count</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Data.List.Perm.Basic</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># Chip firing with a rule that depends on the configuration</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`vault/Research Questions/RQ-029 Confluence Under Switching.md`. A site `v` can fire if it holds at least `loss v` chips. It then loses them and sends `gain v u`</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">chips to `u`. The rule is chosen by the configuration: `rule c`. A constant `rule` is ordinary chip firing.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `confluent`: if the rule does not change whenever two different sites can fire, all complete legal orders end in the same configuration and fire each site</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  equally often, and no legal order is longer. `steady_fixed`, `steady_one_site`: a fixed rule and a single site are special cases.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `least_action`: for a fixed rule, the counts of a legal order are at most those of any stabilising vector. So they are the least if the order stabilises.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `pair_confluent_iff`: the exact condition for a switch between two thresholds on two sites. `t13_two_ends`, `t13_equal_counts`, `t13_confluent`: rules on two sites that lose both properties, that lose one, and that lose none.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum.ChipFiring</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [DecidableEq V]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- A toppling rule. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Rule</b> (V : <b class="sD73A49F97583">Type</b>*) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l28">  <b class="s6A737D6A737D">/-- The threshold, and the number of chips that a firing removes. -/</b></span>
+<span data-line id="l29">  loss : V → ℤ</span>
+<span data-line id="l30">  <b class="s6A737D6A737D">/-- The chips that `u` receives when `v` fires. -/</b></span>
+<span data-line id="l31">  gain : V → V → ℤ</span>
+<span data-line id="l32">  gain_nonneg : ∀ v u, <b class="s005CC579B8FF">0</b> ≤ gain v u</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- `v` can fire. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Legal</b> (r : Rule V) (c : V → ℤ) (v : V) : <b class="sD73A49F97583">Prop</b> := r.loss v ≤ c v</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The configuration after `v` has fired. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">fire</b> (r : Rule V) (c : V → ℤ) (v : V) : V → ℤ := <b class="sD73A49F97583">fun</b> u =&gt; c u - (<b class="sD73A49F97583">if</b> u = v <b class="sD73A49F97583">then</b> r.loss v <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) + r.gain v u</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D">/-- Nothing can fire. -/</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Stable</b> (rule : (V → ℤ) → Rule V) (c : V → ℤ) : <b class="sD73A49F97583">Prop</b> := ∀ v, ¬Legal (rule c) c v</span>
+<span data-line id="l42"></span>
+<span data-line id="l43"><b class="s6A737D6A737D">/-- `Run rule c w e`: firing the sites of `w` in this order is legal and leads from `c` to `e`. The rule is chosen anew before every firing. -/</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">inductive </b><b class="s6F42C1B392F0">Run</b> (rule : (V → ℤ) → Rule V) : (V → ℤ) → List V → (V → ℤ) → <b class="sD73A49F97583">Prop</b></span>
+<span data-line id="l45">  | nil (c) : Run rule c [] c</span>
+<span data-line id="l46">  | cons {c v w e} (h : Legal (rule c) c v) (t : Run rule (fire (rule c) c v) w e) : Run rule c (v :: w) e</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D">/-- **The condition**, on a set `S` of configurations: `S` is closed under legal firings, and a firing does not change the rule if a different site can fire</b></span>
+<span data-line id="l49"><b class="s6A737D6A737D">too. The rule may change whenever only one site can fire. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Steady</b> (rule : (V → ℤ) → Rule V) (S : Set (V → ℤ)) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l51">  closed : ∀ c ∈ S, ∀ v, Legal (rule c) c v → fire (rule c) c v ∈ S</span>
+<span data-line id="l52">  same : ∀ c ∈ S, ∀ a b, a ≠ b → Legal (rule c) c a → Legal (rule c) c b → rule (fire (rule c) c a) = rule c</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">variable</b> {rule : (V → ℤ) → Rule V} {S : Set (V → ℤ)}</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fire_comm</b> (r : Rule V) (c : V → ℤ) (a b : V) : fire r (fire r c a) b = fire r (fire r c b) a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">  funext u</span>
+<span data-line id="l58">  simp only [fire]</span>
+<span data-line id="l59">  ring</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">legal_fire</b> {r : Rule V} {c : V → ℤ} {a b : V} (hab : a ≠ b) (hb : Legal r c b) : Legal r (fire r c a) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">  <b class="sD73A49F97583">have</b> h := r.gain_nonneg a b</span>
+<span data-line id="l63">  simp only [Legal, fire, ite_eq_right hab.symm] at hb ⊢</span>
+<span data-line id="l64">  linarith</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s6A737D6A737D">/-- If `c` can be stabilised by `w`, any legal first firing can be completed to the same end with the same firings. -/</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">run_fire</b> (hS : Steady rule S) {c e : V → ℤ} {w : List V} (hw : Run rule c w e) (he : Stable rule e) (hc : c ∈ S) {a : V} (ha : Legal (rule c) c a) :</span>
+<span data-line id="l68">    ∃ w&#039;, Run rule (fire (rule c) c a) w&#039; e ∧ (a :: w&#039;).Perm w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l69">  induction hw generalizing a <b class="sD73A49F97583">with</b></span>
+<span data-line id="l70">  | nil c =&gt; exact absurd ha (he a)</span>
+<span data-line id="l71">  | @cons c b w e hb t ih =&gt;</span>
+<span data-line id="l72">    rcases eq_or_ne a b <b class="sD73A49F97583">with</b> rfl | hab</span>
+<span data-line id="l73">    · exact ⟨w, t, List.Perm.refl _⟩</span>
+<span data-line id="l74">    · <b class="sD73A49F97583">have</b> ha&#039; : Legal (rule (fire (rule c) c b)) (fire (rule c) c b) a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">        rw [hS.same c hc b a hab.symm hb ha]; exact legal_fire hab.symm ha</span>
+<span data-line id="l76">      obtain ⟨w&#039;, hw&#039;, hp⟩ := ih he (hS.closed c hc b hb) ha&#039;</span>
+<span data-line id="l77">      rw [hS.same c hc b a hab.symm hb ha, fire_comm] at hw&#039;</span>
+<span data-line id="l78">      <b class="sD73A49F97583">have</b> hb&#039; : Legal (rule (fire (rule c) c a)) (fire (rule c) c a) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">        rw [hS.same c hc a b hab ha hb]; exact legal_fire hab hb</span>
+<span data-line id="l80">      refine ⟨b :: w&#039;, Run.cons hb&#039; (<b class="sD73A49F97583">by</b> rw [hS.same c hc a b hab ha hb]; exact hw&#039;), ?_⟩</span>
+<span data-line id="l81">      exact (List.Perm.swap b a w&#039;).trans (hp.cons b)</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- **Confluence.** Suppose that one legal order `w` stabilises `c`. Then every legal order `w&#039;` can be completed to the same end, with the firings of `w` in some</b></span>
+<span data-line id="l84"><b class="s6A737D6A737D">order. In particular it is not longer, and if it stabilises as well, it ends in the same configuration and fires every site equally often. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">confluent</b> (hS : Steady rule S) {c e : V → ℤ} {w : List V} (hw : Run rule c w e) (he : Stable rule e) (hc : c ∈ S) {e&#039; : V → ℤ} {w&#039; : List V}</span>
+<span data-line id="l86">    (hw&#039; : Run rule c w&#039; e&#039;) : (∃ t, Run rule e&#039; t e ∧ (w&#039; ++ t).Perm w) ∧ w&#039;.length ≤ w.length ∧ (Stable rule e&#039; → e&#039; = e ∧ w&#039;.Perm w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> key : ∃ t, Run rule e&#039; t e ∧ (w&#039; ++ t).Perm w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">    induction hw&#039; generalizing w <b class="sD73A49F97583">with</b></span>
+<span data-line id="l89">    | nil c =&gt; exact ⟨w, hw, List.Perm.refl _⟩</span>
+<span data-line id="l90">    | @cons c a u e&#039; ha t ih =&gt;</span>
+<span data-line id="l91">      obtain ⟨w₁, h1, h2⟩ := run_fire hS hw he hc ha</span>
+<span data-line id="l92">      obtain ⟨s, h3, h4⟩ := ih h1 (hS.closed c hc a ha)</span>
+<span data-line id="l93">      exact ⟨s, h3, (h4.cons a).trans h2⟩</span>
+<span data-line id="l94">  refine ⟨key, ?_, <b class="sD73A49F97583">fun</b> h =&gt; ?_⟩</span>
+<span data-line id="l95">  · obtain ⟨t, -, h⟩ := key</span>
+<span data-line id="l96">    rw [← h.length_eq, List.length_append]</span>
+<span data-line id="l97">    exact Nat.le_add_right _ _</span>
+<span data-line id="l98">  · obtain ⟨t, h1, h2⟩ := key</span>
+<span data-line id="l99">    cases h1 <b class="sD73A49F97583">with</b></span>
+<span data-line id="l100">    | nil =&gt; exact ⟨rfl, <b class="sD73A49F97583">by</b> simpa using h2⟩</span>
+<span data-line id="l101">    | cons hl _ =&gt; exact absurd hl (h _)</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- **A fixed rule**, the abelian property. A mode that is an input and not a function of the configuration is this case. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">steady_fixed</b> (r : Rule V) : Steady (<b class="sD73A49F97583">fun</b> _ =&gt; r) Set.univ := ⟨<b class="sD73A49F97583">fun</b> _ _ _ _ =&gt; trivial, <b class="sD73A49F97583">fun</b> _ _ _ _ _ _ _ =&gt; rfl⟩</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D">/-- **A single site** is confluent for every choice of the rule. So an example without confluence needs two sites and two rules. -/</b></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">steady_one_site</b> [Subsingleton V] (rule : (V → ℤ) → Rule V) : Steady rule Set.univ :=</span>
+<span data-line id="l108">  ⟨<b class="sD73A49F97583">fun</b> _ _ _ _ =&gt; trivial, <b class="sD73A49F97583">fun</b> _ _ a b hab _ _ =&gt; absurd (Subsingleton.elim a b) hab⟩</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s6A737D6A737D">/-! ### Least action for a fixed rule -/</b></span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- The configuration after every site `v` has fired `σ v` times, legally or not. -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">fireAll</b> [Fintype V] (r : Rule V) (c : V → ℤ) (σ : V → ℕ) : V → ℤ := <b class="sD73A49F97583">fun</b> u =&gt; c u - σ u * r.loss u + ∑ v, σ v * r.gain v u</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D">/-- **Least action**: every legal order fires each site at most as often as any counts `σ` that stabilise. -/</b></span>
+<span data-line id="l116"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">least_action</b> [Fintype V] {r : Rule V} {c e : V → ℤ} {w : List V} (hw : Run (<b class="sD73A49F97583">fun</b> _ =&gt; r) c w e) {σ : V → ℕ} (hσ : Stable (<b class="sD73A49F97583">fun</b> _ =&gt; r) (fireAll r c σ)) (v : V) :</span>
+<span data-line id="l117">    w.count v ≤ σ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">  induction hw generalizing σ <b class="sD73A49F97583">with</b></span>
+<span data-line id="l119">  | nil c =&gt; simp</span>
+<span data-line id="l120">  | @cons c a w e ha t ih =&gt;</span>
+<span data-line id="l121">    <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">1</b> ≤ σ a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">      by_contra h0</span>
+<span data-line id="l123">      <b class="sD73A49F97583">have</b> h0&#039; : σ a = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> omega</span>
+<span data-line id="l124">      refine hσ a ?_</span>
+<span data-line id="l125">      <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">0</b> : ℤ) ≤ ∑ v, (σ v : ℤ) * r.gain v a := sum_nonneg <b class="sD73A49F97583">fun</b> v _ =&gt; mul_nonneg (Int.natCast_nonneg _) (r.gain_nonneg v a)</span>
+<span data-line id="l126">      simp only [Legal, fireAll, h0&#039;, Nat.cast_zero, zero_mul, sub_zero] at ha ⊢</span>
+<span data-line id="l127">      linarith</span>
+<span data-line id="l128">    <b class="sD73A49F97583">let</b> σ&#039; : V → ℕ := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">if</b> v = a <b class="sD73A49F97583">then</b> σ v - <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> σ v</span>
+<span data-line id="l129">    <b class="sD73A49F97583">have</b> hσ&#039; : ∀ v, (σ v : ℤ) = σ&#039; v + <b class="sD73A49F97583">if</b> v = a <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">      by_cases hv : v = a</span>
+<span data-line id="l131">      · subst hv; simp only [σ&#039;, ite_true]; omega</span>
+<span data-line id="l132">      · simp [σ&#039;, hv]</span>
+<span data-line id="l133">    <b class="sD73A49F97583">have</b> h3 : fireAll r (fire r c a) σ&#039; = fireAll r c σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">      funext u</span>
+<span data-line id="l135">      simp only [fireAll, fire, hσ&#039;, add_mul, sum_add_distrib, ite_mul, one_mul, zero_mul, sum_ite_eq&#039;, mem_univ, ite_true]</span>
+<span data-line id="l136">      by_cases hu : u = a</span>
+<span data-line id="l137">      · subst hu; simp; ring</span>
+<span data-line id="l138">      · simp [hu]; ring</span>
+<span data-line id="l139">    <b class="sD73A49F97583">have</b> h4 := ih (σ := σ&#039;) (<b class="sD73A49F97583">by</b> rw [h3]; exact hσ)</span>
+<span data-line id="l140">    rw [List.count_cons]</span>
+<span data-line id="l141">    by_cases hv : v = a</span>
+<span data-line id="l142">    · subst hv; simp only [σ&#039;, ite_true] at h4; simp; omega</span>
+<span data-line id="l143">    · <b class="sD73A49F97583">have</b> : ¬(a = v) := <b class="sD73A49F97583">fun</b> h =&gt; hv h.symm</span>
+<span data-line id="l144">      simp only [σ&#039;, ite_eq_right hv] at h4</span>
+<span data-line id="l145">      simpa [this] using h4</span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="s6A737D6A737D">/-! ### Two sites and a sink -/</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6A737D6A737D">/-- At the threshold `t` a firing removes `t` chips and sends one of them to the other site. -/</b></span>
+<span data-line id="l150"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">pairRule</b> (t : ℤ) : Rule (Fin <b class="s005CC579B8FF">2</b>) := ⟨<b class="sD73A49F97583">fun</b> _ =&gt; t, <b class="sD73A49F97583">fun</b> v u =&gt; <b class="sD73A49F97583">if</b> v = u <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> v u =&gt; <b class="sD73A49F97583">by</b> split &lt;;&gt; norm_num⟩</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D">/-- The threshold is `t` if there are at least `m` chips, else `t&#039;`. -/</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">pairSwitch</b> (m t t&#039; : ℤ) (c : Fin <b class="s005CC579B8FF">2</b> → ℤ) : Rule (Fin <b class="s005CC579B8FF">2</b>) := pairRule (<b class="sD73A49F97583">if</b> m ≤ c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">then</b> t <b class="sD73A49F97583">else</b> t&#039;)</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">run_cons_eq</b> {c d e : V → ℤ} {v : V} {w : List V} (h : Legal (rule c) c v) (hd : fire (rule c) c v = d) (t : Run rule d w e) : Run rule c (v :: w) e :=</span>
+<span data-line id="l156">  Run.cons h (<b class="sD73A49F97583">by</b> rw [hd]; exact t)</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- **Both properties fail**: from `(2, 2)` with the threshold 2 for at least 4 chips and else 4, one firing ends in `(0, 3)` or in `(3, 0)`. The counts are `(1, 0)`</b></span>
+<span data-line id="l159"><b class="s6A737D6A737D">and `(0, 1)`, and neither is the smaller one. -/</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">t13_two_ends</b> : Run (pairSwitch <b class="s005CC579B8FF">4 2 4</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] [<b class="s005CC579B8FF">0</b>] ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">3</b>] ∧ Run (pairSwitch <b class="s005CC579B8FF">4 2 4</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] [<b class="s005CC579B8FF">1</b>] ![<b class="s005CC579B8FF">3</b>, <b class="s005CC579B8FF">0</b>] ∧</span>
+<span data-line id="l161">    Stable (pairSwitch <b class="s005CC579B8FF">4 2 4</b>) ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">3</b>] ∧ Stable (pairSwitch <b class="s005CC579B8FF">4 2 4</b>) ![<b class="s005CC579B8FF">3</b>, <b class="s005CC579B8FF">0</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">  refine ⟨run_cons_eq (d := ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">3</b>]) ?_ ?_ (Run.nil _), run_cons_eq (d := ![<b class="s005CC579B8FF">3</b>, <b class="s005CC579B8FF">0</b>]) ?_ ?_ (Run.nil _), ?_, ?_⟩</span>
+<span data-line id="l163">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l164">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l165">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l166">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l167">  · intro v; fin_cases v &lt;;&gt; simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l168">  · intro v; fin_cases v &lt;;&gt; simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="s6A737D6A737D">/-- **Only the end differs**: with 3 in place of 4 every complete order fires both sites once, but the ends are `(1, 0)` and `(0, 1)`. -/</b></span>
+<span data-line id="l171"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">t13_equal_counts</b> : Run (pairSwitch <b class="s005CC579B8FF">4 2 3</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] [<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] ∧ Run (pairSwitch <b class="s005CC579B8FF">4 2 3</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] [<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] ∧</span>
+<span data-line id="l172">    Stable (pairSwitch <b class="s005CC579B8FF">4 2 3</b>) ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] ∧ Stable (pairSwitch <b class="s005CC579B8FF">4 2 3</b>) ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">  refine ⟨run_cons_eq (d := ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">3</b>]) ?_ ?_ (run_cons_eq (d := ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>]) ?_ ?_ (Run.nil _)),</span>
+<span data-line id="l174">    run_cons_eq (d := ![<b class="s005CC579B8FF">3</b>, <b class="s005CC579B8FF">0</b>]) ?_ ?_ (run_cons_eq (d := ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>]) ?_ ?_ (Run.nil _)), ?_, ?_⟩</span>
+<span data-line id="l175">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l176">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l177">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l178">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l179">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l180">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l181">  · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l182">  · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l183">  · intro v; fin_cases v &lt;;&gt; simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l184">  · intro v; fin_cases v &lt;;&gt; simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="s6A737D6A737D">/-- A firing at the threshold `s` lowers the number of chips by `s - 1`. -/</b></span>
+<span data-line id="l187"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_fire</b> (s : ℤ) (c : Fin <b class="s005CC579B8FF">2</b> → ℤ) (a : Fin <b class="s005CC579B8FF">2</b>) : fire (pairRule s) c a <b class="s005CC579B8FF">0</b> + fire (pairRule s) c a <b class="s005CC579B8FF">1</b> = c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> - s + <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">  fin_cases a &lt;;&gt; simp [fire, pairRule] &lt;;&gt; ring</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D">/-- **When the switch on two sites is harmless**: the threshold `t` holds for at least `m` chips, and `m ≤ t + 1`. While both sites hold `t` chips, a firing then</b></span>
+<span data-line id="l191"><b class="s6A737D6A737D">leaves at least `m`. Below `m` the threshold never changes again. -/</b></span>
+<span data-line id="l192"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">steady_pair</b> {m t t&#039; : ℤ} (h1 : m ≤ t + <b class="s005CC579B8FF">1</b>) (h2 : <b class="s005CC579B8FF">1</b> ≤ t&#039;) : Steady (pairSwitch m t t&#039;) Set.univ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  refine ⟨<b class="sD73A49F97583">fun</b> _ _ _ _ =&gt; trivial, <b class="sD73A49F97583">fun</b> c _ a b hab ha hb =&gt; ?_⟩</span>
+<span data-line id="l194">  by_cases hm : m ≤ c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l195">  · <b class="sD73A49F97583">have</b> hr : pairSwitch m t t&#039; c = pairRule t := <b class="sD73A49F97583">by</b> rw [pairSwitch, ite_eq_left hm]</span>
+<span data-line id="l196">    rw [hr] at ha hb ⊢</span>
+<span data-line id="l197">    <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">2</b> * t ≤ c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l198">      simp only [Legal, pairRule] at ha hb</span>
+<span data-line id="l199">      fin_cases a &lt;;&gt; fin_cases b &lt;;&gt; simp at hab ha hb &lt;;&gt; linarith</span>
+<span data-line id="l200">    rw [pairSwitch, sum_fire, ite_eq_left (<b class="sD73A49F97583">by</b> linarith)]</span>
+<span data-line id="l201">  · <b class="sD73A49F97583">have</b> hr : pairSwitch m t t&#039; c = pairRule t&#039; := <b class="sD73A49F97583">by</b> rw [pairSwitch, ite_eq_right hm]</span>
+<span data-line id="l202">    rw [hr, pairSwitch, sum_fire, ite_eq_right (<b class="sD73A49F97583">by</b> linarith)]</span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s6A737D6A737D">/-- Below `m` chips the counts of a legal order determine its end. -/</b></span>
+<span data-line id="l205"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">run_below</b> {m t t&#039; : ℤ} (h2 : <b class="s005CC579B8FF">1</b> ≤ t&#039;) {c e : Fin <b class="s005CC579B8FF">2</b> → ℤ} {w : List (Fin <b class="s005CC579B8FF">2</b>)} (h : Run (pairSwitch m t t&#039;) c w e) (hc : c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> &lt; m) :</span>
+<span data-line id="l206">    e <b class="s005CC579B8FF">0</b> = c <b class="s005CC579B8FF">0</b> - t&#039; * w.count <b class="s005CC579B8FF">0</b> + w.count <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">  induction h <b class="sD73A49F97583">with</b></span>
+<span data-line id="l208">  | nil c =&gt; simp</span>
+<span data-line id="l209">  | @cons c v w e hl _ ih =&gt;</span>
+<span data-line id="l210">    <b class="sD73A49F97583">have</b> hr : pairSwitch m t t&#039; c = pairRule t&#039; := <b class="sD73A49F97583">by</b> rw [pairSwitch, ite_eq_right (not_le.<b class="s005CC579B8FF">2</b> hc)]</span>
+<span data-line id="l211">    rw [hr] at ih</span>
+<span data-line id="l212">    rw [ih (<b class="sD73A49F97583">by</b> rw [sum_fire]; linarith)]</span>
+<span data-line id="l213">    fin_cases v &lt;;&gt; simp [fire, pairRule] &lt;;&gt; ring</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- Below `m` chips every configuration without debts stabilises if each firing loses a chip to the sink. -/</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_stable</b> {m t t&#039; : ℤ} (h2 : <b class="s005CC579B8FF">2</b> ≤ t&#039;) (n : ℕ) (c : Fin <b class="s005CC579B8FF">2</b> → ℤ) (h0 : ∀ v, <b class="s005CC579B8FF">0</b> ≤ c v) (hn : c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> ≤ n) (hc : c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> &lt; m) :</span>
+<span data-line id="l217">    ∃ w e, Run (pairSwitch m t t&#039;) c w e ∧ Stable (pairSwitch m t t&#039;) e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l218">  induction n generalizing c <b class="sD73A49F97583">with</b></span>
+<span data-line id="l219">  | zero =&gt;</span>
+<span data-line id="l220">    refine ⟨[], c, Run.nil c, <b class="sD73A49F97583">fun</b> v hv =&gt; ?_⟩</span>
+<span data-line id="l221">    rw [pairSwitch, ite_eq_right (not_le.<b class="s005CC579B8FF">2</b> hc)] at hv</span>
+<span data-line id="l222">    <b class="sD73A49F97583">have</b> h3 := h0 <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l223">    <b class="sD73A49F97583">have</b> h4 := h0 <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l224">    simp only [Legal, pairRule] at hv</span>
+<span data-line id="l225">    push_cast at hn</span>
+<span data-line id="l226">    fin_cases v &lt;;&gt; simp at hv &lt;;&gt; linarith</span>
+<span data-line id="l227">  | succ n ih =&gt;</span>
+<span data-line id="l228">    by_cases hs : Stable (pairSwitch m t t&#039;) c</span>
+<span data-line id="l229">    · exact ⟨[], c, Run.nil c, hs⟩</span>
+<span data-line id="l230">    · simp only [Stable, not_forall, not_not] at hs</span>
+<span data-line id="l231">      obtain ⟨v, hv⟩ := hs</span>
+<span data-line id="l232">      <b class="sD73A49F97583">have</b> hr : pairSwitch m t t&#039; c = pairRule t&#039; := <b class="sD73A49F97583">by</b> rw [pairSwitch, ite_eq_right (not_le.<b class="s005CC579B8FF">2</b> hc)]</span>
+<span data-line id="l233">      <b class="sD73A49F97583">have</b> hv&#039; : t&#039; ≤ c v := <b class="sD73A49F97583">by</b> rw [hr] at hv; exact hv</span>
+<span data-line id="l234">      push_cast at hn</span>
+<span data-line id="l235">      obtain ⟨w, e, h3, h4⟩ := ih (fire (pairRule t&#039;) c v) (<b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">          <b class="sD73A49F97583">have</b> h5 := (pairRule t&#039;).gain_nonneg v u</span>
+<span data-line id="l237">          <b class="sD73A49F97583">have</b> h6 := h0 u</span>
+<span data-line id="l238">          by_cases hu : u = v</span>
+<span data-line id="l239">          · subst hu; simp only [fire, ite_true]; change <b class="s005CC579B8FF">0</b> ≤ c u - t&#039; + _; linarith</span>
+<span data-line id="l240">          · simp only [fire, ite_eq_right hu]; linarith)</span>
+<span data-line id="l241">        (<b class="sD73A49F97583">by</b> rw [sum_fire]; linarith) (<b class="sD73A49F97583">by</b> rw [sum_fire]; linarith)</span>
+<span data-line id="l242">      exact ⟨v :: w, e, run_cons_eq hv (<b class="sD73A49F97583">by</b> rw [hr]) h3, h4⟩</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- **Two results.** One firing at the threshold `t` takes the total below `m`. If `t ≠ t&#039;`, an order that fires one site first and an order that fires the other</b></span>
+<span data-line id="l245"><b class="s6A737D6A737D">one first never agree both in the end and in the counts: with equal counts the ends differ by `t - t&#039;`. -/</b></span>
+<span data-line id="l246"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pair_two_results</b> {m t t&#039; : ℤ} (h2 : <b class="s005CC579B8FF">1</b> ≤ t&#039;) (hne : t ≠ t&#039;) {c e e&#039; : Fin <b class="s005CC579B8FF">2</b> → ℤ} {w w&#039; : List (Fin <b class="s005CC579B8FF">2</b>)} (hc : c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> - t + <b class="s005CC579B8FF">1</b> &lt; m)</span>
+<span data-line id="l247">    (h : Run (pairSwitch m t t&#039;) (fire (pairRule t) c <b class="s005CC579B8FF">0</b>) w e) (h&#039; : Run (pairSwitch m t t&#039;) (fire (pairRule t) c <b class="s005CC579B8FF">1</b>) w&#039; e&#039;) :</span>
+<span data-line id="l248">    ¬(e = e&#039; ∧ (<b class="s005CC579B8FF">0</b> :: w).Perm (<b class="s005CC579B8FF">1</b> :: w&#039;)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">  rintro ⟨rfl, hp⟩</span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> e1 := run_below h2 h (<b class="sD73A49F97583">by</b> rw [sum_fire]; exact hc)</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> e2 := run_below h2 h&#039; (<b class="sD73A49F97583">by</b> rw [sum_fire]; exact hc)</span>
+<span data-line id="l252">  <b class="sD73A49F97583">have</b> c0 := hp.count_eq <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> c1 := hp.count_eq <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l254">  simp at c0 c1</span>
+<span data-line id="l255">  simp only [fire, pairRule] at e1 e2</span>
+<span data-line id="l256">  simp at e1 e2</span>
+<span data-line id="l257">  rw [← c0] at e2</span>
+<span data-line id="l258">  rw [c1] at e1</span>
+<span data-line id="l259">  push_cast at e1 e2</span>
+<span data-line id="l260">  apply hne</span>
+<span data-line id="l261">  linarith</span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="s6A737D6A737D">/-- **The exact condition on two sites.** For two different thresholds of at least 2, the configuration alone determines the end and the counts of the complete legal</b></span>
+<span data-line id="l264"><b class="s6A737D6A737D">orders exactly if `m ≤ t + 1`. -/</b></span>
+<span data-line id="l265"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pair_confluent_iff</b> {m t t&#039; : ℤ} (ht : <b class="s005CC579B8FF">2</b> ≤ t) (ht&#039; : <b class="s005CC579B8FF">2</b> ≤ t&#039;) (hne : t ≠ t&#039;) :</span>
+<span data-line id="l266">    (∀ c w e w&#039; e&#039;, Run (pairSwitch m t t&#039;) c w e → Stable (pairSwitch m t t&#039;) e → Run (pairSwitch m t t&#039;) c w&#039; e&#039; → Stable (pairSwitch m t t&#039;) e&#039; → e = e&#039; ∧ w.Perm w&#039;) ↔</span>
+<span data-line id="l267">      m ≤ t + <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">  constructor</span>
+<span data-line id="l269">  · intro h</span>
+<span data-line id="l270">    by_contra hm</span>
+<span data-line id="l271">    <b class="sD73A49F97583">have</b> hm&#039; : t + <b class="s005CC579B8FF">2</b> ≤ m := <b class="sD73A49F97583">by</b> omega</span>
+<span data-line id="l272">    set b : ℤ := max t (m - t) <b class="sD73A49F97583">with</b> hb</span>
+<span data-line id="l273">    <b class="sD73A49F97583">have</b> hb1 : t ≤ b := le_max_left _ _</span>
+<span data-line id="l274">    <b class="sD73A49F97583">have</b> hb2 : m - t ≤ b := le_max_right _ _</span>
+<span data-line id="l275">    <b class="sD73A49F97583">have</b> hb3 : b ≤ m - <b class="s005CC579B8FF">2</b> := max_le (<b class="sD73A49F97583">by</b> linarith) (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l276">    <b class="sD73A49F97583">let</b> c : Fin <b class="s005CC579B8FF">2</b> → ℤ := ![t, b]</span>
+<span data-line id="l277">    <b class="sD73A49F97583">have</b> hsum : c <b class="s005CC579B8FF">0</b> + c <b class="s005CC579B8FF">1</b> = t + b := rfl</span>
+<span data-line id="l278">    <b class="sD73A49F97583">have</b> hr : pairSwitch m t t&#039; c = pairRule t := <b class="sD73A49F97583">by</b> rw [pairSwitch, ite_eq_left (<b class="sD73A49F97583">by</b> rw [hsum]; linarith)]</span>
+<span data-line id="l279">    <b class="sD73A49F97583">have</b> hl0 : Legal (pairSwitch m t t&#039; c) c <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hr]; exact le_refl t</span>
+<span data-line id="l280">    <b class="sD73A49F97583">have</b> hl1 : Legal (pairSwitch m t t&#039; c) c <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hr]; exact hb1</span>
+<span data-line id="l281">    <b class="sD73A49F97583">have</b> hlow : ∀ a, fire (pairRule t) c a <b class="s005CC579B8FF">0</b> + fire (pairRule t) c a <b class="s005CC579B8FF">1</b> &lt; m := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b> rw [sum_fire, hsum]; linarith</span>
+<span data-line id="l282">    <b class="sD73A49F97583">have</b> hpos : ∀ a v, <b class="s005CC579B8FF">0</b> ≤ fire (pairRule t) c a v := <b class="sD73A49F97583">fun</b> a v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l283">      fin_cases a &lt;;&gt; fin_cases v &lt;;&gt; simp [fire, pairRule, c] &lt;;&gt; linarith</span>
+<span data-line id="l284">    obtain ⟨w, e, h3, h4⟩ := exists_stable (t := t) ht&#039; _ (fire (pairRule t) c <b class="s005CC579B8FF">0</b>) (hpos <b class="s005CC579B8FF">0</b>) (Int.self_le_toNat _) (hlow <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l285">    obtain ⟨w&#039;, e&#039;, h5, h6⟩ := exists_stable (t := t) ht&#039; _ (fire (pairRule t) c <b class="s005CC579B8FF">1</b>) (hpos <b class="s005CC579B8FF">1</b>) (Int.self_le_toNat _) (hlow <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l286">    refine pair_two_results (<b class="sD73A49F97583">by</b> linarith) hne (<b class="sD73A49F97583">by</b> rw [hsum]; linarith) h3 h5 ?_</span>
+<span data-line id="l287">    exact h c _ e _ e&#039; (run_cons_eq hl0 (<b class="sD73A49F97583">by</b> rw [hr]) h3) h4 (run_cons_eq hl1 (<b class="sD73A49F97583">by</b> rw [hr]) h5) h6</span>
+<span data-line id="l288">  · intro h c w e w&#039; e&#039; h1 h2 h3 h4</span>
+<span data-line id="l289">    obtain ⟨h5, h6⟩ := (confluent (steady_pair h (<b class="sD73A49F97583">by</b> linarith)) h1 h2 (Set.mem_univ _) h3).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> h4</span>
+<span data-line id="l290">    exact ⟨h5.symm, h6.symm⟩</span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="s6A737D6A737D">/-- **Neither fails**: with the threshold 2 for at least 3 chips and else 3, every legal order from `(2, 2)` can be completed to `(1, 1)`. The rule does change, but</b></span>
+<span data-line id="l293"><b class="s6A737D6A737D">never while both sites can fire. -/</b></span>
+<span data-line id="l294"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">t13_confluent</b> {w : List (Fin <b class="s005CC579B8FF">2</b>)} {e : Fin <b class="s005CC579B8FF">2</b> → ℤ} (h : Run (pairSwitch <b class="s005CC579B8FF">3 2 3</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] w e) (he : Stable (pairSwitch <b class="s005CC579B8FF">3 2 3</b>) e) :</span>
+<span data-line id="l295">    e = ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] ∧ w.Perm [<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">  <b class="sD73A49F97583">have</b> h1 : Run (pairSwitch <b class="s005CC579B8FF">3 2 3</b>) ![<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] [<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">    refine run_cons_eq (d := ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">3</b>]) ?_ ?_ (run_cons_eq (d := ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]) ?_ ?_ (Run.nil _))</span>
+<span data-line id="l298">    · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l299">    · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l300">    · simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l301">    · funext u; fin_cases u &lt;;&gt; simp [fire, pairSwitch, pairRule]</span>
+<span data-line id="l302">  <b class="sD73A49F97583">have</b> h2 : Stable (pairSwitch <b class="s005CC579B8FF">3 2 3</b>) ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">    intro v; fin_cases v &lt;;&gt; simp [Legal, pairSwitch, pairRule]</span>
+<span data-line id="l304">  exact (confluent (steady_pair (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)) h1 h2 (Set.mem_univ _) h).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> he</span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="sD73A49F97583">end</b> Lenticulum.ChipFiring</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

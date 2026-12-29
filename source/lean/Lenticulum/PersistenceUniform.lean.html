@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PersistenceUniform.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="PersistenceUniform.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/PersistenceUniform.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/PersistenceUniform.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">PersistenceUniform.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/PersistenceUniform.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/PersistenceUniform.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.Persistence</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Persistence of all answers, uniformly over the queries</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Universal Approximation for Implicit Diffusion Learners`, §1 (regularity) and Lemma 1.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">The compact set `Q` of query data is the compact space `P`; `Y` is the answer window. The note asks for</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">the residuals to be close on a neighbourhood `W` of `Q × Y`; closeness on `Q × Y` is enough, because</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">the answers stay a fixed distance inside `Y`. `Conditioned μ J` says that `σ_min(J)` and</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`|λ_min(sym J)|` are at least `μ`, without naming singular values or eigenvalues.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">open</b> Metric Set Filter Topology</span>
+<span data-line id="l15"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-- `λ_min(sym J) &gt; 0`: the flag `stable` of `implicit_infer`. -/</b></span>
+<span data-line id="l22"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsStable</b> (J : V →L[ℝ] V) : <b class="sD73A49F97583">Prop</b> := ∃ m &gt; <b class="s005CC579B8FF">0</b>, ∀ x, m * ‖x‖ ^ <b class="s005CC579B8FF">2</b> ≤ ⟪x, J x⟫_ℝ</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-- `σ_min(J) ≥ μ`, and `λ_min(sym J) ≥ μ` or `λ_min(sym J) ≤ -μ`. -/</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Conditioned</b> (μ : ℝ) (J : V →L[ℝ] V) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l26">  (∀ x, μ * ‖x‖ ≤ ‖J x‖) ∧</span>
+<span data-line id="l27">    ((∀ x, μ * ‖x‖ ^ <b class="s005CC579B8FF">2</b> ≤ ⟪x, J x⟫_ℝ) ∨ ∃ x ≠ <b class="s005CC579B8FF">0</b>, ⟪x, J x⟫_ℝ ≤ -μ * ‖x‖ ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Conditioned.mono</b> {μ ν : ℝ} {J : V →L[ℝ] V} (h : Conditioned μ J) (hν : ν ≤ μ) :</span>
+<span data-line id="l30">    Conditioned ν J := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">  refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">by</b> gcongr : ν * ‖x‖ ≤ μ * ‖x‖).trans (h.<b class="s005CC579B8FF">1</b> x), h.<b class="s005CC579B8FF">2</b>.imp (<b class="sD73A49F97583">fun</b> h x =&gt; ?_) ?_⟩</span>
+<span data-line id="l32">  · exact (<b class="sD73A49F97583">by</b> gcongr : ν * ‖x‖ ^ <b class="s005CC579B8FF">2</b> ≤ μ * ‖x‖ ^ <b class="s005CC579B8FF">2</b>).trans (h x)</span>
+<span data-line id="l33">  · rintro ⟨x, hx, h⟩</span>
+<span data-line id="l34">    exact ⟨x, hx, h.trans (<b class="sD73A49F97583">by</b> gcongr)⟩</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- Half of the conditioning survives a perturbation of size `μ/2`. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Conditioned.of_near</b> {μ : ℝ} {J J&#039; : V →L[ℝ] V} (h : Conditioned μ J) (hJ : ‖J&#039; - J‖ ≤ μ / <b class="s005CC579B8FF">2</b>) :</span>
+<span data-line id="l38">    Conditioned (μ / <b class="s005CC579B8FF">2</b>) J&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; ?_, h.<b class="s005CC579B8FF">2</b>.imp (<b class="sD73A49F97583">fun</b> hs =&gt; stable_of_near hJ hs) ?_⟩</span>
+<span data-line id="l40">  · <b class="sD73A49F97583">have</b> h1 : ‖J x‖ ≤ ‖J&#039; x‖ + ‖(J&#039; - J) x‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">      <b class="sD73A49F97583">have</b> : J x = J&#039; x - (J&#039; - J) x := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l42">      rw [this]; exact norm_sub_le _ _</span>
+<span data-line id="l43">    linarith [h.<b class="s005CC579B8FF">1</b> x, (J&#039; - J).le_of_opNorm_le hJ x]</span>
+<span data-line id="l44">  · rintro ⟨x, hx, h⟩</span>
+<span data-line id="l45">    exact ⟨x, hx, unstable_of_near hJ h⟩</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="s6A737D6A737D">/-- Near a conditioned derivative stability does not change. -/</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Conditioned.isStable_iff</b> {μ : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) {J J&#039; : V →L[ℝ] V} (h : Conditioned μ J)</span>
+<span data-line id="l49">    (hJ : ‖J&#039; - J‖ ≤ μ / <b class="s005CC579B8FF">2</b>) : IsStable J ↔ IsStable J&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">  rcases h.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hs | ⟨x, hx, hu⟩</span>
+<span data-line id="l51">  · exact ⟨<b class="sD73A49F97583">fun</b> _ =&gt; ⟨μ / <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> positivity, stable_of_near hJ hs⟩, <b class="sD73A49F97583">fun</b> _ =&gt; ⟨μ, hμ, hs⟩⟩</span>
+<span data-line id="l52">  · <b class="sD73A49F97583">have</b> hx&#039; : <b class="s005CC579B8FF">0</b> &lt; ‖x‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l53">    <b class="sD73A49F97583">have</b> hu&#039; := unstable_of_near hJ hu</span>
+<span data-line id="l54">    constructor</span>
+<span data-line id="l55">    · rintro ⟨m, hm, hs⟩; nlinarith [hs x, mul_pos hm hx&#039;, mul_pos hμ hx&#039;]</span>
+<span data-line id="l56">    · rintro ⟨m, hm, hs⟩; nlinarith [hs x, mul_pos hm hx&#039;, mul_pos hμ hx&#039;]</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="s6A737D6A737D">/-- (R1) at one answer: an invertible derivative with `λ_min(sym J) ≠ 0` is conditioned. -/</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_conditioned</b> (J : V ≃L[ℝ] V)</span>
+<span data-line id="l60">    (h : IsStable (J : V →L[ℝ] V) ∨ ∃ x, ⟪x, J x⟫_ℝ &lt; <b class="s005CC579B8FF">0</b>) : ∃ μ &gt; <b class="s005CC579B8FF">0</b>, Conditioned μ (J : V →L[ℝ] V) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  obtain ⟨a, ha, hJ⟩ : ∃ a &gt; <b class="s005CC579B8FF">0</b>, ∀ x, a * ‖x‖ ≤ ‖J x‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">    set b := ‖(J.symm : V →L[ℝ] V)‖ + <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l63">    <b class="sD73A49F97583">have</b> hb : <b class="s005CC579B8FF">0</b> &lt; b := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l64">    refine ⟨b⁻¹, <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l65">    rw [inv_mul_le_iff₀ hb]</span>
+<span data-line id="l66">    <b class="sD73A49F97583">calc</b> ‖x‖ = ‖(J.symm : V →L[ℝ] V) (J x)‖ := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l67">      _ ≤ ‖(J.symm : V →L[ℝ] V)‖ * ‖J x‖ := ContinuousLinearMap.le_opNorm _ _</span>
+<span data-line id="l68">      _ ≤ b * ‖J x‖ := <b class="sD73A49F97583">by</b> gcongr; simp [b]</span>
+<span data-line id="l69">  rcases h <b class="sD73A49F97583">with</b> ⟨m, hm, hs⟩ | ⟨x, hx⟩</span>
+<span data-line id="l70">  · refine ⟨min a m, lt_min ha hm, <b class="sD73A49F97583">fun</b> x =&gt; ?_, Or.inl <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l71">    · exact (<b class="sD73A49F97583">by</b> gcongr; exact min_le_left _ _ : min a m * ‖x‖ ≤ a * ‖x‖).trans (hJ x)</span>
+<span data-line id="l72">    · exact (<b class="sD73A49F97583">by</b> gcongr; exact min_le_right _ _ : min a m * ‖x‖ ^ <b class="s005CC579B8FF">2</b> ≤ m * ‖x‖ ^ <b class="s005CC579B8FF">2</b>).trans (hs x)</span>
+<span data-line id="l73">  · <b class="sD73A49F97583">have</b> hx0 : x ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rintro rfl; simp at hx</span>
+<span data-line id="l74">    <b class="sD73A49F97583">have</b> hx&#039; : <b class="s005CC579B8FF">0</b> &lt; ‖x‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l75">    set m := -⟪x, J x⟫_ℝ / ‖x‖ ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hm</span>
+<span data-line id="l76">    <b class="sD73A49F97583">have</b> hm0 : <b class="s005CC579B8FF">0</b> &lt; m := div_pos (<b class="sD73A49F97583">by</b> linarith) hx&#039;</span>
+<span data-line id="l77">    <b class="sD73A49F97583">have</b> hme : m * ‖x‖ ^ <b class="s005CC579B8FF">2</b> = -⟪x, J x⟫_ℝ := <b class="sD73A49F97583">by</b> rw [hm]; field_simp</span>
+<span data-line id="l78">    refine ⟨min a m, lt_min ha hm0, <b class="sD73A49F97583">fun</b> x =&gt; ?_, Or.inr ⟨x, hx0, ?_⟩⟩</span>
+<span data-line id="l79">    · exact (<b class="sD73A49F97583">by</b> gcongr; exact min_le_left _ _ : min a m * ‖x‖ ≤ a * ‖x‖).trans (hJ x)</span>
+<span data-line id="l80">    · <b class="sD73A49F97583">have</b> : min a m * ‖x‖ ^ <b class="s005CC579B8FF">2</b> ≤ m * ‖x‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr; exact min_le_right _ _</span>
+<span data-line id="l81">      change ⟪x, J x⟫_ℝ ≤ _</span>
+<span data-line id="l82">      linarith</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s6A737D6A737D">/-- A conditioned derivative in finite dimension is invertible, with inverse at most `μ⁻¹`. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Conditioned.exists_equiv</b> [FiniteDimensional ℝ V] {μ : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) {J : V →L[ℝ] V}</span>
+<span data-line id="l86">    (h : Conditioned μ J) :</span>
+<span data-line id="l87">    ∃ J₀ : V ≃L[ℝ] V, (J₀ : V →L[ℝ] V) = J ∧ ‖(J₀.symm : V →L[ℝ] V)‖ ≤ μ⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> hinj : Function.Injective (J : V →ₗ[ℝ] V) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">    rw [injective_iff_map_eq_zero]</span>
+<span data-line id="l90">    intro x hx</span>
+<span data-line id="l91">    <b class="sD73A49F97583">have</b> h1 := h.<b class="s005CC579B8FF">1</b> x</span>
+<span data-line id="l92">    <b class="sD73A49F97583">have</b> hx&#039; : J x = <b class="s005CC579B8FF">0</b> := hx</span>
+<span data-line id="l93">    rw [hx&#039;, norm_zero] at h1</span>
+<span data-line id="l94">    exact norm_eq_zero.<b class="s005CC579B8FF">1</b> (le_antisymm (<b class="sD73A49F97583">by</b> nlinarith [norm_nonneg x]) (norm_nonneg x))</span>
+<span data-line id="l95">  <b class="sD73A49F97583">let</b> J₀ := (LinearEquiv.ofInjectiveEndo (J : V →ₗ[ℝ] V) hinj).toContinuousLinearEquiv</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> hJ : (J₀ : V →L[ℝ] V) = J := <b class="sD73A49F97583">by</b> ext x; rfl</span>
+<span data-line id="l97">  refine ⟨J₀, hJ, ContinuousLinearMap.opNorm_le_bound _ (<b class="sD73A49F97583">by</b> positivity) <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h1 := h.<b class="s005CC579B8FF">1</b> (J₀.symm x)</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> h2 : J (J₀.symm x) = x := <b class="sD73A49F97583">by</b> rw [← hJ]; simp</span>
+<span data-line id="l100">  rw [h2] at h1</span>
+<span data-line id="l101">  rw [inv_mul_eq_div, le_div_iff₀ hμ, mul_comm]</span>
+<span data-line id="l102">  exact h1</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">variable</b> {P : <b class="sD73A49F97583">Type</b>*} [TopologicalSpace P] {r r₁ : P → V → V} {r&#039; r₁&#039; : P → V → V →L[ℝ] V} {Y : Set V}</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D">/-- (R1), uniformly: the answers of a compact family have a common conditioning `μ`. -/</b></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_uniform_conditioned</b> [CompactSpace P] (hY : IsCompact Y)</span>
+<span data-line id="l108">    (hr : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l109">    (hr&#039; : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l110">    (h1 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → ∃ μ &gt; <b class="s005CC579B8FF">0</b>, Conditioned μ (r&#039; p y)) :</span>
+<span data-line id="l111">    ∃ μ &gt; <b class="s005CC579B8FF">0</b>, ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → Conditioned μ (r&#039; p y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> hK : IsCompact ((univ : Set P) ×ˢ Y) := isCompact_univ.prod hY</span>
+<span data-line id="l113">  <b class="sD73A49F97583">have</b> hZ : IsCompact (((univ : Set P) ×ˢ Y) ∩ {q | r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>}) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l114">    obtain ⟨T, hT, hTe⟩ := continuousOn_iff_isClosed.<b class="s005CC579B8FF">1</b> hr {<b class="s005CC579B8FF">0</b>} isClosed_singleton</span>
+<span data-line id="l115">    <b class="sD73A49F97583">have</b> : ((univ : Set P) ×ˢ Y) ∩ {q | r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>} = T ∩ (univ ×ˢ Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">      rw [← hTe, inter_comm]; rfl</span>
+<span data-line id="l117">    rw [this]; exact hK.inter_left hT</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> key : ∃ μ &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ ((univ : Set P) ×ˢ Y) ∩ {q | r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>},</span>
+<span data-line id="l119">      Conditioned μ (r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">    refine hZ.induction_on (p := <b class="sD73A49F97583">fun</b> S =&gt; ∃ μ &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ S, Conditioned μ (r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l121">      ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">by</b> simp⟩ ?_ ?_ ?_</span>
+<span data-line id="l122">    · rintro S T hST ⟨μ, hμ, h⟩; exact ⟨μ, hμ, <b class="sD73A49F97583">fun</b> q hq =&gt; h q (hST hq)⟩</span>
+<span data-line id="l123">    · rintro S T ⟨μ, hμ, h⟩ ⟨ν, hν, h&#039;⟩</span>
+<span data-line id="l124">      refine ⟨min μ ν, lt_min hμ hν, <b class="sD73A49F97583">fun</b> q hq =&gt; ?_⟩</span>
+<span data-line id="l125">      rcases hq <b class="sD73A49F97583">with</b> hq | hq</span>
+<span data-line id="l126">      · exact (h q hq).mono (min_le_left _ _)</span>
+<span data-line id="l127">      · exact (h&#039; q hq).mono (min_le_right _ _)</span>
+<span data-line id="l128">    · rintro q ⟨hq, hq0⟩</span>
+<span data-line id="l129">      obtain ⟨μ, hμ, h⟩ := h1 q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> hq.<b class="s005CC579B8FF">2</b> hq0</span>
+<span data-line id="l130">      <b class="sD73A49F97583">have</b> hn : ∀ᶠ q&#039; <b class="sD73A49F97583">in</b> 𝓝[univ ×ˢ Y] q, ‖r&#039; q&#039;.<b class="s005CC579B8FF">1</b> q&#039;.<b class="s005CC579B8FF">2</b> - r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>‖ &lt; μ / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">        <b class="sD73A49F97583">have</b> := (hr&#039; q hq).eventually (ball_mem_nhds _ (half_pos hμ))</span>
+<span data-line id="l132">        simpa [dist_eq_norm] using this</span>
+<span data-line id="l133">      exact ⟨_, nhdsWithin_mono q inter_subset_left hn, μ / <b class="s005CC579B8FF">2</b>, half_pos hμ,</span>
+<span data-line id="l134">        <b class="sD73A49F97583">fun</b> q&#039; hq&#039; =&gt; h.of_near (le_of_lt hq&#039;)⟩</span>
+<span data-line id="l135">  obtain ⟨μ, hμ, h⟩ := key</span>
+<span data-line id="l136">  exact ⟨μ, hμ, <b class="sD73A49F97583">fun</b> p y hy h0 =&gt; h (p, y) ⟨⟨mem_univ _, hy⟩, h0⟩⟩</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">section</b> Radius</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">variable</b> {μ : ℝ}</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-- Around each answer there is a neighbourhood of queries and a radius on which `∂r` moves little. -/</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">local_radius</b> (hμ : <b class="s005CC579B8FF">0</b> &lt; μ)</span>
+<span data-line id="l144">    (hr&#039; : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y)) {p : P} {y : V}</span>
+<span data-line id="l145">    (hy : y ∈ interior Y) :</span>
+<span data-line id="l146">    ∃ U ∈ 𝓝 p, ∃ s &gt; <b class="s005CC579B8FF">0</b>, closedBall y (<b class="s005CC579B8FF">2</b> * s) ⊆ interior Y ∧</span>
+<span data-line id="l147">      ∀ p&#039; ∈ U, ∀ y&#039; ∈ closedBall y (<b class="s005CC579B8FF">2</b> * s), ‖r&#039; p&#039; y&#039; - r&#039; p y‖ ≤ μ / <b class="s005CC579B8FF">8</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> hn : (univ : Set P) ×ˢ Y ∈ 𝓝 (p, y) :=</span>
+<span data-line id="l149">    prod_mem_nhds univ_mem (mem_interior_iff_mem_nhds.<b class="s005CC579B8FF">1</b> hy)</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> hc := (hr&#039;.continuousAt hn).eventually (ball_mem_nhds _ (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; μ / <b class="s005CC579B8FF">8</b>))</span>
+<span data-line id="l151">  obtain ⟨U, hU, T, hT, hUT⟩ := mem_nhds_prod_iff.<b class="s005CC579B8FF">1</b> hc</span>
+<span data-line id="l152">  obtain ⟨e, he, heT⟩ := nhds_basis_closedBall.mem_iff.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l153">    (inter_mem hT (isOpen_interior.mem_nhds hy))</span>
+<span data-line id="l154">  refine ⟨U, hU, e / <b class="s005CC579B8FF">2</b>, half_pos he, ?_, <b class="sD73A49F97583">fun</b> p&#039; hp&#039; y&#039; hy&#039; =&gt; ?_⟩</span>
+<span data-line id="l155">  · rw [mul_div_cancel₀ e two_ne_zero]; exact heT.trans inter_subset_right</span>
+<span data-line id="l156">  · rw [mul_div_cancel₀ e two_ne_zero] at hy&#039;</span>
+<span data-line id="l157">    <b class="sD73A49F97583">have</b> : (p&#039;, y&#039;) ∈ U ×ˢ T := ⟨hp&#039;, (heT hy&#039;).<b class="s005CC579B8FF">1</b>⟩</span>
+<span data-line id="l158">    <b class="sD73A49F97583">have</b> := hUT this</span>
+<span data-line id="l159">    rw [← dist_eq_norm]</span>
+<span data-line id="l160">    exact le_of_lt this</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="s6A737D6A737D">/-- The radius `r₀` of the note: balls around the answers stay inside `Y`, and `∂r` varies by at most</b></span>
+<span data-line id="l163"><b class="s6A737D6A737D">`μ/4` on them. -/</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">exists_radius</b> [CompactSpace P] (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) (hY : IsCompact Y)</span>
+<span data-line id="l165">    (hr : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l166">    (hr&#039; : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l167">    (h2 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → y ∈ interior Y) :</span>
+<span data-line id="l168">    ∃ r₀ &gt; <b class="s005CC579B8FF">0</b>, ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → closedBall y r₀ ⊆ interior Y ∧</span>
+<span data-line id="l169">      ∀ y&#039; ∈ closedBall y r₀, ‖r&#039; p y&#039; - r&#039; p y‖ ≤ μ / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> hK : IsCompact ((univ : Set P) ×ˢ Y) := isCompact_univ.prod hY</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> key : ∃ r₀ &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ (univ : Set P) ×ˢ Y, r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → closedBall q.<b class="s005CC579B8FF">2</b> r₀ ⊆ interior Y ∧</span>
+<span data-line id="l172">      ∀ y&#039; ∈ closedBall q.<b class="s005CC579B8FF">2</b> r₀, ‖r&#039; q.<b class="s005CC579B8FF">1</b> y&#039; - r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>‖ ≤ μ / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">    refine hK.induction_on (p := <b class="sD73A49F97583">fun</b> S =&gt; ∃ r₀ &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ S, r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> →</span>
+<span data-line id="l174">      closedBall q.<b class="s005CC579B8FF">2</b> r₀ ⊆ interior Y ∧ ∀ y&#039; ∈ closedBall q.<b class="s005CC579B8FF">2</b> r₀, ‖r&#039; q.<b class="s005CC579B8FF">1</b> y&#039; - r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>‖ ≤ μ / <b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l175">      ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">by</b> simp⟩ ?_ ?_ ?_</span>
+<span data-line id="l176">    · rintro S T hST ⟨a, ha, h⟩; exact ⟨a, ha, <b class="sD73A49F97583">fun</b> q hq =&gt; h q (hST hq)⟩</span>
+<span data-line id="l177">    · rintro S T ⟨a, ha, h⟩ ⟨b, hb, h&#039;⟩</span>
+<span data-line id="l178">      refine ⟨min a b, lt_min ha hb, <b class="sD73A49F97583">fun</b> q hq h0 =&gt; ?_⟩</span>
+<span data-line id="l179">      rcases hq <b class="sD73A49F97583">with</b> hq | hq</span>
+<span data-line id="l180">      · <b class="sD73A49F97583">have</b> hs := closedBall_subset_closedBall (x := q.<b class="s005CC579B8FF">2</b>) (min_le_left a b)</span>
+<span data-line id="l181">        exact ⟨hs.trans (h q hq h0).<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> y hy =&gt; (h q hq h0).<b class="s005CC579B8FF">2</b> y (hs hy)⟩</span>
+<span data-line id="l182">      · <b class="sD73A49F97583">have</b> hs := closedBall_subset_closedBall (x := q.<b class="s005CC579B8FF">2</b>) (min_le_right a b)</span>
+<span data-line id="l183">        exact ⟨hs.trans (h&#039; q hq h0).<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> y hy =&gt; (h&#039; q hq h0).<b class="s005CC579B8FF">2</b> y (hs hy)⟩</span>
+<span data-line id="l184">    · rintro ⟨p, y⟩ hq</span>
+<span data-line id="l185">      by_cases h0 : r p y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l186">      · obtain ⟨U, hU, s, hs, hsub, hn⟩ := local_radius hμ hr&#039; (h2 p y hq.<b class="s005CC579B8FF">2</b> h0)</span>
+<span data-line id="l187">        refine ⟨U ×ˢ closedBall y s, mem_nhdsWithin_of_mem_nhds</span>
+<span data-line id="l188">          (prod_mem_nhds hU (closedBall_mem_nhds y hs)), s, hs, <b class="sD73A49F97583">fun</b> q&#039; hq&#039; _ =&gt; ?_⟩</span>
+<span data-line id="l189">        <b class="sD73A49F97583">have</b> hb : closedBall q&#039;.<b class="s005CC579B8FF">2</b> s ⊆ closedBall y (<b class="s005CC579B8FF">2</b> * s) :=</span>
+<span data-line id="l190">          closedBall_subset_closedBall&#039; (<b class="sD73A49F97583">by</b> linarith [mem_closedBall.<b class="s005CC579B8FF">1</b> hq&#039;.<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l191">        refine ⟨hb.trans hsub, <b class="sD73A49F97583">fun</b> y&#039; hy&#039; =&gt; ?_⟩</span>
+<span data-line id="l192">        <b class="sD73A49F97583">have</b> a1 := hn q&#039;.<b class="s005CC579B8FF">1</b> hq&#039;.<b class="s005CC579B8FF">1</b> y&#039; (hb hy&#039;)</span>
+<span data-line id="l193">        <b class="sD73A49F97583">have</b> a2 := hn q&#039;.<b class="s005CC579B8FF">1</b> hq&#039;.<b class="s005CC579B8FF">1</b> q&#039;.<b class="s005CC579B8FF">2</b> (hb (mem_closedBall_self hs.le))</span>
+<span data-line id="l194">        <b class="sD73A49F97583">calc</b> _ = ‖(r&#039; q&#039;.<b class="s005CC579B8FF">1</b> y&#039; - r&#039; p y) - (r&#039; q&#039;.<b class="s005CC579B8FF">1</b> q&#039;.<b class="s005CC579B8FF">2</b> - r&#039; p y)‖ := <b class="sD73A49F97583">by</b> congr <b class="s005CC579B8FF">1</b>; abel</span>
+<span data-line id="l195">          _ ≤ _ := norm_sub_le _ _</span>
+<span data-line id="l196">          _ ≤ μ / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l197">      · <b class="sD73A49F97583">have</b> : ∀ᶠ q&#039; <b class="sD73A49F97583">in</b> 𝓝[univ ×ˢ Y] (p, y), r q&#039;.<b class="s005CC579B8FF">1</b> q&#039;.<b class="s005CC579B8FF">2</b> ≠ <b class="s005CC579B8FF">0</b> := (hr (p, y) hq).eventually_ne h0</span>
+<span data-line id="l198">        exact ⟨_, this, <b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">fun</b> q&#039; hq&#039; h =&gt; absurd h hq&#039;⟩</span>
+<span data-line id="l199">  obtain ⟨r₀, h0, h⟩ := key</span>
+<span data-line id="l200">  exact ⟨r₀, h0, <b class="sD73A49F97583">fun</b> p y hy hz =&gt; h (p, y) ⟨mem_univ _, hy⟩ hz⟩</span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="s6A737D6A737D">/-- Step 4 of the note: away from the answers the residual is bounded below. -/</b></span>
+<span data-line id="l203"><b class="sD73A49F97583">private theorem </b><b class="s6F42C1B392F0">exists_lower_bound</b> [CompactSpace P] [FiniteDimensional ℝ V] (hμ : <b class="s005CC579B8FF">0</b> &lt; μ)</span>
+<span data-line id="l204">    (hY : IsCompact Y)</span>
+<span data-line id="l205">    (hr : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l206">    (hr&#039; : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l207">    (hd : ∀ p, ∀ y ∈ interior Y, HasFDerivAt (r p) (r&#039; p y) y)</span>
+<span data-line id="l208">    (h1 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → Conditioned μ (r&#039; p y))</span>
+<span data-line id="l209">    (h2 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → y ∈ interior Y) {r₀ : ℝ} (hr₀ : <b class="s005CC579B8FF">0</b> &lt; r₀) :</span>
+<span data-line id="l210">    ∃ c &gt; <b class="s005CC579B8FF">0</b>, ∀ p, ∀ y ∈ Y, ‖r p y‖ &lt; c → ∃ y₀ ∈ Y, r p y₀ = <b class="s005CC579B8FF">0</b> ∧ dist y y₀ &lt; r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l211">  <b class="sD73A49F97583">have</b> hK : IsCompact ((univ : Set P) ×ˢ Y) := isCompact_univ.prod hY</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> key : ∃ c &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ (univ : Set P) ×ˢ Y, ‖r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>‖ &lt; c →</span>
+<span data-line id="l213">      ∃ y₀ ∈ Y, r q.<b class="s005CC579B8FF">1</b> y₀ = <b class="s005CC579B8FF">0</b> ∧ dist q.<b class="s005CC579B8FF">2</b> y₀ &lt; r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l214">    refine hK.induction_on (p := <b class="sD73A49F97583">fun</b> S =&gt; ∃ c &gt; <b class="s005CC579B8FF">0</b>, ∀ q ∈ S, ‖r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>‖ &lt; c →</span>
+<span data-line id="l215">      ∃ y₀ ∈ Y, r q.<b class="s005CC579B8FF">1</b> y₀ = <b class="s005CC579B8FF">0</b> ∧ dist q.<b class="s005CC579B8FF">2</b> y₀ &lt; r₀) ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">by</b> simp⟩ ?_ ?_ ?_</span>
+<span data-line id="l216">    · rintro S T hST ⟨a, ha, h⟩; exact ⟨a, ha, <b class="sD73A49F97583">fun</b> q hq =&gt; h q (hST hq)⟩</span>
+<span data-line id="l217">    · rintro S T ⟨a, ha, h⟩ ⟨b, hb, h&#039;⟩</span>
+<span data-line id="l218">      refine ⟨min a b, lt_min ha hb, <b class="sD73A49F97583">fun</b> q hq hc =&gt; ?_⟩</span>
+<span data-line id="l219">      rcases hq <b class="sD73A49F97583">with</b> hq | hq</span>
+<span data-line id="l220">      · exact h q hq (hc.trans_le (min_le_left _ _))</span>
+<span data-line id="l221">      · exact h&#039; q hq (hc.trans_le (min_le_right _ _))</span>
+<span data-line id="l222">    · rintro ⟨p, y⟩ hq</span>
+<span data-line id="l223">      by_cases h0 : r p y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l224">      · <b class="sD73A49F97583">have</b> hyi := h2 p y hq.<b class="s005CC579B8FF">2</b> h0</span>
+<span data-line id="l225">        obtain ⟨J₀, hJ₀, hJn⟩ := (h1 p y hq.<b class="s005CC579B8FF">2</b> h0).exists_equiv hμ</span>
+<span data-line id="l226">        obtain ⟨U, hU, s, hs, hsub, hn⟩ := local_radius hμ hr&#039; hyi</span>
+<span data-line id="l227">        set R := min (<b class="s005CC579B8FF">2</b> * s) (r₀ / <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">with</b> hR</span>
+<span data-line id="l228">        <b class="sD73A49F97583">have</b> hR0 : <b class="s005CC579B8FF">0</b> &lt; R := lt_min (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l229">        <b class="sD73A49F97583">have</b> hcont : ContinuousAt (<b class="sD73A49F97583">fun</b> p&#039; =&gt; r p&#039; y) p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">          <b class="sD73A49F97583">have</b> := hr.continuousAt (prod_mem_nhds univ_mem (mem_interior_iff_mem_nhds.<b class="s005CC579B8FF">1</b> hyi) :</span>
+<span data-line id="l231">            (univ : Set P) ×ˢ Y ∈ 𝓝 (p, y))</span>
+<span data-line id="l232">          exact this.comp (f := <b class="sD73A49F97583">fun</b> p&#039; : P =&gt; (p&#039;, y)) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l233">        <b class="sD73A49F97583">have</b> hsm : ∀ᶠ p&#039; <b class="sD73A49F97583">in</b> 𝓝 p, ‖r p&#039; y‖ &lt; μ * R / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l234">          <b class="sD73A49F97583">have</b> := hcont.eventually (ball_mem_nhds _ (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; μ * R / <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l235">          simpa [h0] using this</span>
+<span data-line id="l236">        refine ⟨(U ∩ {p&#039; | ‖r p&#039; y‖ &lt; μ * R / <b class="s005CC579B8FF">2</b>}) ×ˢ ball y (r₀ / <b class="s005CC579B8FF">2</b>), mem_nhdsWithin_of_mem_nhds</span>
+<span data-line id="l237">          (prod_mem_nhds (inter_mem hU hsm) (ball_mem_nhds y (<b class="sD73A49F97583">by</b> positivity))), <b class="s005CC579B8FF">1</b>, one_pos, ?_⟩</span>
+<span data-line id="l238">        rintro ⟨p&#039;, y&#039;⟩ ⟨⟨hpU, hps⟩, hy&#039;⟩ -</span>
+<span data-line id="l239">        <b class="sD73A49F97583">have</b> hsubR : closedBall y R ⊆ closedBall y (<b class="s005CC579B8FF">2</b> * s) :=</span>
+<span data-line id="l240">          closedBall_subset_closedBall (min_le_left _ _)</span>
+<span data-line id="l241">        obtain ⟨y₀, hy₀, hz, -⟩ := existsUnique_zero_near (r := r p&#039;) (r&#039; := r&#039; p&#039;) (y₀ := y)</span>
+<span data-line id="l242">          (δ := μ * R / <b class="s005CC579B8FF">2</b>) (r₀ := R) hμ hJn (<b class="sD73A49F97583">fun</b> z hz =&gt; hd p&#039; z (hsub (hsubR hz)))</span>
+<span data-line id="l243">          (<b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b> rw [hJ₀]; linarith [hn p&#039; hpU z (hsubR hz)]) (le_of_lt hps)</span>
+<span data-line id="l244">          (le_of_eq (<b class="sD73A49F97583">by</b> field_simp))</span>
+<span data-line id="l245">        <b class="sD73A49F97583">have</b> hRe : <b class="s005CC579B8FF">2</b> * (μ * R / <b class="s005CC579B8FF">2</b>) / μ = R := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l246">        rw [hRe] at hy₀</span>
+<span data-line id="l247">        refine ⟨y₀, interior_subset (hsub (hsubR hy₀)), hz, ?_⟩</span>
+<span data-line id="l248">        <b class="sD73A49F97583">have</b> e1 : dist y&#039; y &lt; r₀ / <b class="s005CC579B8FF">2</b> := hy&#039;</span>
+<span data-line id="l249">        <b class="sD73A49F97583">have</b> e2 : dist y₀ y ≤ r₀ / <b class="s005CC579B8FF">2</b> := (mem_closedBall.<b class="s005CC579B8FF">1</b> hy₀).trans (min_le_right _ _)</span>
+<span data-line id="l250">        <b class="sD73A49F97583">calc</b> dist y&#039; y₀ ≤ dist y&#039; y + dist y y₀ := dist_triangle _ _ _</span>
+<span data-line id="l251">          _ &lt; r₀ := <b class="sD73A49F97583">by</b> rw [dist_comm y y₀]; linarith</span>
+<span data-line id="l252">      · <b class="sD73A49F97583">have</b> hpos : <b class="s005CC579B8FF">0</b> &lt; ‖r p y‖ := norm_pos_iff.<b class="s005CC579B8FF">2</b> h0</span>
+<span data-line id="l253">        <b class="sD73A49F97583">have</b> : ∀ᶠ q&#039; <b class="sD73A49F97583">in</b> 𝓝[univ ×ˢ Y] (p, y), ‖r p y‖ / <b class="s005CC579B8FF">2</b> &lt; ‖r q&#039;.<b class="s005CC579B8FF">1</b> q&#039;.<b class="s005CC579B8FF">2</b>‖ :=</span>
+<span data-line id="l254">          (hr (p, y) hq).norm.eventually_const_lt (half_lt_self hpos)</span>
+<span data-line id="l255">        exact ⟨_, this, ‖r p y‖ / <b class="s005CC579B8FF">2</b>, half_pos hpos, <b class="sD73A49F97583">fun</b> q&#039; hq&#039; h =&gt; absurd h (not_lt.<b class="s005CC579B8FF">2</b> (le_of_lt hq&#039;))⟩</span>
+<span data-line id="l256">  obtain ⟨c, hc, h⟩ := key</span>
+<span data-line id="l257">  exact ⟨c, hc, <b class="sD73A49F97583">fun</b> p y hy hz =&gt; h (p, y) ⟨mem_univ _, hy⟩ hz⟩</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="sD73A49F97583">end</b> Radius</span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="s6A737D6A737D">/-- **Lemma 1, persistence of answers.** Let every answer of `r` in `Y` be conditioned by `μ` (R1) and</b></span>
+<span data-line id="l262"><b class="s6A737D6A737D">interior (R2), for every query of a compact family. There is `δ₀ &gt; 0` such that for every residual `r₁`</b></span>
+<span data-line id="l263"><b class="s6A737D6A737D">within `δ ≤ δ₀` of `r` in `C¹` on `Y` and every query, the answers of the two are in a bijection that</b></span>
+<span data-line id="l264"><b class="s6A737D6A737D">moves none by more than `2δ/μ` and preserves stability; and `r₁` satisfies (R1), with `μ/2`, and (R2).</b></span>
+<span data-line id="l265"><b class="s6A737D6A737D">The regularity of `r₁` needed is only that it is differentiable in `y`. -/</b></span>
+<span data-line id="l266"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">persistence_of_answers</b> [CompactSpace P] [FiniteDimensional ℝ V] {μ : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ)</span>
+<span data-line id="l267">    (hY : IsCompact Y)</span>
+<span data-line id="l268">    (hr : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l269">    (hr&#039; : ContinuousOn (<b class="sD73A49F97583">fun</b> q : P × V =&gt; r&#039; q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>) (univ ×ˢ Y))</span>
+<span data-line id="l270">    (hd : ∀ p, ∀ y ∈ interior Y, HasFDerivAt (r p) (r&#039; p y) y)</span>
+<span data-line id="l271">    (h1 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → Conditioned μ (r&#039; p y))</span>
+<span data-line id="l272">    (h2 : ∀ p, ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → y ∈ interior Y) :</span>
+<span data-line id="l273">    ∃ δ₀ &gt; <b class="s005CC579B8FF">0</b>, ∀ δ ≤ δ₀, ∀ (r₁ : P → V → V) (r₁&#039; : P → V → V →L[ℝ] V),</span>
+<span data-line id="l274">      (∀ p, ∀ y ∈ interior Y, HasFDerivAt (r₁ p) (r₁&#039; p y) y) →</span>
+<span data-line id="l275">      (∀ p, ∀ y ∈ Y, ‖r₁ p y - r p y‖ + ‖r₁&#039; p y - r&#039; p y‖ ≤ δ) →</span>
+<span data-line id="l276">      ∀ p, (∃ e : {y // y ∈ Y ∧ r p y = <b class="s005CC579B8FF">0</b>} ≃ {y // y ∈ Y ∧ r₁ p y = <b class="s005CC579B8FF">0</b>},</span>
+<span data-line id="l277">          ∀ y, dist (e y : V) y ≤ <b class="s005CC579B8FF">2</b> * δ / μ ∧ (IsStable (r&#039; p y) ↔ IsStable (r₁&#039; p (e y)))) ∧</span>
+<span data-line id="l278">        ∀ y ∈ Y, r₁ p y = <b class="s005CC579B8FF">0</b> → y ∈ interior Y ∧ Conditioned (μ / <b class="s005CC579B8FF">2</b>) (r₁&#039; p y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">  obtain ⟨r₀, hr₀, hrad⟩ := exists_radius hμ hY hr hr&#039; h2</span>
+<span data-line id="l280">  obtain ⟨c, hc, hlow⟩ := exists_lower_bound hμ hY hr hr&#039; hd h1 h2 hr₀</span>
+<span data-line id="l281">  refine ⟨min (μ / <b class="s005CC579B8FF">4</b>) (min (c / <b class="s005CC579B8FF">2</b>) (μ * r₀ / <b class="s005CC579B8FF">4</b>)), <b class="sD73A49F97583">by</b> positivity, ?_⟩</span>
+<span data-line id="l282">  intro δ hδ r₁ r₁&#039; hd₁ hclose p</span>
+<span data-line id="l283">  <b class="sD73A49F97583">have</b> hδ1 : δ ≤ μ / <b class="s005CC579B8FF">4</b> := hδ.trans (min_le_left _ _)</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> hδ2 : δ ≤ c / <b class="s005CC579B8FF">2</b> := hδ.trans ((min_le_right _ _).trans (min_le_left _ _))</span>
+<span data-line id="l285">  <b class="sD73A49F97583">have</b> hδ3 : δ ≤ μ * r₀ / <b class="s005CC579B8FF">4</b> := hδ.trans ((min_le_right _ _).trans (min_le_right _ _))</span>
+<span data-line id="l286">  <b class="sD73A49F97583">have</b> hδr&#039; : <b class="s005CC579B8FF">2</b> * δ / μ ≤ r₀ / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [div_le_iff₀ hμ]; linarith</span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> hδr : <b class="s005CC579B8FF">2</b> * δ / μ ≤ r₀ := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> c0 : ∀ y ∈ Y, ‖r₁ p y - r p y‖ ≤ δ := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">    linarith [hclose p y hy, norm_nonneg (r₁&#039; p y - r&#039; p y)]</span>
+<span data-line id="l290">  <b class="sD73A49F97583">have</b> c1 : ∀ y ∈ Y, ‖r₁&#039; p y - r&#039; p y‖ ≤ δ := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l291">    linarith [hclose p y hy, norm_nonneg (r₁ p y - r p y)]</span>
+<span data-line id="l292">  -- on the ball around an answer the new derivative is within <b class="s6F42C1B392F0">`μ/2`</b> of the old one at the answer</span>
+<span data-line id="l293">  <b class="sD73A49F97583">have</b> near : ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → ∀ z ∈ closedBall y r₀, ‖r₁&#039; p z - r&#039; p y‖ ≤ μ / <b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l294">    <b class="sD73A49F97583">fun</b> y hy h0 z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">      <b class="sD73A49F97583">have</b> a := (hrad p y hy h0).<b class="s005CC579B8FF">2</b> z hz</span>
+<span data-line id="l296">      <b class="sD73A49F97583">have</b> b := c1 z (interior_subset ((hrad p y hy h0).<b class="s005CC579B8FF">1</b> hz))</span>
+<span data-line id="l297">      <b class="sD73A49F97583">calc</b> _ = ‖(r₁&#039; p z - r&#039; p z) + (r&#039; p z - r&#039; p y)‖ := <b class="sD73A49F97583">by</b> congr <b class="s005CC579B8FF">1</b>; abel</span>
+<span data-line id="l298">        _ ≤ _ := norm_add_le _ _</span>
+<span data-line id="l299">        _ ≤ μ / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l300">  -- one new answer per ball, one old answer per ball</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> new : ∀ y : {y // y ∈ Y ∧ r p y = <b class="s005CC579B8FF">0</b>}, ∃ z ∈ closedBall (y : V) (<b class="s005CC579B8FF">2</b> * δ / μ), r₁ p z = <b class="s005CC579B8FF">0</b> ∧</span>
+<span data-line id="l302">      ∀ w ∈ closedBall (y : V) r₀, r₁ p w = <b class="s005CC579B8FF">0</b> → w = z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">    rintro ⟨y, hy, h0⟩</span>
+<span data-line id="l304">    obtain ⟨J₀, hJ₀, hJn⟩ := (h1 p y hy h0).exists_equiv hμ</span>
+<span data-line id="l305">    refine existsUnique_zero_near hμ hJn (<b class="sD73A49F97583">fun</b> z hz =&gt; hd₁ p z ((hrad p y hy h0).<b class="s005CC579B8FF">1</b> hz))</span>
+<span data-line id="l306">      (<b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b> rw [hJ₀]; exact near y hy h0 z hz) ?_ hδr</span>
+<span data-line id="l307">    simpa [h0] using c0 y hy</span>
+<span data-line id="l308">  <b class="sD73A49F97583">have</b> old : ∀ y ∈ Y, r p y = <b class="s005CC579B8FF">0</b> → ∀ z ∈ closedBall y r₀, r p z = <b class="s005CC579B8FF">0</b> → z = y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l309">    intro y hy h0 z hz hz0</span>
+<span data-line id="l310">    obtain ⟨J₀, hJ₀, hJn⟩ := (h1 p y hy h0).exists_equiv hμ</span>
+<span data-line id="l311">    obtain ⟨w, -, -, hw⟩ := existsUnique_zero_near (r := r p) (r&#039; := r&#039; p) (δ := <b class="s005CC579B8FF">0</b>) hμ hJn</span>
+<span data-line id="l312">      (<b class="sD73A49F97583">fun</b> z hz =&gt; hd p z ((hrad p y hy h0).<b class="s005CC579B8FF">1</b> hz))</span>
+<span data-line id="l313">      (<b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b> rw [hJ₀]; linarith [(hrad p y hy h0).<b class="s005CC579B8FF">2</b> z hz]) (<b class="sD73A49F97583">by</b> simp [h0])</span>
+<span data-line id="l314">      (<b class="sD73A49F97583">by</b> simpa using hr₀.le)</span>
+<span data-line id="l315">    rw [hw z hz hz0, hw y (mem_closedBall_self hr₀.le) h0]</span>
+<span data-line id="l316">  choose f hf hf0 hfu using new</span>
+<span data-line id="l317">  <b class="sD73A49F97583">have</b> hsub : ∀ y : {y // y ∈ Y ∧ r p y = <b class="s005CC579B8FF">0</b>}, f y ∈ closedBall (y : V) r₀ := <b class="sD73A49F97583">fun</b> y =&gt;</span>
+<span data-line id="l318">    closedBall_subset_closedBall hδr (hf y)</span>
+<span data-line id="l319">  <b class="sD73A49F97583">have</b> hint : ∀ y : {y // y ∈ Y ∧ r p y = <b class="s005CC579B8FF">0</b>}, f y ∈ interior Y := <b class="sD73A49F97583">fun</b> y =&gt;</span>
+<span data-line id="l320">    (hrad p y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b> (hsub y)</span>
+<span data-line id="l321">  <b class="sD73A49F97583">have</b> hsurj : ∀ z ∈ Y, r₁ p z = <b class="s005CC579B8FF">0</b> → ∃ y, f y = z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l322">    intro z hz hz0</span>
+<span data-line id="l323">    <b class="sD73A49F97583">have</b> hlt : ‖r p z‖ &lt; c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">      <b class="sD73A49F97583">have</b> := c0 z hz</span>
+<span data-line id="l325">      rw [hz0, zero_sub, norm_neg] at this</span>
+<span data-line id="l326">      linarith</span>
+<span data-line id="l327">    obtain ⟨y, hy, h0, hdist⟩ := hlow p z hz hlt</span>
+<span data-line id="l328">    exact ⟨⟨y, hy, h0⟩, (hfu ⟨y, hy, h0⟩ z hdist.le hz0).symm⟩</span>
+<span data-line id="l329">  refine ⟨⟨Equiv.ofBijective (<b class="sD73A49F97583">fun</b> y =&gt; ⟨f y, interior_subset (hint y), hf0 y⟩) ⟨?_, ?_⟩, ?_⟩, ?_⟩</span>
+<span data-line id="l330">  · intro y z hyz</span>
+<span data-line id="l331">    <b class="sD73A49F97583">have</b> e : f y = f z := congrArg Subtype.val hyz</span>
+<span data-line id="l332">    <b class="sD73A49F97583">have</b> a : dist (f y) y ≤ r₀ / <b class="s005CC579B8FF">2</b> := (mem_closedBall.<b class="s005CC579B8FF">1</b> (hf y)).trans hδr&#039;</span>
+<span data-line id="l333">    <b class="sD73A49F97583">have</b> b : dist (f y) z ≤ r₀ / <b class="s005CC579B8FF">2</b> := e ▸ (mem_closedBall.<b class="s005CC579B8FF">1</b> (hf z)).trans hδr&#039;</span>
+<span data-line id="l334">    refine (Subtype.ext (old y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> z ?_ z.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)).symm</span>
+<span data-line id="l335">    rw [mem_closedBall]</span>
+<span data-line id="l336">    <b class="sD73A49F97583">calc</b> dist (z : V) y ≤ dist (z : V) (f y) + dist (f y) y := dist_triangle _ _ _</span>
+<span data-line id="l337">      _ ≤ r₀ := <b class="sD73A49F97583">by</b> rw [dist_comm (z : V)]; linarith</span>
+<span data-line id="l338">  · rintro ⟨z, hz, hz0⟩</span>
+<span data-line id="l339">    obtain ⟨y, hy⟩ := hsurj z hz hz0</span>
+<span data-line id="l340">    exact ⟨y, Subtype.ext hy⟩</span>
+<span data-line id="l341">  · exact <b class="sD73A49F97583">fun</b> y =&gt; ⟨hf y, (h1 p y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>).isStable_iff hμ (near y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> _ (hsub y))⟩</span>
+<span data-line id="l342">  · intro z hz hz0</span>
+<span data-line id="l343">    obtain ⟨y, rfl⟩ := hsurj z hz hz0</span>
+<span data-line id="l344">    exact ⟨hint y, (h1 p y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>).of_near (near y y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> _ (hsub y))⟩</span>
+<span data-line id="l345"></span>
+<span data-line id="l346"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

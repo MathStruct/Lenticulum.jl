@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ConvexPotential.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ConvexPotential.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ConvexPotential.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ConvexPotential.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ConvexPotential.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ConvexPotential.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/ConvexPotential.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianGame</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.LogConcave</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># When inference is a proximal point</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Relation Learners/Implicit Diffusion Learners.md` §4–§5. The answers of an implicit diffusion learner</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">are the stationary points of `𝓔 = Φ + ½‖ρ (z - z₀)‖²` over the clamped set.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `lt_queryEnergy_of_stable`: a stable answer is a strict local minimiser, for every potential.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `convexOn_nodePotential`: for a **log-concave data law** `Φ` is convex, at every choice of nodes.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `isMinOn_of_isOptimal`, `isAnswer_unique_of_isOptimal`: so for such data and an optimal predictor every</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  answer is the proximal point of `Φ`, a global minimiser, and there is only one.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Module Filter Topology</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ENNReal</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-! ### Stable answers -/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">section</b> Stable</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] {Φ : EuclideanSpace ℝ ι → ℝ}</span>
+<span data-line id="l26">  {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι}</span>
+<span data-line id="l27">  {F : Set ι} {ρ : ι → ℝ} {z₀ z : EuclideanSpace ℝ ι}</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The answer is stable: `vᵀ J v &gt; 0` for `J = A + diag(ρ²)` and every `v ≠ 0` on the free coordinates.</b></span>
+<span data-line id="l30"><b class="s6A737D6A737D">That is `sym(J_FF) ≻ 0`, the `stable` of the code. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">StableOn</b> (F : Set ι) (A : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) (ρ : ι → ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l32">  ∀ v : EuclideanSpace ℝ ι, (∀ i ∉ F, v i = <b class="s005CC579B8FF">0</b>) → v ≠ <b class="s005CC579B8FF">0</b> → <b class="s005CC579B8FF">0</b> &lt; ⟪v, A v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * v i ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- On the free coordinates a stable form is bounded below by a multiple of the square of the norm. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">StableOn.exists_lower_bound</b> (h : StableOn F A ρ) : ∃ m &gt; <b class="s005CC579B8FF">0</b>, ∀ v : EuclideanSpace ℝ ι,</span>
+<span data-line id="l36">    (∀ i ∉ F, v i = <b class="s005CC579B8FF">0</b>) → m * ‖v‖ ^ <b class="s005CC579B8FF">2</b> ≤ ⟪v, A v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * v i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">  set q : EuclideanSpace ℝ ι → ℝ := <b class="sD73A49F97583">fun</b> v =&gt; ⟪v, A v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * v i ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hq</span>
+<span data-line id="l38">  <b class="sD73A49F97583">have</b> hqc : Continuous q := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l39">  set S : Set (EuclideanSpace ℝ ι) := Metric.sphere <b class="s005CC579B8FF">0 1</b> ∩ {v | ∀ i ∉ F, v i = <b class="s005CC579B8FF">0</b>} <b class="sD73A49F97583">with</b> hS</span>
+<span data-line id="l40">  <b class="sD73A49F97583">have</b> hSc : IsCompact S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">    refine (isCompact_sphere _ _).inter_right ?_</span>
+<span data-line id="l42">    <b class="sD73A49F97583">have</b> : {v : EuclideanSpace ℝ ι | ∀ i ∉ F, v i = <b class="s005CC579B8FF">0</b>} = ⋂ i, ⋂ (_ : i ∉ F), {v | v i = <b class="s005CC579B8FF">0</b>} := <b class="sD73A49F97583">by</b> ext; simp</span>
+<span data-line id="l43">    rw [this]</span>
+<span data-line id="l44">    exact isClosed_iInter <b class="sD73A49F97583">fun</b> i =&gt; isClosed_iInter <b class="sD73A49F97583">fun</b> _ =&gt; isClosed_eq (<b class="sD73A49F97583">by</b> fun_prop) continuous_const</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> hhom : ∀ (c : ℝ) v, q (c • v) = c ^ <b class="s005CC579B8FF">2</b> * q v := <b class="sD73A49F97583">fun</b> c v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">    simp only [hq, map_smul, inner_smul_left, inner_smul_right, PiLp.smul_apply, smul_eq_mul, conj_trivial]</span>
+<span data-line id="l47">    rw [mul_add, Finset.mul_sum]</span>
+<span data-line id="l48">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l49">    · ring</span>
+<span data-line id="l50">    · exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l51">  obtain ⟨m, hm, hmS⟩ : ∃ m &gt; <b class="s005CC579B8FF">0</b>, ∀ v ∈ S, m ≤ q v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">    rcases S.eq_empty_or_nonempty <b class="sD73A49F97583">with</b> he | hne</span>
+<span data-line id="l53">    · exact ⟨<b class="s005CC579B8FF">1</b>, one_pos, <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> simp [he] at hv⟩</span>
+<span data-line id="l54">    · obtain ⟨v, hv, hmin⟩ := hSc.exists_isMinOn hne hqc.continuousOn</span>
+<span data-line id="l55">      <b class="sD73A49F97583">have</b> hv0 : v ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by have</b> := hv.<b class="s005CC579B8FF">1</b>; simp [h0] at this</span>
+<span data-line id="l56">      exact ⟨q v, h v hv.<b class="s005CC579B8FF">2</b> hv0, <b class="sD73A49F97583">fun</b> w hw =&gt; hmin hw⟩</span>
+<span data-line id="l57">  refine ⟨m, hm, <b class="sD73A49F97583">fun</b> v hv =&gt; ?_⟩</span>
+<span data-line id="l58">  rcases eq_or_ne v <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hv0</span>
+<span data-line id="l59">  · simp</span>
+<span data-line id="l60">  <b class="sD73A49F97583">have</b> hn : ‖v‖ ≠ <b class="s005CC579B8FF">0</b> := norm_ne_zero_iff.<b class="s005CC579B8FF">2</b> hv0</span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> h1 := hmS (‖v‖⁻¹ • v) ⟨<b class="sD73A49F97583">by</b> simp [norm_smul, hn], <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> simp [hv i hi]⟩</span>
+<span data-line id="l62">  rw [hhom, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (<b class="sD73A49F97583">by</b> positivity)] at h1</span>
+<span data-line id="l63">  exact h1</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s6A737D6A737D">/-- **A stable answer is a strict local minimiser** of the energy over the clamped set. The potential</b></span>
+<span data-line id="l66"><b class="s6A737D6A737D">need not be convex; its gradient `g` has to be differentiable at the answer. -/</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lt_queryEnergy_of_stable</b> (hg : ∀ᶠ y <b class="sD73A49F97583">in</b> 𝓝 z, HasGradientAt Φ (g y) y) (hA : HasFDerivAt g A z)</span>
+<span data-line id="l68">    (hz : IsAnswer g F ρ z₀ z) (hs : StableOn F A ρ) :</span>
+<span data-line id="l69">    ∀ᶠ z&#039; <b class="sD73A49F97583">in</b> 𝓝 z, IsClamped F z₀ z&#039; → z&#039; ≠ z → queryEnergy Φ ρ z₀ z &lt; queryEnergy Φ ρ z₀ z&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  obtain ⟨m, hm, hq⟩ := hs.exists_lower_bound</span>
+<span data-line id="l71">  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.<b class="s005CC579B8FF">1</b> (hg.and (hA.isLittleO.def (half_pos hm)))</span>
+<span data-line id="l72">  filter_upwards [Metric.ball_mem_nhds z hr] <b class="sD73A49F97583">with</b> z&#039; hz&#039; hcl hne</span>
+<span data-line id="l73">  set v := z&#039; - z <b class="sD73A49F97583">with</b> hv</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hvF : ∀ i ∉ F, v i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i hi =&gt; <b class="sD73A49F97583">by</b> simp [hv, hcl i hi, hz.<b class="s005CC579B8FF">1</b> i hi]</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> hv0 : <b class="s005CC579B8FF">0</b> &lt; ‖v‖ := norm_pos_iff.<b class="s005CC579B8FF">2</b> (sub_ne_zero.<b class="s005CC579B8FF">2</b> hne)</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> hin : ∀ t ∈ Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, z + t • v ∈ Metric.ball z r := <b class="sD73A49F97583">fun</b> t ht =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l77">    rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l78">    exact (mul_le_of_le_one_left (norm_nonneg _) ht.<b class="s005CC579B8FF">2</b>).trans_lt (mem_ball_iff_norm.<b class="s005CC579B8FF">1</b> hz&#039;)</span>
+<span data-line id="l79">  -- the energy along the segment, and its derivative</span>
+<span data-line id="l80">  <b class="sD73A49F97583">let</b> ψ : ℝ → ℝ := <b class="sD73A49F97583">fun</b> t =&gt; queryEnergy Φ ρ z₀ (z + t • v)</span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hd : ∀ t ∈ Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, HasDerivAt ψ</span>
+<span data-line id="l82">      (⟪g (z + t • v), v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i + t * v i - z₀ i) * v i) t := <b class="sD73A49F97583">fun</b> t ht =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">    <b class="sD73A49F97583">have</b> hline : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; z + t • v) v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">      simpa using ((hasDerivAt_id t).smul_const v).const_add z</span>
+<span data-line id="l85">    <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Φ (z + t • v)) ⟪g (z + t • v), v⟫_ℝ t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">      simpa [Function.comp_def] using (hball _ (hin t ht)).<b class="s005CC579B8FF">1</b>.hasFDerivAt.comp_hasDerivAt t hline</span>
+<span data-line id="l87">    <b class="sD73A49F97583">have</b> h2 : ∀ i, HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; ρ i ^ <b class="s005CC579B8FF">2</b> * ((z + t • v) i - z₀ i) ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l88">        (ρ i ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">2</b> * (z i + t * v i - z₀ i) * v i)) t := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">      <b class="sD73A49F97583">have</b> h3 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; z i + t * v i - z₀ i) (v i) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">        simpa using (((hasDerivAt_id t).mul_const (v i)).const_add (z i)).sub_const (z₀ i)</span>
+<span data-line id="l91">      simpa using (h3.pow <b class="s005CC579B8FF">2</b>).const_mul (ρ i ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l92">    refine (h1.add ((HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i (_ : i ∈ Finset.univ) =&gt; h2 i).const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>))).congr_deriv ?_</span>
+<span data-line id="l93">    rw [Finset.mul_sum]</span>
+<span data-line id="l94">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l95">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l96">  -- at the answer the derivative vanishes</span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> h0 : ⟪g z, v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) * v i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">    rw [PiLp.inner_apply, ← Finset.sum_add_distrib]</span>
+<span data-line id="l99">    refine Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l100">    by_cases hi : i ∈ F</span>
+<span data-line id="l101">    · simp only [RCLike.inner_apply, conj_trivial]</span>
+<span data-line id="l102">      linear_combination v i * hz.<b class="s005CC579B8FF">2</b> i hi</span>
+<span data-line id="l103">    · simp [hvF i hi]</span>
+<span data-line id="l104">  <b class="sD73A49F97583">have</b> hpos : ∀ t ∈ Set.Ioo (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>,</span>
+<span data-line id="l105">      <b class="s005CC579B8FF">0</b> &lt; ⟪g (z + t • v), v⟫_ℝ + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i + t * v i - z₀ i) * v i := <b class="sD73A49F97583">fun</b> t ht =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">    <b class="sD73A49F97583">have</b> h1 := (hball _ (hin t ⟨ht.<b class="s005CC579B8FF">1</b>.le, ht.<b class="s005CC579B8FF">2</b>.le⟩)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l107">    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.<b class="s005CC579B8FF">1</b>.le] at h1</span>
+<span data-line id="l108">    <b class="sD73A49F97583">have</b> h2 := (abs_le.<b class="s005CC579B8FF">1</b> (abs_real_inner_le_norm (g (z + t • v) - g z - A (t • v)) v)).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l109">    <b class="sD73A49F97583">have</b> h3 : ‖g (z + t • v) - g z - A (t • v)‖ * ‖v‖ ≤ m / <b class="s005CC579B8FF">2</b> * (t * ‖v‖) * ‖v‖ := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l110">    <b class="sD73A49F97583">have</b> h4 : ⟪g (z + t • v) - g z - A (t • v), v⟫_ℝ =</span>
+<span data-line id="l111">        ⟪g (z + t • v), v⟫_ℝ - ⟪g z, v⟫_ℝ - t * ⟪v, A v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">      rw [inner_sub_left, inner_sub_left, map_smul, real_inner_smul_left, real_inner_comm (A v) v]</span>
+<span data-line id="l113">    <b class="sD73A49F97583">have</b> h5 : ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i + t * v i - z₀ i) * v i =</span>
+<span data-line id="l114">        ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) * v i + t * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * v i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">      rw [Finset.mul_sum, ← Finset.sum_add_distrib]</span>
+<span data-line id="l116">      exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l117">    <b class="sD73A49F97583">have</b> h6 := mul_le_mul_of_nonneg_left (hq v hvF) ht.<b class="s005CC579B8FF">1</b>.le</span>
+<span data-line id="l118">    <b class="sD73A49F97583">have</b> h7 : <b class="s005CC579B8FF">0</b> &lt; m / <b class="s005CC579B8FF">2</b> * (t * ‖v‖) * ‖v‖ := <b class="sD73A49F97583">by have</b> := ht.<b class="s005CC579B8FF">1</b>; positivity</span>
+<span data-line id="l119">    rw [h5]</span>
+<span data-line id="l120">    nlinarith</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hmono : StrictMonoOn ψ (Set.Icc <b class="s005CC579B8FF">0 1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">    refine strictMonoOn_of_deriv_pos (convex_Icc <b class="s005CC579B8FF">0 1</b>)</span>
+<span data-line id="l123">      (<b class="sD73A49F97583">fun</b> t ht =&gt; (hd t ht).continuousAt.continuousWithinAt) <b class="sD73A49F97583">fun</b> t ht =&gt; ?_</span>
+<span data-line id="l124">    rw [interior_Icc] at ht</span>
+<span data-line id="l125">    rw [(hd t ⟨ht.<b class="s005CC579B8FF">1</b>.le, ht.<b class="s005CC579B8FF">2</b>.le⟩).deriv]</span>
+<span data-line id="l126">    exact hpos t ht</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> := hmono (Set.left_mem_Icc.<b class="s005CC579B8FF">2</b> zero_le_one) (Set.right_mem_Icc.<b class="s005CC579B8FF">2</b> zero_le_one) zero_lt_one</span>
+<span data-line id="l128">  simpa [ψ, hv] using this</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="sD73A49F97583">end</b> Stable</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s6A737D6A737D">/-! ### Log-concave data -/</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">section</b> LogConcave</span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-- The Gaussian density is log-concave. -/</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussianDensity_rpow_mul_le</b> {σ : ℝ} (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) {a b : ℝ} (ha : <b class="s005CC579B8FF">0</b> &lt; a) (hb : <b class="s005CC579B8FF">0</b> &lt; b)</span>
+<span data-line id="l140">    (hab : a + b = <b class="s005CC579B8FF">1</b>) (u v : E) :</span>
+<span data-line id="l141">    gaussianDensity σ u ^ a * gaussianDensity σ v ^ b ≤ gaussianDensity σ (a • u + b • v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l142">  unfold gaussianDensity</span>
+<span data-line id="l143">  set C := ((√(<b class="s005CC579B8FF">2</b> * Real.pi) * σ) ^ finrank ℝ E)⁻¹</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> hC : <b class="s005CC579B8FF">0</b> &lt; C := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l145">  rw [Real.mul_rpow hC.le (Real.exp_pos _).le, Real.mul_rpow hC.le (Real.exp_pos _).le, mul_mul_mul_comm,</span>
+<span data-line id="l146">    ← Real.rpow_add hC, hab, Real.rpow_one, ← Real.exp_mul, ← Real.exp_mul, ← Real.exp_add]</span>
+<span data-line id="l147">  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.<b class="s005CC579B8FF">2</b> ?_) hC.le</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> h : ‖a • u + b • v‖ ^ <b class="s005CC579B8FF">2</b> ≤ a * ‖u‖ ^ <b class="s005CC579B8FF">2</b> + b * ‖v‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h1 : ‖a • u + b • v‖ ≤ a * ‖u‖ + b * ‖v‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">      refine (norm_add_le _ _).trans_eq ?_</span>
+<span data-line id="l151">      rw [norm_smul, norm_smul, Real.norm_of_nonneg ha.le, Real.norm_of_nonneg hb.le]</span>
+<span data-line id="l152">    <b class="sD73A49F97583">have</b> h2 : (a * ‖u‖ + b * ‖v‖) ^ <b class="s005CC579B8FF">2</b> ≤ a * ‖u‖ ^ <b class="s005CC579B8FF">2</b> + b * ‖v‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">      obtain rfl : b = <b class="s005CC579B8FF">1</b> - a := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l154">      nlinarith [mul_nonneg (mul_nonneg ha.le hb.le) (sq_nonneg (‖u‖ - ‖v‖))]</span>
+<span data-line id="l155">    exact (pow_le_pow_left₀ (norm_nonneg _) h1 <b class="s005CC579B8FF">2</b>).trans h2</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left h (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ (<b class="s005CC579B8FF">2</b> * σ ^ <b class="s005CC579B8FF">2</b>)⁻¹)</span>
+<span data-line id="l157">  simp only [div_eq_mul_inv]</span>
+<span data-line id="l158">  linarith</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">variable</b> [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [IsProbabilityMeasure μ]</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="s6A737D6A737D">/-- **Gaussian smoothing keeps log-concavity**: the density of the noised data law is log-concave. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noisedDensity_rpow_mul_le</b> (hμ : IsLogConcave μ) {α σ : ℝ} (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) {a b : ℝ} (ha : <b class="s005CC579B8FF">0</b> &lt; a)</span>
+<span data-line id="l164">    (hb : <b class="s005CC579B8FF">0</b> &lt; b) (hab : a + b = <b class="s005CC579B8FF">1</b>) (x y : E) :</span>
+<span data-line id="l165">    noisedDensity μ α σ x ^ a * noisedDensity μ α σ y ^ b ≤ noisedDensity μ α σ (a • x + b • y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> hl : ∀ x, ENNReal.ofReal (noisedDensity μ α σ x) = ∫⁻ y, ENNReal.ofReal (gaussianDensity σ (x - α • y)) ∂μ :=</span>
+<span data-line id="l167">    <b class="sD73A49F97583">fun</b> x =&gt; ofReal_integral_eq_lintegral_ofReal (integrable_gaussianDensity_sub hσ x)</span>
+<span data-line id="l168">      (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; (gaussianDensity_pos hσ _).le)</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> h := hμ.prekopaLeindler ha hb hab</span>
+<span data-line id="l170">    (f := <b class="sD73A49F97583">fun</b> w =&gt; ENNReal.ofReal (gaussianDensity σ (x - α • w)))</span>
+<span data-line id="l171">    (g := <b class="sD73A49F97583">fun</b> w =&gt; ENNReal.ofReal (gaussianDensity σ (y - α • w)))</span>
+<span data-line id="l172">    (h := <b class="sD73A49F97583">fun</b> w =&gt; ENNReal.ofReal (gaussianDensity σ (a • x + b • y - α • w)))</span>
+<span data-line id="l173">    (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop) <b class="sD73A49F97583">fun</b> u v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">      rw [ENNReal.ofReal_rpow_of_pos (gaussianDensity_pos hσ _), ENNReal.ofReal_rpow_of_pos (gaussianDensity_pos hσ _),</span>
+<span data-line id="l175">        ← ENNReal.ofReal_mul (Real.rpow_nonneg (gaussianDensity_pos hσ _).le _)]</span>
+<span data-line id="l176">      refine ENNReal.ofReal_le_ofReal ((gaussianDensity_rpow_mul_le hσ ha hb hab _ _).trans_eq ?_)</span>
+<span data-line id="l177">      congr <b class="s005CC579B8FF">1</b>; module</span>
+<span data-line id="l178">  rw [← hl, ← hl, ← hl, ENNReal.ofReal_rpow_of_pos (noisedDensity_pos hσ _),</span>
+<span data-line id="l179">    ENNReal.ofReal_rpow_of_pos (noisedDensity_pos hσ _),</span>
+<span data-line id="l180">    ← ENNReal.ofReal_mul (Real.rpow_nonneg (noisedDensity_pos hσ _).le _)] at h</span>
+<span data-line id="l181">  exact (ENNReal.ofReal_le_ofReal_iff (noisedDensity_pos hσ _).le).<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6A737D6A737D">/-- For log-concave data the negative log-density at every noise level is convex. -/</b></span>
+<span data-line id="l184"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convexOn_neg_log_noisedDensity</b> (hμ : IsLogConcave μ) {α σ : ℝ} (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) :</span>
+<span data-line id="l185">    ConvexOn ℝ Set.univ <b class="sD73A49F97583">fun</b> x =&gt; -Real.log (noisedDensity μ α σ x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">  refine convexOn_iff_forall_pos.<b class="s005CC579B8FF">2</b> ⟨convex_univ, <b class="sD73A49F97583">fun</b> x _ y _ a b ha hb hab =&gt; ?_⟩</span>
+<span data-line id="l187">  <b class="sD73A49F97583">have</b> hx := noisedDensity_pos (μ := μ) (α := α) hσ x</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hy := noisedDensity_pos (μ := μ) (α := α) hσ y</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h := Real.log_le_log (<b class="sD73A49F97583">by</b> positivity) (noisedDensity_rpow_mul_le hμ (α := α) hσ ha hb hab x y)</span>
+<span data-line id="l190">  rw [Real.log_mul (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> positivity), Real.log_rpow hx, Real.log_rpow hy] at h</span>
+<span data-line id="l191">  simp only [smul_eq_mul]</span>
+<span data-line id="l192">  linarith</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convexOn_levelPotential</b> (hμ : IsLogConcave μ) {s : ℝ} (hs : <b class="s005CC579B8FF">0</b> &lt; s) :</span>
+<span data-line id="l195">    ConvexOn ℝ Set.univ (levelPotential μ s) := convexOn_neg_log_noisedDensity hμ hs</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s6A737D6A737D">/-- **For log-concave data the potential `Φ` of the learner is convex**, for every finite set of nodes with</b></span>
+<span data-line id="l198"><b class="s6A737D6A737D">nonnegative weights `c k = w_k λ_k`. -/</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convexOn_nodePotential</b> {K : <b class="sD73A49F97583">Type</b>*} [Fintype K] (hμ : IsLogConcave μ) {c α σ : K → ℝ}</span>
+<span data-line id="l200">    (hc : ∀ k, <b class="s005CC579B8FF">0</b> ≤ c k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k) (hσ : ∀ k, <b class="s005CC579B8FF">0</b> &lt; σ k) (e : K → E) :</span>
+<span data-line id="l201">    ConvexOn ℝ Set.univ (nodePotential c α σ e <b class="sD73A49F97583">fun</b> k x =&gt; Real.log (noisedDensity μ (α k) (σ k) x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">  refine ⟨convex_univ, <b class="sD73A49F97583">fun</b> x _ y _ a b ha hb hab =&gt; ?_⟩</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> hk : ∀ k, c k * (σ k / α k) * -Real.log (noisedDensity μ (α k) (σ k) (α k • (a • x + b • y) + σ k • e k)) ≤</span>
+<span data-line id="l204">      a * (c k * (σ k / α k) * -Real.log (noisedDensity μ (α k) (σ k) (α k • x + σ k • e k))) +</span>
+<span data-line id="l205">      b * (c k * (σ k / α k) * -Real.log (noisedDensity μ (α k) (σ k) (α k • y + σ k • e k))) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h := (convexOn_neg_log_noisedDensity hμ (α := α k) (hσ k)).<b class="s005CC579B8FF">2</b> (Set.mem_univ (α k • x + σ k • e k))</span>
+<span data-line id="l207">      (Set.mem_univ (α k • y + σ k • e k)) ha hb hab</span>
+<span data-line id="l208">    <b class="sD73A49F97583">have</b> he : a • (α k • x + σ k • e k) + b • (α k • y + σ k • e k) = α k • (a • x + b • y) + σ k • e k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">      obtain rfl : b = <b class="s005CC579B8FF">1</b> - a := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l210">      module</span>
+<span data-line id="l211">    rw [he] at h</span>
+<span data-line id="l212">    simp only [smul_eq_mul] at h</span>
+<span data-line id="l213">    <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left h (mul_nonneg (hc k) (div_pos (hσ k) (hα k)).le)</span>
+<span data-line id="l214">    linarith</span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> hs := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k (_ : k ∈ Finset.univ) =&gt; hk k</span>
+<span data-line id="l216">  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hs</span>
+<span data-line id="l217">  simp only [mul_neg, Finset.sum_neg_distrib] at hs</span>
+<span data-line id="l218">  simp only [nodePotential, inner_add_right, inner_smul_right, smul_eq_mul]</span>
+<span data-line id="l219">  linarith</span>
+<span data-line id="l220"></span>
+<span data-line id="l221"><b class="sD73A49F97583">end</b> LogConcave</span>
+<span data-line id="l222"></span>
+<span data-line id="l223"><b class="s6A737D6A737D">/-! ### The learner -/</b></span>
+<span data-line id="l224"></span>
+<span data-line id="l225"><b class="sD73A49F97583">section</b> Learner</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="sD73A49F97583">variable</b> {ι K : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [Fintype K] {μ : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure μ]</span>
+<span data-line id="l228">  {c α σ : K → ℝ} {e : K → EuclideanSpace ℝ ι} {eps : K → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}</span>
+<span data-line id="l229">  {F : Set ι} {ρ : ι → ℝ} {z₀ z : EuclideanSpace ℝ ι}</span>
+<span data-line id="l230"></span>
+<span data-line id="l231"><b class="s6A737D6A737D">/-- **Inference is a proximal point for log-concave data.** With a continuous optimal predictor, every</b></span>
+<span data-line id="l232"><b class="s6A737D6A737D">answer of the learner minimises `Φ + ½‖ρ (z - z₀)‖²` over the whole clamped set. -/</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isMinOn_of_isOptimal</b> (hμ : IsLogConcave μ) (hc : ∀ k, <b class="s005CC579B8FF">0</b> ≤ c k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k)</span>
+<span data-line id="l234">    (hσ : ∀ k, <b class="s005CC579B8FF">0</b> &lt; σ k) (hcont : ∀ k, Continuous (eps k))</span>
+<span data-line id="l235">    (ho : ∀ k, IsOptimalPredictor μ (α k) (σ k) (eps k)) (hz : IsAnswer (nodeField c α σ e eps) F ρ z₀ z) :</span>
+<span data-line id="l236">    ∀ z&#039;, IsClamped F z₀ z&#039; →</span>
+<span data-line id="l237">      queryEnergy (nodePotential c α σ e <b class="sD73A49F97583">fun</b> k x =&gt; Real.log (noisedDensity μ (α k) (σ k) x)) ρ z₀ z ≤</span>
+<span data-line id="l238">        queryEnergy (nodePotential c α σ e <b class="sD73A49F97583">fun</b> k x =&gt; Real.log (noisedDensity μ (α k) (σ k) x)) ρ z₀ z&#039; :=</span>
+<span data-line id="l239">  isMinOn_of_isAnswer (convexOn_nodePotential hμ hc hα hσ e)</span>
+<span data-line id="l240">    (hasGradientAt_nodePotential_of_isOptimal μ c α σ (<b class="sD73A49F97583">fun</b> k =&gt; (hα k).ne&#039;) hσ e eps hcont ho z) hz</span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="s6A737D6A737D">/-- For log-concave data and anchored free coordinates a query has at most one answer. -/</b></span>
+<span data-line id="l243"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAnswer_unique_of_isOptimal</b> (hμ : IsLogConcave μ) (hc : ∀ k, <b class="s005CC579B8FF">0</b> ≤ c k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k)</span>
+<span data-line id="l244">    (hσ : ∀ k, <b class="s005CC579B8FF">0</b> &lt; σ k) (hcont : ∀ k, Continuous (eps k))</span>
+<span data-line id="l245">    (ho : ∀ k, IsOptimalPredictor μ (α k) (σ k) (eps k)) (hρ : ∀ i ∈ F, ρ i ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l246">    {z&#039; : EuclideanSpace ℝ ι} (hz : IsAnswer (nodeField c α σ e eps) F ρ z₀ z)</span>
+<span data-line id="l247">    (hz&#039; : IsAnswer (nodeField c α σ e eps) F ρ z₀ z&#039;) : z = z&#039; :=</span>
+<span data-line id="l248">  isAnswer_unique (convexOn_nodePotential hμ hc hα hσ e)</span>
+<span data-line id="l249">    (hasGradientAt_nodePotential_of_isOptimal μ c α σ (<b class="sD73A49F97583">fun</b> k =&gt; (hα k).ne&#039;) hσ e eps hcont ho) hρ hz hz&#039;</span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="sD73A49F97583">end</b> Learner</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

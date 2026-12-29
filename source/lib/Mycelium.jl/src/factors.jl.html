@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>factors.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="factors.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/Mycelium.jl/src/factors.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/Mycelium.jl/src/factors.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">factors.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/factors.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/Mycelium.jl/src/factors.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Structural factors: data, priors, losses, optimisers, relays.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Everything in a Lenticulum graph is a factor. That is not a slogan — it follows from</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># AutoBayes Remark 24, which shows that a PRIOR must be a separate factor (with trivial</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># inversion, energy -log p, zero entropy) for the composite loss to be the true variational</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># free energy. Once priors are factors, data (a Dirac prior) and losses (a factor with energy</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># and no inversion) are too; and once parameters can be exposed as channels (Example 3),</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># optimisers are factors as well.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># See `factors.md` and `Everything is a Factor.md`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">    local_free_energy(factor, beliefs::NamedTuple, ps, st) -&gt; (𝐅, st)</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">The factor&#039;s **vector** free energy, evaluated using incoming variable-to-factor messages</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">(keyed by channel), as supplied by [`messages_into`](@ref), rather than variable marginals.</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">Methods that read these messages must implement [`uses_cavity`](@ref) as `true`.</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s032F629ECBFF">This is the graph-level entry point corresponding to</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">`LenticulumCore.free_energy(factor, π, y, ps, st)`; it differs in taking *all* the factor&#039;s</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">channels at once rather than a prior/observation split, because in a graph there is no</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">distinguished split until a polarity is chosen — and the free energy is a property of the</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">factor, not of any one message.</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">function</b> local_free_energy <b class="sD73A49F97583">end</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6F42C1B392F0">local_free_energy</b>(f, beliefs, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l30">    <b class="s032F629ECBFF">&quot;no `local_free_energy` for </b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF">. Every factor in a graph must be able to \</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">     report its own vector free energy; see factors.md.&quot;</b>))</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">    uses_cavity(factor) -&gt; Bool</b></span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s032F629ECBFF">Whether [`local_free_energy`](@ref) reads incoming variable-to-factor messages. Defaults to</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">`false`; implement as `true` for factors that use them, including those forming the Bethe</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">factor belief ``b_a </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto f_a </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">prod_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu_{i</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to a}``.</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s032F629ECBFF">Graph free-energy evaluation requires every edge of such a factor to carry variable-to-factor</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">messages (`Absorbing()` or `Bidirectional()`). An `Emitting()` edge raises `ArgumentError`;</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">use `Bidirectional()` if the factor also sends messages. A missing message on an edge that</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">can carry one is still passed as `nothing` to `local_free_energy`.</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l45"><b class="s6F42C1B392F0">uses_cavity</b>(factor) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">    factor_belief(factor, msgs, ps, st) -&gt; belief or nothing</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s032F629ECBFF">The factor&#039;s own Bethe belief ``b_c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto f_c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">prod_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu_{i</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to c}`` from its incoming messages, in</b></span>
+<span data-line id="l51"><b class="s032F629ECBFF">a form [`belief_free_energy`](@ref) accepts. The graph parameter gradient evaluates it once,</b></span>
+<span data-line id="l52"><b class="s032F629ECBFF">outside automatic differentiation, and differentiates `belief_free_energy` with it held fixed</b></span>
+<span data-line id="l53"><b class="s032F629ECBFF">(LP-020; `free_energy.md`, &quot;Fixed beliefs, not fixed messages&quot;).</b></span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s032F629ECBFF">`nothing` (the default) means the factor has no such form. Its gradient then holds the incoming</b></span>
+<span data-line id="l56"><b class="s032F629ECBFF">messages fixed instead, which is the same thing when every incoming message is a point and in</b></span>
+<span data-line id="l57"><b class="s032F629ECBFF">general is not.</b></span>
+<span data-line id="l58"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l59"><b class="s6F42C1B392F0">factor_belief</b>(factor, msgs, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l62"><b class="s032F629ECBFF">    belief_free_energy(factor, belief, ps, st) -&gt; (𝐅, st)</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s032F629ECBFF">The factor&#039;s local free energy ``F_c(b, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_b[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta] - H(b)`` at a **given**</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">belief `b`, graded like [`local_free_energy`](@ref). At `b = factor_belief(factor, msgs, ps, st)`</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">the two agree. Its parameter derivative at fixed `b` is the derivative of the Bethe free energy</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">at a belief-propagation fixed point, by the envelope theorem, since the Bethe free energy is</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">stationary in the beliefs there.</b></span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s032F629ECBFF">Required with [`factor_belief`](@ref); there is no default.</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">function</b> belief_free_energy <b class="sD73A49F97583">end</b></span>
+<span data-line id="l73"><b class="s6F42C1B392F0">belief_free_energy</b>(f, b, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l74">    <b class="s032F629ECBFF">&quot;no `belief_free_energy` for </b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF">; a factor that implements `factor_belief` must implement it too&quot;</b>))</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l77"><b class="s032F629ECBFF">    issink(factor) -&gt; Bool</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s032F629ECBFF">A factor with **no** supported polarity: it contributes energy but never sends a message.</b></span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s032F629ECBFF">Uses `LenticulumCore.hasnopolarity`; capped factors can answer this without a list.</b></span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s032F629ECBFF">Losses, monitors and pure observations are sinks. This is a third case beyond</b></span>
+<span data-line id="l84"><b class="s032F629ECBFF">`LenticulumCore.isunidirectional` (exactly one polarity) and bidirectional (two or more), and</b></span>
+<span data-line id="l85"><b class="s032F629ECBFF">it is the one that corresponds to Cruttwell et al.&#039;s *learning-rate cap* — the lens</b></span>
+<span data-line id="l86"><b class="s032F629ECBFF">`(L,L&#039;) → (1,1)` that terminates a wire.</b></span>
+<span data-line id="l87"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l88"><b class="s6F42C1B392F0">issink</b>(f) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">hasnopolarity</b>(f)</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">    point(belief)</b></span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s032F629ECBFF">The value of a `DiracBelief`. Energy functions are pointwise</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">(`Statistical Game.md`, Definition 20), so they need a point, and only a Dirac provides one</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">unambiguously. Anything else throws rather than silently taking a mean.</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l97"><b class="s6F42C1B392F0">point</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>) <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>value</span>
+<span data-line id="l98"><b class="s6F42C1B392F0">point</b>(b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l99">    <b class="s032F629ECBFF">&quot;cannot extract a point from </b><b class="s005CC579B8FF">$(typeof(b))</b><b class="s032F629ECBFF">. Pointwise energies need a sample; draw one \</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">     from the belief, or use an energy that accepts a distribution.&quot;</b>))</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6F42C1B392F0">_polarity</b>(names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>, vals<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(vals))</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l105"><b class="s6A737D6A737D"># Data</b></span>
+<span data-line id="l106"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">    DataFactor(channel, value)</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">A clamped observation: arity one, **emitting only**, non-learnable.</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s032F629ECBFF">This is the categorical **cup** of `Copiers Cups and Caps.md` and the ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_{in} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty``</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">hard clamp of `Channels and Polarity.md`, and it is why `README.md`&#039;s &quot;training data are</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">variables&quot; is refined here to *training data are factors attached to variables*: a variable</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">is a wire and has no content of its own, whereas data is evidence, and evidence is a factor.</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s032F629ECBFF">Energy is `0` and entropy is `0`: a Dirac prior contributes ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi`` which vanishes</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">at its own point.</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">struct</b> DataFactor{T} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l122">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l123">    value<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">nothing</b>),)</span>
+<span data-line id="l127">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l128">    (<b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>channel,), (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),)),)</span>
+<span data-line id="l129">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l130">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l131">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, _, _, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l134">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(f<b class="sD73A49F97583">.</b>value), st)</span>
+<span data-line id="l135"><b class="s6A737D6A737D"># `false`, the strong zero: a data factor&#039;s energy does not widen the graph&#039;s total (P8)</b></span>
+<span data-line id="l136"><b class="s6F42C1B392F0">local_free_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>, _, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">false</b>, st)</span>
+<span data-line id="l137"><b class="s6F42C1B392F0">local_free_energies</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:DataFactor}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">falses</b>(<b class="s005CC579B8FF">length</b>(fs)), st)</span>
+<span data-line id="l138"><b class="s6A737D6A737D"># On blocks (a plate sweep): the points of real-vector data as one block.</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor_messages</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:DataFactor}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, ps, st)</span>
+<span data-line id="l140">    v1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs)<b class="sD73A49F97583">.</b>value</span>
+<span data-line id="l141">    v1 <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(f <b class="sD73A49F97583">-&gt;</b> f<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(f<b class="sD73A49F97583">.</b>value) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(v1), fs) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l142">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">belief_block</b>([LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(f<b class="sD73A49F97583">.</b>value) <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs]), st</span>
+<span data-line id="l143">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PointBlock</b>(<b class="s005CC579B8FF">reduce</b>(hcat, [f<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs])), st</span>
+<span data-line id="l144"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">    InputFactor(channel, index = nothing)</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s032F629ECBFF">An observation whose value is not in the graph but given at each call, in the state tree: the entry</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">`(value = X,)` under the node&#039;s parameter key, which [`with_data`](@ref) writes and checks. With an</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">`index` the node observes column `index` of a matrix `X`, or element `index` of a vector (of vectors, of</b></span>
+<span data-line id="l152"><b class="s032F629ECBFF">class indices, …); without one, `X` itself. In every other respect it is a [`DataFactor`](@ref) of that value: arity</b></span>
+<span data-line id="l153"><b class="s032F629ECBFF">one, emitting only, not learnable, energy `0`.</b></span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="s032F629ECBFF">In a [`plate!`](@ref), `factor!(p, :data, InputFactor(:x, i))` lets all replicas read one entry `:data`, so</b></span>
+<span data-line id="l156"><b class="s032F629ECBFF">a new batch is a new state and the graph, its schedules and its compiled code are used again.</b></span>
+<span data-line id="l157"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">struct</b> InputFactor <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l159">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l160">    index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Int}</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l162"><b class="s6F42C1B392F0">InputFactor</b>(channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">InputFactor</b>(channel, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l163"></span>
+<span data-line id="l164">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">nothing</b>),)</span>
+<span data-line id="l165">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l166">    (<b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>channel,), (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),)),)</span>
+<span data-line id="l167">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l168">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l169">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="s6A737D6A737D"># The factors that observe their variable.</b></span>
+<span data-line id="l172"><b class="sD73A49F97583">const</b> _Observation <b class="sD73A49F97583">=</b> Union{DataFactor,InputFactor}</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="s6F42C1B392F0">_input_entry</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, st) <b class="sD73A49F97583">=</b> st <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(st, <b class="s005CC579B8FF">:value</b>) <b class="sD73A49F97583">?</b> st<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l175">    <b class="s032F629ECBFF">&quot;an InputFactor on channel :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF"> has no data; give it with `with_data(g, st; key = value)`&quot;</b>))</span>
+<span data-line id="l176"><b class="s6F42C1B392F0">_input_item</b>(X, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>) <b class="sD73A49F97583">=</b> X</span>
+<span data-line id="l177"><b class="s6F42C1B392F0">_input_item</b>(X<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">=</b> X[:, i]</span>
+<span data-line id="l178"><b class="s6F42C1B392F0">_input_item</b>(X<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">=</b> X[i]</span>
+<span data-line id="l179"><b class="s6A737D6A737D"># Data is a constant: no tangent reaches the state (`MyceliumChainRulesCoreExt`).</b></span>
+<span data-line id="l180"><b class="s6F42C1B392F0">_input_value</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_item</b>(<b class="s005CC579B8FF">_input_entry</b>(f, st), f<b class="sD73A49F97583">.</b>index)</span>
+<span data-line id="l181"></span>
+<span data-line id="l182"><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, _, _, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l183">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(<b class="s005CC579B8FF">_input_value</b>(f, st)), st)</span>
+<span data-line id="l184"><b class="s6F42C1B392F0">local_free_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, _, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">false</b>, st)</span>
+<span data-line id="l185"><b class="s6F42C1B392F0">local_free_energies</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:InputFactor}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">falses</b>(<b class="s005CC579B8FF">length</b>(fs)), st)</span>
+<span data-line id="l186"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor_messages</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:InputFactor}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, ps, st)</span>
+<span data-line id="l187">    X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_entry</b>(<b class="s005CC579B8FF">first</b>(fs), st)</span>
+<span data-line id="l188">    <b class="sD73A49F97583">if</b> X <b class="sD73A49F97583">isa</b> AbstractMatrix{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(f <b class="sD73A49F97583">-&gt;</b> f<b class="sD73A49F97583">.</b>index <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>, fs)</span>
+<span data-line id="l189">        <b class="s6A737D6A737D"># copied, so that a caller who refills `X` does not change stored messages</b></span>
+<span data-line id="l190">        whole <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(fs) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(((i, f),) <b class="sD73A49F97583">-&gt;</b> f<b class="sD73A49F97583">.</b>index <b class="sD73A49F97583">==</b> i, <b class="s005CC579B8FF">enumerate</b>(fs))</span>
+<span data-line id="l191">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PointBlock</b>(whole <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">copy</b>(X) <b class="sD73A49F97583">:</b> X[:, [f<b class="sD73A49F97583">.</b>index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs]]), st</span>
+<span data-line id="l192">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l193">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">belief_block</b>([LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(<b class="s005CC579B8FF">_input_value</b>(f, st)) <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs]), st</span>
+<span data-line id="l194"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l195"></span>
+<span data-line id="l196"><b class="s6A737D6A737D"># The parameter keys whose nodes read their data from the state.</b></span>
+<span data-line id="l197"><b class="s6F42C1B392F0">_input_keys</b>(g) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Symbol}</b>(f<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> f<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> InputFactor)</span>
+<span data-line id="l198"><b class="s6A737D6A737D"># Whether a state holds nothing but data: what evolves (Lux state, optimiser state) is then empty.</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_only_data</b>(g, st)</span>
+<span data-line id="l200">    st <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_empty_graph_state</b>(st)</span>
+<span data-line id="l201">    inputs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_keys</b>(g)</span>
+<span data-line id="l202">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">all</b>(k <b class="sD73A49F97583">-&gt;</b> k <b class="sD73A49F97583">in</b> inputs <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_empty_graph_state</b>(<b class="s005CC579B8FF">getfield</b>(st, k)), <b class="s005CC579B8FF">keys</b>(st))</span>
+<span data-line id="l203"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">    with_data(g, st; key = X, ...) -&gt; st′</b></span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s032F629ECBFF">The state `st` with the data of the [`InputFactor`](@ref)s that read `key`: `st′[key] = (value = X,)`. `X`</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">is a matrix with one column per index (`d × n` for a plate of `n`), a vector with one element per index, or</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">for nodes without an index the observed value itself. The number of columns or elements must be the largest</b></span>
+<span data-line id="l211"><b class="s032F629ECBFF">index, and vectors must have the dimension their variable declares; otherwise this throws.</b></span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="s032F629ECBFF">`X` is not copied into the state. Give new data as a new array and a new state rather than by refilling `X`:</b></span>
+<span data-line id="l214"><b class="s032F629ECBFF">schedules that keep memory between calls compare the state by identity.</b></span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l217"><b class="s032F629ECBFF">st = LuxCore.initialstates(rng, g)</b></span>
+<span data-line id="l218"><b class="s032F629ECBFF">for X in batches</b></span>
+<span data-line id="l219"><b class="s032F629ECBFF">    st = with_data(g, st; data = X)</b></span>
+<span data-line id="l220"><b class="s032F629ECBFF">    _, _, st, store = infer!(g, sched, ps, st)</b></span>
+<span data-line id="l221"><b class="s032F629ECBFF">    ps, st, opt = parameter_step(store, g, ps, st; ad, optimiser_state = opt)</b></span>
+<span data-line id="l222"><b class="s032F629ECBFF">end</b></span>
+<span data-line id="l223"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l224"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l225"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">with_data</b>(g, st; data<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l226">    entries <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">keys</b>(data)) <b class="sD73A49F97583">do</b> key</span>
+<span data-line id="l227">        nodes <b class="sD73A49F97583">=</b> [f <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> f<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">===</b> key <b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> InputFactor]</span>
+<span data-line id="l228">        <b class="s005CC579B8FF">isempty</b>(nodes) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l229">            <b class="s032F629ECBFF">&quot;with_data: no InputFactor reads :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF">; the keys that take data are </b><b class="s005CC579B8FF">$(sort!(collect(_input_keys(g))))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l230">        X <b class="sD73A49F97583">=</b> data[key]</span>
+<span data-line id="l231">        <b class="s005CC579B8FF">_check_input</b>(g, key, nodes, X)</span>
+<span data-line id="l232">        <b class="sD73A49F97583">return</b> (value <b class="sD73A49F97583">=</b> X,)</span>
+<span data-line id="l233">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l234">    old <b class="sD73A49F97583">=</b> st <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">NamedTuple</b>() <b class="sD73A49F97583">:</b> st</span>
+<span data-line id="l235">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(old, <b class="s005CC579B8FF">NamedTuple{Tuple(keys(data))}</b>(<b class="s005CC579B8FF">Tuple</b>(entries)))</span>
+<span data-line id="l236"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l237"></span>
+<span data-line id="l238"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_input</b>(g, key, nodes, X)</span>
+<span data-line id="l239">    indices <b class="sD73A49F97583">=</b> [f<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>index <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> nodes <b class="sD73A49F97583">if</b> f<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>index <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>]</span>
+<span data-line id="l240">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(indices)</span>
+<span data-line id="l241">        <b class="s005CC579B8FF">length</b>(indices) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(nodes) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l242">            <b class="s032F629ECBFF">&quot;with_data: the nodes that read :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> are partly indexed; give the others a key of their own&quot;</b>))</span>
+<span data-line id="l243">        X <b class="sD73A49F97583">isa</b> Union{AbstractMatrix,AbstractVector} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l244">            <b class="s032F629ECBFF">&quot;with_data: :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> is read by index, so it must be a matrix or a vector; got a </b><b class="s005CC579B8FF">$(typeof(X))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l245">        <b class="s005CC579B8FF">minimum</b>(indices) <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;with_data: :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> is read at index </b><b class="s005CC579B8FF">$(minimum(indices))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l246">        n <b class="sD73A49F97583">=</b> X <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">length</b>(X)</span>
+<span data-line id="l247">        n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">maximum</b>(indices) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l248">            <b class="s032F629ECBFF">&quot;with_data: :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> has </b><b class="s005CC579B8FF">$n $(X </b><b class="sD73A49F97583">isa</b><b class="s005CC579B8FF"> AbstractMatrix </b><b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;columns&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;elements&quot;</b><b class="s005CC579B8FF">)</b><b class="s032F629ECBFF">, but its nodes read </b><b class="s005CC579B8FF">$(maximum(indices))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l249">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l250">    <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> nodes, e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[f<b class="sD73A49F97583">.</b>id]</span>
+<span data-line id="l251">        v <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>variables[g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>variable]</span>
+<span data-line id="l252">        v<b class="sD73A49F97583">.</b>space <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l253">        d <b class="sD73A49F97583">=</b> X <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>index <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l254">            (x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_item</b>(X, f<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>index); x <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l255">        d <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> d <b class="sD73A49F97583">==</b> v<b class="sD73A49F97583">.</b>space <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l256">            <b class="s032F629ECBFF">&quot;with_data: :</b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> gives </b><b class="s005CC579B8FF">$d</b><b class="s032F629ECBFF"> values to variable :</b><b class="s005CC579B8FF">$(v</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> of dimension </b><b class="s005CC579B8FF">$(v</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">space)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l257">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l258">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l259"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l262"><b class="s6A737D6A737D"># Prior</b></span>
+<span data-line id="l263"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">    PriorFactor(channel, belief, nlogp)</b></span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s032F629ECBFF">A prior over one variable: emits `belief`, and charges energy `nlogp(x)` at the variable&#039;s</b></span>
+<span data-line id="l269"><b class="s032F629ECBFF">current point.</b></span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="s032F629ECBFF">This is AutoBayes Remark 24 exactly: give the prior a trivial inversion, set</b></span>
+<span data-line id="l272"><b class="s032F629ECBFF">``l^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi(x) = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi(x)`` and ``H^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">equiv 0``, and the composite with a downstream</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">factor has the **true variational free energy** as its loss. Without a prior factor you get</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">an &quot;open free energy&quot;, missing the ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi(x)`` term.</b></span>
+<span data-line id="l275"></span>
+<span data-line id="l276"><b class="s032F629ECBFF">Learnable if `nlogp` carries parameters — set `learnable = true` and implement</b></span>
+<span data-line id="l277"><b class="s032F629ECBFF">`initialparameters`.</b></span>
+<span data-line id="l278"></span>
+<span data-line id="l279"><b class="s032F629ECBFF">`local_free_energy` takes the expectation of `nlogp` under the factor belief `belief ⋅ incoming`</b></span>
+<span data-line id="l280"><b class="s032F629ECBFF">exactly for Dirac and categorical beliefs. For a Gaussian belief it uses</b></span>
+<span data-line id="l281"><b class="s032F629ECBFF">`nlogp(mean) + tr(Λ₀ Σ)/2`, which is exact **only if `nlogp` is the negative log-density of</b></span>
+<span data-line id="l282"><b class="s032F629ECBFF">`belief`** (precision `Λ₀`); for any other `nlogp` it is a second-order approximation.</b></span>
+<span data-line id="l283"></span>
+<span data-line id="l284"><b class="s032F629ECBFF">`uses_cavity` is `true`: use `Bidirectional()` for its edge when evaluating graph free energy.</b></span>
+<span data-line id="l285"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l286"><b class="sD73A49F97583">struct</b> PriorFactor{B,E} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l287">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l288">    belief<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b></span>
+<span data-line id="l289">    nlogp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">E</b></span>
+<span data-line id="l290">    learnable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l291"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l292"><b class="s6F42C1B392F0">PriorFactor</b>(channel, belief, nlogp; learnable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l293">    <b class="s005CC579B8FF">PriorFactor</b>(channel, belief, nlogp, learnable)</span>
+<span data-line id="l294"></span>
+<span data-line id="l295">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">nothing</b>),)</span>
+<span data-line id="l296">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l297">    (<b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>channel,), (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),)),)</span>
+<span data-line id="l298">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l299">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l300">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>learnable</span>
+<span data-line id="l301"></span>
+<span data-line id="l302"><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, _, _, ps, st) <b class="sD73A49F97583">=</b> (f<b class="sD73A49F97583">.</b>belief, st)</span>
+<span data-line id="l303"><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l304"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, beliefs, ps, st)</span>
+<span data-line id="l305">    incoming <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">haskey</b>(beliefs, f<b class="sD73A49F97583">.</b>channel) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getfield</b>(beliefs, f<b class="sD73A49F97583">.</b>channel) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l306">    bel <b class="sD73A49F97583">=</b> incoming <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>belief <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">combine</b>(f<b class="sD73A49F97583">.</b>belief, incoming)</span>
+<span data-line id="l307">    <b class="sD73A49F97583">if</b> bel <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l308">        <b class="sD73A49F97583">return</b> (f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(bel<b class="sD73A49F97583">.</b>value), st)</span>
+<span data-line id="l309">    <b class="sD73A49F97583">elseif</b> bel <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>CategoricalBelief</span>
+<span data-line id="l310">        p <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">probabilities</b>(bel)</span>
+<span data-line id="l311">        states <b class="sD73A49F97583">=</b> bel<b class="sD73A49F97583">.</b>labels <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(p)) <b class="sD73A49F97583">:</b> bel<b class="sD73A49F97583">.</b>labels</span>
+<span data-line id="l312">        U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>((q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(p, i); q <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(q) <b class="sD73A49F97583">:</b> q <b class="sD73A49F97583">*</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(s)) <b class="sD73A49F97583">for</b> (i, s) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(states))</span>
+<span data-line id="l313">        <b class="sD73A49F97583">return</b> (U <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">variable_entropy</b>(bel), st)</span>
+<span data-line id="l314">    <b class="sD73A49F97583">elseif</b> bel <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief <b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>belief <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l315">        U <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(bel)) <b class="sD73A49F97583">+</b></span>
+<span data-line id="l316">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tr</b>(f<b class="sD73A49F97583">.</b>belief<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">*</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(bel)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l317">        <b class="sD73A49F97583">return</b> (U <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">variable_entropy</b>(bel), st)</span>
+<span data-line id="l318">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l319">    <b class="sD73A49F97583">return</b> (f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(<b class="s005CC579B8FF">point</b>(bel)), st)</span>
+<span data-line id="l320"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l323"><b class="s032F629ECBFF">    LenticulumCore.free_energy(f::PriorFactor, π, y, ps, st)</b></span>
+<span data-line id="l324"><b class="s032F629ECBFF">    LenticulumCore.entropy(f::PriorFactor, π, y, ps, st)</b></span>
+<span data-line id="l325"></span>
+<span data-line id="l326"><b class="s032F629ECBFF">Exact scalar game quantities for a Dirac or categorical factor belief. The incoming belief is</b></span>
+<span data-line id="l327"><b class="s032F629ECBFF">`y[f.channel]` for a named observation, `y` for a belief, a Dirac for a point, or `π` when</b></span>
+<span data-line id="l328"><b class="s032F629ECBFF">`y === nothing`; it is combined with the source belief. Free energy is the finite expectation</b></span>
+<span data-line id="l329"><b class="s032F629ECBFF">of `nlogp` minus entropy. Both values lie in `ScalarEnergySpace()`.</b></span>
+<span data-line id="l330"></span>
+<span data-line id="l331"><b class="s032F629ECBFF">Other beliefs throw: an arbitrary `nlogp` has no exact expectation interface. In particular,</b></span>
+<span data-line id="l332"><b class="s032F629ECBFF">this does not use the Gaussian approximation documented for `local_free_energy`.</b></span>
+<span data-line id="l333"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l334"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l335">    bel <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_exact_prior_game_belief</b>(f, <b class="s005CC579B8FF">π</b>, y)</span>
+<span data-line id="l336">    <b class="sD73A49F97583">if</b> bel <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l337">        <b class="sD73A49F97583">return</b> (f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(bel<b class="sD73A49F97583">.</b>value), st)</span>
+<span data-line id="l338">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l339">    p <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">probabilities</b>(bel)</span>
+<span data-line id="l340">    states <b class="sD73A49F97583">=</b> bel<b class="sD73A49F97583">.</b>labels <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(p)) <b class="sD73A49F97583">:</b> bel<b class="sD73A49F97583">.</b>labels</span>
+<span data-line id="l341">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>((q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(p, i); q <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(q) <b class="sD73A49F97583">:</b> q <b class="sD73A49F97583">*</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(s)) <b class="sD73A49F97583">for</b> (i, s) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(states))</span>
+<span data-line id="l342">    <b class="sD73A49F97583">return</b> (U <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">variable_entropy</b>(bel), st)</span>
+<span data-line id="l343"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l344"></span>
+<span data-line id="l345"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l346">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">variable_entropy</b>(<b class="s005CC579B8FF">_exact_prior_game_belief</b>(f, <b class="s005CC579B8FF">π</b>, y)), st)</span>
+<span data-line id="l347"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_exact_prior_game_belief</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, <b class="s005CC579B8FF">π</b>, y)</span>
+<span data-line id="l350">    incoming <b class="sD73A49F97583">=</b> y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l351">               y <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">get</b>(y, f<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l352">               y <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>AbstractBelief <b class="sD73A49F97583">?</b> y <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(y)</span>
+<span data-line id="l353">    bel <b class="sD73A49F97583">=</b> incoming <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>belief <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">combine</b>(f<b class="sD73A49F97583">.</b>belief, incoming)</span>
+<span data-line id="l354">    bel <b class="sD73A49F97583">isa</b> Union{LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief,LenticulumCore<b class="sD73A49F97583">.</b>CategoricalBelief} <b class="sD73A49F97583">||</b></span>
+<span data-line id="l355">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;exact PriorFactor game quantities require a Dirac or categorical belief; got </b><b class="s005CC579B8FF">$(typeof(bel))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l356">    <b class="sD73A49F97583">return</b> bel</span>
+<span data-line id="l357"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l358"></span>
+<span data-line id="l359"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l360"><b class="s6A737D6A737D"># Loss</b></span>
+<span data-line id="l361"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l362"></span>
+<span data-line id="l363"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l364"><b class="s032F629ECBFF">    LossFactor(channels, loss)</b></span>
+<span data-line id="l365"></span>
+<span data-line id="l366"><b class="s032F629ECBFF">A **sink**: absorbs on every channel, emits nothing, is not learnable, and contributes</b></span>
+<span data-line id="l367"><b class="s032F629ECBFF">`loss(values...)` as its energy.</b></span>
+<span data-line id="l368"></span>
+<span data-line id="l369"><b class="s032F629ECBFF">`loss` may return a scalar **or a vector** — the latter being the multivariate energy of</b></span>
+<span data-line id="l370"><b class="s032F629ECBFF">`Scalar and Multivariate Energy.md`. Pair it with a non-identity `scalarisation` to control</b></span>
+<span data-line id="l371"><b class="s032F629ECBFF">how the vector collapses.</b></span>
+<span data-line id="l372"></span>
+<span data-line id="l373"><b class="s032F629ECBFF">Note that Cruttwell et al.&#039;s Definition 3.3 makes the *label* the loss map&#039;s parameter; here</b></span>
+<span data-line id="l374"><b class="s032F629ECBFF">the label is simply another absorbed channel, which is the same statement with the graph</b></span>
+<span data-line id="l375"><b class="s032F629ECBFF">doing the bookkeeping.</b></span>
+<span data-line id="l376"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l377"><b class="sD73A49F97583">struct</b> LossFactor{L,S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">LenticulumCore.AbstractScalarisation</b>,E,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple{Vararg{Symbol}}</b>} <b class="sD73A49F97583">&lt;</b>:</span>
+<span data-line id="l378">       LenticulumCore<b class="sD73A49F97583">.</b>AbstractLenticulumFactor</span>
+<span data-line id="l379">    chans<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l380">    loss<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l381">    scalarisation<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l382">    energyspace<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">E</b></span>
+<span data-line id="l383"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l384"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">LossFactor</b>(chans, loss;</span>
+<span data-line id="l385">                    scalarisation <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l386">                    energyspace <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>())</span>
+<span data-line id="l387">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">LossFactor</b>(<b class="s005CC579B8FF">Tuple</b>(chans), loss, scalarisation, energyspace)</span>
+<span data-line id="l388"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l389"></span>
+<span data-line id="l390">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l391">    <b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(c, <b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> f<b class="sD73A49F97583">.</b>chans)</span>
+<span data-line id="l392">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">=</b> ()   <b class="s6A737D6A737D"># a sink</b></span>
+<span data-line id="l393">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l394">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l395">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>scalarisation</span>
+<span data-line id="l396">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>energyspace</span>
+<span data-line id="l397"></span>
+<span data-line id="l398"><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l399"><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>, beliefs, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l400">    (f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">loss</b>(<b class="s005CC579B8FF">map</b>(c <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">point</b>(<b class="s005CC579B8FF">getfield</b>(beliefs, c)), f<b class="sD73A49F97583">.</b>chans)<b class="sD73A49F97583">...</b>), st)</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l403"><b class="s6A737D6A737D"># Relay (the identity game)</b></span>
+<span data-line id="l404"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l407"><b class="s032F629ECBFF">    RelayFactor(a, b)</b></span>
+<span data-line id="l408"></span>
+<span data-line id="l409"><b class="s032F629ECBFF">A bidirectional pass-through: whatever arrives on one channel leaves on the other.</b></span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="s032F629ECBFF">This is the **identity game** of AutoBayes Remark 24 — the identity lens with constantly zero</b></span>
+<span data-line id="l412"><b class="s032F629ECBFF">energy and entropy — and it is the sanity check that inserting a node into a graph changes</b></span>
+<span data-line id="l413"><b class="s032F629ECBFF">nothing. It is also the smallest factor that genuinely has two polarities, so it is what the</b></span>
+<span data-line id="l414"><b class="s032F629ECBFF">polarity machinery is tested against.</b></span>
+<span data-line id="l415"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l416"><b class="sD73A49F97583">struct</b> RelayFactor <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l417">    a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l418">    b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l419"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l420"></span>
+<span data-line id="l421">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l422">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>a, <b class="s005CC579B8FF">nothing</b>), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>b, <b class="s005CC579B8FF">nothing</b>))</span>
+<span data-line id="l423"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>)</span>
+<span data-line id="l424">    O, U <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>()</span>
+<span data-line id="l425">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>a, f<b class="sD73A49F97583">.</b>b), (O, U)), <b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>a, f<b class="sD73A49F97583">.</b>b), (U, O)))</span>
+<span data-line id="l426"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l427"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l428">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>a, f<b class="sD73A49F97583">.</b>b) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l429">    pa, pb <b class="sD73A49F97583">=</b> p[f<b class="sD73A49F97583">.</b>a], p[f<b class="sD73A49F97583">.</b>b]</span>
+<span data-line id="l430">    <b class="sD73A49F97583">return</b> (pa <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp;</b> pb <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l431">           (pa <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved <b class="sD73A49F97583">&amp;&amp;</b> pb <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed)</span>
+<span data-line id="l432"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l433">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l434"></span>
+<span data-line id="l435"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, inputs, _, ps, st)</span>
+<span data-line id="l436">    src <b class="sD73A49F97583">=</b> target <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>a <b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>b <b class="sD73A49F97583">:</b> f<b class="sD73A49F97583">.</b>a</span>
+<span data-line id="l437">    <b class="s005CC579B8FF">haskey</b>(inputs, src) <b class="sD73A49F97583">|| return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l438">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">getfield</b>(inputs, src), st)</span>
+<span data-line id="l439"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l440"><b class="s6A737D6A737D"># An equality factor: zero energy, but its Bethe belief q(a)δ(a = b), with q the pooled</b></span>
+<span data-line id="l441"><b class="s6A737D6A737D"># incoming messages, has the entropy of q (relative to the measure on the diagonal). Without</b></span>
+<span data-line id="l442"><b class="s6A737D6A737D"># that −H(q) the relayed variable&#039;s extra degree is left uncounted and F rises by H(q)</b></span>
+<span data-line id="l443"><b class="s6A737D6A737D"># (LP-019 item 1).</b></span>
+<span data-line id="l444"><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l445"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>, beliefs, ps, st)</span>
+<span data-line id="l446">    ms <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">filter</b>(<b class="sD73A49F97583">!</b>isnothing, (<b class="s005CC579B8FF">get</b>(beliefs, f<b class="sD73A49F97583">.</b>a, <b class="s005CC579B8FF">nothing</b>), <b class="s005CC579B8FF">get</b>(beliefs, f<b class="sD73A49F97583">.</b>b, <b class="s005CC579B8FF">nothing</b>)))</span>
+<span data-line id="l447">    <b class="s005CC579B8FF">isempty</b>(ms) <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">false</b>, st)</span>
+<span data-line id="l448">    <b class="sD73A49F97583">return</b> (<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">variable_entropy</b>(<b class="s005CC579B8FF">foldl</b>(combine, ms)), st)</span>
+<span data-line id="l449"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l450"></span>
+<span data-line id="l451"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l452"><b class="s6A737D6A737D"># Optimisers as reparametrisations</b></span>
+<span data-line id="l453"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l454"></span>
+<span data-line id="l455"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l456"><b class="s032F629ECBFF">    abstract type AbstractUpdateRule</b></span>
+<span data-line id="l457"></span>
+<span data-line id="l458"><b class="s032F629ECBFF">A stateful parameter update: Cruttwell et al.&#039;s Definition 3.14, a lens</b></span>
+<span data-line id="l459"><b class="s032F629ECBFF">``U : (S</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">times P,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF"> S</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">times P) </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to (P, P&#039;)``.</b></span>
+<span data-line id="l460"></span>
+<span data-line id="l461"><b class="s032F629ECBFF">Implement [`rule_get`](@ref) (the lens&#039;s `get`, ``U``) and [`rule_put`](@ref) (its `put`,</b></span>
+<span data-line id="l462"><b class="s032F629ECBFF">``U^*``).</b></span>
+<span data-line id="l463"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l464"><b class="sD73A49F97583">abstract type</b> AbstractUpdateRule <b class="sD73A49F97583">end</b></span>
+<span data-line id="l465"></span>
+<span data-line id="l466"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l467"><b class="s032F629ECBFF">    rule_get(rule, state, p)</b></span>
+<span data-line id="l468"></span>
+<span data-line id="l469"><b class="s032F629ECBFF">``U(s,p)`` — the parameter value handed *down* to the factor.</b></span>
+<span data-line id="l470"></span>
+<span data-line id="l471"><b class="s032F629ECBFF">For plain gradient descent and momentum this is just `p`, which makes it look like dead</b></span>
+<span data-line id="l472"><b class="s032F629ECBFF">weight. Nesterov is the counterexample that justifies the whole formulation: its `get` is</b></span>
+<span data-line id="l473"><b class="s032F629ECBFF">`p + γs`, the look-ahead point. &quot;Evaluate the gradient at the look-ahead point&quot; *is*</b></span>
+<span data-line id="l474"><b class="s032F629ECBFF">&quot;the forward part of the optimiser lens is not the identity&quot;.</b></span>
+<span data-line id="l475"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l476"><b class="sD73A49F97583">function</b> rule_get <b class="sD73A49F97583">end</b></span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l479"><b class="s032F629ECBFF">    rule_put(rule, state, p, p̄) -&gt; (state&#039;, p&#039;)</b></span>
+<span data-line id="l480"></span>
+<span data-line id="l481"><b class="s032F629ECBFF">``U^*(s,p,p&#039;)`` — the new state and the new parameter.</b></span>
+<span data-line id="l482"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l483"><b class="sD73A49F97583">function</b> rule_put <b class="sD73A49F97583">end</b></span>
+<span data-line id="l484"></span>
+<span data-line id="l485"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l486"><b class="s032F629ECBFF">    GradientDescent(η)</b></span>
+<span data-line id="l487"></span>
+<span data-line id="l488"><b class="s032F629ECBFF">`get`: `p`. `put`: `(s, p - η·p̄)`.</b></span>
+<span data-line id="l489"></span>
+<span data-line id="l490"><b class="s032F629ECBFF">Cruttwell&#039;s Definition 3.11 writes `G*(p,p&#039;) = p + p&#039;`, with the sign and step size supplied</b></span>
+<span data-line id="l491"><b class="s032F629ECBFF">by the *learning-rate cap* `α*(l) = -ε`. Folding `η` in here is the same map with the cap</b></span>
+<span data-line id="l492"><b class="s032F629ECBFF">absorbed, which is what every real optimiser API does.</b></span>
+<span data-line id="l493"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l494"><b class="sD73A49F97583">struct</b> GradientDescent{T} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractUpdateRule</b></span>
+<span data-line id="l495">    η<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l496"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l497"><b class="s6F42C1B392F0">rule_get</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GradientDescent</b>, state, p) <b class="sD73A49F97583">=</b> p</span>
+<span data-line id="l498"><b class="s6F42C1B392F0">rule_put</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GradientDescent</b>, state, p, p̄) <b class="sD73A49F97583">=</b> (state, p <b class="sD73A49F97583">.-</b> r<b class="sD73A49F97583">.</b>η <b class="sD73A49F97583">.*</b> p̄)</span>
+<span data-line id="l499"></span>
+<span data-line id="l500"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l501"><b class="s032F629ECBFF">    Momentum(η, γ)</b></span>
+<span data-line id="l502"></span>
+<span data-line id="l503"><b class="s032F629ECBFF">`get`: `p`. `put`: `s&#039; = γ s - η p̄`, then `p + s&#039;`. Recovers gradient descent at `γ = 0`.</b></span>
+<span data-line id="l504"></span>
+<span data-line id="l505"><b class="s032F629ECBFF">This is Cruttwell et al., Example 3.16 (arXiv:2103.01931v1), whose velocity is `v = -s`:</b></span>
+<span data-line id="l506"><b class="s032F629ECBFF">`v&#039; = γ v + η p̄` and `p - v&#039;`. Heavy-ball momentum needs `0 ≤ γ &lt; 1`.</b></span>
+<span data-line id="l507"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l508"><b class="sD73A49F97583">struct</b> Momentum{T} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractUpdateRule</b></span>
+<span data-line id="l509">    η<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l510">    γ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l511"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l512"><b class="s6F42C1B392F0">rule_get</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Momentum</b>, state, p) <b class="sD73A49F97583">=</b> p</span>
+<span data-line id="l513"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">rule_put</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Momentum</b>, state, p, p̄)</span>
+<span data-line id="l514">    s′ <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>γ <b class="sD73A49F97583">.*</b> state <b class="sD73A49F97583">.-</b> r<b class="sD73A49F97583">.</b>η <b class="sD73A49F97583">.*</b> p̄</span>
+<span data-line id="l515">    <b class="sD73A49F97583">return</b> (s′, p <b class="sD73A49F97583">.+</b> s′)</span>
+<span data-line id="l516"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l517"></span>
+<span data-line id="l518"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l519"><b class="s032F629ECBFF">    Nesterov(η, γ)</b></span>
+<span data-line id="l520"></span>
+<span data-line id="l521"><b class="s032F629ECBFF">`get`: `p + γ s` — **a non-trivial forward part**. `put`: as [`Momentum`](@ref).</b></span>
+<span data-line id="l522"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l523"><b class="sD73A49F97583">struct</b> Nesterov{T} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractUpdateRule</b></span>
+<span data-line id="l524">    η<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l525">    γ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l526"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l527"><b class="s6F42C1B392F0">rule_get</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nesterov</b>, state, p) <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">.+</b> r<b class="sD73A49F97583">.</b>γ <b class="sD73A49F97583">.*</b> state</span>
+<span data-line id="l528"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">rule_put</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nesterov</b>, state, p, p̄)</span>
+<span data-line id="l529">    s′ <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>γ <b class="sD73A49F97583">.*</b> state <b class="sD73A49F97583">.-</b> r<b class="sD73A49F97583">.</b>η <b class="sD73A49F97583">.*</b> p̄</span>
+<span data-line id="l530">    <b class="sD73A49F97583">return</b> (s′, p <b class="sD73A49F97583">.+</b> s′)</span>
+<span data-line id="l531"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l532"></span>
+<span data-line id="l533"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l534"><b class="s032F629ECBFF">    OptimiserFactor(channel, rule)</b></span>
+<span data-line id="l535"></span>
+<span data-line id="l536"><b class="s032F629ECBFF">An optimiser, as a **factor attached to an exposed parameter variable**.</b></span>
+<span data-line id="l537"></span>
+<span data-line id="l538"><b class="s032F629ECBFF">Cruttwell et al. present optimisers as *reparametrisations* — boxes sitting above the</b></span>
+<span data-line id="l539"><b class="s032F629ECBFF">parameter wire. In a factor graph a &quot;wire&quot; is a variable, so the box above it is a factor, and</b></span>
+<span data-line id="l540"><b class="s032F629ECBFF">the reparametrisation is an ordinary node. This is only possible because a factor may expose</b></span>
+<span data-line id="l541"><b class="s032F629ECBFF">its parameters as channels rather than hiding them in `ps`, which is exactly the move AutoBayes</b></span>
+<span data-line id="l542"><b class="s032F629ECBFF">Example 3 (VBEM) makes when ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Theta`` &quot;migrates from the parameter space into the wire&quot;.</b></span>
+<span data-line id="l543"></span>
+<span data-line id="l544"><b class="s032F629ECBFF">Bidirectional by nature: it **emits** the current parameter (`rule_get`) and **absorbs** the</b></span>
+<span data-line id="l545"><b class="s032F629ECBFF">update (`rule_put`). Not learnable — it *holds* state, it does not *have* parameters.</b></span>
+<span data-line id="l546"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l547"><b class="sD73A49F97583">struct</b> OptimiserFactor{R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractUpdateRule</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l548">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l549">    rule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l550"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l551"></span>
+<span data-line id="l552">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">nothing</b>),)</span>
+<span data-line id="l553">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l554">    (<b class="s005CC579B8FF">_polarity</b>((f<b class="sD73A49F97583">.</b>channel,), (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),)),)</span>
+<span data-line id="l555">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l556">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l557">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l558"></span>
+<span data-line id="l559"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l560"><b class="s032F629ECBFF">    optimiser_step(f::OptimiserFactor, state, p, p̄) -&gt; (state&#039;, p&#039;)</b></span>
+<span data-line id="l561"></span>
+<span data-line id="l562"><b class="s032F629ECBFF">Apply the rule. Separated from message passing because a parameter update is not a belief</b></span>
+<span data-line id="l563"><b class="s032F629ECBFF">message: it happens once per *training* step, whereas messages happen once per *inference*</b></span>
+<span data-line id="l564"><b class="s032F629ECBFF">sweep, and conflating the two schedules is a classic source of silent bugs.</b></span>
+<span data-line id="l565"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l566"><b class="s6F42C1B392F0">optimiser_step</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>, state, p, p̄) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rule_put</b>(f<b class="sD73A49F97583">.</b>rule, state, p, p̄)</span>
+<span data-line id="l567"></span>
+<span data-line id="l568"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, _, _, ps, st)</span>
+<span data-line id="l569">    (<b class="s005CC579B8FF">haskey</b>(st, <b class="s005CC579B8FF">:p</b>) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(st, <b class="s005CC579B8FF">:state</b>)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l570">        <b class="s032F629ECBFF">&quot;OptimiserFactor on channel :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF"> requires state fields `:p` and `:state` in `st`&quot;</b>))</span>
+<span data-line id="l571">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(<b class="s005CC579B8FF">rule_get</b>(f<b class="sD73A49F97583">.</b>rule, st<b class="sD73A49F97583">.</b>state, st<b class="sD73A49F97583">.</b>p)), st)</span>
+<span data-line id="l572"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l573"><b class="s6F42C1B392F0">local_free_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>, _, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">false</b>, st)</span>
+<span data-line id="l574"></span>
+<span data-line id="l575"><b class="s6A737D6A737D"># Game quantities for structural sources and the terminal loss. A sink has no inferred</b></span>
+<span data-line id="l576"><b class="s6A737D6A737D"># variables: game_y supplies all its channels as point observations.</b></span>
+<span data-line id="l577">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DataFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l578">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">InputFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l579">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nlogp</b>(x), st)</span>
+<span data-line id="l580">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l581"><b class="sD73A49F97583">for</b> T <b class="sD73A49F97583">in</b> (DataFactor, InputFactor, RelayFactor)</span>
+<span data-line id="l582">    <b class="s005CC579B8FF">@eval </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l583">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">$T</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l584">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">$T</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l585">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l586"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l587"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l588">    observations <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(y) <b class="sD73A49F97583">do</b> v</span>
+<span data-line id="l589">        v <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>AbstractBelief <b class="sD73A49F97583">?</b> v <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(v)</span>
+<span data-line id="l590">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l591">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">local_free_energy</b>(f, observations, ps, st)</span>
+<span data-line id="l592"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l593"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LossFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l594">    F, st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l595">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">zero</b>(F), st)</span>
+<span data-line id="l596"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l597"><b class="sD73A49F97583">for</b> op <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:free_energy</b>, <b class="s005CC579B8FF">:entropy</b>)</span>
+<span data-line id="l598">    <b class="s005CC579B8FF">@eval</b> LenticulumCore.<b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OptimiserFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l599">        <b class="s032F629ECBFF">&quot;OptimiserFactor is a stateful update rule, not a statistical game; game-level quantities are undefined&quot;</b>))</span>
+<span data-line id="l600"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l601"></span>
+<span data-line id="l602"><b class="s6A737D6A737D"># A point, a fixed belief and a copy are their exact messages (`exact_messages`, P13).</b></span>
+<span data-line id="l603"><b class="s6F42C1B392F0">exact_messages</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Observation</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l604"><b class="s6F42C1B392F0">exact_messages</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PriorFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l605"><b class="s6F42C1B392F0">exact_messages</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RelayFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l606"><b class="s6F42C1B392F0">repeatable_messages</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{DataFactor,InputFactor,PriorFactor,RelayFactor}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l607"></span>
+<span data-line id="l608">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> DataFactor</span>
+<span data-line id="l609">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> PriorFactor</span>
+<span data-line id="l610">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> LossFactor</span>
+<span data-line id="l611">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> OptimiserFactor</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

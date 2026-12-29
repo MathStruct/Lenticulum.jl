@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>coverage.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="coverage.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/coverage.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/coverage.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">coverage.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/coverage.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/coverage.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Coverage diagnostics: does an answer lie where the model has seen data?</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Inference always returns something, also for a query the training data never covered</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># (`Open Problems in Implicit Diffusion Learning.md` T5); a root there is an extrapolation of the</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># network, not a statement about the data. Three scores flag it, each turned into an empirical</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># (conformal) p-value against reference points from the data distribution:</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#   distance        to the nearest data point (needs the data)</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#   reconstruction  how far Tweedie&#039;s denoiser moves the answer at a small noise level (any predictor)</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#   energy          -log p_t at that noise level (energy networks, closed-form mixtures and KDEs)</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># Large scores are atypical; a small p-value is the flag. See `coverage.md`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">    CoverageReference</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">Reference scores of in-distribution points for [`coverage`](@ref), built by</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">[`coverage_reference`](@ref). It holds the relation and its parameters, the data for the</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">nearest-neighbour distance, the fixed noise draws and the scores of the calibration points.</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l23"><b class="sD73A49F97583">struct</b> CoverageReference{R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">ImplicitDiffusion</b>,P,S,M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,E}</span>
+<span data-line id="l24">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l25">    ps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l26">    st<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l27">    data<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l28">    scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b></span>
+<span data-line id="l29">    t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l30">    ξ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b></span>
+<span data-line id="l31">    distance<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b></span>
+<span data-line id="l32">    reconstruction<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b></span>
+<span data-line id="l33">    energy<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">E                       </b><b class="s6A737D6A737D"># Vector{T}, or `nothing` when the predictor has no energy</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">    coverage_reference(m::ImplicitDiffusion, data, ps, st; t = 0.05, draws = 8,</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">                       calibration = nothing, ncal = 500, scale = 1, rng = Xoshiro(0))</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">        -&gt; CoverageReference</b></span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s032F629ECBFF">Scores of in-distribution points, against which [`coverage`](@ref) ranks an answer. `data`</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">(``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dim z</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">times N``, one point per column) is the set the nearest-neighbour distance is</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">measured to, normally the training data.</b></span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s032F629ECBFF">- `calibration`: held-out points (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dim z</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">times N_c``) whose scores are the reference. By</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">  default `ncal` columns of `data` are used, each with its own column left out of the</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">  nearest-neighbour search. Held-out points are better: a network scores its own training</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">  points too well, which makes every answer look slightly atypical. Leave-one-out</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">  calibration requires at least two stored points and raises `ArgumentError` otherwise.</b></span>
+<span data-line id="l50"><b class="s032F629ECBFF">- `t`, `draws`: the noise level of the reconstruction and energy scores, and the number of</b></span>
+<span data-line id="l51"><b class="s032F629ECBFF">  noise draws they average over. The draws are fixed, the same for the reference and every</b></span>
+<span data-line id="l52"><b class="s032F629ECBFF">  query, so the scores are deterministic.</b></span>
+<span data-line id="l53"><b class="s032F629ECBFF">- `scale`: a scalar or one value per coordinate; distances are measured in `(z - x) ./ scale`.</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">  Use it when coordinates have different units (pixels and a label, say).</b></span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s032F629ECBFF">Cost: `draws` predictor calls per calibration point (one call with `batched = true`), and a</b></span>
+<span data-line id="l57"><b class="s032F629ECBFF">pass over `data` for each distance.</b></span>
+<span data-line id="l58"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">coverage_reference</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, data<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, ps, st; t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>, draws<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">8</b>,</span>
+<span data-line id="l60">                            calibration<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,AbstractMatrix} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, ncal<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">500</b>,</span>
+<span data-line id="l61">                            scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l62">    n, N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(data)</span>
+<span data-line id="l63">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(data))</span>
+<span data-line id="l64">    sc <b class="sD73A49F97583">=</b> scale <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">T</b>(scale), n) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>.(<b class="s005CC579B8FF">collect</b>(scale))</span>
+<span data-line id="l65">    <b class="s005CC579B8FF">length</b>(sc) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), sc) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;scale must be positive, a scalar or one value per coordinate&quot;</b>))</span>
+<span data-line id="l66">    idx, points <b class="sD73A49F97583">= if</b> calibration <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing      </b><b class="s6A737D6A737D"># one assignment each, so the comprehension below does not box them (Q25)</b></span>
+<span data-line id="l67">        sel <b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">randperm</b>(rng, N)[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">min</b>(ncal, N)]</span>
+<span data-line id="l68">        (sel, data[:, sel])</span>
+<span data-line id="l69">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l70">        <b class="s005CC579B8FF">size</b>(calibration, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;calibration has </b><b class="s005CC579B8FF">$(size(calibration, 1))</b><b class="s032F629ECBFF"> rows, data </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l71">        (<b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">size</b>(calibration, <b class="s005CC579B8FF">2</b>)), calibration)          <b class="s6A737D6A737D"># 0: no column of `data` to leave out</b></span>
+<span data-line id="l72">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l73">    <b class="s005CC579B8FF">isempty</b>(idx) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no calibration points: `ncal`, the columns of `data` and of `calibration` must be positive&quot;</b>))</span>
+<span data-line id="l74">    ξ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">randn</b>(rng, T, n, draws)</span>
+<span data-line id="l75">    X, C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>.(data), <b class="s005CC579B8FF">T</b>.(points)</span>
+<span data-line id="l76">    dist <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_nearest</b>(X, sc, <b class="s005CC579B8FF">view</b>(C, :, j), idx[j]) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(C, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l77">    recon <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(dist)</span>
+<span data-line id="l78">    en <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">similar</b>(dist) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l79">    <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(C, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l80">        r, e, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_model_scores</b>(m, C[:, j], <b class="s005CC579B8FF">T</b>(t), ξ, ps, st)</span>
+<span data-line id="l81">        recon[j] <b class="sD73A49F97583">=</b> r</span>
+<span data-line id="l82">        en <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (en[j] <b class="sD73A49F97583">=</b> e)</span>
+<span data-line id="l83">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l84">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">CoverageReference</b>(m, ps, st, X, sc, <b class="s005CC579B8FF">T</b>(t), ξ, dist, recon, en)</span>
+<span data-line id="l85"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l88"><b class="s032F629ECBFF">    coverage(ref::CoverageReference, z) -&gt; NamedTuple</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">    coverage(ref::CoverageReference, sol::ImplicitSolution) -&gt; NamedTuple</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">    coverage(ref::CoverageReference, Z::AbstractMatrix) -&gt; Vector{NamedTuple}</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s032F629ECBFF">How typical the answer `z` is of the data, by three scores and their p-values:</b></span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s032F629ECBFF">| field | score |</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">|---|---|</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">| `distance`, `p_distance` | distance to the nearest data point |</b></span>
+<span data-line id="l97"><b class="s032F629ECBFF">| `reconstruction`, `p_reconstruction` | ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac1K</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">hat x_0(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t z + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">xi_k) - z</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2``, Tweedie&#039;s denoiser at level `t` |</b></span>
+<span data-line id="l98"><b class="s032F629ECBFF">| `energy`, `p_energy` | ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac1K</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_k E(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t z + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">xi_k, t)``, ``E = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t``; `nothing` without an energy |</b></span>
+<span data-line id="l99"><b class="s032F629ECBFF">| `p` | the combined p-value: the smallest one times the number of scores (Bonferroni), at most 1 |</b></span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="s032F629ECBFF">Each p-value is ``(1 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">#</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{reference scores} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ge s</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}) / (1 + N_c)``: the fraction of</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">calibration points at least as atypical. For an in-distribution point exchangeable with the</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">calibration points it is uniform, so `p &lt; 0.05` flags about 5% of them by chance and an</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">answer outside the data with high probability. A matrix scores each column. A query</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">with a different dimension from the stored data raises `DimensionMismatch`.</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">The scores read the model at the answer and the data near it; they do not certify the answer.</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">A root on the relation can still be the wrong branch (T1), and an answer of the smoothed</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">relation sits slightly off the data (T2), which the reconstruction score sees.</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">For a classification answer pass `unassigned`, the mass of [`categorical_answer`](@ref) that</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">lies between the class codes: it is returned, and `flagged` is true when `p &lt; alpha` or at least</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">half the answer is unassigned, so that a root between two codes is flagged rather than read as</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">a class.</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l116"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">coverage</b>(ref<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CoverageReference</b>, z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>; unassigned<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, alpha<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>)</span>
+<span data-line id="l117">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(ref<b class="sD73A49F97583">.</b>distance)</span>
+<span data-line id="l118">    point <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">T</b>.(z))</span>
+<span data-line id="l119">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_nearest</b>(ref<b class="sD73A49F97583">.</b>data, ref<b class="sD73A49F97583">.</b>scale, point, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l120">    r, e, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_model_scores</b>(ref<b class="sD73A49F97583">.</b>m, point, ref<b class="sD73A49F97583">.</b>t, ref<b class="sD73A49F97583">.</b>ξ, ref<b class="sD73A49F97583">.</b>ps, ref<b class="sD73A49F97583">.</b>st)</span>
+<span data-line id="l121">    pd, pr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_pvalue</b>(ref<b class="sD73A49F97583">.</b>distance, d), <b class="s005CC579B8FF">_pvalue</b>(ref<b class="sD73A49F97583">.</b>reconstruction, r)</span>
+<span data-line id="l122">    pe <b class="sD73A49F97583">=</b> ref<b class="sD73A49F97583">.</b>energy <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_pvalue</b>(ref<b class="sD73A49F97583">.</b>energy, e)</span>
+<span data-line id="l123">    ps <b class="sD73A49F97583">=</b> pe <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (pd, pr) <b class="sD73A49F97583">:</b> (pd, pr, pe)</span>
+<span data-line id="l124">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(<b class="s005CC579B8FF">one</b>(T), <b class="s005CC579B8FF">length</b>(ps) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">minimum</b>(ps))</span>
+<span data-line id="l125">    <b class="sD73A49F97583">return</b> (distance <b class="sD73A49F97583">=</b> d, reconstruction <b class="sD73A49F97583">=</b> r, energy <b class="sD73A49F97583">=</b> ref<b class="sD73A49F97583">.</b>energy <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">:</b> e,</span>
+<span data-line id="l126">            p_distance <b class="sD73A49F97583">=</b> pd, p_reconstruction <b class="sD73A49F97583">=</b> pr, p_energy <b class="sD73A49F97583">=</b> pe, p <b class="sD73A49F97583">=</b> p,</span>
+<span data-line id="l127">            unassigned <b class="sD73A49F97583">=</b> unassigned, flagged <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">&lt;</b> alpha <b class="sD73A49F97583">||</b> unassigned <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">0.5</b>)</span>
+<span data-line id="l128"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l129"><b class="s6F42C1B392F0">coverage</b>(ref<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CoverageReference</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>; kwargs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">coverage</b>(ref, sol<b class="sD73A49F97583">.</b>z; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l130"><b class="s6F42C1B392F0">coverage</b>(ref<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CoverageReference</b>, Z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>; unassigned <b class="sD73A49F97583">= </b><b class="s6F42C1B392F0">zeros</b>(<b class="s6F42C1B392F0">size</b>(Z, <b class="s005CC579B8FF">2</b>)), alpha<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l131">    [<b class="s005CC579B8FF">coverage</b>(ref, Z[:, j]; unassigned <b class="sD73A49F97583">=</b> unassigned[j], alpha) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(Z, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6F42C1B392F0">_pvalue</b>(reference, s) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">≥</b>(s), reference)) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">length</b>(reference))</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D"># distance from z to the nearest column of X, leaving column `skip` out (0: none)</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_nearest</b>(X, scale, z, skip)</span>
+<span data-line id="l137">    <b class="s005CC579B8FF">length</b>(z) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l138">        <b class="s032F629ECBFF">&quot;query has </b><b class="s005CC579B8FF">$(length(z))</b><b class="s032F629ECBFF"> coordinates, data has </b><b class="s005CC579B8FF">$(size(X, 1))</b><b class="s032F629ECBFF"> rows&quot;</b>))</span>
+<span data-line id="l139">    <b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> skip <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">axes</b>(X, <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l140">        <b class="s032F629ECBFF">&quot;leave-one-out calibration needs at least two stored points&quot;</b>))</span>
+<span data-line id="l141">    best <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typemax</b>(<b class="s005CC579B8FF">eltype</b>(X))</span>
+<span data-line id="l142">    <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(X, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l143">        j <b class="sD73A49F97583">==</b> skip <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l144">        d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(X))</span>
+<span data-line id="l145">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(X, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l146">            d <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">abs2</b>((z[i] <b class="sD73A49F97583">-</b> X[i, j]) <b class="sD73A49F97583">/</b> scale[i])</span>
+<span data-line id="l147">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l148">        best <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(best, d)</span>
+<span data-line id="l149">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l150">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sqrt</b>(best)</span>
+<span data-line id="l151"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s6A737D6A737D"># the reconstruction error and the energy at z, averaged over the fixed noise draws ξ</b></span>
+<span data-line id="l154"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_model_scores</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, z, t, ξ, ps, st)</span>
+<span data-line id="l155">    s <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>predictor<b class="sD73A49F97583">.</b>schedule</span>
+<span data-line id="l156">    Xt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">alpha</b>(s, t) <b class="sD73A49F97583">.*</b> z <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sigma</b>(s, t) <b class="sD73A49F97583">.*</b> ξ</span>
+<span data-line id="l157">    X̂, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_denoise_columns</b>(m, Xt, t, ps, st)</span>
+<span data-line id="l158">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2, X̂ <b class="sD73A49F97583">.-</b> z) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">size</b>(ξ, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l159">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_mean_energy</b>(m<b class="sD73A49F97583">.</b>predictor, Xt, t, ps, st) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l160">    <b class="sD73A49F97583">return</b> (r, e, st)</span>
+<span data-line id="l161"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="s6F42C1B392F0">_mean_energy</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoisePredictor{&lt;:EnergyNetwork}</b>, Xt, t, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l164">    <b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">energy</b>(p, Xt[:, k], t, ps, st)) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(Xt, <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">size</b>(Xt, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l165"><b class="s6F42C1B392F0">_mean_energy</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoisePredictor{&lt;:GaussianMixtureEps}</b>, Xt, t, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l166">    <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">mixture_logdensity</b>(p<b class="sD73A49F97583">.</b>model, Xt[:, k], t, ps) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(Xt, <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">size</b>(Xt, <b class="s005CC579B8FF">2</b>)</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

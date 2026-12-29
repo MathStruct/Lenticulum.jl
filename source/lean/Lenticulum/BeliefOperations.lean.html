@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BeliefOperations.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BeliefOperations.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/BeliefOperations.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/BeliefOperations.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BeliefOperations.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BeliefOperations.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/BeliefOperations.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Group.Convolution</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Probability.Distributions.Gaussian.Real</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># Operations on beliefs are messages of factors</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Belief Algebra.md`.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* **Addition** `z = x + y`: `toSum` and `toSummand` are the messages to `z` and to `x`. `evidence_eq`: all readings give one evidence. `toSummand_eq`: the backward message is</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  a convolution too, with the reflected belief. `gaussian_toSum`, `gaussian_toSummand`: for Gaussians the variances add in both directions, so</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  `gaussian_round_trip` does not return the belief it started with.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* **Fusion**: `fuse_mixture`, `fuse_contradictory`, `fuse_temper`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* **Max instead of sum**: `sum_eq_max` for Gaussians, `max_ne_sum` for a table with three entries.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* **Logic**: the messages of AND, OR, XOR and of the implication.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Finset</span>
+<span data-line id="l20"><b class="sD73A49F97583">open scoped</b> ENNReal NNReal</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum.BeliefOperations</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-! ### Addition -/</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">section</b> Addition</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">variable</b> {G : <b class="sD73A49F97583">Type</b>*} [AddCommGroup G] [MeasurableSpace G] [MeasurableAdd₂ G] [MeasurableNeg G] {μ : Measure G}</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-- The message to `z = x + y`. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">toSum</b> (μ : Measure G) (p q : G → ℝ≥<b class="s005CC579B8FF">0</b>∞) (z : G) : ℝ≥<b class="s005CC579B8FF">0</b>∞ := ∫⁻ y, p (z - y) * q y ∂μ</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-- The message to the summand `x`, from the beliefs over `z` and `y`. -/</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">toSummand</b> (μ : Measure G) (r q : G → ℝ≥<b class="s005CC579B8FF">0</b>∞) (x : G) : ℝ≥<b class="s005CC579B8FF">0</b>∞ := ∫⁻ y, r (x + y) * q y ∂μ</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- **One relation, one evidence**: each message, integrated against the belief at its own end, gives the same number. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_eq</b> [SFinite μ] [μ.IsAddLeftInvariant] {p q r : G → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hp : Measurable p) (hq : Measurable q) (hr : Measurable r) :</span>
+<span data-line id="l38">    ∫⁻ x, toSummand μ r q x * p x ∂μ = ∫⁻ z, r z * toSum μ p q z ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  simp only [toSummand, toSum]</span>
+<span data-line id="l40">  <b class="sD73A49F97583">have</b> h1 : ∀ x, (∫⁻ y, r (x + y) * q y ∂μ) * p x = ∫⁻ y, r (x + y) * q y * p x ∂μ := <b class="sD73A49F97583">fun</b> x =&gt; (lintegral_mul_const _ (<b class="sD73A49F97583">by</b> fun_prop)).symm</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> h2 : ∀ z, r z * ∫⁻ y, p (z - y) * q y ∂μ = ∫⁻ y, r z * (p (z - y) * q y) ∂μ := <b class="sD73A49F97583">fun</b> z =&gt; (lintegral_const_mul _ (<b class="sD73A49F97583">by</b> fun_prop)).symm</span>
+<span data-line id="l42">  simp only [h1, h2]</span>
+<span data-line id="l43">  rw [lintegral_lintegral_swap (<b class="sD73A49F97583">by</b> fun_prop), lintegral_lintegral_swap (f := <b class="sD73A49F97583">fun</b> z y =&gt; r z * (p (z - y) * q y)) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l44">  refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l45">  rw [← lintegral_add_right_eq_self (<b class="sD73A49F97583">fun</b> z =&gt; r z * (p (z - y) * q y)) y]</span>
+<span data-line id="l46">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l47">  rw [add_sub_cancel_right]; ring</span>
+<span data-line id="l48"></span>
+<span data-line id="l49">omit [MeasurableAdd₂ G] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l50"><b class="s6A737D6A737D">/-- **The backward message is a convolution as well**, with the reflected belief. It is not the inverse of the forward one. -/</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">toSummand_eq</b> [μ.IsNegInvariant] (r q : G → ℝ≥<b class="s005CC579B8FF">0</b>∞) (x : G) : toSummand μ r q x = toSum μ r (<b class="sD73A49F97583">fun</b> y =&gt; q (-y)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  rw [toSummand, toSum, ← lintegral_neg_eq_self]</span>
+<span data-line id="l53">  simp only [sub_eq_add_neg]</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D">/-- As laws: the message to `z` has the density of the convolution. -/</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">withDensity_toSum</b> [SFinite μ] [μ.IsAddLeftInvariant] {p q : G → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hp : Measurable p) (hq : Measurable q) [SFinite (μ.withDensity p)] [SFinite (μ.withDensity q)] :</span>
+<span data-line id="l57">    μ.withDensity (toSum μ p q) = (μ.withDensity p) ∗ (μ.withDensity q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  rw [Measure.conv_comm, conv_withDensity_eq_lconvolution hq hp]</span>
+<span data-line id="l59">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l60">  ext z</span>
+<span data-line id="l61">  exact lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [mul_comm, neg_add_eq_sub]</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">end</b> Addition</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s6A737D6A737D">/-- **Forwards the variances add.** -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_toSum</b> (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥<b class="s005CC579B8FF">0</b>) : (gaussianReal m₁ v₁) ∗ (gaussianReal m₂ v₂) = gaussianReal (m₁ + m₂) (v₁ + v₂) :=</span>
+<span data-line id="l67">  gaussianReal_conv_gaussianReal</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- **Backwards they add too**, and the means are subtracted. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_toSummand</b> (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥<b class="s005CC579B8FF">0</b>) : (gaussianReal m₁ v₁) ∗ ((gaussianReal m₂ v₂).map <b class="sD73A49F97583">fun</b> y =&gt; -y) = gaussianReal (m₁ - m₂) (v₁ + v₂) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  rw [gaussianReal_map_neg, gaussianReal_conv_gaussianReal, sub_eq_add_neg]</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- **There and back**: adding `y` and taking it away again keeps the mean and adds twice the variance of `y`. -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_round_trip</b> (m m₂ : ℝ) (v v₂ : ℝ≥<b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l75">    ((gaussianReal m v) ∗ (gaussianReal m₂ v₂)) ∗ ((gaussianReal m₂ v₂).map <b class="sD73A49F97583">fun</b> y =&gt; -y) = gaussianReal m (v + <b class="s005CC579B8FF">2</b> * v₂) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">  rw [gaussian_toSum, gaussian_toSummand, add_sub_cancel_right, add_assoc, two_mul]</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s6A737D6A737D">/-! ### Fusion -/</b></span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">section</b> Fusion</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="sD73A49F97583">variable</b> {X κ : <b class="sD73A49F97583">Type</b>*} [Fintype X] [Fintype κ]</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s6A737D6A737D">/-- The total weight of a table. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">total</b> (p : X → ℝ) : ℝ := ∑ x, p x</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s6A737D6A737D">/-- The product of two beliefs, normalised. If the product vanishes everywhere the result is `0`, which is no belief. -/</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">fuse</b> (p q : X → ℝ) (x : X) : ℝ := p x * q x / total <b class="sD73A49F97583">fun</b> x =&gt; p x * q x</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">total_fuse</b> {p q : X → ℝ} (h : (total <b class="sD73A49F97583">fun</b> x =&gt; p x * q x) ≠ <b class="s005CC579B8FF">0</b>) : total (fuse p q) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">  simp only [total, fuse] at h ⊢</span>
+<span data-line id="l92">  rw [← sum_div, div_self h]</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- **Fusing a mixture** is componentwise, and the weights are multiplied by the evidence of their component. -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fuse_mixture</b> (w : κ → ℝ) (p : κ → X → ℝ) (q : X → ℝ) (hE : ∀ k, (total <b class="sD73A49F97583">fun</b> x =&gt; p k x * q x) ≠ <b class="s005CC579B8FF">0</b>) (x : X) :</span>
+<span data-line id="l96">    fuse (<b class="sD73A49F97583">fun</b> x =&gt; ∑ k, w k * p k x) q x =</span>
+<span data-line id="l97">      ∑ k, w k * (total <b class="sD73A49F97583">fun</b> x =&gt; p k x * q x) / (∑ j, w j * total <b class="sD73A49F97583">fun</b> x =&gt; p j x * q x) * fuse (p k) q x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h : (total <b class="sD73A49F97583">fun</b> x =&gt; (∑ k, w k * p k x) * q x) = ∑ j, w j * total <b class="sD73A49F97583">fun</b> x =&gt; p j x * q x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">    simp only [total, sum_mul, mul_sum]</span>
+<span data-line id="l100">    rw [sum_comm]</span>
+<span data-line id="l101">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> _ _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l102">  rw [fuse, h, sum_mul, sum_div]</span>
+<span data-line id="l103">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l104">  rw [fuse, div_mul_div_comm, mul_assoc (w k), mul_assoc (w k), mul_left_comm (w k) (total _), mul_comm (∑ j, _) (total _), mul_div_mul_left _ _ (hE k)]</span>
+<span data-line id="l105"></span>
+<span data-line id="l106">omit [Fintype X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l107"><b class="s6A737D6A737D">/-- **Two contradictory certainties** have no fusion: the product is zero everywhere. -/</b></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fuse_contradictory</b> [DecidableEq X] {a b : X} (hab : a ≠ b) (x : X) : (Pi.single a <b class="s005CC579B8FF">1</b> : X → ℝ) x * (Pi.single b <b class="s005CC579B8FF">1</b> : X → ℝ) x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">  by_cases h : x = a</span>
+<span data-line id="l110">  · rw [h, Pi.single_eq_of_ne hab, mul_zero]</span>
+<span data-line id="l111">  · rw [Pi.single_eq_of_ne h, zero_mul]</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- Splitting a belief into two powers and fusing them returns it. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fuse_temper</b> {p : X → ℝ} (hp : ∀ x, <b class="s005CC579B8FF">0</b> &lt; p x) (h1 : total p = <b class="s005CC579B8FF">1</b>) (α : ℝ) (x : X) : fuse (<b class="sD73A49F97583">fun</b> x =&gt; p x ^ α) (<b class="sD73A49F97583">fun</b> x =&gt; p x ^ (<b class="s005CC579B8FF">1</b> - α)) x = p x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> h : ∀ x, p x ^ α * p x ^ (<b class="s005CC579B8FF">1</b> - α) = p x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [← Real.rpow_add (hp x), add_sub_cancel, Real.rpow_one]</span>
+<span data-line id="l116">  simp only [fuse, h, h1, div_one]</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="sD73A49F97583">end</b> Fusion</span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="s6A737D6A737D">/-! ### Max instead of sum -/</b></span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="s6A737D6A737D">/-- The least value of a quadratic. -/</b></span>
+<span data-line id="l123"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">quadratic_isLeast</b> {a : ℝ} (ha : <b class="s005CC579B8FF">0</b> &lt; a) (b c : ℝ) : IsLeast (Set.range <b class="sD73A49F97583">fun</b> y : ℝ =&gt; a * y ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> + b * y + c) (c - b ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * a)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">  constructor</span>
+<span data-line id="l125">  · exact ⟨-b / a, <b class="sD73A49F97583">by</b> field_simp; ring⟩</span>
+<span data-line id="l126">  · rintro _ ⟨y, rfl⟩</span>
+<span data-line id="l127">    <b class="sD73A49F97583">have</b> h : a * y ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> + b * y + c - (c - b ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * a)) = a / <b class="s005CC579B8FF">2</b> * (y + b / a) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> := mul_nonneg (half_pos ha).le (sq_nonneg (y + b / a))</span>
+<span data-line id="l129">    linarith</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="s6A737D6A737D">/-- **For Gaussians the sum and the maximum agree** up to a factor that depends on the curvature `a` only. In a joint Gaussian `b` and `c` depend on the other variables and `a` does not. -/</b></span>
+<span data-line id="l132"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_eq_max</b> {a : ℝ} (ha : <b class="s005CC579B8FF">0</b> &lt; a) (b c : ℝ) :</span>
+<span data-line id="l133">    ∫ y : ℝ, Real.exp (-(a * y ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> + b * y + c)) = Real.sqrt (<b class="s005CC579B8FF">2</b> * Real.pi / a) * Real.exp (-(c - b ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * a))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> h : ∀ y : ℝ, Real.exp (-(a * y ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> + b * y + c)) = Real.exp (-(c - b ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * a))) * Real.exp (-(a / <b class="s005CC579B8FF">2</b>) * (y + b / a) ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">    rw [← Real.exp_add]; congr <b class="s005CC579B8FF">1</b>; field_simp; ring</span>
+<span data-line id="l136">  simp only [h]</span>
+<span data-line id="l137">  rw [integral_const_mul, integral_add_right_eq_self (<b class="sD73A49F97583">fun</b> y : ℝ =&gt; Real.exp (-(a / <b class="s005CC579B8FF">2</b>) * y ^ <b class="s005CC579B8FF">2</b>)), integral_gaussian, mul_comm]</span>
+<span data-line id="l138">  congr <b class="s005CC579B8FF">2</b>; field_simp</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="s6A737D6A737D">/-- The table `p(x, y)` with the entries `0.4, 0 / 0.3, 0.3`. -/</b></span>
+<span data-line id="l141"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">table</b> : Bool → Bool → ℝ</span>
+<span data-line id="l142">  | <b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">false</b> =&gt; <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">4</b></span>
+<span data-line id="l143">  | <b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">true</b> =&gt; <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l144">  | <b class="s005CC579B8FF">true</b>, _ =&gt; <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">3</b></span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="s6A737D6A737D">/-- **For tables they do not agree**: the most probable pair has `x = false`, and the more probable value of `x` is `true`. -/</b></span>
+<span data-line id="l147"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">max_ne_sum</b> : (∀ x y, table x y ≤ table <b class="s005CC579B8FF">false false</b>) ∧ ∑ y, table <b class="s005CC579B8FF">false</b> y &lt; ∑ y, table <b class="s005CC579B8FF">true</b> y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">  constructor</span>
+<span data-line id="l149">  · intro x y; cases x &lt;;&gt; cases y &lt;;&gt; norm_num [table]</span>
+<span data-line id="l150">  · norm_num [table]</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D">/-! ### Logic -/</b></span>
+<span data-line id="l153"></span>
+<span data-line id="l154"><b class="s6A737D6A737D">/-- A Bernoulli belief with the probability `p` of `true`. -/</b></span>
+<span data-line id="l155"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">bern</b> (p : ℝ) : Bool → ℝ</span>
+<span data-line id="l156">  | <b class="s005CC579B8FF">true</b> =&gt; p</span>
+<span data-line id="l157">  | <b class="s005CC579B8FF">false</b> =&gt; <b class="s005CC579B8FF">1</b> - p</span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="s6A737D6A737D">/-- The message of the gate `c = f a b` to its output. -/</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">gateOut</b> (f : Bool → Bool → Bool) (p q : ℝ) (c : Bool) : ℝ := ∑ a, ∑ b, <b class="sD73A49F97583">if</b> f a b = c <b class="sD73A49F97583">then</b> bern p a * bern q b <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gate_and</b> (p q : ℝ) : gateOut and p q = bern (p * q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">  ext c; cases c &lt;;&gt; simp [gateOut, bern] &lt;;&gt; ring_nf</span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gate_or</b> (p q : ℝ) : gateOut or p q = bern (<b class="s005CC579B8FF">1</b> - (<b class="s005CC579B8FF">1</b> - p) * (<b class="s005CC579B8FF">1</b> - q)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">  ext c; cases c &lt;;&gt; simp [gateOut, bern] &lt;;&gt; ring_nf</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s6A737D6A737D">/-- **XOR multiplies the biases** `1 - 2p`. -/</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gate_xor</b> (p q : ℝ) : gateOut xor p q = bern ((<b class="s005CC579B8FF">1</b> - (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * p) * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * q)) / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l170">  ext c; cases c &lt;;&gt; simp [gateOut, bern] &lt;;&gt; ring</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6A737D6A737D">/-- The implication `a → b` as a factor: the message to `b`. -/</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">implyTo</b> (p : ℝ) (b : Bool) : ℝ := ∑ a, <b class="sD73A49F97583">if</b> a = <b class="s005CC579B8FF">true</b> → b = <b class="s005CC579B8FF">true </b><b class="sD73A49F97583">then</b> bern p a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s6A737D6A737D">/-- The message to `a`. -/</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">implyFrom</b> (q : ℝ) (a : Bool) : ℝ := ∑ b, <b class="sD73A49F97583">if</b> a = <b class="s005CC579B8FF">true</b> → b = <b class="s005CC579B8FF">true </b><b class="sD73A49F97583">then</b> bern q b <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="s6A737D6A737D">/-- **Modus ponens and modus tollens, with degrees.** -/</b></span>
+<span data-line id="l179"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">imply_messages</b> (p q : ℝ) : (implyTo p <b class="s005CC579B8FF">true</b> = <b class="s005CC579B8FF">1</b> ∧ implyTo p <b class="s005CC579B8FF">false</b> = <b class="s005CC579B8FF">1</b> - p) ∧ (implyFrom q <b class="s005CC579B8FF">true</b> = q ∧ implyFrom q <b class="s005CC579B8FF">false</b> = <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">  simp [implyTo, implyFrom, bern]</span>
+<span data-line id="l181"></span>
+<span data-line id="l182"><b class="s6A737D6A737D">/-- A certain premise excludes `b = false`, an excluded one says nothing. A certain conclusion says nothing about the premise. -/</b></span>
+<span data-line id="l183"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">imply_certain</b> : implyTo <b class="s005CC579B8FF">1 false</b> = <b class="s005CC579B8FF">0</b> ∧ implyTo <b class="s005CC579B8FF">0 false</b> = implyTo <b class="s005CC579B8FF">0 true</b> ∧ implyFrom <b class="s005CC579B8FF">0 true</b> = <b class="s005CC579B8FF">0</b> ∧ implyFrom <b class="s005CC579B8FF">1 true</b> = implyFrom <b class="s005CC579B8FF">1 false</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">  simp [implyTo, implyFrom, bern]</span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="sD73A49F97583">end</b> Lenticulum.BeliefOperations</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

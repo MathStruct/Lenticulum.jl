@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MorseBottNormalForm.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="MorseBottNormalForm.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/MorseBottNormalForm.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/MorseBottNormalForm.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">MorseBottNormalForm.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/MorseBottNormalForm.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/MorseBottNormalForm.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.MorseBott</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.UniversalApproximation</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.TaylorIntegral</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.QuadraticForm.Real</span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># The Morse–Bott lemma</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">Vault note: `Morse-Bott Critical Manifolds`, §2. Near a point of a critical manifold on which the kernel of the Hessian is the tangent space, there are</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">coordinates in which the energy is a constant plus a sum of squares with signs (`morseBott_lemma`).</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">The proof follows the note up to one step. Taylor&#039;s formula with integral remainder gives `E(z, s) = E(p) + ⟪A(z, s) z, z⟫`. The note then eliminates with</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">leading minors; here `A = Rᵀ J R` with `J = A(p)` and `R` a smooth square root of `J⁻¹ A` near the identity (`exists_symmetric_root`), so the coordinate is</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">`w = R(z, s) z`, and its derivative at the point is the identity.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">open</b> Metric Set Filter Topology</span>
+<span data-line id="l19"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ContDiff</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### A smooth square root near the identity -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Root</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {𝔸 : <b class="sD73A49F97583">Type</b>*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- Squaring has a smooth local inverse at `1`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_sqrt_near_one</b> : ∃ ρ : 𝔸 → 𝔸, ρ <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">1</b> ∧ ContDiffAt ℝ ω ρ <b class="s005CC579B8FF">1</b> ∧ (∀ᶠ y <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">1</b>, ρ y * ρ y = y) ∧ ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">1</b>, ρ (x * x) = x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">  <b class="sD73A49F97583">let</b> e : 𝔸 ≃L[ℝ] 𝔸 := ContinuousLinearEquiv.smulLeft (Units.mk0 (<b class="s005CC579B8FF">2</b> : ℝ) two_ne_zero)</span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> hf : ContDiffAt ℝ ω (<b class="sD73A49F97583">fun</b> x : 𝔸 =&gt; x * x) <b class="s005CC579B8FF">1</b> := (contDiff_id.mul contDiff_id).contDiffAt</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> hf&#039; : HasFDerivAt (<b class="sD73A49F97583">fun</b> x : 𝔸 =&gt; x * x) (e : 𝔸 →L[ℝ] 𝔸) <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l34">    refine ((hasFDerivAt_id (<b class="s005CC579B8FF">1</b> : 𝔸)).mul&#039; (hasFDerivAt_id (<b class="s005CC579B8FF">1</b> : 𝔸))).congr_fderiv ?_</span>
+<span data-line id="l35">    ext v</span>
+<span data-line id="l36">    change (<b class="s005CC579B8FF">1</b> : 𝔸) * v + v * <b class="s005CC579B8FF">1</b> = (<b class="s005CC579B8FF">2</b> : ℝ) • v</span>
+<span data-line id="l37">    rw [one_mul, mul_one, two_smul]</span>
+<span data-line id="l38">  <b class="sD73A49F97583">have</b> hs := hf.hasStrictFDerivAt hf&#039; (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> h1 : (<b class="s005CC579B8FF">1</b> : 𝔸) * <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">1</b> := one_mul <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l40">  refine ⟨hf.localInverse hf&#039; (<b class="sD73A49F97583">by</b> simp), ?_, ?_, ?_, hs.eventually_left_inverse⟩</span>
+<span data-line id="l41">  · <b class="sD73A49F97583">have</b> := hf.localInverse_apply_image hf&#039; (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l42">    simpa only [h1] using this</span>
+<span data-line id="l43">  · <b class="sD73A49F97583">have</b> := hf.to_localInverse hf&#039; (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l44">    simpa only [h1] using this</span>
+<span data-line id="l45">  · <b class="sD73A49F97583">have</b> h3 : 𝓝 (<b class="s005CC579B8FF">1</b> : 𝔸) = 𝓝 ((<b class="s005CC579B8FF">1</b> : 𝔸) * <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> rw [h1]</span>
+<span data-line id="l46">    rw [h3]; exact hs.eventually_right_inverse</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">variable</b> [StarRing 𝔸] [ContinuousStar 𝔸]</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s6A737D6A737D">/-- **Symmetric elements near an invertible symmetric `J` are `Rᵀ J R`**, with `R` smooth in the element and `1` at `J`. -/</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_symmetric_root</b> {J Ji : 𝔸} (h1 : J * Ji = <b class="s005CC579B8FF">1</b>) (h2 : Ji * J = <b class="s005CC579B8FF">1</b>) (hJ : star J = J) :</span>
+<span data-line id="l52">    ∃ R : 𝔸 → 𝔸, R J = <b class="s005CC579B8FF">1</b> ∧ ContDiffAt ℝ ω R J ∧ ∀ᶠ A <b class="sD73A49F97583">in</b> 𝓝 J, star A = A → star (R A) * J * R A = A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">  obtain ⟨ρ, hρ1, hρ, hsq, hleft⟩ := exists_sqrt_near_one (𝔸 := 𝔸)</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> hJi : star Ji = Ji := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">    <b class="sD73A49F97583">have</b> h3 : star Ji * J = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [← hJ, ← star_mul, h1, star_one]</span>
+<span data-line id="l56">    <b class="sD73A49F97583">calc</b> star Ji = star Ji * (J * Ji) := <b class="sD73A49F97583">by</b> rw [h1, mul_one]</span>
+<span data-line id="l57">      _ = Ji := <b class="sD73A49F97583">by</b> rw [← mul_assoc, h3, one_mul]</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hl : ContDiffAt ℝ ω (<b class="sD73A49F97583">fun</b> A =&gt; Ji * A) J := (contDiff_const.mul contDiff_id).contDiffAt</span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> hR : ContDiffAt ℝ ω (<b class="sD73A49F97583">fun</b> A =&gt; ρ (Ji * A)) J := ContDiffAt.comp J (<b class="sD73A49F97583">by</b> rwa [h2]) hl</span>
+<span data-line id="l60">  refine ⟨<b class="sD73A49F97583">fun</b> A =&gt; ρ (Ji * A), <b class="sD73A49F97583">by</b> simp only [h2, hρ1], hR, ?_⟩</span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> t1 : Tendsto (<b class="sD73A49F97583">fun</b> A =&gt; Ji * A) (𝓝 J) (𝓝 <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> simpa only [h2] using hl.continuousAt.tendsto</span>
+<span data-line id="l62">  <b class="sD73A49F97583">have</b> t2 : Tendsto (<b class="sD73A49F97583">fun</b> A =&gt; Ji * star (ρ (Ji * A)) * J) (𝓝 J) (𝓝 <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l63">    <b class="sD73A49F97583">have</b> h3 : Tendsto (<b class="sD73A49F97583">fun</b> A =&gt; ρ (Ji * A)) (𝓝 J) (𝓝 <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> simpa only [h2, hρ1] using hR.continuousAt.tendsto</span>
+<span data-line id="l64">    <b class="sD73A49F97583">have</b> h4 := (h3.star.const_mul Ji).mul_const J</span>
+<span data-line id="l65">    rwa [star_one, mul_one, h2] at h4</span>
+<span data-line id="l66">  filter_upwards [t1.eventually hsq, t2.eventually hleft] <b class="sD73A49F97583">with</b> A hA hx hs</span>
+<span data-line id="l67">  set R := ρ (Ji * A)</span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> h5 : Ji * star R * J * (Ji * star R * J) = Ji * A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l69">    <b class="sD73A49F97583">calc</b> _ = Ji * star R * (J * Ji) * star R * J := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l70">      _ = Ji * star (R * R) * J := <b class="sD73A49F97583">by</b> rw [h1, mul_one, star_mul]; noncomm_ring</span>
+<span data-line id="l71">      _ = Ji * A * (Ji * J) := <b class="sD73A49F97583">by</b> rw [hA, star_mul, hs, hJi]; noncomm_ring</span>
+<span data-line id="l72">      _ = _ := <b class="sD73A49F97583">by</b> rw [h2, mul_one]</span>
+<span data-line id="l73">  rw [h5] at hx</span>
+<span data-line id="l74">  change R = _ at hx</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h6 : star R * J = J * R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">    <b class="sD73A49F97583">calc</b> star R * J = J * Ji * (star R * J) := <b class="sD73A49F97583">by</b> rw [h1, one_mul]</span>
+<span data-line id="l77">      _ = J * (Ji * star R * J) := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l78">      _ = J * R := congrArg _ hx.symm</span>
+<span data-line id="l79">  rw [h6, mul_assoc, hA, ← mul_assoc, h1, one_mul]</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">end</b> Root</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-! ### Taylor&#039;s formula in the normal variable -/</b></span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="sD73A49F97583">section</b> Taylor</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="sD73A49F97583">variable</b> {Z S : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z] [NormedAddCommGroup S] [NormedSpace ℝ S]</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-- The normal block of the second derivative, as an operator. -/</b></span>
+<span data-line id="l90"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">normalBlock</b> (E : Z × S → ℝ) (x : Z × S) : Z →L[ℝ] Z :=</span>
+<span data-line id="l91">  partialGradL Z S ∘L fderiv ℝ (fderiv ℝ E) x ∘L ContinuousLinearMap.inl ℝ Z S</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_normalBlock</b> (E : Z × S → ℝ) (x : Z × S) (v w : Z) : ⟪normalBlock E x v, w⟫_ℝ = fderiv ℝ (fderiv ℝ E) x (v, <b class="s005CC579B8FF">0</b>) (w, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">  change ⟪(InnerProductSpace.toDual ℝ Z).symm (fderiv ℝ (fderiv ℝ E) x (v, <b class="s005CC579B8FF">0</b>) ∘L ContinuousLinearMap.inl ℝ Z S), w⟫_ℝ = _</span>
+<span data-line id="l95">  rw [InnerProductSpace.toDual_symm_apply]; simp</span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="sD73A49F97583">variable</b> {n : ℕ∞} {E : Z × S → ℝ} {U : Set (Z × S)}</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffOn_normalBlock</b> (hU : IsOpen U) (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E U) : ContDiffOn ℝ n (normalBlock E) U := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> h1 : ContDiffOn ℝ (n + <b class="s005CC579B8FF">1</b>) (fderiv ℝ E) U := hE.fderiv_of_isOpen hU (<b class="sD73A49F97583">by</b> rw [add_assoc, one_add_one_eq_two])</span>
+<span data-line id="l101">  <b class="sD73A49F97583">have</b> h2 := h1.fderiv_of_isOpen (m := (n : WithTop ℕ∞)) hU le_rfl</span>
+<span data-line id="l102">  exact contDiffOn_const.clm_comp (h2.clm_comp contDiffOn_const)</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">normalBlock_symm</b> (hU : IsOpen U) (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E U) {x : Z × S} (hx : x ∈ U) (v w : Z) :</span>
+<span data-line id="l105">    ⟪normalBlock E x v, w⟫_ℝ = ⟪normalBlock E x w, v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> h1 : IsSymmSndFDerivAt ℝ E x := (hE.contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l107">  rw [inner_normalBlock, inner_normalBlock, h1.eq]</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D">/-- The matrix `A` of the note. -/</b></span>
+<span data-line id="l110"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">remainder</b> (E : Z × S → ℝ) (x : Z × S) : Z →L[ℝ] Z := ∫ t <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">0</b> : ℝ)..<b class="s005CC579B8FF">1</b>, (<b class="s005CC579B8FF">1</b> - t) • normalBlock E (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- A product of balls: with `(z, s)` it contains the segment from `(0, s)`. -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ball_segment_mem</b> {r : ℝ} {s₀ : S} {x : Z × S} (hx : x ∈ ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) {t : ℝ} (ht : t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l114">    (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) ∈ ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">  refine ⟨?_, hx.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l116">  rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg ht.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l117">  exact (mul_le_of_le_one_left (norm_nonneg _) ht.<b class="s005CC579B8FF">2</b>).trans_lt (mem_ball_zero_iff.mp hx.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="sD73A49F97583">variable</b> {r : ℝ} {s₀ : S}</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffOn_integrand</b> (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)) :</span>
+<span data-line id="l122">    ContDiffOn ℝ n (Function.uncurry <b class="sD73A49F97583">fun</b> (x : Z × S) (t : ℝ) =&gt; (<b class="s005CC579B8FF">1</b> - t) • normalBlock E (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l123">      ((ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) ×ˢ uIcc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> h1 : ContDiffOn ℝ n (<b class="sD73A49F97583">fun</b> q : (Z × S) × ℝ =&gt; (q.<b class="s005CC579B8FF">2</b> • q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, q.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)) ((ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) ×ˢ uIcc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) :=</span>
+<span data-line id="l125">    ((contDiff_snd.smul (contDiff_fst.comp contDiff_fst)).prodMk (contDiff_snd.comp contDiff_fst)).contDiffOn</span>
+<span data-line id="l126">  exact (contDiff_const.sub contDiff_snd).contDiffOn.smul ((contDiffOn_normalBlock (isOpen_ball.prod isOpen_ball) hE).comp h1 <b class="sD73A49F97583">fun</b> q hq =&gt;</span>
+<span data-line id="l127">    ball_segment_mem hq.<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> rw [← uIcc_of_le zero_le_one]; exact hq.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffOn_remainder</b> (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)) :</span>
+<span data-line id="l130">    ContDiffOn ℝ n (remainder E) (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) :=</span>
+<span data-line id="l131">  (contDiffOn_integrand hE).parametric_intervalIntegral (isOpen_ball.prod isOpen_ball)</span>
+<span data-line id="l132"></span>
+<span data-line id="l133">omit [FiniteDimensional ℝ Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_integral_apply</b> [CompleteSpace Z] {B : ℝ → Z →L[ℝ] Z} (hB : ContinuousOn B (uIcc <b class="s005CC579B8FF">0 1</b>)) (v w : Z) :</span>
+<span data-line id="l135">    ⟪(∫ t <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">0</b> : ℝ)..<b class="s005CC579B8FF">1</b>, B t) v, w⟫_ℝ = ∫ t <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">0</b> : ℝ)..<b class="s005CC579B8FF">1</b>, ⟪B t v, w⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> h1 := ((innerSL ℝ w).comp (ContinuousLinearMap.apply ℝ Z v)).intervalIntegral_comp_comm (μ := MeasureTheory.volume) hB.intervalIntegrable</span>
+<span data-line id="l137">  rw [real_inner_comm]</span>
+<span data-line id="l138">  refine h1.symm.trans (intervalIntegral.integral_congr <b class="sD73A49F97583">fun</b> t _ =&gt; ?_)</span>
+<span data-line id="l139">  exact real_inner_comm _ _</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_remainder</b> (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)) {x : Z × S} (hx : x ∈ ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) (v w : Z) :</span>
+<span data-line id="l142">    ⟪remainder E x v, w⟫_ℝ = ∫ t <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">0</b> : ℝ)..<b class="s005CC579B8FF">1</b>, (<b class="s005CC579B8FF">1</b> - t) * ⟪normalBlock E (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) v, w⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> hc : ContinuousOn (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; (<b class="s005CC579B8FF">1</b> - t) • normalBlock E (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>)) (uIcc <b class="s005CC579B8FF">0 1</b>) :=</span>
+<span data-line id="l144">    (contDiffOn_integrand hE).continuousOn.comp (f := <b class="sD73A49F97583">fun</b> t : ℝ =&gt; (x, t)) (Continuous.prodMk_right x).continuousOn <b class="sD73A49F97583">fun</b> t ht =&gt; ⟨hx, ht⟩</span>
+<span data-line id="l145">  refine (inner_integral_apply hc v w).trans (intervalIntegral.integral_congr <b class="sD73A49F97583">fun</b> t _ =&gt; ?_)</span>
+<span data-line id="l146">  exact real_inner_smul_left _ _ _</span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">star_remainder</b> (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)) {x : Z × S} (hx : x ∈ ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r) :</span>
+<span data-line id="l149">    star (remainder E x) = remainder E x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">  rw [ContinuousLinearMap.star_eq_adjoint, eq_comm, ContinuousLinearMap.eq_adjoint_iff]</span>
+<span data-line id="l151">  intro v w</span>
+<span data-line id="l152">  rw [inner_remainder hE hx, real_inner_comm, inner_remainder hE hx]</span>
+<span data-line id="l153">  refine intervalIntegral.integral_congr <b class="sD73A49F97583">fun</b> t ht =&gt; ?_</span>
+<span data-line id="l154">  rw [uIcc_of_le zero_le_one] at ht</span>
+<span data-line id="l155">  simp only [normalBlock_symm (isOpen_ball.prod isOpen_ball) hE (ball_segment_mem hx ht) v w]</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D">/-- `E(z, s) = E(0, s) + ⟪A(z, s) z, z⟫`, where the derivative vanishes at `(0, s)`. -/</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_add_remainder</b> (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E (ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)) {x : Z × S} (hx : x ∈ ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r)</span>
+<span data-line id="l159">    (h0 : fderiv ℝ E (<b class="s005CC579B8FF">0</b>, x.<b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">0</b>) : E x = E (<b class="s005CC579B8FF">0</b>, x.<b class="s005CC579B8FF">2</b>) + ⟪remainder E x x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">1</b>⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> hp : ∀ t : ℝ, ((<b class="s005CC579B8FF">0</b> : Z), x.<b class="s005CC579B8FF">2</b>) + t • (x.<b class="s005CC579B8FF">1</b>, (<b class="s005CC579B8FF">0</b> : S)) = (t • x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b> ext &lt;;&gt; simp</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> h1 := map_add_eq_sum_add_integral_iteratedFDeriv (f := E) (x := ((<b class="s005CC579B8FF">0</b> : Z), x.<b class="s005CC579B8FF">2</b>)) (y := (x.<b class="s005CC579B8FF">1</b>, (<b class="s005CC579B8FF">0</b> : S))) (n := <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> t ht =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">    rw [hp]</span>
+<span data-line id="l163">    exact (hE.contDiffAt ((isOpen_ball.prod isOpen_ball).mem_nhds (ball_segment_mem hx ht))).of_le (<b class="sD73A49F97583">by</b> norm_num [one_add_one_eq_two])</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> h2 := hp <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l165">  rw [one_smul, one_smul] at h2</span>
+<span data-line id="l166">  rw [h2] at h1</span>
+<span data-line id="l167">  rw [inner_remainder hE hx]</span>
+<span data-line id="l168">  simp only [Finset.sum_range_succ, Finset.sum_range_zero, iteratedFDeriv_one_apply, h0, hp, iteratedFDeriv_two_apply] at h1</span>
+<span data-line id="l169">  simp only [inner_normalBlock]</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> h3 : ∀ q : Z × S, iteratedFDeriv ℝ <b class="s005CC579B8FF">2</b> E q (<b class="sD73A49F97583">fun</b> _ =&gt; (x.<b class="s005CC579B8FF">1</b>, (<b class="s005CC579B8FF">0</b> : S))) = fderiv ℝ (fderiv ℝ E) q (x.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) (x.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> q =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">    rw [iteratedFDeriv_two_apply]</span>
+<span data-line id="l172">  simpa [h3] using h1</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">remainder_base</b> (E : Z × S → ℝ) (s : S) : remainder E (<b class="s005CC579B8FF">0</b>, s) = (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • normalBlock E (<b class="s005CC579B8FF">0</b>, s) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l175">  simp only [remainder, smul_zero]</span>
+<span data-line id="l176">  rw [intervalIntegral.integral_smul_const]</span>
+<span data-line id="l177">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l178">  rw [intervalIntegral.integral_sub (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l179">  norm_num</span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="sD73A49F97583">end</b> Taylor</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6A737D6A737D">/-! ### The coordinates -/</b></span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="sD73A49F97583">section</b> Coordinates</span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="sD73A49F97583">variable</b> {Z S : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z] [NormedAddCommGroup S] [NormedSpace ℝ S]</span>
+<span data-line id="l188">  [FiniteDimensional ℝ S]</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D">/-- A map that is `Cⁿ` near a point, with an invertible derivative there, is a `Cⁿ` change of coordinates of an open set, inside any neighbourhood. -/</b></span>
+<span data-line id="l191"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_smooth_chart</b> {X Y : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]</span>
+<span data-line id="l192">    {n : ℕ∞} (hn : <b class="s005CC579B8FF">1</b> ≤ n) {f : X → Y} {a : X} {f&#039; : X ≃L[ℝ] Y} {N : Set X} (hN : N ∈ 𝓝 a) (hf : ∀ x ∈ N, ContDiffAt ℝ n f x)</span>
+<span data-line id="l193">    (hf&#039; : HasFDerivAt f (f&#039; : X →L[ℝ] Y) a) : ∃ φ : OpenPartialHomeomorph X Y, (∀ x, φ x = f x) ∧ a ∈ φ.source ∧ φ.source ⊆ N ∧</span>
+<span data-line id="l194">      ContDiffOn ℝ n φ φ.source ∧ ContDiffOn ℝ n φ.symm φ.target := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">  <b class="sD73A49F97583">have</b> hn0 : (n : WithTop ℕ∞) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l196">    <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> : WithTop ℕ∞) ≤ n := <b class="sD73A49F97583">by</b> exact_mod_cast hn</span>
+<span data-line id="l197">    exact (lt_of_lt_of_le zero_lt_one this).ne&#039;</span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> ha := hf a (mem_of_mem_nhds hN)</span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> hc : ContinuousAt (fderiv ℝ f) a := (ha.fderiv_right (m := <b class="s005CC579B8FF">0</b>) (<b class="sD73A49F97583">by</b> simpa using (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">1</b> : WithTop ℕ∞) ≤ n <b class="sD73A49F97583">by</b> exact_mod_cast hn))).continuousAt</span>
+<span data-line id="l200">  <b class="sD73A49F97583">have</b> hinv : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 a, fderiv ℝ f x ∈ range ((↑) : (X ≃L[ℝ] Y) → X →L[ℝ] Y) := hc.eventually (<b class="sD73A49F97583">by</b> rw [hf&#039;.fderiv]; exact f&#039;.nhds)</span>
+<span data-line id="l201">  obtain ⟨O, hO, hOo, haO⟩ := _root_.mem_nhds_iff.mp (inter_mem hN hinv)</span>
+<span data-line id="l202">  set ψ := ha.toOpenPartialHomeomorph f hf&#039; hn0</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> hψ : ∀ x, (ψ.restrOpen O hOo) x = f x := <b class="sD73A49F97583">fun</b> x =&gt; rfl</span>
+<span data-line id="l204">  refine ⟨ψ.restrOpen O hOo, hψ, ⟨ha.mem_toOpenPartialHomeomorph_source hf&#039; hn0, haO⟩, <b class="sD73A49F97583">fun</b> x hx =&gt; (hO hx.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b>,</span>
+<span data-line id="l205">    <b class="sD73A49F97583">fun</b> x hx =&gt; (hf x (hO hx.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b>).contDiffWithinAt, <b class="sD73A49F97583">fun</b> y hy =&gt; ?_⟩</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> hx := (ψ.restrOpen O hOo).map_target hy</span>
+<span data-line id="l207">  obtain ⟨e, he⟩ := (hO hx.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> hfx := hf _ (hO hx.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l209">  refine ((ψ.restrOpen O hOo).contDiffAt_symm (f₀&#039; := e) hy ?_ hfx).contDiffWithinAt</span>
+<span data-line id="l210">  rw [he]</span>
+<span data-line id="l211">  exact (hfx.differentiableAt hn0).hasFDerivAt</span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="sD73A49F97583">variable</b> {n : ℕ∞} {E : Z × S → ℝ} {U : Set (Z × S)} {s₀ : S}</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- **The Morse–Bott lemma for a straightened critical set.** If the derivative of `E` vanishes on `z = 0` and the normal block of the second derivative is</b></span>
+<span data-line id="l216"><b class="s6A737D6A737D">nondegenerate at `(0, s₀)`, there are coordinates `(w, s)`, with the same `s`, in which `E` is its value plus half the second derivative at `(0, s₀)`. -/</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_normal_coordinates</b> (hn : <b class="s005CC579B8FF">1</b> ≤ n) (hU : IsOpen U) (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E U) (h0 : ((<b class="s005CC579B8FF">0</b> : Z), s₀) ∈ U)</span>
+<span data-line id="l218">    (hc : ∀ s, ((<b class="s005CC579B8FF">0</b> : Z), s) ∈ U → fderiv ℝ E (<b class="s005CC579B8FF">0</b>, s) = <b class="s005CC579B8FF">0</b>) (hker : ∀ z : Z, (∀ w : Z, fderiv ℝ (fderiv ℝ E) (<b class="s005CC579B8FF">0</b>, s₀) (z, <b class="s005CC579B8FF">0</b>) (w, <b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b>) → z = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l219">    ∃ φ : OpenPartialHomeomorph (Z × S) (Z × S), (<b class="s005CC579B8FF">0</b>, s₀) ∈ φ.source ∧ φ.source ⊆ U ∧ ContDiffOn ℝ n φ φ.source ∧ ContDiffOn ℝ n φ.symm φ.target ∧</span>
+<span data-line id="l220">      ∀ x ∈ φ.source, (φ x).<b class="s005CC579B8FF">2</b> = x.<b class="s005CC579B8FF">2</b> ∧ ((φ x).<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> ↔ x.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b>) ∧ E x = E (<b class="s005CC579B8FF">0</b>, s₀) + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ⟪normalBlock E (<b class="s005CC579B8FF">0</b>, s₀) (φ x).<b class="s005CC579B8FF">1</b>, (φ x).<b class="s005CC579B8FF">1</b>⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l221">  obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU _ h0</span>
+<span data-line id="l222">  rw [← ball_prod_same] at hrU</span>
+<span data-line id="l223">  set B := ball (<b class="s005CC579B8FF">0</b> : Z) r ×ˢ ball s₀ r <b class="sD73A49F97583">with</b> hB</span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> hEB := hE.mono hrU</span>
+<span data-line id="l225">  <b class="sD73A49F97583">have</b> hBo : IsOpen B := isOpen_ball.prod isOpen_ball</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> hpB : ((<b class="s005CC579B8FF">0</b> : Z), s₀) ∈ B := ⟨mem_ball_self hr, mem_ball_self hr⟩</span>
+<span data-line id="l227">  -- the value is <b class="sD73A49F97583">constant </b><b class="s6F42C1B392F0">on</b> `<b class="s6F42C1B392F0">z</b> = <b class="s6F42C1B392F0">0`</b></span>
+<span data-line id="l228">  <b class="s6F42C1B392F0">have hval</b> : ∀ s ∈ ball s₀ r, E (<b class="s005CC579B8FF">0</b>, s) = E (<b class="s005CC579B8FF">0</b>, s₀) := <b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l229">    <b class="sD73A49F97583">have</b> hd : ∀ s ∈ ball s₀ r, HasFDerivAt (<b class="sD73A49F97583">fun</b> s =&gt; E ((<b class="s005CC579B8FF">0</b> : Z), s)) (<b class="s005CC579B8FF">0</b> : S →L[ℝ] ℝ) s := <b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">      <b class="sD73A49F97583">have</b> hsB : ((<b class="s005CC579B8FF">0</b> : Z), s) ∈ B := ⟨mem_ball_self hr, hs⟩</span>
+<span data-line id="l231">      <b class="sD73A49F97583">have</b> h1 := ((hEB.contDiffAt (hBo.mem_nhds hsB)).differentiableAt (<b class="sD73A49F97583">by</b> simp)).hasFDerivAt</span>
+<span data-line id="l232">      rw [hc s (hrU hsB)] at h1</span>
+<span data-line id="l233">      exact (h1.comp s ((hasFDerivAt_const (<b class="s005CC579B8FF">0</b> : Z) s).prodMk (hasFDerivAt_id s))).congr_fderiv (<b class="sD73A49F97583">by</b> ext; simp)</span>
+<span data-line id="l234">    exact (convex_ball s₀ r).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ) (<b class="sD73A49F97583">fun</b> s hs =&gt; (hd s hs).differentiableAt.differentiableWithinAt)</span>
+<span data-line id="l235">      (<b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b> rw [fderivWithin_of_isOpen isOpen_ball hs, (hd s hs).fderiv]) hs (mem_ball_self hr)</span>
+<span data-line id="l236">  -- <b class="s6F42C1B392F0">`J`,</b> half the normal Hessian</span>
+<span data-line id="l237">  set J := remainder E (<b class="s005CC579B8FF">0</b>, s₀) <b class="sD73A49F97583">with</b> hJ</span>
+<span data-line id="l238">  <b class="sD73A49F97583">have</b> hJ&#039; : J = (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • normalBlock E (<b class="s005CC579B8FF">0</b>, s₀) := remainder_base E s₀</span>
+<span data-line id="l239">  <b class="sD73A49F97583">have</b> hinj : Function.Injective (J : Z →ₗ[ℝ] Z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">    rw [injective_iff_map_eq_zero]</span>
+<span data-line id="l241">    intro z hz</span>
+<span data-line id="l242">    refine hker z <b class="sD73A49F97583">fun</b> w =&gt; ?_</span>
+<span data-line id="l243">    <b class="sD73A49F97583">have</b> h1 : normalBlock E (<b class="s005CC579B8FF">0</b>, s₀) z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">      <b class="sD73A49F97583">have</b> h2 : ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • normalBlock E (<b class="s005CC579B8FF">0</b>, s₀)) z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [← hJ&#039;]; exact hz</span>
+<span data-line id="l245">      exact (smul_eq_zero.mp (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • normalBlock E (<b class="s005CC579B8FF">0</b>, s₀) z = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> h2)).resolve_left (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l246">    rw [← inner_normalBlock, h1, inner_zero_left]</span>
+<span data-line id="l247">  <b class="sD73A49F97583">let</b> e : Z ≃L[ℝ] Z := (LinearEquiv.ofInjectiveEndo (J : Z →ₗ[ℝ] Z) hinj).toContinuousLinearEquiv</span>
+<span data-line id="l248">  <b class="sD73A49F97583">have</b> he : ∀ z, e z = J z := <b class="sD73A49F97583">fun</b> z =&gt; rfl</span>
+<span data-line id="l249">  obtain ⟨R, hR1, hR, hRA⟩ := exists_symmetric_root (J := J) (Ji := (e.symm : Z →L[ℝ] Z)) (<b class="sD73A49F97583">by</b> ext z; exact e.apply_symm_apply z)</span>
+<span data-line id="l250">    (<b class="sD73A49F97583">by</b> ext z; exact e.symm_apply_apply z) (star_remainder hEB hpB)</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> hA : ContDiffAt ℝ n (remainder E) (<b class="s005CC579B8FF">0</b>, s₀) := (contDiffOn_remainder hEB).contDiffAt (hBo.mem_nhds hpB)</span>
+<span data-line id="l252">  <b class="sD73A49F97583">have</b> hAc : Tendsto (remainder E) (𝓝 (<b class="s005CC579B8FF">0</b>, s₀)) (𝓝 J) := hA.continuousAt.tendsto</span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> hRc : Tendsto (<b class="sD73A49F97583">fun</b> x =&gt; R (remainder E x)) (𝓝 (<b class="s005CC579B8FF">0</b>, s₀)) (𝓝 <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">    <b class="sD73A49F97583">have</b> := hR.continuousAt.tendsto.comp hAc</span>
+<span data-line id="l255">    rwa [hR1] at this</span>
+<span data-line id="l256">  set f : Z × S → Z × S := <b class="sD73A49F97583">fun</b> x =&gt; (R (remainder E x) x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">with</b> hf</span>
+<span data-line id="l257">  <b class="sD73A49F97583">have</b> hfd : HasFDerivAt f ((ContinuousLinearEquiv.refl ℝ (Z × S) : (Z × S) ≃L[ℝ] (Z × S)) : (Z × S) →L[ℝ] (Z × S)) (<b class="s005CC579B8FF">0</b>, s₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l258">    <b class="sD73A49F97583">have</b> hn0 : (n : WithTop ℕ∞) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l259">      <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> : WithTop ℕ∞) ≤ n := <b class="sD73A49F97583">by</b> exact_mod_cast hn</span>
+<span data-line id="l260">      exact (lt_of_lt_of_le zero_lt_one this).ne&#039;</span>
+<span data-line id="l261">    <b class="sD73A49F97583">have</b> h1 : DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> x =&gt; R (remainder E x)) (<b class="s005CC579B8FF">0</b>, s₀) :=</span>
+<span data-line id="l262">      (hR.differentiableAt (<b class="sD73A49F97583">by</b> simp)).comp _ (hA.differentiableAt hn0)</span>
+<span data-line id="l263">    <b class="sD73A49F97583">have</b> h2 := (h1.hasFDerivAt.clm_apply (hasFDerivAt_fst (𝕜 := ℝ) (E := Z) (F := S) (p := (<b class="s005CC579B8FF">0</b>, s₀)))).prodMk (hasFDerivAt_snd (𝕜 := ℝ) (E := Z) (F := S))</span>
+<span data-line id="l264">    refine h2.congr_fderiv ?_</span>
+<span data-line id="l265">    <b class="sD73A49F97583">have</b> h3 : R (remainder E (<b class="s005CC579B8FF">0</b>, s₀)) = <b class="s005CC579B8FF">1</b> := hR1</span>
+<span data-line id="l266">    ext v &lt;;&gt; simp [h3]</span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> hN : {x | x ∈ B ∧ ContDiffAt ℝ n f x ∧ IsUnit (R (remainder E x)) ∧</span>
+<span data-line id="l268">      star (R (remainder E x)) * J * R (remainder E x) = remainder E x} ∈ 𝓝 ((<b class="s005CC579B8FF">0</b> : Z), s₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l269">    <b class="sD73A49F97583">have</b> hR&#039; : ∀ᶠ A <b class="sD73A49F97583">in</b> 𝓝 J, ContDiffAt ℝ ω R A := hR.eventually (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l270">    filter_upwards [hBo.mem_nhds hpB, hAc.eventually hR&#039;, hAc.eventually hRA, hRc.eventually (Units.isOpen.mem_nhds isUnit_one)] <b class="sD73A49F97583">with</b> x hx h1 h2 h3</span>
+<span data-line id="l271">    refine ⟨hx, ?_, h3, h2 (star_remainder hEB hx)⟩</span>
+<span data-line id="l272">    <b class="sD73A49F97583">have</b> h4 : ContDiffAt ℝ n (<b class="sD73A49F97583">fun</b> x =&gt; R (remainder E x)) x :=</span>
+<span data-line id="l273">      (h1.of_le le_top).comp x ((contDiffOn_remainder hEB).contDiffAt (hBo.mem_nhds hx))</span>
+<span data-line id="l274">    exact (h4.clm_apply contDiffAt_fst).prodMk contDiffAt_snd</span>
+<span data-line id="l275">  obtain ⟨φ, hφ, h1, h2, h3, h4⟩ := exists_smooth_chart hn hN (<b class="sD73A49F97583">fun</b> x hx =&gt; hx.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) hfd</span>
+<span data-line id="l276">  refine ⟨φ, h1, <b class="sD73A49F97583">fun</b> x hx =&gt; hrU (h2 hx).<b class="s005CC579B8FF">1</b>, h3, h4, <b class="sD73A49F97583">fun</b> x hx =&gt; ?_⟩</span>
+<span data-line id="l277">  obtain ⟨hxB, -, hu, hsq⟩ := h2 hx</span>
+<span data-line id="l278">  rw [hφ]</span>
+<span data-line id="l279">  refine ⟨rfl, ⟨<b class="sD73A49F97583">fun</b> h =&gt; ?_, <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b> simp [hf, h]⟩, ?_⟩</span>
+<span data-line id="l280">  · obtain ⟨u, hu⟩ := hu</span>
+<span data-line id="l281">    <b class="sD73A49F97583">have</b> h5 : (↑u⁻¹ * R (remainder E x)) x.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l282">      change (↑u⁻¹ : Z →L[ℝ] Z) (R (remainder E x) x.<b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l283">      rw [<b class="sD73A49F97583">show</b> R (remainder E x) x.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> h, map_zero]</span>
+<span data-line id="l284">    rwa [← hu, Units.inv_mul] at h5</span>
+<span data-line id="l285">  · <b class="sD73A49F97583">have</b> hs0 : ((<b class="s005CC579B8FF">0</b> : Z), x.<b class="s005CC579B8FF">2</b>) ∈ B := ⟨mem_ball_self hr, hxB.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l286">    rw [eq_add_remainder hEB hxB (hc _ (hrU hs0)), hval _ hxB.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l287">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l288">    nth_rewrite <b class="s005CC579B8FF">1</b> [← hsq]</span>
+<span data-line id="l289">    change ⟪star (R (remainder E x)) (J (R (remainder E x) x.<b class="s005CC579B8FF">1</b>)), x.<b class="s005CC579B8FF">1</b>⟫_ℝ = _</span>
+<span data-line id="l290">    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left, hJ&#039;]</span>
+<span data-line id="l291">    exact real_inner_smul_left _ _ _</span>
+<span data-line id="l292"></span>
+<span data-line id="l293"><b class="s6A737D6A737D">/-- A nondegenerate symmetric operator is, up to a linear change, a sum of squares with signs. -/</b></span>
+<span data-line id="l294"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_signs</b> (H : Z →L[ℝ] Z) (hH : ∀ v w, ⟪H v, w⟫_ℝ = ⟪H w, v⟫_ℝ) (hinj : ∀ z, H z = <b class="s005CC579B8FF">0</b> → z = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l295">    ∃ (ε : Fin (Module.finrank ℝ Z) → ℝ) (T : Z ≃L[ℝ] (Fin (Module.finrank ℝ Z) → ℝ)), (∀ i, ε i = -<b class="s005CC579B8FF">1</b> ∨ ε i = <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l296">      ∀ z, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ⟪H z, z⟫_ℝ = ∑ i, ε i * T z i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">  <b class="sD73A49F97583">let</b> b : LinearMap.BilinForm ℝ Z := LinearMap.mk₂ ℝ (<b class="sD73A49F97583">fun</b> v w =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ⟪H v, w⟫_ℝ) (<b class="sD73A49F97583">fun</b> v v&#039; w =&gt; <b class="sD73A49F97583">by</b> simp [inner_add_left, mul_add])</span>
+<span data-line id="l298">    (<b class="sD73A49F97583">fun</b> c v w =&gt; <b class="sD73A49F97583">by</b> simp [real_inner_smul_left]; ring) (<b class="sD73A49F97583">fun</b> v w w&#039; =&gt; <b class="sD73A49F97583">by</b> simp [inner_add_right, mul_add]) (<b class="sD73A49F97583">fun</b> c v w =&gt; <b class="sD73A49F97583">by</b> simp [real_inner_smul_right]; ring)</span>
+<span data-line id="l299">  <b class="sD73A49F97583">have</b> hb : ∀ v w, b v w = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ⟪H v, w⟫_ℝ := <b class="sD73A49F97583">fun</b> v w =&gt; rfl</span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> hsymm : ∀ v w, b v w = b w v := <b class="sD73A49F97583">fun</b> v w =&gt; <b class="sD73A49F97583">by</b> simp only [hb, hH v w]</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> hassoc : QuadraticMap.associated (R := ℝ) b.toQuadraticMap = b := QuadraticMap.associated_left_inverse ℝ hsymm</span>
+<span data-line id="l302">  obtain ⟨ε, hε, ⟨T⟩⟩ := QuadraticForm.equivalent_one_neg_one_weighted_sum_squared b.toQuadraticMap (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">    rw [hassoc]</span>
+<span data-line id="l304">    intro z hz</span>
+<span data-line id="l305">    refine hinj z (inner_self_eq_zero (𝕜 := ℝ).mp ?_)</span>
+<span data-line id="l306">    <b class="sD73A49F97583">have</b> := hz (H z); rw [hb] at this; linarith)</span>
+<span data-line id="l307">  refine ⟨ε, T.toLinearEquiv.toContinuousLinearEquiv, hε, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l308">  <b class="sD73A49F97583">have</b> h1 := T.map_app z</span>
+<span data-line id="l309">  rw [QuadraticMap.weightedSumSquares_apply] at h1</span>
+<span data-line id="l310">  refine (hb z z).symm.trans (h1.symm.trans (Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_))</span>
+<span data-line id="l311">  change ε i * (T z i * T z i) = ε i * T z i ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l312">  rw [sq]</span>
+<span data-line id="l313"></span>
+<span data-line id="l314"><b class="sD73A49F97583">end</b> Coordinates</span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="s6A737D6A737D">/-! ### A critical manifold -/</b></span>
+<span data-line id="l317"></span>
+<span data-line id="l318"><b class="sD73A49F97583">section</b> Manifold</span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]</span>
+<span data-line id="l321">  {Z S : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z] [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S]</span>
+<span data-line id="l322"></span>
+<span data-line id="l323"><b class="s6A737D6A737D">/-- `ψ` straightens `M` near `p`: it is a change of coordinates of class `m`, and `M` is `z = 0` in it. So `M` is an embedded submanifold near `p`, of</b></span>
+<span data-line id="l324"><b class="s6A737D6A737D">codimension `dim Z`. -/</b></span>
+<span data-line id="l325"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">IsSliceChart</b> (m : WithTop ℕ∞) (M : Set V) (p : V) (ψ : OpenPartialHomeomorph V (Z × S)) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l326">  mem_source : p ∈ ψ.source</span>
+<span data-line id="l327">  contDiffOn : ContDiffOn ℝ m ψ ψ.source</span>
+<span data-line id="l328">  contDiffOn_symm : ContDiffOn ℝ m ψ.symm ψ.target</span>
+<span data-line id="l329">  mem_iff : ∀ x ∈ ψ.source, x ∈ M ↔ (ψ x).<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l330"></span>
+<span data-line id="l331"><b class="s6A737D6A737D">/-- The kernel condition in a slice chart. -/</b></span>
+<span data-line id="l332"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">kernel_in_chart</b> {E : V → ℝ} {M W : Set V} {p : V} {ψ : OpenPartialHomeomorph V (Z × S)} (hψ : IsSliceChart <b class="s005CC579B8FF">2</b> M p ψ) (hW : IsOpen W) (hpW : p ∈ W)</span>
+<span data-line id="l333">    (hE : ContDiffOn ℝ <b class="s005CC579B8FF">2</b> E W) (hp : p ∈ M) (hc : ∀ x ∈ M ∩ W, fderiv ℝ E x = <b class="s005CC579B8FF">0</b>) (hker : ∀ v, fderiv ℝ (fderiv ℝ E) p v = <b class="s005CC579B8FF">0</b> → v ∈ curveTangent M p) (z : Z)</span>
+<span data-line id="l334">    (hz : ∀ w : Z, fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) (ψ p) (z, <b class="s005CC579B8FF">0</b>) (w, <b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b>) : z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l335">  set q := ψ p <b class="sD73A49F97583">with</b> hq</span>
+<span data-line id="l336">  <b class="sD73A49F97583">have</b> hqt : q ∈ ψ.target := ψ.map_source hψ.mem_source</span>
+<span data-line id="l337">  <b class="sD73A49F97583">have</b> hqp : ψ.symm q = p := ψ.left_inv hψ.mem_source</span>
+<span data-line id="l338">  <b class="sD73A49F97583">have</b> hp0 : q.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := (hψ.mem_iff p hψ.mem_source).mp hp</span>
+<span data-line id="l339">  <b class="sD73A49F97583">have</b> hUo : IsOpen (ψ.target ∩ ψ.symm ⁻¹&#039; W) := ψ.symm.isOpen_inter_preimage hW</span>
+<span data-line id="l340">  <b class="sD73A49F97583">have</b> hUq : ψ.target ∩ ψ.symm ⁻¹&#039; W ∈ 𝓝 q := hUo.mem_nhds ⟨hqt, <b class="sD73A49F97583">by</b> rw [mem_preimage, hqp]; exact hpW⟩</span>
+<span data-line id="l341">  <b class="sD73A49F97583">have</b> hsy : ∀ y ∈ ψ.target, ContDiffAt ℝ <b class="s005CC579B8FF">2</b> ψ.symm y := <b class="sD73A49F97583">fun</b> y hy =&gt; hψ.contDiffOn_symm.contDiffAt (ψ.open_target.mem_nhds hy)</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> hEy : ∀ x ∈ W, ContDiffAt ℝ <b class="s005CC579B8FF">2</b> E x := <b class="sD73A49F97583">fun</b> x hx =&gt; hE.contDiffAt (hW.mem_nhds hx)</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> hG1 : ∀ y ∈ ψ.target ∩ ψ.symm ⁻¹&#039; W, fderiv ℝ (E ∘ ψ.symm) y = fderiv ℝ E (ψ.symm y) ∘L fderiv ℝ ψ.symm y := <b class="sD73A49F97583">fun</b> y hy =&gt;</span>
+<span data-line id="l344">    fderiv_comp y ((hEy _ hy.<b class="s005CC579B8FF">2</b>).differentiableAt two_ne_zero) ((hsy y hy.<b class="s005CC579B8FF">1</b>).differentiableAt two_ne_zero)</span>
+<span data-line id="l345">  set L := fderiv ℝ ψ.symm q <b class="sD73A49F97583">with</b> hL</span>
+<span data-line id="l346">  <b class="sD73A49F97583">have</b> hsL : HasFDerivAt ψ.symm L q := ((hsy q hqt).differentiableAt two_ne_zero).hasFDerivAt</span>
+<span data-line id="l347">  -- the second derivative at a critical point</span>
+<span data-line id="l348">  <b class="sD73A49F97583">have</b> hG2 : HasFDerivAt (fderiv ℝ (E ∘ ψ.symm)) (fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) q) q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l349">    <b class="sD73A49F97583">have</b> h1 : ContDiffAt ℝ <b class="s005CC579B8FF">2</b> (E ∘ ψ.symm) q := ContDiffAt.comp q (<b class="sD73A49F97583">by</b> rw [hqp]; exact hEy p hpW) (hsy q hqt)</span>
+<span data-line id="l350">    exact ((h1.fderiv_right (m := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> norm_num)).differentiableAt one_ne_zero).hasFDerivAt</span>
+<span data-line id="l351">  <b class="sD73A49F97583">have</b> hsec : ∀ a b, fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) q a b = fderiv ℝ (fderiv ℝ E) p (L a) (L b) := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l352">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (fderiv ℝ E) (fderiv ℝ (fderiv ℝ E) p) (ψ.symm q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l353">      rw [hqp]; exact (((hEy p hpW).fderiv_right (m := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> norm_num)).differentiableAt one_ne_zero).hasFDerivAt</span>
+<span data-line id="l354">    <b class="sD73A49F97583">have</b> h2 : HasFDerivAt (fderiv ℝ ψ.symm) (fderiv ℝ (fderiv ℝ ψ.symm) q) q :=</span>
+<span data-line id="l355">      (((hsy q hqt).fderiv_right (m := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> norm_num)).differentiableAt one_ne_zero).hasFDerivAt</span>
+<span data-line id="l356">    <b class="sD73A49F97583">have</b> h3 := ((h1.comp q hsL).clm_comp h2).congr_of_eventuallyEq (Filter.eventually_of_mem hUq hG1)</span>
+<span data-line id="l357">    rw [hG2.unique h3]</span>
+<span data-line id="l358">    <b class="sD73A49F97583">have</b> h4 : fderiv ℝ E (ψ.symm q) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hqp]; exact hc p ⟨hp, hpW⟩</span>
+<span data-line id="l359">    simp [h4, hL]</span>
+<span data-line id="l360">  -- along <b class="s6F42C1B392F0">`M`</b> the derivative stays zero</span>
+<span data-line id="l361">  <b class="sD73A49F97583">have</b> htan : ∀ s : S, fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) q (<b class="s005CC579B8FF">0</b>, s) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> s =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l362">    <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; q + t • ((<b class="s005CC579B8FF">0</b> : Z), s)) ((<b class="s005CC579B8FF">0</b> : Z), s) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).smul_const ((<b class="s005CC579B8FF">0</b> : Z), s)).const_add q</span>
+<span data-line id="l363">    <b class="sD73A49F97583">have</b> hG2&#039; : HasFDerivAt (fderiv ℝ (E ∘ ψ.symm)) (fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) q) (q + (<b class="s005CC579B8FF">0</b> : ℝ) • ((<b class="s005CC579B8FF">0</b> : Z), s)) := <b class="sD73A49F97583">by</b> simpa using hG2</span>
+<span data-line id="l364">    refine (hG2&#039;.comp_hasDerivAt <b class="s005CC579B8FF">0</b> hl).unique ((hasDerivAt_const (<b class="s005CC579B8FF">0</b> : ℝ) (<b class="s005CC579B8FF">0</b> : Z × S →L[ℝ] ℝ)).congr_of_eventuallyEq ?_)</span>
+<span data-line id="l365">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), q + t • ((<b class="s005CC579B8FF">0</b> : Z), s) ∈ ψ.target ∩ ψ.symm ⁻¹&#039; W := hl.continuousAt.eventually (<b class="sD73A49F97583">by</b> beta_reduce; rw [zero_smul, add_zero]; exact hUq)</span>
+<span data-line id="l366">    filter_upwards [h1] <b class="sD73A49F97583">with</b> t ht</span>
+<span data-line id="l367">    <b class="sD73A49F97583">have</b> h2 : ψ.symm (q + t • ((<b class="s005CC579B8FF">0</b> : Z), s)) ∈ M := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l368">      rw [hψ.mem_iff _ (ψ.map_target ht.<b class="s005CC579B8FF">1</b>), ψ.right_inv ht.<b class="s005CC579B8FF">1</b>]; simp [hp0]</span>
+<span data-line id="l369">    change fderiv ℝ (E ∘ ψ.symm) _ = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l370">    rw [hG1 _ ht, hc _ ⟨h2, ht.<b class="s005CC579B8FF">2</b>⟩, ContinuousLinearMap.zero_comp]</span>
+<span data-line id="l371">  <b class="sD73A49F97583">have</b> hsymm : IsSymmSndFDerivAt ℝ (E ∘ ψ.symm) q :=</span>
+<span data-line id="l372">    (ContDiffAt.comp q (<b class="sD73A49F97583">by</b> rw [hqp]; exact hEy p hpW) (hsy q hqt) : ContDiffAt ℝ <b class="s005CC579B8FF">2</b> (E ∘ ψ.symm) q).isSymmSndFDerivAt (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l373">  <b class="sD73A49F97583">have</b> hz&#039; : ∀ b, fderiv ℝ (fderiv ℝ (E ∘ ψ.symm)) q (z, <b class="s005CC579B8FF">0</b>) b = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l374">    <b class="sD73A49F97583">have</b> h1 : b = (b.<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) + (<b class="s005CC579B8FF">0</b>, b.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> ext &lt;;&gt; simp</span>
+<span data-line id="l375">    rw [h1, map_add, hz, zero_add, hsymm.eq, htan]</span>
+<span data-line id="l376">    rfl</span>
+<span data-line id="l377">  -- back <b class="sD73A49F97583">in </b><b class="s6F42C1B392F0">`V`</b></span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> hdψ : HasFDerivAt ψ (fderiv ℝ ψ p) p := ((hψ.contDiffOn.contDiffAt (ψ.open_source.mem_nhds hψ.mem_source)).differentiableAt two_ne_zero).hasFDerivAt</span>
+<span data-line id="l379">  <b class="sD73A49F97583">have</b> hLψ : ∀ v, L (fderiv ℝ ψ p v) = v := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (ψ.symm ∘ ψ) (L ∘L fderiv ℝ ψ p) p := HasFDerivAt.comp p hsL hdψ</span>
+<span data-line id="l381">    <b class="sD73A49F97583">have</b> h2 := h1.unique ((hasFDerivAt_id p).congr_of_eventuallyEq (ψ.eventually_left_inverse hψ.mem_source))</span>
+<span data-line id="l382">    exact congrArg (<b class="sD73A49F97583">fun</b> A : V →L[ℝ] V =&gt; A v) h2</span>
+<span data-line id="l383">  <b class="sD73A49F97583">have</b> hψL : ∀ a, fderiv ℝ ψ p (L a) = a := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l384">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (ψ ∘ ψ.symm) (fderiv ℝ ψ p ∘L L) q := HasFDerivAt.comp q (<b class="sD73A49F97583">by</b> rw [hqp]; exact hdψ) hsL</span>
+<span data-line id="l385">    <b class="sD73A49F97583">have</b> h2 := h1.unique ((hasFDerivAt_id q).congr_of_eventuallyEq (ψ.eventually_right_inverse hqt))</span>
+<span data-line id="l386">    exact congrArg (<b class="sD73A49F97583">fun</b> A : Z × S →L[ℝ] Z × S =&gt; A a) h2</span>
+<span data-line id="l387">  <b class="sD73A49F97583">have</b> hv : fderiv ℝ (fderiv ℝ E) p (L (z, <b class="s005CC579B8FF">0</b>)) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l388">    ext v</span>
+<span data-line id="l389">    rw [← hLψ v, ← hsec, hz&#039;]; rfl</span>
+<span data-line id="l390">  obtain ⟨γ, hγ0, hγ, hγM⟩ := hker _ hv</span>
+<span data-line id="l391">  <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (ψ (γ t)).<b class="s005CC579B8FF">1</b>) (fderiv ℝ ψ p (L (z, <b class="s005CC579B8FF">0</b>))).<b class="s005CC579B8FF">1 0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l392">    rw [← hγ0] at hdψ ⊢</span>
+<span data-line id="l393">    exact (hasFDerivAt_fst (𝕜 := ℝ) (E := Z) (F := S)).comp_hasDerivAt <b class="s005CC579B8FF">0</b> (hdψ.comp_hasDerivAt <b class="s005CC579B8FF">0</b> hγ)</span>
+<span data-line id="l394">  <b class="sD73A49F97583">have</b> h2 : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), (ψ (γ t)).<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l395">    <b class="sD73A49F97583">have</b> h3 : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), γ t ∈ ψ.source := hγ.continuousAt.eventually (<b class="sD73A49F97583">by</b> rw [hγ0]; exact ψ.open_source.mem_nhds hψ.mem_source)</span>
+<span data-line id="l396">    filter_upwards [hγM, h3] <b class="sD73A49F97583">with</b> t ht ht&#039; using (hψ.mem_iff _ ht&#039;).mp ht</span>
+<span data-line id="l397">  <b class="sD73A49F97583">have</b> h3 := h1.unique ((hasDerivAt_const (<b class="s005CC579B8FF">0</b> : ℝ) (<b class="s005CC579B8FF">0</b> : Z)).congr_of_eventuallyEq h2)</span>
+<span data-line id="l398">  rwa [hψL] at h3</span>
+<span data-line id="l399"></span>
+<span data-line id="l400"><b class="s6A737D6A737D">/-- **The Morse–Bott lemma.** `E` is `C^{n+2}` on a neighbourhood `W` of `p`, its derivative vanishes on `M ∩ W`, `M` is an embedded submanifold near `p`</b></span>
+<span data-line id="l401"><b class="s6A737D6A737D">of class `C^{n+2}` (the slice chart and its inverse), and the kernel of the Hessian at `p` consists of velocities of curves in `M`.</b></span>
+<span data-line id="l402"><b class="s6A737D6A737D">Then there are `Cⁿ` coordinates `Φ` near `p`, in which `M` is `y = 0`, and</b></span>
+<span data-line id="l403"><b class="s6A737D6A737D">`E = E(p) + ∑ ε_i y_i²` with signs `ε_i = ±1`. No other critical point is in their domain. -/</b></span>
+<span data-line id="l404"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">morseBott_lemma</b> {n : ℕ∞} (hn : <b class="s005CC579B8FF">1</b> ≤ n) {E : V → ℝ} {M W : Set V} {p : V} {ψ : OpenPartialHomeomorph V (Z × S)} (hψ : IsSliceChart (n + <b class="s005CC579B8FF">2</b>) M p ψ)</span>
+<span data-line id="l405">    (hW : IsOpen W) (hpW : p ∈ W) (hE : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) E W) (hp : p ∈ M) (hc : ∀ x ∈ M ∩ W, fderiv ℝ E x = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l406">    (hker : ∀ v, fderiv ℝ (fderiv ℝ E) p v = <b class="s005CC579B8FF">0</b> → v ∈ curveTangent M p) :</span>
+<span data-line id="l407">    ∃ (ε : Fin (Module.finrank ℝ Z) → ℝ) (Φ : OpenPartialHomeomorph V ((Fin (Module.finrank ℝ Z) → ℝ) × S)), (∀ i, ε i = -<b class="s005CC579B8FF">1</b> ∨ ε i = <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l408">      p ∈ Φ.source ∧ Φ.source ⊆ W ∧ ContDiffOn ℝ n Φ Φ.source ∧ ContDiffOn ℝ n Φ.symm Φ.target ∧</span>
+<span data-line id="l409">      ∀ x ∈ Φ.source, (x ∈ M ↔ (Φ x).<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b>) ∧ E x = E p + ∑ i, ε i * (Φ x).<b class="s005CC579B8FF">1</b> i ^ <b class="s005CC579B8FF">2</b> ∧ (fderiv ℝ E x = <b class="s005CC579B8FF">0</b> → x ∈ M) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l410">  <b class="sD73A49F97583">have</b> h2n : (<b class="s005CC579B8FF">2</b> : WithTop ℕ∞) ≤ n + <b class="s005CC579B8FF">2</b> := le_add_self</span>
+<span data-line id="l411">  <b class="sD73A49F97583">have</b> hnn : (n : WithTop ℕ∞) ≤ n + <b class="s005CC579B8FF">2</b> := le_self_add</span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> hn0 : (n : WithTop ℕ∞) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l413">    <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> : WithTop ℕ∞) ≤ n := <b class="sD73A49F97583">by</b> exact_mod_cast hn</span>
+<span data-line id="l414">    exact (lt_of_lt_of_le zero_lt_one this).ne&#039;</span>
+<span data-line id="l415">  <b class="sD73A49F97583">have</b> hψ2 : IsSliceChart <b class="s005CC579B8FF">2</b> M p ψ := ⟨hψ.mem_source, hψ.contDiffOn.of_le h2n, hψ.contDiffOn_symm.of_le h2n, hψ.mem_iff⟩</span>
+<span data-line id="l416">  set G := E ∘ ψ.symm <b class="sD73A49F97583">with</b> hG</span>
+<span data-line id="l417">  set U := ψ.target ∩ ψ.symm ⁻¹&#039; W <b class="sD73A49F97583">with</b> hUdef</span>
+<span data-line id="l418">  <b class="sD73A49F97583">have</b> hUo : IsOpen U := ψ.symm.isOpen_inter_preimage hW</span>
+<span data-line id="l419">  <b class="sD73A49F97583">have</b> hGc : ContDiffOn ℝ (n + <b class="s005CC579B8FF">2</b>) G U := hE.comp (hψ.contDiffOn_symm.mono inter_subset_left) <b class="sD73A49F97583">fun</b> y hy =&gt; hy.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l420">  <b class="sD73A49F97583">have</b> hq : ψ p = ((<b class="s005CC579B8FF">0</b> : Z), (ψ p).<b class="s005CC579B8FF">2</b>) := Prod.ext ((hψ.mem_iff p hψ.mem_source).mp hp) rfl</span>
+<span data-line id="l421">  <b class="sD73A49F97583">have</b> hqU : ((<b class="s005CC579B8FF">0</b> : Z), (ψ p).<b class="s005CC579B8FF">2</b>) ∈ U := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l422">    rw [← hq]; exact ⟨ψ.map_source hψ.mem_source, <b class="sD73A49F97583">by</b> rw [mem_preimage, ψ.left_inv hψ.mem_source]; exact hpW⟩</span>
+<span data-line id="l423">  <b class="sD73A49F97583">have</b> hGcrit : ∀ s, ((<b class="s005CC579B8FF">0</b> : Z), s) ∈ U → fderiv ℝ G (<b class="s005CC579B8FF">0</b>, s) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> s hs =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l424">    <b class="sD73A49F97583">have</b> h1 : ψ.symm (<b class="s005CC579B8FF">0</b>, s) ∈ M := <b class="sD73A49F97583">by</b> rw [hψ.mem_iff _ (ψ.map_target hs.<b class="s005CC579B8FF">1</b>), ψ.right_inv hs.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l425">    rw [hG, fderiv_comp _ ((hE.contDiffAt (hW.mem_nhds hs.<b class="s005CC579B8FF">2</b>)).differentiableAt (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l426">      ((hψ.contDiffOn_symm.contDiffAt (ψ.open_target.mem_nhds hs.<b class="s005CC579B8FF">1</b>)).differentiableAt (<b class="sD73A49F97583">by</b> simp)), hc _ ⟨h1, hs.<b class="s005CC579B8FF">2</b>⟩, ContinuousLinearMap.zero_comp]</span>
+<span data-line id="l427">  <b class="sD73A49F97583">have</b> hGker : ∀ z : Z, (∀ w : Z, fderiv ℝ (fderiv ℝ G) (<b class="s005CC579B8FF">0</b>, (ψ p).<b class="s005CC579B8FF">2</b>) (z, <b class="s005CC579B8FF">0</b>) (w, <b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b>) → z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l428">    rw [← hq]; exact kernel_in_chart hψ2 hW hpW (hE.of_le h2n) hp hc hker</span>
+<span data-line id="l429">  obtain ⟨φ, hφ1, hφ2, hφ3, hφ4, hφ5⟩ := exists_normal_coordinates hn hUo hGc hqU hGcrit hGker</span>
+<span data-line id="l430">  obtain ⟨ε, T, hε, hT⟩ := exists_signs (normalBlock G (<b class="s005CC579B8FF">0</b>, (ψ p).<b class="s005CC579B8FF">2</b>)) (normalBlock_symm hUo hGc hqU) <b class="sD73A49F97583">fun</b> z hz =&gt;</span>
+<span data-line id="l431">    hGker z <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b> rw [← inner_normalBlock, hz, inner_zero_left]</span>
+<span data-line id="l432">  <b class="sD73A49F97583">let</b> T&#039; : (Z × S) ≃L[ℝ] ((Fin (Module.finrank ℝ Z) → ℝ) × S) := T.prodCongr (.refl ℝ S)</span>
+<span data-line id="l433">  <b class="sD73A49F97583">let</b> Φ := (ψ.trans φ).transHomeomorph T&#039;.toHomeomorph</span>
+<span data-line id="l434">  <b class="sD73A49F97583">have</b> hΦ : ∀ x, Φ x = (T (φ (ψ x)).<b class="s005CC579B8FF">1</b>, (φ (ψ x)).<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; rfl</span>
+<span data-line id="l435">  <b class="sD73A49F97583">have</b> hΦs : ∀ y, Φ.symm y = ψ.symm (φ.symm (T&#039;.symm y)) := <b class="sD73A49F97583">fun</b> y =&gt; rfl</span>
+<span data-line id="l436">  <b class="sD73A49F97583">have</b> hsrc : ∀ x, x ∈ Φ.source ↔ x ∈ ψ.source ∧ ψ x ∈ φ.source := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l437">    change x ∈ (ψ.trans φ).source ↔ _</span>
+<span data-line id="l438">    rw [OpenPartialHomeomorph.trans_source]; rfl</span>
+<span data-line id="l439">  <b class="sD73A49F97583">have</b> htgt : ∀ y ∈ Φ.target, T&#039;.symm y ∈ φ.target ∧ φ.symm (T&#039;.symm y) ∈ ψ.target := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">    <b class="sD73A49F97583">have</b> h1 := (hsrc _).mp (Φ.map_target hy)</span>
+<span data-line id="l441">    <b class="sD73A49F97583">have</b> h2 : T&#039;.symm y ∈ (ψ.trans φ).target := hy</span>
+<span data-line id="l442">    rw [OpenPartialHomeomorph.trans_target] at h2</span>
+<span data-line id="l443">    exact h2</span>
+<span data-line id="l444">  <b class="sD73A49F97583">have</b> hvals : ∀ x ∈ Φ.source, (x ∈ M ↔ (Φ x).<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b>) ∧ E x = E p + ∑ i, ε i * (Φ x).<b class="s005CC579B8FF">1</b> i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l445">    obtain ⟨hx1, hx2⟩ := (hsrc x).mp hx</span>
+<span data-line id="l446">    obtain ⟨-, h2, h3⟩ := hφ5 _ hx2</span>
+<span data-line id="l447">    rw [hΦ]</span>
+<span data-line id="l448">    refine ⟨?_, ?_⟩</span>
+<span data-line id="l449">    · rw [hψ.mem_iff x hx1, ← h2]; exact (map_eq_zero_iff T T.injective).symm</span>
+<span data-line id="l450">    · rw [hT, ← hq, hG, Function.comp_apply, Function.comp_apply, ψ.left_inv hx1, ψ.left_inv hψ.mem_source] at h3</span>
+<span data-line id="l451">      exact h3</span>
+<span data-line id="l452">  <b class="sD73A49F97583">have</b> hΦc : ContDiffOn ℝ n Φ.symm Φ.target := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l453">    <b class="sD73A49F97583">have</b> h1 : ContDiffOn ℝ n (<b class="sD73A49F97583">fun</b> y =&gt; φ.symm (T&#039;.symm y)) Φ.target := hφ4.comp T&#039;.symm.contDiff.contDiffOn <b class="sD73A49F97583">fun</b> y hy =&gt; (htgt y hy).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l454">    exact (hψ.contDiffOn_symm.of_le hnn).comp h1 <b class="sD73A49F97583">fun</b> y hy =&gt; (htgt y hy).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l455">  refine ⟨ε, Φ, hε, (hsrc p).mpr ⟨hψ.mem_source, <b class="sD73A49F97583">by</b> rw [hq]; exact hφ1⟩, <b class="sD73A49F97583">fun</b> x hx =&gt; ?_, ?_, hΦc, <b class="sD73A49F97583">fun</b> x hx =&gt;</span>
+<span data-line id="l456">    ⟨(hvals x hx).<b class="s005CC579B8FF">1</b>, (hvals x hx).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> h0 =&gt; ?_⟩⟩</span>
+<span data-line id="l457">  · obtain ⟨hx1, hx2⟩ := (hsrc x).mp hx</span>
+<span data-line id="l458">    <b class="sD73A49F97583">have</b> := (hφ2 hx2).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l459">    rwa [mem_preimage, ψ.left_inv hx1] at this</span>
+<span data-line id="l460">  · <b class="sD73A49F97583">have</b> h1 : ContDiffOn ℝ n (<b class="sD73A49F97583">fun</b> x =&gt; φ (ψ x)) Φ.source :=</span>
+<span data-line id="l461">      hφ3.comp ((hψ.contDiffOn.of_le hnn).mono <b class="sD73A49F97583">fun</b> x hx =&gt; ((hsrc x).mp hx).<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> x hx =&gt; ((hsrc x).mp hx).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l462">    exact T&#039;.contDiff.comp_contDiffOn h1</span>
+<span data-line id="l463">  · -- a critical point <b class="sD73A49F97583">in</b> the domain: move along `(ε y, <b class="s005CC579B8FF">0</b>)`</span>
+<span data-line id="l464">    set y := Φ x <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l465">    <b class="sD73A49F97583">have</b> hyt : y ∈ Φ.target := Φ.map_source hx</span>
+<span data-line id="l466">    <b class="sD73A49F97583">have</b> hxy : Φ.symm y = x := Φ.left_inv hx</span>
+<span data-line id="l467">    set u : (Fin (Module.finrank ℝ Z) → ℝ) × S := (<b class="sD73A49F97583">fun</b> i =&gt; ε i * y.<b class="s005CC579B8FF">1</b> i, <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">with</b> hu</span>
+<span data-line id="l468">    <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; y + t • u) u <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).smul_const u).const_add y</span>
+<span data-line id="l469">    <b class="sD73A49F97583">have</b> hd1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; E (Φ.symm (y + t • u))) <b class="s005CC579B8FF">0 0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l470">      <b class="sD73A49F97583">have</b> h1 : HasFDerivAt Φ.symm (fderiv ℝ Φ.symm y) (y + (<b class="s005CC579B8FF">0</b> : ℝ) • u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l471">        rw [zero_smul, add_zero]; exact ((hΦc.contDiffAt (Φ.open_target.mem_nhds hyt)).differentiableAt hn0).hasFDerivAt</span>
+<span data-line id="l472">      <b class="sD73A49F97583">have</b> hxW : x ∈ W := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l473">        obtain ⟨hx1, hx2⟩ := (hsrc x).mp hx</span>
+<span data-line id="l474">        <b class="sD73A49F97583">have</b> := (hφ2 hx2).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l475">        rwa [mem_preimage, ψ.left_inv hx1] at this</span>
+<span data-line id="l476">      <b class="sD73A49F97583">have</b> h2 : HasFDerivAt E (<b class="s005CC579B8FF">0</b> : V →L[ℝ] ℝ) (Φ.symm (y + (<b class="s005CC579B8FF">0</b> : ℝ) • u)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l477">        rw [zero_smul, add_zero, hxy, ← h0]; exact ((hE.contDiffAt (hW.mem_nhds hxW)).differentiableAt (<b class="sD73A49F97583">by</b> simp)).hasFDerivAt</span>
+<span data-line id="l478">      exact (h2.comp_hasDerivAt (<b class="s005CC579B8FF">0</b> : ℝ) (h1.comp_hasDerivAt (<b class="s005CC579B8FF">0</b> : ℝ) hl)).congr_deriv rfl</span>
+<span data-line id="l479">    <b class="sD73A49F97583">have</b> hd2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; E p + ∑ i, ε i * (y.<b class="s005CC579B8FF">1</b> i + t * (ε i * y.<b class="s005CC579B8FF">1</b> i)) ^ <b class="s005CC579B8FF">2</b>) (∑ i, <b class="s005CC579B8FF">2</b> * y.<b class="s005CC579B8FF">1</b> i ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l480">      refine (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_).const_add (E p)</span>
+<span data-line id="l481">      <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; y.<b class="s005CC579B8FF">1</b> i + t * (ε i * y.<b class="s005CC579B8FF">1</b> i)) (ε i * y.<b class="s005CC579B8FF">1</b> i) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l482">        simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (ε i * y.<b class="s005CC579B8FF">1</b> i)).const_add (y.<b class="s005CC579B8FF">1</b> i)</span>
+<span data-line id="l483">      refine ((h1.pow <b class="s005CC579B8FF">2</b>).const_mul (ε i)).congr_deriv ?_</span>
+<span data-line id="l484">      rcases hε i <b class="sD73A49F97583">with</b> h | h &lt;;&gt; simp [h] &lt;;&gt; ring</span>
+<span data-line id="l485">    <b class="sD73A49F97583">have</b> hev : (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; E (Φ.symm (y + t • u))) =ᶠ[𝓝 <b class="s005CC579B8FF">0</b>] <b class="sD73A49F97583">fun</b> t : ℝ =&gt; E p + ∑ i, ε i * (y.<b class="s005CC579B8FF">1</b> i + t * (ε i * y.<b class="s005CC579B8FF">1</b> i)) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l486">      <b class="sD73A49F97583">have</b> h1 : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), y + t • u ∈ Φ.target := hl.continuousAt.eventually (<b class="sD73A49F97583">by</b> simpa using Φ.open_target.mem_nhds hyt)</span>
+<span data-line id="l487">      filter_upwards [h1] <b class="sD73A49F97583">with</b> t ht</span>
+<span data-line id="l488">      rw [(hvals _ (Φ.map_target ht)).<b class="s005CC579B8FF">2</b>, Φ.right_inv ht]</span>
+<span data-line id="l489">      simp [hu]</span>
+<span data-line id="l490">    <b class="sD73A49F97583">have</b> h3 := hd1.unique (hd2.congr_of_eventuallyEq hev)</span>
+<span data-line id="l491">    refine (hvals x hx).<b class="s005CC579B8FF">1</b>.mpr (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l492">    <b class="sD73A49F97583">have</b> h4 := (Finset.sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> positivity).mp h3.symm i (Finset.mem_univ i)</span>
+<span data-line id="l493">    exact pow_eq_zero_iff two_ne_zero |&gt;.mp (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="sD73A49F97583">end</b> Manifold</span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

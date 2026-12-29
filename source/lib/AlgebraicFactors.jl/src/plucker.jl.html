@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>plucker.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="plucker.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/AlgebraicFactors.jl/src/plucker.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/plucker.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">plucker.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/plucker.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/AlgebraicFactors.jl/src/plucker.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    plucker_pairs(r)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Coordinate indices for `r ≥ 2`, in lexicographic order:</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">`(1,2), (1,3), …, (1,r), (2,3), …, (r-1,r)`. There are `binomial(r,2)`.</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l7"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker_pairs</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l8">    r <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Plücker coordinates need r ≥ 2&quot;</b>))</span>
+<span data-line id="l9">    <b class="sD73A49F97583">return</b> [(i, j) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> (i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>r]</span>
+<span data-line id="l10"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plucker_vectors</b>(z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l13">    <b class="s005CC579B8FF">length</b>(z) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(w) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;z and w must have equal lengths&quot;</b>))</span>
+<span data-line id="l14">    <b class="s005CC579B8FF">length</b>(z) <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;z and w need length ≥ 2&quot;</b>))</span>
+<span data-line id="l15">    Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(z, w)</span>
+<span data-line id="l16">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(z)</span>
+<span data-line id="l17"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">    plucker(z, w)</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">The bivector `z ∧ w`: `z[i]*w[j] - z[j]*w[i]` in [`plucker_pairs`](@ref)</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">order. Inputs must be vectors of equal length ≥ 2. Preserves generic arithmetic</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">(including integers, rationals and complex numbers); no floating-point conversion.</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker</b>(z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l27">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_vectors</b>(z, w)</span>
+<span data-line id="l28">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((z, w))</span>
+<span data-line id="l29">    <b class="sD73A49F97583">if</b> device <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l30">        z, w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, z), <b class="s005CC579B8FF">_on_device</b>(device, w)</span>
+<span data-line id="l31">        i, j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_indices</b>(r)</span>
+<span data-line id="l32">        <b class="sD73A49F97583">return</b> z[i] <b class="sD73A49F97583">.*</b> w[j] <b class="sD73A49F97583">.-</b> z[j] <b class="sD73A49F97583">.*</b> w[i]</span>
+<span data-line id="l33">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l34">    <b class="sD73A49F97583">return</b> [z[i]<b class="sD73A49F97583">*</b>w[j] <b class="sD73A49F97583">-</b> z[j]<b class="sD73A49F97583">*</b>w[i] <b class="sD73A49F97583">for</b> (i, j) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">plucker_pairs</b>(r)]</span>
+<span data-line id="l35"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">    plucker_jacobian(z, w)</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s032F629ECBFF">Closed-form `binomial(r,2) × 2r` Jacobian. Columns differentiate with respect to</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">`vcat(z, w)`: all `z` coordinates first, then all `w` coordinates.</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker_jacobian</b>(z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l44">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_vectors</b>(z, w)</span>
+<span data-line id="l45">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((z, w))</span>
+<span data-line id="l46">    <b class="sD73A49F97583">if</b> device <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l47">        z, w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, z), <b class="s005CC579B8FF">_on_device</b>(device, w)</span>
+<span data-line id="l48">        i, j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_indices</b>(r)</span>
+<span data-line id="l49">        ei <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, i <b class="sD73A49F97583">.== </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r, <b class="s005CC579B8FF">1</b>, r))</span>
+<span data-line id="l50">        ej <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, j <b class="sD73A49F97583">.== </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r, <b class="s005CC579B8FF">1</b>, r))</span>
+<span data-line id="l51">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">hcat</b>(w[j] <b class="sD73A49F97583">.*</b> ei <b class="sD73A49F97583">.-</b> w[i] <b class="sD73A49F97583">.*</b> ej, z[i] <b class="sD73A49F97583">.*</b> ej <b class="sD73A49F97583">.-</b> z[j] <b class="sD73A49F97583">.*</b> ei)</span>
+<span data-line id="l52">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l53">    J <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(z, <b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(z), <b class="s005CC579B8FF">eltype</b>(w)), <b class="s005CC579B8FF">binomial</b>(r, <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">2</b>r)</span>
+<span data-line id="l54">    <b class="sD73A49F97583">for</b> (a, (i, j)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(<b class="s005CC579B8FF">plucker_pairs</b>(r))</span>
+<span data-line id="l55">        J[a,i] <b class="sD73A49F97583">=</b> w[j]; J[a,j] <b class="sD73A49F97583">= -</b>w[i]</span>
+<span data-line id="l56">        J[a,r<b class="sD73A49F97583">+</b>i] <b class="sD73A49F97583">= -</b>z[j]; J[a,r<b class="sD73A49F97583">+</b>j] <b class="sD73A49F97583">=</b> z[i]</span>
+<span data-line id="l57">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l58">    <b class="sD73A49F97583">return</b> J</span>
+<span data-line id="l59"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l62"><b class="s032F629ECBFF">    plucker_relations(r)</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s032F629ECBFF">A vector of relation records in lexicographic quadruple order. Each record has</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">`indices = (i,j,k,l)` and `monomials = ((ij,kl), (ik,jl), (il,jk))`, where each</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">integer in a monomial indexes `p` in `plucker_pairs(r)` order, and</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">`coefficients = (1,-1,1)`. Thus each represents</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">`p[ij]*p[kl] - p[ik]*p[jl] + p[il]*p[jk]`. There are `binomial(r,4)` records;</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">for `r=2,3` the vector is empty. This is sparse polynomial test data, not fitting.</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l71"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker_relations</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l72">    lookup <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(pair <b class="sD73A49F97583">=&gt;</b> a <b class="sD73A49F97583">for</b> (a, pair) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(<b class="s005CC579B8FF">plucker_pairs</b>(r)))</span>
+<span data-line id="l73">    <b class="sD73A49F97583">return</b> [(indices <b class="sD73A49F97583">=</b> (i,j,k,l),</span>
+<span data-line id="l74">             monomials <b class="sD73A49F97583">=</b> ((lookup[(i,j)], lookup[(k,l)]),</span>
+<span data-line id="l75">                          (lookup[(i,k)], lookup[(j,l)]),</span>
+<span data-line id="l76">                          (lookup[(i,l)], lookup[(j,k)])),</span>
+<span data-line id="l77">             coefficients <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1</b>,<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>,<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l78">            <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> (i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>r <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> (j<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>r <b class="sD73A49F97583">for</b> l <b class="sD73A49F97583">in</b> (k<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>r]</span>
+<span data-line id="l79"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l82"><b class="s032F629ECBFF">    plucker_residuals(r, p)</b></span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s032F629ECBFF">Evaluate all [`plucker_relations`](@ref) at a vector `p` of length `binomial(r,2)`.</b></span>
+<span data-line id="l85"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker_residuals</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l87">    relations <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_relations</b>(r)</span>
+<span data-line id="l88">    <b class="s005CC579B8FF">length</b>(p) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">binomial</b>(r, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;wrong Plücker coordinate count&quot;</b>))</span>
+<span data-line id="l89">    Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(p)</span>
+<span data-line id="l90">    <b class="s6A737D6A737D"># the residual arithmetic type also for the empty relation list, which would</b></span>
+<span data-line id="l91">    <b class="s6A737D6A737D"># otherwise give Any[] (AF-L1-residual-type); coefficients are Int</b></span>
+<span data-line id="l92">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">one</b>(Int) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">first</b>(p) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">first</b>(p))</span>
+<span data-line id="l93">    <b class="sD73A49F97583">return</b> T[<b class="s005CC579B8FF">sum</b>(c <b class="sD73A49F97583">*</b> p[a] <b class="sD73A49F97583">*</b> p[b] <b class="sD73A49F97583">for</b> (c, (a,b)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(rel<b class="sD73A49F97583">.</b>coefficients, rel<b class="sD73A49F97583">.</b>monomials))</span>
+<span data-line id="l94">             <b class="sD73A49F97583">for</b> rel <b class="sD73A49F97583">in</b> relations]</span>
+<span data-line id="l95"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l98"><b class="s032F629ECBFF">    plucker_moments(μ, S, ν, T) -&gt; (mean, cov)</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s032F629ECBFF">Exact first two moments of `z ∧ w` for **independent** real random vectors with</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">means `μ, ν` and covariances `S, T`. Gaussianity is unnecessary for this identity.</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">Zero covariance represents a Dirac. Covariances are assumed valid; only shapes are</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">checked. Returns the exact covariance even when singular; no jitter is added.</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">See `plucker.md` for the derivation.</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plucker_moments</b>(μ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:Real}</b>, S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>,</span>
+<span data-line id="l107">                         ν<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:Real}</b>, T<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>)</span>
+<span data-line id="l108">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_vectors</b>(μ, ν)</span>
+<span data-line id="l109">    <b class="s005CC579B8FF">size</b>(S) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(T) <b class="sD73A49F97583">==</b> (r,r) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;covariances must be r × r&quot;</b>))</span>
+<span data-line id="l110">    Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(S, T)</span>
+<span data-line id="l111">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((μ, ν, S, T))</span>
+<span data-line id="l112">    μ, ν, S, T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, (μ, ν, S, T))</span>
+<span data-line id="l113">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_jacobian</b>(μ, ν)</span>
+<span data-line id="l114">    C <b class="sD73A49F97583">=</b> J[:,<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r] <b class="sD73A49F97583">*</b> S <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">transpose</b>(J[:,<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r]) <b class="sD73A49F97583">+</b> J[:,r<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b>r] <b class="sD73A49F97583">*</b> T <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">transpose</b>(J[:,r<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b>r])</span>
+<span data-line id="l115">    <b class="sD73A49F97583">if</b> device <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l116">        i, j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_indices</b>(r)</span>
+<span data-line id="l117">        C <b class="sD73A49F97583">.+=</b> S[i,i] <b class="sD73A49F97583">.*</b> T[j,j] <b class="sD73A49F97583">.-</b> S[i,j] <b class="sD73A49F97583">.*</b> T[j,i] <b class="sD73A49F97583">.-</b> S[j,i] <b class="sD73A49F97583">.*</b> T[i,j] <b class="sD73A49F97583">.+</b> S[j,j] <b class="sD73A49F97583">.*</b> T[i,i]</span>
+<span data-line id="l118">        <b class="sD73A49F97583">return</b> (mean <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker</b>(μ, ν), cov <b class="sD73A49F97583">=</b> C)</span>
+<span data-line id="l119">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l120">    pairs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_pairs</b>(r)</span>
+<span data-line id="l121">    <b class="sD73A49F97583">for</b> (a, (i,j)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(pairs), (b, (k,l)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(pairs)</span>
+<span data-line id="l122">        C[a,b] <b class="sD73A49F97583">+=</b> S[i,k]<b class="sD73A49F97583">*</b>T[j,l] <b class="sD73A49F97583">-</b> S[i,l]<b class="sD73A49F97583">*</b>T[j,k] <b class="sD73A49F97583">-</b> S[j,k]<b class="sD73A49F97583">*</b>T[i,l] <b class="sD73A49F97583">+</b> S[j,l]<b class="sD73A49F97583">*</b>T[i,k]</span>
+<span data-line id="l123">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l124">    <b class="sD73A49F97583">return</b> (mean <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker</b>(μ, ν), cov <b class="sD73A49F97583">=</b> C)</span>
+<span data-line id="l125"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">    PluckerFactor(r; names = (:z, :w, :p), covariance_jitter = 0)</b></span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s032F629ECBFF">Parameter-free deterministic map `(z,w) → z ∧ w`. Only the forward polarity is</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">supported: the fibre of a nonzero decomposable bivector is an `SL₂`-orbit of pairs;</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">no belief on that fibre is built, and `p=0` is degenerate.</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s032F629ECBFF">Dirac pairs give a Dirac. Sample pairs are transported by **matching particle index**,</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">with equal nonzero counts and matching normalised weights (`rtol=max(1e-12, 64eps(T))`,</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">`atol=0`, where `T` is the promoted weight element type);</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">these are a joint empirical belief, not a Cartesian product of independent clouds.</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">The first cloud&#039;s weights are preserved. A Dirac may accompany either sample cloud.</b></span>
+<span data-line id="l139"><b class="s032F629ECBFF">Matrices store particles in columns; vectors store vector-valued particles.</b></span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s032F629ECBFF">Separate Gaussian inputs are assumed independent. Gaussian/Gaussian and Dirac/Gaussian</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">messages match exact moments, but the bilinear output law is generally not Gaussian.</b></span>
+<span data-line id="l143"><b class="s032F629ECBFF">`GaussianBelief` cannot represent singular covariance. Without explicit regularisation,</b></span>
+<span data-line id="l144"><b class="s032F629ECBFF">a covariance with `λmin ≤ n*eps(T)*λmax` throws; `plucker_moments` still exposes its</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">exact moments. Set `covariance_jitter &gt; 0` to explicitly add that absolute variance</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">to every output coordinate before constructing the belief (then covariance is approximate).</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">No jitter is ever added by default. Improper Gaussians and other belief pairs throw.</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s032F629ECBFF">Pointwise energy is zero. Conditional fixed-Dirac games have zero entropy/free energy.</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">For r=2, one nonzero fixed vector and one proper Gaussian give an exact scalar Gaussian</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">forward game (no output conditioning or covariance jitter), including graph-local entropy.</b></span>
+<span data-line id="l152"><b class="s032F629ECBFF">Other distributional games throw; an assembled Bayesian lens is not supplied.</b></span>
+<span data-line id="l153"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l154"><b class="sD73A49F97583">struct</b> PluckerFactor{N,J<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l155">    r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l156">    names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l157">    covariance_jitter<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">J</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">PluckerFactor</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; names <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">:z</b>, <b class="s005CC579B8FF">:w</b>, <b class="s005CC579B8FF">:p</b>), covariance_jitter<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l159">        r <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PluckerFactor needs r ≥ 2&quot;</b>))</span>
+<span data-line id="l160">        names <b class="sD73A49F97583">isa</b> Tuple{Symbol,Symbol,Symbol} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">unique</b>(names)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">3 </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l161">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;names must be three distinct Symbols in (z,w,p) order&quot;</b>))</span>
+<span data-line id="l162">        <b class="s005CC579B8FF">isfinite</b>(covariance_jitter) <b class="sD73A49F97583">&amp;&amp;</b> covariance_jitter <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l163">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;covariance_jitter must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l164">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{typeof(names),typeof(covariance_jitter)}</b>(<b class="s005CC579B8FF">Int</b>(r), names, covariance_jitter)</span>
+<span data-line id="l165">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l166"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l169">    <b class="s005CC579B8FF">map</b>((n,d) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n,d), f<b class="sD73A49F97583">.</b>names, (f<b class="sD73A49F97583">.</b>r, f<b class="sD73A49F97583">.</b>r, <b class="s005CC579B8FF">binomial</b>(f<b class="sD73A49F97583">.</b>r,<b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l170">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l171">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l172">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l173">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l174">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l175">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l176">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{f.names}</b>((LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(),</span>
+<span data-line id="l177">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>()))),)</span>
+<span data-line id="l178">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l179">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>names <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b>]] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l180">    p[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">2</b>]] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">3</b>]] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l181">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>()</span>
+<span data-line id="l182">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l183">    (<b class="s005CC579B8FF">zero</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, ps, x, y)), st)</span>
+<span data-line id="l184"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, msgs, ps, st)</span>
+<span data-line id="l185">    inputs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">get</b>(msgs,n,<b class="s005CC579B8FF">nothing</b>),f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l186">    <b class="s005CC579B8FF">any</b>(b <b class="sD73A49F97583">-&gt;</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief,inputs) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">zero</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, inputs)), st</span>
+<span data-line id="l187">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{f.names[1:2]}</b>(inputs)</span>
+<span data-line id="l188">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f,<b class="s005CC579B8FF">get</b>(msgs,f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">3</b>],<b class="s005CC579B8FF">nothing</b>),y,ps,st)</span>
+<span data-line id="l189"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plucker_point</b>(f, x)</span>
+<span data-line id="l192">    x <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PluckerFactor inputs must be real vectors&quot;</b>))</span>
+<span data-line id="l193">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>r <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;PluckerFactor input needs length </b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">r)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l194">    <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l195"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l196"><b class="s6F42C1B392F0">_plucker_points</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l197">    b<b class="sD73A49F97583">.</b>samples <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">eachcol</b>(b<b class="sD73A49F97583">.</b>samples)) <b class="sD73A49F97583">:</b> b<b class="sD73A49F97583">.</b>samples</span>
+<span data-line id="l198"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plucker_weights</b>(b, n)</span>
+<span data-line id="l199">    <b class="sD73A49F97583">if</b> b<b class="sD73A49F97583">.</b>weights <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l200">        T <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, b)</span>
+<span data-line id="l201">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">/</b> n, n)</span>
+<span data-line id="l202">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l203">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(b<b class="sD73A49F97583">.</b>weights)</span>
+<span data-line id="l204">    m <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;sample weights must have positive total mass&quot;</b>))</span>
+<span data-line id="l205">    w <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>weights <b class="sD73A49F97583">/</b> m</span>
+<span data-line id="l206">    <b class="sD73A49F97583">return</b> w <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sum</b>(w)</span>
+<span data-line id="l207"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l208"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plucker_input_moments</b>(f, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>)</span>
+<span data-line id="l209">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_point</b>(f, b<b class="sD73A49F97583">.</b>value)</span>
+<span data-line id="l210">    <b class="sD73A49F97583">return</b> μ, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(μ, <b class="s005CC579B8FF">eltype</b>(μ), f<b class="sD73A49F97583">.</b>r, f<b class="sD73A49F97583">.</b>r)</span>
+<span data-line id="l211"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l212"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plucker_input_moments</b>(f, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.GaussianBelief</b>)</span>
+<span data-line id="l213">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_point</b>(f, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(b))</span>
+<span data-line id="l214">    <b class="sD73A49F97583">return</b> μ, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(b)</span>
+<span data-line id="l215"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l218"><b class="s032F629ECBFF">    LenticulumCore.pushforward(f::PluckerFactor, (zbelief, wbelief), ps, st)</b></span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="s032F629ECBFF">Push a pair of beliefs through the forward map, using the conventions of</b></span>
+<span data-line id="l221"><b class="s032F629ECBFF">[`PluckerFactor`](@ref). State is returned unchanged; no parameters are used.</b></span>
+<span data-line id="l222"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l223"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, beliefs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{Any,Any}</b>, ps, st)</span>
+<span data-line id="l224">    z, w <b class="sD73A49F97583">=</b> beliefs</span>
+<span data-line id="l225">    D, S, G <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief, LenticulumCore<b class="sD73A49F97583">.</b>SampleBelief, LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l226">    <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">isa</b> D <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> D</span>
+<span data-line id="l227">        <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">D</b>(<b class="s005CC579B8FF">plucker</b>(<b class="s005CC579B8FF">_plucker_point</b>(f, z<b class="sD73A49F97583">.</b>value), <b class="s005CC579B8FF">_plucker_point</b>(f, w<b class="sD73A49F97583">.</b>value))), st)</span>
+<span data-line id="l228">    <b class="sD73A49F97583">elseif</b> (z <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> Union{S,D}) <b class="sD73A49F97583">||</b> (w <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">&amp;&amp;</b> z <b class="sD73A49F97583">isa</b> D)</span>
+<span data-line id="l229">        cloud <b class="sD73A49F97583">=</b> z <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">?</b> z <b class="sD73A49F97583">:</b> w</span>
+<span data-line id="l230">        zs <b class="sD73A49F97583">=</b> z <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_plucker_points</b>(z) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l231">        ws <b class="sD73A49F97583">=</b> w <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_plucker_points</b>(w) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l232">        n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">_plucker_points</b>(cloud))</span>
+<span data-line id="l233">        n <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;sample beliefs must be nonempty&quot;</b>))</span>
+<span data-line id="l234">        weights <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_weights</b>(cloud, n)</span>
+<span data-line id="l235">        <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> S</span>
+<span data-line id="l236">            <b class="s005CC579B8FF">length</b>(ws) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;paired sample beliefs need equal sample counts&quot;</b>))</span>
+<span data-line id="l237">            w′ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_weights</b>(w, n)</span>
+<span data-line id="l238">            <b class="s6A737D6A737D"># The tolerance follows the promoted weight type: equivalent Float32</b></span>
+<span data-line id="l239">            <b class="s6A737D6A737D"># proportions differ by a few eps, which a fixed 1e-12 rejects. Float64 and</b></span>
+<span data-line id="l240">            <b class="s6A737D6A737D"># wider keep the earlier 1e-12; narrower types get 64 eps(T) (AF-M6).</b></span>
+<span data-line id="l241">            T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(weights), <b class="s005CC579B8FF">eltype</b>(w′)))</span>
+<span data-line id="l242">            rtol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">1e-12</b>), <b class="s005CC579B8FF">64 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T))</span>
+<span data-line id="l243">            <b class="s005CC579B8FF">isapprox</b>(weights, w′; rtol, atol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l244">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;paired sample beliefs need matching normalised weights&quot;</b>))</span>
+<span data-line id="l245">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l246">        out <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">plucker</b>(<b class="s005CC579B8FF">_plucker_point</b>(f, z <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">?</b> zs[a] <b class="sD73A49F97583">:</b> z<b class="sD73A49F97583">.</b>value),</span>
+<span data-line id="l247">                       <b class="s005CC579B8FF">_plucker_point</b>(f, w <b class="sD73A49F97583">isa</b> S <b class="sD73A49F97583">?</b> ws[a] <b class="sD73A49F97583">:</b> w<b class="sD73A49F97583">.</b>value)) <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l248">        <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">S</b>(out, cloud<b class="sD73A49F97583">.</b>weights), st)</span>
+<span data-line id="l249">    <b class="sD73A49F97583">elseif</b> z <b class="sD73A49F97583">isa</b> Union{G,D} <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> Union{G,D}</span>
+<span data-line id="l250">        μ, A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_input_moments</b>(f, z)</span>
+<span data-line id="l251">        ν, B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_input_moments</b>(f, w)</span>
+<span data-line id="l252">        moments <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_moments</b>(μ, A, ν, B)</span>
+<span data-line id="l253">        C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(moments<b class="sD73A49F97583">.</b>cov)</span>
+<span data-line id="l254">        <b class="sD73A49F97583">if</b> f<b class="sD73A49F97583">.</b>covariance_jitter <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l255">            C <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">eltype</b>(C), f<b class="sD73A49F97583">.</b>covariance_jitter) <b class="sD73A49F97583">*</b> LinearAlgebra<b class="sD73A49F97583">.</b>I</span>
+<span data-line id="l256">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l257">        C0 <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(C)</span>
+<span data-line id="l258">        <b class="s6A737D6A737D"># the one-entry non-BLAS branch reads the entry with the device-safe</b></span>
+<span data-line id="l259">        <b class="s6A737D6A737D"># gather, as the entropy below does (AF-L1-plucker-device)</b></span>
+<span data-line id="l260">        λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(C0) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; !</b>(<b class="s005CC579B8FF">eltype</b>(C0) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LinearAlgebra.BlasFloat</b>) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l261">            [<b class="s005CC579B8FF">_entry</b>(C0, <b class="s005CC579B8FF">1</b>)] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_eigvals</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(C0))</span>
+<span data-line id="l262">        <b class="s005CC579B8FF">minimum</b>(λ) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">length</b>(λ)<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(λ))<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">maximum</b>(λ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l263">            <b class="s032F629ECBFF">&quot;Plücker covariance is singular or numerically rank deficient; GaussianBelief cannot &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l264">            <b class="s032F629ECBFF">&quot;represent singular covariance. Use plucker_moments for exact moments, or explicitly &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l265">            <b class="s032F629ECBFF">&quot;set covariance_jitter &gt; 0 for regularised Gaussian messages.&quot;</b>))</span>
+<span data-line id="l266">        <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Gaussian</b>(moments<b class="sD73A49F97583">.</b>mean, C), st)</span>
+<span data-line id="l267">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l268">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unsupported PluckerFactor belief pair: </b><b class="s005CC579B8FF">$(typeof(z))</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$(typeof(w))</b><b class="s032F629ECBFF">; &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l269">                        <b class="s032F629ECBFF">&quot;use Dirac/Dirac, paired samples, Dirac/samples, or proper Gaussian/Dirac inputs&quot;</b>))</span>
+<span data-line id="l270"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st)</span>
+<span data-line id="l273">    target <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">3</b>] <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PluckerFactor emits only on :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">names[3])</b><b class="s032F629ECBFF">; inverse fibres are not implemented&quot;</b>))</span>
+<span data-line id="l274">    <b class="sD73A49F97583">if</b> polarity <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l275">        polarity <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Polarity <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(f, polarity) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l276">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PluckerFactor supports only its forward polarity&quot;</b>))</span>
+<span data-line id="l277">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l278">    <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">haskey</b>(inputs, n), f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b>]) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l279">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PluckerFactor needs beliefs on both input channels </b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">names[1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2])</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l280">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">pushforward</b>(f, (inputs[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b>]], inputs[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">2</b>]]), ps, st)</span>
+<span data-line id="l281"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s6A737D6A737D"># Conditional points, or the exact scalar Gaussian image of one fixed vector in R².</b></span>
+<span data-line id="l284"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l285">    <b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">haskey</b>(y,n), f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">2</b>]) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Plucker game needs both named inputs&quot;</b>))</span>
+<span data-line id="l286">    z,w <b class="sD73A49F97583">=</b> y[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">1</b>]],y[f<b class="sD73A49F97583">.</b>names[<b class="s005CC579B8FF">2</b>]]</span>
+<span data-line id="l287">    D,G <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief,LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l288">    z <b class="sD73A49F97583">isa</b> D <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> D <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(Float64, z, w)), st</span>
+<span data-line id="l289">    <b class="s005CC579B8FF">π </b><b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l290">        <b class="s032F629ECBFF">&quot;distributional Plucker game requires no output conditioning&quot;</b>))</span>
+<span data-line id="l291">    f<b class="sD73A49F97583">.</b>r <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp;</b> ((z <b class="sD73A49F97583">isa</b> D <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> G) <b class="sD73A49F97583">||</b> (z <b class="sD73A49F97583">isa</b> G <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">isa</b> D)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l292">        <b class="s032F629ECBFF">&quot;exact Plucker entropy requires r=2 with one Dirac and one Gaussian input; two Gaussian inputs are non-Gaussian, and higher-dimensional fixed-vector images are Lebesgue-singular&quot;</b>))</span>
+<span data-line id="l293">    <b class="s005CC579B8FF">iszero</b>(f<b class="sD73A49F97583">.</b>covariance_jitter) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Plucker entropy cannot use approximate covariance_jitter&quot;</b>))</span>
+<span data-line id="l294">    μ,S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_input_moments</b>(f,z)</span>
+<span data-line id="l295">    ν,T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plucker_input_moments</b>(f,w)</span>
+<span data-line id="l296">    _,C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_moments</b>(μ,S,ν,T)</span>
+<span data-line id="l297">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l298">    v <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;zero fixed vector gives a singular output with no Lebesgue entropy&quot;</b>))</span>
+<span data-line id="l299">    <b class="s6A737D6A737D"># (1 + log(2T(π)))/2 + log(v)/2 = log(2πe·v)/2, with the constants evaluated in</b></span>
+<span data-line id="l300">    <b class="s6A737D6A737D"># the working type: exp(1) would round through Float64 in extended precision (AF-L1-big).</b></span>
+<span data-line id="l301">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">oftype</b>(v, Base<b class="sD73A49F97583">.</b>MathConstants<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">pi</b>))) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(v) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, st</span>
+<span data-line id="l302"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l303"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PluckerFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l304">    H,st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">entropy</b>(f,<b class="s005CC579B8FF">π</b>,y,ps,st)</span>
+<span data-line id="l305">    <b class="sD73A49F97583">return -</b>H,st</span>
+<span data-line id="l306"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="s6F42C1B392F0">_plucker_indices</b>(r) <b class="sD73A49F97583">=</b> (p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plucker_pairs</b>(r); (<b class="s005CC579B8FF">first</b>.(p), <b class="s005CC579B8FF">last</b>.(p)))</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

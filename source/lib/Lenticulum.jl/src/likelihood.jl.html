@@ -1,0 +1,1067 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>likelihood.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="likelihood.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/Lenticulum.jl/src/likelihood.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/Lenticulum.jl/src/likelihood.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">likelihood.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Lenticulum.jl/src/likelihood.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/Lenticulum.jl/src/likelihood.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="4"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># A latent Gaussian observed through a non-Gaussian likelihood:  p(y | x) = L(y | Ax + b)</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Counts, ordered categories, binary outcomes: y is not Gaussian, and its likelihood is not a</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Gaussian in x, so the message to x is approximated by a Gaussian. Both rules work on the</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># cavity (the other messages into x) and on the linear predictor z = Ax + b, which is where the</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># likelihood lives:</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#   Laplace()                  the mode and curvature of cavity × likelihood          (Laplace)</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#   ExpectationPropagation()   its mean and covariance, by adaptive Gauss–Hermite      (EP)</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># and the message is the Gaussian site &quot;approximate posterior ÷ cavity&quot;. Forwards, the factor</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># pushes a Gaussian belief on x through the likelihood into a CategoricalBelief over a grid of</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># outcomes (the predictive distribution).</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D"># See `likelihood.md` and `Belief Algebra.md` §4.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s6A737D6A737D"># --- Likelihoods ----------------------------------------------------------------------</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">    AbstractLikelihood</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s032F629ECBFF">A likelihood ``L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid z)`` of an observation `y` (a vector of length [`obsdim`](@ref)) given</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">a linear predictor `z` (a vector of length [`npredictors`](@ref)). A new likelihood defines</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s032F629ECBFF">- `npredictors(L)`, `obsdim(L)`;</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">- `loglikelihood(L, y, z)`;</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">- optionally `loglikelihood_derivatives(L, y, z) -&gt; (ℓ, ∇ℓ, ∇²ℓ)` in `z` (default: central</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">  differences of `loglikelihood`);</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">- for the predictive (the forward message), `outcomes(L)`, the finite list of values of `y`,</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">  and optionally `outcome_logprobs(L, z)`, their log-probabilities given `z` (default:</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">  `loglikelihood` at each outcome).</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s032F629ECBFF">Every factor rule then works for it: see [`LikelihoodFactor`](@ref).</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">abstract type</b> AbstractLikelihood <b class="sD73A49F97583">end</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">    npredictors(L) -&gt; Int</b></span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s032F629ECBFF">The length of the linear predictor `z` the likelihood reads.</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">function</b> npredictors <b class="sD73A49F97583">end</b></span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">    obsdim(L) -&gt; Int</b></span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s032F629ECBFF">The length of an observation `y`.</b></span>
+<span data-line id="l50"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">function</b> obsdim <b class="sD73A49F97583">end</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">    loglikelihood(L, y, z) -&gt; Real</b></span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid z)``.</b></span>
+<span data-line id="l57"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">function</b> loglikelihood <b class="sD73A49F97583">end</b></span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l61"><b class="s032F629ECBFF">    loglikelihood_derivatives(L, y, z) -&gt; (ℓ, g, H)</b></span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid z)``, its gradient ``g`` and Hessian ``H`` in `z`. The default uses central</b></span>
+<span data-line id="l64"><b class="s032F629ECBFF">differences of [`loglikelihood`](@ref), including direct second differences for Hessian entries.</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">With device inputs the default evaluates the stencil on the host and returns the gradient</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">and Hessian on the working device. The likelihoods here give derivatives in closed form.</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood_derivatives</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLikelihood</b>, y, z)</span>
+<span data-line id="l69">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((z, y))</span>
+<span data-line id="l70">    ℓ, g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_likelihood_differences</b>(L, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(y), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(z))</span>
+<span data-line id="l71">    <b class="sD73A49F97583">return</b> ℓ, <b class="s005CC579B8FF">_on_device</b>(device, g), <b class="s005CC579B8FF">_on_device</b>(device, H)</span>
+<span data-line id="l72"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_likelihood_differences</b>(L, y, z)</span>
+<span data-line id="l75">    ℓ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">loglikelihood</b>(L, y, z)</span>
+<span data-line id="l76">    primal <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(z)</span>
+<span data-line id="l77">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(z)))))</span>
+<span data-line id="l78">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">abs</b>.(primal)</span>
+<span data-line id="l79">    h₁ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cbrt</b>(<b class="s005CC579B8FF">eps</b>(T)) <b class="sD73A49F97583">.*</b> scale</span>
+<span data-line id="l80">    h₂ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(T))) <b class="sD73A49F97583">.*</b> scale</span>
+<span data-line id="l81">    <b class="s6F42C1B392F0">perturbations</b>(h) <b class="sD73A49F97583">=</b> [[i <b class="sD73A49F97583">==</b> j <b class="sD73A49F97583">?</b> h[i] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(h)) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(z)] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(z)]</span>
+<span data-line id="l82">    e₁, e₂ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">perturbations</b>(h₁), <b class="s005CC579B8FF">perturbations</b>(h₂)</span>
+<span data-line id="l83">    <b class="s6F42C1B392F0">value</b>(x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">loglikelihood</b>(L, y, x)</span>
+<span data-line id="l84">    g <b class="sD73A49F97583">=</b> [(<b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.+</b> e₁[i]) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.-</b> e₁[i])) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">2</b>h₁[i]) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(z)]</span>
+<span data-line id="l85">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">second</b>(i, j)</span>
+<span data-line id="l86">        i <b class="sD73A49F97583">&gt;</b> j <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(g))</span>
+<span data-line id="l87">        ei, ej <b class="sD73A49F97583">=</b> e₂[i], e₂[j]</span>
+<span data-line id="l88">        <b class="sD73A49F97583">if</b> i <b class="sD73A49F97583">==</b> j</span>
+<span data-line id="l89">            <b class="sD73A49F97583">return</b> ((<b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.+</b> ei) <b class="sD73A49F97583">-</b> ℓ) <b class="sD73A49F97583">+</b> (<b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.-</b> ei) <b class="sD73A49F97583">-</b> ℓ)) <b class="sD73A49F97583">/</b> h₂[i]<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l90">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l91">        upper <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.+</b> ei <b class="sD73A49F97583">.+</b> ej) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.+</b> ei <b class="sD73A49F97583">.-</b> ej)</span>
+<span data-line id="l92">        lower <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.-</b> ei <b class="sD73A49F97583">.+</b> ej) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">value</b>(z <b class="sD73A49F97583">.-</b> ei <b class="sD73A49F97583">.-</b> ej)</span>
+<span data-line id="l93">        <b class="sD73A49F97583">return</b> (upper <b class="sD73A49F97583">-</b> lower) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">4</b>h₂[i]<b class="sD73A49F97583">*</b>h₂[j])</span>
+<span data-line id="l94">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l95">    H <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">second</b>(i, j) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(z), j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(z)]</span>
+<span data-line id="l96">    <b class="sD73A49F97583">return</b> ℓ, g, <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(H))</span>
+<span data-line id="l97"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">    outcomes(L) -&gt; Vector</b></span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s032F629ECBFF">The values of `y` the predictive is a distribution over, in order. For count likelihoods the</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">largest value of each coordinate stands for &quot;that many or more&quot;, so the predictive keeps the</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">whole mass.</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">function</b> outcomes <b class="sD73A49F97583">end</b></span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">    outcome_logprobs(L, z) -&gt; Vector</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log P(y = o </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid z)`` for each `o` in [`outcomes`](@ref)`(L)`.</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l113"><b class="s6F42C1B392F0">outcome_logprobs</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLikelihood</b>, z) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">loglikelihood</b>(L, o, z) <b class="sD73A49F97583">for</b> o <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">outcomes</b>(L)]</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6F42C1B392F0">_logfact</b>(n) <b class="sD73A49F97583">=</b> SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logfactorial</b>(n)</span>
+<span data-line id="l116"><b class="s6F42C1B392F0">_logfact</b>(n, z) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">oftype</b>(z, <b class="s005CC579B8FF">_logfact</b>(n))</span>
+<span data-line id="l117"><b class="s6F42C1B392F0">_count</b>(y) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">isinteger</b>(y) <b class="sD73A49F97583">&amp;&amp;</b> y <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Int</b>(y) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l118">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a count must be a non-negative integer, got </b><b class="s005CC579B8FF">$y</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l119"><b class="s6F42C1B392F0">_mul_count</b>(k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, z<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">=</b> k <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">float</b>(z)) <b class="sD73A49F97583">:</b> k <b class="sD73A49F97583">*</b> z</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s6A737D6A737D"># log P(Y = j) for j = 0 … N-1 and log P(Y ≥ N), Y ~ Poisson(e^z)</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_upper_tail</b>(λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, λ0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, N) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l123">    <b class="sD73A49F97583">return</b> SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">gamma_inc</b>(<b class="s005CC579B8FF">oftype</b>(λ0, N), λ0)[<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_upper_tail</b>(λ, λ0, N)</span>
+<span data-line id="l126">    p <b class="sD73A49F97583">=</b> SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">gamma_inc</b>(<b class="s005CC579B8FF">oftype</b>(λ0, N), λ0)[<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l127">    <b class="s6A737D6A737D"># For a fixed integer shape, the derivative of the lower regularised</b></span>
+<span data-line id="l128">    <b class="s6A737D6A737D"># gamma function with respect to its argument is the Poisson mass at N−1.</b></span>
+<span data-line id="l129">    slope <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">iszero</b>(λ0) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">oftype</b>(λ0, N <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l130">        <b class="s005CC579B8FF">exp</b>((N <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(λ0) <b class="sD73A49F97583">-</b> λ0 <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(N <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>, λ0))</span>
+<span data-line id="l131">    <b class="sD73A49F97583">return</b> p <b class="sD73A49F97583">+</b> slope <b class="sD73A49F97583">*</b> (λ <b class="sD73A49F97583">-</b> λ0)</span>
+<span data-line id="l132"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_lumped</b>(z, N)</span>
+<span data-line id="l135">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(z)</span>
+<span data-line id="l136">    lp <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_mul_count</b>(j, z) <b class="sD73A49F97583">-</b> λ <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(j, z) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(N <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l137">    tail <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(exp, lp; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l138">    <b class="s6A737D6A737D"># the upper tail directly when it is small, so it is not lost to cancellation</b></span>
+<span data-line id="l139">    λ0 <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(λ)</span>
+<span data-line id="l140">    t <b class="sD73A49F97583">=</b> tail <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">oftype</b>(tail, <b class="s005CC579B8FF">1e-3</b>) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">log</b>(tail) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">_poisson_upper_tail</b>(λ, λ0, N), <b class="s005CC579B8FF">oftype</b>(λ, <b class="s005CC579B8FF">floatmin</b>(<b class="s005CC579B8FF">typeof</b>(λ0)))))</span>
+<span data-line id="l141">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">vcat</b>(lp, t)</span>
+<span data-line id="l142"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">    PoissonLikelihood(k = 1; maxcount = 20)</b></span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="s032F629ECBFF">``k`` independent counts, ``y_j </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{Poisson}(e^{z_j})``: the log link, one predictor per</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">count. Log-concave in `z`, so its Laplace and EP messages always have a positive semidefinite</b></span>
+<span data-line id="l149"><b class="s032F629ECBFF">precision. The predictive is over ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dots, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">texttt{maxcount}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}^k``, the top value meaning</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">&quot;`maxcount` or more&quot;.</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">struct</b> PoissonLikelihood <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLikelihood</b></span>
+<span data-line id="l153">    k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l154">    maxcount<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l155"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">PoissonLikelihood</b>(k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>; maxcount<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">20</b>)</span>
+<span data-line id="l157">    k <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;need at least one count&quot;</b>))</span>
+<span data-line id="l158">    maxcount <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxcount must be at least 1&quot;</b>))</span>
+<span data-line id="l159">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PoissonLikelihood</b>(k, maxcount)</span>
+<span data-line id="l160"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l161"><b class="s6F42C1B392F0">npredictors</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>) <b class="sD73A49F97583">=</b> L<b class="sD73A49F97583">.</b>k</span>
+<span data-line id="l162"><b class="s6F42C1B392F0">obsdim</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>) <b class="sD73A49F97583">=</b> L<b class="sD73A49F97583">.</b>k</span>
+<span data-line id="l163"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>, y, z)</span>
+<span data-line id="l164">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>L<b class="sD73A49F97583">.</b>k) <b class="sD73A49F97583">do</b> j</span>
+<span data-line id="l165">        n, x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_count</b>(<b class="s005CC579B8FF">_entry</b>(y, j)), <b class="s005CC579B8FF">_entry</b>(z, j)</span>
+<span data-line id="l166">        <b class="s005CC579B8FF">_mul_count</b>(n, x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">exp</b>(x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(n, x)</span>
+<span data-line id="l167">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l168"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l169"><b class="s6A737D6A737D"># The counts are observed data: they are validated and their log-factorials taken on the</b></span>
+<span data-line id="l170"><b class="s6A737D6A737D"># host (one transfer of y for a device array), then moved to z&#039;s array type. `_count`&#039;s</b></span>
+<span data-line id="l171"><b class="s6A737D6A737D"># error message cannot compile into a device kernel (LP-092). `_logfact(n, z)` depends on</b></span>
+<span data-line id="l172"><b class="s6A737D6A737D"># z only through its type, so the CPU values are those of the former `_logfact.(n, z)`.</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood_derivatives</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>, y, z)</span>
+<span data-line id="l174">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(z)</span>
+<span data-line id="l175">    nh <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_count</b>.(<b class="s005CC579B8FF">_device_leaf</b>(y) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> y <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Array</b>(y))</span>
+<span data-line id="l176">    lf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logfact</b>.(nh, <b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(z)))</span>
+<span data-line id="l177">    dev <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(z)</span>
+<span data-line id="l178">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(dev, nh)</span>
+<span data-line id="l179">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">_mul_count</b>.(n, z) <b class="sD73A49F97583">.-</b> λ <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_on_device</b>(dev, lf)), n <b class="sD73A49F97583">.-</b> λ, <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Diagonal</b>(<b class="sD73A49F97583">-</b>λ))</span>
+<span data-line id="l180"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l181"><b class="s6F42C1B392F0">outcomes</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l182">    <b class="s005CC579B8FF">vec</b>([<b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">Tuple</b>(c)) <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">CartesianIndices</b>(<b class="s005CC579B8FF">ntuple</b>(_ <b class="sD73A49F97583">-&gt;</b> L<b class="sD73A49F97583">.</b>maxcount <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, L<b class="sD73A49F97583">.</b>k))])</span>
+<span data-line id="l183"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">outcome_logprobs</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>, z)</span>
+<span data-line id="l184">    per <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_poisson_lumped</b>(<b class="s005CC579B8FF">_entry</b>(z, j), L<b class="sD73A49F97583">.</b>maxcount) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>L<b class="sD73A49F97583">.</b>k]</span>
+<span data-line id="l185">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">vec</b>([<b class="s005CC579B8FF">sum</b>(per[j][c[j]] <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>L<b class="sD73A49F97583">.</b>k) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">CartesianIndices</b>(<b class="s005CC579B8FF">ntuple</b>(_ <b class="sD73A49F97583">-&gt;</b> L<b class="sD73A49F97583">.</b>maxcount <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, L<b class="sD73A49F97583">.</b>k))])</span>
+<span data-line id="l186"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">    BivariatePoissonLikelihood(; maxcount = 20)</b></span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="s032F629ECBFF">Two dependent counts by a common shock: ``y_1 = w_1 + w_3``, ``y_2 = w_2 + w_3`` with</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">``w_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{Poisson}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_i)`` independent, so ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{Cov}(y_1, y_2) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_3``. The predictor is</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">``z = (</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_1, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_2, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_3)``. Derivatives are exact, through the posterior of</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">the shared part ``w_3`` given ``y``. Not log-concave in general, so a message&#039;s precision can be</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">indefinite. The predictive is over ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dots, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">texttt{maxcount}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}^2``, the top value meaning &quot;or</b></span>
+<span data-line id="l196"><b class="s032F629ECBFF">more&quot;.</b></span>
+<span data-line id="l197"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l198"><b class="sD73A49F97583">struct</b> BivariatePoissonLikelihood <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLikelihood</b></span>
+<span data-line id="l199">    maxcount<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l201"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">BivariatePoissonLikelihood</b>(; maxcount<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">20</b>)</span>
+<span data-line id="l202">    maxcount <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxcount must be at least 1&quot;</b>))</span>
+<span data-line id="l203">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>(maxcount)</span>
+<span data-line id="l204"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l205"><b class="s6F42C1B392F0">npredictors</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">3</b></span>
+<span data-line id="l206"><b class="s6F42C1B392F0">obsdim</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D"># log-weights of w₃ = j given y, without the common factor e^{-(λ₁+λ₂+λ₃)}</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_bp_terms</b>(n1, n2, z)</span>
+<span data-line id="l210">    z1, z2, z3 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">3</b>)</span>
+<span data-line id="l211">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">_mul_count</b>(n1 <b class="sD73A49F97583">-</b> j, z1) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_mul_count</b>(n2 <b class="sD73A49F97583">-</b> j, z2) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_mul_count</b>(j, z3) <b class="sD73A49F97583">-</b></span>
+<span data-line id="l212">            <b class="s005CC579B8FF">_logfact</b>(n1 <b class="sD73A49F97583">-</b> j, z1) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(n2 <b class="sD73A49F97583">-</b> j, z2) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(j, z3) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">min</b>(n1, n2)]</span>
+<span data-line id="l213"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6F42C1B392F0">_logaddexp</b>(a, b) <b class="sD73A49F97583">=</b> (m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(a, b); <b class="s005CC579B8FF">_isimpossible</b>(m) <b class="sD73A49F97583">?</b> m <b class="sD73A49F97583">:</b> m <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log1p</b>(<b class="s005CC579B8FF">exp</b>(<b class="s005CC579B8FF">min</b>(a, b) <b class="sD73A49F97583">-</b> m)))</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_logsumexp</b>(v)</span>
+<span data-line id="l218">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(v)</span>
+<span data-line id="l219">    <b class="sD73A49F97583">return</b> m <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">sum</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">exp</b>(x <b class="sD73A49F97583">-</b> m), v))</span>
+<span data-line id="l220"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="s6F42C1B392F0">loglikelihood</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>, y, z) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l223">    <b class="s005CC579B8FF">_logsumexp</b>(<b class="s005CC579B8FF">_bp_terms</b>(<b class="s005CC579B8FF">_count</b>(<b class="s005CC579B8FF">_entry</b>(y, <b class="s005CC579B8FF">1</b>)), <b class="s005CC579B8FF">_count</b>(<b class="s005CC579B8FF">_entry</b>(y, <b class="s005CC579B8FF">2</b>)), z)) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(exp, z)</span>
+<span data-line id="l224"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood_derivatives</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>, y, z)</span>
+<span data-line id="l225">    n1, n2 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_count</b>(<b class="s005CC579B8FF">_entry</b>(y, <b class="s005CC579B8FF">1</b>)), <b class="s005CC579B8FF">_count</b>(<b class="s005CC579B8FF">_entry</b>(y, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l226">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_bp_terms</b>(n1, n2, z)</span>
+<span data-line id="l227">    lse <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logsumexp</b>(t)</span>
+<span data-line id="l228">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(t <b class="sD73A49F97583">.-</b> lse)                          <b class="s6A737D6A737D"># posterior of w₃ = 0 … min(y)</b></span>
+<span data-line id="l229">    j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">min</b>(n1, n2)</span>
+<span data-line id="l230">    e3 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(p <b class="sD73A49F97583">.*</b> j)</span>
+<span data-line id="l231">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(p <b class="sD73A49F97583">.*</b> (j <b class="sD73A49F97583">.-</b> e3) <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l232">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(z)</span>
+<span data-line id="l233">    Ew <b class="sD73A49F97583">=</b> [n1 <b class="sD73A49F97583">-</b> e3, n2 <b class="sD73A49F97583">-</b> e3, e3]                 <b class="s6A737D6A737D"># E[w | y]; ∂ℓ/∂zᵢ = E[wᵢ | y] - λᵢ</b></span>
+<span data-line id="l234">    s <b class="sD73A49F97583">=</b> [<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]                       <b class="s6A737D6A737D"># w = (n1, n2, 0) + s·w₃, so Cov(w | y) = v s sᵀ</b></span>
+<span data-line id="l235">    <b class="sD73A49F97583">return</b> lse <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(λ), <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(z), Ew) <b class="sD73A49F97583">.-</b> λ, <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(z), v <b class="sD73A49F97583">.*</b> (s <b class="sD73A49F97583">*</b> s<b class="sD73A49F97583">&#039;</b>)) <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">Diagonal</b>(λ)</span>
+<span data-line id="l236"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l237"><b class="s6F42C1B392F0">outcomes</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l238">    <b class="s005CC579B8FF">vec</b>([[<b class="s005CC579B8FF">float</b>(c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">float</b>(c[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">CartesianIndices</b>((L<b class="sD73A49F97583">.</b>maxcount <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, L<b class="sD73A49F97583">.</b>maxcount <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>))])</span>
+<span data-line id="l239"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">outcome_logprobs</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>, z)</span>
+<span data-line id="l240">    N <b class="sD73A49F97583">=</b> L<b class="sD73A49F97583">.</b>maxcount</span>
+<span data-line id="l241">    P <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">exp</b>(<b class="s005CC579B8FF">loglikelihood</b>(L, (i, j), z)) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(N <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>), j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(N <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l242">    <b class="s6A737D6A737D"># y₁ ~ Poisson(λ₁ + λ₃): its log-rate without forming e^{z₁} + e^{z₃}, which overflows to</b></span>
+<span data-line id="l243">    <b class="s6A737D6A737D"># Inf (and then NaN) in Float32 at z₁ ≈ 89 (LT-C2, LP-113)</b></span>
+<span data-line id="l244">    m1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(<b class="s005CC579B8FF">_poisson_lumped</b>(<b class="s005CC579B8FF">_logaddexp</b>(<b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">3</b>)), N))</span>
+<span data-line id="l245">    m2 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(<b class="s005CC579B8FF">_poisson_lumped</b>(<b class="s005CC579B8FF">_logaddexp</b>(<b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">3</b>)), N))</span>
+<span data-line id="l246">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(P, <b class="s005CC579B8FF">eltype</b>(P), N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l247">    Q[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N] .<b class="sD73A49F97583">=</b> P</span>
+<span data-line id="l248">    Q[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N, N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>.(m1[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N] <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(P; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b>)), <b class="s005CC579B8FF">false</b>)   <b class="s6A737D6A737D"># y₁ = i, y₂ ≥ N</b></span>
+<span data-line id="l249">    Q[N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>.(m2[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N] <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(P; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)), <b class="s005CC579B8FF">false</b>)   <b class="s6A737D6A737D"># y₁ ≥ N, y₂ = j</b></span>
+<span data-line id="l250">    Q[N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>, N <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(Q), <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l251">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">log</b>.(Q))</span>
+<span data-line id="l252"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l255"><b class="s032F629ECBFF">    OrdinalProbitLikelihood(cutpoints; scale = 1)</b></span>
+<span data-line id="l256"></span>
+<span data-line id="l257"><b class="s032F629ECBFF">An ordered category ``y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">in </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{1, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dots, K</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}`` from one predictor: ``y = k`` when</b></span>
+<span data-line id="l258"><b class="s032F629ECBFF">``z + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">in (c_{k-1}, c_k]``, ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma^2)``, with ``c_0 = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty`` and</b></span>
+<span data-line id="l259"><b class="s032F629ECBFF">``c_K = +</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty``:</b></span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l262"><b class="s032F629ECBFF">P(y = k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid z) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Phi</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{c_k - z}{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigr) - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Phi</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{c_{k-1} - z}{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigr).</b></span>
+<span data-line id="l263"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s032F629ECBFF">`cutpoints` are ``c_1 &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dots &lt; c_{K-1}``; one cutpoint is binary probit. Log-concave. The EP moments</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">and the predictive are in closed form.</b></span>
+<span data-line id="l267"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l268"><b class="sD73A49F97583">struct</b> OrdinalProbitLikelihood{C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>,S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractLikelihood</b></span>
+<span data-line id="l269">    cutpoints<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l270">    scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l271"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l272"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">OrdinalProbitLikelihood</b>(cutpoints<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:Real}</b>; scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(cutpoints))))</span>
+<span data-line id="l273">    <b class="s005CC579B8FF">isempty</b>(cutpoints) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;need at least one cutpoint&quot;</b>))</span>
+<span data-line id="l274">    <b class="s005CC579B8FF">issorted</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(cutpoints); lt <b class="sD73A49F97583">= ≤</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;cutpoints must be strictly increasing&quot;</b>))</span>
+<span data-line id="l275">    scale <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;scale must be positive&quot;</b>))</span>
+<span data-line id="l276">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>(<b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(cutpoints), <b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">float</b>.(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(cutpoints)))), <b class="s005CC579B8FF">float</b>(scale))</span>
+<span data-line id="l277"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l278"><b class="s6F42C1B392F0">npredictors</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l279"><b class="s6F42C1B392F0">obsdim</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l280"><b class="s6F42C1B392F0">outcomes</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>) <b class="sD73A49F97583">=</b> [[<b class="s005CC579B8FF">float</b>(k)] <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(<b class="s005CC579B8FF">length</b>(L<b class="sD73A49F97583">.</b>cutpoints) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l281"></span>
+<span data-line id="l282"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_category</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, y)</span>
+<span data-line id="l283">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(y, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l284">    K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(L<b class="sD73A49F97583">.</b>cutpoints) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l285">    (<b class="s005CC579B8FF">isinteger</b>(k) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">≤</b> k <b class="sD73A49F97583">≤</b> K) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;an ordinal observation must be one of 1, …, </b><b class="s005CC579B8FF">$K</b><b class="s032F629ECBFF">, got </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l286">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Int</b>(k)</span>
+<span data-line id="l287"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l288"><b class="s6F42C1B392F0">_upper</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, k, z) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l289">    k <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">length</b>(L<b class="sD73A49F97583">.</b>cutpoints) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">oftype</b>(z, <b class="s005CC579B8FF">Inf</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">oftype</b>(z, <b class="s005CC579B8FF">_entry</b>(L<b class="sD73A49F97583">.</b>cutpoints, k))</span>
+<span data-line id="l290"><b class="s6F42C1B392F0">_lower</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, k, z) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l291">    k <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">oftype</b>(z, <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">Inf</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">oftype</b>(z, <b class="s005CC579B8FF">_entry</b>(L<b class="sD73A49F97583">.</b>cutpoints, k <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l292"></span>
+<span data-line id="l293"><b class="sD73A49F97583">const</b> _SQRT2 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">2.0</b>)</span>
+<span data-line id="l294"><b class="s6F42C1B392F0">_logϕ</b>(u) <b class="sD73A49F97583">= -</b>u<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_log2π</b>(<b class="s005CC579B8FF">typeof</b>(u)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l295"><b class="s6F42C1B392F0">_logΦ</b>(u) <b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">log1p</b>(<b class="sD73A49F97583">-</b>SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">erfc</b>(u <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">oftype</b>(u, _SQRT2)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l296">    u <b class="sD73A49F97583">&lt; -</b><b class="s005CC579B8FF">5 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">log</b>(SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">erfcx</b>(<b class="sD73A49F97583">-</b>u <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">oftype</b>(u, _SQRT2)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">-</b> u<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l297">    <b class="s005CC579B8FF">log</b>(SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">erfc</b>(<b class="sD73A49F97583">-</b>u <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">oftype</b>(u, _SQRT2)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="s6A737D6A737D"># Laplace&#039;s continued fraction for the inverse Mills ratio: r = x + d.</b></span>
+<span data-line id="l300"><b class="s6A737D6A737D"># The tail variance is -d′, obtained by differentiating each denominator.</b></span>
+<span data-line id="l301"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_normal_tail_excess</b>(x)</span>
+<span data-line id="l302">    d <b class="sD73A49F97583">=</b> v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(x)</span>
+<span data-line id="l303">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">48</b><b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l304">        invden <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(x <b class="sD73A49F97583">+</b> d)</span>
+<span data-line id="l305">        d <b class="sD73A49F97583">=</b> k <b class="sD73A49F97583">*</b> invden</span>
+<span data-line id="l306">        v <b class="sD73A49F97583">=</b> d <b class="sD73A49F97583">*</b> invden <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> v)</span>
+<span data-line id="l307">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l308">    <b class="sD73A49F97583">return</b> d, v</span>
+<span data-line id="l309"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l310"></span>
+<span data-line id="l311"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_normal_lower_stats</b>(a)</span>
+<span data-line id="l312">    <b class="s005CC579B8FF">isinf</b>(a) <b class="sD73A49F97583">&amp;&amp;</b> a <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(a), <b class="s005CC579B8FF">zero</b>(a), <b class="s005CC579B8FF">zero</b>(a), <b class="s005CC579B8FF">one</b>(a)       <b class="s6A737D6A737D"># not `== Inf`, which a dual with partials is not</b></span>
+<span data-line id="l313">    <b class="sD73A49F97583">if</b> a <b class="sD73A49F97583">&lt;= -</b><b class="s005CC579B8FF">3.5</b></span>
+<span data-line id="l314">        d, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_tail_excess</b>(<b class="sD73A49F97583">-</b>a)</span>
+<span data-line id="l315">        r <b class="sD73A49F97583">=</b> d <b class="sD73A49F97583">-</b> a</span>
+<span data-line id="l316">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_logϕ</b>(a) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">log</b>(r), <b class="sD73A49F97583">-</b>r, v<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, v</span>
+<span data-line id="l317">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l318">    lZ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logΦ</b>(a)</span>
+<span data-line id="l319">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(<b class="s005CC579B8FF">_logϕ</b>(a) <b class="sD73A49F97583">-</b> lZ)</span>
+<span data-line id="l320">    h <b class="sD73A49F97583">= -</b>r<b class="sD73A49F97583">*</b>(r<b class="sD73A49F97583">+</b>a)</span>
+<span data-line id="l321">    <b class="sD73A49F97583">return</b> lZ, <b class="sD73A49F97583">-</b>r, h, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">+</b>h</span>
+<span data-line id="l322"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s6A737D6A737D"># Eight-point Gauss–Legendre on a finite interval with a small log-density</b></span>
+<span data-line id="l325"><b class="s6A737D6A737D"># variation. Integrate the central variance in coordinates scaled by its width.</b></span>
+<span data-line id="l326"><b class="sD73A49F97583">const</b> _NORMAL_INTERVAL_NODES <b class="sD73A49F97583">=</b> (</span>
+<span data-line id="l327">    (<b class="s005CC579B8FF">0.1834346424956498</b>, <b class="s005CC579B8FF">0.3626837833783620</b>),</span>
+<span data-line id="l328">    (<b class="s005CC579B8FF">0.5255324099163290</b>, <b class="s005CC579B8FF">0.3137066458778873</b>),</span>
+<span data-line id="l329">    (<b class="s005CC579B8FF">0.7966664774136267</b>, <b class="s005CC579B8FF">0.2223810344533745</b>),</span>
+<span data-line id="l330">    (<b class="s005CC579B8FF">0.9602898564975363</b>, <b class="s005CC579B8FF">0.1012285362903763</b>),</span>
+<span data-line id="l331">)</span>
+<span data-line id="l332"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_normal_local_interval</b>(m, width)</span>
+<span data-line id="l333">    half <b class="sD73A49F97583">=</b> width<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l334">    z <b class="sD73A49F97583">=</b> first_moment <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(m)</span>
+<span data-line id="l335">    <b class="sD73A49F97583">for</b> (node, weight) <b class="sD73A49F97583">in</b> _NORMAL_INTERVAL_NODES, sign <b class="sD73A49F97583">in</b> (<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l336">        t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">oftype</b>(m, sign <b class="sD73A49F97583">*</b> node)</span>
+<span data-line id="l337">        u <b class="sD73A49F97583">=</b> half<b class="sD73A49F97583">*</b>t</span>
+<span data-line id="l338">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">oftype</b>(m, weight) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b>u<b class="sD73A49F97583">*</b>(m<b class="sD73A49F97583">+</b>u<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l339">        z <b class="sD73A49F97583">+=</b> p</span>
+<span data-line id="l340">        first_moment <b class="sD73A49F97583">+=</b> p<b class="sD73A49F97583">*</b>t</span>
+<span data-line id="l341">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l342">    center <b class="sD73A49F97583">=</b> first_moment<b class="sD73A49F97583">/</b>z</span>
+<span data-line id="l343">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(m)</span>
+<span data-line id="l344">    <b class="sD73A49F97583">for</b> (node, weight) <b class="sD73A49F97583">in</b> _NORMAL_INTERVAL_NODES, sign <b class="sD73A49F97583">in</b> (<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l345">        t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">oftype</b>(m, sign <b class="sD73A49F97583">*</b> node)</span>
+<span data-line id="l346">        u <b class="sD73A49F97583">=</b> half<b class="sD73A49F97583">*</b>t</span>
+<span data-line id="l347">        v <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">oftype</b>(m, weight) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b>u<b class="sD73A49F97583">*</b>(m<b class="sD73A49F97583">+</b>u<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">*</b> (t<b class="sD73A49F97583">-</b>center)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l348">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l349">    v <b class="sD73A49F97583">=</b> half<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">*</b> (v<b class="sD73A49F97583">/</b>z)</span>
+<span data-line id="l350">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_logϕ</b>(m) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(width) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(z<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b>), m <b class="sD73A49F97583">+</b> half<b class="sD73A49F97583">*</b>center, v<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, v</span>
+<span data-line id="l351"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l352"></span>
+<span data-line id="l353"><b class="s6A737D6A737D"># Remove the far tail from the near one, taking both moments about the</b></span>
+<span data-line id="l354"><b class="s6A737D6A737D"># near endpoint. The ratio of tail probabilities uses the original width.</b></span>
+<span data-line id="l355"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_normal_tail_interval</b>(x, width)</span>
+<span data-line id="l356">    d, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_tail_excess</b>(x)</span>
+<span data-line id="l357">    e, w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_tail_excess</b>(x <b class="sD73A49F97583">+</b> width)</span>
+<span data-line id="l358">    r <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">+</b> d</span>
+<span data-line id="l359">    logq <b class="sD73A49F97583">= -</b>width<b class="sD73A49F97583">*</b>(x<b class="sD73A49F97583">+</b>width<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(r<b class="sD73A49F97583">/</b>(x<b class="sD73A49F97583">+</b>width<b class="sD73A49F97583">+</b>e))</span>
+<span data-line id="l360">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(logq)</span>
+<span data-line id="l361">    mass <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">expm1</b>(logq)</span>
+<span data-line id="l362">    fraction <b class="sD73A49F97583">=</b> q<b class="sD73A49F97583">/</b>mass</span>
+<span data-line id="l363">    gap <b class="sD73A49F97583">=</b> width <b class="sD73A49F97583">+</b> e <b class="sD73A49F97583">-</b> d</span>
+<span data-line id="l364">    g <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">+</b> (d <b class="sD73A49F97583">-</b> fraction<b class="sD73A49F97583">*</b>gap)</span>
+<span data-line id="l365">    <b class="s6A737D6A737D"># Apply the far-tail weight before squaring the gap, which can be huge.</b></span>
+<span data-line id="l366">    variance <b class="sD73A49F97583">=</b> v <b class="sD73A49F97583">+</b> fraction<b class="sD73A49F97583">*</b>(v<b class="sD73A49F97583">-</b>w) <b class="sD73A49F97583">-</b> (fraction<b class="sD73A49F97583">*</b>gap<b class="sD73A49F97583">/</b>mass)<b class="sD73A49F97583">*</b>gap</span>
+<span data-line id="l367">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_logϕ</b>(x) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">log</b>(r) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(mass), g, variance<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>, variance</span>
+<span data-line id="l368"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l369"></span>
+<span data-line id="l370"><b class="s6A737D6A737D"># Stored likelihood parameters carry their derivative into the calculation</b></span>
+<span data-line id="l371"><b class="s6A737D6A737D"># while plain stored constants follow the predictor&#039;s working precision.</b></span>
+<span data-line id="l372"><b class="s6F42C1B392F0">_ordinal_scale</b>(L, x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_derivative_carrier</b>(L<b class="sD73A49F97583">.</b>scale) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">oftype</b>(x, L<b class="sD73A49F97583">.</b>scale) <b class="sD73A49F97583">:</b> L<b class="sD73A49F97583">.</b>scale</span>
+<span data-line id="l373"></span>
+<span data-line id="l374"><b class="s6A737D6A737D"># Statistics of the standard normal truncated to the category: log mass,</b></span>
+<span data-line id="l375"><b class="s6A737D6A737D"># mean, log curvature, variance. Compute width before centring the interval.</b></span>
+<span data-line id="l376"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ordinal_stats</b>(L, k, μ, σ)</span>
+<span data-line id="l377">    C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_derivative_carrier</b>(L<b class="sD73A49F97583">.</b>cutpoints) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">typeof</b>(μ) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">eltype</b>(L<b class="sD73A49F97583">.</b>cutpoints)</span>
+<span data-line id="l378">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">typeof</b>(μ), <b class="s005CC579B8FF">typeof</b>(σ), C), μ)</span>
+<span data-line id="l379">    lo, hi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lower</b>(L, k, μ), <b class="s005CC579B8FF">_upper</b>(L, k, μ)</span>
+<span data-line id="l380">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isinf</b>(lo)</span>
+<span data-line id="l381">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_normal_lower_stats</b>((hi<b class="sD73A49F97583">-</b>μ)<b class="sD73A49F97583">/</b>σ)</span>
+<span data-line id="l382">    <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">isinf</b>(hi)</span>
+<span data-line id="l383">        lZ, g, h, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_lower_stats</b>((μ<b class="sD73A49F97583">-</b>lo)<b class="sD73A49F97583">/</b>σ)</span>
+<span data-line id="l384">        <b class="sD73A49F97583">return</b> lZ, <b class="sD73A49F97583">-</b>g, h, v</span>
+<span data-line id="l385">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l386">    m, width <b class="sD73A49F97583">=</b> (lo<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">+</b>hi<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">-</b>μ)<b class="sD73A49F97583">/</b>σ, (hi<b class="sD73A49F97583">-</b>lo)<b class="sD73A49F97583">/</b>σ</span>
+<span data-line id="l387">    width<b class="sD73A49F97583">*</b>(<b class="s005CC579B8FF">abs</b>(m)<b class="sD73A49F97583">+</b>width<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_normal_local_interval</b>(m, width)</span>
+<span data-line id="l388">    a, b <b class="sD73A49F97583">=</b> (hi<b class="sD73A49F97583">-</b>μ)<b class="sD73A49F97583">/</b>σ, (lo<b class="sD73A49F97583">-</b>μ)<b class="sD73A49F97583">/</b>σ</span>
+<span data-line id="l389">    <b class="s6A737D6A737D"># An endpoint or a width that overflows is infinitely far away: the category is half-infinite.</b></span>
+<span data-line id="l390">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isinf</b>(b) <b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">isinf</b>(width) <b class="sD73A49F97583">&amp;&amp;</b> a <b class="sD73A49F97583">&lt;= -</b>b)</span>
+<span data-line id="l391">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_normal_lower_stats</b>(a)</span>
+<span data-line id="l392">    <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">isinf</b>(a) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">isinf</b>(width)</span>
+<span data-line id="l393">        lZ, g, h, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_lower_stats</b>(<b class="sD73A49F97583">-</b>b)</span>
+<span data-line id="l394">        <b class="sD73A49F97583">return</b> lZ, <b class="sD73A49F97583">-</b>g, h, v</span>
+<span data-line id="l395">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l396">    <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">3.5</b></span>
+<span data-line id="l397">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_normal_tail_interval</b>(b, width)</span>
+<span data-line id="l398">    <b class="sD73A49F97583">elseif</b> a <b class="sD73A49F97583">&lt;= -</b><b class="s005CC579B8FF">3.5</b></span>
+<span data-line id="l399">        lZ, g, h, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normal_tail_interval</b>(<b class="sD73A49F97583">-</b>a, width)</span>
+<span data-line id="l400">        <b class="sD73A49F97583">return</b> lZ, <b class="sD73A49F97583">-</b>g, h, v</span>
+<span data-line id="l401">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l402">    lZ <b class="sD73A49F97583">= if</b> a <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l403">        near <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logΦ</b>(a)</span>
+<span data-line id="l404">        near <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">expm1</b>(<b class="s005CC579B8FF">_logΦ</b>(b)<b class="sD73A49F97583">-</b>near))</span>
+<span data-line id="l405">    <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l406">        near <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logΦ</b>(<b class="sD73A49F97583">-</b>b)</span>
+<span data-line id="l407">        near <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">expm1</b>(<b class="s005CC579B8FF">_logΦ</b>(<b class="sD73A49F97583">-</b>a)<b class="sD73A49F97583">-</b>near))</span>
+<span data-line id="l408">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l409">        <b class="s005CC579B8FF">log</b>((SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">erf</b>(a <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">oftype</b>(a, _SQRT2)) <b class="sD73A49F97583">-</b></span>
+<span data-line id="l410">             SpecialFunctions<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">erf</b>(b <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">oftype</b>(b, _SQRT2))) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l411">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l412">    ra, rb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(<b class="s005CC579B8FF">_logϕ</b>(a) <b class="sD73A49F97583">-</b> lZ), <b class="s005CC579B8FF">exp</b>(<b class="s005CC579B8FF">_logϕ</b>(b) <b class="sD73A49F97583">-</b> lZ)</span>
+<span data-line id="l413">    g <b class="sD73A49F97583">=</b> rb <b class="sD73A49F97583">-</b> ra</span>
+<span data-line id="l414">    h <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">*</b>rb <b class="sD73A49F97583">-</b> a<b class="sD73A49F97583">*</b>ra <b class="sD73A49F97583">-</b> g<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l415">    <b class="sD73A49F97583">return</b> lZ, g, h, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">+</b>h</span>
+<span data-line id="l416"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l417"></span>
+<span data-line id="l418"><b class="s6F42C1B392F0">_ordinal_logprob</b>(L, k, μ, σ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_ordinal_stats</b>(L, k, μ, σ))</span>
+<span data-line id="l419"></span>
+<span data-line id="l420"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, y, z)</span>
+<span data-line id="l421">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_category</b>(L, y)</span>
+<span data-line id="l422">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l423">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_ordinal_logprob</b>(L, k, x, <b class="s005CC579B8FF">_ordinal_scale</b>(L, x))</span>
+<span data-line id="l424"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l425"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">loglikelihood_derivatives</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, y, z)</span>
+<span data-line id="l426">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_category</b>(L, y)</span>
+<span data-line id="l427">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l428">    σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ordinal_scale</b>(L, x)</span>
+<span data-line id="l429">    lZ, g, h, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ordinal_stats</b>(L, k, x, σ)</span>
+<span data-line id="l430">    <b class="sD73A49F97583">return</b> lZ, [g <b class="sD73A49F97583">/</b> σ], <b class="s005CC579B8FF">fill</b>(h <b class="sD73A49F97583">/</b> σ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l431"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l432"><b class="s6F42C1B392F0">outcome_logprobs</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, z) <b class="sD73A49F97583">=</b> (x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(z, <b class="s005CC579B8FF">1</b>); <b class="s005CC579B8FF">_ordinal_logprobs</b>(L, x, <b class="s005CC579B8FF">_ordinal_scale</b>(L, x)))</span>
+<span data-line id="l433"><b class="s6F42C1B392F0">_ordinal_logprobs</b>(L, μ, t) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l434">    [<b class="s005CC579B8FF">_ordinal_logprob</b>(L, k, μ, t) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(<b class="s005CC579B8FF">length</b>(L<b class="sD73A49F97583">.</b>cutpoints) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l435"></span>
+<span data-line id="l436"><b class="s6A737D6A737D"># --- The approximation methods --------------------------------------------------------</b></span>
+<span data-line id="l437"></span>
+<span data-line id="l438"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l439"><b class="s032F629ECBFF">    Laplace(; iterations = 100, tol = 1e-10)</b></span>
+<span data-line id="l440"></span>
+<span data-line id="l441"><b class="s032F629ECBFF">Approximate the posterior ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto`` cavity × likelihood by the Gaussian at its mode with the</b></span>
+<span data-line id="l442"><b class="s032F629ECBFF">curvature there (Newton&#039;s method, at most `iterations` steps). It stops when the accepted step</b></span>
+<span data-line id="l443"><b class="s032F629ECBFF">is below `tol` or at working-precision rounding scale, or when backtracking cannot accept a step. The message is that Gaussian divided by the cavity: precision ``-A^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,A`` at the</b></span>
+<span data-line id="l444"><b class="s032F629ECBFF">mode. Works for any predictor dimension.</b></span>
+<span data-line id="l445"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l446">Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@kwdef </b><b class="sD73A49F97583">struct</b> Laplace</span>
+<span data-line id="l447">    iterations<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">100</b></span>
+<span data-line id="l448">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64 </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b></span>
+<span data-line id="l449"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l450"></span>
+<span data-line id="l451"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l452"><b class="s032F629ECBFF">    ExpectationPropagation(; order = 20, iterations = 100, tol = 1e-10)</b></span>
+<span data-line id="l453"></span>
+<span data-line id="l454"><b class="s032F629ECBFF">Approximate the posterior ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto`` cavity × likelihood by the Gaussian with its mean and</b></span>
+<span data-line id="l455"><b class="s032F629ECBFF">covariance (moment matching: the minimiser of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{KL}(p </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Vert q)``, the projection step of EP).</b></span>
+<span data-line id="l456"><b class="s032F629ECBFF">The moments are computed by adaptive Gauss–Hermite quadrature, `order` points per predictor</b></span>
+<span data-line id="l457"><b class="s032F629ECBFF">dimension, centred and scaled at the Laplace approximation (found as for [`Laplace`](@ref)</b></span>
+<span data-line id="l458"><b class="s032F629ECBFF">with `iterations` and `tol`); in closed form for [`OrdinalProbitLikelihood`](@ref). The tensor grid has</b></span>
+<span data-line id="l459"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">texttt{order}^k`` points, so this is for few predictors (``k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">le 4``).</b></span>
+<span data-line id="l460"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l461">Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@kwdef </b><b class="sD73A49F97583">struct</b> ExpectationPropagation</span>
+<span data-line id="l462">    order<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">20</b></span>
+<span data-line id="l463">    iterations<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">100</b></span>
+<span data-line id="l464">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64 </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b></span>
+<span data-line id="l465"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l466"></span>
+<span data-line id="l467"><b class="s6A737D6A737D"># probabilists&#039; Gauss–Hermite: nodes and weights for E f(ξ), ξ ~ N(0, 1) (Golub–Welsch)</b></span>
+<span data-line id="l468"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_gauss_hermite</b>(n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l469">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; return</b> [<b class="s005CC579B8FF">zero</b>(T)], [<b class="s005CC579B8FF">one</b>(T)]</span>
+<span data-line id="l470">    J <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SymTridiagonal</b>(<b class="s005CC579B8FF">zeros</b>(T, n), <b class="s005CC579B8FF">sqrt</b>.(<b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">T</b>(n <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l471">    E <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(J)</span>
+<span data-line id="l472">    <b class="sD73A49F97583">return</b> E<b class="sD73A49F97583">.</b>values, E<b class="sD73A49F97583">.</b>vectors[<b class="s005CC579B8FF">1</b>, :] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l473"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l474"></span>
+<span data-line id="l475"><b class="s6A737D6A737D"># tensor grid in r dimensions: (r × N nodes, N weights)</b></span>
+<span data-line id="l476"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_gh_grid</b>(order, r, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l477">    order<b class="sD73A49F97583">^</b>r <b class="sD73A49F97583">≤ </b><b class="s005CC579B8FF">10</b><b class="sD73A49F97583">^</b><b class="s005CC579B8FF">6 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a Gauss–Hermite grid of </b><b class="s005CC579B8FF">$order</b><b class="s032F629ECBFF">^</b><b class="s005CC579B8FF">$r</b><b class="s032F629ECBFF"> points is too large; &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l478">                                         <b class="s032F629ECBFF">&quot;use Laplace(), or a smaller order&quot;</b>))</span>
+<span data-line id="l479">    <b class="s6A737D6A737D"># The nodes and weights do not depend on the differentiable inputs.</b></span>
+<span data-line id="l480">    V <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
+<span data-line id="l481">    ξ, w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gauss_hermite</b>(order, V)</span>
+<span data-line id="l482">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">CartesianIndices</b>(<b class="s005CC579B8FF">ntuple</b>(_ <b class="sD73A49F97583">-&gt;</b> order, r))))</span>
+<span data-line id="l483">    X <b class="sD73A49F97583">=</b> T[ξ[c[i]] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r, c <b class="sD73A49F97583">in</b> idx]</span>
+<span data-line id="l484">    W <b class="sD73A49F97583">=</b> T[<b class="s005CC579B8FF">prod</b>((w[c[i]] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(V)) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> idx]</span>
+<span data-line id="l485">    <b class="sD73A49F97583">return</b> X, W</span>
+<span data-line id="l486"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l487"></span>
+<span data-line id="l488"><b class="s6A737D6A737D"># --- The factor ---------------------------------------------------------------------</b></span>
+<span data-line id="l489"></span>
+<span data-line id="l490"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l491"><b class="s032F629ECBFF">    LikelihoodFactor(lik, nin; A = nothing, b = nothing, channels = (:x, :y),</b></span>
+<span data-line id="l492"><b class="s032F629ECBFF">                     method = Laplace(), x0 = nothing)</b></span>
+<span data-line id="l493"></span>
+<span data-line id="l494"><b class="s032F629ECBFF">A Gaussian latent ``x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">in </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb R^{n}`` observed through a non-Gaussian likelihood of the linear</b></span>
+<span data-line id="l495"><b class="s032F629ECBFF">predictor:</b></span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l498"><b class="s032F629ECBFF">p(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid x) = L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax + b),</b></span>
+<span data-line id="l499"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l500"></span>
+<span data-line id="l501"><b class="s032F629ECBFF">`lik` an [`AbstractLikelihood`](@ref) ([`PoissonLikelihood`](@ref), [`BivariatePoissonLikelihood`](@ref),</b></span>
+<span data-line id="l502"><b class="s032F629ECBFF">[`OrdinalProbitLikelihood`](@ref), or one of your own). `A` is `npredictors(lik) × nin` (default</b></span>
+<span data-line id="l503"><b class="s032F629ECBFF">the identity when the sizes agree) and `b` the offset (default zero); both fixed.</b></span>
+<span data-line id="l504"></span>
+<span data-line id="l505"><b class="s032F629ECBFF">- **Backwards** (target ``x``, ``y`` observed as a `DiracBelief`): the Gaussian message</b></span>
+<span data-line id="l506"><b class="s032F629ECBFF">  ``q / </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{cavity}``, where the cavity is the `prior` argument (the other messages into ``x``)</b></span>
+<span data-line id="l507"><b class="s032F629ECBFF">  and ``q`` its product with the likelihood, approximated by `method`: [`Laplace`](@ref) or</b></span>
+<span data-line id="l508"><b class="s032F629ECBFF">  [`ExpectationPropagation`](@ref). With no proper cavity, the second-order expansion of</b></span>
+<span data-line id="l509"><b class="s032F629ECBFF">  ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L`` at `x0` (one Newton step from there), or an uninformative message without `x0`.</b></span>
+<span data-line id="l510"><b class="s032F629ECBFF">- **Forwards** (target ``y``): the predictive ``P(y) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E[L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax+b)]`` under the belief on</b></span>
+<span data-line id="l511"><b class="s032F629ECBFF">  ``x``, a `CategoricalBelief` over [`outcomes`](@ref)`(lik)` (labelled by them), by Gauss–Hermite</b></span>
+<span data-line id="l512"><b class="s032F629ECBFF">  quadrature (`method.order` points per dimension for EP, 20 for Laplace).</b></span>
+<span data-line id="l513"></span>
+<span data-line id="l514"><b class="s032F629ECBFF">No parameters (`A`, `b` are fixed). See `likelihood.md`.</b></span>
+<span data-line id="l515"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l516"><b class="sD73A49F97583">struct</b> LikelihoodFactor{L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLikelihood</b>,M,X,A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>,B<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l517">    lik<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l518">    nin<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l519">    A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l520">    b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b></span>
+<span data-line id="l521">    in_channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l522">    out_channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l523">    method<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l524">    x0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">X</b></span>
+<span data-line id="l525"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l526"></span>
+<span data-line id="l527"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">LikelihoodFactor</b>(lik<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLikelihood</b>, nin<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l528">                          channels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{Symbol,Symbol} </b><b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">:x</b>, <b class="s005CC579B8FF">:y</b>), method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Laplace</b>(), x0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l529">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">npredictors</b>(lik)</span>
+<span data-line id="l530">    <b class="sD73A49F97583">if</b> A <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l531">        nin <b class="sD73A49F97583">==</b> k <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;give A (</b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF"> × </b><b class="s005CC579B8FF">$nin</b><b class="s032F629ECBFF">): the likelihood reads </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF"> predictors from </b><b class="s005CC579B8FF">$nin</b><b class="s032F629ECBFF"> latents&quot;</b>))</span>
+<span data-line id="l532">        Am <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eye</b>(b, b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> Bool <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">_vec</b>(b))), k)</span>
+<span data-line id="l533">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l534">        Am <b class="sD73A49F97583">=</b> A <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">float</b>(A), <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">_matrix</b>(A))</span>
+<span data-line id="l535">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l536">    <b class="s005CC579B8FF">size</b>(Am) <b class="sD73A49F97583">==</b> (k, nin) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;A must be </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF"> × </b><b class="s005CC579B8FF">$nin</b><b class="s032F629ECBFF">, got </b><b class="s005CC579B8FF">$(size(Am))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l537">    bv <b class="sD73A49F97583">=</b> b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_zeros_like</b>(Am, <b class="s005CC579B8FF">eltype</b>(Am), k) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_vec</b>(b)</span>
+<span data-line id="l538">    <b class="s005CC579B8FF">length</b>(bv) <b class="sD73A49F97583">==</b> k <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;b must have length </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l539">    method <b class="sD73A49F97583">isa</b> Union{Laplace,ExpectationPropagation} <b class="sD73A49F97583">||</b></span>
+<span data-line id="l540">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;method must be Laplace() or ExpectationPropagation(), got </b><b class="s005CC579B8FF">$(typeof(method))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l541">    x0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">length</b>(x0) <b class="sD73A49F97583">==</b> nin <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;x0 must have length </b><b class="s005CC579B8FF">$nin</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l542">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">LikelihoodFactor</b>(lik, <b class="s005CC579B8FF">Int</b>(nin), Am, bv, channels[<b class="s005CC579B8FF">1</b>], channels[<b class="s005CC579B8FF">2</b>], method,</span>
+<span data-line id="l543">                            x0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_vec</b>(x0))</span>
+<span data-line id="l544"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l545"></span>
+<span data-line id="l546">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l547">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l548">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l549"></span>
+<span data-line id="l550">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">=</b> (</span>
+<span data-line id="l551">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>in_channel, f<b class="sD73A49F97583">.</b>nin),</span>
+<span data-line id="l552">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>out_channel, <b class="s005CC579B8FF">obsdim</b>(f<b class="sD73A49F97583">.</b>lik)),</span>
+<span data-line id="l553">)</span>
+<span data-line id="l554"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>)</span>
+<span data-line id="l555">    O, U <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>()</span>
+<span data-line id="l556">    ks <b class="sD73A49F97583">=</b> (f<b class="sD73A49F97583">.</b>in_channel, f<b class="sD73A49F97583">.</b>out_channel)</span>
+<span data-line id="l557">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{ks}</b>((O, U))),</span>
+<span data-line id="l558">            LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{ks}</b>((U, O))))</span>
+<span data-line id="l559"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l560"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l561">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>in_channel, f<b class="sD73A49F97583">.</b>out_channel) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l562">    pi_, po <b class="sD73A49F97583">=</b> p[f<b class="sD73A49F97583">.</b>in_channel], p[f<b class="sD73A49F97583">.</b>out_channel]</span>
+<span data-line id="l563">    <b class="sD73A49F97583">return</b> (pi_ <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp;</b> po <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l564">           (pi_ <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved <b class="sD73A49F97583">&amp;&amp;</b> po <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed)</span>
+<span data-line id="l565"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l566">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l567">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">energyspace</b>(<b class="s005CC579B8FF">GaussianFactor</b>(<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l568">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">scalarisation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scalarisation</b>(<b class="s005CC579B8FF">GaussianFactor</b>(<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l569"></span>
+<span data-line id="l570"><b class="s6F42C1B392F0">_predictor_parameter</b>(T, value<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{Bool}</b>) <b class="sD73A49F97583">=</b> value</span>
+<span data-line id="l571"><b class="s6F42C1B392F0">_predictor_parameter</b>(T, value) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_at_eltype</b>(T, value)</span>
+<span data-line id="l572"></span>
+<span data-line id="l573"><b class="s6A737D6A737D"># The working type of the predictor: the input&#039;s type, widened when a stored A or b carries a</b></span>
+<span data-line id="l574"><b class="s6A737D6A737D"># derivative — a dual must propagate, and `Float64(::Dual)` would throw (LP-094 finding 9).</b></span>
+<span data-line id="l575"><b class="s6A737D6A737D"># `stop_gradient(zero(E)) isa E` tells a plain float from a dual-like type. A plain float or</b></span>
+<span data-line id="l576"><b class="s6A737D6A737D"># integer A still converts to the input&#039;s type, as a stored constant does (Q4).</b></span>
+<span data-line id="l577"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_predictor_eltype</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T}</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l578">    <b class="sD73A49F97583">for</b> x <b class="sD73A49F97583">in</b> (f<b class="sD73A49F97583">.</b>A, f<b class="sD73A49F97583">.</b>b)</span>
+<span data-line id="l579">        E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l580">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">zero</b>(E)) <b class="sD73A49F97583">isa</b> E <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">promote_type</b>(T, E)</span>
+<span data-line id="l581">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l582">    <b class="sD73A49F97583">return</b> T</span>
+<span data-line id="l583"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l584"></span>
+<span data-line id="l585"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_predictor</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, x)</span>
+<span data-line id="l586">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_vec</b>(x)</span>
+<span data-line id="l587">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_predictor_eltype</b>(<b class="s005CC579B8FF">eltype</b>(v), f)</span>
+<span data-line id="l588">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((v, f<b class="sD73A49F97583">.</b>A, f<b class="sD73A49F97583">.</b>b))</span>
+<span data-line id="l589">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(T, f<b class="sD73A49F97583">.</b>A)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, v) <b class="sD73A49F97583">.+</b></span>
+<span data-line id="l590">           <b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(T, f<b class="sD73A49F97583">.</b>b))</span>
+<span data-line id="l591"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l592"></span>
+<span data-line id="l593"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l594"><b class="s032F629ECBFF">    LenticulumCore.energy(f::LikelihoodFactor, x, a, y, ps, st)</b></span>
+<span data-line id="l595"></span>
+<span data-line id="l596"><b class="s032F629ECBFF">The negative log-likelihood ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax + b)``, as a one-element vector.</b></span>
+<span data-line id="l597"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l598"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, x, a, y, ps, st)</span>
+<span data-line id="l599">    z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_predictor</b>(f, x)</span>
+<span data-line id="l600">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(z), [<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">loglikelihood</b>(f<b class="sD73A49F97583">.</b>lik, <b class="s005CC579B8FF">_vec</b>(y), z)]), st</span>
+<span data-line id="l601"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l602"><b class="s6A737D6A737D"># pointwise: that one-element vector, summed as it is (the likelihood is normalised in y, so there</b></span>
+<span data-line id="l603"><b class="s6A737D6A737D"># is no separate complexity); its expectation is the `fit` summand of the free energy</b></span>
+<span data-line id="l604">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">EuclideanEnergySpace</b>(<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l605">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_scalarisation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">WeightedSum</b>([<b class="s005CC579B8FF">true</b>])</span>
+<span data-line id="l606"></span>
+<span data-line id="l607"><b class="s6A737D6A737D"># The quadrature rule is data independent. Build it on the host, and place</b></span>
+<span data-line id="l608"><b class="s6A737D6A737D"># the nodes and weights on the predictor backend before use.</b></span>
+<span data-line id="l609"><b class="s6F42C1B392F0">_quadrature</b>(order, rank, prototype) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l610">    <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(prototype), <b class="s005CC579B8FF">_gh_grid</b>(order, rank, <b class="s005CC579B8FF">eltype</b>(prototype)))</span>
+<span data-line id="l611"></span>
+<span data-line id="l612"><b class="s6A737D6A737D"># --- The tilted distribution in the predictor&#039;s coordinates -------------------------------</b></span>
+<span data-line id="l613"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l614"><b class="s6A737D6A737D"># The cavity N(m, S) on x gives z = Ax + b ~ N(μz, Σz), Σz = A S Aᵀ, possibly singular. On the</b></span>
+<span data-line id="l615"><b class="s6A737D6A737D"># range of Σz, z = μz + U ζ with ζ ~ N(0, D); the likelihood depends on x only through ζ, so the</b></span>
+<span data-line id="l616"><b class="s6A737D6A737D"># exact tilted distribution is the cavity&#039;s conditional x | ζ times a tilted distribution of ζ,</b></span>
+<span data-line id="l617"><b class="s6A737D6A737D"># and a Gaussian approximation of the latter, written as a site s(ζ) with cavity × s = q, is</b></span>
+<span data-line id="l618"><b class="s6A737D6A737D"># the Gaussian approximation of the whole. The message on x is s(Uᵀ(Ax + b - μz)).</b></span>
+<span data-line id="l619"></span>
+<span data-line id="l620"><b class="sD73A49F97583">struct</b> _Tilted{M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>,U<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>}</span>
+<span data-line id="l621">    μz<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l622">    U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">U</b></span>
+<span data-line id="l623">    D<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">D</b></span>
+<span data-line id="l624"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l625"></span>
+<span data-line id="l626"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tilted</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, m, S)</span>
+<span data-line id="l627">    μz <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_predictor</b>(f, m)</span>
+<span data-line id="l628">    <b class="s6A737D6A737D"># The predictor mean can be active while its covariance is fixed. In</b></span>
+<span data-line id="l629">    <b class="s6A737D6A737D"># particular a repeated, constant spectrum has no eigenvector tangent.</b></span>
+<span data-line id="l630">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(μz)</span>
+<span data-line id="l631">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(<b class="s005CC579B8FF">_predictor_eltype</b>(<b class="s005CC579B8FF">eltype</b>(S), f), f<b class="sD73A49F97583">.</b>A))</span>
+<span data-line id="l632">    Σz <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symmetric</b>(A <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, S) <b class="sD73A49F97583">*</b> A<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l633">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scalar_or_eigen</b>(Σz)</span>
+<span data-line id="l634">    values <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(E<b class="sD73A49F97583">.</b>values)</span>
+<span data-line id="l635">    V <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(values)</span>
+<span data-line id="l636">    rank_tol <b class="sD73A49F97583">=</b> V <b class="sD73A49F97583">===</b> Float64 <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">1e-12 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">V</b>(<b class="s005CC579B8FF">1e-12</b>), <b class="s005CC579B8FF">length</b>(values)<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(V))</span>
+<span data-line id="l637">    threshold <b class="sD73A49F97583">=</b> rank_tol <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">maximum</b>(values; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(V)), <b class="s005CC579B8FF">floatmin</b>(V))</span>
+<span data-line id="l638">    <b class="s6A737D6A737D"># Eigenvalues are sorted. The rank reduction gives a host range for the</b></span>
+<span data-line id="l639">    <b class="s6A737D6A737D"># gather, including backends without device boolean-indexing support.</b></span>
+<span data-line id="l640">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">&gt;</b>(threshold), values)</span>
+<span data-line id="l641">    keep <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">length</b>(values) <b class="sD73A49F97583">-</b> r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(values)</span>
+<span data-line id="l642">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_Tilted</b>(μz, E<b class="sD73A49F97583">.</b>vectors[:, keep], E<b class="sD73A49F97583">.</b>values[keep])</span>
+<span data-line id="l643"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l644"></span>
+<span data-line id="l645"><b class="s6A737D6A737D"># log N(ζ; 0, D) + ℓ(y, z(ζ)), with its gradient and Hessian in ζ</b></span>
+<span data-line id="l646"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tilted_derivatives</b>(f, t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Tilted</b>, y, ζ)</span>
+<span data-line id="l647">    ℓ, g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">loglikelihood_derivatives</b>(f<b class="sD73A49F97583">.</b>lik, y, t<b class="sD73A49F97583">.</b>μz <b class="sD73A49F97583">.+</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> ζ)</span>
+<span data-line id="l648">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(ζ)</span>
+<span data-line id="l649">    g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, g), <b class="s005CC579B8FF">_on_device</b>(device, H)</span>
+<span data-line id="l650">    lp <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">sum</b>(ζ <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">./</b> t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(log, (<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>D)(<b class="s005CC579B8FF">π</b>)) <b class="sD73A49F97583">.*</b> t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l651">    <b class="sD73A49F97583">return</b> lp <b class="sD73A49F97583">+</b> ℓ, t<b class="sD73A49F97583">.</b>U<b class="sD73A49F97583">&#039; *</b> g <b class="sD73A49F97583">.-</b> ζ <b class="sD73A49F97583">./</b> t<b class="sD73A49F97583">.</b>D, t<b class="sD73A49F97583">.</b>U<b class="sD73A49F97583">&#039; *</b> H <b class="sD73A49F97583">*</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">Diagonal</b>(<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">./</b> t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l652"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l653"></span>
+<span data-line id="l654"><b class="s6A737D6A737D"># its value alone: one `loglikelihood` call (EP&#039;s quadrature reads only this, LP-113, LT-H2)</b></span>
+<span data-line id="l655"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tilted_logdensity</b>(f, t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Tilted</b>, y, ζ)</span>
+<span data-line id="l656">    lp <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">sum</b>(ζ <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">./</b> t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(log, (<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>D)(<b class="s005CC579B8FF">π</b>)) <b class="sD73A49F97583">.*</b> t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l657">    <b class="sD73A49F97583">return</b> lp <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">loglikelihood</b>(f<b class="sD73A49F97583">.</b>lik, y, t<b class="sD73A49F97583">.</b>μz <b class="sD73A49F97583">.+</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> ζ)</span>
+<span data-line id="l658"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l659"></span>
+<span data-line id="l660"><b class="s6F42C1B392F0">_lik_posdef</b>(C) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(C) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">isposdef</b>(C) <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_isproper</b>(<b class="s005CC579B8FF">_matrix</b>(C))</span>
+<span data-line id="l661"></span>
+<span data-line id="l662"><b class="s6F42C1B392F0">_tilted_accepts</b>(φ, g, H, threshold) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l663">    <b class="s005CC579B8FF">isfinite</b>(φ) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite, g) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite, H) <b class="sD73A49F97583">&amp;&amp;</b> φ <b class="sD73A49F97583">&gt;=</b> threshold</span>
+<span data-line id="l664"></span>
+<span data-line id="l665"><b class="s6A737D6A737D"># Newton&#039;s method with backtracking for the mode of the tilted density in ζ</b></span>
+<span data-line id="l666"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tilted_mode</b>(f, t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Tilted</b>, y, iterations, tol)</span>
+<span data-line id="l667">    ζ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(t<b class="sD73A49F97583">.</b>μz, <b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>D), <b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>μz)), <b class="s005CC579B8FF">length</b>(t<b class="sD73A49F97583">.</b>D))</span>
+<span data-line id="l668">    φ, g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted_derivatives</b>(f, t, y, ζ)</span>
+<span data-line id="l669">    rounding <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">typeof</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">eltype</b>(ζ)))))</span>
+<span data-line id="l670">    slack <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">oftype</b>(φ, <b class="s005CC579B8FF">1e-12</b>), rounding)</span>
+<span data-line id="l671">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>iterations</span>
+<span data-line id="l672">        C <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">Symmetric</b>(H)</span>
+<span data-line id="l673">        <b class="s005CC579B8FF">all</b>(isfinite, C) <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l674">        δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(ζ))</span>
+<span data-line id="l675">        cmax <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, C; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(C)))</span>
+<span data-line id="l676">        <b class="sD73A49F97583">while !</b><b class="s005CC579B8FF">_lik_posdef</b>(C <b class="sD73A49F97583">+</b> δ <b class="sD73A49F97583">*</b> I)                 <b class="s6A737D6A737D"># Levenberg damping where the density is not log-concave</b></span>
+<span data-line id="l677">            δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">2</b>δ, <b class="s005CC579B8FF">oftype</b>(δ, <b class="s005CC579B8FF">1e-8</b>) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+</b> cmax))</span>
+<span data-line id="l678">            <b class="s005CC579B8FF">isfinite</b>(δ) <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l679">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l680">        <b class="s005CC579B8FF">isfinite</b>(δ) <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l681">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_solve</b>(C <b class="sD73A49F97583">+</b> δ <b class="sD73A49F97583">*</b> I, g)</span>
+<span data-line id="l682">        s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">eltype</b>(ζ))</span>
+<span data-line id="l683">        threshold <b class="sD73A49F97583">=</b> φ <b class="sD73A49F97583">-</b> slack <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">abs</b>(φ)</span>
+<span data-line id="l684">        trial <b class="sD73A49F97583">=</b> ζ <b class="sD73A49F97583">.+</b> Δ</span>
+<span data-line id="l685">        φn, gn, Hn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted_derivatives</b>(f, t, y, trial)</span>
+<span data-line id="l686">        <b class="sD73A49F97583">while !</b><b class="s005CC579B8FF">_tilted_accepts</b>(φn, gn, Hn, threshold) <b class="sD73A49F97583">&amp;&amp;</b> s <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">oftype</b>(s, <b class="s005CC579B8FF">1e-10</b>)</span>
+<span data-line id="l687">            s <b class="sD73A49F97583">/= </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l688">            trial <b class="sD73A49F97583">=</b> ζ <b class="sD73A49F97583">.+</b> s <b class="sD73A49F97583">.*</b> Δ</span>
+<span data-line id="l689">            φn, gn, Hn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted_derivatives</b>(f, t, y, trial)</span>
+<span data-line id="l690">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l691">        <b class="s005CC579B8FF">_tilted_accepts</b>(φn, gn, Hn, threshold) <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l692">        ζ <b class="sD73A49F97583">=</b> trial</span>
+<span data-line id="l693">        φ, g, H <b class="sD73A49F97583">=</b> φn, gn, Hn</span>
+<span data-line id="l694">        step <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(abs, Δ; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(Δ)))</span>
+<span data-line id="l695">        step <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(s, tol) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l696">        step <b class="sD73A49F97583">&lt;=</b> rounding <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(abs, ζ; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(ζ))) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l697">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l698">    <b class="s005CC579B8FF">_lik_posdef</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">Symmetric</b>(H)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l699">        <b class="s032F629ECBFF">&quot;Laplace: the cavity × likelihood has no strict local maximum (its Hessian is not negative definite)&quot;</b>))</span>
+<span data-line id="l700">    <b class="sD73A49F97583">return</b> ζ, φ, <b class="s005CC579B8FF">_matrix</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">Symmetric</b>(H))</span>
+<span data-line id="l701"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l702"></span>
+<span data-line id="l703"><b class="s6A737D6A737D"># the Gaussian approximation of the tilted ζ-distribution: (mean, covariance, log normaliser)</b></span>
+<span data-line id="l704"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_approximate</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Laplace</b>, f, t, y)</span>
+<span data-line id="l705">    ζ̂, φ, C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted_mode</b>(f, t, y, f<b class="sD73A49F97583">.</b>method<b class="sD73A49F97583">.</b>iterations, f<b class="sD73A49F97583">.</b>method<b class="sD73A49F97583">.</b>tol)</span>
+<span data-line id="l706">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(ζ̂)</span>
+<span data-line id="l707">    <b class="sD73A49F97583">return</b> ζ̂, <b class="s005CC579B8FF">_spd_inv</b>(C, <b class="s032F629ECBFF">&quot;the Laplace curvature&quot;</b>), φ <b class="sD73A49F97583">+</b> r <b class="sD73A49F97583">*</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_log2π</b>(<b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>D)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">logdet</b>(<b class="s005CC579B8FF">_chol</b>(C, <b class="s032F629ECBFF">&quot;C&quot;</b>)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l708"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l709"></span>
+<span data-line id="l710"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_approximate</b>(ep<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExpectationPropagation</b>, f, t, y)</span>
+<span data-line id="l711">    f<b class="sD73A49F97583">.</b>lik <b class="sD73A49F97583">isa</b> OrdinalProbitLikelihood <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_ordinal_moments</b>(f<b class="sD73A49F97583">.</b>lik, t, y)</span>
+<span data-line id="l712">    ζ̂, _, C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted_mode</b>(f, t, y, ep<b class="sD73A49F97583">.</b>iterations, ep<b class="sD73A49F97583">.</b>tol)</span>
+<span data-line id="l713">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(ζ̂)</span>
+<span data-line id="l714">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_cholesky</b>(<b class="s005CC579B8FF">_spd_inv</b>(C, <b class="s032F629ECBFF">&quot;the Laplace curvature&quot;</b>))</span>
+<span data-line id="l715">    Lc <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>L</span>
+<span data-line id="l716">    X, W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_quadrature</b>(ep<b class="sD73A49F97583">.</b>order, r, t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l717">    Z <b class="sD73A49F97583">=</b> ζ̂ <b class="sD73A49F97583">.+</b> Lc <b class="sD73A49F97583">*</b> X</span>
+<span data-line id="l718">    logv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(Z), [<b class="s005CC579B8FF">_tilted_logdensity</b>(f, t, y, Z[:, i]) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sum</b>(abs2, X[:, i]) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">_entry</b>(W, i)) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(Z, <b class="s005CC579B8FF">2</b>)])</span>
+<span data-line id="l719">    lse <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_logsumexp</b>(logv)</span>
+<span data-line id="l720">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(logv <b class="sD73A49F97583">.-</b> lse)</span>
+<span data-line id="l721">    μ <b class="sD73A49F97583">=</b> Z <b class="sD73A49F97583">*</b> w</span>
+<span data-line id="l722">    D <b class="sD73A49F97583">=</b> Z <b class="sD73A49F97583">.-</b> μ</span>
+<span data-line id="l723">    Σ <b class="sD73A49F97583">=</b> (D <b class="sD73A49F97583">.*</b> w<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">*</b> D<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l724">    logZ <b class="sD73A49F97583">=</b> lse <b class="sD73A49F97583">+</b> (<b class="s005CC579B8FF">_device_leaf</b>(Z) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">logdet</b>(Lc) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">logdet</b>(F) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">+</b> r <b class="sD73A49F97583">*</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_log2π</b>(<b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>D)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l725">    <b class="sD73A49F97583">return</b> μ, <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(Σ)), logZ</span>
+<span data-line id="l726"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l727"></span>
+<span data-line id="l728"><b class="s6A737D6A737D"># closed-form tilted moments of N(z; μ, s²) × [Φ((c_k - z)/σ) - Φ((c_{k-1} - z)/σ)]</b></span>
+<span data-line id="l729"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ordinal_moments</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Tilted</b>, y)</span>
+<span data-line id="l730">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_category</b>(L, y)</span>
+<span data-line id="l731">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l732">    μ, s², u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>μz, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>U, <b class="s005CC579B8FF">1</b>)          <b class="s6A737D6A737D"># z = μ + u ζ, u = ±1</b></span>
+<span data-line id="l733">    σ² <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ordinal_scale</b>(L, s²)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l734">    τ² <b class="sD73A49F97583">=</b> σ² <b class="sD73A49F97583">+</b> s²</span>
+<span data-line id="l735">    τ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(τ²)</span>
+<span data-line id="l736">    lZ, g, _, v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ordinal_stats</b>(L, k, μ, τ)</span>
+<span data-line id="l737">    shift <b class="sD73A49F97583">=</b> s² <b class="sD73A49F97583">/</b> τ <b class="sD73A49F97583">*</b> g <b class="sD73A49F97583">/</b> u</span>
+<span data-line id="l738">    vz <b class="sD73A49F97583">=</b> s² <b class="sD73A49F97583">*</b> ((σ² <b class="sD73A49F97583">+</b> s²<b class="sD73A49F97583">*</b>v) <b class="sD73A49F97583">/</b> τ²)</span>
+<span data-line id="l739">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_on_device</b>(device, [shift]), <b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">fill</b>(vz, <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>)), lZ</span>
+<span data-line id="l740"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l741"></span>
+<span data-line id="l742"><b class="s6A737D6A737D"># the site s(ζ) = q(ζ) / N(ζ; 0, D), mapped to x through ζ = Uᵀ(Ax + b - μz)</b></span>
+<span data-line id="l743"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_site_message</b>(f, t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Tilted</b>, μζ, Σζ)</span>
+<span data-line id="l744">    Λq <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(<b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(Σζ)), <b class="s032F629ECBFF">&quot;the approximate posterior covariance&quot;</b>)</span>
+<span data-line id="l745">    Λs <b class="sD73A49F97583">=</b> Λq <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">Diagonal</b>(<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">./</b> t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l746">    ηs <b class="sD73A49F97583">=</b> Λq <b class="sD73A49F97583">*</b> μζ</span>
+<span data-line id="l747">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(t<b class="sD73A49F97583">.</b>μz)</span>
+<span data-line id="l748">    B <b class="sD73A49F97583">=</b> t<b class="sD73A49F97583">.</b>U<b class="sD73A49F97583">&#039; * </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(<b class="s005CC579B8FF">_predictor_eltype</b>(<b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>μz), f), f<b class="sD73A49F97583">.</b>A))</span>
+<span data-line id="l749">    c <b class="sD73A49F97583">=</b> t<b class="sD73A49F97583">.</b>U<b class="sD73A49F97583">&#039; *</b> (<b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(<b class="s005CC579B8FF">_predictor_eltype</b>(<b class="s005CC579B8FF">eltype</b>(t<b class="sD73A49F97583">.</b>μz), f), f<b class="sD73A49F97583">.</b>b)) <b class="sD73A49F97583">.-</b> t<b class="sD73A49F97583">.</b>μz)</span>
+<span data-line id="l750">    Λ <b class="sD73A49F97583">=</b> B<b class="sD73A49F97583">&#039; *</b> Λs <b class="sD73A49F97583">*</b> B</span>
+<span data-line id="l751">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GaussianBelief</b>(B<b class="sD73A49F97583">&#039; *</b> (ηs <b class="sD73A49F97583">.-</b> Λs <b class="sD73A49F97583">*</b> c), <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(Λ)))</span>
+<span data-line id="l752"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l753"></span>
+<span data-line id="l754"><b class="s6A737D6A737D"># with no cavity: the second-order expansion of ℓ at z₀ = A x₀ + b</b></span>
+<span data-line id="l755"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_expansion_message</b>(f, y, x0)</span>
+<span data-line id="l756">    z0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_predictor</b>(f, x0)</span>
+<span data-line id="l757">    _, g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">loglikelihood_derivatives</b>(f<b class="sD73A49F97583">.</b>lik, y, z0)</span>
+<span data-line id="l758">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(z0)</span>
+<span data-line id="l759">    Λz <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">_on_device</b>(device, H)</span>
+<span data-line id="l760">    ηz <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, g) <b class="sD73A49F97583">.+</b> Λz <b class="sD73A49F97583">*</b> z0</span>
+<span data-line id="l761">    A, b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_predictor_parameter</b>(<b class="s005CC579B8FF">_predictor_eltype</b>(<b class="s005CC579B8FF">eltype</b>(z0), f), x)), (f<b class="sD73A49F97583">.</b>A, f<b class="sD73A49F97583">.</b>b))</span>
+<span data-line id="l762">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GaussianBelief</b>(A<b class="sD73A49F97583">&#039; *</b> (ηz <b class="sD73A49F97583">.-</b> Λz <b class="sD73A49F97583">*</b> b), <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(A<b class="sD73A49F97583">&#039; *</b> Λz <b class="sD73A49F97583">*</b> A)))</span>
+<span data-line id="l763"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l764"></span>
+<span data-line id="l765"><b class="s6F42C1B392F0">_observation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l766"><b class="s6F42C1B392F0">_observation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.TrivialBelief</b>, f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l767"><b class="s6F42C1B392F0">_observation</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value)</span>
+<span data-line id="l768"><b class="s6F42C1B392F0">_observation</b>(b, f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l769">    <b class="s032F629ECBFF">&quot;LikelihoodFactor: the observation :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">out_channel)</b><b class="s032F629ECBFF"> must be a DiracBelief, got </b><b class="s005CC579B8FF">$(typeof(b))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l770"></span>
+<span data-line id="l771"><b class="s6A737D6A737D"># --- Messages -----------------------------------------------------------------------</b></span>
+<span data-line id="l772"></span>
+<span data-line id="l773"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l774"><b class="s032F629ECBFF">    Mycelium.factor_message(f::LikelihoodFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l775"></span>
+<span data-line id="l776"><b class="s032F629ECBFF">Backwards (target ``x``): the Gaussian site of [`LikelihoodFactor`](@ref)&#039;s `method` at the cavity</b></span>
+<span data-line id="l777"><b class="s032F629ECBFF">`prior`. The cavity is used to place the approximation, never multiplied in, so nothing is</b></span>
+<span data-line id="l778"><b class="s032F629ECBFF">counted twice. Forwards (target ``y``): the predictive `CategoricalBelief`.</b></span>
+<span data-line id="l779"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l780">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l781">    (<b class="s005CC579B8FF">_lik_message</b>(f, target, inputs, prior), st)</span>
+<span data-line id="l782"></span>
+<span data-line id="l783"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lik_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, inputs, prior)</span>
+<span data-line id="l784">    <b class="sD73A49F97583">if</b> target <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>in_channel</span>
+<span data-line id="l785">        y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_observation</b>(<b class="s005CC579B8FF">_get</b>(inputs, f<b class="sD73A49F97583">.</b>out_channel), f)</span>
+<span data-line id="l786">        y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>()</span>
+<span data-line id="l787">        m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cavity_moments</b>(prior, f<b class="sD73A49F97583">.</b>nin)</span>
+<span data-line id="l788">        <b class="sD73A49F97583">if</b> m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l789">            f<b class="sD73A49F97583">.</b>x0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>()</span>
+<span data-line id="l790">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_expansion_message</b>(f, y, f<b class="sD73A49F97583">.</b>x0)</span>
+<span data-line id="l791">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l792">        t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted</b>(f, m, S)</span>
+<span data-line id="l793">        <b class="s005CC579B8FF">isempty</b>(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_uninformative_like</b>(t<b class="sD73A49F97583">.</b>μz, f<b class="sD73A49F97583">.</b>nin)     <b class="s6A737D6A737D"># the cavity fixes z: y says nothing more about x</b></span>
+<span data-line id="l794">        μζ, Σζ, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_approximate</b>(f<b class="sD73A49F97583">.</b>method, f, t, y)</span>
+<span data-line id="l795">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_site_message</b>(f, t, μζ, Σζ)</span>
+<span data-line id="l796">    <b class="sD73A49F97583">elseif</b> target <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>out_channel</span>
+<span data-line id="l797">        m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_moments</b>(<b class="s005CC579B8FF">_get</b>(inputs, f<b class="sD73A49F97583">.</b>in_channel), f<b class="sD73A49F97583">.</b>nin)</span>
+<span data-line id="l798">        m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>()</span>
+<span data-line id="l799">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">predictive</b>(f, <b class="s005CC579B8FF">_gaussian_or_point</b>(m, S))</span>
+<span data-line id="l800">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l801">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this LikelihoodFactor&quot;</b>))</span>
+<span data-line id="l802"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l803"></span>
+<span data-line id="l804"><b class="s6F42C1B392F0">_gaussian_or_point</b>(m, S) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(iszero, S) <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(m) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Gaussian</b>(m, S)</span>
+<span data-line id="l805"></span>
+<span data-line id="l806"><b class="s6A737D6A737D"># a cavity is usable when it is proper; an improper or absent one counts as none, a partly flat</b></span>
+<span data-line id="l807"><b class="s6A737D6A737D"># extended Gaussian too (LP-113, LT-H7)</b></span>
+<span data-line id="l808"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cavity_moments</b>(b, n)</span>
+<span data-line id="l809">    b <b class="sD73A49F97583">isa</b> GaussianBelief <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isproper</b>(b) <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l810">    b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>ExtendedGaussian <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l811">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_moments</b>(b, n)</span>
+<span data-line id="l812"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l813"></span>
+<span data-line id="l814"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l815"><b class="s032F629ECBFF">    predictive(f::LikelihoodFactor, belief) -&gt; CategoricalBelief</b></span>
+<span data-line id="l816"></span>
+<span data-line id="l817"><b class="s032F629ECBFF">``P(y = o) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,L(o </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax + b)`` for each `o` in `outcomes(f.lik)`, under a `GaussianBelief`</b></span>
+<span data-line id="l818"><b class="s032F629ECBFF">or a `DiracBelief` on ``x``, labelled by the outcomes. Gauss–Hermite quadrature over the range of</b></span>
+<span data-line id="l819"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{Cov}(Ax+b)``; in closed form for [`OrdinalProbitLikelihood`](@ref) and for a point.</b></span>
+<span data-line id="l820"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l821"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">predictive</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, belief)</span>
+<span data-line id="l822">    m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_moments</b>(belief, f<b class="sD73A49F97583">.</b>nin)</span>
+<span data-line id="l823">    m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;predictive: the belief on x carries no information&quot;</b>))</span>
+<span data-line id="l824">    labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">outcomes</b>(f<b class="sD73A49F97583">.</b>lik)</span>
+<span data-line id="l825">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted</b>(f, m, S)</span>
+<span data-line id="l826">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l827">        lp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">outcome_logprobs</b>(f<b class="sD73A49F97583">.</b>lik, t<b class="sD73A49F97583">.</b>μz)</span>
+<span data-line id="l828">    <b class="sD73A49F97583">elseif</b> f<b class="sD73A49F97583">.</b>lik <b class="sD73A49F97583">isa</b> OrdinalProbitLikelihood</span>
+<span data-line id="l829">        lp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ordinal_logprobs</b>(f<b class="sD73A49F97583">.</b>lik, <b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>μz, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">_ordinal_scale</b>(f<b class="sD73A49F97583">.</b>lik, <b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">1</b>))<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_entry</b>(t<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l830">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l831">        order <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">isa</b> ExpectationPropagation <b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>method<b class="sD73A49F97583">.</b>order <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">20</b></span>
+<span data-line id="l832">        X, W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_quadrature</b>(order, <b class="s005CC579B8FF">length</b>(t<b class="sD73A49F97583">.</b>D), t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l833">        Zs <b class="sD73A49F97583">=</b> t<b class="sD73A49F97583">.</b>μz <b class="sD73A49F97583">.+</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">sqrt</b>.(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">.*</b> X)</span>
+<span data-line id="l834">        LP <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(hcat, (<b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(Zs), <b class="s005CC579B8FF">outcome_logprobs</b>(f<b class="sD73A49F97583">.</b>lik, Zs[:, i])) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(Zs, <b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l835">        lp <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_logsumexp</b>(LP[j, :] <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">log</b>.(W)) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(LP, <b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l836">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l837">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">CategoricalBelief</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:log</b>), <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(t<b class="sD73A49F97583">.</b>μz), lp <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_logsumexp</b>(lp)), labels)</span>
+<span data-line id="l838"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l839"></span>
+<span data-line id="l840"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l841"><b class="s032F629ECBFF">    log_evidence(f::LikelihoodFactor, cavity, y) -&gt; Real</b></span>
+<span data-line id="l842"></span>
+<span data-line id="l843"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">int </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{cavity}(x)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">, L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax+b)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">, dx``, the log normaliser of the tilted</b></span>
+<span data-line id="l844"><b class="s032F629ECBFF">distribution, as the factor&#039;s `method` approximates it (the Laplace evidence, or the quadrature</b></span>
+<span data-line id="l845"><b class="s032F629ECBFF">of EP). The quantity whose gradient fits hyperparameters by evidence.</b></span>
+<span data-line id="l846"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l847"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">log_evidence</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, cavity, y)</span>
+<span data-line id="l848">    m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cavity_moments</b>(cavity, f<b class="sD73A49F97583">.</b>nin)</span>
+<span data-line id="l849">    m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;log_evidence needs a proper cavity belief&quot;</b>))</span>
+<span data-line id="l850">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted</b>(f, m, S)</span>
+<span data-line id="l851">    <b class="s005CC579B8FF">isempty</b>(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">loglikelihood</b>(f<b class="sD73A49F97583">.</b>lik, <b class="s005CC579B8FF">_vec</b>(y), t<b class="sD73A49F97583">.</b>μz)</span>
+<span data-line id="l852">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_approximate</b>(f<b class="sD73A49F97583">.</b>method, f, t, <b class="s005CC579B8FF">_vec</b>(y))[<b class="s005CC579B8FF">3</b>]</span>
+<span data-line id="l853"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l854"></span>
+<span data-line id="l855"><b class="s6A737D6A737D"># --- The lens and the Bethe contribution -----------------------------------------------</b></span>
+<span data-line id="l856"></span>
+<span data-line id="l857"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l858"><b class="s032F629ECBFF">    LikelihoodModel(factor, polarity)</b></span>
+<span data-line id="l859"></span>
+<span data-line id="l860"><b class="s032F629ECBFF">The open model of a [`LikelihoodFactor`](@ref) in the direction the polarity selects. Pure.</b></span>
+<span data-line id="l861"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l862"><b class="sD73A49F97583">struct</b> LikelihoodModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">LikelihoodFactor</b>,P} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l863">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l864">    polarity<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l865"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l866">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l867">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l868"></span>
+<span data-line id="l869">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l870">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">LikelihoodModel</b>(f, p), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SolverInversion</b>(f<b class="sD73A49F97583">.</b>method)), st)</span>
+<span data-line id="l871"></span>
+<span data-line id="l872"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l873"><b class="s032F629ECBFF">    LenticulumCore.invert(lens, π, inputs, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l874"></span>
+<span data-line id="l875"><b class="s032F629ECBFF">The approximate posterior ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">cdot </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu_{c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{target}}``: backwards, the Laplace or EP</b></span>
+<span data-line id="l876"><b class="s032F629ECBFF">approximation of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi(x) L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax+b)``; forwards, the predictive pooled with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi``.</b></span>
+<span data-line id="l877"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l878"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">likelihood_message</b>(</span>
+<span data-line id="l879">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:LikelihoodModel,&lt;:LenticulumCore.SolverInversion}</b>,</span>
+<span data-line id="l880">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l881">)</span>
+<span data-line id="l882">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l883">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">only</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>polarity))</span>
+<span data-line id="l884">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_lik_message</b>(f, target, inputs, <b class="s005CC579B8FF">π</b>), st)</span>
+<span data-line id="l885"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l886"></span>
+<span data-line id="l887"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l888">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:LikelihoodModel,&lt;:LenticulumCore.SolverInversion}</b>,</span>
+<span data-line id="l889">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l890">)</span>
+<span data-line id="l891">    msg, st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">likelihood_message</b>(lens, <b class="s005CC579B8FF">π</b>, inputs, ps, st)</span>
+<span data-line id="l892">    <b class="sD73A49F97583">return</b> (Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">combine</b>(<b class="s005CC579B8FF">π</b>, msg), st)</span>
+<span data-line id="l893"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l894"></span>
+<span data-line id="l895"><b class="s6A737D6A737D"># The conditional entropy H(Y | z) of a likelihood, for predictive free energy. Not from the</b></span>
+<span data-line id="l896"><b class="s6A737D6A737D"># predictive grid: the count likelihoods lump their tail into &quot;maxcount or more&quot;, which is not</b></span>
+<span data-line id="l897"><b class="s6A737D6A737D"># their support. Counts are summed over the whole support instead, until the probability left</b></span>
+<span data-line id="l898"><b class="s6A737D6A737D"># out is below `_ENTROPY_TAIL` (their entropy then agrees with the infinite sum to ~1e-12).</b></span>
+<span data-line id="l899"><b class="s6F42C1B392F0">_conditional_entropy</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLikelihood</b>, z) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l900">    <b class="s032F629ECBFF">&quot;conditional entropy is not implemented for </b><b class="s005CC579B8FF">$(typeof(L))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l901"></span>
+<span data-line id="l902"><b class="sD73A49F97583">const</b> _ENTROPY_TAIL <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-14</b></span>
+<span data-line id="l903"></span>
+<span data-line id="l904"><b class="s6A737D6A737D"># Past the mode p(n+k) ≤ p(n)r^k, r = λ/(n+1) &lt; 1. For p(n) ≤ 1/e,</b></span>
+<span data-line id="l905"><b class="s6A737D6A737D"># -p log p is increasing, so the geometric series bounds its entropy too.</b></span>
+<span data-line id="l906"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_tail_bounds</b>(p, λ, n)</span>
+<span data-line id="l907">    r <b class="sD73A49F97583">=</b> λ <b class="sD73A49F97583">/</b> (n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l908">    r <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> p <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(p, <b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">|| return</b> (<b class="s005CC579B8FF">oftype</b>(p, <b class="s005CC579B8FF">Inf</b>), <b class="s005CC579B8FF">oftype</b>(p, <b class="s005CC579B8FF">Inf</b>))</span>
+<span data-line id="l909">    <b class="s005CC579B8FF">iszero</b>(p) <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">zero</b>(p), <b class="s005CC579B8FF">zero</b>(p))</span>
+<span data-line id="l910">    mass <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> r)</span>
+<span data-line id="l911">    entropy <b class="sD73A49F97583">= -</b>mass <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(p) <b class="sD73A49F97583">-</b> p <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(r) <b class="sD73A49F97583">*</b> r <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> r)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l912">    <b class="sD73A49F97583">return</b> mass, entropy</span>
+<span data-line id="l913"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l914"></span>
+<span data-line id="l915"><b class="s6A737D6A737D"># Mode-centred relative pmfs avoid both exp(-λ) underflow and logfactorial cancellation.</b></span>
+<span data-line id="l916"><b class="s6A737D6A737D"># Normalise only after summing; termination never uses the rounded accumulated mass.</b></span>
+<span data-line id="l917"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_entropy</b>(z; maxterms<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1_000_000</b>)</span>
+<span data-line id="l918">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(z)</span>
+<span data-line id="l919">    <b class="s005CC579B8FF">iszero</b>(λ) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(λ)</span>
+<span data-line id="l920">    <b class="s005CC579B8FF">isfinite</b>(λ) <b class="sD73A49F97583">&amp;&amp;</b> λ <b class="sD73A49F97583">&lt;</b> maxterms <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;Poisson entropy exceeded maxterms=</b><b class="s005CC579B8FF">$maxterms</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l921">    mode <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">floor</b>(Int, λ)</span>
+<span data-line id="l922">    terms <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">one</b>(λ)]</span>
+<span data-line id="l923">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(λ)</span>
+<span data-line id="l924">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> mode<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l925">        q <b class="sD73A49F97583">*=</b> n <b class="sD73A49F97583">/</b> λ</span>
+<span data-line id="l926">        <b class="s005CC579B8FF">push!</b>(terms, q)</span>
+<span data-line id="l927">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l928">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(λ)</span>
+<span data-line id="l929">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> (mode <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(maxterms <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l930">        q <b class="sD73A49F97583">*=</b> λ <b class="sD73A49F97583">/</b> n</span>
+<span data-line id="l931">        <b class="s005CC579B8FF">push!</b>(terms, q)</span>
+<span data-line id="l932">        mass, entropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_poisson_tail_bounds</b>(q, λ, n)</span>
+<span data-line id="l933">        <b class="sD73A49F97583">if</b> mass <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(λ, _ENTROPY_TAIL <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">10</b>) <b class="sD73A49F97583">&amp;&amp;</b> entropy <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(λ, _ENTROPY_TAIL <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">10</b>)</span>
+<span data-line id="l934">            Z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(terms)</span>
+<span data-line id="l935">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">log</b>(Z) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(LenticulumCore<b class="sD73A49F97583">.</b>_plogp, terms) <b class="sD73A49F97583">/</b> Z</span>
+<span data-line id="l936">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l937">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l938">    <b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;Poisson entropy exceeded maxterms=</b><b class="s005CC579B8FF">$maxterms</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l939"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l940"><b class="s6F42C1B392F0">_conditional_entropy</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PoissonLikelihood</b>, z) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">_poisson_entropy</b>(<b class="s005CC579B8FF">_entry</b>(z, j)) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>L<b class="sD73A49F97583">.</b>k)</span>
+<span data-line id="l941"></span>
+<span data-line id="l942"><b class="s6A737D6A737D"># Choose each marginal support by a geometric tail bound, never 1 - rounded mass.</b></span>
+<span data-line id="l943"><b class="s6A737D6A737D"># Also bound the joint grid&#039;s size before allocating or evaluating it.</b></span>
+<span data-line id="l944"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_poisson_support</b>(λ; maxterms<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>)</span>
+<span data-line id="l945">    <b class="s005CC579B8FF">isfinite</b>(λ) <b class="sD73A49F97583">&amp;&amp;</b> λ <b class="sD73A49F97583">&lt;</b> maxterms <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;Poisson support exceeded maxterms=</b><b class="s005CC579B8FF">$maxterms</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l946">    <b class="s005CC579B8FF">iszero</b>(λ) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l947">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">floor</b>(Int, λ) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(maxterms <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l948">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(n <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(λ) <b class="sD73A49F97583">-</b> λ <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logfact</b>(n, λ))</span>
+<span data-line id="l949">        mass, entropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_poisson_tail_bounds</b>(p, λ, n)</span>
+<span data-line id="l950">        mass <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(λ, _ENTROPY_TAIL <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">100</b>) <b class="sD73A49F97583">&amp;&amp;</b> entropy <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">oftype</b>(λ, _ENTROPY_TAIL <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">100</b>) <b class="sD73A49F97583">&amp;&amp; return</b> n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l951">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l952">    <b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;Poisson support exceeded maxterms=</b><b class="s005CC579B8FF">$maxterms</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l953"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l954"><b class="s6A737D6A737D"># An uninformative Gaussian on the array type of `x` (LP-092: `uninformative` allocates on the host).</b></span>
+<span data-line id="l955"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_uninformative_like</b>(x, n)</span>
+<span data-line id="l956">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">uninformative</b>(<b class="s005CC579B8FF">eltype</b>(x), n)</span>
+<span data-line id="l957">    dev <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(x)</span>
+<span data-line id="l958">    <b class="sD73A49F97583">return</b> dev <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> b <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">GaussianBelief</b>(<b class="s005CC579B8FF">_on_device</b>(dev, b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">_on_device</b>(dev, b<b class="sD73A49F97583">.</b>Λ), b<b class="sD73A49F97583">.</b>improper)</span>
+<span data-line id="l959"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l960"></span>
+<span data-line id="l961"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditional_entropy</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BivariatePoissonLikelihood</b>, z;</span>
+<span data-line id="l962">                              maxterms<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1_000_000</b>, maxcells<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">4_000_000</b>)</span>
+<span data-line id="l963">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(<b class="s005CC579B8FF">_device_leaf</b>(z) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> z <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Array</b>(z))   <b class="s6A737D6A737D"># the support sizes are control: read on the host (LP-092)</b></span>
+<span data-line id="l964">    N1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_poisson_support</b>(λ[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">+</b> λ[<b class="s005CC579B8FF">3</b>]; maxterms)</span>
+<span data-line id="l965">    N2 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_poisson_support</b>(λ[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">+</b> λ[<b class="s005CC579B8FF">3</b>]; maxterms)</span>
+<span data-line id="l966">    N1 <b class="sD73A49F97583">≤</b> maxcells <b class="sD73A49F97583">÷</b> N2 <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;Bivariate Poisson entropy exceeded maxcells=</b><b class="s005CC579B8FF">$maxcells</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l967">    <b class="sD73A49F97583">return -</b><b class="s005CC579B8FF">sum</b>(<b class="sD73A49F97583">begin</b></span>
+<span data-line id="l968">        l <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">loglikelihood</b>(L, (i, j), z)</span>
+<span data-line id="l969">        <b class="s005CC579B8FF">_isimpossible</b>(l) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(l) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(l) <b class="sD73A49F97583">*</b> l</span>
+<span data-line id="l970">    <b class="sD73A49F97583">end for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(N1 <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>), j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(N2 <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l971"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l972"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditional_entropy</b>(L<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">OrdinalProbitLikelihood</b>, z)</span>
+<span data-line id="l973">    lp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">outcome_logprobs</b>(L, z)</span>
+<span data-line id="l974">    <b class="sD73A49F97583">return -</b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">_isimpossible</b>(l) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(l) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(l) <b class="sD73A49F97583">*</b> l <b class="sD73A49F97583">for</b> l <b class="sD73A49F97583">in</b> lp)</span>
+<span data-line id="l975"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l976"></span>
+<span data-line id="l977">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l978"></span>
+<span data-line id="l979"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l980"><b class="s032F629ECBFF">    Mycelium.local_free_energy(f::LikelihoodFactor, msgs, ps, st)</b></span>
+<span data-line id="l981"></span>
+<span data-line id="l982"><b class="s032F629ECBFF">The factor&#039;s Bethe contribution, graded `(fit, complexity, negentropy)`, with the factor belief</b></span>
+<span data-line id="l983"><b class="s032F629ECBFF">replaced by its Gaussian approximation ``q`` (cavity = the incoming message on ``x``, times the</b></span>
+<span data-line id="l984"><b class="s032F629ECBFF">site): `fit` is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_q[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax+b)]`` by Gauss–Hermite quadrature, `negentropy` is</b></span>
+<span data-line id="l985"><b class="s032F629ECBFF">``-H(q)``, `complexity` is 0 (the likelihood is normalised in ``y``). For a point ``x`` it is</b></span>
+<span data-line id="l986"><b class="s032F629ECBFF">``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log L(y </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mid Ax+b)`` exactly. Approximate as the messages are.</b></span>
+<span data-line id="l987"></span>
+<span data-line id="l988"><b class="s032F629ECBFF">With `y` unobserved, `fit = E_x[H(L(⋅|Ax+b))]` and</b></span>
+<span data-line id="l989"><b class="s032F629ECBFF">`negentropy = -fit - H(x)`. The conditional entropy sums all ordinal categories exactly;</b></span>
+<span data-line id="l990"><b class="s032F629ECBFF">its expectation over a Gaussian input uses Gauss–Hermite quadrature (an approximation,</b></span>
+<span data-line id="l991"><b class="s032F629ECBFF">`method.order` for EP, 20 for Laplace). The count likelihoods truncate their support (not the</b></span>
+<span data-line id="l992"><b class="s032F629ECBFF">lumped predictive grid) with geometric tail bounds and hard work limits that throw. Likelihoods without a</b></span>
+<span data-line id="l993"><b class="s032F629ECBFF">`_conditional_entropy` method throw.</b></span>
+<span data-line id="l994"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l995"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, msgs, ps, st)</span>
+<span data-line id="l996">    mx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(msgs, f<b class="sD73A49F97583">.</b>in_channel)</span>
+<span data-line id="l997">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_observation</b>(<b class="s005CC579B8FF">_get</b>(msgs, f<b class="sD73A49F97583">.</b>out_channel), f)</span>
+<span data-line id="l998">    <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l999">        m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_moments</b>(mx, f<b class="sD73A49F97583">.</b>nin)</span>
+<span data-line id="l1000">        m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l1001">            <b class="s032F629ECBFF">&quot;predictive local_free_energy needs a proper belief on :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">in_channel)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l1002">        t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted</b>(f, m, S)</span>
+<span data-line id="l1003">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l1004">            fit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_conditional_entropy</b>(f<b class="sD73A49F97583">.</b>lik, t<b class="sD73A49F97583">.</b>μz)</span>
+<span data-line id="l1005">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l1006">            order <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">isa</b> ExpectationPropagation <b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>method<b class="sD73A49F97583">.</b>order <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">20</b></span>
+<span data-line id="l1007">            X, W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_quadrature</b>(order, <b class="s005CC579B8FF">length</b>(t<b class="sD73A49F97583">.</b>D), t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l1008">            fit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">_entry</b>(W, i) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_conditional_entropy</b>(f<b class="sD73A49F97583">.</b>lik,</span>
+<span data-line id="l1009">                      t<b class="sD73A49F97583">.</b>μz <b class="sD73A49F97583">.+</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">sqrt</b>.(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">.*</b> X[:, i])) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(W))</span>
+<span data-line id="l1010">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l1011">        Hx <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">variable_entropy</b>(mx)</span>
+<span data-line id="l1012">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fit, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, negentropy <b class="sD73A49F97583">= -</b>fit <b class="sD73A49F97583">-</b> Hx)), st</span>
+<span data-line id="l1013">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l1014">    <b class="sD73A49F97583">if</b> mx <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l1015">        fit <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">loglikelihood</b>(f<b class="sD73A49F97583">.</b>lik, y, <b class="s005CC579B8FF">_predictor</b>(f, mx<b class="sD73A49F97583">.</b>value))</span>
+<span data-line id="l1016">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fit, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)), st</span>
+<span data-line id="l1017">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l1018">    q <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">combine</b>(mx, <b class="s005CC579B8FF">_lik_message</b>(f, f<b class="sD73A49F97583">.</b>in_channel, msgs, mx))</span>
+<span data-line id="l1019">    <b class="s6A737D6A737D"># a proper extended Gaussian (no flat, no hard direction) is a Gaussian (LP-113, LT-H7)</b></span>
+<span data-line id="l1020">    q <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>ExtendedGaussian <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(q<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l1021">        <b class="s005CC579B8FF">size</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">hard_directions</b>(q), <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> (q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GaussianBelief</b>(q))</span>
+<span data-line id="l1022">    q <b class="sD73A49F97583">isa</b> GaussianBelief <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isproper</b>(q) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l1023">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;local_free_energy: no proper belief on :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">in_channel)</b><b class="s032F629ECBFF"> to evaluate at&quot;</b>))</span>
+<span data-line id="l1024">    m, S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">belief_mean</b>(q), <b class="s005CC579B8FF">belief_cov</b>(q)</span>
+<span data-line id="l1025">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tilted</b>(f, m, S)</span>
+<span data-line id="l1026">    order <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">isa</b> ExpectationPropagation <b class="sD73A49F97583">?</b> f<b class="sD73A49F97583">.</b>method<b class="sD73A49F97583">.</b>order <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">20</b></span>
+<span data-line id="l1027">    X, W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_quadrature</b>(order, <b class="s005CC579B8FF">length</b>(t<b class="sD73A49F97583">.</b>D), t<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l1028">    fit <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">_entry</b>(W, i) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">loglikelihood</b>(f<b class="sD73A49F97583">.</b>lik, y, t<b class="sD73A49F97583">.</b>μz <b class="sD73A49F97583">.+</b> t<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">sqrt</b>.(t<b class="sD73A49F97583">.</b>D) <b class="sD73A49F97583">.*</b> X[:, i])) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(W))</span>
+<span data-line id="l1029">    H <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">variable_entropy</b>(q)</span>
+<span data-line id="l1030">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fit, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, negentropy <b class="sD73A49F97583">= -</b>H)), st</span>
+<span data-line id="l1031"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1032"></span>
+<span data-line id="l1033"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l1034">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">local_free_energy</b>(f, <b class="s005CC579B8FF">_game_messages</b>(f, <b class="s005CC579B8FF">π</b>, y), ps, st)</span>
+<span data-line id="l1035"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1036"></span>
+<span data-line id="l1037"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LikelihoodFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l1038">    F, st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l1039">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_negentropy</b>(F[<b class="s005CC579B8FF">:negentropy</b>]))), st</span>
+<span data-line id="l1040"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1041"></span>
+<span data-line id="l1042">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> OrdinalProbitLikelihood</span>
+<span data-line id="l1043">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> LikelihoodFactor</span>
+<span data-line id="l1044">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> _Tilted</span>
+<span data-line id="l1045">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> LikelihoodModel</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

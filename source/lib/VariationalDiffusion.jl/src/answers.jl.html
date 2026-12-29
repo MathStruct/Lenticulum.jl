@@ -1,0 +1,526 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>answers.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="answers.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/answers.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/answers.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">answers.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/answers.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/answers.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Beyond one point: every stable answer a query has, and how sharply each is determined.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#   implicit_roots    runs `implicit_infer` from several starts (the clamped inputs fixed),</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#                     keeps the converged, stable answers, removes duplicates. A multivalued</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#                     relation then returns all its branches instead of the one whose basin</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#                     the start happened to lie in.</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#   implicit_laplace  the Laplace approximation at an answer: the inverse of the symmetric</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#                     part of the residual&#039;s Jacobian on the free coordinates, which the</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#                     solver and the adjoint already compute.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># See `implicit.md` §5 and `Open Problems in Implicit Diffusion Learning.md` (T1, I2, I4).</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">    implicit_roots(m, z₀, ρ, ps, st; nstarts = 16, spread = 1.0, starts = nothing,</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">                   rng = Xoshiro(0), unique_tol = 1e-3, generators = (), kwargs...) -&gt; (Vector{ImplicitSolution}, st)</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">All distinct **stable** answers to a query that a set of starting points reaches. Starts are</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">`z₀` itself and `nstarts` perturbations of it on the free coordinates (normal, standard</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">deviation `spread`), or the vectors in `starts`; hard-clamped coordinates stay fixed. Each start</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">is solved with [`implicit_infer`](@ref) (`kwargs` are passed on); converged, stable solutions</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">are kept, and two are the same answer if they differ by less than `unique_tol` (relative).</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s032F629ECBFF">The answers are ordered by the query&#039;s energy ``U(z) + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert P(z - z_0)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2`` when the</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">predictor has an energy, i.e. is an [`EnergyNetwork`](@ref) or a closed-form</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">[`GaussianMixtureEps`](@ref) (lowest first, i.e. the most plausible answer first),</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">and otherwise in the order found. There is no guarantee that every stable answer is found;</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">more starts and a larger `spread` find more.</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">With `generators`, the known symmetries of the query ([`implicit_infer`](@ref)), two points of one orbit are the same</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">answer. The orbit may be a closed curve, a torus, a sphere or the poses of a body (`orbits.md` §5). If a solution can also move in a direction that no generator</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">gives, it throws an `ArgumentError`: a symmetry is missing, or a coordinate is not determined at all.</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l35"><b class="s6F42C1B392F0">implicit_roots</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z₀, ρ, ps, st; kwargs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_implicit_roots</b>(m, z₀, ρ, ps, st, (); kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D"># `loose`: rotations that the evidence breaks, perhaps too weakly to be seen in the curvature. A direction they give may be flat (F50).</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_implicit_roots</b>(m, z₀, ρ, ps, st, loose; nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b>, spread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>,</span>
+<span data-line id="l39">                         starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>), unique_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-3</b>, generators <b class="sD73A49F97583">=</b> (),</span>
+<span data-line id="l40">                         linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l41">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l42">    inits <b class="sD73A49F97583">= if</b> starts <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l43">        <b class="s6F42C1B392F0">perturbed</b>() <b class="sD73A49F97583">=</b> (z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">copy</b>(z₀)); z[free] <b class="sD73A49F97583">.+=</b> spread <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">randn</b>(rng, <b class="s005CC579B8FF">count</b>(free)); z)</span>
+<span data-line id="l44">        [<b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">copy</b>(z₀)), (<b class="s005CC579B8FF">perturbed</b>() <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>nstarts)<b class="sD73A49F97583">...</b>]</span>
+<span data-line id="l45">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l46">        <b class="s005CC579B8FF">collect</b>(starts)</span>
+<span data-line id="l47">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l48">    found, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_distinct_roots</b>(m, z₀, ρ, ps, st, inits, unique_tol, generators, loose, linsolve; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l49">    roots <b class="sD73A49F97583">=</b> [r <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> found]                                   <b class="s6A737D6A737D"># concrete element type</b></span>
+<span data-line id="l50">    <b class="s005CC579B8FF">_has_energy</b>(m) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(roots) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| return</b> (roots, st)</span>
+<span data-line id="l51">    energies <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_energies</b>(m, roots, z₀, ρ, ps, st)</span>
+<span data-line id="l52">    <b class="sD73A49F97583">return</b> (roots[<b class="s005CC579B8FF">sortperm</b>(energies)], st)</span>
+<span data-line id="l53"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D"># barriers, so that the state reassigned across starts is not captured (Q25)</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_distinct_roots</b>(m, z₀, ρ, ps, st, inits, unique_tol, generators, loose, linsolve; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l57">    roots <b class="sD73A49F97583">=</b> ImplicitSolution[]</span>
+<span data-line id="l58">    <b class="sD73A49F97583">for</b> z_init <b class="sD73A49F97583">in</b> inits</span>
+<span data-line id="l59">        sol, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_infer</b>(m, z₀, ρ, ps, st; z_init, generators, linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l60">        sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_check_flat</b>(linsolve, m, sol, z₀, ρ, ps, st, generators, loose)</span>
+<span data-line id="l61">        (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l62">        <b class="s005CC579B8FF">_near_any</b>(roots, sol<b class="sD73A49F97583">.</b>z, unique_tol) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l63">        <b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">_on_known_orbit</b>(roots, sol<b class="sD73A49F97583">.</b>z, .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ), generators, unique_tol, <b class="s005CC579B8FF">_orbit_tol</b>(m, sol<b class="sD73A49F97583">.</b>z, ps)) <b class="sD73A49F97583">&amp;&amp; continue</b>)</span>
+<span data-line id="l64">        <b class="s005CC579B8FF">push!</b>(roots, sol)</span>
+<span data-line id="l65">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l66">    <b class="sD73A49F97583">return</b> (roots, st)</span>
+<span data-line id="l67"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l68"><b class="s6F42C1B392F0">_near_any</b>(roots, z, unique_tol) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(r <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">norm</b>(r<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">.-</b> z) <b class="sD73A49F97583">≤</b> unique_tol <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(z)), roots)</span>
+<span data-line id="l69"><b class="s6F42C1B392F0">_root_energies</b>(m, roots, z₀, ρ, ps, st) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_query_energy</b>(m, r<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st) <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> roots]</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l72"><b class="s032F629ECBFF">    round_trip(m, sol::ImplicitSolution, z₀, ρ, ps, st; kwargs...) -&gt; (NamedTuple, st)</b></span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="s032F629ECBFF">Is the answer `sol` to the query `(z₀, ρ)` on the relation, or a projection onto it? The query</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">is reversed: the coordinates it clamped hard (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty``) are freed, every other one is</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">clamped hard at the answer, and [`implicit_infer`](@ref) solves back from the answer itself</b></span>
+<span data-line id="l77"><b class="s032F629ECBFF">(`kwargs` are passed on). An answer on the relation is already a root of the reversed query, so</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">the clamped coordinates do not move; a query off the relation (``x = 1.3`` on the unit circle)</b></span>
+<span data-line id="l79"><b class="s032F629ECBFF">has a root on the smoothed density&#039;s ridge, from which the reversed query walks back onto the</b></span>
+<span data-line id="l80"><b class="s032F629ECBFF">relation (``x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">approx 1``).</b></span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s032F629ECBFF">Returns `(distance, solution)`: `distance` is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert z&#039;_C - z_{0,C}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert``, the displacement of</b></span>
+<span data-line id="l83"><b class="s032F629ECBFF">the clamped coordinates ``C``, in data units, and `solution` the reversed query&#039;s</b></span>
+<span data-line id="l84"><b class="s032F629ECBFF">[`ImplicitSolution`](@ref). When it did not converge or is not stable, `distance` is `Inf`: no</b></span>
+<span data-line id="l85"><b class="s032F629ECBFF">stable point of the relation was found through the answer. A query without hard clamps has</b></span>
+<span data-line id="l86"><b class="s032F629ECBFF">nothing to send back and returns `distance = 0` and `solution = nothing`.</b></span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s032F629ECBFF">Soft evidence (``0 &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty``) pulls an answer off the relation towards its targets; the</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">reversed query clamps those coordinates at the answer, so `distance` then measures how far the</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">evidence pulled, a conflict between the evidence and the relation, as well as a query off it.</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s032F629ECBFF">The answer is called on the relation when `distance` is below a tolerance in the data&#039;s units,</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">such as a few noise widths of the data. The smoothing bias of the field moves even an exact</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">answer a little (``O(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa)``, `implicit.md`), so the tolerance must be above it.</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">round_trip</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, z₀, ρ, ps, st; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l97">    hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l98">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(sol<b class="sD73A49F97583">.</b>z))                     <b class="s6A737D6A737D"># not eltype(ρ): a precision vector may be a Vector{Any}</b></span>
+<span data-line id="l99">    <b class="s005CC579B8FF">any</b>(hard) <b class="sD73A49F97583">|| return</b> ((distance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T), solution <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>), st)</span>
+<span data-line id="l100">    ρ′ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(h <b class="sD73A49F97583">-&gt;</b> h <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">Inf</b>), hard)</span>
+<span data-line id="l101">    back, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_infer</b>(m, sol<b class="sD73A49F97583">.</b>z, ρ′, ps, st; z_init <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>z, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l102">    d <b class="sD73A49F97583">=</b> (back<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> back<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">norm</b>(back<b class="sD73A49F97583">.</b>z[hard] <b class="sD73A49F97583">.-</b> z₀[hard]) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">Inf</b>)</span>
+<span data-line id="l103">    <b class="sD73A49F97583">return</b> ((distance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(d), solution <b class="sD73A49F97583">=</b> back), st)</span>
+<span data-line id="l104"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">    ridge_residual(m, z, ps, st; codim) -&gt; (NamedTuple, st)</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">    ridge_residual(m, sol::ImplicitSolution, ρ, ps, st; codim = count(!isinf, ρ)) -&gt; (NamedTuple, st)</b></span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s032F629ECBFF">Is the point `z` on the relation, judged by the field at `z` alone? The relation is the ridge of</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">the smoothed density, of codimension `codim`: across it (``k`` = `codim` directions) the field</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">pulls back, along it the field may still drift, since the density varies along the relation. Let</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">``S = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial g/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial z`` be the symmetric part of the field&#039;s full</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">Jacobian ([`prior_jacobian`](@ref), all coordinates, clamped ones included), ``V`` its</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">eigenvectors of the ``k`` largest eigenvalues ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Lambda`` (the normal directions) and ``g`` the</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">field ([`prior_field`](@ref)). Then</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l119"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">delta = V</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Lambda^{-1}V^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top g(z)</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="s032F629ECBFF">is a Newton step projected on the normal directions (subspace-constrained mean shift, Ozertem &amp;</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">Erdogmus 2011, projects the mean-shift vector the same way), and its length is the first-order **distance** to the</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">ridge, in data units: exact for a Gaussian (an affine field with a symmetric Jacobian), and</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">unchanged by the field&#039;s weight `λ`. The tangential part of ``g`` is dropped, so an answer on the</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">relation where the density changes along it is not rejected; nor is one where the relation is</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">parallel to a clamped coordinate, where [`round_trip`](@ref) fails (`calibration.md`, &quot;Remedies&quot;).</b></span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s032F629ECBFF">For an answer `sol` to a query with precisions `ρ`, the codimension is by default the number of</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">free coordinates: the relation is taken to determine them from the clamped ones.</b></span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s032F629ECBFF">Returns `(distance, residual, curvature, gap, normal)`:</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s032F629ECBFF">- `distance` ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">delta</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert``; `Inf` when a normal curvature is not positive (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Lambda_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">le 0``):</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">  the field does not pull back across in every normal direction, so `z` is on no ridge of this</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">  codimension;</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">- `residual` ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert V^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top g</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert``, the normal component of the field, in the field&#039;s units;</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">- `curvature` ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Lambda``, ascending;</b></span>
+<span data-line id="l139"><b class="s032F629ECBFF">- `gap` the smallest normal minus the largest tangential eigenvalue (`Inf` when `codim` is the</b></span>
+<span data-line id="l140"><b class="s032F629ECBFF">  dimension). Where it is small the normal directions are not well determined (a crossing of two</b></span>
+<span data-line id="l141"><b class="s032F629ECBFF">  branches, an isotropic blob), and so neither is `distance`;</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">- `normal` ``V``, the normal directions as columns.</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s032F629ECBFF">`codim = 0` gives `distance = 0`. Soft evidence that pulls an answer off the relation shows in</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">`distance` as it does in the round trip&#039;s. The Jacobian is formed in full, one derivative pass per</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">coordinate and noise level, so this is for states of moderate dimension; there is no matrix-free</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">version. The answer is called on the relation when `distance` is below a tolerance in data units,</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">above the smoothing bias (``O(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa)``, `implicit.md`).</b></span>
+<span data-line id="l149"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l150"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ridge_residual</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z, ps, st; codim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l151">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(z)</span>
+<span data-line id="l152">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">≤</b> codim <b class="sD73A49F97583">≤</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;codim must lie in 0:</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, got </b><b class="s005CC579B8FF">$codim</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l153">    g, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prior_field</b>(m, z, ps, st)</span>
+<span data-line id="l154">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">prior_jacobian</b>(m, z, ps, st))</span>
+<span data-line id="l155">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(J))</span>
+<span data-line id="l156">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eigen</b>(<b class="s005CC579B8FF">Symmetric</b>((J <b class="sD73A49F97583">.+</b> J<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>))                     <b class="s6A737D6A737D"># ascending eigenvalues</b></span>
+<span data-line id="l157">    N <b class="sD73A49F97583">=</b> (n <b class="sD73A49F97583">-</b> codim <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l158">    V, Λ <b class="sD73A49F97583">=</b> E<b class="sD73A49F97583">.</b>vectors[:, N], E<b class="sD73A49F97583">.</b>values[N]</span>
+<span data-line id="l159">    gap <b class="sD73A49F97583">=</b> codim <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">T</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">Inf</b>) <b class="sD73A49F97583">:</b> codim <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">Inf</b>) <b class="sD73A49F97583">:</b> E<b class="sD73A49F97583">.</b>values[n <b class="sD73A49F97583">-</b> codim <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">-</b> E<b class="sD73A49F97583">.</b>values[n <b class="sD73A49F97583">-</b> codim]</span>
+<span data-line id="l160">    c <b class="sD73A49F97583">=</b> V<b class="sD73A49F97583">&#039; * </b><b class="s005CC579B8FF">Array</b>(g)</span>
+<span data-line id="l161">    d <b class="sD73A49F97583">=</b> codim <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), Λ) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">norm</b>(c <b class="sD73A49F97583">./</b> Λ) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">Inf</b>)</span>
+<span data-line id="l162">    <b class="sD73A49F97583">return</b> ((distance <b class="sD73A49F97583">=</b> d, residual <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(c), curvature <b class="sD73A49F97583">=</b> Λ, gap <b class="sD73A49F97583">=</b> gap, normal <b class="sD73A49F97583">=</b> V), st)</span>
+<span data-line id="l163"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="s6F42C1B392F0">ridge_residual</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, ρ, ps, st; codim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s6F42C1B392F0">count</b>(<b class="sD73A49F97583">!</b>isinf, ρ)) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l166">    <b class="s005CC579B8FF">ridge_residual</b>(m, sol<b class="sD73A49F97583">.</b>z, ps, st; codim)</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s6F42C1B392F0">_has_energy</b>(m) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l169"><b class="s6F42C1B392F0">_has_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:EnergyNetwork}}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l170"><b class="s6F42C1B392F0">_has_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:GaussianMixtureEps}}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6F42C1B392F0">_query_energy</b>(m, z, z₀, ρ, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_query_energy_state</b>(m, z, z₀, ρ, ps, st))</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_query_energy_state</b>(m, z, z₀, ρ, ps, st)</span>
+<span data-line id="l175">    U, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_energy</b>(m, z, ps, st)</span>
+<span data-line id="l176">    soft <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l177">    <b class="sD73A49F97583">return</b> (U <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sum</b>(abs2, ρ[soft] <b class="sD73A49F97583">.*</b> (z[soft] <b class="sD73A49F97583">.-</b> z₀[soft])) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, st)</span>
+<span data-line id="l178"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l179"></span>
+<span data-line id="l180"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">    density_lambda(schedule, nodes::FieldNodes) -&gt; λ</b></span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s032F629ECBFF">The weighting ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda = 1 / </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_k w_k</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_k^2/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_k^2`` under which the implicit learner&#039;s prior</b></span>
+<span data-line id="l184"><b class="s032F629ECBFF">term is a weighted **average** of smoothed negative log-densities,</b></span>
+<span data-line id="l185"><b class="s032F629ECBFF">``U(z) </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">approx </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar w_k</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,(-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_{t_k}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_k z + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_k</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_k))`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar w_k = 1``: a proper</b></span>
+<span data-line id="l186"><b class="s032F629ECBFF">negative log-density, in the same units as the clamp&#039;s Gaussian log-likelihood. With it,</b></span>
+<span data-line id="l187"><b class="s032F629ECBFF">[`implicit_laplace`](@ref) returns covariances in data units. For queries whose coordinates are</b></span>
+<span data-line id="l188"><b class="s032F629ECBFF">all hard inputs or free outputs (``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">in </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}``), λ does not change the answers, only</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">the curvature; with soft evidence it sets the balance between prior and evidence.</b></span>
+<span data-line id="l190"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l191"><b class="s6F42C1B392F0">density_lambda</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l192">    <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sum</b>(nodes<b class="sD73A49F97583">.</b>w[k] <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sigma</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">alpha</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">for</b> (k, t) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(nodes<b class="sD73A49F97583">.</b>t))</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">    implicit_laplace(m, sol, ρ, ps, st) -&gt; (mean, cov, free)</b></span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s032F629ECBFF">The Laplace approximation of the query at the answer `sol`: mean `sol.z`, and on the free</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">coordinates the covariance</b></span>
+<span data-line id="l199"></span>
+<span data-line id="l200"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l201"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_{FF} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym} J_{FF}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)^{-1}, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad J_{FF} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_{z_F} r_F(z^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">star) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_{z_F} g_F + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{diag}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_F^2),</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s032F629ECBFF">the inverse curvature of the query&#039;s energy (for an energy-parametrised predictor ``J_{FF}`` is</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">already symmetric; otherwise its symmetric part is used). Hard-clamped coordinates have zero</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">variance. `free` marks the free coordinates.</b></span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s032F629ECBFF">**Non-conservative fields.** For a noise predictor that is not an energy network, the field need</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">not be a gradient, ``J_{FF}`` need not be symmetric, and there need be no energy whose curvature</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">this is: ``(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym} J_{FF})^{-1}`` is then a local-curvature (stability) measure, not a</b></span>
+<span data-line id="l211"><b class="s032F629ECBFF">Laplace posterior covariance. A warning is given when the antisymmetric part exceeds</b></span>
+<span data-line id="l212"><b class="s032F629ECBFF">``10^{-6}`` of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert J_{FF} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert`` (review of 2026-11-04).</b></span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="s032F629ECBFF">**Units.** The energy is the clamp ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert P(z - z_0)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2`` (a Gaussian log-likelihood with</b></span>
+<span data-line id="l215"><b class="s032F629ECBFF">precision ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho^2``) plus the prior term, a weighted sum of smoothed negative log-densities</b></span>
+<span data-line id="l216"><b class="s032F629ECBFF">scaled by `m.λ`. `cov` is a calibrated posterior covariance when that prior term is a calibrated</b></span>
+<span data-line id="l217"><b class="s032F629ECBFF">negative log-prior. Build the model with `λ = density_lambda(schedule, nodes)` for that: the</b></span>
+<span data-line id="l218"><b class="s032F629ECBFF">covariance is then calibrated to the density *smoothed at the field&#039;s noise levels* (wider than</b></span>
+<span data-line id="l219"><b class="s032F629ECBFF">the data distribution by those levels). With another λ it is a relative measure of how sharply</b></span>
+<span data-line id="l220"><b class="s032F629ECBFF">the answer is determined. Throws unless `sol` converged to a stable answer.</b></span>
+<span data-line id="l221"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l222"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_laplace</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, ρ, ps, st)</span>
+<span data-line id="l223">    (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l224">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the Laplace approximation needs a converged, stable answer (a local minimum)&quot;</b>))</span>
+<span data-line id="l225">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l226">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prior_jacobian</b>(m, sol<b class="sD73A49F97583">.</b>z, ps, st; coords <b class="sD73A49F97583">=</b> free) <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l227">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(J <b class="sD73A49F97583">.-</b> J<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">2e-6 </b><b class="sD73A49F97583">*</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(J) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;implicit_laplace: J_FF is not symmetric \</b></span>
+<span data-line id="l228"><b class="s032F629ECBFF">        (a non-conservative field): the covariance is the inverse of its symmetric part, a local-curvature \</b></span>
+<span data-line id="l229"><b class="s032F629ECBFF">        measure rather than a Laplace posterior covariance&quot;</b></span>
+<span data-line id="l230">    C <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(<b class="s005CC579B8FF">Symmetric</b>((J <b class="sD73A49F97583">.+</b> J<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l231">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l232">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the symmetric part of J_FF is not positive definite at the solution&quot;</b>))</span>
+<span data-line id="l233">    ΣF <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
+<span data-line id="l234">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(sol<b class="sD73A49F97583">.</b>z)</span>
+<span data-line id="l235">    Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(ΣF), n, n)</span>
+<span data-line id="l236">    Σ[free, free] .<b class="sD73A49F97583">=</b> ΣF</span>
+<span data-line id="l237">    <b class="sD73A49F97583">return</b> (mean <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>z, cov <b class="sD73A49F97583">=</b> Σ, free <b class="sD73A49F97583">=</b> free)</span>
+<span data-line id="l238"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l239"></span>
+<span data-line id="l240"><b class="s6A737D6A737D"># --- Answers as beliefs ----------------------------------------------------------------------</b></span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="s6F42C1B392F0">_indices</b>(coords<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{Bool}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(coords)</span>
+<span data-line id="l243"><b class="s6F42C1B392F0">_indices</b>(coords) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(coords)</span>
+<span data-line id="l244"></span>
+<span data-line id="l245"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l246"><b class="s032F629ECBFF">    laplace_belief(m, sol, ρ, ps, st; coords = free, linsolve = DenseSolve()) -&gt; GaussianBelief</b></span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s032F629ECBFF">The Laplace approximation at the answer `sol` ([`implicit_laplace`](@ref)) as a</b></span>
+<span data-line id="l249"><b class="s032F629ECBFF">`GaussianBelief`, marginalised onto `coords` (indices or a mask; default: all free</b></span>
+<span data-line id="l250"><b class="s032F629ECBFF">coordinates). Hard-clamped coordinates have no variance and cannot be among `coords`.</b></span>
+<span data-line id="l251"><b class="s032F629ECBFF">Calibrated in data units when the model is built with [`density_lambda`](@ref).</b></span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s032F629ECBFF">With `linsolve = KrylovSolve()` only the marginal is computed, one conjugate-gradient solve per</b></span>
+<span data-line id="l254"><b class="s032F629ECBFF">coordinate in `coords`, so a label&#039;s covariance can be read off a query whose image is free.</b></span>
+<span data-line id="l255"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l256"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">laplace_belief</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, ρ, ps, st;</span>
+<span data-line id="l257">                        coords <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ), linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>())</span>
+<span data-line id="l258">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indices</b>(coords)</span>
+<span data-line id="l259">    Σ, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_laplace_marginal</b>(linsolve, m, sol, ρ, ps, st, idx; logdet <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l260">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Gaussian</b>(sol<b class="sD73A49F97583">.</b>z[idx], Σ)</span>
+<span data-line id="l261"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="s6F42C1B392F0">_check_free</b>(free, idx) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(free[idx]) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l264">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;`coords` must be free coordinates; hard-clamped ones have no variance&quot;</b>))</span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="s6A737D6A737D"># The Laplace covariance on the coordinates `idx` (all free), and ½ log det Σ_FF of the whole</b></span>
+<span data-line id="l267"><b class="s6A737D6A737D"># free block (the mixture weights need it).</b></span>
+<span data-line id="l268"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_laplace_marginal</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>, m, sol, ρ, ps, st, idx; logdet<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>)</span>
+<span data-line id="l269">    (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l270">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the Laplace approximation needs a converged, stable answer (a local minimum)&quot;</b>))</span>
+<span data-line id="l271">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l272">    <b class="s005CC579B8FF">_check_free</b>(free, idx)</span>
+<span data-line id="l273">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prior_jacobian</b>(m, sol<b class="sD73A49F97583">.</b>z, ps, st; coords <b class="sD73A49F97583">=</b> free) <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l274">    C <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(<b class="s005CC579B8FF">Symmetric</b>((J <b class="sD73A49F97583">.+</b> J<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l275">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l276">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the symmetric part of J_FF is not positive definite at the solution&quot;</b>))</span>
+<span data-line id="l277">    ΣF <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
+<span data-line id="l278">    pos <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(free)[idx]</span>
+<span data-line id="l279">    hld <b class="sD73A49F97583">=</b> logdet <b class="sD73A49F97583">? -</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logdet</b>(C) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">NaN</b></span>
+<span data-line id="l280">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(ΣF[pos, pos])), hld)</span>
+<span data-line id="l281"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s6A737D6A737D"># matrix-free: Σ e_i by conjugate gradients on sym J_FF for each i in idx, log det by stochastic</b></span>
+<span data-line id="l284"><b class="s6A737D6A737D"># Lanczos quadrature (Σ_FF = (sym J_FF)⁻¹, so ½ log det Σ_FF = -½ log det sym J_FF)</b></span>
+<span data-line id="l285"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_laplace_marginal</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, m, sol, ρ, ps, st, idx; logdet<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>)</span>
+<span data-line id="l286">    (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l287">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the Laplace approximation needs a converged, stable answer (a local minimum)&quot;</b>))</span>
+<span data-line id="l288">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l289">    <b class="s005CC579B8FF">_check_free</b>(free, idx)</span>
+<span data-line id="l290">    op <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_free_operators</b>(m, sol<b class="sD73A49F97583">.</b>z, ρ, ps, st)</span>
+<span data-line id="l291">    pos <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(free)[idx]                            <b class="s6A737D6A737D"># positions among the free coordinates</b></span>
+<span data-line id="l292">    Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(sol<b class="sD73A49F97583">.</b>z)), <b class="s005CC579B8FF">length</b>(idx), <b class="s005CC579B8FF">length</b>(idx))</span>
+<span data-line id="l293">    <b class="sD73A49F97583">for</b> (a, i) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(pos)</span>
+<span data-line id="l294">        e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(Σ), op<b class="sD73A49F97583">.</b>n); e[i] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l295">        x, ok <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cg</b>(op<b class="sD73A49F97583">.</b>S, e; rtol <b class="sD73A49F97583">=</b> ls<b class="sD73A49F97583">.</b>rtol, maxiters <b class="sD73A49F97583">=</b> ls<b class="sD73A49F97583">.</b>maxiters)</span>
+<span data-line id="l296">        ok <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;laplace: conjugate gradients stopped short of rtol = </b><b class="s005CC579B8FF">$(ls</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rtol)</b><b class="s032F629ECBFF">; the covariance is approximate&quot;</b></span>
+<span data-line id="l297">        Σ[:, a] .<b class="sD73A49F97583">=</b> x[pos]</span>
+<span data-line id="l298">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l299">    hld <b class="sD73A49F97583">=</b> logdet <b class="sD73A49F97583">? -</b><b class="s005CC579B8FF">_logdet</b>(op<b class="sD73A49F97583">.</b>S, op<b class="sD73A49F97583">.</b>n, ls, op<b class="sD73A49F97583">.</b>T) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">NaN</b></span>
+<span data-line id="l300">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Symmetric</b>((Σ <b class="sD73A49F97583">.+</b> Σ<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>)), hld)</span>
+<span data-line id="l301"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l302"></span>
+<span data-line id="l303"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l304"><b class="s032F629ECBFF">    implicit_mixture(m, z₀, ρ, ps, st; coords = free, linsolve = DenseSolve(), generators = (),</b></span>
+<span data-line id="l305"><b class="s032F629ECBFF">                     kwargs...) -&gt; (MixtureBelief, st)</b></span>
+<span data-line id="l306"></span>
+<span data-line id="l307"><b class="s032F629ECBFF">Every answer to a query as one belief: a mixture of the Laplace Gaussians at the stable roots</b></span>
+<span data-line id="l308"><b class="s032F629ECBFF">that [`implicit_roots`](@ref) finds (`kwargs` are passed on), marginalised onto `coords`.</b></span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="s032F629ECBFF">The weights are the Laplace estimates of each answer&#039;s probability mass,</b></span>
+<span data-line id="l311"><b class="s032F629ECBFF">``w_k </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto e^{-E(z_k)}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">det(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_k)^{1/2}``, with ``E`` the query&#039;s energy (the relation&#039;s</b></span>
+<span data-line id="l312"><b class="s032F629ECBFF">plus the clamp&#039;s) and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_k`` the full free-coordinate covariance, when the relation has an</b></span>
+<span data-line id="l313"><b class="s032F629ECBFF">energy: an [`EnergyNetwork`](@ref), a closed-form [`GaussianMixtureEps`](@ref), or a product of</b></span>
+<span data-line id="l314"><b class="s032F629ECBFF">them. Otherwise the field determines no relative heights and the weights are equal. Build the</b></span>
+<span data-line id="l315"><b class="s032F629ECBFF">model with [`density_lambda`](@ref) so that the energy is a calibrated negative log-density.</b></span>
+<span data-line id="l316"><b class="s032F629ECBFF">Throws if no stable answer is found.</b></span>
+<span data-line id="l317"></span>
+<span data-line id="l318"><b class="s032F629ECBFF">With `linsolve = KrylovSolve()` the roots are found matrix-free, the covariances are computed</b></span>
+<span data-line id="l319"><b class="s032F629ECBFF">on `coords` only, and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">det</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_k`` is a stochastic Lanczos estimate (exact when at most</b></span>
+<span data-line id="l320"><b class="s032F629ECBFF">`probes` coordinates are free).</b></span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="s032F629ECBFF">With `generators`, the known symmetries of the query, an answer that one of them moves is a closed orbit. It enters as</b></span>
+<span data-line id="l323"><b class="s032F629ECBFF">equally weighted Gaussians along the orbit, with the mean and covariance that the orbit has. Its total weight is</b></span>
+<span data-line id="l324"><b class="s032F629ECBFF">``e^{-E}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,(2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi)^{-1/2}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">det(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">perp)^{1/2}``, with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell`` the length of the orbit and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">perp`` the covariance</b></span>
+<span data-line id="l325"><b class="s032F629ECBFF">across it (`orbits.md` §5). With the three</b></span>
+<span data-line id="l326"><b class="s032F629ECBFF">rotations of space the orbit can be a sphere or the poses of a body, with rotations that commute a torus; its area or volume takes the place of</b></span>
+<span data-line id="l327"><b class="s032F629ECBFF">the length. Ask for few `coords`: the Gaussians then follow the orbit of these coordinates only, which can take far fewer. All need `DenseSolve()`.</b></span>
+<span data-line id="l328"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l329"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_mixture</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z₀, ρ, ps, st; coords <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ),</span>
+<span data-line id="l330">                          linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), generators <b class="sD73A49F97583">=</b> (), kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l331">    roots, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_roots</b>(m, z₀, ρ, ps, st; linsolve, generators, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l332">    <b class="s005CC579B8FF">isempty</b>(roots) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no stable answer found; try more starts or a larger spread&quot;</b>))</span>
+<span data-line id="l333">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_roots_mixture</b>(m, roots, z₀, ρ, ps, st, coords, linsolve, generators), st)</span>
+<span data-line id="l334"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_roots_mixture</b>(m, roots, z₀, ρ, ps, st, coords, linsolve, generators)</span>
+<span data-line id="l337">    comps, logw <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_answer_components</b>(m, roots, z₀, ρ, ps, st, coords, linsolve, generators)</span>
+<span data-line id="l338">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_weighted</b>(comps, logw)</span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l340"><b class="s6A737D6A737D"># The Laplace Gaussians at the roots and their log masses, not normalised.</b></span>
+<span data-line id="l341"><b class="s6A737D6A737D"># A barrier: `st` is assigned once here, so the closures do not box it (Q25)</b></span>
+<span data-line id="l342"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_laplace_components</b>(m, roots, z₀, ρ, ps, st, coords, linsolve)</span>
+<span data-line id="l343">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indices</b>(coords)</span>
+<span data-line id="l344">    comps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(roots) <b class="sD73A49F97583">do</b> r</span>
+<span data-line id="l345">        Σ, hld <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_laplace_marginal</b>(linsolve, m, r, ρ, ps, st, idx; logdet <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m))</span>
+<span data-line id="l346">        (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Gaussian</b>(r<b class="sD73A49F97583">.</b>z[idx], Σ), hld)</span>
+<span data-line id="l347">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l348">    logw <b class="sD73A49F97583">= if </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
+<span data-line id="l349">        [<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_query_energy</b>(m, r<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st) <b class="sD73A49F97583">+</b> c[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">for</b> (r, c) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(roots, comps)]</span>
+<span data-line id="l350">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l351">        <b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">length</b>(roots))</span>
+<span data-line id="l352">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l353">    <b class="sD73A49F97583">return</b> ([c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comps], logw)</span>
+<span data-line id="l354"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l355"></span>
+<span data-line id="l356"><b class="s6A737D6A737D"># --- Categorical answers ---------------------------------------------------------------------</b></span>
+<span data-line id="l357"></span>
+<span data-line id="l358"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l359"><b class="s032F629ECBFF">    categorical_answer(mix::MixtureBelief, classes::AbstractMatrix; labels = nothing, radius = nothing,</b></span>
+<span data-line id="l360"><b class="s032F629ECBFF">                       temperature = nothing, cov_scale = 1) -&gt; (belief, unassigned, assignment)</b></span>
+<span data-line id="l361"></span>
+<span data-line id="l362"><b class="s032F629ECBFF">A mixture answer on label coordinates read as a class: each component is assigned to the</b></span>
+<span data-line id="l363"><b class="s032F629ECBFF">nearest column of `classes` (the class codes, e.g. scaled one-hot vectors, one column per</b></span>
+<span data-line id="l364"><b class="s032F629ECBFF">class), and the weights of the components assigned to a class are summed.</b></span>
+<span data-line id="l365"></span>
+<span data-line id="l366"><b class="s032F629ECBFF">- `belief`: a `CategoricalBelief` over the classes (with `labels`), normalised over the</b></span>
+<span data-line id="l367"><b class="s032F629ECBFF">  **assigned** mass; `nothing` if no component is assigned. With `temperature = τ` it is</b></span>
+<span data-line id="l368"><b class="s032F629ECBFF">  instead the posterior of the code given each component&#039;s position and covariance,</b></span>
+<span data-line id="l369"><b class="s032F629ECBFF">  ``p(k) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_j w_j</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(c_k;</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mu_j,</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">kappa</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_j + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau^2 I) / </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_l </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(c_l;</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mu_j,</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">kappa</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_j + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau^2 I)``</b></span>
+<span data-line id="l370"><b class="s032F629ECBFF">  with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa`` = `cov_scale`, which gives graded probabilities also when the query has a</b></span>
+<span data-line id="l371"><b class="s032F629ECBFF">  single root (a root between two codes splits its mass between them). Fit τ and κ on held-out</b></span>
+<span data-line id="l372"><b class="s032F629ECBFF">  answers with [`calibrate_temperature`](@ref): κ &lt; 1 sharpens a Laplace covariance that is too</b></span>
+<span data-line id="l373"><b class="s032F629ECBFF">  wide, τ widens one that is too narrow.</b></span>
+<span data-line id="l374"><b class="s032F629ECBFF">- `unassigned`: the mixture weight of the components at least `radius` from every class</b></span>
+<span data-line id="l375"><b class="s032F629ECBFF">  code, reported rather than dropped. A root between the codes is an answer the relation gives</b></span>
+<span data-line id="l376"><b class="s032F629ECBFF">  but no class describes (a smoothing artefact, or a query outside the data).</b></span>
+<span data-line id="l377"><b class="s032F629ECBFF">- `assignment`: the class of each component, `0` for unassigned.</b></span>
+<span data-line id="l378"></span>
+<span data-line id="l379"><b class="s032F629ECBFF">`radius` defaults to half the smallest distance between two class codes, so that the regions</b></span>
+<span data-line id="l380"><b class="s032F629ECBFF">do not overlap. The means are compared, not the Gaussians: a component&#039;s own spread does not</b></span>
+<span data-line id="l381"><b class="s032F629ECBFF">split its mass between classes.</b></span>
+<span data-line id="l382"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l383"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">categorical_answer</b>(mix<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.MixtureBelief</b>, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>; labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l384">                            radius<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Real} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, temperature<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Real} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l385">                            cov_scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l386">    K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l387">    K <b class="sD73A49F97583">≥ </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;need at least one class code&quot;</b>))</span>
+<span data-line id="l388">    r <b class="sD73A49F97583">=</b> radius <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (K <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Inf </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l389">        <b class="s005CC579B8FF">minimum</b>(<b class="s005CC579B8FF">norm</b>(classes[:, a] <b class="sD73A49F97583">.-</b> classes[:, b]) <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in</b> (a <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>K) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(radius)</span>
+<span data-line id="l390">    w <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mixture_weights</b>(mix)</span>
+<span data-line id="l391">    assignment <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(mix<b class="sD73A49F97583">.</b>components) <b class="sD73A49F97583">do</b> c</span>
+<span data-line id="l392">        μ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(c)</span>
+<span data-line id="l393">        <b class="s005CC579B8FF">length</b>(μ) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l394">            <b class="s032F629ECBFF">&quot;components on </b><b class="s005CC579B8FF">$(length(μ))</b><b class="s032F629ECBFF"> coordinates, class codes on </b><b class="s005CC579B8FF">$(size(classes, 1))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l395">        d <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">norm</b>(μ <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">view</b>(classes, :, k)) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K]</span>
+<span data-line id="l396">        k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">argmin</b>(d)</span>
+<span data-line id="l397">        d[k] <b class="sD73A49F97583">&lt;</b> r <b class="sD73A49F97583">?</b> k <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l398">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l399">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(w), K)</span>
+<span data-line id="l400">    <b class="sD73A49F97583">for</b> (a, wi) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(assignment, w)</span>
+<span data-line id="l401">        a <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> (p[a] <b class="sD73A49F97583">+=</b> wi)</span>
+<span data-line id="l402">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l403">    unassigned <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">eltype</b>(w)) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(p), <b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(w)))</span>
+<span data-line id="l404">    <b class="sD73A49F97583">if</b> temperature <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l405">        q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_code_mixture</b>(mix, classes, temperature, cov_scale)</span>
+<span data-line id="l406">        <b class="sD73A49F97583">return</b> (belief <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">CategoricalBelief</b>(q; labels), unassigned <b class="sD73A49F97583">=</b> unassigned, assignment <b class="sD73A49F97583">=</b> assignment)</span>
+<span data-line id="l407">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l408">    belief <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(p) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">CategoricalBelief</b>(p; labels) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l409">    <b class="sD73A49F97583">return</b> (belief <b class="sD73A49F97583">=</b> belief, unassigned <b class="sD73A49F97583">=</b> unassigned, assignment <b class="sD73A49F97583">=</b> assignment)</span>
+<span data-line id="l410"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l411"></span>
+<span data-line id="l412"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l413"><b class="s032F629ECBFF">    code_posterior(g, classes, τ; cov_scale = 1) -&gt; Vector</b></span>
+<span data-line id="l414"></span>
+<span data-line id="l415"><b class="s032F629ECBFF">The probability of each class code (column of `classes`) given a Gaussian answer `g` on the</b></span>
+<span data-line id="l416"><b class="s032F629ECBFF">label coordinates, with the codes equally likely a priori: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(c_k;</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">mu,</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">kappa</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau^2 I)``,</b></span>
+<span data-line id="l417"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa`` = `cov_scale`.</b></span>
+<span data-line id="l418"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l419"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">code_posterior</b>(g, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, τ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>; cov_scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l420">    μ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(g)</span>
+<span data-line id="l421">    Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symmetric</b>(cov_scale <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">Matrix</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(g)) <b class="sD73A49F97583">.+</b> τ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">I</b>(<b class="s005CC579B8FF">length</b>(μ)))</span>
+<span data-line id="l422">    F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(Σ)</span>
+<span data-line id="l423">    ℓ <b class="sD73A49F97583">=</b> [<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sum</b>(abs2, F<b class="sD73A49F97583">.</b>L <b class="sD73A49F97583">\</b> (<b class="s005CC579B8FF">view</b>(classes, :, k) <b class="sD73A49F97583">.-</b> μ)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(classes, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l424">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(ℓ <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">maximum</b>(ℓ))</span>
+<span data-line id="l425">    <b class="sD73A49F97583">return</b> q <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">sum</b>(q)</span>
+<span data-line id="l426"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s6F42C1B392F0">_code_mixture</b>(mix, classes, τ, κ) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l429">    (q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(wi <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">code_posterior</b>(c, classes, τ; cov_scale <b class="sD73A49F97583">=</b> κ) <b class="sD73A49F97583">for</b> (wi, c) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mixture_weights</b>(mix), mix<b class="sD73A49F97583">.</b>components));</span>
+<span data-line id="l430">     q <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">sum</b>(q))</span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l433"><b class="s032F629ECBFF">    calibrate_temperature(answers, classes, truth; bounds = (1e-3, 10), scale_bounds = (1e-4, 10))</b></span>
+<span data-line id="l434"><b class="s032F629ECBFF">        -&gt; (temperature = τ, cov_scale = κ, nll)</b></span>
+<span data-line id="l435"></span>
+<span data-line id="l436"><b class="s032F629ECBFF">The temperature τ and covariance scale κ of [`categorical_answer`](@ref) that maximise the</b></span>
+<span data-line id="l437"><b class="s032F629ECBFF">likelihood of the true classes `truth` (indices into the columns of `classes`) on held-out</b></span>
+<span data-line id="l438"><b class="s032F629ECBFF">answers: `answers` are the mixtures (`MixtureBelief`s on the label coordinates) of held-out</b></span>
+<span data-line id="l439"><b class="s032F629ECBFF">queries. Alternating golden-section searches over ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau`` and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa`` within the bounds</b></span>
+<span data-line id="l440"><b class="s032F629ECBFF">(τ in the units of the codes). `nll` is the mean negative log-likelihood at the optimum. Pass</b></span>
+<span data-line id="l441"><b class="s032F629ECBFF">`scale_bounds = (1, 1)` to fit τ alone.</b></span>
+<span data-line id="l442"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l443"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">calibrate_temperature</b>(answers<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, truth<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>;</span>
+<span data-line id="l444">                               bounds <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1e-3</b>, <b class="s005CC579B8FF">10.0</b>), scale_bounds <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1e-4</b>, <b class="s005CC579B8FF">10.0</b>), rounds<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l445">    <b class="s005CC579B8FF">length</b>(answers) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(truth) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;one true class per answer&quot;</b>))</span>
+<span data-line id="l446">    <b class="s6F42C1B392F0">nll</b>(lτ, lκ) <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">_code_mixture</b>(a, classes, <b class="s005CC579B8FF">exp</b>(lτ), <b class="s005CC579B8FF">exp</b>(lκ))[k], <b class="s005CC579B8FF">1e-300</b>))</span>
+<span data-line id="l447">                       <b class="sD73A49F97583">for</b> (a, k) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(answers, truth)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(truth)</span>
+<span data-line id="l448">    lτ, lκ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">prod</b>(<b class="s005CC579B8FF">float</b>.(bounds)))), <b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l449">    lκ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">clamp</b>(lκ, <b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">float</b>.(scale_bounds))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l450">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>rounds</span>
+<span data-line id="l451">        lτ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_golden</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">nll</b>(x, lκ), <b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">float</b>.(bounds))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l452">        scale_bounds[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">==</b> scale_bounds[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l453">        lκ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_golden</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">nll</b>(lτ, x), <b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">float</b>.(scale_bounds))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l454">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l455">    <b class="sD73A49F97583">return</b> (temperature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(lτ), cov_scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>(lκ), nll <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nll</b>(lτ, lκ))</span>
+<span data-line id="l456"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l457"></span>
+<span data-line id="l458"><b class="s6A737D6A737D"># the minimiser of a unimodal f on [a, b]</b></span>
+<span data-line id="l459"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_golden</b>(f, a, b; iters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">50</b>)</span>
+<span data-line id="l460">    a <b class="sD73A49F97583">==</b> b <b class="sD73A49F97583">&amp;&amp; return</b> a</span>
+<span data-line id="l461">    φ <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">5</b>) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l462">    c, d <b class="sD73A49F97583">=</b> b <b class="sD73A49F97583">-</b> φ <b class="sD73A49F97583">*</b> (b <b class="sD73A49F97583">-</b> a), a <b class="sD73A49F97583">+</b> φ <b class="sD73A49F97583">*</b> (b <b class="sD73A49F97583">-</b> a)</span>
+<span data-line id="l463">    fc, fd <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(c), <b class="s005CC579B8FF">f</b>(d)</span>
+<span data-line id="l464">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>iters</span>
+<span data-line id="l465">        <b class="sD73A49F97583">if</b> fc <b class="sD73A49F97583">&lt;</b> fd</span>
+<span data-line id="l466">            b, d, fd <b class="sD73A49F97583">=</b> d, c, fc</span>
+<span data-line id="l467">            c <b class="sD73A49F97583">=</b> b <b class="sD73A49F97583">-</b> φ <b class="sD73A49F97583">*</b> (b <b class="sD73A49F97583">-</b> a); fc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(c)</span>
+<span data-line id="l468">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l469">            a, c, fc <b class="sD73A49F97583">=</b> c, d, fd</span>
+<span data-line id="l470">            d <b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">+</b> φ <b class="sD73A49F97583">*</b> (b <b class="sD73A49F97583">-</b> a); fd <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(d)</span>
+<span data-line id="l471">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l472">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l473">    <b class="sD73A49F97583">return</b> (a <b class="sD73A49F97583">+</b> b) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l474"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l475"></span>
+<span data-line id="l476"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l477"><b class="s032F629ECBFF">    implicit_classify(m, z₀, ρ, ps, st; label, classes, labels = nothing, radius = nothing,</b></span>
+<span data-line id="l478"><b class="s032F629ECBFF">                      starts = class codes, kwargs...) -&gt; (answer, st)</b></span>
+<span data-line id="l479"></span>
+<span data-line id="l480"><b class="s032F629ECBFF">Classification as a query: the coordinates `label` (indices) are free and read as a class,</b></span>
+<span data-line id="l481"><b class="s032F629ECBFF">the others are clamped or soft as `ρ` says. Runs [`implicit_mixture`](@ref) on the label</b></span>
+<span data-line id="l482"><b class="s032F629ECBFF">coordinates, by default started from every class code (the columns of `classes` placed in</b></span>
+<span data-line id="l483"><b class="s032F629ECBFF">the label coordinates, the rest of `z₀` unchanged), and reads the answer with</b></span>
+<span data-line id="l484"><b class="s032F629ECBFF">[`categorical_answer`](@ref) (with `radius`, `temperature` and `cov_scale`). `kwargs` go to the solver</b></span>
+<span data-line id="l485"><b class="s032F629ECBFF">(`maxiters`, `linsolve`, …).</b></span>
+<span data-line id="l486"></span>
+<span data-line id="l487"><b class="s032F629ECBFF">`answer` holds `belief` (a `CategoricalBelief`, or `nothing`), `unassigned`, `assignment` and</b></span>
+<span data-line id="l488"><b class="s032F629ECBFF">`mixture`, the Gaussian mixture it was read from. The class probabilities are the Laplace masses</b></span>
+<span data-line id="l489"><b class="s032F629ECBFF">of the roots, so they are calibrated only when the relation has an energy (an</b></span>
+<span data-line id="l490"><b class="s032F629ECBFF">[`EnergyNetwork`](@ref) or a closed-form mixture) and λ is [`density_lambda`](@ref); without</b></span>
+<span data-line id="l491"><b class="s032F629ECBFF">an energy every root weighs the same.</b></span>
+<span data-line id="l492"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l493"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_classify</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z₀, ρ, ps, st; label, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>,</span>
+<span data-line id="l494">                           labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, temperature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, cov_scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l495">                           kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l496">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indices</b>(label)</span>
+<span data-line id="l497">    <b class="s005CC579B8FF">length</b>(idx) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l498">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(length(idx))</b><b class="s032F629ECBFF"> label coordinates, class codes of length </b><b class="s005CC579B8FF">$(size(classes, 1))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l499">    <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">!</b>isinf, ρ[idx]) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the label coordinates must not be hard-clamped&quot;</b>))</span>
+<span data-line id="l500">    inits <b class="sD73A49F97583">=</b> starts <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> [(z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">copy</b>(z₀)); z[idx] .<b class="sD73A49F97583">=</b> c; z) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachcol</b>(classes)] <b class="sD73A49F97583">:</b> starts</span>
+<span data-line id="l501">    mix, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_mixture</b>(m, z₀, ρ, ps, st; coords <b class="sD73A49F97583">=</b> idx, starts <b class="sD73A49F97583">=</b> inits, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l502">    a <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">categorical_answer</b>(mix, classes; labels, radius, temperature, cov_scale)</span>
+<span data-line id="l503">    <b class="sD73A49F97583">return</b> ((a<b class="sD73A49F97583">...</b>, mixture <b class="sD73A49F97583">=</b> mix), st)</span>
+<span data-line id="l504"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

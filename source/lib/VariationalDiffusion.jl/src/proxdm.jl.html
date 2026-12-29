@@ -1,0 +1,586 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>proxdm.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="proxdm.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/proxdm.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/proxdm.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">proxdm.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/proxdm.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/VariationalDiffusion.jl/src/proxdm.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Proximal Diffusion Models (Fang, Díaz, Buchanan &amp; Sulam, arXiv:2507.08956).</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Score-based diffusion discretises the reverse SDE *forwards* and needs ∇log p_t. ProxDM</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># discretises it *backwards* and needs the proximal map of -log p_t instead:</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     prox_{-λ log p_t}(v) = argmin_u ½‖u - v‖² - λ log p_t(u)</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># learned as f_θ(v; t, λ) = v - √λ ε_θ(v; t, λ) by &quot;proximal matching&quot;. Three things here:</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#   1. the interface `proximal(p, v, t, λ, ps, st)`, with a Lux wrapper (`ProxNetwork`) and an</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#      exact oracle for Gaussian mixtures (`MixtureProx`);</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#   2. the sampler, Algorithm 1 (PDA and PDA-hybrid);</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">#   3. deterministic proximal inference for the implicit learner: half-quadratic splitting</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">#      between the prior&#039;s prox and the clamp&#039;s prox (`prox_infer`), and the training loss.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># See `proxdm.md` and `ProxDM and Proximal Alternatives.md`.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">    AbstractProximalPredictor</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">Anything that can evaluate ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t}(v)`` through</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">[`proximal`](@ref)`(p, v, t, λ, ps, st) -&gt; (u, st)`.</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">abstract type</b> AbstractProximalPredictor <b class="sD73A49F97583">end</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">    proximal(p, v, t, λ, ps, st) -&gt; (u, st)</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t}(v) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">arg</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min_u </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert u-v</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t(u)``:</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">a MAP denoiser at level `t` with regularisation `λ`. Its optimality condition is</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">``u - v = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t(u)`` — a backward (implicit) gradient step.</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">function</b> proximal <b class="sD73A49F97583">end</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">    ProxNetwork(model, schedule; input = (v, t, λ) -&gt; (v, t, λ), ad = nothing)</b></span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s032F629ECBFF">A learned proximal operator in ProxDM&#039;s parametrisation</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">``f_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(v; t, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda) = v - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(v; t, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda)``: the network predicts the</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">normalised residual of the prox, conditioned on **two** scalars, ``t`` and ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda``. `model` is</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">any Lux layer; `input` adapts ``(v, t, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda)`` to what it expects. Parameters are the model&#039;s.</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">Train it with [`proximal_matching_loss`](@ref).</b></span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s032F629ECBFF">`ad` is an ADTypes backend (`AutoZygote()`, …; load DifferentiationInterface and the backend)</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">for the derivatives the adjoint of [`prox_infer`](@ref) needs: the parameter VJP, which has no</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">other route, and the input VJP, which otherwise falls back to finite differences.</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">struct</b> ProxNetwork{L,S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>,F,A} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LuxCore.AbstractLuxWrapperLayer{:model}</b></span>
+<span data-line id="l51">    model<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l52">    schedule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l53">    input<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l54">    ad<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l56"><b class="s6F42C1B392F0">ProxNetwork</b>(model, schedule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>; input <b class="sD73A49F97583">=</b> (v, t, λ) <b class="sD73A49F97583">-&gt;</b> (v, t, λ), ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l57">    <b class="s005CC579B8FF">ProxNetwork</b>(model, schedule, input, ad)</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">proximal</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxNetwork</b>, v, t, λ, ps, st)</span>
+<span data-line id="l60">    ε̂, st <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">apply</b>(p<b class="sD73A49F97583">.</b>model, p<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">input</b>(v, t, λ), ps, st)</span>
+<span data-line id="l61">    <b class="sD73A49F97583">return</b> (v <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">sqrt</b>(λ) <b class="sD73A49F97583">.*</b> ε̂, st)</span>
+<span data-line id="l62"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">    MixtureProx(mixture::GaussianMixtureEps; tol = 1e-10, maxiters = 100)</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s032F629ECBFF">The **exact** proximal operator of ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t`` for the Gaussian-mixture data distribution of</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">[`GaussianMixtureEps`](@ref), by a Newton solve with backtracking on the prox objective. It plays</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">the role a perfectly trained `ProxNetwork` would, so samplers and proximal inference can be</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">checked against arithmetic. Uses ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t`` directly (not ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t``), so it is</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">valid at ``t = 0``. Where ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t`` is not convex the prox can be multivalued; the solve</b></span>
+<span data-line id="l72"><b class="s032F629ECBFF">returns the local minimiser it reaches from ``v``, taking a modified Newton step (curvature</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">magnitudes) where ``I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t`` is indefinite and escaping negative curvature at</b></span>
+<span data-line id="l74"><b class="s032F629ECBFF">stationary points. The escape direction is chosen deterministically from the primal</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">Hessian and has zero tangent. Derivatives follow the selected local branch. Throws if the iteration or line search fails; no global minimum is promised.</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l77"><b class="s6A737D6A737D"># The residual test is floored at a multiple of eps of the working type: the default tol = 1e-10 is</b></span>
+<span data-line id="l78"><b class="s6A737D6A737D"># below Float32 rounding, which the residual of a Float32 prox cannot reach (Q24).</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">const</b> _ROUNDING_TOL <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">64</b></span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">struct</b> MixtureProx{G<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">GaussianMixtureEps</b>,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractProximalPredictor</b></span>
+<span data-line id="l82">    mixture<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l83">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l84">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l86"><b class="s6F42C1B392F0">MixtureProx</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianMixtureEps</b>; tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">100</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MixtureProx</b>(m, <b class="s005CC579B8FF">float</b>(tol), <b class="s005CC579B8FF">Int</b>(maxiters))</span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># ∇log p_t and its Hessian, straight from the mixture: -ū and -(I/v - Σ γ_j u_j (u_j - ū)ᵀ)</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_mixture_grad_hess</b>(l<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianMixtureEps</b>, x, t, μ)</span>
+<span data-line id="l90">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_parts</b>(l, x, t, μ)</span>
+<span data-line id="l91">    ū <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> p<b class="sD73A49F97583">.</b>γ</span>
+<span data-line id="l92">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(x)</span>
+<span data-line id="l93">    H <b class="sD73A49F97583">= .-</b>(<b class="s005CC579B8FF">Matrix{eltype(ū)}</b>(I, n, n) <b class="sD73A49F97583">./</b> p<b class="sD73A49F97583">.</b>v <b class="sD73A49F97583">.-</b> (p<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">.*</b> p<b class="sD73A49F97583">.</b>γ<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">*</b> (p<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">.-</b> ū)<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l94">    <b class="sD73A49F97583">return</b> (<b class="sD73A49F97583">.-</b>ū, H)</span>
+<span data-line id="l95"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s6A737D6A737D"># Where K = I - λ∇²log p_t is indefinite, Newton&#039;s step is no descent direction. Steepest descent</b></span>
+<span data-line id="l98"><b class="s6A737D6A737D"># (-r) zigzags across the stiff direction of a non-convex valley (P35: hundreds of iterations at</b></span>
+<span data-line id="l99"><b class="s6A737D6A737D"># condition ≈ 200). Instead scale r by the eigenvalue magnitudes, floored at √eps·max|κ|</b></span>
+<span data-line id="l100"><b class="s6A737D6A737D"># (Nocedal &amp; Wright §3.4): d = -V |Κ|⁻¹ Vᵀ r, so dot(r, d) &lt; 0 whenever r ≠ 0. The scaling is</b></span>
+<span data-line id="l101"><b class="s6A737D6A737D"># taken on primal values: ForwardDiff&#039;s eigen rule divides by eigenvalue gaps (NaN partials at a</b></span>
+<span data-line id="l102"><b class="s6A737D6A737D"># repeated eigenvalue), and the derivative of the answer comes from the last steps, which are</b></span>
+<span data-line id="l103"><b class="s6A737D6A737D"># Newton steps on a positive definite K.</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_modified_newton_direction</b>(K, r)</span>
+<span data-line id="l105">    E <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(<b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">Matrix</b>(K))))</span>
+<span data-line id="l106">    κ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">abs</b>.(E<b class="sD73A49F97583">.</b>values)</span>
+<span data-line id="l107">    κmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(κ))) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">eltype</b>(κ)), <b class="s005CC579B8FF">maximum</b>(κ))</span>
+<span data-line id="l108">    <b class="sD73A49F97583">return -</b>(E<b class="sD73A49F97583">.</b>vectors <b class="sD73A49F97583">*</b> ((E<b class="sD73A49F97583">.</b>vectors<b class="sD73A49F97583">&#039; *</b> r) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">max</b>.(κ, κmin)))</span>
+<span data-line id="l109"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s6A737D6A737D"># Use the projection of the first represented coordinate onto the lowest eigenspace.</b></span>
+<span data-line id="l112"><b class="s6A737D6A737D"># The eigenspace and sign are independent of dual seeds and of the choice of eigenbasis.</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_escape_direction</b>(E)</span>
+<span data-line id="l114">    κ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(E<b class="sD73A49F97583">.</b>values)</span>
+<span data-line id="l115">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(κ)</span>
+<span data-line id="l116">    atol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(E<b class="sD73A49F97583">.</b>values) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">one</b>(T), <b class="s005CC579B8FF">maximum</b>(abs, E<b class="sD73A49F97583">.</b>values))</span>
+<span data-line id="l117">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">searchsortedlast</b>(E<b class="sD73A49F97583">.</b>values, κ <b class="sD73A49F97583">+</b> atol)</span>
+<span data-line id="l118">    V <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(E<b class="sD73A49F97583">.</b>vectors, :, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n)</span>
+<span data-line id="l119">    j <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(row <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">norm</b>(row) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(T)), <b class="s005CC579B8FF">eachrow</b>(V))</span>
+<span data-line id="l120">    d <b class="sD73A49F97583">=</b> V <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">view</b>(V, j, :)</span>
+<span data-line id="l121">    <b class="sD73A49F97583">return</b> d <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">norm</b>(d)</span>
+<span data-line id="l122"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">proximal</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, v, t, λ, ps, st)</span>
+<span data-line id="l125">    l <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>mixture</span>
+<span data-line id="l126">    <b class="s6F42C1B392F0">obj</b>(u) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2, u <b class="sD73A49F97583">.-</b> v) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> λ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">mixture_logdensity</b>(l, u, t, ps)</span>
+<span data-line id="l127">    <b class="s6A737D6A737D"># the size of the terms obj sums, for its rounding: f can be small while λ log p_t is not</b></span>
+<span data-line id="l128">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">objscale</b>(u)</span>
+<span data-line id="l129">        m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_parts</b>(l, u, t, ps<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l130">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sum</b>(abs2, u <b class="sD73A49F97583">.-</b> v) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(λ) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">maximum</b>(m<b class="sD73A49F97583">.</b>ℓ)) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">2π </b><b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">_vec</b>(m<b class="sD73A49F97583">.</b>v, <b class="s005CC579B8FF">length</b>(u))))) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l131">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l132">    <b class="s6A737D6A737D"># the iterate in the promotion of the arguments and the model&#039;s types from the start (Q4), so it</b></span>
+<span data-line id="l133">    <b class="s6A737D6A737D"># does not change type in the loop when v is narrower than the model (Q24)</b></span>
+<span data-line id="l134">    R₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(v), <b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">eltype</b>(t), <b class="s005CC579B8FF">typeof</b>(λ), <b class="s005CC579B8FF">eltype</b>(l<b class="sD73A49F97583">.</b>logw), <b class="s005CC579B8FF">typeof</b>(l<b class="sD73A49F97583">.</b>s),</span>
+<span data-line id="l135">                            <b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">alpha</b>(l<b class="sD73A49F97583">.</b>schedule, <b class="s005CC579B8FF">first</b>(t)))))</span>
+<span data-line id="l136">    u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R₀</b>.(v)</span>
+<span data-line id="l137">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(p<b class="sD73A49F97583">.</b>maxiters)</span>
+<span data-line id="l138">        g, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_grad_hess</b>(l, u, t, ps<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l139">        r <b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">.-</b> v <b class="sD73A49F97583">.-</b> λ <b class="sD73A49F97583">.*</b> g                                  <b class="s6A737D6A737D"># optimality residual</b></span>
+<span data-line id="l140">        K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">Matrix{eltype(u)}</b>(I, <b class="s005CC579B8FF">length</b>(u), <b class="s005CC579B8FF">length</b>(u)) <b class="sD73A49F97583">.-</b> λ <b class="sD73A49F97583">.*</b> H)</span>
+<span data-line id="l141">        R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(r)                                         <b class="s6A737D6A737D"># the constants below in r&#039;s type (Q24)</b></span>
+<span data-line id="l142">        rp <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(r)</span>
+<span data-line id="l143">        up <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(u)</span>
+<span data-line id="l144">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(rp)</span>
+<span data-line id="l145">        curvature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l146">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">norm</b>(rp) <b class="sD73A49F97583">≤ </b><b class="s005CC579B8FF">max</b>(p<b class="sD73A49F97583">.</b>tol, _ROUNDING_TOL <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T)) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(up))</span>
+<span data-line id="l147">            E <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(<b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">Matrix</b>(K))))</span>
+<span data-line id="l148">            <b class="s005CC579B8FF">minimum</b>(E<b class="sD73A49F97583">.</b>values) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (u, st)</span>
+<span data-line id="l149">            <b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">minimum</b>(E<b class="sD73A49F97583">.</b>values)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;MixtureProx cannot certify a flat stationary point&quot;</b>)</span>
+<span data-line id="l150">            <b class="s6A737D6A737D"># A zero residual is also possible at a maximum or saddle. Take a descent</b></span>
+<span data-line id="l151">            <b class="s6A737D6A737D"># direction of negative curvature instead of accepting that stationary point.</b></span>
+<span data-line id="l152">            curvature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(E<b class="sD73A49F97583">.</b>values)</span>
+<span data-line id="l153">            d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_escape_direction</b>(E)</span>
+<span data-line id="l154">            <b class="s005CC579B8FF">dot</b>(rp, d) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> (d <b class="sD73A49F97583">= -</b>d)</span>
+<span data-line id="l155">        <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">isposdef</b>(K)</span>
+<span data-line id="l156">            d <b class="sD73A49F97583">= -</b>(K <b class="sD73A49F97583">\</b> r)</span>
+<span data-line id="l157">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l158">            d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_modified_newton_direction</b>(K, r)</span>
+<span data-line id="l159">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l160">        η, f0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(R), <b class="s005CC579B8FF">obj</b>(u)</span>
+<span data-line id="l161">        <b class="sD73A49F97583">while </b><b class="s005CC579B8FF">obj</b>(u <b class="sD73A49F97583">.+</b> η <b class="sD73A49F97583">.*</b> d) <b class="sD73A49F97583">&gt;</b> f0 <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">R</b>(<b class="s005CC579B8FF">1e-4</b>) <b class="sD73A49F97583">*</b> (η <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">dot</b>(r, d)) <b class="sD73A49F97583">+</b> η<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">abs</b>(curvature))</span>
+<span data-line id="l162">            <b class="s6A737D6A737D"># Near a minimum, objective differences can round flat before the</b></span>
+<span data-line id="l163">            <b class="s6A737D6A737D"># residual reaches tolerance. Accept a Newton step within roundoff</b></span>
+<span data-line id="l164">            <b class="s6A737D6A737D"># only if an independently recomputed optimality residual decreases.</b></span>
+<span data-line id="l165">            candidate <b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">.+</b> η <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l166">            <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isposdef</b>(K) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">obj</b>(candidate) <b class="sD73A49F97583">≤</b> f0 <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">8eps</b>(T) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(f0) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">objscale</b>(u))</span>
+<span data-line id="l167">                gc, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_grad_hess</b>(l, candidate, t, ps<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l168">                <b class="s005CC579B8FF">norm</b>(candidate <b class="sD73A49F97583">.-</b> v <b class="sD73A49F97583">.-</b> λ <b class="sD73A49F97583">.*</b> gc) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">norm</b>(r) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l169">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l170">            η <b class="sD73A49F97583">/= </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l171">            η <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">R</b>(<b class="s005CC579B8FF">1e-10</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;MixtureProx line search failed to find a local minimiser&quot;</b>)</span>
+<span data-line id="l172">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l173">        u <b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">.+</b> η <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l174">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l175">    <b class="s005CC579B8FF">error</b>(<b class="s032F629ECBFF">&quot;MixtureProx exceeded maxiters=</b><b class="s005CC579B8FF">$(p</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">maxiters)</b><b class="s032F629ECBFF"> without a local minimiser&quot;</b>)</span>
+<span data-line id="l176"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="s6A737D6A737D"># --- 2. the sampler: Algorithm 1 -------------------------------------------------</b></span>
+<span data-line id="l179"></span>
+<span data-line id="l180"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">    proxdm_sample([F,] p, schedule, x, ps, st; steps = 50, scheme = :pda, rng = Random.default_rng(),</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">                  T = 1.0) -&gt; (x₀, st)</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s032F629ECBFF">ProxDM&#039;s sampler (Fang et al., Algorithm 1), started from `x` (pure noise for the full reverse</b></span>
+<span data-line id="l185"><b class="s032F629ECBFF">process). With ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">int_{t_{k-1}}^{t_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">beta(s)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,ds`` on a uniform grid ``0 = t_0 &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dots &lt; t_N = T``:</b></span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="s032F629ECBFF">- **PDA** (backward Euler): ``X_{k-1} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}{2-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_{t_{k-1}}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac{2}{2-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}(X_k + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,z_k)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)``, which needs ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k &lt; 2``;</b></span>
+<span data-line id="l188"><b class="s032F629ECBFF">- **PDA-hybrid** (`scheme = :hybrid`): ``X_{k-1} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_{t_{k-1}}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl((1+</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k)X_k + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,z_k</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)``, no step-size limit.</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">- **Trapezoidal** (`scheme = :trapezoidal`, second order): the drift averaged over both ends,</b></span>
+<span data-line id="l190"><b class="s032F629ECBFF">  ``X_{k-1} = X_k + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl[(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12X_k + s_k) + (</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12X_{k-1} + s_{k-1})</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr] + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,z_k``, i.e.</b></span>
+<span data-line id="l191"><b class="s032F629ECBFF">  ``X_{k-1} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}{4-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_{t_{k-1}}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac{(1+</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k/4)X_k + (</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k/2)s_k + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k}z_k}{1-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k/4}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)``,</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">  which needs ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_k &lt; 4``. The explicit score ``s_k = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_{t_k}(X_k)`` costs nothing: the</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">  previous prox returned ``X_k = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda(v)``, and its optimality condition gives</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">  ``s_k = (X_k - v)/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda``. The first step is a hybrid step, which supplies the first score.</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">  Still one prox call per step.</b></span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s032F629ECBFF">PDA and hybrid follow from discretising the drift of the reverse VP-SDE at the *new* point</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">(hybrid: the score term only), which turns each step into a proximal step; they are first order</b></span>
+<span data-line id="l199"><b class="s032F629ECBFF">in the step (the spread converges like ``1/N``), the trapezoidal scheme second order. Unlike</b></span>
+<span data-line id="l200"><b class="s032F629ECBFF">score-based samplers the last step denoises *after* adding noise, so no final denoising step is</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">needed. `hybrid = true` is the old spelling of `scheme = :hybrid`.</b></span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="s032F629ECBFF">The sampler works in the floating type `F`, by default the input&#039;s (`float(eltype(x))`): `x`, the</b></span>
+<span data-line id="l204"><b class="s032F629ECBFF">time grid, the step sizes and the noise are in `F`, whatever the schedule&#039;s type, and each prox&#039;s</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">result is converted to `F`. The prox itself computes in the promotion of its arguments and the</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">model&#039;s parameters, so a Float32 sample of a Float64 model is Float32 but its arithmetic is not;</b></span>
+<span data-line id="l207"><b class="s032F629ECBFF">build the schedule and the model in Float32 for Float32 throughout.</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l209"><b class="s6F42C1B392F0">proxdm_sample</b>(p, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, x, ps, st; kwargs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l210">    <b class="s005CC579B8FF">proxdm_sample</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(x)), p, s, x, ps, st; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">proxdm_sample</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{F}</b>, p, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, x₀, ps, st; steps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">50</b>, hybrid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>,</span>
+<span data-line id="l213">                       scheme<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">=</b> hybrid <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:hybrid </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:pda</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>(),</span>
+<span data-line id="l214">                       T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>) <b class="sD73A49F97583">where</b> {F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>}</span>
+<span data-line id="l215">    scheme <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:pda</b>, <b class="s005CC579B8FF">:hybrid</b>, <b class="s005CC579B8FF">:trapezoidal</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;scheme must be :pda, :hybrid or :trapezoidal, got :</b><b class="s005CC579B8FF">$scheme</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l216">    ts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">range</b>(<b class="s005CC579B8FF">zero</b>(F), <b class="s005CC579B8FF">F</b>(T); length <b class="sD73A49F97583">=</b> steps <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)     <b class="s6A737D6A737D"># the grid, the step sizes and x in F (Q24)</b></span>
+<span data-line id="l217">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">F</b>.(x₀)                                        <b class="s6A737D6A737D"># a new binding, so x is inferred as F&#039;s array</b></span>
+<span data-line id="l218">    score <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing                                   </b><b class="s6A737D6A737D"># ∇log p_t at x, once a prox has returned it</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> steps<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l220">        γ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">F</b>(<b class="s005CC579B8FF">integrated_beta</b>(s, ts[k <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">integrated_beta</b>(s, ts[k]))</span>
+<span data-line id="l221">        z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">randn</b>(rng, F, <b class="s005CC579B8FF">size</b>(x))</span>
+<span data-line id="l222">        <b class="sD73A49F97583">if</b> scheme <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:trapezoidal </b><b class="sD73A49F97583">&amp;&amp;</b> score <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l223">            γ <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the trapezoidal scheme needs γ_k &lt; 4 (got </b><b class="s005CC579B8FF">$γ</b><b class="s032F629ECBFF"> at step </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF">); use more steps&quot;</b>))</span>
+<span data-line id="l224">            λ <b class="sD73A49F97583">=</b> (γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l225">            v <b class="sD73A49F97583">=</b> ((<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+</b> γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b>) <b class="sD73A49F97583">.*</b> x <b class="sD73A49F97583">.+</b> (γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> score <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sqrt</b>(γ) <b class="sD73A49F97583">.*</b> z) <b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l226">            x, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sample_proximal</b>(F, p, v, ts[k], λ, ps, st)</span>
+<span data-line id="l227">            score <b class="sD73A49F97583">=</b> (x <b class="sD73A49F97583">.-</b> v) <b class="sD73A49F97583">./</b> λ                     <b class="s6A737D6A737D"># the prox&#039;s optimality condition</b></span>
+<span data-line id="l228">        <b class="sD73A49F97583">elseif</b> scheme <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:pda                        </b><b class="s6A737D6A737D"># hybrid, and the trapezoidal scheme&#039;s first step</b></span>
+<span data-line id="l229">            v <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+</b> γ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> x <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sqrt</b>(γ) <b class="sD73A49F97583">.*</b> z</span>
+<span data-line id="l230">            x, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sample_proximal</b>(F, p, v, ts[k], γ, ps, st)</span>
+<span data-line id="l231">            score <b class="sD73A49F97583">=</b> (x <b class="sD73A49F97583">.-</b> v) <b class="sD73A49F97583">./</b> γ</span>
+<span data-line id="l232">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l233">            γ <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;PDA needs γ_k &lt; 2 (got </b><b class="s005CC579B8FF">$γ</b><b class="s032F629ECBFF"> at step </b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF">); use more steps or hybrid = true&quot;</b>))</span>
+<span data-line id="l234">            x, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sample_proximal</b>(F, p, (<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> γ)) <b class="sD73A49F97583">.*</b> (x <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sqrt</b>(γ) <b class="sD73A49F97583">.*</b> z), ts[k], <b class="s005CC579B8FF">2</b>γ <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> γ), ps, st)</span>
+<span data-line id="l235">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l236">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l237">    <b class="sD73A49F97583">return</b> (x, st)</span>
+<span data-line id="l238"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l239"></span>
+<span data-line id="l240"><b class="s6A737D6A737D"># The prox computes in the promotion of its inputs and the model&#039;s types (Q4); the sampler keeps</b></span>
+<span data-line id="l241"><b class="s6A737D6A737D"># its state in F, so a Float64 model under a Float32 sampler is rounded once per step.</b></span>
+<span data-line id="l242"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sample_proximal</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{F}</b>, p, v, t, λ, ps, st) <b class="sD73A49F97583">where</b> {F}</span>
+<span data-line id="l243">    u, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">proximal</b>(p, v, t, λ, ps, st)</span>
+<span data-line id="l244">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">eltype</b>(u) <b class="sD73A49F97583">===</b> F <b class="sD73A49F97583">?</b> u <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">F</b>.(u), st)</span>
+<span data-line id="l245"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l246"></span>
+<span data-line id="l247"><b class="s6A737D6A737D"># --- 3. proximal inference for the implicit learner, and training -----------------</b></span>
+<span data-line id="l248"></span>
+<span data-line id="l249"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l250"><b class="s032F629ECBFF">    prox_infer(p, z₀, ρ, t, ps, st; λ = 0.01, z_init = z₀, maxiters = 500, tol = nothing,</b></span>
+<span data-line id="l251"><b class="s032F629ECBFF">               linsolve = DenseSolve()) -&gt; (ImplicitSolution, st)</b></span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s032F629ECBFF">Deterministic inference for the implicit learner with a **proximal** prior instead of a score:</b></span>
+<span data-line id="l254"><b class="s032F629ECBFF">half-quadratic splitting between the prior&#039;s prox at level `t` and the clamp&#039;s prox,</b></span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l257"><b class="s032F629ECBFF">u </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">leftarrow </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t}(w),</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad</b></span>
+<span data-line id="l258"><b class="s032F629ECBFF">w_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">leftarrow </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{u_i/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i^2 z_{0,i}}{1/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i^2}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">quad(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i&lt;</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty),</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad</b></span>
+<span data-line id="l259"><b class="s032F629ECBFF">w_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">leftarrow z_{0,i}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">quad(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i=</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty).</b></span>
+<span data-line id="l260"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l261"></span>
+<span data-line id="l262"><b class="s032F629ECBFF">A fixed point ``(u, w)`` is a stationary point of</b></span>
+<span data-line id="l263"><b class="s032F629ECBFF">``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t(u) + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac1{2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert u-w</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert P(w - z_0)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2`` — the</b></span>
+<span data-line id="l264"><b class="s032F629ECBFF">relaxed problem whose ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to0`` limit is the implicit learner&#039;s (`Deterministic</b></span>
+<span data-line id="l265"><b class="s032F629ECBFF">Relaxation.md`); this is the plug-and-play / DiffPIR splitting. Picard tests the norm of the</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">fixed-point residual at the current `w` against `tol * (1 + norm(w))`. `tol` defaults to</b></span>
+<span data-line id="l267"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">max(10^{-9}, 30</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon)`` of the arithmetic, as for [`implicit_infer`](@ref) ([`default_tolerance`](@ref)). Hard clamps are exact.</b></span>
+<span data-line id="l268"><b class="s032F629ECBFF">Returns `w` as `z` and the primal norm `norm(u - w)` as the splitting gap in `residual`.</b></span>
+<span data-line id="l269"><b class="s032F629ECBFF">The solver reports `stable` as `true` when converged, without assessing stability.</b></span>
+<span data-line id="l270"><b class="s032F629ECBFF">Negative precisions and nonpositive or nonfinite `λ` raise an `ArgumentError`.</b></span>
+<span data-line id="l271"><b class="s032F629ECBFF">Zero precision leaves a coordinate unanchored.</b></span>
+<span data-line id="l272"></span>
+<span data-line id="l273"><b class="s032F629ECBFF">Its derivative is [`prox_pullback`](@ref), which is also the `ChainRulesCore.rrule` of this</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">function. That rule differentiates the solution with respect to `z₀`, finite entries of</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">`ρ`, and `ps`. It treats the proximal predictor `p`, noise level `t`, model state `st`</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">and solver options as fixed. `linsolve` selects the adjoint&#039;s linear solver.</b></span>
+<span data-line id="l277"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">prox_infer</b>(p, z₀, ρ, t, ps, st; λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.01</b>, z_init <b class="sD73A49F97583">=</b> z₀, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">500</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l279">                    linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>())</span>
+<span data-line id="l280">    <b class="s005CC579B8FF">isfinite</b>(λ) <b class="sD73A49F97583">&amp;&amp;</b> λ <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;prox_infer needs λ to be finite and positive&quot;</b>))</span>
+<span data-line id="l281">    <b class="s005CC579B8FF">any</b>(<b class="sD73A49F97583">&lt;</b>(<b class="s005CC579B8FF">0</b>), ρ) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;prox_infer needs nonnegative precisions&quot;</b>))</span>
+<span data-line id="l282">    hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l283">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b>hard</span>
+<span data-line id="l284">    w₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">copy</b>(z_init)); w₀[hard] .<b class="sD73A49F97583">=</b> z₀[hard]</span>
+<span data-line id="l285">    uref, stref <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_prox_cells</b>(p, w₀, t, λ, ps, st)</span>
+<span data-line id="l286">    ρ² <b class="sD73A49F97583">=</b> ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l287">    targets <b class="sD73A49F97583">=</b> ρ² <b class="sD73A49F97583">.*</b> z₀[free]</span>
+<span data-line id="l288">    weights <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/</b> λ <b class="sD73A49F97583">.+</b> ρ²</span>
+<span data-line id="l289">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">residual</b>(w)</span>
+<span data-line id="l290">        u, next_state <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">proximal</b>(p, w, t, λ, ps, stref[])</span>
+<span data-line id="l291">        uref[] <b class="sD73A49F97583">=</b> u</span>
+<span data-line id="l292">        stref[] <b class="sD73A49F97583">=</b> next_state</span>
+<span data-line id="l293">        next <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(w)</span>
+<span data-line id="l294">        next[hard] .<b class="sD73A49F97583">=</b> z₀[hard]</span>
+<span data-line id="l295">        next[free] .<b class="sD73A49F97583">=</b> (u[free] <b class="sD73A49F97583">./</b> λ <b class="sD73A49F97583">.+</b> targets) <b class="sD73A49F97583">./</b> weights</span>
+<span data-line id="l296">        <b class="sD73A49F97583">return</b> w <b class="sD73A49F97583">.-</b> next</span>
+<span data-line id="l297">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l298">    bound <b class="sD73A49F97583">=</b> tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_prox_tolerance</b>(p, w₀, ps) <b class="sD73A49F97583">:</b> tol</span>
+<span data-line id="l299">    tolerance <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Tolerance</b>(; atol <b class="sD73A49F97583">=</b> bound, rtol <b class="sD73A49F97583">=</b> bound)</span>
+<span data-line id="l300">    w, report <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">solve_root</b>(residual, w₀, ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Picard</b>(; damping <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>);</span>
+<span data-line id="l301">                                          tol <b class="sD73A49F97583">=</b> tolerance, maxiters <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Int</b>(maxiters))</span>
+<span data-line id="l302">    gap <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>.(uref[] <b class="sD73A49F97583">.-</b> w))</span>
+<span data-line id="l303">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">ImplicitSolution</b>(w, gap, report<b class="sD73A49F97583">.</b>iterations, report<b class="sD73A49F97583">.</b>converged, report<b class="sD73A49F97583">.</b>converged), stref[])</span>
+<span data-line id="l304"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="s6A737D6A737D"># `default_tolerance` for a prox, whose arithmetic is that of the coarser of its state and parameters: a network&#039;s</b></span>
+<span data-line id="l307"><b class="s6A737D6A737D"># rounding follows the parameters even where the state is wider.</b></span>
+<span data-line id="l308"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prox_tolerance</b>(w, ps)</span>
+<span data-line id="l309">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(w))))</span>
+<span data-line id="l310">    Tp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_coarsest_type</b>(ps)</span>
+<span data-line id="l311">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1e-9</b>, <b class="s005CC579B8FF">30 </b><b class="sD73A49F97583">*</b> (Tp <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> e <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">max</b>(e, <b class="s005CC579B8FF">Float64</b>(<b class="s005CC579B8FF">eps</b>(Tp)))))</span>
+<span data-line id="l312"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l313"><b class="s6F42C1B392F0">_prox_tolerance</b>(p, w, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_prox_tolerance</b>(w, ps)</span>
+<span data-line id="l314"><b class="s6A737D6A737D"># `MixtureProx` iterates in the promotion of both, so parameters narrower than the state do not limit it</b></span>
+<span data-line id="l315"><b class="s6F42C1B392F0">_prox_tolerance</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, w, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1e-9</b>, <b class="s005CC579B8FF">30 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">Float64</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(w)))))</span>
+<span data-line id="l316"></span>
+<span data-line id="l317"><b class="s6F42C1B392F0">_prox_cells</b>(p, w, t, λ, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">Ref{Any}</b>(w), <b class="s005CC579B8FF">Ref{Any}</b>(st))</span>
+<span data-line id="l318"></span>
+<span data-line id="l319"><b class="s6A737D6A737D"># These dense host iterates keep their type throughout Picard: each residual subtracts</b></span>
+<span data-line id="l320"><b class="s6A737D6A737D"># two vectors of that type. Other arrays can change type when copied or when the solver</b></span>
+<span data-line id="l321"><b class="s6A737D6A737D"># allocates its buffers. Keep an untyped cell whenever a proximal result can change type</b></span>
+<span data-line id="l322"><b class="s6A737D6A737D"># (LP-109). The type of u can depend on the state, so check the state first.</b></span>
+<span data-line id="l323"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prox_cells</b>(p, w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{&lt;:Union{Float32,Float64}}</b>, t, λ, ps, st)</span>
+<span data-line id="l324">    R <b class="sD73A49F97583">=</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(proximal, <b class="s005CC579B8FF">typeof</b>(p), <b class="s005CC579B8FF">typeof</b>(w), <b class="s005CC579B8FF">typeof</b>(t), <b class="s005CC579B8FF">typeof</b>(λ), <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(st))</span>
+<span data-line id="l325">    R <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Tuple{Any,typeof(st)} </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">Ref{Any}</b>(w), <b class="s005CC579B8FF">Ref{Any}</b>(st)</span>
+<span data-line id="l326">    <b class="sD73A49F97583">return</b> (R <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Tuple{typeof(w),Any} </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Ref</b>(w) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Ref{Any}</b>(w)), <b class="s005CC579B8FF">Ref</b>(st)</span>
+<span data-line id="l327"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l328"></span>
+<span data-line id="l329"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l330"><b class="s032F629ECBFF">    proximal_matching_loss(p::ProxNetwork, x_t, t, λ, ε, ζ, ps, st) -&gt; (ℓ, st)</b></span>
+<span data-line id="l331"></span>
+<span data-line id="l332"><b class="s032F629ECBFF">One sample of ProxDM&#039;s training objective (their Eq. 9):</b></span>
+<span data-line id="l333"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell_{PM}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(x_t + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon; t, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda), </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">zeta</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)`` with</b></span>
+<span data-line id="l334"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell_{PM}(a, b; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">zeta) = 1 - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">exp</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert a-b</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert^2/(d</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">zeta^2)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)``. As ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">zeta</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to0`` its minimiser is</b></span>
+<span data-line id="l335"><b class="s032F629ECBFF">the prox (a MAP denoiser), where the squared loss would give the MMSE denoiser. Shrink ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">zeta``</b></span>
+<span data-line id="l336"><b class="s032F629ECBFF">during training. `x_t` is a sample of ``p_t``, `ε` a fresh standard normal.</b></span>
+<span data-line id="l337"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l338"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">proximal_matching_loss</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxNetwork</b>, x_t, t, λ, ε, ζ, ps, st)</span>
+<span data-line id="l339">    ε̂, st <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">apply</b>(p<b class="sD73A49F97583">.</b>model, p<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">input</b>(x_t <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">sqrt</b>(λ) <b class="sD73A49F97583">.*</b> ε, t, λ), ps, st)</span>
+<span data-line id="l340">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(ε)</span>
+<span data-line id="l341">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sum</b>(abs2, ε̂ <b class="sD73A49F97583">.-</b> ε) <b class="sD73A49F97583">/</b> (d <b class="sD73A49F97583">*</b> ζ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b>)), st)</span>
+<span data-line id="l342"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l343"></span>
+<span data-line id="l344"><b class="s6A737D6A737D"># --- 4. the adjoint of proximal inference -------------------------------------------</b></span>
+<span data-line id="l345"></span>
+<span data-line id="l346"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l347"><b class="s032F629ECBFF">    prox_vjp_input(p, v, t, λ, ps, st, y) -&gt; v̄</b></span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="s032F629ECBFF">``(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_v </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t}(v))^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top y``. Exact for [`MixtureProx`](@ref) (the</b></span>
+<span data-line id="l350"><b class="s032F629ECBFF">implicit function theorem on the prox&#039;s optimality condition: ``(I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t(u))^{-1}y``);</b></span>
+<span data-line id="l351"><b class="s032F629ECBFF">through `ad` for a [`ProxNetwork`](@ref); by central differences otherwise.</b></span>
+<span data-line id="l352"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l353"><b class="s6F42C1B392F0">prox_vjp_input</b>(p, v, t, λ, ps, st, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prox_jacobian</b>(p, v, t, λ, ps, st)<b class="sD73A49F97583">&#039; *</b> y</span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l356"><b class="s032F629ECBFF">    prox_vjp_params(p, v, t, λ, ps, st, y) -&gt; ps̄</b></span>
+<span data-line id="l357"></span>
+<span data-line id="l358"><b class="s032F629ECBFF">``(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}_{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p_t}(v))^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top y``, shaped like `ps`. Exact for</b></span>
+<span data-line id="l359"><b class="s032F629ECBFF">[`MixtureProx`](@ref); through `ad` for a [`ProxNetwork`](@ref).</b></span>
+<span data-line id="l360"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l361"><b class="s6F42C1B392F0">prox_vjp_params</b>(p, v, t, λ, ps, st, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l362">    <b class="s032F629ECBFF">&quot;prox_vjp_params has no method for </b><b class="s005CC579B8FF">$(typeof(p))</b><b class="s032F629ECBFF">: implement it, or use a ProxNetwork with an AD backend&quot;</b>))</span>
+<span data-line id="l363"></span>
+<span data-line id="l364"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l365"><b class="s032F629ECBFF">    prox_jacobian(p, v, t, λ, ps, st) -&gt; Matrix</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367"><b class="s032F629ECBFF">The input Jacobian of the prox at `v`. Exact for [`MixtureProx`](@ref); through `ad` for a</b></span>
+<span data-line id="l368"><b class="s032F629ECBFF">[`ProxNetwork`](@ref); central differences (step ``10^{-6}(1 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lVert v</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rVert_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty)``) otherwise.</b></span>
+<span data-line id="l369"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l370"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">prox_jacobian</b>(p, v, t, λ, ps, st)</span>
+<span data-line id="l371">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">collect</b>(v))</span>
+<span data-line id="l372">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(v)</span>
+<span data-line id="l373">    h <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_fd_step</b>(<b class="s005CC579B8FF">maximum</b>(abs, v; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)), T)</span>
+<span data-line id="l374">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_fd_columns</b>(<b class="s005CC579B8FF">eachindex</b>(v), T) <b class="sD73A49F97583">do</b> j</span>
+<span data-line id="l375">        e <b class="sD73A49F97583">=</b> h <b class="sD73A49F97583">.*</b> (<b class="s005CC579B8FF">eachindex</b>(v) <b class="sD73A49F97583">.==</b> j)</span>
+<span data-line id="l376">        fp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">proximal</b>(p, v <b class="sD73A49F97583">.+</b> e, t, λ, ps, st))</span>
+<span data-line id="l377">        fm <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">proximal</b>(p, v <b class="sD73A49F97583">.-</b> e, t, λ, ps, st))</span>
+<span data-line id="l378">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">vec</b>(fp <b class="sD73A49F97583">.-</b> fm) <b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">2</b>h)</span>
+<span data-line id="l379">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l380"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l381"></span>
+<span data-line id="l382"><b class="s6A737D6A737D"># MixtureProx: u - v = λ g(u; μ) with g = ∇log p_t, so du = K⁻¹(dv + λ ∂g/∂μ dμ), K = I - λ∇²log p_t(u),</b></span>
+<span data-line id="l383"><b class="s6A737D6A737D"># which is symmetric. (∂g/∂μ_j)ᵀ q = -α γ_j [-q/v_t + u_j (u_j - ū)ᵀ q], the ε formula of</b></span>
+<span data-line id="l384"><b class="s6A737D6A737D"># `epsilon_vjp_params` without the factor σ_t, so it holds at t = 0 too.</b></span>
+<span data-line id="l385"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prox_K</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, v, t, λ, ps, st)</span>
+<span data-line id="l386">    u, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">proximal</b>(p, v, t, λ, ps, st)</span>
+<span data-line id="l387">    _, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_grad_hess</b>(p<b class="sD73A49F97583">.</b>mixture, u, t, ps<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l388">    <b class="sD73A49F97583">return</b> (u, <b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">Matrix{eltype(u)}</b>(I, <b class="s005CC579B8FF">length</b>(u), <b class="s005CC579B8FF">length</b>(u)) <b class="sD73A49F97583">.-</b> λ <b class="sD73A49F97583">.*</b> (H <b class="sD73A49F97583">.+</b> H<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l389"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l390"><b class="s6F42C1B392F0">prox_jacobian</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, v, t, λ, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(<b class="s005CC579B8FF">last</b>(<b class="s005CC579B8FF">_prox_K</b>(p, v, t, λ, ps, st)))</span>
+<span data-line id="l391"><b class="s6F42C1B392F0">prox_vjp_input</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, v, t, λ, ps, st, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">last</b>(<b class="s005CC579B8FF">_prox_K</b>(p, v, t, λ, ps, st)) <b class="sD73A49F97583">\</b> y</span>
+<span data-line id="l392"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">prox_vjp_params</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>, v, t, λ, ps, st, y)</span>
+<span data-line id="l393">    u, K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_prox_K</b>(p, v, t, λ, ps, st)</span>
+<span data-line id="l394">    q <b class="sD73A49F97583">=</b> K <b class="sD73A49F97583">\</b> y</span>
+<span data-line id="l395">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_mixture_parts</b>(p<b class="sD73A49F97583">.</b>mixture, u, t, ps<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l396">    ū <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">*</b> m<b class="sD73A49F97583">.</b>γ</span>
+<span data-line id="l397">    c <b class="sD73A49F97583">=</b> (m<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">.-</b> ū)<b class="sD73A49F97583">&#039; *</b> q</span>
+<span data-line id="l398">    <b class="sD73A49F97583">return</b> (μ <b class="sD73A49F97583">=</b> (<b class="sD73A49F97583">-</b>λ <b class="sD73A49F97583">*</b> m<b class="sD73A49F97583">.</b>a) <b class="sD73A49F97583">.*</b> ((<b class="sD73A49F97583">.-</b>q <b class="sD73A49F97583">./</b> m<b class="sD73A49F97583">.</b>v) <b class="sD73A49F97583">.*</b> m<b class="sD73A49F97583">.</b>γ<b class="sD73A49F97583">&#039; .+</b> m<b class="sD73A49F97583">.</b>U <b class="sD73A49F97583">.*</b> (m<b class="sD73A49F97583">.</b>γ <b class="sD73A49F97583">.*</b> c)<b class="sD73A49F97583">&#039;</b>),)</span>
+<span data-line id="l399"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l400"></span>
+<span data-line id="l401"><b class="s6A737D6A737D"># ProxNetwork: prox(v) = v - √λ ε̂(v), so the VJPs are y - √λ (∂ε̂/∂v)ᵀy and -√λ (∂ε̂/∂θ)ᵀy</b></span>
+<span data-line id="l402"><b class="s6F42C1B392F0">prox_vjp_input</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxNetwork</b>, v, t, λ, ps, st, y) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l403">    p<b class="sD73A49F97583">.</b>ad <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">prox_jacobian</b>(p, v, t, λ, ps, st)<b class="sD73A49F97583">&#039; *</b> y <b class="sD73A49F97583">:</b> y <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">sqrt</b>(λ) <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">_prox_ad_vjp_input</b>(p<b class="sD73A49F97583">.</b>ad, p, v, t, λ, ps, st, y)</span>
+<span data-line id="l404"><b class="s6F42C1B392F0">prox_jacobian</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxNetwork</b>, v, t, λ, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l405">    p<b class="sD73A49F97583">.</b>ad <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">invoke</b>(prox_jacobian, Tuple{Any,Any,Any,Any,Any,Any}, p, v, t, λ, ps, st) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l406">    I <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sqrt</b>(λ) <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">_prox_ad_jacobian</b>(p<b class="sD73A49F97583">.</b>ad, p, v, t, λ, ps, st)</span>
+<span data-line id="l407"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">prox_vjp_params</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxNetwork</b>, v, t, λ, ps, st, y)</span>
+<span data-line id="l408">    p<b class="sD73A49F97583">.</b>ad <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l409">        <b class="s032F629ECBFF">&quot;prox_vjp_params needs an AD backend: ProxNetwork(model, schedule; input, ad = AutoZygote()), &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l410">        <b class="s032F629ECBFF">&quot;with DifferentiationInterface and the backend package loaded&quot;</b>))</span>
+<span data-line id="l411">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_scale</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">sqrt</b>(λ), <b class="s005CC579B8FF">_prox_ad_vjp_params</b>(p<b class="sD73A49F97583">.</b>ad, p, v, t, λ, ps, st, y))</span>
+<span data-line id="l412"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l413"><b class="s6F42C1B392F0">_scale</b>(a, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(xi <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_scale</b>(a, xi), x)</span>
+<span data-line id="l414"><b class="s6F42C1B392F0">_scale</b>(a, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray</b>) <b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">.*</b> x</span>
+<span data-line id="l415"><b class="s6F42C1B392F0">_scale</b>(a, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">*</b> x</span>
+<span data-line id="l416"></span>
+<span data-line id="l417"><b class="s6A737D6A737D"># the extension adds methods for ADTypes backends</b></span>
+<span data-line id="l418"><b class="s6F42C1B392F0">_prox_ad_vjp_input</b>(ad, p, v, t, λ, ps, st, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_no_prox_ad</b>(ad)</span>
+<span data-line id="l419"><b class="s6F42C1B392F0">_prox_ad_vjp_params</b>(ad, p, v, t, λ, ps, st, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_no_prox_ad</b>(ad)</span>
+<span data-line id="l420"><b class="s6F42C1B392F0">_prox_ad_jacobian</b>(ad, p, v, t, λ, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_no_prox_ad</b>(ad)</span>
+<span data-line id="l421"><b class="s6F42C1B392F0">_no_prox_ad</b>(ad) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l422">    <b class="s032F629ECBFF">&quot;ad = </b><b class="s005CC579B8FF">$(ad)</b><b class="s032F629ECBFF"> given, but no extension implements it: load DifferentiationInterface (and the backend package).&quot;</b>))</span>
+<span data-line id="l423"></span>
+<span data-line id="l424"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l425"><b class="s032F629ECBFF">    prox_pullback(p, sol, z₀, ρ, t, z̄, ps, st; λ = 0.01, linsolve = DenseSolve())</b></span>
+<span data-line id="l426"><b class="s032F629ECBFF">        -&gt; (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)</b></span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s032F629ECBFF">Reverse-mode derivative of [`prox_infer`](@ref)&#039;s answer ``w^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">star(z_0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta)`` by the</b></span>
+<span data-line id="l429"><b class="s032F629ECBFF">adjoint method; `λ` and `t` must be the ones inference used. The fixed point of the splitting</b></span>
+<span data-line id="l430"><b class="s032F629ECBFF">satisfies, on the coordinates that are not hard-clamped (``F``),</b></span>
+<span data-line id="l431"></span>
+<span data-line id="l432"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l433"><b class="s032F629ECBFF">w_F = a</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}(w)_F + (1-a)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot z_{0,F},</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad a_i = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac1{1+</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_i^2},</b></span>
+<span data-line id="l434"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l435"></span>
+<span data-line id="l436"><b class="s032F629ECBFF">and ``w_C = z_{0,C}`` on the clamped ones. With ``D`` the prox&#039;s input Jacobian at ``w`` and</b></span>
+<span data-line id="l437"><b class="s032F629ECBFF">``u = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox}(w)``, solve once</b></span>
+<span data-line id="l438"></span>
+<span data-line id="l439"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l440"><b class="s032F629ECBFF">(I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{diag}(a)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,D_{FF})^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar z_F,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad y = (a</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{ on } F,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF"> 0 </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{ on } C),</b></span>
+<span data-line id="l441"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l442"></span>
+<span data-line id="l443"><b class="s032F629ECBFF">and read off every gradient:</b></span>
+<span data-line id="l444"></span>
+<span data-line id="l445"><b class="s032F629ECBFF">| w.r.t. | cotangent |</b></span>
+<span data-line id="l446"><b class="s032F629ECBFF">|---|---|</b></span>
+<span data-line id="l447"><b class="s032F629ECBFF">| parameters ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta`` | ``(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{prox})^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top y`` (via [`prox_vjp_params`](@ref)) |</b></span>
+<span data-line id="l448"><b class="s032F629ECBFF">| hard-clamped inputs ``z_{0,C}`` | ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar z_C + (D^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top y)_C`` |</b></span>
+<span data-line id="l449"><b class="s032F629ECBFF">| soft and free targets ``z_{0,F}`` | ``(1-a)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu`` |</b></span>
+<span data-line id="l450"><b class="s032F629ECBFF">| precisions ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_F`` | ``-2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_F</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot a^2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot(u_F - z_{0,F})</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">odot</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu`` |</b></span>
+<span data-line id="l451"></span>
+<span data-line id="l452"><b class="s032F629ECBFF">`KrylovSolve()` runs shared GMRES on prox vector-Jacobian products. `DenseSolve()` forms</b></span>
+<span data-line id="l453"><b class="s032F629ECBFF">``D`` ([`prox_jacobian`](@ref)) and solves with the shared dense solver. Throws if `sol` did not</b></span>
+<span data-line id="l454"><b class="s032F629ECBFF">converge. See `proxdm.md` §5.</b></span>
+<span data-line id="l455"><b class="s032F629ECBFF">The dense adjoint raises an `ArgumentError` at a singular or nearly singular primal free block.</b></span>
+<span data-line id="l456"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l457"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">prox_pullback</b>(p, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, z₀, ρ, t, z̄, ps, st; λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.01</b>,</span>
+<span data-line id="l458">                       linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>())</span>
+<span data-line id="l459">    sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;prox_pullback: the solve did not converge, so there is no fixed point to differentiate&quot;</b>))</span>
+<span data-line id="l460">    w <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>z</span>
+<span data-line id="l461">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(w)</span>
+<span data-line id="l462">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(w), <b class="s005CC579B8FF">eltype</b>(z̄)))</span>
+<span data-line id="l463">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">!</b>isinf, ρ)</span>
+<span data-line id="l464">    C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(isinf, ρ)</span>
+<span data-line id="l465">    a <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">.+</b> λ <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">T</b>.(ρ[F]) <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l466">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_prox_adjoint</b>(linsolve, p, w, t, λ, ps, st, F, a, <b class="s005CC579B8FF">T</b>.(z̄[F]))</span>
+<span data-line id="l467">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n)</span>
+<span data-line id="l468">    y[F] .<b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">.*</b> μ</span>
+<span data-line id="l469">    z̄₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n)</span>
+<span data-line id="l470">    z̄₀[F] .<b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">.-</b> a) <b class="sD73A49F97583">.*</b> μ</span>
+<span data-line id="l471">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(C)</span>
+<span data-line id="l472">        q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prox_vjp_input</b>(p, w, t, λ, ps, st, y)</span>
+<span data-line id="l473">        z̄₀[C] .<b class="sD73A49F97583">=</b> z̄[C] <b class="sD73A49F97583">.+</b> q[C]</span>
+<span data-line id="l474">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l475">    ρ̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n)</span>
+<span data-line id="l476">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">any</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), ρ[F])</span>
+<span data-line id="l477">        u, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">proximal</b>(p, w, t, λ, ps, st)</span>
+<span data-line id="l478">        ρ̄[F] .<b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">2</b>λ <b class="sD73A49F97583">.*</b> ρ[F] <b class="sD73A49F97583">.*</b> a <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> (u[F] <b class="sD73A49F97583">.-</b> z₀[F]) <b class="sD73A49F97583">.*</b> μ</span>
+<span data-line id="l479">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l480">    ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_hasparams</b>(ps) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">prox_vjp_params</b>(p, w, t, λ, ps, st, y) <b class="sD73A49F97583">:</b> ps</span>
+<span data-line id="l481">    <b class="sD73A49F97583">return</b> (z₀ <b class="sD73A49F97583">=</b> z̄₀, ρ <b class="sD73A49F97583">=</b> ρ̄, ps <b class="sD73A49F97583">=</b> ps̄)</span>
+<span data-line id="l482"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l483"></span>
+<span data-line id="l484"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prox_adjoint</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>, p, w, t, λ, ps, st, F, a, b)</span>
+<span data-line id="l485">    D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prox_jacobian</b>(p, w, t, λ, ps, st)</span>
+<span data-line id="l486">    A <b class="sD73A49F97583">=</b> I <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">Diagonal</b>(a) <b class="sD73A49F97583">*</b> D[F, F]</span>
+<span data-line id="l487">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(F)</span>
+<span data-line id="l488">        primal <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">Matrix</b>(A))</span>
+<span data-line id="l489">        κ <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond</b>(primal, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l490">        <b class="s005CC579B8FF">_near_singular</b>(κ, <b class="s005CC579B8FF">eltype</b>(primal)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l491">            <b class="s032F629ECBFF">&quot;prox_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = </b><b class="s005CC579B8FF">$κ</b><b class="s032F629ECBFF">), &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l492">            <b class="s032F629ECBFF">&quot;where the implicit function theorem does not apply&quot;</b>))</span>
+<span data-line id="l493">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l494">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_dense_adjoint_solve</b>(ls, A<b class="sD73A49F97583">&#039;</b>, b)</span>
+<span data-line id="l495"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prox_adjoint</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, p, w, t, λ, ps, st, F, a, b)</span>
+<span data-line id="l498">    ls<b class="sD73A49F97583">.</b>method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:minres </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l499">        <b class="s032F629ECBFF">&quot;KrylovSolve(method = :minres) requires a symmetric system; ProxDM uses GMRES&quot;</b>))</span>
+<span data-line id="l500">    y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(b), <b class="s005CC579B8FF">length</b>(w))</span>
+<span data-line id="l501">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">vjp</b>(μ)                                  <b class="s6A737D6A737D"># (Dᵀ y)_F with y = a⊙μ on F</b></span>
+<span data-line id="l502">        <b class="s005CC579B8FF">fill!</b>(y, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l503">        y[F] .<b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">.*</b> μ</span>
+<span data-line id="l504">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">prox_vjp_input</b>(p, w, t, λ, ps, st, y)[F]</span>
+<span data-line id="l505">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l506">    μ, report <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">fixed_point_adjoint</b>(vjp, b, <b class="s005CC579B8FF">_shared_solver</b>(ls); tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_linear_tolerance</b>(ls))</span>
+<span data-line id="l507">    report<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;prox_pullback: GMRES stopped after </b><b class="s005CC579B8FF">$(report</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">iterations)</b><b class="s032F629ECBFF"> Arnoldi steps without reaching rtol = </b><b class="s005CC579B8FF">$(ls</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rtol)</b><b class="s032F629ECBFF">; the gradient is approximate&quot;</b></span>
+<span data-line id="l508">    <b class="sD73A49F97583">return</b> μ</span>
+<span data-line id="l509"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l510"></span>
+<span data-line id="l511"><b class="s6A737D6A737D"># --- 5. as a factor&#039;s inversion ------------------------------------------------------</b></span>
+<span data-line id="l512"></span>
+<span data-line id="l513"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l514"><b class="s032F629ECBFF">    ProxDM(prox; t = 0.005, λ = 0.01, tol = nothing, maxiters = 500, linsolve = DenseSolve(),</b></span>
+<span data-line id="l515"><b class="s032F629ECBFF">           nodes = nothing)</b></span>
+<span data-line id="l516"></span>
+<span data-line id="l517"><b class="s032F629ECBFF">Proximal inference ([`prox_infer`](@ref)) as a [`DiffusionFactor`](@ref)&#039;s inversion, in place</b></span>
+<span data-line id="l518"><b class="s032F629ECBFF">of [`REDDiff`](@ref) or [`ImplicitProx`](@ref):</b></span>
+<span data-line id="l519"></span>
+<span data-line id="l520"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l521"><b class="s032F629ECBFF">f = DiffusionFactor((x = 1, y = 1), pred; prox = ProxDM(MixtureProx(mixture)))</b></span>
+<span data-line id="l522"><b class="s032F629ECBFF">ps, st = LuxCore.setup(rng, f)          # (predictor = …, prox = …), two parameter trees</b></span>
+<span data-line id="l523"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l524"></span>
+<span data-line id="l525"><b class="s032F629ECBFF">`prox` is the proximal predictor ([`MixtureProx`](@ref), a [`ProxNetwork`](@ref), or any</b></span>
+<span data-line id="l526"><b class="s032F629ECBFF">[`AbstractProximalPredictor`](@ref)); `t` and `λ` are the prox&#039;s noise level and the</b></span>
+<span data-line id="l527"><b class="s032F629ECBFF">splitting&#039;s coupling. Inversion runs `prox_infer` on the factor&#039;s state space with the</b></span>
+<span data-line id="l528"><b class="s032F629ECBFF">polarity&#039;s precisions (`Inf` = hard clamp), warm-started at the incoming points, and returns a</b></span>
+<span data-line id="l529"><b class="s032F629ECBFF">`DiracBelief` on the target; [`implicit_solution`](@ref) returns the report and</b></span>
+<span data-line id="l530"><b class="s032F629ECBFF">[`implicit_factor_pullback`](@ref) the backward pass (through [`prox_pullback`](@ref), with</b></span>
+<span data-line id="l531"><b class="s032F629ECBFF">`linsolve`). `tol = nothing` is the default tolerance of `prox_infer`.</b></span>
+<span data-line id="l532"></span>
+<span data-line id="l533"><b class="s032F629ECBFF">**Two parameter trees.** The factor keeps its `NoisePredictor`, which the free energy&#039;s score</b></span>
+<span data-line id="l534"><b class="s032F629ECBFF">summand needs; the prox is a second model with its own parameters. The factor&#039;s parameters and</b></span>
+<span data-line id="l535"><b class="s032F629ECBFF">states are therefore `(predictor = …, prox = …)`, and the inversion reads only `prox`. A</b></span>
+<span data-line id="l536"><b class="s032F629ECBFF">`ProxNetwork` must be a Lux layer; a `MixtureProx` gets `(μ = …,)`.</b></span>
+<span data-line id="l537"></span>
+<span data-line id="l538"><b class="s032F629ECBFF">`nodes` (a [`FieldNodes`](@ref) of the factor&#039;s dimension) fix the score summand of the free</b></span>
+<span data-line id="l539"><b class="s032F629ECBFF">energy, as for `ImplicitProx` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda = 1``; by default 8 nodes from `Xoshiro(0)`.</b></span>
+<span data-line id="l540"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l541"><b class="sD73A49F97583">struct</b> ProxDM{P,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLinearSolve</b>,N}</span>
+<span data-line id="l542">    prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l543">    t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l544">    λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l545">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}</b></span>
+<span data-line id="l546">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l547">    linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l548">    nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l549"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l550"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ProxDM</b>(prox; t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">500</b>,</span>
+<span data-line id="l551">                linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,FieldNodes} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l552">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">map</b>(x <b class="sD73A49F97583">-&gt;</b> x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> Union{} <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(x)), (t, λ, tol))<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l553">    T <b class="sD73A49F97583">===</b> Union{} <b class="sD73A49F97583">&amp;&amp;</b> (T <b class="sD73A49F97583">=</b> Float64)</span>
+<span data-line id="l554">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(t <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0.005 </b><b class="sD73A49F97583">:</b> t)</span>
+<span data-line id="l555">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0.01 </b><b class="sD73A49F97583">:</b> λ)</span>
+<span data-line id="l556">    tol <b class="sD73A49F97583">=</b> tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(tol)</span>
+<span data-line id="l557">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ProxDM</b>(prox, t, λ, tol, <b class="s005CC579B8FF">Int</b>(maxiters), linsolve, nodes)</span>
+<span data-line id="l558"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l559"></span>
+<span data-line id="l560"><b class="s6A737D6A737D"># MixtureProx is not a Lux layer, but a factor has to set it up: its parameters are the means</b></span>
+<span data-line id="l561">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>) <b class="sD73A49F97583">=</b> (μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(p<b class="sD73A49F97583">.</b>mixture<b class="sD73A49F97583">.</b>μ₀),)</span>
+<span data-line id="l562">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l563">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(p<b class="sD73A49F97583">.</b>mixture<b class="sD73A49F97583">.</b>μ₀)</span>
+<span data-line id="l564">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureProx</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

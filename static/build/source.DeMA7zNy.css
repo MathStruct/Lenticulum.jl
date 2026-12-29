@@ -1,0 +1,1 @@
+.source{& b{font-weight:inherit}&>code>[data-line]{scroll-margin-top:6rem;&:is(:target,.target){background:var(--highlight);border-left-color:var(--secondary)}}&>code[data-line-numbers-max-digits="4"]>[data-line]:before{width:4rem}}.source-place{overflow-wrap:anywhere}

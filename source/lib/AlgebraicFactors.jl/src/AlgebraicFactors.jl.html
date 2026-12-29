@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AlgebraicFactors.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="AlgebraicFactors.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/AlgebraicFactors.jl/src/AlgebraicFactors.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/AlgebraicFactors.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">AlgebraicFactors.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/AlgebraicFactors.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/AlgebraicFactors.jl/src/AlgebraicFactors.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="2"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    AlgebraicFactors</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Exact finite log-linear factors for Lenticulum and Mycelium. See [`ToricFactor`](@ref),</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">[`independence`](@ref), and [`hierarchical`](@ref). [`fit_mle`](@ref) fits moments;</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">[`inmodel`](@ref) and [`binomial_residuals`](@ref) check supplied probabilities.</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">[`Grassmann`](@ref) and [`Retracted`](@ref) provide Grassmannian parameter updates.</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">[`PluckerFactor`](@ref) transports beliefs through the bivector map [`plucker`](@ref).</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">[`ExponentTable`](@ref) and [`PolynomialFactor`](@ref) provide polynomial residuals</b></span>
+<span data-line id="l10"><b class="s032F629ECBFF">and Gaussian messages via [`PolynomialModel`](@ref), with optional multi-branch</b></span>
+<span data-line id="l11"><b class="s032F629ECBFF">inference through [`HomotopyBranches`](@ref);</b></span>
+<span data-line id="l12"><b class="s032F629ECBFF">[`fit_nullspace`](@ref) and [`fit_sampson`](@ref) fit complete data.</b></span>
+<span data-line id="l13"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l14"><b class="sD73A49F97583">module</b> AlgebraicFactors</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">import</b> Adapt</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">using</b> LinearAlgebra<b class="sD73A49F97583">:</b> LinearAlgebra</span>
+<span data-line id="l19"><b class="sD73A49F97583">using</b> Random<b class="sD73A49F97583">:</b> Random, AbstractRNG</span>
+<span data-line id="l20"><b class="sD73A49F97583">using</b> LuxCore<b class="sD73A49F97583">:</b> LuxCore</span>
+<span data-line id="l21"><b class="sD73A49F97583">using</b> LenticulumCore<b class="sD73A49F97583">:</b> LenticulumCore</span>
+<span data-line id="l22"><b class="sD73A49F97583">using</b> Mycelium<b class="sD73A49F97583">:</b> Mycelium</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">export</b> ToricFactor, ToricBelief, independence, hierarchical</span>
+<span data-line id="l25"><b class="sD73A49F97583">export</b> fit_mle, inmodel, binomial_residuals</span>
+<span data-line id="l26"><b class="sD73A49F97583">export</b> Grassmann, project_tangent, retract, ispoint, Retracted</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">export</b> plucker_pairs, plucker, plucker_jacobian, plucker_relations, plucker_residuals</span>
+<span data-line id="l29"><b class="sD73A49F97583">export</b> plucker_moments, PluckerFactor</span>
+<span data-line id="l30"><b class="sD73A49F97583">export</b> ExponentTable, veronese, veronese_jacobian, basis_change</span>
+<span data-line id="l31"><b class="sD73A49F97583">export</b> HomotopyBranches, polynomial_branches, branch_entropy_bounds</span>
+<span data-line id="l32"><b class="sD73A49F97583">export</b> AbstractSampsonMethod, RiemannianGradient, FNS, RiemannianTrustRegion</span>
+<span data-line id="l33"><b class="sD73A49F97583">export</b> SampsonProblem, sampson_solve</span>
+<span data-line id="l34"><b class="sD73A49F97583">export</b> PolynomialFactor, PolynomialBelief, PolynomialModel, fit_nullspace, fit_sampson</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="sD73A49F97583">using</b> LenticulumCore<b class="sD73A49F97583">:</b> _first_device, _device_leaf, _entry, _on_device, _matrix,</span>
+<span data-line id="l37">    _eigvals, _symmetric_cholesky, _host_spectral</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;plucker.jl&quot;</b>)</span>
+<span data-line id="l40"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;toric.jl&quot;</b>)</span>
+<span data-line id="l41"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;fit.jl&quot;</b>)</span>
+<span data-line id="l42"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;grassmann.jl&quot;</b>)</span>
+<span data-line id="l43"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;veronese.jl&quot;</b>)</span>
+<span data-line id="l44"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;homotopy.jl&quot;</b>)</span>
+<span data-line id="l45"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;polynomial.jl&quot;</b>)</span>
+<span data-line id="l46"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;polyfit.jl&quot;</b>)</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

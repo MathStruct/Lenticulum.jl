@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FisherLoop.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="FisherLoop.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/FisherLoop.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/FisherLoop.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">FisherLoop.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/FisherLoop.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/FisherLoop.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Log.Deriv</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># The Fisher metric of a factor graph with one loop</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs.md`: is there a local formula? All variables are finite and observed.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `score_eq`, `fisher_eq_cov`: for factors `exp (θ a * φ a x)` the Fisher metric is the covariance of the `φ a`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `triangle_offdiag`, `triangle_diag`: for three spins with one coupling per pair, in closed form. `triangle_diagonal_iff`: the metric has no entry between two couplings exactly if</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  the loop is open. `chain_metric`: then it is diagonal, and each entry depends on its own coupling only.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `chain_fields`, `chain_marginals`: between the fields at the two ends of a chain the entry is the product of the couplings, although both ends are uniform. So the entry of two</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  factors is no function of the beliefs at these factors, on a tree already.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `preconditioned_fixed_iff`: an injective preconditioner does not move the fixed points.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.FisherLoop</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s6A737D6A737D">/-! ### The metric is a covariance -/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">section</b> General</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">variable</b> {X κ : <b class="sD73A49F97583">Type</b>*} [Fintype X] [Nonempty X] [Fintype κ] [DecidableEq κ]</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The unnormalised weight. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">weight</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (x : X) : ℝ := Real.exp (∑ a, θ a * φ a x)</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- The partition function. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">Z</b> (φ : κ → X → ℝ) (θ : κ → ℝ) : ℝ := ∑ x, weight φ θ x</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- The probability of `x`. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">prob</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (x : X) : ℝ := weight φ θ x / Z φ θ</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The expectation of `f`. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mean</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (f : X → ℝ) : ℝ := ∑ x, prob φ θ x * f x</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D">/-- The derivative of `log p` in the parameter `a`. -/</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">score</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (a : κ) (x : X) : ℝ := deriv (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Real.log (prob φ (Function.update θ a t) x)) (θ a)</span>
+<span data-line id="l42"></span>
+<span data-line id="l43"><b class="s6A737D6A737D">/-- The Fisher metric. -/</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">fisher</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (a b : κ) : ℝ := mean φ θ <b class="sD73A49F97583">fun</b> x =&gt; score φ θ a x * score φ θ b x</span>
+<span data-line id="l45"></span>
+<span data-line id="l46">omit [Fintype X] [Nonempty X] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">weight_pos</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (x : X) : <b class="s005CC579B8FF">0</b> &lt; weight φ θ x := Real.exp_pos _</span>
+<span data-line id="l48"></span>
+<span data-line id="l49">omit [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Z_pos</b> (φ : κ → X → ℝ) (θ : κ → ℝ) : <b class="s005CC579B8FF">0</b> &lt; Z φ θ := sum_pos (<b class="sD73A49F97583">fun</b> _ _ =&gt; weight_pos φ θ _) univ_nonempty</span>
+<span data-line id="l51"></span>
+<span data-line id="l52">omit [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l53"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mean_const</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (c : ℝ) : mean φ θ (<b class="sD73A49F97583">fun</b> _ =&gt; c) = c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">  simp only [mean, prob]; rw [← sum_mul, ← sum_div, ← Z, div_self (Z_pos φ θ).ne&#039;, one_mul]</span>
+<span data-line id="l55"></span>
+<span data-line id="l56">omit [Fintype X] [Nonempty X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_weight</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (a : κ) (x : X) : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; weight φ (Function.update θ a t) x) (weight φ θ x * φ a x) (θ a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> h : ∀ t : ℝ, ∑ b, Function.update θ a t b * φ b x = t * φ a x + ∑ b ∈ univ.erase a, θ b * φ b x := <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">    rw [← add_sum_erase univ _ (mem_univ a), Function.update_self]</span>
+<span data-line id="l60">    exact congrArg _ (sum_congr rfl <b class="sD73A49F97583">fun</b> b hb =&gt; <b class="sD73A49F97583">by</b> rw [Function.update_of_ne (ne_of_mem_erase hb)])</span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; ∑ b, Function.update θ a t b * φ b x) (φ a x) (θ a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">    simp only [h]; simpa using ((hasDerivAt_id (θ a)).mul_const (φ a x)).add_const (∑ b ∈ univ.erase a, θ b * φ b x)</span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> h2 := h1.exp</span>
+<span data-line id="l64">  rwa [Function.update_eq_self] at h2</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s6A737D6A737D">/-- **The score** is the feature minus its mean. -/</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">score_eq</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (a : κ) (x : X) : score φ θ a x = φ a x - mean φ θ (φ a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> h1 := hasDerivAt_weight φ θ a x</span>
+<span data-line id="l69">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Z φ (Function.update θ a t)) (∑ y, weight φ θ y * φ a y) (θ a) := HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> y _ =&gt; hasDerivAt_weight φ θ a y</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Real.log (prob φ (Function.update θ a t) x)) = <b class="sD73A49F97583">fun</b> t =&gt; Real.log (weight φ (Function.update θ a t) x) - Real.log (Z φ (Function.update θ a t)) :=</span>
+<span data-line id="l71">    funext <b class="sD73A49F97583">fun</b> t =&gt; Real.log_div (weight_pos _ _ _).ne&#039; (Z_pos _ _).ne&#039;</span>
+<span data-line id="l72">  <b class="sD73A49F97583">have</b> h3 := (h1.log (weight_pos _ _ _).ne&#039;).sub (h2.log (Z_pos _ _).ne&#039;)</span>
+<span data-line id="l73">  rw [score, e]</span>
+<span data-line id="l74">  refine h3.deriv.trans ?_</span>
+<span data-line id="l75">  simp only [Function.update_eq_self]</span>
+<span data-line id="l76">  rw [mul_div_cancel_left₀ _ (weight_pos φ θ x).ne&#039;, mean, sum_div]</span>
+<span data-line id="l77">  exact congrArg _ (sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; <b class="sD73A49F97583">by</b> rw [prob]; ring)</span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s6A737D6A737D">/-- **The Fisher metric is the covariance** of the features. -/</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fisher_eq_cov</b> (φ : κ → X → ℝ) (θ : κ → ℝ) (a b : κ) :</span>
+<span data-line id="l81">    fisher φ θ a b = mean φ θ (<b class="sD73A49F97583">fun</b> x =&gt; φ a x * φ b x) - mean φ θ (φ a) * mean φ θ (φ b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> h : ∀ x, prob φ θ x * (score φ θ a x * score φ θ b x) =</span>
+<span data-line id="l83">      prob φ θ x * (φ a x * φ b x) - mean φ θ (φ b) * (prob φ θ x * φ a x) - mean φ θ (φ a) * (prob φ θ x * φ b x) + prob φ θ x * (mean φ θ (φ a) * mean φ θ (φ b)) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">    rw [score_eq, score_eq]; ring</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h1 := mean_const φ θ (mean φ θ (φ a) * mean φ θ (φ b))</span>
+<span data-line id="l86">  rw [mean] at h1</span>
+<span data-line id="l87">  rw [fisher, mean]</span>
+<span data-line id="l88">  simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, h1]</span>
+<span data-line id="l89">  simp only [mean]; ring</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">end</b> General</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-! ### Three spins -/</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s6A737D6A737D">/-- The value of a spin. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">sgn</b> (b : Bool) : ℝ := <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> -<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- The products along the three edges of a triangle. -/</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">edge</b> (a : Fin <b class="s005CC579B8FF">3</b>) (x : Bool × Bool × Bool) : ℝ := ![sgn x.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> * sgn x.<b class="s005CC579B8FF">1</b>] a</span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exp_eq_cosh</b> (J : ℝ) : Real.exp J = Real.cosh J * (<b class="s005CC579B8FF">1</b> + Real.tanh J) ∧ Real.exp (-J) = Real.cosh J * (<b class="s005CC579B8FF">1</b> - Real.tanh J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> h := (Real.cosh_pos J).ne&#039;</span>
+<span data-line id="l103">  rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l104">  constructor</span>
+<span data-line id="l105">  · rw [mul_add, mul_one, mul_div_cancel₀ _ h, Real.cosh_add_sinh]</span>
+<span data-line id="l106">  · rw [mul_sub, mul_one, mul_div_cancel₀ _ h, Real.cosh_sub_sinh]</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">one_add_prod_pos</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> h : ∀ x : ℝ, |Real.tanh x| &lt; <b class="s005CC579B8FF">1</b> := Real.abs_tanh_lt_one</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> h1 : |Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>)| &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">    rw [abs_mul, abs_mul]</span>
+<span data-line id="l112">    <b class="sD73A49F97583">have</b> h2 := mul_le_mul (h (J <b class="s005CC579B8FF">0</b>)).le (h (J <b class="s005CC579B8FF">1</b>)).le (abs_nonneg _) zero_le_one</span>
+<span data-line id="l113">    <b class="sD73A49F97583">calc</b> _ ≤ <b class="s005CC579B8FF">1</b> * <b class="s005CC579B8FF">1</b> * |Real.tanh (J <b class="s005CC579B8FF">2</b>)| := mul_le_mul_of_nonneg_right h2 (abs_nonneg _)</span>
+<span data-line id="l114">      _ &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [one_mul, one_mul]; exact h _</span>
+<span data-line id="l115">  linarith [(abs_lt.<b class="s005CC579B8FF">1</b> h1).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sgn_mul_sgn</b> (a b : Bool) : sgn a * sgn b = <b class="s005CC579B8FF">1</b> ∨ sgn a * sgn b = -<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> cases a &lt;;&gt; cases b &lt;;&gt; norm_num [sgn]</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="s6A737D6A737D">/-- A coupling as a multiple of `1 + t s s&#039;`. -/</b></span>
+<span data-line id="l120"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exp_coupling</b> (J : ℝ) {e : ℝ} (he : e = <b class="s005CC579B8FF">1</b> ∨ e = -<b class="s005CC579B8FF">1</b>) : Real.exp (J * e) = Real.cosh J * (<b class="s005CC579B8FF">1</b> + Real.tanh J * e) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">  rcases he <b class="sD73A49F97583">with</b> rfl | rfl</span>
+<span data-line id="l122">  · rw [mul_one, mul_one]; exact (exp_eq_cosh J).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l123">  · rw [mul_neg_one, mul_neg_one, ← sub_eq_add_neg]; exact (exp_eq_cosh J).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="s6A737D6A737D">/-- Expectations over the triangle, written in the `tanh` of the couplings. -/</b></span>
+<span data-line id="l126"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_mean</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) (f : Bool × Bool × Bool → ℝ) : mean edge J f =</span>
+<span data-line id="l127">    (∑ x, (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * edge <b class="s005CC579B8FF">0</b> x) * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">1</b>) * edge <b class="s005CC579B8FF">1</b> x) * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">2</b>) * edge <b class="s005CC579B8FF">2</b> x) * f x) /</span>
+<span data-line id="l128">      (<b class="s005CC579B8FF">8</b> * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> hw : ∀ x, weight edge J x = Real.cosh (J <b class="s005CC579B8FF">0</b>) * Real.cosh (J <b class="s005CC579B8FF">1</b>) * Real.cosh (J <b class="s005CC579B8FF">2</b>) *</span>
+<span data-line id="l130">      ((<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * edge <b class="s005CC579B8FF">0</b> x) * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">1</b>) * edge <b class="s005CC579B8FF">1</b> x) * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">2</b>) * edge <b class="s005CC579B8FF">2</b> x)) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">    rw [weight, Fin.sum_univ_three, Real.exp_add, Real.exp_add, exp_coupling (J <b class="s005CC579B8FF">0</b>) (e := edge <b class="s005CC579B8FF">0</b> x) (sgn_mul_sgn _ _), exp_coupling (J <b class="s005CC579B8FF">1</b>) (e := edge <b class="s005CC579B8FF">1</b> x) (sgn_mul_sgn _ _),</span>
+<span data-line id="l132">      exp_coupling (J <b class="s005CC579B8FF">2</b>) (e := edge <b class="s005CC579B8FF">2</b> x) (sgn_mul_sgn _ _)]</span>
+<span data-line id="l133">    ring</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hc : Real.cosh (J <b class="s005CC579B8FF">0</b>) * Real.cosh (J <b class="s005CC579B8FF">1</b>) * Real.cosh (J <b class="s005CC579B8FF">2</b>) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by have</b> := Real.cosh_pos (J <b class="s005CC579B8FF">0</b>); <b class="sD73A49F97583">have</b> := Real.cosh_pos (J <b class="s005CC579B8FF">1</b>); <b class="sD73A49F97583">have</b> := Real.cosh_pos (J <b class="s005CC579B8FF">2</b>); positivity</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> hZ : Z edge J = Real.cosh (J <b class="s005CC579B8FF">0</b>) * Real.cosh (J <b class="s005CC579B8FF">1</b>) * Real.cosh (J <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">8</b> * (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">    simp only [Z, hw, ← mul_sum]</span>
+<span data-line id="l137">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l138">    simp only [Fintype.sum_prod_type, Fintype.sum_bool, edge, sgn]</span>
+<span data-line id="l139">    simp; ring</span>
+<span data-line id="l140">  simp only [mean, prob, hw, hZ, sum_div]</span>
+<span data-line id="l141">  exact sum_congr rfl <b class="sD73A49F97583">fun</b> x _ =&gt; <b class="sD73A49F97583">by</b> rw [mul_div_mul_left _ _ hc]; ring</span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s6A737D6A737D">/-- The means of the products along two edges, and of their product. -/</b></span>
+<span data-line id="l144"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_means</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) : <b class="sD73A49F97583">let</b> t := <b class="sD73A49F97583">fun</b> a =&gt; Real.tanh (J a); <b class="sD73A49F97583">let</b> P := <b class="s005CC579B8FF">1</b> + t <b class="s005CC579B8FF">0</b> * t <b class="s005CC579B8FF">1</b> * t <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l145">    mean edge J (edge <b class="s005CC579B8FF">0</b>) = (t <b class="s005CC579B8FF">0</b> + t <b class="s005CC579B8FF">1</b> * t <b class="s005CC579B8FF">2</b>) / P ∧ mean edge J (edge <b class="s005CC579B8FF">1</b>) = (t <b class="s005CC579B8FF">1</b> + t <b class="s005CC579B8FF">0</b> * t <b class="s005CC579B8FF">2</b>) / P ∧ mean edge J (<b class="sD73A49F97583">fun</b> x =&gt; edge <b class="s005CC579B8FF">0</b> x * edge <b class="s005CC579B8FF">1</b> x) = (t <b class="s005CC579B8FF">2</b> + t <b class="s005CC579B8FF">0</b> * t <b class="s005CC579B8FF">1</b>) / P ∧</span>
+<span data-line id="l146">      mean edge J (<b class="sD73A49F97583">fun</b> x =&gt; edge <b class="s005CC579B8FF">0</b> x * edge <b class="s005CC579B8FF">0</b> x) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> hP := (one_add_prod_pos J).ne&#039;</span>
+<span data-line id="l148">  refine ⟨?_, ?_, ?_, ?_⟩ &lt;;&gt; rw [triangle_mean, div_eq_iff (<b class="sD73A49F97583">by</b> positivity)] &lt;;&gt; simp only [Fintype.sum_prod_type, Fintype.sum_bool, edge, sgn] &lt;;&gt; simp &lt;;&gt; field_simp &lt;;&gt; ring</span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="s6A737D6A737D">/-- **The entry between two couplings**: it carries the third one as a factor. -/</b></span>
+<span data-line id="l151"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_offdiag</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) : fisher edge J <b class="s005CC579B8FF">0 1</b> =</span>
+<span data-line id="l152">    Real.tanh (J <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - Real.tanh (J <b class="s005CC579B8FF">0</b>) ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - Real.tanh (J <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>)) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> hP := (one_add_prod_pos J).ne&#039;</span>
+<span data-line id="l154">  obtain ⟨h0, h1, h01, -⟩ := triangle_means J</span>
+<span data-line id="l155">  rw [fisher_eq_cov, h0, h1, h01]</span>
+<span data-line id="l156">  field_simp; ring</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- **The entry of one coupling.** The belief of an edge on a tree would give `1 - tanh² J`. -/</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_diag</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) : fisher edge J <b class="s005CC579B8FF">0 0</b> =</span>
+<span data-line id="l160">    (<b class="s005CC579B8FF">1</b> - Real.tanh (J <b class="s005CC579B8FF">0</b>) ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - (Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>)) ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> + Real.tanh (J <b class="s005CC579B8FF">0</b>) * Real.tanh (J <b class="s005CC579B8FF">1</b>) * Real.tanh (J <b class="s005CC579B8FF">2</b>)) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hP := (one_add_prod_pos J).ne&#039;</span>
+<span data-line id="l162">  obtain ⟨h0, -, -, h00⟩ := triangle_means J</span>
+<span data-line id="l163">  rw [fisher_eq_cov, h0, h00]</span>
+<span data-line id="l164">  field_simp; ring</span>
+<span data-line id="l165"></span>
+<span data-line id="l166"><b class="s6A737D6A737D">/-- **Two couplings are orthogonal exactly if the loop is open.** -/</b></span>
+<span data-line id="l167"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_diagonal_iff</b> (J : Fin <b class="s005CC579B8FF">3</b> → ℝ) : fisher edge J <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b> ↔ J <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> hs : ∀ x : ℝ, <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - Real.tanh x ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by have</b> := (sq_lt_one_iff_abs_lt_one _).<b class="s005CC579B8FF">2</b> (Real.abs_tanh_lt_one x); linarith</span>
+<span data-line id="l169">  rw [triangle_offdiag, div_eq_zero_iff, or_iff_left (pow_ne_zero <b class="s005CC579B8FF">2</b> (one_add_prod_pos J).ne&#039;), mul_eq_zero, or_iff_left (hs _).ne&#039;, mul_eq_zero, or_iff_left (hs _).ne&#039;, Real.tanh_eq_sinh_div_cosh,</span>
+<span data-line id="l170">    div_eq_zero_iff, or_iff_left (Real.cosh_pos _).ne&#039;, Real.sinh_eq_zero]</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6A737D6A737D">/-- **On the chain the metric is local**: each entry depends on its own coupling only. -/</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">chain_metric</b> {J : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : J <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>) : fisher edge J <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b> ∧ fisher edge J <b class="s005CC579B8FF">0 0</b> = <b class="s005CC579B8FF">1</b> - Real.tanh (J <b class="s005CC579B8FF">0</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">  refine ⟨(triangle_diagonal_iff J).<b class="s005CC579B8FF">2</b> h, ?_⟩</span>
+<span data-line id="l175">  rw [triangle_diag, h, Real.tanh_zero]; ring</span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="s6A737D6A737D">/-! ### A chain with fields at its ends -/</b></span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s6A737D6A737D">/-- The features of a chain of three spins: the two couplings and the values of the end spins. -/</b></span>
+<span data-line id="l180"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">chain</b> (a : Fin <b class="s005CC579B8FF">4</b>) (x : Bool × Bool × Bool) : ℝ := ![sgn x.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, sgn x.<b class="s005CC579B8FF">1</b>, sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>] a</span>
+<span data-line id="l181"></span>
+<span data-line id="l182"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">chain_mean</b> (J K : ℝ) (f : Bool × Bool × Bool → ℝ) : mean chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] f =</span>
+<span data-line id="l183">    (∑ x, (<b class="s005CC579B8FF">1</b> + Real.tanh J * (sgn x.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) * (<b class="s005CC579B8FF">1</b> + Real.tanh K * (sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)) * f x) / <b class="s005CC579B8FF">8</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> hw : ∀ x, weight chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] x = Real.cosh J * Real.cosh K * ((<b class="s005CC579B8FF">1</b> + Real.tanh J * (sgn x.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) * (<b class="s005CC579B8FF">1</b> + Real.tanh K * (sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>))) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">    <b class="sD73A49F97583">have</b> h : ∑ a, (![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] : Fin <b class="s005CC579B8FF">4</b> → ℝ) a * chain a x = J * (sgn x.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) + K * (sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> * sgn x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> simp [Fin.sum_univ_four, chain]</span>
+<span data-line id="l186">    rw [weight, h, Real.exp_add, exp_coupling J (sgn_mul_sgn _ _), exp_coupling K (sgn_mul_sgn _ _)]</span>
+<span data-line id="l187">    ring</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hc : Real.cosh J * Real.cosh K ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by have</b> := Real.cosh_pos J; <b class="sD73A49F97583">have</b> := Real.cosh_pos K; positivity</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> hZ : Z chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] = Real.cosh J * Real.cosh K * <b class="s005CC579B8FF">8</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">    simp only [Z, hw, ← mul_sum]</span>
+<span data-line id="l191">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l192">    simp only [Fintype.sum_prod_type, Fintype.sum_bool, sgn]</span>
+<span data-line id="l193">    simp; ring</span>
+<span data-line id="l194">  simp only [mean, prob, hw, hZ, sum_div]</span>
+<span data-line id="l195">  exact sum_congr rfl <b class="sD73A49F97583">fun</b> x _ =&gt; <b class="sD73A49F97583">by</b> rw [mul_div_mul_left _ _ hc]; ring</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s6A737D6A737D">/-- **Between the two end fields** the entry is the product of the couplings on the way. -/</b></span>
+<span data-line id="l198"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">chain_fields</b> (J K : ℝ) : fisher chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] <b class="s005CC579B8FF">2 3</b> = Real.tanh J * Real.tanh K := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">  rw [fisher_eq_cov, chain_mean, chain_mean, chain_mean]</span>
+<span data-line id="l200">  simp only [Fintype.sum_prod_type, Fintype.sum_bool, sgn, chain]</span>
+<span data-line id="l201">  simp; ring</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="s6A737D6A737D">/-- But both ends are uniform, whatever the couplings are. -/</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">chain_marginals</b> (J K : ℝ) (b : Bool) : mean chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x.<b class="s005CC579B8FF">1</b> = b <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ∧</span>
+<span data-line id="l205">    mean chain ![J, K, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>] (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = b <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">  constructor &lt;;&gt; rw [chain_mean] &lt;;&gt; cases b &lt;;&gt; simp only [Fintype.sum_prod_type, Fintype.sum_bool, sgn] &lt;;&gt; simp &lt;;&gt; ring</span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D">/-! ### The points it converges to -/</b></span>
+<span data-line id="l209"></span>
+<span data-line id="l210"><b class="s6A737D6A737D">/-- **A preconditioner does not move the fixed points** of a gradient step, if it is injective. An inexact metric changes the path; an inexact gradient changes the points. -/</b></span>
+<span data-line id="l211"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">preconditioned_fixed_iff</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [Module ℝ E] {η : ℝ} (hη : η ≠ <b class="s005CC579B8FF">0</b>) (M : E → E →ₗ[ℝ] E) (g : E → E) (θ : E) (hM : Function.Injective (M θ)) :</span>
+<span data-line id="l212">    θ - η • M θ (g θ) = θ ↔ g θ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">  rw [sub_eq_self, smul_eq_zero, or_iff_right hη, map_eq_zero_iff _ hM]</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="sD73A49F97583">end</b> Lenticulum.FisherLoop</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

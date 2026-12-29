@@ -1,0 +1,1066 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>constraint.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="constraint.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lib/Lenticulum.jl/src/constraint.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lib/Lenticulum.jl/src/constraint.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">constraint.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Lenticulum.jl/src/constraint.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lib/Lenticulum.jl/src/constraint.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="4"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The acausal linear constraint:   0 = Σᵢ Aᵢ xᵢ − c + ε,   ε ~ N(0, Q)</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># This is ModelingToolkit&#039;s `0 ~ ...` equation with a noise term bolted on, and it is the</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># n-ary, direction-free generalisation of `GaussianFactor`:</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     GaussianFactor(A, b)  ==  LinearConstraintFactor with A_x = −A, A_y = I, c = b</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># and the messages agree on the nose (asserted in the test suite). The difference is not the</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># arithmetic — it is that a `GaussianFactor` has two channels named `in` and `out` and admits</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># two polarities, whereas this factor has n channels, none of them distinguished, and admits</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># one polarity per channel. That is what &quot;acausal&quot; means, and it is what README.md&#039;s</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># &quot;Symmetry handling: no distinguished input/output&quot; row asks for.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># The categorical content: Gaussian RELATIONS (as opposed to Gaussian maps) form a hypergraph</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D"># category, and an improper belief — Λ singular — is what makes that true. `beliefs.jl`</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># already represents those, so this factor costs no new belief machinery.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D"># See `constraint.md`, `ModelingToolkit as an Acausal Relation.md` and</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D"># `Acausal Composition is a Hypergraph Category.md`.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">    LinearConstraintFactor(dims::NamedTuple, m::Int; noise = 0.1, output = nothing, output_coeff = I,</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">                           init_coeff, init_constant)</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s032F629ECBFF">The soft linear relation ``0 = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon``, ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim</b></span>
+<span data-line id="l28"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(0, Q)`` — equivalently the density</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">f(x_1,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ldots,x_n) </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">exp</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigl(-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12 </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">textstyle</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2_{Q^{-1}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Bigr)</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s032F629ECBFF">`dims` names the channels and their dimensions, `m` is the dimension of the residual (the</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">number of scalar equations). `Q` is a fixed hyperparameter, exactly as in</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">[`GaussianFactor`](@ref); parameters are `(A, c)`, with `A` a `NamedTuple` keyed by channel.</b></span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s032F629ECBFF">**Acausal**: no channel is privileged. Every channel can be solved for — &quot;solve this</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">equation for `x_t`, given the others&quot; — and every one of these messages is exact; the others</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">may also be latent (`supported_polarities`). As ``Q </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to 0`` the factor becomes the hard relation</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">{x : </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i = c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">}``; a finite `Q` is the *soft* relation, which is what makes</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">it a statistical game rather than a set.</b></span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF"># Kirchhoff&#039;s current law at a three-way node: i₁ + i₂ + i₃ = 0</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">f  = LinearConstraintFactor((i1 = 1, i2 = 1, i3 = 1), 1; noise = 1e-8)</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">ps = (A = (i1 = ones(1,1), i2 = ones(1,1), i3 = ones(1,1)), c = [0.0])</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s032F629ECBFF">**Output channel** (LP-022). The factor is normalised in its residual, not in its channels, so</b></span>
+<span data-line id="l51"><b class="s032F629ECBFF">with every coefficient learnable it is not a density of any of them: ``A = 0, c = 0`` puts every point on</b></span>
+<span data-line id="l52"><b class="s032F629ECBFF">the relation, and scaling ``A`` and the noise together lowers ``-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f`` without bound. With</b></span>
+<span data-line id="l53"><b class="s032F629ECBFF">`output = :y` (`dims[:y] == m`) the coefficient of `y` is fixed at `output_coeff` (the identity, or</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">an invertible `m × m` matrix) and is not a parameter (`ps.A` omits it): the factor is then the</b></span>
+<span data-line id="l55"><b class="s032F629ECBFF">normalised conditional density of `y` given the other channels, up to the constant</b></span>
+<span data-line id="l56"><b class="s032F629ECBFF">``|</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">det A_y|``. Declare it whenever `y` carries data and the other coefficients are learned.</b></span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="s032F629ECBFF">See `constraint.md` for the message algebra and the honest list of what is missing.</b></span>
+<span data-line id="l59"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">struct</b> LinearConstraintFactor{names,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple</b>,Q<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>,W,B,C} <b class="sD73A49F97583">&lt;</b>:</span>
+<span data-line id="l61">       LenticulumCore<b class="sD73A49F97583">.</b>AbstractLenticulumFactor</span>
+<span data-line id="l62">    dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names,D}</b></span>
+<span data-line id="l63">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l64">    Q<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Q</b></span>
+<span data-line id="l65">    init_coeff<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">W</b></span>
+<span data-line id="l66">    init_constant<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b></span>
+<span data-line id="l67">    output<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Symbol,Nothing}</b></span>
+<span data-line id="l68">    output_coeff<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">LinearConstraintFactor</b>(</span>
+<span data-line id="l72">    dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>,</span>
+<span data-line id="l73">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>;</span>
+<span data-line id="l74">    noise <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.1</b>,</span>
+<span data-line id="l75">    init_coeff <b class="sD73A49F97583">=</b> (rng, m, n) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">randn</b>(rng, m, n) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">sqrt</b>(n),</span>
+<span data-line id="l76">    init_constant <b class="sD73A49F97583">=</b> (rng, m) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">zeros</b>(m),</span>
+<span data-line id="l77">    output<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Symbol,Nothing} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l78">    output_coeff <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b>I,</span>
+<span data-line id="l79">)</span>
+<span data-line id="l80">    <b class="s005CC579B8FF">isempty</b>(dims) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a constraint needs at least one channel&quot;</b>))</span>
+<span data-line id="l81">    <b class="s005CC579B8FF">all</b>(d <b class="sD73A49F97583">-&gt;</b> d <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp;</b> d <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">values</b>(dims)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l82">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel dimensions must be positive Ints; got </b><b class="s005CC579B8FF">$(dims)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l83">    m <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the residual dimension m must be positive; got </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l84">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_as_cov</b>(noise, m)</span>
+<span data-line id="l85">    <b class="s005CC579B8FF">size</b>(Q) <b class="sD73A49F97583">==</b> (m, m) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;noise covariance must have size (</b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">), matching the residual dimension&quot;</b>))</span>
+<span data-line id="l86">    <b class="s6A737D6A737D"># Exact `issymmetric` rejects J S Jᵀ, which rounds asymmetrically (LP-019 follow-up).</b></span>
+<span data-line id="l87">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_nearly_symmetric</b>(Q) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;noise covariance must be symmetric&quot;</b>))</span>
+<span data-line id="l88">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_symmetric_part</b>(Q))   <b class="s6A737D6A737D"># one consistent matrix from here on</b></span>
+<span data-line id="l89">    (<b class="s005CC579B8FF">_device_leaf</b>(Q) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">isposdef</b>(<b class="s005CC579B8FF">Symmetric</b>(Q)) <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_isproper</b>(Q)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l90">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;noise covariance Q must be positive definite&quot;</b>))</span>
+<span data-line id="l91">    C <b class="sD73A49F97583">=</b> output <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_output_coeff</b>(dims, m, output, output_coeff, <b class="s005CC579B8FF">_output_eltype</b>(output_coeff, Q))</span>
+<span data-line id="l92">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">LinearConstraintFactor</b>(dims, m, Q, init_coeff, init_constant, output, C)</span>
+<span data-line id="l93"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s6A737D6A737D"># --- A declared output channel (LP-022) ---------------------------------------------</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s6A737D6A737D"># The fixed coefficient of the output channel, checked: an invertible m × m matrix.</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_output_coeff</b>(dims, m, output, C, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l99">    output <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l100">    output <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(dims) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;output :</b><b class="s005CC579B8FF">$output</b><b class="s032F629ECBFF"> is not a continuous channel (has </b><b class="s005CC579B8FF">$(keys(dims))</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l101">    dims[output] <b class="sD73A49F97583">==</b> m <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l102">        <b class="s032F629ECBFF">&quot;output :</b><b class="s005CC579B8FF">$output</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$(dims[output])</b><b class="s032F629ECBFF">; a fixed output coefficient needs the residual dimension </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l103">    A <b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">isa</b> LinearAlgebra<b class="sD73A49F97583">.</b>UniformScaling <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Matrix{T}</b>(C, m, m) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_matrix</b>(T, C)</span>
+<span data-line id="l104">    <b class="s005CC579B8FF">size</b>(A) <b class="sD73A49F97583">==</b> (m, m) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;output_coeff must be </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF"> × </b><b class="s005CC579B8FF">$m</b><b class="s032F629ECBFF">; got </b><b class="s005CC579B8FF">$(size(A))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l105">    <b class="s005CC579B8FF">_host_spectral</b>(LinearAlgebra<b class="sD73A49F97583">.</b>rank, A) <b class="sD73A49F97583">==</b> m <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;output_coeff must be invertible&quot;</b>))</span>
+<span data-line id="l106">    <b class="sD73A49F97583">return</b> A</span>
+<span data-line id="l107"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D"># The number type in which the fixed coefficient is stored. A Boolean one (`I`, the default) stays Boolean</b></span>
+<span data-line id="l110"><b class="s6A737D6A737D"># and takes the parameters&#039; working type at use (`_fixed_at`, `_param_eltype`: the parameters&#039; floating</b></span>
+<span data-line id="l111"><b class="s6A737D6A737D"># promotion, the stored noise&#039;s float type when they hold no float), so neither the constructor&#039;s `noise`</b></span>
+<span data-line id="l112"><b class="s6A737D6A737D"># nor a Float64 default decides it, and an integer parameter does not widen a Float32 call (P34, LP-094</b></span>
+<span data-line id="l113"><b class="s6A737D6A737D"># finding 6); 0 and 1 are exact in every number type, so two coefficients equal when stored</b></span>
+<span data-line id="l114"><b class="s6A737D6A737D"># (the M-step signature) stay equal at use. Other integers would round in Float32 (16777217), so they keep</b></span>
+<span data-line id="l115"><b class="s6A737D6A737D"># the rule before P34 (the noise&#039;s type for `2I`, Float64 for an integer matrix); a floating coefficient</b></span>
+<span data-line id="l116"><b class="s6A737D6A737D"># keeps its own type, and promotion decides.</b></span>
+<span data-line id="l117"><b class="s6F42C1B392F0">_output_eltype</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearAlgebra.UniformScaling{Bool}</b>, Q) <b class="sD73A49F97583">=</b> Bool</span>
+<span data-line id="l118"><b class="s6F42C1B392F0">_output_eltype</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearAlgebra.UniformScaling{&lt;:Integer}</b>, Q) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(Q), <b class="s005CC579B8FF">typeof</b>(C<b class="sD73A49F97583">.</b>λ)))</span>
+<span data-line id="l119"><b class="s6F42C1B392F0">_output_eltype</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearAlgebra.UniformScaling</b>, Q) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">typeof</b>(C<b class="sD73A49F97583">.</b>λ))</span>
+<span data-line id="l120"><b class="s6F42C1B392F0">_output_eltype</b>(C, Q) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(C) <b class="sD73A49F97583">===</b> Bool <b class="sD73A49F97583">?</b> Bool <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(C))</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="s6A737D6A737D"># the fixed coefficient at use: a Boolean one in the floating type of the parameters, any other as stored</b></span>
+<span data-line id="l123"><b class="s6F42C1B392F0">_fixed_at</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, f, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l124"><b class="s6F42C1B392F0">_fixed_at</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{Bool}</b>, f, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">_param_eltype</b>(f, ps), C)</span>
+<span data-line id="l125"><b class="s6F42C1B392F0">_fixed_at</b>(C, f, ps) <b class="sD73A49F97583">=</b> C</span>
+<span data-line id="l126"><b class="s6A737D6A737D"># the working type of the parameters: their floating promotion, defaulting to the stored noise&#039;s</b></span>
+<span data-line id="l127"><b class="s6A737D6A737D"># float type when the parameters hold no float of their own — an integer parameter does not widen</b></span>
+<span data-line id="l128"><b class="s6A737D6A737D"># a Float32 call to Float64 (LP-094 finding 6)</b></span>
+<span data-line id="l129"><b class="s6F42C1B392F0">_param_eltype</b>(f, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(f<b class="sD73A49F97583">.</b>Q)), ps)</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="s6A737D6A737D"># The coefficients of every channel: the parameters `_coeffs(f, ps)` with a declared output channel&#039;s fixed</b></span>
+<span data-line id="l132"><b class="s6A737D6A737D"># coefficient merged in. Every method of the constraint factors reads `A` through this.</b></span>
+<span data-line id="l133"><b class="s6F42C1B392F0">_coeffs</b>(f, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_merge_output</b>(f<b class="sD73A49F97583">.</b>output, <b class="s005CC579B8FF">_fixed_output</b>(f, ps), ps<b class="sD73A49F97583">.</b>A)</span>
+<span data-line id="l134"><b class="s6F42C1B392F0">_fixed_output</b>(f, ps) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_fixed_at</b>(f<b class="sD73A49F97583">.</b>output_coeff, f, ps)</span>
+<span data-line id="l135"><b class="s6F42C1B392F0">_merge_output</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, _, A) <b class="sD73A49F97583">=</b> A</span>
+<span data-line id="l136"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_merge_output</b>(out<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, C, A)</span>
+<span data-line id="l137">    <b class="s005CC579B8FF">haskey</b>(A, out) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l138">        <b class="s032F629ECBFF">&quot;the coefficient of the output channel :</b><b class="s005CC579B8FF">$out</b><b class="s032F629ECBFF"> is fixed (`output`), not a parameter; drop A.</b><b class="s005CC579B8FF">$out</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l139">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(A, <b class="s005CC579B8FF">NamedTuple{(out,)}</b>((C,)))</span>
+<span data-line id="l140"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l141"><b class="s6A737D6A737D"># Two tied replicas are one relation when they share the noise, the channels and the fixed output</b></span>
+<span data-line id="l142"><b class="s6A737D6A737D"># coefficient: a plate template may set `output_coeff` per replica while the parameters are shared,</b></span>
+<span data-line id="l143"><b class="s6A737D6A737D"># so the batch kernels, which read the coefficients of the first replica, test this (LP-114, LT-M10).</b></span>
+<span data-line id="l144"><b class="s6A737D6A737D"># The types are compared first: equal values in Float32 and Float64 round differently, and `isequal`</b></span>
+<span data-line id="l145"><b class="s6A737D6A737D"># of a host and a device array indexes the device one element by element (review of Q39).</b></span>
+<span data-line id="l146"><b class="s6F42C1B392F0">_same_value</b>(a, b) <b class="sD73A49F97583">=</b> a <b class="sD73A49F97583">===</b> b <b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">typeof</b>(a) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">typeof</b>(b) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isequal</b>(a, b))</span>
+<span data-line id="l147"><b class="s6F42C1B392F0">_same_relation</b>(h, f) <b class="sD73A49F97583">=</b> h <b class="sD73A49F97583">===</b> f <b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">_same_value</b>(h<b class="sD73A49F97583">.</b>Q, f<b class="sD73A49F97583">.</b>Q) <b class="sD73A49F97583">&amp;&amp;</b> h<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">&amp;&amp;</b> h<b class="sD73A49F97583">.</b>output <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>output <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l148">                                   <b class="s005CC579B8FF">_same_value</b>(h<b class="sD73A49F97583">.</b>output_coeff, f<b class="sD73A49F97583">.</b>output_coeff))</span>
+<span data-line id="l149"><b class="s6F42C1B392F0">_check_same_relations</b>(fs) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_same_relations</b>(fs) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l150">    <b class="s032F629ECBFF">&quot;frozen beliefs of tied replicas are evaluated with one relation, but these replicas differ in noise, channels or fixed output coefficient&quot;</b>))</span>
+<span data-line id="l151"><b class="s6F42C1B392F0">_same_relations</b>(fs) <b class="sD73A49F97583">=</b> (f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs); <b class="s005CC579B8FF">all</b>(h <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_same_relation</b>(h, f), fs))</span>
+<span data-line id="l152"><b class="s6A737D6A737D"># the channels whose coefficients are parameters</b></span>
+<span data-line id="l153"><b class="s6F42C1B392F0">_learned</b>(f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(n <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims) <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">!==</b> f<b class="sD73A49F97583">.</b>output)</span>
+<span data-line id="l154"></span>
+<span data-line id="l155">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b> (</span>
+<span data-line id="l156">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{_learned(f)}</b>(<b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">init_coeff</b>(rng, f<b class="sD73A49F97583">.</b>m, f<b class="sD73A49F97583">.</b>dims[n]), <b class="s005CC579B8FF">_learned</b>(f))),</span>
+<span data-line id="l157">    c <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">init_constant</b>(rng, f<b class="sD73A49F97583">.</b>m),</span>
+<span data-line id="l158">)</span>
+<span data-line id="l159">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l160">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sum</b>(f<b class="sD73A49F97583">.</b>dims[n] <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">_learned</b>(f); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">+</b> f<b class="sD73A49F97583">.</b>m</span>
+<span data-line id="l161"></span>
+<span data-line id="l162">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l163">    <b class="s005CC579B8FF">map</b>((n, d) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n, d), names, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims))</span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="s6A737D6A737D"># The polarities of a relation: one channel `Unobserved()`, each other `Observed()` or `Latent()`.</b></span>
+<span data-line id="l166"><b class="s6A737D6A737D"># Each assignment is its own `Polarity` type, so the list is capped, as for exposed factors.</b></span>
+<span data-line id="l167"><b class="sD73A49F97583">const</b> _CONSTRAINT_ENUMERATION_CAP <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">6</b></span>
+<span data-line id="l168"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_one_unobserved_polarities</b>(names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>)</span>
+<span data-line id="l169">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(names)</span>
+<span data-line id="l170">    n <b class="sD73A49F97583">&lt;=</b> _CONSTRAINT_ENUMERATION_CAP <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l171">        <b class="s032F629ECBFF">&quot;a relation with </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> channels has </b><b class="s005CC579B8FF">$(n </b><b class="sD73A49F97583">*</b><b class="s005CC579B8FF"> 2</b><b class="sD73A49F97583">^</b><b class="s005CC579B8FF">(n </b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF"> 1))</b><b class="s032F629ECBFF"> polarities; use `supports_polarity` \</b></span>
+<span data-line id="l172"><b class="s032F629ECBFF">         or the lazy `LenticulumCore.polarities` instead of listing them&quot;</b>))</span>
+<span data-line id="l173">    O, U, L <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Latent</b>()</span>
+<span data-line id="l174">    pols <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b>Polarity[]</span>
+<span data-line id="l175">    <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> names, mask <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>(<b class="s005CC579B8FF">2</b><b class="sD73A49F97583">^</b>(n <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l176">        others <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(c <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">if</b> c <b class="sD73A49F97583">!==</b> t)</span>
+<span data-line id="l177">        <b class="s6F42C1B392F0">role</b>(c) <b class="sD73A49F97583">=</b> c <b class="sD73A49F97583">===</b> t <b class="sD73A49F97583">?</b> U <b class="sD73A49F97583">:</b> (mask <b class="sD73A49F97583">&gt;&gt;</b> (<b class="s005CC579B8FF">findfirst</b>(<b class="sD73A49F97583">==</b>(c), others) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">&amp; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> L <b class="sD73A49F97583">:</b> O</span>
+<span data-line id="l178">        <b class="s005CC579B8FF">push!</b>(pols, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(role, names))))</span>
+<span data-line id="l179">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l180">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Tuple</b>(pols)</span>
+<span data-line id="l181"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l184"><b class="s032F629ECBFF">    LenticulumCore.supported_polarities(f::LinearConstraintFactor)</b></span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="s032F629ECBFF">Every assignment with exactly one `Unobserved()` channel and each other channel `Observed()` or</b></span>
+<span data-line id="l187"><b class="s032F629ECBFF">`Latent()`: ``n </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">cdot 2^{n-1}`` of them, the set [`supports_polarity`](@ref LenticulumCore.supports_polarity) accepts (L-SPEC-001).</b></span>
+<span data-line id="l188"><b class="s032F629ECBFF">The ``n`` with every other channel observed are the ones that matter most: one per channel, and</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">**none of them is the factor&#039;s &quot;real&quot; direction**. The equation was never written in a</b></span>
+<span data-line id="l190"><b class="s032F629ECBFF">direction. This is the enumerated form of &quot;a relation, not a function&quot;.</b></span>
+<span data-line id="l191"></span>
+<span data-line id="l192"><b class="s032F629ECBFF">Contrast [`GaussianFactor`](@ref), which has exactly two regardless of anything. Above</b></span>
+<span data-line id="l193"><b class="s005CC579B8FF">$(_CONSTRAINT_ENUMERATION_CAP)</b><b class="s032F629ECBFF"> channels the list throws, as the contract permits;</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">`hasnopolarity` and `isunidirectional` answer without it.</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l196">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l197">    <b class="s005CC579B8FF">_one_unobserved_polarities</b>(names)</span>
+<span data-line id="l198">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">hasnopolarity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l199">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isunidirectional</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">    LenticulumCore.supports_polarity(f::LinearConstraintFactor, p)</b></span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s032F629ECBFF">Any polarity over exactly this channel set, in any order, with **exactly one** `Unobserved()`</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">channel.</b></span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s032F629ECBFF">A `Latent()` channel is integrated out under a flat prior (see</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">[`Mycelium.factor_message`](@ref) below): the message keeps what the equation says in the</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">directions that channel cannot reach, and is uninformative when its `A` has full row rank.</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">A latent channel is a legal modelling choice, and &quot;this equation tells you nothing more about</b></span>
+<span data-line id="l211"><b class="s032F629ECBFF">``x_t`` once ``x_j`` is free&quot; is a correct answer, not an error.</b></span>
+<span data-line id="l212"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(</span>
+<span data-line id="l214">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b></span>
+<span data-line id="l215">) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l216">    <b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">Set</b>(names) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l217">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l218"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l219"></span>
+<span data-line id="l220">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="s6A737D6A737D"># The grading is the same (fit, complexity, negentropy) as `GaussianFactor`: same model</b></span>
+<span data-line id="l223"><b class="s6A737D6A737D"># class, same decomposition, and `IdentityScalarisation` on each summand keeps it linear and</b></span>
+<span data-line id="l224"><b class="s6A737D6A737D"># therefore composition strict.</b></span>
+<span data-line id="l225">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergySpace</b>((</span>
+<span data-line id="l226">    fit <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l227">    complexity <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l228">    negentropy <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l229">))</span>
+<span data-line id="l230">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">scalarisation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedScalarisation</b>((</span>
+<span data-line id="l231">    fit <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l232">    complexity <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l233">    negentropy <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l234">))</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l237"><b class="s032F629ECBFF">    residual(f::LinearConstraintFactor, vals::NamedTuple, ps) -&gt; Vector</b></span>
+<span data-line id="l238"></span>
+<span data-line id="l239"><b class="s032F629ECBFF">``r = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c``, the pointwise vector energy, in the space where the equation&#039;s</b></span>
+<span data-line id="l240"><b class="s032F629ECBFF">own noise lives.</b></span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="s032F629ECBFF">Note the signature: a `NamedTuple` of **all** channel values, with no input/output split,</b></span>
+<span data-line id="l243"><b class="s032F629ECBFF">because the factor has none. See `constraint.md` §3 for why `LenticulumCore.energy`&#039;s</b></span>
+<span data-line id="l244"><b class="s032F629ECBFF">`(x, a, y)` signature cannot express this directly.</b></span>
+<span data-line id="l245"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l246"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">residual</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, vals<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l247">    r <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">convert</b>.(<b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>c)), ps, vals), ps<b class="sD73A49F97583">.</b>c)</span>
+<span data-line id="l248">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_coeffs</b>(f, ps)</span>
+<span data-line id="l249">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> names</span>
+<span data-line id="l250">        <b class="s005CC579B8FF">haskey</b>(vals, n) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l251">            <b class="s032F629ECBFF">&quot;residual needs a value for every channel; :</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> is missing (have </b><b class="s005CC579B8FF">$(keys(vals))</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l252">        r <b class="sD73A49F97583">=</b> r <b class="sD73A49F97583">.+</b> A[n] <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_vec</b>(vals[n])</span>
+<span data-line id="l253">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l254">    <b class="sD73A49F97583">return</b> r</span>
+<span data-line id="l255"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l256"></span>
+<span data-line id="l257">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l258">    (<b class="s005CC579B8FF">residual</b>(f, <b class="s005CC579B8FF">_channel_values</b>(x, y), ps), st)</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s6A737D6A737D"># The pointwise energy is the residual, scalarised by SquaredNorm(Q⁻¹), as for GaussianFactor;</b></span>
+<span data-line id="l261"><b class="s6A737D6A737D"># the graded spaces above are those of the free energy. The equation has no direction, so</b></span>
+<span data-line id="l262"><b class="s6A737D6A737D"># neither depends on the polarity.</b></span>
+<span data-line id="l263">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l264">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">EuclideanEnergySpace</b>(<b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>Q, <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l265">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l266">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SquaredNorm</b>(<b class="s005CC579B8FF">_symmetric_inv</b>(f<b class="sD73A49F97583">.</b>Q); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s6F42C1B392F0">_channel_values</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">merge</b>(x, y)</span>
+<span data-line id="l269"><b class="s6F42C1B392F0">_channel_values</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>) <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l270"><b class="s6F42C1B392F0">_channel_values</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">=</b> y</span>
+<span data-line id="l271"><b class="s6F42C1B392F0">_channel_values</b>(x, y) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l272">    <b class="s032F629ECBFF">&quot;a LinearConstraintFactor has no input/output split, so `energy` wants NamedTuples of \</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">     channel values; got </b><b class="s005CC579B8FF">$(typeof(x))</b><b class="s032F629ECBFF"> and </b><b class="s005CC579B8FF">$(typeof(y))</b><b class="s032F629ECBFF">. Call `residual(f, vals, ps)` \</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">     directly with all channels.&quot;</b>))</span>
+<span data-line id="l275"></span>
+<span data-line id="l276"><b class="s6A737D6A737D"># --- The open model and its exact inversion --------------------------------</b></span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l279"><b class="s032F629ECBFF">    LinearConstraintModel(factor, polarity)</b></span>
+<span data-line id="l280"></span>
+<span data-line id="l281"><b class="s032F629ECBFF">The open model the polarity selects: &quot;solve this equation for the unobserved channel&quot;. Pure</b></span>
+<span data-line id="l282"><b class="s032F629ECBFF">— a linear relation with additive Gaussian noise hides nothing.</b></span>
+<span data-line id="l283"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l284"><b class="sD73A49F97583">struct</b> LinearConstraintModel{P,F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">LinearConstraintFactor</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l285">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l286">    polarity<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l287"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l288">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l289">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l290"></span>
+<span data-line id="l291">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l292">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">LinearConstraintModel</b>(f, p), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ExactInversion</b>()), st)</span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">likelihood_message</b>(</span>
+<span data-line id="l295">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:LinearConstraintModel,LenticulumCore.ExactInversion}</b>,</span>
+<span data-line id="l296">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l297">)</span>
+<span data-line id="l298">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l299">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">only</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>polarity))</span>
+<span data-line id="l300">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_message</b>(f, target, inputs, ps, st)</span>
+<span data-line id="l301"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l302"></span>
+<span data-line id="l303"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l304">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:LinearConstraintModel,LenticulumCore.ExactInversion}</b>,</span>
+<span data-line id="l305">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l306">)</span>
+<span data-line id="l307">    msg, st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">likelihood_message</b>(lens, <b class="s005CC579B8FF">π</b>, inputs, ps, st)</span>
+<span data-line id="l308">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">combine</b>(<b class="s005CC579B8FF">π</b>, msg), st</span>
+<span data-line id="l309"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l310"></span>
+<span data-line id="l311"><b class="s6A737D6A737D"># --- Messages --------------------------------------------------------------</b></span>
+<span data-line id="l312"></span>
+<span data-line id="l313"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l314"><b class="s032F629ECBFF">    Mycelium.factor_message(f::LinearConstraintFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="s032F629ECBFF">The factor → variable message, in canonical form. Writing</b></span>
+<span data-line id="l317"><b class="s032F629ECBFF">``d = c - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_{i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ne t} A_i m_i`` and ``R = Q + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_{i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ne t} A_i S_i A_i^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top`` for</b></span>
+<span data-line id="l318"><b class="s032F629ECBFF">incoming ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(m_i, S_i)``:</b></span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l321"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu_{c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to t} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;=</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}^{-1}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(A_t^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top R^{-1} d,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF"> A_t^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top R^{-1} A_t</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)</b></span>
+<span data-line id="l322"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s032F629ECBFF">One formula for every direction — the target channel appears only as &quot;which ``A_i`` is</b></span>
+<span data-line id="l325"><b class="s032F629ECBFF">``A_t``&quot;. Specialising to two channels with ``A_x = -A``, ``A_y = I``, ``c = b`` reproduces</b></span>
+<span data-line id="l326"><b class="s032F629ECBFF">both of [`GaussianFactor`](@ref)&#039;s messages exactly, forward and backward.</b></span>
+<span data-line id="l327"></span>
+<span data-line id="l328"><b class="s032F629ECBFF">The message is **improper** whenever ``A_t`` is not full column rank — an equation</b></span>
+<span data-line id="l329"><b class="s032F629ECBFF">constrains only the directions it can see, and with fewer equations than unknowns</b></span>
+<span data-line id="l330"><b class="s032F629ECBFF">(``m &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dim x_t``) that is the normal case, not an edge case. Such a message is an</b></span>
+<span data-line id="l331"><b class="s032F629ECBFF">[`ExtendedGaussian`](@ref), flat along the directions the equation cannot see; a message that is</b></span>
+<span data-line id="l332"><b class="s032F629ECBFF">not flat anywhere is a `GaussianBelief`.</b></span>
+<span data-line id="l333"></span>
+<span data-line id="l334"><b class="s032F629ECBFF">A non-target channel that carries no information (no message, `TrivialBelief()`, a</b></span>
+<span data-line id="l335"><b class="s032F629ECBFF">`Latent()` channel) is integrated out under a flat prior, the limit ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty`` of</b></span>
+<span data-line id="l336"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(0, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tau </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_0)``: ``R^{-1}`` becomes ``R^{-1} - R^{-1} G (G^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top R^{-1} G)^{+} G^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top R^{-1}``,</b></span>
+<span data-line id="l337"><b class="s032F629ECBFF">with ``G`` stacking those channels&#039; ``A``&#039;s, the same limit for every ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_0 </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">succ 0``. An</b></span>
+<span data-line id="l338"><b class="s032F629ECBFF">improper Gaussian input splits into a proper part on the range of its precision, which enters</b></span>
+<span data-line id="l339"><b class="s032F629ECBFF">``d`` and ``R``, and a flat part on its null space ``N``, which adds ``A_i N`` to ``G``. The</b></span>
+<span data-line id="l340"><b class="s032F629ECBFF">equation then still constrains the directions ``G`` cannot reach. The message is</b></span>
+<span data-line id="l341"><b class="s032F629ECBFF">`TrivialBelief()` when nothing is left, as when ``G`` has full row rank, and an `ExtendedGaussian`</b></span>
+<span data-line id="l342"><b class="s032F629ECBFF">whenever the (projected) ``A_t`` is rank-deficient (under ForwardDiff a declared-improper</b></span>
+<span data-line id="l343"><b class="s032F629ECBFF">`GaussianBelief(η, Λ, true)` instead)</b></span>
+<span data-line id="l344"><b class="s032F629ECBFF">(`constraint.md` §4.1). Under ForwardDiff the flat case is differentiable: when only ``c``, the</b></span>
+<span data-line id="l345"><b class="s032F629ECBFF">inputs&#039; information vectors or means are dual, the flat directions do not move (a flagged input is</b></span>
+<span data-line id="l346"><b class="s032F629ECBFF">then split on its precision&#039;s values, `gaussian.md`, &quot;Dual inputs on the flat path&quot;); when they</b></span>
+<span data-line id="l347"><b class="s032F629ECBFF">move (dual coefficients, or a flat input whose precision is dual) the derivative is taken at</b></span>
+<span data-line id="l348"><b class="s032F629ECBFF">constant rank, and a tangent that changes the number of flat directions is an `ArgumentError`</b></span>
+<span data-line id="l349"><b class="s032F629ECBFF">(`gaussian.md`, &quot;Flat directions that move&quot;).</b></span>
+<span data-line id="l350"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l351">Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor_message</b>(</span>
+<span data-line id="l352">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st</span>
+<span data-line id="l353">) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_message</b>(f, target, inputs, ps, st)</span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, inputs, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l356">    target <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l357">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this LinearConstraintFactor (has </b><b class="s005CC579B8FF">$names</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l358">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, inputs)</span>
+<span data-line id="l359">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_parts</b>(_split_moments, <b class="s005CC579B8FF">Val</b>(names), target, inputs, f<b class="sD73A49F97583">.</b>dims, <b class="s005CC579B8FF">eltype</b>(Q))</span>
+<span data-line id="l360">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_linear_message</b>(<b class="s005CC579B8FF">_coeffs</b>(f, ps), <b class="s005CC579B8FF">_offset_at</b>(ps<b class="sD73A49F97583">.</b>c, Q), Q, target, parts, st)</span>
+<span data-line id="l361"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l362"></span>
+<span data-line id="l363"><b class="s6A737D6A737D"># The message to `target` from Σᵢ Aᵢxᵢ = c + ε, the other channels given as `parts`.</b></span>
+<span data-line id="l364"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_linear_message</b>(A, c, Q, target, parts, st)</span>
+<span data-line id="l365">    s, R, G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_accumulate</b>(A, Q, parts)</span>
+<span data-line id="l366">    d <b class="sD73A49F97583">=</b> c <b class="sD73A49F97583">.-</b> s</span>
+<span data-line id="l367">    At <b class="sD73A49F97583">=</b> A[target]</span>
+<span data-line id="l368">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(G)</span>
+<span data-line id="l369">        Ri <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(R, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l370">        improper <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_deficient</b>(At)          <b class="s6A737D6A737D"># rank(L⁻¹Aₜ) = rank(Aₜ)</b></span>
+<span data-line id="l371">        <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_likelihood_message</b>(At<b class="sD73A49F97583">&#039; *</b> (Ri <b class="sD73A49F97583">*</b> d), At<b class="sD73A49F97583">&#039; *</b> Ri <b class="sD73A49F97583">*</b> At, improper), st)</span>
+<span data-line id="l372">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l373">    T, Li <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_residual_metric</b>(R, G, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l374">    Ta <b class="sD73A49F97583">=</b> T <b class="sD73A49F97583">*</b> At</span>
+<span data-line id="l375">    rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_projected_rank</b>(Ta, Li <b class="sD73A49F97583">*</b> At)</span>
+<span data-line id="l376">    rt <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l377">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_likelihood_message</b>(Ta<b class="sD73A49F97583">&#039; *</b> (T <b class="sD73A49F97583">*</b> d), Ta<b class="sD73A49F97583">&#039; *</b> Ta, rt <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">2</b>)), st)</span>
+<span data-line id="l378"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l379"></span>
+<span data-line id="l380"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l381"><b class="s032F629ECBFF">    Mycelium.factor_messages(fs::AbstractVector{&lt;:LinearConstraintFactor}, target, polarity, inputs, priors, ps, st)</b></span>
+<span data-line id="l382"></span>
+<span data-line id="l383"><b class="s032F629ECBFF">The messages of tied replicas (a plate). When the replicas have one noise covariance and every</b></span>
+<span data-line id="l384"><b class="s032F629ECBFF">replica&#039;s inputs have the same covariances and flat directions (points, or Gaussians of one</b></span>
+<span data-line id="l385"><b class="s032F629ECBFF">covariance, as with data and a shared prior), the metric, its factorisation and the rank test</b></span>
+<span data-line id="l386"><b class="s032F629ECBFF">depend on the parameters only and are computed once; each replica then costs one</b></span>
+<span data-line id="l387"><b class="s032F629ECBFF">matrix-vector product. The messages are those of `factor_message`, term for term. Otherwise each</b></span>
+<span data-line id="l388"><b class="s032F629ECBFF">replica is computed on its own.</b></span>
+<span data-line id="l389"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l390"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_messages</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:LinearConstraintFactor{names}}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity,</span>
+<span data-line id="l391">                                  inputs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, priors<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l392">    target <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l393">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this LinearConstraintFactor (has </b><b class="s005CC579B8FF">$names</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l394">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_replica_messages</b>(fs, <b class="s005CC579B8FF">Val</b>(names), <b class="s005CC579B8FF">Val</b>(target), inputs, ps, st)</span>
+<span data-line id="l395"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l396"></span>
+<span data-line id="l397"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replica_messages</b>(fs, names, target, inputs, ps, st)</span>
+<span data-line id="l398">    f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs)</span>
+<span data-line id="l399">    others <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_other_channels</b>(names, target)</span>
+<span data-line id="l400">    covariances <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_covariance_at</b>(h<b class="sD73A49F97583">.</b>Q, ps, inp) <b class="sD73A49F97583">for</b> (h, inp) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(fs, inputs)]</span>
+<span data-line id="l401">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(covariances)</span>
+<span data-line id="l402">    partss <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> (n, <b class="s005CC579B8FF">_split_moments</b>(<b class="s005CC579B8FF">_get</b>(inp, n), h<b class="sD73A49F97583">.</b>dims[n], <b class="s005CC579B8FF">eltype</b>(Qi))), others)</span>
+<span data-line id="l403">              <b class="sD73A49F97583">for</b> (h, inp, Qi) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(fs, inputs, covariances)]</span>
+<span data-line id="l404">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_coeffs</b>(fs[<b class="s005CC579B8FF">1</b>], ps)</span>
+<span data-line id="l405">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_replica_messages</b>(A, f, fs, target, Q, covariances, partss, ps, st)</span>
+<span data-line id="l406"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l407"></span>
+<span data-line id="l408"><b class="s6A737D6A737D"># Specialize the message loop on the merged coefficients and the collected parts.</b></span>
+<span data-line id="l409"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replica_messages</b>(A, f, fs, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{target}</b>, Q, covariances, partss, ps, st) <b class="sD73A49F97583">where</b> {target}</span>
+<span data-line id="l410">    offset <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>c</span>
+<span data-line id="l411">    p1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(partss)</span>
+<span data-line id="l412">    <b class="s6F42C1B392F0">same</b>(a, b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isequal</b>(a[<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">2</b>], b[<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">2</b>]) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isequal</b>(a[<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">3</b>], b[<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">3</b>])</span>
+<span data-line id="l413">    c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offset_at</b>(offset, Q)</span>
+<span data-line id="l414">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">_same_relations</b>(fs) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l415">       <b class="sD73A49F97583">!</b><b class="s005CC579B8FF">all</b>(Qi <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">eltype</b>(Qi) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">eltype</b>(Q), covariances) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l416">       <b class="sD73A49F97583">!</b><b class="s005CC579B8FF">all</b>(p <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">all</b>(<b class="s005CC579B8FF">splat</b>(same), <b class="s005CC579B8FF">zip</b>(p, p1)), partss)</span>
+<span data-line id="l417">        beliefs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Any}</b>(undef, <b class="s005CC579B8FF">length</b>(partss))</span>
+<span data-line id="l418">        <b class="sD73A49F97583">for</b> (i, p) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(partss)</span>
+<span data-line id="l419">            <b class="s6A737D6A737D"># each replica&#039;s offset in its own covariance&#039;s type: the replicas may differ in</b></span>
+<span data-line id="l420">            <b class="s6A737D6A737D"># element type, and rounding the offset to replica 1&#039;s type would move it (LP-094 finding 3)</b></span>
+<span data-line id="l421">            Qi <b class="sD73A49F97583">=</b> covariances[i]</span>
+<span data-line id="l422">            <b class="s6A737D6A737D"># each replica&#039;s own coefficients: its fixed output coefficient may differ (LT-M10)</b></span>
+<span data-line id="l423">            Ai <b class="sD73A49F97583">=</b> fs[i] <b class="sD73A49F97583">===</b> f <b class="sD73A49F97583">?</b> A <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_coeffs</b>(fs[i], ps)</span>
+<span data-line id="l424">            beliefs[i], st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_linear_message</b>(Ai, <b class="s005CC579B8FF">_offset_at</b>(offset, Qi), Qi, target, p, st)</span>
+<span data-line id="l425">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l426">        <b class="sD73A49F97583">return</b> beliefs, st</span>
+<span data-line id="l427">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l428">    At <b class="sD73A49F97583">=</b> A[target]</span>
+<span data-line id="l429">    _, R, G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_accumulate</b>(A, Q, p1)</span>
+<span data-line id="l430">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(G)</span>
+<span data-line id="l431">        Ri <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(R, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l432">        improper <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_deficient</b>(At)</span>
+<span data-line id="l433">        K, Λ <b class="sD73A49F97583">=</b> At<b class="sD73A49F97583">&#039; *</b> Ri, At<b class="sD73A49F97583">&#039; *</b> Ri <b class="sD73A49F97583">*</b> At</span>
+<span data-line id="l434">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l435">        T, Li <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_residual_metric</b>(R, G, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l436">        Ta <b class="sD73A49F97583">=</b> T <b class="sD73A49F97583">*</b> At</span>
+<span data-line id="l437">        rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_projected_rank</b>(Ta, Li <b class="sD73A49F97583">*</b> At)</span>
+<span data-line id="l438">        rt <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> Any[LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>() <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in</b> partss], st</span>
+<span data-line id="l439">        K, Λ, improper <b class="sD73A49F97583">=</b> Ta<b class="sD73A49F97583">&#039; *</b> T, Ta<b class="sD73A49F97583">&#039; *</b> Ta, rt <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l440">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l441">    <b class="s6A737D6A737D"># every replica at once: H = K (c 1ᵀ − Σₙ Aₙ Mₙ), with Mₙ the stacked input means; one precision</b></span>
+<span data-line id="l442">    <b class="s6A737D6A737D"># shared by all the messages (beliefs are not mutated in place)</b></span>
+<span data-line id="l443">    Mc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">repeat</b>(c, <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">length</b>(partss))</span>
+<span data-line id="l444">    <b class="sD73A49F97583">for</b> (k, (n, _)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(p1)</span>
+<span data-line id="l445">        Mc <b class="sD73A49F97583">=</b> Mc <b class="sD73A49F97583">.-</b> A[n] <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">reduce</b>(hcat, [p[k][<b class="s005CC579B8FF">2</b>][<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">for</b> p <b class="sD73A49F97583">in</b> partss])</span>
+<span data-line id="l446">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l447">    H <b class="sD73A49F97583">=</b> K <b class="sD73A49F97583">*</b> Mc</span>
+<span data-line id="l448">    improper <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_shared_improper_messages</b>(H, Λ), st</span>
+<span data-line id="l449">    <b class="sD73A49F97583">return</b> Any[<b class="s005CC579B8FF">GaussianBelief</b>(H[:, i], Λ, improper) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(H, <b class="s005CC579B8FF">2</b>)], st</span>
+<span data-line id="l450"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l451"></span>
+<span data-line id="l452"><b class="s6A737D6A737D"># The improper messages of replicas that share Λ, each the `_likelihood_message` that</b></span>
+<span data-line id="l453"><b class="s6A737D6A737D"># `factor_message` returns (an `ExtendedGaussian` for floats; a `GaussianBelief` declared improper</b></span>
+<span data-line id="l454"><b class="s6A737D6A737D"># was returned here before, LP-113, LT-H9). Λ is split once (Σ = Λ⁺, N its null space), with a zero</b></span>
+<span data-line id="l455"><b class="s6A737D6A737D"># information vector: every ηᵢ = K dᵢ lies in the range of Λ = K Aₜ by construction, and checking it</b></span>
+<span data-line id="l456"><b class="s6A737D6A737D"># again per replica refused rounding of the stacked product that the single message does not make</b></span>
+<span data-line id="l457"><b class="s6A737D6A737D"># (review of Q31). Replica i&#039;s mean is Σηᵢ, projected off N.</b></span>
+<span data-line id="l458"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_shared_improper_messages</b>(H, Λ)</span>
+<span data-line id="l459">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(H)</span>
+<span data-line id="l460">    T <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(Λ) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l461">        <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">_likelihood_message</b>(H[:, i], Λ, <b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(H, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l462">    split <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">extended</b>(<b class="s005CC579B8FF">GaussianBelief</b>(<b class="s005CC579B8FF">_zeros_like</b>(H, T, <b class="s005CC579B8FF">size</b>(H, <b class="s005CC579B8FF">1</b>)), Λ, <b class="s005CC579B8FF">true</b>))</span>
+<span data-line id="l463">    S, N <b class="sD73A49F97583">=</b> split<b class="sD73A49F97583">.</b>Σ, split<b class="sD73A49F97583">.</b>D</span>
+<span data-line id="l464">    <b class="s005CC579B8FF">eltype</b>(S) <b class="sD73A49F97583">===</b> T <b class="sD73A49F97583">|| return</b> [<b class="s005CC579B8FF">_likelihood_message</b>(H[:, i], Λ, <b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(H, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l465">    <b class="sD73A49F97583">return</b> [(μ <b class="sD73A49F97583">=</b> S <b class="sD73A49F97583">*</b> H[:, i]; LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:normalised</b>), μ <b class="sD73A49F97583">.-</b> N <b class="sD73A49F97583">*</b> (N<b class="sD73A49F97583">&#039; *</b> μ), S, N))</span>
+<span data-line id="l466">            <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(H, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l467"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l468"></span>
+<span data-line id="l469"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l470"><b class="s032F629ECBFF">    Mycelium.factor_messages(fs::AbstractVector{&lt;:LinearConstraintFactor}, target, polarity, inputs::NamedTuple, priors, ps, st)</b></span>
+<span data-line id="l471"></span>
+<span data-line id="l472"><b class="s032F629ECBFF">The same messages from message blocks (a plate sweep on blocks, L-ADR-0010): `inputs` holds one</b></span>
+<span data-line id="l473"><b class="s032F629ECBFF">`BeliefBlock` per channel. When the replicas share the noise covariance and each input block is</b></span>
+<span data-line id="l474"><b class="s032F629ECBFF">points, trivial, or proper Gaussians with one shared precision, the shared work is done once</b></span>
+<span data-line id="l475"><b class="s032F629ECBFF">and a full-rank target gives one `GaussianBlock` with a shared precision: ``H = K(c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf 1^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_n A_n M_n)``,</b></span>
+<span data-line id="l476"><b class="s032F629ECBFF">with ``M_n`` the input means as columns. Rank-deficient floating-point messages hold</b></span>
+<span data-line id="l477"><b class="s032F629ECBFF">`ExtendedGaussian` replicas in a `VectorBlock`. Explicit `nothing` denotes an absent channel.</b></span>
+<span data-line id="l478"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l479"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_messages</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:LinearConstraintFactor{names}}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity,</span>
+<span data-line id="l480">                                  inputs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, priors<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l481">    target <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l482">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this LinearConstraintFactor (has </b><b class="s005CC579B8FF">$names</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l483">    <b class="s6A737D6A737D"># a function barrier: the other channels (`target` is a value) and the coefficients (`output`</b></span>
+<span data-line id="l484">    <b class="s6A737D6A737D"># is a value) are known only at run time; the kernel below is compiled for both (T3, JET)</b></span>
+<span data-line id="l485">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_block_messages</b>(fs, <b class="s005CC579B8FF">Val</b>(names), <b class="s005CC579B8FF">Val</b>(target), <b class="s005CC579B8FF">_coeffs</b>(<b class="s005CC579B8FF">first</b>(fs), ps),</span>
+<span data-line id="l486">                           polarity, inputs, priors, ps, st)</span>
+<span data-line id="l487"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l488"><b class="s6F42C1B392F0">_block_replica</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, i) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l489"><b class="s6F42C1B392F0">_block_replica</b>(b, i) <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">replica</b>(b, i)</span>
+<span data-line id="l490"></span>
+<span data-line id="l491"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_block_messages</b>(fs, names, key<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{target}</b>, A, polarity, inputs, priors, ps, st) <b class="sD73A49F97583">where</b> {target}</span>
+<span data-line id="l492">    f, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs), <b class="s005CC579B8FF">length</b>(fs)</span>
+<span data-line id="l493">    others <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_other_channels</b>(names, key)</span>
+<span data-line id="l494">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, <b class="s005CC579B8FF">map</b>(_block_numbers, inputs), ps)</span>
+<span data-line id="l495">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(c <b class="sD73A49F97583">-&gt;</b> (c, <b class="s005CC579B8FF">_block_parts</b>(<b class="s005CC579B8FF">_get</b>(inputs, c), f<b class="sD73A49F97583">.</b>dims[c], n, <b class="s005CC579B8FF">eltype</b>(Q))), others)</span>
+<span data-line id="l496">    same <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_same_relations</b>(fs)</span>
+<span data-line id="l497">    shared <b class="sD73A49F97583">= !</b><b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt;</b> p[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b>, parts)</span>
+<span data-line id="l498">    <b class="sD73A49F97583">if</b> same <b class="sD73A49F97583">&amp;&amp; !</b>shared <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_plain_batch_arrays</b>(A, ps<b class="sD73A49F97583">.</b>c, Q, inputs)</span>
+<span data-line id="l499">        <b class="s6A737D6A737D"># inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects</b></span>
+<span data-line id="l500">        out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_linear_block_each</b>(A, <b class="s005CC579B8FF">_offset_at</b>(ps<b class="sD73A49F97583">.</b>c, Q), Q, target, others, inputs, f<b class="sD73A49F97583">.</b>dims, n)</span>
+<span data-line id="l501">        out <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> out, st</span>
+<span data-line id="l502">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l503">    <b class="sD73A49F97583">if !</b>same <b class="sD73A49F97583">|| !</b>shared</span>
+<span data-line id="l504">        cols <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">NamedTuple{keys(inputs)}</b>(<b class="s005CC579B8FF">map</b>(b <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_block_replica</b>(b, i), <b class="s005CC579B8FF">values</b>(inputs))) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l505">        <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_block</b>(<b class="s005CC579B8FF">first</b>(Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor_messages</b>(fs, target, polarity, cols, priors, ps, st))), st</span>
+<span data-line id="l506">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l507">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_shared_block_message</b>(A, <b class="s005CC579B8FF">_offset_at</b>(ps<b class="sD73A49F97583">.</b>c, Q), Q, key,</span>
+<span data-line id="l508">                                 <b class="s005CC579B8FF">map</b>(p <b class="sD73A49F97583">-&gt;</b> (p[<b class="s005CC579B8FF">1</b>], <b class="s005CC579B8FF">something</b>(p[<b class="s005CC579B8FF">2</b>])), parts), n, st)</span>
+<span data-line id="l509"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l510"></span>
+<span data-line id="l511"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_shared_block_message</b>(A, c, Q, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{target}</b>, parts, n, st) <b class="sD73A49F97583">where</b> {target}</span>
+<span data-line id="l512">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(Q)</span>
+<span data-line id="l513">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, A)</span>
+<span data-line id="l514">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_parts_on_device</b>(device, parts)</span>
+<span data-line id="l515">    At <b class="sD73A49F97583">=</b> A[target]</span>
+<span data-line id="l516">    _, R, G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_accumulate</b>(A, Q, <b class="s005CC579B8FF">map</b>(((ch, (M, S, N)),) <b class="sD73A49F97583">-&gt;</b> (ch, (M[:, <b class="s005CC579B8FF">1</b>], S, N)), parts))</span>
+<span data-line id="l517">    K, Λ, improper <b class="sD73A49F97583">= if </b><b class="s005CC579B8FF">isempty</b>(G)</span>
+<span data-line id="l518">        Ri <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(R, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l519">        deficient <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_deficient</b>(At)</span>
+<span data-line id="l520">        At<b class="sD73A49F97583">&#039; *</b> Ri, At<b class="sD73A49F97583">&#039; *</b> Ri <b class="sD73A49F97583">*</b> At, deficient</span>
+<span data-line id="l521">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l522">        T, Li <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_residual_metric</b>(R, G, <b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ&quot;</b>)</span>
+<span data-line id="l523">        Ta <b class="sD73A49F97583">=</b> T <b class="sD73A49F97583">*</b> At</span>
+<span data-line id="l524">        rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_projected_rank</b>(Ta, Li <b class="sD73A49F97583">*</b> At)</span>
+<span data-line id="l525">        rt <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBlock</b>(n), st</span>
+<span data-line id="l526">        Ta<b class="sD73A49F97583">&#039; *</b> T, Ta<b class="sD73A49F97583">&#039; *</b> Ta, rt <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l527">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l528">    <b class="s6A737D6A737D"># H = K(c 1ᵀ − Σₙ Aₙ Mₙ), as Kc − Σₙ (K Aₙ) Mₙ: small products first, one n-column temporary</b></span>
+<span data-line id="l529">    H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">foldl</b>((acc, (ch, (M, _, _))) <b class="sD73A49F97583">-&gt;</b> acc <b class="sD73A49F97583">.+</b> (K <b class="sD73A49F97583">*</b> A[ch]) <b class="sD73A49F97583">*</b> M, parts; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(K, <b class="s005CC579B8FF">eltype</b>(K), <b class="s005CC579B8FF">size</b>(K, <b class="s005CC579B8FF">1</b>), n))</span>
+<span data-line id="l530">    H <b class="sD73A49F97583">=</b> (K <b class="sD73A49F97583">*</b> c) <b class="sD73A49F97583">.-</b> H</span>
+<span data-line id="l531">    <b class="sD73A49F97583">if</b> improper <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(H) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(Λ) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat</b></span>
+<span data-line id="l532">        <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">VectorBlock</b>(<b class="s005CC579B8FF">_shared_improper_messages</b>(H, Λ)), st</span>
+<span data-line id="l533">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l534">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GaussianBlock</b>(H, Λ, <b class="s005CC579B8FF">fill</b>(improper, n)), st</span>
+<span data-line id="l535"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l536"></span>
+<span data-line id="l537"><b class="s6A737D6A737D"># The batched per-replica kernel uses dense host coefficients, constants and accumulators</b></span>
+<span data-line id="l538"><b class="s6A737D6A737D"># (`_linear_block_each` and friends), so it runs only when every array it touches is a plain host</b></span>
+<span data-line id="l539"><b class="s6A737D6A737D"># float array (GH-20). Dual coefficients — an AD parameter — or device arrays take the per-replica</b></span>
+<span data-line id="l540"><b class="s6A737D6A737D"># path below instead, which preserves their scalar types.</b></span>
+<span data-line id="l541"><b class="s6F42C1B392F0">_plain_batch_arrays</b>(A, c, Q, inputs) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l542">    <b class="s005CC579B8FF">_plain_floats</b>(A) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_plain_floats</b>(c) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_plain_floats</b>(Q) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(_plain_block, <b class="s005CC579B8FF">values</b>(inputs))</span>
+<span data-line id="l543"><b class="s6F42C1B392F0">_plain_floats</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray</b>) <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">isa</b> Array <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(x) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat</b></span>
+<span data-line id="l544"><b class="s6F42C1B392F0">_plain_floats</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:AbstractArray}</b>) <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">isa</b> Array <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(_plain_floats, x)   <b class="s6A737D6A737D"># per-replica precisions</b></span>
+<span data-line id="l545"><b class="s6F42C1B392F0">_plain_floats</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(_plain_floats, <b class="s005CC579B8FF">values</b>(x))</span>
+<span data-line id="l546"><b class="s6F42C1B392F0">_plain_floats</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(_plain_floats, x)</span>
+<span data-line id="l547"><b class="s6F42C1B392F0">_plain_floats</b>(x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l548"><b class="s6F42C1B392F0">_plain_block</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.PointBlock</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plain_floats</b>(b<b class="sD73A49F97583">.</b>X)</span>
+<span data-line id="l549"><b class="s6F42C1B392F0">_plain_block</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.GaussianBlock</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plain_floats</b>(b<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_plain_floats</b>(b<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l550"><b class="s6F42C1B392F0">_plain_block</b>(b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true                    </b><b class="s6A737D6A737D"># TrivialBlock and friends: no array to convert</b></span>
+<span data-line id="l551"></span>
+<span data-line id="l552"><b class="s6A737D6A737D"># The messages of tied replicas whose inputs have a precision per replica: points, and proper</b></span>
+<span data-line id="l553"><b class="s6A737D6A737D"># Gaussian blocks with a shared or a per-replica precision; no flat directions (those take the</b></span>
+<span data-line id="l554"><b class="s6A737D6A737D"># per-replica path). Replica i: Rᵢ = Q + Σₙ Aₙ Sₙ,ᵢ Aₙᵀ, the message N⁻¹(Aₜᵀ Rᵢ⁻¹ dᵢ, Aₜᵀ Rᵢ⁻¹ Aₜ) with</b></span>
+<span data-line id="l555"><b class="s6A737D6A737D"># dᵢ = c − Σₙ Aₙ mₙ,ᵢ, as `_linear_message` without flat inputs, term for term. `nothing` otherwise.</b></span>
+<span data-line id="l556"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_linear_block_each</b>(A, c, Q, target, others, inputs, dims, n)</span>
+<span data-line id="l557">    At <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">convert</b>(Matrix, A[target])     <b class="s6A737D6A737D"># keep the parameter object for the rank memo</b></span>
+<span data-line id="l558">    <b class="s005CC579B8FF">_column_deficient</b>(At) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l559">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_linear_block_parts</b>(others, inputs, dims, n)</span>
+<span data-line id="l560">    parts <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l561">    means, covs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(first, parts), <b class="s005CC579B8FF">map</b>(last, parts)</span>
+<span data-line id="l562">    D <b class="sD73A49F97583">=</b> c <b class="sD73A49F97583">.-</b> (<b class="s005CC579B8FF">isempty</b>(others) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_zeros_like</b>(c, <b class="s005CC579B8FF">eltype</b>(c), <b class="s005CC579B8FF">length</b>(c), n) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">reduce</b>(<b class="sD73A49F97583">+</b>, [A[ch] <b class="sD73A49F97583">*</b> M <b class="sD73A49F97583">for</b> (ch, M) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(others, means)]))</span>
+<span data-line id="l563">    gauss <b class="sD73A49F97583">=</b> [(<b class="s005CC579B8FF">Matrix</b>(A[ch]), S) <b class="sD73A49F97583">for</b> (ch, S) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(others, covs) <b class="sD73A49F97583">if</b> S <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>]</span>
+<span data-line id="l564">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_linear_block_loop</b>(At, <b class="s005CC579B8FF">Matrix</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">Matrix</b>(Q))), gauss, D, n)</span>
+<span data-line id="l565"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l566"></span>
+<span data-line id="l567"><b class="s6F42C1B392F0">_linear_block_parts</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{}</b>, inputs, dims, n) <b class="sD73A49F97583">=</b> ()</span>
+<span data-line id="l568"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_linear_block_parts</b>(others, inputs, dims, n)</span>
+<span data-line id="l569">    ch <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(others)</span>
+<span data-line id="l570">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(inputs, ch)</span>
+<span data-line id="l571">    <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> Mycelium<b class="sD73A49F97583">.</b>PointBlock <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> dims[ch]</span>
+<span data-line id="l572">        part <b class="sD73A49F97583">=</b> (b<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l573">    <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">isa</b> Mycelium<b class="sD73A49F97583">.</b>GaussianBlock <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>η, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> dims[ch] <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">any</b>(b<b class="sD73A49F97583">.</b>improper)</span>
+<span data-line id="l574">        part <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_block_moments_each</b>(b, n)</span>
+<span data-line id="l575">        part <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l576">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l577">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l578">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l579">    rest <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_linear_block_parts</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(others), inputs, dims, n)</span>
+<span data-line id="l580">    rest <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l581">    <b class="sD73A49F97583">return</b> (part, rest<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l582"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l583"></span>
+<span data-line id="l584"><b class="s6A737D6A737D"># Means and covariances of a proper Gaussian block, one per replica; `nothing` if one is not proper.</b></span>
+<span data-line id="l585"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_block_moments_each</b>(b, n)</span>
+<span data-line id="l586">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>η, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l587">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η), b<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>Λ) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">mapreduce</b>(eltype, promote_type, b<b class="sD73A49F97583">.</b>Λ)))</span>
+<span data-line id="l588">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, d, n); S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Matrix{T}}</b>(undef, n)</span>
+<span data-line id="l589">    W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, d, d)</span>
+<span data-line id="l590">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l591">        <b class="s005CC579B8FF">copyto!</b>(W, b<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">?</b> b<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">:</b> b<b class="sD73A49F97583">.</b>Λ[i])</span>
+<span data-line id="l592">        C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky!</b>(W; check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l593">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l594">        M[:, i] .<b class="sD73A49F97583">=</b> C <b class="sD73A49F97583">\ </b><b class="s005CC579B8FF">view</b>(b<b class="sD73A49F97583">.</b>η, :, i)</span>
+<span data-line id="l595">        S[i] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
+<span data-line id="l596">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l597">    <b class="sD73A49F97583">return</b> M, S</span>
+<span data-line id="l598"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l599"></span>
+<span data-line id="l600"><b class="s6A737D6A737D"># Rᵢ = Q + Σ AₙSₙ,ᵢAₙᵀ, then Aₜᵀ Rᵢ⁻¹ dᵢ and Aₜᵀ Rᵢ⁻¹ Aₜ, with buffers: d and n are small and large.</b></span>
+<span data-line id="l601"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_linear_block_loop</b>(At, Q, gauss, D, n)</span>
+<span data-line id="l602">    m, dt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(At)</span>
+<span data-line id="l603">    <b class="s6A737D6A737D"># the covariances&#039; type from their container (one per channel), not by splatting every replica</b></span>
+<span data-line id="l604">    TS <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(gauss) <b class="sD73A49F97583">?</b> Bool <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">mapreduce</b>(g <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">last</b>(g))), promote_type, gauss)</span>
+<span data-line id="l605">    Tval <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(At), <b class="s005CC579B8FF">eltype</b>(Q), <b class="s005CC579B8FF">eltype</b>(D), TS))</span>
+<span data-line id="l606">    η <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(Q, Tval, dt, n)</span>
+<span data-line id="l607">    Λs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Matrix{Tval}}</b>(undef, n)</span>
+<span data-line id="l608">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(Q, Tval); T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(Q, Tval); AS <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_zeros_like</b>(An, Tval, m, <b class="s005CC579B8FF">size</b>(An, <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">for</b> (An, _) <b class="sD73A49F97583">in</b> gauss]</span>
+<span data-line id="l609">    Rd <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(Q, Tval, m); RA <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(Q, Tval, m, dt)</span>
+<span data-line id="l610">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l611">        <b class="s005CC579B8FF">copyto!</b>(R, Q)</span>
+<span data-line id="l612">        <b class="sD73A49F97583">for</b> (k, (An, S)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(gauss)</span>
+<span data-line id="l613">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mul!</b>(AS[k], An, S[i])</span>
+<span data-line id="l614">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mul!</b>(R, AS[k], An<b class="sD73A49F97583">&#039;</b>, <b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l615">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l616">        <b class="s005CC579B8FF">copyto!</b>(T, R)</span>
+<span data-line id="l617">        C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky!</b>(T; check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l618">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Q + Σ AᵢSᵢAᵢᵀ is not positive definite: </b><b class="s005CC579B8FF">$R</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l619">        Rd .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(D, :, i); LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(C, Rd)</span>
+<span data-line id="l620">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mul!</b>(<b class="s005CC579B8FF">view</b>(η, :, i), At<b class="sD73A49F97583">&#039;</b>, Rd)</span>
+<span data-line id="l621">        <b class="s005CC579B8FF">copyto!</b>(RA, At); LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(C, RA)</span>
+<span data-line id="l622">        Λs[i] <b class="sD73A49F97583">=</b> At<b class="sD73A49F97583">&#039; *</b> RA</span>
+<span data-line id="l623">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l624">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GaussianBlock</b>(η, Λs, <b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">false</b>, n))</span>
+<span data-line id="l625"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l626"></span>
+<span data-line id="l627"><b class="s6A737D6A737D"># A channel&#039;s block as (M, S, N): the means as columns, one covariance S and one flat basis N</b></span>
+<span data-line id="l628"><b class="s6A737D6A737D"># for every replica (as `_split_moments`), or `nothing` when the replicas differ in S or N, or a</b></span>
+<span data-line id="l629"><b class="s6A737D6A737D"># precision is improper but not zero.</b></span>
+<span data-line id="l630"><b class="s6A737D6A737D"># An offset in the working type of a call whose covariance is `Q`: `float.` widened an integer</b></span>
+<span data-line id="l631"><b class="s6A737D6A737D"># offset to Float64 in a Float32 call (LP-091 finding 3). A copy, as `float.` made one.</b></span>
+<span data-line id="l632"><b class="s6F42C1B392F0">_offset_at</b>(c, Q) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(Q), <b class="s005CC579B8FF">convert</b>.(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(c), <b class="s005CC579B8FF">eltype</b>(Q))), c))</span>
+<span data-line id="l633"></span>
+<span data-line id="l634"><b class="s6A737D6A737D"># Numeric storage of a plate input, for the same promotion as a single message.</b></span>
+<span data-line id="l635"><b class="s6F42C1B392F0">_block_numbers</b>(b) <b class="sD73A49F97583">=</b> b</span>
+<span data-line id="l636"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.PointBlock</b>) <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>X</span>
+<span data-line id="l637"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.GaussianBlock</b>) <b class="sD73A49F97583">=</b> (b<b class="sD73A49F97583">.</b>η, b<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l638"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.CategoricalBlock</b>) <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>logp</span>
+<span data-line id="l639"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.MixtureBlock</b>) <b class="sD73A49F97583">=</b> (b<b class="sD73A49F97583">.</b>η, b<b class="sD73A49F97583">.</b>Λ, b<b class="sD73A49F97583">.</b>logw)</span>
+<span data-line id="l640"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.ComponentMixtureBlock</b>) <b class="sD73A49F97583">=</b> (b<b class="sD73A49F97583">.</b>η, b<b class="sD73A49F97583">.</b>Λs, b<b class="sD73A49F97583">.</b>logw)</span>
+<span data-line id="l641"><b class="s6F42C1B392F0">_block_numbers</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.VectorBlock</b>) <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>beliefs</span>
+<span data-line id="l642"></span>
+<span data-line id="l643"><b class="s6F42C1B392F0">_block_parts</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.TrivialBlock</b>, d, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b> (fp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_flat_part</b>(d, T); (<b class="s005CC579B8FF">zeros</b>(T, d, n), fp[<b class="s005CC579B8FF">2</b>], fp[<b class="s005CC579B8FF">3</b>]))</span>
+<span data-line id="l644"><b class="s6F42C1B392F0">_block_parts</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, d, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_block_parts</b>(Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBlock</b>(n), d, n, T)</span>
+<span data-line id="l645"><b class="s6F42C1B392F0">_block_parts</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.PointBlock</b>, d, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> d <b class="sD73A49F97583">?</b> (b<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">_zeros_like</b>(b<b class="sD73A49F97583">.</b>X, <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>X)), d, d), <b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l646"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_block_parts</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.GaussianBlock</b>, d, n, T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η)))</span>
+<span data-line id="l647">    b<b class="sD73A49F97583">.</b>Λ <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>Λ, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> d <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l648">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_device_leaf</b>(b<b class="sD73A49F97583">.</b>Λ) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">any</b>(b<b class="sD73A49F97583">.</b>improper)</span>
+<span data-line id="l649">        P <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_proper_factor</b>(b<b class="sD73A49F97583">.</b>Λ)            <b class="s6A737D6A737D"># one factorisation instead of three (Q26)</b></span>
+<span data-line id="l650">        P <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_solve</b>(P, b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">inv</b>(P), <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l651">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l652">    <b class="s005CC579B8FF">all</b>(iszero, b<b class="sD73A49F97583">.</b>Λ) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">all</b>(iszero, b<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_block_parts</b>(Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBlock</b>(n), d, n, <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(T, <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>Λ)))) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l653">    b1 <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">replica</b>(b, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l654">    <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">==</b>(b<b class="sD73A49F97583">.</b>improper[<b class="s005CC579B8FF">1</b>]), b<b class="sD73A49F97583">.</b>improper) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isproper</b>(b1) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l655">    C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_improper_check</b>(b1, <b class="s032F629ECBFF">&quot;a block input&quot;</b>)      <b class="s6A737D6A737D"># the factorisation of `belief_mean`</b></span>
+<span data-line id="l656">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_solve</b>(C, b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">belief_cov</b>(b1), <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l657"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l658"><b class="s6F42C1B392F0">_block_parts</b>(b, d, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l659"></span>
+<span data-line id="l660"><b class="s6A737D6A737D"># Absent channels give host placeholders (`_block_parts` of a trivial block); on a device they move</b></span>
+<span data-line id="l661"><b class="s6A737D6A737D"># to the factor&#039;s storage, so a broadcast never mixes host and device arrays (Q20, found on CUDA).</b></span>
+<span data-line id="l662"><b class="s6F42C1B392F0">_parts_on_device</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, parts) <b class="sD73A49F97583">=</b> parts</span>
+<span data-line id="l663"><b class="s6F42C1B392F0">_parts_on_device</b>(device, parts) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(parts) <b class="sD73A49F97583">do</b> (c, p)</span>
+<span data-line id="l664">    (c, p <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">map</b>(x <b class="sD73A49F97583">-&gt;</b> x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_on_device</b>(device, x), p))</span>
+<span data-line id="l665"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l666"></span>
+<span data-line id="l667"><b class="s6A737D6A737D"># The channels other than the target, as a tuple known to the compiler.</b></span>
+<span data-line id="l668"><b class="s005CC579B8FF">@generated </b><b class="s6F42C1B392F0">_other_channels</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{names}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{target}</b>) <b class="sD73A49F97583">where</b> {names,target} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l669">    <b class="s005CC579B8FF">Tuple</b>(n <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">!==</b> target)</span>
+<span data-line id="l670"></span>
+<span data-line id="l671"><b class="s6A737D6A737D"># The non-target channels&#039; parts, `(n, split(input, dim, T))` for each, as a tuple over all the</b></span>
+<span data-line id="l672"><b class="s6A737D6A737D"># channels in which the target&#039;s entry is `(target, nothing)`, skipped by `_accumulate` (Q27). A</b></span>
+<span data-line id="l673"><b class="s6A737D6A737D"># comprehension filtered by the run-time `target` was collected into a vector whose element type</b></span>
+<span data-line id="l674"><b class="s6A737D6A737D"># Julia widened at run time (`grow_to!`, static parameters computed at run time): a third of a Gibbs</b></span>
+<span data-line id="l675"><b class="s6A737D6A737D"># sweep. The tuple&#039;s length does not depend on `target`, so no call dispatches on it (a tuple over</b></span>
+<span data-line id="l676"><b class="s6A737D6A737D"># `_other_channels(Val(names), Val(target))` would, and JET counted that on typed inputs).</b></span>
+<span data-line id="l677"><b class="s6F42C1B392F0">_input_parts</b>(split<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{names}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, inputs, dims, T) <b class="sD73A49F97583">where</b> {F,names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l678">    <b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">===</b> target <b class="sD73A49F97583">?</b> (n, <b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">:</b> (n, <b class="s005CC579B8FF">split</b>(<b class="s005CC579B8FF">_get</b>(inputs, n), dims[n], T)), names)</span>
+<span data-line id="l679"></span>
+<span data-line id="l680"><b class="s6A737D6A737D"># The non-target channels, each as (n, (m, S, N)): a Gaussian part with mean m and covariance S</b></span>
+<span data-line id="l681"><b class="s6A737D6A737D"># (`nothing`: a point), flat along the columns of N (`nothing`: nowhere). A part `nothing` is skipped. Returns Σ Aₙmₙ,</b></span>
+<span data-line id="l682"><b class="s6A737D6A737D"># R = Q + Σ AₙSₙAₙᵀ, and the coefficients AₙNₙ of the flat directions.</b></span>
+<span data-line id="l683"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_accumulate</b>(A, Q, parts)</span>
+<span data-line id="l684">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(Q)</span>
+<span data-line id="l685">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(Q, <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(Q)), <b class="s005CC579B8FF">size</b>(Q, <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l686">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(Q)</span>
+<span data-line id="l687">    G <b class="sD73A49F97583">=</b> ()                      <b class="s6A737D6A737D"># a tuple, rebound rather than pushed to: Zygote (P4, as P23)</b></span>
+<span data-line id="l688">    <b class="sD73A49F97583">for</b> (n, p) <b class="sD73A49F97583">in</b> parts</span>
+<span data-line id="l689">        p <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue           </b><b class="s6A737D6A737D"># the target&#039;s entry (`_input_parts`)</b></span>
+<span data-line id="l690">        m, S, N <b class="sD73A49F97583">=</b> p</span>
+<span data-line id="l691">        An <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, A[n])</span>
+<span data-line id="l692">        s <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">.+</b> An <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, m)</span>
+<span data-line id="l693">        S <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (R <b class="sD73A49F97583">=</b> R <b class="sD73A49F97583">.+</b> An <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, S) <b class="sD73A49F97583">*</b> An<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l694">        N <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (G <b class="sD73A49F97583">=</b> (G<b class="sD73A49F97583">...</b>, An <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_on_device</b>(device, N)))</span>
+<span data-line id="l695">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l696">    <b class="sD73A49F97583">return</b> s, R, G</span>
+<span data-line id="l697"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l698"></span>
+<span data-line id="l699"><b class="s6A737D6A737D"># The residual metric with the flat directions integrated out, as a factor T with TᵀT the metric.</b></span>
+<span data-line id="l700"><b class="s6A737D6A737D"># For R = LLᵀ and G the stacked coefficients of the flat directions, a prior N(0, τΣ₀) along them</b></span>
+<span data-line id="l701"><b class="s6A737D6A737D"># gives (R + τGΣ₀Gᵀ)⁻¹ → R⁻¹ − R⁻¹G(GᵀR⁻¹G)⁺GᵀR⁻¹ as τ → ∞, for every Σ₀ ≻ 0: the R⁻¹-orthogonal</b></span>
+<span data-line id="l702"><b class="s6A737D6A737D"># projection that removes range(G). So T = U⊥ᵀL⁻¹, with U⊥ an orthonormal basis of the</b></span>
+<span data-line id="l703"><b class="s6A737D6A737D"># complement of range(L⁻¹G); it has no rows when G has full row rank. The normaliser that</b></span>
+<span data-line id="l704"><b class="s6A737D6A737D"># diverges with τ is the same for every value of the target, and for every outcome of a</b></span>
+<span data-line id="l705"><b class="s6A737D6A737D"># switching factor. Also returns L⁻¹, the scale for `_projected_rank`.</b></span>
+<span data-line id="l706"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_residual_metric</b>(R, G, what)</span>
+<span data-line id="l707">    Li <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_triangular_inverse</b>(<b class="s005CC579B8FF">_chol</b>(R, what))</span>
+<span data-line id="l708">    <b class="s005CC579B8FF">isempty</b>(G) <b class="sD73A49F97583">&amp;&amp; return</b> Li, Li</span>
+<span data-line id="l709">    W, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_range_complement</b>(Li <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">reduce</b>(hcat, G))</span>
+<span data-line id="l710">    <b class="sD73A49F97583">return</b> W<b class="sD73A49F97583">&#039; *</b> Li, Li</span>
+<span data-line id="l711"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l712"></span>
+<span data-line id="l713"><b class="s6A737D6A737D"># An orthonormal basis W of the complement of range(B), and the log pseudo-determinant of BᵀB</b></span>
+<span data-line id="l714"><b class="s6A737D6A737D"># (twice the sum of the logs of B&#039;s nonzero singular values). The rank is decided by `_range_svd`.</b></span>
+<span data-line id="l715"><b class="s6A737D6A737D"># Only W Wᵀ is used downstream (the metric TᵀT), so any orthonormal basis will do. Under ForwardDiff</b></span>
+<span data-line id="l716"><b class="s6A737D6A737D"># (B of duals, when coefficients, covariances or a flat input&#039;s directions carry a derivative)</b></span>
+<span data-line id="l717"><b class="s6A737D6A737D"># `LenticulumForwardDiffExt` gives the constant-rank derivative (P25). Under Zygote the same</b></span>
+<span data-line id="l718"><b class="s6A737D6A737D"># derivative comes from the tangent Δ = B − stop_gradient(B), zero in value (P4; the SVD is of</b></span>
+<span data-line id="l719"><b class="s6A737D6A737D"># values, `_range_svd` not differentiated): W = W₀ − (B⁺)ᵀΔᵀW₀, d log pdet(BᵀB) = 2 tr(B⁺Δ). With</b></span>
+<span data-line id="l720"><b class="s6A737D6A737D"># floats outside Zygote Δ is exactly zero. A rank change at first order is not detected there.</b></span>
+<span data-line id="l721"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_range_complement</b>(B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Union{LinearAlgebra.BlasFloat,BigFloat}}</b>)</span>
+<span data-line id="l722">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(B)</span>
+<span data-line id="l723">    <b class="s6A737D6A737D"># BigFloat&#039;s SVD lives in GenericLinearAlgebra; without it the widened signature would surface</b></span>
+<span data-line id="l724">    <b class="s6A737D6A737D"># a bare MethodError from `svd!`, so check first and give the fallback&#039;s error with the remedy</b></span>
+<span data-line id="l725">    <b class="s6A737D6A737D"># (LP-094 finding 2).</b></span>
+<span data-line id="l726">    <b class="sD73A49F97583">if !</b>(T <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LinearAlgebra.BlasFloat</b>) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">hasmethod</b>(LinearAlgebra<b class="sD73A49F97583">.</b>svd!, Tuple{Matrix{T}})</span>
+<span data-line id="l727">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l728">            <b class="s032F629ECBFF">&quot;the flat path&#039;s residual metric needs floats, or first-order ForwardDiff duals of floats \</b></span>
+<span data-line id="l729"><b class="s032F629ECBFF">             (P25); it has </b><b class="s005CC579B8FF">$T</b><b class="s032F629ECBFF">; load GenericLinearAlgebra.jl for BigFloat&quot;</b>))</span>
+<span data-line id="l730">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l731">    F, r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_range_svd</b>(B)</span>
+<span data-line id="l732">    S, W0 <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>S[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r], F<b class="sD73A49F97583">.</b>U[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>]</span>
+<span data-line id="l733">    Δ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_tangent</b>(B)</span>
+<span data-line id="l734">    Bp <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>V[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r] <b class="sD73A49F97583">*</b> (F<b class="sD73A49F97583">.</b>U[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r]<b class="sD73A49F97583">&#039; ./</b> S)      <b class="s6A737D6A737D"># B⁺ at the value</b></span>
+<span data-line id="l735">    <b class="sD73A49F97583">return</b> W0 <b class="sD73A49F97583">.-</b> Bp<b class="sD73A49F97583">&#039; *</b> (Δ<b class="sD73A49F97583">&#039; *</b> W0), <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">*</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_logsum</b>(S) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sum</b>(Bp<b class="sD73A49F97583">&#039; .*</b> Δ)</span>
+<span data-line id="l736"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l737"><b class="s6F42C1B392F0">_range_complement</b>(B) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l738">    <b class="s032F629ECBFF">&quot;the flat path&#039;s residual metric needs floats, or first-order ForwardDiff duals of floats \</b></span>
+<span data-line id="l739"><b class="s032F629ECBFF">     (P25); it has </b><b class="s005CC579B8FF">$(eltype(B))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l740"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_range_svd</b>(B)</span>
+<span data-line id="l741">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_spectral</b>(B) <b class="sD73A49F97583">do</b> X</span>
+<span data-line id="l742">        G <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">svd</b>(X; full <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)   <b class="s6A737D6A737D"># not `F`: that would box the outer `F` (LP-092)</b></span>
+<span data-line id="l743">        (G<b class="sD73A49F97583">.</b>U, G<b class="sD73A49F97583">.</b>S, G<b class="sD73A49F97583">.</b>V)</span>
+<span data-line id="l744">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l745">    F <b class="sD73A49F97583">=</b> (U <b class="sD73A49F97583">=</b> F[<b class="s005CC579B8FF">1</b>], S <b class="sD73A49F97583">=</b> F[<b class="s005CC579B8FF">2</b>], V <b class="sD73A49F97583">=</b> F[<b class="s005CC579B8FF">3</b>])</span>
+<span data-line id="l746">    tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(<b class="s005CC579B8FF">size</b>(B)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_eps_eltype</b>(<b class="s005CC579B8FF">eltype</b>(F<b class="sD73A49F97583">.</b>S)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(F<b class="sD73A49F97583">.</b>S; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(F<b class="sD73A49F97583">.</b>S)))</span>
+<span data-line id="l747">    <b class="sD73A49F97583">return</b> F, <b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">&gt;</b>(tol), F<b class="sD73A49F97583">.</b>S)</span>
+<span data-line id="l748"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l749"></span>
+<span data-line id="l750"><b class="s6A737D6A737D"># The rank of the projected coefficient T Aₜ. Rounding in the projection leaves singular values</b></span>
+<span data-line id="l751"><b class="s6A737D6A737D"># of order eps·‖L⁻¹Aₜ‖ in the directions it removed, so those count as zero. A rank has no</b></span>
+<span data-line id="l752"><b class="s6A737D6A737D"># derivative, so it is computed on values (`stop_gradient` strips ForwardDiff duals).</b></span>
+<span data-line id="l753"><b class="s6A737D6A737D"># `LiAt === Ta` (no flat directions, `T === Li`) reuses the one SVD (Q27).</b></span>
+<span data-line id="l754"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_projected_rank</b>(Ta, LiAt)</span>
+<span data-line id="l755">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_svdvals</b>(Ta)</span>
+<span data-line id="l756">    <b class="s005CC579B8FF">isempty</b>(s) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l757">    scale <b class="sD73A49F97583">=</b> LiAt <b class="sD73A49F97583">===</b> Ta <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">maximum</b>(s) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">maximum</b>(<b class="s005CC579B8FF">_value_svdvals</b>(LiAt))</span>
+<span data-line id="l758">    <b class="s6A737D6A737D"># the projection `Li * At` promotes to the wider of the two element types, so its rounding is</b></span>
+<span data-line id="l759">    <b class="s6A737D6A737D"># at that type&#039;s eps (GH-17)</b></span>
+<span data-line id="l760">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(s), <b class="s005CC579B8FF">eltype</b>(LiAt))</span>
+<span data-line id="l761">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">maximum</b>(<b class="s005CC579B8FF">size</b>(LiAt)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_eps_eltype</b>(T) <b class="sD73A49F97583">*</b> scale), s)</span>
+<span data-line id="l762"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l763"></span>
+<span data-line id="l764"><b class="s6A737D6A737D"># Whether Aₜ is not of full column rank, as `_projected_rank(At, At) &lt; size(At, 2)` decides it (Q27):</b></span>
+<span data-line id="l765"><b class="s6A737D6A737D"># with one SVD instead of two, and none when Aₜ has fewer rows than columns. A plain host matrix</b></span>
+<span data-line id="l766"><b class="s6A737D6A737D"># takes `_rank_deficient`&#039;s memo (`gaussian.jl`, I18), whose threshold is the same for it: Aₜ is a</b></span>
+<span data-line id="l767"><b class="s6A737D6A737D"># parameter, the same array on every message of a run. Other element types (duals, whose threshold</b></span>
+<span data-line id="l768"><b class="s6A737D6A737D"># here is at the promoted type&#039;s eps) and device arrays are tested every time.</b></span>
+<span data-line id="l769"><b class="s6F42C1B392F0">_column_deficient</b>(At) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_projected_rank</b>(At, At) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(At, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l770"><b class="s6F42C1B392F0">_column_deficient</b>(At<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{&lt;:Union{Float32,Float64}}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rank_deficient</b>(At)</span>
+<span data-line id="l771"></span>
+<span data-line id="l772"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l773"><b class="s032F629ECBFF">    Mycelium.mean_field_message(f::LinearConstraintFactor, target, polarity, beliefs, ps, st)</b></span>
+<span data-line id="l774"></span>
+<span data-line id="l775"><b class="s032F629ECBFF">The message of a `MeanField()` node: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">exp </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_q[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f]`` as a function of ``x_t``, over the other</b></span>
+<span data-line id="l776"><b class="s032F629ECBFF">channels&#039; current marginals ``q_i``. ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f`` is quadratic, so only their means enter, and the</b></span>
+<span data-line id="l777"><b class="s032F629ECBFF">message is ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N^{-1}(A_t^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top Q^{-1} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar d, A_t^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top Q^{-1} A_t)`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar d = c - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_{i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ne t} A_i</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_q[x_i]``:</b></span>
+<span data-line id="l778"><b class="s032F629ECBFF">the belief-propagation message with every input replaced by a point mass at its mean. A mixture</b></span>
+<span data-line id="l779"><b class="s032F629ECBFF">marginal enters by its mean. A channel without a marginal yet is integrated out under a flat</b></span>
+<span data-line id="l780"><b class="s032F629ECBFF">prior, as in `factor_message`, and so is an improper marginal along the directions where it is</b></span>
+<span data-line id="l781"><b class="s032F629ECBFF">flat; its mean elsewhere enters as usual.</b></span>
+<span data-line id="l782"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l783"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">mean_field_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, beliefs, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l784">    target <b class="sD73A49F97583">in</b> names <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l785">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this LinearConstraintFactor (has </b><b class="s005CC579B8FF">$names</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l786">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, beliefs)</span>
+<span data-line id="l787">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_input_parts</b>(_mf_split, <b class="s005CC579B8FF">Val</b>(names), target, beliefs, f<b class="sD73A49F97583">.</b>dims, <b class="s005CC579B8FF">eltype</b>(Q))</span>
+<span data-line id="l788">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_linear_message</b>(<b class="s005CC579B8FF">_coeffs</b>(f, ps), <b class="s005CC579B8FF">_offset_at</b>(ps<b class="sD73A49F97583">.</b>c, Q), Q, target, parts, st)</span>
+<span data-line id="l789"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l790"></span>
+<span data-line id="l791"><b class="s6A737D6A737D"># A marginal as the mean-field rule reads it: (mean, nothing, N), flat along the columns of N.</b></span>
+<span data-line id="l792"><b class="s6F42C1B392F0">_mf_split</b>(b, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">zeros</b>(T, n), <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">Matrix{T}</b>(I, n, n))</span>
+<span data-line id="l793"><b class="s6F42C1B392F0">_mf_split</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value), <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l794"><b class="s6F42C1B392F0">_mf_split</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBelief</b>, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b> ((m, _, N) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_moments</b>(b, n, T); (m, <b class="s005CC579B8FF">nothing</b>, N))</span>
+<span data-line id="l795"><b class="s6F42C1B392F0">_mf_split</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.ExtendedGaussian</b>, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b> ((m, _, N) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_moments</b>(b, n, T); (m, <b class="s005CC579B8FF">nothing</b>, N))</span>
+<span data-line id="l796"><b class="s6F42C1B392F0">_mf_split</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.MixtureBelief{&lt;:Union{GaussianBelief,LenticulumCore.ExtendedGaussian}}</b>, n, T <b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l797">    <b class="s005CC579B8FF">all</b>(_has_moments, b<b class="sD73A49F97583">.</b>components) <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">belief_mean</b>(<b class="s005CC579B8FF">moment_match</b>(b)), <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_mf_split</b>(<b class="s005CC579B8FF">nothing</b>, n, T)</span>
+<span data-line id="l798"><b class="s6F42C1B392F0">_has_moments</b>(c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isproper</b>(c)</span>
+<span data-line id="l799"><b class="s6F42C1B392F0">_has_moments</b>(c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(c<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l800"></span>
+<span data-line id="l801"><b class="s6A737D6A737D"># --- The Bethe contribution ------------------------------------------------</b></span>
+<span data-line id="l802"></span>
+<span data-line id="l803"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l804"><b class="s032F629ECBFF">    residual_statistics(f::LinearConstraintFactor, msgs, ps) -&gt; (r̄, Cov_r, H)</b></span>
+<span data-line id="l805"></span>
+<span data-line id="l806"><b class="s032F629ECBFF">Mean and covariance of ``r = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c`` under the factor&#039;s own belief</b></span>
+<span data-line id="l807"><b class="s032F629ECBFF">``b_c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto f_c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">prod_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu_{i</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to c}``, plus that belief&#039;s entropy.</b></span>
+<span data-line id="l808"></span>
+<span data-line id="l809"><b class="s032F629ECBFF">Dirac channels are **substituted out** rather than represented: a clamped channel moves its</b></span>
+<span data-line id="l810"><b class="s032F629ECBFF">contribution into the constant, ``c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mapsto c - A_j v_j``, and drops out of the joint. That</b></span>
+<span data-line id="l811"><b class="s032F629ECBFF">is what keeps the joint precision finite, and it is the n-ary version of the three hand-written</b></span>
+<span data-line id="l812"><b class="s032F629ECBFF">cases in `gaussian.jl`. With every channel clamped the residual is deterministic and the</b></span>
+<span data-line id="l813"><b class="s032F629ECBFF">entropy is zero, which falls out of the same code rather than needing its own branch.</b></span>
+<span data-line id="l814"></span>
+<span data-line id="l815"><b class="s032F629ECBFF">A Gaussian-mixture message is collapsed to its moments first, as `factor_message` collapses it,</b></span>
+<span data-line id="l816"><b class="s032F629ECBFF">so the belief is the one the outgoing messages were computed from (assumed-density filtering),</b></span>
+<span data-line id="l817"><b class="s032F629ECBFF">not the exact mixture belief.</b></span>
+<span data-line id="l818"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l819"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">residual_statistics</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, msgs, ps)</span>
+<span data-line id="l820">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_linear_residual_statistics</b>(f, msgs, ps, <b class="s005CC579B8FF">_coeffs</b>(f, ps))</span>
+<span data-line id="l821"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l822"></span>
+<span data-line id="l823"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_linear_residual_statistics</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, msgs, ps, A) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l824">    G, c_eff, canon <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_reduced_relation</b>(A, ps<b class="sD73A49F97583">.</b>c, msgs, f<b class="sD73A49F97583">.</b>dims, names)</span>
+<span data-line id="l825">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_reduced_residual_statistics</b>(G, c_eff, canon, <b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, msgs))</span>
+<span data-line id="l826"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l827"></span>
+<span data-line id="l828"><b class="s6A737D6A737D"># The relation Σᵢ Aᵢxᵢ = c over the channels `names`, its incoming messages substituted where they</b></span>
+<span data-line id="l829"><b class="s6A737D6A737D"># are exact: a point moves into the constant (c ↦ c − Aⱼvⱼ), and an extended Gaussian with hard</b></span>
+<span data-line id="l830"><b class="s6A737D6A737D"># directions is written x = x0 + U s along its other directions (`LenticulumCore._hard_reduction`),</b></span>
+<span data-line id="l831"><b class="s6A737D6A737D"># moving A x0 into the constant and leaving A U as the channel&#039;s block. Returns the stacked</b></span>
+<span data-line id="l832"><b class="s6A737D6A737D"># blocks G (over the coordinates left), the constant, and each block&#039;s message in canonical form.</b></span>
+<span data-line id="l833"><b class="s6A737D6A737D"># A mixture is collapsed to its moments (gaussian.md, &quot;Mixture inputs&quot;).</b></span>
+<span data-line id="l834"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_reduced_relation</b>(A, c, msgs, dims, names)</span>
+<span data-line id="l835">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(c)), A, c, msgs)</span>
+<span data-line id="l836">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((A, c, msgs))</span>
+<span data-line id="l837">    c0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_at_eltype</b>(T, c))</span>
+<span data-line id="l838">    <b class="s6A737D6A737D"># Fold the channel tuple in order, keeping the reduction differentiable (P23).</b></span>
+<span data-line id="l839">    c_eff, Gs, canon <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">foldl</b>(names; init <b class="sD73A49F97583">=</b> (c0, (), ())) <b class="sD73A49F97583">do</b> (c_shift, G_parts, potentials), n</span>
+<span data-line id="l840">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_collapse</b>(<b class="s005CC579B8FF">_get</b>(msgs, n))</span>
+<span data-line id="l841">        An <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_at_eltype</b>(T, <b class="s005CC579B8FF">getfield</b>(A, n)))</span>
+<span data-line id="l842">        <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l843">            <b class="sD73A49F97583">return</b> c_shift <b class="sD73A49F97583">.-</b> An <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value), G_parts, potentials</span>
+<span data-line id="l844">        <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">_is_hard</b>(b)</span>
+<span data-line id="l845">            <b class="s005CC579B8FF">_check_dim</b>(b, dims[n])</span>
+<span data-line id="l846">            x0, U, ηs, Λs <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_hard_reduction</b>(b)</span>
+<span data-line id="l847">            c_next <b class="sD73A49F97583">=</b> c_shift <b class="sD73A49F97583">.-</b> An <b class="sD73A49F97583">*</b> x0</span>
+<span data-line id="l848">            <b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> c_next, G_parts, potentials</span>
+<span data-line id="l849">            <b class="sD73A49F97583">return</b> c_next, (G_parts<b class="sD73A49F97583">...</b>, An <b class="sD73A49F97583">*</b> U), (potentials<b class="sD73A49F97583">...</b>, (ηs, Λs))</span>
+<span data-line id="l850">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l851">            part <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_canon</b>(b, dims[n], <b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(An), <b class="s005CC579B8FF">eltype</b>(c_shift)))))</span>
+<span data-line id="l852">            <b class="sD73A49F97583">return</b> c_shift, (G_parts<b class="sD73A49F97583">...</b>, An), (potentials<b class="sD73A49F97583">...</b>, part)</span>
+<span data-line id="l853">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l854">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l855">    G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(Gs) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_zeros_like</b>(c_eff, <b class="s005CC579B8FF">eltype</b>(c_eff), <b class="s005CC579B8FF">length</b>(c_eff), <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">reduce</b>(hcat, Gs)</span>
+<span data-line id="l856">    <b class="sD73A49F97583">return</b> G, c_eff, <b class="s005CC579B8FF">isempty</b>(canon) <b class="sD73A49F97583">?</b> Any[] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">collect</b>(canon)</span>
+<span data-line id="l857"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l858"><b class="s6F42C1B392F0">_is_hard</b>(b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l859"><b class="s6F42C1B392F0">_is_hard</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">hard_directions</b>(b), <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l860"></span>
+<span data-line id="l861"><b class="s6A737D6A737D"># Mean and covariance of the residual G s − c&#039; under the factor belief ∝ N(G s; c&#039;, Q) ∏ messages,</b></span>
+<span data-line id="l862"><b class="s6A737D6A737D"># and that belief&#039;s entropy (in the reduced coordinates, which are orthonormal, so the entropy is</b></span>
+<span data-line id="l863"><b class="s6A737D6A737D"># relative to Lebesgue measure on the belief&#039;s support). With every coordinate substituted the</b></span>
+<span data-line id="l864"><b class="s6A737D6A737D"># residual is deterministic and the entropy zero.</b></span>
+<span data-line id="l865"><b class="s6A737D6A737D"># A flat factor belief (an improper posterior) has no free energy. Decided by the relative</b></span>
+<span data-line id="l866"><b class="s6A737D6A737D"># tolerance `_eig_tol`, as the hard relation decides it: a rank-deficient Λ often comes out with</b></span>
+<span data-line id="l867"><b class="s6A737D6A737D"># an eigenvalue of 1e-16 rather than 0, which `GaussianBelief` and `_chol` took for proper, and its</b></span>
+<span data-line id="l868"><b class="s6A737D6A737D"># entropy was then a finite number made of rounding (review of P5, F1; the switching and frozen</b></span>
+<span data-line id="l869"><b class="s6A737D6A737D"># beliefs, LP-113, LT-H8). On values; Λ may be on a device.</b></span>
+<span data-line id="l870"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_not_flat</b>(Λ)</span>
+<span data-line id="l871">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eigvals</b>(<b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>((Λ <b class="sD73A49F97583">+</b> Λ<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l872">    <b class="s005CC579B8FF">minimum</b>(λ) <b class="sD73A49F97583">&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_eig_tol</b>(λ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l873">        <b class="s032F629ECBFF">&quot;the factor belief is flat in some direction (its precision has the eigenvalue \</b></span>
+<span data-line id="l874">         <b class="s005CC579B8FF">$(minimum(λ))</b><b class="s032F629ECBFF"> of </b><b class="s005CC579B8FF">$(maximum(λ))</b><b class="s032F629ECBFF">): an improper posterior has no free energy&quot;</b>))</span>
+<span data-line id="l875">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l876"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l877"></span>
+<span data-line id="l878"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_reduced_residual_statistics</b>(G, c_eff, canon, Q)</span>
+<span data-line id="l879">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(c_eff)</span>
+<span data-line id="l880">    <b class="s005CC579B8FF">size</b>(G, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (<b class="sD73A49F97583">-</b>c_eff, <b class="s005CC579B8FF">_zeros_like</b>(c_eff, <b class="s005CC579B8FF">eltype</b>(c_eff), m, m), <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l881">    Qi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(Q, <b class="s032F629ECBFF">&quot;Q&quot;</b>)</span>
+<span data-line id="l882">    Λ <b class="sD73A49F97583">=</b> G<b class="sD73A49F97583">&#039; *</b> Qi <b class="sD73A49F97583">*</b> G <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_blockdiag</b>(<b class="s005CC579B8FF">map</b>(last, canon))</span>
+<span data-line id="l883">    η <b class="sD73A49F97583">=</b> G<b class="sD73A49F97583">&#039; *</b> (Qi <b class="sD73A49F97583">*</b> c_eff) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">reduce</b>(vcat, <b class="s005CC579B8FF">map</b>(first, canon))</span>
+<span data-line id="l884">    <b class="s005CC579B8FF">_check_not_flat</b>(Λ)</span>
+<span data-line id="l885">    bel <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GaussianBelief</b>(η, Λ)</span>
+<span data-line id="l886">    mb, Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">belief_mean</b>(bel), <b class="s005CC579B8FF">belief_cov</b>(bel)</span>
+<span data-line id="l887">    <b class="sD73A49F97583">return</b> (G <b class="sD73A49F97583">*</b> mb <b class="sD73A49F97583">.-</b> c_eff, G <b class="sD73A49F97583">*</b> Σ <b class="sD73A49F97583">*</b> G<b class="sD73A49F97583">&#039;</b>, Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">variable_entropy</b>(bel))</span>
+<span data-line id="l888"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l889"></span>
+<span data-line id="l890"><b class="s6A737D6A737D"># n-ary block diagonal. `gaussian.jl`&#039;s `_blockdiag` takes exactly two blocks.</b></span>
+<span data-line id="l891"><b class="s6A737D6A737D"># Built by `cat`, not by writing into a zero matrix: Zygote cannot differentiate the writes (P23),</b></span>
+<span data-line id="l892"><b class="s6A737D6A737D"># and the element type follows the blocks (a dual block under ForwardDiff).</b></span>
+<span data-line id="l893"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_blockdiag</b>(blocks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:AbstractMatrix}</b>)</span>
+<span data-line id="l894">    <b class="s005CC579B8FF">isempty</b>(blocks) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zeros</b>(Bool, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l895">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">cat</b>(blocks<b class="sD73A49F97583">...</b>; dims <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l896"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l897"></span>
+<span data-line id="l898">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l899"></span>
+<span data-line id="l900"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l901"><b class="s032F629ECBFF">    Mycelium.factor_residual_moments(f::LinearConstraintFactor, msgs, ps) -&gt; (mean, cov)</b></span>
+<span data-line id="l902"></span>
+<span data-line id="l903"><b class="s032F629ECBFF">The mean and full covariance of the residual under the factor&#039;s belief, from</b></span>
+<span data-line id="l904"><b class="s032F629ECBFF">[`residual_statistics`](@ref). Mixture messages are collapsed to their moments first. Used by</b></span>
+<span data-line id="l905"><b class="s032F629ECBFF">Mycelium&#039;s `SampleBuffer`.</b></span>
+<span data-line id="l906"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l907"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_residual_moments</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, msgs, ps)</span>
+<span data-line id="l908">    r̄, C, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">residual_statistics</b>(f, <b class="s005CC579B8FF">map</b>(_collapse, msgs), ps)</span>
+<span data-line id="l909">    <b class="sD73A49F97583">return</b> r̄, C</span>
+<span data-line id="l910"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l911"></span>
+<span data-line id="l912"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l913"><b class="s032F629ECBFF">    Mycelium.local_free_energy(f::LinearConstraintFactor, msgs, ps, st)</b></span>
+<span data-line id="l914"></span>
+<span data-line id="l915"><b class="s032F629ECBFF">``F_c = U_c - H(b_c)``, graded as `(fit, complexity, negentropy)` — the same decomposition</b></span>
+<span data-line id="l916"><b class="s032F629ECBFF">as [`GaussianFactor`](@ref), computed from [`residual_statistics`](@ref).</b></span>
+<span data-line id="l917"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l918"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, msgs, ps, st)</span>
+<span data-line id="l919">    r̄, Cr, H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">residual_statistics</b>(f, msgs, ps)</span>
+<span data-line id="l920">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, msgs)</span>
+<span data-line id="l921">    Qi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_spd_inv</b>(Q, <b class="s032F629ECBFF">&quot;Q&quot;</b>)</span>
+<span data-line id="l922">    fit <b class="sD73A49F97583">=</b> (r̄<b class="sD73A49F97583">&#039; *</b> (Qi <b class="sD73A49F97583">*</b> r̄) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_trace</b>(Qi <b class="sD73A49F97583">*</b> Cr)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l923">    complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gaussian_log_normaliser</b>(Q, <b class="s032F629ECBFF">&quot;Q&quot;</b>)</span>
+<span data-line id="l924">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fit, complexity <b class="sD73A49F97583">=</b> complexity, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_negentropy</b>(H))), st</span>
+<span data-line id="l925"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l926"></span>
+<span data-line id="l927"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l928"><b class="s032F629ECBFF">    Mycelium.factor_belief(f::LinearConstraintFactor, msgs, ps, st) -&gt; FrozenGaussianBelief</b></span>
+<span data-line id="l929"><b class="s032F629ECBFF">    Mycelium.belief_free_energy(f::LinearConstraintFactor, b, ps, st)</b></span>
+<span data-line id="l930"></span>
+<span data-line id="l931"><b class="s032F629ECBFF">The factor belief, and the local free energy at a fixed one, with ``r = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c``</b></span>
+<span data-line id="l932"><b class="s032F629ECBFF">averaged under `b`; it agrees with `local_free_energy` at the belief it was evaluated at. Its</b></span>
+<span data-line id="l933"><b class="s032F629ECBFF">parameter derivative is the graph gradient&#039;s (LP-020). See [`FrozenGaussianBelief`](@ref).</b></span>
+<span data-line id="l934"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l935">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_belief</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, msgs, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l936">    <b class="s005CC579B8FF">_affine_gaussian_belief</b>(<b class="s005CC579B8FF">_coeffs</b>(f, ps), <b class="sD73A49F97583">-</b>ps<b class="sD73A49F97583">.</b>c, <b class="s005CC579B8FF">_spd_inv</b>(<b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, msgs), <b class="s032F629ECBFF">&quot;Q&quot;</b>), msgs, f<b class="sD73A49F97583">.</b>dims)</span>
+<span data-line id="l937"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">belief_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenGaussianBelief</b>, ps, st)</span>
+<span data-line id="l938">    r̄, Cr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_frozen_residual</b>(<b class="s005CC579B8FF">_coeffs</b>(f, ps), <b class="sD73A49F97583">-</b>ps<b class="sD73A49F97583">.</b>c, b)</span>
+<span data-line id="l939">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, r̄, Cr, b<b class="sD73A49F97583">.</b>H)</span>
+<span data-line id="l940">    Qi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_inv</b>(Q)                                   <b class="s6A737D6A737D"># not inv(::Cholesky): Zygote has no rule</b></span>
+<span data-line id="l941">    fit <b class="sD73A49F97583">=</b> (r̄<b class="sD73A49F97583">&#039; *</b> (Qi <b class="sD73A49F97583">*</b> r̄) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_trace</b>(Qi <b class="sD73A49F97583">*</b> Cr)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l942">    complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gaussian_log_normaliser</b>(Q, <b class="s032F629ECBFF">&quot;Q&quot;</b>)</span>
+<span data-line id="l943">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fit, complexity <b class="sD73A49F97583">=</b> complexity, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_negentropy</b>(b<b class="sD73A49F97583">.</b>H))), st</span>
+<span data-line id="l944"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l945"></span>
+<span data-line id="l946"><b class="s6A737D6A737D"># Tied replicas with one noise covariance, from message blocks (a plate).</b></span>
+<span data-line id="l947"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_beliefs</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:LinearConstraintFactor}</b>, msgs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l948">    f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs)</span>
+<span data-line id="l949">    <b class="s005CC579B8FF">_same_relations</b>(fs) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l950">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">invoke</b>(Mycelium<b class="sD73A49F97583">.</b>factor_beliefs, Tuple{AbstractVector,NamedTuple,Any,Any}, fs, msgs, ps, st)</span>
+<span data-line id="l951">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_affine_gaussian_beliefs</b>(<b class="s005CC579B8FF">_coeffs</b>(fs[<b class="s005CC579B8FF">1</b>], ps), <b class="sD73A49F97583">-</b>ps<b class="sD73A49F97583">.</b>c, <b class="s005CC579B8FF">_spd_inv</b>(<b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, <b class="s005CC579B8FF">map</b>(_block_numbers, msgs)), <b class="s032F629ECBFF">&quot;Q&quot;</b>), msgs, f<b class="sD73A49F97583">.</b>dims, <b class="s005CC579B8FF">length</b>(fs))</span>
+<span data-line id="l952"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l953"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">belief_free_energies</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:LinearConstraintFactor}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenGaussianBeliefs</b>, ps, st)</span>
+<span data-line id="l954">    f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(fs)</span>
+<span data-line id="l955">    <b class="s005CC579B8FF">_check_same_relations</b>(fs)              <b class="s6A737D6A737D"># the beliefs came from `factor_beliefs` of one relation (LT-M10)</b></span>
+<span data-line id="l956">    R, Cr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_frozen_residuals</b>(<b class="s005CC579B8FF">_coeffs</b>(fs[<b class="s005CC579B8FF">1</b>], ps), <b class="sD73A49F97583">-</b>ps<b class="sD73A49F97583">.</b>c, b)</span>
+<span data-line id="l957">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_covariance_at</b>(f<b class="sD73A49F97583">.</b>Q, ps, R, Cr, b<b class="sD73A49F97583">.</b>H)</span>
+<span data-line id="l958">    Qi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_inv</b>(Q)                                   <b class="s6A737D6A737D"># not inv(::Cholesky): Zygote has no rule</b></span>
+<span data-line id="l959">    complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gaussian_log_normaliser</b>(Q, <b class="s032F629ECBFF">&quot;Q&quot;</b>)</span>
+<span data-line id="l960">    fit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_fits</b>(R, Qi, Cr)</span>
+<span data-line id="l961">    <b class="sD73A49F97583">return</b> [LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">=</b> fi, complexity <b class="sD73A49F97583">=</b> complexity, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_negentropy</b>(b<b class="sD73A49F97583">.</b>H))) <b class="sD73A49F97583">for</b> fi <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(fit)], st</span>
+<span data-line id="l962"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l963"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energies</b>(fs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:LinearConstraintFactor}</b>, msgs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l964">    b <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor_beliefs</b>(fs, msgs, ps, st)</span>
+<span data-line id="l965">    b <b class="sD73A49F97583">isa</b> FrozenGaussianBeliefs <b class="sD73A49F97583">||</b></span>
+<span data-line id="l966">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">invoke</b>(Mycelium<b class="sD73A49F97583">.</b>local_free_energies, Tuple{AbstractVector,NamedTuple,Any,Any}, fs, msgs, ps, st)</span>
+<span data-line id="l967">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_free_energies</b>(fs, b, ps, st)</span>
+<span data-line id="l968"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l969"></span>
+<span data-line id="l970"><b class="s6A737D6A737D"># --- The mean-field node&#039;s average energy (Riegler et al. 2013, eq. 17) --------------------</b></span>
+<span data-line id="l971"></span>
+<span data-line id="l972"><b class="s6A737D6A737D"># The product of the marginals as a frozen belief with no entropy. A mean-field node&#039;s term is</b></span>
+<span data-line id="l973"><b class="s6A737D6A737D"># the factor free energy at it with the entropy left out. Point marginals are substituted, as in</b></span>
+<span data-line id="l974"><b class="s6A737D6A737D"># `_affine_gaussian_belief`; a mixture is collapsed to its moments, which is exact here because</b></span>
+<span data-line id="l975"><b class="s6A737D6A737D"># the energy is quadratic in each channel. `K` columns of the mean for a switching factor.</b></span>
+<span data-line id="l976"><b class="s6A737D6A737D"># Built from the marginals alone, so it is held fixed under differentiation (the ChainRulesCore</b></span>
+<span data-line id="l977"><b class="s6A737D6A737D"># extension marks it non-differentiable).</b></span>
+<span data-line id="l978"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_product_belief</b>(names, dims, marginals; K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l979">    points <b class="sD73A49F97583">=</b> Pair{Symbol,AbstractVector}[]</span>
+<span data-line id="l980">    free <b class="sD73A49F97583">=</b> Symbol[]</span>
+<span data-line id="l981">    means <b class="sD73A49F97583">=</b> AbstractVector[]</span>
+<span data-line id="l982">    covs <b class="sD73A49F97583">=</b> AbstractMatrix[]</span>
+<span data-line id="l983">    <b class="sD73A49F97583">for</b> n <b class="sD73A49F97583">in</b> names</span>
+<span data-line id="l984">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_collapse</b>(<b class="s005CC579B8FF">_get</b>(marginals, n))</span>
+<span data-line id="l985">        <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l986">            <b class="s005CC579B8FF">push!</b>(points, n <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value))</span>
+<span data-line id="l987">        <b class="sD73A49F97583">elseif</b> (b <b class="sD73A49F97583">isa</b> GaussianBelief <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isproper</b>(b)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l988">               (b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>ExtendedGaussian <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isempty</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">flat_directions</b>(b)))</span>
+<span data-line id="l989">            <b class="s6A737D6A737D"># An extended Gaussian flat nowhere (hard directions only, I28) has a mean and a</b></span>
+<span data-line id="l990">            <b class="s6A737D6A737D"># covariance singular along its hard directions, which is all this quadratic energy</b></span>
+<span data-line id="l991">            <b class="s6A737D6A737D"># reads: the residual&#039;s covariance A Σ Aᵀ, no inverse of Σ.</b></span>
+<span data-line id="l992">            LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dimension</b>(b) <b class="sD73A49F97583">==</b> dims[n] <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l993">                <b class="s032F629ECBFF">&quot;the marginal on :</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$(LenticulumCore</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dimension(b))</b><b class="s032F629ECBFF">, the channel </b><b class="s005CC579B8FF">$(dims[n])</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l994">            <b class="s005CC579B8FF">push!</b>(free, n)</span>
+<span data-line id="l995">            <b class="s005CC579B8FF">push!</b>(means, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(b))</span>
+<span data-line id="l996">            <b class="s005CC579B8FF">push!</b>(covs, <b class="s005CC579B8FF">_matrix</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(b)))</span>
+<span data-line id="l997">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l998">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l999">                <b class="s032F629ECBFF">&quot;a MeanField() node&#039;s energy needs a point, a proper Gaussian or an extended Gaussian \</b></span>
+<span data-line id="l1000"><b class="s032F629ECBFF">                 flat nowhere as the marginal on :</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, got </b><b class="s005CC579B8FF">$(nameof(typeof(b)))</b><b class="s032F629ECBFF">; run inference until \</b></span>
+<span data-line id="l1001"><b class="s032F629ECBFF">                 every variable has one&quot;</b>))</span>
+<span data-line id="l1002">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l1003">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l1004">    cols <b class="sD73A49F97583">=</b> K <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">:</b> K</span>
+<span data-line id="l1005">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(free) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zeros</b>(Bool, <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">reduce</b>(vcat, means)</span>
+<span data-line id="l1006">    M <b class="sD73A49F97583">=</b> K <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> m <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">repeat</b>(m, <b class="s005CC579B8FF">1</b>, cols)</span>
+<span data-line id="l1007">    Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(free) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zeros</b>(Bool, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_blockdiag</b>(covs)</span>
+<span data-line id="l1008">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">FrozenGaussianBelief</b>(points, free, <b class="s005CC579B8FF">isempty</b>(free) <b class="sD73A49F97583">&amp;&amp;</b> K <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zeros</b>(Bool, <b class="s005CC579B8FF">0</b>, cols) <b class="sD73A49F97583">:</b> M, Σ, <b class="s005CC579B8FF">false</b>, q)</span>
+<span data-line id="l1009"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1010"></span>
+<span data-line id="l1011"><b class="s6A737D6A737D"># A mean-field node contributes an average energy and no entropy of its own.</b></span>
+<span data-line id="l1012"><b class="s6F42C1B392F0">_without_entropy</b>(F) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>(</span>
+<span data-line id="l1013">    (fit <b class="sD73A49F97583">=</b> F[<b class="s005CC579B8FF">:fit</b>], complexity <b class="sD73A49F97583">=</b> F[<b class="s005CC579B8FF">:complexity</b>], negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(F[<b class="s005CC579B8FF">:fit</b>])))</span>
+<span data-line id="l1014"></span>
+<span data-line id="l1015"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l1016"><b class="s032F629ECBFF">    Mycelium.mean_field_energy(f::LinearConstraintFactor, marginals, ps, st)</b></span>
+<span data-line id="l1017"></span>
+<span data-line id="l1018"><b class="s032F629ECBFF">The average energy of a `MeanField()` node, ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">prod_i q_i}[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f]`` with</b></span>
+<span data-line id="l1019"><b class="s032F629ECBFF">``r = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i x_i - c`` under independent marginals: `fit` is</b></span>
+<span data-line id="l1020"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar r^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top Q^{-1}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar r + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{tr}(Q^{-1}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i A_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma_i A_i^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top))``,</b></span>
+<span data-line id="l1021"><b class="s032F629ECBFF">`complexity` the normaliser, and `negentropy` zero, since the variables&#039; entropies are counted</b></span>
+<span data-line id="l1022"><b class="s032F629ECBFF">at the variables. Marginals must be points, proper Gaussians or extended Gaussians without flat</b></span>
+<span data-line id="l1023"><b class="s032F629ECBFF">directions (hard directions have variance zero; I28), mixtures by their moments, which is exact</b></span>
+<span data-line id="l1024"><b class="s032F629ECBFF">for this quadratic energy.</b></span>
+<span data-line id="l1025"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l1026"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">mean_field_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, marginals, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l1027">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_product_belief</b>(names, f<b class="sD73A49F97583">.</b>dims, marginals)</span>
+<span data-line id="l1028">    F, st <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_free_energy</b>(f, b, ps, st)</span>
+<span data-line id="l1029">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_without_entropy</b>(F), st</span>
+<span data-line id="l1030"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1031"></span>
+<span data-line id="l1032"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor{names}</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l1033">    missing_chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">setdiff</b>(names, <b class="s005CC579B8FF">keys</b>(y))</span>
+<span data-line id="l1034">    msgs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(missing_chans) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">merge</b>(<b class="s005CC579B8FF">NamedTuple{(only(missing_chans),)}</b>((<b class="s005CC579B8FF">π</b>,)), y) <b class="sD73A49F97583">:</b> y</span>
+<span data-line id="l1035">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">local_free_energy</b>(f, msgs, ps, st)</span>
+<span data-line id="l1036"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1037"></span>
+<span data-line id="l1038"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LinearConstraintFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ps, st)</span>
+<span data-line id="l1039">    F, st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l1040">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, negentropy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_negentropy</b>(F[<b class="s005CC579B8FF">:negentropy</b>]))), st</span>
+<span data-line id="l1041"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l1042"></span>
+<span data-line id="l1043">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> LinearConstraintFactor</span>
+<span data-line id="l1044">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> LinearConstraintModel</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

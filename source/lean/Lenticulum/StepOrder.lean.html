@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StepOrder.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="StepOrder.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/StepOrder.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/StepOrder.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">StepOrder.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/StepOrder.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/StepOrder.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.PiL2</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.PosDef</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.ExpDeriv</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Deriv.Slope</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Tactic.NoncommRing</span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># The order of two directional steps</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">Vault note: `Relation and Clock Experiments`, §7 (F25). A variance-preserving step along the range of a projection `A` with strength `p = 1 - exp (-u/2)`</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">is `x ↦ N(M x, 1 - M Mᵀ)` with `M = 1 - p A`. For two projections `A`, `B` the two orders of the steps differ:</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `mean_gap`, `cov_gap`: the gaps of the means and of the covariances, for any two projections;</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `norm_commutator_apply`: for lines at the angle `θ` the gap of the means is `p q |sin 2θ| / 2` for every unit vector in their plane;</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `cov_gap_lines`, `frobenius_lines`: the gap of the covariances for equal times;</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `tendsto_mean_gap`, `tendsto_cov_gap`: the leading orders `u² / 8` and `√2 / 4 u³` for small times.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The matrix of a step of strength `p` along the range of `A`. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">stepMatrix</b> (p : ℝ) (A : Matrix n n ℝ) : Matrix n n ℝ := <b class="s005CC579B8FF">1</b> - p • A</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The covariance after a step with matrix `M` from a law with covariance `S`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">stepCov</b> (M S : Matrix n n ℝ) : Matrix n n ℝ := M * S * Mᵀ + (<b class="s005CC579B8FF">1</b> - M * Mᵀ)</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">variable</b> {A B : Matrix n n ℝ} {p q : ℝ}</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- **The gap of the means.** -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mean_gap</b> (p q : ℝ) (A B : Matrix n n ℝ) :</span>
+<span data-line id="l36">    stepMatrix q B * stepMatrix p A - stepMatrix p A * stepMatrix q B = (p * q) • (B * A - A * B) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">  simp only [stepMatrix, sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm, smul_sub, smul_smul]</span>
+<span data-line id="l38">  rw [mul_comm q p]</span>
+<span data-line id="l39">  abel</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepMatrix_sq</b> (hA : A * A = A) : stepMatrix p A * stepMatrix p A = <b class="s005CC579B8FF">1</b> - (p * (<b class="s005CC579B8FF">2</b> - p)) • A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">  simp only [stepMatrix, sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm, hA]</span>
+<span data-line id="l43">  module</span>
+<span data-line id="l44"></span>
+<span data-line id="l45">omit [Fintype n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">transpose_stepMatrix</b> (hA : Aᵀ = A) : (stepMatrix p A)ᵀ = stepMatrix p A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  simp [stepMatrix, transpose_sub, transpose_smul, hA]</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- The covariance after two steps from a point. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepCov_two</b> (hA&#039; : Aᵀ = A) (hB&#039; : Bᵀ = B) :</span>
+<span data-line id="l51">    stepCov (stepMatrix q B) (stepCov (stepMatrix p A) <b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l52">      <b class="s005CC579B8FF">1</b> - stepMatrix q B * (stepMatrix p A * stepMatrix p A) * stepMatrix q B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">  simp only [stepCov, transpose_stepMatrix hA&#039;, transpose_stepMatrix hB&#039;, mul_zero, zero_mul, zero_add]</span>
+<span data-line id="l54">  noncomm_ring</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s6A737D6A737D">/-- **The gap of the covariances**, &quot;`A`, then `B`&quot; minus &quot;`B`, then `A`&quot;, from any starting point. -/</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cov_gap</b> (hA : A * A = A) (hB : B * B = B) (hA&#039; : Aᵀ = A) (hB&#039; : Bᵀ = B) :</span>
+<span data-line id="l58">    stepCov (stepMatrix q B) (stepCov (stepMatrix p A) <b class="s005CC579B8FF">0</b>) - stepCov (stepMatrix p A) (stepCov (stepMatrix q B) <b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l59">      -(p * q) • ((q - p) • (A * B + B * A) + (p * (<b class="s005CC579B8FF">2</b> - q)) • (A * B * A) - (q * (<b class="s005CC579B8FF">2</b> - p)) • (B * A * B)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">  rw [stepCov_two hA&#039; hB&#039;, stepCov_two hB&#039; hA&#039;, stepMatrix_sq hA, stepMatrix_sq hB]</span>
+<span data-line id="l61">  simp only [stepMatrix, sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm, mul_assoc, hA, hB]</span>
+<span data-line id="l62">  module</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-! ### Lines -/</b></span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">section</b> Lines</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="sD73A49F97583">variable</b> {a b : n → ℝ} {θ : ℝ}</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s6A737D6A737D">/-- The projection onto the line of a unit vector. -/</b></span>
+<span data-line id="l71"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">lineProj</b> (a : n → ℝ) : Matrix n n ℝ := vecMulVec a a</span>
+<span data-line id="l72"></span>
+<span data-line id="l73">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lineProj_mul</b> (a b : n → ℝ) : lineProj a * lineProj b = (a ⬝ᵥ b) • vecMulVec a b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">  rw [lineProj, lineProj, vecMulVec_mul_vecMulVec, vecMulVec_smul]</span>
+<span data-line id="l76"></span>
+<span data-line id="l77">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lineProj_sq</b> (ha : a ⬝ᵥ a = <b class="s005CC579B8FF">1</b>) : lineProj a * lineProj a = lineProj a := <b class="sD73A49F97583">by</b> rw [lineProj_mul, ha, one_smul, lineProj]</span>
+<span data-line id="l79"></span>
+<span data-line id="l80">omit [Fintype n] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">transpose_lineProj</b> (a : n → ℝ) : (lineProj a)ᵀ = lineProj a := <b class="sD73A49F97583">by</b> rw [lineProj, transpose_vecMulVec]</span>
+<span data-line id="l82"></span>
+<span data-line id="l83">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lineProj_mul_mul</b> (a b : n → ℝ) : lineProj a * lineProj b * lineProj a = (a ⬝ᵥ b) ^ <b class="s005CC579B8FF">2</b> • lineProj a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">  rw [lineProj_mul, smul_mul_assoc, lineProj, vecMulVec_mul_vecMulVec, dotProduct_comm b a, vecMulVec_smul, smul_smul, sq]</span>
+<span data-line id="l86"></span>
+<span data-line id="l87">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D">/-- **The commutator for two lines** at the angle `θ`, which is the gap of the means without the factor `p q`, has the length `|sin 2θ| / 2` for every unit vector `x = s a + r b` of their plane. The squares are stated. -/</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_commutator_apply</b> (ha : a ⬝ᵥ a = <b class="s005CC579B8FF">1</b>) (hb : b ⬝ᵥ b = <b class="s005CC579B8FF">1</b>) (hab : a ⬝ᵥ b = Real.cos θ) (s r : ℝ) :</span>
+<span data-line id="l90">    <b class="sD73A49F97583">let</b> x := s • a + r • b</span>
+<span data-line id="l91">    <b class="sD73A49F97583">let</b> d := (lineProj b * lineProj a - lineProj a * lineProj b) *ᵥ x</span>
+<span data-line id="l92">    d ⬝ᵥ d = (Real.sin (<b class="s005CC579B8FF">2</b> * θ) / <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> * (x ⬝ᵥ x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> hba : b ⬝ᵥ a = Real.cos θ := <b class="sD73A49F97583">by</b> rw [dotProduct_comm, hab]</span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> hs : Real.sin θ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> - Real.cos θ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> linarith [Real.sin_sq_add_cos_sq θ]</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> e : (lineProj b * lineProj a - lineProj a * lineProj b) *ᵥ (s • a + r • b) =</span>
+<span data-line id="l96">      (Real.cos θ * (s + r * Real.cos θ)) • b - (Real.cos θ * (s * Real.cos θ + r)) • a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">    rw [lineProj_mul, lineProj_mul, hab, hba, sub_mulVec, smul_mulVec, smul_mulVec, vecMulVec_mulVec, vecMulVec_mulVec]</span>
+<span data-line id="l98">    simp only [dotProduct_add, dotProduct_smul, ha, hb, hab, hba, smul_eq_mul, mul_one, op_smul_eq_smul, smul_smul]</span>
+<span data-line id="l99">  simp only [e]</span>
+<span data-line id="l100">  simp only [dotProduct_add, add_dotProduct, dotProduct_sub, sub_dotProduct, dotProduct_smul, smul_dotProduct, ha, hb, hab, hba, smul_eq_mul, mul_one]</span>
+<span data-line id="l101">  rw [Real.sin_two_mul, <b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">2</b> * Real.sin θ * Real.cos θ / <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> = Real.sin θ ^ <b class="s005CC579B8FF">2</b> * Real.cos θ ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> ring, hs]</span>
+<span data-line id="l102">  ring</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- The gap of the covariances for two lines and equal strengths. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cov_gap_lines</b> (ha : a ⬝ᵥ a = <b class="s005CC579B8FF">1</b>) (hb : b ⬝ᵥ b = <b class="s005CC579B8FF">1</b>) (hab : a ⬝ᵥ b = Real.cos θ) (p : ℝ) :</span>
+<span data-line id="l106">    stepCov (stepMatrix p (lineProj b)) (stepCov (stepMatrix p (lineProj a)) <b class="s005CC579B8FF">0</b>) - stepCov (stepMatrix p (lineProj a)) (stepCov (stepMatrix p (lineProj b)) <b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l107">      (p ^ <b class="s005CC579B8FF">3</b> * (<b class="s005CC579B8FF">2</b> - p) * Real.cos θ ^ <b class="s005CC579B8FF">2</b>) • (lineProj b - lineProj a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  rw [cov_gap (lineProj_sq ha) (lineProj_sq hb) (transpose_lineProj a) (transpose_lineProj b), lineProj_mul_mul, lineProj_mul_mul, dotProduct_comm b a, hab]</span>
+<span data-line id="l109">  module</span>
+<span data-line id="l110"></span>
+<span data-line id="l111">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- The squared Frobenius norm of the difference of the two projections is `2 sin² θ`. -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">frobenius_lines</b> (ha : a ⬝ᵥ a = <b class="s005CC579B8FF">1</b>) (hb : b ⬝ᵥ b = <b class="s005CC579B8FF">1</b>) (hab : a ⬝ᵥ b = Real.cos θ) :</span>
+<span data-line id="l114">    ∑ i, ∑ j, (lineProj b - lineProj a) i j ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">2</b> * Real.sin θ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> e : ∀ i j, (lineProj b - lineProj a) i j ^ <b class="s005CC579B8FF">2</b> = b i * b i * (b j * b j) - <b class="s005CC579B8FF">2</b> * (a i * b i * (a j * b j)) + a i * a i * (a j * a j) := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">    simp only [lineProj, Matrix.sub_apply, vecMulVec_apply]; ring</span>
+<span data-line id="l117">  simp only [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul]</span>
+<span data-line id="l118">  simp only [dotProduct] at ha hb hab</span>
+<span data-line id="l119">  rw [ha, hb, hab]</span>
+<span data-line id="l120">  linarith [Real.sin_sq_add_cos_sq θ]</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="sD73A49F97583">end</b> Lines</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-! ### Small times -/</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-- The strength of a step of time `u`. -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">stepStrength</b> (u : ℝ) : ℝ := <b class="s005CC579B8FF">1</b> - Real.exp (-u / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_stepStrength</b> : Tendsto (<b class="sD73A49F97583">fun</b> u =&gt; stepStrength u / u) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> h : HasDerivAt stepStrength (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">    <b class="sD73A49F97583">have</b> := ((HasDerivAt.div_const (hasDerivAt_neg (<b class="s005CC579B8FF">0</b> : ℝ)) <b class="s005CC579B8FF">2</b>).exp).const_sub <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l132">    refine this.congr_deriv ?_</span>
+<span data-line id="l133">    norm_num</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> h2 := hasDerivAt_iff_tendsto_slope.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l135">  refine h2.congr <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l136">  simp [slope_def_field, stepStrength]</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_stepStrength_zero</b> : Tendsto stepStrength (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> h : Continuous stepStrength := <b class="sD73A49F97583">by</b> unfold stepStrength; fun_prop</span>
+<span data-line id="l140">  simpa [stepStrength] using (h.tendsto <b class="s005CC579B8FF">0</b>).mono_left nhdsWithin_le_nhds</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-- The factor `p q` of the gap of the means, for `u = v → 0`: with `norm_commutator_apply` the gap is `u² |sin 2θ| / 8` to leading order. -/</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_mean_gap</b> : Tendsto (<b class="sD73A49F97583">fun</b> u =&gt; stepStrength u ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) / u ^ <b class="s005CC579B8FF">2</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> := (tendsto_stepStrength.pow <b class="s005CC579B8FF">2</b>).mul_const (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ)</span>
+<span data-line id="l145">  norm_num at this ⊢</span>
+<span data-line id="l146">  refine this.congr <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l147">  ring</span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6A737D6A737D">/-- The factor of the gap of the covariances times `√2`, for `u = v → 0`: with `cov_gap_lines` and `frobenius_lines` the Frobenius norm of the gap is</b></span>
+<span data-line id="l150"><b class="s6A737D6A737D">`√2 / 4 u³ cos² θ |sin θ|` to leading order. -/</b></span>
+<span data-line id="l151"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_cov_gap</b> : Tendsto (<b class="sD73A49F97583">fun</b> u =&gt; stepStrength u ^ <b class="s005CC579B8FF">3</b> * (<b class="s005CC579B8FF">2</b> - stepStrength u) * √<b class="s005CC579B8FF">2</b> / u ^ <b class="s005CC579B8FF">3</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 (√<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">4</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> := ((tendsto_stepStrength.pow <b class="s005CC579B8FF">3</b>).mul ((tendsto_const_nhds (x := (<b class="s005CC579B8FF">2</b> : ℝ))).sub tendsto_stepStrength_zero)).mul_const √<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l153">  refine (this.congr <b class="sD73A49F97583">fun</b> u =&gt; ?_).trans_eq ?_</span>
+<span data-line id="l154">  · ring</span>
+<span data-line id="l155">  · congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

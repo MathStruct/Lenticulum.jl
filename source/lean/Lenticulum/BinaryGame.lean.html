@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BinaryGame.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BinaryGame.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/BinaryGame.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/BinaryGame.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BinaryGame.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BinaryGame.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/BinaryGame.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.LocalGradients</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Two games for which Definition 29 is not the gradient</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Research Questions/RQ-003 When Local Gradients Are Exact.md`. The binary example of `LocalGradients` as two games: the first emits</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`y` with `P(y = true) = 3/4`, the second `z` with `P(z = true | y = true) = σ t` and `P(z = true | y = false) = 1/2`, observed at</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`z = true`. Both inversions are Bayes&#039; rule for every `t`.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `binaryGames_exact`: they are.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `frozen_eq`, `binaryGames_localGradient`: at `t = 0`, where `σ` has the value `1/2` and the slope `1/4`, the frozen local</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  gradient is `-3/8`, and AutoBayes&#039; Definition 29 gives `-3/8 + 3/32 log 3`.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `binaryGames_not_gradient`: so Definition 29 is not the gradient of the negative log-evidence, although all inversions are exact.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> ENNReal</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-- The inversion is Bayes&#039; rule if it is so for every pair of values. -/</b></span>
+<span data-line id="l22"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isExactAt_of_real</b> {X Y A : <b class="sD73A49F97583">Type</b>} [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X]</span>
+<span data-line id="l23">    [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y] [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]</span>
+<span data-line id="l24">    {m : Kernel X (A × Y)} [IsMarkovKernel m] {r : ProbabilityMeasure X → Kernel Y (X × A)} [∀ π, IsMarkovKernel (r π)]</span>
+<span data-line id="l25">    {π : ProbabilityMeasure X}</span>
+<span data-line id="l26">    (h : ∀ y q, ((likelihoodGame m r).push π : Measure Y).real {y} * (r π y).real {q} =</span>
+<span data-line id="l27">      (π : Measure X).real {q.<b class="s005CC579B8FF">1</b>} * (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) : (likelihoodGame m r).IsExactAt π := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l28">  change ((likelihoodGame m r).push π : Measure Y) ⊗ₘ r π = ((π : Measure X) ⊗ₘ m).map <b class="sD73A49F97583">fun</b> p =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l29">  refine Measure.ext_of_singleton <b class="sD73A49F97583">fun</b> ⟨y, q⟩ =&gt; ?_</span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> p : X × A × Y =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) ⁻¹&#039; {(y, q)} = {q.<b class="s005CC579B8FF">1</b>} ×ˢ {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">    ext ⟨x, a, y&#039;⟩; obtain ⟨x&#039;, a&#039;⟩ := q</span>
+<span data-line id="l32">    simp; tauto</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> e1 := Measure.compProd_apply_prod (μ := ((likelihoodGame m r).push π : Measure Y)) (κ := r π)</span>
+<span data-line id="l34">    (measurableSet_singleton y) (measurableSet_singleton q)</span>
+<span data-line id="l35">  <b class="sD73A49F97583">have</b> e2 := Measure.compProd_apply_prod (μ := (π : Measure X)) (κ := m)</span>
+<span data-line id="l36">    (measurableSet_singleton q.<b class="s005CC579B8FF">1</b>) (measurableSet_singleton (q.<b class="s005CC579B8FF">2</b>, y))</span>
+<span data-line id="l37">  rw [lintegral_singleton] at e1 e2</span>
+<span data-line id="l38">  rw [Measure.map_apply (<b class="sD73A49F97583">by</b> fun_prop) (measurableSet_singleton _), h2, e2, ← Set.singleton_prod_singleton, e1]</span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> h3 := h y q</span>
+<span data-line id="l40">  simp only [Measure.real, ← ENNReal.toReal_mul] at h3</span>
+<span data-line id="l41">  rw [mul_comm, (ENNReal.toReal_eq_toReal_iff&#039; (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))</span>
+<span data-line id="l42">    (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))).<b class="s005CC579B8FF">1</b> h3, mul_comm]</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">namespace</b> BinaryGame</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-- The law on two values with the probability `p` of the first. -/</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">coin</b> {W : <b class="sD73A49F97583">Type</b>} [MeasurableSpace W] (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (a b : W) : Measure W :=</span>
+<span data-line id="l48">  ENNReal.ofReal p • Measure.dirac a + ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - p) • Measure.dirac b</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">instance</b> {W : Type} [MeasurableSpace W] (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (a b : W) : IsProbabilityMeasure (coin p a b) := ⟨<b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  simp only [coin, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]</span>
+<span data-line id="l52">  rw [← ENNReal.ofReal_add p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> (sub_nonneg.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>), add_sub_cancel, ENNReal.ofReal_one]⟩</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coin_real</b> {W : <b class="sD73A49F97583">Type</b>} [MeasurableSpace W] [MeasurableSingletonClass W] [DecidableEq W] (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l55">    (a b w : W) : (coin p a b).real {w} = (<b class="sD73A49F97583">if</b> a = w <b class="sD73A49F97583">then</b> (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) + <b class="sD73A49F97583">if</b> b = w <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1</b> - (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h1 : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="s005CC579B8FF">1</b> - p := sub_nonneg.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> h0 : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ p := p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l58">  rw [Measure.real, coin, add_apply, smul_apply, smul_apply,</span>
+<span data-line id="l59">    Measure.dirac_apply&#039; _ (measurableSet_singleton w), Measure.dirac_apply&#039; _ (measurableSet_singleton w)]</span>
+<span data-line id="l60">  by_cases ha : a = w &lt;;&gt; by_cases hb : b = w &lt;;&gt;</span>
+<span data-line id="l61">    simp [ha, hb, ENNReal.toReal_add, h0, h1]</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s6A737D6A737D">/-- The first model: `y = true` with probability `3/4`. -/</b></span>
+<span data-line id="l64"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">first</b> : Kernel Unit (Unit × Bool) := Kernel.const _ (coin ⟨<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>, <b class="sD73A49F97583">by</b> norm_num⟩ ((), <b class="s005CC579B8FF">true</b>) ((), <b class="s005CC579B8FF">false</b>))</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">instance</b> : IsMarkovKernel first := <b class="sD73A49F97583">by</b> unfold first; infer_instance</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="s6A737D6A737D">/-- Its inversion; there is nothing to infer. -/</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">firstInv</b> (_ : ProbabilityMeasure Unit) : Kernel Bool (Unit × Unit) := Kernel.const _ (Measure.dirac ((), ()))</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="sD73A49F97583">instance</b> (π : ProbabilityMeasure Unit) : IsMarkovKernel (firstInv π) := <b class="sD73A49F97583">by</b> unfold firstInv; infer_instance</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- The probability of `z = true` given `y`. -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">success</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (y : Bool) : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">then</b> p <b class="sD73A49F97583">else</b> ⟨<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> norm_num⟩</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-- The second model. -/</b></span>
+<span data-line id="l77"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">second</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) : Kernel Bool (Unit × Bool) :=</span>
+<span data-line id="l78">  Kernel.ofFunOfCountable <b class="sD73A49F97583">fun</b> y =&gt; coin (success p y) ((), <b class="s005CC579B8FF">true</b>) ((), <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">instance</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) : IsMarkovKernel (second p) := ⟨<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">  change IsProbabilityMeasure (coin (success p y) ((), <b class="s005CC579B8FF">true</b>) ((), <b class="s005CC579B8FF">false</b>)); infer_instance⟩</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- The probability of `z`, and that of `y = true` given `z`. -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">evidence</b> (p : ℝ) (z : Bool) : ℝ := <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (<b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> p <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - p) + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D">/-- The probability of `y = true` given `z`. -/</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">posterior</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (z : Bool) : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> :=</span>
+<span data-line id="l88">  ⟨<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (<b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - p) / evidence p z, <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> h : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - p := <b class="sD73A49F97583">by</b> split_ifs; exacts [p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, sub_nonneg.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l90">    <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; evidence p z := <b class="sD73A49F97583">by</b> unfold evidence; linarith</span>
+<span data-line id="l91">    exact ⟨div_nonneg (<b class="sD73A49F97583">by</b> linarith) h1.le, (div_le_one h1).<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> unfold evidence; linarith)⟩⟩</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-- The inversion of the second model for the prior that the first one gives it. -/</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">secondInv</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (_ : ProbabilityMeasure Bool) : Kernel Bool (Bool × Unit) :=</span>
+<span data-line id="l95">  Kernel.ofFunOfCountable <b class="sD73A49F97583">fun</b> z =&gt; coin (posterior p z) (<b class="s005CC579B8FF">true</b>, ()) (<b class="s005CC579B8FF">false</b>, ())</span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="sD73A49F97583">instance</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (ν : ProbabilityMeasure Bool) : IsMarkovKernel (secondInv p ν) := ⟨<b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">  change IsProbabilityMeasure (coin (posterior p z) (<b class="s005CC579B8FF">true</b>, ()) (<b class="s005CC579B8FF">false</b>, ())); infer_instance⟩</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s6A737D6A737D">/-- The prior that the first game gives the second. -/</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mid</b> : ProbabilityMeasure Bool := (likelihoodGame first firstInv).push pointLaw</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">point_real</b> (x : Unit) : (pointLaw : Measure Unit).real {x} = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">  change (Measure.dirac ()).real {x} = <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l105">  simp [Measure.real]</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">first_real</b> (x a : Unit) (y : Bool) : (first x).real {(a, y)} = <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  change (coin _ _ _).real _ = _</span>
+<span data-line id="l109">  rw [coin_real]; cases y &lt;;&gt; norm_num</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">second_real</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (y : Bool) (b : Unit) (z : Bool) :</span>
+<span data-line id="l112">    (second p y).real {(b, z)} = <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> (success p y : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - success p y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">  change (coin _ _ _).real _ = _</span>
+<span data-line id="l114">  rw [coin_real]; cases z &lt;;&gt; simp</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">secondInv_real</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (ν : ProbabilityMeasure Bool) (z y : Bool) (b : Unit) :</span>
+<span data-line id="l117">    (secondInv p ν z).real {(y, b)} = <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">then</b> (posterior p z : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - posterior p z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">  change (coin _ _ _).real _ = _</span>
+<span data-line id="l119">  rw [coin_real]; cases y &lt;;&gt; simp</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mid_real</b> (y : Bool) : (mid : Measure Bool).real {y} = <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">  rw [mid, real_push, Fintype.sum_prod_type]</span>
+<span data-line id="l123">  simp only [point_real, first_real, one_mul, Finset.univ_unique, Finset.sum_singleton]</span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="s6A737D6A737D">/-- **Both inversions are Bayes&#039; rule**, whatever the parameter of the second model. -/</b></span>
+<span data-line id="l126"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binaryGames_exact</b> (p : Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) : (likelihoodGame first firstInv).IsExactAt pointLaw ∧</span>
+<span data-line id="l127">    (likelihoodGame (second p) (secondInv p)).IsExactAt mid := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">  constructor</span>
+<span data-line id="l129">  · refine isExactAt_of_real <b class="sD73A49F97583">fun</b> y q =&gt; ?_</span>
+<span data-line id="l130">    <b class="sD73A49F97583">have</b> h : (firstInv pointLaw y).real {q} = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">      change (Measure.dirac ((), ())).real {q} = <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l132">      simp [Measure.real]</span>
+<span data-line id="l133">    rw [h, mul_one, point_real, one_mul, first_real]</span>
+<span data-line id="l134">    exact mid_real y</span>
+<span data-line id="l135">  · refine isExactAt_of_real <b class="sD73A49F97583">fun</b> z ⟨y, b⟩ =&gt; ?_</span>
+<span data-line id="l136">    <b class="sD73A49F97583">have</b> h : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - p := <b class="sD73A49F97583">by</b> split_ifs; exacts [p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, sub_nonneg.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l137">    <b class="sD73A49F97583">have</b> h1 : evidence p z ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> unfold evidence; linarith</span>
+<span data-line id="l138">    <b class="sD73A49F97583">have</b> h2 : ((likelihoodGame (second p) (secondInv p)).push mid : Measure Bool).real {z} = evidence p z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">      rw [real_push, Fintype.sum_prod_type]</span>
+<span data-line id="l140">      simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, mid_real, second_real, success, evidence]</span>
+<span data-line id="l141">      cases z &lt;;&gt; norm_num</span>
+<span data-line id="l142">    rw [h2, secondInv_real, mid_real, second_real]</span>
+<span data-line id="l143">    <b class="sD73A49F97583">have</b> h3 : evidence p z * posterior p z = <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * <b class="sD73A49F97583">if</b> z <b class="sD73A49F97583">then</b> (p : ℝ) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b> - p := mul_div_cancel₀ _ h1</span>
+<span data-line id="l144">    cases y</span>
+<span data-line id="l145">    · simp only [Bool.false_eq_true, ↓reduceIte, success]</span>
+<span data-line id="l146">      rw [mul_sub, h3, evidence]</span>
+<span data-line id="l147">      cases z &lt;;&gt; norm_num</span>
+<span data-line id="l148">    · simp only [↓reduceIte, success]</span>
+<span data-line id="l149">      exact h3</span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="sD73A49F97583">section</b> Gradients</span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="sD73A49F97583">variable</b> {σ : ℝ → Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>}</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_posterior</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l156">    HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (posterior (σ t) <b class="s005CC579B8FF">true</b> : ℝ)) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b>) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; evidence (σ t) <b class="s005CC579B8FF">true</b>) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">    simpa [evidence] using (h1.const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).add_const (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b> : ℝ)</span>
+<span data-line id="l159">  <b class="sD73A49F97583">have</b> h3 : evidence (σ <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">true</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> simp [evidence, h0]; norm_num</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h4 := (h1.const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).div h2 (<b class="sD73A49F97583">by</b> rw [h3]; norm_num)</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> h5 : (<b class="sD73A49F97583">fun</b> t =&gt; (posterior (σ t) <b class="s005CC579B8FF">true</b> : ℝ)) = (<b class="sD73A49F97583">fun</b> t =&gt; <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (σ t : ℝ)) / <b class="sD73A49F97583">fun</b> t =&gt; evidence (σ t) <b class="s005CC579B8FF">true</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">    ext t; simp [posterior]</span>
+<span data-line id="l163">  rw [h5]</span>
+<span data-line id="l164">  exact h4.congr_deriv (<b class="sD73A49F97583">by</b> rw [h3, h0]; norm_num)</span>
+<span data-line id="l165"></span>
+<span data-line id="l166"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">priorTerm_eq</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l167">    priorTerm (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> =</span>
+<span data-line id="l168">      <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b> * Real.log <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> h2 := hasDerivAt_posterior h0 h1</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> h3 : ∀ y : Bool, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (secondInv (σ t) mid <b class="s005CC579B8FF">true</b>).real {(y, ())}) <b class="s005CC579B8FF">0 1</b> =</span>
+<span data-line id="l171">      <b class="sD73A49F97583">if</b> y <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32 </b><b class="sD73A49F97583">else</b> -(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b>) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">    simp only [secondInv_real]</span>
+<span data-line id="l173">    rw [fderiv_apply_one_eq_deriv]</span>
+<span data-line id="l174">    cases y</span>
+<span data-line id="l175">    · simpa using (h2.const_sub <b class="s005CC579B8FF">1</b>).deriv</span>
+<span data-line id="l176">    · simpa using h2.deriv</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> h4 : Real.log (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>) - Real.log (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) = Real.log <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">    rw [← Real.log_div (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)]; norm_num</span>
+<span data-line id="l179">  change ((∑ yb : Bool × Unit, _ • ∑ q : Unit × Unit, _ • fderiv ℝ (<b class="sD73A49F97583">fun</b> _ : ℝ =&gt; _) <b class="s005CC579B8FF">0</b>) +</span>
+<span data-line id="l180">    ∑ yb : Bool × Unit, Real.log ((mid : Measure Bool).real {yb.<b class="s005CC579B8FF">1</b>}) •</span>
+<span data-line id="l181">      fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (secondInv (σ t) mid <b class="s005CC579B8FF">true</b>).real {yb}) <b class="s005CC579B8FF">0</b> : ℝ →L[ℝ] ℝ) <b class="s005CC579B8FF">1</b> = _</span>
+<span data-line id="l182">  simp only [fderiv_fun_const, smul_zero, Finset.sum_const_zero, zero_add]</span>
+<span data-line id="l183">  rw [Fintype.sum_prod_type]</span>
+<span data-line id="l184">  simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, mid_real, add_apply, smul_apply, smul_eq_mul]</span>
+<span data-line id="l185">  change Real.log _ * fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (secondInv (σ t) mid <b class="s005CC579B8FF">true</b>).real {(<b class="s005CC579B8FF">true</b>, ())}) <b class="s005CC579B8FF">0 1</b> +</span>
+<span data-line id="l186">    Real.log _ * fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (secondInv (σ t) mid <b class="s005CC579B8FF">true</b>).real {(<b class="s005CC579B8FF">false</b>, ())}) <b class="s005CC579B8FF">0 1</b> = _</span>
+<span data-line id="l187">  rw [h3, h3, ← h4]</span>
+<span data-line id="l188">  simp only [↓reduceIte, Bool.false_eq_true]</span>
+<span data-line id="l189">  ring</span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">second_pos</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (y : Bool) (b : Unit) : <b class="s005CC579B8FF">0</b> &lt; (second (σ <b class="s005CC579B8FF">0</b>) y).real {(b, <b class="s005CC579B8FF">true</b>)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l192">  rw [second_real]; cases y &lt;;&gt; simp [success, h0]</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">first_pos</b> (x : Unit) (ay : Unit × Bool) : <b class="s005CC579B8FF">0</b> &lt; (first x).real {ay} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">  obtain ⟨a, y⟩ := ay</span>
+<span data-line id="l196">  rw [first_real]; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l197"></span>
+<span data-line id="l198"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">point_pos</b> (x : Unit) : <b class="s005CC579B8FF">0</b> &lt; (pointLaw : Measure Unit).real {x} := <b class="sD73A49F97583">by</b> rw [point_real]; exact one_pos</span>
+<span data-line id="l199"></span>
+<span data-line id="l200"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">differentiableAt_second</b> (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) (y : Bool) (b : Unit) :</span>
+<span data-line id="l201">    DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (second (σ t) y).real {(b, <b class="s005CC579B8FF">true</b>)}) (<b class="s005CC579B8FF">0</b> : ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">  simp only [second_real, ↓reduceIte]</span>
+<span data-line id="l203">  cases y</span>
+<span data-line id="l204">  · simp [success]</span>
+<span data-line id="l205">  · simpa [success] using h1.differentiableAt</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">differentiableAt_secondInv</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l208">    (ν : ProbabilityMeasure Bool) (yb : Bool × Unit) :</span>
+<span data-line id="l209">    DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (secondInv (σ t) ν <b class="s005CC579B8FF">true</b>).real {yb}) (<b class="s005CC579B8FF">0</b> : ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l210">  obtain ⟨y, b⟩ := yb</span>
+<span data-line id="l211">  simp only [secondInv_real]</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> h2 := (hasDerivAt_posterior h0 h1).differentiableAt</span>
+<span data-line id="l213">  cases y</span>
+<span data-line id="l214">  · simpa using h2.const_sub <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l215">  · simpa using h2</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_eq</b> (t : ℝ) :</span>
+<span data-line id="l218">    compositeEvidence pointLaw first (second (σ t)) <b class="s005CC579B8FF">true</b> = binaryEvidence (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">  rw [compositeEvidence, Fintype.sum_prod_type, Fintype.sum_prod_type]</span>
+<span data-line id="l220">  simp only [jointProb, Fintype.sum_bool, Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton, point_real, first_real,</span>
+<span data-line id="l221">    second_real, success, binaryEvidence, one_mul, ↓reduceIte, Bool.false_eq_true]</span>
+<span data-line id="l222">  norm_num</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s6A737D6A737D">/-- The frozen local gradient is the gradient of the negative log-evidence. -/</b></span>
+<span data-line id="l225"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_frozen</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l226">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; -Real.log (compositeEvidence pointLaw first (second (σ t)) <b class="s005CC579B8FF">true</b>))</span>
+<span data-line id="l227">      (frozenLocalGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l228">  hasFDerivAt_neg_log_evidence (m := <b class="sD73A49F97583">fun</b> _ : ℝ =&gt; first) (n := <b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (r := <b class="sD73A49F97583">fun</b> _ =&gt; firstInv)</span>
+<span data-line id="l229">    (s := <b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) (z := <b class="s005CC579B8FF">true</b>) point_pos first_pos (second_pos h0) (<b class="sD73A49F97583">fun</b> _ _ =&gt; differentiableAt_const _)</span>
+<span data-line id="l230">    (differentiableAt_second h1) (binaryGames_exact (σ <b class="s005CC579B8FF">0</b>)).<b class="s005CC579B8FF">1</b> (binaryGames_exact (σ <b class="s005CC579B8FF">0</b>)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s6A737D6A737D">/-- It is `-3/8`. -/</b></span>
+<span data-line id="l233"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">frozen_eq</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l234">    frozenLocalGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> = -(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l235">  <b class="sD73A49F97583">have</b> h2 := (hasFDerivAt_frozen h0 h1).hasDerivAt</span>
+<span data-line id="l236">  simp only [evidence_eq] at h2</span>
+<span data-line id="l237">  exact h2.unique (binary_composite (σ := <b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) h0 h1)</span>
+<span data-line id="l238"></span>
+<span data-line id="l239"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">local_eq</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l240">    localGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) =</span>
+<span data-line id="l241">      frozenLocalGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) +</span>
+<span data-line id="l242">        priorTerm (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) :=</span>
+<span data-line id="l243">  localGradient_eq_of_exact (m := <b class="sD73A49F97583">fun</b> _ : ℝ =&gt; first) (n := <b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (r := <b class="sD73A49F97583">fun</b> _ =&gt; firstInv)</span>
+<span data-line id="l244">    (s := <b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) (z := <b class="s005CC579B8FF">true</b>) point_pos first_pos (second_pos h0) (<b class="sD73A49F97583">fun</b> _ _ =&gt; differentiableAt_const _)</span>
+<span data-line id="l245">    (differentiableAt_second h1) (<b class="sD73A49F97583">fun</b> _ _ =&gt; differentiableAt_const _) (differentiableAt_secondInv h0 h1 _)</span>
+<span data-line id="l246">    (binaryGames_exact (σ <b class="s005CC579B8FF">0</b>)).<b class="s005CC579B8FF">1</b> (binaryGames_exact (σ <b class="s005CC579B8FF">0</b>)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6A737D6A737D">/-- **Definition 29 gives another number**: `-3/8 + 3/32 log 3`. -/</b></span>
+<span data-line id="l249"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binaryGames_localGradient</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l250">    localGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> = -(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>) + <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b> * Real.log <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">  rw [local_eq h0 h1, add_apply, frozen_eq h0 h1, priorTerm_eq h0 h1]</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D">/-- **Exact inversions do not make Definition 29 exact.** -/</b></span>
+<span data-line id="l254"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binaryGames_not_gradient</b> (h0 : (σ <b class="s005CC579B8FF">0</b> : ℝ) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (σ t : ℝ)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l255">    ¬HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; -Real.log (compositeEvidence pointLaw first (second (σ t)) <b class="s005CC579B8FF">true</b>))</span>
+<span data-line id="l256">      (localGradient (<b class="sD73A49F97583">fun</b> _ =&gt; first) (<b class="sD73A49F97583">fun</b> t =&gt; second (σ t)) (<b class="sD73A49F97583">fun</b> _ =&gt; firstInv) (<b class="sD73A49F97583">fun</b> t =&gt; secondInv (σ t)) pointLaw <b class="s005CC579B8FF">true</b> (<b class="s005CC579B8FF">0</b> : ℝ)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">  <b class="sD73A49F97583">have</b> h4 := binaryGames_localGradient h0 h1</span>
+<span data-line id="l258">  rw [h.unique (hasFDerivAt_frozen h0 h1), frozen_eq h0 h1] at h4</span>
+<span data-line id="l259">  linarith [Real.log_pos (<b class="sD73A49F97583">by</b> norm_num : (<b class="s005CC579B8FF">1</b> : ℝ) &lt; <b class="s005CC579B8FF">3</b>)]</span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="sD73A49F97583">end</b> Gradients</span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="sD73A49F97583">end</b> BinaryGame</span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

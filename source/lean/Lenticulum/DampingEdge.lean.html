@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DampingEdge.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="DampingEdge.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/DampingEdge.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/DampingEdge.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">DampingEdge.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/DampingEdge.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/32935caf852677c26903566eb97aaa208aa53ace/lean/Lenticulum/DampingEdge.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.DampingNumbers</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.Eigenvectors</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Lenticulum.VectorLoop</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.Order</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># One edge between variables with several components</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">For `DampingVector.lean`. The two variables of an edge are taken together: `P` is the matrix of the two cavity precisions, `K` the coupling as a Hermitian matrix, `m` the two means and `V` the two messages of an eigenvector for the</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">eigenvalue `z`.</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `simultaneous`: a matrix `T` that makes `P` the identity and `K` diagonal.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `form_convex`, `three_bounds`, `weights`: the matrix `Tᴴ * T` does not commute with the diagonal matrix. It is compared with it through three bounds, in `weights` with the weights of `DampingNumbers.cert`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `edge`: the inequality for one edge.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.DampingEdge</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> DampingNumbers</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The real part of the form of a matrix. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">rf</b> (M : Matrix n n ℂ) (x y : n → ℂ) : ℝ := (star x ⬝ᵥ (M *ᵥ y)).re</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The squared length of a vector. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">len2</b> (x : n → ℂ) : ℝ := ∑ i, Complex.normSq (x i)</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">len2_eq</b> (x : n → ℂ) : (star x ⬝ᵥ x).re = len2 x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l33">  simp only [dotProduct, Pi.star_apply, Complex.re_sum, len2]</span>
+<span data-line id="l34">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> simp [Complex.normSq_apply]</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">len2_nonneg</b> (x : n → ℂ) : <b class="s005CC579B8FF">0</b> ≤ len2 x := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; Complex.normSq_nonneg _</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">len2_zero</b> {x : n → ℂ} (h : len2 x ≤ <b class="s005CC579B8FF">0</b>) : x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> h1 := (Finset.sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; Complex.normSq_nonneg (x i)).<b class="s005CC579B8FF">1</b> (le_antisymm h (len2_nonneg x))</span>
+<span data-line id="l40">  exact funext <b class="sD73A49F97583">fun</b> i =&gt; Complex.normSq_eq_zero.<b class="s005CC579B8FF">1</b> (h1 i (Finset.mem_univ i))</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">conj_form</b> {k : <b class="sD73A49F97583">Type</b>*} [Fintype k] (T : Matrix n k ℂ) (M : Matrix n n ℂ) (x y : k → ℂ) : star (T *ᵥ x) ⬝ᵥ (M *ᵥ (T *ᵥ y)) = star x ⬝ᵥ ((Tᴴ * M * T) *ᵥ y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- The form of a positive matrix is convex; here for three vectors. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_convex</b> {H : Matrix n n ℂ} (hH : ∀ x, <b class="s005CC579B8FF">0</b> ≤ rf H x x) {a b d : ℝ} (ha : <b class="s005CC579B8FF">0</b> ≤ a) (hb : <b class="s005CC579B8FF">0</b> ≤ b) (hd : <b class="s005CC579B8FF">0</b> ≤ d) (h : a + b + d = <b class="s005CC579B8FF">1</b>) (x y w : n → ℂ) :</span>
+<span data-line id="l47">    rf H ((a : ℂ) • x + (b : ℂ) • y + (d : ℂ) • w) ((a : ℂ) • x + (b : ℂ) • y + (d : ℂ) • w) ≤ a * rf H x x + b * rf H y y + d * rf H w w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> e : ∀ x y : n → ℂ, rf H (x - y) (x - y) = rf H x x - rf H x y - rf H y x + rf H y y := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l49">    simp only [rf, star_sub, mulVec_sub, sub_dotProduct, dotProduct_sub, Complex.sub_re]; ring</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> e2 : rf H ((a : ℂ) • x + (b : ℂ) • y + (d : ℂ) • w) ((a : ℂ) • x + (b : ℂ) • y + (d : ℂ) • w) =</span>
+<span data-line id="l51">      a ^ <b class="s005CC579B8FF">2</b> * rf H x x + b ^ <b class="s005CC579B8FF">2</b> * rf H y y + d ^ <b class="s005CC579B8FF">2</b> * rf H w w + a * b * (rf H x y + rf H y x) + a * d * (rf H x w + rf H w x) + b * d * (rf H y w + rf H w y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">    simp only [rf, star_add, star_smul, mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, Complex.add_re, smul_eq_mul, Complex.star_def, Complex.conj_ofReal, Complex.re_ofReal_mul]; ring</span>
+<span data-line id="l53">  <b class="sD73A49F97583">have</b> h1 := mul_nonneg (mul_nonneg ha hb) (hH (x - y))</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> h2 := mul_nonneg (mul_nonneg ha hd) (hH (x - w))</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> h3 := mul_nonneg (mul_nonneg hb hd) (hH (y - w))</span>
+<span data-line id="l56">  rw [e] at h1 h2 h3</span>
+<span data-line id="l57">  rw [e2]</span>
+<span data-line id="l58">  obtain rfl : d = <b class="s005CC579B8FF">1</b> - a - b := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l59">  linarith</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="sD73A49F97583">variable</b> [DecidableEq n]</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">simultaneous</b> {P K : Matrix n n ℂ} (hP : P.PosDef) (hK : K.IsHermitian) : ∃ (T : Matrix n n ℂ) (l : n → ℝ), Tᴴ * P * T = <b class="s005CC579B8FF">1</b> ∧ Tᴴ * K * T = diagonal (<b class="sD73A49F97583">fun</b> i =&gt; (l i : ℂ)) ∧ T * Tᴴ = P⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  obtain ⟨W, hW⟩ : ∃ W, W = CFC.sqrt P⁻¹ := ⟨_, rfl⟩</span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> h1 : W * W = P⁻¹ := <b class="sD73A49F97583">by</b> rw [hW]; exact CFC.sqrt_mul_sqrt_self _ (Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> hP.inv.posSemidef)</span>
+<span data-line id="l66">  <b class="sD73A49F97583">have</b> h2 : Wᴴ = W := <b class="sD73A49F97583">by</b> rw [hW]; exact (Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">1</b> (CFC.sqrt_nonneg P⁻¹)).isHermitian</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> h3 : W * P * W = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">    <b class="sD73A49F97583">have</b> : W * (W * P) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, h1, nonsing_inv_mul _ (VectorLoop.det_unit hP)]</span>
+<span data-line id="l69">    exact mul_eq_one_comm.<b class="s005CC579B8FF">1</b> this</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> hS : (W * K * W).IsHermitian := <b class="sD73A49F97583">by</b> rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, h2, hK.eq, Matrix.mul_assoc]</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> h4 := CoverSpectrum.vecs_left hS</span>
+<span data-line id="l72">  <b class="sD73A49F97583">have</b> h5 := CoverSpectrum.vecs_right hS</span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> h6 := CoverSpectrum.apply_id hS</span>
+<span data-line id="l74">  rw [CoverSpectrum.apply] at h6</span>
+<span data-line id="l75">  generalize CoverSpectrum.vecs hS = U at h4 h5 h6</span>
+<span data-line id="l76">  generalize hS.eigenvalues = l at h6</span>
+<span data-line id="l77">  refine ⟨W * U, l, ?_, ?_, ?_⟩</span>
+<span data-line id="l78">  · rw [conjTranspose_mul, h2, <b class="sD73A49F97583">show</b> Uᴴ * W * P * (W * U) = Uᴴ * (W * P * W) * U <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], h3, Matrix.mul_one, h4]</span>
+<span data-line id="l79">  · rw [conjTranspose_mul, h2, <b class="sD73A49F97583">show</b> Uᴴ * W * K * (W * U) = Uᴴ * (W * K * W) * U <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], ← h6]</span>
+<span data-line id="l80">    simp only [← Matrix.mul_assoc]; rw [h4, Matrix.one_mul, Matrix.mul_assoc, h4, Matrix.mul_one]</span>
+<span data-line id="l81">  · rw [conjTranspose_mul, h2, <b class="sD73A49F97583">show</b> W * U * (Uᴴ * W) = W * (U * Uᴴ) * W <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], h5, Matrix.mul_one, h1]</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D">/-- What one edge takes in a direction with the number `l`. -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">taken</b> (c nn ρ l : ℝ) : ℝ := l * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) + l ^ <b class="s005CC579B8FF">2</b> - l * (<b class="s005CC579B8FF">1</b> - l ^ <b class="s005CC579B8FF">2</b>) * ((ρ - l) / (nn - <b class="s005CC579B8FF">2</b> * l * ρ + l ^ <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D">/-- The numbers `l` of the coupling are at most `2 * c`. -/</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">numbers_le</b> {G : Matrix n n ℂ} {l : n → ℝ} {c : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (g2 : ∀ x, rf G x x ≤ <b class="s005CC579B8FF">2</b> * len2 x) (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (i : n) : |l i| ≤ <b class="s005CC579B8FF">2</b> * c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> h1 := g3 (Pi.single i <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l89">  <b class="sD73A49F97583">have</b> h2 := g2 (Pi.single i <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l90">  <b class="sD73A49F97583">have</b> e1 : ∑ j, l j * Complex.normSq ((Pi.single i <b class="s005CC579B8FF">1</b> : n → ℂ) j) = l i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">    rw [Finset.sum_eq_single i (<b class="sD73A49F97583">fun</b> j _ hj =&gt; <b class="sD73A49F97583">by</b> rw [Pi.single_eq_of_ne hj, map_zero, mul_zero]) (<b class="sD73A49F97583">by</b> simp), Pi.single_eq_same, map_one, mul_one]</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> e2 : len2 (Pi.single i <b class="s005CC579B8FF">1</b> : n → ℂ) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">    rw [len2, Finset.sum_eq_single i (<b class="sD73A49F97583">fun</b> j _ hj =&gt; <b class="sD73A49F97583">by</b> rw [Pi.single_eq_of_ne hj, map_zero]) (<b class="sD73A49F97583">by</b> simp), Pi.single_eq_same, map_one]</span>
+<span data-line id="l94">  rw [e1] at h1; rw [e2] at h2</span>
+<span data-line id="l95">  nlinarith</span>
+<span data-line id="l96"></span>
+<span data-line id="l97">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- **Three bounds together**: `G` need not commute with the diagonal matrix of the numbers `l = -(c * σ)`. It is at least one, at least `σ` and `-σ`, and at most two. Three weights `a`, `b`, `d` that do not depend on the</b></span>
+<span data-line id="l99"><b class="s6A737D6A737D">coordinate give a bound by a diagonal matrix. -/</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">three_bounds</b> {G : Matrix n n ℂ} {l σ k : n → ℝ} {c m a b d : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hm : <b class="s005CC579B8FF">0</b> &lt; m) (hσ1 : ∀ i, l i = -(c * σ i)) (g1 : ∀ x, len2 x ≤ rf G x x) (g2 : ∀ x, rf G x x ≤ <b class="s005CC579B8FF">2</b> * len2 x)</span>
+<span data-line id="l101">    (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (ha : <b class="s005CC579B8FF">0</b> ≤ a) (hb : <b class="s005CC579B8FF">0</b> ≤ b) (hd : <b class="s005CC579B8FF">0</b> ≤ d) (habd : a + b + d = <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l102">    (H : ∀ i, <b class="s005CC579B8FF">0</b> &lt; a * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + b * (<b class="s005CC579B8FF">2</b> + σ i) + d * (<b class="s005CC579B8FF">2</b> - σ i) ∧ m * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) ≤ (a * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + b * (<b class="s005CC579B8FF">2</b> + σ i) + d * (<b class="s005CC579B8FF">2</b> - σ i)) * (m * <b class="s005CC579B8FF">2</b> - k i)) (x : n → ℂ) :</span>
+<span data-line id="l103">    ∑ i, k i * Complex.normSq (x i) ≤ m * rf G x x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">  classical</span>
+<span data-line id="l105">  obtain ⟨B, hB⟩ : ∃ B : n → ℝ, B = <b class="sD73A49F97583">fun</b> i =&gt; a * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + b * (<b class="s005CC579B8FF">2</b> + σ i) + d * (<b class="s005CC579B8FF">2</b> - σ i) := ⟨_, rfl⟩</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> B0 : ∀ i, <b class="s005CC579B8FF">0</b> &lt; B i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [hB]; exact (H i).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l107">  -- the three vectors</span>
+<span data-line id="l108">  obtain ⟨y, hy⟩ : ∃ y : (n → ℝ) → n → ℂ, y = <b class="sD73A49F97583">fun</b> f i =&gt; ((f i / B i : ℝ) : ℂ) * x i := ⟨_, rfl⟩</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> yq : ∀ (f k : n → ℝ), ∑ i, k i * Complex.normSq (y f i) = ∑ i, k i * (f i / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) := <b class="sD73A49F97583">fun</b> f k =&gt; Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    rw [hy]; simp only [map_mul, Complex.normSq_ofReal]; ring</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> hx : x = (a : ℂ) • y (<b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + (b : ℂ) • y (<b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i) + (d : ℂ) • y (<b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">    funext i</span>
+<span data-line id="l113">    simp only [hy, Pi.add_apply, Pi.smul_apply, smul_eq_mul]</span>
+<span data-line id="l114">    rw [← mul_assoc, ← mul_assoc, ← mul_assoc, ← add_mul, ← add_mul, ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_add]</span>
+<span data-line id="l115">    <b class="sD73A49F97583">have</b> : a * ((<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i) + b * ((<b class="s005CC579B8FF">2</b> + σ i) / B i) + d * ((<b class="s005CC579B8FF">2</b> - σ i) / B i) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">      rw [← mul_div_assoc, ← mul_div_assoc, ← mul_div_assoc, ← add_div, ← add_div, div_eq_one_iff_eq (B0 i).ne&#039;, hB]</span>
+<span data-line id="l117">    rw [this, Complex.ofReal_one, one_mul]</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> hD : ∀ p, rf ((<b class="s005CC579B8FF">2</b> : ℂ) • <b class="s005CC579B8FF">1</b> - G) p p = <b class="s005CC579B8FF">2</b> * len2 p - rf G p p := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">    rw [rf, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, Complex.sub_re, smul_eq_mul, ← len2_eq, rf]</span>
+<span data-line id="l120">    simp [Complex.mul_re]</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hconv := form_convex (H := (<b class="s005CC579B8FF">2</b> : ℂ) • <b class="s005CC579B8FF">1</b> - G) (<b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b> rw [hD]; linarith [g2 p]) ha hb hd habd (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i) (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i)</span>
+<span data-line id="l122">  rw [← hx] at hconv</span>
+<span data-line id="l123">  simp only [hD] at hconv</span>
+<span data-line id="l124">  -- a bound <b class="sD73A49F97583">for</b> each of them</span>
+<span data-line id="l125">  <b class="sD73A49F97583">have</b> sql : ∀ p : n → ℂ, ∑ i, l i * Complex.normSq (p i) = -(c * ∑ i, σ i * Complex.normSq (p i)) := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l126">    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> rw [hσ1]; ring</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> b1 : ∀ p : n → ℂ, |∑ i, σ i * Complex.normSq (p i)| ≤ rf G p p := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> := g3 p</span>
+<span data-line id="l129">    rw [sql, abs_neg, abs_mul, abs_of_pos hc] at this</span>
+<span data-line id="l130">    exact le_of_mul_le_mul_left this hc</span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> d1 : <b class="s005CC579B8FF">2</b> * len2 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) - rf G (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) ≤ ∑ i, <b class="s005CC579B8FF">1</b> * ((<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l132">    rw [← yq]; simp only [one_mul]; <b class="sD73A49F97583">have</b> := g1 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>); rw [len2] at *; linarith</span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> d2 : <b class="s005CC579B8FF">2</b> * len2 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i) - rf G (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i) (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i) ≤ ∑ i, (<b class="s005CC579B8FF">2</b> - σ i) * ((<b class="s005CC579B8FF">2</b> + σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">    rw [← yq]; simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]; <b class="sD73A49F97583">have</b> := (abs_le.<b class="s005CC579B8FF">1</b> (b1 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> + σ i))).<b class="s005CC579B8FF">2</b>; rw [len2]; linarith</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> d3 : <b class="s005CC579B8FF">2</b> * len2 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i) - rf G (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i) (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i) ≤ ∑ i, (<b class="s005CC579B8FF">2</b> + σ i) * ((<b class="s005CC579B8FF">2</b> - σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">    rw [← yq]; simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum]; <b class="sD73A49F97583">have</b> := (abs_le.<b class="s005CC579B8FF">1</b> (b1 (y <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">2</b> - σ i))).<b class="s005CC579B8FF">1</b>; rw [len2]; linarith</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> key : ∀ i, a * (<b class="s005CC579B8FF">1</b> * ((<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) + b * ((<b class="s005CC579B8FF">2</b> - σ i) * ((<b class="s005CC579B8FF">2</b> + σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) + d * ((<b class="s005CC579B8FF">2</b> + σ i) * ((<b class="s005CC579B8FF">2</b> - σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) ≤</span>
+<span data-line id="l138">      <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) - k i * Complex.normSq (x i) / m := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">    <b class="sD73A49F97583">have</b> h1 := (H i).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l140">    <b class="sD73A49F97583">have</b> hBi : B i = a * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + b * (<b class="s005CC579B8FF">2</b> + σ i) + d * (<b class="s005CC579B8FF">2</b> - σ i) := <b class="sD73A49F97583">by</b> rw [hB]</span>
+<span data-line id="l141">    rw [← hBi] at h1</span>
+<span data-line id="l142">    <b class="sD73A49F97583">have</b> b2 := B0 i</span>
+<span data-line id="l143">    <b class="sD73A49F97583">have</b> e1 : a * (<b class="s005CC579B8FF">1</b> * ((<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) + b * ((<b class="s005CC579B8FF">2</b> - σ i) * ((<b class="s005CC579B8FF">2</b> + σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) + d * ((<b class="s005CC579B8FF">2</b> + σ i) * ((<b class="s005CC579B8FF">2</b> - σ i) / B i) ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) =</span>
+<span data-line id="l144">        (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">      <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) * (a * (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) + b * (<b class="s005CC579B8FF">2</b> + σ i) + d * (<b class="s005CC579B8FF">2</b> - σ i)) / B i ^ <b class="s005CC579B8FF">2</b> = (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i := <b class="sD73A49F97583">by</b> rw [← hBi]; field_simp</span>
+<span data-line id="l146">      refine Eq.trans ?_ (congrArg (<b class="sD73A49F97583">fun</b> w =&gt; w * Complex.normSq (x i)) this)</span>
+<span data-line id="l147">      ring</span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">4</b> - σ i ^ <b class="s005CC579B8FF">2</b>) / B i ≤ (m * <b class="s005CC579B8FF">2</b> - k i) / m := <b class="sD73A49F97583">by</b> rw [div_le_div_iff₀ b2 hm]; linarith</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> e3 : <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) - k i * Complex.normSq (x i) / m = (m * <b class="s005CC579B8FF">2</b> - k i) / m * Complex.normSq (x i) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l150">    rw [e1, e3]</span>
+<span data-line id="l151">    exact mul_le_mul_of_nonneg_right h2 (Complex.normSq_nonneg _)</span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> hsum := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i (_ : i ∈ Finset.univ) =&gt; key i</span>
+<span data-line id="l153">  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div] at hsum</span>
+<span data-line id="l154">  <b class="sD73A49F97583">have</b> m1 := mul_le_mul_of_nonneg_left d1 ha</span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> m2 := mul_le_mul_of_nonneg_left d2 hb</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> m3 := mul_le_mul_of_nonneg_left d3 hd</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> hfin : (∑ i, k i * Complex.normSq (x i)) / m ≤ rf G x x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">    simp only [len2] at hconv m1 m2 m3 ⊢</span>
+<span data-line id="l159">    linarith</span>
+<span data-line id="l160">  rw [div_le_iff₀ hm] at hfin</span>
+<span data-line id="l161">  linarith</span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="s6A737D6A737D">/-- **The comparison in coordinates**: `G` need not commute with the diagonal matrix of the numbers `l`. -/</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">weights</b> {G : Matrix n n ℂ} {l : n → ℝ} {c nn ρ : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hc1 : c ≤ <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">20</b>) (r1 : <b class="s005CC579B8FF">30</b> * (<b class="s005CC579B8FF">1</b> - ρ) ≤ nn - <b class="s005CC579B8FF">2</b> * ρ + <b class="s005CC579B8FF">1</b>) (r2 : nn ≤ <b class="s005CC579B8FF">9</b>) (r3 : ρ ^ <b class="s005CC579B8FF">2</b> ≤ nn)</span>
+<span data-line id="l165">    (g1 : ∀ x, len2 x ≤ rf G x x) (g2 : ∀ x, rf G x x ≤ <b class="s005CC579B8FF">2</b> * len2 x) (g3 : ∀ x, |∑ i, l i * Complex.normSq (x i)| ≤ c * rf G x x) (x : n → ℂ) :</span>
+<span data-line id="l166">    (∀ i, |l i| ≤ <b class="s005CC579B8FF">2</b> * c) ∧ ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) ≤ c * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * rf G x x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> hl := numbers_le hc g2 g3</span>
+<span data-line id="l168">  refine ⟨hl, ?_⟩</span>
+<span data-line id="l169">  by_cases hne : nn = ρ</span>
+<span data-line id="l170">  · -- the eigenvalue one</span>
+<span data-line id="l171">    <b class="sD73A49F97583">have</b> n1 := (region r1 r2 r3).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l172">    <b class="sD73A49F97583">have</b> hρ : ρ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hne] at r3 n1; nlinarith</span>
+<span data-line id="l173">    <b class="sD73A49F97583">have</b> h1 := (abs_le.<b class="s005CC579B8FF">1</b> (g3 x)).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l174">    <b class="sD73A49F97583">have</b> e : ∑ i, taken c nn ρ (l i) * Complex.normSq (x i) = -(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * ∑ i, l i * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l175">      rw [Finset.mul_sum]</span>
+<span data-line id="l176">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l177">      <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - l i := <b class="sD73A49F97583">by</b> linarith [(abs_le.<b class="s005CC579B8FF">1</b> (hl i)).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l178">      <b class="sD73A49F97583">have</b> h3 : (<b class="s005CC579B8FF">1</b> - l i) / (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * l i * <b class="s005CC579B8FF">1</b> + l i ^ <b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - l i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l179">        rw [<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * l i * <b class="s005CC579B8FF">1</b> + l i ^ <b class="s005CC579B8FF">2</b> = (<b class="s005CC579B8FF">1</b> - l i) * (<b class="s005CC579B8FF">1</b> - l i) <b class="sD73A49F97583">by</b> ring]; field_simp</span>
+<span data-line id="l180">      rw [taken, hne, hρ, h3]</span>
+<span data-line id="l181">      <b class="sD73A49F97583">have</b> h4 : l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - l i)) = l i * (<b class="s005CC579B8FF">1</b> + l i) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l182">      rw [h4]; ring</span>
+<span data-line id="l183">    rw [e]</span>
+<span data-line id="l184">    <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left h1 (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c)</span>
+<span data-line id="l185">    linarith</span>
+<span data-line id="l186">  obtain ⟨a, b, d, ha, hb, hd, habd, H⟩ := cert hc hc1 r1 r2 r3 hne</span>
+<span data-line id="l187">  obtain ⟨σ, hσ⟩ : ∃ σ : n → ℝ, σ = <b class="sD73A49F97583">fun</b> i =&gt; -(l i) / c := ⟨_, rfl⟩</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hσ1 : ∀ i, l i = -(c * σ i) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [hσ]; field_simp</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> hσ2 : ∀ i, -<b class="s005CC579B8FF">2</b> ≤ σ i ∧ σ i ≤ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">    <b class="sD73A49F97583">have</b> h1 := abs_le.<b class="s005CC579B8FF">1</b> (hl i)</span>
+<span data-line id="l191">    rw [hσ1] at h1</span>
+<span data-line id="l192">    constructor &lt;;&gt; nlinarith</span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> h := three_bounds (k := <b class="sD73A49F97583">fun</b> i =&gt; taken c nn ρ (l i) / c) (m := <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) hc (<b class="sD73A49F97583">by</b> linarith) hσ1 g1 g2 g3 ha hb hd habd (<b class="sD73A49F97583">fun</b> i =&gt; ⟨(H _ (hσ2 i).<b class="s005CC579B8FF">1</b> (hσ2 i).<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b>, (H _ (hσ2 i).<b class="s005CC579B8FF">1</b> (hσ2 i).<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.trans_eq ?_⟩) x</span>
+<span data-line id="l194">  · <b class="sD73A49F97583">have</b> e : ∑ i, taken c nn ρ (l i) / c * Complex.normSq (x i) = (∑ i, taken c nn ρ (l i) * Complex.normSq (x i)) / c := <b class="sD73A49F97583">by</b> rw [Finset.sum_div]; exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l195">    rw [e, div_le_iff₀ hc] at h; linarith</span>
+<span data-line id="l196">  · congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l197">    rw [taken, hσ1, <b class="sD73A49F97583">show</b> ρ - -(c * σ i) = ρ + c * σ i <b class="sD73A49F97583">by</b> ring, <b class="sD73A49F97583">show</b> nn - <b class="s005CC579B8FF">2</b> * -(c * σ i) * ρ + (-(c * σ i)) ^ <b class="s005CC579B8FF">2</b> = nn + <b class="s005CC579B8FF">2</b> * (c * σ i) * ρ + (c * σ i) ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l198">    generalize (ρ + c * σ i) / (nn + <b class="s005CC579B8FF">2</b> * (c * σ i) * ρ + (c * σ i) ^ <b class="s005CC579B8FF">2</b>) = Y</span>
+<span data-line id="l199">    field_simp; ring</span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="s6A737D6A737D">/-- **One edge in coordinates.** There are real numbers `l` (the coupling), and coordinates `x` of `m`, in which the cavity precision is the identity. If no `l i` is the eigenvalue `z`, the messages `V` are a multiple of `x` in</b></span>
+<span data-line id="l202"><b class="s6A737D6A737D">each coordinate. -/</b></span>
+<span data-line id="l203"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coordinates</b> {P K : Matrix n n ℂ} {z : ℂ} {m V : n → ℂ} (hP : P.PosDef) (hK : K.IsHermitian) (hV : z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V))) :</span>
+<span data-line id="l204">    ∃ (T : Matrix n n ℂ) (l : n → ℝ) (x : n → ℂ), m = T *ᵥ x ∧ (∀ y, rf K (T *ᵥ y) (T *ᵥ y) = ∑ i, l i * Complex.normSq (y i)) ∧ (∀ y, rf P (T *ᵥ y) (T *ᵥ y) = len2 y) ∧ (∀ y, rf (Tᴴ * T) y y = len2 (T *ᵥ y)) ∧</span>
+<span data-line id="l205">      ((∀ i, z - l i ≠ <b class="s005CC579B8FF">0</b>) → (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re = ∑ i, (l i ^ <b class="s005CC579B8FF">2</b> - l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) * ((z.re - l i) / (Complex.normSq z - <b class="s005CC579B8FF">2</b> * l i * z.re + l i ^ <b class="s005CC579B8FF">2</b>))) * Complex.normSq (x i) ∧ (m = <b class="s005CC579B8FF">0</b> → V = <b class="s005CC579B8FF">0</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">  obtain ⟨T, l, t1, t2, t3⟩ := simultaneous hP hK</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> t4 : T * (Tᴴ * P) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, t3, nonsing_inv_mul _ (VectorLoop.det_unit hP)]</span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> t5 : P * T * Tᴴ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [Matrix.mul_assoc, t3, mul_nonsing_inv _ (VectorLoop.det_unit hP)]</span>
+<span data-line id="l209">  obtain ⟨x, hx⟩ : ∃ x, x = (Tᴴ * P) *ᵥ m := ⟨_, rfl⟩</span>
+<span data-line id="l210">  obtain ⟨ζ, hζ⟩ : ∃ ζ, ζ = Tᴴ *ᵥ V := ⟨_, rfl⟩</span>
+<span data-line id="l211">  <b class="sD73A49F97583">have</b> hm : m = T *ᵥ x := <b class="sD73A49F97583">by</b> rw [hx, mulVec_mulVec, t4, one_mulVec]</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> hV2 : V = (P * T) *ᵥ ζ := <b class="sD73A49F97583">by</b> rw [hζ, mulVec_mulVec, t5, one_mulVec]</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> formK : ∀ y, rf K (T *ᵥ y) (T *ᵥ y) = ∑ i, l i * Complex.normSq (y i) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l214">    rw [rf, conj_form, t2]</span>
+<span data-line id="l215">    simp only [dotProduct, mulVec_diagonal, Complex.re_sum, Pi.star_apply]</span>
+<span data-line id="l216">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> simp [Complex.normSq_apply]; ring</span>
+<span data-line id="l217">  <b class="sD73A49F97583">have</b> formP : ∀ y, rf P (T *ᵥ y) (T *ᵥ y) = len2 y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [rf, conj_form, t1, one_mulVec, len2_eq]</span>
+<span data-line id="l218">  <b class="sD73A49F97583">have</b> formG : ∀ y, rf (Tᴴ * T) y y = len2 (T *ᵥ y) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">have</b> := conj_form T <b class="s005CC579B8FF">1</b> y y</span>
+<span data-line id="l220">    rw [one_mulVec, Matrix.mul_one] at this</span>
+<span data-line id="l221">    rw [rf, ← this, len2_eq]</span>
+<span data-line id="l222">  refine ⟨T, l, x, hm, formK, formP, formG, <b class="sD73A49F97583">fun</b> hz =&gt; ?_⟩</span>
+<span data-line id="l223">  <b class="sD73A49F97583">have</b> hKK : Tᴴ *ᵥ ((K * P⁻¹ * K) *ᵥ m) = <b class="sD73A49F97583">fun</b> i =&gt; ((l i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) * x i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">    rw [hm, mulVec_mulVec, mulVec_mulVec, ← t3, <b class="sD73A49F97583">show</b> Tᴴ * (K * (T * Tᴴ) * K) * T = (Tᴴ * K * T) * (Tᴴ * K * T) <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], t2, diagonal_mul_diagonal]</span>
+<span data-line id="l225">    funext i; rw [mulVec_diagonal]; push_cast; ring</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> hcoord : ∀ i, ζ i = -((l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) * (<b class="s005CC579B8FF">1</b> / (z - l i)) * x i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l227">    <b class="sD73A49F97583">have</b> h1 := congrArg (<b class="sD73A49F97583">fun</b> y =&gt; (Tᴴ *ᵥ y) i) hV</span>
+<span data-line id="l228">    rw [mulVec_smul, ← hζ, mulVec_neg, mulVec_mulVec, ← t3, <b class="sD73A49F97583">show</b> Tᴴ * (K * (T * Tᴴ)) = (Tᴴ * K * T) * Tᴴ <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], t2, ← mulVec_mulVec, t3] at h1</span>
+<span data-line id="l229">    simp only [mulVec_sub] at h1</span>
+<span data-line id="l230">    rw [← hζ, hKK, mulVec_mulVec m Tᴴ P, ← hx] at h1</span>
+<span data-line id="l231">    simp only [Pi.smul_apply, Pi.neg_apply, mulVec_diagonal, Pi.sub_apply, smul_eq_mul] at h1</span>
+<span data-line id="l232">    <b class="sD73A49F97583">have</b> h2 : (z - l i) * ζ i = -((l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) * x i := <b class="sD73A49F97583">by</b> push_cast at h1 ⊢; linear_combination h1</span>
+<span data-line id="l233">    refine mul_left_cancel₀ (hz i) (h2.trans ?_)</span>
+<span data-line id="l234">    <b class="sD73A49F97583">have</b> := hz i</span>
+<span data-line id="l235">    field_simp</span>
+<span data-line id="l236">  constructor</span>
+<span data-line id="l237">  · <b class="sD73A49F97583">have</b> h1 : star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V) = star x ⬝ᵥ (Tᴴ *ᵥ ((K * P⁻¹ * K) *ᵥ m) + ζ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">      rw [hζ, ← mulVec_add]; conv_lhs =&gt; rw [hm, star_mulVec, ← dotProduct_mulVec]</span>
+<span data-line id="l239">      rw [← hm]</span>
+<span data-line id="l240">    rw [h1, hKK]</span>
+<span data-line id="l241">    simp only [dotProduct, Complex.re_sum, Pi.star_apply, Pi.add_apply]</span>
+<span data-line id="l242">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l243">    <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">1</b> / (z - l i)).re = (z.re - l i) / (Complex.normSq z - <b class="s005CC579B8FF">2</b> * l i * z.re + l i ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">      <b class="sD73A49F97583">have</b> e : Complex.normSq (z - l i) = Complex.normSq z - <b class="s005CC579B8FF">2</b> * l i * z.re + l i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">        simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]; ring</span>
+<span data-line id="l246">      rw [one_div, Complex.inv_re, e, Complex.sub_re, Complex.ofReal_re]</span>
+<span data-line id="l247">    rw [hcoord, ← h2]</span>
+<span data-line id="l248">    <b class="sD73A49F97583">have</b> h3 : star (x i) * (((l i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) * x i + -((l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) * (<b class="s005CC579B8FF">1</b> / (z - l i)) * x i) = ((Complex.normSq (x i) : ℝ) : ℂ) * (((l i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) - ((l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) * (<b class="s005CC579B8FF">1</b> / (z - l i))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">      rw [Complex.normSq_eq_conj_mul_self, Complex.star_def]; ring</span>
+<span data-line id="l250">    rw [h3, Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re, Complex.re_ofReal_mul]; ring</span>
+<span data-line id="l251">  · intro h</span>
+<span data-line id="l252">    <b class="sD73A49F97583">have</b> hx0 : x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hx, h, mulVec_zero]</span>
+<span data-line id="l253">    <b class="sD73A49F97583">have</b> : ζ = <b class="s005CC579B8FF">0</b> := funext <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [hcoord, hx0, Pi.zero_apply, mul_zero]</span>
+<span data-line id="l254">    rw [hV2, this, mulVec_zero]</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D">/-- **The inequality for one edge**, for an eigenvalue `z` outside the disc in which the damping `1 / 15` contracts, and with an absolute value of at most three. -/</b></span>
+<span data-line id="l257"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge</b> {P K : Matrix n n ℂ} {c : ℝ} {z : ℂ} {m V : n → ℂ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hc1 : c ≤ <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">20</b>) (hP : P.PosDef) (hK : K.IsHermitian) (p1 : ∀ x, len2 x ≤ <b class="s005CC579B8FF">2</b> * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x)</span>
+<span data-line id="l258">    (k1 : ∀ x, |rf K x x| ≤ c * len2 x) (r1 : <b class="s005CC579B8FF">30</b> * (<b class="s005CC579B8FF">1</b> - z.re) ≤ Complex.normSq (z - <b class="s005CC579B8FF">1</b>)) (r2 : Complex.normSq z ≤ <b class="s005CC579B8FF">9</b>) (hV : z • V = -((K * P⁻¹) *ᵥ (P *ᵥ m - (K * P⁻¹ * K) *ᵥ m - V))) :</span>
+<span data-line id="l259">    (star m ⬝ᵥ ((K * P⁻¹ * K) *ᵥ m + V)).re + (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) * rf K m m ≤ c * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * len2 m ∧ (m = <b class="s005CC579B8FF">0</b> → V = <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l260">  obtain ⟨T, l, x, hm, formK, formP, formG, H⟩ := coordinates hP hK hV</span>
+<span data-line id="l261">  <b class="sD73A49F97583">have</b> e0 : Complex.normSq (z - <b class="s005CC579B8FF">1</b>) = Complex.normSq z - <b class="s005CC579B8FF">2</b> * z.re + <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im]; ring</span>
+<span data-line id="l262">  rw [e0] at r1</span>
+<span data-line id="l263">  <b class="sD73A49F97583">have</b> r3 : z.re ^ <b class="s005CC579B8FF">2</b> ≤ Complex.normSq z := <b class="sD73A49F97583">by</b> rw [Complex.normSq_apply]; nlinarith [sq_nonneg z.im]</span>
+<span data-line id="l264">  obtain ⟨hl, hw⟩ := weights (G := Tᴴ * T) (l := l) hc hc1 r1 r2 r3 (<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG]; <b class="sD73A49F97583">have</b> := p2 (T *ᵥ y); rwa [formP] at this) (<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG]; <b class="sD73A49F97583">have</b> := p1 (T *ᵥ y); rwa [formP] at this)</span>
+<span data-line id="l265">      (<b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG, ← formK]; exact k1 _) x</span>
+<span data-line id="l266">  <b class="sD73A49F97583">have</b> hz : ∀ i, z - l i ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l267">    <b class="sD73A49F97583">have</b> h1 : z = (l i : ℂ) := sub_eq_zero.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l268">    <b class="sD73A49F97583">have</b> h2 := (region r1 r2 r3).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l269">    rw [h1, Complex.normSq_ofReal] at h2</span>
+<span data-line id="l270">    <b class="sD73A49F97583">have</b> h3 := abs_le.<b class="s005CC579B8FF">1</b> (hl i)</span>
+<span data-line id="l271">    nlinarith</span>
+<span data-line id="l272">  obtain ⟨e1, e4⟩ := H hz</span>
+<span data-line id="l273">  refine ⟨?_, e4⟩</span>
+<span data-line id="l274">  rw [e1]</span>
+<span data-line id="l275">  <b class="sD73A49F97583">have</b> e2 : rf K m m = ∑ i, l i * Complex.normSq (x i) := <b class="sD73A49F97583">by</b> rw [hm, formK]</span>
+<span data-line id="l276">  <b class="sD73A49F97583">have</b> e3 : len2 m = rf (Tᴴ * T) x x := <b class="sD73A49F97583">by</b> rw [formG, ← hm]</span>
+<span data-line id="l277">  rw [e2, e3]</span>
+<span data-line id="l278">  refine le_trans (le_of_eq ?_) hw</span>
+<span data-line id="l279">  rw [Finset.mul_sum, ← Finset.sum_add_distrib]</span>
+<span data-line id="l280">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> rw [taken]; ring</span>
+<span data-line id="l281"></span>
+<span data-line id="l282"><b class="sD73A49F97583">end</b> Lenticulum.DampingEdge</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
