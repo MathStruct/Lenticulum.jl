@@ -44,6 +44,8 @@ below, mark it done there or remove it.
 
 ## Switching quadratics
 
+[[Backlog F Families]] F61–F65 propose finite-field inference, equilibrium cellular automata and language experiments. F61 feeds F62 and F63, which join at F64 before the transfer test F65.
+
 [[Backlog F Families]] F31 covers language modelling; F30, approximation, is done (2026-12-24, [[Universal Approximation by Switching Quadratics]] §6–§7) and led to F35. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
 
 ## Latent symmetries
