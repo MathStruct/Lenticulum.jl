@@ -143,13 +143,13 @@ Design notes that cut across the paths.
 
 One note beside each source file (`lib/*/src/*.md`); each package's overview note lists them:
 [[LenticulumCore]], [[Mycelium]], [[MyceliumLearning]], [[Lenticulum]], [[VariationalDiffusion]]; and,
-not yet reviewed, [[ImplicitLayers]], [[AdversarialFactors]], [[AlgebraicFactors]].
+off the three paths, [[ImplicitLayers]], [[AdversarialFactors]], [[AlgebraicFactors]].
 
 ## Parked
 
 Notes on families and applications that are not on the three paths. They were not revised in the
 refactor; the code of the three families (`ImplicitLayers`, `AdversarialFactors`, `AlgebraicFactors`)
-is in `lib/` again and passes its tests, but has not been reviewed. See [[Refactor 2026-11]].
+is in `lib/` again and passes its tests; it was reviewed by a model in December 2026 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]), these notes were not. See [[Refactor 2026-11]].
 
 **Algebraic**
 
