@@ -1,6 +1,12 @@
+---
+title: 内容地图
+aliases:
+  - zh/内容地图
+---
+
 #overview
 
-> **中文翻译。** 本页是 [[Map of Content]] 的中文译页；条目标题链接到英文原页。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > vault 的全部笔记，按本库围绕的三条路径分组，组内按阅读顺序排列。约定与布局见 [[Start Here]]。2026 年 11 月重构后代码的状态、以及哪些尚未评审：[[Refactor 2026-11]]。一般范畴论（Para、透镜、马尔可夫范畴、统计博弈）见 [CT-ML wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/)。
 
@@ -120,12 +126,12 @@
 ## 实现笔记
 
 每个源文件旁一条（`lib/*/src/*.md`）；每个包的概览笔记列出它们：
-[[LenticulumCore]]、[[Mycelium]]、[[MyceliumLearning]]、[[Lenticulum]]、[[VariationalDiffusion]]；以及尚未评审的
+[[LenticulumCore]]、[[Mycelium]]、[[MyceliumLearning]]、[[Lenticulum]]、[[VariationalDiffusion]]；以及不在三条路径上的
 [[ImplicitLayers]]、[[AdversarialFactors]]、[[AlgebraicFactors]]。
 
 ## Parked（停放）
 
-不在三条路径上的族与应用笔记。它们在重构中未经修订；三个族（`ImplicitLayers`、`AdversarialFactors`、`AlgebraicFactors`）的代码已回到 `lib/` 并通过测试，但未经评审。见 [[Refactor 2026-11]]。
+不在三条路径上的族与应用笔记。它们在重构中未经修订；三个族（`ImplicitLayers`、`AdversarialFactors`、`AlgebraicFactors`）的代码已回到 `lib/` 并通过测试；代码于 2026 年 12 月由模型评审（[[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]），这些笔记则没有。见 [[Refactor 2026-11]]。
 
 **代数族**
 

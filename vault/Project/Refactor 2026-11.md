@@ -37,7 +37,8 @@ What changed against `dev-danielb` at `28b1a315`:
 - `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` were moved to `parked/` and, the same
   day (2026-11-10), back to `lib/` once their suites passed again; with them tutorials 05 and 07
   and their documentation pages. They are tested weekly, on demand and when their own files change
-  (`.github/workflows/Weekly.yml`), not on every push. The vault notes on those families and on
+  (`.github/workflows/Weekly.yml`), not on every push; since 2026-12-29 `CI.yml` tests them on pushes and pull
+  requests too (below). The vault notes on those families and on
   applications off the paths stay in `vault/Parked/`.
 - `meta/` and `poster/` are outside the repository.
 - The shared test support (the factor conformance checker) is in
@@ -134,6 +135,12 @@ In the order I would take them. Each is small enough to finish and has an oracle
 
 ## Bringing the unreviewed packages onto a path
 
+> **2026-12-29.** Gemini 4 Neon reviewed the code of the three packages on 2026-12-04; the findings that reproduced were
+> fixed in Q33 and Q44 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]). `ImplicitLayers` uses `ImplicitSolvers` since P14, which
+> was the first thing to fix in the table below. `CI.yml` tests all three on pushes and pull requests, `ImplicitLayers` only when it
+> or a package it depends on changes. Open: whether every message path has an oracle test on random instances (step 1, not checked), and
+> the notes in `vault/Parked/`, which nobody has revised (step 3; [[Backlog Q Quality and Engineering|Q62]]).
+
 `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` are in `lib/` and pass their tests, but were
 not reviewed as the core was. One of them joins the core when it is needed on a path:
 
@@ -157,7 +164,7 @@ history rather than the subject, and give it the `tests:` entry in its sources b
 
 ## Decisions taken in the refactor that are yours to revisit
 
-- **`ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` are in `lib/` but tested weekly.**
+- **`ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` are in `lib/` but tested weekly** (until 2026-12-29, see above)**.**
   They were parked at first; moved back on 2026-11-10, since nothing in them held the core back.
   Not on every push because `ImplicitLayers`' suite takes 20 minutes.
 - **The split of Mycelium is inference against learning.** Cluster nodes, plates, overlays and

@@ -94,7 +94,8 @@ done
 # It is written for GitHub, so its repo-relative links are rewritten for the site:
 # any vault/<path>.md link becomes a site-relative link (the engine slugs spaces to hyphens),
 # and links to other files in the repository go to GitHub.
-python3 - "$ROOT/README.md" "$CONTENT/README.md" <<'PYTHON'
+# README.zh-CN.md, as GitHub names it, is its Chinese translation, README.zh.md for the engine.
+python3 - "$ROOT" "$CONTENT" <<'PYTHON'
 import re
 import sys
 from pathlib import Path
@@ -107,14 +108,17 @@ def target(match):
         url = url[len("vault/"):-len(".md")]
     elif url.startswith("docs/src/assets/"):
         url = "https://raw.githubusercontent.com/MathStruct/Lenticulum.jl/master/" + url
-    elif url.startswith(("docs/", "meta/")) or url == "CITATION.cff":
+    elif url.startswith(("docs/", "meta/")) or url in ("CITATION.cff", "README.md"):
         url = "https://github.com/MathStruct/Lenticulum.jl/blob/master/" + url
     if not url.startswith("https://"):
         url = url.replace("%20", "-")
     return f"]({url})"
 
-text = Path(sys.argv[1]).read_text(encoding="utf-8")
-Path(sys.argv[2]).write_text(re.sub(r"\]\(([^()\s]+)\)", target, text), encoding="utf-8")
+root, content = map(Path, sys.argv[1:])
+for source, staged in (("README.md", "README.md"), ("README.zh-CN.md", "README.zh.md")):
+    if (root / source).exists():
+        text = (root / source).read_text(encoding="utf-8")
+        (content / staged).write_text(re.sub(r"\]\(([^()\s]+)\)", target, text), encoding="utf-8")
 PYTHON
 
 # the site's front page

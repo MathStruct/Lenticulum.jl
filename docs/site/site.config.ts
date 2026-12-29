@@ -9,6 +9,9 @@ export default {
   pageTitle: "Lenticulum — theory vault",
   pageTitleSuffix: " · Lenticulum",
   locale: "en-GB",
+  // offered at the upper right of every note; <note>.zh.md or <note>.de.md beside a note is its
+  // translation, and a note without one is shown in English
+  languages: ["en", "de", "zh"],
   // A preview build (docs/make.jl off `master`) replaces this with …/preview. The custom
   // domain, not mathstruct.github.io: that redirects here, and giscus loads its theme
   // stylesheet from this URL, which a redirect (without a CORS header) would block.

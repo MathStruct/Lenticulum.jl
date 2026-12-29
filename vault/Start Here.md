@@ -81,6 +81,10 @@ else follows the table in [[Channels and Polarity]] §"Notation".
 Links between notes are `[[wikilinks]]` by note name, so a note can move between folders
 without breaking them; links to general concepts go to the CT-ML wiki's published pages.
 
+A translation stands beside its note, `Factor Graphs.zh.md` (Chinese) or `Factor Graphs.de.md` (German), with
+its own `title:` in the frontmatter. Its wikilinks use the English names. The website offers the language on
+the page and shows the English note where there is no translation (`docs/site/README.md`).
+
 ## Reading it
 
 - **On the web**: the vault is rendered with Quartz as the front page of
