@@ -139,7 +139,7 @@ In the order I would take them. Each is small enough to finish and has an oracle
 > fixed in Q33 and Q44 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]], [[LP-114 Medium and low findings of the Gemini Neon review|LP-114]]). `ImplicitLayers` uses `ImplicitSolvers` since P14, which
 > was the first thing to fix in the table below. `CI.yml` tests all three on pushes and pull requests, `ImplicitLayers` only when it
 > or a package it depends on changes. Open: whether every message path has an oracle test on random instances (step 1, not checked), and
-> the notes in `vault/Parked/`, which nobody has revised (step 3).
+> the notes in `vault/Parked/`, which nobody has revised (step 3; [[Backlog Q Quality and Engineering|Q62]]).
 
 `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` are in `lib/` and pass their tests, but were
 not reviewed as the core was. One of them joins the core when it is needed on a path:
