@@ -168,7 +168,7 @@ settings the Gauss–Newton approximation is a **choice**, not a necessity.
 
 ## Why this is *not* "differential algebra"
 
-The README's table lists the implicit backward pass as "implicit function theorem /
+The original table ([[The Table Revisited]]) lists the implicit backward pass as "implicit function theorem /
 differential algebra". Everything above is the implicit function theorem — ordinary
 multivariable calculus. **No differential algebra appears, and none is needed.** Differential
 algebra does have genuine roles here, but they are different jobs:

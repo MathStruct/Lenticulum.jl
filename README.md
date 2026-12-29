@@ -31,25 +31,30 @@ one model. This is the closed-form model of the [example below](#a-minimal-examp
 [tutorial 2](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/02_train/) trains a small network
 and answers the same queries. ([`docs/readme_figure.jl`](docs/readme_figure.jl) draws it.)
 
-A function cannot do any of these three things. A relation does all of them.
+A function $x \mapsto y$ gives one answer for each $x$ and cannot be asked the other way round. A relation can have
+several answers, and the query chooses the direction.
 
-## The analogy behind it: polynomials and varieties
+## Functions and relations compared
 
-The clean case that motivates every design choice. An explicit learner fits a polynomial
-$y = f_\theta(x)$; an implicit learner fits the zero set of a polynomial residual,
-$\{z : r_\theta(z) = 0\}$, an algebraic variety:
+The simplest example is algebra. A polynomial $y = p(x)$ is a function; the zero set of a polynomial,
+$\{z : r(z) = 0\}$, is a relation (an algebraic variety). Every graph of a polynomial is such a set, but a
+circle is one too, and it is not the graph of a function.
 
-| aspect | explicit | implicit |
+| aspect | a function, evaluated | a relation, queried |
 |---|---|---|
-| **approximator** | functions $f_\theta : X \to Y$ (polynomials) | relations $R_\theta \subseteq Z$ (algebraic varieties) |
-| **inference** | forward evaluation | root finding |
-| **backpropagation** | reverse-mode automatic differentiation | the implicit function theorem |
-| **universal approximation** | continuous functions on compacta (Weierstraß) | compact smooth manifolds (Nash–Tognoli) |
-| **well-posedness** | always single-valued | may be multi-valued, or have no solution (then: the closest point) |
-| **loss** | $\lVert f_\theta(x) - y\rVert^2$ | $\lVert r_\theta(z)\rVert^2$ |
-| **symmetry** | fixed input → output direction | no distinguished input or output |
-| **cost of inference** | cheap | expensive (Newton's method, …) |
-| **wiring** | directed acyclic graph | arbitrary graph |
+| **what is learned** | $f_\theta : X \to Y$ | a residual or an energy on the joint space $Z$; its zeros or minima are the relation |
+| **direction** | fixed when the model is built | chosen per query, as far as the factor allows it |
+| **inference** | evaluate $f_\theta$ | solve: root finding, minimisation or message passing; in closed form for linear-Gaussian factors |
+| **answers** | exactly one | none, one or several; a solver finds one per start, and minimising an energy returns an answer even where the relation has none |
+| **backward pass** | reverse-mode automatic differentiation | the implicit function theorem: one adjoint linear solve per answer; it fails where two answers meet |
+| **what can be approximated** | continuous functions on a compact set | the relation itself, if compact, by the set where one network is small; answers uniformly over the queries only where they vary continuously or are well conditioned ([relations](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Uniform-Approximation-of-Compact-Relations), [diffusion](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Universal-Approximation-for-Implicit-Diffusion-Learners); our own proofs, not peer reviewed) |
+| **loss** | $\lVert f_\theta(x) - y\rVert^2$ | $\lVert r_\theta(z)\rVert^2$ on the data is not enough, because $r_\theta = 0$ makes it zero everywhere; a second term must prevent that: a normaliser (the free energy), denoising (diffusion) or contrast with other points |
+| **uncertainty** | not included | a belief per variable: exact for linear-Gaussian trees, otherwise approximate |
+| **cost of a query** | one evaluation | usually many evaluations and linear solves |
+| **wiring** | a directed acyclic graph, evaluated in order | any graph; message passing is exact on trees and approximate on loops |
+
+Until December 2026 this page had a simpler table, polynomials against varieties, which was the project's first intuition.
+[The Table Revisited](https://mathstruct.org/Lenticulum.jl/Foundations/The-Table-Revisited) keeps it and says what was wrong with it.
 
 ## How it works
 

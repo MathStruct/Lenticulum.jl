@@ -41,6 +41,8 @@ How do we learn a relation?
 | **Cost of inference** | cheap | expensive (Newton's method, …) |
 | **Layer connections** | directed acyclic graph | arbitrary connected graph |
 
+Several rows are too simple, above all the loss; [[The Table Revisited]] corrects them.
+
 Implicit layers, deep equilibrium networks (DEQs) and neural ODEs realise this to a limited
 degree; see `lib/ImplicitLayers.jl`.
 

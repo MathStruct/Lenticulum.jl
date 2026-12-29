@@ -1,7 +1,7 @@
 name = "Lenticulum"
 uuid = "80a378fd-9e01-49e8-9939-ada6559002ad"
 authors = ["DanielBoigk <71269893+DanielBoigk@users.noreply.github.com> and contributors"]
-version = "20261123.0.0-proto"
+version = "20261229.0.0-proto"
 
 [deps]
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"

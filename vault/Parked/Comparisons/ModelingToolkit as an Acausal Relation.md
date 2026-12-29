@@ -5,7 +5,7 @@
 > relation** — the thing [[README]] promises and `GaussianFactor` does not deliver — and it
 > did so twenty years after control theory got there first.
 >
-> Lux is the explicit column of the README's table. MTK is the implicit column, minus the
+> Lux is the explicit column of the original table ([[The Table Revisited]]). MTK is the implicit column, minus the
 > probability.
 
 > Sources: Willems, *The Behavioral Approach to Open and Interconnected Systems*, IEEE Control Systems Magazine 27(6), 2007; [ModelingToolkit.jl documentation](https://docs.sciml.ai/ModelingToolkit/stable/); Pantelides, *The consistent initialization of differential-algebraic systems*, 1988

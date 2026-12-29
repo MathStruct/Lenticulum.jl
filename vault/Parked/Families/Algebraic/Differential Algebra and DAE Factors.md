@@ -1,7 +1,7 @@
 #model #derivation
 
 > Where differential algebra genuinely belongs — and it is **not** backpropagation.
-> [[README]]'s table pairs "implicit function theorem / differential algebra" as the
+> The original table ([[The Table Revisited]]) pairs "implicit function theorem / differential algebra" as the
 > backward pass. The IFT does the backward pass
 > ([[Backpropagation by the Implicit Function Theorem]]); differential algebra does a
 > different and arguably more valuable job.
