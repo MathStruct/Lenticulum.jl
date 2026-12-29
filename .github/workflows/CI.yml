@@ -4,6 +4,9 @@ on:
     branches: [master, dev, dev-danielb, refactor]
   pull_request:
     branches: [master, dev]
+permissions:
+  contents: read
+  actions: read          # to see which code has passed already (.github/actions/tested)
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -15,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.paths.outputs.code }}
+      test: ${{ steps.paths.outputs.code == 'true' && steps.tested.outputs.tested != 'true' }}
       packages: ${{ steps.paths.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +48,11 @@ jobs:
           packages='"lib/ImplicitSolvers.jl","lib/LenticulumCore.jl","lib/Mycelium.jl","lib/MyceliumLearning.jl","lib/VariationalDiffusion.jl","lib/AlgebraicFactors.jl","lib/AdversarialFactors.jl"'
           [[ "$layers" == true ]] && packages+=',"lib/ImplicitLayers.jl"'
           echo "packages=[$packages]" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/tested
+        id: tested
+        with:
+          name: CI
+          pattern: '^(lib/|tools/|bench/kalman_chain\.jl$|\.github/workflows/CI\.yml$|\.github/actions/)'
   # Fills the depot that every other job restores (.github/actions/julia-depot), once per week and set of
   # Project.toml files; otherwise it finds it and ends. Nothing waits for it: until it has run, the jobs
   # precompile for themselves. Not on pull requests, whose caches no other branch could read.
@@ -67,7 +76,7 @@ jobs:
         run: tools/warm_depot.sh
   test:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.test == 'true'
     env:
       JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · Julia ${{ matrix.julia }}${{ matrix.shard && format(' · {0}', matrix.shard) }}
@@ -115,7 +124,7 @@ jobs:
   # The device (JLArrays) coverage of ImplicitSolvers, Mycelium and MyceliumLearning, which `test` skips. A separate job, so it runs beside the matrix rather than after it.
   device:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.test == 'true'
     env:
       JULIA_NUM_THREADS: auto
     name: ${{ matrix.package }} · device tests (JLArrays)
@@ -140,6 +149,17 @@ jobs:
         env:
           LENTICULUM_DEVICE_TESTS: 'true'
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
+  # Every job above has passed: the same code is not tested again (.github/actions/tested)
+  record:
+    needs: [test, device]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tested
+        with:
+          name: CI
+          pattern: '^(lib/|tools/|bench/kalman_chain\.jl$|\.github/workflows/CI\.yml$|\.github/actions/)'
+          record: 'true'
   tooling:
     runs-on: ubuntu-latest
     steps:

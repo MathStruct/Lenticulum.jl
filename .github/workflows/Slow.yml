@@ -43,15 +43,18 @@ on:
       - '.github/workflows/Slow.yml'
       - '.github/actions/julia-depot/**'
       - '!lib/**/*.md'               # notes beside the code; no suite above reads one
+permissions:
+  contents: read
+  actions: read          # to see which code has passed already (.github/actions/tested)
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # On a pull request the jobs below run only when a file they read has changed
+  # On a pull request the jobs below run only when a file they read has changed, and never twice on the same code
   changes:
     runs-on: ubuntu-latest
     outputs:
-      hit: ${{ steps.changed.outputs.hit }}
+      hit: ${{ steps.changed.outputs.hit == 'true' && steps.tested.outputs.tested != 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,6 +62,11 @@ jobs:
       - uses: ./.github/actions/changed
         id: changed
         with:
+          pattern: '^(lib/(ImplicitSolvers|LenticulumCore|Mycelium|MyceliumLearning|Lenticulum)\.jl/|bench/kalman_chain\.jl$|\.github/workflows/Slow\.yml$|\.github/actions/)'
+      - uses: ./.github/actions/tested
+        id: tested
+        with:
+          name: Slow
           pattern: '^(lib/(ImplicitSolvers|LenticulumCore|Mycelium|MyceliumLearning|Lenticulum)\.jl/|bench/kalman_chain\.jl$|\.github/workflows/Slow\.yml$|\.github/actions/)'
   slow:
     needs: changes
@@ -109,3 +117,14 @@ jobs:
         env:
           LENTICULUM_SLOW_TESTS: 'only'
         run: julia --project=lib/${{ matrix.package }}.jl -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
+  # Every job above has passed: the same code is not tested again (.github/actions/tested)
+  record:
+    needs: [slow, ad-matrix]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tested
+        with:
+          name: Slow
+          pattern: '^(lib/(ImplicitSolvers|LenticulumCore|Mycelium|MyceliumLearning|Lenticulum)\.jl/|bench/kalman_chain\.jl$|\.github/workflows/Slow\.yml$|\.github/actions/)'
+          record: 'true'

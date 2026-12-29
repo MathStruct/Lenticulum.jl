@@ -1,0 +1,60 @@
+name: Already tested
+description: >
+  Whether this workflow has already passed on the same code, so that a merge, a branch brought up to `master` or a
+  commit of notes does not run the suites again. The code is the content of the files that match the pattern,
+  without the notes beside the code. A run that passed records it as an artifact (`record`), kept for 14 days;
+  runs by schedule and by hand never skip. In doubt the answer is false. Needs `permissions: actions: read`.
+inputs:
+  name:
+    description: Name of the workflow in the record
+    required: true
+  pattern:
+    description: Extended regular expression over the paths of the files that the jobs read
+    required: true
+  record:
+    description: "'true' records that this code has passed"
+    default: 'false'
+outputs:
+  tested:
+    description: true or false
+    value: ${{ steps.look.outputs.tested || 'false' }}
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        PATTERN: ${{ inputs.pattern }}
+      run: |
+        # the path is the part after the tab
+        files=$(git -c core.quotePath=false ls-tree -r HEAD | awk -F'\t' '$2 !~ /^lib\/.*\.md$/ || $2 == "lib/VariationalDiffusion.jl/src/schedule.md"' \
+          | while IFS=$'\t' read -r blob path; do [[ "$path" =~ $PATTERN ]] && printf '%s\t%s\n' "$blob" "$path"; done; true)
+        [[ -n "$files" ]] || { echo "no file matches the pattern" >&2; exit 1; }
+        echo "record=tested-$NAME-$(sha256sum <<< "$files" | cut -c1-40)" >> "$GITHUB_OUTPUT"
+    - id: look
+      if: inputs.record != 'true' && (github.event_name == 'push' || github.event_name == 'pull_request')
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RECORD: ${{ steps.key.outputs.record }}
+      run: |
+        # only records of runs from this repository count: a pull request from a fork could write its own
+        run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$RECORD&per_page=100" --jq \
+          '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty') || run=""
+        if [[ "$run" =~ ^[0-9]+$ ]]; then
+          echo "tested=true" >> "$GITHUB_OUTPUT"
+          echo "The same code passed in [run $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run); its tests are skipped." >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - if: inputs.record == 'true'
+      shell: bash
+      env:
+        RECORD: ${{ steps.key.outputs.record }}
+      run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/$RECORD"
+    - if: inputs.record == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.key.outputs.record }}
+        path: ${{ runner.temp }}/${{ steps.key.outputs.record }}
+        retention-days: 14
+        overwrite: true
