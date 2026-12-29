@@ -99,7 +99,6 @@ These are true of the code as it stands and are the first candidates for work on
 | limit | path | where recorded |
 |---|---|---|
 | a mixture into a Gaussian or constraint factor is collapsed to its moments; a tree is exact only with cluster nodes | A, C | [[Bethe Free Energy]] |
-| cost grows quadratically with the number of separately parametrised factors | A | [[LP-024 Findings of the review of 2026-11-09]], [[Feature Backlog]] ("integer slot") |
 | `excluded_marginal` is quadratic in a variable's degree outside plates | A, C | LP-024 |
 | the graph free energy accumulates in `Float64` | A | LP-024 |
 | Gaussian message convergence is an absolute bound on natural parameters | A | LP-024 |
