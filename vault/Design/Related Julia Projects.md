@@ -197,12 +197,10 @@ and neither has both.
 
 Stated plainly, because §2's table could be read as a boast.
 
-- **Maturity.** Six packages, ~740 tests, one author, no users. Everything above is production
-  software.
-- **Scale.** Dense linear algebra throughout; finite-difference Jacobians; no GPU support; no
-  sparse solvers. `ImplicitLayers`'s `fd_jacobian` is honestly labelled a test-scale tool.
-- **No training.** Every factor library here *consumes* a trained network. There is no
-  automatic-differentiation dependency anywhere and therefore no way to fit anything.
+- **Maturity.** A prototype with one main author, much of it written with AI agents and not all of it reviewed by a
+  person. Everything above is production software.
+- **Scale.** Mostly dense linear algebra, and factors with a handful of coordinates. Many parts run on a GPU, but
+  its tests are run by hand, and no CI job has one.
 - **Loopy graphs are wrong in a specific way** — exact means, incorrect variances — which
   RxInfer and IncrementalInference both handle better.
 - **The objective is not well defined on mixed graphs**, per [[Energy-Based Factor Graphs]]

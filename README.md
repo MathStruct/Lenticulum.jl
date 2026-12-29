@@ -9,8 +9,9 @@ run one way. Lenticulum learns a *relation* $R_\theta$ on a joint space $Z$ and 
 time which coordinates are inputs and which are outputs. The same trained model then answers
 "given $x$, what is $y$?", "given $y$, what is $x$?", and "fill in whatever is missing".
 
-> **Status: research prototype.** Julia, in the [MathStruct registry](https://github.com/MathStruct/Registry), one author. What is exact is tested
-> against closed forms; what is approximate says so.
+> **Status: research prototype.** Julia ≥ 1.12, in the [MathStruct registry](https://github.com/MathStruct/Registry), one main
+> author. Much of the code is written with AI agents, and not all of it has been reviewed by a person. What is
+> exact is tested against closed forms; what is approximate says so.
 
 ## The idea in one picture
 
@@ -65,14 +66,15 @@ The library is built around three uses:
 
 | path | what you get | packages |
 |---|---|---|
-| **A. Gaussian factor graphs** | exact smoothing and state estimation on linear-Gaussian graphs, nonlinear measurements by linearisation, the free energy and its gradient (as in [GTSAM](https://gtsam.org/), the project's inspiration, with factors that can be learned) | `LenticulumCore`, `Mycelium`, `Lenticulum` |
-| **B. Relation learners** | a diffusion model queried in any direction by root finding, with an adjoint backward pass, Laplace beliefs and conditional sampling | `VariationalDiffusion` |
-| **C. Structure and regimes** | switching and regime factors, hierarchical models, expectation maximisation, search over structures | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
+| **A. Gaussian factor graphs** | exact smoothing and state estimation on linear-Gaussian graphs, a parallel Kalman smoother that stays accurate in `Float32`, nonlinear measurements and trajectories by linearisation, the free energy and its gradient (as in [GTSAM](https://gtsam.org/), the project's inspiration, with factors that can be learned) | `LenticulumCore`, `Mycelium`, `Lenticulum` |
+| **B. Relation learners** | a diffusion model queried in any direction by root finding, with an adjoint backward pass, Laplace beliefs and conditional sampling; several learned relations combined, to answer where all of them hold | `VariationalDiffusion` |
+| **C. Structure and regimes** | switching and regime factors, hierarchical models, expectation maximisation, search over structures, hyperparameters fitted by implicit differentiation | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
 
-Three further packages are off the three paths and **not yet reviewed** as the core was: deep
+Three further packages are off the three paths and get less attention: deep
 equilibrium models and neural ODEs (`ImplicitLayers`), exact discrete toric models
-(`AlgebraicFactors`) and implicit generative models (`AdversarialFactors`). Their suites pass and run
-weekly rather than on every push ([the refactor note](vault/Project/Refactor%202026-11.md)).
+(`AlgebraicFactors`) and implicit generative models (`AdversarialFactors`). Their suites run
+weekly and when their own files change, not on every push
+([the refactor note](vault/Project/Refactor%202026-11.md)).
 
 ## A minimal example
 
@@ -86,7 +88,7 @@ m = ImplicitDiffusion(circle, field_nodes(Xoshiro(1), 2; samples = 8))
 
 up, _ = implicit_infer(m, [0.6,  0.5], [Inf, 0.0], ps, st)   # x clamped (∞), y free (0)
 dn, _ = implicit_infer(m, [0.6, -0.5], [Inf, 0.0], ps, st)   # same query, other start
-up.z[2], dn.z[2]                                              # ≈ (0.78, -0.78): two branches
+up.z[2], dn.z[2]                                              # ≈ (0.77, -0.78): two branches
 ```
 
 The closed-form circle model is used so the example needs no training. `implicit_pullback`
@@ -97,7 +99,7 @@ learned from a circle) is worked through in the vault.
 
 | you are | start with |
 |---|---|
-| **who learns by running code** | the [tutorials](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/01_circle/) (also as Jupyter notebooks): the circle, a trained MLP, a robot arm, ProxDM, an energy-parametrised diffusion model, GTSAM-style localisation, a kernel baseline the network has to beat, intersections of separately trained models, and switching mixtures |
+| **who learns by running code** | the [tutorials](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/01_circle/) (also as Jupyter notebooks): the circle, a trained MLP, a robot arm, ProxDM, symmetry against a physical law, an energy-parametrised diffusion model, a force law from particle trajectories, GTSAM-style localisation, a kernel baseline the network has to beat, intersections of separately trained models, and switching mixtures |
 | **from machine learning** | [Implicit Diffusion Learners](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Implicit-Diffusion-Learners) → [Backpropagation through Implicit Inference](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Backpropagation-through-Implicit-Inference) |
 | **from statistics / robotics** | the [localisation tutorial](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/08_localization/) → [The Linear Gaussian Chain](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/The-Linear-Gaussian-Chain) → [Bethe Free Energy](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy) |
 | **from category theory** | [Factors are Parameterized Statistical Games](https://mathstruct.org/Lenticulum.jl/Foundations/Factors-are-Parameterized-Statistical-Games), with the background in the [CT-ML wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/) (Track E) |
@@ -105,9 +107,13 @@ learned from a circle) is worked through in the vault.
 
 The **theory vault** ([website](https://mathstruct.org/Lenticulum.jl/); also this
 repository opened in [Obsidian](https://obsidian.md), starting from `vault/Start Here.md`) holds
-the derivations, the papers, the design decisions and the list of what does not work yet.
+the derivations, the papers, the design decisions, the list of what does not work yet and the
+[feature backlog](https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog).
+Many of its theorems are also proved in Lean 4 with Mathlib, in [`lean/`](lean);
+[this note](https://mathstruct.org/Lenticulum.jl/Design/Formal-Verification-in-Lean) says which. Lean checks the
+mathematics, not the Julia code.
 
-**References.** Every work cited in the tutorials, the notes and the vault (about 260 papers, books
+**References.** Every work cited in the tutorials, the notes and the vault (almost 300 papers, books
 and software packages) is in one BibTeX file, [`docs/src/refs.bib`](docs/src/refs.bib). It is rendered
 as the documentation's [References](https://mathstruct.org/Lenticulum.jl/api/dev/references/)
 page and the vault's [Bibliography](https://mathstruct.org/Lenticulum.jl/Bibliography),
@@ -123,21 +129,22 @@ prototype; the vault can already be browsed in it as a graph.
 
 ## What is in the repository
 
-Five packages under `lib/`. All depend on **LuxCore** only (not Lux, Zygote or Optimisers), so
+Six packages under `lib/` make up the three paths. They need **LuxCore**, not Lux, Zygote or Optimisers, so
 any Lux model wraps as a factor without pulling them in. Automatic differentiation and Reactant
 compilation come in through package extensions, for whichever backend you load.
 
 | package | gives you |
 |---|---|
+| `ImplicitSolvers` | the **solvers** the others share: roots, linear systems, implicit adjoints |
 | `LenticulumCore` | what a **factor** is: channels, polarities, energies; the **belief** types (Gaussian, categorical, mixture, Dirac, sample), convertible to RxInfer's |
-| `Mycelium` | **inference**: graphs, messages, schedules, plates, cluster nodes, the free energy |
-| `MyceliumLearning` | **learning** on a graph: free-energy gradients, expectation maximisation, the optimiser step |
+| `Mycelium` | **inference**: graphs, messages, schedules, plates, cluster nodes, batches of graphs, Kalman and trajectory smoothers, the free energy |
+| `MyceliumLearning` | **learning** on a graph: free-energy gradients, expectation maximisation, the optimiser step, hyperparameters, structure search, losses for learned energies |
 | `Lenticulum` | the **factors**: linear-Gaussian, nonlinear, linear constraints, switching and regime factors, likelihoods; their closed-form M-steps |
-| `VariationalDiffusion` | **diffusion models** as relations: VP-SDE, implicit inference with an adjoint backward pass, Laplace and mixture answers, conditional sampling, RED-Diff, ProxDM |
+| `VariationalDiffusion` | **diffusion models** as relations: VP-SDE, implicit inference with an adjoint backward pass, Laplace and mixture answers, products of relations, conditional sampling, RED-Diff, ProxDM |
 
-`lib/` also holds `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` (not yet reviewed;
-tested weekly); `vault/` the theory notes; `docs/` the API
-pages and tutorials; `bench/` the benchmarks.
+`lib/` also holds `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` (tested weekly);
+`vault/` the theory notes; `lean/` the formal proofs; `docs/` the API
+pages and tutorials; `bench/` the benchmarks; `gpu/` the tests on an NVIDIA GPU.
 
 ## How it relates to what you know
 
@@ -167,12 +174,13 @@ Pkg.add("Lenticulum")             # paths A and C
 Pkg.add("VariationalDiffusion")   # path B
 ```
 
-A registered version is a snapshot and falls behind the development branch. For the newest code,
-use a clone:
+The registered versions are a snapshot of November 2026; some of what this page describes is newer. For the
+newest code, use a clone, and add the packages together, because they depend on each other:
 
 ```julia
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/Lenticulum.jl")
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/VariationalDiffusion.jl")   # and the others under lib/
+lib = "/path/to/Lenticulum.jl/lib"
+Pkg.develop([PackageSpec(path = joinpath(lib, p * ".jl")) for p in
+    ("ImplicitSolvers", "LenticulumCore", "Mycelium", "MyceliumLearning", "Lenticulum", "VariationalDiffusion")])
 ```
 
 Tests, per package:
@@ -180,10 +188,12 @@ Tests, per package:
 ```sh
 julia --project=lib/Lenticulum.jl              -e 'using Pkg; Pkg.test()'
 julia --project=lib/VariationalDiffusion.jl    -e 'using Pkg; Pkg.test()'
-# ... likewise for lib/LenticulumCore.jl, lib/Mycelium.jl, lib/MyceliumLearning.jl
+# ... likewise for the other packages under lib/
 ```
 
-The JLArrays device tests of Mycelium run only with `LENTICULUM_DEVICE_TESTS=true` set.
+Lenticulum's suite takes about half an hour; `LENTICULUM_SLOW_TESTS=true` adds its slow tier. The device tests of
+Mycelium, MyceliumLearning and ImplicitLayers (on JLArrays, without a GPU) run only with `LENTICULUM_DEVICE_TESTS=true`.
+`julia --project=gpu gpu/runtests.jl` runs device tests on CUDA; no CI job has a GPU.
 
 Documentation, API and vault together:
 
@@ -199,15 +209,18 @@ A prototype. What is exact is tested against closed forms: random linear-Gaussia
 against the dense joint solve, switching chains against enumeration, the diffusion field against
 a Gaussian mixture's score. Known limits:
 
-- a mixture message into a Gaussian or constraint factor is collapsed to its moments unless the
-  switch and what it reaches are in one cluster node; a tree is exact only in the second case;
-- the cost of inference grows quadratically with the number of separately parametrised factors
-  (thousands of them are slow; plates with tied parameters are not affected);
+- on a graph with loops message passing may not converge, and its answers are approximate
+  ([Loopy Message Passing](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Loopy-Message-Passing));
+- by default a mixture message into a Gaussian or constraint factor is collapsed to its moments, so a tree with
+  switches is exact only if each switch and what it reaches are in one cluster node;
+- the time of a sweep grows linearly with the graph, but compiling a gradient by Zygote through many
+  separately parametrised factors is slow (about a minute for 961 of them, `bench/zygote_scaling.jl`);
 - the implicit learner recovers the ridge of a smoothed density, not the data's support, and
   every query returns a root, on the relation or not (the calibration benchmark in
   `lib/VariationalDiffusion.jl/examples/calibration.md`);
 - point inference returns one branch of a multivalued relation; `implicit_roots` and
-  `implicit_mixture` collect several, and `implicit_sample` samples a query by replacement.
+  `implicit_mixture` collect several, and `implicit_sample` draws samples: by replacement, which is
+  approximate, or with `twisted = true` by weighted particles.
 
 Learned networks are small by design (a factor's joint space has a handful of coordinates); one
 is trained, queried and differentiated through its own inference in

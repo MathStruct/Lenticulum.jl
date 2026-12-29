@@ -48,8 +48,8 @@ inference is **message passing** rather than a forward pass. That is the whole d
 
 ## The packages
 
-Five packages. Most users need `Lenticulum` (which brings the first three) or
-`VariationalDiffusion`.
+Most users need `Lenticulum` (which brings the first three) or `VariationalDiffusion`. Both also bring
+`ImplicitSolvers`, the numerical solvers they share.
 
 | package | what it gives you |
 |---|---|
@@ -59,7 +59,7 @@ Five packages. Most users need `Lenticulum` (which brings the first three) or
 | [`Lenticulum`](@ref lenticulum) | the **factors**: linear-Gaussian, nonlinear, constraints, switching and regime factors, likelihoods |
 | [`VariationalDiffusion`](@ref variationaldiffusion) | a **diffusion model** as a relation (implicit inference, Laplace answers, sampling, RED-Diff, ProxDM) |
 
-Three more packages sit off those paths and have not yet been reviewed as the core was:
+Three more packages sit off those paths and get less attention:
 
 | package | what it gives you |
 |---|---|
@@ -78,12 +78,13 @@ Pkg.add("Lenticulum")             # Gaussian graphs, structure and regimes
 Pkg.add("VariationalDiffusion")   # relation learners
 ```
 
-A registered version is a snapshot and falls behind the development branch. For the newest code,
-use a clone:
+The registered versions are a snapshot of November 2026. For the newest code, use a clone, and add the
+packages together, because they depend on each other:
 
 ```julia
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/Lenticulum.jl")
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/VariationalDiffusion.jl")   # and the others under lib/
+lib = "/path/to/Lenticulum.jl/lib"
+Pkg.develop([PackageSpec(path = joinpath(lib, p * ".jl")) for p in
+    ("ImplicitSolvers", "LenticulumCore", "Mycelium", "MyceliumLearning", "Lenticulum", "VariationalDiffusion")])
 ```
 
 Every package depends on **LuxCore**, not Lux, so wrapping a Lux model costs nothing and

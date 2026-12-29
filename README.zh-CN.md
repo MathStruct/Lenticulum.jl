@@ -8,7 +8,7 @@
 
 **学习关系，而非函数。** 神经网络学习的是一个函数 $f_\theta : X \to Y$，只能沿一个方向运行。Lenticulum 学习的是联合空间 $Z$ 上的一个*关系* $R_\theta$，并在查询时决定哪些坐标是输入、哪些是输出。于是同一个训练好的模型既能回答"给定 $x$，$y$ 是什么？"，也能回答"给定 $y$，$x$ 是什么？"，还能"把缺失的部分补上"。
 
-> **状态：研究原型。** 使用 Julia，收录于 [MathStruct registry](https://github.com/MathStruct/Registry)，单一作者。凡是精确的结果，都对照闭式解做了测试；凡是近似的，都明确说明。
+> **状态：研究原型。** 使用 Julia（≥ 1.12），收录于 [MathStruct registry](https://github.com/MathStruct/Registry)，一位主要作者。大部分代码借助 AI 智能体编写，并非全部经过人工评审。凡是精确的结果，都对照闭式解做了测试；凡是近似的，都明确说明。
 
 ## 一图看懂核心思想
 
@@ -53,11 +53,11 @@
 
 | 路径 | 你能得到什么 | 包 |
 |---|---|---|
-| **A. 高斯因子图** | 线性高斯图上的精确平滑与状态估计、经线性化的非线性量测、自由能及其梯度（如同本项目的灵感来源 [GTSAM](https://gtsam.org/)，但因子可以学习） | `LenticulumCore`, `Mycelium`, `Lenticulum` |
-| **B. 关系学习器** | 通过求根可在任意方向查询的扩散模型，带伴随反向传播、Laplace 信念与条件采样 | `VariationalDiffusion` |
-| **C. 结构与体制** | 切换因子与体制因子、层级模型、期望最大化、结构搜索 | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
+| **A. 高斯因子图** | 线性高斯图上的精确平滑与状态估计、在 `Float32` 下仍保持精度的并行 Kalman 平滑器、经线性化的非线性量测与轨迹、自由能及其梯度（如同本项目的灵感来源 [GTSAM](https://gtsam.org/)，但因子可以学习） | `LenticulumCore`, `Mycelium`, `Lenticulum` |
+| **B. 关系学习器** | 通过求根可在任意方向查询的扩散模型，带伴随反向传播、Laplace 信念与条件采样；可组合多个学习到的关系，求它们同时成立之处 | `VariationalDiffusion` |
+| **C. 结构与体制** | 切换因子与体制因子、层级模型、期望最大化、结构搜索、以隐式微分拟合超参数 | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
 
-另有三个包不在三条路径上，且**尚未经过评审**（核心部分已评审）：深度平衡模型与神经 ODE（`ImplicitLayers`）、精确离散环面模型（`AlgebraicFactors`）、隐式生成模型（`AdversarialFactors`）。它们的测试套件通过，但每周运行而非每次推送时运行（[重构记录](vault/Project/Refactor%202026-11.md)）。
+另有三个包不在三条路径上，受到的关注较少：深度平衡模型与神经 ODE（`ImplicitLayers`）、精确离散环面模型（`AlgebraicFactors`）、隐式生成模型（`AdversarialFactors`）。它们的测试套件每周运行，并在自身文件变动时运行，而非每次推送时运行（[重构记录](vault/Project/Refactor%202026-11.md)）。
 
 ## 一个最小示例
 
@@ -71,7 +71,7 @@ m = ImplicitDiffusion(circle, field_nodes(Xoshiro(1), 2; samples = 8))
 
 up, _ = implicit_infer(m, [0.6,  0.5], [Inf, 0.0], ps, st)   # x 被钳制（∞），y 自由（0）
 dn, _ = implicit_infer(m, [0.6, -0.5], [Inf, 0.0], ps, st)   # 同一查询，换个起点
-up.z[2], dn.z[2]                                              # ≈ (0.78, -0.78)：两个分支
+up.z[2], dn.z[2]                                              # ≈ (0.77, -0.78)：两个分支
 ```
 
 这里使用圆的闭式模型，使示例无需训练。`implicit_pullback` 对答案微分，而"通过关系自身的推断来训练关系"（从圆学出一条抛物线）则在 vault 中有完整推演。
@@ -80,31 +80,32 @@ up.z[2], dn.z[2]                                              # ≈ (0.78, -0.78
 
 | 你是谁 | 从这里开始 |
 |---|---|
-| **通过运行代码来学习** | [教程](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/01_circle/)（也有 Jupyter 笔记本）：圆、训练出的 MLP、机械臂、ProxDM、以能量参数化的扩散模型、GTSAM 式定位、网络必须战胜的核方法基线、分别训练的模型的交、切换混合 |
+| **通过运行代码来学习** | [教程](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/01_circle/)（也有 Jupyter 笔记本）：圆、训练出的 MLP、机械臂、ProxDM、对称性与物理定律之别、以能量参数化的扩散模型、从粒子轨迹得到力的定律、GTSAM 式定位、网络必须战胜的核方法基线、分别训练的模型的交、切换混合 |
 | **来自机器学习** | [Implicit Diffusion Learners](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Implicit-Diffusion-Learners) → [Backpropagation through Implicit Inference](https://mathstruct.org/Lenticulum.jl/Relation-Learners/Backpropagation-through-Implicit-Inference) |
 | **来自统计学 / 机器人学** | [定位教程](https://mathstruct.org/Lenticulum.jl/api/dev/tutorials/08_localization/) → [The Linear Gaussian Chain](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/The-Linear-Gaussian-Chain) → [Bethe Free Energy](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy) |
 | **来自范畴论** | [Factors are Parameterized Statistical Games](https://mathstruct.org/Lenticulum.jl/Foundations/Factors-are-Parameterized-Statistical-Games)，背景见 [CT-ML wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/)（Track E） |
 | **找 API** | [API 文档](https://mathstruct.org/Lenticulum.jl/api/dev/) |
 
-**理论 vault**（[网站](https://mathstruct.org/Lenticulum.jl/)；也可以用 [Obsidian](https://obsidian.md) 打开本仓库，从 `vault/Start Here.md` 开始）收录了推导、论文、设计决策，以及尚不奏效的清单。
+**理论 vault**（[网站](https://mathstruct.org/Lenticulum.jl/)；也可以用 [Obsidian](https://obsidian.md) 打开本仓库，从 `vault/Start Here.md` 开始）收录了推导、论文、设计决策、尚不奏效的清单，以及[功能待办](https://mathstruct.org/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog)。其中许多定理也在 [`lean/`](lean) 中用 Lean 4 与 Mathlib 证明，对应关系见[这篇笔记](https://mathstruct.org/Lenticulum.jl/Design/Formal-Verification-in-Lean)。Lean 检验的是数学，而非 Julia 代码。
 
-**参考文献。** 教程、笔记和 vault 中引用的每一份文献（约 260 篇论文、书籍与软件包）都在一个 BibTeX 文件里：[`docs/src/refs.bib`](docs/src/refs.bib)。它渲染为文档的 [References](https://mathstruct.org/Lenticulum.jl/api/dev/references/) 页面和 vault 的 [Bibliography](https://mathstruct.org/Lenticulum.jl/Bibliography)，也是 [`CITATION.cff`](CITATION.cff) 的参考文献列表。引用 Lenticulum 本身，请用 Zenodo DOI [10.5281/zenodo.23314723](https://doi.org/10.5281/zenodo.23314723)。
+**参考文献。** 教程、笔记和 vault 中引用的每一份文献（近 300 篇论文、书籍与软件包）都在一个 BibTeX 文件里：[`docs/src/refs.bib`](docs/src/refs.bib)。它渲染为文档的 [References](https://mathstruct.org/Lenticulum.jl/api/dev/references/) 页面和 vault 的 [Bibliography](https://mathstruct.org/Lenticulum.jl/Bibliography)，也是 [`CITATION.cff`](CITATION.cff) 的参考文献列表。引用 Lenticulum 本身，请用 Zenodo DOI [10.5281/zenodo.23314723](https://doi.org/10.5281/zenodo.23314723)。
 
 **一个图形化编辑器。** [Moonkale](https://github.com/MathStruct/Moonkale) 是一个用 Rust 编写的姊妹项目（桌面、Web 与 Android），是面向图的代码与笔记编辑器。它的目标之一是把 Lenticulum、Lux.jl、ModelingToolkit.jl 与 RxInfer.jl 的因子图当作"始终是图、而不是变成代码"的图来编辑（[计划](https://mathstruct.github.io/Moonkale/architecture/Julia-and-Lenticulum)）。它是个原型；vault 已经可以在其中以图的形式浏览。
 
 ## 仓库里有什么
 
-`lib/` 下的五个包。全部只依赖 **LuxCore**（不依赖 Lux、Zygote 或 Optimisers），因此任何 Lux 模型都能包装成因子而不引入这些依赖。自动微分与 Reactant 编译通过包扩展（package extension）按需进入，取决于你加载哪个后端。
+`lib/` 下的六个包构成三条路径。它们需要的是 **LuxCore**，而非 Lux、Zygote 或 Optimisers，因此任何 Lux 模型都能包装成因子而不引入这些依赖。自动微分与 Reactant 编译通过包扩展（package extension）按需进入，取决于你加载哪个后端。
 
 | 包 | 给你什么 |
 |---|---|
+| `ImplicitSolvers` | 其他包共用的**求解器**：求根、线性方程组、隐式伴随 |
 | `LenticulumCore` | **因子**是什么：通道、极性、能量；**信念**类型（高斯、范畴、混合、Dirac、样本），可转换为 RxInfer 的对应类型 |
-| `Mycelium` | **推断**：图、消息、调度、平板（plates）、簇节点、自由能 |
-| `MyceliumLearning` | 图上的**学习**：自由能梯度、期望最大化、优化器步 |
+| `Mycelium` | **推断**：图、消息、调度、平板（plates）、簇节点、图的批处理、Kalman 与轨迹平滑器、自由能 |
+| `MyceliumLearning` | 图上的**学习**：自由能梯度、期望最大化、优化器步、超参数、结构搜索、学习能量的损失 |
 | `Lenticulum` | **因子**：线性高斯、非线性、线性约束、切换与体制因子、似然；它们的闭式 M 步 |
-| `VariationalDiffusion` | 作为关系的**扩散模型**：VP-SDE、带伴随反向传播的隐式推断、Laplace 与混合答案、条件采样、RED-Diff、ProxDM |
+| `VariationalDiffusion` | 作为关系的**扩散模型**：VP-SDE、带伴随反向传播的隐式推断、Laplace 与混合答案、关系的乘积、条件采样、RED-Diff、ProxDM |
 
-`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`（尚未评审；每周测试）；`vault/` 是理论笔记；`docs/` 是 API 页面与教程；`bench/` 是基准测试。
+`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`（每周测试）；`vault/` 是理论笔记；`lean/` 是形式化证明；`docs/` 是 API 页面与教程；`bench/` 是基准测试；`gpu/` 是在 NVIDIA GPU 上的测试。
 
 ## 它与你已知的东西的关系
 
@@ -125,11 +126,12 @@ Pkg.add("Lenticulum")             # 路径 A 与 C
 Pkg.add("VariationalDiffusion")   # 路径 B
 ```
 
-已注册的版本是一个快照，会落后于开发分支。要最新的代码，请用克隆：
+已注册的版本是 2026 年 11 月的快照；本页描述的部分内容比它更新。要最新的代码，请用克隆，并一次加入所有包，因为它们相互依赖：
 
 ```julia
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/Lenticulum.jl")
-Pkg.develop(path = "/path/to/Lenticulum.jl/lib/VariationalDiffusion.jl")   # 以及 lib/ 下的其他包
+lib = "/path/to/Lenticulum.jl/lib"
+Pkg.develop([PackageSpec(path = joinpath(lib, p * ".jl")) for p in
+    ("ImplicitSolvers", "LenticulumCore", "Mycelium", "MyceliumLearning", "Lenticulum", "VariationalDiffusion")])
 ```
 
 逐个包运行测试：
@@ -137,10 +139,10 @@ Pkg.develop(path = "/path/to/Lenticulum.jl/lib/VariationalDiffusion.jl")   # 以
 ```sh
 julia --project=lib/Lenticulum.jl              -e 'using Pkg; Pkg.test()'
 julia --project=lib/VariationalDiffusion.jl    -e 'using Pkg; Pkg.test()'
-# …… lib/LenticulumCore.jl、lib/Mycelium.jl、lib/MyceliumLearning.jl 同理
+# …… lib/ 下的其他包同理
 ```
 
-Mycelium 的 JLArrays 设备测试仅在设置了 `LENTICULUM_DEVICE_TESTS=true` 时运行。
+Lenticulum 的测试套件约需半小时；`LENTICULUM_SLOW_TESTS=true` 会加上其慢速部分。Mycelium、MyceliumLearning 与 ImplicitLayers 的设备测试（基于 JLArrays，无需 GPU）仅在设置了 `LENTICULUM_DEVICE_TESTS=true` 时运行。`julia --project=gpu gpu/runtests.jl` 在 CUDA 上运行设备测试；CI 中没有 GPU。
 
 文档、API 与 vault 一起构建：
 
@@ -154,10 +156,11 @@ docs/site/build.sh --serve                 # 不运行教程，实时预览（No
 
 这是一个原型。凡是精确的都对照闭式解测试过：随机线性高斯树对照稠密联合求解、切换链对照枚举、扩散场对照高斯混合的分数。已知局限：
 
-- 进入高斯或约束因子的混合消息被塌缩为其各阶矩，除非切换与它触及的变量同在一个簇节点中；只有后一种情形树上的推断才是精确的；
-- 推断的成本随独立参数化因子数量的平方增长（上千个会很慢；参数绑定的平板不受影响）；
+- 在有环图上，消息传递可能不收敛，其答案是近似的（[Loopy Message Passing](https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Loopy-Message-Passing)）；
+- 默认情况下，进入高斯或约束因子的混合消息被塌缩为其矩，因此带切换的树只有在每个切换与它触及的变量同在一个簇节点中时才是精确的；
+- 一次扫描的时间随图的大小线性增长，但用 Zygote 对许多独立参数化的因子求梯度时，编译很慢（961 个因子约一分钟，`bench/zygote_scaling.jl`）；
 - 隐式学习器恢复的是平滑密度的脊，而非数据的支撑集，且每个查询都返回一个根，无论是否在关系上（校准基准见 `lib/VariationalDiffusion.jl/examples/calibration.md`）；
-- 点推断返回多值关系的一个分支；`implicit_roots` 与 `implicit_mixture` 收集多个分支，`implicit_sample` 以替换的方式对查询采样。
+- 点推断返回多值关系的一个分支；`implicit_roots` 与 `implicit_mixture` 收集多个分支，`implicit_sample` 抽取样本：默认用替换法，是近似的；设 `twisted = true` 则用加权粒子。
 
 学习到的网络按设计就是小的（一个因子的联合空间只有少数几个坐标）；`lib/VariationalDiffusion.jl/examples/circle_mlp.jl` 训练了一个网络、通过其自身推断查询并求微分，且按模型选择 AD 后端（Zygote、Enzyme、ForwardDiff、Mooncake 或 Reactant）。vault 的 *Related Julia Projects* 说明了当你只需要本库所组合的能力之一时，应改用什么。
 
