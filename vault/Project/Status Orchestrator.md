@@ -54,6 +54,8 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 - **Nobody watches CI** (Daniel, 2026-12-29). Do not subscribe to pull requests. After one is opened, schedule one look: after 10 minutes for notes,
   after 75 for code. All checks green: merge. A failure: send the session that wrote it the failing test and its lines, not the log.
+- **The same code is tested once** (`.github/actions/tested`): after a merge into `master` and on `dev` and `dev-danielb` the suites are skipped when that code has passed.
+  Merge one pull request at a time and bring `master` into the next one before its checks run; otherwise the merged code is new and is tested again.
 - **Branches**: `<family>/<row>-<topic>` from `origin/master`, where the family is the one that wrote the code: `claude/`, `codex/`, `gemini/`, `vibe/`.
   The prefix says who must not be the only reviewer. A correction goes on the same branch.
 - **The orchestrator merges**, with a merge commit, when the checks named in the brief pass and the review rule of the class is met.
