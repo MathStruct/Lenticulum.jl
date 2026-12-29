@@ -132,3 +132,4 @@ Implementation notes also record what their code does not do; a problem gets an 
 | [[LP-124 Findings of the reviews of December 2026]] | the work merged without a review from 2026-12-25 on, read by Codex and Gemini: the findings on orbits and evidence (1 to 10) and on the Lean notes (29 to 53) are corrected; 11 to 28 are open | open (2026-12-26) |
 | [[LP-125 Open points of the Gemini Neon issues]] | the 149 points of the issues 32 to 42, 44 and 45, checked on `master`: 127 were corrected before, 13 still held; R1 to R8 are corrected or decided (#272), R9 to R13 are open | open (2026-12-28) |
 | [[LP-126 Findings of the reviews of the ten tasks]] | the ten tasks of 2026-12-27, read by Gemini: every finding reproduced, and corrected or stated as a limit | closed (2026-12-28) |
+| [[LP-127 Production readiness and compositional learning]] | Release scope, diagnostics, composition and validation | open (2026-12-29), tracked in [[Feature Backlog]] |
