@@ -78,7 +78,7 @@ Pkg.add("Lenticulum")             # Gaussian graphs, structure and regimes
 Pkg.add("VariationalDiffusion")   # relation learners
 ```
 
-The registered versions are a snapshot of November 2026. For the newest code, use a clone, and add the
+The registered versions are a snapshot, the last of 29 December 2026. For the newest code, use a clone, and add the
 packages together, because they depend on each other:
 
 ```julia

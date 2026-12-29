@@ -1,10 +1,9 @@
 name: Weekly
-# The packages off the three paths, not yet reviewed (vault/Project/Refactor 2026-11.md): ImplicitLayers,
-# AdversarialFactors, AlgebraicFactors. Not tested on every push: once a week, on demand (Actions → Weekly →
-# Run workflow), and on a push that changes their own files (only the jobs whose files changed). A change in
-# the core can break them between two weekly runs; run the workflow before relying on one.
-# Also the core packages on the oldest supported Julia (job `oldest`) and their line coverage (job
-# `coverage`), on the schedule and on demand only.
+# Once a week and on demand (Actions → Weekly → Run workflow): the packages off the three paths (ImplicitLayers,
+# AdversarialFactors, AlgebraicFactors) against the week's versions of their dependencies, since CI.yml, which
+# tests them on pushes and pull requests, runs only when something changes; the core packages on the oldest
+# supported Julia (job `oldest`); and their line coverage (job `coverage`).
+# On a push as well: VariationalDiffusion on Reactant, when its extension or the type audit changes.
 on:
   schedule:
     - cron: '0 4 * * 1'          # Mondays, 04:00 UTC
@@ -12,9 +11,6 @@ on:
   push:
     branches: [master, dev, dev-danielb]
     paths:
-      - 'lib/ImplicitLayers.jl/**'
-      - 'lib/AdversarialFactors.jl/**'
-      - 'lib/AlgebraicFactors.jl/**'
       - 'lib/VariationalDiffusion.jl/ext/**'
       - 'lib/VariationalDiffusion.jl/test/reactant/**'
       - 'tools/type_audit.jl'
@@ -26,7 +22,6 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.paths.outputs.packages }}
       reactant: ${{ steps.paths.outputs.reactant }}
     steps:
       - uses: actions/checkout@v4
@@ -50,25 +45,20 @@ jobs:
             $all || grep -Eq "$1|^tools/type_audit(\\.jl|_exceptions\\.toml)$|^\\.github/workflows/Weekly\\.yml$" changes.txt
           }
 
-          packages=()
-          for pkg in ImplicitLayers AdversarialFactors AlgebraicFactors; do
-            if changed "^lib/$pkg\\.jl/"; then
-              packages+=("\"lib/$pkg.jl\"")
-            fi
-          done
-          (IFS=,; echo "packages=[${packages[*]}]") >> "$GITHUB_OUTPUT"
           if changed '^lib/VariationalDiffusion\.jl/(ext|test/reactant)/'; then
             echo "reactant=true" >> "$GITHUB_OUTPUT"
           fi
   weekly:
-    needs: changes
-    if: needs.changes.outputs.packages != '[]'
+    if: github.event_name != 'push'
     name: ${{ matrix.package }} · weekly
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+        package:
+          - lib/ImplicitLayers.jl
+          - lib/AdversarialFactors.jl
+          - lib/AlgebraicFactors.jl
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2

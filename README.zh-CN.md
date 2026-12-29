@@ -60,7 +60,7 @@
 | **B. 关系学习器** | 通过求根可在任意方向查询的扩散模型，带伴随反向传播、Laplace 信念与条件采样；可组合多个学习到的关系，求它们同时成立之处 | `VariationalDiffusion` |
 | **C. 结构与体制** | 切换因子与体制因子、层级模型、期望最大化、结构搜索、以隐式微分拟合超参数 | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
 
-另有三个包不在三条路径上，受到的关注较少：深度平衡模型与神经 ODE（`ImplicitLayers`）、精确离散环面模型（`AlgebraicFactors`）、隐式生成模型（`AdversarialFactors`）。它们的测试套件每周运行，并在自身文件变动时运行，而非每次推送时运行（[重构记录](vault/Project/Refactor%202026-11.md)）。
+另有三个包不在三条路径上，受到的关注较少：深度平衡模型与神经 ODE（`ImplicitLayers`）、精确离散环面模型（`AlgebraicFactors`）、隐式生成模型（`AdversarialFactors`）。它们与其他包一样接受测试，其中 `ImplicitLayers` 仅在它或它所依赖的包变动时测试（[重构记录](vault/Project/Refactor%202026-11.md)）。
 
 ## 一个最小示例
 
@@ -108,7 +108,7 @@ up.z[2], dn.z[2]                                              # ≈ (0.77, -0.78
 | `Lenticulum` | **因子**：线性高斯、非线性、线性约束、切换与体制因子、似然；它们的闭式 M 步 |
 | `VariationalDiffusion` | 作为关系的**扩散模型**：VP-SDE、带伴随反向传播的隐式推断、Laplace 与混合答案、关系的乘积、条件采样、RED-Diff、ProxDM |
 
-`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`（每周测试）；`vault/` 是理论笔记；`lean/` 是形式化证明；`docs/` 是 API 页面与教程；`bench/` 是基准测试；`gpu/` 是在 NVIDIA GPU 上的测试。
+`lib/` 下还有 `ImplicitLayers`、`AdversarialFactors` 与 `AlgebraicFactors`；`vault/` 是理论笔记；`lean/` 是形式化证明；`docs/` 是 API 页面与教程；`bench/` 是基准测试；`gpu/` 是在 NVIDIA GPU 上的测试。
 
 ## 它与你已知的东西的关系
 
@@ -129,7 +129,7 @@ Pkg.add("Lenticulum")             # 路径 A 与 C
 Pkg.add("VariationalDiffusion")   # 路径 B
 ```
 
-已注册的版本是 2026 年 11 月的快照；本页描述的部分内容比它更新。要最新的代码，请用克隆，并一次加入所有包，因为它们相互依赖：
+已注册的版本是快照（最近一次为 2026 年 12 月 29 日）；本页描述的内容可能比它更新。要最新的代码，请用克隆，并一次加入所有包，因为它们相互依赖：
 
 ```julia
 lib = "/path/to/Lenticulum.jl/lib"

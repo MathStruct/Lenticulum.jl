@@ -97,6 +97,8 @@ Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that
 
 What worked: open the pull request as soon as the changed packages pass, since CI runs the rest in parallel; a second short review of the corrections, which found something in one of three; one merge to `master` at a time at the end, since a new push cancels CI on the one before.
 
+The release `20261229-proto` (2026-12-29) is out, and its nine package versions are in the registry, both from commit `802a6bbd9e`. A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
+
 ## Queue for the local machine
 
 Only L-001 is open (Codex reads the last corrections of December, from 2027-01-02). L-002 to L-010 are done; L-003 deleted the 224 merged branches. The branches of the ten tasks are merged and can be deleted too.

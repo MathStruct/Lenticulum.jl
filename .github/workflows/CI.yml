@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.paths.outputs.code }}
+      packages: ${{ steps.paths.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +26,9 @@ jobs:
           BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
           code=true
+          # ImplicitLayers' suite takes 20 to 45 minutes, so it runs only when the package, one it (or its
+          # tests) depends on, or the tooling has changed
+          layers=true
           if ! git -c core.quotePath=false diff --name-only --no-renames "$BEFORE" HEAD > changes.txt; then
             echo "Previous revision unavailable, running every suite."
           elif ! grep -E '^(lib/|tools/|bench/kalman_chain\.jl$|\.github/workflows/CI\.yml$|\.github/actions/)' changes.txt \
@@ -32,8 +36,14 @@ jobs:
               && ! grep -qx 'lib/VariationalDiffusion.jl/src/schedule.md' changes.txt; then
             code=false
             echo "Nothing a suite reads has changed; the package tests are skipped." >> "$GITHUB_STEP_SUMMARY"
+          elif ! grep -E '^(lib/(ImplicitSolvers|LenticulumCore|Mycelium|MyceliumLearning|Lenticulum|ImplicitLayers)\.jl/|tools/|\.github/)' changes.txt \
+              | grep -Ev '^lib/.*\.md$' | grep -q .; then
+            layers=false
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          packages='"lib/ImplicitSolvers.jl","lib/LenticulumCore.jl","lib/Mycelium.jl","lib/MyceliumLearning.jl","lib/VariationalDiffusion.jl","lib/AlgebraicFactors.jl","lib/AdversarialFactors.jl"'
+          [[ "$layers" == true ]] && packages+=',"lib/ImplicitLayers.jl"'
+          echo "packages=[$packages]" >> "$GITHUB_OUTPUT"
   # Fills the depot that every other job restores (.github/actions/julia-depot), once per week and set of
   # Project.toml files; otherwise it finds it and ends. Nothing waits for it: until it has run, the jobs
   # precompile for themselves. Not on pull requests, whose caches no other branch could read.
@@ -68,12 +78,8 @@ jobs:
         # the current release on every push; 1.12, the oldest supported, runs weekly (Weekly.yml, `oldest`)
         # Lenticulum runs its fast tier here; its slow tier (LENTICULUM_SLOW_TESTS) runs in Slow.yml
         julia: ['1']
-        package:
-          - lib/ImplicitSolvers.jl
-          - lib/LenticulumCore.jl
-          - lib/Mycelium.jl
-          - lib/MyceliumLearning.jl
-          - lib/VariationalDiffusion.jl
+        # every package but Lenticulum (below); ImplicitLayers only where it can be affected (job `changes`)
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
         # Lenticulum's suite in three parts (lib/Lenticulum.jl/test/shards.jl): 62 min in one job (2026-12-21)
         include:
           - {julia: '1', package: lib/Lenticulum.jl, shard: 1/3}
