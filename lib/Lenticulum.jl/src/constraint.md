@@ -19,7 +19,7 @@ edges retain their existing local behaviour. See [[free_energy]] and
 
 ## 1. Why this factor exists
 
-[[README]]'s table promises *"Symmetry handling: symmetric, no distinguished input/output"*.
+The original table ([[The Table Revisited]]) promises *"Symmetry handling: symmetric, no distinguished input/output"*.
 `GaussianFactor` does not deliver that. It has an `in_channel` and an `out_channel`, it is
 written as $y = Ax + b$, and it admits exactly two polarities no matter how you build it.
 It is *bidirectional*, which is a weaker property than *acausal*: it can be run backwards,

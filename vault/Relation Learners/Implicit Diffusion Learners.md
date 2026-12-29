@@ -242,7 +242,7 @@ $y_0$ biases the choice. Near $x = 1$ the two branches merge: smoothing turns th
 discriminant locus of [[Branches and the Discriminant]] into a region where only one root
 survives, and starts from either side land on it. Outside the support ($x = 1.05$) inference
 still answers with a point near the ridge: the "closest point to the variety" behaviour that
-[[README]]'s table predicts for implicit learners.
+the original table ([[The Table Revisited]]) predicts for implicit learners.
 
 Three caveats, all observed:
 - With few noise samples the deterministic field breaks the $y \mapsto -y$ symmetry, so the merged root sits slightly off the axis. That is a sample-average artefact, smaller with more nodes.

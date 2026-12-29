@@ -1,7 +1,7 @@
 name = "MyceliumLearning"
 uuid = "7d2f6c1e-4a93-4b0e-9c57-3e8a1f6b2d40"
 authors = ["Daniel Boigk <dn.boigk@gmail.com>"]
-version = "0.0.3-dev"
+version = "0.0.4-dev"
 
 [deps]
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
@@ -32,7 +32,7 @@ MyceliumLearningGPUArraysCoreExt = "GPUArraysCore"
 [compat]
 Adapt = "4"
 CommonSolve = "0.2"
-ImplicitSolvers = "0.1"
+ImplicitSolvers = "0.2"
 LinearAlgebra = "1"
 Random = "1"
 ChainRulesCore = "1"

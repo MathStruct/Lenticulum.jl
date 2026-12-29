@@ -84,7 +84,7 @@ central technical contribution.**
 > well-posedness programme is precisely the work of ensuring that the implicit relation
 > collapses back to an explicit map.
 
-Compare [[README]]'s own table, which goes the other way on the same row:
+Compare the original table ([[The Table Revisited]]), which goes the other way on the same row:
 
 | | explicit | implicit |
 |---|---|---|

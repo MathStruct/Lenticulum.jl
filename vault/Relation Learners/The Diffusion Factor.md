@@ -51,7 +51,7 @@ inversion returns all unobserved blocks in channel order; graph messages remain 
 These contracts are checked by "Diffusion polarity enumeration and cap (LP-017)" and
 "Joint diffusion messages (LP-017)" in `test/conformance.jl`; see [[factor]] §3.
 
-Read against [[README]]'s table, this factor scores the "symmetry handling: no distinguished
+Read against the original table ([[The Table Revisited]]), this factor scores the "symmetry handling: no distinguished
 input/output" row about as well as anything in the repository —
 [[ModelingToolkit as an Acausal Relation]]'s `LinearConstraintFactor` gets it by having no
 direction, this one by having a prior over everything at once.

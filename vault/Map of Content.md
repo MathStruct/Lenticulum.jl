@@ -27,7 +27,7 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[AutoBayes to Lenticulum]] — the full naming dictionary paper → Julia
 - [[Depth in Implicit Learning]] — is there a "no deep learning theorem"? Yes on the linear-Gaussian fragment and no elsewhere — it is the $d=1$ case of a degree bound the vault already derived; and depth-as-computation and depth-as-expressivity come apart
 - [[Lux as a Parametric Lens]] — the concrete Lux.jl ↔ lens dictionary
-- [[The Table Revisited]] — the README's table is an illustrating example (polynomials → varieties, the one pair where every slot becomes a theorem), read row by row. Holds up; the one real caveat is the Loss row collapses without a contrastive term; "symmetric" means *acausal*; the whole table is the $T\to0$ limit of the AutoBayes layer
+- [[The Table Revisited]] — the README's table until 2026-12-29 is an illustrating example (polynomials → varieties, the one pair where every slot becomes a theorem), read row by row. Holds up; the one real caveat is the Loss row collapses without a contrastive term; "symmetric" means *acausal*; the whole table is the $T\to0$ limit of the AutoBayes layer
 - [[Three Senses of Implicit]] — the word means three independent things: implicit likelihood, implicit computation, implicit relation. Only the third buys you a polarity
 
 ## Path A: Gaussian factor graphs
@@ -88,7 +88,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[Open Problems in Implicit Diffusion Learning]] — The honest ledger of the implicit diffusion learner, in two parts.
 - [[MNIST in Both Directions]] — (later) one model of (image, label): classify, draw, and inpaint-and-classify by choosing ρ; the interfaces it needs first
 - [[Energy-Based Factor Graphs]] — LeCun §6 is `Mycelium` without the beliefs. min-sum is the $T\to0$ limit of sum-product, so a `DiracBelief` message is a min-sum message and three packages' "missing entropy" is the Bethe form degenerating correctly
-- [[Energy-Based Learning]] — the framework; why [[README]]'s table is this paper's table; loss functionals, the concept Lenticulum has no slot for; and the collapse problem, which `gaussian.jl` already guards against under the name `complexity`
+- [[Energy-Based Learning]] — the framework; why the original table ([[The Table Revisited]]) is this paper's table; loss functionals, the concept Lenticulum has no slot for; and the collapse problem, which `gaussian.jl` already guards against under the name `complexity`
 - [[ImplicitREDDiff]] — The founding note of the project.
 - [[Kernel Methods for Implicit Learning]] — Can kernel methods learn relations?
 - [[Motivating Examples]] — the overview, and the six properties they share
@@ -169,7 +169,7 @@ is in `lib/` again and passes its tests, but has not been reviewed. See [[Refact
 - [[The Parameter is a Grassmannian]] — Derivation.
 - [[The Veronese Parametrisation]] — The single structural fact that makes the algebraic family tractable: the residual is linear in the parameter.
 - [[Toric Models as Factors]] — A toric model is a discrete exponential family whose sufficient statistics are integer vectors: $p(x) \propto \theta^{a_x}$, a monomial in the parameters.
-- [[Universal Approximation by Nash-Tognoli]] — [[README]]'s table claims the implicit analogue of Weierstraß is "compact smooth manifolds via Nash–Tognoli".
+- [[Universal Approximation by Nash-Tognoli]] — the original table ([[The Table Revisited]]) claims the implicit analogue of Weierstraß is "compact smooth manifolds via Nash–Tognoli".
 - [[Varieties Ideals and Real Nullstellensatz]] — The minimum algebra needed, and the three places where working over $\mathbb{R}$ — which we must — breaks the textbook complex picture.
 
 **Equilibrium**
@@ -195,5 +195,5 @@ is in `lib/` again and passes its tests, but has not been reviewed. See [[Refact
 **Comparisons**
 
 - [[Geometric Deep Learning and Physical Laws]] — equivariance constrains the map, a law constrains the configuration; $\dot x=-x$ is equivariant and conserves nothing. The measured case: direct-force equivariant potentials are unstable in MD (Bigi–Langer–Ceriotti, ICML 2025). And the converse — this project has no equivariance
-- [[ModelingToolkit as an Acausal Relation]] — the other bridge: MTK is the implicit column of [[README]]'s table minus the probability; Willems' behaviors; why MTK's incidence graph *is* a factor graph, and why MTK solves where Mycelium propagates
+- [[ModelingToolkit as an Acausal Relation]] — the other bridge: MTK is the implicit column of the original table ([[The Table Revisited]]) minus the probability; Willems' behaviors; why MTK's incidence graph *is* a factor graph, and why MTK solves where Mycelium propagates
 - [[Prolog and Logic Programming]] — "the Prolog of machine learning", scored honestly. Modes are polarities exactly; Prolog is the *boolean* semiring of the same framework; and the shortfall is one thing — schemas versus ground instances

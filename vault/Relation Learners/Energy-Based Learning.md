@@ -1,6 +1,6 @@
 #annotation #definition
 
-> **This is the paper [[README]]'s table was written from**, whether or not anyone had read it
+> **This is the paper the original table ([[The Table Revisited]]) was written from**, whether or not anyone had read it
 > at the time. Energy, no normalisation, inference by minimisation, a model that scores
 > configurations rather than mapping inputs to outputs — every row of that table is in this
 > tutorial, and the AutoBayes machinery was layered on top afterwards.
@@ -29,7 +29,7 @@ and **that is the whole model**. There is no requirement that $\exp(-E)$ integra
 anything. The partition function is not approximated, not bounded, not estimated — it is
 simply never mentioned.
 
-Compare [[README]]'s own table, row by row:
+Compare the original table ([[The Table Revisited]]), row by row:
 
 | [[README]] | LeCun |
 |---|---|
@@ -172,7 +172,7 @@ considered, and for a Dirac-valued graph it is not even an approximation — see
 The summary of where the project sits relative to this paper:
 
 - **The architecture is LeCun's.** Relations, energies, factor graphs, no normalisation,
-  inference by minimisation. [[README]]'s table is his table.
+  inference by minimisation. The original table ([[The Table Revisited]]) is his table.
 - **The theory on top is AutoBayes's.** Beliefs, inversions, free energies, the chain rule.
   That layer is what makes an energy into a *posterior*.
 - **The implementation keeps falling back to LeCun's layer**, and has been treating that as a

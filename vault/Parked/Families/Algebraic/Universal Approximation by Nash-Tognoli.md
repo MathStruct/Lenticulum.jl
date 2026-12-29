@@ -1,6 +1,6 @@
 #model #derivation
 
-> [[README]]'s table claims the implicit analogue of Weierstraß is "compact smooth manifolds
+> The original table ([[The Table Revisited]]) claims the implicit analogue of Weierstraß is "compact smooth manifolds
 > via Nash–Tognoli". That is right — but the analogy is weaker than it looks in three
 > specific ways, and each one is a live research gap.
 

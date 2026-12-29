@@ -23,7 +23,7 @@ differentiate it with the implicit function theorem instead of storing activatio
 memory regardless of iteration count.
 
 For this vault the interesting sentence is the first equality. $R_\theta = \{(x,z) : r = 0\}$
-is a **relation**, and [[README]]'s table is about exactly that object:
+is a **relation**, and the original table ([[The Table Revisited]]) is about exactly that object:
 
 | | explicit | implicit |
 |---|---|---|

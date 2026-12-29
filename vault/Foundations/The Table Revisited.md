@@ -1,8 +1,8 @@
 #annotation
 
-> [[README]] opens with a nine-row table contrasting explicit and implicit learning. It was
-> written before any of the vault existed, it is quoted by seventeen notes, and it is kept
-> verbatim for that reason.
+> Until 2026-12-29 the [[README]] had a nine-row table contrasting explicit and implicit learning. It was
+> written before any of the vault existed, and many notes quote it. It is kept here; the
+> README now has a table with the corrections below.
 >
 > **What the table is.** An illustrating example, not a definition. Polynomials are the
 > cleanest object in analysis that has a *direct* implicit extension — the graph of a
@@ -20,6 +20,23 @@
 > Sources: original to this vault (design and analysis; no single paper).
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy) · [Reverse Derivative Category](https://mathstruct.org/CategoryTheory-ML-Wiki/Reverse-Derivative-Category)
+
+## The original table
+
+An explicit learner fits a polynomial $y = f_\theta(x)$; an implicit learner fits the zero set of a polynomial
+residual, $\{z : r_\theta(z) = 0\}$, an algebraic variety:
+
+| aspect | explicit | implicit |
+|---|---|---|
+| **approximator** | functions $f_\theta : X \to Y$ (polynomials) | relations $R_\theta \subseteq Z$ (algebraic varieties) |
+| **inference** | forward evaluation | root finding |
+| **backpropagation** | reverse-mode automatic differentiation | the implicit function theorem |
+| **universal approximation** | continuous functions on compacta (Weierstraß) | compact smooth manifolds (Nash–Tognoli) |
+| **well-posedness** | always single-valued | may be multi-valued, or have no solution (then: the closest point) |
+| **loss** | $\lVert f_\theta(x) - y\rVert^2$ | $\lVert r_\theta(z)\rVert^2$ |
+| **symmetry** | fixed input → output direction | no distinguished input or output |
+| **cost of inference** | cheap | expensive (Newton's method, …) |
+| **wiring** | directed acyclic graph | arbitrary graph |
 
 ## Row by row
 
@@ -173,7 +190,9 @@ collapses the moment $r_\theta$ is learned without a contrastive term. That is n
 in the example — it is the first thing the general case has to fix, and the example is
 what makes it visible.
 
-The table stays in the README as written.
+The README's table since 2026-12-29 takes up these points: functions against relations instead of polynomials against
+varieties, *direction* instead of symmetry, the second term of the loss, approximation theorems about
+relations and their answers instead of Nash–Tognoli, and a row for uncertainty.
 
 Related: [[README]], [[Implicit Learners]], [[Three Senses of Implicit]],
 [[Energy-Based Learning]], [[Channels and Polarity]], [[Depth in Implicit Learning]],
