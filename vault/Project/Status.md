@@ -57,6 +57,10 @@ credentials (`git -c credential.helper= -c credential.helper='!gh auth git-crede
 
 Running one Lenticulum test file alone: since Q49(b) (2026-12-21), `lib/Lenticulum.jl` uses `[workspace] projects = ["test"]` with `lib/Lenticulum.jl/test/Project.toml` like the other eight packages, so `julia --project=lib/Lenticulum.jl/test ...` runs individual test files directly after `Pkg.instantiate()` in `lib/Lenticulum.jl` (include the `runtests.jl` header when a file relies on it).
 
+## Production readiness (2026-12-29)
+
+[[LP-127 Production readiness and compositional learning]] sets out the proposed CPU release and research tracks. See [[Feature Backlog]] for the revised order. This planning pass changes no package or session assignment.
+
 ## Next
 
 **Next (2026-12-26): the reviews.** Everything in "Waiting for a review", by Codex from 2026-12-28, 0:37. Then the lists of the three sessions, when Daniel says so.

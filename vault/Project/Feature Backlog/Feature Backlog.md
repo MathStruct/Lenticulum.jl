@@ -9,8 +9,8 @@
 > Sources: original to this repository; the open lists of [[Specifications]] and [[Problem Log]], [[LP-023 Findings of the external reviews of 2026-11-04]].
 
 Status: *planned* (specified or asked for, not started), *proposed* (an idea with a reason, no
-specification), *partial*, *done*. Priority: **high** (it limits something measured now),
-**medium**, **low**.
+specification), *partial*, *done*. Priority: **critical** (resolve or explicitly exclude before supporting the affected path),
+**high** (next release or core research question), **medium** (follow-up), **low** (deferred).
 
 **Ids and dependencies.** Every open row has an id: P (the three paths), I (inference), O
 (out-of-core), S (structure), L (learning), U (utility factors), G (decisions and games), F (families), T (tooling), Q (quality and engineering), V (formal verification). The
@@ -19,11 +19,25 @@ only goes better after another says so in its text, not there. Ids are stable: a
 moves to the done note with its id, and a new row takes the next free number of its section. A row with
 `—` in *needs* can start now.
 
+## Current order (2026-12-29)
+
+[[LP-127 Production readiness and compositional learning]] gives the reasons and the checks for each release decision. This order supersedes the older proposals below. Priority applies within a track. The *needs* column still determines what can start.
+
+| Track | Start here | Follow through |
+|---|---|---|
+| Correctness | F61 variance, Q58 stopping rule, L35 unstable roots, Q63 unchecked properties | Q68 gradient review and F60 sampled messages after the affected regimes are safe |
+| CPU release | Q64 supported combinations, Q60 coverage, O2 portable nodes | Q65 installed-package tests, Q66 restart and migration |
+| Execution | I1, I2, I32, Q59 and I54. Give P40 high priority alongside I54. | I53 plans, I35 grouped kernels and Q6 adjoints. I10 and T6 test repeated edits. |
+| Compositional learning | T4 benchmarks and V125–V130 theory. Start L37 with existing fixtures. | I56 then F64 frozen models, F62 geometry, F63 switching, L36 derivatives and I55 method selection |
+| External validation | T5 physical inverse problems and T6 streaming estimation | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
+
+Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.
+
 ## Sections
 
 | id | section | what |
 |---|---|---|
-| P | [[Backlog P The Three Paths]] | what the refactor review of 2026-11-10 asked for on the three paths; it comes before every other section |
+| P | [[Backlog P The Three Paths]] | the three paths from the refactor review of 2026-11-10 and the P40 solver decision |
 | I | [[Backlog I Inference and Graph Execution]] | compilation, execution plans, schedules, batching, and inference as dynamics on the free energy |
 | O | [[Backlog O Out-of-Core Graphs]] | a graph kept in a store and loaded where a query reaches; planned as its own package |
 | S | [[Backlog S Structure Search and Editing]] | edits, moves, gates, scores and a search driver |
@@ -31,7 +45,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | U | [[Backlog U Utility Factors and Data]] | data loading and the small exact factors written by hand today (asked for 2026-11-05) |
 | G | [[Backlog G Decisions, Control and Games]] | control as inference, owned scalarisations in games, open games, beliefs over hypotheses (asked for 2026-11-16) |
 | F | [[Backlog F Families]] | implicit diffusion: calibration and posterior samplers; generative implicit relations and switching gates (F11–F14, conditional on experiments, 2026-12-21); multi-directional implicit reasoning (F15, F15a, 2026-12-21); likelihoods, polynomial and algebraic factors; energy-based reasoners (F9, comparison baseline only), exact switch overlays and editable categorical models (F16–F17), frozen models exchanging beliefs (F18), fibre and probability guarantees (F19–F22), diffusion clocks (F23–F26), switching quadratics (F30–F31), a learner on the symmetry fixtures (F32); joint-embedding energies read as factors (F36–F39) |
-| T | [[Backlog T Tooling]] | benchmarks for optimiser design and regression tracking |
+| T | [[Backlog T Tooling]] | benchmarks for optimiser design, regression tracking, composition and application pilots |
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 | V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22); latent energies (V61) |
 
@@ -70,7 +84,29 @@ factor in a frozen graph) and L26 (gradient cuts). The numbers are stable across
 
 ## What depends on what
 
-The open rows that need another open row (every row not drawn here needs nothing open):
+The *needs* columns are authoritative. For the production work the open prerequisites are:
+
+```mermaid
+graph TD
+  F61 --> F60
+  Q64 --> Q65
+  O2 --> Q66
+  L35 --> Q68
+  L35 --> L36
+  V129 --> L36
+  I2 --> I53
+  I2 --> I37
+  I2 --> I35
+  I32 --> I35
+  I10 --> T6
+  V125 --> I56 --> F64
+  V128 --> F63
+  V128 --> I55
+  Q63 --> I55
+  V130 --> F62
+```
+
+Earlier dependencies, including completed prerequisites:
 
 ```mermaid
 graph LR
