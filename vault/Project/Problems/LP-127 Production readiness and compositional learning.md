@@ -7,6 +7,8 @@
 
 ## What could ship first?
 
+`20261229-proto`, released and registered on the same day, is a snapshot of the whole repository. It names known limits but no supported subset. The subset below is for a later release.
+
 Start with fixed linear Gaussian trees on CPU in Float64. Admit a factor and schedule only after a randomized comparison with a dense joint solve. Check means, covariance and evidence where defined. Include ill-conditioned systems and contradictory hard evidence, with an explicit unsupported result where appropriate. Then add enumerable categorical trees and a small set of tested learning paths.
 
 This boundary follows the evidence. The graph already distinguishes convergence from exact marginals in `ConvergenceReport`. A tree with a mixture collapsed to its moments can still be approximate. An iterated schedule can converge while its variance is wrong. Keep each claim tied to the combination of factor, representation and schedule that the tests cover.
@@ -26,7 +28,7 @@ These are separate decisions. A limitation of a learned product need not delay a
 
 1. **F61.** The strong-separator example in [[product]] §5 reports only 82–83% of the analytic variance. The test records the failure with `@test_broken`. Reproduce the discrepancy across seeds, then fix the proposal or refuse the affected regime. Keep a nearby supported case to catch over-rejection. The infinite-second-moment diagnosis in [[LP-126 Findings of the reviews of the ten tasks]] remains a hypothesis.
 2. **Q58.** In Float32 the rounding floor of a high-precision anchor can exceed the stopping tolerance. Vary precision and coordinate scale against a Float64 reference. A scaled criterion must also reject a deliberately wrong weakly constrained coordinate.
-3. **L35.** An unstable regular root can have a branch derivative. Allow an explicit branch request and make the stable-solution policy reject it. Test both on the same root. A singular fold requires a separate diagnosis.
+3. **L35.** An unstable regular root can have a branch derivative. Allow an explicit branch request and make the stable-solution policy reject it. Daniel agreed on 2026-12-29: refuse by default, allow on explicit request. Test both on the same root. A singular fold requires a separate diagnosis.
 4. **Q63.** In [[report]], `trusted` means the flag list is empty. A missing reference, a missing tolerance or an unavailable condition estimate can leave a property unchecked. Report each requested property as verified, violated, unknown or inapplicable. Record the test and its assumptions. Multiple roots violate uniqueness only when the caller requires it.
 
 ## What is being composed?

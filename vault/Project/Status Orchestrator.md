@@ -107,4 +107,4 @@ Only L-001 is open (Codex reads the last corrections of December, from 2027-01-0
 ## Waiting for Daniel
 
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
-- L35: should `implicit_pullback` refuse a root that converged but is unstable?
+- Where should the GPU checks run (Q67): a self-hosted runner on his computer, the JuliaGPU Buildkite, or GitHub's paid GPU runners?
