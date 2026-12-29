@@ -1,6 +1,12 @@
+---
+title: 切换约束因子
+aliases:
+  - zh/切换约束因子
+---
+
 #definition #theorem
 
-> **中文翻译。** 本页是 [[Switching Constraint Factors]] 的中文译页；wikilink 指向英文原页，术语以原文为准。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > **切换约束因子**是这样的线性约束：其右端由一个离散结果选择：$0 = \sum_i A_i x_i - b_k + \varepsilon$，且 $P(k) = w_k$。线性高斯因子无论怎么接线都不会产生第二个模。这是在保持每条消息与每个局部自由能均有闭式的前提下能做到这一点的最小添加，且其复合恰好表示有限高斯混合。在 Lenticulum 中它是 `SwitchingConstraintFactor`。
 

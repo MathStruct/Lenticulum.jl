@@ -152,9 +152,12 @@ git() { printf 'sample-revision\\n'; }
             "# and links to other files in the repository go to GitHub.\n",
             "# the site's front page",
             {"README.md": "[local](vault/A%20B.md) [remote](https://example.test/a%20b)\n",
+             "README.zh-CN.md": "[en](README.md) [local](vault/A%20B.md)\n",
              "content/README.md": ""})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(files["content/README.md"], "[local](A-B) [remote](https://example.test/a%20b)\n")
+        self.assertEqual(files["content/README.zh.md"],
+                         "[en](https://github.com/MathStruct/Lenticulum.jl/blob/master/README.md) [local](A-B)\n")
 
     def test_math_lint(self):
         for text, code in [

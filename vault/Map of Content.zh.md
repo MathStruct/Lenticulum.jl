@@ -1,6 +1,12 @@
+---
+title: 内容地图
+aliases:
+  - zh/内容地图
+---
+
 #overview
 
-> **中文翻译。** 本页是 [[Map of Content]] 的中文译页；条目标题链接到英文原页。
+> **中文翻译。** 术语以英文原文为准，译文可能落后于原文。
 
 > vault 的全部笔记，按本库围绕的三条路径分组，组内按阅读顺序排列。约定与布局见 [[Start Here]]。2026 年 11 月重构后代码的状态、以及哪些尚未评审：[[Refactor 2026-11]]。一般范畴论（Para、透镜、马尔可夫范畴、统计博弈）见 [CT-ML wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/)。
 
