@@ -77,8 +77,8 @@ The library is built around three uses:
 
 Three further packages are off the three paths and get less attention: deep
 equilibrium models and neural ODEs (`ImplicitLayers`), exact discrete toric models
-(`AlgebraicFactors`) and implicit generative models (`AdversarialFactors`). Their suites run
-weekly and when their own files change, not on every push
+(`AlgebraicFactors`) and implicit generative models (`AdversarialFactors`). They are tested
+like the others, `ImplicitLayers` only when it or a package it depends on changes
 ([the refactor note](vault/Project/Refactor%202026-11.md)).
 
 ## A minimal example
@@ -147,7 +147,7 @@ compilation come in through package extensions, for whichever backend you load.
 | `Lenticulum` | the **factors**: linear-Gaussian, nonlinear, linear constraints, switching and regime factors, likelihoods; their closed-form M-steps |
 | `VariationalDiffusion` | **diffusion models** as relations: VP-SDE, implicit inference with an adjoint backward pass, Laplace and mixture answers, products of relations, conditional sampling, RED-Diff, ProxDM |
 
-`lib/` also holds `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors` (tested weekly);
+`lib/` also holds `ImplicitLayers`, `AdversarialFactors` and `AlgebraicFactors`;
 `vault/` the theory notes; `lean/` the formal proofs; `docs/` the API
 pages and tutorials; `bench/` the benchmarks; `gpu/` the tests on an NVIDIA GPU.
 
