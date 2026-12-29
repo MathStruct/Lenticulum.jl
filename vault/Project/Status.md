@@ -11,6 +11,8 @@
 with relations and diffusion) and [[Status Lenticulum Lean]]. They open pull requests, and the orchestrator merges them (`AGENTS.md`). The orchestrator is since 2026-12-27 the cloud session
 "Lenticulum Orchestrator" ([[Status Orchestrator]]), which also keeps this note; the local session "Lenticulum Arch" has the GPU and calls the other model families.
 
+**Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.
+
 **Now (2026-12-28).** The ten tasks of 2026-12-27 are merged ([[Status Orchestrator]]), and nothing is running. Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 92 findings, and all are corrected or stated as limits (70 to 87 by Lenticulum 1 in #255 and #256, 88 to 92 by the orchestrator).
 The three sessions start no new task until Daniel asks them to. Their finished rows are in [[Backlog Done 2026-12]].
 
