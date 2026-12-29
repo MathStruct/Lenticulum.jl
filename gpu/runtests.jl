@@ -12,7 +12,7 @@
 # (`gpu/jlarrays_vs_cuda.jl`; the suites' hook `strict_jlarrays.jl` makes it refuse host arrays in
 # broadcasts, Q21). That is what this job catches. Each package's files
 # are included into a module of their own, after the `using` lines its runtests.jl gives them.
-# It runs locally only; `gpu/GPU.yml` is a CI job for a self-hosted GPU runner, commented out.
+# No CI job runs it: `gpu/check.sh` runs it on the newest `master` on a computer of your own, weekly if you like.
 
 using CUDA, Test
 

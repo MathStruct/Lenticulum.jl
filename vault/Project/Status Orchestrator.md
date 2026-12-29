@@ -107,4 +107,4 @@ Only L-001 is open (Codex reads the last corrections of December, from 2027-01-0
 ## Waiting for Daniel
 
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
-- Where should the GPU checks run (Q67): a self-hosted runner on his computer, the JuliaGPU Buildkite, or GitHub's paid GPU runners?
+- Start the weekly GPU check on his computer: `bash gpu/check.sh --report` once, then `--install-timer` (Q67).

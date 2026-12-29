@@ -198,7 +198,7 @@ julia --project=lib/VariationalDiffusion.jl    -e 'using Pkg; Pkg.test()'
 
 Lenticulum's suite takes about half an hour; `LENTICULUM_SLOW_TESTS=true` adds its slow tier. The device tests of
 Mycelium, MyceliumLearning and ImplicitLayers (on JLArrays, without a GPU) run only with `LENTICULUM_DEVICE_TESTS=true`.
-`julia --project=gpu gpu/runtests.jl` runs device tests on CUDA; no CI job has a GPU.
+`julia --project=gpu gpu/runtests.jl` runs device tests on CUDA; no CI job has a GPU, `gpu/check.sh` runs them on the newest `master` on a computer of your own.
 
 Documentation, API and vault together:
 
