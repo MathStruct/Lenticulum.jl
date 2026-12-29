@@ -104,5 +104,6 @@ Only L-001 is open (Codex reads the last corrections of December, from 2027-01-0
 
 ## Waiting for Daniel
 
+- The release `20261229-proto` (2026-12-29): all nine versions are in the registry, from commit `802a6bbd9e` (an installation in an empty depot works). The tag and the GitHub release are Daniel's or the local machine's to make: a cloud session gets a 403 for both.
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
 - L35: should `implicit_pullback` refuse a root that converged but is unstable?
