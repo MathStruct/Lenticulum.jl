@@ -1,0 +1,1261 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LP-125 Open points of the Gemini Neon issues · Lenticulum</title><meta name="description" content="problem Status: open (2026-12-28)."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LP-125 Open points of the Gemini Neon issues · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="problem Status: open (2026-12-28)."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/katex.min.j6WwxY66.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/math.CE7yVzOR.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/preview/Project/Decisions/">Decisions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/">Feature Backlog</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a></summary><ul><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-001-The-vault-build-uses-GNU-only-sed">LP-001 The vault build uses GNU-only sed</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-002-The-Jacobian-side-is-not-implemented">LP-002 The Jacobian side is not implemented</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-003-SquaredNorm-does-not-check-its-metric">LP-003 SquaredNorm does not check its metric</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-004-link_sources-rewrites-unrelated-notes">LP-004 link_sources rewrites unrelated notes</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-005-Learning-the-noise-covariance">LP-005 Learning the noise covariance</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-006-Gaussian-entropies-are-relative-to-Lebesgue-measure">LP-006 Gaussian entropies are relative to Lebesgue measure</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-007-Missing-implementation-notes">LP-007 Missing implementation notes</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-008-No-conformance-test-for-the-factor-interface">LP-008 No conformance test for the factor interface</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-009-Game-level-free-energy-is-declared-but-not-implemented">LP-009 Game-level free energy is declared but not implemented</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-010-Where-the-graph-of-a-problem-comes-from">LP-010 Where the graph of a problem comes from</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-011-Gradient-couplings-and-isfrozen-are-declared-but-unused">LP-011 Gradient couplings and isfrozen are declared but unused</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-012-Factor-graphs-and-schemes">LP-012 Factor graphs and schemes</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-013-Defects-found-in-the-review-of-master">LP-013 Defects found in the review of master</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-014-Emitting-edges-drop-the-cavity-message-from-the-free-energy">LP-014 Emitting edges drop the cavity message from the free energy</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-015-Momentum-had-the-wrong-sign-on-its-decay">LP-015 Momentum had the wrong sign on its decay</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-016-RatioFactor-emits-a-particle-posterior-as-a-likelihood">LP-016 RatioFactor emits a particle posterior as a likelihood</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-017-DiffusionFactor-omits-supported-polarities">LP-017 DiffusionFactor omits supported polarities</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-018-Defects-found-in-the-review-of-the-older-packages">LP-018 Defects found in the review of the older packages</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-019-Defects-found-in-the-review-of-the-core-packages">LP-019 Defects found in the review of the core packages</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-020-The-fixed-message-parameter-gradient-is-not-the-free-energy-gradient">LP-020 The fixed-message parameter gradient is not the free-energy gradient</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-021-The-coupled-gradient-drivers-cut-diagonal-edges-at-fixed-messages">LP-021 The coupled gradient drivers cut diagonal edges at fixed messages</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-022-Constraint-factors-are-normalised-in-their-residual,-not-their-channels">LP-022 Constraint factors are normalised in their residual, not their channels</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-023-Findings-of-the-external-reviews-of-2026-11-04">LP-023 Findings of the external reviews of 2026-11-04</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-024-Findings-of-the-review-of-2026-11-09">LP-024 Findings of the review of 2026-11-09</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-025-Findings-of-the-review-of-I5">LP-025 Findings of the review of I5</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-026-Findings-of-the-review-of-I18">LP-026 Findings of the review of I18</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-027-Findings-of-the-review-of-the-I18-plans">LP-027 Findings of the review of the I18 plans</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-028-Findings-of-the-review-of-P1">LP-028 Findings of the review of P1</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-029-Findings-of-the-review-of-P17-and-P18">LP-029 Findings of the review of P17 and P18</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-030-Findings-of-the-review-of-round_trip">LP-030 Findings of the review of round_trip</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-031-Findings-of-the-review-of-the-query-report">LP-031 Findings of the review of the query report</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-032-Findings-of-the-review-of-I6">LP-032 Findings of the review of I6</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-033-Findings-of-the-review-of-the-ridge-residual">LP-033 Findings of the review of the ridge residual</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-034-Findings-of-the-review-of-I19">LP-034 Findings of the review of I19</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-035-Findings-of-the-review-of-I20">LP-035 Findings of the review of I20</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-036-Findings-of-the-review-of-I21">LP-036 Findings of the review of I21</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-037-Findings-of-the-review-of-P23">LP-037 Findings of the review of P23</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-038-Findings-of-the-review-of-P21">LP-038 Findings of the review of P21</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-039-Findings-of-the-review-of-P13">LP-039 Findings of the review of P13</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-040-Findings-of-the-review-of-P24">LP-040 Findings of the review of P24</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-041-Findings-of-the-review-of-P26">LP-041 Findings of the review of P26</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-042-Findings-of-the-review-of-P25">LP-042 Findings of the review of P25</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-043-Findings-of-the-review-of-P4">LP-043 Findings of the review of P4</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-044-Findings-of-the-review-of-P6">LP-044 Findings of the review of P6</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-045-Findings-of-the-review-of-P2">LP-045 Findings of the review of P2</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-046-Findings-of-the-review-of-P27">LP-046 Findings of the review of P27</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-047-Findings-of-the-review-of-P5">LP-047 Findings of the review of P5</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-048-Findings-of-the-review-of-P3">LP-048 Findings of the review of P3</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-049-Findings-of-the-review-of-P28">LP-049 Findings of the review of P28</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-050-Findings-of-the-review-of-P29">LP-050 Findings of the review of P29</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-051-Findings-of-the-review-of-P9">LP-051 Findings of the review of P9</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-052-Findings-of-the-review-of-I22">LP-052 Findings of the review of I22</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-053-Findings-of-the-review-of-I23">LP-053 Findings of the review of I23</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-054-Findings-of-the-review-of-I24">LP-054 Findings of the review of I24</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-055-Findings-of-the-review-of-PR-23">LP-055 Findings of the review of PR 23</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-056-Findings-of-the-review-of-I3">LP-056 Findings of the review of I3</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-057-Findings-of-the-review-of-I25">LP-057 Findings of the review of I25</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-058-Findings-of-the-review-of-P8">LP-058 Findings of the review of P8</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-059-Findings-of-the-review-of-P30">LP-059 Findings of the review of P30</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-060-Findings-of-the-review-of-P31">LP-060 Findings of the review of P31</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-061-Findings-of-the-review-of-P32">LP-061 Findings of the review of P32</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-062-Findings-of-the-review-of-P33">LP-062 Findings of the review of P33</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-063-Findings-of-the-review-of-P12">LP-063 Findings of the review of P12</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-064-Findings-of-the-review-of-P34">LP-064 Findings of the review of P34</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-065-Findings-of-the-review-of-P15">LP-065 Findings of the review of P15</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-066-Findings-of-the-review-of-P35">LP-066 Findings of the review of P35</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-067-Findings-of-the-review-of-P36">LP-067 Findings of the review of P36</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-068-Findings-of-the-review-of-P10">LP-068 Findings of the review of P10</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-069-Findings-of-the-review-of-U2">LP-069 Findings of the review of U2</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-070-Findings-of-the-review-of-U3">LP-070 Findings of the review of U3</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-071-Findings-of-the-review-of-I26">LP-071 Findings of the review of I26</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-072-Findings-of-the-review-of-I4">LP-072 Findings of the review of I4</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-073-Findings-of-the-review-of-I16">LP-073 Findings of the review of I16</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-074-Findings-of-the-review-of-I17">LP-074 Findings of the review of I17</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-075-Findings-of-the-review-of-I27-and-I28">LP-075 Findings of the review of I27 and I28</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-076-Findings-of-the-review-of-I1">LP-076 Findings of the review of I1</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-077-Findings-of-the-review-of-I30">LP-077 Findings of the review of I30</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-078-Findings-of-the-reviews-of-the-Mycelium-coverage-tests-and-the-Anderson-and-block-AD-fixes">LP-078 Findings of the reviews of the Mycelium coverage tests and the Anderson and block AD fixes</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-079-Findings-of-the-reviews-of-P14-W2-and-W3">LP-079 Findings of the reviews of P14 W2 and W3</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-080-Findings-of-the-review-of-I31">LP-080 Findings of the review of I31</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-081-Findings-of-the-review-of-P14-W4">LP-081 Findings of the review of P14 W4</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-082-Findings-of-the-reviews-of-P14-W5">LP-082 Findings of the reviews of P14 W5</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-083-Findings-of-the-review-of-P37">LP-083 Findings of the review of P37</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-084-Findings-of-the-review-of-P38">LP-084 Findings of the review of P38</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-085-Findings-of-the-review-of-P39">LP-085 Findings of the review of P39</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-086-Findings-of-the-review-of-P41">LP-086 Findings of the review of P41</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-087-Findings-of-the-review-of-P42">LP-087 Findings of the review of P42</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-088-Findings-of-the-review-of-Q13">LP-088 Findings of the review of Q13</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-089-Findings-of-the-review-of-Q5">LP-089 Findings of the review of Q5</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-090-Two-Enzyme-defects-met-by-the-AD-matrix">LP-090 Two Enzyme defects met by the AD matrix</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-091-Findings-of-the-review-of-Q4">LP-091 Findings of the review of Q4</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-092-Findings-of-the-reviews-of-Q7">LP-092 Findings of the reviews of Q7</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-093-Findings-of-the-hardware-GPU-run-and-the-review-of-Q8">LP-093 Findings of the hardware GPU run and the review of Q8</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-094-Findings-of-the-reviews-of-Q19">LP-094 Findings of the reviews of Q19</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-095-Findings-of-the-CUDA-run-and-the-review-of-Q20">LP-095 Findings of the CUDA run and the review of Q20</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-096-Findings-of-the-review-of-Q21">LP-096 Findings of the review of Q21</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-097-Findings-of-the-reviews-of-Q11a-and-Q11c">LP-097 Findings of the reviews of Q11a and Q11c</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-098-Findings-of-the-review-of-Q11b">LP-098 Findings of the review of Q11b</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-099-Findings-of-the-review-of-Q11d">LP-099 Findings of the review of Q11d</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-100-Findings-of-the-review-of-Q12">LP-100 Findings of the review of Q12</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-101-Findings-of-the-review-of-Q2">LP-101 Findings of the review of Q2</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-102-Findings-of-the-review-of-Q22">LP-102 Findings of the review of Q22</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-103-Findings-of-the-review-of-T3">LP-103 Findings of the review of T3</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-104-Findings-of-the-review-of-Q3a">LP-104 Findings of the review of Q3a</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-105-Findings-of-the-review-of-Q3b">LP-105 Findings of the review of Q3b</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-106-Findings-of-the-review-of-Q24">LP-106 Findings of the review of Q24</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-107-Findings-of-the-review-of-I38">LP-107 Findings of the review of I38</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-108-Findings-of-the-review-of-Q27">LP-108 Findings of the review of Q27</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-109-Findings-of-the-review-of-Q25">LP-109 Findings of the review of Q25</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-110-Findings-of-the-review-of-Q23">LP-110 Findings of the review of Q23</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-111-Findings-of-the-review-of-Q9">LP-111 Findings of the review of Q9</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-112-Findings-of-the-review-of-Q10a">LP-112 Findings of the review of Q10a</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04">LP-113 Findings of the Gemini Neon review of 2026-12-04</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review">LP-114 Medium and low findings of the Gemini Neon review</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-115-Findings-of-the-review-of-PR-46">LP-115 Findings of the review of PR 46</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-116-Findings-of-the-reviews-of-Q28">LP-116 Findings of the reviews of Q28</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-117-Findings-of-the-review-of-PR-54">LP-117 Findings of the review of PR 54</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-118-Findings-of-the-review-of-PR-55">LP-118 Findings of the review of PR 55</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-119-Findings-of-the-review-of-I45">LP-119 Findings of the review of I45</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-120-Findings-of-the-review-of-I46">LP-120 Findings of the review of I46</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-121-One-note-from-two-versions-of-Scalar-and-Multivariate-Energy">LP-121 One note from two versions of Scalar and Multivariate Energy</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-122-Findings-of-the-review-of-the-composition-experiments">LP-122 Findings of the review of the composition experiments</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-123-Findings-of-the-review-of-the-relation-and-clock-experiments">LP-123 Findings of the review of the relation and clock experiments</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-124-Findings-of-the-reviews-of-December-2026">LP-124 Findings of the reviews of December 2026</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues" aria-current="page">LP-125 Open points of the Gemini Neon issues</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-126-Findings-of-the-reviews-of-the-ten-tasks">LP-126 Findings of the reviews of the ten tasks</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a></li><li><a href="/Lenticulum.jl/preview/Project/Problems/Problem-Log">Problem Log</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/Specifications/">Specifications</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Project/Branch-Inventory-2026-12">Branch Inventory 2026-12</a></li><li><a href="/Lenticulum.jl/preview/Project/Refactor-2026-11">Refactor 2026-11</a></li><li><a href="/Lenticulum.jl/preview/Project/Status">Status</a></li><li><a href="/Lenticulum.jl/preview/Project/Status-Lenticulum-1">Status Lenticulum 1</a></li><li><a href="/Lenticulum.jl/preview/Project/Status-Lenticulum-2">Status Lenticulum 2</a></li><li><a href="/Lenticulum.jl/preview/Project/Status-Lenticulum-Lean">Status Lenticulum Lean</a></li><li><a href="/Lenticulum.jl/preview/Project/Status-Orchestrator">Status Orchestrator</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/preview/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/preview/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/preview/">Home</a><a href="/Lenticulum.jl/preview/Project/">Project</a><a href="/Lenticulum.jl/preview/Project/Problems/">Problems</a><span aria-current="page">LP-125 Open points of the Gemini Neon issues</span></nav><h1 class="article-title">LP-125 Open points of the Gemini Neon issues</h1><p class="content-meta"><time datetime="2026-12-28">28 Dec 2026</time>, 18 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/preview/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/preview/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+<blockquote>
+<p><strong>Status: open (2026-12-28).</strong> The points of the open GitHub issues #32–#42, #44 and #45, checked on
+<code>origin/master</code> (<code>54fee5d60</code>; no <code>.jl</code> file of a package’s <code>src/</code>, <code>ext/</code> or <code>test/</code> changed up to <code>e8ec37ad7</code>). The issues were written on 2026-12-04 against <code>667211be5</code> from Gemini 4 Neon’s review;
+their points are the findings triaged in <a href="/Lenticulum.jl/preview/Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04" class="internal alias" data-slug="Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04">LP-113</a>
+and <a href="/Lenticulum.jl/preview/Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review" class="internal alias" data-slug="Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review">LP-114</a>. <strong>149 points: 127 corrected,
+13 still hold (some only in part), 7 not reproduced, 2 need a GPU or Reactant.</strong> Of the 13: 1 returns a
+wrong result without an error, 6 crash, 2 are about performance, 4 are cosmetic (gates, display, notes).
+The table and the reproductions are the state of <code>54fee5d60</code>. <strong>Since then R1 to R8 are corrected</strong> (2026-12-28; “Corrected” below); R9 to R13 are open.
+Related: <a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering">Backlog Q Quality and Engineering</a>.</p>
+</blockquote>
+<blockquote>
+<p>Sources: GitHub issues #32–#42, #44, #45 of MathStruct/Lenticulum.jl; <a href="/Lenticulum.jl/preview/Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04" class="internal alias" data-slug="Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04">LP-113</a> and
+<a href="/Lenticulum.jl/preview/Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review" class="internal alias" data-slug="Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review">LP-114</a>; the probes below, run at <code>54fee5d60</code>
+(Julia 1.13.1, device arrays as JLArrays with <code>allowscalar(false)</code> and
+<code>lib/LenticulumCore.jl/test/support/strict_jlarrays.jl</code>).</p>
+</blockquote>
+<h2 id="how-far-the-evidence-goes">How far the evidence goes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#how-far-the-evidence-goes" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>A point marked “corrected” rests on the commit and the test named in its row. The test was not run again
+against the old code, and the issue’s own snippet was rerun only where the row says “rerun”. The suites
+that hold these tests were run here (<code>Pkg.test()</code> with <code>LENTICULUM_DEVICE_TESTS=true</code>): those of ImplicitSolvers, LenticulumCore,
+Mycelium, MyceliumLearning, VariationalDiffusion, ImplicitLayers, AlgebraicFactors and AdversarialFactors
+pass. Lenticulum’s stops in <code>test/hypergradient.jl</code> (row L9, no issue point; see “Found on the way”), so
+its <code>lp113.jl</code>, <code>lp114.jl</code> and <code>lp114_slow.jl</code> were run by themselves and pass (6186 of 6186).
+Rows marked “read” rest on reading. No CUDA, no Reactant.</p>
+<h2 id="corrected-2026-12-28">Corrected (2026-12-28)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#corrected-2026-12-28" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Each test is in <code>test/lp125.jl</code> of the package and fails on the code of <code>3f67d71a1</code>. Reviewed by Gemini (L-007, “merge after corrections”); its findings are below.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>point</th>
+<th>what was done</th>
+<th>package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>The step is computed with the shift above the smallest eigenvalue as the unknown, so that no denominator cancels, and the hard case is recognised by the gradient’s part along the lowest eigenvectors and not by a probe. The 66 of 2000 had the same cause: of 20000 random <span class="katex" data-tex="3\times3"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> draws, of which the indefinite ones were solved, 2569 <code>Float32</code> steps were worse than the <code>Float64</code> reference by more than 1 % before and 4 after, 75 went uphill before and none after. The 4 come from the eigendecomposition: <span class="katex" data-tex="\lVert H\rVert"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">∥</span></span></span></span> is 2e6 to 3e8 times the lowest eigenvalue there, which <code>Float32</code> then returns wrong; with an exact eigendecomposition rounded to <code>Float32</code> the step loses at most 3e-7 (table in PR 272). On 1800 problems with a known minimiser, built in <code>BigFloat</code>, 600 of them hard cases, the model value is within <span class="katex" data-tex="50\epsilon(\lVert g\rVert\Delta+\lVert H\rVert\Delta^2)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">50</span><span class="mord mathnormal">ϵ</span><span class="mopen">(∥</span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">∥</span><span class="mord">Δ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">∥</span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> of the minimum in both types. With a singular positive semidefinite <span class="katex" data-tex="H"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span></span></span></span> the step is now the minimiser of least norm, no longer one pushed to the boundary</td>
+<td>ImplicitSolvers</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Times on the host go to the device of <span class="katex" data-tex="x"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>, in its element type, for the network as for <span class="katex" data-tex="\alpha"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> and <span class="katex" data-tex="\sigma"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span></td>
+<td>VariationalDiffusion</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Two clamps with equal values whose partials agree up to rounding, each by itself, are one clamp; before, a rounding difference in the partials was a contradiction. Partials that differ stay refused, with an error that names the reason: any change of the parameter makes the clamps contradict each other, so there is no derivative, and either answer would be wrong without a word (<a href="/Lenticulum.jl/preview/lib/Mycelium.jl/messages" class="internal" data-slug="lib/Mycelium.jl/messages">messages</a>)</td>
+<td>Mycelium, LenticulumCore</td>
+</tr>
+<tr>
+<td>R4, R5</td>
+<td>The host argument moves to the device of the other</td>
+<td>LenticulumCore</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>The entries are read on the host; a <code>Diagonal</code> device precision converts too</td>
+<td>LenticulumCore</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Integer inputs are floated, as on the host; the Jacobian for an empty input is a device matrix without columns</td>
+<td>LenticulumCore</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>A <code>Symmetric</code> device precision prints as <code>Symmetric(…)</code></td>
+<td>LenticulumCore</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Found with L13, not a point of the issues.</strong> A ForwardDiff dual equals a number only if its partials are zero too, so <code>l == -Inf</code> is false for an excluded state whose log-probability has partials. The derivative of <a href="/Lenticulum.jl/preview/code/Mycelium/variable_entropy" class="internal" data-slug="code/Mycelium/variable_entropy"><code>variable_entropy</code></a> was then <code>NaN</code>, and so were those of the entropy of ordinal outcomes, of
+<a href="/Lenticulum.jl/preview/code/Lenticulum/_logaddexp" class="internal" data-slug="code/Lenticulum/_logaddexp"><code>_logaddexp</code></a>, and of the normal law truncated at infinity (tested; the entropy of bivariate Poisson outcomes has the same line, changed by reading); refusals of disjoint supports did not trigger under differentiation. All such comparisons in Mycelium and Lenticulum now ask <a href="/Lenticulum.jl/preview/code/LenticulumCore/_isimpossible" class="internal" data-slug="code/LenticulumCore/_isimpossible"><code>_isimpossible</code></a> (<code>isinf(l) &#x26;&#x26; l &#x3C; 0</code>). The particle weights in <a href="/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/sampler.jl" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/sampler.jl"><code>sampler.jl</code></a> of VariationalDiffusion and <a href="/Lenticulum.jl/preview/source/lib/AdversarialFactors.jl/src/ratio.jl" class="internal" data-slug="source/lib/AdversarialFactors.jl/src/ratio.jl"><code>ratio.jl</code></a> of AdversarialFactors followed after the review. Left: <a href="/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/toric.jl" class="internal" data-slug="source/lib/AlgebraicFactors.jl/src/toric.jl"><code>toric.jl</code></a> of AlgebraicFactors (PR 265).</p>
+<h3 id="review-l-007-gemini-of-0c261557e">Review L-007 (Gemini, of <code>0c261557e</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#review-l-007-gemini-of-0c261557e" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>All three findings reproduced; each has a test in <code>lp125.jl</code> that fails on <code>0c261557e</code>. <a href="/Lenticulum.jl/preview/code/VariationalDiffusion/NoiseBlocks" class="internal" data-slug="code/VariationalDiffusion/NoiseBlocks"><code>NoiseBlocks</code></a> passed on CUDA in the review (37 of 37, not run here).</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>finding</th>
+<th>what was done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. With <span class="katex" data-tex="\lambda_{\min}<0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">i</span><span class="mtight">n</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and a tiny part of <span class="katex" data-tex="g"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span></span> along the lowest eigenvector the shift underflowed, and the step stayed inside the ball</td>
+<td>Right. Where the shift is below rounding beside the next gap, the step is completed to the boundary against that part of <span class="katex" data-tex="g"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span></span>. Found with it: <code>norm</code> is wrong by 11 % for one <code>Float32</code> number of 3e-23, whose square is subnormal; the function now scales first</td>
+</tr>
+<tr>
+<td>2. One pooled size of the partials let a large one cover a difference in another</td>
+<td>Right. Each partial of each coordinate and order is compared by itself, relative to the two (<code>sqrt(eps)</code>), without an absolute floor. The price: zero against rounding is refused, with the error of R3</td>
+</tr>
+<tr>
+<td>3. <code>== ±Inf</code> was left in <a href="/Lenticulum.jl/preview/source/lib/AdversarialFactors.jl/src/ratio.jl#l139" class="internal" data-slug="source/lib/AdversarialFactors.jl/src/ratio.jl"><code>ratio.jl:139</code></a>, <a href="/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/sampler.jl#l220" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/sampler.jl"><code>sampler.jl:220</code></a> and <a href="/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/toric.jl#l152" class="internal" data-slug="source/lib/AlgebraicFactors.jl/src/toric.jl"><code>toric.jl:152</code></a></td>
+<td>Right. The first two are corrected; <a href="/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/toric.jl" class="internal" data-slug="source/lib/AlgebraicFactors.jl/src/toric.jl"><code>toric.jl</code></a> is left to PR 265</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-most-serious-points-that-held-at-54fee5d60">The most serious points that held at <code>54fee5d60</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-most-serious-points-that-held-at-54fee5d60" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ol>
+<li><strong>R1, IS-H2 (wrong result).</strong> The <code>Float32</code> trust-region step goes uphill.</li>
+<li><strong>R2, VD-H7 (crash).</strong> <a href="/Lenticulum.jl/preview/code/VariationalDiffusion/NoiseBlocks" class="internal" data-slug="code/VariationalDiffusion/NoiseBlocks"><code>NoiseBlocks</code></a> does not work on device arrays.</li>
+<li><strong>R3, ML-H7 (crash).</strong> Two clamps with equal values and different partials are “contradictory”.</li>
+<li><strong>R4, #34 (crash).</strong> <a href="/Lenticulum.jl/preview/code/LenticulumCore/gauss_newton_metric" class="internal" data-slug="code/LenticulumCore/gauss_newton_metric"><code>gauss_newton_metric</code></a> with a device metric and a host Jacobian, or the reverse.</li>
+<li><strong>R5, #34 (crash).</strong> The covariance of a <a href="/Lenticulum.jl/preview/code/LenticulumCore/SampleBelief" class="internal" data-slug="code/LenticulumCore/SampleBelief"><code>SampleBelief</code></a> with device weights and host samples.</li>
+<li><strong>R6, #34 (crash).</strong> <a href="/Lenticulum.jl/preview/code/LenticulumCore/as_distribution" class="internal" data-slug="code/LenticulumCore/as_distribution"><code>as_distribution(b; univariate = true)</code></a> of a device belief.</li>
+<li><strong>R7, #34 (crash).</strong> The device AD rules for an integer input, and for an empty one (<code>Any[]</code>).</li>
+<li><strong>R9, INF-H1 (gate).</strong> No CI job runs the device tests of ImplicitLayers.</li>
+<li><strong>R8, #34 (display).</strong> A device belief with a <code>Symmetric</code> precision cannot be printed.</li>
+<li><strong>R12, INF-M4 (gate).</strong> Ten benchmark keys have no measured noise.</li>
+</ol>
+<p>R4 to R6 mix host and device arguments; no message path of the library was shown to produce such a mix.</p>
+<h2 id="reproductions">Reproductions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#reproductions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>R1 (#32, IS-H2).</strong> LP-113 records the uphill sign as not reproduced. It does reproduce:</p>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">using</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ImplicitSolvers, LinearAlgebra</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">g, H </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Float32[</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2f8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">], Float32[</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1f8</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2f8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">p </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ImplicitSolvers</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">_exact_tr_step</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(g, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Symmetric</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(H), </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1f0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)   </span><span style="--shiki-light:#616A74;--shiki-dark:#7D8590"># [-1.0, 0.0]</span></span>
+<span data-line=""><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">dot</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(g, p) </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> dot</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(p, H </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> p) </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#616A74;--shiki-dark:#7D8590">                              # +1.5f8; the minimiser [1, 0] gives -2.5f8</span></span></code></pre></figure>
+<p><a href="/Lenticulum.jl/preview/code/ImplicitSolvers/_exact_tr_step" class="internal" data-slug="code/ImplicitSolvers/_exact_tr_step"><code>_exact_tr_step</code></a> (<a href="/Lenticulum.jl/preview/source/lib/ImplicitSolvers.jl/src/descent.jl" class="internal" data-slug="source/lib/ImplicitSolvers.jl/src/descent.jl"><code>descent.jl</code></a>) still takes <code>sqrt(eps(λmin))</code>, the spacing at <code>λmin</code>, not <code>eps</code> of the type.
+At <code>λmin = -1e8</code> the probe shift is <span class="katex" data-tex="2.8\cdot10^8"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span>, the case is taken for the hard case, and the multiple of
+the eigenvector is chosen without looking at the model. The issue’s <code>Float64</code> example gives a step that is
+worse by <span class="katex" data-tex="2\cdot10^{-9}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span></span> only, with a negative model value. On random <span class="katex" data-tex="3\times3"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> indefinite problems with
+entries from <span class="katex" data-tex="10^{-3}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex" data-tex="10^8"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span>, 66 of 2000 <code>Float32</code> steps were worse than a <code>Float64</code> reference by more
+than 1 % (none uphill), and 0 of 2000 in <code>Float64</code>; the cause of those 66 was not separated from <code>Float32</code>
+rounding. In <a href="/Lenticulum.jl/preview/code/ImplicitSolvers/_trust_columns!" class="internal" data-slug="code/ImplicitSolvers/_trust_columns!"><code>_trust_columns!</code></a> a step with a negative predicted decrease counts as “noisy” and is taken only
+if the residual falls, by reading; no solve that ends at a wrong point was constructed.</p>
+<p><strong>R2 (#39, VD-H7).</strong> LP-113 records it as not reproduced, apart from the <code>device = (to, back)</code> route.</p>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="julia" data-theme="github-light github-dark"><code data-language="julia" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">s </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> VPSDE</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span data-line=""><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">struct</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Lin </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">&#x3C;:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> LuxCore.AbstractLuxLayer</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583"> end</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">::</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Lin</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)((x, t), ps, st) </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (x </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">.*</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0.5f0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, st)</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">p </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> NoisePredictor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Lin</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(), s; blocks </span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> NoiseBlocks</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">3</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]))</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">VariationalDiffusion</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">score</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(p, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">JLArray</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(Float32[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]), [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.1f0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.5f0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">], (;), (;))</span></span>
+<span data-line=""><span style="--shiki-light:#616A74;--shiki-dark:#7D8590"># ArgumentError: a host Vector{Float32} of size (3,) reached a JLArray kernel</span></span></code></pre></figure>
+<p><a href="/Lenticulum.jl/preview/code/VariationalDiffusion/denoise" class="internal" data-slug="code/VariationalDiffusion/denoise"><code>denoise</code></a> fails the same way; without <code>blocks</code> both work. <a href="/Lenticulum.jl/preview/code/VariationalDiffusion/_coordwise" class="internal" data-slug="code/VariationalDiffusion/_coordwise"><code>_coordwise</code></a> builds the levels on the host when
+the times are on the host.</p>
+<p><strong>R3 (#35, ML-H7).</strong> <a href="/Lenticulum.jl/preview/code/Mycelium/combine" class="internal" data-slug="code/Mycelium/combine"><code>combine(DiracBelief(1.0), DiracBelief(ForwardDiff.Dual(1.0, 5.0)))</code></a> and the same with
+two duals of partials 0 and 5 throw <code>ArgumentError: contradictory hard clamps</code>. LP-113 left this on purpose:
+it is reached when two factors clamp a variable at one value with different slopes, where no single
+derivative exists. The decision is not written into an implementation note.</p>
+<p><strong>R4 (#34).</strong> <a href="/Lenticulum.jl/preview/code/LenticulumCore/gauss_newton_metric" class="internal" data-slug="code/LenticulumCore/gauss_newton_metric"><code>gauss_newton_metric(SquaredNorm(JLArray(M)), J)</code></a> with a host <code>J</code>, and
+<a href="/Lenticulum.jl/preview/code/LenticulumCore/gauss_newton_metric" class="internal" data-slug="code/LenticulumCore/gauss_newton_metric"><code>gauss_newton_metric(SquaredNorm(M), JLArray(J))</code></a> with a host <code>M</code>: “Scalar indexing is disallowed”. With
+both on the device it works.</p>
+<p><strong>R5 (#34).</strong> <a href="/Lenticulum.jl/preview/code/LenticulumCore/belief_cov" class="internal" data-slug="code/LenticulumCore/belief_cov"><code>belief_cov(SampleBelief([1.0 3.0; 2.0 4.0], JLArray([0.5, 0.5])))</code></a>: a host matrix reaches a
+JLArray kernel. <a href="/Lenticulum.jl/preview/code/LenticulumCore/belief_mean" class="internal" data-slug="code/LenticulumCore/belief_mean"><code>belief_mean</code></a> works.</p>
+<p><strong>R6 (#34).</strong> <a href="/Lenticulum.jl/preview/code/LenticulumCore/as_distribution" class="internal" data-slug="code/LenticulumCore/as_distribution"><code>as_distribution(GaussianBelief(JLArray([1.0]), JLArray(fill(2.0, 1, 1))); univariate = true)</code></a>
+(with ExponentialFamily loaded): “Scalar indexing is disallowed”.</p>
+<p><strong>R7 (#34).</strong> With <code>DifferentiationInterface</code> and <code>ForwardDiff</code> loaded:
+<a href="/Lenticulum.jl/preview/code/LenticulumCore/_gradient" class="internal" data-slug="code/LenticulumCore/_gradient"><code>LenticulumCore._gradient(AutoForwardDiff(), x -> sum(x) / 2, JLArray([1, 2]))</code></a> throws <code>InexactError: Int64(0.5)</code>; <a href="/Lenticulum.jl/preview/code/LenticulumCore/_jacobian" class="internal" data-slug="code/LenticulumCore/_jacobian"><code>LenticulumCore._jacobian(AutoForwardDiff(), identity, JLArray(Float64[]))</code></a> returns <code>Any[]</code>.</p>
+<p><strong>R8 (#34).</strong> <code>repr(GaussianBelief(JLArray([1.0, 2.0]), Symmetric(JLArray([2.0 0.0; 0.0 1.0]))))</code>:
+“Illegal conversion of a JLArray to a Ptr”.</p>
+<p><strong>R9 (#44, INF-H1).</strong> <code>ImplicitLayers/test/runtests.jl</code> runs its device tests only with
+<code>LENTICULUM_DEVICE_TESTS=true</code>. <code>Weekly.yml</code>’s <code>weekly</code> job does not set it, and <code>CI.yml</code>’s <code>device</code> job
+does not list ImplicitLayers (read).</p>
+<p><strong>R10 (#36, the minor point).</strong> <code>vault/Energy-Based/Why Learned Relations Do Not Collapse.md</code> is now under
+<code>vault/Relation Learners/</code>. The old path is in the warning of <code>MyceliumLearning/src/gradient.jl:332</code>, in
+<code>ImplicitLayers/src/deq.jl:90</code>, <code>AlgebraicFactors/src/toric.jl:117</code> and <code>ImplicitLayers/test/lp022.jl:2</code>.</p>
+<p><strong>R11 (#37, LT-L1).</strong> <a href="/Lenticulum.jl/preview/code/Lenticulum/_RANK_MEMO_LOCK" class="internal" data-slug="code/Lenticulum/_RANK_MEMO_LOCK"><code>_RANK_MEMO_LOCK</code></a> (<code>Lenticulum/src/gaussian.jl:320</code>) is still one global lock, kept by
+decision in LP-114; its cost was not measured, here or there (read).</p>
+<p><strong>R12 (#44, INF-M4).</strong> <code>benchmark/noise.toml</code> has no <a href="/Lenticulum.jl/preview/code/Mycelium/_cached" class="internal" data-slug="code/Mycelium/_cached"><code>_cached</code></a> or <code>_steady</code> key, so the budgeted keys of
+<code>benchmark/thresholds.toml</code> use <code>default_noise</code> (read). Q49(a) is open: it needs a run on the CI runner.</p>
+<p><strong>R13 (#45, INF-M6).</strong> <code>VariationalDiffusion/src/cost.jl</code>, <a href="/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/proxdm_factor.jl" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/proxdm_factor.jl"><code>proxdm_factor.jl</code></a> and <a href="/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/twisted.jl" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/twisted.jl"><code>twisted.jl</code></a> have no note
+beside them, and <code>backends.md</code> has no <code>backends.jl</code>. <code>check_notes.py</code> always exits 0, which its
+documentation says.</p>
+<h2 id="which-issues-could-be-closed">Which issues could be closed<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#which-issues-could-be-closed" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Every point corrected or not reproduced:</strong> #33, #38, #41, #42.</li>
+<li><strong>Closable if the recorded decisions are accepted:</strong> #37 (R11; also the host initial parameters
+of LT-M16 for a device covariance).</li>
+<li><strong>Closable once the corrections above are merged:</strong> #32 (R1), #34 (R4–R8), #35 (R3).</li>
+<li><strong>Open:</strong> #36 (R10, one line of text; ML-M8 and ML-M14 are refused by name and
+stay <code>@test_broken</code>), #39 (VD-H5; R2 is corrected), #40 (IL-H5 needs a GPU), #44 (R9, R12), #45 (R13).</li>
+</ul>
+<h2 id="every-point">Every point<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#every-point" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>issue</th>
+<th>point</th>
+<th>state</th>
+<th>evidence</th>
+<th>severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#32</td>
+<td>IS-H1</td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 IS-H1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-H2</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>see R1. Corrected by Q29 <code>49f6f82c7</code>: empty gradient, stationary PSD point, overflow of <code>norm(g)/Δ</code>, <code>BoundsError</code> (<code>lp113.jl</code>, “LP-113 IS-H2”)</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-H3</td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 IS-H3”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-M1</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LP-114 IS-M1 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-M2</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LP-114 IS-M2 …” (five testsets)</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-M3</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LP-114 IS-M3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#32</td>
+<td>IS-M4</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LP-114 IS-M4 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-H1</td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 LC-H1”; rerun: throws <code>ArgumentError</code></td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-H2</td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 LC-H2”; rerun: gradients are zero</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-M1</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LC-M1 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-M2</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LC-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-M3</td>
+<td>not reproduced</td>
+<td>LP-114 (probe at <code>fc7799793</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#33</td>
+<td>LC-M4</td>
+<td>not reproduced</td>
+<td>LP-114 (probe at <code>fc7799793</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/scalarise" class="internal" data-slug="code/LenticulumCore/scalarise"><code>scalarise</code></a></td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 LC-H3”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><code>show</code> of wrapped device precisions</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R8. <code>Diagonal</code> and views print (Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 LC-H3”)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/_nearly_symmetric" class="internal" data-slug="code/LenticulumCore/_nearly_symmetric"><code>_nearly_symmetric</code></a>, <a href="/Lenticulum.jl/preview/code/LenticulumCore/_symmetric_inv" class="internal" data-slug="code/LenticulumCore/_symmetric_inv"><code>_symmetric_inv</code></a>, <a href="/Lenticulum.jl/preview/code/LenticulumCore/_symmetric_logdet" class="internal" data-slug="code/LenticulumCore/_symmetric_logdet"><code>_symmetric_logdet</code></a>, <a href="/Lenticulum.jl/preview/code/LenticulumCoreGPUArraysCoreExt/_host_matrix" class="internal" data-slug="code/LenticulumCoreGPUArraysCoreExt/_host_matrix"><code>_host_matrix</code></a></td>
+<td>corrected</td>
+<td>Q48 <code>8e3564993</code>, <code>lp114.jl</code>, “Q48(a) wrapped device symmetric operations”; rerun on <code>Diagonal</code>, <code>Symmetric</code>, strided and stepped views, adjoint</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/logpartition" class="internal" data-slug="code/LenticulumCore/logpartition"><code>logpartition</code></a> π</td>
+<td>corrected</td>
+<td>Q29 <code>49f6f82c7</code>, <code>lp113.jl</code>, “LP-113 LC-H3”; rerun: integer and mixed precisions agree with the host</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/_dense_inv" class="internal" data-slug="code/LenticulumCore/_dense_inv"><code>_dense_inv</code></a> non-symmetric</td>
+<td>corrected</td>
+<td>Q40 <code>272f1780c</code>, <code>lp114.jl</code>, “LC-M5 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#34</td>
+<td>DI extension: empty <code>u</code>, integer <code>u</code>, nested duals</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R7. Nested duals: not reproduced</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td>ChainRules extension: <code>diag(dC)</code></td>
+<td>not reproduced</td>
+<td>Zygote pullback of a device <code>Diagonal</code> covariance with a dense and a diagonal cotangent gives the right gradient (JLArrays)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/gauss_newton_metric" class="internal" data-slug="code/LenticulumCore/gauss_newton_metric"><code>gauss_newton_metric</code></a> without <a href="/Lenticulum.jl/preview/code/LenticulumCore/_on_device" class="internal" data-slug="code/LenticulumCore/_on_device"><code>_on_device</code></a></td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R4</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td><a href="/Lenticulum.jl/preview/code/LenticulumCore/SampleBelief" class="internal" data-slug="code/LenticulumCore/SampleBelief"><code>SampleBelief</code></a> device weights, host samples</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R5</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#34</td>
+<td>ExponentialFamily extension, device beliefs</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R6. <a href="/Lenticulum.jl/preview/code/LenticulumCore/CategoricalBelief" class="internal" data-slug="code/LenticulumCore/CategoricalBelief"><code>CategoricalBelief</code></a> and the multivariate Gaussian convert</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H1</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H7</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R3. Corrected by Q30 <code>874ca676b</code>: <code>Dirac(Dual)</code> with a categorical, <code>NaN</code> point blocks (<code>lp113.jl</code>, “LP-113 ML-H7”)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H2</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H2”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H6</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H6”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H8</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H8”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-H9</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H9 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M1</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M6</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M6”; rerun: empty schedule</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M2</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M3</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M4</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M4 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M5</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M5 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M10</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M10 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M11</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M11 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M12</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M12 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#35</td>
+<td>ML-M13</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M13 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-H5</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H5”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-H3</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code>, <code>lp113.jl</code>, “LP-113 ML-H3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-H4</td>
+<td>corrected</td>
+<td>Q30 <code>874ca676b</code> and Q37 <code>fc7799793</code>, <code>lp113.jl</code>, “LP-113 ML-H4”, “LP-113 Q37”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-H10</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, Lenticulum <code>lp113.jl</code>, “LP-113 ML-H10”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-M7</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M7”; the added full fixed-point check has no failing input (LP-114)</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-M8</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M8 …”; plate and hybrid schedules are refused by name, their gradient stays <code>@test_broken</code></td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-M9</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M9”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-M14</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M14 …”; <code>AutoZygote</code> is refused by name, the derivative stays <code>@test_broken</code></td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>ML-M15</td>
+<td>corrected</td>
+<td>Q41 <code>db92aadcb</code>, <code>lp114.jl</code>, “ML-M15 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#36</td>
+<td>stale path in the LP-022 warning</td>
+<td><strong>still holds</strong></td>
+<td>R10</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H4</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H4”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H5</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H5”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H6</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H6”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H9</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H9” (and Q47 <code>5b390948e</code> for blocks, <code>lp114.jl</code>)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H10</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H10”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H8</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H8”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-H11</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H11”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M1</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M1 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M6</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M6 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M7</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M7 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M8</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M8 …”; the ForwardDiff part (M8d) not reproduced</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M9</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M9 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M10</td>
+<td>corrected</td>
+<td>Q39 <code>7da74e9ff</code>, <code>lp114.jl</code>, “LT-M10 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M11</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M11 …” (LT-M11d in <code>lp114_slow.jl</code>, not run here)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M12</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M12 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M13</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M13 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M14</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M14 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M15</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M15 …”</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M16</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M16 …”; a device covariance still gives host initial parameters, by decision, as the other leaves</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-M17</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M17 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#37</td>
+<td>LT-L1</td>
+<td><strong>still holds</strong> (in part)</td>
+<td>R11. <code>isequal</code> and no memo for fresh Jacobians: Q42 <code>79166514d</code></td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-H7</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H7”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-H2</td>
+<td>corrected</td>
+<td>Q31 <code>668d3a376</code>, <code>lp113.jl</code>, “LP-113 LT-H2”</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-M2</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-M3</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-M4</td>
+<td>corrected</td>
+<td>Q42 <code>79166514d</code>, <code>lp114.jl</code>, “LT-M4 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#38</td>
+<td>LT-M5</td>
+<td>not reproduced</td>
+<td>LP-114 (probe at <code>fc7799793</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H1</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H2</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H2”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H3</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H3”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H4</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H4”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H8</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H8”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H5</td>
+<td>GPU (Reactant)</td>
+<td>not run; <a href="/Lenticulum.jl/preview/code/VariationalDiffusionReactantExt/_ew" class="internal" data-slug="code/VariationalDiffusionReactantExt/_ew"><code>_ew</code></a> still calls <code>vec</code> on the model’s output (<a href="/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/ext/VariationalDiffusionReactantExt.jl#l150" class="internal" data-slug="source/lib/VariationalDiffusion.jl/ext/VariationalDiffusionReactantExt.jl"><code>ext/VariationalDiffusionReactantExt.jl:150</code></a>)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H6</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H6”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H7</td>
+<td>held, <strong>corrected</strong> 2026-12-28</td>
+<td>R2</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H9</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H9”, “LP-113 Q32 review”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-H10</td>
+<td>corrected</td>
+<td>Q32 <code>68581afbf</code>, <code>lp113.jl</code>, “LP-113 VD-H10”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M14</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code>, <code>test/jet.jl</code></td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M1</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M1 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M2</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M6</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M6 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M7</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M7 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M15</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M15 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M3</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>test/reactant/runtests.jl</code> (not run here)</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M4</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>test/reactant/runtests.jl</code> (not run here)</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M5</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M5 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M8</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M8 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M9</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M9 …”</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M10</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M10 …”</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M11</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M11 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M12</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M12 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#39</td>
+<td>VD-M13</td>
+<td>corrected</td>
+<td>Q43 <code>b22f27119</code>, <code>lp114.jl</code>, “VD-M13 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H1</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 IL-H1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H8</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 IL-H8”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H2</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 IL-H2”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H3</td>
+<td>not reproduced</td>
+<td>LP-113 (probe at <code>667211be5</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H4</td>
+<td>not reproduced</td>
+<td>LP-113 (probe at <code>667211be5</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H5</td>
+<td>GPU</td>
+<td>JLArrays has no LU at all, so the <code>lu(J')</code> claim cannot be judged; a <code>SingularException</code> is still turned into an <code>ArgumentError</code> (<a href="/Lenticulum.jl/preview/source/lib/ImplicitLayers.jl/ext/ImplicitLayersGPUArraysCoreExt.jl#l9" class="internal" data-slug="source/lib/ImplicitLayers.jl/ext/ImplicitLayersGPUArraysCoreExt.jl"><code>ImplicitLayersGPUArraysCoreExt.jl:9-17</code></a>, read)</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H6</td>
+<td>not reproduced</td>
+<td>LP-113 (host and JLArrays at <code>667211be5</code>); not rerun</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-H7</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 IL-H7”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M1</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M1 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M2</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M3</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M4</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M4 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M5</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M5 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M6</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M6 …”</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#40</td>
+<td>IL-M7</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “LP-114 IL-M7 …”; the widening of <code>Float32</code> duals not reproduced</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-H1</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 AF-H1”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-H2</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 AF-H2”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-H3</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 AF-H3”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M1</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M1 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M2</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M2 …”; the tie at uniform logits not reproduced</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M3</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M3 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M4</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M4 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M5</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M5 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M6</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M6 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#41</td>
+<td>AF-M7</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “AF-M7 …”</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-H1</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 ADV-H1”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-H2</td>
+<td>corrected</td>
+<td>Q33 <code>731bcc84d</code>, <code>lp113.jl</code>, “LP-113 ADV-H2”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M1</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M1 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M2</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M2 …”</td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M3</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M3 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M4</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M4 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M5</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M5 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#42</td>
+<td>ADV-M6</td>
+<td>corrected</td>
+<td>Q44 <code>174129b63</code>, <code>lp114.jl</code>, “ADV-M6 …”</td>
+<td>crash</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-H1</td>
+<td><strong>still holds</strong> (in part)</td>
+<td>R9. <code>ImplicitSolvers</code> is in all four jobs (LP-113 <code>d4632db90</code>)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-H2</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code> and Q45 <code>1724953ef</code>, <code>tools/test/type_audit.jl</code></td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-M1</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code>, by reading <code>Slow.yml</code> (LP-114)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-M2</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code>, by reading <code>Docs.yml</code> (LP-114)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-M3</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code>, by reading <code>gpu/benchmarks.jl</code> (not run)</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-M4</td>
+<td><strong>still holds</strong></td>
+<td>R12</td>
+<td>performance</td>
+</tr>
+<tr>
+<td>#44</td>
+<td>INF-M8, L1, L2</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code> (LP-114); <code>gpu/GPU.yml</code> is commented out</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-H4</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code>, no test; <code>inventory_version</code> is gone from <code>docs/</code></td>
+<td>wrong result</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-H5</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code>, no test of its own</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-H6</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code> and Q35 <code>835195fbd</code>; the table’s one <code>to add</code> row (Q6) is open in fact. “Julia 1.13.4” is <strong>not</strong> an error: the CI log of run 45453115987 shows 1.13.4</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>TH-H1</td>
+<td>corrected</td>
+<td>LP-113 <code>d4632db90</code>, <code>RQ-001</code> (read)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>TH-M1</td>
+<td>corrected</td>
+<td>Q46 <code>f6b91e84b</code> (LP-114)</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-M5</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code>, <code>docs/site/tests/test_tooling.py</code>; <code>QUARTZ_REF=main</code> is kept by decision and printed</td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-M6</td>
+<td><strong>still holds</strong> (in part)</td>
+<td>R13. Table aliases and package roots: Q45 <code>1724953ef</code>, <code>test_tooling.py</code></td>
+<td>cosmetic</td>
+</tr>
+<tr>
+<td>#45</td>
+<td>INF-M7</td>
+<td>corrected</td>
+<td>Q45 <code>1724953ef</code>, <code>test_tooling.py</code></td>
+<td>crash</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source issues and ids are the issues’ own; #34 has no ids, its rows name the item. “Q…” is the backlog row of the
+commit. Test files are those of the point’s package (<code>lib/&#x3C;Pkg>.jl/test/</code>).</p>
+<h2 id="found-on-the-way">Found on the way<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#found-on-the-way" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><code>lib/Lenticulum.jl/test/hypergradient.jl:57</code> (“hypergradient against repeated fits (random)”, seed 1, the call
+without <code>ad</code>, <code>tol = 1e-4</code>) errors here, in the suite and alone: <code>ArgumentError: hypergradient: ps is not a minimum of the free energy</code>, eigenvalue <span class="katex" data-tex="-7.4\cdot10^{-5}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">7.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span></span>. Run at <code>54fee5d60</code> with two threads. Whether it
+fails in CI or on another machine was not checked. It is no point of these issues and was not examined
+here; it is finding 93 of LP-124, corrected in PR 268.</p></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#how-far-the-evidence-goes">How far the evidence goes</a></li><li><a href="#corrected-2026-12-28">Corrected (2026-12-28)</a></li><li style="padding-left:1rem"><a href="#review-l-007-gemini-of-0c261557e">Review L-007 (Gemini, of 0c261557e)</a></li><li><a href="#the-most-serious-points-that-held-at-54fee5d60">The most serious points that held at 54fee5d60</a></li><li><a href="#reproductions">Reproductions</a></li><li><a href="#which-issues-could-be-closed">Which issues could be closed</a></li><li><a href="#every-point">Every point</a></li><li><a href="#found-on-the-way">Found on the way</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/preview/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a><p>LP-125, R1 to R8 (#272), with the <code>-Inf</code> comparisons under ForwardDiff: the exact trust-region step no longer goes uphill in <code>Float32</code>; device and clamp errors (<b>LP-125</b>).</p></li><li><a href="/Lenticulum.jl/preview/Project/Problems/Problem-Log">Problem Log</a><p><b>LP-125 Open points of the Gemini Neon issues</b> · the 149 points of the issues 32 to 42, 44 and 45, checked on <code>master</code>: 127 were corrected before, 13 still held; R1 to R8 are corrected or decided (#272), …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopySource.astro_astro_type_script_index_0_lang.ByOCOPUH.js"></script></body></html>
